@@ -1,0 +1,48 @@
+$ uv run pytest -q tests/test_status.py   # before the fix, both RV1 tests
+...FF......                                                              [100%]
+=================================== FAILURES ===================================
+____________ test_429_after_unreadable_url_holds_the_site_not_empty ____________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-211/test_429_after_unreadable_url_0')
+
+    def test_429_after_unreadable_url_holds_the_site_not_empty(tmp_path):
+        """RV1 (r1-review/empty-url-repro.txt): act() leaves url '' when location() stays unreadable for 5 s, but the
+        status read can still succeed; the hold must go to the page's domain, not ''."""
+        run = run_in(tmp_path, ["snapshot"], FakeCDP("http://busy.test/x", doc=(2.0, 429)))
+        run.url, run.domain = "", "ok.test"
+        asyncio.run(run.check_status(1.0))
+        st = json.loads((tmp_path / "pacing.json").read_text())
+>       assert st["backoff"] == {"busy.test": 1}
+E       AssertionError: assert {'': 1} == {'busy.test': 1}
+E         
+E         Left contains 1 more item:
+E         {'': 1}
+E         Right contains 1 more item:
+E         {'busy.test': 1}
+E         Use -v to get more diff
+
+tests/test_status.py:69: AssertionError
+___________ test_429_with_url_still_unreadable_holds_the_act_domain ____________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-211/test_429_with_url_still_unread0')
+
+    def test_429_with_url_still_unreadable_holds_the_act_domain(tmp_path):
+        """RV1: if the url still cannot be read, the hold falls back to the domain the act paced, not ''."""
+        run = run_in(tmp_path, ["snapshot"], FakeCDP("", doc=(2.0, 429)))
+        run.url, run.domain = "", "ok.test"
+        asyncio.run(run.check_status(1.0))
+>       assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"ok.test": 1}
+E       AssertionError: assert {'': 1} == {'ok.test': 1}
+E         
+E         Left contains 1 more item:
+E         {'': 1}
+E         Right contains 1 more item:
+E         {'ok.test': 1}
+E         Use -v to get more diff
+
+tests/test_status.py:78: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_status.py::test_429_after_unreadable_url_holds_the_site_not_empty
+FAILED tests/test_status.py::test_429_with_url_still_unreadable_holds_the_act_domain
+2 failed, 9 passed in 0.05s
+exit=1

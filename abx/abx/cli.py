@@ -201,7 +201,9 @@ class Run:
         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
         if doc == doc_before:
             return
-        self.status, domain = status, pace.domain_of(self.url)
+        # act's url read may have timed out mid-load ("url=?"); never hold domain ""
+        url = self.url or (await self.tab.location())[0]
+        self.status, domain = status, pace.domain_of(url) or self.domain
         if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
             self.lines.append(f"load failed: {err}")
         elif wait := self.pacer.response(domain, status):

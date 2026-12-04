@@ -1,0 +1,30 @@
+diff --git a/abx/tests/test_status.py b/abx/tests/test_status.py
+index 5898c66..9c34aca 100644
+--- a/abx/tests/test_status.py
++++ b/abx/tests/test_status.py
+@@ -59,6 +59,25 @@ def test_empty_body_429_on_error_page_holds_the_site_not_chromewebdata(tmp_path)
+     assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)
+ 
+ 
++def test_429_after_unreadable_url_holds_the_site_not_empty(tmp_path):
++    """RV1 (r1-review/empty-url-repro.txt): act() leaves url '' when location() stays unreadable for 5 s, but the
++    status read can still succeed; the hold must go to the page's domain, not ''."""
++    run = run_in(tmp_path, ["snapshot"], FakeCDP("http://busy.test/x", doc=(2.0, 429)))
++    run.url, run.domain = "", "ok.test"
++    asyncio.run(run.check_status(1.0))
++    st = json.loads((tmp_path / "pacing.json").read_text())
++    assert st["backoff"] == {"busy.test": 1}
++    assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)
++
++
++def test_429_with_url_still_unreadable_holds_the_act_domain(tmp_path):
++    """RV1: if the url still cannot be read, the hold falls back to the domain the act paced, not ''."""
++    run = run_in(tmp_path, ["snapshot"], FakeCDP("", doc=(2.0, 429)))
++    run.url, run.domain = "", "ok.test"
++    asyncio.run(run.check_status(1.0))
++    assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"ok.test": 1}
++
++
+ def test_same_document_is_not_a_new_status(tmp_path):
+     run = run_in(tmp_path, ["snapshot"], FakeCDP("http://busy.test/x", doc=(1.0, 429)))
+     run.url = "http://busy.test/x"
