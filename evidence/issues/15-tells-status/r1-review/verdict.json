@@ -1,0 +1,56 @@
+{
+  "stage": "issue-15-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "gh issue view 15", "gh pr view 69", "gh pr diff 69 (TELLS.md + evidence)",
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/15-tells-status/INTENT.md", "evidence/issues/15-tells-status/r1-coder/*",
+    "evidence/issues/15-tells-status/r1-verifier/verdict.json",
+    "evidence/issues/19-named-profiles/r2-verifier/integration.txt",
+    "stealth-check/t_abx.py", "stealth-check/www/probe.js", "abx/abx/cli.py", "abx/abx/page.py",
+    "abx/abx/human.py", "abx/abx/chrome.py", "abx/tests/test_human.py", "abx/tests/test_focus.py",
+    "skills/browser/SKILL.md"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch (191 passed, exit 0)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "coder's check_names.py re-run: 29 quoted names in TESTED rows are in ALL_CHECKS and PASS in the cited run (exit 0); only TELLS.md changed outside evidence/; origin/main == PR base 6bbe0b7", "result": "pass", "evidence": "rerun-and-scope.txt"},
+    {"name": "every row's new Test/Mitigation text matches the code it describes", "result": "fail", "evidence": "c14-point-click.txt"},
+    {"name": "no new CDP method / no code or test changed (docs-only)", "result": "pass", "evidence": "rerun-and-scope.txt"},
+    {"name": "fresh t_abx.py integration run on this branch", "result": "not-exercised", "evidence": "Reviewer is not lane A; docs-only change. Cited run evidence/issues/19-named-profiles/r2-verifier/integration.txt was opened: the C2/C4/C6/C7/C10/C11/C12/D7/D9 names are PASS lines there, C3 is an INFO line."}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "TELLS.md:51 (C14 row, Mitigation cell, added by this PR)",
+      "claim": "The new text says 'clicks go by ref, not screenshot coordinates'. That is false: `abx click x,y` takes a viewport point (cli.py:67, target_arg cli.py:31-36), and SKILL.md:106-108,118-119 tells agents to read that point off a screenshot. Shipping it tells the next reader C14 cannot bite, when point clicks are exactly the path C14 is about, and nothing in t_abx.py checks a point click or screenshot size (grep 'point' t_abx.py: no match). The TODO status itself is right.",
+      "evidence": "c14-point-click.txt",
+      "reproduced": true,
+      "fix": "Delete the clause, or replace it with: '`click x,y` takes CSS px, so a screenshot point is a click point (SKILL.md)'. Mention point clicks in the C14 follow-up issue."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "TELLS.md:56 (C10 row, now TESTED); stealth-check/t_abx.py:668; stealth-check/www/probe.js:29; abx/abx/page.py:198",
+      "claim": "C10 is marked TESTED by 'probe: never a mousemove at (0,0) (C10)', which counts only moves at exactly clientX==0 && clientY==0. move_to dispatches mouse_path(...)[1:], so the start point is never sent: a regression that reset the pointer to (0,0) would send a first move near the corner, not at it, and the check would likely still pass. The status is honest about the check's name but not about its strength. Not reproduced (would need a code mutation and an integration run).",
+      "evidence": "c10-check-strength.txt",
+      "reproduced": false,
+      "fix": "Keep TESTED (the issue's rule is 'gating check exists'), and file a follow-up to gate on firstMove (e.g. first move of each command not within N px of (0,0) / equal to the persisted pointer)."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "TELLS.md:10 (A1 row, edited by this PR)",
+      "claim": "A1's Mitigation cell (unchanged text in a row this PR edits) says Chrome is launched by `bin/agent-chrome`; that file does not exist in the repo. abx launches Chrome itself in chrome.py:83 (`open -na 'Google Chrome' --args ...`), which is what 'launch: exact Chrome flags' checks.",
+      "evidence": "a1-launcher.txt",
+      "reproduced": true,
+      "fix": "Replace '`bin/agent-chrome`' with 'abx (`chrome.py`, a fixed flag set)'."
+    }
+  ],
+  "summary": "Docs-only PR: TELLS.md status column now quotes exact gating t_abx.py check names; the coder's checker re-runs green (29/29), the cited run's PASS lines were opened and match, unit suite green, no code/test/CDP change. One should-fix: the new C14 mitigation text claims clicks never use screenshot coordinates, which contradicts `abx click x,y` and SKILL.md. Two nits: C10's gating check is weaker than the TESTED label suggests (unreproduced), and A1 names a non-existent bin/agent-chrome."
+}
