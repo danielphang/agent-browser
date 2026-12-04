@@ -1,0 +1,21 @@
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_pace.py b/abx/tests/test_pace.py
+index cc7f672..a6001ad 100644
+--- a/abx/tests/test_pace.py
++++ b/abx/tests/test_pace.py
+@@ -126,6 +126,9 @@ def test_gap_medians(tmp_path):
+     acts = [p.after("act", "example.com") for _ in range(600)]
+     assert 4.4 <= statistics.median(opens) <= 5.6
+     assert 2.2 <= statistics.median(acts) <= 2.8
++    for g in (opens, acts):  # D1: the real Pacer path must not be too regular (beh.timing.regular)
++        cv = statistics.pstdev(g) / statistics.mean(g)
++        assert 0.3 <= cv <= 0.6, cv
+ 
+ 
+ def test_challenge_multiplier_doubles_caps_at_4_and_scales_gaps(tmp_path):
+--- removed/changed test lines (lines starting with - excluding ---):
+0
+--- non-evidence files changed:
+ TELLS.md               | 2 +-
+ abx/tests/test_pace.py | 3 +++
+ 2 files changed, 4 insertions(+), 1 deletion(-)

@@ -1,0 +1,25 @@
+headRefOid=e45c1957f25f0908acd50bea8072576bc8c5bed4
+Closes #77
+
+## What changed
+One row of `TELLS.md`: D1's Test column now names `abx/tests/test_pace.py::test_sample_gap_lognormal` (gap medians, 0.3 ≤ CV ≤ 0.6) and `test_gap_medians` (Pacer medians); Status changes from `TODO` to `TESTED (unit: gap CV/medians); per-window caps TODO (#12)`. No code or test changed.
+
+## Evidence (`evidence/issues/77-d1-tells-status/r1-coder/`)
+| check | result | evidence file |
+|---|---|---|
+| D1 row names the tests; tests assert 0.3 ≤ CV ≤ 0.6 | pass | d1-row.txt |
+| cited tests pass (3 passed) | pass | d1-tests.txt |
+| unit suite (191 passed) | pass | unit.txt |
+| no test file changed | pass | test-diff.txt |
+| tests-first red run | not-exercised (docs-only) | — |
+| integration t_abx.py | not-exercised (no browser behaviour changed; lane A owns ports) | — |
+
+## Notes
+- Open PR branch `issue/12-pacing-window-caps` rewrites the same D1 row. Whichever merges second gets a one-row conflict: keep #12's caps status and this PR's named unit tests.
+
+## Decisions made without you
+None.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU

@@ -1,0 +1,38 @@
+{
+  "stage": "issue-77-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 77 (json)",
+    "gh pr diff 86; gh pr view 86 (body, files, commits)",
+    "TELLS.md (D1, D2, coverage table)",
+    "abx/tests/test_pace.py",
+    "abx/abx/pace.py",
+    "evidence/issues/77-d1-tells-status/r1-coder, rf1-coder, r1-verifier, r2-verifier (verdict.json and raw files)"
+  ],
+  "checks": [
+    {"name": "unit suite on branch e45c195 (cd abx && uv run pytest -q): 191 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof (Done-when): D1 row names test_sample_gap_lognormal and test_gap_medians, status 'TESTED (unit: gap CV/medians); per-window caps TODO (#12)'; both tests pass; each asserts 0.3 <= CV <= 0.6 (test_pace.py:59, :131)", "result": "pass", "evidence": "d1-proof.txt"},
+    {"name": "tests-untouched rule: git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py is add-only (3 added, 0 removed/changed); only TELLS.md and test_pace.py changed outside evidence/; no ruling needed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Brief forbids it (lane A owns ports); diff is one TELLS.md row plus 3 unit-test lines, no browser behaviour or CDP call changed."}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "should-fix", "lens": "docs", "location": "PR #86 body, line 5 and the Evidence section (lines 7-14)",
+     "claim": "The PR body is stale after fix wave ca2cf0f: it says 'No code or test changed' and describes test_gap_medians as checking 'Pacer medians' only, and its evidence table cites r1-coder only (empty test diff). The branch now adds 3 assert lines to abx/tests/test_pace.py:129-131. A reader merging or reverting from the PR text would get the scope wrong.",
+     "evidence": "pr-body.txt (line 5: 'No code or test changed.'); test-diff.txt (3 added lines in test_gap_medians)",
+     "reproduced": true,
+     "fix": "When writing REPORT.md, regenerate the PR body from it: mention the test addition, cite rf1-coder and r2-verifier evidence."},
+    {"id": "R2", "severity": "nit", "lens": "docs", "location": "TELLS.md:105",
+     "claim": "The coverage table row for `beh.timing.fast/regular/periodic` still says 'pacing design' although D1's regular-gap part is now TESTED (unit). Not false, just behind the D1 row.",
+     "evidence": "d1-proof.txt (grep beh.timing, line 105)",
+     "fix": "e.g. 'regular: D1 TESTED (unit); fast: D2 TODO; periodic: D8 skill guidance'."},
+    {"id": "R3", "severity": "nit", "lens": "readability", "location": "TELLS.md:59 (D2 Test column)",
+     "claim": "D2's Test cell is 'same', which pointed at D1's generic 'abx unit test on pacing timings'. D1's cell now names two specific gap-CV tests that do not test dwell/think time, so 'same' now reads as if those tests cover D2. Status is TODO, so nothing claims it is tested.",
+     "evidence": "d1-proof.txt (lines 58-59)",
+     "fix": "Replace 'same' with 'abx unit test on dwell timings (none yet)' or '—'."}
+  ],
+  "summary": "PR #86 is correct and minimal: one TELLS.md row (D1 -> 'TESTED (unit: gap CV/medians); per-window caps TODO (#12)') plus 3 add-only asserts in test_gap_medians so the real Pacer.after path, not only sample_gap, is held to 0.3 <= CV <= 0.6. Done-when holds (d1-proof.txt), 191 unit tests pass on e45c195, test diff add-only, no production code or CDP method touched, nothing to delete. Earlier evidence checked against raw files: rf1-coder v1-repro-after.txt and r2-verifier v1-mutation-branch.txt show the constant-gap mutation now fails with 'AssertionError: 0.0'; cv-seeds.txt shows CV 0.379..0.486 over 400 seed/kind pairs, so the bound is not seed-brittle (sigma 0.4 gives CV ~0.42 analytically). One should-fix: PR body still says 'No code or test changed' (R1; fix in REPORT.md/PR body, no code change). Two doc nits (R2, R3). Known row conflict with open PR #57 (#12) already recorded as V2 by the verifier; not repeated."
+}
