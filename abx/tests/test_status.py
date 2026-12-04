@@ -107,3 +107,37 @@ def test_open_still_fails_on_a_network_error(tmp_path, monkeypatch):
         assert "ERR_NAME_NOT_RESOLVED" in str(e)
     else:
         raise AssertionError("open did not fail")
+
+
+class LoadFailedCDP(FakeCDP):
+    """Chrome's error page for a load that got no HTTP response (status 0); its error code is `code`."""
+
+    def __init__(self, href, code):
+        super().__init__(href, doc=(2.0, 0))
+        self.code = code
+
+    async def send(self, method, params=None, **kw):
+        if method == "Runtime.evaluate" and params["expression"] == cli.LOAD_ERROR_JS:
+            self.sent.append(method)
+            return {"result": {"value": self.code}}
+        return await super().send(method, params, **kw)
+
+
+def test_network_failure_reports_load_failed(tmp_path):
+    """R2V1 (r2-verifier/e2e-r2.txt N2): a click onto a refused/unsafe port landed on Chrome's error page with no
+    HTTP status; the url line shows the URL it tried, so a separate line must say the load failed."""
+    run = run_in(tmp_path, ["snapshot"], LoadFailedCDP(ERROR_PAGE, "ERR_UNSAFE_PORT"))
+    run.url = asyncio.run(run.tab.location())[0]
+    asyncio.run(run.check_status(1.0))
+    assert run.status == 0
+    assert "load failed: ERR_UNSAFE_PORT" in run.lines
+    assert not (tmp_path / "pacing.json").exists() or "busy.test" not in json.loads(
+        (tmp_path / "pacing.json").read_text()).get("backoff", {})
+
+
+def test_status_0_on_a_normal_page_prints_nothing(tmp_path):
+    """file:, data:, about: documents have no HTTP status either; only Chrome's error page is a failure."""
+    run = run_in(tmp_path, ["snapshot"], LoadFailedCDP("file:///tmp/x.html", False))
+    run.url = "file:///tmp/x.html"
+    asyncio.run(run.check_status(1.0))
+    assert run.status == 0 and run.lines == []

@@ -75,6 +75,8 @@ If a page answers "too many requests" or "unavailable" (HTTP 429/503), the act p
 it happens again). Don't retry sooner (not with curl or another agent either): an early retry is what gets you
 blocked. Give that command a long enough timeout, or work on another site meanwhile. Any other error status (4xx/5xx) is
 printed as `HTTP 404` etc. after the url line; the act itself succeeded.
+If a click/press/back leads to a page that could not be reached at all (refused, DNS, bad port), the url line shows
+the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error page.
 
 | exit | meaning | what you do |
 |---|---|---|

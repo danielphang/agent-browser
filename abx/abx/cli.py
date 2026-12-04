@@ -17,6 +17,9 @@ from .page import NotClickable, Tab, format_snapshot
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
+# On Chrome's own error page for a load that got no HTTP response (refused, DNS, unsafe port): its net error code.
+LOAD_ERROR_JS = ("location.protocol == 'chrome-error:' && "
+                 "((document.querySelector('.error-code') || {}).textContent || 'unknown error').trim()")
 
 
 class Fail(Exception):
@@ -194,12 +197,14 @@ class Run:
 
     async def check_status(self, doc_before):
         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain (pace.Pacer.response),
-        print any other error status."""
+        print any other error status, or that the load failed with no response (Tab.location shows the URL tried)."""
         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
         if doc == doc_before:
             return
         self.status, domain = status, pace.domain_of(self.url)
-        if wait := self.pacer.response(domain, status):
+        if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
+            self.lines.append(f"load failed: {err}")
+        elif wait := self.pacer.response(domain, status):
             self.lines.append(f"backoff: HTTP {status} from {domain}; the next act there waits {wait:.0f}s")
         elif status >= 400:
             self.lines.append(f"HTTP {status}")

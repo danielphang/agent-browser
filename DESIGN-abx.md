@@ -121,6 +121,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   own error page (`chrome-error://chromewebdata/`; `Page.navigate` reports `net::ERR_HTTP_RESPONSE_CODE_FAILURE`,
   which `open` treats as loaded): its timing entry still carries the status, and `Tab.location` reports the URL it
   failed to load (current entry of `Page.getNavigationHistory`), so the hold lands on the real domain.
+  No response at all (refused, DNS, bad port) is the same error page with status 0: the act prints
+  `load failed: <net error code>` (its `.error-code` text) and the backoff streak is left alone.
 - Challenge seen → multiplier ×2 (max 4), persisted; decays back to 1 after 24 h without one.
 - Prints nothing to stdout; total wait included in the action log.
 

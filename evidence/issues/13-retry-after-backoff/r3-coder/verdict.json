@@ -1,0 +1,24 @@
+{
+  "stage": "issue-13-coder",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/13-retry-after-backoff/r2-verifier/e2e_r2.py", "evidence/issues/13-retry-after-backoff/r2-verifier/e2e-r2.txt",
+    "evidence/issues/13-retry-after-backoff/r2-verifier/e2e-r2-main-N2.txt", "evidence/issues/13-retry-after-backoff/r2-coder/verdict.json",
+    "abx/abx/cli.py", "abx/abx/page.py", "abx/abx/pace.py", "abx/tests/test_status.py", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "R2V1 reproduced before the fix with the verifier's script (ONLY=N2,N6): click onto refused port prints only 'ok' + url=http://[::1]:9/refused, no failure line", "result": "pass", "evidence": "before-e2e-r2.txt"},
+    {"name": "R2V2 reproduced before the fix: back onto bfcache'd 429 page, 'server hits during back: []' yet backoff 123s", "result": "pass", "evidence": "before-e2e-r2.txt"},
+    {"name": "red: 2 new tests in tests/test_status.py fail before the fix (no LOAD_ERROR_JS)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green (157 passed) incl. CDP allowlist; no new CDP method (Runtime.evaluate in the isolated world only)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests changed since the tests commit: only abx/tests/test_status.py (added in this PR), +34 lines this round, nothing removed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "R2V1 fixed, real Chrome: click e9 (refused/unsafe port) prints 'load failed: ERR_UNSAFE_PORT' after the url line; log status 0; no backoff", "result": "pass", "evidence": "e2e-r2.txt"},
+    {"name": "regression N1-N7 of the verifier's script: 429 backoffs on ::1 (click slow, _blank, POST, 302, back), empty-body 404 prints HTTP 404, open refused still fails", "result": "pass", "evidence": "e2e-r2.txt"},
+    {"name": "integration: 44 PASS incl. both '429:' checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: frontmost=com.apple.loginwindow (frontmost.txt; integration.txt FAIL lines say NOT EXERCISED); unrelated to this change"}
+  ],
+  "findings": [
+    {"id": "R2V2", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py check_status", "claim": "Not changed, deliberately. Reproduced (before-e2e-r2.txt N6, still in e2e-r2.txt N6). performance navigation type 'back_forward' covers both a bfcache restore (no request) and a history load that does hit the server (Chrome may revalidate or refetch an uncached 429). Skipping the backoff on back_forward would make the second case an early retry, the exact thing #13 exists to prevent; the current behaviour only errs toward waiting ~2 min longer. Telling the two apart needs more code (or the Network domain) for a nit.", "evidence": "e2e-r2.txt: '[N6 after back] backoff={'::1': 1}' and 'server hits during back: []'", "reproduced": true}
+  ],
+  "summary": "R2V1: check_status now prints 'load failed: <net error code>' when the act lands on Chrome's own error page with no HTTP status (refused, DNS, unsafe port); the code is read from the error page's .error-code element in the isolated world (LOAD_ERROR_JS), status 0 on other pages (file:, data:) prints nothing, and a load failure no longer resets the 429 streak. SKILL.md documents the line. R2V2 left as is (safe direction; fixing risks early retries). Unit 157 passed; real-Chrome rerun of the verifier's N1-N7 script; integration 44 PASS, focus checks not exercised (screen locked)."
+}

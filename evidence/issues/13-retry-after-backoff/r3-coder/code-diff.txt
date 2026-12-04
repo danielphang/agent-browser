@@ -1,0 +1,44 @@
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index 50df196..c2090e2 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -17,6 +17,9 @@ from .page import NotClickable, Tab, format_snapshot
+ 
+ # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
+ DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
++# On Chrome's own error page for a load that got no HTTP response (refused, DNS, unsafe port): its net error code.
++LOAD_ERROR_JS = ("location.protocol == 'chrome-error:' && "
++                 "((document.querySelector('.error-code') || {}).textContent || 'unknown error').trim()")
+ 
+ 
+ class Fail(Exception):
+@@ -194,12 +197,14 @@ class Run:
+ 
+     async def check_status(self, doc_before):
+         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain (pace.Pacer.response),
+-        print any other error status."""
++        print any other error status, or that the load failed with no response (Tab.location shows the URL tried)."""
+         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
+         if doc == doc_before:
+             return
+         self.status, domain = status, pace.domain_of(self.url)
+-        if wait := self.pacer.response(domain, status):
++        if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
++            self.lines.append(f"load failed: {err}")
++        elif wait := self.pacer.response(domain, status):
+             self.lines.append(f"backoff: HTTP {status} from {domain}; the next act there waits {wait:.0f}s")
+         elif status >= 400:
+             self.lines.append(f"HTTP {status}")
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index bbb89f6..cc0bc51 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -75,6 +75,8 @@ If a page answers "too many requests" or "unavailable" (HTTP 429/503), the act p
+ it happens again). Don't retry sooner (not with curl or another agent either): an early retry is what gets you
+ blocked. Give that command a long enough timeout, or work on another site meanwhile. Any other error status (4xx/5xx) is
+ printed as `HTTP 404` etc. after the url line; the act itself succeeded.
++If a click/press/back leads to a page that could not be reached at all (refused, DNS, bad port), the url line shows
++the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error page.
+ 
+ | exit | meaning | what you do |
+ |---|---|---|
