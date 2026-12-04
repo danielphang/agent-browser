@@ -112,6 +112,7 @@ class Run:
         with suppress(Exception):
             infos = (await self.cdp.send("Target.getTargets", timeout=3))["targetInfos"]
             self.state["seen"] = [t["targetId"] for t in infos if t["type"] == "page"]
+            self.state["front"] = chrome.frontmost()  # who to give the front back to if a late tab takes it
         with suppress(Exception):
             await self.cdp.close()
         tmp = self.state_path.with_suffix(".tmp")
@@ -137,6 +138,8 @@ class Run:
         # a page our tab opened after the last command ended (late window.open) becomes the current tab
         if late := chrome.pick_new_tab([{"targetId": t} for t in self.state.get("seen", [])], infos, tid):
             await self.switch_to(late)
+            if front := self.state.get("front"):  # opening it brought Chrome to the front; give it back (#4 S4)
+                chrome.restore_front(tuple(front), self.port)
 
     # ---- shared act machinery -------------------------------------------------------------------------------------
     async def act(self, kind, fn, domain=None):

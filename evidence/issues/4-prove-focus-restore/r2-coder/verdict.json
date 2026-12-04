@@ -1,0 +1,20 @@
+{
+  "stage": "issue-4-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 4", "evidence/issues/4-prove-focus-restore/r1-verifier/verdict.json", "evidence/issues/4-prove-focus-restore/r1-verifier/edge/edge.log", "evidence/issues/4-prove-focus-restore/r1-verifier/edge_focus.py", "abx/abx/chrome.py", "abx/abx/cli.py", "abx/tests/test_focus.py", "stealth-check/t_abx.py", "REPORT.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "S4/S4b reproduced on round-1 code with the screen unlocked (verifier's edge_focus.py, copied unchanged): S4 FAIL, S4b FAIL, Chrome still front after the next command", "result": "pass", "evidence": "repro-before/edge.log"},
+    {"name": "red: new unit test test_late_popup_front_is_given_back_on_next_command fails on round-1 code (restored == [])", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite after fix: 110 passed, exit 0", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests changed since tests commit b5ded93: only an added test in abx/tests/test_focus.py; no test edited or removed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "S4b fixed end to end (next abx command after a late popup gives the front back), re-run of edge_focus.py after the fix", "result": "not-exercised", "evidence": "screen locked during the run from S2 on (frontmost=com.apple.loginwindow); all post-S1 PASSes are vacuous - repro-after-LOCKED-not-exercised/edge.log. Waited ~10 min for unlock; still locked."},
+    {"name": "integration after fix: 41 PASS; the 3 front-app checks NOT EXERCISED (screen locked), exit 1 from those only", "result": "not-exercised", "evidence": "screen locked (frontmost=loginwindow) - integration.txt"},
+    {"name": "integration after fix, non-focus checks: 41/41 PASS (no regression)", "result": "pass", "evidence": "integration.txt"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py attach()/close()", "claim": "S4 itself (Chrome front between commands, before any next command) is not fixable without a background watcher; abx is one process per command. The fix gives the front back at the next command, to the app recorded at the previous command's end, which may be stale if the user switched apps in between. Documented in DECISIONS.md 'No focus stealing' and REPORT.md item 1.", "evidence": "repro-before/edge.log", "reproduced": true},
+    {"id": "C2", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py:552-561", "claim": "Verifier V2 not changed here: the gating steal check still only looks inside each command's window, and the harness restore_front_if_chrome() would mask a late-popup steal anyway. Proposed as a new issue (integration check for the late popup) rather than editing the integration test in a fix wave with the screen locked.", "evidence": "repro-before/edge.log", "reproduced": true}
+  ],
+  "summary": "S4/S4b reproduced. Fix (+3 lines in cli.py): close() records the frontmost app in agent state; when attach() adopts a tab the page opened between commands (the late window.open case), it calls restore_front with that recorded app, so the next abx command gives the front back. restore_front only acts if the agent Chrome is frontmost and the recorded app was not the agent Chrome, so a user who was in the agent window is not moved. Unit test added (red then green, 110 passed). V1: REPORT.md item 1 and DECISIONS.md now list both gaps (target=_blank ~2.4 s restored before return; late popup front until the next command). End-to-end proof of the fix and the 3 front-app integration checks are NOT EXERCISED: the screen locked during the run. They need a re-run with the screen unlocked: edge_focus.py in r2-coder/ and t_abx.py."
+}

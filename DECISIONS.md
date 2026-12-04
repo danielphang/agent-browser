@@ -55,6 +55,11 @@ Each entry: decision · why · evidence. Newest last.
   port answers (brief flicker, [TESTED #4]: test Chrome frontmost ~0.4–0.5 s early in launch, then the recorded app is
   back ~3.3 s before `abx open` returns; `evidence/issues/4-prove-focus-restore/r1-coder/`). Launch happens once per Chrome session, so this is rare. Alternative if it bothers
   you: start `~/.agent-chrome` at login.
+- Known gaps [TESTED #4, `evidence/issues/4-prove-focus-restore/r1-verifier/`]: a `target=_blank` click activates
+  Chrome (Chrome itself does it) for ~2.4 s; abx restores the previous app before returning. A tab the page opens after
+  the command returned (late `window.open`) takes the front until the next abx command; that command adopts the tab and
+  re-activates the app recorded as frontmost when the previous command ended (agent state `front`). It may be stale if the
+  user switched apps in between; no daemon watches between commands (abx is one process per command).
 
 ## Coverage against the bot-protection server design (2026-12-02)
 - Mapped every rule in the user's "Research Bot Protection Server: Design" doc to a tell (`TELLS.md`, coverage table).

@@ -1,0 +1,15 @@
+        nxt = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
+        nxt.state = __import__("json").loads(nxt.state_path.read_text())
+        nxt.cdp = FakeCDP([page("A"), page("B", opener="A")])
+        asyncio.run(nxt.attach())
+        assert nxt.tab.target_id == "B"
+>       assert restored == [(69992, "com.mitchellh.ghostty")]
+E       AssertionError: assert [] == [(69992, 'com...llh.ghostty')]
+E         
+E         Right contains one more item: (69992, 'com.mitchellh.ghostty')
+E         Use -v to get more diff
+
+tests/test_focus.py:100: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_focus.py::test_late_popup_front_is_given_back_on_next_command
+1 failed, 4 passed in 0.04s
