@@ -1,0 +1,19 @@
+$ grep -n "headless traits\|non-ASCII lands" stealth-check/t_abx.py
+286:    "type: non-ASCII lands; one trusted keydown per char; insertText, no composition",
+289:    "probe: no headless traits (A4): GPU WebGL renderer, screen != 800x600, outer > inner, notifications consistent",
+671:    # issue #16: A4 headless traits, A11 cross-context consistency, B3 stack signatures (control pages excluded)
+$ grep -no "\"probe: no headless traits (A4)\"\|\"type: non-ASCII lands…\"" TELLS.md
+13:"probe: no headless traits (A4)"
+52:"type: non-ASCII lands…"
+$ git diff origin/main...HEAD -- TELLS.md | grep -c "^[-+]| A4 \|^[-+]| C15 "
+0
+
+$ sed -n 4p TELLS.md (legend)
+Status: **TESTED** (passes in harness; a quoted name like "click: …" is a gating check in `stealth-check/t_abx.py`) · **PROBE** (harness checks it, not yet run against abx) · **TODO** (no test yet) · **RESEARCH** (unclear if it's a real tell).
+$ grep -n "TODO (unit only)\|TODO (harness logs" TELLS.md | cut -c1-12
+41:| C3 | Cl
+46:| C9 | Mo
+50:| C13 | M
+$ grep -n "bin/agent-chrome" TELLS.md | cut -c1-140; ls bin
+10:| A1 | `navigator.webdriver === true` (from `--enable-automation`) | Chrome launched by `bin/agent-chrome`, never by a framework | probe 
+ls: bin: No such file or directory

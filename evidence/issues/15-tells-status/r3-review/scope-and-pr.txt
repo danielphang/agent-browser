@@ -1,0 +1,38 @@
+$ git rev-parse HEAD origin/main; merge-base
+f6304aa51bd4e91dd520abdee4ef372ad849b844
+6bbe0b736ac4cdfbd70968925dcb8c2543cf1eae
+6bbe0b736ac4cdfbd70968925dcb8c2543cf1eae
+$ git diff --name-only origin/main...HEAD | grep -v ^evidence/
+TELLS.md
+$ git diff origin/main...HEAD -- abx stealth-check skills DECISIONS.md README.md | wc -l
+       0
+$ gh pr view 69 --json mergeable,mergeStateStatus,headRefOid,statusCheckRollup
+hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:
+    gh event listen --resource https://github.com/danielphang/agent-browser/pull/69 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1
+  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
+  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
+  - Events carry no details; read the pull request to see what changed.
+  - It misses changes made before it starts, so read the pull request once it is running.
+  - See `gh event listen --help` for other event types.
+  - Event subscriptions are in preview and may not be enabled for your account.
+{"checks":[{"conclusion":"","name":"unit"}],"headRefOid":"f6304aa51bd4e91dd520abdee4ef372ad849b844","mergeStateStatus":"UNSTABLE","mergeable":"MERGEABLE"}
+$ diff <(gh pr view 69 --json body -q .body) REPORT.md
+hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:
+    gh event listen --resource https://github.com/danielphang/agent-browser/pull/69 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1
+  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
+  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
+  - Events carry no details; read the pull request to see what changed.
+  - It misses changes made before it starts, so read the pull request once it is running.
+  - See `gh event listen --help` for other event types.
+  - Event subscriptions are in preview and may not be enabled for your account.
+1c1
+< Closes #15
+---
+> # Issue #15: TELLS.md status column
+72,76d71
+< 
+< 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+< 
+< https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+< 
+diff exit=1
