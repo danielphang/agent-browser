@@ -280,6 +280,7 @@ ALL_CHECKS = [
     "probe: no input while hidden/unfocused (B5)", "probe: no scroll without wheel (C7/C11)",
     "probe: every mousedown preceded by >=10 moves, buttons==1", "probe: never a mousemove at (0,0) (C10)",
     "focus: no focus steal during commands (lsappinfo)",
+    "type: non-ASCII lands; one trusted keydown per char; insertText, no composition",
 ]
 
 
@@ -391,6 +392,22 @@ def run_checks():
     check(ALL_CHECKS[13], r.code == 0 and pl is not None,
           f"exit={r.code} value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r}",
           "Integration: --clear empties the field")
+
+    # issue #10: accents and CJK, one keyDown(text)+keyUp per char; the page must see plain trusted insertText
+    na = "José Ñoño 東京"
+    r = abx("type", tb, na, "--clear")
+    pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("typebox") == na else None)(page_line("index.html", "it")))
+    ks = [k for k in keys_in(r) if k["el"] == "typebox" and k["ty"] == "d" and k["key"] != "Shift"]
+    iev = [e for l in latest_per_page() for e in in_window(l["x"].get("inputEv", []), r)
+           if e["el"] == "typebox" and e["it"] != "deleteContentBackward"]  # --clear's Backspace
+    data = [e["data"] for e in iev if e["ty"] == "input"]
+    ok_ev = (bool(iev) and all(e["tr"] for e in iev) and all(e["it"] == "insertText" for e in iev)
+             and not any(e["ty"].startswith("composition") for e in iev))
+    check(ALL_CHECKS[43], r.code == 0 and pl is not None and [k["key"] for k in ks][-len(na):] == list(na)
+          and data[-len(na):] == list(na) and ok_ev,
+          f"exit={r.code} value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r} "
+          f"keys={[(k['key'], k['code'], k['kc']) for k in ks][-len(na):]} input data={data[-len(na):]} "
+          f"types={sorted({(e['ty'], e['it'], e['tr']) for e in iev})}", "Issue #10: non-ASCII typing")
 
     r = abx("press", "Enter")
     ent = wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "d" and k["key"] == "Enter"])
