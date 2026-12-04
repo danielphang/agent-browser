@@ -66,7 +66,8 @@ def test_429_after_unreadable_url_holds_the_site_not_empty(tmp_path):
     run.url, run.domain = "", "ok.test"
     asyncio.run(run.check_status(1.0))
     st = json.loads((tmp_path / "pacing.json").read_text())
-    assert st["backoff"] == {"busy.test": 1, "ok.test": 1}
+    assert st["backoff"] == {"busy.test": 1}  # #78: only the landed site counts a streak; the act's is held, below
+    assert st["next"]["ok.test"] >= st["next"]["busy.test"]
     assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)
 
 
@@ -85,8 +86,25 @@ def test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one(tmp_path):
     run.url, run.domain = "http://b.test/x", "a.test"
     asyncio.run(run.check_status(1.0))
     st = json.loads((tmp_path / "pacing.json").read_text())
-    assert st["backoff"] == {"a.test": 1, "b.test": 1}
+    assert st["backoff"] == {"b.test": 1}  # #78: a.test did not answer 429, so it gets no streak of its own
     assert min(st["next"]["a.test"], st["next"]["b.test"]) - run.pacer.clock() >= 119
+
+
+def test_cross_site_clicks_onto_429s_do_not_escalate_the_source_site(tmp_path):
+    """#78 / R3-1 (evidence/issues/13-retry-after-backoff/r3-review/click-holds-origin-repro.txt): two clicks from
+    search.test land on busy0.test and busy1.test, both 429. search.test never answered 429: it gets no streak and is
+    held no longer than the site it led to, and the line prints the landed site's own (first-429) wait."""
+    for i in range(2):
+        run = run_in(tmp_path, ["snapshot"], FakeCDP(f"http://busy{i}.test/x", doc=(2.0 + i, 429)))
+        run.url, run.domain = f"http://busy{i}.test/x", "search.test"
+        asyncio.run(run.check_status(1.0))
+        st = json.loads((tmp_path / "pacing.json").read_text())
+        landed = st["next"][f"busy{i}.test"] - run.pacer.clock()
+        assert "search.test" not in st["backoff"]
+        assert st["next"]["search.test"] - run.pacer.clock() <= max(landed, 144)
+        assert 120 <= landed <= 144, f"busy{i}.test is on its first 429"
+        assert run.lines == [f"backoff: HTTP 429 from busy{i}.test; the next act there waits {landed:.0f}s"]
+    assert st["backoff"] == {"busy0.test": 1, "busy1.test": 1}
 
 
 def test_same_document_is_not_a_new_status(tmp_path):

@@ -262,3 +262,48 @@ def test_wait_is_announced_before_sleeping(tmp_path, capsys):
     wait = p.response("example.com", 429)
     p.before("example.com")
     assert seen and f"paced: waiting {wait:.1f}s" in seen[0]
+
+
+# ---- #78: an act on one domain that lands on another 429 site -------------------------------------------------------
+def test_backoff_after_landing_elsewhere_counts_only_the_landed_domain(tmp_path):
+    """R3-1: the act domain is held at least as long as the landed one (a retry from it would reach the 429 server,
+    R2-1), but it never builds a streak of its own, and the wait returned is the landed domain's."""
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    w1 = p.response("search.test", 429, "busy0.test")
+    w2 = p.response("search.test", 429, "busy1.test")
+    st = json.loads((tmp_path / "pacing.json").read_text())
+    assert st["backoff"] == {"busy0.test": 1, "busy1.test": 1}
+    assert 120 <= w1 <= 144 and 120 <= w2 <= 144, "each landed site is on its first 429"
+    assert p.next_allowed("busy1.test") == pytest.approx(ft.t + w2)
+    assert p.next_allowed("search.test") == pytest.approx(ft.t + max(w1, w2))
+
+
+def test_landed_429_never_shortens_the_act_domains_own_hold(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    for _ in range(3):
+        p.response("a.test", 429)  # a.test itself rate-limited three times: ~8 min
+    own = p.next_allowed("a.test")
+    p.response("a.test", 429, "b.test")
+    assert p.next_allowed("a.test") == own
+    assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"a.test": 3, "b.test": 1}
+
+
+def test_normal_landing_elsewhere_keeps_the_act_domains_streak(tmp_path):
+    """A 200 from b.test says nothing about a.test's own rate limit."""
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response("a.test", 429)
+    assert p.response("a.test", 200, "b.test") == 0
+    assert 240 <= p.response("a.test", 429) <= 288
+
+
+def test_unknown_status_keeps_the_streak(tmp_path):
+    """R3-3 / R2-2: status 0 means no status was read (a timed-out read, a file: page); it must not end a 429 streak,
+    so the next real 429 still doubles."""
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response("example.com", 429)
+    assert p.response("example.com", 0) == 0
+    assert 240 <= p.response("example.com", 429) <= 288

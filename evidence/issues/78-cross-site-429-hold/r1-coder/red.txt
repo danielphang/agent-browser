@@ -1,0 +1,151 @@
+$ cd abx && uv run pytest -q
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-78/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-78/abx
+Installed 7 packages in 7ms
+........................................................................ [ 36%]
+.............................................................FFFF....... [ 73%]
+..........................................F.FF......                     [100%]
+=================================== FAILURES ===================================
+______ test_backoff_after_landing_elsewhere_counts_only_the_landed_domain ______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-303/test_backoff_after_landing_els0')
+
+    def test_backoff_after_landing_elsewhere_counts_only_the_landed_domain(tmp_path):
+        """R3-1: the act domain is held at least as long as the landed one (a retry from it would reach the 429 server,
+        R2-1), but it never builds a streak of its own, and the wait returned is the landed domain's."""
+        ft = FakeTime()
+        p = mk(tmp_path, ft)
+        w1 = p.response("search.test", 429, "busy0.test")
+        w2 = p.response("search.test", 429, "busy1.test")
+        st = json.loads((tmp_path / "pacing.json").read_text())
+>       assert st["backoff"] == {"busy0.test": 1, "busy1.test": 1}
+E       AssertionError: assert {'search.test...usy1.test': 1} == {'busy0.test'...usy1.test': 1}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'search.test': 2}
+E         Use -v to get more diff
+
+tests/test_pace.py:276: AssertionError
+___________ test_landed_429_never_shortens_the_act_domains_own_hold ____________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-303/test_landed_429_never_shortens0')
+
+    def test_landed_429_never_shortens_the_act_domains_own_hold(tmp_path):
+        ft = FakeTime()
+        p = mk(tmp_path, ft)
+        for _ in range(3):
+            p.response("a.test", 429)  # a.test itself rate-limited three times: ~8 min
+        own = p.next_allowed("a.test")
+        p.response("a.test", 429, "b.test")
+>       assert p.next_allowed("a.test") == own
+E       AssertionError: assert 1800001009.712016 == 1800000520.3748717
+E        +  where 1800001009.712016 = next_allowed('a.test')
+E        +    where next_allowed = <abx.pace.Pacer object at 0x108059320>.next_allowed
+
+tests/test_pace.py:289: AssertionError
+__________ test_normal_landing_elsewhere_keeps_the_act_domains_streak __________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-303/test_normal_landing_elsewhere_0')
+
+    def test_normal_landing_elsewhere_keeps_the_act_domains_streak(tmp_path):
+        """A 200 from b.test says nothing about a.test's own rate limit."""
+        ft = FakeTime()
+        p = mk(tmp_path, ft)
+        ft.t += p.response("a.test", 429)
+        assert p.response("a.test", 200, "b.test") == 0
+>       assert 240 <= p.response("a.test", 429) <= 288
+E       AssertionError: assert 240 <= 138.19090567056725
+E        +  where 138.19090567056725 = response('a.test', 429)
+E        +    where response = <abx.pace.Pacer object at 0x108059780>.response
+
+tests/test_pace.py:299: AssertionError
+_____________________ test_unknown_status_keeps_the_streak _____________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-303/test_unknown_status_keeps_the_0')
+
+    def test_unknown_status_keeps_the_streak(tmp_path):
+        """R3-3 / R2-2: status 0 means no status was read (a timed-out read, a file: page); it must not end a 429 streak,
+        so the next real 429 still doubles."""
+        ft = FakeTime()
+        p = mk(tmp_path, ft)
+        ft.t += p.response("example.com", 429)
+        assert p.response("example.com", 0) == 0
+>       assert 240 <= p.response("example.com", 429) <= 288
+E       AssertionError: assert 240 <= 138.19090567056725
+E        +  where 138.19090567056725 = response('example.com', 429)
+E        +    where response = <abx.pace.Pacer object at 0x108059940>.response
+
+tests/test_pace.py:309: AssertionError
+____________ test_429_after_unreadable_url_holds_the_site_not_empty ____________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-303/test_429_after_unreadable_url_0')
+
+    def test_429_after_unreadable_url_holds_the_site_not_empty(tmp_path):
+        """RV1 (r1-review/empty-url-repro.txt): act() leaves url '' when location() stays unreadable for 5 s, but the
+        status read can still succeed; the hold must go to the page's domain, not '' (and, since R2-1, to the act's)."""
+        run = run_in(tmp_path, ["snapshot"], FakeCDP("http://busy.test/x", doc=(2.0, 429)))
+        run.url, run.domain = "", "ok.test"
+        asyncio.run(run.check_status(1.0))
+        st = json.loads((tmp_path / "pacing.json").read_text())
+>       assert st["backoff"] == {"busy.test": 1}  # #78: only the landed site counts a streak; the act's is held, below
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert {'ok.test': 1, 'busy.test': 1} == {'busy.test': 1}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'ok.test': 1}
+E         Use -v to get more diff
+
+tests/test_status.py:69: AssertionError
+______ test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one _______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-303/test_429_after_a_redirect_hold0')
+
+    def test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one(tmp_path):
+        """R2-1 (r2-review/redirect-hold-repro.txt): `open a.test` redirected to b.test, which answered 429. Retrying the
+        same url paces a.test, so it must be held too, or the redirect reaches the 429 server early (TELLS D12)."""
+        run = run_in(tmp_path, ["snapshot"], FakeCDP("http://b.test/x", doc=(2.0, 429)))
+        run.url, run.domain = "http://b.test/x", "a.test"
+        asyncio.run(run.check_status(1.0))
+        st = json.loads((tmp_path / "pacing.json").read_text())
+>       assert st["backoff"] == {"b.test": 1}  # #78: a.test did not answer 429, so it gets no streak of its own
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert {'a.test': 1, 'b.test': 1} == {'b.test': 1}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'a.test': 1}
+E         Use -v to get more diff
+
+tests/test_status.py:89: AssertionError
+_______ test_cross_site_clicks_onto_429s_do_not_escalate_the_source_site _______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-303/test_cross_site_clicks_onto_420')
+
+    def test_cross_site_clicks_onto_429s_do_not_escalate_the_source_site(tmp_path):
+        """#78 / R3-1 (evidence/issues/13-retry-after-backoff/r3-review/click-holds-origin-repro.txt): two clicks from
+        search.test land on busy0.test and busy1.test, both 429. search.test never answered 429: it gets no streak and is
+        held no longer than the site it led to, and the line prints the landed site's own (first-429) wait."""
+        for i in range(2):
+            run = run_in(tmp_path, ["snapshot"], FakeCDP(f"http://busy{i}.test/x", doc=(2.0 + i, 429)))
+            run.url, run.domain = f"http://busy{i}.test/x", "search.test"
+            asyncio.run(run.check_status(1.0))
+            st = json.loads((tmp_path / "pacing.json").read_text())
+            landed = st["next"][f"busy{i}.test"] - run.pacer.clock()
+>           assert "search.test" not in st["backoff"]
+E           AssertionError: assert 'search.test' not in {'search.test': 1, 'busy0.test': 1}
+
+tests/test_status.py:103: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pace.py::test_backoff_after_landing_elsewhere_counts_only_the_landed_domain
+FAILED tests/test_pace.py::test_landed_429_never_shortens_the_act_domains_own_hold
+FAILED tests/test_pace.py::test_normal_landing_elsewhere_keeps_the_act_domains_streak
+FAILED tests/test_pace.py::test_unknown_status_keeps_the_streak - AssertionEr...
+FAILED tests/test_status.py::test_429_after_unreadable_url_holds_the_site_not_empty
+FAILED tests/test_status.py::test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one
+FAILED tests/test_status.py::test_cross_site_clicks_onto_429s_do_not_escalate_the_source_site
+7 failed, 189 passed in 0.81s
+exit=1
