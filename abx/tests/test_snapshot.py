@@ -255,6 +255,68 @@ def test_cli_snapshot_find_filters_and_saves_snapshot_state(tmp_path):
     assert cli.parser().parse_args(["snapshot"]).find is None
 
 
+# ---- open dialogs first (issue #3) -----------------------------------------
+BEHIND = "rest of the page is behind"
+
+
+def modal_prop():
+    return [{"name": "modal", "value": {"type": "boolean", "value": True}}]
+
+
+def dialog_fixture(k=2000, role="dialog", modal=True, ignored=False):
+    """Long page, then a dialog last in the tree (as on Baylands: its close button was cut off by the cap)."""
+    nodes = big_fixture(k)
+    nodes[1]["childIds"].append("9000")
+    d = n(9000, role, "Sign up for offers", 9000, [9001, 9003], ignored=ignored, parent=2)
+    if modal:
+        d["properties"] = modal_prop()
+    nodes += [d,
+              n(9001, "heading", "Sign up for offers", 9001, [9002], ignored=ignored, parent=9000),
+              n(9002, "StaticText", "Sign up for offers", 9002, [], ignored=ignored, parent=9001),
+              n(9003, "button", "Close modal", 9003, [], ignored=ignored, parent=9000)]
+    return nodes
+
+
+def test_open_dialog_listed_right_after_header_and_survives_cap():
+    out = page.format_snapshot(dialog_fixture(), URL, "Big", max_chars=2000)
+    ls = lines(out)
+    assert ls[0] == f"{URL} · Big"
+    assert LINE.match(ls[1]).group(2, 3, 4) == ("dialog", "Sign up for offers", "9000"), out[:400]
+    assert len(find(out, "button", "Close modal")) == 1, out[:400]
+    assert find(out, "button", "Close modal")[0].group(1) == "  ", "dialog contents indented under the dialog"
+    i = next(i for i, ln in enumerate(ls) if BEHIND in ln)
+    assert i > ls.index(find(out, "button", "Close modal")[0].group(0)), "note comes after the dialog block"
+    assert "truncat" in ls[-1].lower() and len("\n".join(ls[:-1])) <= 2000
+
+
+def test_dialog_contents_not_listed_twice():
+    out = page.format_snapshot(dialog_fixture(k=5), URL, "Big")
+    assert len(find(out, "button", "Close modal")) == 1
+    assert len(find(out, "heading", "Sign up for offers")) == 1
+    assert len(find(out, "button", "Button number 10")) == 1
+    ls = lines(out)
+    assert ls.index(find(out, "button", "Button number 10")[0].group(0)) > next(
+        i for i, ln in enumerate(ls) if BEHIND in ln), "the rest of the page follows the note"
+
+
+def test_alertdialog_and_aria_modal_also_hoisted():
+    for role, modal in [("alertdialog", False), ("dialog", False), ("generic", True)]:
+        out = page.format_snapshot(dialog_fixture(role=role, modal=modal), URL, "Big", max_chars=2000)
+        assert len(find(out, "button", "Close modal")) == 1, (role, modal)
+        assert any(BEHIND in ln for ln in lines(out)), (role, modal)
+
+
+def test_hidden_dialog_not_hoisted():
+    out = page.format_snapshot(dialog_fixture(ignored=True), URL, "Big", max_chars=2000)
+    assert "Close modal" not in out
+    assert BEHIND not in out
+
+
+def test_no_dialog_no_note():
+    assert BEHIND not in page.format_snapshot(fixture(), URL, TITLE)
+    assert BEHIND not in page.format_snapshot(big_fixture(), URL, "Big")
+
+
 # ---- challenge detection ----------------------------------------------------
 def test_block_page_titles():
     for t in ["Just a moment...", "Attention Required! | Cloudflare", "Access denied", "Pardon Our Interruption"]:

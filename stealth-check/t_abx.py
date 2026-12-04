@@ -309,6 +309,7 @@ ALL_CHECKS = [
     "settle: carousel page (text rotating forever) settles fast on open and click",
     "settle: carousel open prints the `settle: cycling` line (#1)",
     "settle: same-length tenths ticker opens in < 4 s with no `settle:` line (#1, V3-1)",
+    "snapshot: open dialog listed first, survives --max 2000",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -801,6 +802,18 @@ def run_checks():
     t = abx("open", BASE + "/ticker.html?tag=tick")
     check(ALL_CHECKS[68], t.code == 0 and t.secs < 4 and "settle:" not in t.out,
           f"exit={t.code} {t.secs:.1f}s out={t.out.strip()[-200:]!r}", "Settle: main's rule kept; issue #1 V3-1")
+
+    # 10a4 open dialog listed first (issue #3): long page, aria-modal dialog last in the DOM, small cap ---------------------
+    o = abx("open", BASE + "/dialog.html?tag=dialog")
+    d = abx("snapshot", "--max", "2000")
+    dl = d.out.splitlines()
+    first = REF.match(dl[2]) if len(dl) > 2 else None
+    check(ALL_CHECKS[69],
+          o.code == 0 and d.code == 0 and first is not None and first.group(1) == "dialog"
+          and ref(d.out, "button", "Close modal") is not None and "rest of the page is behind" in d.out
+          and "truncated" in dl[-1] and "Closed dialog button" not in d.out,
+          f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} "
+          f"close={ref(d.out, 'button', 'Close modal')} last={dl[-1] if dl else None!r}", "issue #3")
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()
