@@ -1,0 +1,16 @@
+{
+  "stage": "issue-4-review-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "evidence/issues/4-prove-focus-restore/r1-review/docs.txt", "evidence/issues/4-prove-focus-restore/r1-review/pr-body.txt", "skills/browser/SKILL.md", "README.md", "REPORT.md", "DECISIONS.md", "abx/tests/test_focus.py"],
+  "checks": [
+    {"name": "RV1: SKILL.md:3,:9 and README.md:5 no longer say 'never steals focus' / 'never takes keyboard focus'; now 'gives focus back after each command' + one sentence on the late-tab gap", "result": "pass", "evidence": "docs.txt"},
+    {"name": "RV2: PR body regenerated from final REPORT.md/DECISIONS.md: lists test_focus.py and the SKILL/README change, unit 110 passed, late-popup gap accepted (round-2 fix reverted)", "result": "pass", "evidence": "pr-body.md"},
+    {"name": "unit suite 110 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "no test file changed in this wave", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no production code changed vs origin/main", "result": "pass", "evidence": "prod-diff.txt"},
+    {"name": "integration not re-run: docs-only wave, and only lane A runs integration", "result": "not-exercised", "evidence": "docs-only change (docs.txt); no code under abx/abx or stealth-check touched (prod-diff.txt)"}
+  ],
+  "findings": [],
+  "summary": "Docs-only fix wave. RV1: SKILL.md and README.md now say abx gives focus back after each command and that a tab a page opens after a command returned can leave the agent window in front until the user switches away. RV2: PR #26 body regenerated (pr-body.md) and applied with gh pr edit. Unit 110 passed."
+}
