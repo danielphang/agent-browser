@@ -1,0 +1,43 @@
+{
+  "stage": "issue-18-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 18",
+    "git diff origin/main...HEAD (skills/browser/SKILL.md, README.md, TELLS.md, DECISIONS.md)",
+    "skills/browser/SKILL.md (whole file)",
+    "README.md",
+    "evidence/issues/18-loop-jitter-guidance/INTENT.md",
+    "evidence/issues/18-loop-jitter-guidance/r1-coder/verdict.json",
+    "evidence/issues/18-loop-jitter-guidance/r1-coder/grep-rules.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-coder/test-diff.txt"
+  ],
+  "checks": [
+    {"name": "unit suite re-run by verifier (cd abx && uv run pytest -q): 109 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed vs origin/main (abx/tests, stealth-check/t_abx.py) and no code under abx/ or stealth-check/ changed (docs-only)", "result": "pass", "evidence": "diff-scope.txt"},
+    {"name": "BEFORE (origin/main SKILL.md): naive no-tools agent asked to watch a site every 30 min schedules 49 checks at :10/:40 all night and cites no rule (reproduces the D8 tell)", "result": "pass", "evidence": "naive-main.txt"},
+    {"name": "AFTER (branch SKILL.md): same prompt -> 11 checks, jittered odd minutes, backed-off gaps, none between 22:17 and 07:09, cites 'Recurring checks'", "result": "pass", "evidence": "naive-branch.txt"},
+    {"name": "AFTER, user explicitly asks for overnight checks: agent honours it (overnight pause waived) and still jitters every gap (no :00/:30, irregular intervals)", "result": "pass", "evidence": "naive-branch-overnight.txt"},
+    {"name": "no fixed-interval '/loop <N>m' example left in shipped docs; 'Recurring checks' referenced from README, TELLS D8, DECISIONS", "result": "pass", "evidence": "grep-docs.txt"},
+    {"name": "'/loop' with no interval is model-paced in Claude Code (grounds the README/SKILL advice)", "result": "pass", "evidence": "claude-code-skill-descriptions.txt"},
+    {"name": "integration test stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Forbidden by brief (another lane uses its ports); no abx code or browser behaviour changed (diff-scope.txt), so no throwaway-Chrome run is meaningful for this docs-only change."},
+    {"name": "real recurring run on a site with the agent Chrome", "result": "not-exercised", "evidence": "No real websites / no agent Chrome in this loop; a real schedule spans hours. Proof is the naive-agent schedule comparison instead."},
+    {"name": "abx warns/refuses when one agent's acts on a domain look periodic (issue's 'consider')", "result": "not-exercised", "evidence": "Not implemented by design (INTENT.md, DECISIONS.md #18 entry); proposed as a new issue in this verifier's output."}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "skills/browser/SKILL.md:158-159 (Back off when nothing changes)",
+      "claim": "The skill does not say whether an interval the user explicitly asked for suspends back-off. With the same 'Check every 30 minutes' request, one naive run backed off to ~2 h gaps (naive-branch.txt) and another kept 30 min because the user asked (naive-branch-overnight.txt). Inconsistent agent behaviour; a user who asked for 30 min may get 2 h gaps and miss a slot.",
+      "evidence": "naive-branch.txt line 3 vs naive-branch-overnight.txt line 5 ('I did not apply \"Back off\" ... because you explicitly asked for every 30 minutes')",
+      "reproduced": true,
+      "fix": "One clause, e.g. 'An interval the user names is the base interval; still back off unless they said not to' (or the opposite) so agents behave the same way."
+    }
+  ],
+  "summary": "Docs-only change verified. Unit suite 109 passed; no tests or code touched. End-to-end proof: a tool-less naive agent given only origin/main SKILL.md plans 49 fixed :10/:40 checks through the night (the D8 tell); given the branch SKILL.md it plans 11 jittered, backed-off checks with no overnight polling and cites the new 'Recurring checks' section; when the user asks for overnight checks it honours that and still jitters. One nit: back-off vs an explicit user interval is ambiguous. abx-side periodic detection deferred (new issue proposed); pre-existing README '/schedule' inaccuracy proposed as a new issue."
+}

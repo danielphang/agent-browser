@@ -1,0 +1,18 @@
+$ git diff --name-only origin/main...HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git diff --name-only origin/main...HEAD -- abx/ stealth-check/   (any code change?)
+exit=0
+$ git diff --stat origin/main...HEAD
+ DECISIONS.md                                       |  6 ++
+ README.md                                          |  6 +-
+ TELLS.md                                           |  2 +-
+ evidence/issues/18-loop-jitter-guidance/INTENT.md  | 14 +++++
+ .../18-loop-jitter-guidance/r1-coder/doc-diff.txt  | 72 ++++++++++++++++++++++
+ .../18-loop-jitter-guidance/r1-coder/gate.txt      |  1 +
+ .../r1-coder/grep-rules.txt                        | 23 +++++++
+ .../18-loop-jitter-guidance/r1-coder/test-diff.txt |  2 +
+ .../18-loop-jitter-guidance/r1-coder/unit.txt      | 10 +++
+ .../18-loop-jitter-guidance/r1-coder/verdict.json  | 26 ++++++++
+ skills/browser/SKILL.md                            | 14 +++++
+ 11 files changed, 173 insertions(+), 3 deletions(-)
+HEAD=d42320a57e1477a267320e51f34f632354dc419c origin/main=712430ec70f5e42f3ebe56fe2315c03dcb79b2f6
