@@ -77,22 +77,23 @@ class Pacer:
 
     def response(self, domain, status, landed_domain=None):
         """A new document came with HTTP `status` after an act paced on `domain` that landed on `landed_domain` (they
-        differ after a redirect). 429/503: hold both (never shortening a later slot) and return the longest wait;
-        anything else ends their backoff streaks and returns 0."""
-        domains = [d for d in dict.fromkeys((domain, landed_domain)) if d and not pace_skipped(d, self.env)]
-        if not domains:
+        differ after a redirect or a cross-site click). Only the landed domain answered, so only its 429/503 streak
+        counts: 429/503 holds it (never shortening a later slot) and returns its wait; `domain` is held at least as
+        long, so a retry from it cannot reach the 429 server early. Another status ends the landed domain's streak;
+        status 0 (none read) changes nothing."""
+        landed = landed_domain or domain
+        if not (status and landed) or pace_skipped(landed, self.env):
             return 0
-        wait = 0
         with self._state() as st:
             streak = st.setdefault("backoff", {})
-            for d in domains:
-                if status not in BACKOFF_STATUS:
-                    streak.pop(d, None)
-                    continue
-                streak[d] = n = streak.get(d, 0) + 1
-                w = min(BACKOFF_S * 2 ** (n - 1), BACKOFF_MAX_S) * self.rng.uniform(1.0, 1.2)
-                st["next"][d] = max(float(st["next"].get(d, 0.0)), self.clock() + w)
-                wait = max(wait, w)
+            if status not in BACKOFF_STATUS:
+                streak.pop(landed, None)
+                return 0
+            streak[landed] = n = streak.get(landed, 0) + 1
+            wait = min(BACKOFF_S * 2 ** (n - 1), BACKOFF_MAX_S) * self.rng.uniform(1.0, 1.2)
+            for d in {landed, domain}:
+                if d and not pace_skipped(d, self.env):
+                    st["next"][d] = max(float(st["next"].get(d, 0.0)), self.clock() + wait)
         return wait
 
     def multiplier(self):

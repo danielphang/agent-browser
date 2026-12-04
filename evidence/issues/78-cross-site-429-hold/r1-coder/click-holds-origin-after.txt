@@ -1,0 +1,6 @@
+$ cd abx && uv run python ../evidence/issues/13-retry-after-backoff/r3-review/click_holds_origin_repro.py   (the #13 reviewer R3-1 repro, on the fix)
+click 1 search.test -> busy0.test 429: lines=['backoff: HTTP 429 from busy0.test; the next act there waits 130s']
+  backoff streaks={'busy0.test': 1}  search.test held 130s
+click 2 search.test -> busy1.test 429: lines=['backoff: HTTP 429 from busy1.test; the next act there waits 137s']
+  backoff streaks={'busy0.test': 1, 'busy1.test': 1}  search.test held 137s
+exit=0

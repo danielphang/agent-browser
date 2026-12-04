@@ -124,8 +124,28 @@ Each entry: decision · why · evidence. Newest last.
   user): R3-1, the act's own domain (e.g. a search page) gets its own 429 streak when a click from it lands on a 429
   site, so it is held longer than the landed site (up to 30 min) and the printed wait can be the act domain's; R3-2,
   CONTRACT.md / DESIGN-abx.md still describe `Pacer.response` before the R2-1 fix. Both err toward waiting longer,
-  never toward an early retry (the stealth direction D12 cares about). Follow-up issue proposed to the orchestrator (not yet filed); evidence
+  never toward an early retry (the stealth direction D12 cares about). Filed as #78 and fixed there (section below); evidence
   `evidence/issues/13-retry-after-backoff/r3-review/` (click-holds-origin-repro.txt, doc-drift.txt).
+
+## A cross-site 429 counts only against the site that answered (2026-12-04, #78)
+- Resolves #13's deferred R3-1/R3-2. `Pacer.response(domain, status, landed_domain)` keeps a 429/503 streak only for
+  the landed domain; the act's domain (the `open` URL before a redirect, or the page a click was on) is held until at
+  least the landed domain's slot, never longer by itself. R2-1's purpose is kept (a retry of the same `open` paces the
+  act domain, so it must not reach the 429 server early); what is dropped is the act domain's own escalating streak,
+  which held a search page up to 30 min although it never rate-limited, and printed its wait for the landed site.
+- A normal status on the landed domain ends only the landed domain's streak (it says nothing about the act domain).
+- R3-3/R2-2: status 0 means no status was read (a timed-out read, a file: page); it no longer ends a streak, so the
+  next real 429 still doubles. Errs toward waiting.
+- Behaviour change in a corner: a redirect from a paced domain to localhost/127.0.0.1 that answers 429 no longer holds
+  the paced domain (the server that answered is exempt from pacing). Not reachable on a real site.
+- R2V2 (back onto a bfcache'd 429 counts again) stays as is: skipping `back_forward` loads would also skip a real
+  refetch, i.e. an early retry (`evidence/issues/13-retry-after-backoff/r3-coder/verdict.json`).
+- Test change, made in the tests commit ac68070 and flagged for the verifier's ruling: two #13 tests
+  (`test_429_after_unreadable_url_holds_the_site_not_empty`, `test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one`)
+  asserted the act domain's own streak, the R3-1 behaviour this issue removes. They now assert only the landed
+  domain's streak, plus that the act domain is held at least as long; R2-1's hold assertion is unchanged.
+  Evidence: `evidence/issues/78-cross-site-429-hold/r1-coder/` (red.txt, unit.txt, tests-diff.txt,
+  click-holds-origin-after.txt). Undo: revert the PR.
 
 ## Named profiles (2026-12-04, #19)
 - `$ABX_HOME/profiles.json` maps a name to `{"dir", "port"}`; `abx --profile NAME` (wins) or `ABX_PROFILE_NAME`.

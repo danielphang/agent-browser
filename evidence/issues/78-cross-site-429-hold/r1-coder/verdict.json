@@ -1,0 +1,53 @@
+{
+  "stage": "issue-78-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 78",
+    "evidence/issues/13-retry-after-backoff/REPORT.md",
+    "evidence/issues/13-retry-after-backoff/r3-review/verdict.json",
+    "evidence/issues/13-retry-after-backoff/r3-review/click-holds-origin-repro.txt",
+    "evidence/issues/13-retry-after-backoff/r3-review/doc-drift.txt",
+    "abx/abx/pace.py",
+    "abx/abx/cli.py",
+    "abx/tests/test_pace.py",
+    "abx/tests/test_status.py",
+    "abx/tests/CONTRACT.md",
+    "DESIGN-abx.md",
+    "DECISIONS.md",
+    "TELLS.md",
+    "skills/browser/SKILL.md"
+  ],
+  "checks": [
+    {"name": "Unit suite on the fix: 196 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "Issue proof: cross-site clicks onto 429s hold only the landed site's streak; source held no longer than the landed site; line prints the landed wait (test_cross_site_clicks_onto_429s_do_not_escalate_the_source_site, red before, green after)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "Issue proof: docs match the code (CONTRACT.md / DESIGN-abx.md vs def response)", "result": "pass", "evidence": "doc-match.txt"},
+    {"name": "Main-vs-branch on the #13 R3-1 repro: main holds search.test 274s with streak 2; branch holds it 137s (= busy1's first-429 wait) with no streak", "result": "pass", "evidence": "click-holds-origin-after.txt"},
+    {"name": "Tests untouched since the tests commit ac68070 (only CONTRACT.md doc row changed under abx/tests)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "Integration run (t_abx.py)", "result": "not-exercised", "evidence": "Not lane A (task rule: only lane A runs stealth-check/t_abx.py). Change is pacing bookkeeping only; localhost is exempt from pacing, so the local probe cannot exercise it. Screen also locked (screen-state.txt: com.apple.loginwindow)."}
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "should-fix",
+      "lens": "process",
+      "location": "abx/tests/test_status.py (tests commit ac68070, lines removed: tests-commit-diff.txt lines 63, 73)",
+      "claim": "The tests commit changes two existing #13 assertions (test_429_after_unreadable_url_holds_the_site_not_empty: {busy.test:1, ok.test:1} -> {busy.test:1} plus a hold check; test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one: {a.test:1, b.test:1} -> {b.test:1}, hold assertion unchanged). They asserted the act domain's own streak, the exact R3-1 behaviour #78 removes. Recorded in DECISIONS.md (#78 section); needs the verifier's ruling.",
+      "evidence": "tests-commit-diff.txt",
+      "reproduced": true,
+      "fix": "Verifier rules in DECISIONS.md whether the changed assertions are the issue's intended behaviour."
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/pace.py Pacer.response",
+      "claim": "Deviation: a redirect from a paced domain to localhost/127.0.0.1 answering 429 no longer holds the paced domain (previously it got a streak). The answering server is pacing-exempt; not reachable on a real site. Recorded in DECISIONS.md.",
+      "evidence": "abx/abx/pace.py: `if not (status and landed) or pace_skipped(landed, self.env): return 0`",
+      "reproduced": true
+    }
+  ],
+  "summary": "Pacer.response now keeps the 429/503 streak only for the landed domain and holds the act domain until at least the landed domain's slot (R2-1's no-early-retry purpose kept, R3-1 fixed: the #13 reviewer's repro now holds search.test 137s with no streak vs 274s/streak 2 on main, and prints the landed site's wait). A normal status resets only the landed domain's streak; status 0 changes nothing (R3-3/R2-2). CONTRACT.md, DESIGN-abx.md, the check_status docstring and DECISIONS.md updated (R3-2). R2V2 left as is (reason in DECISIONS.md). No CDP method added. Unit 196 passed. Two existing #13 test assertions changed in the tests commit (C1) need the verifier's ruling. Integration not run (not lane A; screen locked; localhost exempt from pacing anyway)."
+}

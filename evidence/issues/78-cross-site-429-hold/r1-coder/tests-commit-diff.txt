@@ -1,0 +1,98 @@
+$ git diff origin/main ac68070 -- abx/tests  (the tests commit itself: changed and added test lines)
+diff --git a/abx/tests/test_pace.py b/abx/tests/test_pace.py
+index cc7f672..d6749f3 100644
+--- a/abx/tests/test_pace.py
++++ b/abx/tests/test_pace.py
+@@ -262,3 +262,48 @@ def test_wait_is_announced_before_sleeping(tmp_path, capsys):
+     wait = p.response("example.com", 429)
+     p.before("example.com")
+     assert seen and f"paced: waiting {wait:.1f}s" in seen[0]
++
++
++# ---- #78: an act on one domain that lands on another 429 site -------------------------------------------------------
++def test_backoff_after_landing_elsewhere_counts_only_the_landed_domain(tmp_path):
++    """R3-1: the act domain is held at least as long as the landed one (a retry from it would reach the 429 server,
++    R2-1), but it never builds a streak of its own, and the wait returned is the landed domain's."""
++    ft = FakeTime()
++    p = mk(tmp_path, ft)
++    w1 = p.response("search.test", 429, "busy0.test")
++    w2 = p.response("search.test", 429, "busy1.test")
++    st = json.loads((tmp_path / "pacing.json").read_text())
++    assert st["backoff"] == {"busy0.test": 1, "busy1.test": 1}
++    assert 120 <= w1 <= 144 and 120 <= w2 <= 144, "each landed site is on its first 429"
++    assert p.next_allowed("busy1.test") == pytest.approx(ft.t + w2)
++    assert p.next_allowed("search.test") == pytest.approx(ft.t + max(w1, w2))
++
++
++def test_landed_429_never_shortens_the_act_domains_own_hold(tmp_path):
++    ft = FakeTime()
++    p = mk(tmp_path, ft)
++    for _ in range(3):
++        p.response("a.test", 429)  # a.test itself rate-limited three times: ~8 min
++    own = p.next_allowed("a.test")
++    p.response("a.test", 429, "b.test")
++    assert p.next_allowed("a.test") == own
++    assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"a.test": 3, "b.test": 1}
++
++
++def test_normal_landing_elsewhere_keeps_the_act_domains_streak(tmp_path):
++    """A 200 from b.test says nothing about a.test's own rate limit."""
++    ft = FakeTime()
++    p = mk(tmp_path, ft)
++    ft.t += p.response("a.test", 429)
++    assert p.response("a.test", 200, "b.test") == 0
++    assert 240 <= p.response("a.test", 429) <= 288
++
++
++def test_unknown_status_keeps_the_streak(tmp_path):
++    """R3-3 / R2-2: status 0 means no status was read (a timed-out read, a file: page); it must not end a 429 streak,
++    so the next real 429 still doubles."""
++    ft = FakeTime()
++    p = mk(tmp_path, ft)
++    ft.t += p.response("example.com", 429)
++    assert p.response("example.com", 0) == 0
++    assert 240 <= p.response("example.com", 429) <= 288
+diff --git a/abx/tests/test_status.py b/abx/tests/test_status.py
+index ccd87df..425f14c 100644
+--- a/abx/tests/test_status.py
++++ b/abx/tests/test_status.py
+@@ -66,7 +66,8 @@ def test_429_after_unreadable_url_holds_the_site_not_empty(tmp_path):
+     run.url, run.domain = "", "ok.test"
+     asyncio.run(run.check_status(1.0))
+     st = json.loads((tmp_path / "pacing.json").read_text())
+-    assert st["backoff"] == {"busy.test": 1, "ok.test": 1}
++    assert st["backoff"] == {"busy.test": 1}  # #78: only the landed site counts a streak; the act's is held, below
++    assert st["next"]["ok.test"] >= st["next"]["busy.test"]
+     assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)
+ 
+ 
+@@ -85,10 +86,27 @@ def test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one(tmp_path):
+     run.url, run.domain = "http://b.test/x", "a.test"
+     asyncio.run(run.check_status(1.0))
+     st = json.loads((tmp_path / "pacing.json").read_text())
+-    assert st["backoff"] == {"a.test": 1, "b.test": 1}
++    assert st["backoff"] == {"b.test": 1}  # #78: a.test did not answer 429, so it gets no streak of its own
+     assert min(st["next"]["a.test"], st["next"]["b.test"]) - run.pacer.clock() >= 119
+ 
+ 
++def test_cross_site_clicks_onto_429s_do_not_escalate_the_source_site(tmp_path):
++    """#78 / R3-1 (evidence/issues/13-retry-after-backoff/r3-review/click-holds-origin-repro.txt): two clicks from
++    search.test land on busy0.test and busy1.test, both 429. search.test never answered 429: it gets no streak and is
++    held no longer than the site it led to, and the line prints the landed site's own (first-429) wait."""
++    for i in range(2):
++        run = run_in(tmp_path, ["snapshot"], FakeCDP(f"http://busy{i}.test/x", doc=(2.0 + i, 429)))
++        run.url, run.domain = f"http://busy{i}.test/x", "search.test"
++        asyncio.run(run.check_status(1.0))
++        st = json.loads((tmp_path / "pacing.json").read_text())
++        landed = st["next"][f"busy{i}.test"] - run.pacer.clock()
++        assert "search.test" not in st["backoff"]
++        assert st["next"]["search.test"] - run.pacer.clock() <= max(landed, 144)
++        assert 120 <= landed <= 144, f"busy{i}.test is on its first 429"
++        assert run.lines == [f"backoff: HTTP 429 from busy{i}.test; the next act there waits {landed:.0f}s"]
++    assert st["backoff"] == {"busy0.test": 1, "busy1.test": 1}
++
++
+ def test_same_document_is_not_a_new_status(tmp_path):
+     run = run_in(tmp_path, ["snapshot"], FakeCDP("http://busy.test/x", doc=(1.0, 429)))
+     run.url = "http://busy.test/x"
+exit=0

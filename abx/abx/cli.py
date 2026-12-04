@@ -253,8 +253,8 @@ class Run:
             raise Fail("challenge", 3)
 
     async def check_status(self, doc_before):
-        """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
-        may sit between them; pace.Pacer.response),
+        """If the act loaded a new document, log its HTTP status; on 429/503 back off its domain and hold the act's too (a
+        redirect or a cross-site click may sit between them; pace.Pacer.response),
         print any other error status, or that the load failed with no response (Tab.location shows the URL tried)."""
         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
         if doc == doc_before:

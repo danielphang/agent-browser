@@ -1,0 +1,6 @@
+$ cd /Users/dphang/dev/agent-browser/abx (main be98596) && uv run python ../evidence/issues/13-retry-after-backoff/r3-review/click_holds_origin_repro.py
+click 1 search.test -> busy0.test 429: lines=['backoff: HTTP 429 from busy0.test; the next act there waits 127s']
+  backoff streaks={'search.test': 1, 'busy0.test': 1}  search.test held 127s
+click 2 search.test -> busy1.test 429: lines=['backoff: HTTP 429 from busy1.test; the next act there waits 274s']
+  backoff streaks={'search.test': 2, 'busy0.test': 1, 'busy1.test': 1}  search.test held 274s
+exit=0
