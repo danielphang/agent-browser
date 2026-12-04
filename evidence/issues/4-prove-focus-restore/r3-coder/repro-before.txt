@@ -1,0 +1,8 @@
+$ cd abx && uv run python ../evidence/issues/4-prove-focus-restore/r3-coder/repro_paths.py   # BEFORE fix (HEAD 2f79eb9)
+P1 state after cmd1: {"targetId": "A", "seen": ["A"], "front": [69992, "com.mitchellh.ghostty"]}
+P1 frontmost at cmd2 start: (4417, 'com.google.Chrome') | adopted: POPUP | activation calls: [['open', '-b', 'com.mitchellh.ghostty'], ['open', '-b', 'com.mitchellh.ghostty']]
+P1 REPRODUCED: abx activates the terminal while the user is in the agent window
+P2 state after wait: {"targetId": "A", "seen": ["A", "POPUP"], "front": [4417, "com.google.Chrome"]}
+P2 adopted: A | activation calls: []
+P2 REPRODUCED: no adoption, no restore; Chrome keeps the front
+exit=0

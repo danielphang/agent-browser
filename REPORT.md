@@ -41,12 +41,14 @@ Exit codes: 0 ok · 1 error · 2 bad usage · 3 hand-off to you (challenge, logi
 - Real site: full Baylands → EZLinks flow on a cold profile, no challenge.
 
 ## Not proven / known gaps (be skeptical here)
-1. **Focus:** proven in #4 with the screen unlocked: integration 44/44 including the 3 front-app checks, and a cold
-   launch restores the frontmost app (Chrome front ~0.5 s during launch). Two known gaps
-   (`evidence/issues/4-prove-focus-restore/r1-verifier/front-intervals.txt`, `.../r1-verifier/edge/edge.log`):
-   a `target=_blank` click keeps the agent Chrome in front for ~2.4 s, restored before `abx` returns; and a page that
-   opens a tab *after* the command returned (late `window.open`) puts Chrome in front until the next `abx` command,
-   which now gives the front back to the app that was frontmost when the previous command ended (#4 round 2).
+1. **Focus:** the 3 front-app checks passed in #4 round 1 with the screen unlocked (integration 44/44,
+   `evidence/issues/4-prove-focus-restore/r1-coder/integration.txt`), and a cold launch restores the frontmost app
+   (Chrome front ~0.5 s during launch, `.../r1-coder/cold-launch.txt`). Round 3 only deleted code; its integration
+   run had the screen locked, so the front-app checks were not exercised again (`.../r3-coder/integration.txt`).
+   Two known gaps (`.../r1-verifier/front-intervals.txt`, `.../r1-verifier/edge/edge.log`): a `target=_blank` click
+   keeps the agent Chrome in front for ~2.4 s, restored before `abx` returns; and a page that opens a tab *after* the
+   command returned (late `window.open`) leaves Chrome in front until the user switches away. abx does not take the
+   front back between commands, because the user may be in the agent window on purpose (`DECISIONS.md`).
 2. **Slow pages with carousels:** `settle` waits for the page text to stop changing; Baylands' rotating carousel never
    does, so `open` took 20 s and each click 10 s. Works, but slow — top follow-up.
 3. Pacing never had to wait during acceptance (the agent's thinking time between commands was 7–16 s); pacing waits are

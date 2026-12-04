@@ -1,0 +1,40 @@
+{
+  "stage": "06-code-fix-wave",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 4",
+    "abx/abx/cli.py",
+    "abx/tests/test_focus.py",
+    "DECISIONS.md",
+    "REPORT.md",
+    "evidence/issues/4-prove-focus-restore/r2-verifier/repro-paths.txt",
+    "evidence/issues/4-prove-focus-restore/r2-verifier/repro_paths.py",
+    "evidence/issues/4-prove-focus-restore/r2-verifier/screen-state.txt",
+    "evidence/issues/4-prove-focus-restore/r2-verifier/integration.txt"
+  ],
+  "checks": [
+    {"name": "R2V1/R2V2 reproduced on HEAD 2f79eb9 before the fix (P1 and P2 both REPRODUCED)", "result": "pass", "evidence": "repro-before.txt"},
+    {"name": "R2V1 fixed: after deleting the attach() restore, P1 not reproduced (activation calls: [])", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "R2V2: P2 still reproduces by design (no restore between commands); DECISIONS.md/REPORT.md no longer claim the front comes back", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "Rewritten unit test (late tab adopted, no app activated) fails on the round-2 code", "result": "pass", "evidence": "red-new-test-on-r2-code.txt"},
+    {"name": "Unit suite 110/110", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "Production code identical to round-1 commit b9d87c1 (the code that ran 44/44 unlocked)", "result": "pass", "evidence": "code-vs-r1.txt"},
+    {"name": "Integration, non-focus checks 41/41", "result": "pass", "evidence": "integration.txt"},
+    {"name": "Integration front-app checks (launch restore, no steal during commands, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked (frontmost=com.apple.loginwindow): screen-state.txt, integration.txt lines 11/54/56"}
+  ],
+  "findings": [
+    {
+      "id": "R3C1",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/tests/test_focus.py:57",
+      "claim": "The round-2 unit test test_late_popup_front_is_given_back_on_next_command asserted the behaviour removed in this round. It was replaced by test_late_popup_is_adopted_without_moving_focus, which keeps the adoption assertion and asserts no app is activated. It is not part of the tests-first baseline b5ded93 (that baseline did not touch it), and the change is recorded in DECISIONS.md. The orchestrator should confirm this ruling.",
+      "evidence": "pytest-before-test-update.txt; red-new-test-on-r2-code.txt; tests-diff.txt",
+      "reproduced": true
+    }
+  ],
+  "summary": "R2V1: fixed by deleting the round-2 restore (3 lines in cli.py): abx no longer records state.front or activates an app between commands. P1 no longer reproduces. R2V2: P2 is the old behaviour; the docs now say a late tab leaves Chrome in front until the user switches away. R2V3: production code is now byte-identical to round 1, which ran 44/44 with the screen unlocked; this round's integration run was locked (41 pass, 3 not-exercised). Missed adoption of a popup that opens during a non-act command is pre-existing and filed as a new issue."
+}

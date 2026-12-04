@@ -57,9 +57,13 @@ Each entry: decision · why · evidence. Newest last.
   you: start `~/.agent-chrome` at login.
 - Known gaps [TESTED #4, `evidence/issues/4-prove-focus-restore/r1-verifier/`]: a `target=_blank` click activates
   Chrome (Chrome itself does it) for ~2.4 s; abx restores the previous app before returning. A tab the page opens after
-  the command returned (late `window.open`) takes the front until the next abx command; that command adopts the tab and
-  re-activates the app recorded as frontmost when the previous command ended (agent state `front`). It may be stale if the
-  user switched apps in between; no daemon watches between commands (abx is one process per command).
+  the command returned (late `window.open`) leaves the agent Chrome in front until the user switches away; abx does not
+  take the front back. Round 2 tried to (re-activate the app recorded when the previous command ended) and round 3
+  removed it: abx cannot tell a stale record from a user who went to the agent window on purpose (e.g. exit-3 login
+  hand-off), and activating the recorded app there pulls the user out of the window they are typing in
+  (`evidence/issues/4-prove-focus-restore/r2-verifier/repro-paths.txt` P1). abx moves focus only inside the command
+  that caused the change. The round-2 unit test was rewritten to assert the opposite (late tab adopted, no app
+  activated); it fails on the round-2 code (`.../r3-coder/red-new-test-on-r2-code.txt`).
 
 ## Coverage against the bot-protection server design (2026-12-02)
 - Mapped every rule in the user's "Research Bot Protection Server: Design" doc to a tell (`TELLS.md`, coverage table).

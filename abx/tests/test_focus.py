@@ -55,9 +55,10 @@ def test_left_modifiers_carry_location_1():
             assert e.get("location", 0) == 0, e
 
 
-def test_late_popup_front_is_given_back_on_next_command(monkeypatch, tmp_path):
-    """#4 S4: a page opens a tab after `abx click` returned and Chrome takes the front. The next command adopts that
-    tab and gives the front back to the app that was frontmost when the previous command ended."""
+def test_late_popup_is_adopted_without_moving_focus(monkeypatch, tmp_path):
+    """#4 S4 (round 3): a page opens a tab after `abx click` returned. The next command adopts that tab but never
+    activates another app: abx cannot know whether the user went to the agent window on purpose (e.g. an exit-3
+    login hand-off), so re-activating a recorded app could pull the user out of the window they are typing in."""
     import asyncio
     import json
     from abx import cli
@@ -73,6 +74,9 @@ def test_late_popup_front_is_given_back_on_next_command(monkeypatch, tmp_path):
         async def attach(self, tid):
             return "S-" + tid
 
+        async def close(self):
+            pass
+
     class FakeTab:
         def __init__(self, cdp, tid, sid, mouse=None):
             self.target_id, self.mouse = tid, mouse
@@ -80,29 +84,24 @@ def test_late_popup_front_is_given_back_on_next_command(monkeypatch, tmp_path):
         async def location(self):
             return "http://x/b.html", "b"
 
-    restored = []
+    activated = []
     monkeypatch.setattr(cli, "Tab", FakeTab)
-    monkeypatch.setattr(chrome, "restore_front", lambda before, port: restored.append(before))
+    monkeypatch.setattr(chrome, "restore_front", lambda before, port: activated.append(before))
+    monkeypatch.setattr(chrome.subprocess, "run", lambda argv, **kw: activated.append(argv))
     monkeypatch.setattr(chrome, "frontmost", lambda: (69992, "com.mitchellh.ghostty"))
     page = lambda tid, opener=None: {"targetId": tid, "type": "page", "url": "http://x/", "openerId": opener}
 
-    # previous command: ends with the user's terminal frontmost -> recorded in the agent state
+    # previous command ends with the user's terminal frontmost
     first = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
     first.cdp, first.state = FakeCDP([page("A")]), {"targetId": "A"}
     first.state_path.parent.mkdir(parents=True)
     asyncio.run(first.close())
 
-    # next command: the page opened B in between -> adopt it and give the front back
+    # the user then switches to the agent Chrome and the page opens popup B; the next command adopts B, moves no focus
+    monkeypatch.setattr(chrome, "frontmost", lambda: (4417, "com.google.Chrome"))
     nxt = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
     nxt.state = json.loads(nxt.state_path.read_text())
     nxt.cdp = FakeCDP([page("A"), page("B", opener="A")])
     asyncio.run(nxt.attach())
     assert nxt.tab.target_id == "B"
-    assert restored == [(69992, "com.mitchellh.ghostty")]
-
-    # no late tab -> no restore (the user may have switched to the agent window on purpose)
-    restored.clear()
-    again = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
-    again.state, again.cdp = {"targetId": "B", "seen": ["A", "B"], "front": [1, "x"]}, FakeCDP([page("A"), page("B")])
-    asyncio.run(again.attach())
-    assert restored == []
+    assert activated == []
