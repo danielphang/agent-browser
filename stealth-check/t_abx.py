@@ -27,6 +27,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+from abx import pace
+
 ROOT = Path(__file__).resolve().parents[1]
 SC = ROOT / "stealth-check"
 ABX = ROOT / "abx"
@@ -134,13 +136,13 @@ def restore_front_if_chrome():
         time.sleep(1.0)
 
 
-def abx(*a, timeout=120):
+def abx(*a, timeout=120, env=None):
     argv = ["uv", "run", "--project", str(ABX), "abx", *a]
     if CMDS:
         restore_front_if_chrome()
     t0 = time.time()
     try:
-        p = subprocess.run(argv, env=ENV, capture_output=True, text=True, timeout=timeout, cwd=ROOT)
+        p = subprocess.run(argv, env=env or ENV, capture_output=True, text=True, timeout=timeout, cwd=ROOT)
         code, out, err = p.returncode, p.stdout, p.stderr
     except subprocess.TimeoutExpired as e:
         code, out, err = -9, (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or ""), \
@@ -280,6 +282,8 @@ ALL_CHECKS = [
     "probe: no input while hidden/unfocused (B5)", "probe: no scroll without wheel (C7/C11)",
     "probe: every mousedown preceded by >=10 moves, buttons==1", "probe: never a mousemove at (0,0) (C10)",
     "focus: no focus steal during commands (lsappinfo)",
+    "pacing: back-to-back acts on one site wait (waited_s > 0)",
+    "pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)",
 ]
 
 
@@ -506,6 +510,26 @@ def run_checks():
     check(ALL_CHECKS[32], m.stdout.strip() == "2.0" and len(pngs) >= 1,
           f"multiplier={m.stdout.strip() or m.stderr.strip()[-200:]} run-dir pngs={len(pngs)}",
           "Challenge: bump multiplier, screenshot to the run dir")
+
+    # 11b pacing on a non-localhost site (issue #17) ---------------------------------------------------------------------
+    # Chrome resolves *.localhost to loopback, but abx skips pacing only for exactly localhost/127.0.0.1, so this site is
+    # paced for real. ABX_PACE is unset here. After the challenge the multiplier is 2 (gaps ~10 s after open, ~5 s after
+    # an act), so back-to-back commands wait despite uv start-up between them.
+    paced = {k: v for k, v in ENV.items() if k != "ABX_PACE"}
+    pc = [abx("open", f"http://pace.localhost:{WEB_PORT}/index.html?tag=pace", env=paced),
+          abx("press", "Tab", env=paced), abx("press", "Tab", env=paced)]
+    prow = sorted((json.loads(ln) for f in (HOME / "runs").glob("*/actions.jsonl") for ln in f.read_text().splitlines()
+                   if '"pace.localhost"' in ln), key=lambda r_: r_["ts"])
+    check(ALL_CHECKS[43], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
+          and all(r_["waited_s"] > 0 for r_ in prow[1:]) and all("paced: waited" in c.err for c in pc[1:]),
+          f"exits={[c.code for c in pc]} rows={[(r_['command'], r_['waited_s']) for r_ in prow]}", "D1; ACCEPTANCE 11")
+    starts = [r_["ts"] + r_["waited_s"] for r_ in prow]
+    log_gaps = [round(b - a, 3) for a, b in zip(starts, starts[1:])]
+    downs = [wait_for(lambda c=c: [k["wall"] for k in keys_in(c) if k["ty"] == "d" and k["key"] == "Tab"]) for c in pc[1:]]
+    page_gap = (downs[1][0] - downs[0][0]) / 1000 if all(downs) else None
+    check(ALL_CHECKS[44], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
+          and page_gap is not None and page_gap >= pace.FLOOR_S,
+          f"floor={pace.FLOOR_S} log start gaps={log_gaps} page keydown gap={page_gap}", "D1; ACCEPTANCE 11")
 
     # 12 action log ----------------------------------------------------------------------------------------------------------
     files = list((HOME / "runs").glob("*/actions.jsonl"))

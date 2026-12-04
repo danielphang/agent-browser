@@ -177,3 +177,24 @@ def test_abx_pace_0_never_sleeps(tmp_path):
     p = mk(tmp_path, ft, env={"ABX_PACE": "0"})
     assert p.before("example.com") == 0
     assert ft.slept == []
+
+
+# ---- floor (issue #17: ACCEPTANCE check 11 grades "no two acts on a site closer than the floor") ----------------
+class TinyRng:
+    def lognormvariate(self, mu, sigma):
+        return 0.01
+
+
+@pytest.mark.parametrize("kind", ["open", "act"])
+def test_sample_gap_never_below_floor(kind):
+    assert pace.FLOOR_S == 1.0
+    assert pace.sample_gap(kind, 1.0, TinyRng()) == pace.FLOOR_S
+    assert pace.sample_gap(kind, 2.0, TinyRng()) == 2 * pace.FLOOR_S, "the challenge multiplier scales the floor"
+
+
+def test_back_to_back_acts_wait_at_least_floor(tmp_path):
+    ft = FakeTime()
+    p = pace.Pacer(tmp_path / "pacing.json", clock=ft.clock, sleep=ft.sleep, rng=TinyRng(), env={})
+    p.after("act", "example.com")
+    assert p.before("example.com") == pytest.approx(pace.FLOOR_S)
+    assert p.before("example.com") == pytest.approx(pace.FLOOR_S), "a reserved slot is also at least the floor"
