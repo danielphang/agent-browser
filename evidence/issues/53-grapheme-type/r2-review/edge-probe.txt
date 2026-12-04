@@ -1,0 +1,43 @@
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200d' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200d' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200d' is not a single printable character
+== stray ZWJ after a 3-unit keystroke (grinning+VS16+ZWJ+b) \U0001f600\ufe0f\u200db
+  keystrokes: ['\\U0001f600\\ufe0f', '\\u200d', 'b']
+  ValueError: '\u200d' is not a single printable character
+  cli: SystemExit 2
+== trailing ZWJ after 3-unit keystroke (grinning+VS16+ZWJ) \U0001f600\ufe0f\u200d
+  keystrokes: ['\\U0001f600\\ufe0f', '\\u200d']
+  ValueError: '\u200d' is not a single printable character
+  cli: SystemExit 2
+== trailing ZWJ after letter (ab+ZWJ) for contrast ab\u200d
+  keystrokes: ['a', 'b\\u200d']
+  keys: [['a', 'KeyA', 0], ['b', 'KeyB', 0]]
+  cli: accepted
+== e + 2 marks + ZWJ + x e\u0301\u0302\u200dx
+  keystrokes: ['e\\u0301\\u0302', '\\u200d', 'x']
+  ValueError: '\u200d' is not a single printable character
+  cli: SystemExit 2
+== capital E + U+0301 E\u0301
+  keystrokes: ['E\\u0301']
+  keys: [['E', 'KeyE', 8]]
+  cli: accepted
+== keycap 1 1\ufe0f\u20e3
+  keystrokes: ['1\\ufe0f\\u20e3']
+  keys: [['1', 'Digit1', 0]]
+  cli: accepted
+== woman+skin+ZWJ+laptop \U0001f469\U0001f3fd\u200d\U0001f4bb
+  keystrokes: ['\\U0001f469', '\\U0001f3fd\\u200d', '\\U0001f4bb']
+  keys: [['\\U0001f469', '', 0], ['\\U0001f3fd', '', 0], ['\\U0001f4bb', '', 0]]
+  cli: accepted
+== three regional indicators \U0001f1ef\U0001f1f5\U0001f1fa
+  keystrokes: ['\\U0001f1ef', '\\U0001f1f5', '\\U0001f1fa']
+  keys: [['\\U0001f1ef', '', 0], ['\\U0001f1f5', '', 0], ['\\U0001f1fa', '', 0]]
+  cli: accepted
+== leading combining mark \u0301a
+  keystrokes: ['\\u0301', 'a']
+  keys: [['\\u0301', '', 0], ['a', 'KeyA', 0]]
+  cli: accepted
+[exit 0]
