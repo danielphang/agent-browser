@@ -126,6 +126,9 @@ The integration test drives a throwaway Chrome against a local page that records
 (`stealth-check/www/probe.js`). Its focus checks need an unlocked screen; on a locked screen they report
 `NOT EXERCISED` rather than passing.
 
+CI (`.github/workflows/test.yml`) runs only the unit tests, on every PR and push to main (macOS runner).
+The integration test needs a real Chrome and a display, so run it locally before merging browser changes.
+
 Changes go through the project's build workflow — `/devel-workflow` in Claude Code
 (`dev-skills/devel-workflow/SKILL.md`): intent restated, tests first, coder and an independent verifier, code
 review, and an evidence report for every change. Work is sourced from GitHub issues; each issue becomes one PR.
