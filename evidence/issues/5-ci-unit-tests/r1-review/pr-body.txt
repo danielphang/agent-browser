@@ -1,0 +1,15 @@
+Closes #5
+
+## Intent
+Every PR (and push to main) gets a mechanical GitHub check running `cd abx && uv run pytest -q` on a macOS runner
+(uv via astral-sh/setup-uv). Integration stays local (needs Chrome + display); README now says so.
+
+## What changed
+- `.github/workflows/test.yml` — `test / unit` job; actions pinned to commit SHAs (checkout v7.0.1, setup-uv v10.3.3); `permissions: contents: read`.
+- `README.md` — Development section notes CI runs unit tests only.
+
+## Evidence
+`evidence/issues/5-ci-unit-tests/` — INTENT.md, r1-coder/ (local unit run, CI run URL + log, verdict.json).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+exit=0

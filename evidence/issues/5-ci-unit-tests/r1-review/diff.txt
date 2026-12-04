@@ -1,0 +1,35 @@
+$ gh pr diff 25 (non-evidence files, with workflow line numbers)
+     1	# Unit tests on every PR and on main. The integration test (stealth-check/t_abx.py) needs a real
+     2	# Chrome and an unlocked display, so it stays local; see README "Development".
+     3	name: test
+     4	on:
+     5	  pull_request:
+     6	  push:
+     7	    branches: [main]
+     8	permissions:
+     9	  contents: read
+    10	jobs:
+    11	  unit:
+    12	    runs-on: macos-latest
+    13	    steps:
+    14	      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    15	      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+    16	      - name: unit tests
+    17	        working-directory: abx
+    18	        run: uv run pytest -q
+
+diff --git a/README.md b/README.md
+index 96d383f..4d4b2aa 100644
+--- a/README.md
++++ b/README.md
+@@ -126,6 +126,9 @@ The integration test drives a throwaway Chrome against a local page that records
+ (`stealth-check/www/probe.js`). Its focus checks need an unlocked screen; on a locked screen they report
+ `NOT EXERCISED` rather than passing.
+ 
++CI (`.github/workflows/test.yml`) runs only the unit tests, on every PR and push to main (macOS runner).
++The integration test needs a real Chrome and a display, so run it locally before merging browser changes.
++
+ Changes go through the project's build workflow — `/devel-workflow` in Claude Code
+ (`dev-skills/devel-workflow/SKILL.md`): intent restated, tests first, coder and an independent verifier, code
+ review, and an evidence report for every change. Work is sourced from GitHub issues; each issue becomes one PR.
+exit=0

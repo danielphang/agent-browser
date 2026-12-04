@@ -1,0 +1,32 @@
+{
+  "stage": "issue-5-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 5",
+    "gh pr diff 25 (.github/workflows/test.yml, README.md, evidence/)",
+    "gh pr view 25 (body)",
+    "abx/pyproject.toml",
+    "evidence/issues/5-ci-unit-tests/INTENT.md",
+    "evidence/issues/5-ci-unit-tests/r1-coder/*",
+    "evidence/issues/5-ci-unit-tests/r1-verifier/*"
+  ],
+  "checks": [
+    {"name": "local unit suite re-run by reviewer: 109 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof holds at current PR head c961f71: workflow `test / unit` ran on pull_request and concluded success (run 47292293216); gh pr checks 25 = pass", "result": "pass", "evidence": "ci-head.txt"},
+    {"name": "raw CI log opened: job ran `uv run pytest -q` in abx/ and reports 109 passed (same count as local)", "result": "pass", "evidence": "../r1-verifier/ci-log-head.txt"},
+    {"name": "abx/uv.lock is in sync with pyproject (uv lock --check exit 0) and `uv run --locked pytest -q` passes, so tightening CI to --locked is safe", "result": "pass", "evidence": "lock-check.txt"},
+    {"name": "diff scope: only .github/workflows/test.yml (18 lines) + 3 README lines + evidence; no abx code, tests, CDP methods, SKILL.md/TELLS.md/DECISIONS.md changes needed", "result": "pass", "evidence": "diff.txt"},
+    {"name": "README documents that integration stays local (issue requirement)", "result": "pass", "evidence": "diff.txt"},
+    {"name": "actionlint static check of the workflow", "result": "not-exercised", "evidence": "actionlint.txt: actionlint not installed; the green GitHub runs (ci-head.txt) show GitHub accepted and executed the workflow."}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "nit", "lens": "correctness", "location": ".github/workflows/test.yml:18", "claim": "`uv run pytest -q` will silently re-resolve if abx/uv.lock drifts from pyproject.toml, so CI never flags a stale lockfile (same as verifier V1). The lock is currently in sync and --locked passes locally.", "evidence": "lock-check.txt", "reproduced": true, "fix": "run: uv run --locked pytest -q (keep README/issue command as is, or update both)."},
+    {"id": "R2", "severity": "nit", "lens": "security", "location": ".github/workflows/test.yml:14", "claim": "actions/checkout defaults to persist-credentials: true (shown in CI log), leaving the GITHUB_TOKEN in .git/config for the test step. Token is contents:read only, so impact is minimal.", "evidence": "../r1-verifier/ci-log-head.txt line 41: `persist-credentials: true`", "reproduced": true, "fix": "with: { persist-credentials: false } on the checkout step."},
+    {"id": "R3", "severity": "nit", "lens": "docs", "location": "PR #25 body", "claim": "Issue proof says 'link to the run'; the PR body points at the evidence folder but does not contain the run URL itself.", "evidence": "pr-body.txt", "reproduced": true, "fix": "Add https://github.com/danielphang/agent-browser/actions/runs/47292293216 to the PR body / REPORT.md."}
+  ],
+  "summary": "Small, correct, minimal change: an 18-line SHA-pinned macOS workflow running the abx unit suite on PRs and pushes to main, plus 3 README lines saying integration stays local. Issue proof verified at the current head (run 47292293216 green, 109 passed, matches local). No code, tests, CDP or stealth docs touched. Only nits: --locked, persist-credentials:false, put the run URL in the PR body."
+}
