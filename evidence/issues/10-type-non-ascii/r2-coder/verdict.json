@@ -1,0 +1,19 @@
+{
+  "stage": "issue-10-coder",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/10-type-non-ascii/r1-verifier/repro-fullwidth-space.txt", "evidence/issues/10-type-non-ascii/r1-verifier/e2e-summary.txt",
+    "evidence/issues/10-type-non-ascii/r1-verifier/run.sh", "evidence/issues/10-type-non-ascii/r1-verifier/keys.html",
+    "abx/abx/human.py", "abx/tests/test_human.py", "TELLS.md", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "V1 reproduced: new test test_unicode_spaces_claim_no_key (U+3000, U+00A0, U+202F) fails against human.py before the fix (3 failed, exit 1)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after fix (131 passed, incl. CDP allowlist tests)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "r2 only adds a test; no existing test edited, skipped or deleted", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "e2e throwaway Chrome (port 9344, throwaway profile, local keys.html): abx type '山田　太郎' and '10\\u00a0000\\u202f€' exit 0 and land exactly; space chars sent as trusted keydown(code '', keyCode 0)+keyup, insertText, 0 composition, 0 untrusted", "result": "pass", "evidence": "e2e-summary.txt"},
+    {"name": "e2e: tab in text still exit 2 usage error", "result": "pass", "evidence": "e2e-transcript.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the brief allows only lane A to run integration (port 9335), and this coder is not lane A. No integration-visible behaviour changed beyond accepting Zs space chars, exercised above in e2e-summary.txt."}
+  ],
+  "findings": [],
+  "summary": "V1 fixed: key_for_char also accepts Unicode category Zs (U+3000, NBSP, U+202F), typed with no claimed physical key, one-line condition change plus a unit test; SKILL.md names full-width/no-break spaces. V2 fixed in docs: TELLS C15 now records the lone-high-surrogate keypress for non-BMP chars and separate keystrokes for combining marks/variation selectors. No new CDP method. Integration not run (lane A only)."
+}

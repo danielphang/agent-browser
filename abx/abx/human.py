@@ -58,9 +58,10 @@ def hold_ms(rng):
 
 
 def key_for_char(ch):
-    """US-layout key for printable ASCII. Other printable chars (#10): an accented Latin letter is its base letter's key
-    (as a layout with that letter on the key reports it); anything else claims no physical key (code "", keyCode 0)."""
-    if len(ch) != 1 or not ch.isprintable():
+    """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
+    letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
+    ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
+    if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
         raise ValueError(f"{ch!r} is not a single printable character")
     if not ch.isascii():
         base = unicodedata.normalize("NFD", ch)[0]

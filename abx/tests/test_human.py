@@ -216,6 +216,14 @@ def test_char_without_base_key_claims_no_key(ch):
     assert all(e["key"] == ch and e["key"] != "Process" and e["windowsVirtualKeyCode"] != 229 for e in ev)
 
 
+@pytest.mark.parametrize("ch", ["\u3000", "\u00a0", "\u202f"])
+def test_unicode_spaces_claim_no_key(ch):
+    # Space separators other than " " are not isprintable(), but a full-width IME space (山田　太郎) or NBSP is text.
+    k = human.key_for_char(ch)
+    assert (k["key"], k["code"], k["windowsVirtualKeyCode"], k["text"], k["shift"]) == (ch, "", 0, ch, False)
+    assert [e["type"] for e in human.char_key_events(ch)] == ["keyDown", "keyUp"]
+
+
 def test_cli_accepts_non_ascii_text():
     from abx import cli
     a = cli.parser().parse_args(["type", "e3", "José Ñoño 東京"])
