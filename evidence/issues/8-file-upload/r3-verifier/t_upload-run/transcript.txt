@@ -1,0 +1,206 @@
+$ abx open http://127.0.0.1:8783/upload.html?tag=up1
+[exit 0] [4.36s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up1 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up1 · Upload probe
+- heading "Upload probe" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e6]
+- StaticText "Resume" [e8]
+- button "Resume" [e9]
+- button "Choose files" [e14]
+- button "Upload photo" [e17]
+- button "Photo overlay" [e19]
+- button "Does nothing" [e24]
+- StaticText "Folder" [e27]
+- button "Folder" [e28]
+- button "Attachment confirm" [e33]
+--- stderr
+
+$ abx upload e9 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/resume.txt
+[exit 0] [5.01s]
+--- stdout
+ok
+uploaded: resume.txt
+url=http://127.0.0.1:8783/upload.html?tag=up1 title=Upload probe
+--- stderr
+
+$ abx screenshot /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/after-upload.png
+[exit 0] [0.21s]
+--- stdout
+ok
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/after-upload.png
+--- stderr
+
+$ abx open http://127.0.0.1:8783/upload.html?tag=up2
+[exit 0] [1.51s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up2 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up2 · Upload probe
+- heading "Upload probe" [e47]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e49]
+- StaticText "Resume" [e51]
+- button "Resume" [e52]
+- button "Choose files" [e57]
+- button "Upload photo" [e60]
+- button "Photo overlay" [e62]
+- button "Does nothing" [e67]
+- StaticText "Folder" [e70]
+- button "Folder" [e71]
+- button "Attachment confirm" [e76]
+--- stderr
+
+$ abx upload e57 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/resume.txt /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/notes two.txt
+[exit 0] [4.78s]
+--- stdout
+ok
+uploaded: resume.txt, notes two.txt
+url=http://127.0.0.1:8783/upload.html?tag=up2 title=Upload probe
+--- stderr
+
+$ abx open http://127.0.0.1:8783/upload.html?tag=up3
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up3 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up3 · Upload probe
+- heading "Upload probe" [e90]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e92]
+- StaticText "Resume" [e94]
+- button "Resume" [e95]
+- button "Choose files" [e100]
+- button "Upload photo" [e103]
+- button "Photo overlay" [e105]
+- button "Does nothing" [e110]
+- StaticText "Folder" [e113]
+- button "Folder" [e114]
+- button "Attachment confirm" [e119]
+--- stderr
+
+$ abx upload e95 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/resume.txt /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/notes two.txt
+[exit 1] [0.86s]
+--- stdout
+error: this input takes one file, got 2
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/home/runs/2026-12-04/081759-upload.png
+--- stderr
+
+$ abx upload e110 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/resume.txt
+[exit 1] [3.95s]
+--- stdout
+error: no file chooser opened; upload needs the file input, or the button/label that opens it
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/home/runs/2026-12-04/081803-upload.png
+--- stderr
+
+$ abx upload e119 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/resume.txt
+[exit 1] [0.99s]
+--- stdout
+error: not clickable (off-screen)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/home/runs/2026-12-04/081804-upload.png
+--- stderr
+
+$ abx upload e114 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/resume.txt
+[exit 1] [0.71s]
+--- stdout
+error: this input takes a folder; upload sends files only
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/home/runs/2026-12-04/081805-upload.png
+--- stderr
+
+$ abx upload e95 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/missing.pdf
+[exit 2] [0.07s]
+--- stdout
+--- stderr
+usage: abx upload [-h] ref file [file ...]
+abx upload: error: argument file: no such file: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/missing.pdf
+
+$ abx click e110
+[exit 0] [2.14s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up3 title=Upload probe
+--- stderr
+
+$ abx open http://127.0.0.1:8783/upload.html?tag=up4
+[exit 0] [1.46s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up4 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up4 · Upload probe
+- heading "Upload probe" [e135]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e137]
+- StaticText "Resume" [e139]
+- button "Resume" [e140]
+- button "Choose files" [e145]
+- button "Upload photo" [e148]
+- button "Photo overlay" [e150]
+- button "Does nothing" [e155]
+- StaticText "Folder" [e158]
+- button "Folder" [e159]
+- button "Attachment confirm" [e164]
+--- stderr
+
+$ abx upload e148 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/resume.txt
+[exit 0] [3.32s]
+--- stdout
+ok
+uploaded: resume.txt
+url=http://127.0.0.1:8783/upload.html?tag=up4 title=Upload probe
+--- stderr
+
+$ abx open http://127.0.0.1:8783/upload.html?tag=up5
+[exit 0] [1.46s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up5 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up5 · Upload probe
+- heading "Upload probe" [e179]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e181]
+- StaticText "Resume" [e183]
+- button "Resume" [e184]
+- button "Choose files" [e189]
+- button "Upload photo" [e192]
+- button "Photo overlay" [e194]
+- button "Does nothing" [e199]
+- StaticText "Folder" [e202]
+- button "Folder" [e203]
+- button "Attachment confirm" [e208]
+--- stderr
+
+$ abx upload e194 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/resume.txt
+[exit 0] [4.11s]
+--- stdout
+ok
+uploaded: resume.txt
+url=http://127.0.0.1:8783/upload.html?tag=up5 title=Upload probe
+--- stderr
+
