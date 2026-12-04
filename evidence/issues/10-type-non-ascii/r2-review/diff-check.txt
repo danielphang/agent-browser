@@ -1,0 +1,21 @@
+$ git diff --stat origin/main...HEAD -- . :!evidence
+ DECISIONS.md               | 14 ++++++++++++
+ README.md                  |  2 +-
+ TELLS.md                   |  1 +
+ abx/abx/human.py           | 13 +++++++++--
+ abx/tests/CONTRACT.md      |  2 +-
+ abx/tests/test_human.py    | 56 ++++++++++++++++++++++++++++++++++++++++++++--
+ skills/browser/SKILL.md    |  6 ++++-
+ stealth-check/t_abx.py     | 17 ++++++++++++++
+ stealth-check/www/probe.js |  7 +++++-
+ 9 files changed, 110 insertions(+), 8 deletions(-)
+
+$ git diff --name-only 7fba054..HEAD -- . :!evidence   (since r1 review)
+skills/browser/SKILL.md
+
+$ git diff 593251e..HEAD --stat -- abx/tests stealth-check/t_abx.py   (tests changed since tests commit?)
+ abx/tests/test_human.py | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+$ grep -n "send(\"" abx/abx/*.py diff for new CDP methods
+no new send( calls

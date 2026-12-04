@@ -1,0 +1,28 @@
+$ git diff --name-only 593251e HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty = unchanged since tests commit)
+$ git show --stat 593251e
+commit 593251e13fb845af8fce84355fa7b85a316c0de4
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 4 04:17:04 2026 -0800
+
+    tests for #10: type non-ASCII (accents, emoji, CJK)
+    
+    Unit tests for key_for_char/char_key_events on non-ASCII chars, the CLI accepting
+    'José Ñoño 東京', and an integration check on the local probe (probe.js now logs
+    beforeinput/input/composition events). The old test that é/€/😀 must raise encoded
+    the contract this issue changes; it now covers unprintable chars only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+ abx/tests/CONTRACT.md                              |   2 +-
+ abx/tests/test_human.py                            |  48 ++-
+ evidence/issues/10-type-non-ascii/INTENT.md        |  28 ++
+ evidence/issues/10-type-non-ascii/r1-coder/red.txt | 439 +++++++++++++++++++++
+ .../issues/10-type-non-ascii/r1-coder/spike-exp.py |  31 ++
+ .../10-type-non-ascii/r1-coder/spike-page.html     |   6 +
+ .../10-type-non-ascii/r1-coder/spike-variants.json |   8 +
+ .../10-type-non-ascii/r1-coder/spike-variants.txt  |  53 +++
+ stealth-check/t_abx.py                             |  17 +
+ stealth-check/www/probe.js                         |   7 +-
+ 10 files changed, 635 insertions(+), 4 deletions(-)

@@ -1,0 +1,12 @@
+$ abx type e4 José Ñoño 東京
+ok
+url=http://127.0.0.1:8781/index.html?tag=i10 title=probe
+[exit 0]
+$ abx type e4 😀 €ß Ü --clear
+ok
+url=http://127.0.0.1:8781/index.html?tag=i10 title=probe
+[exit 0]
+$ abx type e4 tab	here
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\t' is not a single printable character
+[exit 2]

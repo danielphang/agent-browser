@@ -1,0 +1,28 @@
+$ uv run --project abx python claims.py
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\t' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\n' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200d' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200d' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200e' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200f' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\xad' is not a single printable character
+OK  accept 'José Ñoño 東京' -> accept
+OK  accept '👍' -> accept
+OK  accept '❤️' -> accept
+OK  accept '山田\u3000太郎' -> accept
+OK  accept '10\xa0000' -> accept
+OK  refuse 'a\tb' -> refuse(exit 2)
+OK  refuse 'a\nb' -> refuse(exit 2)
+OK  refuse '👨\u200d👩\u200d👧' -> refuse(exit 2)
+OK  refuse '🏳️\u200d🌈' -> refuse(exit 2)
+OK  refuse '\u200eשלום' -> refuse(exit 2)
+OK  refuse '\u200fשלום' -> refuse(exit 2)
+OK  refuse 'co\xadop' -> refuse(exit 2)
+exit=0

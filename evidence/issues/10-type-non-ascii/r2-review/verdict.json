@@ -1,0 +1,36 @@
+{
+  "stage": "issue-10-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 10", "git diff origin/main...HEAD (PR #51)",
+    "abx/abx/human.py:58-95", "abx/abx/cli.py:62", "abx/abx/page.py:270-283", "abx/tests/CONTRACT.md:14",
+    "stealth-check/t_abx.py:265-284,396-410", "skills/browser/SKILL.md:113-119", "TELLS.md:52-53", "DECISIONS.md:98-110",
+    "evidence/issues/10-type-non-ascii/r1-review/verdict.json", "evidence/issues/10-type-non-ascii/rf1-verifier/verdict.json",
+    "evidence/issues/10-type-non-ascii/rf1-verifier/claims.txt", "evidence/issues/10-type-non-ascii/r2-verifier/integration.txt",
+    "evidence/issues/10-type-non-ascii/r2-verifier/verdict.json"],
+  "checks": [
+    {"name": "unit suite re-run by reviewer: 131 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "only skills/browser/SKILL.md changed outside evidence since r1 review; no new CDP send() in abx/abx; tests since 593251e only added (+8)", "result": "pass", "evidence": "diff-check.txt"},
+    {"name": "R1 (r1 should-fix) fixed: SKILL.md names refused ZWJ emoji / U+200E/U+200F / U+00AD; every accept/refuse example reproduces against the CLI", "result": "pass", "evidence": "../rf1-verifier/claims.txt"},
+    {"name": "issue proof: integration line 19 PASS, value 'José Ñoño 東京', per-char keys (é KeyE/69, Ñ KeyN/78, 東 ''/0), trusted beforeinput/input insertText only, no composition; the 3 FAIL lines are screen-locked focus checks marked NOT EXERCISED, unrelated to #10", "result": "pass", "evidence": "../r2-verifier/integration.txt"},
+    {"name": "edge chars: titlecase digraphs (ǅ), compat forms (ﬁ, fullwidth Ａ), dotless ı get code ''/0, İ gets KeyI+Shift: no wrong physical key claimed", "result": "pass", "evidence": "edge.txt"},
+    {"name": "integration re-run by reviewer", "result": "not-exercised", "evidence": "Reviewer role does not run integration (lane A only); no code changed since r2-verifier integration run"}
+  ],
+  "findings": [
+    {"id": "R2", "severity": "nit", "lens": "docs", "location": "abx/tests/CONTRACT.md:14",
+     "claim": "Still open from r1: the key_for_char row says only 'Other printable char' is accepted and 'Not one printable code point -> ValueError', but human.py:64 also accepts Zs space separators (U+3000, NBSP, U+202F) which are not str.isprintable(). Contract and code disagree on a documented interface.",
+     "evidence": "abx/abx/human.py:64 `or unicodedata.category(ch) == \"Zs\"`; abx/tests/test_human.py test_unicode_spaces_claim_no_key",
+     "reproduced": true,
+     "fix": "Add 'and space separators (Zs: U+3000, NBSP)' to the 'anything else' clause of the row."},
+    {"id": "R4", "severity": "nit", "lens": "docs", "location": "DECISIONS.md:99",
+     "claim": "'abx type accepts any printable character' omits the Zs spaces accepted in r2 (7cf5a51); same drift as R2.",
+     "evidence": "DECISIONS.md:99 vs abx/abx/human.py:64",
+     "reproduced": true,
+     "fix": "'...any printable character or Unicode space (U+3000, NBSP)...'"},
+    {"id": "R3", "severity": "nit", "lens": "readability", "location": "TELLS.md:52",
+     "claim": "Still open from r1: C15 sits between C14 and C8 and its Residual cell is a long paragraph. Cosmetic.",
+     "reproduced": true}
+  ],
+  "summary": "Round 2: the r1 should-fix (R1, SKILL.md overstating what can be typed) is fixed and its claims reproduce against the CLI. The production change is still human.py only (+13/-2), no new CDP method, Input.insertText unused, tests only added. Unit suite 131 passed; integration proof (line 19) shows 'José Ñoño 東京' lands as trusted insertText with no composition. Edge characters never claim a wrong physical key. Remaining: three doc nits (CONTRACT.md and DECISIONS.md omit the accepted Zs spaces; TELLS row order). No blocking or should-fix."
+}

@@ -1,0 +1,33 @@
+$ uv run --project abx python evidence/issues/10-type-non-ascii/rf1-verifier/claims.py
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\t' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\n' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\x07' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200d' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200d' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200e' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200f' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\xad' is not a single printable character
+OK  accept -> accept 'Jos\xe9 \xd1o\xf1o \u6771\u4eac'
+OK  accept -> accept '\U0001f600'
+OK  accept -> accept '\u2764\ufe0f'
+OK  accept -> accept '\U0001f44d\U0001f3fd'
+OK  accept -> accept 'a\u3000b'
+OK  accept -> accept 'a\xa0b'
+OK  refuse -> refuse(exit 2) 'a\tb'
+OK  refuse -> refuse(exit 2) 'a\nb'
+OK  refuse -> refuse(exit 2) 'a\x07b'
+OK  refuse -> refuse(exit 2) '\U0001f468\u200d\U0001f469\u200d\U0001f467'
+OK  refuse -> refuse(exit 2) '\U0001f3f3\ufe0f\u200d\U0001f308'
+OK  refuse -> refuse(exit 2) '\u200e\u05e9\u05dc\u05d5\u05dd'
+OK  refuse -> refuse(exit 2) '\u200f\u0645\u0631\u062d\u0628\u0627'
+OK  refuse -> refuse(exit 2) 'co\xadop'
+mismatches: 0
+[exit 0]

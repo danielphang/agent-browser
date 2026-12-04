@@ -106,7 +106,7 @@ kept per agent name in `~/.abx/agents/`).
 
 ### Not supported yet
 
-Native `<select>` dropdowns, file upload, hover menus, iframes, non-ASCII typing, password-manager secrets. The agent
+Native `<select>` dropdowns, file upload, hover menus, iframes, password-manager secrets. The agent
 says so instead of working around it. Open work is tracked in
 [GitHub issues](https://github.com/danielphang/agent-browser/issues).
 

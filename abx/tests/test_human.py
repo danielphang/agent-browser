@@ -177,12 +177,64 @@ def test_us_table_covers_all_printable_ascii():
         assert k["shift"] is shift, ch
 
 
-@pytest.mark.parametrize("ch", ["é", "€", "\t", "😀"])
-def test_chars_outside_table_raise(ch):
+@pytest.mark.parametrize("ch", ["\t", "\n", "\x00", "\u200d", "ab", ""])
+def test_unprintable_chars_raise(ch):
     with pytest.raises(ValueError):
         human.key_for_char(ch)
     with pytest.raises(ValueError):
         human.char_key_events(ch)
+
+
+# Issue #10: non-ASCII. An accented Latin letter is the key of its base letter (a layout with that letter on the key);
+# anything else claims no physical key (code "", keyCode 0). One keyDown with text, then keyUp; no IME "Process" key.
+@pytest.mark.parametrize("ch, code, kc", [("é", "KeyE", 69), ("ñ", "KeyN", 78), ("ü", "KeyU", 85), ("ç", "KeyC", 67)])
+def test_accented_lowercase_on_base_key(ch, code, kc):
+    k = human.key_for_char(ch)
+    assert (k["key"], k["code"], k["windowsVirtualKeyCode"], k["text"], k["shift"]) == (ch, code, kc, ch, False)
+    ev = human.char_key_events(ch)
+    assert [e["type"] for e in ev] == ["keyDown", "keyUp"]
+    assert all((e["key"], e["code"], e["windowsVirtualKeyCode"], e["modifiers"]) == (ch, code, kc, 0) for e in ev)
+    assert ev[0]["text"] == ch and "text" not in ev[1]
+
+
+@pytest.mark.parametrize("ch, code, kc", [("Ñ", "KeyN", 78), ("É", "KeyE", 69)])
+def test_accented_capital_wrapped_in_shift(ch, code, kc):
+    assert human.key_for_char(ch)["shift"] is True
+    ev = human.char_key_events(ch)
+    assert [e["code"] for e in ev] == ["ShiftLeft", code, code, "ShiftLeft"]
+    assert ev[1]["text"] == ch and ev[1]["key"] == ch and ev[1]["windowsVirtualKeyCode"] == kc
+    assert ev[1]["modifiers"] == 8
+
+
+@pytest.mark.parametrize("ch", ["東", "京", "😀", "€", "ß", "Ø"])
+def test_char_without_base_key_claims_no_key(ch):
+    k = human.key_for_char(ch)
+    assert (k["key"], k["code"], k["windowsVirtualKeyCode"], k["text"], k["shift"]) == (ch, "", 0, ch, False)
+    ev = human.char_key_events(ch)
+    assert [e["type"] for e in ev] == ["keyDown", "keyUp"]
+    assert ev[0]["text"] == ch and "text" not in ev[1]
+    assert all(e["key"] == ch and e["key"] != "Process" and e["windowsVirtualKeyCode"] != 229 for e in ev)
+
+
+@pytest.mark.parametrize("ch", ["\u3000", "\u00a0", "\u202f"])
+def test_unicode_spaces_claim_no_key(ch):
+    # Space separators other than " " are not isprintable(), but a full-width IME space (山田　太郎) or NBSP is text.
+    k = human.key_for_char(ch)
+    assert (k["key"], k["code"], k["windowsVirtualKeyCode"], k["text"], k["shift"]) == (ch, "", 0, ch, False)
+    assert [e["type"] for e in human.char_key_events(ch)] == ["keyDown", "keyUp"]
+
+
+def test_cli_accepts_non_ascii_text():
+    from abx import cli
+    a = cli.parser().parse_args(["type", "e3", "José Ñoño 東京"])
+    assert a.text == "José Ñoño 東京"
+
+
+def test_cli_still_refuses_unprintable_text(capsys):
+    from abx import cli
+    with pytest.raises(SystemExit) as e:
+        cli.parser().parse_args(["type", "e3", "a\tb"])
+    assert e.value.code == 2 and "cannot type" in capsys.readouterr().err
 
 
 def test_char_events_unshifted():

@@ -1,0 +1,24 @@
+$ abx open http://127.0.0.1:8795/keys.html
+ok
+url=http://127.0.0.1:8795/keys.html title=keys
+[exit 0]
+ok
+http://127.0.0.1:8795/keys.html · keys
+- StaticText "Input box" [e5]
+- textbox "Input box" [e2]
+- StaticText "Area box" [e7]
+- textbox "Area box" [e3]
+- textbox "Editable div" [e9]
+$ abx type e2 山田　太郎
+ok
+url=http://127.0.0.1:8795/keys.html title=keys
+[exit 0]
+$ abx type e3 10 000 €
+ok
+url=http://127.0.0.1:8795/keys.html title=keys
+[exit 0]
+== still refused
+$ abx type e2 $'a\tb'
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\t' is not a single printable character
+[exit 2]

@@ -16,7 +16,7 @@ function legacyProbe(){ let hit=false; const e=new Error(); Object.definePropert
 ['mousedown','mouseup','click','keydown','mousemove'].forEach(t=>addEventListener(t,ev=>{ if(!ev.isTrusted) sticky.untrusted=true; if(t!=='mousemove'){sticky.inputs++; if(document.visibilityState!=='visible') sticky.inputHidden++; if(!document.hasFocus()) sticky.inputUnfocused++;} if(t!=='mousemove'||events.length<200) events.push(t[0]+(ev.isTrusted?'':'!')) },true));
 
 // ---- abx additions -----------------------------------------------------------------------------------------------
-const X = {mmEv:0, mmRaw:0, sinceUpEv:0, sinceUpRaw:0, firstMove:null, zeroMoves:0, clicks:[], keys:[], wheels:0,
+const X = {mmEv:0, mmRaw:0, sinceUpEv:0, sinceUpRaw:0, firstMove:null, zeroMoves:0, clicks:[], keys:[], inputEv:[], wheels:0,
   scrolls:0, scrollNoWheel:0, noWheelLog:[], focusLog:[], hp:{link:0, input:0, inputKeys:0}, covered:0, progFocus:0,
   progFocusLog:[], lastWheel:-1e9, lastDown:{t:-1e9, el:null}};
 const now = () => performance.now();
@@ -50,6 +50,11 @@ addEventListener('click', ev => {
   if (X.keys.length < 800) X.keys.push({ty: t === 'keydown' ? 'd' : 'u', key: ev.key, code: ev.code, kc: ev.keyCode,
     sh: ev.shiftKey, meta: ev.metaKey, rep: ev.repeat, t: Math.round(ev.timeStamp * 10) / 10, wall: Date.now(), el: desc(ev.target)});
   if (t === 'keydown' && ev.target.id === 'hp-input') X.hp.inputKeys++;
+  kick(); }, true));
+// text-input events (issue #10): inputType, data, trust; composition events would mean an IME path
+['beforeinput', 'input', 'compositionstart', 'compositionend'].forEach(t => addEventListener(t, ev => {
+  if (X.inputEv.length < 800) X.inputEv.push({ty: t, it: ev.inputType || null, data: ev.data, tr: ev.isTrusted,
+    wall: Date.now(), el: desc(ev.target)});
   kick(); }, true));
 addEventListener('wheel', ev => { X.wheels++; X.lastWheel = now(); kick(); }, {capture: true, passive: true});
 document.addEventListener('scroll', ev => {

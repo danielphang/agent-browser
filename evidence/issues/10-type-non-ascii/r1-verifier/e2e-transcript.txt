@@ -1,0 +1,65 @@
+$ abx open http://127.0.0.1:8793/index.html\?tag=v10
+ok
+url=http://127.0.0.1:8793/index.html?tag=v10 title=probe
+[exit 0]
+- textbox "type here" [e3]
+- textbox "Name field" [e4]
+- textbox "Email confirm" [e5]
+[exit 0]
+$ abx type e4 $'JosÃ© Ã\221oÃ±o æ\235±äº¬'
+ok
+url=http://127.0.0.1:8793/index.html?tag=v10 title=probe
+[exit 0]
+$ abx open http://127.0.0.1:8794/keys.html
+ok
+url=http://127.0.0.1:8794/keys.html title=keys
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8794/keys.html Â· keys
+- StaticText "Input box" [e54]
+- textbox "Input box" [e51]
+- StaticText "Area box" [e56]
+- textbox "Area box" [e52]
+- textbox "Editable div" [e58]
+[exit 0]
+refs: inp=e51 ta=e52 ce=e58
+$ abx type e51 $'JosÃ© Ã\221oÃ±o æ\235±äº¬'
+ok
+url=http://127.0.0.1:8794/keys.html title=keys
+[exit 0]
+$ abx type e51 $'ð\237\230\200â\202¬Ã\237Ã\230ð \200\200' --clear
+ok
+url=http://127.0.0.1:8794/keys.html title=keys
+[exit 0]
+$ abx type e51 $'eÌ\201' --clear
+ok
+url=http://127.0.0.1:8794/keys.html title=keys
+[exit 0]
+$ abx type e51 $'â\235¤ï¸\217' --clear
+ok
+url=http://127.0.0.1:8794/keys.html title=keys
+[exit 0]
+$ abx type e52 $'Ã\234nÃ¯cÃ¶dÃ© æ\235±äº¬ ð\237\230\200'
+ok
+url=http://127.0.0.1:8794/keys.html title=keys
+[exit 0]
+$ abx type e58 $'JosÃ© æ\235±äº¬'
+ok
+url=http://127.0.0.1:8794/keys.html title=keys
+[exit 0]
+== refusals (exit 2, nothing typed)
+$ abx type e51 $'a\nb'
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\n' is not a single printable character
+[exit 2]
+$ abx type e51 $'ð\237\221¨â\200\215ð\237\221©'
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200d' is not a single printable character
+[exit 2]
+$ abx type e51 $'a\tb'
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\t' is not a single printable character
+[exit 2]
+== action log (typed text must be redacted)
+typed text not found under ABX_HOME
