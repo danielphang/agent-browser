@@ -1,0 +1,14 @@
+$ git diff --name-status origin/main...HEAD -- abx/tests abx/tests/test_allowlist.py DECISIONS.md TELLS.md
+A	abx/tests/test_platform.py
+exit=0
+$ git diff origin/main...HEAD -- abx/abx | grep -E "send\(|\"[A-Z][a-zA-Z]+\.[a-z][a-zA-Z]+\"" (new CDP calls)
+exit=1 (1 = none)
+$ grep -n "^import fcntl" abx/abx/*.py
+abx/abx/cli.py:5:import fcntl
+abx/abx/pace.py:2:import fcntl
+$ grep -n "error:" abx/abx/cli.py (stdout line-1 convention)
+1:"""abx: drive the agent's own visible Chrome window like a person. Line 1 of stdout is `ok` or `error: <reason>`.
+102:            return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
+104:        except Exception as e:  # anything unexpected still gets an `error:` line, exit 1 and a log row
+107:        return [f"error: {msg}"] + self.lines, code
+305:        print(f"error: abx supports macOS only (this is {sys.platform}); see issue #24")
