@@ -1,0 +1,56 @@
+{
+  "stage": "issue-18-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 18",
+    "gh pr diff 27 (git diff origin/main...HEAD at 831091d)",
+    "skills/browser/SKILL.md:149-162",
+    "README.md:69-89",
+    "evidence/issues/18-loop-jitter-guidance/INTENT.md",
+    "evidence/issues/18-loop-jitter-guidance/r1-coder/verdict.json",
+    "evidence/issues/18-loop-jitter-guidance/r1-coder/grep-rules.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/verdict.json",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/naive-prompt-main.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/naive-main.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/naive-branch.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/naive-branch-overnight.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/grep-docs.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/diff-scope.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/claude-code-skill-descriptions.txt"
+  ],
+  "checks": [
+    {"name": "PR is docs-only: no file under abx/ or stealth-check/ changed, so no new CDP method and no test changed", "result": "pass", "evidence": "pr-diff.txt"},
+    {"name": "unit suite re-run by reviewer at 831091d: 109 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue asks covered in SKILL.md: jitter start by minutes (154-156), back off when nothing changes (158-159), pause overnight unless asked (160); plus floor and stop rule", "result": "pass", "evidence": "pr-diff.txt"},
+    {"name": "docs updated with behaviour: README schedule example no longer fixed /loop 30m; TELLS D8 status; DECISIONS entry records the deferred abx-side detection", "result": "pass", "evidence": "pr-diff.txt"},
+    {"name": "evidence proves the change: opened raw naive-agent outputs; main SKILL.md -> 49 checks at :10/:40 all night, rule 'none'; branch -> 11 jittered, backed-off checks, none 22:17-07:09, cites 'Recurring checks'", "result": "pass", "evidence": "../r1-verifier/naive-main.txt"},
+    {"name": "'/loop' with no interval is model-paced (grounds README:72-74 and SKILL.md:155)", "result": "pass", "evidence": "../r1-verifier/claude-code-skill-descriptions.txt"},
+    {"name": "integration test stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Forbidden by brief (another lane uses its ports); no abx code changed (pr-diff.txt)."}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "skills/browser/SKILL.md:158-159",
+      "claim": "Back-off vs an interval the user explicitly named is ambiguous, and the shipped guidance produces opposite behaviour for the same 'Check every 30 minutes' request: one naive run backed off to ~2 h gaps during the day (a user who asked for 30 min can miss the slot they asked about), another kept 30 min and skipped back-off because the user asked. The skill's job is to make agent behaviour predictable on exactly this scenario.",
+      "evidence": "../r1-verifier/naive-branch.txt line 3 (gaps 09:07 -> 10:44 -> 12:37 -> 14:46) vs ../r1-verifier/naive-branch-overnight.txt line 5 ('I did not apply \"Back off\" ... because you explicitly asked for every 30 minutes'); same as verifier V1",
+      "reproduced": true,
+      "fix": "Add one clause to the back-off bullet deciding it, e.g. 'An interval the user names is the base interval; back off from it only if they did not ask for a fixed rate, and tell them the gaps you will use.' (or the opposite rule) — one sentence, no new section."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "skills/browser/SKILL.md:157",
+      "claim": "'No more often than every 15–30 minutes' gives a range where a floor is meant; with the '30 min ± 10' example on line 155 an agent can read it as 20-min gaps being too frequent or as fine.",
+      "reproduced": false,
+      "fix": "State one floor, e.g. 'never less than 15 minutes between runs on a site (30 is a good base)'."
+    }
+  ],
+  "summary": "Docs-only PR for TELLS D8; small, readable, net +23 lines of prose in four docs, no code, tests or CDP methods touched. It covers the issue's three asks (jitter, back-off, overnight pause), drops the fixed '/loop 30m' README example, and records the deferred abx-side periodic detection in DECISIONS.md. The verifier's before/after naive-agent runs (raw files opened) prove the guidance changes the planned schedule from 49 fixed :10/:40 all-night checks to jittered, backed-off, daytime-only checks. One should-fix: back-off vs an explicit user interval is undecided and demonstrably yields inconsistent agent behaviour (R1); one nit on the 15-30 min floor wording."
+}
