@@ -32,6 +32,7 @@ number,headRefName,isDraft,title`. Build the order from `/devel-workflow` Burn-d
 
 0. **ready** — open PRs whose gates already pass (merge only; not counted against the cap)
 1. **carry** — open PRs from the last loop, cheapest first, on their existing branch (≤2 more rounds)
+   - **verify** — open PRs whose coder finished but no verifier ran: verifier → reviewer → gatekeeper, no coder
 2. **high** — issues whose last attempt failed on design (`POSTMORTEM.md`, or rounds failing on different cases):
    reviewed negative-case design note before any code, else labelled `blocked`
 3. **new** — bugs, then cheap unproven checks, then small enhancements, then large ones
