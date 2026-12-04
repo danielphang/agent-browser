@@ -1,0 +1,27 @@
+{
+  "stage": "issue-24-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "abx/abx/chrome.py",
+    "abx/abx/cli.py",
+    "README.md",
+    "skills/browser/SKILL.md",
+    "DESIGN-abx.md",
+    "abx/tests/test_focus.py"
+  ],
+  "checks": [
+    {"name": "tests-first red run: test_main_refuses_non_macos[linux,win32] fail because main() calls chrome.ensure on a non-macOS platform", "result": "pass", "evidence": "red.txt"},
+    {"name": "full unit suite green after the change (111 passed, includes allowlist test)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no pre-existing test changed since the tests commit; only new file vs origin/main is abx/tests/test_platform.py", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "simulated Linux run of the real CLI entry (sys.platform='linux'): line 1 'error: abx supports macOS only', exit 1, ABX_HOME left empty (no lock/state/log, Chrome never reached)", "result": "pass", "evidence": "cli-linux-sim.txt"},
+    {"name": "doc diff: macOS-only stated in README.md requirements, skills/browser/SKILL.md setup, DESIGN-abx.md header", "result": "pass", "evidence": "doc-diff.txt"},
+    {"name": "behaviour on a real Linux or Windows host", "result": "not-exercised", "evidence": "No Linux/Windows host available; on Windows `import fcntl` in cli.py fails before main() (fcntl is Unix-only), so the guard covers Linux/other POSIX only; README says so."},
+    {"name": "integration test stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Brief forbids running it in this lane; no macOS browser behaviour changed (guard is a sys.platform check that is false on darwin, exercised by the 111 unit tests running on darwin)."}
+  ],
+  "findings": [],
+  "summary": "Issue defers the real port and asks to document macOS-only. Documented it in README, the shipped skill and DESIGN-abx.md, and added a 3-line guard at the top of cli.main so other OSes get `error: abx supports macOS only ...` with exit 1 before any state, lock or Chrome is touched, instead of a FileNotFoundError traceback from lsappinfo mid-command. New test test_platform.py (red then green); 111 unit tests pass."
+}

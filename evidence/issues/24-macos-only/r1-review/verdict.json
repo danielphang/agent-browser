@@ -1,0 +1,51 @@
+{
+  "stage": "issue-24-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 24",
+    "gh pr view 31 / gh pr diff 31",
+    "abx/abx/cli.py",
+    "abx/pyproject.toml",
+    "abx/tests/test_platform.py",
+    "README.md",
+    "skills/browser/SKILL.md",
+    "DESIGN-abx.md",
+    "evidence/issues/24-macos-only/r1-coder/{verdict.json,red.txt,unit.txt,cli-linux-sim.txt}",
+    "evidence/issues/24-macos-only/r1-verifier/{verdict.json,non-macos-sim.txt,windows-fcntl-sim.txt,test-diff.txt,unit.txt,ci.txt}"
+  ],
+  "checks": [
+    {"name": "whole PR diff read (code + docs); production change is a 3-line guard in cli.main after parse_args, before Run/state/lock/Chrome; pyproject entry point abx = abx.cli:main so the guard covers the console script", "result": "pass", "evidence": "pr-diff.txt"},
+    {"name": "full unit suite re-run by reviewer: 111 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no new CDP method in the diff (DECISIONS.md/TELLS.md correctly untouched); only test change is the new abx/tests/test_platform.py", "result": "pass", "evidence": "static-checks.txt"},
+    {"name": "error message follows the line-1-of-stdout `error: <reason>` + exit 1 convention used elsewhere in cli.py and documented in SKILL.md", "result": "pass", "evidence": "static-checks.txt"},
+    {"name": "evidence proves the change: red run fails with 'Chrome touched on an unsupported OS' (coder red.txt), simulated linux/freebsd/cygwin print the error, exit 1 and write nothing to ABX_HOME (verifier non-macos-sim.txt), README fcntl claim reproduced (verifier windows-fcntl-sim.txt) -- raw files opened and match their verdict claims", "result": "pass", "evidence": "../r1-verifier/non-macos-sim.txt"},
+    {"name": "behaviour on a real Linux/Windows host", "result": "not-exercised", "evidence": "No such host; simulated via sys.platform by coder and verifier only."}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/tests/test_platform.py:7",
+      "claim": "The win32 parametrization exercises a path that cannot occur on real Windows: `import fcntl` at cli.py:5 (and pace.py:2) raises ModuleNotFoundError before main() runs, as README.md now says and the verifier reproduced. The case passes but documents a promise the code does not keep on Windows.",
+      "evidence": "static-checks.txt (grep '^import fcntl'); ../r1-verifier/windows-fcntl-sim.txt",
+      "reproduced": true,
+      "fix": "Optional: drop \"win32\" from the parametrize list (or replace with e.g. \"freebsd14\"); do not add import-time machinery for an unsupported OS."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:14",
+      "claim": "Same as verifier V1: on Windows the agent sees an fcntl traceback, not `error: abx supports macOS only`. The preceding 'abx runs on macOS only' sentence already covers it, so impact is small.",
+      "evidence": "../r1-verifier/windows-fcntl-sim.txt",
+      "reproduced": true,
+      "fix": "Optional: '... prints `error: abx supports macOS only` (or a traceback about `fcntl` on Windows), stop ...'"
+    }
+  ],
+  "summary": "PR #31 does what issue #24 asks: documents macOS-only in README, the shipped skill and DESIGN-abx.md, and adds a minimal guard in cli.main that prints `error: abx supports macOS only ...` and exits 1 before any state, lock or Chrome. Test asserts the promise (exit code, line 1, Chrome never touched) and was red before the fix. No CDP change, no test weakened, 111 tests green. Two optional nits about the Windows path (unreachable win32 test case, skill wording)."
+}

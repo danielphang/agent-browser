@@ -1,0 +1,58 @@
+$ git diff -- README.md skills/browser/SKILL.md DESIGN-abx.md abx/abx/cli.py
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index d713d7d..5d3e864 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -4,6 +4,8 @@ Scope of this build: the `abx` CLI + the `browser` skill, enough to run a real f
+ (acceptance: "open baylandsgolflinks.com, find the book-a-tee-time link, report tomorrow's tee times").
+ Later steps (1Password, batch, upload, full stealth probe suite) are out of scope unless the acceptance task needs them.
+ Tags: [TESTED] ran here · [SOURCE] read in code · [UNTESTED].
++Platform: macOS only (`open -na`, `lsappinfo`, `lsof`, JXA in `chrome.py`); `cli.main` refuses other OSes with exit 1
++before touching Chrome. Linux/Windows would need per-OS launch and focus restore (e.g. xdotool/wmctrl) — issue #24.
+ 
+ ## Key decision: raw CDP, no patchright
+ Spike 2026-12-03 (`scratchpad/spike_ax.py`, against the stealth-check page) [TESTED]:
+diff --git a/README.md b/README.md
+index 5ae4bc1..7d442c2 100644
+--- a/README.md
++++ b/README.md
+@@ -18,7 +18,10 @@ Why it avoids automation "tells", and how each one is tested: `TELLS.md`. Design
+ 
+ ## Quick start
+ 
+-Requirements: macOS, Google Chrome, [uv](https://docs.astral.sh/uv/).
++Requirements: macOS, Google Chrome, [uv](https://docs.astral.sh/uv/). **macOS only**: launching Chrome without
++taking focus and giving focus back use `open -na`, `lsappinfo`, `lsof` and JXA. On any other OS abx exits 1 with
++`error: abx supports macOS only` (on Windows it fails earlier, importing `fcntl`). Linux/Windows support is
++tracked in [#24](https://github.com/danielphang/agent-browser/issues/24).
+ 
+ ```sh
+ git clone https://github.com/danielphang/agent-browser && cd agent-browser
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index f9bbce2..3547255 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -301,6 +301,9 @@ def log_row(run, line1, t0):
+ 
+ def main(argv=None):
+     args = parser().parse_args(argv)
++    if sys.platform != "darwin":  # launch and focus restore use open/lsappinfo/lsof/JXA (#24)
++        print(f"error: abx supports macOS only (this is {sys.platform}); see issue #24")
++        sys.exit(1)
+     t0, run = time.time(), Run(args, os.environ)
+     run.state_path.parent.mkdir(parents=True, exist_ok=True)
+     with open(run.state_path.with_suffix(".lock"), "w") as lock:
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 5137e80..5a0faeb 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -11,6 +11,9 @@ through `snapshot` (an outline with refs) and `text`, and act with `click`, `typ
+ 
+ ## Setup (once per shell call)
+ 
++abx runs on macOS only. If it prints `error: abx supports macOS only`, stop and tell the user this machine
++can't use the browser skill; don't try to drive Chrome another way.
++
+ The `abx` project lives in `abx/` at the root of this repository (the directory two levels above this file;
+ this checkout: `/Users/dphang/dev/agent-browser`).
+ 

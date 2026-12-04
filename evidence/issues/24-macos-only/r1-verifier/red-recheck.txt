@@ -1,0 +1,19 @@
+# tests commit 7ae2bf6 tree (no fix), exported to /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/red24
+$ cd abx && uv run pytest -q tests/test_platform.py
+    url = chrome.ensure(self.port, profile)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = (9222, PosixPath('/Users/dphang/.agent-chrome'))
+
+>   monkeypatch.setattr(chrome, "ensure", lambda *a: pytest.fail("Chrome touched on an unsupported OS"))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Chrome touched on an unsupported OS
+
+tests/test_platform.py:11: Failed
+=========================== short test summary info ============================
+FAILED tests/test_platform.py::test_main_refuses_non_macos[linux] - Failed: C...
+FAILED tests/test_platform.py::test_main_refuses_non_macos[win32] - Failed: C...
+2 failed in 0.10s
+exit=0
+# note: the 'exit=0' line above is the exit of the pipe tail, not pytest; pytest summary shows 2 failed (red as expected).

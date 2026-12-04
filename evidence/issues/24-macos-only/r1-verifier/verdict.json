@@ -1,0 +1,48 @@
+{
+  "stage": "issue-24-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 24",
+    "abx/abx/cli.py",
+    "abx/abx/chrome.py",
+    "abx/tests/test_platform.py",
+    "README.md",
+    "skills/browser/SKILL.md",
+    "DESIGN-abx.md",
+    ".github/workflows/test.yml",
+    "stealth-check/server.py",
+    "evidence/issues/24-macos-only/INTENT.md",
+    "evidence/issues/24-macos-only/r1-coder/verdict.json",
+    "evidence/issues/24-macos-only/r1-coder/cli-linux-sim.txt",
+    "evidence/issues/24-macos-only/r1-coder/test-diff.txt"
+  ],
+  "checks": [
+    {"name": "full unit suite re-run by verifier: 111 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "new test is red without the fix (tests commit 7ae2bf6 tree exported and run: 2 failed, 'Chrome touched on an unsupported OS')", "result": "pass", "evidence": "red-recheck.txt"},
+    {"name": "no test changed since tests commit; only abx/tests/test_platform.py added vs origin/main; production diff is the 3-line guard in cli.main", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "simulated linux/freebsd14/cygwin through cli.main: line 1 'error: abx supports macOS only (this is <os>); see issue #24', exit 1, ABX_HOME empty, nothing listening on ABX_PORT (no Chrome launch); --help still works, usage errors still exit 2", "result": "pass", "evidence": "non-macos-sim.txt"},
+    {"name": "README claim 'on Windows it fails earlier, importing fcntl': with fcntl blocked, importing abx.cli raises ModuleNotFoundError at cli.py:5 before main()", "result": "pass", "evidence": "windows-fcntl-sim.txt"},
+    {"name": "darwin regression end to end: real abx console script launched a throwaway Chrome (port 9347, scratch profile) and ran open/text/snapshot/open/text on local probe pages, all ok exit 0; probe log webdriver=false, cdpEver=false, globals=[]; throwaway Chrome cleaned up", "result": "pass", "evidence": "darwin-e2e.txt"},
+    {"name": "PR CI (macos-latest unit job) green", "result": "pass", "evidence": "ci.txt"},
+    {"name": "focus-restore behaviour during the darwin run", "result": "not-exercised", "evidence": "Screen locked (frontmost com.apple.loginwindow, recorded at top of darwin-e2e.txt); focus/blur log lines are not meaningful while locked. The change does not touch chrome.py focus code."},
+    {"name": "behaviour on a real Linux or Windows host", "result": "not-exercised", "evidence": "No Linux/Windows host available; covered only by sys.platform / fcntl simulations above."},
+    {"name": "integration test stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Brief forbids running it in this lane (another lane uses its ports)."}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:14 (Setup) vs abx/abx/cli.py:5",
+      "claim": "SKILL.md tells the agent to stop when abx prints 'error: abx supports macOS only'; on Windows the agent instead gets a ModuleNotFoundError traceback for fcntl (cli.py:5, pace.py:2) and never sees that line. The preceding sentence 'abx runs on macOS only' still covers it, so impact is small.",
+      "evidence": "windows-fcntl-sim.txt",
+      "reproduced": true,
+      "fix": "Optionally add 'or a traceback mentioning fcntl' to the SKILL.md sentence; do not add import-time machinery for an unsupported OS."
+    }
+  ],
+  "summary": "Issue #24 asks to document macOS-only until a port is needed. Docs (README, SKILL.md, DESIGN-abx.md) state it; cli.main refuses non-darwin with exit 1 before any state, lock or Chrome. Verified red->green, untouched tests, non-macOS simulations, Windows fcntl claim, and a darwin end-to-end regression on a throwaway Chrome with clean probe results. One nit on the skill wording for Windows."
+}

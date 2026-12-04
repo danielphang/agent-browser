@@ -4,6 +4,8 @@ Scope of this build: the `abx` CLI + the `browser` skill, enough to run a real f
 (acceptance: "open baylandsgolflinks.com, find the book-a-tee-time link, report tomorrow's tee times").
 Later steps (1Password, batch, upload, full stealth probe suite) are out of scope unless the acceptance task needs them.
 Tags: [TESTED] ran here · [SOURCE] read in code · [UNTESTED].
+Platform: macOS only (`open -na`, `lsappinfo`, `lsof`, JXA in `chrome.py`); `cli.main` refuses other OSes with exit 1
+before touching Chrome. Linux/Windows would need per-OS launch and focus restore (e.g. xdotool/wmctrl) — issue #24.
 
 ## Key decision: raw CDP, no patchright
 Spike 2026-12-03 (`scratchpad/spike_ax.py`, against the stealth-check page) [TESTED]:

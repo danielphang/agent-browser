@@ -1,0 +1,84 @@
+# darwin end-to-end regression: real abx console script, throwaway Chrome launched by abx itself on port 9347, profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-e2e.VMXi/profile, local probe server on 8797.
+# frontmost app at start:
+[ NULL ]  ASN:0x0-0x1001: (in front) 
+    bundleID="com.apple.loginwindow"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none 
+
+# sys.platform here:
+darwin
+$ uv run --project abx abx open http://127.0.0.1:8797/index.html
+ok
+url=http://127.0.0.1:8797/index.html title=probe
+exit=0
+
+$ uv run --project abx abx text --max 600
+ok
+Probe page
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+Click me
+Name field 
+Open page two
+Special offers 
+Covered button
+overlay
+Load more
+
+Scrollable box
+
+Inner button
+Far button
+exit=0
+
+$ uv run --project abx abx snapshot --max 1500
+ok
+http://127.0.0.1:8797/index.html · probe
+- heading "Probe page" [e7]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e9]
+- button "Click me" [e10]
+- textbox "type here" [e3]
+- StaticText "Name field" [e15]
+- textbox "Name field" [e4]
+- link "Open page two" [e18] -> http://127.0.0.1:8797/page2.html?tag=p2
+- link "Special offers" [e21] -> http://127.0.0.1:8797/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e24]
+- StaticText "overlay" [e26]
+- button "Load more" [e28]
+- StaticText "Scrollable box" [e33]
+- button "Inner button" [e34]
+- button "Far button" [e36]
+exit=0
+
+$ uv run --project abx abx open http://127.0.0.1:8797/page2.html
+ok
+url=http://127.0.0.1:8797/page2.html title=Page two
+exit=0
+
+$ uv run --project abx abx text --max 300
+ok
+Page two
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+
+Opened from the probe page with target=_blank rel=noopener.
+
+Page two button
+exit=0
+
+# abx log rows:
+(eval):14: no matches found: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-e2e.VMXi/home/*.jsonl
+total 8
+drwxr-xr-x@ 6 dphang  wheel  192 Dec  4 00:17 .
+drwx------@ 5 dphang  wheel  160 Dec  4 00:17 ..
+drwxr-xr-x@ 4 dphang  wheel  128 Dec  4 00:17 agents
+-rw-r--r--@ 1 dphang  wheel    0 Dec  4 00:17 chrome.lock
+-rw-r--r--@ 1 dphang  wheel   43 Dec  4 00:17 pacing.json
+drwxr-xr-x@ 3 dphang  wheel   96 Dec  4 00:17 runs
+# probe log (/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-e2e.VMXi/probe.jsonl):
+{"tag":"none","t":16,"webdriver":false,"webdriverGetterNative":true,"cdpNow":false,"cdpEver":false,"legacyEver":false,"untrustedInput":false,"globals":[],"ua":false,"vis":"visible","focus":true,"inputs":0,"inputHidden":0,"inputUnfocused":0,"brands":"Chromium|Not.A/Brand|Google Chrome","plugins":5,"langs":"en-US,en","outer":[1200,1546],"ev":"","pid":"8hs8qczb","page":"/index.html","wall":1796372221354,"inner":[1200,1459],"scrollY":0,"sdivTop":0,"fields":{"inp":"","typebox":"","hp-input":""},"x":{"mmEv":0,"mmRaw":0,"sinceUpEv":0,"sinceUpRaw":0,"firstMove":null,"zeroMoves":0,"clicks":[],"keys":[],"wheels":0,"scrolls":0,"scrollNoWheel":0,"noWheelLog":[],"focusLog":[],"hp":{"link":0,"input":0,"inputKeys":0},"covered":0,"progFocus":0,"progFocusLog":[],"lastWheel":-1000000000,"lastDown":{"t":-1000000000,"el":null}}}
+{"tag":"none","t":1296,"webdriver":false,"webdriverGetterNative":true,"cdpNow":false,"cdpEver":false,"legacyEver":false,"untrustedInput":false,"globals":[],"ua":false,"vis":"visible","focus":false,"inputs":0,"inputHidden":0,"inputUnfocused":0,"brands":"Chromium|Not.A/Brand|Google Chrome","plugins":5,"langs":"en-US,en","outer":[1200,1546],"ev":"","pid":"8hs8qczb","page":"/index.html","wall":1796372222634,"inner":[1200,1459],"scrollY":0,"sdivTop":0,"fields":{"inp":"","typebox":"","hp-input":""},"x":{"mmEv":0,"mmRaw":0,"sinceUpEv":0,"sinceUpRaw":0,"firstMove":null,"zeroMoves":0,"clicks":[],"keys":[],"wheels":0,"scrolls":0,"scrollNoWheel":0,"noWheelLog":[],"focusLog":[{"ty":"vis:hidden","wall":1796372222380,"hf":true,"vis":"hidden"},{"ty":"blur","wall":1796372222381,"hf":false,"vis":"hidden"},{"ty":"vis:visible","wall":1796372222630,"hf":false,"vis":"visible"}],"hp":{"link":0,"input":0,"inputKeys":0},"covered":0,"progFocus":0,"progFocusLog":[],"lastWheel":-1000000000,"lastDown":{"t":-1000000000,"el":null}}}
+{"tag":"none","t":1317,"webdriver":false,"webdriverGetterNative":true,"cdpNow":false,"cdpEver":false,"legacyEver":false,"untrustedInput":false,"globals":[],"ua":false,"vis":"visible","focus":false,"inputs":0,"inputHidden":0,"inputUnfocused":0,"brands":"Chromium|Not.A/Brand|Google Chrome","plugins":5,"langs":"en-US,en","outer":[1200,1546],"ev":"","pid":"8hs8qczb","page":"/index.html","wall":1796372222655,"inner":[1200,1459],"scrollY":0,"sdivTop":0,"fields":{"inp":"","typebox":"","hp-input":""},"x":{"mmEv":0,"mmRaw":0,"sinceUpEv":0,"sinceUpRaw":0,"firstMove":null,"zeroMoves":0,"clicks":[],"keys":[],"wheels":0,"scrolls":0,"scrollNoWheel":0,"noWheelLog":[],"focusLog":[{"ty":"vis:hidden","wall":1796372222380,"hf":true,"vis":"hidden"},{"ty":"blur","wall":1796372222381,"hf":false,"vis":"hidden"},{"ty":"vis:visible","wall":1796372222630,"hf":false,"vis":"visible"},{"ty":"focus","wall":1796372222635,"hf":true,"vis":"visible"},{"ty":"blur","wall":1796372222654,"hf":false,"vis":"visible"}],"hp":{"link":0,"input":0,"inputKeys":0},"covered":0,"progFocus":0,"progFocusLog":[],"lastWheel":-1000000000,"lastDown":{"t":-1000000000,"el":null}}}
+{"tag":"none","t":6,"webdriver":false,"webdriverGetterNative":true,"cdpNow":false,"cdpEver":false,"legacyEver":false,"untrustedInput":false,"globals":[],"ua":false,"vis":"visible","focus":true,"inputs":0,"inputHidden":0,"inputUnfocused":0,"brands":"Chromium|Not.A/Brand|Google Chrome","plugins":5,"langs":"en-US,en","outer":[1200,1546],"ev":"","pid":"duvpb7pv","page":"/page2.html","wall":1796372222659,"inner":[1200,1459],"scrollY":0,"sdivTop":null,"fields":{},"x":{"mmEv":0,"mmRaw":0,"sinceUpEv":0,"sinceUpRaw":0,"firstMove":null,"zeroMoves":0,"clicks":[],"keys":[],"wheels":0,"scrolls":0,"scrollNoWheel":0,"noWheelLog":[],"focusLog":[],"hp":{"link":0,"input":0,"inputKeys":0},"covered":0,"progFocus":0,"progFocusLog":[],"lastWheel":-1000000000,"lastDown":{"t":-1000000000,"el":null}}}
+# cleanup: Chrome with throwaway profile still running? (expect 0)
+       0

@@ -18,7 +18,10 @@ Why it avoids automation "tells", and how each one is tested: `TELLS.md`. Design
 
 ## Quick start
 
-Requirements: macOS, Google Chrome, [uv](https://docs.astral.sh/uv/).
+Requirements: macOS, Google Chrome, [uv](https://docs.astral.sh/uv/). **macOS only**: launching Chrome without
+taking focus and giving focus back use `open -na`, `lsappinfo`, `lsof` and JXA. On any other OS abx exits 1 with
+`error: abx supports macOS only` (on Windows it fails earlier, importing `fcntl`). Linux/Windows support is
+tracked in [#24](https://github.com/danielphang/agent-browser/issues/24).
 
 ```sh
 git clone https://github.com/danielphang/agent-browser && cd agent-browser
