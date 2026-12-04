@@ -64,6 +64,8 @@ Each entry: decision · why · evidence. Newest last.
   (`evidence/issues/4-prove-focus-restore/r2-verifier/repro-paths.txt` P1). abx moves focus only inside the command
   that caused the change. The round-2 unit test was rewritten to assert the opposite (late tab adopted, no app
   activated); it fails on the round-2 code (`.../r3-coder/red-new-test-on-r2-code.txt`).
+  `stealth-check/t_abx.py` (#33) gates that the next command adopts a late tab and reports the time the test Chrome
+  spent frontmost in between as INFO (measured, not asserted, until this gap is decided).
 
 ## Coverage against the bot-protection server design (2026-12-02)
 - Mapped every rule in the user's "Research Bot Protection Server: Design" doc to a tell (`TELLS.md`, coverage table).
