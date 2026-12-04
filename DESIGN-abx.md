@@ -24,7 +24,8 @@ Consequences:
   `Page.getNavigationHistory`, `Page.navigateToHistoryEntry`, `Page.captureScreenshot`, `Page.getLayoutMetrics`,
   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
   `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`, `Page.close` (only `back` in an adopted tab with no
-  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9).
+  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9), `Page.enable` +
+  `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event).
   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
   `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`,
   `Target.closeTarget` (closes without the page's `beforeunload`, unlike a person's close: #106 V106-1).
@@ -163,7 +164,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   Chrome shows (`evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`; TELLS B11).
 - `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
-  patchright doing the same). Focus/blur at command boundaries: measured and reported by the integration test, does not gate (B6, RESEARCH).
+  patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
+  answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =
+  its default text) and prints `dialog: <type> "<message>" -> accepted|dismissed`. Focus/blur at command boundaries: measured and reported by the integration test, does not gate (B6, RESEARCH).
 - `abx select <ref> "<option>"` (#6) → read the options in the isolated world (refuse non-`<select>`, list boxes,
   disabled), match the label (exact, else ignoring case), click the select (focus; on macOS it also opens the native
   menu, which CDP keys cannot drive), type the label's leading US-keyboard text key by key until `selectedIndex` is the

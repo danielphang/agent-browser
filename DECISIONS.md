@@ -876,3 +876,23 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   (`rebased-tests.txt`, 384 passed); `REPORT.md` proves the Done-when. The nits and the unexercised focus checks are
   deferred to #148. Evidence: `evidence/issues/9-iframes/gates.txt`, `rebased-tests.txt`, `REPORT.md`.
   Undo: revert the squash commit.
+
+## JS dialogs are answered by the act that opened them (2026-12-04, #11)
+- **New CDP: `Page.enable` + `Page.handleJavaScriptDialog`** (and the `Page.javascriptDialogOpening` event), on act
+  sessions only. Why [TESTED, Chrome 158, `evidence/issues/11-close-js-dialogs/r1-coder/spike*.txt`]:
+  `Page.handleJavaScriptDialog` without `Page.enable` → `No dialog is showing`; `Page.enable` sent after the dialog
+  opened times out (the renderer is blocked) and still cannot close it; a session that enabled Page *before* the
+  dialog gets the event (type, message, default prompt) and can close it with either answer; closing that session
+  unanswered leaves the dialog open. Possible tell: `Page.enable` itself (no page-visible effect known; probe
+  `cdpNow`/`cdpEver` stay false) and an instant answer (TELLS B12).
+- **Deviation from the issue text: no `abx dialog accept|dismiss` command.** abx connects per command, and a new
+  process cannot close a dialog it did not see open (above). Instead every act command takes `--dialog accept|dismiss`
+  (default `dismiss` = Cancel, the conservative answer: an OK may be a commit such as "Delete?"); the agent reads the
+  `dialog: <type> "<text>" -> dismissed` line and repeats the act with `--dialog accept` if OK was wanted.
+- abx waits `human.dialog_ms` (0.7–1.3 s + 30 ms/char of message, ≤ 4.3 s) before answering, since a page can time
+  how long its `confirm()` blocked. Accepting a prompt sends its default text (what OK returns; CDP's bare accept
+  returns ""). Custom prompt text is not supported.
+- Unchanged: a dialog opened while no act runs (between commands, or during snapshot/text/screenshot/wait) still
+  makes the next command time out → exit 3 hand-off.
+- Tests commit note: the allowlist scan matches event names too, so `Page.javascriptDialogOpening` is in `ALLOW`; it
+  was added by amending the (unpushed) tests commit after the first implementation run flagged it.

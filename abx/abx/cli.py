@@ -5,6 +5,7 @@ import asyncio
 import fcntl
 import json
 import os
+import random
 import re
 import sys
 import time
@@ -88,29 +89,32 @@ def parser():
     p.add_argument("--profile", metavar="NAME", help="named profile from $ABX_HOME/profiles.json (default: "
                                                       "$ABX_PROFILE_NAME); sets the Chrome profile dir, port and agent")
     sub = p.add_subparsers(dest="command", required=True)
+    act = argparse.ArgumentParser(add_help=False)  # options of commands that act on the page
+    act.add_argument("--dialog", choices=["accept", "dismiss"], default="dismiss",
+                     help="answer to a JS alert/confirm/prompt this command opens (default dismiss = Cancel)")
     s = sub.add_parser("snapshot", help="outline of the page with refs")
     s.add_argument("--all", action="store_true", help="every named node, not just interactive ones")
     s.add_argument("--max", type=int, default=12000)
     s.add_argument("--find", metavar="TEXT", help="only elements whose role or name has TEXT, plus their ancestors")
     sub.add_parser("text", help="visible text of the page").add_argument("--max", type=int, default=20000)
     sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
-    sub.add_parser("open", help="navigate to a URL").add_argument("url")
-    sub.add_parser("click", help="click a ref (e12; f2e5 inside an iframe) or a point (300,200)").add_argument(
+    sub.add_parser("open", help="navigate to a URL", parents=[act]).add_argument("url")
+    sub.add_parser("click", help="click a ref (e12; f2e5 inside an iframe) or a point (300,200)", parents=[act]).add_argument(
         "target", type=target_arg)
-    sub.add_parser("hover", help="move the pointer onto a ref and leave it there (opens hover menus)").add_argument(
+    sub.add_parser("hover", help="move the pointer onto a ref and leave it there (opens hover menus)", parents=[act]).add_argument(
         "ref", type=ref_arg)
-    s = sub.add_parser("type", help="click a field and type text")
+    s = sub.add_parser("type", help="click a field and type text", parents=[act])
     s.add_argument("ref", type=ref_arg)
     s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
     s.add_argument("--clear", action="store_true", help="select all and delete first")
-    s = sub.add_parser("select", help="choose an option of a dropdown (<select>) by its text")
+    s = sub.add_parser("select", help="choose an option of a dropdown (<select>) by its text", parents=[act])
     s.add_argument("ref", type=ref_arg)
     s.add_argument("option")
-    sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab").add_argument("key", type=checked(human.press_key_events))
-    s = sub.add_parser("scroll", help="wheel-scroll the page")
+    sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab", parents=[act]).add_argument("key", type=checked(human.press_key_events))
+    s = sub.add_parser("scroll", help="wheel-scroll the page", parents=[act])
     s.add_argument("direction", choices=["down", "up"])
     s.add_argument("px", nargs="?", type=int, default=600)
-    sub.add_parser("back", help="go back one page")
+    sub.add_parser("back", help="go back one page", parents=[act])
     s = sub.add_parser("wait", help="wait until the page text contains a string")
     s.add_argument("--text", required=True)
     s.add_argument("--timeout", type=float, default=15)
@@ -188,6 +192,7 @@ class Run:
                 url = chrome.ensure(self.port, self.profile)
             self.check_profile()
             self.cdp = await CDP.connect(url)
+            self.cdp.handlers["Page.javascriptDialogOpening"] = self.on_dialog
             await self.attach()
             await getattr(self, "cmd_" + self.args.command)()
             return ["ok"] + self.lines, 0
@@ -195,7 +200,7 @@ class Run:
             code, msg = e.code, str(e)
             if not e.shot:
                 return [f"error: {msg}"] + self.lines, code
-        except TimeoutError:  # e.g. Chrome stops answering for the page while a JS dialog (alert/confirm) is open
+        except TimeoutError:  # e.g. a JS dialog opened while no action was running (abx only answers its own, #11)
             return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
                     f'"{self.agent}" window, then continue'] + self.lines, 3
         except Exception as e:  # anything unexpected still gets an `error:` line, exit 1 and a log row
@@ -250,7 +255,7 @@ class Run:
         self.domain = domain or pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
         doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
-        await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
+        await self.ready_tab()
         front = chrome.frontmost()
         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
         try:
@@ -271,6 +276,22 @@ class Run:
             told.append(host)
             self.lines.append(f"site notes: {path}")
 
+    async def ready_tab(self):
+        await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
+        # #11: Chrome reports a JS dialog only to a session that enabled Page before it opened (spike evidence)
+        await self.tab.send("Page.enable")
+
+    async def on_dialog(self, d, session_id):
+        """Answer a JS dialog after a human pause (the page can time it), per --dialog; report it."""
+        await asyncio.sleep(human.dialog_ms(len(d["message"]), random.Random()) / 1000)
+        accept = getattr(self.args, "dialog", "dismiss") == "accept"
+        params = {"accept": accept, **({"promptText": d.get("defaultPrompt", "")} if accept and d["type"] == "prompt"
+                                       else {})}
+        await self.cdp.post("Page.handleJavaScriptDialog", params, session_id=session_id)
+        hint = "" if accept or d["type"] == "alert" else " (to answer OK instead, rerun with --dialog accept)"
+        self.lines.insert(0, f"dialog: {d['type']} {json.dumps(d['message'], ensure_ascii=False)} -> "
+                             f"{'accepted' if accept else 'dismissed'}{hint}")
+
     async def adopt_new_tab(self, before):
         for _ in range(10):  # a new tab may sit at about:blank briefly before its first navigation/redirect
             after = (await self.cdp.send("Target.getTargets"))["targetInfos"]
@@ -281,7 +302,7 @@ class Run:
                 break
             await asyncio.sleep(0.2)
         await self.switch_to(tid)
-        await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
+        await self.ready_tab()
         await self.settle()
 
     async def switch_to(self, tid, announce=True):
