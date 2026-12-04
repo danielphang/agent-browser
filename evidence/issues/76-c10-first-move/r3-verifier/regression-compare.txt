@@ -1,0 +1,12 @@
+main-vs-branch regression (verifier r3): same t_abx.py run, origin/main 1ec5375 vs branch c10157a; C10 label differs by design (renamed check)
+
+== main-clean.txt vs branch-clean.txt: main 49 PASS, branch 49 PASS
+  'probe: each pointer path starts where the last ended, never at/near (0,0) (C10)': main=None branch=PASS
+  'probe: never a mousemove at (0,0) (C10)': main=PASS branch=None
+  checks main PASSes and branch FAILs: []
+
+== main-mutB.txt vs branch-mutB.txt: main 49 PASS, branch 48 PASS
+  'probe: each pointer path starts where the last ended, never at/near (0,0) (C10)': main=None branch=FAIL
+  'probe: never a mousemove at (0,0) (C10)': main=PASS branch=None
+  checks main PASSes and branch FAILs: []
+

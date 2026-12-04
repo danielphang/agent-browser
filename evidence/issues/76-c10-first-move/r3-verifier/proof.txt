@@ -1,0 +1,15 @@
+Issue #76 Done-when proof, verifier r3 own runs (screen locked; focus lines NOT EXERCISED only)
+
+1. Hole on main (mutation B: persisted pointer lost) -> main's old C10 PASSES:
+PASS probe: never a mousemove at (0,0) (C10) — first moves=[[316, 609], [340, 597], None, None, None, None, None]  [C10]
+
+2. Red: branch's new C10 FAILS on mutation B:
+FAIL probe: each pointer path starts where the last ended, never at/near (0,0) (C10) — bursts=14 jumps(prev end -> start, > 30px)=[([73.78134155273438, 182.59121704101562], [403.512939453125, 578.6791381835938]), ([248.16065979003906, 252.71559143066406], [472.55841064453125, 522.0084228515625]), ([
+   (mutation A red not re-run this round: code identical to r2, see ../r2-verifier/branch-mutA.txt FAIL)
+
+3. Green: branch's new C10 PASSES on unmodified abx:
+PASS probe: each pointer path starts where the last ended, never at/near (0,0) (C10) — bursts=11 jumps(prev end -> start, > 30px)=[] starts within 10px of (0,0)=[] zeroMoves=0 max gap=1.2 viewport exits=[]  [C10]
+
+Unit suite:
+191 passed in 0.65s
+exit=0

@@ -1,0 +1,28 @@
+{
+  "stage": "issue-76-verifier",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/76-c10-first-move/INTENT.md",
+    "r1-verifier/verdict.json", "r2-verifier/verdict.json", "r2-verifier/regression-compare.txt", "rf2-coder/verdict.json",
+    "r1-coder/mutation-b.patch",
+    "C10 lines of r1-coder/repro-main-mutated.txt, repro-main-mutated-b.txt, red-a.txt, red-b.txt, integration.txt; r2-verifier/main-mutA.txt, main-mutB.txt, branch-mutA.txt, branch-mutB.txt",
+    "git show c10157a (fix wave rf2: TELLS.md, INTENT.md)",
+    "git diff 07922da c10157a -- abx stealth-check skills (empty)",
+    "DECISIONS.md (#76 test-change ruling, r2)",
+    "gh issue list --state all --limit 200 --search 'viewport mouse_path'"
+  ],
+  "checks": [
+    {"name": "unit suite on branch c10157a (191 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit 787a29e (empty diff); fix wave rf2 changed no code or test (empty diff on abx/ stealth-check/ skills/)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration on unmodified branch c10157a: 49 PASS, new C10 PASS (11 bursts, no jumps, max gap 1.2 px, no corner start, zeroMoves 0); only FAILs are the 3 lock-forced NOT EXERCISED focus lines", "result": "pass", "evidence": "branch-clean.txt"},
+    {"name": "issue's proof (verifier's own runs): main's old C10 PASSES mutation B (the hole); branch's new C10 FAILS mutation B; branch's new C10 PASSES unmodified abx. Mutation A red carried from r2 (code identical)", "result": "pass", "evidence": "proof.txt"},
+    {"name": "main-vs-branch regression: same t_abx.py run on origin/main 1ec5375 and branch c10157a, clean and mutation B; no check main PASSes that branch FAILs", "result": "pass", "evidence": "regression-compare.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state-*.txt = com.apple.loginwindow in all four runs; this change touches no launch/focus code"}
+  ],
+  "findings": [],
+  "summary": "Round 3 (narrowed). V1 (INTENT Done-when 1 cited the wrong mutation) is resolved by fix wave rf2 (c10157a): INTENT now cites mutation B as main's hole and mutation A as an extra red, and every cited file says what it claims (main-mutA FAIL, main-mutB PASS, red-a/red-b/branch-mut* FAIL, integration PASS); the TELLS C10 row now cites red-a.txt/red-b.txt, both present. The fix wave touched no code or tests. Verifier re-ran: unit 191 passed; tests diff since 787a29e empty; branch integration C10 PASS; own proof on mutation B (main PASS = hole, branch FAIL) and main-vs-branch regression with no check lost. No test line changed this round, so no new DECISIONS.md ruling is needed (the tests commit's lines were ruled in r2). V2 (human.mouse_path can leave the viewport) stays out of scope and is returned as a proposed new issue; it does not fail this round. Focus checks not-exercised (locked screen)."
+}

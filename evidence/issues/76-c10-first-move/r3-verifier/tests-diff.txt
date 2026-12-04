@@ -1,0 +1,66 @@
+$ git diff 787a29e HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+
+$ git diff 07922da c10157a --stat   # fix wave rf2 own diff
+ DECISIONS.md                                       |  11 +
+ TELLS.md                                           |   2 +-
+ evidence/issues/76-c10-first-move/INTENT.md        |  15 +-
+ .../76-c10-first-move/r1-verifier/branch-clean.txt |  38 ++
+ .../r1-verifier/screen-state-branch-clean.txt      |   7 +
+ .../76-c10-first-move/r1-verifier/tests-diff.txt   |  63 +++
+ .../issues/76-c10-first-move/r1-verifier/unit.txt  |   6 +
+ .../76-c10-first-move/r1-verifier/verdict.json     |  26 +
+ .../76-c10-first-move/r2-verifier/branch-clean.txt |  92 ++++
+ .../r2-verifier/branch-clean/focus-samples.json    |   1 +
+ .../r2-verifier/branch-clean/probe-abx.jsonl       | 168 +++++++
+ .../r2-verifier/branch-clean/results.json          | 524 +++++++++++++++++++++
+ .../r2-verifier/branch-clean/transcript.txt        | 312 ++++++++++++
+ .../76-c10-first-move/r2-verifier/branch-mutA.txt  |  97 ++++
+ .../r2-verifier/branch-mutA/focus-samples.json     |   1 +
+ .../r2-verifier/branch-mutA/probe-abx.jsonl        | 164 +++++++
+ .../r2-verifier/branch-mutA/results.json           | 524 +++++++++++++++++++++
+ .../r2-verifier/branch-mutA/transcript.txt         | 312 ++++++++++++
+ .../76-c10-first-move/r2-verifier/branch-mutB.txt  |  97 ++++
+ .../r2-verifier/branch-mutB/focus-samples.json     |   1 +
+ .../r2-verifier/branch-mutB/probe-abx.jsonl        | 176 +++++++
+ .../r2-verifier/branch-mutB/results.json           | 524 +++++++++++++++++++++
+ .../r2-verifier/branch-mutB/transcript.txt         | 312 ++++++++++++
+ .../76-c10-first-move/r2-verifier/main-clean.txt   |  97 ++++
+ .../r2-verifier/main-clean/focus-samples.json      |   1 +
+ .../r2-verifier/main-clean/probe-abx.jsonl         | 164 +++++++
+ .../r2-verifier/main-clean/results.json            | 524 +++++++++++++++++++++
+ .../r2-verifier/main-clean/transcript.txt          | 312 ++++++++++++
+ .../76-c10-first-move/r2-verifier/main-mutA.txt    |  97 ++++
+ .../r2-verifier/main-mutA/focus-samples.json       |   1 +
+ .../r2-verifier/main-mutA/probe-abx.jsonl          | 158 +++++++
+ .../r2-verifier/main-mutA/results.json             | 524 +++++++++++++++++++++
+ .../r2-verifier/main-mutA/transcript.txt           | 312 ++++++++++++
+ .../76-c10-first-move/r2-verifier/main-mutB.txt    |  97 ++++
+ .../r2-verifier/main-mutB/focus-samples.json       |   1 +
+ .../r2-verifier/main-mutB/probe-abx.jsonl          | 187 ++++++++
+ .../r2-verifier/main-mutB/results.json             | 524 +++++++++++++++++++++
+ .../r2-verifier/main-mutB/transcript.txt           | 312 ++++++++++++
+ .../issues/76-c10-first-move/r2-verifier/proof.txt |  36 ++
+ .../r2-verifier/regression-compare.txt             |  16 +
+ .../r2-verifier/screen-state-branch-clean.txt      |   7 +
+ .../r2-verifier/screen-state-branch-mutA.txt       |   7 +
+ .../r2-verifier/screen-state-branch-mutB.txt       |   7 +
+ .../r2-verifier/screen-state-main-clean.txt        |   7 +
+ .../r2-verifier/screen-state-main-mutA.txt         |   7 +
+ .../r2-verifier/screen-state-main-mutB.txt         |   7 +
+ .../76-c10-first-move/r2-verifier/tests-diff.txt   |  17 +
+ .../issues/76-c10-first-move/r2-verifier/unit.txt  |   6 +
+ .../76-c10-first-move/r2-verifier/verdict.json     |  76 +++
+ .../76-c10-first-move/rf2-coder/integration.txt    |  92 ++++
+ .../rf2-coder/integration/focus-samples.json       |   1 +
+ .../rf2-coder/integration/probe-abx.jsonl          | 171 +++++++
+ .../rf2-coder/integration/results.json             | 524 +++++++++++++++++++++
+ .../rf2-coder/integration/transcript.txt           | 312 ++++++++++++
+ .../76-c10-first-move/rf2-coder/screen-state.txt   |   6 +
+ .../76-c10-first-move/rf2-coder/tests-diff.txt     |   2 +
+ .../issues/76-c10-first-move/rf2-coder/unit.txt    |   6 +
+ .../76-c10-first-move/rf2-coder/verdict.json       |  39 ++
+ 58 files changed, 8125 insertions(+), 5 deletions(-)
+
+$ git diff 07922da c10157a -- abx stealth-check skills   # fix wave code/test changes (expect empty)
+exit=0
