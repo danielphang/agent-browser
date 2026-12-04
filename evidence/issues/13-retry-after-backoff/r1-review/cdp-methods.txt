@@ -1,0 +1,6 @@
+$ git diff origin/main...HEAD -- abx/abx | grep -oE "\"[A-Z][a-zA-Z]+\.[a-zA-Z]+\"" | sort -u
+"Page.getNavigationHistory"
+$ grep -n getNavigationHistory abx/tests/test_allowlist.py
+10:    "Page.navigate", "Page.getNavigationHistory", "Page.navigateToHistoryEntry", "Page.captureScreenshot",
+$ grep -nE "Runtime.enable|Network\.|Fetch\.|insertText|scrollIntoView|activateTarget|bringToFront" abx/abx/*.py
+exit=1
