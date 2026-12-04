@@ -1,0 +1,40 @@
+{
+  "stage": "issue-70-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 70 (title, body, comments)",
+    "gh pr view 90 --json files (34 files) and git diff origin/main...HEAD for TELLS.md, stealth-check/t_abx.py, stealth-check/www/probe.js",
+    "stealth-check/t_abx.py:285-300,432-450,575-592,650-690",
+    "stealth-check/www/probe.js:20-45",
+    "stealth-check/www/index.html",
+    "evidence/issues/70-click-offset-gate/INTENT.md",
+    "evidence/issues/70-click-offset-gate/r1-coder/verdict.json",
+    "evidence/issues/70-click-offset-gate/r1-coder/integration.txt",
+    "evidence/issues/70-click-offset-gate/r1-coder/red.txt, red2.txt, red3.txt and red*-mutation.diff",
+    "evidence/issues/70-click-offset-gate/r1-coder/flake-estimate.txt",
+    "evidence/issues/70-click-offset-gate/r1-coder/unit.txt, tests-diff.txt, screen-state*.txt"
+  ],
+  "checks": [
+    {"name": "unit suite on branch head 2beb166 (cd abx && uv run pytest -q): 191 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit 59db921 (abx/tests, t_abx.py, probe.js) and no abx/ code or allowlist change in the PR", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof re-read from raw coder files: green run C3 line PASS (9 clicks, outside=[], centred=0, distinct=9; integration.txt:51); exact-centre, fixed-point and inner-90% mutants each FAIL C3 (red.txt:56, red2.txt:51, red3.txt:51) with only lock-forced focus FAILs besides", "result": "pass", "evidence": "../r1-coder/integration.txt"},
+    {"name": "integration run by reviewer", "result": "not-exercised", "evidence": "reviewer role reads the diff; integration is lane A (verifier/coder) and one-at-a-time; coder's run is at ../r1-coder/integration.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "stealth-check/www/probe.js:31,36",
+      "claim": "dx/dy/w/h are measured against ev.target's box, while the logged name `el` is desc(el), which falls back to the closest ancestor with an id. Today every clicked probe target (btn, typebox, innerbtn, farbtn, loadmore, newtab, p2btn) is a leaf element, so ev.target is the element abx aimed at and the check is correct. If a future probe target gets a child (e.g. <a id=x><span>..</span></a>), the offset is taken against the child box while the row is labelled with the parent id, and the C3 check can fail (or pass) for reasons unrelated to abx's click_point.",
+      "evidence": "target-box-source.txt",
+      "reproduced": false,
+      "fix": "Optional: measure against the same element desc() names (el.closest('[id]') || el), or add a one-line comment in probe.js that C3 offsets assume leaf click targets."
+    }
+  ],
+  "summary": "PR #90 is a small, readable test-harness change that does what issue #70 asks: t_abx.py's single-click INFO line (gating=False) is replaced by a gating check over every click the probe logged (inner 60% with 1 px allowance, at most a quarter within 1 px of centre, offsets spread over >= n/2 0.1-buckets); probe.js also logs box w/h; TELLS C3 and beh.click.centred marked TESTED. ALL_CHECKS[51] is the new last entry (52 entries). The removed INFO line is inside the tests commit; no test line changed after it. No abx code and no CDP method touched. Evidence holds: three mutants fail the check, unmodified abx passes, Monte Carlo false-failure estimate 0/200000 on the run's box sizes, unit suite 191 passed (re-run here). Focus checks were lock-forced not-exercised in the coder's runs (unrelated to this change). One nit (probe measures offsets against ev.target, fine for today's leaf targets). REPORT.md is not yet written (orchestrator's step before merge)."
+}
