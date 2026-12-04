@@ -152,3 +152,14 @@ Each entry: decision · why · evidence. Newest last.
   pipelined send (no wait for replies) is a true burst (median 0.1 ms). The control therefore uses both
   (`evidence/issues/71-move-timing-probe/r1-coder/integration-run1-awaited-control.txt` → `integration.txt`).
 - The control was changed after the tests commit (8e8b46d) for this reason; the test-change ruling is the verifier's.
+
+## Test-change ruling: #71 move control changed after the tests commit (2026-12-04, verifier r1)
+- Ruled: **accepted**. `git diff 8e8b46d -- abx/tests stealth-check/t_abx.py` changes 19 lines in t_abx.py
+  (`cdp_playwright_move_click` → `cdp_straight_moves`, `check_move_control`); `abx/tests` is added-only.
+- Why: the tests commit required the awaited (Playwright-style) straight move to be flagged as a **burst**. Raw runs show
+  it arrives frame-paced (coder run1: median 8.35 ms, sd 1.9, burst 5%, FAIL; verifier branch run: median 8.3 ms,
+  sd 2.0, burst 5%), so that expectation was false, not the gate. The new control is no weaker: the awaited straight move
+  must still be flagged by the shape gate (bow 0.0001, step cv 0.001), and a pipelined no-wait burst must be flagged by
+  the timing gate (median 0.1 ms, 100% burst), so each gate is still shown able to fail.
+- Evidence: `evidence/issues/71-move-timing-probe/r1-verifier/test-diff.txt`, `.../r1-verifier/integration-branch.txt`,
+  `.../r1-coder/integration-run1-awaited-control.txt`. Undo: revert t_abx.py's control to 8e8b46d (it then fails).

@@ -1,0 +1,81 @@
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index f192fd6..3e5d72c 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -370,9 +370,10 @@ def cdp_main_world_eval(url_part, expr):
+         return json.loads(c.recv())
+ 
+ 
+-def cdp_playwright_move_click(url_part, start, end, steps=20):
+-    """C9/C2 control only (test code, not abx): what Playwright `mouse.move(x, y, steps=n)` + `mouse.down/up` send -
+-    evenly spaced mouseMoved events on a straight line, each sent as soon as the previous one returned."""
++def cdp_straight_moves(url_part, start, end, steps=20, click=True, pipelined=False):
++    """C9/C2 control only (test code, not abx): `steps` evenly spaced mouseMoved events on a straight line, then a
++    click. Awaited (each sent when the previous one returned) is Playwright `mouse.move(x, y, steps=n)` + down/up;
++    pipelined (all sent, then all replies read) is the no-delay burst a naive driver sends."""
+     from websockets.sync.client import connect
+     tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+     ws = next(t["webSocketDebuggerUrl"] for t in tabs if t.get("type") == "page" and url_part in t.get("url", ""))
+@@ -380,33 +381,45 @@ def cdp_playwright_move_click(url_part, start, end, steps=20):
+     evs = [{"type": "mouseMoved", "x": x0 + (x1 - x0) * i / steps, "y": y0 + (y1 - y0) * i / steps, "button": "none",
+             "buttons": 0} for i in range(steps + 1)]
+     evs += [{"type": t, "x": x1, "y": y1, "button": "left", "buttons": b, "clickCount": 1}
+-            for t, b in (("mousePressed", 1), ("mouseReleased", 0))]
++            for t, b in (("mousePressed", 1), ("mouseReleased", 0))] if click else []
+     out = []
+     with connect(ws, max_size=None) as c:
+         for i, p in enumerate(evs, 1):
+             c.send(json.dumps({"id": i, "method": "Input.dispatchMouseEvent", "params": p}))
+-            out.append(json.loads(c.recv()))
++            if not pipelined:
++                out.append(json.loads(c.recv()))
++        out += [json.loads(c.recv()) for _ in evs] if pipelined else []
+     return out
+ 
+ 
+ def check_move_control():
+-    """The C9/C2 move checks must be able to fail: a Playwright-style burst on a page of its own is flagged."""
++    """The C9/C2 move checks must be able to fail. On a page of its own: (1) Playwright-style awaited straight moves +
++    click -> the shape gate flags it (its moves arrive frame-paced, so timing alone does not); (2) a pipelined
++    straight burst with no click (so the >=10-moves-per-click check is unaffected) -> the timing gate flags it."""
+     r = abx("open", BASE + f"/index.html?tag={MOVE_CONTROL_TAG}")
+-    try:
+-        resp = cdp_playwright_move_click(f"tag={MOVE_CONTROL_TAG}", (60, 420), (600, 95))
+-    except Exception as e:  # noqa: BLE001 - reported in the check detail
+-        resp = [{"error": repr(e)}]
++    resp = {}
++    for name, kw in (("awaited", {}), ("pipelined", {"click": False, "pipelined": True})):
++        try:
++            resp[name] = cdp_straight_moves(f"tag={MOVE_CONTROL_TAG}", *(((60, 420), (600, 95)) if name == "awaited"
++                                            else ((600, 95), (100, 300))), **kw)
++        except Exception as e:  # noqa: BLE001 - reported in the check detail
++            resp[name] = [{"error": repr(e)}]
++        time.sleep(0.3)
+     pl = wait_for(lambda: (lambda l: l if l and l["x"]["clicks"] and l["x"]["clicks"][-1].get("hold") is not None
+-                           else None)(page_line("index.html", MOVE_CONTROL_TAG)))
+-    c = (pl or {}).get("x", {}).get("clicks", [{}])[-1]
+-    s = movestats.path_stats(c.get("path") or [])
+-    t, sh = movestats.timing_problems(s), movestats.shape_problems(s)
++                           and len(l["x"].get("pts") or []) >= 10 else None)(page_line("index.html", MOVE_CONTROL_TAG)))
++    x = (pl or {}).get("x", {})
++    sa = movestats.path_stats(((x.get("clicks") or [{}])[-1]).get("path") or [])
++    sp = movestats.path_stats(x.get("pts") or [])
++    sha, tp = movestats.shape_problems(sa), movestats.timing_problems(sp)
++    errs = [e for v in resp.values() for e in v if "error" in e]
+     with TRANSCRIPT.open("a") as f:
+-        f.write(f"$ (test, not abx) raw CDP Input.dispatchMouseEvent x{len(resp)} on tag={MOVE_CONTROL_TAG}\n"
+-                f"--- errors\n{[x for x in resp if 'error' in x]}\n--- stats\n{s}\n")
+-    check(ALL_CHECKS[53], r.code == 0 and not any("error" in x for x in resp) and s["n"] >= 10
+-          and any(p.startswith("burst") for p in t) and any(p.startswith("straight") for p in sh),
+-          f"exit={r.code} stats={s} timing={t} shape={sh}", "C9/C2 control (Playwright mouse.move steps)")
++        f.write(f"$ (test, not abx) raw CDP Input.dispatchMouseEvent on tag={MOVE_CONTROL_TAG}: awaited x"
++                f"{len(resp['awaited'])}, pipelined x{len(resp['pipelined'])}\n--- errors\n{errs}\n"
++                f"--- awaited stats\n{sa}\n--- pipelined stats\n{sp}\n")
++    check(ALL_CHECKS[53], r.code == 0 and not errs and sa["n"] >= 10 and sp["n"] >= 10
++          and any(p.startswith("straight") for p in sha) and any(p.startswith("burst") for p in tp),
++          f"exit={r.code} awaited={sa} shape={sha} timing={movestats.timing_problems(sa)} | pipelined={sp} "
++          f"timing={tp}", "C9/C2 control (Playwright mouse.move steps; pipelined burst)")
+ 
+ 
+ def check_probe_controls():
+EXIT 0

@@ -1,0 +1,32 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 71",
+    "evidence/issues/71-move-timing-probe/INTENT.md", "evidence/issues/71-move-timing-probe/r1-coder/verdict.json",
+    "evidence/issues/71-move-timing-probe/r1-coder/integration-run1-awaited-control.txt",
+    "git diff origin/main...HEAD (DECISIONS.md, TELLS.md, abx/tests/test_movestats.py, stealth-check/movestats.py, stealth-check/t_abx.py, stealth-check/www/probe.js)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q): 205 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on branch 4e73ee6: 52 PASS; only FAILs are the 3 lock-forced 'NOT EXERCISED: screen locked' focus/frontmost checks", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "focus/frontmost checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-main.txt show com.apple.loginwindow frontmost"},
+    {"name": "issue proof: C9 timing and C2 shape checks PASS for all 9 abx clicks; control flags awaited straight move (shape) and pipelined burst (timing)", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "tests diff since tests commit 8e8b46d: abx/tests added-only; 19 changed t_abx.py control lines ruled accepted in DECISIONS.md", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "main-vs-branch regression: main 1ec5375 vs branch, same t_abx.py run; no check PASS on main and not on branch; branch adds 3 PASS + 1 INFO", "result": "pass", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "should-fix", "lens": "correctness (gate can false-pass)", "location": "stealth-check/www/probe.js pointermove/mousedown (path = all moves since last mouseup); stealth-check/movestats.py path_stats",
+     "claim": "A click's `path` is every move since the last mouseup, so when a command moves the pointer twice before clicking (scroll-into-view then approach) the log spans two movements with a multi-second pause. Bow is then measured against the chord from the first move's start to the click, and the pause inflates the interval sd. In this run 2 of 9 abx clicks are judged this way (innerbtn: max gap 3733 ms, sd 451 ms, bow 0.91; loadmore: gap 4342 ms, sd 400 ms, bow 0.53), so for those clicks the C9 sd and C2 bow checks pass regardless of the approach's own shape. Reproduced with pure movestats: two straight, fixed-tick (sd 0) Playwright-style moves of different lengths separated by a 3 s pause give path_problems == [] although the approach alone is flagged constant interval + straight + constant speed.",
+     "evidence": "path-audit.txt (per-click max_gap_ms, sd, bow from integration-branch/probe-abx.jsonl); v1-multisegment-repro.txt (v1_repro.py)",
+     "reproduced": true,
+     "fix": "Split the path at gaps above e.g. 100 ms and judge the last segment (the approach to the click), or each segment of >= MIN_MOVES; add a unit test with the two-segment case from v1_repro.py."},
+    {"id": "V2", "severity": "nit", "lens": "claims vs evidence", "location": "DECISIONS.md '#71' entry and TELLS.md C9 row",
+     "claim": "'on this 120 Hz display' is not backed by any saved file (system_profiler shows a 7680x3240 display, no refresh rate), and the frame-paced measurement was taken with the screen locked. TELLS C9 also says 'Measured: Playwright's awaited mouse.move ...' while the measurement is a raw-CDP stand-in for Playwright, not Playwright itself.",
+     "evidence": "integration-branch.txt (awaited median 8.3 ms); screen-state.txt (loginwindow)",
+     "fix": "Say 'frame-paced (~8.3 ms, consistent with a 120 Hz frame; measured with the screen locked) using a raw-CDP stand-in for Playwright's awaited mouse.move'."}
+  ],
+  "summary": "Done-when holds on local pages: unit 205 pass; branch integration has the two new C9/C2 checks PASS for all 9 abx clicks and the control PASS (awaited straight move flagged straight + constant speed; pipelined burst flagged burst/median/constant), with only the 3 lock-forced focus FAILs; main-vs-branch shows no regression. No abx code change, no new CDP method in abx. Test-change (control rewritten after 8e8b46d) ruled accepted in DECISIONS.md. One should-fix: the per-click path spans every move since the last mouseup, so multi-movement clicks (2 of 9 here) get a vacuous sd/bow judgement; a two-segment straight fixed-tick driver passes the gate (repro saved)."
+}
