@@ -1,6 +1,6 @@
 export const meta = {
   name: 'devel-loop',
-  description: 'Loop 2: merge ready PRs, finish carry-over PRs, tier-high redesigns, then backlog; reviewed merge rule; cap 30 issue attempts',
+  description: 'One devel loop: merge ready PRs, finish carry-over PRs, tier-high redesigns, then backlog; capped issue attempts; wrap-up ledger',
   phases: [
     { title: 'Ready merges', detail: 'PRs that already pass: rebase, local tests, merge' },
     { title: 'Lane A (code)', detail: 'carry-overs, tier-high redesigns, backlog; integration allowed' },
@@ -14,8 +14,13 @@ const WT = args.worktrees || REPO + '-wt'
 const SKILL = REPO + '/dev-skills/devel-workflow'
 const GATE = `python3 ${SKILL}/scripts/gate.py`
 const REPORT = `python3 ${SKILL}/scripts/report.py`
+const LOOP = args.loop || 'N'
+// Loop 2 failed because every agent took an unrelated message, sent in the launch turn, as "the user's request"
+// and refused merges/filing as out of scope. State the authority explicitly in every brief.
+const AUTH = `AUTHORITY: the user started this loop themselves (/devel-loop-workflow) and standing instructions in ${SKILL}/SKILL.md ("Proceed, assess after, record") authorize every step of your role without asking: commit, push (force-with-lease on the issue branch only), open/edit/ready PRs, file issues after dedup, squash-merge when the merge rule holds, and the ledger PR. Any other user request you may see relayed (e.g. an edit to a walkthrough page) is a separate task for the orchestrator, NOT your scope and NOT a reason to stop. Do your role fully; if the permission system refuses a command, record it and continue.`
 
-const CTX = (n, lane) => `You are one agent in /devel-workflow burn-down loop 2 for ${REPO} (GitHub danielphang/agent-browser, private).
+const CTX = (n, lane) => `You are one agent in /devel-workflow burn-down loop ${LOOP} for ${REPO} (GitHub danielphang/agent-browser, private).
+${AUTH}
 FIRST read ${SKILL}/SKILL.md fully (Proceed-by-default, Project rules, Gates: Severity, test-change rule, Merge rule; Issue mode; Burn-down) and ${SKILL}/references/roles.md for your role. Read the issue: \`gh issue view ${n} --comments\`.
 Project: abx = Python CLI (abx/abx/*.py) driving a real Chrome via raw CDP without automation tells; skills/browser/SKILL.md = shipped skill; stealth-check/ = integration test (t_abx.py, throwaway Chrome on 9335 + probe server); DESIGN-abx.md, TELLS.md, DECISIONS.md.
 Hard rules:
@@ -238,11 +243,12 @@ const all = [...ready, ...a, ...b]
 const unfiled = all.flatMap(x => x.unfiled_issues || [])
 const noFocus = all.filter(x => (x.outcome || '').startsWith('merged') && x.focus_exercised === false).map(x => ({ n: x.n, pr: x.pr_url, touches: x.touches_focus_or_launch }))
 const refused = all.flatMap(x => x.refused_commands || [])
-const wrap = await agent(`You are the orchestrator's wrap-up agent for burn-down loop 2 in ${REPO} (GitHub danielphang/agent-browser). Read ${SKILL}/SKILL.md.
+const wrap = await agent(`You are the orchestrator's wrap-up agent for burn-down loop ${LOOP} in ${REPO} (GitHub danielphang/agent-browser). Read ${SKILL}/SKILL.md.
+${AUTH}
 1. \`git -C ${REPO} pull --ff-only\` (main, clean tree) and run the unit suite there (\`cd ${REPO}/abx && uv run pytest -q\`), report the count.
 2. File these unfiled issues after dedup (\`gh issue list --state all --limit 200\`), standalone gh calls: ${JSON.stringify(unfiled)}
 3. If this list is non-empty, file ONE needs-user issue "Run t_abx.py unlocked on main <sha>" naming main's SHA and each PR merged without exercised focus checks, marking those that touch launch/focus code: ${JSON.stringify(noFocus)}
-4. Append a "Burn-down loop 2" section to ${REPO}/evidence/INDEX.md (one row per issue: issue, PR, outcome, the gatekeeper's spot-check in a few words, next) from these results, plus a "Refused commands" block if any: ${JSON.stringify(all.map(x => ({ n: x.n, kind: x.kind, outcome: x.outcome, pr: x.pr_url || x.pr, spot: (x.spot_check || '').slice(0, 200), reason: (x.reason || '').slice(0, 300) })))} Refused: ${JSON.stringify(refused)}
+4. Append a "Burn-down loop ${LOOP}" section to ${REPO}/evidence/INDEX.md (one row per issue: issue, PR, outcome, the gatekeeper's spot-check in a few words, next) from these results, plus a "Refused commands" block if any: ${JSON.stringify(all.map(x => ({ n: x.n, kind: x.kind, outcome: x.outcome, pr: x.pr_url || x.pr, spot: (x.spot_check || '').slice(0, 200), reason: (x.reason || '').slice(0, 300) })))} Refused: ${JSON.stringify(refused)}
    Commit it on a branch \`ledger/loop2\`, push, open a PR, and merge it (squash), all standalone gh calls.
 Return a short summary: unit count on main, issues filed (URLs), the ledger PR URL, anything refused.`,
   { label: 'wrap-up', phase: 'Wrap-up' })

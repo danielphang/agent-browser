@@ -45,7 +45,7 @@ rather than guessing it.
 Run the Workflow tool with `scriptPath: ${CLAUDE_SKILL_DIR}/scripts/burn-down.js` and args:
 
 ```json
-{ "cap": 30,
+{ "cap": 30, "loop": 3,
   "ready": [{"n": 17, "pr": 44, "branch": "issue/17-pacing-check"}],
   "laneA": [{"n": 81, "kind": "new"},
             {"n": 3, "kind": "carry", "pr": 37, "branch": "issue/3-snapshot-modal-first", "hint": "what is left"},
@@ -57,6 +57,12 @@ Optional `repo` and `worktrees` override the paths. The script runs: ready merge
 verifier loop → reviewer loop → gatekeeper per issue, the cap shared across lanes; `blocked` and `merge-refused`
 don't count) → a wrap-up agent that files leftover issues, files one `needs-user` issue for PRs merged without
 exercised focus checks, and appends the loop's rows to `evidence/INDEX.md` through a PR.
+
+**Launch only from the loop request's own turn.** Every agent is briefed with the user message current at launch;
+loop 2 was started in a turn whose message was an unrelated walkthrough edit, and 32 of 33 agents refused to merge or
+file as "beyond the user's request" (5.2 h, nothing merged). If the launching turn carries another request, finish
+that request first and ask the user to send the loop command on its own. The script also states the loop's authority
+in every brief (`AUTH` in `burn-down.js`); keep it there.
 
 While it runs, don't poll; you are notified when it ends. The user can pause it (stop the task) and you resume with
 `resumeFromRunId` and the same args: finished agents are reused.
