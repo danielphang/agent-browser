@@ -30,6 +30,8 @@ import urllib.request
 from contextlib import suppress
 from pathlib import Path
 
+import movestats  # stealth-check/movestats.py (this script's folder is on sys.path)
+
 ROOT = Path(__file__).resolve().parents[1]
 SC = ROOT / "stealth-check"
 ABX = ROOT / "abx"
@@ -291,7 +293,11 @@ ALL_CHECKS = [
     "probe control: main frame tampered -> A11 disagreement reported",
     "probe: no foreign stack frames in hooked DOM APIs (B3)",
     "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
+    "probe: mouse-move intervals jittered, no burst (C9)",
+    "probe: pointer path curved, eased (C2 linear, C9)",
+    "probe control: raw CDP straight-line burst -> C9/C2 flagged",
 ]
+MOVE_CONTROL_TAG = "mvctl"  # issue #71: page that gets a Playwright-style move burst; excluded from the move checks
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
 
@@ -362,6 +368,45 @@ def cdp_main_world_eval(url_part, expr):
     with connect(ws, max_size=None) as c:
         c.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": expr, "returnByValue": True}}))
         return json.loads(c.recv())
+
+
+def cdp_playwright_move_click(url_part, start, end, steps=20):
+    """C9/C2 control only (test code, not abx): what Playwright `mouse.move(x, y, steps=n)` + `mouse.down/up` send -
+    evenly spaced mouseMoved events on a straight line, each sent as soon as the previous one returned."""
+    from websockets.sync.client import connect
+    tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+    ws = next(t["webSocketDebuggerUrl"] for t in tabs if t.get("type") == "page" and url_part in t.get("url", ""))
+    (x0, y0), (x1, y1) = start, end
+    evs = [{"type": "mouseMoved", "x": x0 + (x1 - x0) * i / steps, "y": y0 + (y1 - y0) * i / steps, "button": "none",
+            "buttons": 0} for i in range(steps + 1)]
+    evs += [{"type": t, "x": x1, "y": y1, "button": "left", "buttons": b, "clickCount": 1}
+            for t, b in (("mousePressed", 1), ("mouseReleased", 0))]
+    out = []
+    with connect(ws, max_size=None) as c:
+        for i, p in enumerate(evs, 1):
+            c.send(json.dumps({"id": i, "method": "Input.dispatchMouseEvent", "params": p}))
+            out.append(json.loads(c.recv()))
+    return out
+
+
+def check_move_control():
+    """The C9/C2 move checks must be able to fail: a Playwright-style burst on a page of its own is flagged."""
+    r = abx("open", BASE + f"/index.html?tag={MOVE_CONTROL_TAG}")
+    try:
+        resp = cdp_playwright_move_click(f"tag={MOVE_CONTROL_TAG}", (60, 420), (600, 95))
+    except Exception as e:  # noqa: BLE001 - reported in the check detail
+        resp = [{"error": repr(e)}]
+    pl = wait_for(lambda: (lambda l: l if l and l["x"]["clicks"] and l["x"]["clicks"][-1].get("hold") is not None
+                           else None)(page_line("index.html", MOVE_CONTROL_TAG)))
+    c = (pl or {}).get("x", {}).get("clicks", [{}])[-1]
+    s = movestats.path_stats(c.get("path") or [])
+    t, sh = movestats.timing_problems(s), movestats.shape_problems(s)
+    with TRANSCRIPT.open("a") as f:
+        f.write(f"$ (test, not abx) raw CDP Input.dispatchMouseEvent x{len(resp)} on tag={MOVE_CONTROL_TAG}\n"
+                f"--- errors\n{[x for x in resp if 'error' in x]}\n--- stats\n{s}\n")
+    check(ALL_CHECKS[53], r.code == 0 and not any("error" in x for x in resp) and s["n"] >= 10
+          and any(p.startswith("burst") for p in t) and any(p.startswith("straight") for p in sh),
+          f"exit={r.code} stats={s} timing={t} shape={sh}", "C9/C2 control (Playwright mouse.move steps)")
 
 
 def check_probe_controls():
@@ -614,6 +659,7 @@ def run_checks():
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()
+    check_move_control()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
@@ -667,6 +713,20 @@ def run_checks():
           f"moves(events, excl. coalesced)={[c['movesEv'] for c in allc]}", "C2; Integration")
     check(ALL_CHECKS[41], bool(P) and all(l["x"]["zeroMoves"] == 0 for l in P),
           f"first moves={[l['x']['firstMove'] for l in P]}", "C10")
+    # issue #71: per-click move log (timestamp + position of every move since the last mouseup), control page excluded
+    mv = [(l["page"].rsplit("/", 1)[-1], c["el"], movestats.path_stats(c.get("path") or []))
+          for l in P if l.get("tag") != MOVE_CONTROL_TAG for c in l["x"]["clicks"]]
+    long_ = [s for *_, s in mv if s["chord"] >= movestats.MIN_CHORD_PX]
+    bad_t = [(pg, el, movestats.timing_problems(s)) for pg, el, s in mv if movestats.timing_problems(s)]
+    bad_s = [(pg, el, movestats.shape_problems(s)) for pg, el, s in mv if movestats.shape_problems(s)]
+    check(ALL_CHECKS[51], bool(mv) and not bad_t,
+          f"clicks={len(mv)} bad={bad_t[:5]} median ms={sorted(s['med_ms'] for *_, s in mv)} "
+          f"sd ms min={min((s['sd_ms'] for *_, s in mv), default=None)} "
+          f"burst max={max((s['burst'] for *_, s in mv), default=None)}", "C9 move timing")
+    check(ALL_CHECKS[52], bool(long_) and not bad_s,
+          f"clicks={len(mv)} judged (chord>={movestats.MIN_CHORD_PX}px)={len(long_)} bad={bad_s[:5]} "
+          f"bow min={min((s['bow'] for s in long_), default=None)} "
+          f"step_cv min={min((s['step_cv'] for s in long_), default=None)}", "C2 beh.pointer.linear; C9 velocity")
 
     # issue #16: A4 headless traits, A11 cross-context consistency, B3 stack signatures (control pages excluded)
     PG = [l for l in P if l.get("tag") not in CONTROL_TAGS]

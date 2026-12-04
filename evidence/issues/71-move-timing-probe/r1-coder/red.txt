@@ -1,0 +1,26 @@
+$ cd abx && uv run pytest -q
+
+==================================== ERRORS ====================================
+___________________ ERROR collecting tests/test_movestats.py ___________________
+ImportError while importing test module '/Users/dphang/dev/agent-browser-wt/issue-71/abx/tests/test_movestats.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_movestats.py:14: in <module>
+    import movestats  # noqa: E402
+    ^^^^^^^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'movestats'
+=========================== short test summary info ============================
+ERROR tests/test_movestats.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.20s
+exit=2
+$ uv run --project abx python stealth-check/t_abx.py --help  (tests commit: import of movestats)
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser-wt/issue-71/stealth-check/t_abx.py", line 33, in <module>
+    import movestats  # stealth-check/movestats.py (this script's folder is on sys.path)
+    ^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'movestats'
+exit=1
