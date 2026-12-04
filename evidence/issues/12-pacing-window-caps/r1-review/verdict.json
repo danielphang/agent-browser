@@ -1,0 +1,37 @@
+{
+  "stage": "issue-12-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 12", "gh pr diff 57 (git diff origin/main...HEAD)",
+    "abx/abx/pace.py", "abx/abx/cli.py (act, check_status, log_row, main)", "abx/tests/test_pace.py", "abx/tests/CONTRACT.md",
+    "stealth-check/t_abx.py (check_caps)", "skills/browser/SKILL.md", "README.md", "DESIGN-abx.md", "TELLS.md", "DECISIONS.md",
+    "evidence/issues/12-pacing-window-caps/INTENT.md", "r1-coder/verdict.json", "r1-coder/test-diff.txt",
+    "r1-coder/integration-actions-caps.jsonl.txt", "r1-coder/integration-flaky-20s-window.txt",
+    "r1-verifier/verdict.json", "r1-verifier/integration.txt", "r1-verifier/baseline-tests-vs-head.txt", "r1-verifier/no-new-cdp.txt"],
+  "checks": [
+    {"name": "unit suite at 19c2455: 187 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "evidence proves the change: coder actions.jsonl rows show cap3 waited_s 16.364 cap '2/30s' (cap1/cap2 cap null); verifier integration line 37-38 PASS, server sees /cap3 30.02 s after /cap1", "result": "pass", "evidence": "../r1-coder/integration-actions-caps.jsonl.txt"},
+    {"name": "post-baseline test change justified: baseline assertion (wait >= 60) fails against HEAD with 57.47 s because the clock already advanced 2.5 s; replacement asserts exact landing t0+60 (stricter); other test edits additive", "result": "pass", "evidence": "../r1-verifier/baseline-tests-vs-head.txt"},
+    {"name": "no new CDP method in abx/abx diff", "result": "pass", "evidence": "../r1-verifier/no-new-cdp.txt"},
+    {"name": "probe: a cap wait killed mid-sleep keeps its reserved slot (errs toward waiting, +6 s on retry); longest single wait under default caps is 70048 s (19.5 h, cap 2000/24h)", "result": "pass", "evidence": "probe_review.txt"},
+    {"name": "integration re-run by reviewer", "result": "not-exercised", "evidence": "only lane A runs integration; coder and verifier runs (r1-verifier/integration.txt) already cover the caps checks"}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "should-fix", "lens": "docs", "location": "skills/browser/SKILL.md:72-79",
+     "claim": "Cap waits can be very long (up to ~19.5 h for the 24h cap, up to ~1 h for the 1h cap, minutes for 10m), all inside one abx command. The guidance 'Give that command a long enough timeout, or work on another site meanwhile' sits in the 429 sentence only, so a naive agent reading the cap paragraph has no instruction for a wait longer than its tool timeout; when its harness kills abx mid-wait the reserved slot stays recorded and the retry waits again (probe_review.txt section 1).",
+     "evidence": "probe_review.txt: '2. 2001 back-to-back acts, default caps: longest single wait 70048s (19.46 h), cap=2000/24h'; section 1 shows hist [0.0, 3.0, 60.0] after a killed wait",
+     "reproduced": true,
+     "fix": "One-line doc edit: make the timeout sentence cover any long `paced: waiting` (cap or backoff), e.g. after the caps sentence: 'A wait longer than your command timeout: run that command with a long enough timeout, or work on another site meanwhile; a killed wait still counts.' No code change."},
+    {"id": "R2", "severity": "nit", "lens": "readability", "location": "abx/abx/pace.py:48,92,102; abx/abx/cli.py:320",
+     "claim": "The cap that caused a wait is passed to the log via mutable instance state (Pacer.cap, reset at the top of before()) rather than returned; works because one Run owns one Pacer and calls before() once, but it is a hidden coupling.",
+     "evidence": "pace.py:48 'self.cap = None  # the cap that made the last before() wait'; cli.py:320 '\"cap\": run.pacer.cap'",
+     "reproduced": true,
+     "fix": "Optional; leave as is unless before() gains another caller."},
+    {"id": "R3", "severity": "nit", "lens": "process", "location": "DECISIONS.md (Per-window pacing caps, last bullet)",
+     "claim": "The ruling that the post-baseline test change is correct was written by the coder; SKILL step 4 makes it the orchestrator's ruling. The change itself is justified (baseline-tests-vs-head.txt), so the orchestrator only needs to adopt it.",
+     "evidence": "../r1-verifier/baseline-tests-vs-head.txt: 'AssertionError: assert (57.467283725738525 >= (60 - 1e-06))'",
+     "reproduced": true}
+  ],
+  "summary": "The diff does what #12 asks: per-domain multi-window caps with defaults in code and pacing.json overrides ('*' < domain, null off), a cap hit waits, is announced on stderr before the sleep and logged ('cap' in actions.jsonl); landed domains are recorded; caps skipped where pacing is. The single-pass window loop is correct because the count of slots in (slot-w, slot] only falls as slot rises; the unit property test checks every default window over 450 acts. No new CDP method; README, SKILL.md, DESIGN-abx.md, TELLS D1, DECISIONS.md and CONTRACT.md updated. Evidence (coder actions.jsonl, verifier integration and baseline run) says what the verdicts claim. One should-fix: SKILL.md gives the 'long enough timeout / work elsewhere' advice only for 429, while cap waits can last hours. Two nits. Verifier nits V1-V4 (landed domain not capped, wrong-shaped caps give a TypeError message, slot vs server time, stale-domain history not pruned) agreed and not repeated."
+}
