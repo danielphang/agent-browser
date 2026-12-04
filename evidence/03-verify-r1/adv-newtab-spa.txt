@@ -1,0 +1,107 @@
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.1s] [t0=1796355006.141162]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796355007.2827652]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e761]
+- button "Delayed nav" [e764]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e766]
+- link "Delayed link" [e768] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e770]
+- textbox "Search box" [e758]
+- button "Search" [e772]
+- link "Open booking SPA" [e775] -> http://localhost:8781/spa.html
+- button "Rerender list" [e778]
+- button "Slot A" [e782]
+- button "Slot B" [e785]
+- StaticText "Date" [e788]
+- spinbutton "Month Month" [e817]
+- StaticText "/" [e790]
+- spinbutton "Day Day" [e819]
+- StaticText "/" [e792]
+- spinbutton "Year Year" [e821]
+- button "Show date picker Show date picker" [e808]
+- button "t" [e796]
+- button "Open window later" [e801]
+- StaticText "(window.open after 2.5 s)" [e803]
+- button "Big button" [e805]
+--- stderr
+
+$ ABX_AGENT=v abx click e775
+[exit 0] [2.83s] [t0=1796355007.436076]
+--- stdout
+ok
+new tab: http://localhost:8781/spa.html
+url=http://localhost:8781/spa.html title=Booking SPA
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796355010.307601]
+--- stdout
+ok
+http://localhost:8781/spa.html · Booking SPA
+- heading "Pick a date" [e8]
+- button "Dec 3" [e10]
+- button "Dec 4" [e12]
+- button "Dec 5" [e14]
+- button "Dec 6" [e16]
+--- stderr
+
+$ ABX_AGENT=v abx wait --text Pick\ a\ date
+[exit 0] [0.1s] [t0=1796355010.4521239]
+--- stdout
+ok
+url=http://localhost:8781/spa.html title=Booking SPA
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355010.580686]
+--- stdout
+ok
+http://localhost:8781/spa.html · Booking SPA
+- heading "Pick a date" [e8]
+- button "Dec 3" [e10]
+- button "Dec 4" [e12]
+- button "Dec 5" [e14]
+- button "Dec 6" [e16]
+--- stderr
+
+$ ABX_AGENT=v abx click e12
+[exit 0] [1.61s] [t0=1796355010.72995]
+--- stdout
+ok
+url=http://localhost:8781/spa.html?date=Dec%204 title=Booking SPA
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355012.377217]
+--- stdout
+ok
+http://localhost:8781/spa.html?date=Dec%204 · Booking SPA
+- heading "Pick a date" [e8]
+- button "Dec 3" [e10]
+- button "Dec 4" [e12]
+- button "Dec 5" [e14]
+- button "Dec 6" [e16]
+- StaticText "Loading tee times…" [e18]
+--- stderr
+
+$ ABX_AGENT=v abx text
+[exit 0] [0.1s] [t0=1796355012.512896]
+--- stdout
+ok
+Pick a date
+Dec 3 Dec 4 Dec 5 Dec 6
+Tee times for Dec 4
+7:00 AM $45
+7:10 AM $45
+8:20 AM $52
+--- stderr
+

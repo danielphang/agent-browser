@@ -1,0 +1,5 @@
+Orchestrator check 2026-12-03, Chrome 158, port 9333, script opener.py (trusted CDP click on target=_blank links in a newWindow focus:false target).
+stdout:
+y 40 [('page', True, False, 'http://127.0.0.1:8771/')]     # rel=noopener link: openerId == clicking target: True; canAccessOpener False
+y 110 [('page', True, False, 'http://127.0.0.1:8771/')]    # plain target=_blank: openerId True
+Conclusion: openerId is set even for rel=noopener → adopt new tabs strictly by openerId; delete the orphan rule.

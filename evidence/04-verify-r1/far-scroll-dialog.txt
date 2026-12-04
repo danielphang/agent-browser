@@ -1,0 +1,159 @@
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/alert.html
+[exit 0] [1.11s] [t0=1796357507.90882]
+--- stdout
+ok
+url=http://127.0.0.1:8781/alert.html title=alert
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796357509.0505831]
+--- stdout
+ok
+http://127.0.0.1:8781/alert.html · alert
+- heading "Alert page" [e114]
+- button "Show alert" [e116]
+- button "Deep button" [e119]
+- button "Far far button" [e121]
+--- stderr
+
+### deep button inside scrolled div (top 5500px of 200px box)
+$ ABX_AGENT=v abx click e119
+[exit 0] [8.21s] [t0=1796357509.1813629]
+--- stdout
+ok
+url=http://127.0.0.1:8781/alert.html title=alert
+--- stderr
+
+$ ABX_AGENT=v abx text
+[exit 0] [0.1s] [t0=1796357517.4150882]
+--- stdout
+ok
+Alert page
+Show alert
+Deep button
+Far far button
+
+deep clicked
+--- stderr
+
+deep clicked
+### page scroll offset large: scroll down 3000 then click deep (div now off-screen above)
+$ ABX_AGENT=v abx scroll down 3000
+[exit 0] [2.89s] [t0=1796357517.541208]
+--- stdout
+ok
+url=http://127.0.0.1:8781/alert.html title=alert
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796357520.4564211]
+--- stdout
+ok
+http://127.0.0.1:8781/alert.html · alert
+- heading "Alert page" [e114]
+- button "Show alert" [e116]
+- button "Deep button" [e119]
+- button "Far far button" [e121]
+- StaticText "deep clicked" [e128]
+--- stderr
+
+$ ABX_AGENT=v abx click e119
+[exit 0] [5.44s] [t0=1796357520.598222]
+--- stdout
+ok
+url=http://127.0.0.1:8781/alert.html title=alert
+--- stderr
+
+### far far button at ~30000px
+$ ABX_AGENT=v abx click e121
+[exit 0] [31.34s] [t0=1796357526.07122]
+--- stdout
+ok
+url=http://127.0.0.1:8781/alert.html title=alert
+--- stderr
+
+$ ABX_AGENT=v abx text
+[exit 0] [0.1s] [t0=1796357557.4432871]
+--- stdout
+ok
+Alert page
+Show alert
+Deep button
+Far far button
+
+far clicked
+--- stderr
+
+far clicked
+### scroll down 20000 x2 (agent recovery), snapshot, click far button at large pageY
+$ ABX_AGENT=v abx scroll down 20000
+[exit 0] [16.04s] [t0=1796357557.569959]
+--- stdout
+ok
+url=http://127.0.0.1:8781/alert.html title=alert
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796357573.6404228]
+--- stdout
+ok
+http://127.0.0.1:8781/alert.html · alert
+- heading "Alert page" [e114]
+- button "Show alert" [e116]
+- button "Deep button" [e119]
+- button "Far far button" [e121]
+- StaticText "far clicked" [e129]
+--- stderr
+
+$ ABX_AGENT=v abx click e121
+[exit 0] [2.39s] [t0=1796357573.766015]
+--- stdout
+ok
+url=http://127.0.0.1:8781/alert.html title=alert
+--- stderr
+
+$ ABX_AGENT=v abx text
+[exit 0] [0.1s] [t0=1796357576.177479]
+--- stdout
+ok
+Alert page
+Show alert
+Deep button
+Far far button
+
+far clicked
+--- stderr
+
+far clicked
+### alert dialog
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/alert.html
+[exit 0] [1.14s] [t0=1796357576.307502]
+--- stdout
+ok
+url=http://127.0.0.1:8781/alert.html title=alert
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796357577.473629]
+--- stdout
+ok
+http://127.0.0.1:8781/alert.html · alert
+- heading "Alert page" [e131]
+- button "Show alert" [e133]
+- button "Deep button" [e136]
+- button "Far far button" [e138]
+--- stderr
+
+$ ABX_AGENT=v abx click e133
+[exit 3] [15.93s] [t0=1796357577.60305]
+--- stdout
+error: page not responding (JS dialog open?) — ask the user to close it in the "v" window, then continue
+--- stderr
+
+### next command while alert open
+$ ABX_AGENT=v abx snapshot
+[exit 3] [15.11s] [t0=1796357593.560364]
+--- stdout
+error: page not responding (JS dialog open?) — ask the user to close it in the "v" window, then continue
+--- stderr
+

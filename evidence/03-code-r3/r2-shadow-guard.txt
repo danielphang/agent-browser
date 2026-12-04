@@ -1,0 +1,155 @@
+$ abx open http://127.0.0.1:8790/shadowcov.html
+[exit 0]
+ok
+url=http://127.0.0.1:8790/shadowcov.html title=shadowcov
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/shadowcov.html · shadowcov
+- heading "Shadow covered" [e456]
+- button "Covered shadow button" [e458]
+- StaticText "overlay" [e460]
+
+$ abx click e458
+[exit 1]
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2smoke/home/runs/2026-12-03/195122-click.png
+
+$ abx text
+[exit 0]
+ok
+Shadow covered
+
+$ abx open http://127.0.0.1:8790/shadow.html
+[exit 0]
+ok
+url=http://127.0.0.1:8790/shadow.html title=shadow
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/shadow.html · shadow
+- heading "Shadow DOM" [e468]
+- button "Shadow date Dec 4" [e470]
+
+$ abx click e470
+[exit 0]
+ok
+url=http://127.0.0.1:8790/shadow.html title=shadow
+
+$ abx text
+[exit 0]
+ok
+Shadow DOM
+
+shadow clicked
+
+$ abx open http://127.0.0.1:8790/adv.html
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv.html title=adv
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/adv.html · adv
+- heading "Adversarial page" [e481]
+- button "Delayed nav" [e484]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e486]
+- link "Delayed link" [e488] -> http://127.0.0.1:8790/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e490]
+- textbox "Search box" [e477]
+- button "Search" [e492]
+- link "Open booking SPA" [e495] -> http://localhost:8781/spa.html
+- button "Rerender list" [e498]
+- button "Slot A" [e502]
+- button "Slot B" [e505]
+- StaticText "Date" [e508]
+- spinbutton "Month Month" [e537]
+- StaticText "/" [e510]
+- spinbutton "Day Day" [e539]
+- StaticText "/" [e512]
+- spinbutton "Year Year" [e541]
+- button "Show date picker Show date picker" [e528]
+- button "t" [e516]
+- button "Open window later" [e521]
+- StaticText "(window.open after 2.5 s)" [e523]
+- button "Big button" [e525]
+
+$ abx type e537 12042026
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv.html title=adv
+
+$ abx screenshot /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2smoke/date.png
+[exit 0]
+ok
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2smoke/date.png
+
+$ abx open http://127.0.0.1:8790/adv.html?x=1
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv.html?x=1 title=adv
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/adv.html?x=1 · adv
+- heading "Adversarial page" [e548]
+- button "Delayed nav" [e551]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e553]
+- link "Delayed link" [e555] -> http://127.0.0.1:8790/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e557]
+- textbox "Search box" [e544]
+- button "Search" [e559]
+- link "Open booking SPA" [e562] -> http://localhost:8781/spa.html
+- button "Rerender list" [e565]
+- button "Slot A" [e569]
+- button "Slot B" [e572]
+- StaticText "Date" [e575]
+- spinbutton "Month Month" [e604]
+- StaticText "/" [e577]
+- spinbutton "Day Day" [e606]
+- StaticText "/" [e579]
+- spinbutton "Year Year" [e608]
+- button "Show date picker Show date picker" [e595]
+- button "t" [e583]
+- button "Open window later" [e588]
+- StaticText "(window.open after 2.5 s)" [e590]
+- button "Big button" [e592]
+
+$ abx click e592
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv.html?x=1 title=adv
+
+$ abx text
+[exit 0]
+ok
+Adversarial page
+
+Delayed nav (navigates to adv2 after 1 s via JS)
+
+Delayed link (preventDefault, then location after 1.5 s)
+
+Search
+
+Open booking SPA
+
+Rerender list
+
+Slot A
+Slot B
+
+Date 
+
+ t Aria hidden btn
+
+Open window later (window.open after 2.5 s)
+
+Big button
+
+big clicked
+
+date input after type: 12/04/2026 (screenshot /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2smoke/date.png, viewed by coder)

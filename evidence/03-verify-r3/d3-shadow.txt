@@ -1,0 +1,180 @@
+### covered-in-shadow
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/shadowcov.html
+[exit 0] [1.14s] [t0=1796356594.390992]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadowcov.html title=shadowcov
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356595.560072]
+--- stdout
+ok
+http://127.0.0.1:8781/shadowcov.html · shadowcov
+- heading "Shadow covered" [e183]
+- button "Covered shadow button" [e185]
+- StaticText "overlay" [e187]
+--- stderr
+
+$ ABX_AGENT=v abx click e185
+[exit 1] [0.23s] [t0=1796356595.69405]
+--- stdout
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home3/runs/2026-12-03/195635-click.png
+--- stderr
+
+$ ABX_AGENT=v abx text
+[exit 0] [0.09s] [t0=1796356595.95192]
+--- stdout
+ok
+Shadow covered
+--- stderr
+
+(no click text on page)
+### open-shadow button
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/shadow.html
+[exit 0] [1.16s] [t0=1796356596.080517]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadow.html title=shadow
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356597.2744892]
+--- stdout
+ok
+http://127.0.0.1:8781/shadow.html · shadow
+- heading "Shadow DOM" [e195]
+- button "Shadow date Dec 4" [e197]
+--- stderr
+
+$ ABX_AGENT=v abx click e197
+[exit 0] [2.22s] [t0=1796356597.408248]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadow.html title=shadow
+--- stderr
+
+$ ABX_AGENT=v abx text
+[exit 0] [0.1s] [t0=1796356599.6516328]
+--- stdout
+ok
+Shadow DOM
+
+shadow clicked
+--- stderr
+
+shadow clicked
+### honeypot opacity-0 link
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/delay.html\?d=1
+[exit 0] [1.14s] [t0=1796356599.779349]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=1 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356600.9548469]
+--- stdout
+ok
+http://127.0.0.1:8781/delay.html?d=1 · delay
+- heading "Delay page" [e204]
+- button "Delayed go" [e207]
+- link "Special offers" [e210] -> http://127.0.0.1:8781/trap.html
+--- stderr
+
+$ ABX_AGENT=v abx click e210
+[exit 1] [0.25s] [t0=1796356601.089024]
+--- stdout
+error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home3/runs/2026-12-03/195641-click.png
+--- stderr
+
+### covered light-DOM / tiny button on adv
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.13s] [t0=1796356601.37149]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356602.530261]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e219]
+- button "Delayed nav" [e222]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e224]
+- link "Delayed link" [e226] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e228]
+- textbox "Search box" [e215]
+- button "Search" [e230]
+- link "Open booking SPA" [e233] -> http://localhost:8781/spa.html
+- button "Rerender list" [e236]
+- button "Slot A" [e240]
+- button "Slot B" [e243]
+- StaticText "Date" [e246]
+- spinbutton "Month Month" [e275]
+- StaticText "/" [e248]
+- spinbutton "Day Day" [e277]
+- StaticText "/" [e250]
+- spinbutton "Year Year" [e279]
+- button "Show date picker Show date picker" [e266]
+- button "t" [e254]
+- button "Open window later" [e259]
+- StaticText "(window.open after 2.5 s)" [e261]
+- button "Big button" [e263]
+--- stderr
+
+$ ABX_AGENT=v abx click e254
+[exit 1] [0.23s] [t0=1796356602.6614661]
+--- stdout
+error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home3/runs/2026-12-03/195642-click.png
+--- stderr
+
+### native date input
+$ ABX_AGENT=v abx type e275 12042026
+[exit 0] [3.42s] [t0=1796356602.920917]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+date input .value after type: '2026-12-04'
+### covered-in-CLOSED-shadow
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/shadowcovc.html
+[exit 0] [1.15s] [t0=1796356614.6363971]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadowcovc.html title=shadowcov-closed
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356615.813945]
+--- stdout
+ok
+http://127.0.0.1:8781/shadowcovc.html · shadowcov-closed
+- heading "Shadow covered" [e282]
+- button "Covered shadow button" [e284]
+- StaticText "overlay" [e286]
+--- stderr
+
+$ ABX_AGENT=v abx click e284
+[exit 0] [2.22s] [t0=1796356615.9457312]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadowcovc.html title=shadowcov-closed
+--- stderr
+
+$ ABX_AGENT=v abx text
+[exit 0] [0.1s] [t0=1796356618.193115]
+--- stdout
+ok
+Shadow covered
+
+overlay clicked
+--- stderr
+
+overlay clicked

@@ -1,0 +1,59 @@
+# abx unit-test contract (test-writer, 2026-12-03, DESIGN-abx.md v2.1)
+
+The unit tests import exactly these names. Implement them with these signatures and return shapes; everything else in
+the package is free. `rng` is always a `random.Random` instance (tests pass seeded ones); pure functions do no I/O.
+Coordinates are CSS pixels, times in **milliseconds** in `human.py` and **seconds** in `pace.py`.
+
+## abx/human.py (pure)
+| name | signature | returns |
+|---|---|---|
+| `initial_pointer` | `(viewport_w: float, viewport_h: float, rng) -> tuple[float, float]` | pointer origin when none is saved: random, inside the central half of the viewport (`|x-w/2| <= w/4`, `|y-h/2| <= h/4`), never `(0,0)` |
+| `click_point` | `(box: tuple[float,float,float,float], rng) -> tuple[float, float]` | `box=(x, y, w, h)`; random point inside the inner 60 % (`x+0.2w..x+0.8w`, same for y) |
+| `mouse_path` | `(start: tuple[float,float], end: tuple[float,float], target_width: float, rng) -> list[tuple[float,float,float]]` | `[(x, y, t_ms), ...]`; `[0] == (*start, 0.0)`; last point == `end`; t strictly increasing, every step 8–16 ms; total duration within ±25 % of `250 + 120*log2(1 + dist/target_width)` (one-interval slack); cubic Bezier with jittered control points, ease-in-out. The dispatcher sends `mouseMoved` for points `[1:]` at their t offsets |
+| `hold_ms` | `(rng) -> float` | mousedown→mouseup hold, 40–140 |
+| `key_for_char` | `(ch: str) -> dict` | US layout: `{"key", "code", "windowsVirtualKeyCode", "text", "shift"}` for every printable ASCII char (0x20–0x7E); `text == ch`; `shift` bool. Anything else → `ValueError` |
+| `char_key_events` | `(ch: str) -> list[dict]` | `Input.dispatchKeyEvent` params, in order, no timing. Unshifted: `[keyDown(text), keyUp]`. Shifted: `[ShiftLeft down (modifiers 8), keyDown(text, modifiers 8), keyUp(modifiers 8), ShiftLeft up]`. Every event carries `key`, `code`, `windowsVirtualKeyCode`; only the char keyDown carries `text` |
+| `press_key_events` | `(spec: str) -> list[dict]` | for `abx press`: names `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End Space`, optional `Shift+ Meta+ Alt+ Control+` prefixes (modifier bits Alt 1, Control 2, Meta 4, Shift 8; modifier keys pressed first, released last). Unknown → `ValueError` |
+| `clear_key_events` | `() -> list[dict]` | select-all + delete exactly as DESIGN `type --clear`: MetaLeft down; `a` keyDown with `modifiers:4, commands:["selectAll"]` and **no `text`**; `a` keyUp; MetaLeft up; Backspace down/up |
+| `key_timings` | `(n: int, rng) -> list[tuple[float, float]]` | n × `(dwell_ms, flight_ms)`: dwell 50–120; flight log-normal median 140, σ 0.45, with occasional 300–900 pauses; flight = pause after this key's keyUp |
+| `scroll_steps` | `(total_px: float, rng) -> list[tuple[float, float]]` | wheel steps `(delta_px, delay_ms)`: sign of `total_px` (positive = down), magnitude 80–120 except the last (may be smaller), sum == `total_px`, delay 30–90 |
+
+Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown"` or `"rawKeyDown"` are both accepted.
+
+## abx/pace.py
+| name | signature | returns |
+|---|---|---|
+| `domain_of` | `(url: str) -> str` | lower-cased host without port, leading `www.` removed |
+| `pace_skipped` | `(domain: str, env: Mapping[str,str] \| None = None) -> bool` | True for `localhost`/`127.0.0.1` or when `env["ABX_PACE"] == "0"` (`env` defaults to `os.environ`) |
+| `sample_gap` | `(kind: str, multiplier: float, rng) -> float` | seconds; `kind` `"open"` (median 5) or `"act"` (median 2.5), log-normal σ 0.4, × multiplier |
+| `Pacer` | `(state_path, *, clock=time.time, sleep=time.sleep, rng=None, env=None)` | state persisted in `state_path` (JSON, `fcntl` lock); every instance on the same path sees the same state |
+| `Pacer.before` | `(domain: str) -> float` | sleeps (via `sleep`) until `next_allowed(domain)`; returns seconds waited; 0 and no sleep call when `pace_skipped` |
+| `Pacer.after` | `(kind: str, domain: str, landed_domain: str \| None = None) -> float` | samples gap × `multiplier()`, sets `next_allowed = clock() + gap` for `domain` and, if different, `landed_domain`; returns gap |
+| `Pacer.next_allowed` | `(domain: str) -> float` | epoch seconds, 0.0 if never set |
+| `Pacer.challenge` | `() -> float` | multiplier ×2 (cap 4), records the time; returns new multiplier |
+| `Pacer.multiplier` | `() -> float` | current multiplier; 1.0 once 24 h have passed since the last challenge |
+
+## abx/page.py
+| name | signature | returns |
+|---|---|---|
+| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node, which would repeat its name). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated` |
+| `detect_challenge` | `(title: str, frames: list[dict]) -> str \| None` | `frames` = `[{"src", "width", "height"}]` from the isolated world. Non-empty kind string if the title is a block page (`Just a moment...`, `Attention Required`, `Access denied`, `Pardon Our Interruption`) or a frame src matches a challenge vendor (DESIGN list) **and** the frame is ≥ 30×30; else `None` |
+
+## abx/cdp.py
+| name | signature | behaviour |
+|---|---|---|
+| `CDPError` | `Exception` subclass | raised for an `error` response; `str(e)` contains Chrome's message |
+| `CDP.connect` | `async classmethod (ws_url: str, *, timeout: float = 15.0) -> CDP` | websocket with `max_size=None` (messages > 1 MiB) |
+| `CDP.send` | `async (method: str, params: dict \| None = None, *, session_id: str \| None = None, timeout: float \| None = None) -> dict` | unique increasing `id`; adds `sessionId` when given; returns `result` of the matching response, skipping events and other ids; raises `TimeoutError` after `timeout` (default the connect timeout) |
+| `CDP.attach` | `async (target_id: str) -> str` | `Target.attachToTarget {targetId, flatten: true}` → `sessionId` |
+| `CDP.close` | `async () -> None` | closes the socket |
+
+## abx/chrome.py
+| name | signature | behaviour |
+|---|---|---|
+| `create_agent_target` | `async (send) -> str` | `send` is `async (method, params) -> result` (e.g. `cdp.send`). Exactly one call: `Target.createTarget {url:"about:blank", newWindow:true, focus:false}`; returns `targetId`. The only place in `abx/` that names `Target.createTarget` |
+| `pick_new_tab` | `(before: list[dict], after: list[dict], current_target_id: str) -> str \| None` | lists are `Target.getTargets` `targetInfos`. Among `type=="page"` targets in `after` whose `targetId` is not in `before`: the one whose `openerId == current_target_id`; else, if exactly one new page has no `openerId`, that one; else `None` (never a page opened by another target) |
+
+## Package-wide (static test)
+Every string matching `<CDP Domain>.<method>` anywhere in `abx/abx/*.py` must be in the DESIGN allowlist. Don't name
+Python classes/modules after CDP domains (`Page`, `Target`, `DOM`, …) — the scan would flag `Page.foo`.

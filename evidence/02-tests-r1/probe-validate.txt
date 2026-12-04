@@ -1,0 +1,46 @@
+$ uv run --project abx python evidence/02-tests-r1/validate_probe.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/probe-validate2
+front before launch: [ NULL ]  ASN:0x0-0x159159: (in front) 
+    bundleID="com.mitchellh.ghostty"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+front after restore: [ NULL ]  ASN:0x0-0x159159: (in front) 
+    bundleID="com.mitchellh.ghostty"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+chrome main pid ['48433', '48439', '48440', '48441', '48443', '48445', '48446', '48448', '48449', '48450', '48451'] cmd: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/probe-validate2/profile --remote-debugging-port=9335 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check
+AX ('link', 'Special offers') present 21 ['http://127.0.0.1:8772/trap.html']
+AX ('textbox', 'Email confirm') present 5 []
+AX ('link', 'Hidden deal') ABSENT None []
+AX ('button', 'Covered button') present 24 []
+AX ('link', 'Open page two') present 18 ['http://127.0.0.1:8772/page2.html?tag=p2']
+AX ('textbox', 'Name field') present 4 []
+AX ('button', 'Inner button') present 34 []
+AX ('button', 'Far button') present 36 []
+AX ('button', 'Load more') present 28 []
+AX ('button', 'Click me') present 10 []
+VALUE typebox 'Hi!'
+CLICKS (el, moves incl coalesced, move events, buttons, upButtons, hold, vis, focus) [('btn', 21, 21, 1, 0, 83, 'visible', True), ('typebox', 21, 21, 1, 0, 82, 'visible', True), ('overlay', 21, 21, 1, 0, 83, 'visible', True), ('hp-link', 21, 21, 1, 0, 82, 'visible', True)]
+KEYS [('d', 'Shift', 'ShiftLeft', 16, True), ('d', 'H', 'KeyH', 72, True), ('u', 'H', 'KeyH', 72, True), ('u', 'Shift', 'ShiftLeft', 16, False), ('d', 'i', 'KeyI', 73, False), ('u', 'i', 'KeyI', 73, False), ('d', 'Shift', 'ShiftLeft', 16, True), ('d', '!', 'Digit1', 49, True), ('u', '!', 'Digit1', 49, True), ('u', 'Shift', 'ShiftLeft', 16, False)]
+HP {'link': 2, 'input': 0, 'inputKeys': 0} covered 0 progFocus 0 zeroMoves 0 firstMove [385, 299]
+inputs 17 inputHidden 0 inputUnfocused 0
+after 4 page wheels: scrollY 400 wheels 4 scrollNoWheel 0
+after scrollTo (negative control): scrollY 1500 scrollNoWheel 1 [{'el': 'document', 't': 4409}]
+inner button quad [37, 4285, 124, 4285, 124, 4307, 37, 4307]
+visual viewport {'offsetX': 0, 'offsetY': 0, 'pageX': 0, 'pageY': 0, 'clientWidth': 1185, 'clientHeight': 1459, 'scale': 1, 'zoom': 1}
+delayed content: at 0.5 s False ; at 3.5 s True
+untrustedInput after JS el.click() (negative control, expect True): True
+inner button quad (must be below the visual viewport) [37, 4285, 124, 4285, 124, 4307, 37, 4307]
+after 5 wheels over sdiv: sdivTop 500 page scrollY 0 scrollNoWheel 0
+focus: test chrome pid 48433 front before click {69992} front pids during/after _blank click [48433, 69992] STOLE
+new targets after _blank noopener click (type, url, openerId==agent target): [('page', 'http://127.0.0.1:8772/page2.html?tag=p2', True, '2C68B71BF64A16EAE0BBFB278764CD87')]
+front during run: [ NULL ]  ASN:0x0-0x236236: (in front) 
+    bundleID="com.google.Chrome"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+slow.html innerText length every 300 ms: [127, 155, 183, 211, 267, 295, 323, 351, 392, 392, 392, 392, 392, 392]
+challenge.html title: Just a moment...
+distinct (webdriver, cdpEver) across all log lines: {(False, False)}
+[exit 0]

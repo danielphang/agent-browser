@@ -1,0 +1,25 @@
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/ticker.html
+[exit 0] [20.19s] [t0=1796355237.354374]
+--- stdout
+ok
+settle: timeout
+url=http://127.0.0.1:8781/ticker.html title=ticker
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355257.573749]
+--- stdout
+ok
+http://127.0.0.1:8781/ticker.html · ticker
+- heading "Ticker" [e4]
+- button "Tick button" [e2]
+--- stderr
+
+$ ABX_AGENT=v abx click e2
+[exit 0] [11.19s] [t0=1796355257.7099469]
+--- stdout
+ok
+settle: timeout
+url=http://127.0.0.1:8781/ticker.html title=ticker
+--- stderr
+

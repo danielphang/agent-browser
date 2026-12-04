@@ -1,0 +1,24 @@
+VERDICT: APPROVE
+Static review only: 942 lines, pytest 109 pass. The orphan test was deleted on purpose, which explains 110 -> 109.
+
+Unresolved r2 items: none.
+- Item 1 / (a): chrome.py:88-92 now adopts a new tab strictly by openerId. owned_elsewhere and the for/else are gone.
+  rel=noopener tabs are still adopted (evidence/04-code-r2/integration.txt:27).
+- Item 3 wording: cli.py:101-103.
+- N1: page.py:246, "covered by iframe".
+- N2: viewport() now returns the scroll offset; click_node passes document coordinates to cover() (page.py:226, 232).
+- Plan items b-h: all applied (cli.py:39-47 and 121-125, page.py:78-79 and 166-170, chrome.py:60-80, cli.py:248).
+
+New bugs or tells: none found.
+- ensure() (chrome.py:62-68): `before` is only bound inside the except branch, but it is only used after that branch
+  runs, so this is correct.
+- The point-click bounds check moved out of act() to cli.py:248. That is fine: it fails before any input is sent,
+  so there is no double-act.
+
+Remaining cheap cleanups (optional, about -3 lines):
+- cli.py:248 packs a walrus and a double comparison into one condition. Two lines (`vw, vh, *_ = await
+  self.tab.viewport()`, then the check) read better; net 0.
+- cli.py:39 checked(prefix=""): confirm both call sites need the prefix. If only one does, fold the prefix into that
+  validator's message (-1).
+- page.py:186-187 mouse_event is a one-line wrapper. Inlining it at its 5 call sites is roughly neutral; leave it.
+Nothing else is worth the churn.

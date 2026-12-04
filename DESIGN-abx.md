@@ -1,0 +1,154 @@
+# abx — design (v2.4, 2026-12-03; reviews: evidence/01-design-review-r1/, r2/)
+
+Scope of this build: the `abx` CLI + the `browser` skill, enough to run a real free-form task end to end
+(acceptance: "open baylandsgolflinks.com, find the book-a-tee-time link, report tomorrow's tee times").
+Later steps (1Password, batch, upload, full stealth probe suite) are out of scope unless the acceptance task needs them.
+Tags: [TESTED] ran here · [SOURCE] read in code · [UNTESTED].
+
+## Key decision: raw CDP, no patchright
+Spike 2026-12-03 (`scratchpad/spike_ax.py`, against the stealth-check page) [TESTED]:
+- `Accessibility.getFullAXTree` (no `.enable`) returns roles/names + `backendDOMNodeId` in 6 ms for a small page.
+- A `backendDOMNodeId` stays valid across disconnect/reconnect: `DOM.getContentQuads({backendNodeId})` worked after reconnect.
+- `Page.createIsolatedWorld` + `DOM.resolveNode` + `Runtime.callFunctionOn` (no `Runtime.enable`) ran a hit-test.
+- `Input.dispatchMouseEvent` / `dispatchKeyEvent` → trusted events; probe: webdriver=false, cdpNow/cdpEver=false.
+Consequences:
+- **Refs are `e<backendDOMNodeId>`**: stateless, no refs file. After navigation they go stale → abx says "stale ref, run snapshot".
+- Every CDP method abx sends is in our ~100-line client, so the tells audit is a grep. patchright's hidden behaviours
+  (focus emulation on every frame, programmatic scroll, (0,0) mouse origin, zero-delay moves — TELLS C9–C11) disappear.
+- Dependency: `websockets` only.
+- **CDP allowlist** (unit test: every `"Domain.method"` string in `abx/` must be in this list; nothing else):
+  `Target.getTargets`, `Target.createTarget` (always `focus:false`), `Target.attachToTarget` (flatten),
+  `Accessibility.getFullAXTree`, `DOM.getContentQuads`, `DOM.getNodeForLocation` (hit test, v2.3), `DOM.resolveNode`, `Page.createIsolatedWorld`, `Page.navigate`,
+  `Page.getNavigationHistory`, `Page.navigateToHistoryEntry`, `Page.captureScreenshot`, `Page.getLayoutMetrics`,
+  `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
+  `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`.
+  Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
+  `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`.
+- The main frame's `frameId` == its `targetId` [TESTED in spike]. Isolated world name is fixed (`abx`).
+
+## Layout
+```
+abx/                       uv project; console script `abx`
+  pyproject.toml
+  abx/cdp.py               minimal CDP client: browser ws (`max_size=None`), send() with timeout (default 15 s), session attach
+  abx/chrome.py            ensure Chrome is up (launch if port dead, restore frontmost app), agent target lookup/creation
+  abx/page.py              snapshot, text, screenshot, quads, isolated-world eval, hit/visibility check, load wait
+  abx/human.py             pure functions: mouse path, key timings, scroll steps (unit-tested, no I/O)
+  abx/pace.py              per-domain pacing state with file lock; challenge multiplier
+  abx/cli.py               argparse commands, output formatting, exit codes, action log
+  tests/                   pytest unit tests (pure parts + forbidden-method grep)
+skills/browser/SKILL.md    the operating manual
+.claude/skills/browser ->  ../../skills/browser   (relative symlink) [TESTED works in Claude Code]
+AGENTS.md                  generic pointer for other harnesses
+stealth-check/t_abx.py     integration test: abx against the probe page on a throwaway Chrome
+```
+
+## Configuration (env)
+`ABX_PORT` (9222) · `ABX_PROFILE` (`~/.agent-chrome`) · `ABX_AGENT` (`main`) · `ABX_HOME` (`~/.abx`) · `ABX_PACE` (`1`; `0` disables
+sleeping, for tests). Pacing is also skipped for 127.0.0.1/localhost.
+
+## Chrome lifecycle (chrome.py)
+- Port answers `/json/version` → attach. Else launch: record frontmost app bundle id (`lsappinfo front` → `lsappinfo info
+  -only bundleid`), run `open -na "Google Chrome" --args --user-data-dir=$ABX_PROFILE --remote-debugging-port=$ABX_PORT
+  --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check`, poll the port ≤15 s, then re-activate the
+  recorded app (`open -b <bundleid>`) [UNTESTED: flicker only]. Exact flags; nothing else (A1, A6).
+- Agent target: `$ABX_HOME/agents/<agent>.json = {"targetId": ...}`. If missing or the target is gone, create with
+  `Target.createTarget {url:"about:blank", newWindow:true, focus:false}` [TESTED no focus steal].
+- New tabs: `Target.getTargets` before each act and again after settle (retry up to 2 s; the tab may start at about:blank
+  before Baylands' 302). Adopt a new `type:"page"` target only if its `openerId` == current target (set even for rel=noopener
+  [TESTED, evidence/04-review-r2/opener-check.txt]); never adopt orphans (another agent's window or a user tab). Adopt = attach, send focus
+  emulation, settle there, then report `new tab: <url>`; the agent's current target becomes it.
+- **Focus restore on every act** (test-writer finding F1: a trusted click on a `target=_blank` link makes Chrome activate
+  itself [TESTED, evidence/02-tests-r1/probe-validate.txt]): record the frontmost app (`lsappinfo front`) before the act;
+  if Chrome is frontmost after it and wasn't before, re-activate the recorded app before returning (same helper as launch).
+- One CDP connection per command; close at exit. Commands for one agent are serialised with a lock file.
+
+## Commands (cli.py) — output: plain text; line 1 = `ok` or `error: <reason>`; then details
+Observe (never paced):
+- `abx snapshot [--all] [--max N]` → header `url · title`, then an indented outline of the main frame's AX tree (no iframe
+  walking): interactive roles (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option, listbox,
+  switch, slider, spinbutton) plus headings and named static text, as `- <role> "<name>" [eN]`; links always add
+  `-> <url>` (AX `url` property). Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
+  Cap (default 12000 chars) with a truncation note. Saves `{url}` of the snapshot in the agent state (stale-ref guard).
+- `abx text [--max N]` → `document.body.innerText` from the isolated world, capped.
+- `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
+Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant):
+- Refs `eN` are refused with `error: stale ref, run snapshot` if the current target or its main-frame URL differs from the
+  last snapshot's (agent state stores `snapshot: {targetId, url}`).
+- **Settle** (after open/click/press/back): poll every 300 ms, done when `location.href` and `body.innerText.length` are
+  unchanged for 2 consecutive polls and `readyState=="complete"`, max 10 s (then report `settle: timeout`). During
+  navigation, `createIsolatedWorld`/`resolveNode`/`callFunctionOn` fail (context destroyed / no frame): recreate the
+  `abx` world and count that poll as "not settled" — never exit 1 for it.
+- `abx open <url>` → `Page.navigate {url, transitionType:"typed"}`, settle (max 20 s; every other settle max 10 s).
+- `abx click <eN | x,y>` → resolve quads; if outside the visual viewport (`Page.getLayoutMetrics().cssVisualViewport`),
+  move the pointer (same Bezier path as clicks, from the saved position) over the target's nearest visible scroll
+  container (or page centre) and wheel toward it (steps of
+  80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
+  and `elementFromPoint(point)` is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
+  until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden)` (D9).
+  Point: random inside inner 60 % of box. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
+  random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms between moves,
+  duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. `mouseMoved` (buttons 0) … `mousePressed` (button left,
+  buttons 1, clickCount 1), hold 40–140 ms, `mouseReleased` (buttons 0, clickCount 1). Then settle.
+- `abx type <eN> "<text>" [--clear]` → click the field, optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
+  windowsVirtualKeyCode:65, modifiers:4, commands:["selectAll"]}` with **no `text`**; keyUp; MetaLeft keyUp; Backspace), then per char using a US-layout table (`key`, `code`,
+  `windowsVirtualKeyCode`; shifted chars wrapped in ShiftLeft down/up with modifiers 8): keyDown(text) · dwell 50–120 ms ·
+  keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Characters outside the table → error.
+- `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, ArrowUp/Down/Left/Right, PageDown/Up,
+  Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle.
+- `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
+- Every pointer movement uses the Bezier path from the saved position and saves the final position.
+- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle.
+- `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).
+- Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
+  patchright doing the same). Focus/blur at command boundaries: measured and reported by the integration test, does not gate (B6, RESEARCH).
+- Native `<select>`: not supported unless the acceptance site needs it (then: click to focus, type-ahead option text).
+
+## Pacing (pace.py) — `$ABX_HOME/pacing.json`, `fcntl` lock
+- Per registrable-ish domain (host minus leading `www.`): `open` paces on the URL argument's domain, other acts on the
+  current URL's domain; if an act lands on a different domain, set `next_allowed` for that domain too.
+  Before an act command: sleep until `next_allowed[domain]`.
+  After: `next_allowed = now + gap`, gap log-normal: `open` median 5 s, other acts median 2.5 s, σ 0.4, × multiplier.
+- No per-window caps in this build (deferred, TELLS D1); the gap already bounds the rate (~24 acts/min max). Waits are
+  printed as `paced: waited Ns` on stderr.
+- Challenge seen → multiplier ×2 (max 4), persisted; decays back to 1 after 24 h without one.
+- Prints nothing to stdout; total wait included in the action log.
+
+## Challenge / block detection (after every act, and on snapshot)
+Isolated-world check: iframes with src matching `challenges.cloudflare.com|google.com/recaptcha|recaptcha.net|hcaptcha.com|
+captcha-delivery.com|px-cdn|perimeterx` **and visible (≥ 30×30 px)** — Cloudflare's invisible `jsd` 1×1 iframe on EZLinks must
+not trigger it — or title `Just a moment...|Attention Required|Access denied|Pardon Our Interruption`. → print `challenge: <kind> — ask the user to solve it in the "<agent>" window, then continue`,
+exit 3, bump multiplier, screenshot to the run dir.
+
+## Exit codes and logging
+0 ok · 1 action/runtime error · 2 usage · 3 challenge/handoff. Every command appends one JSON line to
+`$ABX_HOME/runs/<YYYY-MM-DD>/actions.jsonl`: ts, agent, command, args (typed text redacted to length), domain, waited_s,
+duration_s, result line, url. Screenshot on error/challenge.
+
+## Skill (skills/browser/SKILL.md)
+Frontmatter `name: browser`, description: drive the user's real agent Chrome for any web task. Body: setup (abx on PATH via
+`uv tool install --editable ./abx` or `uv run --project abx abx`), the observe→act→verify loop, command reference, rules
+(autonomy: ask before book/buy/send/post/delete/account changes; never curl/WebFetch/`fetch()` the target site; don't guess
+URLs; don't repeat identical queries; never touch hidden elements; exit 3 → stop and ask the user; stuck → retry once then ≤3
+different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent per domain), site notes in `sites/<domain>.md`.
+
+## Tests
+- Unit (`uv run pytest`): human.py shape/timing properties (path starts at origin, ends at target, monotone-ish progress,
+  intervals 8–16 ms, not a straight line for long moves; key timing sd > 5 ms; key table has code/keyCode); pace.py math
+  with a fake clock; snapshot formatting from a fixture AX tree; CDP allowlist over `abx/`; createTarget helper called with a
+  fake `send` sends `newWindow:true, focus:false`; cdp.py handles a > 1 MiB message.
+- Integration `stealth-check/t_abx.py`: throwaway profile + port 9335, runs real `abx` commands against the probe page and
+  asserts from the probe log: webdriver false, no cdpNow/cdpEver, no untrusted input, ≥10 mousemoves before each click,
+  keydowns == chars typed, click on a hidden honeypot link refused by abx, no focus steal (lsappinfo) during commands.
+  Also: key events carry `code`/`keyCode`, Shift around capitals, mousedown `buttons==1`; `--clear` empties the field;
+  a `target=_blank rel=noopener` link → new-tab switch; stale ref refused after navigation; delayed-render section →
+  settle + `wait --text`; target inside a scrollable div; focus/blur events per command recorded.
+  Probe page gains: hidden honeypot link + off-screen input; counters for moves-before-click, scroll-without-wheel,
+  key code/keyCode/shift, mousedown buttons, focus/blur; a new-tab link; delayed render; scrollable div.
+- Acceptance: on the real `~/.agent-chrome` (port 9222), an agent following SKILL.md completes the Baylands task;
+  record result + any site notes in `sites/baylandsgolflinks.com.md`.
+
+## Non-goals now
+1Password `--secret`, `batch`, `upload`, `hover`, `tabs`, `js`, native `<select>` (unless needed), iframes, console/network
+reading, `Retry-After` (D12, needs network reading), dwell scaled by page length (D2), per-window pacing caps (D1).
+SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).

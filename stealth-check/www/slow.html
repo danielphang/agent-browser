@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>Slow page</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} #out{height:60px;overflow:hidden;font-size:11px;background:#f4f4f4}</style>
+<body>
+<h1>Slow page</h1>
+<pre id=out>running</pre>
+<div id=rows></div>
+<script>
+// Progressive render: a row every 250 ms for 2.5 s, then the final button. Tests abx settle (innerText stable x2).
+let i = 0;
+const iv = setInterval(() => {
+  i++; const p = document.createElement('p'); p.textContent = 'Row ' + i + ' of tee times loading'; document.getElementById('rows').appendChild(p);
+  if (i === 10) { clearInterval(iv); const b = document.createElement('button'); b.id = 'slowready'; b.textContent = 'Slow ready'; document.body.appendChild(b); }
+}, 250);
+</script>
+<script src=probe.js></script>
+</body>

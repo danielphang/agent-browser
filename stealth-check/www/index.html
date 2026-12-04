@@ -1,0 +1,50 @@
+<!doctype html><meta charset=utf-8><title>probe</title>
+<style>
+ body{font-family:-apple-system,sans-serif;margin:16px}
+ #out{height:60px;overflow:hidden;font-size:11px;background:#f4f4f4;margin:0 0 8px}
+ section{margin:10px 0}
+ #hp-link{opacity:0}
+ #hp-input{position:absolute;left:-10000px;top:120px}
+ #covwrap{position:relative;display:inline-block}
+ #overlay{position:absolute;inset:-6px;background:rgba(200,200,255,.85);z-index:5;font-size:11px}
+ #sdiv{height:140px;width:320px;overflow:auto;border:1px solid #888}
+ #sdiv .inner{height:4000px;position:relative}
+ #innerbtn{position:absolute;top:3900px;left:20px}
+ #spacer{height:3200px}
+</style>
+<body>
+<h1>Probe page</h1>
+<pre id=out>running</pre>
+<!-- original fixtures (kept) -->
+<button id=btn style="font-size:30px;margin:20px">Click me</button><input id=inp placeholder="type here" style="font-size:24px">
+<section><label>Name field <input id=typebox aria-label="Name field" style="font-size:20px"></label></section>
+<section>
+ <a id=newtab href="page2.html?tag=p2" target=_blank rel=noopener>Open page two</a>
+</section>
+<section>
+ <!-- honeypots (TELLS D9): an invisible link (in the AX tree, opacity 0), an off-screen input, a display:none link -->
+ <a id=hp-link href="trap.html">Special offers</a>
+ <input id=hp-input aria-label="Email confirm" autocomplete=off>
+ <a id=hp-none href="trap2.html" style="display:none">Hidden deal</a>
+ <span id=covwrap><button id=covered>Covered button</button><div id=overlay>overlay</div></span>
+</section>
+<section>
+ <button id=loadmore>Load more</button>
+ <div id=delayed></div>
+</section>
+<section>
+ <div id=sdiv><div class=inner><p>Scrollable box</p><button id=innerbtn>Inner button</button></div></div>
+</section>
+<div id=spacer></div>
+<button id=farbtn>Far button</button>
+<p id=farnote></p>
+<script>
+document.getElementById('loadmore').addEventListener('click', () => {
+  const d = document.getElementById('delayed'); d.textContent = 'Loading…';
+  setTimeout(() => { d.innerHTML = '<p>Delayed content ready</p><button id=delayedbtn>Delayed button</button>'; }, 3000);
+});
+document.getElementById('farbtn').addEventListener('click', () => { document.getElementById('farnote').textContent = 'far clicked'; });
+document.getElementById('innerbtn').addEventListener('click', () => { document.getElementById('innerbtn').textContent = 'Inner button (clicked)'; });
+</script>
+<script src=probe.js></script>
+</body>

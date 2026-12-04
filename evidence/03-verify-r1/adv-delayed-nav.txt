@@ -1,0 +1,668 @@
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.07s] [t0=1796354916.554126]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.12s] [t0=1796354917.663994]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e80]
+- button "Delayed nav" [e83]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e85]
+- link "Delayed link" [e87] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e89]
+- textbox "Search box" [e77]
+- button "Search" [e91]
+- link "Open booking SPA" [e94] -> http://localhost:8781/spa.html
+- button "Rerender list" [e97]
+- button "Slot A" [e101]
+- button "Slot B" [e104]
+- StaticText "Date" [e107]
+- spinbutton "Month Month" [e136]
+- StaticText "/" [e109]
+- spinbutton "Day Day" [e138]
+- StaticText "/" [e111]
+- spinbutton "Year Year" [e140]
+- button "Show date picker Show date picker" [e127]
+- button "t" [e115]
+- button "Open window later" [e120]
+- StaticText "(window.open after 2.5 s)" [e122]
+- button "Big button" [e124]
+--- stderr
+
+$ ABX_AGENT=v abx click e11
+[exit 1] [0.14s] [t0=1796354917.811651]
+--- stdout
+
+--- stderr
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser/abx/.venv/bin/abx", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 306, in main
+    out, code = asyncio.run(go())
+                ~~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 303, in go
+    return await run.main()
+           ^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 81, in main
+    await getattr(self, "cmd_" + self.args.command)()
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 235, in cmd_click
+    await self.act("act", go)
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 128, in act
+    await fn()
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 233, in go
+    await (self.tab.click_at(*t) if ref is None else self.click_ref(ref))
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 177, in click_ref
+    await self.tab.click_node(ref)
+  File "/Users/dphang/dev/agent-browser/abx/abx/page.py", line 193, in click_node
+    if reason := await self.call(backend_id, STYLE_JS):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/page.py", line 120, in call
+    r = await self.send("Runtime.callFunctionOn", {"objectId": obj["object"]["objectId"], "functionDeclaration": fn,
+                                                               ~~~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'objectId'
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.12s] [t0=1796354917.9850729]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e80]
+- button "Delayed nav" [e83]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e85]
+- link "Delayed link" [e87] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e89]
+- textbox "Search box" [e77]
+- button "Search" [e91]
+- link "Open booking SPA" [e94] -> http://localhost:8781/spa.html
+- button "Rerender list" [e97]
+- button "Slot A" [e101]
+- button "Slot B" [e104]
+- StaticText "Date" [e107]
+- spinbutton "Month Month" [e136]
+- StaticText "/" [e109]
+- spinbutton "Day Day" [e138]
+- StaticText "/" [e111]
+- spinbutton "Year Year" [e140]
+- button "Show date picker Show date picker" [e127]
+- button "t" [e115]
+- button "Open window later" [e120]
+- StaticText "(window.open after 2.5 s)" [e122]
+- button "Big button" [e124]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.08s] [t0=1796354918.134233]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796354919.249589]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e146]
+- button "Delayed nav" [e149]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e151]
+- link "Delayed link" [e153] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e155]
+- textbox "Search box" [e143]
+- button "Search" [e157]
+- link "Open booking SPA" [e160] -> http://localhost:8781/spa.html
+- button "Rerender list" [e163]
+- button "Slot A" [e167]
+- button "Slot B" [e170]
+- StaticText "Date" [e173]
+- spinbutton "Month Month" [e202]
+- StaticText "/" [e175]
+- spinbutton "Day Day" [e204]
+- StaticText "/" [e177]
+- spinbutton "Year Year" [e206]
+- button "Show date picker Show date picker" [e193]
+- button "t" [e181]
+- button "Open window later" [e186]
+- StaticText "(window.open after 2.5 s)" [e188]
+- button "Big button" [e190]
+--- stderr
+
+$ ABX_AGENT=v abx click e11
+[exit 1] [0.12s] [t0=1796354919.3834612]
+--- stdout
+
+--- stderr
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser/abx/.venv/bin/abx", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 306, in main
+    out, code = asyncio.run(go())
+                ~~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 303, in go
+    return await run.main()
+           ^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 81, in main
+    await getattr(self, "cmd_" + self.args.command)()
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 235, in cmd_click
+    await self.act("act", go)
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 128, in act
+    await fn()
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 233, in go
+    await (self.tab.click_at(*t) if ref is None else self.click_ref(ref))
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 177, in click_ref
+    await self.tab.click_node(ref)
+  File "/Users/dphang/dev/agent-browser/abx/abx/page.py", line 193, in click_node
+    if reason := await self.call(backend_id, STYLE_JS):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/page.py", line 120, in call
+    r = await self.send("Runtime.callFunctionOn", {"objectId": obj["object"]["objectId"], "functionDeclaration": fn,
+                                                               ~~~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'objectId'
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796354919.5326378]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e146]
+- button "Delayed nav" [e149]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e151]
+- link "Delayed link" [e153] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e155]
+- textbox "Search box" [e143]
+- button "Search" [e157]
+- link "Open booking SPA" [e160] -> http://localhost:8781/spa.html
+- button "Rerender list" [e163]
+- button "Slot A" [e167]
+- button "Slot B" [e170]
+- StaticText "Date" [e173]
+- spinbutton "Month Month" [e202]
+- StaticText "/" [e175]
+- spinbutton "Day Day" [e204]
+- StaticText "/" [e177]
+- spinbutton "Year Year" [e206]
+- button "Show date picker Show date picker" [e193]
+- button "t" [e181]
+- button "Open window later" [e186]
+- StaticText "(window.open after 2.5 s)" [e188]
+- button "Big button" [e190]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.08s] [t0=1796354919.668192]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796354920.784535]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e213]
+- button "Delayed nav" [e216]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e218]
+- link "Delayed link" [e212] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e221]
+- textbox "Search box" [e209]
+- button "Search" [e223]
+- link "Open booking SPA" [e226] -> http://localhost:8781/spa.html
+- button "Rerender list" [e229]
+- button "Slot A" [e233]
+- button "Slot B" [e236]
+- StaticText "Date" [e239]
+- spinbutton "Month Month" [e268]
+- StaticText "/" [e241]
+- spinbutton "Day Day" [e270]
+- StaticText "/" [e243]
+- spinbutton "Year Year" [e272]
+- button "Show date picker Show date picker" [e259]
+- button "t" [e247]
+- button "Open window later" [e252]
+- StaticText "(window.open after 2.5 s)" [e254]
+- button "Big button" [e256]
+--- stderr
+
+$ ABX_AGENT=v abx click e11
+[exit 1] [0.14s] [t0=1796354920.924813]
+--- stdout
+
+--- stderr
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser/abx/.venv/bin/abx", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 306, in main
+    out, code = asyncio.run(go())
+                ~~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 303, in go
+    return await run.main()
+           ^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 81, in main
+    await getattr(self, "cmd_" + self.args.command)()
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 235, in cmd_click
+    await self.act("act", go)
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 128, in act
+    await fn()
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 233, in go
+    await (self.tab.click_at(*t) if ref is None else self.click_ref(ref))
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 177, in click_ref
+    await self.tab.click_node(ref)
+  File "/Users/dphang/dev/agent-browser/abx/abx/page.py", line 193, in click_node
+    if reason := await self.call(backend_id, STYLE_JS):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/page.py", line 120, in call
+    r = await self.send("Runtime.callFunctionOn", {"objectId": obj["object"]["objectId"], "functionDeclaration": fn,
+                                                               ~~~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'objectId'
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.13s] [t0=1796354921.091947]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e213]
+- button "Delayed nav" [e216]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e218]
+- link "Delayed link" [e212] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e221]
+- textbox "Search box" [e209]
+- button "Search" [e223]
+- link "Open booking SPA" [e226] -> http://localhost:8781/spa.html
+- button "Rerender list" [e229]
+- button "Slot A" [e233]
+- button "Slot B" [e236]
+- StaticText "Date" [e239]
+- spinbutton "Month Month" [e268]
+- StaticText "/" [e241]
+- spinbutton "Day Day" [e270]
+- StaticText "/" [e243]
+- spinbutton "Year Year" [e272]
+- button "Show date picker Show date picker" [e259]
+- button "t" [e247]
+- button "Open window later" [e252]
+- StaticText "(window.open after 2.5 s)" [e254]
+- button "Big button" [e256]
+--- stderr
+
+=== (above: my scripting error used a stale e11 after reload -> exposed traceback; see adv-stale-ref.txt) ===
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.08s] [t0=1796354934.189874]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796354935.301153]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e278]
+- button "Delayed nav" [e281]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e283]
+- link "Delayed link" [e285] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e287]
+- textbox "Search box" [e275]
+- button "Search" [e289]
+- link "Open booking SPA" [e292] -> http://localhost:8781/spa.html
+- button "Rerender list" [e295]
+- button "Slot A" [e299]
+- button "Slot B" [e302]
+- StaticText "Date" [e305]
+- spinbutton "Month Month" [e334]
+- StaticText "/" [e307]
+- spinbutton "Day Day" [e336]
+- StaticText "/" [e309]
+- spinbutton "Year Year" [e338]
+- button "Show date picker Show date picker" [e325]
+- button "t" [e313]
+- button "Open window later" [e318]
+- StaticText "(window.open after 2.5 s)" [e320]
+- button "Big button" [e322]
+--- stderr
+
+### target=Delayed nav ref=e281
+$ ABX_AGENT=v abx click e281
+[exit 0] [1.53s] [t0=1796354935.438026]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796354936.997561]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e278]
+- button "Delayed nav" [e281]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e283]
+- link "Delayed link" [e285] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e287]
+- textbox "Search box" [e275]
+- button "Search" [e289]
+- link "Open booking SPA" [e292] -> http://localhost:8781/spa.html
+- button "Rerender list" [e295]
+- button "Slot A" [e299]
+- button "Slot B" [e302]
+- StaticText "Date" [e305]
+- spinbutton "Month Month" [e334]
+- StaticText "/" [e307]
+- spinbutton "Day Day" [e336]
+- StaticText "/" [e309]
+- spinbutton "Year Year" [e338]
+- button "Show date picker Show date picker" [e325]
+- button "t" [e313]
+- button "Open window later" [e318]
+- StaticText "(window.open after 2.5 s)" [e320]
+- button "Big button" [e322]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.08s] [t0=1796354937.134848]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796354938.2489421]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e346]
+- button "Delayed nav" [e349]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e351]
+- link "Delayed link" [e353] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e355]
+- textbox "Search box" [e343]
+- button "Search" [e357]
+- link "Open booking SPA" [e360] -> http://localhost:8781/spa.html
+- button "Rerender list" [e363]
+- button "Slot A" [e367]
+- button "Slot B" [e370]
+- StaticText "Date" [e373]
+- spinbutton "Month Month" [e402]
+- StaticText "/" [e375]
+- spinbutton "Day Day" [e404]
+- StaticText "/" [e377]
+- spinbutton "Year Year" [e406]
+- button "Show date picker Show date picker" [e393]
+- button "t" [e381]
+- button "Open window later" [e386]
+- StaticText "(window.open after 2.5 s)" [e388]
+- button "Big button" [e390]
+--- stderr
+
+### target=Delayed link ref=e353
+$ ABX_AGENT=v abx click e353
+[exit 0] [1.46s] [t0=1796354938.386938]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796354939.884573]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e346]
+- button "Delayed nav" [e349]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e351]
+- link "Delayed link" [e353] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e355]
+- textbox "Search box" [e343]
+- button "Search" [e357]
+- link "Open booking SPA" [e360] -> http://localhost:8781/spa.html
+- button "Rerender list" [e363]
+- button "Slot A" [e367]
+- button "Slot B" [e370]
+- StaticText "Date" [e373]
+- spinbutton "Month Month" [e402]
+- StaticText "/" [e375]
+- spinbutton "Day Day" [e404]
+- StaticText "/" [e377]
+- spinbutton "Year Year" [e406]
+- button "Show date picker Show date picker" [e393]
+- button "t" [e381]
+- button "Open window later" [e386]
+- StaticText "(window.open after 2.5 s)" [e388]
+- button "Big button" [e390]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.08s] [t0=1796354940.0263119]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796354941.143133]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e412]
+- button "Delayed nav" [e415]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e417]
+- link "Delayed link" [e419] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e421]
+- textbox "Search box" [e409]
+- button "Search" [e423]
+- link "Open booking SPA" [e426] -> http://localhost:8781/spa.html
+- button "Rerender list" [e429]
+- button "Slot A" [e433]
+- button "Slot B" [e436]
+- StaticText "Date" [e439]
+- spinbutton "Month Month" [e468]
+- StaticText "/" [e441]
+- spinbutton "Day Day" [e470]
+- StaticText "/" [e443]
+- spinbutton "Year Year" [e472]
+- button "Show date picker Show date picker" [e459]
+- button "t" [e447]
+- button "Open window later" [e452]
+- StaticText "(window.open after 2.5 s)" [e454]
+- button "Big button" [e456]
+--- stderr
+
+### target=Delayed nav ref=e415
+$ ABX_AGENT=v abx click e415
+[exit 0] [1.48s] [t0=1796354941.281783]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796354942.797098]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e412]
+- button "Delayed nav" [e415]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e417]
+- link "Delayed link" [e419] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e421]
+- textbox "Search box" [e409]
+- button "Search" [e423]
+- link "Open booking SPA" [e426] -> http://localhost:8781/spa.html
+- button "Rerender list" [e429]
+- button "Slot A" [e433]
+- button "Slot B" [e436]
+- StaticText "Date" [e439]
+- spinbutton "Month Month" [e468]
+- StaticText "/" [e441]
+- spinbutton "Day Day" [e470]
+- StaticText "/" [e443]
+- spinbutton "Year Year" [e472]
+- button "Show date picker Show date picker" [e459]
+- button "t" [e447]
+- button "Open window later" [e452]
+- StaticText "(window.open after 2.5 s)" [e454]
+- button "Big button" [e456]
+--- stderr
+
+### trial with snapshot 3 s later + stale ref check
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.08s] [t0=1796354952.1324759]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796354953.249811]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e485]
+- button "Delayed nav" [e488]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e490]
+- link "Delayed link" [e492] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e494]
+- textbox "Search box" [e482]
+- button "Search" [e496]
+- link "Open booking SPA" [e499] -> http://localhost:8781/spa.html
+- button "Rerender list" [e502]
+- button "Slot A" [e506]
+- button "Slot B" [e509]
+- StaticText "Date" [e512]
+- spinbutton "Month Month" [e541]
+- StaticText "/" [e514]
+- spinbutton "Day Day" [e543]
+- StaticText "/" [e516]
+- spinbutton "Year Year" [e545]
+- button "Show date picker Show date picker" [e532]
+- button "t" [e520]
+- button "Open window later" [e525]
+- StaticText "(window.open after 2.5 s)" [e527]
+- button "Big button" [e529]
+--- stderr
+
+$ ABX_AGENT=v abx click e492
+[exit 0] [1.41s] [t0=1796354953.413832]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796354954.854422]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e485]
+- button "Delayed nav" [e488]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e490]
+- link "Delayed link" [e492] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e494]
+- textbox "Search box" [e482]
+- button "Search" [e496]
+- link "Open booking SPA" [e499] -> http://localhost:8781/spa.html
+- button "Rerender list" [e502]
+- button "Slot A" [e506]
+- button "Slot B" [e509]
+- StaticText "Date" [e512]
+- spinbutton "Month Month" [e541]
+- StaticText "/" [e514]
+- spinbutton "Day Day" [e543]
+- StaticText "/" [e516]
+- spinbutton "Year Year" [e545]
+- button "Show date picker Show date picker" [e532]
+- button "t" [e520]
+- button "Open window later" [e525]
+- StaticText "(window.open after 2.5 s)" [e527]
+- button "Big button" [e529]
+--- stderr
+
+(sleep 3)
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.12s] [t0=1796354958.024571]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=link · adv two
+- heading "Adv two" [e548]
+- StaticText "Arrived." [e551]
+- button "Adv two button" [e552]
+--- stderr
+
+### now click a ref from the adv.html snapshot (Slot A=e506) -- agent didn't know page changed
+$ ABX_AGENT=v abx click e506
+[exit 1] [0.13s] [t0=1796354958.1786938]
+--- stdout
+
+--- stderr
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser/abx/.venv/bin/abx", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 306, in main
+    out, code = asyncio.run(go())
+                ~~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 303, in go
+    return await run.main()
+           ^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 81, in main
+    await getattr(self, "cmd_" + self.args.command)()
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 235, in cmd_click
+    await self.act("act", go)
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 128, in act
+    await fn()
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 233, in go
+    await (self.tab.click_at(*t) if ref is None else self.click_ref(ref))
+  File "/Users/dphang/dev/agent-browser/abx/abx/cli.py", line 177, in click_ref
+    await self.tab.click_node(ref)
+  File "/Users/dphang/dev/agent-browser/abx/abx/page.py", line 193, in click_node
+    if reason := await self.call(backend_id, STYLE_JS):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser/abx/abx/page.py", line 120, in call
+    r = await self.send("Runtime.callFunctionOn", {"objectId": obj["object"]["objectId"], "functionDeclaration": fn,
+                                                               ~~~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'objectId'
+

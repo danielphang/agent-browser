@@ -1,0 +1,43 @@
+Spec audit: DESIGN-abx.md v2.2 vs abx/abx/*.py (verifier, 2026-12-03). Raw grep output: cdp-grep.txt
+CDP allowlist ........................ MET. 17 distinct methods, all in allowlist (cdp-grep.txt). No Runtime.enable/Network/Fetch/
+                                       Console/Log/insertText/scrollIntoView/synthesize/addScript/addBinding/activateTarget/bringToFront.
+createTarget focus:false,newWindow ... MET chrome.py:59, sole call site cli.py:112.
+Isolated-world-only evaluation ....... MET page.py:107-121 (Runtime.evaluate always contextId=abx world; callFunctionOn on objects
+                                       resolved into that context).
+Refs e<backendDOMNodeId> + stale guard PARTIAL cli.py:169-183. URL/target guard works (adv-stale-ref.txt B). Dead node whose
+                                       resolveNode returns subtype null -> KeyError traceback (page.py:120), not "stale ref"
+                                       (adv-stale-ref.txt E). Same-URL re-render -> "not clickable (hidden)" (adv-stale-ref.txt A).
+Settle ............................... MET as specified page.py:135-149 (3 equal polls + complete; ctx errors retried). Spec-inherent
+                                       gap: async nav/render >~0.9 s after the act is missed (adv-delayed-nav.txt, adv-newtab-spa.txt).
+                                       Constantly-changing page -> every act 10 s / open 20 s (adv-settle-timeout.txt).
+Click guard (size/visibility/opacity/hit) PARTIAL page.py:21-38,191-213. Works for light DOM (integration). Shadow DOM: hit test
+                                       uses this.contains(h) -> any element inside a shadow root is "covered by <host>" (native
+                                       <input type=date> spinbuttons, web components) (adv-date-input.txt).
+Click point inner 60 %, Bezier path ... MET page.py:195, human.py:27-50. Page-side: 20-30 moves, intervals median 11-14 ms,
+                                       press point = last move point, rel pos 0.26-0.75 (adv-mouse.txt).
+Hold 40-140, buttons 1/0, clickCount 1 MET page.py:175-179 (adv-mouse.txt holds 56-101 ms).
+Wheel scrolling, never script scroll . MET page.py:170-230; probe scrollNoWheel=0 (integration). Far targets beyond ~30 wheel
+                                       rounds fail "off-screen" after 31 s (adv-big-page.txt) - within spec (<=30 steps).
+Key events (code/keyCode/shift) ....... MET human.py:57-106 (adv-keys-enter.txt). Not in spec but a tell: ShiftLeft/MetaLeft sent
+                                       without `location`, page sees KeyboardEvent.location=0 (real left Shift = 1).
+type --clear ......................... MET human.py:102-106 (integration).
+press keys + modifiers ............... MET human.py:83-99; unknown -> exit 2 (adv-error-paths.txt).
+Pacing ............................... MET pace.py; live: paced 4.2 s / 2.6 s on non-loopback-named host, landed domain also set
+                                       (adv-pacing.txt). Nit: no gap recorded when an act fails mid-way (cli.py:127-133).
+Challenge detection ≥30x30 / titles ... MET page.py:81-88 (unit tests + integration title case). Iframe-vendor case NOT exercised
+                                       live (would contact vendor hosts).
+Exit codes 0/1/2/3 ................... PARTIAL: uncaught exceptions (KeyError, websockets.ConnectionClosed, CalledProcessError)
+                                       give a Python traceback, empty stdout, no "error:" line (cli.py:83-86).
+Action log + typed-text redaction .... PARTIAL: rows + "<N chars>" redaction MET (adv-action-log.txt); traceback runs write no row.
+Screenshot on error/challenge ........ PARTIAL: PNG saved, but "screenshot: <path>" never printed: cli.py:84 builds `out` from
+                                       self.lines BEFORE error_shot() appends to self.lines (cli.py:87, 104) (adv-error-paths.txt).
+Focus restore on launch and every act . NOT MET (code defect): chrome.frontmost() (chrome.py:11-16) regex '"([^"]+)"\s*$' never
+                                       matches this macOS's `lsappinfo info -only bundleid` output (ends 'Arch=!!none'), so it
+                                       always returns None -> ensure() activate(None) and restore_front() are no-ops
+                                       (focus-frontmost-parse.txt; same format in unlocked recording evidence/02-tests-r1/
+                                       probe-validate.txt:2-6). Also design flaw: bundle-id based; user's daily Chrome has the same
+                                       bundle id com.google.Chrome, so restore_front skips when user was in Chrome and
+                                       `open -b com.google.Chrome` cannot pick the right instance.
+New-tab adoption ..................... MET for target=_blank incl. cross-domain (adv-newtab-spa.txt). Tabs opened after settle
+                                       (delayed window.open) are never adopted or reported (adv-delayed-windowopen.txt).
+Lock / one connection per command .... MET cli.py:298-306.

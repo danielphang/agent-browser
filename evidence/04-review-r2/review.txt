@@ -1,0 +1,55 @@
+VERDICT: CHANGES REQUESTED. Item 1 is still broken in the common case, and the code is 982 lines.
+Static review only: pytest 110 pass; ruff shows only blind-except nits.
+
+(1) Round-1 items
+1  Resolved badly. cli.py:184 owned_elsewhere() only sees agent B's window once B's close() writes B's state file
+   (cli.py:123-125), which happens at the end of B's command. B's first command is usually `open`, so its new window
+   leaves about:blank within about 1 s. A's loop (cli.py:185-193) then breaks and adopts B's window. The for/else at
+   :194-196 only catches tabs that stay blank for the full 2 s.
+2  Resolved: cli.py:94-95 and atomic replace at :123-125.
+3  Resolved too broadly: cli.py:107-109. Every TimeoutError becomes "JS dialog?" with exit 3. That includes
+   Page.navigate's 30 s timeout on a slow site, the CDP.connect open timeout and a huge AX tree. The agent then stops
+   and asks the user for nothing. Fix: reword to "page not responding (JS dialog open, or page hung)".
+4  Resolved: cli.py:177-179.
+5  Resolved: cli.py:118-122.
+6  Resolved: cli.py:151-153.
+7  Resolved: cli.py:98-100.
+8  Resolved: pace.py:53-64, reservation made under the lock.
+9  Resolved: cli.py:249 and :261.
+10 Resolved: cli.py:39-53, 68, 70.
+11 Resolved: page.py:109-118 _world().
+12 Resolved: pace.py:16-17 and :66-71; `or None` gone at cli.py:179.
+13 Resolved: cli.py:218-221.
+14 Resolved: chrome.py:59-79, but it is no shorter.
+15 Resolved: page.py:228, page.py:70.
+16, 17, 18 Resolved: SKILL.md:57-58, 66, 71-72, 100, 128, 141.
+
+(2) New issues
+N1 Bug (medium-low, not verified in a browser). page.py:251-256 cover(): if the hit node is inside a same-process
+   (same-site) iframe, _object(hit) resolves it in the main frame's world and fails. "resolveNode" is in the error, so
+   cli.py:235 reports "stale ref, run snapshot" and the agent loops re-snapshotting. Fix: if getNodeForLocation's
+   frameId != self.target_id, return "covered by iframe" (+2 lines).
+N2 Simplify. cover() calls Page.getLayoutMetrics again (page.py:250) right after viewport() did (page.py:231).
+N3 Low. pace.py:60 always reserves an "act" gap, even for `open`. after() then overwrites the slot a waiting agent
+   reserved, so a third agent can jump the queue. Acceptable.
+Tells: DOM.getNodeForLocation works without DOM.enable (coder evidence d-getnodeforlocation-noenable.txt). It takes
+document coordinates (d-getnodeforlocation-coords.txt) and is not observable by the page. No other tells found.
+
+(3) Deletion plan, about -40 lines
+a. Orphan-tab rule (-15, and it fixes item 1). TargetInfo has canAccessOpener because openerId is reported even for
+   rel=noopener tabs. Verifier: confirm openerId is set on the noopener probe link. If it is, delete chrome.py:93-94
+   (return None when there is no `mine`), cli.py:127-134 owned_elsewhere, the `known` line at :184 and the for/else at
+   :194-196. If it is not, keep the rule and make attach() write the state file right after createTarget, which makes
+   owned_elsewhere effective (+2).
+b. Merge text_arg and key_arg (cli.py:39-53) into one `checked(fn)` wrapper (-6).
+c. viewport() returns the cssVisualViewport dict. Reuse it in screenshot (page.py:182) and pass pageX/pageY to
+   cover() (page.py:250), dropping 2 CDP calls (-4).
+d. format_snapshot truncation loop (page.py ~77-83): count lines with itertools.accumulate (-5).
+e. error_shot (cli.py:139-145): use `with suppress(Exception)` (-2).
+f. Inline Run.click_point (cli.py:223-227) into cmd_click, its only caller (-2).
+g. settle's eval/except (page.py:169-174): use `cur = await self.read(expr, None, 0)` and `if cur is None: prev, same =
+   None, 0; continue` (-2).
+h. ensure (chrome.py:61-78): launch before the loop when the first ws_url fails, so the `before is None` sentinel goes
+   (-3).
+Total: about -39, so about 943 lines. Reaching 920 or below would mean dropping tested or design-required behaviour
+(scroll-container wheel, focus restore, per-agent windows). I do not recommend it.

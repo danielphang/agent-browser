@@ -1,0 +1,284 @@
+"""One attached tab: snapshot formatting, isolated-world eval, guarded pointer/keyboard input, settle."""
+import asyncio
+import base64
+import random
+import re
+import time
+from itertools import accumulate
+
+from . import human
+from .cdp import CDPError
+
+INTERACTIVE = {"link", "button", "textbox", "searchbox", "combobox", "checkbox", "radio", "menuitem", "tab", "option",
+               "listbox", "switch", "slider", "spinbutton"}
+NEVER_LISTED = {"InlineTextBox", "RootWebArea"}
+BLOCK_TITLES = re.compile(r"Just a moment\.\.\.|Attention Required|Access denied|Pardon Our Interruption")
+VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptcha\.net|hcaptcha\.com|"
+                     r"captcha-delivery\.com|px-cdn|perimeterx")
+FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
+             " return {src: f.src, width: r.width, height: r.height}; })")
+
+# Run on the element. Returns '' when it may be clicked, else why not.
+STYLE_JS = """function () {
+  const r = this.getBoundingClientRect(), s = getComputedStyle(this);
+  let o = 1;
+  for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+  if (!this.isConnected) return 'detached';
+  return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
+}"""
+# Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
+SCROLLER_JS = """function () {
+  for (let c = this.parentElement || this.getRootNode().host; c && c !== document.body && c !== document.documentElement;
+       c = c.parentElement || c.getRootNode().host) {
+    const s = getComputedStyle(c);
+    if (/auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight) {
+      const r = c.getBoundingClientRect();
+      return [r.x, r.y, r.width, r.height];
+    }
+  }
+  return null;
+}"""
+# Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
+COVER_JS = """function (h) {
+  for (let e = h; e; e = e.parentNode || e.host) if (e === this) return '';
+  return 'covered by ' + h.nodeName.toLowerCase();
+}"""
+
+def _name(node):
+    return " ".join(str(node.get("name", {}).get("value", "")).split())
+
+
+def _url(node):
+    return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
+
+
+def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000):
+    by_id = {n["nodeId"]: n for n in nodes}
+    out = [f"{url} · {title}"]
+
+    def walk(nid, depth, in_control):
+        node = by_id.get(nid)
+        if node is None:
+            return
+        role, name = node.get("role", {}).get("value", ""), _name(node)
+        control = role in INTERACTIVE or role == "heading"
+        keep = bool(not node.get("ignored") and "backendDOMNodeId" in node and role not in NEVER_LISTED and (
+            control or (name and (all_nodes or role == "StaticText") and not (role == "StaticText" and in_control))))
+        if keep:
+            link = _url(node) if role == "link" else None
+            out.append(f'{"  " * depth}- {role} "{name}" [e{node["backendDOMNodeId"]}]' + (f" -> {link}" if link else ""))
+        for c in node.get("childIds", []):
+            walk(c, depth + int(keep), in_control or (keep and control))
+
+    if nodes:
+        walk(nodes[0]["nodeId"], 0, False)
+    text = "\n".join(out)
+    if len(text) <= max_chars:
+        return text
+    n = sum(1 for size in accumulate(len(line) + 1 for line in out) if size - 1 <= max_chars)
+    return "\n".join(out[:n] + [f"… truncated ({len(out) - n} more lines; use --max)"])
+
+
+def detect_challenge(title, frames):
+    if BLOCK_TITLES.search(title or ""):
+        return f"block page ({title})"
+    for f in frames:
+        m = VENDORS.search(f.get("src") or "")
+        if m and f.get("width", 0) >= 30 and f.get("height", 0) >= 30:
+            return f"captcha ({m.group(0)})"
+    return None
+
+
+class NotClickable(Exception):
+    pass
+
+
+class Tab:
+    def __init__(self, cdp, target_id, session_id, mouse=None):
+        self.cdp, self.target_id, self.sid, self.ctx = cdp, target_id, session_id, None
+        self.mouse, self.rng = mouse, random.Random()
+
+    async def send(self, method, params=None, **kw):
+        return await self.cdp.send(method, params, session_id=self.sid, **kw)
+
+    # ---- isolated world ---------------------------------------------------------------------------------------
+    async def _world(self, method, params, ctx_key):
+        """Send a call that runs in the abx isolated world (created on demand; forgotten when a call fails)."""
+        try:
+            if self.ctx is None:
+                r = await self.send("Page.createIsolatedWorld", {"frameId": self.target_id, "worldName": "abx"})
+                self.ctx = r["executionContextId"]
+            return await self.send(method, {**params, ctx_key: self.ctx})
+        except CDPError:
+            self.ctx = None
+            raise
+
+    async def eval(self, expr):
+        r = await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId")
+        if "exceptionDetails" in r:
+            raise CDPError(r["exceptionDetails"].get("text", "evaluation failed"))
+        return r["result"].get("value")
+
+    async def _object(self, backend_id):
+        obj = (await self._world("DOM.resolveNode", {"backendNodeId": backend_id}, "executionContextId"))["object"]
+        if "objectId" not in obj:
+            raise CDPError("DOM.resolveNode: node is detached")
+        return obj["objectId"]
+
+    async def call(self, backend_id, fn, *args):
+        """Run `fn` with `this` = the node, in the abx world; args are CDP CallArguments."""
+        r = await self.send("Runtime.callFunctionOn", {"objectId": await self._object(backend_id),
+                                                       "functionDeclaration": fn, "arguments": list(args),
+                                                       "returnByValue": True})
+        return r["result"].get("value")
+
+    async def read(self, expr, default, wait=5.0):
+        """eval that rides out navigations (context destroyed / no frame): retries, then returns `default`.
+        A timeout (page not answering, e.g. a JS dialog is open) is raised."""
+        end = time.monotonic() + wait
+        while True:
+            try:
+                return await self.eval(expr)
+            except CDPError:
+                if time.monotonic() > end:
+                    return default
+                await asyncio.sleep(0.2)
+
+    async def location(self):
+        """[url, title]; ["", ""] if the page stays unreadable (mid-navigation) for 5 s."""
+        return await self.read("[location.href, document.title]", ["", ""])
+
+    async def challenge(self):
+        title, frames = await self.read(f"[document.title, {FRAMES_JS}]", ["", []])
+        return detect_challenge(title, frames)
+
+    async def viewport(self):
+        """(width, height, scroll x, scroll y) of the visible page, CSS px."""
+        v = (await self.send("Page.getLayoutMetrics"))["cssVisualViewport"]
+        return v["clientWidth"], v["clientHeight"], v["pageX"], v["pageY"]
+
+    async def settle(self, max_s=10.0, nav_s=0.0):
+        """True once href and innerText length are unchanged for 2 polls and the document is complete.
+        With nav_s, not before nav_s seconds unless the URL has changed (catches JS-delayed navigations)."""
+        prev, same, first, start = None, 0, None, time.monotonic()
+        while time.monotonic() < start + max_s:
+            await asyncio.sleep(0.3)
+            cur = await self.read("[location.href, document.body ? document.body.innerText.length : -1,"
+                                  " document.readyState]", None, 0)
+            if cur is None:  # mid-navigation
+                prev, same = None, 0
+                continue
+            same, prev, first = (same + 1 if cur == prev else 0), cur, first or cur[0]
+            if same >= 2 and cur[2] == "complete" and (cur[0] != first or time.monotonic() - start >= nav_s):
+                return True
+        return False
+
+    async def screenshot(self, path):
+        """Viewport PNG in CSS pixels, so a point in the image is a point for `click x,y`."""
+        w, h, x, y = await self.viewport()
+        clip = {"x": x, "y": y, "width": w, "height": h, "scale": 1 / await self.eval("devicePixelRatio")}
+        data = (await self.send("Page.captureScreenshot", {"format": "png", "clip": clip}))["data"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(base64.b64decode(data))
+        return path
+
+    # ---- pointer ------------------------------------------------------------------------------------------------
+    async def mouse_event(self, **p):
+        await self.send("Input.dispatchMouseEvent", p)
+
+    async def move_to(self, x, y, target_width=40):
+        if self.mouse is None:
+            self.mouse = human.initial_pointer(*(await self.viewport())[:2], self.rng)
+        t0 = time.monotonic()
+        for px, py, t in human.mouse_path(self.mouse, (x, y), target_width, self.rng)[1:]:
+            await asyncio.sleep(max(0.0, t0 + t / 1000 - time.monotonic()))
+            await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
+        self.mouse = (x, y)
+
+    async def wheel(self, total_px):
+        for d, ms in human.scroll_steps(total_px, self.rng):
+            await self.mouse_event(type="mouseWheel", x=self.mouse[0], y=self.mouse[1], deltaX=0, deltaY=d)
+            await asyncio.sleep(ms / 1000)
+
+    async def click_at(self, x, y, target_width=40):
+        await self.move_to(x, y, target_width)
+        await self.mouse_event(type="mousePressed", x=x, y=y, button="left", buttons=1, clickCount=1)
+        await asyncio.sleep(human.hold_ms(self.rng) / 1000)
+        await self.mouse_event(type="mouseReleased", x=x, y=y, button="left", buttons=0, clickCount=1)
+
+    async def box(self, backend_id):
+        try:
+            q = (await self.send("DOM.getContentQuads", {"backendNodeId": backend_id}))["quads"]
+        except CDPError:
+            q = []
+        if not q:
+            raise NotClickable("hidden")
+        xs, ys = q[0][0::2], q[0][1::2]
+        return min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+
+    async def click_node(self, backend_id):
+        """Guarded click: refuse hidden/covered elements; wheel (never script-scroll) until the point is hittable."""
+        if reason := await self.call(backend_id, STYLE_JS):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        last = None
+        for _ in range(30):
+            vw, vh, sx, sy = await self.viewport()
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            sc = await self.call(backend_id, SCROLLER_JS)
+            in_view = 0 <= px < vw and 0 <= py < vh
+            clipped = sc and not (sc[0] <= px < sc[0] + sc[2] and sc[1] <= py < sc[1] + sc[3])
+            if in_view and not clipped:
+                if reason := await self.cover(backend_id, px + sx, py + sy):
+                    raise NotClickable(reason)
+                return await self.click_at(px, py, w)
+            if (x, y) == last:
+                raise NotClickable("off-screen")
+            last = (x, y)
+            await self._wheel_toward(py, sc if clipped else None, vw, vh)
+        raise NotClickable("off-screen")
+
+    async def cover(self, backend_id, x, y):
+        """'' if the node the browser hit-tests at document point (x, y) is the element or inside it, else why not."""
+        r = await self.send("DOM.getNodeForLocation", {"x": int(x), "y": int(y), "includeUserAgentShadowDOM": True,
+                                                       "ignorePointerEventsNone": False})
+        if r.get("frameId", self.target_id) != self.target_id:
+            return "covered by iframe"
+        if r["backendNodeId"] == backend_id:
+            return ""
+        return await self.call(backend_id, COVER_JS, {"objectId": await self._object(r["backendNodeId"])})
+
+    async def _wheel_toward(self, py, sc, vw, vh):
+        """Wheel over the scroll container `sc` (if on screen) or the page centre, bringing `py` to its middle."""
+        area = (0, 0, vw, vh)
+        if sc:
+            top, bottom = max(sc[1], 0), min(sc[1] + sc[3], vh)
+            if bottom - top > 10:
+                area = (max(sc[0], 0), top, min(sc[0] + sc[2], vw) - max(sc[0], 0), bottom - top)
+            else:
+                py = sc[1] + sc[3] / 2  # container itself is off-screen: scroll the page to it first
+        mx, my = self.mouse or (-1, -1)
+        if not (area[0] <= mx < area[0] + area[2] and area[1] <= my < area[1] + area[3]):
+            await self.move_to(*human.click_point(area, self.rng), area[2])
+        delta = py - (area[1] + area[3] / 2)
+        limit = 0.7 * vh
+        await self.wheel(max(-limit, min(limit, delta)))
+        await asyncio.sleep(0.3)
+
+    # ---- keyboard -----------------------------------------------------------------------------------------------
+    async def keys(self, events, gap_ms=(15, 45)):
+        for e in events:
+            await self.send("Input.dispatchKeyEvent", e)
+            await asyncio.sleep(self.rng.uniform(*gap_ms) / 1000)
+
+    async def type_text(self, text):
+        for ch, (dwell, flight) in zip(text, human.key_timings(len(text), self.rng)):
+            ev = human.char_key_events(ch)
+            down = next(i for i, e in enumerate(ev) if e.get("text"))
+            await self.keys(ev[:down])
+            await self.send("Input.dispatchKeyEvent", ev[down])
+            await asyncio.sleep(dwell / 1000)
+            await self.keys(ev[down + 1:])
+            await asyncio.sleep(flight / 1000)
+

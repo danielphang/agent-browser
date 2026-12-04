@@ -1,0 +1,324 @@
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.14s] [t0=1796355937.5551171]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796355938.724171]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e150]
+- button "Delayed nav" [e153]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e155]
+- link "Delayed link" [e157] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e159]
+- textbox "Search box" [e146]
+- button "Search" [e161]
+- link "Open booking SPA" [e164] -> http://localhost:8781/spa.html
+- button "Rerender list" [e167]
+- button "Slot A" [e171]
+- button "Slot B" [e174]
+- StaticText "Date" [e177]
+- spinbutton "Month Month" [e206]
+- StaticText "/" [e179]
+- spinbutton "Day Day" [e208]
+- StaticText "/" [e181]
+- spinbutton "Year Year" [e210]
+- button "Show date picker Show date picker" [e197]
+- button "t" [e185]
+- button "Open window later" [e190]
+- StaticText "(window.open after 2.5 s)" [e192]
+- button "Big button" [e194]
+--- stderr
+
+### click "Delayed nav" (e153)
+$ ABX_AGENT=v abx click e153
+[exit 0] [2.84s] [t0=1796355938.863408]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv2.html?via=button title=adv two
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355941.7306502]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=button · adv two
+- heading "Adv two" [e213]
+- StaticText "Arrived." [e216]
+- button "Adv two button" [e217]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.14s] [t0=1796355941.858071]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355943.024956]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e225]
+- button "Delayed nav" [e228]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e230]
+- link "Delayed link" [e232] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e234]
+- textbox "Search box" [e222]
+- button "Search" [e236]
+- link "Open booking SPA" [e239] -> http://localhost:8781/spa.html
+- button "Rerender list" [e242]
+- button "Slot A" [e246]
+- button "Slot B" [e249]
+- StaticText "Date" [e252]
+- spinbutton "Month Month" [e281]
+- StaticText "/" [e254]
+- spinbutton "Day Day" [e283]
+- StaticText "/" [e256]
+- spinbutton "Year Year" [e285]
+- button "Show date picker Show date picker" [e272]
+- button "t" [e260]
+- button "Open window later" [e265]
+- StaticText "(window.open after 2.5 s)" [e267]
+- button "Big button" [e269]
+--- stderr
+
+### click "Delayed link" (e232)
+$ ABX_AGENT=v abx click e232
+[exit 1] [2.23s] [t0=1796355943.1560042]
+--- stdout
+error: CDPError: Runtime.evaluate: Cannot find context with specified id
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home2/runs/2026-12-03/194545-click.png
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355945.4173498]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=link · adv two
+- heading "Adv two" [e291]
+- StaticText "Arrived." [e294]
+- button "Adv two button" [e289]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.14s] [t0=1796355945.5499892]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355946.71952]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e301]
+- button "Delayed nav" [e304]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e306]
+- link "Delayed link" [e308] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e310]
+- textbox "Search box" [e297]
+- button "Search" [e312]
+- link "Open booking SPA" [e315] -> http://localhost:8781/spa.html
+- button "Rerender list" [e318]
+- button "Slot A" [e322]
+- button "Slot B" [e325]
+- StaticText "Date" [e328]
+- spinbutton "Month Month" [e357]
+- StaticText "/" [e330]
+- spinbutton "Day Day" [e359]
+- StaticText "/" [e332]
+- spinbutton "Year Year" [e361]
+- button "Show date picker Show date picker" [e348]
+- button "t" [e336]
+- button "Open window later" [e341]
+- StaticText "(window.open after 2.5 s)" [e343]
+- button "Big button" [e345]
+--- stderr
+
+### click "Delayed nav" (e304)
+$ ABX_AGENT=v abx click e304
+[exit 0] [2.79s] [t0=1796355946.8585489]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv2.html?via=button title=adv two
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796355949.682256]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=button · adv two
+- heading "Adv two" [e364]
+- StaticText "Arrived." [e367]
+- button "Adv two button" [e368]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.14s] [t0=1796355949.817487]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355950.988873]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e376]
+- button "Delayed nav" [e379]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e381]
+- link "Delayed link" [e383] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e385]
+- textbox "Search box" [e373]
+- button "Search" [e387]
+- link "Open booking SPA" [e390] -> http://localhost:8781/spa.html
+- button "Rerender list" [e393]
+- button "Slot A" [e397]
+- button "Slot B" [e400]
+- StaticText "Date" [e403]
+- spinbutton "Month Month" [e432]
+- StaticText "/" [e405]
+- spinbutton "Day Day" [e434]
+- StaticText "/" [e407]
+- spinbutton "Year Year" [e436]
+- button "Show date picker Show date picker" [e423]
+- button "t" [e411]
+- button "Open window later" [e416]
+- StaticText "(window.open after 2.5 s)" [e418]
+- button "Big button" [e420]
+--- stderr
+
+### click "Delayed link" (e383)
+$ ABX_AGENT=v abx click e383
+[exit 1] [2.21s] [t0=1796355951.1244018]
+--- stdout
+error: CDPError: Runtime.evaluate: Cannot find context with specified id
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home2/runs/2026-12-03/194553-click.png
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355953.3694952]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=link · adv two
+- heading "Adv two" [e442]
+- StaticText "Arrived." [e445]
+- button "Adv two button" [e440]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.15s] [t0=1796355953.499994]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.12s] [t0=1796355954.6786501]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e452]
+- button "Delayed nav" [e455]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e457]
+- link "Delayed link" [e459] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e461]
+- textbox "Search box" [e448]
+- button "Search" [e463]
+- link "Open booking SPA" [e466] -> http://localhost:8781/spa.html
+- button "Rerender list" [e469]
+- button "Slot A" [e473]
+- button "Slot B" [e476]
+- StaticText "Date" [e479]
+- spinbutton "Month Month" [e508]
+- StaticText "/" [e481]
+- spinbutton "Day Day" [e510]
+- StaticText "/" [e483]
+- spinbutton "Year Year" [e512]
+- button "Show date picker Show date picker" [e499]
+- button "t" [e487]
+- button "Open window later" [e492]
+- StaticText "(window.open after 2.5 s)" [e494]
+- button "Big button" [e496]
+--- stderr
+
+### click "Delayed nav" (e455)
+$ ABX_AGENT=v abx click e455
+[exit 0] [2.86s] [t0=1796355954.832335]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv2.html?via=button title=adv two
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355957.722871]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=button · adv two
+- heading "Adv two" [e515]
+- StaticText "Arrived." [e518]
+- button "Adv two button" [e519]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.15s] [t0=1796355957.850198]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355959.0245929]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e527]
+- button "Delayed nav" [e530]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e532]
+- link "Delayed link" [e534] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e536]
+- textbox "Search box" [e524]
+- button "Search" [e538]
+- link "Open booking SPA" [e541] -> http://localhost:8781/spa.html
+- button "Rerender list" [e544]
+- button "Slot A" [e548]
+- button "Slot B" [e551]
+- StaticText "Date" [e554]
+- spinbutton "Month Month" [e583]
+- StaticText "/" [e556]
+- spinbutton "Day Day" [e585]
+- StaticText "/" [e558]
+- spinbutton "Year Year" [e587]
+- button "Show date picker Show date picker" [e574]
+- button "t" [e562]
+- button "Open window later" [e567]
+- StaticText "(window.open after 2.5 s)" [e569]
+- button "Big button" [e571]
+--- stderr
+
+### click "Delayed link" (e534)
+$ ABX_AGENT=v abx click e534
+[exit 1] [2.22s] [t0=1796355959.1672819]
+--- stdout
+error: CDPError: Runtime.evaluate: Cannot find context with specified id
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home2/runs/2026-12-03/194601-click.png
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355961.4195998]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=link · adv two
+- heading "Adv two" [e593]
+- StaticText "Arrived." [e596]
+- button "Adv two button" [e591]
+--- stderr
+

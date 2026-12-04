@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>Booking SPA</title>
+<body style="font-family:sans-serif"><div id=app>Loading…</div>
+<script>
+const app = document.getElementById('app');
+function cal(){ app.innerHTML = '<h2>Pick a date</h2><div role=grid id=cal>' +
+  ['Dec 3','Dec 4','Dec 5','Dec 6'].map(d => `<button class=day data-d="${d}">${d}</button>`).join(' ') + '</div><div id=res></div>';
+  app.querySelectorAll('.day').forEach(b => b.onclick = () => { history.pushState({}, '', '?date=' + encodeURIComponent(b.dataset.d));
+    document.getElementById('res').textContent = 'Loading tee times…';
+    setTimeout(() => { document.getElementById('res').innerHTML = '<h3>Tee times for ' + b.dataset.d + '</h3><ul><li>7:00 AM $45</li><li>7:10 AM $45</li><li>8:20 AM $52</li></ul>'; }, 1200); }); }
+setTimeout(cal, 1500);
+</script><script src=log.js></script>

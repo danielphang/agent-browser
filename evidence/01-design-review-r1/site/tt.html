@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-ng-controller="GeneralController as generalController" data-ng-init="generalController.init()">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <base href="/">
+
+    <!-- TODO: Validate these tags -->
+    <meta Http-Equiv="Cache-Control" Content="no-cache, must-revalidate">
+    <meta Http-Equiv="Pragma" Content="no-cache">
+    <meta Http-Equiv="Pragma-directive: no-cache">
+    <meta Http-Equiv="Cache-directive: no-cache">
+    <meta Http-Equiv="Expires" Content="0">
+
+    <!-- TODO: What these libraries does? -->
+    <meta ng-if="facebookDomainVerification" name="facebook-domain-verification" content="{{facebookDomainVerification}}">
+    <style type="text/css">@font-face {font-family:'Arvo';font-style:normal;font-weight:400;src:url(/cf-fonts/s/arvo/5.2.7/latin/400/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}</style>
+
+    <!-- TODO: Replace Sensible Weather scripts with NPM package -->
+    <script type="3863e201a8c7ade075638411-module" src='https://static.sensibleweather.io/js-sdk/v1.5.2/build/sensible-sdk.esm.js'></script>
+    <script nomodule src='https://static.sensibleweather.io/js-sdk/v1.5.2/build/sensible-sdk.js' type="3863e201a8c7ade075638411-text/javascript"></script>
+    <link rel="stylesheet" href="https://static.sensibleweather.io/js-sdk/v1.5.2/assets/css/fonts.css" />
+
+    <title>EZBook Pro</title>
+
+    <!-- TODO: For what this script exists? -->
+    <script type="3863e201a8c7ade075638411-text/javascript">
+        window.dataLayer = [{ 'Event': 'Load', 'Page Hostname': window.location.hostname }];
+    </script>
+
+    <!-- TODO: For what this script exists? -->
+    <script type="3863e201a8c7ade075638411-text/javascript">
+        (function (w, d, s, l, i) {
+            w[l] = w[l] || []; w[l].push({
+                'gtm.start':
+                    new Date().getTime(), event: 'gtm.js'
+            }); var f = d.getElementsByTagName(s)[0],
+                j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+                '//www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', 'GTM-TC3W9J');
+    </script>
+  <script type="3863e201a8c7ade075638411-module" crossorigin src="/assets/index-x2JCUPoa.js"></script>
+</head>
+<body>
+    <!-- TODO: Do we need this? -->
+    <!-- Google Tag Manager -->
+    <noscript>
+        <iframe src="//www.googletagmanager.com/ns.html?id=GTM-TC3W9J"
+                height="0" width="0" style="display:none;visibility:hidden"></iframe>
+    </noscript>
+    <!-- End Google Tag Manager -->
+
+    <!-- TODO: Do we need this? -->
+    <script type="3863e201a8c7ade075638411-text/javascript">
+        // fix for IE9
+        (function () {
+            window.console = window.console || {};
+            window.console.log = window.console.log || function () { };
+        })();
+    </script>
+
+    <script type="text/ng-template" id="loading.html">
+        <div style="{{loadingIndicatorStyle}}">
+            <div class="loading-indicator">
+                <i class="fa-li fa fa-spinner fa-spin"></i>
+            </div>
+        </div>
+    </script>
+
+    <div>
+        <div class="loading-div" cg-busy="gcIsLoadingDfd"></div>
+        <div data-ng-show="!isLoading">
+            <ez-header ng-if="!isSafariIniFrame" class="hidden-print"></ez-header>
+            <div class="container nopadding-xs">
+                <div ng-if="!hideCurrentTime" class="current-time col-xs-12 right m-t-20 nopadding hidden-xs" data-ng-bind="(formatDate | date:'EEEE, MMMM dd, yyyy hh:mm:ss a')">
+                </div>
+                <div ui-view id="mainView" class="col-xs-12 nopadding main-view" tabindex="-1"></div>
+            </div>
+            <br />
+            <br />
+            <ez-sub-footer ng-if="!isSafariIniFrame" class="hidden-print"></ez-sub-footer>
+            <ez-footer ng-if="!isSafariIniFrame"></ez-footer>
+        </div>
+    </div>
+
+    <!--TODO: Think how we can replace this script-->
+    <script src="/scripts/TokenEx-Lite.js" type="3863e201a8c7ade075638411-text/javascript"></script>
+
+    <ez-modal></ez-modal>
+    <ez-styles></ez-styles>
+<script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="3863e201a8c7ade075638411-|49" defer></script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a647798f5b3d7af1',t:'MTc5NjM1MjMyNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a647798f5b3d7af1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

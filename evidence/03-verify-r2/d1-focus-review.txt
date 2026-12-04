@@ -1,0 +1,22 @@
+$ chrome.frontmost(), chrome.chrome_pid(9336), main Chrome pid by profile path
+(633, 'com.apple.loginwindow') 63361
+63361
+$ should_restore cases with daily-Chrome pid 500 (unit-test style, live module)
+daily Chrome front -> agent Chrome stole: True
+daily Chrome front, unchanged: False
+agent pid unknown (lsof failed): False
+$ uv run pytest -q tests/test_focus.py
+...                                                                      [100%]
+3 passed in 0.01s
+
+Code review (chrome.py:8-70, cli.py:136-143, tests/test_focus.py), verifier r2:
+- parse_front: pid + bundleID parsed from the real multi-line format (live above: (633,'com.apple.loginwindow')). FIXED.
+- chrome_pid(port) via lsof LISTEN = agent Chrome main pid (63361 == pgrep by profile path). Distinguishes daily Chrome.
+- should_restore(before, after, agent): restores only when agent Chrome took front from a different pid; daily-Chrome-front
+  case -> restores the daily Chrome pid (True above). Logic correct.
+- UNVERIFIED RISK: activate() uses JXA NSRunningApplication.activateWithOptions(IgnoringOtherApps) from a background
+  osascript. The mechanism with prior evidence here is `open -b/-a` (t_focus2.py, t_abx.py harness, probe-validate.txt
+  "front after restore"). Whether the JXA call activates another app on this macOS (cooperative activation, 14+) has not
+  been shown; output is discarded (capture_output, no return check). Must be exercised unlocked.
+- Launch: activate(before) runs as soon as the port answers; if Chrome's window activates later, the steal persists
+  (no post-check). Unverified while locked.

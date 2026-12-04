@@ -1,0 +1,142 @@
+# agent-browser
+
+An agent skill for browsing the web in a real, visible Chrome — the way a person does. You ask in plain English;
+the agent drives its own Chrome window (mouse paths, key presses, wheel scrolling, human pacing) while you keep
+working, and it never takes your keyboard focus.
+
+Two pieces:
+
+- **`abx`** — a small Python CLI (`abx/`, ~950 lines, one dependency) that drives Chrome over the DevTools
+  protocol directly. No Playwright/Puppeteer/patchright: it uses 18 CDP methods, enforced by a unit test, and none of
+  the ones bot detectors look for (`Runtime.enable`, request interception, programmatic scroll/focus, …).
+- **The `browser` skill** — `skills/browser/SKILL.md`, the instructions an agent follows: observe → act → verify,
+  when to stop and hand off to you, and what it must never do. Harness-neutral; Claude Code picks it up through
+  `.claude/skills/browser`, other agents through `AGENTS.md`.
+
+Why it avoids automation "tells", and how each one is tested: `TELLS.md`. Design: `DESIGN-abx.md`. Decisions:
+`DECISIONS.md`. How it was built, with evidence for every claim: `REPORT.md` and `evidence/`.
+
+## Quick start
+
+Requirements: macOS, Google Chrome, [uv](https://docs.astral.sh/uv/).
+
+```sh
+git clone https://github.com/danielphang/agent-browser && cd agent-browser
+uv run --project abx abx open https://example.com/   # starts the agent Chrome (profile ~/.agent-chrome, port 9222)
+uv run --project abx abx snapshot
+```
+
+Optional: `uv tool install --editable ./abx` puts `abx` on your PATH.
+
+In Claude Code, from this directory:
+
+```
+/browser what's on the Baylands tee sheet next Monday?
+```
+
+The agent Chrome is a separate profile (`~/.agent-chrome`). It never touches your everyday Chrome. Log into sites
+you want the agent to use once, by hand, in that window; the logins persist.
+
+## A tour: things you can ask for
+
+**Look something up on a site**
+> `/browser what tee times does Baylands have Saturday morning?`
+
+Opens the home page, clicks through to the booking site (a new tab on another domain), types the date, scrolls
+the lazy-loaded list and reads off every time. This flow is proven end to end (`evidence/05-acceptance-r1/`).
+
+**Compare across sites**
+> `/browser compare Saturday 8–10am tee times at Baylands and Shoreline`
+
+Each site gets its own agent window (`ABX_AGENT=baylands`, `ABX_AGENT=shoreline`). Different sites don't slow each
+other down; agents on the same site take turns, on purpose, so they look like one person.
+
+**Read and summarise**
+> `/browser read the pricing page on example.com and tell me what the team plan includes`
+
+Uses `text` for long pages, scrolls until lazy-loaded lists stop growing, screenshots when layout matters.
+
+**Fill in a search, stop before anything that commits**
+> `/browser find a table for 4 at <restaurant> on Friday at 7pm`
+
+It picks dates, types queries and applies filters on its own, and **stops to ask** before anything that commits:
+book, reserve, buy, pay, add to cart, send, post, delete, or change an account. It never enters personal data or
+creates accounts unless you tell it to.
+
+**React to what it sees**
+> `/browser check whether the 7:40 slot is still there; if not, give me the nearest one after 8`
+
+Conditional logic is just the agent reasoning over each snapshot. No code.
+
+**Watch something on a schedule** (Claude Code)
+> `/loop 30m /browser check Baylands for a Saturday slot before 9am and tell me if one opens`
+
+`/loop` repeats it; the skill browses. Pacing keeps it human — don't poll a site more often than every 15–30 minutes.
+
+**Hand-offs to you**
+Captcha, "checking your browser", access-denied pages, or a JavaScript alert: abx exits with code 3 and the agent
+stops with *"Please solve the check in the 'main' Chrome window, then tell me to continue."* You solve it, say
+"continue", and it picks up where it was. It never tries to solve or bypass a challenge.
+
+### Does it "hold the goal"?
+
+Within a conversation, yes: the agent keeps the goal and loops until it's done or stuck (it retries once, tries at
+most three different approaches, then reports what it tried with a screenshot). abx itself is stateless apart from
+each agent's window, pointer position and last snapshot. So `/browser book me a tee time` will find the slot and go
+as far as the confirm screen, then ask you — log in once yourself in the agent window, or say "go ahead and book".
+Across conversations, use `/loop` or `/schedule`.
+
+### Using a different Chrome profile
+
+| You want | Works? | How |
+|---|---|---|
+| A second agent profile (e.g. "work" logins) | yes | `ABX_PROFILE=~/.agent-chrome-work ABX_PORT=9223 ABX_AGENT=work abx …` (abx launches it on first use) |
+| A Chrome you started yourself with `--remote-debugging-port=N` | yes | `ABX_PORT=N` |
+| Your everyday Chrome, or a profile inside it | no | Chrome 136+ refuses the debugging port on the default data directory, and abx is designed never to touch it |
+
+Gotchas: change `ABX_PORT` and `ABX_PROFILE` together (the profile is only used when abx launches Chrome; if
+something already answers on the port, it is ignored), and use a different `ABX_AGENT` per Chrome (window state is
+kept per agent name in `~/.abx/agents/`).
+
+### Not supported yet
+
+Native `<select>` dropdowns, file upload, hover menus, iframes, non-ASCII typing, password-manager secrets. The agent
+says so instead of working around it. Open work is tracked in
+[GitHub issues](https://github.com/danielphang/agent-browser/issues).
+
+## Commands (for reference)
+
+| | |
+|---|---|
+| observe (never paced) | `snapshot [--all] [--max N]`, `text [--max N]`, `screenshot [path]`, `wait --text "<s>" [--timeout S]` |
+| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `type <eN> "<text>" [--clear]`, `press <key>`, `scroll <down\|up> [px]`, `back` |
+| exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
+| environment | `ABX_AGENT` (main) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) |
+
+Full reference: `skills/browser/SKILL.md`. Per-site notes the agent keeps: `skills/browser/sites/`.
+
+## Development
+
+```sh
+cd abx && uv run pytest -q                                  # unit tests (no Chrome)
+uv run --project abx python stealth-check/t_abx.py          # integration: throwaway Chrome on 9335 + local probe page
+```
+
+The integration test drives a throwaway Chrome against a local page that records what a site's bot script would see
+(`stealth-check/www/probe.js`). Its focus checks need an unlocked screen; on a locked screen they report
+`NOT EXERCISED` rather than passing.
+
+Changes go through the project's build workflow — `/devel-workflow` in Claude Code
+(`dev-skills/devel-workflow/SKILL.md`): intent restated, tests first, coder and an independent verifier, code
+review, and an evidence report for every change. Work is sourced from GitHub issues; each issue becomes one PR.
+
+Layout:
+
+```
+abx/                 the CLI (abx/abx/*.py) and its unit tests (abx/tests/)
+skills/browser/      the shipped skill + per-site notes
+stealth-check/       integration test, probe page, local test server
+dev-skills/          project-only skills (devel-workflow)
+evidence/            raw evidence from the build, one folder per stage round; INDEX.md is the ledger
+DESIGN-abx.md TELLS.md DECISIONS.md PLAN.md REPORT.md ACCEPTANCE.md WORKFLOW.md
+```

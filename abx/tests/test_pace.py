@@ -1,0 +1,179 @@
+"""pace.py with a fake clock. DESIGN-abx.md v2.1 "Pacing (pace.py)"; TELLS D1."""
+import json
+import random
+import statistics
+
+import pytest
+
+from abx import pace
+
+DAY = 24 * 3600
+
+
+class FakeTime:
+    def __init__(self, t=1_800_000_000.0):
+        self.t = t
+        self.slept = []
+
+    def clock(self):
+        return self.t
+
+    def sleep(self, s):
+        assert s >= 0
+        self.slept.append(s)
+        self.t += s
+
+
+def mk(tmp_path, ft, env=None, seed=0):
+    return pace.Pacer(tmp_path / "pacing.json", clock=ft.clock, sleep=ft.sleep, rng=random.Random(seed),
+                      env=env if env is not None else {})
+
+
+# ---- pure helpers -----------------------------------------------------------
+@pytest.mark.parametrize("url,dom", [
+    ("https://www.baylandsgolflinks.com/", "baylandsgolflinks.com"),
+    ("https://WWW.Example.COM:8443/a?b=c", "example.com"),
+    ("https://cityofpaloalto.ezlinksgolf.com/index.html#/search", "cityofpaloalto.ezlinksgolf.com"),
+    ("http://127.0.0.1:8771/index.html", "127.0.0.1"),
+    ("http://localhost:3000/", "localhost"),
+    ("https://wwwx.example.com/", "wwwx.example.com"),
+])
+def test_domain_of(url, dom):
+    assert pace.domain_of(url) == dom
+
+
+def test_pace_skipped():
+    assert pace.pace_skipped("127.0.0.1", {}) and pace.pace_skipped("localhost", {})
+    assert not pace.pace_skipped("example.com", {})
+    assert not pace.pace_skipped("example.com", {"ABX_PACE": "1"})
+    assert pace.pace_skipped("example.com", {"ABX_PACE": "0"})
+
+
+@pytest.mark.parametrize("kind,median", [("open", 5.0), ("act", 2.5)])
+def test_sample_gap_lognormal(kind, median):
+    r = random.Random(3)
+    g = [pace.sample_gap(kind, 1.0, r) for _ in range(4000)]
+    assert all(x > 0 for x in g)
+    assert 0.9 * median <= statistics.median(g) <= 1.1 * median
+    cv = statistics.pstdev(g) / statistics.mean(g)
+    assert 0.3 <= cv <= 0.6, cv  # sigma 0.4 -> CV ~0.42; D1 wants CV >= 0.3
+    g2 = [pace.sample_gap(kind, 2.0, r) for _ in range(4000)]
+    assert 1.8 * median <= statistics.median(g2) <= 2.2 * median
+
+
+# ---- Pacer ------------------------------------------------------------------
+def test_first_act_does_not_wait(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    assert p.next_allowed("example.com") == 0.0
+    assert p.before("example.com") == 0
+    assert sum(ft.slept) == 0
+
+
+def test_after_then_before_sleeps_until_next_allowed(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    t0 = ft.t
+    gap = p.after("open", "example.com")
+    assert gap > 0
+    assert p.next_allowed("example.com") == pytest.approx(t0 + gap)
+    ft.t += 0.5
+    waited = p.before("example.com")
+    assert waited == pytest.approx(gap - 0.5, abs=1e-6)
+    assert sum(ft.slept) == pytest.approx(gap - 0.5, abs=1e-6)
+    assert ft.t >= t0 + gap - 1e-6
+
+
+def test_no_wait_once_gap_elapsed(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    gap = p.after("act", "example.com")
+    ft.t += gap + 1
+    assert p.before("example.com") == 0
+    assert sum(ft.slept) == 0
+
+
+def test_domains_are_independent(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    p.after("open", "a.com")
+    assert p.before("b.com") == 0
+
+
+def test_cross_domain_act_sets_landed_domain(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    t0 = ft.t
+    p.after("act", "baylandsgolflinks.com", landed_domain="cityofpaloalto.ezlinksgolf.com")
+    assert p.next_allowed("baylandsgolflinks.com") > t0
+    assert p.next_allowed("cityofpaloalto.ezlinksgolf.com") > t0
+    assert p.before("cityofpaloalto.ezlinksgolf.com") > 0
+
+
+def test_state_persists_across_instances(tmp_path):
+    ft = FakeTime()
+    gap = mk(tmp_path, ft, seed=1).after("open", "example.com")
+    p2 = mk(tmp_path, ft, seed=2)
+    assert p2.next_allowed("example.com") == pytest.approx(ft.t + gap)
+    assert p2.before("example.com") == pytest.approx(gap, abs=1e-6)
+    json.loads((tmp_path / "pacing.json").read_text())  # valid JSON on disk
+
+
+def test_gap_medians(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft, seed=5)
+    opens = [p.after("open", "example.com") for _ in range(600)]
+    acts = [p.after("act", "example.com") for _ in range(600)]
+    assert 4.4 <= statistics.median(opens) <= 5.6
+    assert 2.2 <= statistics.median(acts) <= 2.8
+
+
+def test_challenge_multiplier_doubles_caps_at_4_and_scales_gaps(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft, seed=9)
+    assert p.multiplier() == 1.0
+    assert p.challenge() == 2.0
+    assert mk(tmp_path, ft).multiplier() == 2.0, "multiplier must be persisted"
+    assert p.challenge() == 4.0
+    assert p.challenge() == 4.0
+    acts = [p.after("act", "example.com") for _ in range(600)]
+    assert 8.8 <= statistics.median(acts) <= 11.2  # 2.5 s x 4
+
+
+def test_multiplier_decays_after_24h_without_challenge(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    p.challenge()
+    ft.t += DAY - 60
+    assert p.multiplier() == 2.0
+    ft.t += 120
+    assert p.multiplier() == 1.0
+    assert mk(tmp_path, ft).multiplier() == 1.0
+    assert p.challenge() == 2.0, "after decay a new challenge starts from 1 again"
+
+
+def test_recent_challenge_resets_decay_window(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    p.challenge()
+    ft.t += DAY - 3600
+    p.challenge()  # -> 4
+    ft.t += 7200  # 25 h after the first, 1 h after the second
+    assert p.multiplier() == 4.0
+
+
+@pytest.mark.parametrize("dom", ["127.0.0.1", "localhost"])
+def test_localhost_never_sleeps(tmp_path, dom):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    p.after("open", dom)
+    assert p.before(dom) == 0
+    assert ft.slept == []
+
+
+def test_abx_pace_0_never_sleeps(tmp_path):
+    ft = FakeTime()
+    mk(tmp_path, ft).after("open", "example.com")
+    p = mk(tmp_path, ft, env={"ABX_PACE": "0"})
+    assert p.before("example.com") == 0
+    assert ft.slept == []

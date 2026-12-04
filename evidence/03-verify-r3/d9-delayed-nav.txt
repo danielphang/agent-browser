@@ -1,0 +1,315 @@
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/delay.html\?d=1000
+[exit 0] [3.74s] [t0=1796356523.3056252]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=1000 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356527.0796878]
+--- stdout
+ok
+http://127.0.0.1:8781/delay.html?d=1000 · delay
+- heading "Delay page" [e3]
+- button "Delayed go" [e6]
+- link "Special offers" [e9] -> http://127.0.0.1:8781/trap.html
+--- stderr
+
+$ ABX_AGENT=v abx click e6
+[exit 0] [3.23s] [t0=1796356527.2110689]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv2.html?via=d1000 title=adv two
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.12s] [t0=1796356532.5017998]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=d1000 · adv two
+- heading "Adv two" [e14]
+- StaticText "Arrived." [e17]
+- button "Adv two button" [e18]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/delay.html\?d=1000
+[exit 0] [1.14s] [t0=1796356532.652541]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=1000 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.09s] [t0=1796356533.820556]
+--- stdout
+ok
+http://127.0.0.1:8781/delay.html?d=1000 · delay
+- heading "Delay page" [e23]
+- button "Delayed go" [e26]
+- link "Special offers" [e29] -> http://127.0.0.1:8781/trap.html
+--- stderr
+
+$ ABX_AGENT=v abx click e26
+[exit 0] [2.69s] [t0=1796356533.947084]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv2.html?via=d1000 title=adv two
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.12s] [t0=1796356538.696851]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=d1000 · adv two
+- heading "Adv two" [e34]
+- StaticText "Arrived." [e37]
+- button "Adv two button" [e38]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/delay.html\?d=1000
+[exit 0] [1.13s] [t0=1796356538.848427]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=1000 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356540.003946]
+--- stdout
+ok
+http://127.0.0.1:8781/delay.html?d=1000 · delay
+- heading "Delay page" [e43]
+- button "Delayed go" [e46]
+- link "Special offers" [e49] -> http://127.0.0.1:8781/trap.html
+--- stderr
+
+$ ABX_AGENT=v abx click e46
+[exit 0] [2.76s] [t0=1796356540.133611]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv2.html?via=d1000 title=adv two
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796356544.9679942]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=d1000 · adv two
+- heading "Adv two" [e54]
+- StaticText "Arrived." [e57]
+- button "Adv two button" [e58]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/delay.html\?d=1500
+[exit 0] [1.16s] [t0=1796356545.112622]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=1500 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356546.302987]
+--- stdout
+ok
+http://127.0.0.1:8781/delay.html?d=1500 · delay
+- heading "Delay page" [e63]
+- button "Delayed go" [e66]
+- link "Special offers" [e69] -> http://127.0.0.1:8781/trap.html
+--- stderr
+
+$ ABX_AGENT=v abx click e66
+[exit 0] [2.33s] [t0=1796356546.430922]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv2.html?via=d1500 title=adv two
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796356550.819137]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=d1500 · adv two
+- heading "Adv two" [e74]
+- StaticText "Arrived." [e77]
+- button "Adv two button" [e78]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/delay.html\?d=1500
+[exit 0] [1.14s] [t0=1796356550.960609]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=1500 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356552.1253061]
+--- stdout
+ok
+http://127.0.0.1:8781/delay.html?d=1500 · delay
+- heading "Delay page" [e83]
+- button "Delayed go" [e86]
+- link "Special offers" [e89] -> http://127.0.0.1:8781/trap.html
+--- stderr
+
+$ ABX_AGENT=v abx click e86
+[exit 0] [2.42s] [t0=1796356552.2550201]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv2.html?via=d1500 title=adv two
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.12s] [t0=1796356556.734433]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=d1500 · adv two
+- heading "Adv two" [e94]
+- StaticText "Arrived." [e97]
+- button "Adv two button" [e98]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/delay.html\?d=1500
+[exit 0] [1.14s] [t0=1796356556.882296]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=1500 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356558.05074]
+--- stdout
+ok
+http://127.0.0.1:8781/delay.html?d=1500 · delay
+- heading "Delay page" [e103]
+- button "Delayed go" [e106]
+- link "Special offers" [e109] -> http://127.0.0.1:8781/trap.html
+--- stderr
+
+$ ABX_AGENT=v abx click e106
+[exit 0] [2.35s] [t0=1796356558.180639]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv2.html?via=d1500 title=adv two
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.12s] [t0=1796356562.600828]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=d1500 · adv two
+- heading "Adv two" [e114]
+- StaticText "Arrived." [e117]
+- button "Adv two button" [e118]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/delay.html\?d=2500
+[exit 0] [1.14s] [t0=1796356562.751895]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=2500 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356563.920922]
+--- stdout
+ok
+http://127.0.0.1:8781/delay.html?d=2500 · delay
+- heading "Delay page" [e123]
+- button "Delayed go" [e126]
+- link "Special offers" [e129] -> http://127.0.0.1:8781/trap.html
+--- stderr
+
+$ ABX_AGENT=v abx click e126
+[exit 0] [2.16s] [t0=1796356564.0458062]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=2500 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.12s] [t0=1796356568.2705228]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=d2500 · adv two
+- heading "Adv two" [e137]
+- StaticText "Arrived." [e140]
+- button "Adv two button" [e134]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/delay.html\?d=2500
+[exit 0] [1.14s] [t0=1796356568.4248772]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=2500 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356569.592532]
+--- stdout
+ok
+http://127.0.0.1:8781/delay.html?d=2500 · delay
+- heading "Delay page" [e143]
+- button "Delayed go" [e146]
+- link "Special offers" [e149] -> http://127.0.0.1:8781/trap.html
+--- stderr
+
+$ ABX_AGENT=v abx click e146
+[exit 0] [2.16s] [t0=1796356569.7222242]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=2500 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.12s] [t0=1796356573.9456809]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=d2500 · adv two
+- heading "Adv two" [e157]
+- StaticText "Arrived." [e160]
+- button "Adv two button" [e154]
+--- stderr
+
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/delay.html\?d=2500
+[exit 0] [1.14s] [t0=1796356574.093305]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=2500 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356575.264619]
+--- stdout
+ok
+http://127.0.0.1:8781/delay.html?d=2500 · delay
+- heading "Delay page" [e163]
+- button "Delayed go" [e166]
+- link "Special offers" [e169] -> http://127.0.0.1:8781/trap.html
+--- stderr
+
+$ ABX_AGENT=v abx click e166
+[exit 0] [2.13s] [t0=1796356575.391721]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=2500 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796356579.583981]
+--- stdout
+ok
+http://127.0.0.1:8781/adv2.html?via=d2500 · adv two
+- heading "Adv two" [e177]
+- StaticText "Arrived." [e180]
+- button "Adv two button" [e174]
+--- stderr
+
+d=1000 try=1 click [exit 0] url=http://127.0.0.1:8781/adv2.html?via=d1000 title=adv two  | snapshot 2s later: http://127.0.0.1:8781/adv2.html?via=d1000 · adv two
+d=1000 try=2 click [exit 0] url=http://127.0.0.1:8781/adv2.html?via=d1000 title=adv two  | snapshot 2s later: http://127.0.0.1:8781/adv2.html?via=d1000 · adv two
+d=1000 try=3 click [exit 0] url=http://127.0.0.1:8781/adv2.html?via=d1000 title=adv two  | snapshot 2s later: http://127.0.0.1:8781/adv2.html?via=d1000 · adv two
+d=1500 try=1 click [exit 0] url=http://127.0.0.1:8781/adv2.html?via=d1500 title=adv two  | snapshot 2s later: http://127.0.0.1:8781/adv2.html?via=d1500 · adv two
+d=1500 try=2 click [exit 0] url=http://127.0.0.1:8781/adv2.html?via=d1500 title=adv two  | snapshot 2s later: http://127.0.0.1:8781/adv2.html?via=d1500 · adv two
+d=1500 try=3 click [exit 0] url=http://127.0.0.1:8781/adv2.html?via=d1500 title=adv two  | snapshot 2s later: http://127.0.0.1:8781/adv2.html?via=d1500 · adv two
+d=2500 try=1 click [exit 0] url=http://127.0.0.1:8781/delay.html?d=2500 title=delay  | snapshot 2s later: http://127.0.0.1:8781/adv2.html?via=d2500 · adv two
+d=2500 try=2 click [exit 0] url=http://127.0.0.1:8781/delay.html?d=2500 title=delay  | snapshot 2s later: http://127.0.0.1:8781/adv2.html?via=d2500 · adv two
+d=2500 try=3 click [exit 0] url=http://127.0.0.1:8781/delay.html?d=2500 title=delay  | snapshot 2s later: http://127.0.0.1:8781/adv2.html?via=d2500 · adv two

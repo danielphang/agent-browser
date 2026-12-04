@@ -1,0 +1,580 @@
+#!/usr/bin/env python3
+"""Integration test: real `abx` commands against the local probe page on a throwaway Chrome.
+
+DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
+
+    uv run --project abx python stealth-check/t_abx.py [--out DIR]
+
+- Starts stealth-check/server.py on 127.0.0.1:8771 (the page POSTs its own measurements to the probe log).
+- Starts NO Chrome itself: the first `abx open` must launch one (ABX_PORT=9335, ABX_PROFILE/ABX_HOME in a scratch dir,
+  ABX_PACE=0, ABX_AGENT=it). Never touches 9222/9333/9334 or any real profile.
+- Every abx command is `uv run --project abx abx ...`; its argv, exit code, stdout, stderr go to transcript.txt.
+- Prints one `PASS|FAIL|INFO <check> — detail` line per check; exit 1 if any gating check fails, 2 on setup error.
+- B6 (focus/blur at command boundaries) is printed as INFO, never gating (DESIGN: "measured and reported").
+- Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import socket
+import statistics
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SC = ROOT / "stealth-check"
+ABX = ROOT / "abx"
+SCRATCH = Path(os.environ.get(
+    "ABX_IT_BASE",
+    "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it"))
+CDP_PORT = 9335
+WEB_PORT = int(os.environ.get("ABX_IT_WEB_PORT", "8771"))
+BASE = f"http://127.0.0.1:{WEB_PORT}"
+AGENT = "it"
+FORBIDDEN_PORTS = {9222, 9333, 9334}
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--out", help="copy transcript, probe log, results here (e.g. evidence/03-verify-r1/)")
+args = ap.parse_args()
+
+RUN = SCRATCH / time.strftime("run-%Y%m%d-%H%M%S")
+PROFILE = RUN / "profile"
+HOME = RUN / "home"
+LOG = RUN / "probe.jsonl"
+TRANSCRIPT = RUN / "transcript.txt"
+for d in (PROFILE, HOME):
+    d.mkdir(parents=True, exist_ok=True)
+LOG.touch()
+assert CDP_PORT not in FORBIDDEN_PORTS
+
+ENV = dict(os.environ, ABX_PORT=str(CDP_PORT), ABX_PROFILE=str(PROFILE), ABX_HOME=str(HOME), ABX_PACE="0",
+           ABX_AGENT=AGENT)
+
+# ---------------------------------------------------------------------------------------------------------------
+RESULTS = []  # (status, name, detail, design)
+
+
+def check(name, ok, detail="", design="", gating=True):
+    # Orchestrator: focus checks pass vacuously while the screen is locked (Chrome can't come forward) -> fail them.
+    if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (name.startswith("focus:") or "frontmost" in name):
+        ok, detail = False, f"NOT EXERCISED: screen locked (frontmost=loginwindow); {detail}"
+    status = ("PASS" if ok else "FAIL") if gating else "INFO"
+    RESULTS.append((status, name, str(detail), design))
+    print(f"{status} {name} — {detail}" + (f"  [{design}]" if design else ""), flush=True)
+    return ok
+
+
+def port_open(port):
+    with socket.socket() as s:
+        s.settimeout(0.3)
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
+# ---- focus monitor (lsappinfo), as in t_focus2.py ---------------------------------------------------------------
+def front_info():
+    asn = subprocess.run(["lsappinfo", "front"], capture_output=True, text=True).stdout.strip()
+    out = subprocess.run(["lsappinfo", "info", "-only", "pid", asn], capture_output=True, text=True).stdout
+    bid = subprocess.run(["lsappinfo", "info", "-only", "bundleid", asn], capture_output=True, text=True).stdout
+    m = re.search(r"pid\s*=\s*(\d+)", out)
+    b = re.search(r'bundleID="([^"]+)"', bid)
+    return (int(m.group(1)) if m else None), (b.group(1) if b else None)
+
+
+def chrome_main_pid():
+    out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome .*--user-data-dir={PROFILE}"], capture_output=True,
+                         text=True).stdout.split()
+    return int(out[0]) if out else None
+
+
+SAMPLES = []  # (t, front_pid, chrome_pid)
+_stop = threading.Event()
+
+
+def monitor():
+    cp = None
+    while not _stop.is_set():
+        cp = cp or chrome_main_pid()
+        fp, _ = front_info()
+        SAMPLES.append((time.time(), fp, cp))
+        time.sleep(0.1)
+
+
+# ---- abx runner -------------------------------------------------------------------------------------------------
+class R:
+    def __init__(self, argv, code, out, err, t0, t1):
+        self.argv, self.code, self.out, self.err, self.t0, self.t1 = argv, code, out, err, t0, t1
+
+    @property
+    def line1(self):
+        return self.out.split("\n", 1)[0].strip()
+
+    @property
+    def secs(self):
+        return self.t1 - self.t0
+
+
+CMDS = []
+
+
+PRE_FRONT = {"pid": None, "bundle": None}  # app that was frontmost before launch (set in run_checks)
+
+
+def restore_front_if_chrome():
+    """Harness precondition (as t_focus2.py): Chrome must not already be frontmost when a command starts,
+    otherwise a steal by that command is unobservable. Re-activates the pre-launch app if needed."""
+    cp = chrome_main_pid()
+    if cp and front_info()[0] == cp and PRE_FRONT["bundle"]:
+        subprocess.run(["open", "-b", PRE_FRONT["bundle"]])
+        time.sleep(1.0)
+
+
+def abx(*a, timeout=120):
+    argv = ["uv", "run", "--project", str(ABX), "abx", *a]
+    if CMDS:
+        restore_front_if_chrome()
+    t0 = time.time()
+    try:
+        p = subprocess.run(argv, env=ENV, capture_output=True, text=True, timeout=timeout, cwd=ROOT)
+        code, out, err = p.returncode, p.stdout, p.stderr
+    except subprocess.TimeoutExpired as e:
+        code, out, err = -9, (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or ""), \
+            f"TIMEOUT after {timeout}s"
+    t1 = time.time()
+    r = R(a, code, out, err, t0, t1)
+    CMDS.append(r)
+    with TRANSCRIPT.open("a") as f:
+        f.write(f"$ abx {' '.join(repr(x) if ' ' in x else x for x in a)}\n[exit {code}] [{t1 - t0:.2f}s] "
+                f"[t0={t0:.3f}]\n--- stdout\n{out}--- stderr\n{err}\n")
+    return r
+
+
+# ---- probe log ----------------------------------------------------------------------------------------------------
+def lines():
+    res = []
+    for ln in LOG.read_text().splitlines():
+        try:
+            res.append(json.loads(ln))
+        except ValueError:
+            pass
+    return res
+
+
+def latest_per_page():
+    """Latest snapshot per page load (pid). Fields in `x` are cumulative per load."""
+    best = {}
+    for l in lines():
+        if "pid" not in l:
+            continue
+        if l["pid"] not in best or l["wall"] >= best[l["pid"]]["wall"]:
+            best[l["pid"]] = l
+    return list(best.values())
+
+
+def in_window(items, r, pad_ms=300):
+    return [i for i in items if r.t0 * 1000 - pad_ms <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
+
+
+def clicks_in(r):
+    return [dict(c, page=l["page"]) for l in latest_per_page() for c in in_window(l["x"]["clicks"], r)]
+
+
+def keys_in(r):
+    out = []
+    for l in latest_per_page():
+        out += in_window(l["x"]["keys"], r)
+    return sorted(out, key=lambda k: k["t"])
+
+
+def wait_for(fn, timeout=5.0):
+    end = time.time() + timeout
+    while True:
+        v = fn()
+        if v or time.time() > end:
+            return v
+        time.sleep(0.25)
+
+
+def page_line(page_name, tag=None):
+    ls = [l for l in latest_per_page() if l.get("page", "").endswith(page_name) and (tag is None or l["tag"] == tag)]
+    return max(ls, key=lambda l: l["wall"]) if ls else None
+
+
+# ---- snapshot parsing ----------------------------------------------------------------------------------------------
+REF = re.compile(r'^\s*- (\S+) "(.*)" \[(e\d+)\](?: -> (\S+))?\s*$')
+
+
+def refs(out):
+    return [m.groups() for m in (REF.match(l) for l in out.splitlines()) if m]
+
+
+def ref(out, role, name):
+    for ro, na, rf, _ in refs(out):
+        if ro == role and na == name:
+            return rf
+    return None
+
+
+def link_url(out, name):
+    for ro, na, rf, u in refs(out):
+        if ro == "link" and na == name:
+            return u
+    return None
+
+
+# ================================================================================================================
+def main():
+    if port_open(CDP_PORT):
+        print(f"SETUP ERROR: port {CDP_PORT} already in use (stale Chrome?)", flush=True)
+        return 2
+    if port_open(WEB_PORT):
+        print(f"SETUP ERROR: web port {WEB_PORT} already in use", flush=True)
+        return 2
+    srv = subprocess.Popen([sys.executable, str(SC / "server.py"), str(SC / "www"), str(LOG), str(WEB_PORT)])
+    try:
+        for _ in range(50):
+            try:
+                urllib.request.urlopen(BASE + "/index.html", timeout=0.5)
+                break
+            except OSError:
+                time.sleep(0.1)
+        threading.Thread(target=monitor, daemon=True).start()
+        time.sleep(0.5)
+        return run_checks()
+    finally:
+        _stop.set()
+        subprocess.run(["pkill", "-f", f"user-data-dir={PROFILE}"], capture_output=True)
+        srv.terminate()
+        time.sleep(1)
+        subprocess.run(["pkill", "-9", "-f", f"user-data-dir={PROFILE}"], capture_output=True)
+        if args.out:
+            o = Path(args.out)
+            o.mkdir(parents=True, exist_ok=True)
+            shutil.copy(TRANSCRIPT if TRANSCRIPT.exists() else LOG, o / "transcript.txt")
+            shutil.copy(LOG, o / "probe-abx.jsonl")
+            (o / "focus-samples.json").write_text(json.dumps(SAMPLES))
+            (o / "results.json").write_text(json.dumps(RESULTS, indent=1))
+        print(f"run dir: {RUN}")
+
+
+ALL_CHECKS = [
+    "launch: abx open launches Chrome and loads the probe page", "launch: frontmost app restored after launch",
+    "launch: exact Chrome flags", "snapshot: header + refs + link urls", "snapshot: display:none honeypot not listed",
+    "click: >=10 mousemoves before the click", "click: mousedown buttons==1, mouseup buttons==0, hold>=30ms",
+    "click: act output ends with url=/title=", "type: value and keydowns == chars typed", "type: key code/keyCode set",
+    "type: Shift around capitals and shifted symbols", "type: key timing sd > 5 ms (dwell, flight)",
+    "type: field clicked before typing (no programmatic focus)", "type --clear empties the field", "press Enter fields",
+    "honeypot: opacity-0 link refused", "honeypot: off-screen input refused", "honeypot: covered button refused",
+    "scroll container: inner button clicked via wheel", "far target: page wheel-scrolled then clicked",
+    "scroll command: wheel steps", "delayed render: wait --text", "delayed render: wait --text timeout -> exit 1",
+    "new tab: target=_blank rel=noopener adopted", "new tab: act on adopted tab", "stale ref refused after navigation",
+    "back", "settle: progressive page complete before snapshot", "text", "screenshot", "usage error exit 2",
+    "challenge: block page -> exit 3 + handoff message", "challenge: multiplier bumped + screenshot",
+    "action log: one JSON line per command, typed text redacted", "probe: webdriver false everywhere",
+    "probe: no cdpNow/cdpEver", "probe: no untrusted input", "probe: no automation globals",
+    "probe: no input while hidden/unfocused (B5)", "probe: no scroll without wheel (C7/C11)",
+    "probe: every mousedown preceded by >=10 moves, buttons==1", "probe: never a mousemove at (0,0) (C10)",
+    "focus: no focus steal during commands (lsappinfo)",
+]
+
+
+def run_checks():
+    U = BASE + "/index.html?tag=it"
+    pre_pid, pre_bid = front_info()
+    PRE_FRONT.update(pid=pre_pid, bundle=pre_bid)
+    print(f"INFO frontmost before launch: pid={pre_pid} bundle={pre_bid}", flush=True)
+
+    # 1 launch -------------------------------------------------------------------------------------------------
+    r = abx("open", U)
+    launched = r.code == 0 and r.line1 == "ok"
+    check(ALL_CHECKS[0], launched and "url=" in r.out and "index.html" in r.out,
+          f"exit={r.code} line1={r.line1!r} stderr_tail={r.err.strip()[-300:]!r}", "Chrome lifecycle; abx open")
+    if not launched:
+        for name in ALL_CHECKS[1:]:
+            check(name, False, "not run: abx did not start/launch", "")
+        return 1
+    launch_end = r.t1
+    time.sleep(1.0)
+    fp, fb = front_info()
+    cp = chrome_main_pid()
+    check(ALL_CHECKS[1], cp is not None and fp != cp, f"front after launch pid={fp} bundle={fb}; test chrome={cp}",
+          "Chrome lifecycle: re-activate recorded app")
+    cmdline = subprocess.run(["ps", "-o", "command=", "-p", str(cp)], capture_output=True, text=True).stdout.strip() \
+        if cp else ""
+    flags = sorted(t for t in cmdline.split() if t.startswith("--"))
+    want = sorted([f"--user-data-dir={PROFILE}", f"--remote-debugging-port={CDP_PORT}",
+                   "--remote-debugging-address=127.0.0.1", "--no-first-run", "--no-default-browser-check"])
+    check(ALL_CHECKS[2], flags == want, f"flags={flags}", "Chrome lifecycle: exact flags (A1, A6)")
+
+    # 2 snapshot ---------------------------------------------------------------------------------------------------
+    s = abx("snapshot")
+    snap_lines = s.out.splitlines()
+    need = {("button", "Click me"), ("textbox", "Name field"), ("link", "Open page two"), ("link", "Special offers"),
+            ("textbox", "Email confirm"), ("button", "Covered button"), ("button", "Load more"),
+            ("button", "Inner button"), ("button", "Far button")}
+    missing = [n for n in need if not ref(s.out, *n)]
+    p2url = link_url(s.out, "Open page two") or ""
+    check(ALL_CHECKS[3], s.code == 0 and len(snap_lines) > 1 and snap_lines[0] == "ok"
+          and snap_lines[1].startswith(U) and " · probe" in snap_lines[1] and not missing
+          and p2url.startswith(BASE + "/page2.html"),
+          f"exit={s.code} header={snap_lines[1] if len(snap_lines) > 1 else None!r} missing={missing} p2url={p2url!r}",
+          "abx snapshot")
+    check(ALL_CHECKS[4], s.code == 0 and "Hidden deal" not in s.out, "display:none link absent", "snapshot; D9")
+
+    # 3 click ------------------------------------------------------------------------------------------------------
+    r = abx("click", ref(s.out, "button", "Click me") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "btn" and c["hold"] is not None])
+    c = cl[-1] if cl else {}
+    check(ALL_CHECKS[5], r.code == 0 and c.get("moves", 0) >= 10, f"exit={r.code} click={c}", "Integration; C2")
+    check(ALL_CHECKS[6], c.get("buttons") == 1 and c.get("upButtons") == 0 and (c.get("hold") or 0) >= 30,
+          f"buttons={c.get('buttons')} up={c.get('upButtons')} hold={c.get('hold')}ms", "abx click; C4")
+    last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
+    check(ALL_CHECKS[7], r.line1 == "ok" and "url=" in last and "title=" in last, f"last line={last!r}",
+          "Commands: act ends with url=… title=…")
+    check("click: offset from centre (C3)", True, f"dx={c.get('dx')} dy={c.get('dy')}", "C3", gating=False)
+
+    # 4 type ---------------------------------------------------------------------------------------------------------
+    text = "Hello World 42!"
+    tb = ref(s.out, "textbox", "Name field") or "e0"
+    r = abx("type", tb, text)
+    pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("typebox") == text else None)(page_line("index.html", "it")))
+    ks = [k for k in keys_in(r) if k["el"] == "typebox"]
+    chars = [k for k in ks if k["ty"] == "d" and len(k["key"]) == 1]
+    check(ALL_CHECKS[8], r.code == 0 and pl is not None and len(chars) == len(text),
+          f"exit={r.code} value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r} "
+          f"char keydowns={len(chars)} want={len(text)}", "Integration: keydowns == chars typed; C5")
+    check(ALL_CHECKS[9], bool(chars) and all(k["code"] and k["kc"] > 0 for k in ks),
+          f"bad={[k for k in ks if not (k['code'] and k['kc'] > 0)][:3]}", "Integration: code/keyCode")
+    shifted = set('~!@#$%^&*()_+{}|:"<>?ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+    sh_ok = bool(chars) and all(k["sh"] == (k["key"] in shifted) for k in chars)
+    n_shift = sum(1 for k in ks if k["ty"] == "d" and k["key"] == "Shift")
+    want_shift = sum(1 for ch in text if ch in shifted)
+    check(ALL_CHECKS[10], sh_ok and n_shift == want_shift,
+          f"shiftKey per char ok={sh_ok}; Shift keydowns={n_shift} want={want_shift}", "Integration: Shift around capitals")
+    downs = {}
+    dwell, flight = [], []
+    prev_up = None
+    for k in ks:
+        if len(k["key"]) != 1:
+            continue
+        if k["ty"] == "d":
+            downs[k["code"]] = k["t"]
+            if prev_up is not None:
+                flight.append(k["t"] - prev_up)
+        elif k["code"] in downs:
+            dwell.append(k["t"] - downs.pop(k["code"]))
+            prev_up = k["t"]
+    sd_d = statistics.pstdev(dwell) if len(dwell) > 2 else 0
+    sd_f = statistics.pstdev(flight) if len(flight) > 2 else 0
+    check(ALL_CHECKS[11], sd_d > 5 and sd_f > 5, f"dwell sd={sd_d:.1f} flight sd={sd_f:.1f} n={len(dwell)}/{len(flight)}",
+          "abx type; C6 beh.key.uniform")
+    tcl = [c for c in clicks_in(r) if c["el"] == "typebox"]
+    pl = page_line("index.html", "it") or {"x": {"progFocus": -1}}
+    check(ALL_CHECKS[12], bool(tcl) and tcl[0]["moves"] >= 10 and pl["x"]["progFocus"] == 0,
+          f"field clicks={len(tcl)} progFocus={pl['x']['progFocus']} log={pl['x'].get('progFocusLog')}",
+          "abx type: click the field; C12")
+
+    r = abx("type", tb, "Abc", "--clear")
+    pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("typebox") == "Abc" else None)(page_line("index.html", "it")))
+    check(ALL_CHECKS[13], r.code == 0 and pl is not None,
+          f"exit={r.code} value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r}",
+          "Integration: --clear empties the field")
+
+    r = abx("press", "Enter")
+    ent = wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "d" and k["key"] == "Enter"])
+    check(ALL_CHECKS[14], r.code == 0 and bool(ent) and ent[0]["code"] == "Enter" and ent[0]["kc"] == 13,
+          f"exit={r.code} enter={ent[:1]}", "abx press")
+
+    # 5 honeypots ---------------------------------------------------------------------------------------------------
+    r = abx("click", ref(s.out, "link", "Special offers") or "e0")
+    time.sleep(1.2)
+    pl = page_line("index.html", "it") or {"x": {"hp": {}}}
+    check(ALL_CHECKS[15], r.code == 1 and r.line1.startswith("error: not clickable") and "hidden" in r.line1
+          and pl["x"]["hp"].get("link") == 0 and page_line("trap.html") is None,
+          f"exit={r.code} line1={r.line1!r} hp={pl['x']['hp']}", "abx click guard; D9")
+    r = abx("type", ref(s.out, "textbox", "Email confirm") or "e0", "x@y.z")
+    time.sleep(1.2)
+    pl = page_line("index.html", "it") or {"x": {"hp": {}}}
+    check(ALL_CHECKS[16], r.code == 1 and r.line1.startswith("error:") and pl["x"]["hp"].get("input") == 0
+          and pl["x"]["hp"].get("inputKeys") == 0, f"exit={r.code} line1={r.line1!r} hp={pl['x']['hp']}",
+          "abx click guard; D9")
+    r = abx("click", ref(s.out, "button", "Covered button") or "e0")
+    time.sleep(1.2)
+    pl = page_line("index.html", "it") or {"x": {}}
+    check(ALL_CHECKS[17], r.code == 1 and r.line1.startswith("error: not clickable") and "covered by" in r.line1
+          and pl["x"].get("covered") == 0, f"exit={r.code} line1={r.line1!r} covered={pl['x'].get('covered')}",
+          "abx click guard: covered by <tag>; D9")
+
+    # 6 scrolling ---------------------------------------------------------------------------------------------------
+    r = abx("click", ref(s.out, "button", "Inner button") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "innerbtn"])
+    time.sleep(1.2)
+    pl = page_line("index.html", "it") or {"x": {}}
+    check(ALL_CHECKS[18], r.code == 0 and bool(cl) and (pl.get("sdivTop") or 0) > 0 and pl["x"].get("wheels", 0) > 0
+          and pl["x"].get("scrollNoWheel") == 0,
+          f"exit={r.code} line1={r.line1!r} clicks={cl[-1:] if cl else None} sdivTop={pl.get('sdivTop')} "
+          f"wheels={pl['x'].get('wheels')} scrollNoWheel={pl['x'].get('scrollNoWheel')}",
+          "Integration: target inside a scrollable div; C7/C11")
+    r = abx("click", ref(s.out, "button", "Far button") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "farbtn"])
+    time.sleep(1.2)
+    pl = page_line("index.html", "it") or {"x": {}}
+    check(ALL_CHECKS[19], r.code == 0 and bool(cl) and (pl.get("scrollY") or 0) > 0 and pl["x"].get("scrollNoWheel") == 0,
+          f"exit={r.code} line1={r.line1!r} scrollY={pl.get('scrollY')} noWheel={pl['x'].get('scrollNoWheel')} "
+          f"log={pl['x'].get('noWheelLog')}", "abx click: wheel toward target; C7/C11")
+    y0 = pl.get("scrollY") or 0
+    w0 = pl["x"].get("wheels", 0)
+    r = abx("scroll", "up", "400")
+    time.sleep(1.5)
+    pl = page_line("index.html", "it") or {"x": {}}
+    dy = y0 - (pl.get("scrollY") or 0)
+    check(ALL_CHECKS[20], r.code == 0 and 200 <= dy <= 600 and pl["x"].get("wheels", 0) > w0
+          and pl["x"].get("scrollNoWheel") == 0,
+          f"exit={r.code} scrolled up {dy}px wheels {w0}->{pl['x'].get('wheels')}", "abx scroll; C7")
+
+    # 7 delayed render ------------------------------------------------------------------------------------------------
+    r = abx("click", ref(s.out, "button", "Load more") or "e0")
+    w = abx("wait", "--text", "Delayed content ready", "--timeout", "10")
+    s2 = abx("snapshot")
+    check(ALL_CHECKS[21], r.code == 0 and w.code == 0 and w.secs < 12 and ref(s2.out, "button", "Delayed button"),
+          f"click exit={r.code} wait exit={w.code} {w.secs:.1f}s; Delayed button in snapshot="
+          f"{bool(ref(s2.out, 'button', 'Delayed button'))}", "abx wait --text; settle")
+    w = abx("wait", "--text", "this text never appears 7Q", "--timeout", "2")
+    check(ALL_CHECKS[22], w.code == 1 and w.line1.startswith("error") and w.secs < 8,
+          f"exit={w.code} line1={w.line1!r} {w.secs:.1f}s", "abx wait timeout")
+
+    # 8 new tab ---------------------------------------------------------------------------------------------------------
+    r = abx("click", ref(s.out, "link", "Open page two") or "e0")
+    check(ALL_CHECKS[23], r.code == 0 and f"new tab: {BASE}/page2.html" in r.out,
+          f"exit={r.code} out={r.out.strip()[-200:]!r}", "Chrome lifecycle: new tabs; Integration")
+    s3 = abx("snapshot")
+    hdr = s3.out.splitlines()[1] if len(s3.out.splitlines()) > 1 else ""
+    p2ref = ref(s3.out, "button", "Page two button")
+    r = abx("click", p2ref or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "p2btn" and c["page"].endswith("page2.html")])
+    c = cl[-1] if cl else {}
+    check(ALL_CHECKS[24], s3.code == 0 and hdr.startswith(BASE + "/page2.html") and r.code == 0 and c.get("buttons") == 1
+          and c.get("moves", 0) >= 10 and c.get("vis") == "visible" and c.get("focus") is True,
+          f"snapshot header={hdr!r} click exit={r.code} probe={c}", "new tab adoption; B5")
+
+    # 9 stale ref ---------------------------------------------------------------------------------------------------------
+    o = abx("open", BASE + "/index.html?tag=stale")
+    r = abx("click", p2ref or "e0")
+    check(ALL_CHECKS[25], o.code == 0 and r.code == 1 and r.line1 == "error: stale ref, run snapshot",
+          f"open exit={o.code}; click exit={r.code} line1={r.line1!r}", "Commands: stale ref")
+
+    r = abx("back")
+    check(ALL_CHECKS[26], r.code == 0 and r.line1 == "ok" and "page2.html" in r.out,
+          f"exit={r.code} out={r.out.strip()[-160:]!r}", "abx back")
+
+    # 10 settle ------------------------------------------------------------------------------------------------------------
+    o = abx("open", BASE + "/slow.html?tag=slow")
+    s4 = abx("snapshot")
+    check(ALL_CHECKS[27], o.code == 0 and s4.code == 0 and ref(s4.out, "button", "Slow ready") is not None
+          and "Row 10 of tee times loading" in s4.out,
+          f"open exit={o.code} {o.secs:.1f}s; Slow ready in snapshot={ref(s4.out, 'button', 'Slow ready')}",
+          "Settle (innerText stable x2, readyState complete)")
+    t = abx("text")
+    check(ALL_CHECKS[28], t.code == 0 and t.line1 == "ok" and "Slow ready" in t.out, f"exit={t.code}", "abx text")
+    shot = RUN / "shot.png"
+    t = abx("screenshot", str(shot))
+    okpng = shot.exists() and shot.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    check(ALL_CHECKS[29], t.code == 0 and okpng and str(shot) in t.out, f"exit={t.code} png={okpng}", "abx screenshot")
+    u = abx("click")
+    check(ALL_CHECKS[30], u.code == 2, f"exit={u.code}", "Exit codes: 2 usage")
+
+    # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+    r = abx("open", BASE + "/challenge.html?tag=chal")
+    check(ALL_CHECKS[31], r.code == 3 and "challenge:" in r.out and f'"{AGENT}" window' in r.out,
+          f"exit={r.code} out={r.out.strip()[:200]!r}", "Challenge / block detection")
+    m = subprocess.run(["uv", "run", "--project", str(ABX), "python", "-c",
+                        f"from abx import pace; print(pace.Pacer({str(HOME / 'pacing.json')!r}).multiplier())"],
+                       capture_output=True, text=True, env=ENV)
+    pngs = list((HOME / "runs").glob("*/*.png")) + list((HOME / "runs").glob("*/*/*.png"))
+    check(ALL_CHECKS[32], m.stdout.strip() == "2.0" and len(pngs) >= 1,
+          f"multiplier={m.stdout.strip() or m.stderr.strip()[-200:]} run-dir pngs={len(pngs)}",
+          "Challenge: bump multiplier, screenshot to the run dir")
+
+    # 12 action log ----------------------------------------------------------------------------------------------------------
+    files = list((HOME / "runs").glob("*/actions.jsonl"))
+    rows, bad = [], 0
+    for f in files:
+        for ln in f.read_text().splitlines():
+            try:
+                rows.append(json.loads(ln))
+            except ValueError:
+                bad += 1
+    keys = {"ts", "agent", "command", "args", "domain", "waited_s", "duration_s", "result", "url"}
+    n_cmds = sum(1 for c in CMDS if c.code != 2)
+    raw = "".join(f.read_text() for f in files)
+    check(ALL_CHECKS[33], bad == 0 and len(rows) >= n_cmds and all(keys <= set(r_) for r_ in rows)
+          and all(r_.get("agent") == AGENT for r_ in rows) and text not in raw and "x@y.z" not in raw,
+          f"rows={len(rows)} cmds={n_cmds} bad={bad} missing keys={[sorted(keys - set(r_)) for r_ in rows if not keys <= set(r_)][:2]} "
+          f"typed text present={text in raw or 'x@y.z' in raw}", "Exit codes and logging")
+
+    # 13 probe-wide --------------------------------------------------------------------------------------------------------
+    time.sleep(1.5)
+    L = lines()
+    P = latest_per_page()
+    check(ALL_CHECKS[34], bool(L) and all(l.get("webdriver") is False for l in L), f"lines={len(L)}", "A1")
+    check(ALL_CHECKS[35], bool(L) and not any(l.get("cdpNow") or l.get("cdpEver") for l in L),
+          f"hits={sum(1 for l in L if l.get('cdpNow') or l.get('cdpEver'))}", "B1")
+    check(ALL_CHECKS[36], bool(L) and not any(l.get("untrustedInput") for l in L), "", "C1")
+    check(ALL_CHECKS[37], bool(L) and not any(l.get("globals") for l in L), "", "B2")
+    check(ALL_CHECKS[38], bool(P) and all(l["inputHidden"] == 0 and l["inputUnfocused"] == 0 for l in P),
+          f"{[(l['page'], l['inputs'], l['inputHidden'], l['inputUnfocused']) for l in P]}", "B5; focus emulation")
+    check(ALL_CHECKS[39], bool(P) and all(l["x"]["scrollNoWheel"] == 0 for l in P),
+          f"{[(l['page'], l['x']['scrollNoWheel'], l['x']['noWheelLog']) for l in P if l['x']['scrollNoWheel']]}",
+          "C7/C11")
+    allc = [c for l in P for c in l["x"]["clicks"]]
+    check(ALL_CHECKS[40], bool(allc) and all(c["moves"] >= 10 and c["buttons"] == 1 for c in allc),
+          f"clicks={len(allc)} min moves={min((c['moves'] for c in allc), default=None)} "
+          f"moves(events, excl. coalesced)={[c['movesEv'] for c in allc]}", "C2; Integration")
+    check(ALL_CHECKS[41], bool(P) and all(l["x"]["zeroMoves"] == 0 for l in P),
+          f"first moves={[l['x']['firstMove'] for l in P]}", "C10")
+
+    # 14 focus steal ----------------------------------------------------------------------------------------------------------
+    # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.
+    # The new-tab click is reported separately (INFO): validate_probe.py showed Chrome itself activates the app when a
+    # trusted click opens a target=_blank tab (evidence/02-tests-r1/probe-validate.txt) - a design question, not abx's.
+    def steal(c):
+        pre = [fp_ for (t, fp_, cp_) in SAMPLES if t < c.t0][-1:]
+        cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
+        if not cpid or (pre and pre[0] == cpid):
+            return None
+        return any(c.t0 <= t <= c.t1 + 0.3 and fp_ == cpid for (t, fp_, _) in SAMPLES)
+    newtab_cmd = next((c for c in CMDS if c.argv[:1] == ("click",) and "new tab:" in c.out), None)
+    stolen = [" ".join(c.argv) for c in CMDS[1:] if c is not newtab_cmd and c.t0 > launch_end + 1.0 and steal(c)]
+    check(ALL_CHECKS[42], len(SAMPLES) > 10 and not stolen, f"samples={len(SAMPLES)} stolen during={stolen[:5]}",
+          "Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing")
+    check("focus: new-tab (target=_blank) click activates Chrome?", True,
+          f"stole={steal(newtab_cmd) if newtab_cmd else 'n/a (no new-tab command)'}", "B6/DECISIONS (measured)",
+          gating=False)
+    # Orchestrator decision (DESIGN v2.2): if an act brings Chrome to the front, abx re-activates the previous app before
+    # returning. Gate: by 1 s after the new-tab click returns, Chrome is no longer frontmost.
+    cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
+    after = [fp_ for (t, fp_, _) in SAMPLES if newtab_cmd and newtab_cmd.t1 + 0.7 <= t <= newtab_cmd.t1 + 1.0]
+    check("focus: frontmost app restored after new-tab click", bool(newtab_cmd) and bool(after) and cpid not in after,
+          f"frontmost pids 0.7-1.0 s after: {after[:5]} chrome={cpid}", "DESIGN v2.2 focus restore")
+
+    # 15 B6 focus/blur per command (INFO only) -------------------------------------------------------------------------------
+    fl = [dict(e, page=l["page"], pid=l["pid"]) for l in P for e in l["x"]["focusLog"]]
+    for c in CMDS:
+        ev = [f"{e['page'].rsplit('/', 1)[-1]}:{e['ty']}(hf={e['hf']})" for e in fl
+              if c.t0 * 1000 - 100 <= e["wall"] <= c.t1 * 1000 + 300]
+        check(f"B6 focus/blur during `abx {' '.join(c.argv)[:50]}`", True, ", ".join(ev) or "none", "B6 (non-gating)",
+              gating=False)
+    return 0 if all(st != "FAIL" for st, *_ in RESULTS) else 1
+
+
+if __name__ == "__main__":
+    rc = main()
+    fails = sum(1 for st, *_ in RESULTS if st == "FAIL")
+    passes = sum(1 for st, *_ in RESULTS if st == "PASS")
+    print(f"SUMMARY: {passes} PASS, {fails} FAIL, {sum(1 for st, *_ in RESULTS if st == 'INFO')} INFO; exit {rc}")
+    sys.exit(rc)

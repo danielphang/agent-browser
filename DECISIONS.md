@@ -1,0 +1,78 @@
+# Design decisions (grill log)
+
+Each entry: decision · why · evidence. Newest last.
+
+## Round 0 (pre-grill)
+- **Headful only.** Why: headless=new still exposes `HeadlessChrome` in UA [TESTED, TESTS.md]; human captcha handoff needs a window.
+- **Dedicated user-data-dir `~/.agent-chrome`**, separate from the daily Chrome dir. Why: one Chrome process per user-data-dir;
+  state persists on disk across quits [TESTED: Cookies/History/Local Storage present in test profile]; Chrome 136+
+  refuses the debug port on the default dir [UNTESTED, per Chrome announcement].
+- **No `--disable-blink-features=AutomationControlled`.** Why: webdriver already false without it [TESTED].
+- **Driver: patchright `connect_over_cdp`.** Why: 0 CDP-probe hits; agent-browser 6/9 [TESTED].
+
+## Round 1 (2026-12-01)
+- **Pacing: adaptive per-domain.** Default dwell 2–6 s, ~1 nav / 5 s / domain, jittered; 2–4× slow-down after challenge/429,
+  remembered across runs. Overridable per site.
+- **Autonomy: read-only free; confirm before commits** (book, buy, send, post, delete, account changes). 1Password logins allowed without asking.
+- **Concurrency: parallel** — one conversation orchestrating multiple subagents, because pacing is the bottleneck.
+  Implies: tab/window ownership per agent, pacing state shared per domain (parallel across domains, serial within).
+  Open risk: tell B5 (input into hidden/unfocused tabs) — needs a test before choosing tabs vs windows.
+- **Action results: mirror Claude in Chrome** [SOURCE: extension v1.0.109 bundle]: short status + automatic post-condition
+  checks (element state, navigation, origin guard) + `batch`; explicit `snapshot`/`screenshot` to observe. Add cheap
+  change summary (url/title/dialog/new tab) to every action result. (Pending user confirmation.)
+
+## Round 2 (2026-12-01)
+- **Action results: mirror Claude in Chrome + change line** (url/title/dialog/new tab). Confirmed.
+- **Perception: a11y-tree refs primary, screenshot on demand**, coordinate click fallback. abx maps ref → humanized mouse path to a random point inside the element box.
+- **Parallel layout: test B5 first** (windows vs tabs+focus-emulation vs foreground turn-taking), pick what passes.
+- **1Password: `op` CLI via desktop-app integration (Touch ID).** abx resolves `op://` refs internally; secrets never printed to the agent.
+
+## B5 test result (2026-12-01)
+- Tested 5 layouts (bg tab, turn-taking tabs, tabs+explicit focus emulation, overlapping windows, tiled windows): 0 inputs
+  arrived while hidden/unfocused [TESTED, stealth-check/t_b5.py]. Cause: patchright sends `Emulation.setFocusEmulationEnabled`
+  on every main frame unless `focusControl` is set [SOURCE: patchright driver coreBundle.js]. Side effect = new tell B6.
+- **Decision: one Chrome window per parallel agent** (its tab is genuinely visible) + keep patchright's focus emulation;
+  never two concurrent tabs on the same site.
+
+## Round 3 (2026-12-02)
+- **Handoff: chat message only.** abx exits 3 on captcha/login wall/2FA; agent stops that subtask and asks in the conversation; user replies "done". Other subagents continue.
+- **Lifecycle: ensure-on-demand.** abx launches `~/.agent-chrome` with our flags if the port isn't answering, else attaches. No LaunchAgent.
+- **Google account: yes, a secondary account** signed into the agent profile (reCAPTCHA trust, limited blast radius).
+- **Run logs: action log + screenshots on error** in `~/.abx/runs/<run>/` (JSONL: command, timing, result, domain; secrets redacted).
+
+## Round 4 (2026-12-02)
+- **Persistence: 3 strategies, then report.** Retry once, then ≤3 different approaches (other ref, screenshot+coords, alternate site path); never speed up/retry harder on a challenge (D7).
+- **Site notes in repo:** `sites/<domain>.md`, read before first action on a domain, appended after. Doubles as blocks/tells knowledge base.
+- **Parallelism: orchestrator decides window count**, bounded by pacing (shared per-domain state; never two concurrent agents on one domain).
+- **Harness target day one: generic** — `AGENTS.md` paragraph + `skills/browser/SKILL.md` + `abx` on PATH. Any shell-capable agent.
+
+## No focus stealing (2026-12-02) [TESTED, see TESTS.md]
+- With Chrome already running, abx never steals focus provided it: creates agent windows only via
+  `Target.createTarget {newWindow:true, focus:false}`; never calls `ctx.new_page()` or `bring_to_front()`. Enforced in code + regression test.
+- Launch always steals focus (all 3 methods). Mitigation: record frontmost app before launch, re-activate it once Chrome's
+  port answers (brief flicker, [UNTESTED]). Launch happens once per Chrome session, so this is rare. Alternative if it bothers
+  you: start `~/.agent-chrome` at login.
+
+## Coverage against the bot-protection server design (2026-12-02)
+- Mapped every rule in the user's "Research Bot Protection Server: Design" doc to a tell (`TELLS.md`, coverage table).
+  Layers 1–2 and most of layer 3 pass intrinsically (real Chrome, own Mac, home IP, no emulation).
+- **abx does its own input dispatch; no patchright locator actions or `mouse.move(steps)`.** Why [SOURCE: patchright
+  coreBundle.js]: locator click/hover/fill call `DOM.scrollIntoViewIfNeeded` (programmatic scroll, C11); `mouse.move`
+  interpolates a straight line with no delay (C9); the mouse position restarts at (0,0) on every connection (C10), and abx
+  reconnects per command. Patchright stays for connection, isolated-world evaluate and the a11y snapshot.
+- **Honeypot guard (D9):** abx refuses to act on elements that aren't visible or aren't the hit-test target — the doc's
+  honeypot rule is a hard override to block.
+- **Pacing gains multi-window caps and `Retry-After`** (D1, D12), and gap jitter must have CV ≥ 0.3 (the doc flags < 0.05).
+- Open, needs a test: whether `Page.navigate` sends different `Sec-Fetch-*`/`Referer` than a typed URL (B8).
+
+## Skill packaging (2026-12-03)
+- Skill lives at `skills/browser/SKILL.md` (harness-neutral); `.claude/skills/browser` is a relative symlink to it.
+  [TESTED: Claude Code 2.1.334, `claude -p` in a scratch dir with a symlinked `.claude/skills/<name>` listed the skill and
+  invoked it.] Other harnesses reach it through `AGENTS.md`.
+
+## Build workflow (2026-12-03)
+- Stages, separate agents, evidence rules: `WORKFLOW.md`. Tests before code (test-writer ≠ coder); acceptance by a
+  naive agent that only reads SKILL.md; every pass cites raw files in `evidence/`; loops capped at 3 rounds; real site
+  hit only in acceptance (≤ 2 runs). Final user report: `REPORT.md`.
+- abx uses raw CDP, not patchright (spike `evidence/00-spike/`): refs = backendDOMNodeId, survive reconnect; removes
+  patchright's focus emulation, programmatic scroll, (0,0) mouse origin and zero-delay moves (C9–C11).

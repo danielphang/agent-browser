@@ -1,0 +1,63 @@
+abx code review r1 (reviewer, static only; pytest 110 passed; ruff: only blind-except/check= nits; vulture: clean)
+
+1. BUG chrome.py:96-97 (pick_new_tab orphan rule). Under ABX_AGENT, agent B's first command creates its window
+   (createTarget, no openerId) while agent A is mid-act. A sees exactly one new opener-less page, adopts it, and writes
+   B's targetId into its own state. From then on both agents drive the same tab. The same happens if the user presses
+   Cmd+T in the agent Chrome. Fix: before choosing an orphan, drop targetIds found in home/agents/*.json, or never adopt
+   an orphan still at about:blank after the retry loop (cli.py:149-157). Either is about 2 lines.
+
+2. BUG cli.py:76-77. The agent state JSON is read outside the try. If close() was interrupted mid-write (write_text at :101
+   is not atomic), the next command dies with a JSONDecodeError traceback: no `error:` line on stdout and no log row.
+   Fix: move the read inside the try (0 net lines), or write via tmp + os.replace.
+
+3. BUG (double-act) page.py/cli.py. If a click, key press or navigate triggers alert/confirm/beforeunload, Chrome does not
+   answer Input.dispatch*/Page.navigate until the dialog closes (a known puppeteer behaviour). After 15 s the agent gets
+   "error: TimeoutError: " (str() of the error is empty), so it sees exit 1 although the click happened, and every
+   following command also times out. Fix: in Run.main, map a TimeoutError raised after input was dispatched to a clear
+   message (e.g. "page not responding (JS dialog?) - ask the user", maybe exit 3). Add it to SKILL.md.
+
+4. BUG cli.py:138-146. If fn raises after input was dispatched (wheel-scrolled, then NotClickable; or `back`/`open` fails),
+   pacer.after() is skipped. The next act on that site is then unpaced (a burst). Fix: call pacer.after in the finally.
+
+5. BUG (low) cli.py:96-101. If getTargets times out, cdp.close() is skipped and "seen" goes stale, so a tab the user
+   already saw can be re-adopted as "late". Fix: close in its own finally.
+
+6. RISK (tell) cli.py:118 attach(). createTarget(newWindow) runs outside act(), so restore_front is never run around it.
+   If macOS activates Chrome for the new window, the first command of each new agent steals focus. The front-app checks
+   were never run (screen locked in r1 and r2). Fix: wrap it with frontmost()/restore_front (2 lines).
+
+7. RISK chrome.py:59-82. No cross-agent lock around ensure(). Two agents starting cold both run `open -na`. Chrome's
+   single-instance handoff can open an extra default window. Fix: flock home/chrome.lock around ensure (3 lines).
+
+8. BUG (low) pace.py:54-68. The check-then-sleep is not atomic. Two agents on one domain both read next=T, both sleep
+   until T and act together. SKILL.md:136 implies they share pacing. Either reserve the slot under the lock inside
+   before(), or say in SKILL.md that same-domain agents are not serialised.
+
+9. BUG (low) cli.py:220-230 cmd_wait catches CDPError but not TimeoutError, and cmd_text (:210) uses eval, not read. A
+   navigation while they run gives exit 1. Fix and simplify: `if await self.tab.read(expr, False, 0): break` (deletes the
+   try/except, -3 lines). Same for cmd_text: read(..., "").
+
+Simplify / readability
+10. cli.py:253-257, 267-271. Validate type text and the press key in argparse type= converters. Then bad input exits 2
+    before Chrome is launched or attached, and press/type behave the same. Deletes the Fail(code) path for these (-6).
+11. page.py:126 Tab.call does an extra Runtime.evaluate("0") every call, 60 round-trips in a 30-iteration click loop.
+    Split out a `_world()` that creates ctx if None. eval and call both use it (net 0, fewer CDP calls).
+12. pace.py:70-72. Delete public multiplier(). after() takes the lock twice; use _mult(st) inside its one `with`. Tests
+    can read the file or call challenge() (-3). Also :17 use removeprefix("www.") (-0). cli.py:144: `or None` is
+    redundant because after() already does `landed or domain`.
+13. cli.py:178-182 checked_ref returns its argument. Make it `check_ref(ref) -> None` and use the args directly (-2).
+14. chrome.py:61-77. Merge the two try/ws_url blocks into one `for _ in range(75): try: return/break ... else: raise`
+    loop (-4).
+15. page.py:222 duplicates human.click_point's 0.2-0.8 fraction. Reuse it (draw the fraction once) or inline click_point
+    at its one other use (-2). page.py:73 `depth + keep` relies on bool arithmetic; int(keep) reads better.
+
+Doc (SKILL.md)
+17. SKILL.md:57 says line 1 of stdout is "always" ok/error. argparse usage errors print only to stderr (exit 2,
+    nothing on stdout). Fixed by 10, or reword.
+18. SKILL.md:64 vs cli.py:257. `cannot type` exits 1, but the table says bad arguments exit 2. Pick 2 (via 10).
+19. Undocumented: `url=? (page still loading...)` (cli.py:145); open's settle timeout is 20 s, not 10.
+
+Stealth: the CDP allowlist holds. Runtime.evaluate and callFunctionOn only run in the isolated world. No script
+scroll or focus. Mouse, key and wheel event fields look real-device. No tell regressions found.
+
+Estimate: about 20-25 lines removable (items 9-15), against about 10-15 lines added for bug fixes 1-7. Net roughly -10.

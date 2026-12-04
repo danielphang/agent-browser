@@ -1,0 +1,25 @@
+$ abx open http://127.0.0.1:8790/dialog.html
+[exit 0]
+ok
+url=http://127.0.0.1:8790/dialog.html title=dialog
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/dialog.html · dialog
+- heading "Dialog" [e15]
+- button "Alert me" [e17]
+- button "Confirm me" [e19]
+
+$ abx click e17
+[exit 1]
+error: TimeoutError: 
+
+$ abx snapshot
+[exit 1]
+error: TimeoutError: 
+
+$ abx text
+[exit 1]
+error: TimeoutError: 
+

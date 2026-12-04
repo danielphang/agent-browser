@@ -1,0 +1,145 @@
+$ abx open http://127.0.0.1:8790/shadowcovc.html
+[exit 0]
+ok
+url=http://127.0.0.1:8790/shadowcovc.html title=shadowcov-closed
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/shadowcovc.html · shadowcov-closed
+- heading "Shadow covered" [e77]
+- button "Covered shadow button" [e79]
+- StaticText "overlay" [e81]
+
+$ abx click e79
+[exit 1]
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2smoke/home/runs/2026-12-03/200741-click.png
+
+$ abx text
+[exit 0]
+ok
+Shadow covered
+
+$ abx open http://127.0.0.1:8790/shadowcov.html
+[exit 0]
+ok
+url=http://127.0.0.1:8790/shadowcov.html title=shadowcov
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/shadowcov.html · shadowcov
+- heading "Shadow covered" [e89]
+- button "Covered shadow button" [e91]
+- StaticText "overlay" [e93]
+
+$ abx click e91
+[exit 1]
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2smoke/home/runs/2026-12-03/200743-click.png
+
+$ abx text
+[exit 0]
+ok
+Shadow covered
+
+$ abx open http://127.0.0.1:8790/shadow.html
+[exit 0]
+ok
+url=http://127.0.0.1:8790/shadow.html title=shadow
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/shadow.html · shadow
+- heading "Shadow DOM" [e101]
+- button "Shadow date Dec 4" [e103]
+
+$ abx click e103
+[exit 0]
+ok
+url=http://127.0.0.1:8790/shadow.html title=shadow
+
+$ abx text
+[exit 0]
+ok
+Shadow DOM
+
+shadow clicked
+
+$ abx open http://127.0.0.1:8790/adv.html
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv.html title=adv
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/adv.html · adv
+- heading "Adversarial page" [e114]
+- button "Delayed nav" [e117]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e119]
+- link "Delayed link" [e121] -> http://127.0.0.1:8790/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e123]
+- textbox "Search box" [e110]
+- button "Search" [e125]
+- link "Open booking SPA" [e128] -> http://localhost:8781/spa.html
+- button "Rerender list" [e131]
+- button "Slot A" [e135]
+- button "Slot B" [e138]
+- StaticText "Date" [e141]
+- spinbutton "Month Month" [e170]
+- StaticText "/" [e143]
+- spinbutton "Day Day" [e172]
+- StaticText "/" [e145]
+- spinbutton "Year Year" [e174]
+- button "Show date picker Show date picker" [e161]
+- button "t" [e149]
+- button "Open window later" [e154]
+- StaticText "(window.open after 2.5 s)" [e156]
+- button "Big button" [e158]
+
+$ abx type e170 12042026
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv.html title=adv
+
+$ abx screenshot /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2smoke/date.png
+[exit 0]
+ok
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2smoke/date.png
+
+$ abx click e158
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv.html title=adv
+
+$ abx text
+[exit 0]
+ok
+Adversarial page
+
+Delayed nav (navigates to adv2 after 1 s via JS)
+
+Delayed link (preventDefault, then location after 1.5 s)
+
+Search
+
+Open booking SPA
+
+Rerender list
+
+Slot A
+Slot B
+
+Date 
+
+ t Aria hidden btn
+
+Open window later (window.open after 2.5 s)
+
+Big button
+
+big clicked
+

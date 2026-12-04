@@ -1,0 +1,317 @@
+"""abx: drive the agent's own visible Chrome window like a person. Line 1 of stdout is `ok` or `error: <reason>`.
+Exit codes: 0 ok, 1 error, 2 usage, 3 challenge (hand off to the user)."""
+import argparse
+import asyncio
+import fcntl
+import json
+import os
+import re
+import sys
+import time
+from contextlib import suppress
+from pathlib import Path
+
+from . import chrome, human, pace
+from .cdp import CDP, CDPError
+from .page import NotClickable, Tab, format_snapshot
+
+
+class Fail(Exception):
+    def __init__(self, msg, code=1):
+        super().__init__(msg)
+        self.code = code
+
+
+def target_arg(s):
+    if m := re.fullmatch(r"e(\d+)", s):
+        return int(m.group(1))
+    if m := re.fullmatch(r"(-?[\d.]+),(-?[\d.]+)", s):
+        return float(m.group(1)), float(m.group(2))
+    raise argparse.ArgumentTypeError(f"expected a ref like e12 or a point like 300,200, got {s!r}")
+
+
+def ref_arg(s):
+    if isinstance(v := target_arg(s), int):
+        return v
+    raise argparse.ArgumentTypeError(f"expected a ref like e12, got {s!r}")
+
+
+def checked(validate, prefix=""):
+    """argparse type that runs `validate` on the string, so bad input is a usage error before Chrome is touched."""
+    def convert(s):
+        try:
+            validate(s)
+        except ValueError as e:
+            raise argparse.ArgumentTypeError(prefix + str(e))
+        return s
+    return convert
+
+
+def parser():
+    p = argparse.ArgumentParser(prog="abx", description=__doc__)
+    sub = p.add_subparsers(dest="command", required=True)
+    s = sub.add_parser("snapshot", help="outline of the page with refs")
+    s.add_argument("--all", action="store_true", help="every named node, not just interactive ones")
+    s.add_argument("--max", type=int, default=12000)
+    sub.add_parser("text", help="visible text of the page").add_argument("--max", type=int, default=20000)
+    sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
+    sub.add_parser("open", help="navigate to a URL").add_argument("url")
+    sub.add_parser("click", help="click a ref (e12) or a point (300,200)").add_argument("target", type=target_arg)
+    s = sub.add_parser("type", help="click a field and type text")
+    s.add_argument("ref", type=ref_arg)
+    s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
+    s.add_argument("--clear", action="store_true", help="select all and delete first")
+    sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab").add_argument("key", type=checked(human.press_key_events))
+    s = sub.add_parser("scroll", help="wheel-scroll the page")
+    s.add_argument("direction", choices=["down", "up"])
+    s.add_argument("px", nargs="?", type=int, default=600)
+    sub.add_parser("back", help="go back one page")
+    s = sub.add_parser("wait", help="wait until the page text contains a string")
+    s.add_argument("--text", required=True)
+    s.add_argument("--timeout", type=float, default=15)
+    return p
+
+
+class Run:
+    def __init__(self, args, env):
+        self.args, self.env = args, env
+        self.home = Path(env.get("ABX_HOME", "~/.abx")).expanduser()
+        self.agent = env.get("ABX_AGENT", "main")
+        self.port = int(env.get("ABX_PORT", "9222"))
+        self.state_path = self.home / "agents" / f"{self.agent}.json"
+        self.state = {}
+        self.pacer = pace.Pacer(self.home / "pacing.json", env=env)
+        self.cdp = self.tab = None
+        self.lines, self.url, self.domain, self.waited = [], "", "", 0.0
+
+    async def main(self):
+        with suppress(OSError, ValueError):
+            self.state = json.loads(self.state_path.read_text())
+        try:
+            profile = Path(self.env.get("ABX_PROFILE", "~/.agent-chrome")).expanduser()
+            with open(self.home / "chrome.lock", "w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)  # only one agent may launch Chrome
+                url = chrome.ensure(self.port, profile)
+            self.cdp = await CDP.connect(url)
+            await self.attach()
+            await getattr(self, "cmd_" + self.args.command)()
+            return ["ok"] + self.lines, 0
+        except Fail as e:
+            code, msg = e.code, str(e)
+        except TimeoutError:  # e.g. Chrome stops answering for the page while a JS dialog (alert/confirm) is open
+            return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
+                    f'"{self.agent}" window, then continue'] + self.lines, 3
+        except Exception as e:  # anything unexpected still gets an `error:` line, exit 1 and a log row
+            code, msg = 1, f"{type(e).__name__}: {e}"
+        await self.error_shot()
+        return [f"error: {msg}"] + self.lines, code
+
+    async def close(self):
+        if self.tab and self.tab.mouse:
+            self.state["mouse"] = list(self.tab.mouse)
+        with suppress(Exception):
+            infos = (await self.cdp.send("Target.getTargets", timeout=3))["targetInfos"]
+            self.state["seen"] = [t["targetId"] for t in infos if t["type"] == "page"]
+        with suppress(Exception):
+            await self.cdp.close()
+        tmp = self.state_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.state))
+        os.replace(tmp, self.state_path)
+
+    async def error_shot(self):
+        with suppress(Exception):
+            self.url = self.url or (await self.tab.location())[0]
+            path = self.home / "runs" / time.strftime("%Y-%m-%d") / f"{time.strftime('%H%M%S')}-{self.args.command}.png"
+            self.lines.append(f"screenshot: {await self.tab.screenshot(path)}")
+
+    async def attach(self):
+        infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+        tid = self.state.get("targetId")
+        if not any(t["targetId"] == tid and t["type"] == "page" for t in infos):
+            front = chrome.frontmost()
+            tid = await chrome.create_agent_target(self.cdp.send)
+            chrome.restore_front(front, self.port)
+            self.state = {"targetId": tid}
+        mouse = tuple(self.state["mouse"]) if "mouse" in self.state else None
+        self.tab = Tab(self.cdp, tid, await self.cdp.attach(tid), mouse)
+        # a page our tab opened after the last command ended (late window.open) becomes the current tab
+        if late := chrome.pick_new_tab([{"targetId": t} for t in self.state.get("seen", [])], infos, tid):
+            await self.switch_to(late)
+
+    # ---- shared act machinery -------------------------------------------------------------------------------------
+    async def act(self, kind, fn, domain=None):
+        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge."""
+        self.domain = domain or pace.domain_of((await self.tab.location())[0])
+        self.waited = self.pacer.before(self.domain)
+        if self.waited:
+            print(f"paced: waited {self.waited:.1f}s", file=sys.stderr)
+        await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
+        front = chrome.frontmost()
+        before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+        try:
+            await fn()
+            await self.adopt_new_tab(before)
+            self.url, title = await self.tab.location()
+        finally:
+            chrome.restore_front(front, self.port)
+            self.pacer.after(kind, self.domain, pace.domain_of(self.url))
+        self.lines.append(f"url={self.url} title={title}" if self.url else "url=? (page still loading; run snapshot)")
+        await self.check_challenge()
+
+    async def adopt_new_tab(self, before):
+        for _ in range(10):  # a new tab may sit at about:blank briefly before its first navigation/redirect
+            after = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+            tid = chrome.pick_new_tab(before, after, self.tab.target_id)
+            if not tid:
+                return
+            if next(t["url"] for t in after if t["targetId"] == tid) != "about:blank":
+                break
+            await asyncio.sleep(0.2)
+        await self.switch_to(tid)
+        await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
+        await self.settle()
+
+    async def switch_to(self, tid):
+        self.tab = Tab(self.cdp, tid, await self.cdp.attach(tid), self.tab.mouse)
+        self.state["targetId"] = tid
+        self.state.pop("snapshot", None)
+        self.lines.append(f"new tab: {(await self.tab.location())[0]}")
+
+    async def settle(self, max_s=10.0, nav_s=0.0):
+        if not await self.tab.settle(max_s, nav_s):
+            self.lines.append("settle: timeout")
+
+    async def check_challenge(self):
+        if kind := await self.tab.challenge():
+            self.pacer.challenge()
+            self.lines.insert(0, f'challenge: {kind} — ask the user to solve it in the "{self.agent}" window, '
+                                 f'then continue')
+            raise Fail("challenge", 3)
+
+    async def check_ref(self):
+        snap = self.state.get("snapshot") or {}
+        if snap.get("targetId") != self.tab.target_id or snap.get("url") != (await self.tab.location())[0]:
+            raise Fail("stale ref, run snapshot")
+
+    async def click_ref(self, ref):
+        try:
+            await self.tab.click_node(ref)
+        except NotClickable as e:
+            raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
+        except CDPError as e:
+            if "resolveNode" in str(e):
+                raise Fail("stale ref, run snapshot")
+            raise
+
+    # ---- observe ------------------------------------------------------------------------------------------------
+    async def cmd_snapshot(self):
+        nodes = (await self.tab.send("Accessibility.getFullAXTree"))["nodes"]
+        self.url, title = await self.tab.location()
+        self.state["snapshot"] = {"targetId": self.tab.target_id, "url": self.url}
+        self.lines.append(format_snapshot(nodes, self.url, title, all_nodes=self.args.all, max_chars=self.args.max))
+        await self.check_challenge()
+
+    async def cmd_text(self):
+        self.url, _ = await self.tab.location()
+        text = await self.tab.read("document.body ? document.body.innerText : ''", "")
+        self.lines.append(text[:self.args.max])
+        if len(text) > self.args.max:
+            self.lines.append(f"… truncated ({len(text) - self.args.max} more chars; use --max)")
+
+    async def cmd_screenshot(self):
+        self.url, _ = await self.tab.location()
+        path = Path(self.args.path or self.home / "shots" / f"{time.strftime('%Y%m%d-%H%M%S')}.png").expanduser()
+        self.lines.append(str(await self.tab.screenshot(path)))
+
+    async def cmd_wait(self):
+        end, needle = time.monotonic() + self.args.timeout, json.dumps(self.args.text)
+        while not await self.tab.read(f"!!document.body && document.body.innerText.includes({needle})", False, 0):
+            if time.monotonic() > end:
+                raise Fail(f"timeout: text {self.args.text!r} not on the page after {self.args.timeout:g} s")
+            await asyncio.sleep(0.3)
+        self.url, title = await self.tab.location()
+        self.lines.append(f"url={self.url} title={title}")
+
+    # ---- act ----------------------------------------------------------------------------------------------------
+    async def cmd_open(self):
+        async def go():
+            r = await self.tab.send("Page.navigate", {"url": self.args.url, "transitionType": "typed"}, timeout=30)
+            if r.get("errorText"):
+                raise Fail(f"navigation failed: {r['errorText']}")
+            await self.settle(max_s=20)
+        await self.act("open", go, pace.domain_of(self.args.url))
+
+    async def cmd_click(self):
+        t = self.args.target
+        if isinstance(t, int):
+            await self.check_ref()
+        elif not (0 <= t[0] < (v := await self.tab.viewport())[0] and 0 <= t[1] < v[1]):
+            raise Fail(f"point {t[0]:g},{t[1]:g} is outside the viewport ({v[0]:g}x{v[1]:g})")
+
+        async def go():
+            await (self.tab.click_at(*t) if isinstance(t, tuple) else self.click_ref(t))
+            await self.settle(nav_s=1.5)
+        await self.act("act", go)
+
+    async def cmd_type(self):
+        await self.check_ref()
+
+        async def go():
+            await self.click_ref(self.args.ref)
+            if self.args.clear:
+                await self.tab.keys(human.clear_key_events())
+            await self.tab.type_text(self.args.text)
+        await self.act("act", go)
+
+    async def cmd_press(self):
+        async def go():
+            await self.tab.keys(human.press_key_events(self.args.key), gap_ms=(50, 120))
+            await self.settle(nav_s=1.5)
+        await self.act("act", go)
+
+    async def cmd_scroll(self):
+        async def go():
+            await self.tab.move_to(*human.initial_pointer(*(await self.tab.viewport())[:2], self.tab.rng))
+            await self.tab.wheel(self.args.px if self.args.direction == "down" else -self.args.px)
+            await asyncio.sleep(0.3)
+        await self.act("act", go)
+
+    async def cmd_back(self):
+        async def go():
+            h = await self.tab.send("Page.getNavigationHistory")
+            if h["currentIndex"] == 0:
+                raise Fail("no previous page in this tab")
+            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
+            await self.settle()
+        await self.act("act", go)
+
+
+def log_row(run, line1, t0):
+    args = {k: v for k, v in vars(run.args).items() if k != "command"}
+    if run.args.command == "type":
+        args["text"] = f"<{len(args['text'])} chars>"
+    row = {"ts": t0, "agent": run.agent, "command": run.args.command, "args": args,
+           "domain": run.domain or pace.domain_of(run.url), "waited_s": round(run.waited, 3),
+           "duration_s": round(time.time() - t0, 3), "result": line1, "url": run.url}
+    path = run.home / "runs" / time.strftime("%Y-%m-%d") / "actions.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as f:
+        f.write(json.dumps(row) + "\n")
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    t0, run = time.time(), Run(args, os.environ)
+    run.state_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(run.state_path.with_suffix(".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # one command at a time per agent
+
+        async def go():
+            try:
+                return await run.main()
+            finally:
+                await run.close()
+        out, code = asyncio.run(go())
+    print("\n".join(out))
+    log_row(run, out[0], t0)
+    sys.exit(code)

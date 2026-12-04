@@ -1,0 +1,221 @@
+### closed-shadow overlay
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/shadowcovc.html
+[exit 0] [3.89s] [t0=1796357482.3116329]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadowcovc.html title=shadowcov-closed
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796357486.235441]
+--- stdout
+ok
+http://127.0.0.1:8781/shadowcovc.html · shadowcov-closed
+- heading "Shadow covered" [e3]
+- button "Covered shadow button" [e5]
+- StaticText "overlay" [e7]
+--- stderr
+
+$ ABX_AGENT=v abx click e5
+[exit 1] [0.24s] [t0=1796357486.365762]
+--- stdout
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home4/runs/2026-12-03/201126-click.png
+--- stderr
+
+$ ABX_AGENT=v abx text
+[exit 0] [0.1s] [t0=1796357486.632874]
+--- stdout
+ok
+Shadow covered
+--- stderr
+
+### open-shadow overlay
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/shadowcov.html
+[exit 0] [1.14s] [t0=1796357486.764439]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadowcov.html title=shadowcov
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796357487.929413]
+--- stdout
+ok
+http://127.0.0.1:8781/shadowcov.html · shadowcov
+- heading "Shadow covered" [e15]
+- button "Covered shadow button" [e17]
+- StaticText "overlay" [e19]
+--- stderr
+
+$ ABX_AGENT=v abx click e17
+[exit 1] [0.22s] [t0=1796357488.060189]
+--- stdout
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home4/runs/2026-12-03/201128-click.png
+--- stderr
+
+$ ABX_AGENT=v abx text
+[exit 0] [0.1s] [t0=1796357488.310071]
+--- stdout
+ok
+Shadow covered
+--- stderr
+
+### open-shadow button
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/shadow.html
+[exit 0] [1.1s] [t0=1796357488.4366982]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadow.html title=shadow
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796357489.5678341]
+--- stdout
+ok
+http://127.0.0.1:8781/shadow.html · shadow
+- heading "Shadow DOM" [e27]
+- button "Shadow date Dec 4" [e29]
+--- stderr
+
+$ ABX_AGENT=v abx click e29
+[exit 0] [2.35s] [t0=1796357489.694203]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadow.html title=shadow
+--- stderr
+
+$ ABX_AGENT=v abx text
+[exit 0] [0.1s] [t0=1796357492.068343]
+--- stdout
+ok
+Shadow DOM
+
+shadow clicked
+--- stderr
+
+shadow clicked
+### native date input
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.11s] [t0=1796357492.1992939]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796357493.34301]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e40]
+- button "Delayed nav" [e43]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e45]
+- link "Delayed link" [e47] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e49]
+- textbox "Search box" [e36]
+- button "Search" [e51]
+- link "Open booking SPA" [e54] -> http://localhost:8781/spa.html
+- button "Rerender list" [e57]
+- button "Slot A" [e61]
+- button "Slot B" [e64]
+- StaticText "Date" [e67]
+- spinbutton "Month Month" [e96]
+- StaticText "/" [e69]
+- spinbutton "Day Day" [e98]
+- StaticText "/" [e71]
+- spinbutton "Year Year" [e100]
+- button "Show date picker Show date picker" [e87]
+- button "t" [e75]
+- button "Open window later" [e80]
+- StaticText "(window.open after 2.5 s)" [e82]
+- button "Big button" [e84]
+--- stderr
+
+$ ABX_AGENT=v abx type e96 12042026
+[exit 0] [3.12s] [t0=1796357493.4802]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+### tiny 2px button / vis-hidden not listed
+$ ABX_AGENT=v abx click e75
+[exit 1] [0.22s] [t0=1796357496.63691]
+--- stdout
+error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home4/runs/2026-12-03/201136-click.png
+--- stderr
+
+vis-hidden listed count: 0
+### honeypot opacity-0 link
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/delay.html\?d=1
+[exit 0] [1.11s] [t0=1796357496.8923678]
+--- stdout
+ok
+url=http://127.0.0.1:8781/delay.html?d=1 title=delay
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796357498.033889]
+--- stdout
+ok
+http://127.0.0.1:8781/delay.html?d=1 · delay
+- heading "Delay page" [e103]
+- button "Delayed go" [e106]
+- link "Special offers" [e109] -> http://127.0.0.1:8781/trap.html
+--- stderr
+
+$ ABX_AGENT=v abx click e109
+[exit 1] [0.22s] [t0=1796357498.176596]
+--- stdout
+error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home4/runs/2026-12-03/201138-click.png
+--- stderr
+
+### native date input value check (agent d)
+$ ABX_AGENT=d abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.23s] [t0=1796357620.290407]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=d abx snapshot
+[exit 0] [0.1s] [t0=1796357621.548096]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e7]
+- button "Delayed nav" [e10]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e12]
+- link "Delayed link" [e14] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e16]
+- textbox "Search box" [e3]
+- button "Search" [e18]
+- link "Open booking SPA" [e21] -> http://localhost:8781/spa.html
+- button "Rerender list" [e24]
+- button "Slot A" [e28]
+- button "Slot B" [e31]
+- StaticText "Date" [e34]
+- spinbutton "Month Month" [e63]
+- StaticText "/" [e36]
+- spinbutton "Day Day" [e65]
+- StaticText "/" [e38]
+- spinbutton "Year Year" [e67]
+- button "Show date picker Show date picker" [e54]
+- button "t" [e42]
+- button "Open window later" [e47]
+- StaticText "(window.open after 2.5 s)" [e49]
+- button "Big button" [e51]
+--- stderr
+
+$ ABX_AGENT=d abx type e63 12042026
+[exit 0] [3.89s] [t0=1796357621.676168]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+date input .value after type: '2026-12-04'

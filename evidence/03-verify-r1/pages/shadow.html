@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>shadow</title><body><h1>Shadow DOM</h1>
+<x-picker></x-picker><p id=st></p>
+<script>
+customElements.define('x-picker', class extends HTMLElement { connectedCallback(){ const r = this.attachShadow({mode:'open'});
+  r.innerHTML = '<button id=sb style="font-size:24px">Shadow date Dec 4</button>';
+  r.getElementById('sb').onclick = () => document.getElementById('st').textContent = 'shadow clicked'; } });
+</script><script src=log.js></script>

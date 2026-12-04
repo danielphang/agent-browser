@@ -1,0 +1,24 @@
+$ grep CDP methods in abx/abx/*.py (unique)
+   1 Accessibility.getFullAXTree
+   1 DOM.getContentQuads
+   2 DOM.resolveNode
+   2 Emulation.setFocusEmulationEnabled
+   2 Input.dispatchKeyEvent
+   1 Input.dispatchMouseEvent
+   1 Page.captureScreenshot
+   1 Page.createIsolatedWorld
+   2 Page.getLayoutMetrics
+   1 Page.getNavigationHistory
+   1 Page.navigate
+   1 Page.navigateToHistoryEntry
+   1 Runtime.callFunctionOn
+   1 Runtime.evaluate
+   1 Target.attachToTarget
+   1 Target.createTarget
+   4 Target.getTargets
+$ forbidden patterns
+[grep exit 1 (1 = none)]
+$ createTarget params
+abx/abx/chrome.py:74:    r = await send("Target.createTarget", {"url": "about:blank", "newWindow": True, "focus": False})
+$ wheel loop bound
+209:        for _ in range(30):

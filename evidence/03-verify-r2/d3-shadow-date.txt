@@ -1,0 +1,186 @@
+### web component button
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/shadow.html
+[exit 0] [1.15s] [t0=1796355971.356786]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadow.html title=shadow
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355972.5335438]
+--- stdout
+ok
+http://127.0.0.1:8781/shadow.html · shadow
+- heading "Shadow DOM" [e599]
+- button "Shadow date Dec 4" [e601]
+--- stderr
+
+$ ABX_AGENT=v abx click e601
+[exit 0] [2.24s] [t0=1796355972.671448]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadow.html title=shadow
+--- stderr
+
+$ ABX_AGENT=v abx text
+[exit 0] [0.1s] [t0=1796355974.938428]
+--- stdout
+ok
+Shadow DOM
+
+shadow clicked
+--- stderr
+
+### native date input: type into Month spinbutton
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.15s] [t0=1796355975.069526]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796355976.249503]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e612]
+- button "Delayed nav" [e615]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e617]
+- link "Delayed link" [e619] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e621]
+- textbox "Search box" [e608]
+- button "Search" [e623]
+- link "Open booking SPA" [e626] -> http://localhost:8781/spa.html
+- button "Rerender list" [e629]
+- button "Slot A" [e633]
+- button "Slot B" [e636]
+- StaticText "Date" [e639]
+- spinbutton "Month Month" [e668]
+- StaticText "/" [e641]
+- spinbutton "Day Day" [e670]
+- StaticText "/" [e643]
+- spinbutton "Year Year" [e672]
+- button "Show date picker Show date picker" [e659]
+- button "t" [e647]
+- button "Open window later" [e652]
+- StaticText "(window.open after 2.5 s)" [e654]
+- button "Big button" [e656]
+--- stderr
+
+$ ABX_AGENT=v abx type e668 12042026
+[exit 0] [3.4s] [t0=1796355976.390125]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796355979.8221319]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e612]
+- button "Delayed nav" [e615]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e617]
+- link "Delayed link" [e619] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e621]
+- textbox "Search box" [e608]
+- button "Search" [e623]
+- link "Open booking SPA" [e626] -> http://localhost:8781/spa.html
+- button "Rerender list" [e629]
+- button "Slot A" [e633]
+- button "Slot B" [e636]
+- StaticText "Date" [e639]
+- spinbutton "Month Month" [e668]
+- StaticText "/" [e641]
+- spinbutton "Day Day" [e670]
+- StaticText "/" [e643]
+- spinbutton "Year Year" [e672]
+- button "Show date picker Show date picker" [e659]
+- button "t" [e647]
+- button "Open window later" [e652]
+- StaticText "(window.open after 2.5 s)" [e654]
+- button "Big button" [e656]
+--- stderr
+
+### NEW: button covered by overlay INSIDE the same shadow root (honeypot guard)
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/shadowcov.html
+[exit 0] [1.15s] [t0=1796355979.961625]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadowcov.html title=shadowcov
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796355981.140783]
+--- stdout
+ok
+http://127.0.0.1:8781/shadowcov.html · shadowcov
+- heading "Shadow covered" [e675]
+- button "Covered shadow button" [e677]
+- StaticText "overlay" [e679]
+--- stderr
+
+ref=e677
+$ ABX_AGENT=v abx click e677
+[exit 0] [2.21s] [t0=1796355981.281256]
+--- stdout
+ok
+url=http://127.0.0.1:8781/shadowcov.html title=shadowcov
+--- stderr
+
+$ ABX_AGENT=v abx text
+[exit 0] [0.09s] [t0=1796355983.5263941]
+--- stdout
+ok
+Shadow covered
+
+overlay clicked
+--- stderr
+
+overlay clicked
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.14s] [t0=1796355991.1145542]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796355992.283162]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e690]
+- button "Delayed nav" [e693]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e695]
+- link "Delayed link" [e697] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e699]
+- textbox "Search box" [e687]
+- button "Search" [e701]
+- link "Open booking SPA" [e704] -> http://localhost:8781/spa.html
+- button "Rerender list" [e707]
+- button "Slot A" [e711]
+- button "Slot B" [e714]
+- StaticText "Date" [e717]
+- spinbutton "Month Month" [e746]
+- StaticText "/" [e719]
+- spinbutton "Day Day" [e748]
+- StaticText "/" [e721]
+- spinbutton "Year Year" [e750]
+- button "Show date picker Show date picker" [e737]
+- button "t" [e725]
+- button "Open window later" [e730]
+- StaticText "(window.open after 2.5 s)" [e732]
+- button "Big button" [e734]
+--- stderr
+
+$ ABX_AGENT=v abx type e746 12042026
+[exit 0] [3.86s] [t0=1796355992.421259]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+date input .value after type: '2026-12-04'

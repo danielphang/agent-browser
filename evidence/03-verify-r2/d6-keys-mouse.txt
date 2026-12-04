@@ -1,0 +1,128 @@
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.14s] [t0=1796356007.152288]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356008.320779]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e756]
+- button "Delayed nav" [e759]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e761]
+- link "Delayed link" [e763] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e765]
+- textbox "Search box" [e753]
+- button "Search" [e767]
+- link "Open booking SPA" [e770] -> http://localhost:8781/spa.html
+- button "Rerender list" [e773]
+- button "Slot A" [e777]
+- button "Slot B" [e780]
+- StaticText "Date" [e783]
+- spinbutton "Month Month" [e812]
+- StaticText "/" [e785]
+- spinbutton "Day Day" [e814]
+- StaticText "/" [e787]
+- spinbutton "Year Year" [e816]
+- button "Show date picker Show date picker" [e803]
+- button "t" [e791]
+- button "Open window later" [e796]
+- StaticText "(window.open after 2.5 s)" [e798]
+- button "Big button" [e800]
+--- stderr
+
+$ ABX_AGENT=v abx click e800
+[exit 0] [2.15s] [t0=1796356008.462272]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx click e800
+[exit 0] [2.14s] [t0=1796356010.643478]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx click e800
+[exit 0] [2.19s] [t0=1796356012.8096042]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx type e753 Tee\ Times\?\ A\&B
+[exit 0] [6.02s] [t0=1796356015.027273]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx type e753 Ab --clear
+[exit 0] [2.06s] [t0=1796356021.080543]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx press Shift+Tab
+[exit 0] [2.07s] [t0=1796356023.173517]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx press Enter
+[exit 0] [2.85s] [t0=1796356025.27827]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv2.html?via=link title=adv two
+--- stderr
+
+click el=big moves=27 median_iv=13.4 max_iv=16.9 down=(436,544) last_move=(436,544) rel=(0.713,0.556) tr=True
+click el=big moves=19 median_iv=14.4 max_iv=17.1 down=(439,545) last_move=(439,545) rel=(0.718,0.561) tr=True
+click el=big moves=25 median_iv=11.3 max_iv=30.6 down=(434,556) last_move=(434,556) rel=(0.71,0.616) tr=True
+click el=q moves=45 median_iv=11.2 max_iv=29.6 down=(86,163) last_move=(86,163) rel=(0.531,0.517) tr=True
+click el=q moves=25 median_iv=11.0 max_iv=24.2 down=(124,162) last_move=(124,162) rel=(0.789,0.471) tr=True
+modifier/char key events (type, key, code, loc, sh, meta):
+  keydown Shift ShiftLeft loc= 1 sh= True meta= False tr= True
+  keydown T KeyT loc= 0 sh= True meta= False tr= True
+  keyup T KeyT loc= 0 sh= True meta= False tr= True
+  keyup Shift ShiftLeft loc= 1 sh= False meta= False tr= True
+  keydown Shift ShiftLeft loc= 1 sh= True meta= False tr= True
+  keydown T KeyT loc= 0 sh= True meta= False tr= True
+  keyup T KeyT loc= 0 sh= True meta= False tr= True
+  keyup Shift ShiftLeft loc= 1 sh= False meta= False tr= True
+  keydown Shift ShiftLeft loc= 1 sh= True meta= False tr= True
+  keydown ? Slash loc= 0 sh= True meta= False tr= True
+  keyup ? Slash loc= 0 sh= True meta= False tr= True
+  keyup Shift ShiftLeft loc= 1 sh= False meta= False tr= True
+  keydown Shift ShiftLeft loc= 1 sh= True meta= False tr= True
+  keydown A KeyA loc= 0 sh= True meta= False tr= True
+  keyup A KeyA loc= 0 sh= True meta= False tr= True
+  keyup Shift ShiftLeft loc= 1 sh= False meta= False tr= True
+  keydown Shift ShiftLeft loc= 1 sh= True meta= False tr= True
+  keydown & Digit7 loc= 0 sh= True meta= False tr= True
+  keyup & Digit7 loc= 0 sh= True meta= False tr= True
+  keyup Shift ShiftLeft loc= 1 sh= False meta= False tr= True
+  keydown Shift ShiftLeft loc= 1 sh= True meta= False tr= True
+  keyup Shift ShiftLeft loc= 1 sh= False meta= False tr= True
+  keydown Meta MetaLeft loc= 1 sh= False meta= True tr= True
+  keyup Meta MetaLeft loc= 1 sh= False meta= False tr= True
+  keydown Backspace Backspace loc= 0 sh= False meta= False tr= True
+  keyup Backspace Backspace loc= 0 sh= False meta= False tr= True
+  keydown Shift ShiftLeft loc= 1 sh= True meta= False tr= True
+  keydown A KeyA loc= 0 sh= True meta= False tr= True
+  keyup A KeyA loc= 0 sh= True meta= False tr= True
+  keyup Shift ShiftLeft loc= 1 sh= False meta= False tr= True
+  keydown Shift ShiftLeft loc= 1 sh= True meta= False tr= True
+  keydown Tab Tab loc= 0 sh= True meta= False tr= True
+  keyup Tab Tab loc= 0 sh= True meta= False tr= True
+  keyup Shift ShiftLeft loc= 1 sh= False meta= False tr= True
+  keydown Enter Enter loc= 0 sh= False meta= False tr= True
+  keyup Enter Enter loc= 0 sh= False meta= False tr= True
+all trusted: True

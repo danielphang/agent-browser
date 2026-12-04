@@ -1,0 +1,23 @@
+$ abx open http://127.0.0.1:8790/dialog.html
+[exit 0]
+ok
+url=http://127.0.0.1:8790/dialog.html title=dialog
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/dialog.html · dialog
+- heading "Dialog" [e103]
+- button "Alert me" [e105]
+- button "Confirm me" [e107]
+
+$ abx click e105
+[exit 3]
+error: page not responding (JS dialog open?) — ask the user to close it in the "s" window, then continue
+
+[click took 16.0s]
+$ abx snapshot
+[exit 3]
+error: page not responding (JS dialog open?) — ask the user to close it in the "s" window, then continue
+
+[snapshot took 15.1s]

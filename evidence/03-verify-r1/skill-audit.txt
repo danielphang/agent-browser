@@ -1,0 +1,22 @@
+SKILL.md audit (verifier). Every documented command was run against local pages; raw: skill-commands.txt, adv-*.txt.
+Matches doc: open/snapshot/--all/--max/text/--max/screenshot [path]/wait --text/--timeout/click eN/type/--clear/press
+(Enter, Tab, Shift+Tab, Meta+ArrowUp, Space)/scroll down|up [px]/back/"no previous page"/ABX_AGENT=<name> new window/
+exit 0,1,2,3/`new tab: <url>`/`settle: timeout`/stale ref error/navigation failed. Example on example.com not run
+(external site; format equivalent on local pages). `command -v abx` -> not found; uv fallback works.
+Misleading / missing for "new-tab -> different-domain SPA -> pick date -> read results":
+1. SKILL:67,81 "screenshot: <path> (saved on errors)" and SKILL:122 "include the last screenshot path": never printed (cli.py:84-87).
+2. SKILL:114-115 tells the agent that `not clickable (hidden)/(off-screen)` = bot trap, never retry another way. But abx
+   also returns these for (a) stale refs after same-URL SPA re-render -> "(hidden)" (adv-stale-ref.txt A) and (b) real
+   targets more than ~30 wheel rounds away -> "(off-screen)" (adv-big-page.txt). Agent will abandon legit targets.
+3. Native <input type=date> and web components: snapshot lists spinbutton refs, click/type -> "not clickable (covered by
+   input|x-picker)" (adv-date-input.txt). SKILL says nothing about native date inputs/shadow DOM; with rule 2 the agent stops.
+4. SKILL:90-91 `click x,y` "located from a screenshot" in CSS px, but screenshots are device pixels (2400x2918 for a
+   1200x1459 CSS viewport, dpr 2; adv-screenshot-scale.txt) -> clicks land 2x off. Also x,y has no bounds check:
+   `click 99999,99999` -> exit 0 ok (adv-error-paths.txt).
+5. Act output can report the pre-navigation page when a click navigates/renders >~1 s later (adv-delayed-nav.txt: click
+   reports url=adv.html, immediate snapshot shows adv.html, 3 s later the page is adv2). SKILL only says wait --text on
+   "Loading…"; it should say: if the act was expected to navigate and url= did not change, `wait --text`/snapshot again.
+6. Tabs opened later than the click's settle (window.open after XHR) are never reported, and there is no tabs command
+   (adv-delayed-windowopen.txt); SKILL gives no recovery.
+7. SKILL:73 says "Line 2 is <url> · <title>" — correct (line 1 is ok). SKILL:80 "PNG of the window" = viewport (nit).
+   SKILL:67 "kept changing for 10 s" — open waits 20 s (nit).

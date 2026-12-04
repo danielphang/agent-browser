@@ -1,0 +1,224 @@
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.59s] [t0=1796354867.146456]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796354868.763089]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e8]
+- button "Delayed nav" [e11]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e13]
+- link "Delayed link" [e15] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e17]
+- textbox "Search box" [e5]
+- button "Search" [e19]
+- link "Open booking SPA" [e22] -> http://localhost:8781/spa.html
+- button "Rerender list" [e25]
+- button "Slot A" [e29]
+- button "Slot B" [e32]
+- StaticText "Date" [e35]
+- spinbutton "Month Month" [e63]
+- StaticText "/" [e37]
+- spinbutton "Day Day" [e65]
+- StaticText "/" [e39]
+- spinbutton "Year Year" [e67]
+- button "Show date picker Show date picker" [e55]
+- button "t" [e43]
+- button "Open window later" [e48]
+- StaticText "(window.open after 2.5 s)" [e50]
+- button "Big button" [e52]
+--- stderr
+
+### command -v abx: not-found
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.09s] [t0=1796355161.00545]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot --all
+[exit 0] [0.11s] [t0=1796355162.1242619]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e54091]
+- button "Delayed nav" [e54094]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e54096]
+- link "Delayed link" [e54098] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e54100]
+- textbox "Search box" [e54087]
+- button "Search" [e54102]
+- link "Open booking SPA" [e54105] -> http://localhost:8781/spa.html
+- button "Rerender list" [e54108]
+- ListMarker "•" [e54141]
+- button "Slot A" [e54112]
+- ListMarker "•" [e54142]
+- button "Slot B" [e54115]
+- StaticText "Date" [e54118]
+- Date "Pick date" [e54088]
+  - spinbutton "Month Month" [e54146]
+  - StaticText "/" [e54120]
+  - spinbutton "Day Day" [e54148]
+  - StaticText "/" [e54122]
+  - spinbutton "Year Year" [e54150]
+  - button "Show date picker Show date picker" [e54138]
+- button "t" [e54126]
+- button "Open window later" [e54131]
+- StaticText "(window.open after 2.5 s)" [e54133]
+- button "Big button" [e54135]
+--- stderr
+
+$ ABX_AGENT=v abx snapshot --max 300
+[exit 0] [0.1s] [t0=1796355162.262186]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e54091]
+- button "Delayed nav" [e54094]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e54096]
+- link "Delayed link" [e54098] -> http://127.0.0.1:8781/adv2.html?via=link
+… truncated (18 more lines; use --max)
+--- stderr
+
+$ ABX_AGENT=v abx text --max 50
+[exit 0] [0.09s] [t0=1796355162.3917198]
+--- stdout
+ok
+Adversarial page
+
+Delayed nav (navigates to adv2 a
+… truncated (214 more chars; use --max)
+--- stderr
+
+$ ABX_AGENT=v abx screenshot
+[exit 0] [0.19s] [t0=1796355162.512119]
+--- stdout
+ok
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home/shots/20261203-193242.png
+--- stderr
+
+$ ABX_AGENT=v abx screenshot /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/shot1.png
+[exit 0] [0.18s] [t0=1796355162.7387211]
+--- stdout
+ok
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/shot1.png
+--- stderr
+
+$ ABX_AGENT=v abx scroll down
+[exit 0] [1.48s] [t0=1796355162.9528651]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx scroll up 300
+[exit 0] [1.34s] [t0=1796355164.464701]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx press Tab
+[exit 0] [1.3s] [t0=1796355165.83225]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx press Shift+Tab
+[exit 0] [1.51s] [t0=1796355167.1654642]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx press Meta+ArrowUp
+[exit 0] [1.46s] [t0=1796355168.71067]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx press Space
+[exit 0] [1.23s] [t0=1796355170.201046]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx wait --text Adversarial --timeout 3
+[exit 0] [0.09s] [t0=1796355171.4653492]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.09s] [t0=1796355171.58498]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e54091]
+- button "Delayed nav" [e54094]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e54096]
+- link "Delayed link" [e54098] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e54100]
+- textbox "Search box" [e54087]
+- button "Search" [e54102]
+- link "Open booking SPA" [e54105] -> http://localhost:8781/spa.html
+- button "Rerender list" [e54108]
+- button "Slot A" [e54112]
+- button "Slot B" [e54115]
+- StaticText "Date" [e54118]
+- spinbutton "Month Month" [e54146]
+- StaticText "/" [e54120]
+- spinbutton "Day Day" [e54148]
+- StaticText "/" [e54122]
+- spinbutton "Year Year" [e54150]
+- button "Show date picker Show date picker" [e54138]
+- button "t" [e54126]
+- button "Open window later" [e54131]
+- StaticText "(window.open after 2.5 s)" [e54133]
+- button "Big button" [e54135]
+--- stderr
+
+$ ABX_AGENT=v abx click e54098
+[exit 0] [1.72s] [t0=1796355171.705131]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx back
+[exit 0] [1.38s] [t0=1796355175.9868329]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx back
+[exit 0] [1.39s] [t0=1796355177.4055748]
+--- stdout
+ok
+url=http://127.0.0.1:8781/big.html title=big
+--- stderr
+
+$ ABX_AGENT=golf abx snapshot
+[exit 0] [0.17s] [t0=1796355178.828932]
+--- stdout
+ok
+about:blank · 
+--- stderr
+
+$ ABX_AGENT=golf abx back
+[exit 1] [0.18s] [t0=1796355179.026068]
+--- stdout
+error: no previous page in this tab
+--- stderr
+

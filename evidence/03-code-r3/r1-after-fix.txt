@@ -1,0 +1,135 @@
+$ abx open http://127.0.0.1:8790/adv.html
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv.html title=adv
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/adv.html · adv
+- heading "Adversarial page" [e234]
+- button "Delayed nav" [e237]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e239]
+- link "Delayed link" [e241] -> http://127.0.0.1:8790/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e243]
+- textbox "Search box" [e230]
+- button "Search" [e245]
+- link "Open booking SPA" [e248] -> http://localhost:8781/spa.html
+- button "Rerender list" [e251]
+- button "Slot A" [e255]
+- button "Slot B" [e258]
+- StaticText "Date" [e261]
+- spinbutton "Month Month" [e290]
+- StaticText "/" [e263]
+- spinbutton "Day Day" [e292]
+- StaticText "/" [e265]
+- spinbutton "Year Year" [e294]
+- button "Show date picker Show date picker" [e281]
+- button "t" [e269]
+- button "Open window later" [e274]
+- StaticText "(window.open after 2.5 s)" [e276]
+- button "Big button" [e278]
+
+$ abx click e241
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv2.html?via=link title=adv two
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/adv2.html?via=link · adv two
+- heading "Adv two" [e300]
+- StaticText "Arrived." [e303]
+- button "Adv two button" [e297]
+
+$ abx open http://127.0.0.1:8790/adv.html
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv.html title=adv
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/adv.html · adv
+- heading "Adversarial page" [e309]
+- button "Delayed nav" [e312]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e314]
+- link "Delayed link" [e316] -> http://127.0.0.1:8790/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e318]
+- textbox "Search box" [e306]
+- button "Search" [e320]
+- link "Open booking SPA" [e323] -> http://localhost:8781/spa.html
+- button "Rerender list" [e326]
+- button "Slot A" [e330]
+- button "Slot B" [e333]
+- StaticText "Date" [e336]
+- spinbutton "Month Month" [e365]
+- StaticText "/" [e338]
+- spinbutton "Day Day" [e367]
+- StaticText "/" [e340]
+- spinbutton "Year Year" [e369]
+- button "Show date picker Show date picker" [e356]
+- button "t" [e344]
+- button "Open window later" [e349]
+- StaticText "(window.open after 2.5 s)" [e351]
+- button "Big button" [e353]
+
+$ abx click e316
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv2.html?via=link title=adv two
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/adv2.html?via=link · adv two
+- heading "Adv two" [e375]
+- StaticText "Arrived." [e378]
+- button "Adv two button" [e372]
+
+$ abx open http://127.0.0.1:8790/adv.html
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv.html title=adv
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/adv.html · adv
+- heading "Adversarial page" [e385]
+- button "Delayed nav" [e388]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e390]
+- link "Delayed link" [e392] -> http://127.0.0.1:8790/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e394]
+- textbox "Search box" [e381]
+- button "Search" [e396]
+- link "Open booking SPA" [e384] -> http://localhost:8781/spa.html
+- button "Rerender list" [e401]
+- button "Slot A" [e405]
+- button "Slot B" [e408]
+- StaticText "Date" [e411]
+- spinbutton "Month Month" [e440]
+- StaticText "/" [e413]
+- spinbutton "Day Day" [e442]
+- StaticText "/" [e415]
+- spinbutton "Year Year" [e444]
+- button "Show date picker Show date picker" [e431]
+- button "t" [e419]
+- button "Open window later" [e424]
+- StaticText "(window.open after 2.5 s)" [e426]
+- button "Big button" [e428]
+
+$ abx click e392
+[exit 0]
+ok
+url=http://127.0.0.1:8790/adv2.html?via=link title=adv two
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8790/adv2.html?via=link · adv two
+- heading "Adv two" [e450]
+- StaticText "Arrived." [e453]
+- button "Adv two button" [e447]
+

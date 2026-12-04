@@ -1,0 +1,246 @@
+### agent a clicks while fresh agent e opens slow page
+$ ABX_AGENT=a abx open http://127.0.0.1:8781/adv.html\?who=a
+[exit 0] [3.84s] [t0=1796358236.888381]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html?who=a title=adv
+--- stderr
+
+$ ABX_AGENT=a abx snapshot
+[exit 0] [0.1s] [t0=1796358240.755043]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html?who=a · adv
+- heading "Adversarial page" [e7]
+- button "Delayed nav" [e10]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e12]
+- link "Delayed link" [e14] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e16]
+- textbox "Search box" [e5]
+- button "Search" [e18]
+- link "Open booking SPA" [e21] -> http://localhost:8781/spa.html
+- button "Rerender list" [e24]
+- button "Slot A" [e28]
+- button "Slot B" [e31]
+- StaticText "Date" [e34]
+- spinbutton "Month Month" [e63]
+- StaticText "/" [e36]
+- spinbutton "Day Day" [e65]
+- StaticText "/" [e38]
+- spinbutton "Year Year" [e67]
+- button "Show date picker Show date picker" [e54]
+- button "t" [e42]
+- button "Open window later" [e47]
+- StaticText "(window.open after 2.5 s)" [e49]
+- button "Big button" [e51]
+--- stderr
+
+$ ABX_AGENT=a abx click e51
+[exit 0] [2.21s] [t0=1796358240.888476]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html?who=a title=adv
+--- stderr
+
+$ ABX_AGENT=e abx open http://127.0.0.1:8781/slow.html\?agent=e
+[exit 0] [3.73s] [t0=1796358241.2248409]
+--- stdout
+ok
+url=http://127.0.0.1:8781/slow.html?agent=e title=Slow page
+--- stderr
+
+$ ABX_AGENT=a abx snapshot
+[exit 0] [0.1s] [t0=1796358244.992546]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html?who=a · adv
+- heading "Adversarial page" [e7]
+- button "Delayed nav" [e10]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e12]
+- link "Delayed link" [e14] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e16]
+- textbox "Search box" [e5]
+- button "Search" [e18]
+- link "Open booking SPA" [e21] -> http://localhost:8781/spa.html
+- button "Rerender list" [e24]
+- button "Slot A" [e28]
+- button "Slot B" [e31]
+- StaticText "Date" [e34]
+- spinbutton "Month Month" [e63]
+- StaticText "/" [e36]
+- spinbutton "Day Day" [e65]
+- StaticText "/" [e38]
+- spinbutton "Year Year" [e67]
+- button "Show date picker Show date picker" [e54]
+- button "t" [e42]
+- button "Open window later" [e47]
+- StaticText "(window.open after 2.5 s)" [e49]
+- button "Big button" [e51]
+- StaticText "big clicked" [e69]
+--- stderr
+
+a now: http://127.0.0.1:8781/adv.html?who=a · adv
+### agent a clicks while fresh agent g opens slow page
+$ ABX_AGENT=a abx open http://127.0.0.1:8781/adv.html\?who=a
+[exit 0] [1.14s] [t0=1796358245.1236951]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html?who=a title=adv
+--- stderr
+
+$ ABX_AGENT=a abx snapshot
+[exit 0] [0.11s] [t0=1796358246.2913191]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html?who=a · adv
+- heading "Adversarial page" [e74]
+- button "Delayed nav" [e77]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e79]
+- link "Delayed link" [e81] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e83]
+- textbox "Search box" [e71]
+- button "Search" [e85]
+- link "Open booking SPA" [e88] -> http://localhost:8781/spa.html
+- button "Rerender list" [e91]
+- button "Slot A" [e95]
+- button "Slot B" [e98]
+- StaticText "Date" [e101]
+- spinbutton "Month Month" [e130]
+- StaticText "/" [e103]
+- spinbutton "Day Day" [e132]
+- StaticText "/" [e105]
+- spinbutton "Year Year" [e134]
+- button "Show date picker Show date picker" [e121]
+- button "t" [e109]
+- button "Open window later" [e114]
+- StaticText "(window.open after 2.5 s)" [e116]
+- button "Big button" [e118]
+--- stderr
+
+$ ABX_AGENT=a abx click e118
+[exit 0] [2.08s] [t0=1796358246.426531]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html?who=a title=adv
+--- stderr
+
+$ ABX_AGENT=g abx open http://127.0.0.1:8781/slow.html\?agent=g
+[exit 0] [3.73s] [t0=1796358246.7504299]
+--- stdout
+ok
+url=http://127.0.0.1:8781/slow.html?agent=g title=Slow page
+--- stderr
+
+$ ABX_AGENT=a abx snapshot
+[exit 0] [0.11s] [t0=1796358250.515883]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html?who=a · adv
+- heading "Adversarial page" [e74]
+- button "Delayed nav" [e77]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e79]
+- link "Delayed link" [e81] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e83]
+- textbox "Search box" [e71]
+- button "Search" [e85]
+- link "Open booking SPA" [e88] -> http://localhost:8781/spa.html
+- button "Rerender list" [e91]
+- button "Slot A" [e95]
+- button "Slot B" [e98]
+- StaticText "Date" [e101]
+- spinbutton "Month Month" [e130]
+- StaticText "/" [e103]
+- spinbutton "Day Day" [e132]
+- StaticText "/" [e105]
+- spinbutton "Year Year" [e134]
+- button "Show date picker Show date picker" [e121]
+- button "t" [e109]
+- button "Open window later" [e114]
+- StaticText "(window.open after 2.5 s)" [e116]
+- button "Big button" [e118]
+- StaticText "big clicked" [e136]
+--- stderr
+
+a now: http://127.0.0.1:8781/adv.html?who=a · adv
+### agent a clicks while fresh agent h opens slow page
+$ ABX_AGENT=a abx open http://127.0.0.1:8781/adv.html\?who=a
+[exit 0] [1.14s] [t0=1796358250.6581602]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html?who=a title=adv
+--- stderr
+
+$ ABX_AGENT=a abx snapshot
+[exit 0] [0.1s] [t0=1796358251.8279722]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html?who=a · adv
+- heading "Adversarial page" [e141]
+- button "Delayed nav" [e144]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e146]
+- link "Delayed link" [e148] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e150]
+- textbox "Search box" [e138]
+- button "Search" [e152]
+- link "Open booking SPA" [e155] -> http://localhost:8781/spa.html
+- button "Rerender list" [e158]
+- button "Slot A" [e162]
+- button "Slot B" [e165]
+- StaticText "Date" [e168]
+- spinbutton "Month Month" [e197]
+- StaticText "/" [e170]
+- spinbutton "Day Day" [e199]
+- StaticText "/" [e172]
+- spinbutton "Year Year" [e201]
+- button "Show date picker Show date picker" [e188]
+- button "t" [e176]
+- button "Open window later" [e181]
+- StaticText "(window.open after 2.5 s)" [e183]
+- button "Big button" [e185]
+--- stderr
+
+$ ABX_AGENT=a abx click e185
+[exit 0] [2.15s] [t0=1796358251.9568691]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html?who=a title=adv
+--- stderr
+
+$ ABX_AGENT=h abx open http://127.0.0.1:8781/slow.html\?agent=h
+[exit 0] [3.72s] [t0=1796358252.28416]
+--- stdout
+ok
+url=http://127.0.0.1:8781/slow.html?agent=h title=Slow page
+--- stderr
+
+$ ABX_AGENT=a abx snapshot
+[exit 0] [0.1s] [t0=1796358256.0429718]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html?who=a · adv
+- heading "Adversarial page" [e141]
+- button "Delayed nav" [e144]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e146]
+- link "Delayed link" [e148] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e150]
+- textbox "Search box" [e138]
+- button "Search" [e152]
+- link "Open booking SPA" [e155] -> http://localhost:8781/spa.html
+- button "Rerender list" [e158]
+- button "Slot A" [e162]
+- button "Slot B" [e165]
+- StaticText "Date" [e168]
+- spinbutton "Month Month" [e197]
+- StaticText "/" [e170]
+- spinbutton "Day Day" [e199]
+- StaticText "/" [e172]
+- spinbutton "Year Year" [e201]
+- button "Show date picker Show date picker" [e188]
+- button "t" [e176]
+- button "Open window later" [e181]
+- StaticText "(window.open after 2.5 s)" [e183]
+- button "Big button" [e185]
+- StaticText "big clicked" [e203]
+--- stderr
+
+a now: http://127.0.0.1:8781/adv.html?who=a · adv

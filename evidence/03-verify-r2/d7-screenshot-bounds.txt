@@ -1,0 +1,30 @@
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.15s] [t0=1796356038.8491719]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx screenshot /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/shot2.png
+[exit 0] [0.16s] [t0=1796356040.025805]
+--- stdout
+ok
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/shot2.png
+--- stderr
+
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/shot2.png: PNG image data, 1200 x 1459, 8-bit/color RGB, non-interlaced
+$ ABX_AGENT=v abx click 99999\,99999
+[exit 1] [0.25s] [t0=1796356040.217858]
+--- stdout
+error: point 99999,99999 is outside the viewport (1200x1459)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home2/runs/2026-12-03/194720-click.png
+--- stderr
+
+$ ABX_AGENT=v abx click -5\,10
+[exit 2] [0.08s] [t0=1796356040.497204]
+--- stdout
+
+--- stderr
+usage: abx click [-h] target
+abx click: error: the following arguments are required: target
+

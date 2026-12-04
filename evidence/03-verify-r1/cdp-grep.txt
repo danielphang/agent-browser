@@ -1,0 +1,24 @@
+$ grep -noE "\b(Target|Page|DOM|Runtime|Input|Emulation|Accessibility|Network|Fetch|Console|Log|Debugger|Overlay|CSS|Browser|Storage)\.[a-zA-Z]+" abx/abx/*.py
+abx/abx/cdp.py:35:Target.attachToTarget
+abx/abx/chrome.py:59:Target.createTarget
+abx/abx/cli.py:109:Target.getTargets
+abx/abx/cli.py:124:Emulation.setFocusEmulationEnabled
+abx/abx/cli.py:126:Target.getTargets
+abx/abx/cli.py:138:Target.getTargets
+abx/abx/cli.py:146:Emulation.setFocusEmulationEnabled
+abx/abx/cli.py:187:Accessibility.getFullAXTree
+abx/abx/cli.py:222:Page.navigate
+abx/abx/cli.py:273:Page.getNavigationHistory
+abx/abx/cli.py:276:Page.navigateToHistoryEntry
+abx/abx/page.py:107:Page.createIsolatedWorld
+abx/abx/page.py:109:Runtime.evaluate
+abx/abx/page.py:119:DOM.resolveNode
+abx/abx/page.py:120:Runtime.callFunctionOn
+abx/abx/page.py:132:Page.getLayoutMetrics
+abx/abx/page.py:152:Page.captureScreenshot
+abx/abx/page.py:159:Input.dispatchMouseEvent
+abx/abx/page.py:183:DOM.getContentQuads
+abx/abx/page.py:235:Input.dispatchKeyEvent
+abx/abx/page.py:243:Input.dispatchKeyEvent
+$ grep -nE forbidden patterns
+[grep exit 1 (1 = no matches)]

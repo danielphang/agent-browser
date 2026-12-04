@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>shadowcov-closed</title><body><h1>Shadow covered</h1>
+<x-app></x-app><p id=st></p>
+<script>
+customElements.define('x-app', class extends HTMLElement { connectedCallback(){ const r = this.attachShadow({mode:'closed'});
+  r.innerHTML = '<div style="position:relative;display:inline-block"><button id=trap style="font-size:24px">Covered shadow button</button>' +
+    '<div id=ov style="position:absolute;inset:-6px;background:rgba(200,200,255,.9)">overlay</div></div>';
+  r.getElementById('trap').onclick = () => document.getElementById('st').textContent = 'TRAP CLICKED';
+  r.getElementById('ov').onclick = () => document.getElementById('st').textContent = 'overlay clicked'; } });
+</script><script src=log.js></script>

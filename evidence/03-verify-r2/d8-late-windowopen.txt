@@ -1,0 +1,66 @@
+$ ABX_AGENT=v abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.14s] [t0=1796356040.607523]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.1s] [t0=1796356041.770991]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e882]
+- button "Delayed nav" [e885]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e887]
+- link "Delayed link" [e889] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e891]
+- textbox "Search box" [e878]
+- button "Search" [e893]
+- link "Open booking SPA" [e896] -> http://localhost:8781/spa.html
+- button "Rerender list" [e899]
+- button "Slot A" [e903]
+- button "Slot B" [e906]
+- StaticText "Date" [e909]
+- spinbutton "Month Month" [e938]
+- StaticText "/" [e911]
+- spinbutton "Day Day" [e940]
+- StaticText "/" [e913]
+- spinbutton "Year Year" [e942]
+- button "Show date picker Show date picker" [e929]
+- button "t" [e917]
+- button "Open window later" [e922]
+- StaticText "(window.open after 2.5 s)" [e924]
+- button "Big button" [e926]
+--- stderr
+
+$ ABX_AGENT=v abx click e922
+[exit 0] [2.31s] [t0=1796356041.902281]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+(sleep 3)
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.12s] [t0=1796356047.2663271]
+--- stdout
+ok
+new tab: http://localhost:8781/adv2.html?via=winopen
+http://localhost:8781/adv2.html?via=winopen · adv two
+- heading "Adv two" [e2]
+- StaticText "Arrived." [e5]
+- button "Adv two button" [e6]
+--- stderr
+
+$ ABX_AGENT=v abx text --max 40
+[exit 0] [0.1s] [t0=1796356047.415377]
+--- stdout
+ok
+Adv two
+
+Arrived.
+
+Adv two button
+--- stderr
+

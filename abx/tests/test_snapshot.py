@@ -1,0 +1,192 @@
+"""page.format_snapshot from a fixture AX tree, page.detect_challenge.
+DESIGN-abx.md v2.1 `abx snapshot`, "Challenge / block detection"."""
+import re
+
+from abx import page
+
+URL = "https://example.com/tee"
+TITLE = "Tee Times"
+
+
+def n(nid, role, name="", backend=None, children=(), ignored=False, url=None, parent=None):
+    node = {"nodeId": str(nid), "ignored": ignored, "role": {"type": "role", "value": role},
+            "childIds": [str(c) for c in children]}
+    if name is not None:
+        node["name"] = {"type": "computedString", "value": name}
+    if backend is not None:
+        node["backendDOMNodeId"] = backend
+    if parent is not None:
+        node["parentId"] = str(parent)
+    if url is not None:
+        node["properties"] = [{"name": "focusable", "value": {"type": "booleanOrUndefined", "value": True}},
+                              {"name": "url", "value": {"type": "string", "value": url}}]
+    if ignored:
+        node["ignoredReasons"] = [{"name": "uninteresting", "value": {"type": "boolean", "value": True}}]
+    return node
+
+
+def fixture():
+    """Shaped like a real Accessibility.getFullAXTree result (flat list, childIds, parentId)."""
+    nodes = [
+        n(1, "RootWebArea", TITLE, 1, [2]),
+        n(2, "none", "", 2, [3, 6, 10, 20, 30, 40, 50, 60, 70], ignored=True, parent=1),
+        n(3, "heading", "Book a tee time", 30, [4], parent=2),
+        n(4, "StaticText", "Book a tee time", 31, [5], parent=3),
+        n(5, "InlineTextBox", "Book a tee time", 31, [], parent=4),
+        n(6, "navigation", "Main", 35, [7], parent=2),
+        n(7, "list", "", 36, [8], parent=6),
+        n(8, "listitem", "", 37, [9], parent=7),
+        n(9, "link", "Home", 38, [], url="https://example.com/", parent=8),
+        n(10, "generic", "", 40, [11, 13], parent=2),
+        n(11, "link", "Book Now", 41, [12], url="https://example.com/book", parent=10),
+        n(12, "StaticText", "Book Now", 42, [], parent=11),
+        n(13, "generic", "", 43, [14], parent=10),
+        n(14, "button", "Search", 44, [15], parent=13),
+        n(15, "StaticText", "Search", 45, [], parent=14),
+        n(20, "paragraph", "", 50, [21], parent=2),
+        n(21, "StaticText", "Select a date below.", 51, [], parent=20),
+        n(30, "textbox", "Date", 60, [], parent=2),
+        n(40, "generic", "", 70, [41, 42], ignored=True, parent=2),
+        n(41, "button", "Inside ignored wrapper", 71, [], parent=40),
+        n(42, "button", "Ghost", 72, [], ignored=True, parent=40),
+        n(50, "listbox", "Times", 100, [51], parent=2),
+        n(51, "generic", "", 101, [52, 53], parent=50),
+        n(52, "option", "7:00 AM", 102, [], parent=51),
+        n(53, "option", "7:10 AM", 103, [], parent=51),
+        n(60, "button", "Next\n   day", 110, [], parent=2),
+        n(70, "checkbox", "", 120, [], parent=2),
+    ]
+    return nodes
+
+
+LINE = re.compile(r'^( *)- (\S+) "(.*)" \[e(\d+)\](?: -> (\S+))?$')
+
+
+def lines(out):
+    return out.split("\n")
+
+
+def find(out, role, name):
+    hits = []
+    for ln in lines(out)[1:]:
+        m = LINE.match(ln)
+        if m and m.group(2) == role and m.group(3) == name:
+            hits.append(m)
+    return hits
+
+
+def test_header_line():
+    out = page.format_snapshot(fixture(), URL, TITLE)
+    assert lines(out)[0] == f"{URL} · {TITLE}"
+
+
+def test_interactive_lines_with_backend_refs():
+    out = page.format_snapshot(fixture(), URL, TITLE)
+    for role, name, ref in [("heading", "Book a tee time", 30), ("button", "Search", 44), ("textbox", "Date", 60),
+                            ("listbox", "Times", 100), ("option", "7:00 AM", 102), ("checkbox", "", 120)]:
+        h = find(out, role, name)
+        assert len(h) == 1, (role, name, out)
+        assert h[0].group(4) == str(ref)
+
+
+def test_links_carry_url():
+    out = page.format_snapshot(fixture(), URL, TITLE)
+    h = find(out, "link", "Book Now")
+    assert len(h) == 1 and h[0].group(4) == "41" and h[0].group(5) == "https://example.com/book"
+    assert find(out, "link", "Home")[0].group(5) == "https://example.com/"
+
+
+def test_named_static_text_kept_but_not_duplicated_inside_controls():
+    out = page.format_snapshot(fixture(), URL, TITLE)
+    assert sum('"Select a date below."' in ln for ln in lines(out)) == 1
+    assert sum('"Book a tee time"' in ln for ln in lines(out)) == 1
+    assert sum('"Book Now"' in ln for ln in lines(out)) == 1
+    assert sum('"Search"' in ln for ln in lines(out)) == 1
+    assert "InlineTextBox" not in out
+
+
+def test_ignored_nodes_skipped_but_children_walked():
+    out = page.format_snapshot(fixture(), URL, TITLE)
+    assert len(find(out, "button", "Inside ignored wrapper")) == 1
+    assert "Ghost" not in out
+
+
+def test_generic_wrappers_collapsed_and_indent_by_kept_ancestors():
+    out = page.format_snapshot(fixture(), URL, TITLE)
+    body = lines(out)[1:]
+    assert not any(re.search(r"- (generic|none|RootWebArea|paragraph|list|listitem) ", ln) for ln in body)
+    assert all(LINE.match(ln) or not ln.strip().startswith("- ") for ln in body)
+    lb = find(out, "listbox", "Times")[0]
+    opt = find(out, "option", "7:00 AM")[0]
+    assert len(opt.group(1)) == len(lb.group(1)) + 2, "option is one kept level below listbox"
+    # wrappers (generic, ignored none, navigation/list/listitem in default mode) add no indent
+    assert find(out, "button", "Search")[0].group(1) == ""
+    assert find(out, "link", "Home")[0].group(1) == ""
+    assert "navigation" not in out
+
+
+def test_name_whitespace_collapsed():
+    out = page.format_snapshot(fixture(), URL, TITLE)
+    assert len(find(out, "button", "Next day")) == 1
+
+
+def test_all_mode_keeps_named_non_interactive_nodes():
+    out = page.format_snapshot(fixture(), URL, TITLE, all_nodes=True)
+    assert len(find(out, "navigation", "Main")) == 1
+    assert len(find(out, "button", "Search")) == 1
+    assert "Ghost" not in out
+    assert not re.search(r"- generic \"\"", out)
+    nav = find(out, "navigation", "Main")[0]
+    home = find(out, "link", "Home")[0]
+    assert len(home.group(1)) > len(nav.group(1))
+
+
+def big_fixture(k=2000):
+    kids = list(range(10, 10 + k))
+    nodes = [n(1, "RootWebArea", "Big", 1, [2]), n(2, "generic", "", 2, kids, parent=1)]
+    nodes += [n(i, "button", f"Button number {i}", 1000 + i, [], parent=2) for i in kids]
+    return nodes
+
+
+def test_truncation_note_and_line_boundary():
+    full = page.format_snapshot(big_fixture(), URL, "Big", max_chars=10_000_000)
+    assert "truncat" not in full.lower()
+    out = page.format_snapshot(big_fixture(), URL, "Big", max_chars=500)
+    ls = lines(out)
+    assert "truncat" in ls[-1].lower()
+    kept = ls[:-1]
+    assert len("\n".join(kept)) <= 500
+    assert kept == lines(full)[:len(kept)], "kept part is a whole-line prefix of the full output"
+    assert len(kept) >= 3
+
+
+def test_default_cap_is_12000():
+    out = page.format_snapshot(big_fixture(), URL, "Big")
+    ls = lines(out)
+    assert "truncat" in ls[-1].lower()
+    assert len("\n".join(ls[:-1])) <= 12000
+    assert "truncat" not in page.format_snapshot(fixture(), URL, TITLE).lower()
+
+
+# ---- challenge detection ----------------------------------------------------
+def test_block_page_titles():
+    for t in ["Just a moment...", "Attention Required! | Cloudflare", "Access denied", "Pardon Our Interruption"]:
+        assert page.detect_challenge(t, [])
+    assert page.detect_challenge("Tee Times - Baylands Golf Links", []) is None
+
+
+def test_visible_vendor_iframes_trigger():
+    for src in ["https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/turnstile/if/ov2/av0/rcv/x",
+                "https://www.google.com/recaptcha/api2/anchor?k=x", "https://www.recaptcha.net/recaptcha/api2/bframe",
+                "https://newassets.hcaptcha.com/captcha/v1/abc/static/hcaptcha.html",
+                "https://geo.captcha-delivery.com/captcha/?initialCid=x", "https://client.px-cdn.net/PXabc/main.min.js"]:
+        kind = page.detect_challenge("Booking", [{"src": src, "width": 300, "height": 80}])
+        assert isinstance(kind, str) and kind, src
+
+
+def test_invisible_cloudflare_jsd_iframe_does_not_trigger():
+    frames = [{"src": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/jsd/r/x", "width": 1,
+               "height": 1},
+              {"src": "https://www.google.com/recaptcha/api2/anchor?k=x&size=invisible", "width": 0, "height": 0},
+              {"src": "https://www.youtube.com/embed/abc", "width": 560, "height": 315}]
+    assert page.detect_challenge("Tee Times", frames) is None

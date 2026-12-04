@@ -1,0 +1,82 @@
+$ ABX_AGENT=v abx type e5 Tee\ Times\?\ A\&B
+[exit 0] [4.92s] [t0=1796354897.563864]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=v abx press Enter
+[exit 0] [1.53s] [t0=1796354902.518087]
+--- stdout
+ok
+url=http://127.0.0.1:8781/results.html?q=Tee+Times%3F+A%26B title=results
+--- stderr
+
+$ ABX_AGENT=v abx snapshot
+[exit 0] [0.11s] [t0=1796354904.077609]
+--- stdout
+ok
+http://127.0.0.1:8781/results.html?q=Tee+Times%3F+A%26B · results
+- heading "Results" [e70]
+- StaticText "You searched: Tee Times? A&B" [e73]
+--- stderr
+
+== page-side key events (adv.html) during type + press Enter
+/adv.html keydown 'Shift' ShiftLeft kc= 16 loc= 0 sh= True meta= False tr= True el= q ts= 30515
+/adv.html keydown 'T' KeyT kc= 84 loc= 0 sh= True meta= False tr= True el= q ts= 30548
+/adv.html keypress 'T' KeyT kc= 84 loc= 0 sh= True meta= False tr= True el= q ts= 30548
+/adv.html keyup 'T' KeyT kc= 84 loc= 0 sh= True meta= False tr= True el= q ts= 30653
+/adv.html keyup 'Shift' ShiftLeft kc= 16 loc= 0 sh= False meta= False tr= True el= q ts= 30686
+/adv.html keydown 'e' KeyE kc= 69 loc= 0 sh= False meta= False tr= True el= q ts= 30809
+/adv.html keypress 'e' KeyE kc= 101 loc= 0 sh= False meta= False tr= True el= q ts= 30809
+/adv.html keyup 'e' KeyE kc= 69 loc= 0 sh= False meta= False tr= True el= q ts= 30862
+/adv.html keydown 'e' KeyE kc= 69 loc= 0 sh= False meta= False tr= True el= q ts= 31297
+/adv.html keypress 'e' KeyE kc= 101 loc= 0 sh= False meta= False tr= True el= q ts= 31297
+/adv.html keyup 'e' KeyE kc= 69 loc= 0 sh= False meta= False tr= True el= q ts= 31412
+/adv.html keydown ' ' Space kc= 32 loc= 0 sh= False meta= False tr= True el= q ts= 31551
+/adv.html keypress ' ' Space kc= 32 loc= 0 sh= False meta= False tr= True el= q ts= 31551
+/adv.html keyup ' ' Space kc= 32 loc= 0 sh= False meta= False tr= True el= q ts= 31620
+/adv.html keydown 'Shift' ShiftLeft kc= 16 loc= 0 sh= True meta= False tr= True el= q ts= 31772
+/adv.html keydown 'T' KeyT kc= 84 loc= 0 sh= True meta= False tr= True el= q ts= 31814
+/adv.html keypress 'T' KeyT kc= 84 loc= 0 sh= True meta= False tr= True el= q ts= 31814
+/adv.html keyup 'T' KeyT kc= 84 loc= 0 sh= True meta= False tr= True el= q ts= 31892
+/adv.html keyup 'Shift' ShiftLeft kc= 16 loc= 0 sh= False meta= False tr= True el= q ts= 31913
+/adv.html keydown 'i' KeyI kc= 73 loc= 0 sh= False meta= False tr= True el= q ts= 32016
+/adv.html keypress 'i' KeyI kc= 105 loc= 0 sh= False meta= False tr= True el= q ts= 32016
+/adv.html keyup 'i' KeyI kc= 73 loc= 0 sh= False meta= False tr= True el= q ts= 32105
+/adv.html keydown 'm' KeyM kc= 77 loc= 0 sh= False meta= False tr= True el= q ts= 32247
+/adv.html keypress 'm' KeyM kc= 109 loc= 0 sh= False meta= False tr= True el= q ts= 32247
+/adv.html keyup 'm' KeyM kc= 77 loc= 0 sh= False meta= False tr= True el= q ts= 32329
+/adv.html keydown 'e' KeyE kc= 69 loc= 0 sh= False meta= False tr= True el= q ts= 32440
+/adv.html keypress 'e' KeyE kc= 101 loc= 0 sh= False meta= False tr= True el= q ts= 32440
+/adv.html keyup 'e' KeyE kc= 69 loc= 0 sh= False meta= False tr= True el= q ts= 32524
+/adv.html keydown 's' KeyS kc= 83 loc= 0 sh= False meta= False tr= True el= q ts= 32717
+/adv.html keypress 's' KeyS kc= 115 loc= 0 sh= False meta= False tr= True el= q ts= 32717
+/adv.html keyup 's' KeyS kc= 83 loc= 0 sh= False meta= False tr= True el= q ts= 32790
+/adv.html keydown 'Shift' ShiftLeft kc= 16 loc= 0 sh= True meta= False tr= True el= q ts= 33002
+/adv.html keydown '?' Slash kc= 191 loc= 0 sh= True meta= False tr= True el= q ts= 33039
+/adv.html keypress '?' Slash kc= 63 loc= 0 sh= True meta= False tr= True el= q ts= 33039
+/adv.html keyup '?' Slash kc= 191 loc= 0 sh= True meta= False tr= True el= q ts= 33156
+/adv.html keyup 'Shift' ShiftLeft kc= 16 loc= 0 sh= False meta= False tr= True el= q ts= 33175
+/adv.html keydown ' ' Space kc= 32 loc= 0 sh= False meta= False tr= True el= q ts= 33330
+/adv.html keypress ' ' Space kc= 32 loc= 0 sh= False meta= False tr= True el= q ts= 33330
+/adv.html keyup ' ' Space kc= 32 loc= 0 sh= False meta= False tr= True el= q ts= 33412
+/adv.html keydown 'Shift' ShiftLeft kc= 16 loc= 0 sh= True meta= False tr= True el= q ts= 33540
+/adv.html keydown 'A' KeyA kc= 65 loc= 0 sh= True meta= False tr= True el= q ts= 33563
+/adv.html keypress 'A' KeyA kc= 65 loc= 0 sh= True meta= False tr= True el= q ts= 33563
+/adv.html keyup 'A' KeyA kc= 65 loc= 0 sh= True meta= False tr= True el= q ts= 33659
+/adv.html keyup 'Shift' ShiftLeft kc= 16 loc= 0 sh= False meta= False tr= True el= q ts= 33688
+/adv.html keydown 'Shift' ShiftLeft kc= 16 loc= 0 sh= True meta= False tr= True el= q ts= 33864
+/adv.html keydown '&' Digit7 kc= 55 loc= 0 sh= True meta= False tr= True el= q ts= 33902
+/adv.html keypress '&' Digit7 kc= 38 loc= 0 sh= True meta= False tr= True el= q ts= 33902
+/adv.html keyup '&' Digit7 kc= 55 loc= 0 sh= True meta= False tr= True el= q ts= 33997
+/adv.html keyup 'Shift' ShiftLeft kc= 16 loc= 0 sh= False meta= False tr= True el= q ts= 34035
+/adv.html keydown 'Shift' ShiftLeft kc= 16 loc= 0 sh= True meta= False tr= True el= q ts= 34177
+/adv.html keydown 'B' KeyB kc= 66 loc= 0 sh= True meta= False tr= True el= q ts= 34217
+/adv.html keypress 'B' KeyB kc= 66 loc= 0 sh= True meta= False tr= True el= q ts= 34217
+/adv.html keyup 'B' KeyB kc= 66 loc= 0 sh= True meta= False tr= True el= q ts= 34335
+/adv.html keyup 'Shift' ShiftLeft kc= 16 loc= 0 sh= False meta= False tr= True el= q ts= 34367
+/adv.html keydown 'Enter' Enter kc= 13 loc= 0 sh= False meta= False tr= True el= q ts= 34826
+/adv.html keypress 'Enter' Enter kc= 13 loc= 0 sh= False meta= False tr= True el= q ts= 34826
+/results.html?q=Tee+Times%3F+A%26B keyup 'Enter' Enter kc= 13 loc= 0 sh= False meta= False tr= True el= BODY ts= 51
+pages seen: ['/adv.html', '/results.html?q=Tee+Times%3F+A%26B']

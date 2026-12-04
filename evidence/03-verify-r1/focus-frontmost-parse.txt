@@ -1,0 +1,13 @@
+$ uv run python -c "from abx import chrome; print(repr(chrome.frontmost()))"
+None
+$ lsappinfo info -only bundleid <Finder ASN>
+[ NULL ]  ASN:0x0-0x47047: 
+    bundleID="com.apple.finder"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none 
+
+$ regex from chrome.py:15 applied to live Finder output and to recorded unlocked output (evidence/02-tests-r1/probe-validate.txt:2-6)
+finder-live -> None
+ghostty-recorded-unlocked -> None
+[exit 0]

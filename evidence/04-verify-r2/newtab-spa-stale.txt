@@ -1,0 +1,193 @@
+### Book noopener
+$ ABX_AGENT=r abx open http://127.0.0.1:8781/noopener.html
+[exit 0] [1.29s] [t0=1796358265.339403]
+--- stdout
+ok
+url=http://127.0.0.1:8781/noopener.html title=noopener
+--- stderr
+
+$ ABX_AGENT=r abx snapshot
+[exit 0] [0.1s] [t0=1796358266.655552]
+--- stdout
+ok
+http://127.0.0.1:8781/noopener.html · noopener
+- heading "Noopener" [e3]
+- link "Book noopener" [e6] -> http://localhost:8781/spa.html
+- link "Book noreferrer" [e9] -> http://localhost:8781/spa.html
+--- stderr
+
+$ ABX_AGENT=r abx click e6
+[exit 0] [3.53s] [t0=1796358266.785703]
+--- stdout
+ok
+new tab: http://localhost:8781/spa.html
+url=http://localhost:8781/spa.html title=Booking SPA
+--- stderr
+
+### Book noreferrer
+$ ABX_AGENT=r abx open http://127.0.0.1:8781/noopener.html
+[exit 0] [1.14s] [t0=1796358270.341717]
+--- stdout
+ok
+url=http://127.0.0.1:8781/noopener.html title=noopener
+--- stderr
+
+$ ABX_AGENT=r abx snapshot
+[exit 0] [0.1s] [t0=1796358271.5094981]
+--- stdout
+ok
+http://127.0.0.1:8781/noopener.html · noopener
+- heading "Noopener" [e2]
+- link "Book noopener" [e5] -> http://localhost:8781/spa.html
+- link "Book noreferrer" [e8] -> http://localhost:8781/spa.html
+--- stderr
+
+$ ABX_AGENT=r abx click e8
+[exit 0] [3.1s] [t0=1796358271.64161]
+--- stdout
+ok
+new tab: http://localhost:8781/spa.html
+url=http://localhost:8781/spa.html title=Booking SPA
+--- stderr
+
+### SPA flow from adv (plain target=_blank), stale ref, date pick
+$ ABX_AGENT=r abx open http://127.0.0.1:8781/adv.html
+[exit 0] [1.14s] [t0=1796358274.768888]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=r abx snapshot
+[exit 0] [0.1s] [t0=1796358275.93842]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e6]
+- button "Delayed nav" [e9]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e11]
+- link "Delayed link" [e13] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e15]
+- textbox "Search box" [e2]
+- button "Search" [e17]
+- link "Open booking SPA" [e20] -> http://localhost:8781/spa.html
+- button "Rerender list" [e23]
+- button "Slot A" [e27]
+- button "Slot B" [e30]
+- StaticText "Date" [e33]
+- spinbutton "Month Month" [e62]
+- StaticText "/" [e35]
+- spinbutton "Day Day" [e64]
+- StaticText "/" [e37]
+- spinbutton "Year Year" [e66]
+- button "Show date picker Show date picker" [e53]
+- button "t" [e41]
+- button "Open window later" [e46]
+- StaticText "(window.open after 2.5 s)" [e48]
+- button "Big button" [e50]
+--- stderr
+
+$ ABX_AGENT=r abx click e23
+[exit 0] [2.28s] [t0=1796358276.079944]
+--- stdout
+ok
+url=http://127.0.0.1:8781/adv.html title=adv
+--- stderr
+
+$ ABX_AGENT=r abx click e27
+[exit 1] [0.25s] [t0=1796358278.3890939]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home5/runs/2026-12-03/202438-click.png
+--- stderr
+
+$ ABX_AGENT=r abx snapshot
+[exit 0] [0.1s] [t0=1796358278.66511]
+--- stdout
+ok
+http://127.0.0.1:8781/adv.html · adv
+- heading "Adversarial page" [e6]
+- button "Delayed nav" [e9]
+- StaticText "(navigates to adv2 after 1 s via JS)" [e11]
+- link "Delayed link" [e13] -> http://127.0.0.1:8781/adv2.html?via=link
+- StaticText "(preventDefault, then location after 1.5 s)" [e15]
+- textbox "Search box" [e2]
+- button "Search" [e17]
+- link "Open booking SPA" [e20] -> http://localhost:8781/spa.html
+- button "Rerender list" [e23]
+- button "Slot A" [e70]
+- button "Slot B" [e74]
+- StaticText "Date" [e33]
+- spinbutton "Month Month" [e62]
+- StaticText "/" [e35]
+- spinbutton "Day Day" [e64]
+- StaticText "/" [e37]
+- spinbutton "Year Year" [e66]
+- button "Show date picker Show date picker" [e53]
+- button "t" [e41]
+- button "Open window later" [e46]
+- StaticText "(window.open after 2.5 s)" [e48]
+- button "Big button" [e50]
+- StaticText "rerendered" [e76]
+--- stderr
+
+$ ABX_AGENT=r abx click e20
+[exit 0] [3.12s] [t0=1796358278.797966]
+--- stdout
+ok
+new tab: http://localhost:8781/spa.html
+url=http://localhost:8781/spa.html title=Booking SPA
+--- stderr
+
+$ ABX_AGENT=r abx click e50
+[exit 1] [0.13s] [t0=1796358281.949596]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify/home5/runs/2026-12-03/202442-click.png
+--- stderr
+
+$ ABX_AGENT=r abx wait --text Pick\ a\ date
+[exit 0] [0.1s] [t0=1796358282.111773]
+--- stdout
+ok
+url=http://localhost:8781/spa.html title=Booking SPA
+--- stderr
+
+$ ABX_AGENT=r abx snapshot
+[exit 0] [0.1s] [t0=1796358282.235886]
+--- stdout
+ok
+http://localhost:8781/spa.html · Booking SPA
+- heading "Pick a date" [e8]
+- button "Dec 3" [e10]
+- button "Dec 4" [e12]
+- button "Dec 5" [e14]
+- button "Dec 6" [e16]
+--- stderr
+
+$ ABX_AGENT=r abx click e12
+[exit 0] [2.63s] [t0=1796358282.365729]
+--- stdout
+ok
+url=http://localhost:8781/spa.html?date=Dec%204 title=Booking SPA
+--- stderr
+
+$ ABX_AGENT=r abx wait --text Tee\ times\ for
+[exit 0] [0.1s] [t0=1796358285.022583]
+--- stdout
+ok
+url=http://localhost:8781/spa.html?date=Dec%204 title=Booking SPA
+--- stderr
+
+$ ABX_AGENT=r abx text
+[exit 0] [0.1s] [t0=1796358285.1502469]
+--- stdout
+ok
+Pick a date
+Dec 3 Dec 4 Dec 5 Dec 6
+Tee times for Dec 4
+7:00 AM $45
+7:10 AM $45
+8:20 AM $52
+--- stderr
+
