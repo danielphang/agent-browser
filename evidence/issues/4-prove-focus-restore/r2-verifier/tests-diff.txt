@@ -1,0 +1,15 @@
+$ git diff --name-only b5ded93 HEAD -- abx/tests stealth-check/t_abx.py
+abx/tests/test_focus.py
+
+$ git diff --stat b5ded93 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_focus.py | 53 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 53 insertions(+)
+
+$ git diff b5ded93 HEAD -- abx/tests | grep "^-[^-]" (removed lines)
+removed-lines-grep-exit=1
+
+$ git diff --stat b5ded93 HEAD -- abx/abx
+ abx/abx/cli.py | 3 +++
+ 1 file changed, 3 insertions(+)
+$ git diff b5ded93 HEAD -- abx/abx | grep -E "send\(\"[A-Z]" (new CDP methods)
+new-cdp-grep-exit=1
