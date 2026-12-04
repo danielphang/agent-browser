@@ -1,0 +1,6 @@
+$ cd abx && uv run python ../evidence/issues/12-pacing-window-caps/r3-review/probe_r3.py
+1. 429 hold + user caps set; next-now = 123.2
+2. before('example.com') -> ValueError: <tmp>/pacing.json is not valid JSON (Illegal trailing comma before end of object: line 1 column 102 (char 101)); fix or delete it
+2. before('other-site.org') -> ValueError: <tmp>/pacing.json is not valid JSON (Illegal trailing comma before end of object: line 1 column 102 (char 101)); fix or delete it
+3. after deleting as told: before('example.com') waited 0 s (hold was ~120 s; caps gone)
+exit 0

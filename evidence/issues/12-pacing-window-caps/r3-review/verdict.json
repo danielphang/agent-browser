@@ -1,0 +1,32 @@
+{
+  "stage": "issue-12-review",
+  "round": 3,
+  "role": "code-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 12", "git diff origin/main...HEAD (PR #57, head fb5de27)",
+    "abx/abx/pace.py", "abx/abx/cli.py (Run.__init__, Run.main, act, check_status, log_row)", "abx/tests/test_pace.py", "abx/tests/CONTRACT.md",
+    "stealth-check/t_abx.py (check_caps)", "skills/browser/SKILL.md", "README.md", "DESIGN-abx.md", "TELLS.md", "DECISIONS.md",
+    "r1-review/verdict.json", "r2-review/verdict.json", "rf2-verifier/verdict.json", "rf2-verifier/probe_rf2v.txt",
+    "r1-coder/integration-actions-caps.jsonl.txt", "r1-coder/integration-flaky-20s-window.txt", "r1-verifier/integration.txt"],
+  "checks": [
+    {"name": "unit suite at fb5de27: 189 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no CDP method string added in the abx/abx diff", "result": "pass", "evidence": "no-new-cdp.txt"},
+    {"name": "evidence proves the change: actions.jsonl rows cap1/cap2 cap null, cap3 waited_s 16.364 cap '2/30s'; verifier integration lines 37-38 PASS (stderr 'paced: waiting 24.2s (cap 2 per 30s on ::1)', server sees /cap3 30.02 s after /cap1); the only integration FAILs are the 3 focus checks marked NOT EXERCISED (screen locked)", "result": "pass", "evidence": "../r1-verifier/integration.txt"},
+    {"name": "R2-1 closed: a typo'd pacing.json raises and is kept (file untouched, nothing slept)", "result": "pass", "evidence": "../rf2-verifier/probe_rf2v.txt"},
+    {"name": "probe: agent-facing message for a typo'd pacing.json, and the effect of following it", "result": "pass", "evidence": "probe_r3.txt"},
+    {"name": "integration re-run by reviewer", "result": "not-exercised", "evidence": "only lane A runs integration; no browser-behaviour change since the r1-verifier run (fix waves: SKILL.md text and the invalid-JSON branch of Pacer._state)"}
+  ],
+  "findings": [
+    {"id": "R3-1", "severity": "should-fix", "lens": "docs/correctness", "location": "abx/abx/pace.py:59; skills/browser/SKILL.md:203-205; abx/tests/CONTRACT.md:30-33",
+     "claim": "The R2-1 fix changed behaviour: with a typo in pacing.json every paced act on every site now fails with 'error: ValueError: ~/.abx/pacing.json is not valid JSON (...); fix or delete it' (cli.py:110 passes it straight to the agent). The reader of that line is the agent, and SKILL.md says nothing about this error (its only pacing.json text says 'don't raise them yourself'). The message's easy path, 'delete it', erases the user's caps and any 429/503 hold, so the next act on a held site goes at once: the early retry D12 and R2-1 guard against, now prompted by abx itself. CONTRACT.md (the interface spec) also does not state the new invalid-file behaviour that test_invalid_state_file_raises_and_is_kept asserts.",
+     "evidence": "probe_r3.txt: '2. before(\\'other-site.org\\') -> ValueError: <tmp>/pacing.json is not valid JSON (...); fix or delete it' and '3. after deleting as told: before(\\'example.com\\') waited 0 s (hold was ~120 s; caps gone)'; docs-grep.txt shows no SKILL.md/CONTRACT.md text for the error",
+     "reproduced": true,
+     "fix": "Text only: message -> '... is not valid JSON (...); ask the user to fix it (deleting it drops 429 holds and caps)'; one SKILL.md sentence: an 'error: ... pacing.json is not valid JSON' means stop and tell the user, don't edit or delete the file; one CONTRACT.md clause on Pacer (non-empty invalid file -> ValueError, file left unchanged; empty file = fresh state). Update the test's match string accordingly."},
+    {"id": "R3-2", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py:160-163 (act finally -> Pacer.after)",
+     "claim": "Same root as R2-2 and RF2V-1: after() runs in act()'s finally and can raise on bad config (bad landed-domain caps, broken file on a pace-skipped domain); when fn() itself raised, that ValueError replaces the act's real error (e.g. 'no previous page in this tab'), and when fn() succeeded the act is reported failed. Only with a broken config; errs toward waiting.",
+     "evidence": "../r2-review/probe_r2.txt section 2; ../rf2-verifier/probe_rf2v.txt section 5",
+     "reproduced": false,
+     "fix": "Optional, one change covers R2-2/RF2V-1/R3-2: validate the state and the whole caps table in before() even for skipped domains, so after() cannot fail on config."}
+  ],
+  "summary": "Round 3 review of PR #57 at fb5de27. The cap logic is correct (single pass sound: the count of recorded slots newer than slot-w only falls as slot rises, later reservations included), defaults in code with '*'/domain/null overrides, a cap hit waits, is announced before the sleep and logged ('cap' in actions.jsonl); unit 189 green; integration evidence shows the 2/30s cap wait and the server-side 30 s spacing; no new CDP method; README/SKILL/DESIGN/TELLS/DECISIONS/CONTRACT updated; R1 and R2-1 are closed. One should-fix: the R2-1 fix's error tells the agent to 'fix or delete' pacing.json and SKILL.md gives no guidance, while deleting it drops 429 holds and caps (reproduced: next act waited 0 s); text-only fix. One nit consolidating R2-2/RF2V-1 (after() can fail on config after the act)."
+}
