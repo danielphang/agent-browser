@@ -81,4 +81,4 @@ Each entry: decision · why · evidence. Newest last.
 - `skills/browser/SKILL.md` "Recurring checks": jitter start by minutes, ≥ 15–30 min per site, back off when nothing
   changes, pause overnight unless asked, stop when the goal is met. README's example drops the fixed `/loop 30m`.
 - abx does not (yet) warn or refuse when a domain's runs look periodic: it would need cross-run per-domain history and
-  thresholds (warn vs refuse) — a separate design decision, proposed as its own issue.
+  thresholds (warn vs refuse) — a separate design decision, filed as #28.
