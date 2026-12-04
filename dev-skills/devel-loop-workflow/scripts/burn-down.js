@@ -168,8 +168,17 @@ Rebase onto origin/main first. Add failing tests for every row of the negative-c
     return { n, kind: item.kind, ...(gk || { outcome: 'unknown' }), verify: v?.gate, review: rv?.gate }
   }
 
+  if (item.kind === 'verify') {
+    // Code exists on the branch (an earlier loop's coder finished) but no verifier/reviewer ran: skip the coder.
+    where = `Worktree ${WT}/issue-${n}, branch ${item.branch}, PR ${item.pr} (coded in an earlier loop, never verified; rebase onto origin/main before testing). ${item.hint || ''}`
+    const { v, rv, capped } = await verifyReview(ctx, n, lane, phaseName, where, 1, 3, newIssues)
+    const gk = await agent(gatekeeperPrompt(ctx, n, where, v, rv, newIssues, capped), { label: `#${n} gatekeeper`, phase: phaseName, schema: GK_SCHEMA })
+    log(`#${n}: ${gk?.outcome} PR ${item.pr}`)
+    return { n, kind: item.kind, ...(gk || { outcome: 'unknown' }), pr_url: gk?.pr_url || `https://github.com/danielphang/agent-browser/pull/${item.pr}`, verify: v?.gate, review: rv?.gate }
+  }
+
   if (item.kind === 'carry') {
-    where = `Worktree ${WT}/issue-${n}, branch ${item.branch}, PR ${item.pr} (from loop 1).`
+    where = `Worktree ${WT}/issue-${n}, branch ${item.branch}, PR ${item.pr} (from an earlier loop).`
     const c = await agent(`${ctx}
 
 ROLE: coder (fresh), carry-over issue #${n}. ${where}
@@ -249,7 +258,7 @@ ${AUTH}
 2. File these unfiled issues after dedup (\`gh issue list --state all --limit 200\`), standalone gh calls: ${JSON.stringify(unfiled)}
 3. If this list is non-empty, file ONE needs-user issue "Run t_abx.py unlocked on main <sha>" naming main's SHA and each PR merged without exercised focus checks, marking those that touch launch/focus code: ${JSON.stringify(noFocus)}
 4. Append a "Burn-down loop ${LOOP}" section to ${REPO}/evidence/INDEX.md (one row per issue: issue, PR, outcome, the gatekeeper's spot-check in a few words, next) from these results, plus a "Refused commands" block if any: ${JSON.stringify(all.map(x => ({ n: x.n, kind: x.kind, outcome: x.outcome, pr: x.pr_url || x.pr, spot: (x.spot_check || '').slice(0, 200), reason: (x.reason || '').slice(0, 300) })))} Refused: ${JSON.stringify(refused)}
-   Commit it on a branch \`ledger/loop2\`, push, open a PR, and merge it (squash), all standalone gh calls.
+   Commit it on a branch \`ledger/loop${LOOP}\`, push, open a PR, and merge it (squash), all standalone gh calls.
 Return a short summary: unit count on main, issues filed (URLs), the ledger PR URL, anything refused.`,
   { label: 'wrap-up', phase: 'Wrap-up' })
 
