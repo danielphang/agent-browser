@@ -1,0 +1,14 @@
+$ cd abx && uv run python ../evidence/issues/12-pacing-window-caps/rf2-verifier/probe_rf2v.py
+paced: waiting 136.7s
+1. 429 hold set: wait=136.7s next-now=136.7s caps={'*': {'1m': 5}} backoff={'example.com': 1}
+2. before: raised ValueError: <tmp>/pacing.json is not valid JSON (Illegal trailing comma before end of object: line 1 column 24 (char 23)); fix or delete it
+2. after: raised ValueError: <tmp>/pacing.json is not valid JSON (Illegal trailing comma before end of object: line 1 column 24 (char 23)); fix or delete it
+2. response: raised ValueError: <tmp>/pacing.json is not valid JSON (Illegal trailing comma before end of object: line 1 column 24 (char 23)); fix or delete it
+2. challenge: raised ValueError: <tmp>/pacing.json is not valid JSON (Illegal trailing comma before end of object: line 1 column 24 (char 23)); fix or delete it
+2. file byte-identical after all calls: True; slept=[]
+3. after fixing typo, before() waited 136.7s (hold preserved: True)
+4. empty file: before() -> 0, file now valid JSON: True
+5. ABX_PACE=0 before() -> 0 (no state read)
+5. ABX_PACE=0 after(): raised ValueError (act already ran) ; file unchanged: True
+6. '[]': raised AttributeError: 'list' object has no attribute 'setdefault'; file unchanged: True
+exit 0
