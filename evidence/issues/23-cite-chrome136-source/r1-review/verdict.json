@@ -1,0 +1,47 @@
+{
+  "stage": "issue-23-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 23",
+    "gh pr view 30 / gh pr diff 30",
+    "DECISIONS.md", "README.md", "TESTS.md",
+    "evidence/issues/23-cite-chrome136-source/INTENT.md",
+    "evidence/issues/23-cite-chrome136-source/r1-coder/*",
+    "evidence/issues/23-cite-chrome136-source/r1-verifier/*"
+  ],
+  "checks": [
+    {"name": "issue ask met: DECISIONS.md:9 and README.md:97 link https://developer.chrome.com/blog/remote-debugging-port (TESTS.md:43 too); '[UNTESTED, per Chrome announcement]' replaced by the existing [SOURCE: ...] tag convention", "result": "pass", "evidence": "pr-diff.txt"},
+    {"name": "[SOURCE: ...] is an established DECISIONS.md tag (lines 22, 35, 61), so no new convention introduced", "result": "pass", "evidence": "doc-lines.txt"},
+    {"name": "docs-only scope: no code, test, allowlist or CDP change; nothing to record in TELLS.md/DECISIONS.md as a stealth decision; SKILL.md unaffected (behaviour unchanged)", "result": "pass", "evidence": "scope.txt"},
+    {"name": "unit suite re-run by reviewer: 109 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "coder/verifier raw evidence opened: binary string 'DevTools remote debugging requires a non-default data directory. Specify this using --user-data-dir.' present in installed Chrome 158 framework (both runs agree)", "result": "pass", "evidence": "../r1-verifier/chrome-binary-string.txt"},
+    {"name": "cited URL resolves to Chrome's 'Changes to remote debugging switches to improve security' post", "result": "not-exercised", "evidence": "No real websites in this loop (brief). Reviewer's prior knowledge matches the URL/title (Chrome for Developers, March 2025, Chrome 136) but was not fetched; the user should open it once."}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "DECISIONS.md:11",
+      "claim": "The evidence pointer for the binary-string claim is the issue's evidence directory, which holds coder, verifier and review subfolders; a cold reader has to hunt for the file that proves it.",
+      "evidence": "doc-lines.txt",
+      "reproduced": true,
+      "fix": "Point at evidence/issues/23-cite-chrome136-source/r1-verifier/chrome-binary-string.txt (verifier's file matches the shipped text; coder's grep evidence is stale per V1)."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "TESTS.md:43",
+      "claim": "The item stays under 'Not yet tested (open)' while the new text says it is never to be tested by design; it is no longer an open test item, so the heading misdescribes it.",
+      "evidence": "doc-lines.txt",
+      "reproduced": true,
+      "fix": "Optional: delete the bullet (the claim and its source live in DECISIONS.md:8-11 and README.md:97), which is also a deletion over an addition."
+    }
+  ],
+  "summary": "Docs-only PR satisfies #23: DECISIONS.md, README.md and TESTS.md cite Chrome's remote-debugging announcement using the existing [SOURCE] tag convention, no code/tests/CDP touched, 109 unit tests pass on reviewer re-run, and the binary-string grounding in the raw evidence is consistent across coder and verifier. Two nits only (evidence pointer granularity, a TESTS.md bullet that is no longer 'open'). Link reachability not-exercised by rule."
+}
