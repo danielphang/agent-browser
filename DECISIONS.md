@@ -1049,3 +1049,14 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   unexercised focus checks (screen locked; diff touches no launch/focus code) go to #154 rather than another fix
   round. Test changes after tests commit b02fb1f (e457b0b, bcf42dd) are both ruled above. Evidence:
   `evidence/issues/73-screenshot-css-px/gates.txt`, `REPORT.md`. Undo: reopen #73 and work #154 as findings.
+
+## outer size 0 on hidden pages (2026-12-04, #62)
+- New tell A12 in `TELLS.md`: a document created while its page is hidden reports `outerWidth/outerHeight = 0`
+  (inner size correct), which reads as headless. Seen only with the screen locked so far
+  (`evidence/issues/62-outer-zero-hidden/r1-coder/research.txt`).
+- No abx change: abx neither reads nor sets window size, and patching `outerWidth` in the page or sending
+  `Emulation.*`/`Browser.setWindowBounds` would be a worse tell (B4/B7) and a new CDP method. Mitigation is operational:
+  keep the agent window visible while pages load.
+- Open question (occluded but unminimised window, unlocked screen) needs one run of
+  `evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py` on an unlocked screen; proposed as a `needs-user`
+  follow-up. Undo: delete the A12 row.
