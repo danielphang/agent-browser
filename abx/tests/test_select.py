@@ -1,0 +1,224 @@
+"""`abx select <ref> "<option>"` (#6): pick an option of a native <select> the way a keyboard user does.
+
+Spike (screen locked, Chrome on macOS, evidence/issues/6-native-select/r1-coder/spike.txt): a click on the select
+focuses it and opens its menu (AX `expanded: true`); CDP Escape/Enter/ArrowDown do not close or move it, but typed
+letters do select by type-ahead, firing trusted `input` + `change`; a second click on the select closes the menu.
+So: click, type the option's label until it is selected, click again if the menu is open. Never set the value from
+script (a `change` with no key behind it is a tell)."""
+import asyncio
+import random
+import re
+from pathlib import Path
+
+import pytest
+
+from abx import cli, page
+
+URL = "http://127.0.0.1:8771/select.html"
+COUNTRIES = ["Choose…", "Canada", "France", "United Kingdom", "United States", "Uruguay"]
+
+
+# ---- option matching (pure) ----------------------------------------------------------------------------------------
+def opts(*labels, disabled=()):
+    return [[label, label in disabled] for label in labels]
+
+
+def test_pick_option_exact_then_case_and_whitespace_insensitive():
+    o = opts(*COUNTRIES)
+    assert page.pick_option(o, "France") == 2
+    assert page.pick_option(o, "united  states ") == 4
+    assert page.pick_option(opts("a", "A"), "A") == 1, "an exact match wins over a case-insensitive one"
+
+
+def test_pick_option_unknown_lists_the_options():
+    with pytest.raises(ValueError) as e:
+        page.pick_option(opts(*COUNTRIES), "Germany")
+    assert "Germany" in str(e.value) and "Canada" in str(e.value) and "Uruguay" in str(e.value)
+
+
+def test_pick_option_disabled_refused():
+    with pytest.raises(ValueError, match="disabled"):
+        page.pick_option(opts("Small", "Medium", disabled=("Medium",)), "Medium")
+
+
+# ---- CLI parsing ---------------------------------------------------------------------------------------------------
+def test_parser_select():
+    a = cli.parser().parse_args(["select", "e4", "United States"])
+    assert (a.command, a.ref, a.option) == ("select", 4, "United States")
+
+
+@pytest.mark.parametrize("argv", [["select", "300,200", "France"], ["select", "e4"]])
+def test_parser_select_usage_errors(argv):
+    with pytest.raises(SystemExit) as e:
+        cli.parser().parse_args(argv)
+    assert e.value.code == 2
+
+
+# ---- the select flow against a fake tab ------------------------------------------------------------------------------
+class FakeTab(page.Tab):
+    """A <select> whose type-ahead picks the first option whose label starts with what was typed (case-insensitive).
+    Records every CDP call and click; a click toggles the menu when `opens` (macOS)."""
+
+    def __init__(self, labels, selected=0, opens=True, disabled=()):
+        super().__init__(None, "T", "S")
+        self.labels, self.sel, self.opens, self.disabled = labels, selected, opens, disabled
+        self.open, self.typed, self.log = False, "", []
+
+    async def send(self, method, params=None, **kw):
+        self.log.append((method, params))
+        assert method == "Input.dispatchKeyEvent", method
+        if params.get("text"):
+            self.typed += params["text"]
+            hit = next((i for i, l in enumerate(self.labels) if l.lower().startswith(self.typed.lower())), None)
+            if hit is not None:
+                self.sel = hit
+
+    async def call(self, backend_id, fn, *args):
+        self.log.append(("call", fn))
+        if fn == page.SELECT_JS:
+            return {"options": opts(*self.labels, disabled=self.disabled), "selected": self.sel}
+        assert fn == page.SELECTED_JS, fn
+        return self.sel
+
+    async def click_node(self, backend_id):
+        self.log.append(("click", backend_id))
+        self.open = self.opens and not self.open
+
+    async def expanded(self, backend_id):
+        return self.open
+
+    async def location(self):
+        return URL, "Select page"
+
+
+def run_select(monkeypatch, tab, option):
+    async def act(self, kind, fn, domain=None):
+        await fn()
+
+    async def settle(self, *a, **k):
+        pass
+
+    async def no_sleep(s):
+        pass
+
+    monkeypatch.setattr(cli.Run, "act", act)
+    monkeypatch.setattr(cli.Run, "settle", settle)
+    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+    run = cli.Run(cli.parser().parse_args(["select", "e4", option]), {"ABX_HOME": "/nonexistent"})
+    run.tab, run.state = tab, {"snapshot": {"targetId": "T", "url": URL}}
+    try:
+        asyncio.run(run.cmd_select())
+        return run.lines, None
+    except cli.Fail as e:
+        return run.lines, e
+
+
+def clicks(tab):
+    return [e for e in tab.log if e[0] == "click"]
+
+
+def key_downs(tab):
+    return [p for m, p in tab.log if m == "Input.dispatchKeyEvent" and p.get("text")]
+
+
+def test_select_types_only_until_selected_then_closes_menu(monkeypatch):
+    tab = FakeTab(COUNTRIES)
+    lines, err = run_select(monkeypatch, tab, "France")
+    assert err is None and 'selected: "France"' in lines
+    assert tab.sel == 2 and tab.typed == "F", "type-ahead: stop as soon as the option is selected"
+    assert len(clicks(tab)) == 2 and not tab.open, "click to focus (opens the macOS menu), click again to close it"
+    assert tab.log.index(clicks(tab)[0]) < tab.log.index(next(e for e in tab.log if e[0] == "Input.dispatchKeyEvent"))
+
+
+def test_select_multi_char_type_ahead(monkeypatch):
+    tab = FakeTab(COUNTRIES)
+    lines, err = run_select(monkeypatch, tab, "United States")
+    assert err is None and tab.sel == 4 and tab.typed == "United S"
+    assert [k["key"] for k in key_downs(tab)] == list("United S")
+    assert not tab.open
+
+
+def test_select_no_second_click_when_menu_did_not_open(monkeypatch):
+    tab = FakeTab(COUNTRIES, opens=False)
+    lines, err = run_select(monkeypatch, tab, "Canada")
+    assert err is None and tab.sel == 1 and len(clicks(tab)) == 1
+
+
+def test_select_already_selected_touches_nothing(monkeypatch):
+    tab = FakeTab(COUNTRIES, selected=2)
+    lines, err = run_select(monkeypatch, tab, "france")
+    assert err is None and 'selected: "France"' in lines
+    assert clicks(tab) == [] and key_downs(tab) == []
+
+
+def test_select_unknown_option_fails_before_any_input(monkeypatch):
+    tab = FakeTab(COUNTRIES)
+    lines, err = run_select(monkeypatch, tab, "Germany")
+    assert err is not None and err.code == 1 and "Germany" in str(err) and "Canada" in str(err)
+    assert clicks(tab) == [] and key_downs(tab) == []
+
+
+def test_select_unreachable_by_typing_fails_and_closes_menu(monkeypatch):
+    tab = FakeTab(["Zug", "Zürich"])  # only "Z" is typeable on a US keyboard, and it selects Zug
+    lines, err = run_select(monkeypatch, tab, "Zürich")
+    assert err is not None and err.code == 1 and "Zürich" in str(err)
+    assert tab.typed == "Z" and not tab.open and len(clicks(tab)) == 2
+
+
+def test_select_refuses_non_select(monkeypatch):
+    tab = FakeTab(COUNTRIES)
+
+    async def call(backend_id, fn, *args):
+        return "not a <select>"
+    tab.call = call
+    lines, err = run_select(monkeypatch, tab, "France")
+    assert err is not None and err.code == 1 and "not a <select>" in str(err) and clicks(tab) == []
+
+
+# ---- type-ahead timing ------------------------------------------------------------------------------------------------
+def test_type_until_keeps_keydown_gaps_under_type_ahead_reset(monkeypatch):
+    """Chrome forgets the type-ahead prefix 1 s after the last key: with `until`, no keyDown-to-keyDown gap may reach
+    it (plain typing keeps its occasional 300-900 ms pauses)."""
+    clock = [0.0]
+
+    async def fake_sleep(s):
+        clock[0] += s
+    monkeypatch.setattr(page.asyncio, "sleep", fake_sleep)
+    gaps = []
+    for seed in range(20):
+        tab = FakeTab(["x" * 60])
+        tab.rng = random.Random(seed)
+        downs = []
+        orig = tab.send
+
+        async def send(method, params=None, **kw):
+            if params.get("text"):
+                downs.append(clock[0])
+            return await orig(method, params, **kw)
+        tab.send = send
+
+        async def never():
+            return False
+        reached = asyncio.run(tab.type_text("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz", until=never))
+        assert reached is False
+        gaps += [b - a for a, b in zip(downs, downs[1:])]
+    assert len(gaps) > 900 and max(gaps) < 0.95, max(gaps)
+
+
+def test_type_until_stops_when_true(monkeypatch):
+    async def no_sleep(s):
+        pass
+    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+    tab = FakeTab(COUNTRIES)
+
+    async def until():
+        return tab.sel == 3
+    assert asyncio.run(tab.type_text("United Kingdom", until=until)) is True
+    assert tab.typed == "U"
+
+
+# ---- never set the value from script -----------------------------------------------------------------------------------
+def test_no_script_value_setting():
+    src = "\n".join(p.read_text() for p in (Path(page.__file__).parent).glob("*.py"))
+    assert not re.search(r"\.(value|selectedIndex|selected)\s*=(?!=)", src), "select must go through keys, not script"
+    assert not re.search(r"dispatchEvent|new\s+Event\(", src), "no synthetic (untrusted) events"
