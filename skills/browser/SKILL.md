@@ -193,6 +193,8 @@ a prompt returns nothing; a "Leave site?" keeps you on the page, so `open`/`back
 To answer **OK** instead, repeat the same act with `--dialog accept` (any act command takes it; a prompt gets its
 pre-filled text). Read the dialog text first: OK on "Delete …?", "Confirm purchase?" and the like is a commit —
 ask the user (Rules, Autonomy).
+A dialog that a page in a **new tab** shows while it loads (e.g. a link that opens a tab which alerts at once) is not
+closed: you get `page not responding` (exit 3) — hand off as below.
 
 Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
 `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
@@ -217,7 +219,8 @@ these), `error: navigation failed: net::ERR_…`.
   exactly what the output says — e.g. `Please solve the check in the "main" Chrome window, then tell me to
   continue.` Wait for their reply, then `abx snapshot` and carry on. Never try to solve or bypass it yourself.
   Same for `page not responding (JS dialog open, or page hung)`: usually the page showed an alert/confirm box on its
-  own, between commands — abx closes only dialogs its own act opened (every command times out until it is closed).
+  own, between commands, or a new tab showed one while loading — abx closes only dialogs its own act opened in the
+  current tab (every command times out until it is closed).
   Ask the user to close it in the agent window, then `abx snapshot` — the click before it did happen; don't repeat it.
 - **When stuck:** retry the same step once (after a fresh `snapshot`). Then try at most 3 *different* strategies
   (e.g. a different element, `wait --text` then snapshot, `text` or `screenshot` to understand the page, keyboard:

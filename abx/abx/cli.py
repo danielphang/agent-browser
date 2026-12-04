@@ -289,8 +289,8 @@ class Run:
                                        else {})}
         await self.cdp.post("Page.handleJavaScriptDialog", params, session_id=session_id)
         hint = "" if accept or d["type"] == "alert" else " (to answer OK instead, rerun with --dialog accept)"
-        self.lines.insert(0, f"dialog: {d['type']} {json.dumps(d['message'], ensure_ascii=False)} -> "
-                             f"{'accepted' if accept else 'dismissed'}{hint}")
+        self.lines.append(f"dialog: {d['type']} {json.dumps(d['message'], ensure_ascii=False)} -> "
+                          f"{'accepted' if accept else 'dismissed'}{hint}")
 
     async def adopt_new_tab(self, before):
         for _ in range(10):  # a new tab may sit at about:blank briefly before its first navigation/redirect
