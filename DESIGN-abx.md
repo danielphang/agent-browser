@@ -90,9 +90,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - Refs `eN` are refused with `error: stale ref, run snapshot` if the current target or its main-frame URL differs from the
   last snapshot's (agent state stores `snapshot: {targetId, url}`).
 - **Settle** (after open/click/press/back): poll every 300 ms, done when `readyState=="complete"` and either
-  `location.href` + `body.innerText.length` are unchanged for 2 consecutive polls, or `location.href` + element count
-  (`getElementsByTagName('*').length`) are unchanged for 4 (≈1.2 s; a carousel/ticker swapping text in place never
-  holds text length still — #1), max 10 s (then report `settle: timeout`). During
+  `location.href` + `body.innerText.length` are unchanged for 2 consecutive polls, or for 4 polls (≈1.2 s) on the same
+  `location.href` neither text length nor element count (`getElementsByTagName('*').length`) rises above its highest
+  value so far (a carousel swaps text/markup in place forever; a loading or streaming page keeps growing — #1),
+  max 10 s (then report `settle: timeout`). During
   navigation, `createIsolatedWorld`/`resolveNode`/`callFunctionOn` fail (context destroyed / no frame): recreate the
   `abx` world and count that poll as "not settled" — never exit 1 for it.
 - `abx open <url>` → `Page.navigate {url, transitionType:"typed"}`, settle (max 20 s; every other settle max 10 s).

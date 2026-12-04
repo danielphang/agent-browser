@@ -215,19 +215,26 @@ class Tab:
 
     async def settle(self, max_s=10.0, nav_s=0.0):
         """True once the document is complete and either href + innerText length are unchanged for 2 polls, or
-        href + element count are unchanged for 4 polls (text rotating in place, e.g. a carousel, never holds still).
+        neither text length nor element count has risen above its high on this href for 4 polls (a carousel swaps
+        text and markup in place forever; a page still loading or streaming keeps growing).
         With nav_s, not before nav_s seconds unless the URL has changed (catches JS-delayed navigations)."""
-        prev, same, calm, first, start = None, 0, 0, None, time.monotonic()
+        prev, same, high, calm, first, start = None, 0, None, 0, None, time.monotonic()
         while time.monotonic() < start + max_s:
             await asyncio.sleep(0.3)
             cur = await self.read("[location.href, document.body ? document.body.innerText.length : -1,"
                                   " document.readyState, document.getElementsByTagName('*').length]", None, 0)
             if cur is None:  # mid-navigation
-                prev, same, calm = None, 0, 0
+                prev, same, high, calm = None, 0, None, 0
                 continue
+            href, text, count = cur[0], cur[1], cur[3]
             same = same + 1 if cur == prev else 0
-            calm = calm + 1 if prev and cur[0] == prev[0] and cur[3] == prev[3] else 0
-            prev, first = cur, first or cur[0]
+            if not high or high[0] != href:
+                high, calm = (href, text, count), 0
+            elif text > high[1] or count > high[2]:
+                high, calm = (href, max(text, high[1]), max(count, high[2])), 0
+            else:
+                calm += 1
+            prev, first = cur, first or href
             waited = cur[0] != first or time.monotonic() - start >= nav_s
             if (same >= 2 or calm >= 4) and cur[2] == "complete" and waited:
                 return True
