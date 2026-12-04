@@ -314,6 +314,7 @@ ALL_CHECKS = [
     "snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1)",
     "select: option chosen by trusted keys, trusted input+change", "select: multi-word option via type-ahead",
     "select: unknown option refused, nothing changed",
+    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -608,6 +609,9 @@ def run_checks():
     ent = wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "d" and k["key"] == "Enter"])
     check(ALL_CHECKS[14], r.code == 0 and bool(ent) and ent[0]["code"] == "Enter" and ent[0]["kc"] == 13,
           f"exit={r.code} enter={ent[:1]}", "abx press")
+    # issue #72 (C13): all four left modifiers, checked probe-wide below; End is harmless in a text field
+    r = abx("press", "Control+Alt+Meta+Shift+End")
+    wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "u" and k["key"] == "Control"])
 
     # 5 honeypots ---------------------------------------------------------------------------------------------------
     r = abx("click", ref(s.out, "link", "Special offers") or "e0")
@@ -953,6 +957,12 @@ def run_checks():
     check(ALL_CHECKS[49], bool(PG) and all((l.get("b3") or {}).get("hooked", 0) >= 10 and l["b3"]["foreign"] == 0
                                            for l in PG),
           f"pages={[(l['page'], l['tag'], l.get('b3')) for l in PG]}", "B3 stack-trace format")
+    mod_names = {"Shift", "Meta", "Control", "Alt"}
+    every = [k for l in PG for k in l["x"]["keys"]]
+    bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
+    seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
+    check(ALL_CHECKS[75], {k for _, k, _ in seen} == mod_names and not bad_loc,
+          f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
 
     # 14 focus steal ----------------------------------------------------------------------------------------------------------
     # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.
