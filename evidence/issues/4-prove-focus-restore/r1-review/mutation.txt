@@ -1,0 +1,37 @@
+# mutation checks on a scratch copy of HEAD 2edfc99 abx/ (worktree untouched)
+## M1: attach() re-activates the frontmost app when it adopts a late tab
+139:            chrome.restore_front(chrome.frontmost(), self.port)
+tests/test_focus.py:107: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_focus.py::test_late_popup_is_adopted_without_moving_focus
+1 failed, 4 deselected in 0.09s
+[exit 1]
+## M2: attach() no longer adopts the late tab
+tests/test_focus.py:106: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_focus.py::test_late_popup_is_adopted_without_moving_focus
+1 failed, 4 deselected in 0.03s
+## M3: original cli.py; test with the two chrome.frontmost monkeypatches and the whole 'first' close() block deleted
+    monkeypatch.setattr(cli, "Tab", FakeTab)
+    monkeypatch.setattr(chrome, "restore_front", lambda before, port: activated.append(before))
+    monkeypatch.setattr(chrome.subprocess, "run", lambda argv, **kw: activated.append(argv))
+    page = lambda tid, opener=None: {"targetId": tid, "type": "page", "url": "http://x/", "openerId": opener}
+
+    cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)}).state_path.parent.mkdir(parents=True)
+    (tmp_path / "state.json").write_text('{"targetId": "A", "seen": ["A"]}') if False else None
+    # the user then switches to the agent Chrome and the page opens popup B; the next command adopts B, moves no focus
+    nxt = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
+    nxt.state = json.loads(nxt.state_path.read_text())
+    nxt.cdp = FakeCDP([page("A"), page("B", opener="A")])
+    asyncio.run(nxt.attach())
+    assert nxt.tab.target_id == "B"
+    assert activated == []
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_focus.py::test_late_popup_is_adopted_without_moving_focus
+1 failed, 4 deselected in 0.04s
+## M3 (redo; the attempt above was a broken mutation: it removed the close() that writes state.json): original cli.py; test with ONLY the two chrome.frontmost monkeypatches removed
+0
+.                                                                        [100%]
+1 passed, 4 deselected in 0.03s
+=> passes: neither frontmost() stub is reached on HEAD (attach() calls frontmost() only when the saved target is gone; close() never calls it)

@@ -1,0 +1,11 @@
+$ grep -n -i "never steals focus\|never takes" skills/browser/SKILL.md README.md
+README.md:5:working, and it never takes your keyboard focus.
+skills/browser/SKILL.md:3:description: Browse the web in the user's real, visible Chrome (the agent window, with the user's logins) using the `abx` CLI. Use this for ANY task that needs a website - looking something up on a site, reading a page, searching, filling in forms, checking availability/prices/bookings, logging in with the user's existing session - instead of curl, WebFetch or fetch(). Built to avoid automation tells; never steals focus from the user.
+skills/browser/SKILL.md:9:key presses, wheel scrolling, human pacing. It never takes keyboard focus away from the user. You see the page
+
+$ git diff --stat b9d87c1 HEAD -- abx/abx   (empty = HEAD production code identical to the code r1-verifier ran edge_focus.py on)
+
+$ grep -E "S4|RESULT" evidence/issues/4-prove-focus-restore/r1-verifier/edge.txt
+FAIL S4 late window.open (3 s after click) does not leave Chrome frontmost: before=['com.mitchellh.ghostty'] chrome-front samples during=0 after (0..6.0s)=32 first_after=[1796370782.19] last_after=[1796370786.54] front at +6.0s=(4417, 'com.google.Chrome')
+FAIL S4b next command after late popup gives the front back: before=['com.google.Chrome'] chrome-front samples during=1 after (0..2.0s)=15 first_after=[1796370786.95] last_after=[1796370788.82] front at +2.0s=(4417, 'com.google.Chrome')
+RESULT {"S1": true, "S2": true, "S3": true, "S4": false, "S4b": false}

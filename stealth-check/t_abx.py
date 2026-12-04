@@ -304,6 +304,13 @@ def run_checks():
     cp = chrome_main_pid()
     check(ALL_CHECKS[1], cp is not None and fp != cp, f"front after launch pid={fp} bundle={fb}; test chrome={cp}",
           "Chrome lifecycle: re-activate recorded app")
+    # Launch flicker (DECISIONS "No focus stealing": launch steals focus, abx gives it back). INFO: how long the test
+    # Chrome was frontmost between `abx open` starting and 1 s after it returned (samples every ~0.1 s).
+    flick = [t for (t, fp_, _) in SAMPLES if r.t0 <= t <= launch_end + 1.0 and cp and fp_ == cp]
+    check("launch: flicker (test Chrome frontmost during launch)", True,
+          f"{len(flick)} samples, {(flick[-1] - flick[0]) if flick else 0:.2f}s span" +
+          (f", last {launch_end - flick[-1]:+.2f}s vs abx exit" if flick else ""), "DECISIONS launch flicker",
+          gating=False)
     cmdline = subprocess.run(["ps", "-o", "command=", "-p", str(cp)], capture_output=True, text=True).stdout.strip() \
         if cp else ""
     flags = sorted(t for t in cmdline.split() if t.startswith("--"))

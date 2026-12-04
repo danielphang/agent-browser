@@ -2,7 +2,8 @@
 
 An agent skill for browsing the web in a real, visible Chrome — the way a person does. You ask in plain English;
 the agent drives its own Chrome window (mouse paths, key presses, wheel scrolling, human pacing) while you keep
-working, and it never takes your keyboard focus.
+working, and it gives your keyboard focus back after each command (a tab a page opens after a command returned can
+leave the agent window in front until you switch away).
 
 Two pieces:
 

@@ -1,0 +1,49 @@
+$ grep -rniE 'never (steals?|takes?)' --include='*.md' . (excluding evidence/)
+DECISIONS.md:50:- With Chrome already running, abx never steals focus provided it: creates agent windows only via
+evidence/02-tests-r1/test-coverage.md:19:| test_cdp::test_pick_new_tab_by_opener / _single_new_page_without_opener / _none_when_ambiguous_or_foreign | Chrome lifecycle "New tabs: adopt … openerId … single new page (never steal another agent's window)" |
+evidence/issues/4-prove-focus-restore/rf1-coder/pr-body.md:13:- `skills/browser/SKILL.md`, `README.md`: "never steals focus" / "never takes keyboard focus" replaced by "gives focus back after each command", plus one sentence about the late-tab gap (review RV1).
+evidence/issues/4-prove-focus-restore/rf1-coder/pr-body.md:28:| docs no longer overclaim | no "never steals focus" / "never takes" left | `rf1-coder/docs.txt` |
+(grep exit ; no lines = none left)
+$ sed -n 1,12p skills/browser/SKILL.md
+---
+name: browser
+description: Browse the web in the user's real, visible Chrome (the agent window, with the user's logins) using the `abx` CLI. Use this for ANY task that needs a website - looking something up on a site, reading a page, searching, filling in forms, checking availability/prices/bookings, logging in with the user's existing session - instead of curl, WebFetch or fetch(). Built to avoid automation tells; gives focus back to the user after each command.
+---
+
+# browser — drive the agent Chrome with `abx`
+
+`abx` drives a dedicated, visible Chrome window ("the agent window") the way a person would: real mouse paths, real
+key presses, wheel scrolling, human pacing. It gives keyboard focus back to the user after each command; a tab the
+page opens after a command returned can leave the agent window in front until the user switches away. You see the page
+through `snapshot` (an outline with refs) and `text`, and act with `click`, `type`, `press`, `scroll`, `open`, `back`.
+
+$ sed -n 20,25p skills/browser/SKILL.md
+  (from the repo root: `uv run --project abx abx …`). The examples below write just `abx`.
+- To put it on PATH permanently (ask the user first): `uv tool install --editable /Users/dphang/dev/agent-browser/abx`.
+
+Chrome: the first command starts the agent Chrome if it isn't running (profile `~/.agent-chrome`, port 9222) and
+gives focus back to whatever app the user was in. Don't start, quit or reconfigure Chrome yourself.
+Each agent gets its own window, remembered between commands. Run **one abx command per shell call** and read its
+$ sed -n 1,8p README.md
+# agent-browser
+
+An agent skill for browsing the web in a real, visible Chrome — the way a person does. You ask in plain English;
+the agent drives its own Chrome window (mouse paths, key presses, wheel scrolling, human pacing) while you keep
+working, and it gives your keyboard focus back after each command (a tab a page opens after a command returned can
+leave the agent window in front until you switch away).
+
+Two pieces:
+$ sed -n 50,62p DECISIONS.md
+- With Chrome already running, abx never steals focus provided it: creates agent windows only via
+  `Target.createTarget {newWindow:true, focus:false}`; never calls `ctx.new_page()` or `bring_to_front()`. Enforced in code + regression test.
+- Launch always steals focus (all 3 methods). Mitigation: record frontmost app before launch, re-activate it once Chrome's
+  port answers (brief flicker, [TESTED #4]: test Chrome frontmost ~0.4–0.5 s early in launch, then the recorded app is
+  back ~3.3 s before `abx open` returns; `evidence/issues/4-prove-focus-restore/r1-coder/`). Launch happens once per Chrome session, so this is rare. Alternative if it bothers
+  you: start `~/.agent-chrome` at login.
+- Known gaps [TESTED #4, `evidence/issues/4-prove-focus-restore/r1-verifier/`]: a `target=_blank` click activates
+  Chrome (Chrome itself does it) for ~2.4 s; abx restores the previous app before returning. A tab the page opens after
+  the command returned (late `window.open`) leaves the agent Chrome in front until the user switches away; abx does not
+  take the front back. Round 2 tried to (re-activate the app recorded when the previous command ended) and round 3
+  removed it: abx cannot tell a stale record from a user who went to the agent window on purpose (e.g. exit-3 login
+  hand-off), and activating the recorded app there pulls the user out of the window they are typing in
+  (`evidence/issues/4-prove-focus-restore/r2-verifier/repro-paths.txt` P1). abx moves focus only inside the command

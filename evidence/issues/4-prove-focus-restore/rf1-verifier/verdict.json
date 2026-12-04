@@ -1,0 +1,69 @@
+{
+  "stage": "issue-4 review-fix re-check",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "skills/browser/SKILL.md",
+    "README.md",
+    "DECISIONS.md",
+    "REPORT.md",
+    "evidence/issues/4-prove-focus-restore/rf1-coder/",
+    "PR #26 body (gh pr view)"
+  ],
+  "checks": [
+    {
+      "name": "RV1: SKILL.md:3/:9 and README.md:5 no longer say 'never steals/takes focus'; say focus is given back after each command and name the late-tab gap",
+      "result": "pass",
+      "evidence": "docs.txt"
+    },
+    {
+      "name": "RV2: live PR #26 body lists abx/tests/test_focus.py, unit row 110 passed, says late-popup gap accepted not fixed (round-2 fix reverted); head 924ba32, MERGEABLE/CLEAN",
+      "result": "pass",
+      "evidence": "pr-body.txt"
+    },
+    {
+      "name": "Scope: only README.md and skills/browser/SKILL.md changed since r1-review (e1dc772)",
+      "result": "pass",
+      "evidence": "diff-scope.txt"
+    },
+    {
+      "name": "Scope: PR changes no abx/abx code vs merge-base 730a96a (cli.py diff vs origin/main comes from #31 merged to main)",
+      "result": "pass",
+      "evidence": "prod-scope.txt"
+    },
+    {
+      "name": "Regression: unit suite at HEAD 924ba32 (110 passed, exit 0)",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "Regression: integration stealth-check/t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Not required: since r1-review only README.md and skills/browser/SKILL.md changed (diff-scope.txt), no browser behaviour changed; last integration runs are r1-coder/integration.txt (44/44) and r3-coder/integration.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RF1V1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "REPORT.md:12",
+      "claim": "Build-report table still says 'Unit tests ... 109 tests'; HEAD has 110 (test_focus.py added in this PR). Harmless snapshot of the build, but the PR body says it was regenerated from REPORT.md.",
+      "evidence": "report-testcount.txt; pytest.txt",
+      "fix": "Change 109 to 110 or mark the table as the build-time count."
+    },
+    {
+      "id": "RF1V2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DECISIONS.md:50",
+      "claim": "Decision log still opens with 'abx never steals focus provided it ...'. It is qualified and the Known gaps bullet at :56 corrects it, so not an overclaim to users, but it reads against the new SKILL/README wording.",
+      "evidence": "docs.txt",
+      "fix": "Reword to 'abx does not move focus while Chrome is running provided it ...'."
+    }
+  ],
+  "summary": "Both review findings are fixed on HEAD 924ba32. RV1: SKILL.md and README.md now say focus is given back after each command and describe the late-tab gap; no 'never steals/takes' wording is left in user-facing docs. RV2: the live PR body lists test_focus.py, reports 110 unit tests, and says the late-popup gap was accepted after the round-2 fix was reverted. Only docs changed since review: 110/110 unit tests pass, and integration was not re-run because browser behaviour is unchanged. Two doc nits are left (REPORT.md 109 count, DECISIONS.md:50 wording)."
+}

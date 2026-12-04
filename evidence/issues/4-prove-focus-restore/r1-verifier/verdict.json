@@ -1,0 +1,23 @@
+{
+  "stage": "issue-4-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 4", "gh pr view 26", "stealth-check/t_abx.py", "abx/abx/chrome.py", "abx/abx/cli.py", "DECISIONS.md", "REPORT.md", "skills/browser/SKILL.md", "README.md", "evidence/issues/4-prove-focus-restore/INTENT.md", "evidence/issues/4-prove-focus-restore/r1-coder/"],
+  "checks": [
+    {"name": "unit suite re-run: 109 passed, exit 0", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched after tests commit b5ded93; no file under abx/ changed vs main; t_abx.py diff is only the non-gating flicker INFO line", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration re-run, screen unlocked (front=ghostty): 44 PASS, 0 FAIL, exit 0, incl. the 3 previously NOT EXERCISED front-app checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "coder claims vs raw samples: Chrome frontmost only twice in the whole run - launch 0.40 s (4 samples) and target=_blank click 2.42 s (18 samples); same in coder's run (0.45 s / 2.41 s)", "result": "pass", "evidence": "front-intervals.txt"},
+    {"name": "S1 cold launch (9335 closed, fresh profile): Chrome front 3 samples during launch, ghostty front for 3 s after", "result": "pass", "evidence": "edge/edge.log"},
+    {"name": "S2 new agent window in warm Chrome (Target.createTarget newWindow/focus:false): 0 Chrome-front samples during/after", "result": "pass", "evidence": "edge/edge.log"},
+    {"name": "S3 agent window closed by user, abx recreates it: 0 Chrome-front samples during/after", "result": "pass", "evidence": "edge/edge.log"},
+    {"name": "S4 page opens a tab 3 s after `abx click` returned (late window.open): Chrome takes the front and keeps it (32 samples over 6 s, still front at end)", "result": "fail", "evidence": "edge/edge.log"},
+    {"name": "S4b next abx command after the late popup does not give the front back (pre-command front is Chrome, so restore_front is a no-op)", "result": "fail", "evidence": "edge/edge.log"},
+    {"name": "S5 another Chrome instance (throwaway stand-in for daily Chrome) frontmost before cold launch: front returns to that pid via JXA branch (5130 -> 5194 x3 -> 5130)", "result": "pass", "evidence": "other-chrome-front.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "should-fix", "lens": "correctness", "location": "REPORT.md:44-46 (and DECISIONS.md:49-55)", "claim": "REPORT.md now says focus is proven and 'Chrome front ~0.5 s during launch only'. Raw samples contradict 'only': a target=_blank click puts the agent Chrome frontmost for ~2.4 s (front-intervals.txt, both runs), and a page that opens a tab after the act returns leaves the agent Chrome frontmost indefinitely - the user's next keystrokes go to the agent window (edge/edge.log S4/S4b). Shipping the doc as is tells the user and future agents the focus question is closed when it is not.", "evidence": "front-intervals.txt; edge/edge.log (S4: 'chrome-front samples ... after (0..6.0s)=32 ... front at +6.0s=(4417, com.google.Chrome)'); edge/samples.json", "reproduced": true, "fix": "Reword REPORT.md item 1 to: integration 44/44 + cold launch proven; known gaps: target=_blank click ~2.4 s in front (restored before abx returns), late popup after the act returns is not restored (new issue). Add the same two lines to DECISIONS 'No focus stealing'."},
+    {"id": "V2", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py:557-559", "claim": "The gating 'no focus steal during commands' check only looks at c.t0..c.t1+0.3 per command and skips the new-tab click, so a steal that happens between commands (S4) is invisible to it. Not a regression; noted for the new issue's test.", "evidence": "stealth-check/t_abx.py lines 552-561; edge/edge.log S4", "reproduced": true}
+  ],
+  "summary": "Issue #4's stated proof holds and is independently reproduced: unit 109/109, integration 44/44 with the screen unlocked (the 3 previously NOT EXERCISED checks pass), cold launch restores the frontmost app, launch flicker ~0.3-0.45 s, new agent window / recreated window never steal focus, and restore to another Chrome instance works by pid. Tests untouched, no production code changed. But 'never steals focus' is not true end to end: a late window.open (after the act returns) leaves the agent Chrome frontmost and no later command restores it (S4/S4b, saved reproduction). That is a pre-existing behaviour gap needing a code/design change (new issue); inside this PR the fix is to stop REPORT.md claiming 'during launch only' and record both known gaps."
+}

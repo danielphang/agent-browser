@@ -1,0 +1,37 @@
+$ grep -n frontmost abx/tests/test_focus.py
+2:Fixtures are real `lsappinfo` output: evidence/02-tests-r1/probe-validate.txt (unlocked, Ghostty frontmost) and
+91:    monkeypatch.setattr(chrome, "frontmost", lambda: (69992, "com.mitchellh.ghostty"))
+94:    # previous command ends with the user's terminal frontmost
+101:    monkeypatch.setattr(chrome, "frontmost", lambda: (4417, "com.google.Chrome"))
+
+$ grep -n -i "round" DECISIONS.md | sed -n ...(lines 50-70)
+5:## Round 0 (pre-grill)
+13:## Round 1 (2026-12-01)
+24:## Round 2 (2026-12-01)
+27:- **Parallel layout: test B5 first** (windows vs tabs+focus-emulation vs foreground turn-taking), pick what passes.
+37:## Round 3 (2026-12-02)
+43:## Round 4 (2026-12-02)
+59:  take the front back. Round 2 tried to (re-activate the app recorded when the previous command ended) and round 3
+63:  that caused the change. The round-2 unit test was rewritten to assert the opposite (late tab adopted, no app
+64:  activated); it fails on the round-2 code (`.../r3-coder/red-new-test-on-r2-code.txt`).
+85:  naive agent that only reads SKILL.md; every pass cites raw files in `evidence/`; loops capped at 3 rounds; real site
+
+$ grep -n -i "round 3" REPORT.md
+24:| Stage | Rounds | Outcome | Evidence |
+30:| Code reviewer ↔ coder (+ re-verify each round) | 3 | cross-agent window takeover (repro 3/3 → 0/6), JS-dialog hang, atomic state, pacing race; 982 → 942 lines; APPROVE | `evidence/04-*/` |
+44:1. **Focus:** the 3 front-app checks passed in #4 round 1 with the screen unlocked (integration 44/44,
+46:   (Chrome front ~0.5 s during launch, `.../r1-coder/cold-launch.txt`). Round 3 only deleted code; its integration
+
+$ grep -rn "never steals focus\|never takes" skills README.md
+grep exit=1
+
+$ git diff --stat origin/main...HEAD -- abx/abx skills stealth-check
+ skills/browser/SKILL.md | 5 +++--
+ stealth-check/t_abx.py  | 7 +++++++
+ 2 files changed, 10 insertions(+), 2 deletions(-)
+
+$ grep -n "restore_front" abx/abx/cli.py abx/abx/chrome.py
+abx/abx/chrome.py:46:def restore_front(before, port):
+abx/abx/chrome.py:78:        restore_front(before, port)
+abx/abx/cli.py:133:            chrome.restore_front(front, self.port)
+abx/abx/cli.py:156:            chrome.restore_front(front, self.port)

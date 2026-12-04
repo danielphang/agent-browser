@@ -1,0 +1,37 @@
+front before everything: (69992, 'com.mitchellh.ghostty')
+$ ABX_AGENT=a abx open http://127.0.0.1:8774/index.html?tag=cold  [exit 0] [3.83s] t0=1796370761.47 t1=1796370765.30
+  stdout: ok
+          url=http://127.0.0.1:8774/index.html?tag=cold title=probe
+test chrome pid=4417
+PASS S1 cold launch restores frontmost: before=['com.mitchellh.ghostty'] chrome-front samples during=3 after (0..3.0s)=0 first_after=[] last_after=[] front at +3.0s=(69992, 'com.mitchellh.ghostty')
+  S1 chrome-front samples during launch: [1796370761.82, 1796370761.95, 1796370762.09]
+$ ABX_AGENT=b abx open http://127.0.0.1:8774/index.html?tag=second  [exit 0] [1.30s] t0=1796370768.35 t1=1796370769.65
+  stdout: ok
+          url=http://127.0.0.1:8774/index.html?tag=second title=probe
+PASS S2 new agent window in warm Chrome: before=['com.mitchellh.ghostty'] chrome-front samples during=0 after (0..3.0s)=0 first_after=[] last_after=[] front at +3.0s=(69992, 'com.mitchellh.ghostty')
+  closed agent b target 27E7E85D87CE1C1E33C1761A23F1E3F1 via /json/close (simulates the user closing the window)
+$ ABX_AGENT=b abx snapshot  [exit 0] [0.25s] t0=1796370773.68 t1=1796370773.94
+  stdout: ok
+          about:blank ·
+PASS S3 window closed -> abx recreates it: before=['com.mitchellh.ghostty'] chrome-front samples during=0 after (0..3.0s)=0 first_after=[] last_after=[] front at +3.0s=(69992, 'com.mitchellh.ghostty')
+$ ABX_AGENT=a abx open http://127.0.0.1:8773/late.html  [exit 0] [1.14s] t0=1796370776.97 t1=1796370778.11
+  stdout: ok
+          url=http://127.0.0.1:8773/late.html title=late popup
+$ ABX_AGENT=a abx snapshot  [exit 0] [0.09s] t0=1796370778.11 t1=1796370778.20
+  stdout: ok
+          http://127.0.0.1:8773/late.html · late popup
+          - StaticText "Verifier page for #4: the button opens a new tab 3 s after the click (still inside Chrome's 5 s user-activation window), i.e. after `abx click` has returned." [e42]
+          - button "Open late" [e43]
+          - button "Open now" [e45]
+$ ABX_AGENT=a abx click e43  [exit 0] [2.50s] t0=1796370778.20 t1=1796370780.70
+  stdout: ok
+          url=http://127.0.0.1:8773/late.html title=late popup
+FAIL S4 late window.open (3 s after click) does not leave Chrome frontmost: before=['com.mitchellh.ghostty'] chrome-front samples during=0 after (0..6.0s)=32 first_after=[1796370782.19] last_after=[1796370786.54] front at +6.0s=(4417, 'com.google.Chrome')
+$ ABX_AGENT=a abx snapshot  [exit 0] [0.11s] t0=1796370786.74 t1=1796370786.85
+  stdout: ok
+          new tab: http://127.0.0.1:8773/b.html
+          http://127.0.0.1:8773/b.html · popup b
+          - StaticText "b" [e50]
+FAIL S4b next command after late popup gives the front back: before=['com.google.Chrome'] chrome-front samples during=1 after (0..2.0s)=15 first_after=[1796370786.95] last_after=[1796370788.82] front at +2.0s=(4417, 'com.google.Chrome')
+front after cleanup: (69992, 'com.mitchellh.ghostty')
+RESULT {"S1": true, "S2": true, "S3": true, "S4": false, "S4b": false}

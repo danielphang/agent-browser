@@ -1,12 +1,13 @@
 ---
 name: browser
-description: Browse the web in the user's real, visible Chrome (the agent window, with the user's logins) using the `abx` CLI. Use this for ANY task that needs a website - looking something up on a site, reading a page, searching, filling in forms, checking availability/prices/bookings, logging in with the user's existing session - instead of curl, WebFetch or fetch(). Built to avoid automation tells; never steals focus from the user.
+description: Browse the web in the user's real, visible Chrome (the agent window, with the user's logins) using the `abx` CLI. Use this for ANY task that needs a website - looking something up on a site, reading a page, searching, filling in forms, checking availability/prices/bookings, logging in with the user's existing session - instead of curl, WebFetch or fetch(). Built to avoid automation tells; gives focus back to the user after each command.
 ---
 
 # browser — drive the agent Chrome with `abx`
 
 `abx` drives a dedicated, visible Chrome window ("the agent window") the way a person would: real mouse paths, real
-key presses, wheel scrolling, human pacing. It never takes keyboard focus away from the user. You see the page
+key presses, wheel scrolling, human pacing. It gives keyboard focus back to the user after each command; a tab the
+page opens after a command returned can leave the agent window in front until the user switches away. You see the page
 through `snapshot` (an outline with refs) and `text`, and act with `click`, `type`, `press`, `scroll`, `open`, `back`.
 
 ## Setup (once per shell call)

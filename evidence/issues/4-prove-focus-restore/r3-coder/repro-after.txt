@@ -1,0 +1,8 @@
+$ cd abx && uv run python ../evidence/issues/4-prove-focus-restore/r3-coder/repro_paths.py   # AFTER fix (exit 1 = a path no longer reproduces)
+P1 state after cmd1: {"targetId": "A", "seen": ["A"]}
+P1 frontmost at cmd2 start: (4417, 'com.google.Chrome') | adopted: POPUP | activation calls: []
+P1 not reproduced
+P2 state after wait: {"targetId": "A", "seen": ["A", "POPUP"]}
+P2 adopted: A | activation calls: []
+P2 REPRODUCED: no adoption, no restore; Chrome keeps the front
+exit=1
