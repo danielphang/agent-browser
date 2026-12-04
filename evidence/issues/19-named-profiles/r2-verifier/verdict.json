@@ -1,0 +1,40 @@
+{
+  "stage": "issue-19-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 19",
+    "evidence/issues/19-named-profiles/INTENT.md", "evidence/issues/19-named-profiles/r1-coder/verdict.json",
+    "evidence/issues/19-named-profiles/r1-verifier/verdict.json", "evidence/issues/19-named-profiles/r1-verifier/repro-hand-started-chrome.txt",
+    "evidence/issues/19-named-profiles/r2-coder/verdict.json", "evidence/issues/19-named-profiles/r2-coder/red.txt",
+    "evidence/issues/19-named-profiles/r2-coder/repro-before.txt",
+    "git diff origin/main...HEAD (abx/abx/cli.py, abx/abx/chrome.py, README.md, skills/browser/SKILL.md, DECISIONS.md)",
+    "git diff b8fcc25 HEAD -- abx/tests stealth-check/t_abx.py", "stealth-check/t_profiles.py", "stealth-check/t_abx.py (env setup)"
+  ],
+  "checks": [
+    {"name": "unit suite re-run by verifier at 545897d: 191 passed (incl. CDP allowlist)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests since tests commit b8fcc25: only test_profiles.py, additions only (the one '-' line is the parametrize list's closing line, re-added with 2 extra spellings); t_abx.py untouched", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "V1 re-check: default Chrome data dir refused (exit-2 Fail) for lower/UPPER case, //, .., symlink to it, /System/Volumes/Data firmlink (also lower-cased), registry lower-case and registry symlink; ~/.agent-chrome and a 'ChromeX' sibling still accepted (lines A1-A8, A10, A11)", "result": "pass", "evidence": "repro-edges.txt"},
+    {"name": "V3 re-check: ABX_PORT=09336 accepted for a profile on 9336; ABX_PORT=9337 refused (lines B1, B2)", "result": "pass", "evidence": "repro-edges.txt"},
+    {"name": "V2 re-check live: Chrome started on 9338 with a throwaway dir, then README usage ABX_PORT=9338 alone -> text and snapshot ok with no warning; controls ABX_PORT+different ABX_PROFILE and a named entry with another dir on 9338 still warn on line 2, and launch nothing", "result": "pass", "evidence": "repro-hand-started-chrome.txt"},
+    {"name": "live t_profiles.py on throwaway Chromes 9336/9337: two named profiles side by side, each agent in its own Chrome (ps user-data-dir, page text, separate targetIds), stale entry warns naming both dirs, both default-dir spellings refused with nothing on 9338 - 16/16", "result": "pass", "evidence": "live-profiles.txt"},
+    {"name": "no automation tells on the probe in either profile or the hand-started Chrome (webdriver/cdpEver/cdpNow/legacyEver/untrustedInput false, no globals, b3 foreign 0); diff adds no CDP method", "result": "pass", "evidence": "tells.txt"},
+    {"name": "integration stealth-check/t_abx.py regression: 49 PASS, no 'warning:' line (unnamed ABX_PORT+ABX_PROFILE path)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: frontmost com.apple.loginwindow (frontmost-before.txt); t_abx.py marks them 'NOT EXERCISED: screen locked' (integration.txt lines 4, 55, 57)"}
+  ],
+  "findings": [
+    {"id": "V4", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py Run.__init__ any_profile / check_profile",
+     "claim": "With ABX_PORT alone the profile check is skipped entirely, so if the Chrome on that port runs the everyday data dir (no --user-data-dir) abx attaches without any warning or refusal, whereas the default env still warns. Practically blocked by Chrome 136+ refusing the debugging port on the default dir, so not a live bypass; reproduced at check_profile with user_data_dir patched (a real everyday-dir Chrome was not started).",
+     "evidence": "repro-edges.txt (F1 lines=[] vs F2 warning)", "reproduced": true,
+     "fix": "In check_profile, keep skipping the mismatch warning for ABX_PORT alone but still refuse (or warn) when is_default_data_dir(actual)."},
+    {"id": "V5", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py profile_settings (registry entry validation)",
+     "claim": "A registry 'dir' that is relative ('relprof') is accepted and passed to Chrome as-is, so it depends on the caller's cwd (and Chrome launched via `open` has its own cwd); a port of -5 is also accepted. Same as the pre-existing ABX_PROFILE behaviour; not run against Chrome.",
+     "evidence": "repro-edges.txt (D1, D2)", "reproduced": true,
+     "fix": "Require an absolute or ~-prefixed dir and 1 <= port <= 65535 in the entry check (usage error)."},
+    {"id": "V6", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py profile_settings ABX_PORT check",
+     "claim": "ABX_PORT=' 9336' (whitespace) is refused as a contradiction although int() accepts it on the unnamed path; message prints it confusingly as 'ABX_PORT= 9336'. Cosmetic.",
+     "evidence": "repro-edges.txt (B3)", "reproduced": true}
+  ],
+  "summary": "Round-2 re-check of V1-V3 plus regression. V1 fixed: every case/firmlink/symlink/../ spelling of the everyday Chrome dir is refused, from env and registry, while ~/.agent-chrome and lookalike siblings are accepted. V2 fixed live: a hand-started Chrome used with ABX_PORT alone gives no warning, while real mismatches still warn on line 2. V3 fixed. Unit 191 green, tests only added, live two-profile proof 16/16 on throwaway Chromes, no tells, integration 49 PASS (3 focus checks not-exercised: screen locked). Only nits remain (V4-V6)."
+}
