@@ -25,12 +25,14 @@ import shutil
 import signal
 import socket
 import statistics
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 import urllib.request
+import zlib
 from contextlib import suppress
 from pathlib import Path
 
@@ -286,6 +288,47 @@ def link_url(out, name):
     return None
 
 
+# ---- PNG (issue #73, TELLS C14) --------------------------------------------------------------------------------------
+def png_size(path):
+    """(width, height) from the IHDR chunk."""
+    return struct.unpack(">II", Path(path).read_bytes()[16:24])
+
+
+def png_bbox(path, match):
+    """Bounding box (x0, y0, x1, y1) of the pixels where match(r, g, b) holds, or None. Decodes the 8-bit RGB/RGBA,
+    non-interlaced PNGs Chrome's Page.captureScreenshot writes; anything else raises ValueError."""
+    b = Path(path).read_bytes()
+    w, h, depth, ctype, _, _, interlace = struct.unpack(">IIBBBBB", b[16:29])
+    if depth != 8 or ctype not in (2, 6) or interlace:
+        raise ValueError(f"unsupported PNG depth={depth} colour type={ctype} interlace={interlace}")
+    bpp, i, idat = (3 if ctype == 2 else 4), 8, bytearray()
+    while i < len(b):
+        n, kind = struct.unpack(">I4s", b[i:i + 8])
+        if kind == b"IDAT":
+            idat += b[i + 8:i + 8 + n]
+        i += 12 + n
+    raw, stride, prev, box = zlib.decompress(bytes(idat)), w * bpp, bytearray(w * bpp), None
+    for y in range(h):
+        f, row = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for x in range(stride) if f else ():
+            a, up, c = (row[x - bpp] if x >= bpp else 0), prev[x], (prev[x - bpp] if x >= bpp else 0)
+            if f == 1:
+                pred = a
+            elif f == 2:
+                pred = up
+            elif f == 3:
+                pred = (a + up) // 2
+            else:  # 4: Paeth
+                pa, pb, pc = abs(up - c), abs(a - c), abs(a + up - 2 * c)
+                pred = a if pa <= pb and pa <= pc else up if pb <= pc else c
+            row[x] = (row[x] + pred) & 255
+        for x in range(w):
+            if match(*row[x * bpp:x * bpp + 3]):
+                box = (min(box[0], x), min(box[1], y), max(box[2], x), max(box[3], y)) if box else (x, y, x, y)
+        prev = row
+    return box
+
+
 # ================================================================================================================
 def main():
     if port_open(CDP_PORT):
@@ -391,6 +434,8 @@ ALL_CHECKS = [
     "nav headers: open sends the typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer)",
     "nav headers: link click sends the link profile (same-origin, User ?1, Referer = page clicked on)",
     "nav headers: open and link click send the same header names in the same order, apart from Referer",
+    "screenshot: PNG size == innerWidth x innerHeight (CSS px, C14)",
+    "click x,y: point read off the screenshot lands on that button (C14)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -1052,6 +1097,28 @@ def run_checks():
     check(ALL_CHECKS[74], r.code == 1 and r.line1.startswith("error:") and "Huge" in r.line1 and "Medium" in r.line1
           and len(pl["x"].get("changes", [])) == n0 and pl["fields"].get("size") == "Small",
           f"exit={r.code} line1={r.line1!r} changes {n0}->{len(pl['x'].get('changes', []))}", "#6")
+    # 10a screenshot in CSS px; a point read off it is a point for `click x,y` (#73, TELLS C14) -------------------------
+    o = abx("open", BASE + "/shot.html?tag=shot")
+    shot2 = RUN / "shot-c14.png"
+    t = abx("screenshot", str(shot2))
+    pl = wait_for(lambda: page_line("shot.html", "shot"))
+    inner = pl["inner"] if pl else None
+    size = png_size(shot2) if t.code == 0 and shot2.exists() else None
+    check(ALL_CHECKS[-2], bool(size and inner) and abs(size[0] - inner[0]) <= 1 and abs(size[1] - inner[1]) <= 1,
+          f"open exit={o.code} screenshot exit={t.code} png={size} inner={inner}", "abx screenshot clip scale; C14")
+    try:
+        box = png_bbox(shot2, lambda r, g, b: r - g > 120 and b - g > 120) if size else None
+    except (ValueError, zlib.error) as e:
+        box = f"decode error: {e}"
+    pt = (round((box[0] + box[2]) / 2), round((box[1] + box[3]) / 2)) if isinstance(box, tuple) else None
+    r = abx("click", f"{pt[0]},{pt[1]}") if pt else None
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "shottarget"]) if r else []
+    c = cl[-1] if cl else {}
+    check(ALL_CHECKS[-1], bool(r) and r.code == 0 and c.get("clicked") == "shottarget" and c.get("buttons") == 1
+          and abs(c.get("x", -99) - pt[0]) <= 2 and abs(c.get("y", -99) - pt[1]) <= 2,
+          f"magenta box in png={box} point={pt} click exit={r.code if r else None} "
+          f"line1={r.line1 if r else None!r} probe={ {k: c.get(k) for k in ('el', 'clicked', 'x', 'y', 'buttons')} }",
+          "abx click x,y from a screenshot; C14")
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()

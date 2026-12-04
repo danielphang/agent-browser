@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>Screenshot page</title>
+<!-- issue #73 (TELLS C14): one solid-magenta button away from the origin (#f0f comes out near (227,62,249) on a P3
+     display, so the test matches "red and blue well above green", not exact values). t_abx.py finds its pixels in an
+     `abx screenshot` PNG, clicks the centre with `abx click X,Y` and checks the probe logged the click on it. -->
+<style>body{margin:0;background:#fff;font-family:-apple-system,sans-serif}
+#shottarget{position:absolute;left:300px;top:180px;width:160px;height:60px;border:0;margin:0;padding:0;
+  background:#f0f;color:#f0f;font-size:12px}</style>
+<body>
+<button id=shottarget>Magenta target</button>
+<script src=probe.js></script>
+</body>
