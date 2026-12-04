@@ -1,0 +1,28 @@
+{
+  "stage": "issue-42-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 42", "abx/abx/page.py", "abx/abx/cli.py",
+    "abx/tests/test_allowlist.py", "abx/tests/test_status.py", "abx/tests/test_focus.py", "stealth-check/t_abx.py",
+    "skills/browser/SKILL.md", "DESIGN-abx.md", "DECISIONS.md",
+    "issue/2-name-covering-dialog: abx/abx/page.py diff, stealth-check/www/modal.html, r1-verifier/pages/native.html"],
+  "checks": [
+    {"name": "red unit run on the tests commit: 2 new test_click_guard cases fail (DID NOT RAISE NotClickable), 192 pass", "result": "pass", "evidence": "red.txt"},
+    {"name": "red integration on the tests commit (main's code): click behind showModal() dialog returns ok (exit 0) with the dialog open; inert link refused only as 'covered by body'", "result": "pass", "evidence": "red-integration.txt"},
+    {"name": "unit suite green on the branch (194 passed, incl. CDP allowlist tests)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on the branch: the three #42 checks pass (refused behind dialog with name, URL unchanged; inside button still clicked; inert refused); every other gating check passes", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "screen locked (frontmost com.apple.loginwindow, screen-state.txt); t_abx.py printed 'FAIL ... NOT EXERCISED: screen locked' for the 3 focus/frontmost checks only, causing exit 1 (integration.txt)"},
+    {"name": "tests untouched since the tests commit (git diff <tests-commit> -- abx/tests stealth-check/t_abx.py is empty)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof: abx click behind a native showModal() dialog no longer reports ok; it refuses with 'covered by dialog \"Cookie choices\"' and nothing is clicked", "result": "pass", "evidence": "integration.txt"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py BLOCKED_JS",
+     "claim": "Known limits, recorded in DECISIONS.md: a modal inside a shadow root is not seen (querySelectorAll(':modal') does not cross shadow roots), and with two sibling modals open an element in the lower one is refused even if clickable (top-layer order not readable). Both err toward refusing, except the shadow-root case, which keeps main's behaviour.",
+     "reproduced": false},
+    {"id": "C2", "severity": "nit", "lens": "process", "location": "evidence/issues/42-modal-dialog-inert-click/r1-coder/red-integration-fixture-bug.txt",
+     "claim": "First red integration run used a fixture bug (`open.onclick` resolved to window.open, so the dialog never opened and the behind-link click navigated to #behind). Fixed in the tests commit before any implementation (commit amended, never pushed); kept for the record.",
+     "evidence": "red-integration-fixture-bug.txt", "reproduced": true}
+  ],
+  "summary": "Click guard now refuses, before any pointer input, an element outside an open :modal element (\"covered by dialog \\\"<name>\\\"\") or inside an inert subtree (\"inert\"), via one more isolated-world function (Runtime.callFunctionOn; no new CDP method). Tests first: unit (fake CDP) and three t_abx.py checks on a new local page stealth-check/www/showmodal.html, red on main, green on the branch. Integration run as the only lane (ports 9335/8771 checked free, no other t_abx.py running); screen locked, so focus checks not-exercised. Docs: SKILL.md, DESIGN-abx.md, DECISIONS.md."
+}

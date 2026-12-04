@@ -290,3 +290,16 @@ Each entry: decision · why · evidence. Newest last.
   `evidence/issues/66-click-statictext/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the #66 squash
   commit.
 - Focus/frontmost checks were not exercised in any round (screen locked); the diff does not touch launch or focus code.
+
+## Click guard: modal dialogs and inert (2026-12-04, #42)
+- `abx click`/`type` refuse, before any pointer input, an element outside an open `:modal` element
+  (`not clickable (covered by dialog "<name>")`) or inside an `inert` subtree (`not clickable (inert)`).
+  `DOM.getNodeForLocation` still returns the element under a `showModal()` dialog's `::backdrop`, so the hit-test guard
+  passed and abx reported `ok` for a click that did nothing. The check is one more isolated-world function
+  (`Runtime.callFunctionOn`, already allowlisted): no new CDP method, no new tell.
+- Conservative, without the user: with several modals open the element must be inside all of them (top-layer order is
+  not readable from the DOM), so an element in a lower, sibling modal is refused rather than clicked into nothing.
+  Modals inside shadow roots are not seen (`querySelectorAll(':modal')` does not cross them). Undo: drop the
+  `BLOCKED_JS` call in `Tab.click_node`.
+- `inert` alone was already refused on main, but as `covered by body` (hit-testing skips inert nodes); now it says why.
+- Evidence: `evidence/issues/42-modal-dialog-inert-click/r1-coder/` (red-integration.txt, integration.txt).

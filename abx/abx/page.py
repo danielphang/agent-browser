@@ -31,6 +31,18 @@ STYLE_JS = """function (text) {
   for (let e = el; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
   return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
 }"""
+# Run on the element: '' unless the page made it unreachable — inside an `inert` subtree, or outside an open modal
+# (showModal() dialog, :modal). Hit-testing cannot see a modal: DOM.getNodeForLocation still returns what is under its
+# ::backdrop (#42). With several modals open, an element must be inside all of them (stacking order is not readable).
+BLOCKED_JS = """function () {
+  const inside = m => { for (let e = this; e; e = e.parentNode || e.host) if (e === m) return true; return false; };
+  for (let e = this; e; e = e.parentNode || e.host) if (e.inert) return 'inert';
+  const m = [...document.querySelectorAll(':modal')].find(m => !inside(m));
+  if (!m) return '';
+  const name = (m.getAttribute('aria-label') || document.getElementById(m.getAttribute('aria-labelledby'))?.textContent
+                || m.querySelector('h1,h2,h3,h4,h5,h6')?.textContent || '').split(/\\s+/).join(' ').trim();
+  return 'covered by ' + m.localName + (name ? ` "${name.slice(0, 60)}"` : '');
+}"""
 # Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
 SCROLLER_JS = """function () {
   for (let c = this.parentElement || this.getRootNode().host; c && c !== document.body && c !== document.documentElement;
@@ -245,7 +257,7 @@ class Tab:
     async def click_node(self, backend_id, text=True):
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
         until the point is hittable."""
-        if reason := await self.call(backend_id, STYLE_JS, {"value": text}):
+        if reason := await self.call(backend_id, STYLE_JS, {"value": text}) or await self.call(backend_id, BLOCKED_JS):
             raise NotClickable(reason)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
         last = None
