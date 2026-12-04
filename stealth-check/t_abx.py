@@ -297,6 +297,9 @@ ALL_CHECKS = [
     "honeypot: covered StaticText refused", "honeypot: opacity-0 StaticText refused",
     "StaticText: clicking text directly under a shadow root clicks it",
     "StaticText: type on a text ref is refused (not an element), no click or keys",
+    "click: refused behind a showModal() dialog, nothing clicked (#42)",
+    "click: button inside the showModal() dialog still clicked (#42)",
+    "click: element in an inert subtree refused, nothing clicked (#42)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -695,6 +698,31 @@ def run_checks():
     check(ALL_CHECKS[29], t.code == 0 and okpng and str(shot) in t.out, f"exit={t.code} png={okpng}", "abx screenshot")
     u = abx("click")
     check(ALL_CHECKS[30], u.code == 2, f"exit={u.code}", "Exit codes: 2 usage")
+
+    # 10a modal dialog / inert (issue #42): hit-testing still finds the link under a showModal() ::backdrop ------------
+    def url_now():  # the snapshot header carries the tab's current URL (a refused click prints no url= line)
+        h = abx("snapshot").out.splitlines()
+        return h[1].split(" · ")[0] if len(h) > 1 else "?"
+    o = abx("open", BASE + "/showmodal.html")
+    s5 = abx("snapshot")  # before the dialog opens: the AX tree hides everything outside an open modal
+    op = abx("click", ref(s5.out, "button", "Open dialog") or "e0")
+    s6 = abx("snapshot")
+    r = abx("click", ref(s5.out, "link", "Behind link") or "e0")
+    u = url_now()
+    check(ALL_CHECKS[58], o.code == 0 and op.code == 0 and r.code == 1
+          and r.line1 == 'error: not clickable (covered by dialog "Cookie choices")' and u.endswith("/showmodal.html"),
+          f"open dialog exit={op.code}; exit={r.code} line1={r.line1!r} url after={u!r}",
+          "abx click guard: modal dialog; #42")
+    r = abx("click", ref(s6.out, "button", "Inside button") or "e0")
+    check(ALL_CHECKS[59], r.code == 0 and "#inside" in r.out,
+          f"exit={r.code} line1={r.line1!r} out={r.out.strip()[-160:]!r}", "abx click guard: modal dialog; #42")
+    abx("snapshot")  # URL gained #inside: refs (backend ids) stay valid, but the stale-ref check needs a new snapshot
+    c = abx("click", ref(s6.out, "button", "Close") or "e0")
+    r = abx("click", ref(s5.out, "link", "Side link") or "e0")
+    u = url_now()
+    check(ALL_CHECKS[60], c.code == 0 and r.code == 1 and r.line1 == "error: not clickable (inert)"
+          and u.endswith("/showmodal.html#inside"), f"close exit={c.code}; exit={r.code} line1={r.line1!r} url after={u!r}",
+          "abx click guard: inert; #42")
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()
