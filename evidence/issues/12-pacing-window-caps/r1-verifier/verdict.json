@@ -1,0 +1,28 @@
+{
+  "stage": "issue-12-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 12",
+    "abx/abx/pace.py", "abx/abx/cli.py", "abx/tests/test_pace.py", "abx/tests/CONTRACT.md", "stealth-check/t_abx.py",
+    "DECISIONS.md", "DESIGN-abx.md", "TELLS.md", "README.md", "skills/browser/SKILL.md",
+    "evidence/issues/12-pacing-window-caps/r1-coder/verdict.json"],
+  "checks": [
+    {"name": "unit suite at HEAD 303949d: 187 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: test_pace.py, CONTRACT.md, t_abx.py changed after tests commit 31cc9f5; the one modified assertion (a.com wait >= 60 s) was wrong at baseline - the baseline file run against HEAD waits 57.47 s after a 2.53 s b.com sleep, i.e. lands exactly t0+60; replacement asserts landing time exactly (stricter); other changes additive; recorded in DECISIONS.md", "result": "pass", "evidence": "baseline-tests-vs-head.txt"},
+    {"name": "tests-untouched raw diff", "result": "pass", "evidence": "tests-untouched-diff.txt"},
+    {"name": "integration (throwaway Chrome 9335): 46 PASS incl. 'caps: third open ... waits (announced), logged' (stderr 'paced: waiting 24.2s (cap 2 per 30s on ::1)', log cap '2/30s') and server sees /cap3 30.02 s after /cap1; 429 checks still pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (3)", "result": "not-exercised", "evidence": "screen locked: frontmost=com.apple.loginwindow (frontmost-before-integration.txt; integration.txt FAIL lines say NOT EXERCISED); unrelated to this change"},
+    {"name": "e2e real CLI, two agents in parallel on one domain ([::1], throwaway Chrome 9336) under caps 2/20s + 3/1m: all 6 opens exit 0, every cap wait announced on stderr with the cap and logged in actions.jsonl (cap '2/20s'/'3/1m', waited_s up to 54.9 s); server hits at 0.16, 3.77, 20.14, 60.14, 63.77, 80.13 s", "result": "pass", "evidence": "e2e-summary.json"},
+    {"name": "e2e raw transcript and actions.jsonl", "result": "pass", "evidence": "e2e-transcript.txt"},
+    {"name": "property: 2500 acts on one domain with default caps never exceed any window (max 5/20/120/400/2000), all five caps trigger; 200 random-cap trials with two Pacers on one file: 0 window violations; before() 1.2 ms with full 24 h history", "result": "pass", "evidence": "probe_caps.txt"},
+    {"name": "malformed caps config fails loud (exit 1, error line), no request reaches the server, pacing.json left intact", "result": "pass", "evidence": "e2e-summary.json"},
+    {"name": "no new CDP method in abx/abx diff; allowlist test passes", "result": "pass", "evidence": "no-new-cdp.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "correctness", "location": "abx/abx/pace.py Pacer.after (landed_domain _record)", "claim": "Loads on a landed domain (redirect or cross-site link) are recorded but never capped: 4x 'open a.com' landing on b.com under b.com cap 2/30s puts 4 loads on b.com within 13.6 s. Only the next act on b.com waits (24.4 s). Rare pattern; the act's own domain is capped.", "evidence": "probe_caps.txt (section 3)", "reproduced": true, "fix": "Accept and document, or have before() also check the expected landing domain for open (url known up front)."},
+    {"id": "V2", "severity": "nit", "lens": "correctness", "location": "abx/abx/pace.py Pacer._caps", "claim": "Wrong-shaped caps (\"caps\": {\"*\": 300}, [], \"x\") give 'error: TypeError: 'int' object is not a mapping' / AttributeError instead of a 'pacing.json caps: ...' message, and every act on every domain fails until the file is fixed. Safe (no request sent, file intact) but unclear.", "evidence": "probe_caps.txt (section 4); e2e-summary.json malformed_caps_stdout", "reproduced": true, "fix": "Check isinstance(dict) for caps and each entry, raising the same ValueError text."},
+    {"id": "V3", "severity": "nit", "lens": "fit", "location": "abx/abx/pace.py Pacer.before", "claim": "Windows are enforced on reserved slot times, not on when the request reaches the server; navigation latency jitter let the server see 3 hits in 19.98 s under 2/20s and 4 in 59.98 s under 3/1m (~20 ms early). Practically harmless; noted so nobody reads the cap as a server-exact guarantee.", "evidence": "e2e-summary.json server_hits_rel_s", "reproduced": true, "fix": "Optional: add a small margin (e.g. +1 s) to free in before()."},
+    {"id": "V4", "severity": "nit", "lens": "correctness", "location": "abx/abx/pace.py Pacer._record", "claim": "History is pruned only when the same domain records again, so a domain visited once keeps its slots in pacing.json forever (DESIGN says pruned to the longest window). Growth is small (<= 2000 floats per domain, ~40 KB measured for a full day on one domain).", "evidence": "probe_caps.txt (sections 1 and 5)", "reproduced": true, "fix": "Prune all domains' hist in _record (or drop empty/expired lists)."}
+  ],
+  "summary": "Issue #12 proven: per-domain window caps wait (announced on stderr with the cap) and are logged with waited_s and cap in actions.jsonl, end to end on a throwaway Chrome against a local [::1] server, including two agents in parallel on one domain; default caps hold over a 2500-act simulated day. Unit 187 green, integration 46 PASS (focus checks not exercised: screen locked). The one post-baseline test assertion change is justified (baseline assertion arithmetic was wrong, reproduced). No new CDP method. Four nits, none blocking."
+}

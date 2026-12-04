@@ -1,0 +1,29 @@
+$ uv run pytest -q tests/test_pace_baseline_tmp.py  (test_pace.py as of tests commit 31cc9f5, run against HEAD code)
+.......................................................F.....            [100%]
+=================================== FAILURES ===================================
+__________________ test_caps_override_order_and_null_disables __________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-236/test_caps_override_order_and_n0')
+
+    def test_caps_override_order_and_null_disables(tmp_path):
+        ft = FakeTime()
+        p = mk(tmp_path, ft)
+        set_caps(p, {"*": {"10s": 50, "1m": 50}, "a.com": {"1m": 1, "24h": None}})
+        assert p.caps("a.com") == {"10s": 50, "1m": 1, "10m": 120, "1h": 400}
+        assert p.caps("b.com") == {"10s": 50, "1m": 50, "10m": 120, "1h": 400, "24h": 2000}
+        p.before("a.com")
+        p.before("b.com")
+        assert p.before("b.com") < 60, "b.com is not capped at 1/1m"
+>       assert p.before("a.com") >= 60 - 1e-6 and p.cap == "1/1m"
+E       AssertionError: assert (57.467283725738525 >= (60 - 1e-06))
+E        +  where 57.467283725738525 = before('a.com')
+E        +    where before = <abx.pace.Pacer object at 0x107123ad0>.before
+
+tests/test_pace_baseline_tmp.py:342: AssertionError
+----------------------------- Captured stderr call -----------------------------
+paced: waiting 2.5s
+paced: waiting 57.5s (cap 1 per 1m on a.com)
+=========================== short test summary info ============================
+FAILED tests/test_pace_baseline_tmp.py::test_caps_override_order_and_null_disables
+1 failed, 60 passed in 0.37s
+exit=1
