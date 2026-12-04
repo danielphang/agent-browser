@@ -1,0 +1,16 @@
+$ gh pr view 86 --json body -q .body   (saved as pr-body-live.txt), compared to pr-body-src.md = REPORT.md + attribution
+raw diff (GitHub trims a trailing blank line):
+119d118
+< 
+identical ignoring blank lines: yes
+--- lines containing the stale phrase "No code or test changed" (only the quoted R1 finding in the generated r1-review table is expected):
+103:- **R1** (should-fix) The PR body is stale after fix wave ca2cf0f: it says 'No code or test changed' and describes test_gap_medians as checking 'Pacer media
+--- mentions of the test addition and new evidence folders:
+9:- `abx/tests/test_pace.py`: 3 added lines in `test_gap_medians` (lines 129-131) assert 0.3 ≤ CV ≤ 0.6 on the gaps the
+17:| Done-when: D1 status is exactly the required text, names both tests, both exist and pass (branch ca2cf0f) | pass | `r2-verifier/proof-b
+18:| The same proof fails on origin/main 1ec5375 (D1 `TODO`, no test named) | pass | `r2-verifier/proof-main.txt` |
+19:| V1 closed: constant-gap mutation of `Pacer.after` passed before the fix wave, now fails `test_gap_medians` (`AssertionError: 0.0`) | pa
+20:| The new CV bound is not seed-brittle: Pacer CV 0.379..0.486 over 200 seeds × {open, act} | pass | `r2-verifier/cv-seeds.txt` |
+22:| Unit suite on the branch: 191 passed; on origin/main: 191 passed (no regression) | pass | `rvf1-coder/unit.txt`, `r2-verifier/unit-main
+73:| unit suite (cd abx && uv run pytest -q): 191 passed, exit 0 | pass | `rf1-coder/unit.txt` |
+74:| tests diff vs origin/main is add-only (3 lines in test_gap_medians, 0 removed/changed; no DECISIONS.md ruling needed) | pass | `rf1-cod

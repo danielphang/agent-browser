@@ -1,0 +1,22 @@
+{
+  "stage": "issue-77-code",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "evidence/issues/77-d1-tells-status/ (INTENT.md; verdict.json of r1-coder, r1-verifier, rf1-coder, r2-verifier, r1-review)",
+    "evidence/issues/77-d1-tells-status/r1-review/pr-body.txt, test-diff.txt",
+    "TELLS.md (D1, D2)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q): 191 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests diff vs origin/main is add-only (3 added lines in test_gap_medians, 0 removed/changed); only TELLS.md and test_pace.py changed outside evidence/", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "R1: PR #86 body regenerated from REPORT.md (mentions the 3-line test addition, cites rf1-coder and r2-verifier); live body equals REPORT.md + attribution, ignoring one trailing blank line GitHub trims; the stale phrase now appears only inside the quoted R1 finding", "result": "pass", "evidence": "pr-body-after.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Brief forbids it (lane A owns its ports); this wave changes only REPORT.md and the PR body, no browser behaviour."}
+  ],
+  "findings": [],
+  "summary": "R1 (should-fix) fixed with no code change: wrote evidence/issues/77-d1-tells-status/REPORT.md (prose + report.py tables) stating the change is one TELLS.md row plus 3 add-only asserts in test_gap_medians, with a proof table citing rf1-coder and r2-verifier; set PR #86's body from it (pr-body-after.txt). Unit suite 191 passed; tests diff unchanged and add-only. Nits R2, R3, V2 left open for the gatekeeper (listed in REPORT.md)."
+}
