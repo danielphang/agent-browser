@@ -1,0 +1,21 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "README.md",
+    "skills/browser/SKILL.md",
+    "evidence/issues/18-loop-jitter-guidance/rf1-verifier/verdict.json"
+  ],
+  "checks": [
+    {"name": "R2-1 fix present: README.md:75-76 no longer lists back-off among rules that 'apply either way'; no 'back off' left in README", "result": "pass", "evidence": "doc-consistency.txt"},
+    {"name": "R2-1 consistency: each rule README still lists (jitter, pause overnight, 15-30 min floor) applies to a named interval per SKILL.md:154,157,160-161", "result": "pass", "evidence": "doc-consistency.txt"},
+    {"name": "R2-1 fix diff is the one README clause plus coder evidence, no code change", "result": "pass", "evidence": "fix-diff.txt"},
+    {"name": "Unit regression: cd abx && uv run pytest -q (109 passed)", "result": "pass", "evidence": "unit-tests.txt"},
+    {"name": "Integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Forbidden in this loop (another lane uses its ports); the fix is doc-only (README.md), no abx code touched, see fix-diff.txt"}
+  ],
+  "findings": [],
+  "summary": "R2-1 fixed at 548de5d: README.md:75-76 drops 'back off when nothing changes' from the rules that 'apply either way'. The three rules left (jitter, pause overnight, 15-30 min floor) all apply to a named interval per SKILL.md:154-161, so the README no longer contradicts the skill. Unit regression 109 passed."
+}

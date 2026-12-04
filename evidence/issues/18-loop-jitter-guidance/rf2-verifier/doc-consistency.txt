@@ -1,0 +1,18 @@
+$ grep -n "apply either way\|Back off\|back off" README.md
+76:no more often than every 15–30 minutes) apply either way.
+exit=0
+$ sed -n 70,77p README.md
+
+**Watch something on a schedule** (Claude Code)
+> `/loop /browser check Baylands for a Saturday slot before 9am about every 30 minutes (vary it), not overnight, and tell me if one opens`
+
+`/loop` repeats it; the skill browses. Leaving out a fixed interval lets the agent vary each gap — runs at the same
+minute every hour and all-night polling look like a bot. The skill's "Recurring checks" rules (jitter, pause overnight,
+no more often than every 15–30 minutes) apply either way.
+
+$ grep -n "keep it (jittered)" skills/browser/SKILL.md
+160:  interval ("every 30 minutes"), keep it (jittered) instead of backing off; the overnight pause still applies.
+$ grep -n "No more often\|Jitter the start\|Pause overnight" skills/browser/SKILL.md
+154:- **Jitter the start.** Never a fixed clock minute (`:00`, `:30`) or an exact interval. Vary each gap by several
+157:- **No more often than every 15–30 minutes** per site, and one pass per run: open, read what you need, stop.
+161:- **Pause overnight** (roughly 23:00–07:00 the user's local time) unless the user asked for overnight checks.
