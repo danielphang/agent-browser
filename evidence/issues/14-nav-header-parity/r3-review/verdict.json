@@ -1,0 +1,63 @@
+{
+  "stage": "07-review",
+  "round": 3,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 14", "gh pr view 59",
+    "git diff origin/main...HEAD (DECISIONS.md, TELLS.md, abx/abx/cli.py, skills/browser/SKILL.md, stealth-check/server.py, stealth-check/t_abx.py, stealth-check/www/page2.html)",
+    "skills/browser/SKILL.md (all open/click references)", "README.md",
+    "evidence/issues/14-nav-header-parity/r2-review/verdict.json",
+    "evidence/issues/14-nav-header-parity/rf2-coder/verdict.json",
+    "evidence/issues/14-nav-header-parity/rf2-verifier/verdict.json",
+    "evidence/issues/14-nav-header-parity/r2-verifier/integration.txt",
+    "evidence/issues/14-nav-header-parity/r1-verifier/mutation/run.txt",
+    "evidence/issues/14-nav-header-parity/r1-verifier/mutation/headers.jsonl"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q): 160 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests unchanged since tests commit ac6d5e2 (abx/tests, stealth-check/t_abx.py): empty diff", "result": "pass", "evidence": "diff-checks.txt"},
+    {"name": "no CDP call added or removed in abx/abx (only a comment on the existing Page.navigate call); allowlist unaffected", "result": "pass", "evidence": "diff-checks.txt"},
+    {"name": "no non-evidence change since r2-verifier's run (dcddab5..HEAD)", "result": "pass", "evidence": "diff-checks.txt"},
+    {"name": "evidence proves the change: r2-verifier integration has the 3 gating nav-header checks PASS with raw headers; the only 3 FAILs are focus checks marked NOT EXERCISED (screen locked)", "result": "pass", "evidence": "spot-checks.txt"},
+    {"name": "cli.py comment 'link/address_bar drop Sec-Fetch-User' is backed by raw headers: v-link and v-addressbar document GETs carry no Sec-Fetch-User, typed/none carry ?1", "result": "pass", "evidence": "spot-checks.txt"},
+    {"name": "R1 (carried should-fix): follow-up issue for hand-typed leg (c) exists and is cited in PR body/TELLS/DECISIONS", "result": "fail", "evidence": "r1-recheck.txt"},
+    {"name": "integration re-run by reviewer", "result": "not-exercised", "evidence": "only lane A runs integration; no non-evidence change since r2-verifier's run (diff-checks.txt)"},
+    {"name": "issue proof leg (c): same URL typed by hand in the agent window", "result": "not-exercised", "evidence": "needs a person at an unlocked screen (r2-verifier/screen-state.txt); not possible in this loop"}
+  ],
+  "findings": [
+    {
+      "id": "R1", "severity": "should-fix", "lens": "fit",
+      "location": "PR #59 body line 1 'Closes #14' and line 26; TELLS.md:31; TELLS.md:84; DECISIONS.md:83",
+      "claim": "Carried from rounds 1-2, unchanged. Leg (c) of #14 (a URL typed by hand) was never captured, and no issue tracks it: searches return only #14, newest issue is #58. Merging with 'Closes #14' closes the only tracker and leaves 'hand-typed capture pending' in TELLS.md:84 pointing at nothing. This is NOT a coder fix: the coder may not file issues, so another coder/verifier wave cannot converge (rf1, rf2 repeated the same state). Owner: orchestrator.",
+      "evidence": "r1-recheck.txt",
+      "reproduced": true,
+      "fix": "Orchestrator files the needs-user follow-up in new_issues, then the four citations: TELLS.md:31 'tracked in #N'; TELLS.md:84 'hand-typed capture pending (#N)'; DECISIONS.md:83 '(#N)'; PR body line 26 'Follow-up: #N'. Alternative if the orchestrator prefers: change 'Closes #14' to 'Refs #14' and leave #14 open with the needs-user label."
+    },
+    {
+      "id": "R2", "severity": "nit", "lens": "test-coverage",
+      "location": "stealth-check/t_abx.py:238-240",
+      "claim": "Carried. Check 46 asserts the typed profile only for the launch open (/index.html?tag=it); the docs also claim it for opens from a loaded page (true in the raw log, unasserted).",
+      "evidence": "r2-review/spot-checks.txt",
+      "reproduced": true,
+      "fix": "Also require nav_profile(doc_request('/index.html?tag=stale')) == typed."
+    },
+    {
+      "id": "R3", "severity": "nit", "lens": "readability",
+      "location": "DECISIONS.md:78",
+      "claim": "Carried. The struck-through question line duplicates the answer below it.",
+      "evidence": "DECISIONS.md:78",
+      "reproduced": true,
+      "fix": "Delete the ~~...~~ line."
+    },
+    {
+      "id": "R4", "severity": "nit", "lens": "correctness",
+      "location": "stealth-check/t_abx.py:612-613",
+      "claim": "Carried. The 'Probe home' click's exit code is unchecked and a missing ref falls back to 'e0'; a failed click shows only as mismatched={...: None} after the wait. Gate still fails correctly; diagnosis only.",
+      "evidence": "stealth-check/t_abx.py:612-613",
+      "reproduced": true,
+      "fix": "Put the click's exit code and line1 in check 47's detail."
+    }
+  ],
+  "summary": "Round 3: no code, test or doc change since round 2 (only evidence commits). The change remains correct and small: one comment in cli.py (claim verified against r1-verifier mutation headers), no new CDP call, header logging in server.py, three gating t_abx nav-header checks that pass on raw headers, consistent TELLS/DECISIONS/SKILL updates. 160 unit tests pass; tests unchanged since ac6d5e2. The single should-fix R1 (no tracker for the hand-typed leg c) is unchanged and is orchestrator-owned: file the drafted follow-up (or switch to 'Refs #14') and add four #N citations. Another coder wave cannot fix it. Remaining findings are nits."
+}
