@@ -307,3 +307,27 @@ def test_unknown_status_keeps_the_streak(tmp_path):
     ft.t += p.response("example.com", 429)
     assert p.response("example.com", 0) == 0
     assert 240 <= p.response("example.com", 429) <= 288
+
+
+def test_open_redirecting_to_a_new_429_host_each_time_still_escalates_the_opened_domain(tmp_path):
+    """#78 r1-verifier V1 (evidence/issues/78-cross-site-429-hold/r1-verifier/main-vs-branch-edge.txt, E3): `open a.test`
+    redirected by a.test to a different host on every try, each answering 429. The act asked a.test itself, so a.test
+    keeps its own streak and its hold doubles (D12: no retry every ~2 min against a rate-limiting origin)."""
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    holds = []
+    for i in range(3):
+        w = p.response("a.test", 429, f"cdn{i}.a-edge.test", opened=True)
+        holds.append(p.next_allowed("a.test") - ft.t)
+        assert w == pytest.approx(holds[-1])
+        ft.t += w + 1
+    assert 120 <= holds[0] <= 144 and 240 <= holds[1] <= 288 and 480 <= holds[2] <= 576
+    assert json.loads((tmp_path / "pacing.json").read_text())["backoff"]["a.test"] == 3
+
+
+def test_open_redirect_ending_in_a_normal_status_ends_the_opened_domains_streak(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response("a.test", 429) + 1
+    assert p.response("a.test", 200, "b.test", opened=True) == 0
+    assert 120 <= p.response("a.test", 429) <= 144

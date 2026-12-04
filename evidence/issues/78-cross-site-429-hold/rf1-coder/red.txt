@@ -1,0 +1,64 @@
+$ uv run pytest -q tests/test_pace.py tests/test_status.py  (tests added, code unchanged)
+...........................................FF.............F              [100%]
+=================================== FAILURES ===================================
+_ test_open_redirecting_to_a_new_429_host_each_time_still_escalates_the_opened_domain _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-313/test_open_redirecting_to_a_new0')
+
+    def test_open_redirecting_to_a_new_429_host_each_time_still_escalates_the_opened_domain(tmp_path):
+        """#78 r1-verifier V1 (evidence/issues/78-cross-site-429-hold/r1-verifier/main-vs-branch-edge.txt, E3): `open a.test`
+        redirected by a.test to a different host on every try, each answering 429. The act asked a.test itself, so a.test
+        keeps its own streak and its hold doubles (D12: no retry every ~2 min against a rate-limiting origin)."""
+        ft = FakeTime()
+        p = mk(tmp_path, ft)
+        holds = []
+        for i in range(3):
+>           w = p.response("a.test", 429, f"cdn{i}.a-edge.test", opened=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Pacer.response() got an unexpected keyword argument 'opened'
+
+tests/test_pace.py:320: TypeError
+_ test_open_redirect_ending_in_a_normal_status_ends_the_opened_domains_streak __
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-313/test_open_redirect_ending_in_a0')
+
+    def test_open_redirect_ending_in_a_normal_status_ends_the_opened_domains_streak(tmp_path):
+        ft = FakeTime()
+        p = mk(tmp_path, ft)
+        ft.t += p.response("a.test", 429) + 1
+>       assert p.response("a.test", 200, "b.test", opened=True) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Pacer.response() got an unexpected keyword argument 'opened'
+
+tests/test_pace.py:332: TypeError
+__ test_open_redirected_to_a_new_429_host_each_time_escalates_the_opened_site __
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-313/test_open_redirected_to_a_new_0')
+
+    def test_open_redirected_to_a_new_429_host_each_time_escalates_the_opened_site(tmp_path):
+        """#78 r1-verifier V1 (evidence/issues/78-cross-site-429-hold/r1-verifier/main-vs-branch-edge.txt, E3): `open` asks
+        a.test itself, which redirects to cdn0, then cdn1, each answering 429. a.test keeps its own streak, so the second
+        try holds it about twice as long as the first, and the line prints that longer wait."""
+        waits = []
+        for i in range(2):
+            run = run_in(tmp_path, ["open", "http://a.test/"], FakeCDP(f"http://cdn{i}.test/x", doc=(2.0 + i, 429)))
+            run.url, run.domain = f"http://cdn{i}.test/x", "a.test"
+            asyncio.run(run.check_status(1.0))
+            st = json.loads((tmp_path / "pacing.json").read_text())
+            waits.append(st["next"]["a.test"] - run.pacer.clock())
+            assert run.lines == [f"backoff: HTTP 429 from cdn{i}.test; the next act there waits {waits[-1]:.0f}s"]
+>       assert st["backoff"] == {"a.test": 2, "cdn0.test": 1, "cdn1.test": 1}
+E       AssertionError: assert {'cdn0.test':...cdn1.test': 1} == {'a.test': 2,...cdn1.test': 1}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'a.test': 2}
+E         Use -v to get more diff
+
+tests/test_status.py:206: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pace.py::test_open_redirecting_to_a_new_429_host_each_time_still_escalates_the_opened_domain
+FAILED tests/test_pace.py::test_open_redirect_ending_in_a_normal_status_ends_the_opened_domains_streak
+FAILED tests/test_status.py::test_open_redirected_to_a_new_429_host_each_time_escalates_the_opened_site
+3 failed, 56 passed in 0.26s
+exit=1

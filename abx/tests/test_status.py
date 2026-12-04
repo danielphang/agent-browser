@@ -189,3 +189,19 @@ def test_status_0_on_a_normal_page_prints_nothing(tmp_path):
     run.url = "file:///tmp/x.html"
     asyncio.run(run.check_status(1.0))
     assert run.status == 0 and run.lines == []
+
+
+def test_open_redirected_to_a_new_429_host_each_time_escalates_the_opened_site(tmp_path):
+    """#78 r1-verifier V1 (evidence/issues/78-cross-site-429-hold/r1-verifier/main-vs-branch-edge.txt, E3): `open` asks
+    a.test itself, which redirects to cdn0, then cdn1, each answering 429. a.test keeps its own streak, so the second
+    try holds it about twice as long as the first, and the line prints that longer wait."""
+    waits = []
+    for i in range(2):
+        run = run_in(tmp_path, ["open", "http://a.test/"], FakeCDP(f"http://cdn{i}.test/x", doc=(2.0 + i, 429)))
+        run.url, run.domain = f"http://cdn{i}.test/x", "a.test"
+        asyncio.run(run.check_status(1.0))
+        st = json.loads((tmp_path / "pacing.json").read_text())
+        waits.append(st["next"]["a.test"] - run.pacer.clock())
+        assert run.lines == [f"backoff: HTTP 429 from cdn{i}.test; the next act there waits {waits[-1]:.0f}s"]
+    assert st["backoff"] == {"a.test": 2, "cdn0.test": 1, "cdn1.test": 1}
+    assert 120 <= waits[0] <= 144 and 240 <= waits[1] <= 288
