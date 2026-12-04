@@ -1,0 +1,10 @@
+$ abx type e4 '山田　太郎'   (parse only: no Chrome, ABX_PORT=9343 not running)
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u3000' is not a single printable character
+[exit 2]
+$ abx type e4 '10 000 €'   (parse only: no Chrome, ABX_PORT=9343 not running)
+parsed ok: '10 000 \u20ac'
+[exit 0]
+$ abx type e4 'Jos� �o�o 東京'   (parse only: no Chrome, ABX_PORT=9343 not running)
+parsed ok: 'Jos\xe9 \xd1o\xf1o \u6771\u4eac'
+[exit 0]
