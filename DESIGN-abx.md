@@ -116,8 +116,13 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   current URL's domain; if an act lands on a different domain, set `next_allowed` for that domain too.
   Before an act command: sleep until `next_allowed[domain]`.
   After: `next_allowed = now + gap`, gap log-normal: `open` median 5 s, other acts median 2.5 s, σ 0.4, × multiplier.
-- No per-window caps in this build (deferred, TELLS D1); the gap already bounds the rate (~24 acts/min max). Waits are
-  printed as `paced: waiting Ns` on stderr before the sleep.
+- Per-window caps (D1, #12): every reserved act slot is recorded per domain (`hist`; an act that lands on another
+  domain records it there too). `before` also moves the slot until, for each window, fewer than `cap` recorded slots
+  are newer than `slot − window` (later reserved slots count too, erring toward waiting). Defaults
+  `{"10s": 5, "1m": 20, "10m": 120, "1h": 400, "24h": 2000}`; `pacing.json` `"caps"` overrides them, `"*"` for all
+  domains, a domain's own entry over that, `null` turns a window off; a bad window key is an error. History is pruned
+  to the domain's longest window. Waits are printed as `paced: waiting Ns` on stderr before the sleep, with
+  ` (cap N per W on <domain>)` when a cap set it; the action log row carries `cap` (`"N/W"` or null).
 - HTTP 429/503 (D12, #13): after an act, if it loaded a new document (`performance.timeOrigin` changed), read its
   `responseStatus` from the navigation timing entry in the isolated world. 429/503 → `Pacer.response` holds the landed
   domain 120 s × 2^(n−1) (n-th in a row; cap 30 min; +0–20 % jitter), never shortening a later slot, and the act prints

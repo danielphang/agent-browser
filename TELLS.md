@@ -55,7 +55,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the 
 ## D. Behaviour / pacing / network
 | # | Tell | Mitigation | Test | Status |
 |---|---|---|---|---|
-| D1 | Superhuman action rate; also too-regular gaps (`beh.timing.regular`: CV < 0.05) and per-window caps (10 s / 1 min / 10 min / 1 h / 24 h per session, IP, query) | pacing engine with multi-window budgets per domain; log-normal gaps, CV ≥ 0.3 | abx unit test on pacing timings | TODO |
+| D1 | Superhuman action rate; also too-regular gaps (`beh.timing.regular`: CV < 0.05) and per-window caps (10 s / 1 min / 10 min / 1 h / 24 h per session, IP, query) | pacing engine with multi-window budgets per domain; log-normal gaps, CV ≥ 0.3 | abx unit test on pacing timings; t_abx.py "caps: …" | TESTED locally (#12: per-domain caps 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h, `evidence/issues/12-pacing-window-caps/`); per-IP/per-query caps not modelled (one IP; abx has no notion of a query) |
 | D2 | No dwell/read time after navigation; multi-field form done in < 1 s; first API call < 150 ms after page (`beh.timing.fast`) | log-normal dwell scaled by page text length; per-field think time | same | TODO |
 | D3 | Deep-link jumping with no referrer / site navigation | prefer site UI for multi-step flows | — | — |
 | D4 | Parallel tabs hitting one domain | one in-flight action per domain | — | TODO |

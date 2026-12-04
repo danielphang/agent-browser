@@ -336,10 +336,12 @@ def test_caps_override_order_and_null_disables(tmp_path):
     set_caps(p, {"*": {"10s": 50, "1m": 50}, "a.com": {"1m": 1, "24h": None}})
     assert p.caps("a.com") == {"10s": 50, "1m": 1, "10m": 120, "1h": 400}
     assert p.caps("b.com") == {"10s": 50, "1m": 50, "10m": 120, "1h": 400, "24h": 2000}
+    t0 = ft.t
     p.before("a.com")
     p.before("b.com")
     assert p.before("b.com") < 60, "b.com is not capped at 1/1m"
-    assert p.before("a.com") >= 60 - 1e-6 and p.cap == "1/1m"
+    assert p.before("a.com") > 0 and p.cap == "1/1m"
+    assert ft.t == pytest.approx(t0 + 60, abs=1e-6), "a.com waits until its first act leaves the 1m window"
 
 
 def test_history_persists_and_is_pruned(tmp_path):
@@ -373,3 +375,12 @@ def test_caps_skipped_where_pacing_is(tmp_path, dom, env):
         assert p.before(dom) == 0
         p.after("act", dom)
     assert ft.slept == []
+
+
+@pytest.mark.parametrize("bad", [0, -1, 1.5, "5", True])
+def test_bad_cap_value_raises(tmp_path, bad):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    set_caps(p, {"*": {"1m": bad}})
+    with pytest.raises(ValueError, match="pacing.json caps"):
+        p.before("example.com")

@@ -291,6 +291,8 @@ ALL_CHECKS = [
     "probe control: main frame tampered -> A11 disagreement reported",
     "probe: no foreign stack frames in hooked DOM APIs (B3)",
     "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
+    "caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap",
+    "caps: the server sees the third request >= 30 s after the first",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -382,6 +384,57 @@ def check_probe_controls():
         f.write(f"$ (test, not abx) raw CDP Runtime.evaluate in the main world of tag=b3ctl\n--- response\n{resp}\n")
     check(ALL_CHECKS[50], r.code == 0 and (resp.get("result") or {}).get("result", {}).get("value") == "Probe page"
           and b3.get("foreign", 0) >= 1, f"exit={r.code} eval={resp} b3={b3}", "B3 control (stack signatures)")
+
+
+# issue #12: per-window caps. A 200-answering server on [::1] (paced, like the 429 one); pacing.json caps ::1 to 2 acts
+# per 30 s, so the third open must wait until the first leaves the window. Runs at multiplier 1 (before the challenge
+# check): two open gaps (median 5 s each) then end well inside 30 s, so the cap, not the gap, sets the third wait.
+OK_PORT = WEB_PORT + 2
+OK_HITS = []  # (time, path)
+
+
+class Ok(Busy):
+    def do_GET(self):
+        if self.path != "/favicon.ico":
+            OK_HITS.append((time.time(), self.path))
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(b"<title>ok</title><p>ok</p>")
+
+
+def check_caps():
+    env = {k: v for k, v in ENV.items() if k != "ABX_PACE"}
+    pacing = HOME / "pacing.json"
+    st = json.loads(pacing.read_text()) if pacing.exists() else {}
+    st["caps"] = {"::1": {"30s": 2}}
+    pacing.write_text(json.dumps(st))
+    srv = BusyServer(("::1", OK_PORT), Ok)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        rs = [abx("open", f"http://[::1]:{OK_PORT}/cap{i}", env=env) for i in (1, 2, 3)]
+        rows = {}
+        for f in (HOME / "runs").glob("*/actions.jsonl"):
+            for ln in f.read_text().splitlines():
+                row = json.loads(ln)
+                if "/cap" in row["args"].get("url", ""):
+                    rows[row["args"]["url"].rsplit("/", 1)[-1]] = row
+        r3, row3 = rs[2], rows.get("cap3", {})
+        check(ALL_CHECKS[51], all(r.code == 0 for r in rs) and "(cap 2 per 30s on ::1)" in r3.err
+              and "paced: waiting" in r3.err and row3.get("waited_s", 0) > 0 and row3.get("cap") == "2/30s"
+              and rows.get("cap1", {}).get("cap", "x") is None,
+              f"exits={[r.code for r in rs]} stderr3={r3.err.strip()[-120:]!r} "
+              f"log={[(k, v.get('waited_s'), v.get('cap')) for k, v in sorted(rows.items())]}", "Issue #12; TELLS D1")
+        hits = dict((h, t) for t, h in OK_HITS)
+        span = hits.get("/cap3", 0) - hits.get("/cap1", 0)
+        check(ALL_CHECKS[52], [h for _, h in OK_HITS] == ["/cap1", "/cap2", "/cap3"] and span >= 29,
+              f"server hits={[(h, round(t - OK_HITS[0][0], 2)) for t, h in OK_HITS]} first->third {span:.1f}s",
+              "Issue #12; TELLS D1")
+    finally:
+        srv.shutdown()
+        st = json.loads(pacing.read_text())
+        st.pop("caps", None)  # leave ::1 to the 429 check with default caps
+        pacing.write_text(json.dumps(st))
 
 
 def run_checks():
@@ -614,6 +667,8 @@ def run_checks():
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()
+    # 10c per-window caps (#12), before the challenge doubles the gaps ---------------------------------------------------
+    check_caps()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
