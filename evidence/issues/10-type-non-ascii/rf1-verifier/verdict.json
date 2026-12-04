@@ -1,0 +1,20 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier (re-check after review fix wave 1)",
+  "inputs_read": [
+    "skills/browser/SKILL.md",
+    "evidence/issues/10-type-non-ascii/r1-review/edge-sweep.txt",
+    "evidence/issues/10-type-non-ascii/rf1-coder/",
+    "git diff f319a62..HEAD"
+  ],
+  "checks": [
+    {"name": "R1: only SKILL.md changed outside evidence since r2-verifier pass", "result": "pass", "evidence": "diff.txt"},
+    {"name": "R1: every accept/refuse claim in the abx type entry matches the CLI (14 cases incl. ZWJ emoji, U+200E, U+200F, U+00AD, tab, newline, BEL, single emoji with VS16/skin tone, U+3000, NBSP)", "result": "pass", "evidence": "claims.txt"},
+    {"name": "R1: edited abx type entry (lines 113-118) wrapped at <=120 chars; no new over-length lines vs origin/main", "result": "pass", "evidence": "width.txt"},
+    {"name": "Regression: unit tests (131 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "Regression: integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "no-code-change.txt: fix wave touched only skills/browser/SKILL.md; abx/ and stealth-check/ unchanged since r2-verifier integration pass, so browser behaviour did not change"}
+  ],
+  "findings": [],
+  "summary": "R1 fixed: SKILL.md now names the refused invisible format characters (ZWJ-joined emoji, U+200E/U+200F direction marks, U+00AD soft hyphen) alongside control characters, and the entry is wrapped at 120 chars. All documented accept/refuse examples reproduce against the CLI parser. Unit suite passes; integration not re-run because no code changed."
+}

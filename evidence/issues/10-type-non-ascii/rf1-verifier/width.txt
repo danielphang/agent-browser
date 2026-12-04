@@ -1,0 +1,12 @@
+$ python3 evidence/issues/10-type-non-ascii/rf1-verifier/width.py skills/browser/SKILL.md (branch)
+lines over 120 chars: [(3, 453), (79, 177), (92, 146), (99, 138), (148, 121)]
+113 114 - `abx type <eN> "<text>" [--clear]` — click the field, then type the text key by key. `--clear` first selects all
+114 105   and deletes the existing content. Printable text can be typed, including accents, CJK, single emoji and
+115 111   full-width/no-break spaces (`"José Ñoño 東京"`). A usage error (exit 2, nothing typed, the character is named):
+116 110   tabs, newlines and other control characters — use `abx press Tab`/`Enter` — and invisible format characters:
+117 111   zero-width joiners (joined emoji such as 👨‍👩‍👧 or 🏳️‍🌈), direction marks (U+200E/U+200F, often in text copied
+118 87   from right-to-left pages) and soft hyphens (U+00AD). Remove them from the text first.
+[exit 0]
+$ same on origin/main:skills/browser/SKILL.md (baseline)
+lines over 120 chars: [(3, 453), (79, 177), (92, 146), (99, 138), (114, 126), (144, 121)]
+[exit 0]
