@@ -269,3 +269,23 @@ def test_action_log_row_names_the_ref(tmp_path):
     run = cli.Run(cli.parser().parse_args(["type", "e12", "secret"]), {"ABX_HOME": str(tmp_path)})
     cli.log_row(run, "ok", 0.0)
     assert '"ref": "e12"' in next(tmp_path.glob("runs/*/actions.jsonl")).read_text()
+
+
+@pytest.mark.parametrize("ref", [(2, 3), (1, 9)])
+def test_click_in_transformed_frame_is_refused(tmp_path, ref):
+    """r1-verifier V1 (evidence/issues/9-iframes/r1-verifier/repro-branch/results.json): in an out-of-process frame
+    under transform:scale(.5) the click landed on another element and abx said ok. FRAME_BOX_JS returns null for a
+    scaled/rotated/skewed/zoomed <iframe>; the click must then be refused, never sent."""
+    fake = FakeChrome()
+    orig = fake.send
+
+    async def send(method, params=None, *, session_id=None, timeout=None):
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.FRAME_BOX_JS:
+            fake.sent.append((session_id, method, params))
+            return {"result": {"value": None}}
+        return await orig(method, params, session_id=session_id, timeout=timeout)
+    fake.send = send
+    run = run_with(tmp_path, ["click", "f1e1"], fake, json.loads(json.dumps(STATE)))
+    with pytest.raises(cli.Fail, match=re.escape("not clickable (transformed iframe)")):
+        asyncio.run(run.click_ref(cli.Ref(*ref)))
+    assert not pressed(fake)

@@ -832,3 +832,11 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   site, so Chrome isolates it in its own process — the case the issue's "two local ports" was after (ports alone are
   same-site and would stay in process).
 - Evidence: `evidence/issues/9-iframes/r1-coder/` (spike-1/2, unit.txt, integration.txt).
+- Transformed iframes (verifier r1 V1): a ref inside a frame whose `<iframe>`, or an element around it, is scaled,
+  rotated, skewed or zoomed is refused with `not clickable (transformed iframe)` instead of mapping coordinates
+  through the transform. Why: with `transform:scale(.5)` an out-of-process frame's click landed on a different
+  element and abx said ok; mapping scale correctly would touch every coordinate path (box, clips, scroll container,
+  hit test, nested frames) and rotations cannot be mapped by offset + scale at all, so refusal is the conservative
+  option. Translate-only transforms (incl. `translateZ(0)` wrappers) still click. Undo: return the scale from
+  `FRAME_BOX_JS` and multiply through `Tab.frame_box`/`box`/`clips`/`cover`. Evidence:
+  `evidence/issues/9-iframes/rf1-coder/` (repro-before.txt, repro-after.txt, repro-extra.txt, red-transformed.txt).
