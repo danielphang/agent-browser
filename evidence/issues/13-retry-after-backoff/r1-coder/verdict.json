@@ -1,0 +1,24 @@
+{
+  "stage": "issue-13-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 13",
+    "abx/abx/pace.py", "abx/abx/cli.py", "abx/abx/page.py", "abx/abx/cdp.py", "abx/tests/test_pace.py",
+    "abx/tests/test_allowlist.py", "abx/tests/CONTRACT.md", "stealth-check/t_abx.py", "stealth-check/server.py",
+    "TELLS.md", "DECISIONS.md", "DESIGN-abx.md", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "spike: responseStatus (429/200) readable via Runtime.evaluate in the abx isolated world, throwaway Chrome 9347", "result": "pass", "evidence": "spike.txt"},
+    {"name": "red: 17 new pace tests fail on main (AttributeError: no Pacer.response)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green (148 passed), incl. CDP allowlist (no new method)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed after the tests commit", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration 429: open prints backoff, action log status 429, domain held >= 120 s", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration 429: next open on that domain still waiting at 6 s, 'paced: waiting' on stderr, server got no second document request", "result": "pass", "evidence": "integration/transcript.txt"},
+    {"name": "integration: all other non-focus checks still pass (44 PASS)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: frontmost=com.apple.loginwindow during the run (integration.txt FAIL lines say NOT EXERCISED); unrelated to this change"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "abx/abx/pace.py BACKOFF_S", "claim": "Retry-After itself cannot be read without the Network domain; a server asking for more than 120 s x 2^(n-1) is still retried early. Recorded as TELLS D12 'partial' and in DECISIONS.md.", "reproduced": true},
+    {"id": "C2", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py check_status", "claim": "`back` restoring a 429 page from bfcache keeps that page's timeOrigin, which differs from the page before it, so it counts as a new 429 and doubles the streak. Conservative direction; not covered by a test.", "reproduced": false}
+  ],
+  "summary": "Pacer.response holds a domain 120 s x 2^(n-1) (cap 30 min, +0-20% jitter) after a 429/503 document, read from the navigation timing entry in the isolated world (no new CDP method); Pacer.before announces waits before sleeping; status is logged. Unit and integration proof green; focus checks not exercised (screen locked)."
+}

@@ -4,12 +4,16 @@ import json
 import math
 import os
 import random
+import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 
 DAY = 24 * 3600
+# HTTP 429/503 (TELLS D12). Retry-After is not readable without the Network domain, so back off conservatively:
+# BACKOFF_S x 2^(n-1) for the n-th consecutive one on a domain, at most BACKOFF_MAX_S, +0-20 % jitter.
+BACKOFF_STATUS, BACKOFF_S, BACKOFF_MAX_S = (429, 503), 120.0, 1800.0
 
 
 def domain_of(url):
@@ -60,6 +64,7 @@ class Pacer:
             st["next"][domain] = slot + sample_gap("act", self._mult(st), self.rng)
         if slot <= now:
             return 0
+        print(f"paced: waiting {slot - now:.1f}s", file=sys.stderr, flush=True)
         self.sleep(slot - now)
         return slot - now
 
@@ -69,6 +74,21 @@ class Pacer:
             for d in {domain, landed_domain or domain}:
                 st["next"][d] = self.clock() + gap
         return gap
+
+    def response(self, domain, status):
+        """A new document on `domain` came with HTTP `status`. 429/503: hold the domain (never shortening a later
+        slot) and return the wait; anything else ends the domain's backoff streak and returns 0."""
+        if pace_skipped(domain, self.env):
+            return 0
+        with self._state() as st:
+            streak = st.setdefault("backoff", {})
+            if status not in BACKOFF_STATUS:
+                streak.pop(domain, None)
+                return 0
+            streak[domain] = n = streak.get(domain, 0) + 1
+            wait = min(BACKOFF_S * 2 ** (n - 1), BACKOFF_MAX_S) * self.rng.uniform(1.0, 1.2)
+            st["next"][domain] = max(float(st["next"].get(domain, 0.0)), self.clock() + wait)
+        return wait
 
     def multiplier(self):
         with self._state() as st:

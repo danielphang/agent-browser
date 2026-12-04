@@ -112,7 +112,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   Before an act command: sleep until `next_allowed[domain]`.
   After: `next_allowed = now + gap`, gap log-normal: `open` median 5 s, other acts median 2.5 s, σ 0.4, × multiplier.
 - No per-window caps in this build (deferred, TELLS D1); the gap already bounds the rate (~24 acts/min max). Waits are
-  printed as `paced: waited Ns` on stderr.
+  printed as `paced: waiting Ns` on stderr before the sleep.
+- HTTP 429/503 (D12, #13): after an act, if it loaded a new document (`performance.timeOrigin` changed), read its
+  `responseStatus` from the navigation timing entry in the isolated world. 429/503 → `Pacer.response` holds the landed
+  domain 120 s × 2^(n−1) (n-th in a row; cap 30 min; +0–20 % jitter), never shortening a later slot, and the act prints
+  `backoff: …`; any other status resets n. Retry-After is not readable without the Network domain. The status is
+  logged as `status` in the action log.
 - Challenge seen → multiplier ×2 (max 4), persisted; decays back to 1 after 24 h without one.
 - Prints nothing to stdout; total wait included in the action log.
 
@@ -125,7 +130,7 @@ exit 3, bump multiplier, screenshot to the run dir.
 ## Exit codes and logging
 0 ok · 1 action/runtime error · 2 usage · 3 challenge/handoff. Every command appends one JSON line to
 `$ABX_HOME/runs/<YYYY-MM-DD>/actions.jsonl`: ts, agent, command, args (typed text redacted to length), domain, waited_s,
-duration_s, result line, url. Screenshot on error/challenge.
+duration_s, result line, url, status (HTTP status of a document the act loaded, else null). Screenshot on error/challenge.
 
 ## Skill (skills/browser/SKILL.md)
 Frontmatter `name: browser`, description: drive the user's real agent Chrome for any web task. Body: setup (abx on PATH via
@@ -152,5 +157,5 @@ different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent p
 
 ## Non-goals now
 1Password `--secret`, `batch`, `upload`, `hover`, `tabs`, `js`, native `<select>` (unless needed), iframes, console/network
-reading, `Retry-After` (D12, needs network reading), dwell scaled by page length (D2), per-window pacing caps (D1).
+reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2), per-window pacing caps (D1).
 SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).
