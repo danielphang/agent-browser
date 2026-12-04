@@ -4,7 +4,7 @@
 // (prepareStackTrace via console.debug in a fresh iframe) (3) legacy stack-getter probe (dead on Chrome>=137, control)
 // (4) framework globals (5) UA brands (6) trusted input events, hidden/unfocused input.
 // abx additions (field `x`): per-click moves/buttons/hold/offset, key events, wheel vs scroll, focus/blur log,
-// honeypot hits, programmatic focus, field values, mouse-move origin.
+// honeypot hits, programmatic focus, field values, mouse-move origin, pointer bursts (C10, #76).
 // issue #16 (fields `hw`, `ctx`, `b3`): A4 headless traits, A11 main/iframe/worker agreement, B3 evaluate stack frames.
 (() => {
 const tag = new URLSearchParams(location.search).get('tag') || 'none';
@@ -17,7 +17,7 @@ function legacyProbe(){ let hit=false; const e=new Error(); Object.definePropert
 ['mousedown','mouseup','click','keydown','mousemove'].forEach(t=>addEventListener(t,ev=>{ if(!ev.isTrusted) sticky.untrusted=true; if(t!=='mousemove'){sticky.inputs++; if(document.visibilityState!=='visible') sticky.inputHidden++; if(!document.hasFocus()) sticky.inputUnfocused++;} if(t!=='mousemove'||events.length<200) events.push(t[0]+(ev.isTrusted?'':'!')) },true));
 
 // ---- abx additions -----------------------------------------------------------------------------------------------
-const X = {mmEv:0, mmRaw:0, sinceUpEv:0, sinceUpRaw:0, firstMove:null, zeroMoves:0, clicks:[], keys:[], inputEv:[], wheels:0,
+const X = {mmEv:0, mmRaw:0, sinceUpEv:0, sinceUpRaw:0, firstMove:null, zeroMoves:0, bursts:[], clicks:[], keys:[], inputEv:[], wheels:0,
   scrolls:0, scrollNoWheel:0, noWheelLog:[], focusLog:[], hp:{link:0, input:0, inputKeys:0}, covered:0, progFocus:0,
   progFocusLog:[], lastWheel:-1e9, lastDown:{t:-1e9, el:null}};
 const now = () => performance.now();
@@ -27,6 +27,19 @@ addEventListener('mousemove', ev => {
   X.mmEv++; X.mmRaw += raw; X.sinceUpEv++; X.sinceUpRaw += raw;
   if (!X.firstMove) X.firstMove = [ev.clientX, ev.clientY];
   if (ev.clientX === 0 && ev.clientY === 0) X.zeroMoves++;
+  kick(); }, true);
+// C10 (#76): bursts of pointer moves. A pause > 250 ms starts a new burst, so every abx command that moves the pointer
+// starts one. `s` = first point, `e` = last point (coalesced moves included, so the first dispatched move is seen even
+// when Chrome merges it into a later event). A pointer that lost its persisted position shows as `s` far from the
+// previous burst's `e`.
+let lastMoveT = -1e9;
+addEventListener('pointermove', ev => {
+  if (ev.pointerType !== 'mouse') return;
+  const co = (ev.getCoalescedEvents && ev.getCoalescedEvents().length) ? ev.getCoalescedEvents() : [ev];
+  const first = co[0], last = co[co.length - 1];
+  if (now() - lastMoveT > 250) X.bursts.push({s: [first.clientX, first.clientY], e: null, wall: Date.now()});
+  lastMoveT = now();
+  X.bursts[X.bursts.length - 1].e = [last.clientX, last.clientY];
   kick(); }, true);
 addEventListener('mousedown', ev => {
   const el = ev.target, r = el.getBoundingClientRect ? el.getBoundingClientRect() : {x:0,y:0,width:1,height:1};
