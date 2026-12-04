@@ -1,0 +1,38 @@
+{
+  "stage": "issue-76-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 76",
+    "gh pr view 94 (body, files)",
+    "git diff origin/main...HEAD -- . ':!evidence' (DECISIONS.md, TELLS.md, stealth-check/t_abx.py, stealth-check/www/probe.js)",
+    "evidence/issues/76-c10-first-move/INTENT.md",
+    "r3-verifier/verdict.json, r3-verifier/proof.txt",
+    "C10 and FAIL lines of r1-coder/repro-main-mutated-b.txt, red-a.txt, red-b.txt, integration.txt, r3-verifier/branch-clean.txt",
+    "r1-coder/mutation-b.patch, r1-coder/tests-diff.txt",
+    "r1-coder/pre-amend/README.txt, replay-revised-check.txt, c10eval.py",
+    "abx/abx/page.py:191-212 (move_to, mouse_path[1:]), abx/abx/cli.py:173-239 (pointer persistence), abx/abx/human.py:20-22 (initial_pointer)"
+  ],
+  "checks": [
+    {"name": "unit suite on branch a60a82c (191 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit 787a29e (empty diff on abx/tests, stealth-check/t_abx.py)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue's proof (reviewer opened the raw files): main's old C10 PASSES mutation B (hole), new C10 FAILS mutation A and B, new C10 PASSES unmodified abx with only lock-forced FAILs", "result": "pass", "evidence": "../r3-verifier/proof.txt"},
+    {"name": "integration run (not re-run by the reviewer; verifier r3 ran it on identical code)", "result": "not-exercised", "evidence": "reviewer role reads the diff; one integration lane at a time; verifier r3 branch-clean.txt covers the same commit's code"}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "correctness/deletions",
+      "location": "stealth-check/www/probe.js:20,28",
+      "claim": "X.firstMove is now dead: its only consumer was the old C10 detail string (origin/main stealth-check/t_abx.py:669), which this PR replaced. The probe still records and posts it. Prefer deleting it (the new `bursts[].s` carries the same information per burst).",
+      "evidence": "firstmove-dead.txt",
+      "reproduced": true,
+      "fix": "Drop `firstMove:null` from X and the `if (!X.firstMove) ...` line in probe.js."
+    }
+  ],
+  "summary": "Diff is small and readable: probe.js records pointer bursts (first/last point incl. coalesced moves, 250 ms pause splits), t_abx.py chains bursts across pages by wall time and fails on a >30 px jump between a burst's start and the previous end, a start within 10 px of (0,0), or any exact (0,0) move. It keeps the old condition, so nothing main failed can now pass (DECISIONS.md ruling, r2). The chaining matches abx's single persisted pointer (cli.py:173-199, 239). No abx code or CDP method changed; TELLS.md C10 row updated and cites files that exist and say what it claims. Evidence opened: main PASSes mutation B (repro-main-mutated-b.txt:51), branch FAILs mutation A (red-a.txt:51) and B (red-b.txt:51), branch PASSes clean (integration.txt:51, r3 branch-clean.txt:51), only lock-forced FAILs otherwise. The viewport-border exemption (t_abx.py:677-681) is not hit in any final green run (viewport exits=[]); it is proven only by the offline replay of the pre-amend false failure (pre-amend/replay-revised-check.txt, c10eval.py mirrors the shipped code). It does not mask either mutation: a (0,0) reset is caught by the corner rule and a lost pointer starts in the central half (human.py:20-22), never on the border. One nit: dead firstMove in probe.js. REPORT.md not yet written (gatekeeper's job)."
+}
