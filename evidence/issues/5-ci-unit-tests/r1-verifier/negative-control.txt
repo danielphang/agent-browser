@@ -1,0 +1,11 @@
+# negative control: copy of abx at HEAD (git archive) + one deliberately failing test tests/test_zz_neg.py, run with the CI step's exact shell (/bin/bash -e) and command
+$ cd <copy>/abx && /bin/bash -e -c "uv run pytest -q"
+    def test_deliberate_failure():
+>       assert False
+E       assert False
+
+tests/test_zz_neg.py:2: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_zz_neg.py::test_deliberate_failure - assert False
+1 failed, 109 passed in 0.61s
+exit=1

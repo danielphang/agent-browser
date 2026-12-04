@@ -1,0 +1,8 @@
+$ gh run list --branch issue/5-ci-unit-tests --json databaseId,headSha,event,conclusion,status
+[{"conclusion":"success","databaseId":47292293216,"event":"pull_request","headSha":"c961f7104857a5f75a0ce76f55740fb3b9310e99","status":"completed"},{"conclusion":"success","databaseId":47292026058,"event":"pull_request","headSha":"8b9365f660678d3938e68d0eb2d2e151689b35ba","status":"completed"},{"conclusion":"success","databaseId":47291612563,"event":"pull_request","headSha":"744f5561f4a44b8acfdd81d2e5939700640f15c7","status":"completed"}]
+exit=0
+$ git rev-parse HEAD
+c961f7104857a5f75a0ce76f55740fb3b9310e99
+$ gh pr checks 25
+unit	pass	8s	https://github.com/danielphang/agent-browser/actions/runs/47292293216/job/144903339666	
+exit=0

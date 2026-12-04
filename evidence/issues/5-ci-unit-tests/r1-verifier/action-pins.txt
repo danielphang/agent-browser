@@ -1,0 +1,11 @@
+$ gh api repos/actions/checkout/git/ref/tags/v7.0.1 --jq '.object.type+" "+.object.sha'
+commit 3d3c42e5aac5ba805825da76410c181273ba90b1
+$ gh api repos/actions/checkout/releases/tags/v7.0.1 --jq '.published_at'
+2026-07-20T15:10:05Z
+$ gh api repos/astral-sh/setup-uv/git/ref/tags/v10.3.3 --jq '.object.type+" "+.object.sha'
+commit 68559e99cc807c1eb7e9238fd43a15bba460eec2
+$ gh api repos/astral-sh/setup-uv/releases/tags/v10.3.3 --jq '.published_at'
+2026-10-28T14:35:19Z
+workflow pins:
+14:      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+15:      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
