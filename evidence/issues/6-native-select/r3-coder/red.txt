@@ -1,0 +1,27 @@
+$ cd abx && uv run pytest -q tests/test_select.py   # new r3 tests, production code at 846fc7e (stashed)
+    await fn()
+abx/cli.py:295: in go
+    reached = await self.tab.type_text(typed, until=selected)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:312: in type_text
+    if await until():
+       ^^^^^^^^^^^^^
+abx/cli.py:288: in selected
+    return await self.tab.call(ref, SELECTED_JS) == i
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+backend_id = 4, fn = 'function () { return this.selectedIndex; }', args = ()
+
+    async def call(backend_id, fn, *args):
+        if fn == page.SELECT_JS:
+            return {"options": opts(*COUNTRIES), "selected": 0}
+>       raise cli.CDPError("DOM.resolveNode: Node with given id does not belong to the document")
+E       abx.cdp.CDPError: DOM.resolveNode: Node with given id does not belong to the document
+
+tests/test_select.py:245: CDPError
+=========================== short test summary info ============================
+FAILED tests/test_select.py::test_select_js_counts_options_of_a_disabled_optgroup_and_hidden_ones_as_unavailable
+FAILED tests/test_select.py::test_select_page_changed_mid_way_is_reported_not_a_raw_cdp_error
+2 failed, 28 passed in 0.08s
+[exit 1]

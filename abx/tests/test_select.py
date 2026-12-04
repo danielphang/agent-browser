@@ -191,7 +191,8 @@ def test_select_unreachable_by_typing_fails_and_closes_menu(monkeypatch):
     tab = FakeTab(["Zug", "Zürich"])  # only "Z" is typeable on a US keyboard, and it selects Zug
     lines, err = run_select(monkeypatch, tab, "Zürich")
     assert err is not None and err.code == 1 and "Zürich" in str(err)
-    assert set(tab.typed) == {"Z"} and not tab.open and len(clicks(tab)) == 2  # only the US-keyboard part is typed
+    assert set(tab.typed) == {"Z"} and len(tab.typed) <= 3, "only the US-keyboard part, once more per option with it"
+    assert not tab.open and len(clicks(tab)) == 2
 
 
 def test_select_shared_ascii_prefix_reached_on_chrome_type_ahead(monkeypatch):
@@ -226,6 +227,30 @@ def test_select_type_ahead_prefix_on_chrome_model(monkeypatch):
     tab = ChromeTab(COUNTRIES, selected=4)  # United States -> Canada passes "Choose…" on the way
     lines, err = run_select(monkeypatch, tab, "Canada")
     assert err is None and tab.sel == 1 and "".join(k["key"] for k in key_downs(tab)) == "Ca"
+
+
+def test_select_js_counts_options_of_a_disabled_optgroup_and_hidden_ones_as_unavailable():
+    """option.disabled is false for an option inside <optgroup disabled> (nobody can choose it, and type-ahead skips
+    it); :disabled matches both. A hidden option is refused like other invisible targets (honeypot risk)."""
+    assert "o.matches(':disabled') || o.hidden" in page.SELECT_JS
+
+
+def test_select_page_changed_mid_way_is_reported_not_a_raw_cdp_error(monkeypatch):
+    """A jump menu: the first option passed on the way runs onchange, which navigates; the select is then gone."""
+    tab = FakeTab(COUNTRIES)
+
+    async def call(backend_id, fn, *args):
+        if fn == page.SELECT_JS:
+            return {"options": opts(*COUNTRIES), "selected": 0}
+        raise cli.CDPError("DOM.resolveNode: Node with given id does not belong to the document")
+
+    async def location():
+        return (URL + "?v=gb" if tab.typed else URL), "Select page"
+    tab.call, tab.location = call, location
+    lines, err = run_select(monkeypatch, tab, "United States")
+    assert err is not None and err.code == 1 and "CDPError" not in str(err)
+    assert str(err) == f"the page changed while selecting (now {URL}?v=gb); run snapshot"
+    assert len(key_downs(tab)) == 1 and not tab.open, "stops at the first key, and closes the menu if still open"
 
 
 def test_select_refuses_non_select(monkeypatch):

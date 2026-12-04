@@ -73,12 +73,14 @@ COVER_JS = """function (h) {
   return 'covered by ' + h.nodeName.toLowerCase();
 }"""
 
-# Run on a <select>: its options as [label, disabled] and the selected index, or why it is not a dropdown.
+# Run on a <select>: its options as [label, unavailable] and the selected index, or why it is not a dropdown.
+# Unavailable: :disabled (also inside <optgroup disabled>, where option.disabled is false) or hidden (a honeypot risk).
 SELECT_JS = """function () {
   if (this.tagName !== 'SELECT') return 'not a <select>';
   if (this.multiple || this.size > 1) return 'a list box, not a dropdown: click the option instead';
   if (this.disabled) return 'disabled';
-  return {options: [...this.options].map(o => [o.label, o.disabled]), selected: this.selectedIndex};
+  const options = [...this.options].map(o => [o.label, o.matches(':disabled') || o.hidden]);
+  return {options, selected: this.selectedIndex};
 }"""
 SELECTED_JS = "function () { return this.selectedIndex; }"
 
@@ -176,8 +178,8 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
 
 
 def pick_option(options, text):
-    """Index of the option labelled `text` in `options` ([label, disabled] pairs): exact, else ignoring case;
-    whitespace runs count as one space. ValueError (listing the options) when there is none or it is disabled."""
+    """Index of the option labelled `text` in `options` ([label, unavailable] pairs): exact, else ignoring case;
+    whitespace runs count as one space. ValueError (listing the options) when there is none or it is unavailable."""
     norm = lambda s: " ".join(s.split())
     labels = [norm(label) for label, _ in options]
     want = norm(text)
@@ -186,7 +188,7 @@ def pick_option(options, text):
     if i is None:
         raise ValueError(f"no option {want!r} (options: {', '.join(labels)})")
     if options[i][1]:
-        raise ValueError(f"option {want!r} is disabled")
+        raise ValueError(f"option {want!r} is disabled or hidden")
     return i
 
 

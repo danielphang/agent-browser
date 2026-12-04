@@ -400,6 +400,9 @@ class Run:
                         await asyncio.sleep(self.tab.rng.uniform(1.2, 1.6))
                         n = sum(o.split()[0][0].lower() == typed[0].lower() for o, _ in info["options"] if o.split())
                         reached = await self.tab.type_text(typed[0] * n, until=selected)
+                except CDPError:
+                    # an option passed on the way ran a change handler that navigated (jump menu) or replaced the select
+                    raise Fail(f"the page changed while selecting (now {(await self.tab.location())[0]}); run snapshot")
                 finally:
                     if await self.tab.expanded(ref):
                         await self.click_ref(ref)

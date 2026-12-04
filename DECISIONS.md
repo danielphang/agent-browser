@@ -548,7 +548,14 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
   with `10` selected lands on `20`. When typing the label does not reach the option, `abx select` waits 1.2–1.6 s
   (Chrome forgets typed text after 1 s) and presses the first character again, at most once per option starting with
   it. Evidence: `evidence/issues/6-native-select/r2-coder/repro-before.txt`, `after.txt`; unit `ChromeTab` model.
-- Test ruled wrong (r2): `test_select_unreachable_by_typing_fails_and_closes_menu` asserted `typed == "Z"`. Its fake
-  type-ahead never cycles, which real Chrome does (`Z` again moves Zug → Zürich, now covered by
+- Test change proposed by the r2 coder, for the orchestrator to rule on (verifier r2 V5):
+  `test_select_unreachable_by_typing_fails_and_closes_menu` asserted `typed == "Z"`. Its fake type-ahead never cycles, which real Chrome does (`Z` again moves Zug → Zürich, now covered by
   `test_select_shared_ascii_prefix_reached_on_chrome_type_ahead`), so the fallback's extra `Z` presses are correct
-  behaviour. The assertion is now `set(typed) == {"Z"}`: still only the US-keyboard part of the label is typed.
+  behaviour. The assertion is now `set(typed) == {"Z"} and len(typed) <= 3` (r3 adds the bound: one `Z`, then one
+  more per option starting with it): still only the US-keyboard part of the label is typed.
+- r3 (verifier r2 V3, V6): an option counts as unavailable when it matches `:disabled` (`option.disabled` is false
+  inside `<optgroup disabled>`, so Mars was accepted, never reached, and a trusted change fired on the way) or is
+  `hidden` (choosing an option nobody sees is a honeypot risk, like the hidden links abx refuses); both are refused
+  before any input. (V4) A `CDPError` while typing means an option passed on the way ran a change handler that
+  navigated (jump menu) or replaced the select: reported as `the page changed while selecting (now <url>)`. The
+  navigation itself is the known cost of type-ahead (C16). Evidence: `evidence/issues/6-native-select/r3-coder/`.
