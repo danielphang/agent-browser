@@ -1,0 +1,15 @@
+$ git diff --name-only origin/main...HEAD -- abx/tests stealth-check/t_abx.py; echo "--- all changed files:"; git diff --name-only origin/main...HEAD; echo "--- non-doc/non-evidence changes (expect none):"; git diff --name-only origin/main...HEAD | grep -v -e "^evidence/" -e "\.md$"
+--- all changed files:
+DECISIONS.md
+README.md
+TESTS.md
+evidence/issues/23-cite-chrome136-source/INTENT.md
+evidence/issues/23-cite-chrome136-source/r1-coder/chrome-binary-string.txt
+evidence/issues/23-cite-chrome136-source/r1-coder/doc-diff.txt
+evidence/issues/23-cite-chrome136-source/r1-coder/gate.txt
+evidence/issues/23-cite-chrome136-source/r1-coder/grep-claim.txt
+evidence/issues/23-cite-chrome136-source/r1-coder/test-diff.txt
+evidence/issues/23-cite-chrome136-source/r1-coder/unit.txt
+evidence/issues/23-cite-chrome136-source/r1-coder/verdict.json
+--- non-doc/non-evidence changes (expect none):
+exit=1
