@@ -1,0 +1,32 @@
+{
+  "stage": "issue-77-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 77 (json: title, body, comments)",
+    "evidence/issues/77-d1-tells-status/r1-coder/verdict.json",
+    "evidence/issues/77-d1-tells-status/r1-verifier/verdict.json, d1_proof.py",
+    "evidence/issues/77-d1-tells-status/rf1-coder/verdict.json, v1-repro-after.txt",
+    "git diff 8f0d7ef ca2cf0f -- abx TELLS.md DECISIONS.md (fix wave diff)",
+    "abx/tests/test_pace.py",
+    "abx/abx/pace.py",
+    "git diff origin/main...origin/issue/12-pacing-window-caps -- TELLS.md"
+  ],
+  "checks": [
+    {"name": "unit suite on branch ca2cf0f (cd abx && uv run pytest -q): 191 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof (Done-when): d1_proof.py on branch ca2cf0f: D1 status equals 'TESTED (unit: gap CV/medians); per-window caps TODO (#12)', names test_sample_gap_lognormal and test_gap_medians, both exist and pass", "result": "pass", "evidence": "proof-branch.txt"},
+    {"name": "main-vs-branch, same reproduction: d1_proof.py on origin/main 1ec5375 fails (D1 TODO, no test named) where branch passes; full unit suite on main 191 passed, same as branch, so no regression", "result": "pass", "evidence": "proof-main.txt"},
+    {"name": "main-vs-branch regression: full unit suite on origin/main 1ec5375 (git archive copy): 191 passed", "result": "pass", "evidence": "unit-main.txt"},
+    {"name": "tests-untouched rule: git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py is add-only (3 added, 0 removed/changed lines in test_gap_medians), so no DECISIONS.md ruling needed; only TELLS.md and test_pace.py changed outside evidence/", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Brief forbids it (lane A owns ports 9335/probe); the diff is one TELLS.md row plus 3 unit-test lines, no browser behaviour changed. No integration run, so no screen-state.txt."}
+  ],
+  "findings": [
+    {"id": "V2", "severity": "nit", "lens": "fit", "location": "TELLS.md:58 (D1)",
+     "claim": "Still open, not in this fix wave's scope: PR #57 (issue/12-pacing-window-caps, OPEN) rewrites the same D1 row without the unit-test names. Whichever merges second must keep #12's caps status and this PR's named tests (now including test_gap_medians' CV bound).",
+     "evidence": "git diff origin/main...origin/issue/12-pacing-window-caps -- TELLS.md (D1 row: 'TESTED locally (#12: per-domain caps ...')"}
+  ],
+  "summary": "V1 (should-fix, the only finding the fix wave addressed) is closed. The fix wave (ca2cf0f) adds 3 lines to test_gap_medians asserting 0.3 <= CV <= 0.6 on the real Pacer.after gaps and updates D1's Test column to say so; status text unchanged. Re-checked independently: the r1 mutation (Pacer.after returning a constant median gap, CV 0) applied to a copy of branch HEAD now fails test_gap_medians with 'AssertionError: 0.0' and fails the full suite (1 failed, 190 passed) (v1-mutation-branch.txt). The new bound is not seed-brittle: over 200 seeds x {open, act} the Pacer CV lies in 0.379..0.486 (cv-seeds.txt). Done-when proof passes on branch and fails on origin/main 1ec5375; unit suite 191 passed on both, so no regression. Tests diff is add-only, nothing to rule in DECISIONS.md. Fix-wave diff reviewed: correct, minimal, TELLS wording matches what the test asserts. Remaining: V2 nit (D1 row conflict with open PR #57). Integration not-exercised (brief; no browser behaviour)."
+}
