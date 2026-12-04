@@ -1,0 +1,62 @@
+{
+  "stage": "issue-18-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 18",
+    "gh pr diff 27 / git diff origin/main...HEAD at 1bb15cd",
+    "README.md:68-89",
+    "skills/browser/SKILL.md:146-163",
+    "evidence/issues/18-loop-jitter-guidance/INTENT.md",
+    "evidence/issues/18-loop-jitter-guidance/r1-review/verdict.json",
+    "evidence/issues/18-loop-jitter-guidance/rf1-verifier/verdict.json",
+    "evidence/issues/18-loop-jitter-guidance/rf1-verifier/gaps.txt",
+    "evidence/issues/18-loop-jitter-guidance/rf1-verifier/skill-backoff-lines.txt",
+    "evidence/issues/18-loop-jitter-guidance/rf1-verifier/naive-branch-run1.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/claude-code-skill-descriptions.txt"
+  ],
+  "checks": [
+    {"name": "PR is docs-only (DECISIONS.md, README.md, TELLS.md, skills/browser/SKILL.md + evidence): no abx/ or test file changed, so no new CDP method and no weakened test", "result": "pass", "evidence": "pr-diff.txt"},
+    {"name": "unit suite re-run by reviewer at 1bb15cd: 109 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue asks covered in SKILL.md 'Recurring checks': jitter start (154-156), back off (158-160), overnight pause (161); r1 R1 fixed (user-named interval kept, 159-160)", "result": "pass", "evidence": "pr-diff.txt"},
+    {"name": "evidence proves the R1 fix: opened rf1-verifier raw naive run; 'every 30 minutes' -> ~30 min jittered gaps, none 23-07, none on :00/:30 (gaps.txt: max daytime gap 37-39 min vs 129 before)", "result": "pass", "evidence": "../rf1-verifier/gaps.txt"},
+    {"name": "README and SKILL.md agree on back-off for the README's own example", "result": "fail", "evidence": "doc-consistency.txt"},
+    {"name": "follow-up issue for abx-side periodic detection, which DECISIONS.md says is 'proposed as its own issue', exists", "result": "fail", "evidence": "doc-consistency.txt"},
+    {"name": "integration test stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Forbidden by brief (another lane uses its ports); no abx code changed (pr-diff.txt)."}
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "should-fix",
+      "lens": "docs/correctness",
+      "location": "README.md:74-76",
+      "claim": "README says the skill's rules, including 'back off when nothing changes', 'apply either way', but README:72's own example names an interval ('about every 30 minutes'), and after the R1 fix SKILL.md:159-160 says a user-named interval is kept instead of backed off. The README now promises behaviour the skill tells the agent not to do for exactly this prompt (the rf1 naive runs keep ~30 min gaps all day). Introduced by the R1 fix landing only in SKILL.md.",
+      "evidence": "doc-consistency.txt (README.md:75-76 vs SKILL.md:160); ../rf1-verifier/gaps.txt (named 30 min -> max daytime gap 37-39 min, no back-off)",
+      "reproduced": true,
+      "fix": "Delete 'back off when nothing changes, ' from README.md:75-76's list (or say 'back off unless you name an interval'). Deletion preferred; one line."
+    },
+    {
+      "id": "R2-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "skills/browser/SKILL.md:157, README.md:76",
+      "claim": "Carried from r1 R2, unaddressed: 'No more often than every 15-30 minutes' is a range where a floor is meant; next to '30 min ± 10' (SKILL.md:155) an agent may read 20-min gaps as too frequent or fine. Naive runs show min gaps of 21-25 min, so no harm observed.",
+      "reproduced": false,
+      "fix": "State one floor, e.g. 'never less than 15 minutes between runs on a site (30 is a good base)'."
+    },
+    {
+      "id": "R2-3",
+      "severity": "nit",
+      "lens": "process",
+      "location": "DECISIONS.md:84 (new entry, last line)",
+      "claim": "DECISIONS.md says abx-side periodic detection is 'proposed as its own issue', but no such issue exists (search for 'periodic' finds only #18). Listed in new_issues for the orchestrator to file; once filed, the DECISIONS line can cite its number.",
+      "evidence": "doc-consistency.txt (gh issue list search)",
+      "reproduced": true,
+      "fix": "Orchestrator files the follow-up issue (see new_issues) and the DECISIONS line references it."
+    }
+  ],
+  "summary": "Docs-only PR for TELLS D8 is small and readable; SKILL.md covers jitter, back-off, overnight pause and stop, and the r1 R1 fix (named interval kept) is in and proven by raw naive-agent runs. One should-fix: README:74-76 still says back-off applies 'either way' while its own example names an interval, which SKILL.md now says suppresses back-off; fix is a one-phrase deletion. Two nits: the 15-30 min floor wording (carried), and the follow-up issue DECISIONS.md promises does not exist yet. Unit suite 109 passed."
+}
