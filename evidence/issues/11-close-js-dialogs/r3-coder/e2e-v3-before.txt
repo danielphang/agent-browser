@@ -1,0 +1,65 @@
+$ abx open http://127.0.0.1:8795/late.html?tag=acc1   [start 1796389693898]
+ok
+url=http://127.0.0.1:8795/late.html?tag=acc1 title=Late
+[exit 0] [end 1796389697906]
+$ abx click e6 --dialog accept   [start 1796389698011]
+ok
+dialog: confirm "loop 1" -> accepted
+dialog: confirm "loop 2" -> accepted
+dialog: confirm "loop 3" -> accepted
+dialog: confirm "loop 4" -> accepted
+url=http://127.0.0.1:8795/late.html?tag=acc1 title=Late
+[exit 0] [end 1796389706566]
+$ abx snapshot   [start 1796389708607]
+ok
+http://127.0.0.1:8795/late.html?tag=acc1 · Late
+$ abx open http://127.0.0.1:8795/late.html?tag=acc2   [start 1796389708730]
+ok
+url=http://127.0.0.1:8795/late.html?tag=acc2 title=Late
+[exit 0] [end 1796389709838]
+$ abx click e18 --dialog accept   [start 1796389709941]
+ok
+dialog: confirm "loop 1" -> accepted
+dialog: confirm "loop 2" -> accepted
+dialog: confirm "loop 3" -> accepted
+dialog: confirm "loop 4" -> accepted
+url=http://127.0.0.1:8795/late.html?tag=acc2 title=Late
+dialog: confirm "loop 5" -> accepted
+[exit 0] [end 1796389717082]
+$ abx snapshot   [start 1796389719118]
+ok
+http://127.0.0.1:8795/late.html?tag=acc2 · Late
+$ abx open http://127.0.0.1:8795/late.html?tag=acc3   [start 1796389719250]
+ok
+url=http://127.0.0.1:8795/late.html?tag=acc3 title=Late
+[exit 0] [end 1796389720376]
+$ abx click e30 --dialog accept   [start 1796389720479]
+ok
+dialog: confirm "loop 1" -> accepted
+dialog: confirm "loop 2" -> accepted
+dialog: confirm "loop 3" -> accepted
+dialog: confirm "loop 4" -> accepted
+url=http://127.0.0.1:8795/late.html?tag=acc3 title=Late
+[exit 0] [end 1796389727167]
+$ abx snapshot   [start 1796389729208]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "coder3" window, then continue
+[exit 3] [end 1796389744312]
+--- page answers (probe log)
+{"page":"late","t":1796389700595,"ev":"answer","msg":"loop 1","r":true,"openms":1477,"vis":"visible"}
+{"page":"late","t":1796389701879,"ev":"answer","msg":"loop 2","r":true,"openms":1057,"vis":"visible"}
+{"page":"late","t":1796389703358,"ev":"answer","msg":"loop 3","r":true,"openms":1238,"vis":"visible"}
+{"page":"late","t":1796389705105,"ev":"answer","msg":"loop 4","r":true,"openms":1517,"vis":"visible"}
+{"page":"late","t":1796389706503,"ev":"answer","msg":"loop 5","r":true,"openms":1311,"vis":"visible"}
+{"page":"late","t":1796389707247,"ev":"answer","msg":"loop 6","r":false,"openms":1,"vis":"hidden"}
+{"page":"late","t":1796389711524,"ev":"answer","msg":"loop 1","r":true,"openms":1024,"vis":"visible"}
+{"page":"late","t":1796389712792,"ev":"answer","msg":"loop 2","r":true,"openms":1050,"vis":"visible"}
+{"page":"late","t":1796389714216,"ev":"answer","msg":"loop 3","r":true,"openms":1203,"vis":"visible"}
+{"page":"late","t":1796389715491,"ev":"answer","msg":"loop 4","r":true,"openms":1105,"vis":"visible"}
+{"page":"late","t":1796389717045,"ev":"answer","msg":"loop 5","r":true,"openms":1503,"vis":"visible"}
+{"page":"late","t":1796389718247,"ev":"answer","msg":"loop 6","r":false,"openms":0,"vis":"hidden"}
+{"page":"late","t":1796389722334,"ev":"answer","msg":"loop 1","r":true,"openms":1349,"vis":"visible"}
+{"page":"late","t":1796389724079,"ev":"answer","msg":"loop 2","r":true,"openms":1567,"vis":"visible"}
+{"page":"late","t":1796389725685,"ev":"answer","msg":"loop 3","r":true,"openms":1348,"vis":"visible"}
+{"page":"late","t":1796389727049,"ev":"answer","msg":"loop 4","r":true,"openms":1117,"vis":"visible"}
+--- state file
+{"targetId": "C7DDEF59BC06152E3256BD3FA16219C7", "seen": ["45DE3340B4C19978432CC0D77AA5CA8E", "C7DDEF59BC06152E3256BD3FA16219C7"], "snapshot": {"targetId": "C7DDEF59BC06152E3256BD3FA16219C7", "url": "http://127.0.0.1:8795/late.html?tag=acc3"}, "mouse": [44.513856221450766, 86.61425815150486]}

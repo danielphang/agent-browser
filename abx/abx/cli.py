@@ -221,6 +221,8 @@ class Run:
                 self.state["mouse"] = list(self.tab.mouse)
             # not the tabs open now: one the page opened during this command must look new to the next one (#34)
             self.state["seen"] = list(dict.fromkeys([*self.known, self.tab.target_id]))
+        if self.cdp:  # the act is over: a dialog opening now is left open (next command hands off), not answered unseen
+            self.cdp.handlers.clear()
         with suppress(Exception):
             await self.cdp.close()
         tmp = self.state_path.with_suffix(".tmp")

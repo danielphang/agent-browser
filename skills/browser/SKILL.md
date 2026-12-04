@@ -189,7 +189,7 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 
 **JS dialogs** (alert / confirm / prompt / "Leave site?"): when an act opens one, abx closes it after a short pause
 and prints `dialog: confirm "Delete this item?" -> dismissed`. By default it answers **Cancel** (an alert just closes;
-a prompt returns nothing; a "Leave site?" keeps you on the page, so `open`/`back` fail with `net::ERR_ABORTED`).
+a prompt returns nothing; a "Leave site?" keeps you on the page: `open` fails with `net::ERR_ABORTED`, `back` prints the same `url=`).
 To answer **OK** instead, repeat the same act with `--dialog accept` (any act command takes it; a prompt gets its
 pre-filled text). Read the dialog text first: OK on "Delete …?", "Confirm purchase?" and the like is a commit —
 ask the user (Rules, Autonomy).
