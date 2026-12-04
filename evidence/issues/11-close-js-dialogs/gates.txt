@@ -1,0 +1,25 @@
+$ python3 dev-skills/devel-workflow/scripts/gate.py evidence/issues/11-close-js-dialogs/r1-coder/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-11-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus: no focus steal during dialog commands (lsappinfo)"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+[exit 10]
+
+$ python3 dev-skills/devel-workflow/scripts/gate.py evidence/issues/11-close-js-dialogs/r1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-11-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus: no focus steal while a dialog is open/answered (lsappinfo)", "between-commands dialog still hands off with exit 3 (unchanged behaviour)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+[exit 10]
+
+$ python3 dev-skills/devel-workflow/scripts/gate.py evidence/issues/11-close-js-dialogs/r2-coder/verdict.json
+{"gate": "pass", "stage": "issue-11-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["focus: no focus steal / frontmost restored (3 lsappinfo checks)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+
+$ python3 dev-skills/devel-workflow/scripts/gate.py evidence/issues/11-close-js-dialogs/r2-verifier/verdict.json
+{"gate": "fail", "stage": "issue-11-verify", "round": 2, "role": "verifier", "failed_checks": ["e2e R1: a dialog that opens just as the act ends is answered without being reported (3/3 runs with --dialog accept: loop 5 r=true answered ~40 ms before the click ended, output lists loop 1-4 only; also with default dismiss in e2e-out.txt R1)"], "not_exercised": ["focus: no focus steal while a dialog is open/answered (lsappinfo)", "between-commands dialog still hands off with exit 3 (unchanged behaviour)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+[exit 20]
+
+$ python3 dev-skills/devel-workflow/scripts/gate.py evidence/issues/11-close-js-dialogs/r3-coder/verdict.json
+{"gate": "pass", "stage": "issue-11-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["focus: no focus steal / frontmost restored (3 lsappinfo checks)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+
+$ python3 dev-skills/devel-workflow/scripts/gate.py evidence/issues/11-close-js-dialogs/r3-verifier/verdict.json
+{"gate": "fail", "stage": "issue-11-verify", "round": 3, "role": "verifier", "failed_checks": ["e2e E5: one click handler opening 4 long (100+ char) confirms synchronously -> closed and reported without exit 3"], "not_exercised": ["focus: no focus steal while a dialog is open/answered (lsappinfo)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+[exit 20]
+
+reviewer: no verdict.json (reviewer not run; verifier gate failed at round 3 = loop cap)
