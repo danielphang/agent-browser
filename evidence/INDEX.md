@@ -1,4 +1,5 @@
 # Evidence index
+Walkthrough artifact (updated every loop): https://claude.ai/artifact/NVEgykTCXDxc3rPY8o6Y5x
 
 One line per stage round, written by the orchestrator after spot-checking the raw files.
 | # | stage | round | verdict | orchestrator spot-check | next |
