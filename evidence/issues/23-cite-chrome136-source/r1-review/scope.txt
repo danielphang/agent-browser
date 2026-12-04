@@ -1,0 +1,5 @@
+$ git diff --name-only origin/main...HEAD | grep -v -e ^evidence/ -e "\.md$"   # expect none
+exit=1
+
+$ git diff origin/main...HEAD -- abx/tests/test_allowlist.py abx/abx   # expect empty (no CDP/code change)
+exit=0

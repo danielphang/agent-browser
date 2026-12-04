@@ -1,0 +1,24 @@
+$ grep -n "\[SOURCE" DECISIONS.md   # existing tag convention
+9:  refuses the debug port on the default dir [SOURCE: https://developer.chrome.com/blog/remote-debugging-port
+22:- **Action results: mirror Claude in Chrome** [SOURCE: extension v1.0.109 bundle]: short status + automatic post-condition
+35:  on every main frame unless `focusControl` is set [SOURCE: patchright driver coreBundle.js]. Side effect = new tell B6.
+61:- **abx does its own input dispatch; no patchright locator actions or `mouse.move(steps)`.** Why [SOURCE: patchright
+exit=0
+
+$ sed -n 9,11p DECISIONS.md   # evidence pointer is a directory, not a file
+  refuses the debug port on the default dir [SOURCE: https://developer.chrome.com/blog/remote-debugging-port
+  (Chrome's announcement); its refusal message "DevTools remote debugging requires a non-default data directory" is
+  in the installed binary (evidence/issues/23-cite-chrome136-source/); never run against the real profile, by design].
+
+$ ls evidence/issues/23-cite-chrome136-source/
+INTENT.md
+r1-coder
+r1-review
+r1-verifier
+
+$ sed -n 40,44p TESTS.md
+## Not yet tested (open)
+- Real protected sites (Cloudflare Turnstile, Akamai, PerimeterX, DataDome), CreepJS, browserscan.
+- Whether `--disable-blink-features=AutomationControlled` shows Chrome's "unsupported command-line flag" infobar (couldn't screen-capture).
+- Chrome 136+ ignoring `--remote-debugging-port` on the *default* profile dir — from [Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port), not tested here (by design: never run against the real profile).
+- browser-harness empirically (source shows `Runtime.enable` in `daemon.py`; not run).

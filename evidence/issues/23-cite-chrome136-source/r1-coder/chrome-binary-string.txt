@@ -1,0 +1,9 @@
+$ "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version
+Google Chrome 158.0.8127.108 
+exit=0
+
+$ LC_ALL=C grep -a -o 'DevTools remote debugging requires[^"]\{0,80\}' "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/Current/Google Chrome Framework" | sort | uniq -c
+   2 DevTools remote debugging requires a non-default data directory. Specify this using --user-data-dir.
+exit=0
+
+Note: --version prints and exits; it does not open a profile or a debugging port. The binary is only read, not run with a profile.

@@ -1,0 +1,18 @@
+$ grep -rn -i -e "136" -e "default data dir" -e "default dir" -e "default profile" -e "remote-debugging-port" --include="*.md" --exclude-dir=evidence --exclude-dir=.git --exclude-dir=.venv . ; echo "--- links:"; grep -n -o "developer.chrome.com/blog/remote-debugging-port" README.md DECISIONS.md TESTS.md skills/browser/SKILL.md; echo "--- stale tags:"; grep -n -e "UNTESTED, per Chrome" -e "per Chrome announcement" -r --include="*.md" --exclude-dir=evidence .
+TESTS.md:36:| `--user-data-dir --remote-debugging-port` only | false |
+TESTS.md:43:- Chrome 136+ ignoring `--remote-debugging-port` on the *default* profile dir — from [Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port), not tested here (by design: never run against the real profile).
+README.md:96:| A Chrome you started yourself with `--remote-debugging-port=N` | yes | `ABX_PORT=N` |
+README.md:97:| Your everyday Chrome, or a profile inside it | no | Chrome 136+ refuses the debugging port on the default data directory ([Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port)), and abx is designed never to touch it |
+PLAN.md:23:- Flags exactly: `--user-data-dir=~/.agent-chrome --remote-debugging-port=9222 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check`.
+PLAN.md:72:- Chrome 136+ default-dir port restriction (moot: we use our own dir).
+DESIGN-abx.md:52:  -only bundleid`), run `open -na "Google Chrome" --args --user-data-dir=$ABX_PROFILE --remote-debugging-port=$ABX_PORT
+DECISIONS.md:8:  state persists on disk across quits [TESTED: Cookies/History/Local Storage present in test profile]; Chrome 136+
+DECISIONS.md:9:  refuses the debug port on the default dir [SOURCE: https://developer.chrome.com/blog/remote-debugging-port
+DECISIONS.md:10:  (Chrome's announcement); its refusal message "DevTools remote debugging requires a non-default data directory" is
+DECISIONS.md:11:  in the installed binary (evidence/issues/23-cite-chrome136-source/); never run against the real profile, by design].
+--- links:
+README.md:97:developer.chrome.com/blog/remote-debugging-port
+TESTS.md:43:developer.chrome.com/blog/remote-debugging-port
+DECISIONS.md:9:developer.chrome.com/blog/remote-debugging-port
+--- stale tags:
+exit=1

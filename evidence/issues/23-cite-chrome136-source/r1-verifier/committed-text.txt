@@ -1,0 +1,15 @@
+$ sed -n 6,12p DECISIONS.md; echo ---; sed -n 97p README.md; echo ---; sed -n 43p TESTS.md; echo "--- evidence dir referenced in DECISIONS exists:"; ls -d evidence/issues/23-cite-chrome136-source/
+- **Headful only.** Why: headless=new still exposes `HeadlessChrome` in UA [TESTED, TESTS.md]; human captcha handoff needs a window.
+- **Dedicated user-data-dir `~/.agent-chrome`**, separate from the daily Chrome dir. Why: one Chrome process per user-data-dir;
+  state persists on disk across quits [TESTED: Cookies/History/Local Storage present in test profile]; Chrome 136+
+  refuses the debug port on the default dir [SOURCE: https://developer.chrome.com/blog/remote-debugging-port
+  (Chrome's announcement); its refusal message "DevTools remote debugging requires a non-default data directory" is
+  in the installed binary (evidence/issues/23-cite-chrome136-source/); never run against the real profile, by design].
+- **No `--disable-blink-features=AutomationControlled`.** Why: webdriver already false without it [TESTED].
+---
+| Your everyday Chrome, or a profile inside it | no | Chrome 136+ refuses the debugging port on the default data directory ([Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port)), and abx is designed never to touch it |
+---
+- Chrome 136+ ignoring `--remote-debugging-port` on the *default* profile dir — from [Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port), not tested here (by design: never run against the real profile).
+--- evidence dir referenced in DECISIONS exists:
+evidence/issues/23-cite-chrome136-source/
+exit=0

@@ -1,0 +1,43 @@
+$ git diff -- README.md DECISIONS.md TESTS.md
+diff --git a/DECISIONS.md b/DECISIONS.md
+index fbb6fd4..e7e166e 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -6,7 +6,9 @@ Each entry: decision · why · evidence. Newest last.
+ - **Headful only.** Why: headless=new still exposes `HeadlessChrome` in UA [TESTED, TESTS.md]; human captcha handoff needs a window.
+ - **Dedicated user-data-dir `~/.agent-chrome`**, separate from the daily Chrome dir. Why: one Chrome process per user-data-dir;
+   state persists on disk across quits [TESTED: Cookies/History/Local Storage present in test profile]; Chrome 136+
+-  refuses the debug port on the default dir [UNTESTED, per Chrome announcement].
++  refuses the debug port on the default dir [SOURCE: https://developer.chrome.com/blog/remote-debugging-port
++  (Chrome's announcement); its refusal message "DevTools remote debugging requires a non-default data directory" is
++  in the installed binary (evidence/issues/23-cite-chrome136-source/); never run against the real profile, by design].
+ - **No `--disable-blink-features=AutomationControlled`.** Why: webdriver already false without it [TESTED].
+ - **Driver: patchright `connect_over_cdp`.** Why: 0 CDP-probe hits; agent-browser 6/9 [TESTED].
+ 
+diff --git a/README.md b/README.md
+index 4c2d96f..5ae4bc1 100644
+--- a/README.md
++++ b/README.md
+@@ -94,7 +94,7 @@ Across conversations, use `/loop` or `/schedule`.
+ |---|---|---|
+ | A second agent profile (e.g. "work" logins) | yes | `ABX_PROFILE=~/.agent-chrome-work ABX_PORT=9223 ABX_AGENT=work abx …` (abx launches it on first use) |
+ | A Chrome you started yourself with `--remote-debugging-port=N` | yes | `ABX_PORT=N` |
+-| Your everyday Chrome, or a profile inside it | no | Chrome 136+ refuses the debugging port on the default data directory, and abx is designed never to touch it |
++| Your everyday Chrome, or a profile inside it | no | Chrome 136+ refuses the debugging port on the default data directory ([Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port)), and abx is designed never to touch it |
+ 
+ Gotchas: change `ABX_PORT` and `ABX_PROFILE` together (the profile is only used when abx launches Chrome; if
+ something already answers on the port, it is ignored), and use a different `ABX_AGENT` per Chrome (window state is
+diff --git a/TESTS.md b/TESTS.md
+index 2526c69..e4941fb 100644
+--- a/TESTS.md
++++ b/TESTS.md
+@@ -40,7 +40,7 @@ patchright `connect_over_cdp` took 0.03 s → per-command reconnect is fine, no
+ ## Not yet tested (open)
+ - Real protected sites (Cloudflare Turnstile, Akamai, PerimeterX, DataDome), CreepJS, browserscan.
+ - Whether `--disable-blink-features=AutomationControlled` shows Chrome's "unsupported command-line flag" infobar (couldn't screen-capture).
+-- Chrome 136+ ignoring `--remote-debugging-port` on the *default* profile dir — from Chrome's announcement, not tested here.
++- Chrome 136+ ignoring `--remote-debugging-port` on the *default* profile dir — from [Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port), not tested here (by design: never run against the real profile).
+ - browser-harness empirically (source shows `Runtime.enable` in `daemon.py`; not run).
+ 
+ ## Focus stealing (2026-12-02) — `stealth-check/t_focus2.py`, `t_launch.py`
+exit=0

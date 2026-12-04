@@ -1,0 +1,39 @@
+{
+  "stage": "issue-23-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 23",
+    "git diff origin/main -- DECISIONS.md README.md TESTS.md",
+    "evidence/issues/23-cite-chrome136-source/INTENT.md",
+    "evidence/issues/23-cite-chrome136-source/r1-coder/*"
+  ],
+  "checks": [
+    {"name": "unit suite re-run by verifier: 109 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed (abx/tests, stealth-check/t_abx.py) and only .md + evidence files changed vs origin/main", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue ask: DECISIONS.md and README.md (plus TESTS.md) link the Chrome announcement; committed text read back", "result": "pass", "evidence": "committed-text.txt"},
+    {"name": "no unsourced '[UNTESTED, per Chrome announcement]' left in any .md outside evidence; link present in all three files; only unlinked mention is historical PLAN.md:72", "result": "pass", "evidence": "grep-claim.txt"},
+    {"name": "markdown link syntax in README.md and TESTS.md parses to https://developer.chrome.com/blog/remote-debugging-port", "result": "pass", "evidence": "link-syntax.txt"},
+    {"name": "coder's local grounding re-run independently: installed Chrome 158 framework binary contains 'DevTools remote debugging requires a non-default data directory. Specify this using --user-data-dir.' (read-only grep, no profile opened)", "result": "pass", "evidence": "chrome-binary-string.txt"},
+    {"name": "evidence dir referenced from DECISIONS.md exists", "result": "pass", "evidence": "committed-text.txt"},
+    {"name": "cited URL resolves to Chrome's 'Changes to remote debugging switches to improve security' post", "result": "not-exercised", "evidence": "No real websites in this loop (brief). Reviewer or user should open the link once before merge."},
+    {"name": "Chrome actually refuses the debug port on the default data dir", "result": "not-exercised", "evidence": "Issue forbids testing against the user's real profile; a fake-HOME attempt risks touching the real default dir on macOS, so not attempted. Grounded by the announcement link and the binary string."},
+    {"name": "browser behaviour on local probe pages / throwaway Chrome", "result": "not-exercised", "evidence": "Docs-only change: no abx code or browser behaviour changed (test-diff.txt), so there is no browser behaviour to exercise."}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "nit",
+      "lens": "evidence-integrity",
+      "location": "evidence/issues/23-cite-chrome136-source/r1-coder/grep-claim.txt (DECISIONS.md:11 line)",
+      "claim": "Coder's grep-claim.txt was captured before a final wording edit: it shows DECISIONS.md:11 as '...; never tested against the real default profile, by design].' but the committed line reads '...in the installed binary (evidence/...); never run against the real profile, by design].' The coder's raw file does not match the shipped text. The substantive claims (link present, stale tag gone) still hold per the verifier's own re-run.",
+      "evidence": "coder-grep-vs-committed.txt",
+      "reproduced": true,
+      "fix": "None needed for the change; the verifier's grep-claim.txt supersedes it. Coders should regenerate evidence after the last edit."
+    }
+  ],
+  "summary": "Docs-only fix for #23 verified. DECISIONS.md, README.md and TESTS.md now cite https://developer.chrome.com/blog/remote-debugging-port; the unsourced tag is gone; no code or test files changed; 109 unit tests pass on re-run; the installed Chrome binary contains Chrome's own refusal string. Link reachability and the actual default-profile refusal are not-exercised by design (no real websites; never touch the real profile). One nit: coder's grep evidence is stale relative to the committed wording."
+}
