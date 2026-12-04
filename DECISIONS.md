@@ -383,3 +383,13 @@ Each entry: decision · why · evidence. Newest last.
   check, rather than a fix wave. Deferred to #134 (V2) and #135 (V1). Focus checks not exercised (screen locked); the
   diff touches no launch/focus code. Evidence: `evidence/issues/105-snapshot-values/gates.txt`, `REPORT.md`. Undo:
   revert the #105 squash commit.
+## Settle tolerates rotating text (2026-12-04, #1)
+- Settle is done when the document is complete and either href + `innerText.length` hold for 2 polls (as before) or
+  href + element count hold for 4 polls (≈1.2 s). Why: a carousel swaps text in place forever, so text length never
+  holds and every act waited out the timeout (local repro: open 20.5 s, click 10.9 s —
+  `evidence/issues/1-settle-carousel/r1-coder/integration-red.txt`). Element count still moves while results/rows are
+  being added, so the progressive/SPA case keeps waiting (slow.html check, unit tests in `abx/tests/test_settle.py`).
+- Trade-off: a page whose only sign of loading is text animating in place (e.g. "Searching." → "Searching..") with
+  no element added now settles after ≈1.2 s instead of waiting for the text to stop; a static "Loading…" label settled
+  after 0.6 s before and still does. The agent's backstop is unchanged: `abx wait --text` for the result. A carousel that keeps inserting/removing nodes still times out (not seen locally; unproven on
+  the real site). No new CDP method; one extra property read in the existing isolated-world poll.

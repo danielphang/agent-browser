@@ -214,18 +214,22 @@ class Tab:
         return v["clientWidth"], v["clientHeight"], v["pageX"], v["pageY"]
 
     async def settle(self, max_s=10.0, nav_s=0.0):
-        """True once href and innerText length are unchanged for 2 polls and the document is complete.
+        """True once the document is complete and either href + innerText length are unchanged for 2 polls, or
+        href + element count are unchanged for 4 polls (text rotating in place, e.g. a carousel, never holds still).
         With nav_s, not before nav_s seconds unless the URL has changed (catches JS-delayed navigations)."""
-        prev, same, first, start = None, 0, None, time.monotonic()
+        prev, same, calm, first, start = None, 0, 0, None, time.monotonic()
         while time.monotonic() < start + max_s:
             await asyncio.sleep(0.3)
             cur = await self.read("[location.href, document.body ? document.body.innerText.length : -1,"
-                                  " document.readyState]", None, 0)
+                                  " document.readyState, document.getElementsByTagName('*').length]", None, 0)
             if cur is None:  # mid-navigation
-                prev, same = None, 0
+                prev, same, calm = None, 0, 0
                 continue
-            same, prev, first = (same + 1 if cur == prev else 0), cur, first or cur[0]
-            if same >= 2 and cur[2] == "complete" and (cur[0] != first or time.monotonic() - start >= nav_s):
+            same = same + 1 if cur == prev else 0
+            calm = calm + 1 if prev and cur[0] == prev[0] and cur[3] == prev[3] else 0
+            prev, first = cur, first or cur[0]
+            waited = cur[0] != first or time.monotonic() - start >= nav_s
+            if (same >= 2 or calm >= 4) and cur[2] == "complete" and waited:
                 return True
         return False
 

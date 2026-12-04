@@ -1,0 +1,20 @@
+{
+  "stage": "issue-1-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 1",
+    "abx/abx/page.py", "abx/abx/cli.py", "DESIGN-abx.md", "stealth-check/t_abx.py", "stealth-check/www/slow.html",
+    "stealth-check/www/probe.js", "abx/tests/test_focus.py", "skills/browser/SKILL.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "red: new unit tests fail on the old settle (5 fail: carousel timeouts at 10.2 s)", "result": "pass", "evidence": "red.txt"},
+    {"name": "red: integration repro before fix - carousel open 20.5 s, click 10.9 s, both settle: timeout", "result": "pass", "evidence": "integration-red.txt"},
+    {"name": "unit suite green after fix (120 passed, incl. test_allowlist)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "integration: carousel open 1.7 s, click 2.1 s, no settle: timeout", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: slow.html progressive settle + delayed render (SPA) checks still pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "no test file changed after the tests commit 93c0a1a", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration focus checks (3)", "result": "not-exercised", "evidence": "integration.txt: screen locked (frontmost=com.apple.loginwindow); unrelated to settle"},
+    {"name": "real site baylandsgolflinks.com settles fast", "result": "not-exercised", "evidence": "no real sites in this loop; needs an acceptance run"}
+  ],
+  "findings": [],
+  "summary": "Settle now also accepts href + element count unchanged for 4 polls (~1.2 s) with readyState complete, so in-place rotating text no longer holds every act until the timeout; growing pages still wait. Docs updated: DESIGN-abx.md, SKILL.md, DECISIONS.md. Unproven: whether the real Baylands carousel adds/removes nodes."
+}
