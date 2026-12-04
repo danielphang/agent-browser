@@ -1,0 +1,39 @@
+{
+  "stage": "issue-76-coder-fix-wave",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/76-c10-first-move/INTENT.md",
+    "r2-verifier/verdict.json", "r2-verifier/proof.txt", "r2-verifier/main-mutA.txt", "r2-verifier/main-mutB.txt",
+    "r1-coder/verdict.json", "r1-coder/mutation.patch", "r1-coder/mutation-b.patch",
+    "r1-coder/repro-main-mutated.txt", "r1-coder/repro-main-mutated-b.txt", "r1-coder/red-a.txt", "r1-coder/red-b.txt",
+    "r1-coder/pre-amend/README.txt",
+    "abx/abx/human.py (mouse_path)",
+    "git diff origin/main..HEAD -- TELLS.md DECISIONS.md",
+    "gh pr view 94 (body)",
+    "gh issue list --state all --limit 200"
+  ],
+  "checks": [
+    {"name": "unit suite on branch + rf2 edits (191 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit 787a29e (empty diff)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration on branch + rf2 edits: 49 PASS, C10 PASS (11 bursts, max gap 1.6 px, no corner start, zeroMoves 0); only FAILs are the 3 lock-forced NOT EXERCISED focus lines", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue's proof (hole on main = mutation B, main PASS; new check FAILs mutations A and B) - unchanged by this doc-only wave, carried from verifier r2", "result": "pass", "evidence": "../r2-verifier/proof.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt = com.apple.loginwindow; this wave touches no code at all"}
+  ],
+  "findings": [
+    {
+      "id": "V2",
+      "severity": "should-fix",
+      "lens": "stealth",
+      "location": "abx/abx/human.py:30-53 mouse_path",
+      "claim": "Not fixed here (out of #76's scope, which excludes abx pointer code): control points are offset up to 20% of the path length along the normal with no viewport clamp, so a long near-vertical path near the left edge dispatches mouseMoved at x<0. Reproduced by the code read (lines 37-41: o1/o2 * normal, no clamp) and r1 run. Returned as a proposed new issue for the gatekeeper; no duplicate in the 200-issue list (#47 is hover-menu exit, #71 is timing/linearity).",
+      "evidence": "../r1-coder/pre-amend/README.txt, ../r1-coder/pre-amend/integration.txt",
+      "reproduced": true,
+      "fix": "clamp p1/p2 (or every point) to the viewport, or pick the bow side toward the viewport interior"
+    }
+  ],
+  "summary": "Fix wave after verifier r2. V1 (should-fix) fixed, doc-only: INTENT.md Done-when 1 now cites mutation B (lost persisted pointer) as the hole on main (r1-coder/repro-main-mutated-b.txt, r2-verifier/main-mutB.txt), keeps mutation A as an extra red, and records why the original wording was wrong (main FAILs mutation A: r2-verifier/main-mutA.txt). TELLS.md C10 now cites red-a.txt for the (0,0) reset and red-b.txt for the lost pointer instead of red.txt for both. PR #94 body already cited mutation B as the hole and needed no change; REPORT.md does not exist yet (gatekeeper writes it) and should use the amended INTENT. V2 is real but out of scope: no code change, proposed as a new issue. No code or test changed; unit 191 passed, integration C10 PASS, tests diff empty."
+}
