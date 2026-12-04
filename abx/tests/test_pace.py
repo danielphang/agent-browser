@@ -262,3 +262,114 @@ def test_wait_is_announced_before_sleeping(tmp_path, capsys):
     wait = p.response("example.com", 429)
     p.before("example.com")
     assert seen and f"paced: waiting {wait:.1f}s" in seen[0]
+
+
+# ---- per-window caps (#12, TELLS D1) -------------------------------------------------------------------------------
+# Every act slot on a domain is recorded; before() also waits until no capped window (10s/1m/10m/1h/24h by default,
+# overridable in pacing.json "caps": {"*": {...}, "<domain>": {...}}, null = off) would hold more than its cap.
+def set_caps(p, caps):
+    with p._state() as st:
+        st["caps"] = caps
+
+
+def test_default_caps():
+    assert pace.DEFAULT_CAPS == {"10s": 5, "1m": 20, "10m": 120, "1h": 400, "24h": 2000}
+
+
+@pytest.mark.parametrize("key,secs", [("10s", 10), ("1m", 60), ("10m", 600), ("1h", 3600), ("24h", 86400), ("90s", 90)])
+def test_window_seconds(key, secs):
+    assert pace.window_s(key) == secs
+
+
+@pytest.mark.parametrize("key", ["10", "1d", "m", "-1m", "1.5h", ""])
+def test_bad_window_key_raises(key):
+    with pytest.raises(ValueError, match="pacing.json caps"):
+        pace.window_s(key)
+
+
+def test_cap_hit_waits_until_the_window_frees(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    set_caps(p, {"*": {"20s": 2}})
+    t0 = ft.t
+    assert p.before("example.com") == 0
+    ft.t += p.after("open", "example.com")
+    ft.t += p.before("example.com")  # gap only (< 20 s apart)
+    assert ft.t - t0 < 20
+    ft.t += p.after("open", "example.com")
+    assert p.cap is None
+    p.before("example.com")
+    assert ft.t == pytest.approx(t0 + 20, abs=1e-6), "third act waits until the first one leaves the 20 s window"
+    assert p.cap == "2/20s"
+
+
+def test_cap_wait_is_announced_before_sleeping(tmp_path, capsys):
+    ft = FakeTime()
+    seen = []
+    p = pace.Pacer(tmp_path / "pacing.json", clock=ft.clock, rng=random.Random(0), env={},
+                   sleep=lambda s: (seen.append(capsys.readouterr().err), ft.sleep(s)))
+    set_caps(p, {"*": {"1m": 1}})
+    p.before("example.com")
+    wait = p.before("example.com")
+    assert seen and f"paced: waiting {wait:.1f}s (cap 1 per 1m on example.com)" in seen[-1]
+
+
+def test_default_caps_never_exceeded(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft, seed=4)
+    slots = []
+    for _ in range(450):  # back-to-back acts with no dwell: only the gap and the caps slow them down
+        ft.t += p.before("example.com")
+        slots.append(ft.t)
+        ft.t += 0.2
+        p.after("act", "example.com")
+    for key, cap in pace.DEFAULT_CAPS.items():
+        w = pace.window_s(key)
+        worst = max(sum(1 for s in slots if t <= s < t + w) for t in slots)
+        assert worst <= cap, (key, worst)
+    assert sum(1 for s in slots if slots[0] <= s < slots[0] + 600) == 120, "the 10m cap binds"
+
+
+def test_caps_override_order_and_null_disables(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    set_caps(p, {"*": {"10s": 50, "1m": 50}, "a.com": {"1m": 1, "24h": None}})
+    assert p.caps("a.com") == {"10s": 50, "1m": 1, "10m": 120, "1h": 400}
+    assert p.caps("b.com") == {"10s": 50, "1m": 50, "10m": 120, "1h": 400, "24h": 2000}
+    p.before("a.com")
+    p.before("b.com")
+    assert p.before("b.com") < 60, "b.com is not capped at 1/1m"
+    assert p.before("a.com") >= 60 - 1e-6 and p.cap == "1/1m"
+
+
+def test_history_persists_and_is_pruned(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    set_caps(p, {"*": {"1h": 1}, "example.com": {"24h": None}})
+    p.before("example.com")
+    assert mk(tmp_path, ft, seed=3).before("example.com") == pytest.approx(3600, abs=1e-6), "history shared on disk"
+    ft.t += 3 * 3600
+    p.before("example.com")
+    hist = json.loads((tmp_path / "pacing.json").read_text())["hist"]["example.com"]
+    assert hist == [ft.t], "entries older than the longest window (1h here) are dropped"
+
+
+def test_landed_domain_is_counted(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    set_caps(p, {"*": {"1m": 1}})
+    p.before("a.com")
+    p.after("act", "a.com", landed_domain="b.com")
+    ft.t += 10
+    assert p.before("b.com") >= 50 - 1e-6 and p.cap == "1/1m"
+
+
+@pytest.mark.parametrize("dom,env", [("127.0.0.1", {}), ("localhost", {}), ("example.com", {"ABX_PACE": "0"})])
+def test_caps_skipped_where_pacing_is(tmp_path, dom, env):
+    ft = FakeTime()
+    p = mk(tmp_path, ft, env=env)
+    set_caps(p, {"*": {"1h": 1}})
+    for _ in range(3):
+        assert p.before(dom) == 0
+        p.after("act", dom)
+    assert ft.slept == []
