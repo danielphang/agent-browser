@@ -174,3 +174,10 @@ Each entry: decision · why · evidence. Newest last.
   `page.click_node`); size, `visibility:hidden`, off-screen and every other cover still refuse. `click` is unchanged.
   Cost: an `opacity:0` file input that covers nothing (a would-be honeypot) is no longer refused by `upload`; the
   off-screen honeypot still is (`evidence/issues/8-file-upload/r3-coder/integration-upload.txt`).
+- Test-line ruling (r4-verifier, 2026-12-04): the changed lines in `abx/tests/test_upload.py` since the tests commit
+  552fead are (1) the module docstring, which now cites TELLS C16 and `stealth-check/t_upload.py` (the entry and the
+  proof script that exist) instead of C14 and `t_abx.py`, and (2) `FakeCDP.__init__`/`send`, which gain a `folder`
+  flag and answer `Page.createIsolatedWorld`/`DOM.resolveNode`/`Runtime.callFunctionOn` so the r2 folder check can run
+  against the fake. No assertion was removed or loosened; every pre-existing test still asserts what it did, and one
+  test was added. Accepted. Evidence: `evidence/issues/8-file-upload/r4-verifier/test-diff.txt`. Undo: revert those
+  lines (the folder test would then need another fake).

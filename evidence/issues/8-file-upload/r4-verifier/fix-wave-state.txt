@@ -1,0 +1,27 @@
+$ git fetch origin; git rev-parse HEAD origin/issue/8-file-upload origin/main
+818faf0db3bf7f0b34c761a96f4586260235747d
+818faf0db3bf7f0b34c761a96f4586260235747d
+1ec5375be2dfc2e4b4b85f1ace3812d4ad188f59
+$ git log --oneline 832740c..origin/issue/8-file-upload
+818faf0 evidence: #8 gatekeeper report (left open: r3 verifier gate fail at loop cap)
+5f9fa88 evidence: #8 r3 verifier (gate fail: transparent file input over a file-input ref takes the file silently)
+$ git diff --stat 832740c origin/issue/8-file-upload -- abx stealth-check skills DECISIONS.md TELLS.md
+[exit 0]
+$ git status --short
+?? evidence/issues/8-file-upload/r4-verifier/
+$ git worktree list
+/Users/dphang/dev/agent-browser             1ec5375 [main]
+/Users/dphang/dev/agent-browser-wt/issue-1  c733ac6 [issue/1-settle-carousel]
+/Users/dphang/dev/agent-browser-wt/issue-11 27563bc [issue/11-close-js-dialogs]
+/Users/dphang/dev/agent-browser-wt/issue-12 5960e92 [issue/12-pacing-window-caps]
+/Users/dphang/dev/agent-browser-wt/issue-14 c87b200 [issue/14-nav-header-parity]
+/Users/dphang/dev/agent-browser-wt/issue-15 0e2186d [issue/15-tells-status]
+/Users/dphang/dev/agent-browser-wt/issue-17 3e304ab [issue/17-pacing-check]
+/Users/dphang/dev/agent-browser-wt/issue-2  d3c29f6 [issue/2-name-covering-dialog]
+/Users/dphang/dev/agent-browser-wt/issue-3  fca13d0 [issue/3-snapshot-modal-first]
+/Users/dphang/dev/agent-browser-wt/issue-6  31ecb1c [issue/6-native-select]
+/Users/dphang/dev/agent-browser-wt/issue-7  edaadaf [issue/7-hover]
+/Users/dphang/dev/agent-browser-wt/issue-77 037a1cb [issue/77-d1-tells-status]
+/Users/dphang/dev/agent-browser-wt/issue-78 3e5e26f [issue/78-cross-site-429-hold]
+/Users/dphang/dev/agent-browser-wt/issue-8  818faf0 [issue/8-file-upload]
+/Users/dphang/dev/agent-browser-wt/issue-81 c8f012e [issue/81-not-exercised-status]
