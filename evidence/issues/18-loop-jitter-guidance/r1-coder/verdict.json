@@ -1,0 +1,26 @@
+{
+  "stage": "issue-18-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "skills/browser/SKILL.md",
+    "README.md",
+    "TELLS.md",
+    "DECISIONS.md"
+  ],
+  "checks": [
+    {"name": "SKILL.md has a 'Recurring checks' section with jitter, 15-30 min floor, back-off, overnight pause, stop-when-done (each rule grepped, exit 0)", "result": "pass", "evidence": "grep-rules.txt"},
+    {"name": "fixed-interval '/loop 30m' example gone from README and SKILL.md (grep exit 1)", "result": "pass", "evidence": "grep-rules.txt"},
+    {"name": "doc diff: SKILL.md, README.md, TELLS.md D8 status, DECISIONS.md entry", "result": "pass", "evidence": "doc-diff.txt"},
+    {"name": "unit suite green (cd abx && uv run pytest -q): 109 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed (abx/tests, stealth-check/t_abx.py) vs origin/main", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "tests-first red run", "result": "not-exercised", "evidence": "Docs-only issue: no code changed, no failing test possible for prose (per brief, docs-only skips tests)."},
+    {"name": "integration test (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run by brief (another lane uses its ports); no browser behaviour changed."},
+    {"name": "naive agent follows the new guidance when asked to watch a site", "result": "not-exercised", "evidence": "Would need an acceptance run on a schedule; out of this loop (no real sites)."}
+  ],
+  "findings": [],
+  "summary": "Docs-only fix for TELLS D8: new 'Recurring checks' section in skills/browser/SKILL.md (jitter start by minutes, no more often than every 15-30 min, back off x1.5 up to ~2 h when nothing changes, pause 23:00-07:00 unless asked, stop when goal met); README schedule example now a self-paced /loop instead of '/loop 30m'; TELLS D8 status and DECISIONS.md updated. abx-side periodic detection deferred to a new issue."
+}
