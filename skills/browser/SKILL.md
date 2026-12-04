@@ -120,7 +120,7 @@ Observe (never paced):
 Act (paced per site; the pointer moves like a hand, so each takes a moment):
 
 - `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s).
-- `abx click <eN>` — click an element from the latest snapshot. Scrolls it into view with the mouse wheel if needed
+- `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`.
   `(not an element)` means the ref is a `StaticText`: click the link or button that contains that text instead.

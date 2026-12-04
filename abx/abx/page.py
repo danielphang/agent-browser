@@ -18,13 +18,17 @@ VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptc
 FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
              " return {src: f.src, width: r.width, height: r.height}; })")
 
-# Run on the element. Returns '' when it may be clicked, else why not.
+# Run on the element, or on a text node (a StaticText ref): its box is the text's, its style its parent element's.
+# Returns '' when it may be clicked, else why not.
 STYLE_JS = """function () {
-  if (this.nodeType !== 1) return 'not an element';
-  const r = this.getBoundingClientRect(), s = getComputedStyle(this);
+  if (this.nodeType !== 1 && this.nodeType !== 3) return 'not an element';
+  const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
+  if (!this.isConnected || !el) return 'detached';
+  const g = document.createRange();
+  g.selectNodeContents(this);
+  const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect(), s = getComputedStyle(el);
   let o = 1;
-  for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
-  if (!this.isConnected) return 'detached';
+  for (let e = el; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
   return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
 }"""
 # Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
@@ -40,7 +44,9 @@ SCROLLER_JS = """function () {
   return null;
 }"""
 # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
+# The hit is never a text node: for a text node (a StaticText ref) a hit on its parent element itself counts.
 COVER_JS = """function (h) {
+  if (this.nodeType === 3 && h === (this.parentElement || this.getRootNode().host)) return '';
   for (let e = h; e; e = e.parentNode || e.host) if (e === this) return '';
   return 'covered by ' + h.nodeName.toLowerCase();
 }"""
