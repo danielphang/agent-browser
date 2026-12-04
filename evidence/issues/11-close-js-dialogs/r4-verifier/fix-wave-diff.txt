@@ -1,0 +1,23 @@
+$ git log --oneline 4a51e48..HEAD
+27563bc Gatekeeper report and gates for #11 (left open: verifier r3 fail)
+$ git diff --stat 4a51e48 HEAD  (since r3 verifier evidence)
+ evidence/issues/11-close-js-dialogs/REPORT.md | 78 +++++++++++++++++++++++++++
+ evidence/issues/11-close-js-dialogs/gates.txt | 25 +++++++++
+ 2 files changed, 103 insertions(+)
+$ git diff --stat 05facac HEAD -- abx skills stealth-check DECISIONS.md TELLS.md  (code since the r3 fix wave)
+(empty = no code change)
+$ git ls-remote origin refs/heads/issue/11-close-js-dialogs
+27563bc87545838435b0926a4fac0251a39ea8af	refs/heads/issue/11-close-js-dialogs
+27563bc87545838435b0926a4fac0251a39ea8af
+$ sed -n 30,40p abx/abx/cdp.py
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        mid = await self.post(method, params, session_id=session_id)
+        async with asyncio.timeout(timeout or self.timeout):
+            while True:
+                r = json.loads(await self.ws.recv())
+                if handler := self.handlers.get(r.get("method")):
+                    await handler(r.get("params", {}), r.get("sessionId"))
+                if r.get("id") == mid:
+                    if "error" in r:
+                        raise CDPError(f"{method}: {r['error'].get('message')}")
+                    return r["result"]
