@@ -76,3 +76,9 @@ Each entry: decision · why · evidence. Newest last.
   hit only in acceptance (≤ 2 runs). Final user report: `REPORT.md`.
 - abx uses raw CDP, not patchright (spike `evidence/00-spike/`): refs = backendDOMNodeId, survive reconnect; removes
   patchright's focus emulation, programmatic scroll, (0,0) mouse origin and zero-delay moves (C9–C11).
+
+## Scheduled runs (D8) are handled by skill guidance (2026-12-03, #18)
+- `skills/browser/SKILL.md` "Recurring checks": jitter start by minutes, ≥ 15–30 min per site, back off when nothing
+  changes, pause overnight unless asked, stop when the goal is met. README's example drops the fixed `/loop 30m`.
+- abx does not (yet) warn or refuse when a domain's runs look periodic: it would need cross-run per-domain history and
+  thresholds (warn vs refuse) — a separate design decision, filed as #28.

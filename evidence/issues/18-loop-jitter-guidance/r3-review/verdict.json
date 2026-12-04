@@ -1,0 +1,73 @@
+{
+  "stage": "issue-18-review",
+  "round": 3,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 18",
+    "git diff origin/main...HEAD at e717835 (DECISIONS.md, README.md, TELLS.md, skills/browser/SKILL.md)",
+    "evidence/issues/18-loop-jitter-guidance/r2-review/verdict.json",
+    "evidence/issues/18-loop-jitter-guidance/rf2-verifier/verdict.json",
+    "evidence/issues/18-loop-jitter-guidance/rf2-verifier/doc-consistency.txt"
+  ],
+  "checks": [
+    {
+      "name": "PR touches only DECISIONS.md, README.md, TELLS.md, skills/browser/SKILL.md + evidence; nothing under abx/ or stealth-check/ (no new CDP method, no test changed)",
+      "result": "pass",
+      "evidence": "pr-diff.txt"
+    },
+    {
+      "name": "unit suite re-run by reviewer at e717835: 109 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue asks covered: jitter start (SKILL.md:154-156), back off when nothing changes (158-160), pause overnight (161); TELLS D8 row updated; DECISIONS records why abx-side detection is deferred",
+      "result": "pass",
+      "evidence": "doc-consistency.txt"
+    },
+    {
+      "name": "r2 R2-1 fixed: README.md:75-76 lists only rules that also apply to a named interval (jitter, overnight pause, 15-30 min floor), consistent with SKILL.md:160",
+      "result": "pass",
+      "evidence": "doc-consistency.txt"
+    },
+    {
+      "name": "integration test stealth-check/t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Forbidden by brief (another lane uses its ports); PR changes no abx code (pr-diff.txt)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-1",
+      "severity": "nit",
+      "lens": "process",
+      "location": "DECISIONS.md:83-84",
+      "claim": "Carried from r2 R2-3: DECISIONS says abx-side periodic detection is 'proposed as its own issue', but no issue exists (search 'periodic' returns only #18). Not a PR defect; the orchestrator files it (new_issues) and may cite the number. Recorded as a nit, not a failed PR check: filing issues is outside this loop's agents (brief), so no coder round can change it.",
+      "evidence": "doc-consistency.txt",
+      "reproduced": true,
+      "fix": "Orchestrator files the follow-up issue; optionally append its number to DECISIONS.md:84."
+    },
+    {
+      "id": "R3-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "skills/browser/SKILL.md:157, README.md:76",
+      "claim": "Carried from r1/r2: 'No more often than every 15-30 minutes' gives a range where a floor is meant. Naive runs (rf1-verifier) showed min gaps 21-25 min, so no harm observed.",
+      "reproduced": false,
+      "fix": "State one floor, e.g. 'never less than 15 minutes between runs on a site'."
+    },
+    {
+      "id": "R3-3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "README.md:74-76",
+      "claim": "'apply either way' reads as if jitter also applies when the user passes a fixed /loop interval (e.g. '/loop 30m'), where the scheduler, not the agent, sets the start time, so the agent cannot jitter it. Minor; the README example itself omits the interval.",
+      "reproduced": false,
+      "fix": "Optional: 'apply whether or not you name an interval in the prompt'."
+    }
+  ],
+  "summary": "Docs-only PR for TELLS D8 at e717835. SKILL.md 'Recurring checks' covers jitter, back-off (kept off for a user-named interval), overnight pause and stop; README example no longer uses a fixed /loop 30m and, after the R2-1 fix, no longer contradicts the skill; TELLS D8 and DECISIONS updated. No abx/ or test changes; unit suite 109 passed. Only nits remain; the follow-up issue for abx-side periodic detection is still unfiled and is listed in new_issues for the orchestrator."
+}

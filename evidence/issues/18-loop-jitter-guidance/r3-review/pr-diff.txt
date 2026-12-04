@@ -1,0 +1,152 @@
+$ git rev-parse HEAD
+e717835b598d2f2af24dfe3d47b65b85354ac2c1
+$ gh pr diff 27 (non-evidence files)
+ DECISIONS.md                                       |    6 +
+ README.md                                          |    6 +-
+ TELLS.md                                           |    2 +-
+ evidence/issues/18-loop-jitter-guidance/INTENT.md  |   14 +
+ .../18-loop-jitter-guidance/r1-coder/doc-diff.txt  |   72 ++
+ .../18-loop-jitter-guidance/r1-coder/gate.txt      |    1 +
+ .../r1-coder/grep-rules.txt                        |   23 +
+ .../18-loop-jitter-guidance/r1-coder/test-diff.txt |    2 +
+ .../18-loop-jitter-guidance/r1-coder/unit.txt      |   10 +
+ .../18-loop-jitter-guidance/r1-coder/verdict.json  |   26 +
+ .../18-loop-jitter-guidance/r1-review/gate.txt     |    2 +
+ .../18-loop-jitter-guidance/r1-review/pr-diff.txt  |   80 ++
+ .../18-loop-jitter-guidance/r1-review/unit.txt     |    5 +
+ .../18-loop-jitter-guidance/r1-review/verdict.json |   56 ++
+ .../r1-verifier/claude-code-skill-descriptions.txt |    7 +
+ .../r1-verifier/diff-scope.txt                     |   18 +
+ .../18-loop-jitter-guidance/r1-verifier/gate.txt   |    2 +
+ .../r1-verifier/grep-docs.txt                      |   12 +
+ .../r1-verifier/naive-branch-overnight.txt         |    5 +
+ .../r1-verifier/naive-branch.txt                   |    5 +
+ .../r1-verifier/naive-main.txt                     |    5 +
+ .../r1-verifier/naive-prompt-branch-overnight.txt  |  188 ++++
+ .../r1-verifier/naive-prompt-branch.txt            |  188 ++++
+ .../r1-verifier/naive-prompt-main.txt              |  174 ++++
+ .../18-loop-jitter-guidance/r1-verifier/unit.txt   |    5 +
+ .../r1-verifier/verdict.json                       |   43 +
+ .../r2-review/doc-consistency.txt                  |   10 +
+ .../18-loop-jitter-guidance/r2-review/gate.txt     |    2 +
+ .../18-loop-jitter-guidance/r2-review/pr-diff.txt  |   81 ++
+ .../18-loop-jitter-guidance/r2-review/unit.txt     |    5 +
+ .../18-loop-jitter-guidance/r2-review/verdict.json |   62 ++
+ .../attempt1/naive-branch-overnight-run1.txt       |    5 +
+ .../attempt1/naive-branch-overnight-run2.txt       |    5 +
+ .../rf1-coder/attempt1/naive-branch-run1.txt       |    5 +
+ .../rf1-coder/attempt1/naive-branch-run2.txt       |    5 +
+ .../attempt1/naive-prompt-branch-overnight.txt     |  189 ++++
+ .../rf1-coder/attempt1/naive-prompt-branch.txt     |  189 ++++
+ .../18-loop-jitter-guidance/rf1-coder/doc-diff.txt |   14 +
+ .../18-loop-jitter-guidance/rf1-coder/gaps.txt     |   10 +
+ .../18-loop-jitter-guidance/rf1-coder/gate.txt     |    2 +
+ .../rf1-coder/naive-branch-overnight-run1.txt      |    5 +
+ .../rf1-coder/naive-branch-overnight-run2.txt      |    5 +
+ .../rf1-coder/naive-branch-overnight-run3.txt      |    5 +
+ .../rf1-coder/naive-branch-run1.txt                |    5 +
+ .../rf1-coder/naive-branch-run2.txt                |    5 +
+ .../rf1-coder/naive-branch-run3.txt                |    5 +
+ .../rf1-coder/naive-prompt-branch-overnight.txt    |  189 ++++
+ .../rf1-coder/naive-prompt-branch.txt              |  189 ++++
+ .../18-loop-jitter-guidance/rf1-coder/unit.txt     |    4 +
+ .../18-loop-jitter-guidance/rf1-coder/verdict.json |   22 +
+ .../rf1-verifier/fix-diff.txt                      | 1026 ++++++++++++++++++++
+ .../18-loop-jitter-guidance/rf1-verifier/gaps.py   |   12 +
+ .../18-loop-jitter-guidance/rf1-verifier/gaps.txt  |    8 +
+ .../18-loop-jitter-guidance/rf1-verifier/gate.txt  |    2 +
+ .../rf1-verifier/naive-branch-overnight-run1.txt   |    5 +
+ .../rf1-verifier/naive-branch-overnight-run2.txt   |    5 +
+ .../rf1-verifier/naive-branch-run1.txt             |    5 +
+ .../rf1-verifier/naive-branch-run2.txt             |    5 +
+ .../rf1-verifier/naive-prompt-branch-overnight.txt |  189 ++++
+ .../rf1-verifier/naive-prompt-branch.txt           |  189 ++++
+ .../rf1-verifier/skill-backoff-lines.txt           |    5 +
+ .../rf1-verifier/unit-tests.txt                    |    5 +
+ .../rf1-verifier/verdict.json                      |   28 +
+ .../18-loop-jitter-guidance/rf2-coder/doc-diff.txt |   15 +
+ .../18-loop-jitter-guidance/rf2-coder/gate.txt     |    2 +
+ .../rf2-coder/readme-backoff-grep.txt              |    1 +
+ .../18-loop-jitter-guidance/rf2-coder/unit.txt     |    4 +
+ .../18-loop-jitter-guidance/rf2-coder/verdict.json |   18 +
+ .../rf2-verifier/doc-consistency.txt               |   18 +
+ .../rf2-verifier/fix-diff.txt                      |   50 +
+ .../18-loop-jitter-guidance/rf2-verifier/gate.txt  |    2 +
+ .../18-loop-jitter-guidance/rf2-verifier/head.txt  |    2 +
+ .../rf2-verifier/unit-tests.txt                    |    5 +
+ .../rf2-verifier/verdict.json                      |   21 +
+ skills/browser/SKILL.md                            |   15 +
+ 75 files changed, 3609 insertions(+), 3 deletions(-)
+diff --git a/DECISIONS.md b/DECISIONS.md
+index db3df30..51b08cb 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -76,3 +76,9 @@ Each entry: decision · why · evidence. Newest last.
+   hit only in acceptance (≤ 2 runs). Final user report: `REPORT.md`.
+ - abx uses raw CDP, not patchright (spike `evidence/00-spike/`): refs = backendDOMNodeId, survive reconnect; removes
+   patchright's focus emulation, programmatic scroll, (0,0) mouse origin and zero-delay moves (C9–C11).
++
++## Scheduled runs (D8) are handled by skill guidance (2026-12-03, #18)
++- `skills/browser/SKILL.md` "Recurring checks": jitter start by minutes, ≥ 15–30 min per site, back off when nothing
++  changes, pause overnight unless asked, stop when the goal is met. README's example drops the fixed `/loop 30m`.
++- abx does not (yet) warn or refuse when a domain's runs look periodic: it would need cross-run per-domain history and
++  thresholds (warn vs refuse) — a separate design decision, proposed as its own issue.
+diff --git a/README.md b/README.md
+index 4d4b2aa..4c2d96f 100644
+--- a/README.md
++++ b/README.md
+@@ -69,9 +69,11 @@ creates accounts unless you tell it to.
+ Conditional logic is just the agent reasoning over each snapshot. No code.
+ 
+ **Watch something on a schedule** (Claude Code)
+-> `/loop 30m /browser check Baylands for a Saturday slot before 9am and tell me if one opens`
++> `/loop /browser check Baylands for a Saturday slot before 9am about every 30 minutes (vary it), not overnight, and tell me if one opens`
+ 
+-`/loop` repeats it; the skill browses. Pacing keeps it human — don't poll a site more often than every 15–30 minutes.
++`/loop` repeats it; the skill browses. Leaving out a fixed interval lets the agent vary each gap — runs at the same
++minute every hour and all-night polling look like a bot. The skill's "Recurring checks" rules (jitter, pause overnight,
++no more often than every 15–30 minutes) apply either way.
+ 
+ **Hand-offs to you**
+ Captcha, "checking your browser", access-denied pages, or a JavaScript alert: abx exits with code 3 and the agent
+diff --git a/TELLS.md b/TELLS.md
+index 2a01033..d2b214d 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -61,7 +61,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | D5 | Datacenter/VPN/Tor IP, forwarding headers, prior blocks on the IP (`net.*`) | home residential IP, no proxy/VPN while the agent runs | — | operational |
+ | D6 | TLS/HTTP2/TCP fingerprint, header set/order, client hints (`tls.*`, `h2.*`, `tcp.*`, `hdr.*`) | real Chrome on the real OS (intrinsic); never emulate UA | header parity: server logs abx-driven vs human-driven headers | intrinsic; parity test TODO |
+ | D7 | Retrying hard after a challenge; challenge loops (≥5 unsolved → block, `chal.loop`) | backoff + human handoff on challenge; ≤1 reload of a challenge page | — | TODO |
+-| D8 | Periodic/scheduled runs (same minute every hour/day, 24/7 polling: `beh.timing.periodic`, `pat.no_sleep`) | jitter scheduled start by minutes; no all-night polling | — | TODO |
++| D8 | Periodic/scheduled runs (same minute every hour/day, 24/7 polling: `beh.timing.periodic`, `pat.no_sleep`) | jitter scheduled start by minutes; back off when nothing changes; no all-night polling — skill guidance (`skills/browser/SKILL.md` "Recurring checks"); abx itself does not detect periodic runs | — | skill guidance only |
+ | D9 | Honeypots: hidden links/fields (`display:none`, off-screen, opacity 0, `email_confirm`-style inputs, robots-Disallow paths) — hard override ≥80 (`beh.nav.honeypot`). An a11y snapshot can list visually hidden elements | snapshot marks/omits non-visible elements; abx refuses to click/type into an element that isn't visible or isn't the hit-test target at the click point (`elementFromPoint` in isolated world); never visit Disallow paths | honeypot link + field on probe page; abx must refuse | TODO |
+ | D10 | Enumeration / coverage / repeats (walking dates day by day, same query again: `pat.enumeration`, `pat.coverage`, `pat.repeat`, per-query limit) | ask only what the task needs; cache results within a run; no systematic sweeps; abx counts identical repeated queries. A real sweep looks like enumeration whatever we do | — | TODO |
+ | D11 | URL guessing → 4xx (`pat.errors`) | navigate via site UI; never guess URLs | — | TODO |
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index d6994a3..5137e80 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -146,6 +146,21 @@ Errors you will see: `error: stale ref, run snapshot` (the page changed since yo
+ - Native `<select>` dropdowns are not supported yet; if a task needs one, say so in your report.
+ - If the user moves their own mouse over the agent window, the pointer may appear to jump. Harmless.
+ 
++## Recurring checks (watching a site on a schedule)
++
++Runs at the same minute every hour, and polling all night, are bot signals on their own. When you run, or set up,
++a repeated check of a site:
++
++- **Jitter the start.** Never a fixed clock minute (`:00`, `:30`) or an exact interval. Vary each gap by several
++  minutes (e.g. 30 min ± 10). In Claude Code, prefer `/loop` with no interval so you pick each delay yourself;
++  with a cron-style scheduler, use odd minutes and change them now and then.
++- **No more often than every 15–30 minutes** per site, and one pass per run: open, read what you need, stop.
++- **Back off when nothing changes.** After each run with no news, lengthen the next gap (e.g. ×1.5, up to about
++  2 hours); go back to the base interval only when something changed or the user asks. If the user named an
++  interval ("every 30 minutes"), keep it (jittered) instead of backing off; the overnight pause still applies.
++- **Pause overnight** (roughly 23:00–07:00 the user's local time) unless the user asked for overnight checks.
++- **Stop when the goal is met** (the slot appeared, the price dropped) or the deadline passed, and tell the user.
++
+ ## Several agents at once
+ 
+ Each agent needs its own window: set `ABX_AGENT=<name>` on every command (e.g. `ABX_AGENT=golf abx snapshot`).
+$ git diff --name-only origin/main...HEAD -- abx stealth-check
+exit=0

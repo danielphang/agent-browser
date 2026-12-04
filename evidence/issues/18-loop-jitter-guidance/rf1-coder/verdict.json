@@ -1,0 +1,22 @@
+{
+  "stage": "issue-18-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "evidence/issues/18-loop-jitter-guidance/r1-review/verdict.json",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/naive-branch.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/naive-branch-overnight.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/naive-prompt-branch.txt",
+    "skills/browser/SKILL.md:149-162"
+  ],
+  "checks": [
+    {"name": "R1 fixed: back-off bullet now decides it in one sentence: a user-named interval is kept (jittered) instead of backing off; the overnight pause still applies (+1 line net)", "result": "pass", "evidence": "doc-diff.txt"},
+    {"name": "naive agent, 'Check every 30 minutes' with no overnight request, new SKILL.md, 3 runs: all keep ~30 min jittered gaps (max daytime gap 38-39 min, was 129 min in r1-verifier/naive-branch.txt), 0 checks 23:00-07:00, 0 on :00/:30", "result": "pass", "evidence": "gaps.txt"},
+    {"name": "naive agent, same request plus explicit overnight checks, 3 runs: all keep jittered ~30 min, 16 overnight checks (as asked), no back-off, all cite the new rule", "result": "pass", "evidence": "gaps.txt"},
+    {"name": "first wording ('keep it (jittered) and don't back off') rejected: 2/2 naive runs without an overnight request polled all night, claiming the user asked; kept as negative evidence", "result": "pass", "evidence": "attempt1/naive-branch-run1.txt"},
+    {"name": "unit suite (cd abx && uv run pytest -q): 109 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration test stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Forbidden by brief (another lane uses its ports); docs-only change (doc-diff.txt)."}
+  ],
+  "findings": [],
+  "summary": "Fixed R1 with one sentence in the SKILL.md back-off bullet: an interval the user names is kept, jittered, with no back-off, and the overnight pause still applies. The first wording made naive agents drop the overnight pause too (attempt1/), so the clause now says that explicitly. With the final wording, 6/6 naive runs give the same schedule: ~30 min jittered gaps, overnight pause unless the user asked for overnight checks. R2 (nit, 15-30 min floor wording) was not in the fix list and is left as is."
+}

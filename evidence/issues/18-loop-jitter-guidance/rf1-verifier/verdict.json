@@ -1,0 +1,28 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "skills/browser/SKILL.md",
+    "evidence/issues/18-loop-jitter-guidance/rf1-coder/gaps.txt",
+    "evidence/issues/18-loop-jitter-guidance/rf1-coder/naive-branch-run1.txt",
+    "evidence/issues/18-loop-jitter-guidance/rf1-coder/naive-branch-overnight-run1.txt",
+    "evidence/issues/18-loop-jitter-guidance/rf1-coder/naive-prompt-branch.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/naive-branch.txt",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/naive-branch-overnight.txt"
+  ],
+  "checks": [
+    {"name": "R1 fix present: back-off bullet decides user-named interval (SKILL.md:159-160 'keep it (jittered) instead of backing off; the overnight pause still applies')", "result": "pass", "evidence": "skill-backoff-lines.txt"},
+    {"name": "R1 fix diff is one doc clause plus coder evidence, no code change", "result": "pass", "evidence": "fix-diff.txt"},
+    {"name": "R1 behaviour, independent naive-agent runs on HEAD 4be66e4, 'Check every 30 minutes': 2/2 keep ~30 min jittered gaps (max daytime gap 39/37 min vs 129 min before), 0 checks 23-07, 0 on :00/:30", "result": "pass", "evidence": "gaps.txt"},
+    {"name": "R1 behaviour, '... including overnight': 2/2 keep ~30 min gaps (max 39/38 min) and check overnight (16 checks 23-07), 0 on :00/:30", "result": "pass", "evidence": "gaps.txt"},
+    {"name": "Verifier-built prompt from HEAD SKILL.md identical to coder's prompt (coder runs used the shipped text)", "result": "pass", "evidence": "naive-prompt-branch.txt"},
+    {"name": "Unit regression: cd abx && uv run pytest -q (109 passed)", "result": "pass", "evidence": "unit-tests.txt"},
+    {"name": "Integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Forbidden in this loop (another lane uses its ports); the change is doc-only (SKILL.md), no abx code touched, see fix-diff.txt"}
+  ],
+  "findings": [],
+  "summary": "R1 fixed. SKILL.md back-off bullet now says a user-named interval is kept (jittered) instead of backed off, and the overnight pause still applies. Independent naive-agent runs (4) on HEAD agree with the coder's 6: 'every 30 minutes' gives ~30 min jittered gaps (max 37-39 min, was 129 min) with no 23-07 checks; the overnight variant checks through the night. Unit regression 109 passed."
+}

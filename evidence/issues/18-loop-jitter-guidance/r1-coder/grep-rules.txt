@@ -1,0 +1,23 @@
+$ grep -n 'Recurring checks' skills/browser/SKILL.md
+149:## Recurring checks (watching a site on a schedule)
+exit=0
+$ grep -n 'Jitter the start' skills/browser/SKILL.md
+154:- **Jitter the start.** Never a fixed clock minute (`:00`, `:30`) or an exact interval. Vary each gap by several
+exit=0
+$ grep -n 'fixed clock minute' skills/browser/SKILL.md
+154:- **Jitter the start.** Never a fixed clock minute (`:00`, `:30`) or an exact interval. Vary each gap by several
+exit=0
+$ grep -n 'No more often than every 15–30 minutes' skills/browser/SKILL.md
+157:- **No more often than every 15–30 minutes** per site, and one pass per run: open, read what you need, stop.
+exit=0
+$ grep -n 'Back off when nothing changes' skills/browser/SKILL.md
+158:- **Back off when nothing changes.** After each run with no news, lengthen the next gap (e.g. ×1.5, up to about
+exit=0
+$ grep -n 'Pause overnight' skills/browser/SKILL.md
+160:- **Pause overnight** (roughly 23:00–07:00 the user's local time) unless the user asked for overnight checks.
+exit=0
+$ grep -n 'Stop when the goal is met' skills/browser/SKILL.md
+161:- **Stop when the goal is met** (the slot appeared, the price dropped) or the deadline passed, and tell the user.
+exit=0
+$ grep -n '/loop 30m' README.md skills/browser/SKILL.md  (expect none: exit=1)
+exit=1

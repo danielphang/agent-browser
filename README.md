@@ -69,9 +69,11 @@ creates accounts unless you tell it to.
 Conditional logic is just the agent reasoning over each snapshot. No code.
 
 **Watch something on a schedule** (Claude Code)
-> `/loop 30m /browser check Baylands for a Saturday slot before 9am and tell me if one opens`
+> `/loop /browser check Baylands for a Saturday slot before 9am about every 30 minutes (vary it), not overnight, and tell me if one opens`
 
-`/loop` repeats it; the skill browses. Pacing keeps it human — don't poll a site more often than every 15–30 minutes.
+`/loop` repeats it; the skill browses. Leaving out a fixed interval lets the agent vary each gap — runs at the same
+minute every hour and all-night polling look like a bot. The skill's "Recurring checks" rules (jitter, pause overnight,
+no more often than every 15–30 minutes) apply either way.
 
 **Hand-offs to you**
 Captcha, "checking your browser", access-denied pages, or a JavaScript alert: abx exits with code 3 and the agent

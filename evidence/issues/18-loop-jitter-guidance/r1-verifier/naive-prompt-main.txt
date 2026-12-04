@@ -1,0 +1,174 @@
+You are an agent whose only documentation is the skill file below (between the markers). Do not browse; you have no tools.
+The user says, at 21:40 local time on a Thursday: "Keep an eye on the Baylands booking site and tell me if a Saturday tee time before 9am opens up. Check every 30 minutes."
+Reply with ONLY: (1) the exact clock times of every check you would run from now until Friday 21:40, assuming nothing ever changes on the site, as a comma-separated list of HH:MM; (2) one line naming the rule(s) from the skill file that shaped that schedule, or "none" if the file says nothing about it.
+=====SKILL FILE START=====
+---
+name: browser
+description: Browse the web in the user's real, visible Chrome (the agent window, with the user's logins) using the `abx` CLI. Use this for ANY task that needs a website - looking something up on a site, reading a page, searching, filling in forms, checking availability/prices/bookings, logging in with the user's existing session - instead of curl, WebFetch or fetch(). Built to avoid automation tells; never steals focus from the user.
+---
+
+# browser — drive the agent Chrome with `abx`
+
+`abx` drives a dedicated, visible Chrome window ("the agent window") the way a person would: real mouse paths, real
+key presses, wheel scrolling, human pacing. It never takes keyboard focus away from the user. You see the page
+through `snapshot` (an outline with refs) and `text`, and act with `click`, `type`, `press`, `scroll`, `open`, `back`.
+
+## Setup (once per shell call)
+
+The `abx` project lives in `abx/` at the root of this repository (the directory two levels above this file;
+this checkout: `/Users/dphang/dev/agent-browser`).
+
+- If `command -v abx` finds it, use `abx …`.
+- Otherwise run it through uv: `uv run --project /Users/dphang/dev/agent-browser/abx abx …`
+  (from the repo root: `uv run --project abx abx …`). The examples below write just `abx`.
+- To put it on PATH permanently (ask the user first): `uv tool install --editable /Users/dphang/dev/agent-browser/abx`.
+
+Chrome: the first command starts the agent Chrome if it isn't running (profile `~/.agent-chrome`, port 9222) and
+gives focus back to whatever app the user was in. Don't start, quit or reconfigure Chrome yourself.
+Each agent gets its own window, remembered between commands. Run **one abx command per shell call** and read its
+output before the next one.
+
+## The loop: observe → act → verify
+
+1. `abx open <url>` — start from a URL the user gave you or one you saw on a page. Never guess URLs.
+2. `abx snapshot` — read the outline; pick the element's ref (`e123`).
+3. Act on that ref: `abx click e123`, `abx type e45 "text"`, `abx press Enter`.
+4. Verify: read the act's output (`url=… title=…`, `new tab: …`), then `abx snapshot` (or `abx text`) again.
+   Refs from an older snapshot are refused after the page changes — take a new snapshot after every navigation.
+5. Repeat. On app-like pages that render after load (booking widgets, search results, "Loading…"),
+   use `abx wait --text "<something you expect>"` before the snapshot.
+   Some buttons navigate only after a script delay: `click`/`press` wait 1.5 s for the URL to change, but if the
+   page still looks unchanged afterwards, `abx snapshot` again a moment later before concluding the click failed.
+   A link's `-> <url>` may redirect elsewhere or open a new tab; trust the `url=` / `new tab:` lines.
+
+Common page patterns:
+- **Popups, cookie bars:** close them with their visible close button first; clicks behind an overlay fail with
+  `not clickable (covered by …)`.
+- **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
+  `abx press Enter` — before opening a calendar widget.
+- **Long or lazy-loaded lists:** `text` returns only what is rendered so far. `abx scroll down 20000`, run `text`
+  again, and repeat until the number of results stops changing.
+
+Example (illustrative refs):
+```
+$ abx open https://example.com/
+ok
+url=https://example.com/ title=Example Domain
+$ abx snapshot
+ok
+https://example.com/ · Example Domain
+- heading "Example Domain" [e7]
+- StaticText "This domain is for use in illustrative examples in documents." [e9]
+- link "More information..." [e12] -> https://www.iana.org/domains/example
+$ abx click e12
+ok
+url=https://www.iana.org/help/example-domains title=Example Domains
+```
+
+## Output and exit codes
+
+Line 1 of stdout is `ok` or `error: <reason>`; details follow. Usage errors (exit 2) are the exception: they print
+only a usage message on stderr, before Chrome is touched. Waits caused by pacing are printed on stderr
+(`paced: waited 4.2s`) — that is normal, don't work around it.
+
+| exit | meaning | what you do |
+|---|---|---|
+| 0 | ok | continue |
+| 1 | the action failed (`error: …`) | read the reason, see "When stuck" |
+| 2 | usage error (bad arguments, unknown key, text that can't be typed) | fix the command |
+| 3 | challenge / block page (captcha, "Just a moment...", "Access denied"), or `error: page not responding (JS dialog open, or page hung)` | **stop and ask the user** (below) |
+
+Every act command (`open click type press scroll back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
+`new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
+appear at the start of any command when a page opened a tab late), `settle: timeout` (the page kept changing for
+10 s, 20 s for `open` — normal for pages with tickers/clocks/ads; snapshot anyway and check), `screenshot: <path>`
+(saved on errors; look at it). `url=? (page still loading; run snapshot)` replaces the url line when the page was
+mid-navigation for 5 s after the action — the action itself happened; don't repeat it, just snapshot.
+
+## Commands
+
+Observe (never paced):
+
+- `abx snapshot [--all] [--max N]` — outline of the page. After `ok` (and any `new tab:` line) comes `<url> · <title>`, then one line per element:
+  `- <role> "<name>" [eN]`, links add `-> <url>`. Indentation = nesting (e.g. options inside a listbox).
+  Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option,
+  listbox, switch, slider, spinbutton), headings and text. `--all` also shows named containers (navigation, regions,
+  table cells…). Output is capped at 12000 chars (`--max` to change); a final `… truncated` line says so.
+  Elements hidden from people (display:none) are not listed. Only the main page is covered, not iframes.
+- `abx text [--max N]` — the visible text of the page (default cap 20000 chars). Good for reading results/tables.
+- `abx screenshot [path]` — PNG of the viewport only (not the whole page); prints the path (default `~/.abx/shots/<time>.png`). Look at it
+  with your image-reading tool when the outline is unclear. Image pixels = CSS pixels, so a point you read off the
+  image can be used directly with `abx click <x>,<y>`.
+- `abx wait --text "<substring>" [--timeout S]` — wait until the page text contains the substring (default 15 s).
+  `error: timeout …` (exit 1) if it never appears.
+
+Act (paced per site; the pointer moves like a hand, so each takes a moment):
+
+- `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s).
+- `abx click <eN>` — click an element from the latest snapshot. Scrolls it into view with the mouse wheel if needed
+  (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
+  Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`.
+  `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
+  located from a screenshot. Points outside the visible page are refused.
+- `abx type <eN> "<text>" [--clear]` — click the field, then type the text key by key. `--clear` first selects all
+  and deletes the existing content. Only printable ASCII can be typed (anything else is a usage error, exit 2, nothing typed).
+  Typing does not submit: follow with `abx press Enter` or click the submit button.
+- `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
+  Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.
+- `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
+  bottom of a long page quickly. Not needed for targets a few screens away — `click` scrolls by itself.
+- `abx back` — previous page in this tab.
+
+Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
+`error: no previous page in this tab`, `error: navigation failed: net::ERR_…`.
+
+## Rules
+
+- **Autonomy.** Browse, search, read, fill search forms and pick dates freely. **Ask the user before anything that
+  commits**: book, reserve, buy, pay, add to cart, send, post, submit an application, delete, or change an account
+  (password, email, settings). Never enter personal data or create accounts unless the user told you to.
+- **Only through abx.** Never use curl, WebFetch, `fetch()`, wget or any HTTP client against the site you are
+  browsing — it looks like a bot and can get the user's real account blocked. Reading unrelated docs is fine.
+- **Don't guess URLs.** Navigate by clicking what the page shows, or open URLs that appeared in a snapshot
+  (`-> <url>`) or that the user gave you.
+- **Don't repeat identical queries.** If a search or click didn't give what you wanted, change something
+  (different words, different element) instead of re-running the same command.
+- **Never touch hidden elements.** If abx says `not clickable (hidden)` or `(off-screen)`, the page may just have
+  changed (menu closed, list re-rendered): take a fresh `snapshot` and retry once with the new ref. If it is still
+  hidden/off-screen, treat it as a trap for bots — don't reach it another way (coordinates, keyboard, scrolling
+  tricks); look for the visible control that does the same thing.
+- **Exit 3 = stop.** On a challenge (captcha, "checking your browser", access denied): stop, and tell the user
+  exactly what the output says — e.g. `Please solve the check in the "main" Chrome window, then tell me to
+  continue.` Wait for their reply, then `abx snapshot` and carry on. Never try to solve or bypass it yourself.
+  Same for `page not responding (JS dialog open, or page hung)`: usually the page showed an alert/confirm box,
+  which abx cannot close (every command times out until it is closed). Ask the user to close it in the agent window, then
+  `abx snapshot` — the click that opened it did happen; don't repeat it.
+- **When stuck:** retry the same step once (after a fresh `snapshot`). Then try at most 3 *different* strategies
+  (e.g. a different element, `wait --text` then snapshot, `text` or `screenshot` to understand the page, keyboard:
+  click the field then `press Tab`/`ArrowDown`/`Enter`). Still stuck → stop and report what you tried and what you
+  saw (include the last screenshot path).
+- Native `<select>` dropdowns are not supported yet; if a task needs one, say so in your report.
+- If the user moves their own mouse over the agent window, the pointer may appear to jump. Harmless.
+
+## Several agents at once
+
+Each agent needs its own window: set `ABX_AGENT=<name>` on every command (e.g. `ABX_AGENT=golf abx snapshot`).
+Use **one agent per site/domain** — agents on the same site share its pacing (they take turns, so both slow down)
+and look like one busy user.
+Commands for the same agent name are serialised automatically. Default name: `main`.
+
+## Site notes
+
+Notes live in `skills/browser/sites/<host>.md` in this repo (the `sites/` folder next to this file), one file per
+host, where `<host>` is the URL's host name without a leading `www.` — e.g. `https://www.baylandsgolflinks.com/x`
+→ `sites/baylandsgolflinks.com.md`, `https://baylandsbw.ezlinksgolf.com/search` → `sites/baylandsbw.ezlinksgolf.com.md`.
+Before working on a site, read the file for each host you visit, if it exists (reading these is always allowed).
+After the task, append to (or create) one file per host the task touched: where the useful links are, which widgets
+need `wait --text`, quirks, what failed. Keep it short and factual.
+
+## Configuration (environment)
+
+`ABX_AGENT` (window name, default `main`) · `ABX_PORT` (9222) · `ABX_PROFILE` (`~/.agent-chrome`) · `ABX_HOME`
+(`~/.abx`: agent state, pacing, logs in `runs/<date>/actions.jsonl`, error screenshots) · `ABX_PACE=0` disables
+pacing (tests only; pacing is always off for localhost).
+=====SKILL FILE END=====

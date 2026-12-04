@@ -1,0 +1,50 @@
+$ git show 548de5d --stat; git show 548de5d -- README.md
+commit 548de5da049efdc538cddb63efebcf2a4ed6d596
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 4 00:03:14 2026 -0800
+
+    README: drop back-off from rules that apply to a named interval (R2-1)
+    
+    The README example names an interval; SKILL.md keeps a named interval
+    (jittered) without backing off, so listing back-off as applying
+    'either way' contradicted the skill.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+ README.md                                              |  4 ++--
+ .../18-loop-jitter-guidance/rf2-coder/doc-diff.txt     | 15 +++++++++++++++
+ .../issues/18-loop-jitter-guidance/rf2-coder/gate.txt  |  2 ++
+ .../rf2-coder/readme-backoff-grep.txt                  |  1 +
+ .../issues/18-loop-jitter-guidance/rf2-coder/unit.txt  |  4 ++++
+ .../18-loop-jitter-guidance/rf2-coder/verdict.json     | 18 ++++++++++++++++++
+ 6 files changed, 42 insertions(+), 2 deletions(-)
+commit 548de5da049efdc538cddb63efebcf2a4ed6d596
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 4 00:03:14 2026 -0800
+
+    README: drop back-off from rules that apply to a named interval (R2-1)
+    
+    The README example names an interval; SKILL.md keeps a named interval
+    (jittered) without backing off, so listing back-off as applying
+    'either way' contradicted the skill.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/README.md b/README.md
+index a5c762e..4c2d96f 100644
+--- a/README.md
++++ b/README.md
+@@ -72,8 +72,8 @@ Conditional logic is just the agent reasoning over each snapshot. No code.
+ > `/loop /browser check Baylands for a Saturday slot before 9am about every 30 minutes (vary it), not overnight, and tell me if one opens`
+ 
+ `/loop` repeats it; the skill browses. Leaving out a fixed interval lets the agent vary each gap — runs at the same
+-minute every hour and all-night polling look like a bot. The skill's "Recurring checks" rules (jitter, back off when
+-nothing changes, pause overnight, no more often than every 15–30 minutes) apply either way.
++minute every hour and all-night polling look like a bot. The skill's "Recurring checks" rules (jitter, pause overnight,
++no more often than every 15–30 minutes) apply either way.
+ 
+ **Hand-offs to you**
+ Captcha, "checking your browser", access-denied pages, or a JavaScript alert: abx exits with code 3 and the agent
+exit=0

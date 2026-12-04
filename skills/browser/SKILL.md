@@ -146,6 +146,21 @@ Errors you will see: `error: stale ref, run snapshot` (the page changed since yo
 - Native `<select>` dropdowns are not supported yet; if a task needs one, say so in your report.
 - If the user moves their own mouse over the agent window, the pointer may appear to jump. Harmless.
 
+## Recurring checks (watching a site on a schedule)
+
+Runs at the same minute every hour, and polling all night, are bot signals on their own. When you run, or set up,
+a repeated check of a site:
+
+- **Jitter the start.** Never a fixed clock minute (`:00`, `:30`) or an exact interval. Vary each gap by several
+  minutes (e.g. 30 min ± 10). In Claude Code, prefer `/loop` with no interval so you pick each delay yourself;
+  with a cron-style scheduler, use odd minutes and change them now and then.
+- **No more often than every 15–30 minutes** per site, and one pass per run: open, read what you need, stop.
+- **Back off when nothing changes.** After each run with no news, lengthen the next gap (e.g. ×1.5, up to about
+  2 hours); go back to the base interval only when something changed or the user asks. If the user named an
+  interval ("every 30 minutes"), keep it (jittered) instead of backing off; the overnight pause still applies.
+- **Pause overnight** (roughly 23:00–07:00 the user's local time) unless the user asked for overnight checks.
+- **Stop when the goal is met** (the slot appeared, the price dropped) or the deadline passed, and tell the user.
+
 ## Several agents at once
 
 Each agent needs its own window: set `ABX_AGENT=<name>` on every command (e.g. `ABX_AGENT=golf abx snapshot`).

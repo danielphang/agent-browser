@@ -1,0 +1,7 @@
+Source: the built-in skill listing of this Claude Code session (verifier, 2026-12-03), quoted verbatim:
+- loop: "Run a prompt or slash command on a recurring interval (e.g. /loop 5m /foo). Omit the interval to let the model self-pace."
+- schedule: "Create, update, list, or run cloud scheduled tasks (formerly "routines"): each starts a cloud agent on a cron schedule or once at a set time."
+Relevance: confirms README/SKILL "/loop with no interval" = model picks each delay (supports the jitter advice).
+Also: /schedule starts a CLOUD agent, which cannot reach the user's local agent Chrome (port 9222 on this Mac);
+README.md:89 "Across conversations, use `/loop` or `/schedule`." predates this PR (present on origin/main).
+87:Across conversations, use `/loop` or `/schedule`.

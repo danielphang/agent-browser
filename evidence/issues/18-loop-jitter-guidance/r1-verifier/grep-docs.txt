@@ -1,0 +1,12 @@
+$ grep -rn "/loop 30m\|/loop [0-9]" --include=*.md . (excluding evidence/)
+DECISIONS.md:82:  changes, pause overnight unless asked, stop when the goal is met. README's example drops the fixed `/loop 30m`.
+evidence/issues/18-loop-jitter-guidance/INTENT.md:6:  README's `/loop 30m` example no longer teaches a fixed-minute schedule.
+exit=0 (1/empty = no fixed-interval loop example left)
+$ grep -n "Recurring checks" README.md skills/browser/SKILL.md TELLS.md DECISIONS.md
+TELLS.md:64:| D8 | Periodic/scheduled runs (same minute every hour/day, 24/7 polling: `beh.timing.periodic`, `pat.no_sleep`) | jitter scheduled start by minutes; back off when nothing changes; no all-night polling — skill guidance (`skills/browser/SKILL.md` "Recurring checks"); abx itself does not detect periodic runs | — | skill guidance only |
+skills/browser/SKILL.md:149:## Recurring checks (watching a site on a schedule)
+DECISIONS.md:81:- `skills/browser/SKILL.md` "Recurring checks": jitter start by minutes, ≥ 15–30 min per site, back off when nothing
+README.md:75:minute every hour and all-night polling look like a bot. The skill's "Recurring checks" rules (jitter, back off when
+exit=0
+$ grep -n "Across conversations" README.md
+89:Across conversations, use `/loop` or `/schedule`.
