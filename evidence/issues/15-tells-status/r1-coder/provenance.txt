@@ -1,0 +1,12 @@
+7f5846a Probe A4 headless traits, A11 cross-context, B3 stack signatures locally (#16) (#61)
+9867a6b Honour 429/503: back off per domain (#13) (#56)
+6182310 Type non-ASCII text: accents, emoji, CJK (#10) (#51)
+
+Integration run cited: evidence/issues/19-named-profiles/r2-verifier/integration.txt (run during #19, after #16 last changed t_abx.py/www above). #19 touched only abx/chrome.py, abx/cli.py (profile registry) and t_profiles.py:
+ abx/abx/chrome.py           |  17 ++++++
+ abx/abx/cli.py              |  73 ++++++++++++++++++++--
+ stealth-check/t_profiles.py | 145 ++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 229 insertions(+), 6 deletions(-)
+
+SUMMARY: 49 PASS, 3 FAIL, 35 INFO; exit 1
+The 3 FAIL lines in that run are all 'NOT EXERCISED: screen locked' focus checks, none cited in TELLS.md by this change.

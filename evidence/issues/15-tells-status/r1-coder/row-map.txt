@@ -1,0 +1,34 @@
+# Changed TELLS.md rows: tell | old status | new status | t_abx.py check names quoted in the Test cell
+# (generated from origin/main TELLS.md vs this branch; check names verified in check-names.txt)
+
+| row | old status | new status | t_abx.py checks |
+|---|---|---|---|
+| A1 | TESTED | TESTED | probe: webdriver false everywhere; launch: exact Chrome flags |
+| A5 | TESTED | TESTED | — |
+| A6 | TODO | TESTED (mitigation) | launch: exact Chrome flags |
+| A11 | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) | probe: iframe and worker agree with the main frame (A11) |
+| B1 | TESTED (patchright 0/7, agent-browser 6/9) | TESTED (patchright 0/7, agent-browser 6/9) | probe: no cdpNow/cdpEver |
+| B2 | TESTED | TESTED | probe: no automation globals |
+| B3 | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) | probe: no foreign stack frames in hooked DOM APIs (B3) |
+| B5 | TESTED (0 hidden/unfocused inputs in all 5 layouts — but see B6) | TESTED (0 hidden/unfocused inputs in all 5 layouts — but see B6) | probe: no input while hidden/unfocused (B5) |
+| B6 | TODO (observed in harness: tab-bg & tab-front both focused) | TODO (observed in harness: tab-bg & tab-front both focused; t_abx.py prints per-command focus/blur as INFO "B6 focus/blur during …", not gating) | — |
+| C1 | TESTED (zendriver `.click()` fails) | TESTED (zendriver `.click()` fails) | probe: no untrusted input |
+| C2 | TODO | TESTED (teleport); linear: unit only | click: >=10 mousemoves before the click; probe: every mousedown preceded by >=10 moves, buttons==1 |
+| C3 | TODO | TODO (harness logs, does not gate) | click: offset from centre (C3) |
+| C4 | TODO | TESTED | click: mousedown buttons==1, mouseup buttons==0, hold>=30ms |
+| C5 | TESTED (fill=0 keys, type=5) | TESTED (fill=0 keys, type=5) | type: value and keydowns == chars typed |
+| C6 | TODO | TESTED | type: key timing sd > 5 ms (dwell, flight) |
+| C7 | TODO | TESTED | scroll command: wheel steps; probe: no scroll without wheel (C7/C11) |
+| C9 | TODO | TODO (unit only) | — |
+| C10 | TODO | TESTED | probe: never a mousemove at (0,0) (C10) |
+| C11 | TODO | TESTED | scroll container: inner button clicked via wheel; far target: page wheel-scrolled then clicked; probe: no scroll without wheel (C7/C11) |
+| C12 | TODO | TESTED | type: field clicked before typing (no programmatic focus) |
+| C13 | TODO (fix in coder r2) | TODO (unit only) | — |
+| C14 | TODO (fix in coder r2) | TODO (no size check) | screenshot |
+| D7 | TODO | TESTED (handoff + backoff) | challenge: block page -> exit 3 + handoff message; challenge: multiplier bumped + screenshot |
+| D9 | TODO | TESTED | snapshot: display:none honeypot not listed; honeypot: opacity-0 link refused; honeypot: off-screen input refused; honeypot: covered button refused |
+| `beh.nav.honeypot` (coverage table) | **new, important** — abx must refuse hidden targets | TESTED (abx refuses hidden/covered targets) | |
+| `beh.input.none`, `beh.pointer.teleport`, `beh.pointer.linear` (coverage table) | **C9/C10 found in patchright source** | C2 (teleport), C10 TESTED; C9 and linearity unit-only | |
+| `beh.click.centred` (coverage table) | TODO | TODO (logged, not gated) | |
+| `beh.key.uniform`, `beh.key.injected` (coverage table) | C5 TESTED, C6 TODO (dwell too) | TESTED (C6: dwell and flight) | |
+| scroll `wheel_vs_programmatic_ratio` (coverage table) | **C11 found in patchright source** | TESTED | |
