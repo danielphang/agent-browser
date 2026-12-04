@@ -1,0 +1,103 @@
+{
+  "stage": "issue-19-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "gh issue view 19",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "git diff origin/main...HEAD (abx/abx/chrome.py, abx/abx/cli.py, README.md, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md)",
+    "abx/tests/test_profiles.py",
+    "stealth-check/t_profiles.py",
+    "stealth-check/t_abx.py (env setup)",
+    "evidence/issues/19-named-profiles/INTENT.md",
+    "evidence/issues/19-named-profiles/r1-coder/verdict.json",
+    "evidence/issues/19-named-profiles/r1-coder/live-profiles.txt",
+    "evidence/issues/19-named-profiles/r1-coder/test-diff.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite re-run by verifier: 186 passed (incl. CDP allowlist; the diff adds no CDP method)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "no test file changed after tests commit b8fcc25 (abx/tests, stealth-check/t_abx.py)",
+      "result": "pass",
+      "evidence": "test-diff.txt"
+    },
+    {
+      "name": "live re-run: two named profiles side by side on throwaway Chromes 9336/9337, each agent in its own Chrome (ps user-data-dir, page text, separate agent state) \u2014 14/14",
+      "result": "pass",
+      "evidence": "live-profiles.txt"
+    },
+    {
+      "name": "live: mismatch warning on line 2 naming both dirs for a registry entry on another profile's port; none for matching profiles",
+      "result": "pass",
+      "evidence": "live-profiles.txt"
+    },
+    {
+      "name": "live: no automation tells on the probe page in either profile (webdriver/cdpEver/untrustedInput false, 6/6 rows)",
+      "result": "pass",
+      "evidence": "profiles/probe.jsonl"
+    },
+    {
+      "name": "default Chrome data dir refused for the exact spelling (env and registry)",
+      "result": "pass",
+      "evidence": "repro-profile-settings.txt"
+    },
+    {
+      "name": "issue requirement 'never allow the default Chrome data dir': case variants of the same on-disk dir (APFS case-insensitive) are accepted",
+      "result": "fail",
+      "evidence": "repro-profile-settings.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py regression: 49 PASS; no 'warning:' line in the transcript (unnamed ABX_PORT+ABX_PROFILE path unchanged)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen locked: frontmost com.apple.loginwindow; t_abx.py itself reports the 3 FAILs as 'NOT EXERCISED: screen locked' (integration.txt lines 4, 55, 57; line 1 is the command)"
+    },
+    {
+      "name": "README 'A Chrome you started yourself -> ABX_PORT=N' path: works but prints the mismatch warning on every command",
+      "result": "pass",
+      "evidence": "repro-hand-started-chrome.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py profile_settings (default-dir check via Path.resolve())",
+      "claim": "The refusal compares resolved paths case-sensitively, but macOS APFS is case-insensitive and realpath does not normalise case. ABX_PROFILE='~/library/application support/google/chrome' (or a registry entry with that dir, or '.../Google/chrome/Default') is ACCEPTED although it is the same directory as the everyday Chrome's data dir; abx would then launch Chrome on it. The issue says 'Never allow the default Chrome data dir' and SKILL.md now promises 'abx refuses it'. Not run against Chrome (would touch the everyday profile); reproduced at profile_settings, which is the gate before chrome.ensure.",
+      "evidence": "repro-profile-settings.txt (lines 'B ... ACCEPTED'); repro script repro_profile_settings.py",
+      "reproduced": true,
+      "fix": "Compare case-insensitively (e.g. str(path).casefold() against DEFAULT_DATA_DIR casefolded, for the dir and its parents), or use os.path.samefile on the nearest existing ancestor; add the lower-case spelling to test_default_chrome_data_dir_is_refused_from_env's parameters."
+    },
+    {
+      "id": "V2",
+      "severity": "should-fix",
+      "lens": "fit",
+      "location": "README.md 'A Chrome you started yourself' row vs skills/browser/SKILL.md Configuration ('If output line 2 is warning ... stop and tell the user') vs cli.Run.check_profile",
+      "claim": "The README still documents a hand-started Chrome as 'ABX_PORT=N' only. With ABX_PROFILE unset, check_profile compares against the default ~/.agent-chrome, so every command on that Chrome prints 'warning: the Chrome on port N runs profile X, not ~/.agent-chrome', and the shipped skill tells the agent to stop and tell the user on that warning. A documented, supported setup now makes a skill-following agent stop on its first command.",
+      "evidence": "repro-hand-started-chrome.txt (step 2: ABX_PORT=9338 only -> warning on text and snapshot)",
+      "reproduced": true,
+      "fix": "Either warn only when a profile was asked for (a name or ABX_PROFILE set), or change the README row to 'ABX_PORT=N ABX_PROFILE=<the dir you started it with>' and say so in SKILL.md. The first keeps the docs smaller."
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py profile_settings ABX_PORT check",
+      "claim": "ABX_PORT is compared as a string, so ABX_PORT=09336 with a profile on port 9336 is refused as a contradiction although int('09336') == 9336 (what the unnamed path would use).",
+      "evidence": "repro-profile-settings.txt (line 'C ...')",
+      "reproduced": true,
+      "fix": "Compare int(env['ABX_PORT']) != port (ValueError -> usage error)."
+    }
+  ],
+  "summary": "Coder claims hold: unit 186 green, tests untouched since b8fcc25, live two-profile proof re-run 14/14 (each agent in its own throwaway Chrome, mismatch warning on line 2, no tells on the probe), integration 49 PASS with the 3 focus checks not-exercised (screen locked). Fails: the 'never allow the default Chrome data dir' guard is bypassed by a case variant of the path on case-insensitive APFS (V1, blocking, small fix). Should-fix: the README's hand-started-Chrome usage (ABX_PORT only) now warns on every command and the skill tells agents to stop on that warning (V2)."
+}

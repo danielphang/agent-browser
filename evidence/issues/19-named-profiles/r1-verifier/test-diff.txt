@@ -1,0 +1,9 @@
+$ git diff --name-only b8fcc25 HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git diff --name-only origin/main b8fcc25
+abx/tests/test_profiles.py
+evidence/issues/19-named-profiles/INTENT.md
+evidence/issues/19-named-profiles/r1-coder/red.txt
+$ git log --format="%h %s" origin/main..HEAD
+43f1819 Named profiles: profiles.json registry, --profile / ABX_PROFILE_NAME, mismatch warning (#19)
+b8fcc25 tests for #19
