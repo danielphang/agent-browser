@@ -1,0 +1,26 @@
+{
+  "stage": "issue-16-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 16",
+    "stealth-check/t_abx.py", "stealth-check/www/probe.js", "stealth-check/www/index.html", "stealth-check/www/page2.html",
+    "stealth-check/server.py", "abx/abx/page.py", "abx/abx/cdp.py", "abx/tests/test_allowlist.py", "TELLS.md",
+    "evidence/issues/13-retry-after-backoff/INTENT.md", "evidence/issues/13-retry-after-backoff/r1-coder/verdict.json"],
+  "checks": [
+    {"name": "red: the 5 new t_abx.py checks fail on the tests commit dc2d8b9 (probe has no hw/ctx/b3 fields); raw CDP control eval itself succeeded", "result": "pass", "evidence": "red.txt"},
+    {"name": "integration A4: WebGL 'ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max)', screen 3840x1620, outer 1200x1546 > inner 1200x1459, notifications default/prompt on all 5 gated pages", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration A11: iframe and worker agree with main frame (diff=[]) on all 5 gated pages", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration A11 control: tamper=1 page reports diff [hardwareConcurrency] (main 17 vs iframe/worker 16)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration B3: 13 hooked APIs, 0 foreign frames on all 5 gated pages across every abx command", "result": "pass", "evidence": "integration/probe-abx.jsonl"},
+    {"name": "integration B3 control: raw main-world Runtime.evaluate reported as foreign ('querySelector: at <anonymous>:1:10')", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: all other non-focus checks still pass (49 PASS total)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: frontmost=com.apple.loginwindow during both runs (integration.txt FAIL lines say NOT EXERCISED); unrelated to this change"},
+    {"name": "unit suite green (160 passed), CDP allowlist unchanged (no abx code changed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed after the tests commit", "result": "pass", "evidence": "test-diff.txt"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "stealth-check/www/probe.js HW", "claim": "A4 has no negative control: a SwiftShader renderer, 800x600 screen or outer==inner can't be produced without headless/launch flags, so the A4 check is a plain read that has only been seen passing.", "reproduced": true},
+    {"id": "C2", "severity": "nit", "lens": "fit", "location": "stealth-check/www/probe.js hook()", "claim": "B3 hooks cover 13 main-world DOM APIs; a driver touching only other APIs (e.g. Location getters, which are unforgeable) would not be seen. abx evaluates only in its isolated world, so nothing of abx's can reach these wrappers regardless.", "reproduced": false}
+  ],
+  "summary": "probe.js now logs hw (A4), ctx (A11, main vs iframe vs worker) and b3 (stack frames seen by 13 wrapped DOM APIs); t_abx.py gates on them and proves the A11/B3 probes can fail with two control pages. Red on the tests commit, green after; no abx code change; focus checks not exercised (screen locked)."
+}

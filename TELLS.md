@@ -10,13 +10,13 @@ When a site blocks us, add the suspected tell here first, then a test, then the 
 | A1 | `navigator.webdriver === true` (from `--enable-automation`) | Chrome launched by `bin/agent-chrome`, never by a framework | probe `webdriver` | TESTED |
 | A2 | "controlled by automated test software" infobar | same as A1 | screenshot of window chrome | TODO (needs screen capture permission) |
 | A3 | `HeadlessChrome` in UA | headful only | probe `ua` | TESTED (headless=new still leaks it) |
-| A4 | Headless fingerprint (SwiftShader WebGL, 800×600 screen, outer=inner size, Notification perms) | headful only | probe WebGL renderer, screen, outer vs inner | TODO |
+| A4 | Headless fingerprint (SwiftShader WebGL, 800×600 screen, outer=inner size, Notification perms) | headful only | probe `hw` (unmasked WebGL renderer not SwiftShader/llvmpipe/software, screen ≠ 800×600, outer > inner, `Notification.permission` consistent with `permissions.query`); t_abx.py "probe: no headless traits (A4)". No negative control (a software renderer needs launch flags) | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) |
 | A5 | Chromium / Chrome-for-Testing brands in UA-CH | stable Google Chrome only | probe `brands` includes "Google Chrome" | TESTED |
 | A6 | "Unsupported command-line flag" bar (`--disable-blink-features=…`) | don't pass the flag (not needed, A1) | screenshot | TODO |
 | A7 | Debug port discoverable from the page (page probes `ws://127.0.0.1:9222`, a known port-scan technique) | bind 127.0.0.1; non-default port; rely on Chrome Local Network Access gating | public-origin page tries ws/fetch to the port | RESEARCH |
 | A8 | Cold profile (no history/cookies, fresh install) | persistent `~/.agent-chrome`, human warm-up, real logins | n/a (operational) | — |
 | A10 | Fully occluded window → page `hidden`, timers/rAF throttled (reliability + tell; `env.timing.coarse`, `beh.focus.never_visible`) | keep agent windows partially visible / on a separate Space?; rely on focus emulation | cover window fully, probe `vis` + input timing | RESEARCH |
-| A11 | Main frame vs iframe vs Web Worker disagree on core fields (`env.tamper.context`) — only happens if something is overridden in the page but not the worker | never emulate (B7); no injected scripts | probe reads navigator/screen/tz in an iframe and a worker, compares | TODO |
+| A11 | Main frame vs iframe vs Web Worker disagree on core fields (`env.tamper.context`) — only happens if something is overridden in the page but not the worker | never emulate (B7); no injected scripts | probe `ctx`: UA, platform, languages, hardwareConcurrency, time zone in main frame vs fresh iframe vs dedicated worker; t_abx.py "probe: iframe and worker agree (A11)"; control `index.html?tamper=1` (main-frame override) is flagged | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) |
 | A9 | Overridden UA / viewport / timezone / locale mismatching the OS | never emulate anything; no viewport override | probe inner vs outer size, `Intl` tz vs IP geo | PROBE (partial) |
 
 ## B. Protocol (CDP) leaks
@@ -24,7 +24,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the 
 |---|---|---|---|---|
 | B1 | `Runtime.enable` / `Console.enable` (prepareStackTrace console probe) | patchright; abx never enables Runtime/Console | probe `cdpNow` | TESTED (patchright 0/7, agent-browser 6/9) |
 | B2 | Framework globals (`__pwInitScripts`, `__playwright__binding__`, `cdc_`, `__puppeteer…`) | patchright; no `expose_binding`/init scripts | probe `globals` | TESTED |
-| B3 | Evaluate stack signatures (`__playwright_evaluation_script__`, `pptr:`) visible to page hooks | evaluate in isolated world only; avoid `eval` on main world | page hooks DOM APIs, inspects `new Error().stack` | TODO |
+| B3 | Evaluate stack signatures (`__playwright_evaluation_script__`, `pptr:`) visible to page hooks | evaluate in isolated world only; avoid `eval` on main world | probe `b3`: 13 DOM APIs wrapped in the main world, a stack frame not from the page origin counts as foreign; t_abx.py "probe: no foreign stack frames (B3)"; control: a raw main-world `Runtime.evaluate` (test code) shows up as `at <anonymous>:1:10` | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) |
 | B4 | Patched natives (`Function.prototype.toString` ≠ `[native code]`) | no JS injection/stealth plugins | probe `webdriverGetterNative` + more natives | PROBE |
 | B5 | Background/unfocused tab receiving input (`visibilityState=hidden`, `hasFocus()=false` at click time) | one window per agent (its tab is genuinely foreground) + patchright focus emulation | probe `inputHidden`/`inputUnfocused` | TESTED (0 hidden/unfocused inputs in all 5 layouts — but see B6) |
 | B6 | Focus emulation side-effect: several tabs report `visible`+`hasFocus()` simultaneously (impossible for a human); detectable by a site comparing its own tabs (BroadcastChannel/localStorage) | never run 2 tabs of the same site at once (pacing: one in-flight per domain); one window per agent | cross-tab probe: two same-origin tabs report focus via BroadcastChannel | TODO (observed in harness: tab-bg & tab-front both focused) |
@@ -86,11 +86,11 @@ Every rule in that doc, mapped to our tells. "Intrinsic" = passes because it's r
 | `env.webdriver` | A1 | TESTED |
 | `env.automation.artefact` | B2 | TESTED |
 | `env.automation.protocol` (console serialisation side effect) | B1 | TESTED (patchright 0 hits) |
-| stack-trace format | B3 | TODO |
+| stack-trace format | B3 | TESTED locally |
 | `env.tamper.native` | B4 | PROBE (we inject nothing) |
-| `env.tamper.context` | A11 | TODO |
+| `env.tamper.context` | A11 | TESTED locally |
 | `env.ua.header_mismatch`, `env.os/browser.mismatch`, `env.lang.header_mismatch`, `env.tz.geo`, `env.hardware/screen.implausible` | A9, B7 | intrinsic if no emulation |
-| `env.headless.traits` | A3, A4 | headful; A4 probe TODO |
+| `env.headless.traits` | A3, A4 | TESTED (headful) |
 | `env.timing.coarse`, `beh.focus.never_visible` | A10 | RESEARCH |
 | `env.probe.*`, `beh.nav.no_probe` | — | intrinsic (we never block scripts) |
 | `env.device.shared` | — | intrinsic (one machine, one IP) |

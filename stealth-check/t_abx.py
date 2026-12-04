@@ -286,7 +286,13 @@ ALL_CHECKS = [
     "type: non-ASCII lands; one trusted keydown per char; insertText, no composition",
     "429: open reports backoff, logs status 429, holds the domain >= 120 s",
     "429: next act on that domain waits (announced), no early retry reaches the server",
+    "probe: no headless traits (A4): GPU WebGL renderer, screen != 800x600, outer > inner, notifications consistent",
+    "probe: iframe and worker agree with the main frame (A11)",
+    "probe control: main frame tampered -> A11 disagreement reported",
+    "probe: no foreign stack frames in hooked DOM APIs (B3)",
+    "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
 ]
+CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
 
 # issue #13: a server on [::1] (domain "::1": not localhost/127.0.0.1, so pacing applies) that always answers 429.
@@ -345,6 +351,37 @@ def check_429():
               "Issue #13; TELLS D12")
     finally:
         srv.shutdown()
+
+
+def cdp_main_world_eval(url_part, expr):
+    """B3 control only (test code, not abx): one raw Runtime.evaluate in the page's MAIN world, no Runtime.enable,
+    the way a naive driver would. abx itself evaluates only in its isolated world."""
+    from websockets.sync.client import connect
+    tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+    ws = next(t["webSocketDebuggerUrl"] for t in tabs if t.get("type") == "page" and url_part in t.get("url", ""))
+    with connect(ws, max_size=None) as c:
+        c.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": expr, "returnByValue": True}}))
+        return json.loads(c.recv())
+
+
+def check_probe_controls():
+    """The A11 and B3 probes must be able to fail: trip each on a page of its own (excluded from the gating checks)."""
+    r = abx("open", BASE + "/index.html?tag=a11ctl&tamper=1")
+    pl = wait_for(lambda: (lambda l: l if l and l.get("ctx") else None)(page_line("index.html", "a11ctl")))
+    ctx = (pl or {}).get("ctx") or {}
+    check(ALL_CHECKS[48], r.code == 0 and "hardwareConcurrency" in (ctx.get("diff") or []),
+          f"exit={r.code} ctx={ctx}", "A11 control (env.tamper.context)")
+    r = abx("open", BASE + "/index.html?tag=b3ctl")
+    try:
+        resp = cdp_main_world_eval("tag=b3ctl", "document.querySelector('h1').textContent")
+    except Exception as e:  # noqa: BLE001 - reported in the check detail
+        resp = {"error": repr(e)}
+    pl = wait_for(lambda: (lambda l: l if l and (l.get("b3") or {}).get("foreign") else None)(page_line("index.html", "b3ctl")))
+    b3 = (pl or {}).get("b3") or {}
+    with TRANSCRIPT.open("a") as f:
+        f.write(f"$ (test, not abx) raw CDP Runtime.evaluate in the main world of tag=b3ctl\n--- response\n{resp}\n")
+    check(ALL_CHECKS[50], r.code == 0 and (resp.get("result") or {}).get("result", {}).get("value") == "Probe page"
+          and b3.get("foreign", 0) >= 1, f"exit={r.code} eval={resp} b3={b3}", "B3 control (stack signatures)")
 
 
 def run_checks():
@@ -575,6 +612,9 @@ def run_checks():
     u = abx("click")
     check(ALL_CHECKS[30], u.code == 2, f"exit={u.code}", "Exit codes: 2 usage")
 
+    # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
+    check_probe_controls()
+
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
     check(ALL_CHECKS[31], r.code == 3 and "challenge:" in r.out and f'"{AGENT}" window' in r.out,
@@ -627,6 +667,26 @@ def run_checks():
           f"moves(events, excl. coalesced)={[c['movesEv'] for c in allc]}", "C2; Integration")
     check(ALL_CHECKS[41], bool(P) and all(l["x"]["zeroMoves"] == 0 for l in P),
           f"first moves={[l['x']['firstMove'] for l in P]}", "C10")
+
+    # issue #16: A4 headless traits, A11 cross-context consistency, B3 stack signatures (control pages excluded)
+    PG = [l for l in P if l.get("tag") not in CONTROL_TAGS]
+
+    def a4_bad(l):
+        h = l.get("hw") or {}
+        gl, (ow, oh), (iw, ih) = h.get("gl") or "", l["outer"], l["inner"]
+        return [k for k, bad in [("gl", not gl or re.search(r"swiftshader|llvmpipe|software", gl, re.I)),
+                                 ("screen", h.get("screen") in (None, [800, 600])), ("outer", ow < iw or oh <= ih),
+                                 ("notif", (h.get("notif"), h.get("notifQuery")) not in
+                                  {("default", "prompt"), ("granted", "granted"), ("denied", "denied")})] if bad]
+    check(ALL_CHECKS[46], bool(PG) and not any(a4_bad(l) for l in PG),
+          f"bad={[(l['page'], a4_bad(l)) for l in PG if a4_bad(l)]} hw={sorted({json.dumps(l.get('hw')) for l in PG})} "
+          f"outer/inner={sorted({(tuple(l['outer']), tuple(l['inner'])) for l in PG})}", "A4 env.headless.traits")
+    check(ALL_CHECKS[47], bool(PG) and all((l.get("ctx") or {}).get("worker") and l["ctx"]["diff"] == [] for l in PG),
+          f"pages={[(l['page'], l['tag'], (l.get('ctx') or {}).get('diff')) for l in PG]} "
+          f"main={(PG[0].get('ctx') or {}).get('main') if PG else None}", "A11 env.tamper.context")
+    check(ALL_CHECKS[49], bool(PG) and all((l.get("b3") or {}).get("hooked", 0) >= 10 and l["b3"]["foreign"] == 0
+                                           for l in PG),
+          f"pages={[(l['page'], l['tag'], l.get('b3')) for l in PG]}", "B3 stack-trace format")
 
     # 14 focus steal ----------------------------------------------------------------------------------------------------------
     # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.

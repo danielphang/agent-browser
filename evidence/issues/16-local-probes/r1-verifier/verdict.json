@@ -1,0 +1,39 @@
+{
+  "stage": "issue-16-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 16",
+    "git diff origin/main...HEAD (stealth-check/t_abx.py, stealth-check/www/probe.js, stealth-check/www/index.html, TELLS.md)",
+    "abx/abx/page.py (isolated-world eval/resolveNode/callFunctionOn)", "stealth-check/server.py",
+    "evidence/issues/16-local-probes/INTENT.md", "evidence/issues/16-local-probes/r1-coder/verdict.json",
+    "evidence/issues/16-local-probes/r1-coder/red.txt"],
+  "checks": [
+    {"name": "unit suite re-run: 160 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test changed since tests commit dc2d8b9; no abx/ file (code, unit tests, allowlist) changed vs origin/main, so no new CDP method", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration re-run: A4, A11, B3 gating checks PASS on all 5 gated pages; A11 and B3 controls PASS (tamper -> diff [hardwareConcurrency]; raw main-world evaluate -> 2 foreign frames)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration re-run: no regression, 49 PASS (same as coder); only FAILs are the 3 focus checks marked NOT EXERCISED", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: frontmost=com.apple.loginwindow (integration.txt header + FAIL lines say NOT EXERCISED); unrelated to this change"},
+    {"name": "raw probe log has hw/ctx/b3 fields on every gated page", "result": "pass", "evidence": "integration/probe-abx.jsonl"},
+    {"name": "B3 adversarial (own throwaway Chrome :9347): abx-style isolated-world evaluate + isolated resolveNode/callFunctionOn -> foreign 0", "result": "pass", "evidence": "adversarial.txt"},
+    {"name": "B3 adversarial: main-world callFunctionOn (node resolved without executionContextId), __playwright_evaluation_script__ and pptr: sourceURLs -> all flagged foreign (headful and headless)", "result": "pass", "evidence": "adversarial.txt"},
+    {"name": "A11 adversarial: stealth-plugin-style addScriptToEvaluateOnNewDocument languages override -> diff [languages]; Emulation.setUserAgentOverride -> diff [platform]", "result": "pass", "evidence": "adversarial.txt"},
+    {"name": "A4 negative control: headless=new throwaway Chrome -> probe flags screen 800x600 (a4_bad=[screen]); headful baseline a4_bad=[]", "result": "pass", "evidence": "adversarial-headless.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "fit", "location": "TELLS.md A4 row; r1-coder/verdict.json C1",
+     "claim": "Coder/TELLS say A4 has no negative control because a software renderer needs launch flags. A throwaway --headless=new Chrome is a working control: the probe flags screen=[800,600]. But on this Mac headless=new reports the Metal GPU renderer and outer>inner, so of the four A4 sub-checks only `screen` has ever been seen to trip; gl/outer/notif remain unproven as detectors.",
+     "evidence": "adversarial-headless.txt (baseline row: a4_bad [screen], gl ANGLE Metal, outer [756,556] > inner [756,469], notif default/prompt)",
+     "reproduced": true,
+     "fix": "Reword the TELLS A4 row: headless=new is caught by screen only (evidence path); gl/outer/notif have no observed trip."},
+    {"id": "V2", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py a4_bad (outer) / A11 check over latest-per-page lines",
+     "claim": "Chrome reports outerWidth/outerHeight = [0,0] in the first probe post of a load (seen in this integration run on the `stale` page) and persistently on hidden pages of a headful throwaway Chrome. The gates read the latest line per page, which so far was always a later one, but a page left within ~150 ms of load (or a hidden window) would make A4 `outer` and A11 (ctx null) fail falsely. False fail (flake), never a false pass.",
+     "evidence": "outer-integration-stale.txt (first stale line outer [0,0], ctx missing); outer-repro.txt (plain reloads: outer [0,0] from load 1 on, vis hidden)",
+     "reproduced": true,
+     "fix": "If it ever flakes: take A4/A11 from the latest line that has ctx and a nonzero outer, rather than the latest line."},
+    {"id": "V3", "severity": "nit", "lens": "fit", "location": "stealth-check/www/probe.js foreign()/hook()",
+     "claim": "B3 limits beyond coder C2: a main-world evaluate whose sourceURL spoofs the page origin is not flagged, and main-world code touching only unhooked APIs (location.href, navigator.userAgent) is not seen. Fine for a regression guard on abx (which evaluates only in its isolated world), not a general detector.",
+     "evidence": "adversarial.txt (b3_main_world_sourceURL_spoofed_origin and b3_main_world_unhooked_api rows: foreign 0)",
+     "reproduced": true}
+  ],
+  "summary": "Issue #16 is fixed as stated: the A4/A11/B3 probes exist, t_abx.py gates on them and they pass on a re-run (raw probe log saved), the A11/B3 controls trip, and extra adversarial cases in a separate throwaway Chrome (main-world callFunctionOn, playwright/pptr sourceURLs, init-script and Emulation overrides, headless=new) are all caught, while abx-style isolated-world calls are not. Tests untouched, no abx code or CDP change. Focus checks not exercised (screen locked). Three nits: A4 in headless=new is caught only by `screen`; outer=[0,0] early or hidden snapshots could flake; B3 coverage limits."
+}
