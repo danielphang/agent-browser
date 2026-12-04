@@ -1,0 +1,26 @@
+{
+  "stage": "issue-76-verifier",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 76 (json)",
+    "evidence/issues/76-c10-first-move/INTENT.md", "r1-coder/verdict.json", "r1-coder/*.txt", "stealth-check/t_abx.py", "stealth-check/www/probe.js",
+    "abx/abx/page.py", "abx/abx/cli.py", "abx/abx/human.py", "TELLS.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "unit suite on branch (191 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit 787a29e (empty diff); tests commit vs main also saved", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration on unmodified branch (verifier's own run)", "result": "not-exercised", "evidence": "run started (branch-clean.txt, screen locked per screen-state-branch-clean.txt) but the harness forced this agent to return before it finished; no result"},
+    {"name": "issue's proof: new C10 check FAILS on mutation A and B, main PASSES on mutation B (verifier's own runs)", "result": "not-exercised", "evidence": "queued after branch-clean in scratchpad v76/runall.sh; never reached before forced return"},
+    {"name": "main-vs-branch regression run (same t_abx.py run on origin/main and branch)", "result": "not-exercised", "evidence": "queued (main-clean); never reached before forced return"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "should-fix", "lens": "fit", "location": "evidence/issues/76-c10-first-move/INTENT.md Done-when 1; TELLS.md C10 row",
+     "claim": "INTENT Done-when 1 says main's check PASSES with Tab.mouse forced to (0,0), citing repro-main-mutated.txt, but that file shows main FAILs (first moves [[-1,0],[0,0]], zeroMoves hit). The hole only reproduces for a lost persisted pointer (mutation B, repro-main-mutated-b.txt PASS). REPORT/INTENT/PR must state the hole as the lost-pointer case, or the Done-when as written is unmet.",
+     "evidence": "r1-coder/repro-main-mutated.txt (FAIL line for C10), r1-coder/repro-main-mutated-b.txt (PASS)", "reproduced": true,
+     "fix": "amend INTENT Done-when 1 to cite mutation B; keep mutation A as an extra red"},
+    {"id": "V2", "severity": "should-fix", "lens": "stealth", "location": "abx/abx/human.py mouse_path",
+     "claim": "Confirms coder C2 from code: control points are offset up to 20% of path length along the normal with no clamp, so a path near the viewport border dispatches mouseMoved at x<0; the new check needs a viewport-edge exemption (C10_EDGE_PX) to tolerate it. Not yet filed (dedup against gh issue list: only #47/#71 related, neither covers it).",
+     "evidence": "r1-coder/pre-amend/README.txt, r1-coder/pre-amend/integration.txt; human.py:39-41", "reproduced": true,
+     "fix": "clamp path points to the viewport, or bow toward the interior"}
+  ],
+  "summary": "INCOMPLETE. Unit suite green (191) and tests untouched since 787a29e, both re-run by the verifier. The tests commit strictly strengthens the old C10 condition (keeps zeroMoves==0, adds burst-continuity and corner checks); ruling not yet written to DECISIONS.md. The verifier's own integration, red (mutation A/B), and main-vs-branch runs were in progress (first run on the locked screen) when the harness forced the return, so the proof and regression checks are not-exercised. Coder's raw files support its red/green claims, but INTENT Done-when 1 is contradicted by repro-main-mutated.txt (V1). Not committed or pushed."
+}

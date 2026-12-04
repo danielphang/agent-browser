@@ -1,0 +1,36 @@
+$ head -1 main-mutA.txt; grep -E 'C10\)|^SUMMARY|^exit=' main-mutA.txt
+$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v76r2/main-mutA && uv run --project abx python stealth-check/t_abx.py --out /Users/dphang/dev/agent-browser-wt/issue-76/evidence/issues/76-c10-first-move/r2-verifier/main-mutA   # origin/main @ 1ec5375 + r1-coder/mutation.patch
+FAIL probe: never a mousemove at (0,0) (C10) — first moves=[[0, 0], [-1, 0], None, None, None, None, None]  [C10]
+SUMMARY: 48 PASS, 4 FAIL, 35 INFO; exit 1
+exit=1
+
+$ head -1 main-mutB.txt; grep -E 'C10\)|^SUMMARY|^exit=' main-mutB.txt
+$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v76r2/main-mutB && uv run --project abx python stealth-check/t_abx.py --out /Users/dphang/dev/agent-browser-wt/issue-76/evidence/issues/76-c10-first-move/r2-verifier/main-mutB   # origin/main @ 1ec5375 + r1-coder/mutation-b.patch
+PASS probe: never a mousemove at (0,0) (C10) — first moves=[[877, 705], [526, 393], None, None, None, None, None]  [C10]
+SUMMARY: 49 PASS, 3 FAIL, 35 INFO; exit 1
+exit=1
+
+$ head -1 branch-mutA.txt; grep -E 'C10\)|^SUMMARY|^exit=' branch-mutA.txt
+$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v76r2/branch-mutA && uv run --project abx python stealth-check/t_abx.py --out /Users/dphang/dev/agent-browser-wt/issue-76/evidence/issues/76-c10-first-move/r2-verifier/branch-mutA   # branch @ 07922da + r1-coder/mutation.patch (Tab.mouse=(0,0) each attach)
+FAIL probe: each pointer path starts where the last ended, never at/near (0,0) (C10) — bursts=13 jumps(prev end -> start, > 30px)=[([110.73523712158203, 184.22438049316406], [1.1557941436767578, 0.497538298368454]), ([265.4410400390625, 253.9942626953125], [0.2882395386695862, 0.23652832210063934]), ([148.97503662109375, 260.6451110839844], [1.359336256980896, 0.38429659605026245]), ([222.3936004638672, 249.76625061035156], [0.7005493640899658, 0.9597499370574951]), ([62.847347259521484, 439.3399658203125], [-0.19203028082847595, 0.6073777079582214]), ([57.931739807128906, 1433.29833984375], [0.08820132166147232, 0.4788382649421692]), ([611.4705810546875, 648.3259887695312], [-0.19896924495697021, 0.5390357375144958]), ([42.584197998046875, 350.57806396484375], [0.12257479131221771, 0.19897104799747467]), ([55.367244720458984, 281.9024963378906], [0.30214351415634155, 1.0892380475997925])] starts within 10px of (0,0)=[[-0.013454579748213291, 0.26385706663131714], [1.1557941436767578, 0.497538298368454], [0.2882395386695862, 0.23652832210063934], [1.359336256980896, 0.38429659605026245], [0.7005493640899658, 0.9597499370574951], [-0.19203028082847595, 0.6073777079582214], [0.08820132166147232, 0.4788382649421692], [-0.19896924495697021, 0.5390357375144958], [0.12257479131221771, 0.19897104799747467], [0.30214351415634155, 1.0892380475997925]] zeroMoves=4 max gap=1434.0 viewport exits=[([-0.19203028082847595, 0.6073777079582214], [2.2966184616088867, 1240.7991943359375]), ([-0.19896924495697021, 0.5390357375144958], [0.40191650390625, 201.20144653320312])]  [C10]
+SUMMARY: 48 PASS, 4 FAIL, 35 INFO; exit 1
+exit=1
+
+$ head -1 branch-mutB.txt; grep -E 'C10\)|^SUMMARY|^exit=' branch-mutB.txt
+$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v76r2/branch-mutB && uv run --project abx python stealth-check/t_abx.py --out /Users/dphang/dev/agent-browser-wt/issue-76/evidence/issues/76-c10-first-move/r2-verifier/branch-mutB   # branch @ 07922da + r1-coder/mutation-b.patch (persisted pointer lost)
+FAIL probe: each pointer path starts where the last ended, never at/near (0,0) (C10) — bursts=14 jumps(prev end -> start, > 30px)=[([108.62610626220703, 181.11802673339844], [691.141357421875, 623.9486694335938]), ([152.15731811523438, 258.6457824707031], [771.5014038085938, 591.4740600585938]), ([182.85382080078125, 260.3905029296875], [398.46435546875, 662.4530029296875]), ([190.80218505859375, 256.88104248046875], [727.4298706054688, 801.8192138671875]), ([841.982421875, 1136.377197265625], [635.4200439453125, 564.0704345703125]), ([91.58684539794922, 439.6714172363281], [398.3507080078125, 554.3527221679688]), ([71.91171264648438, 1435.380126953125], [338.6805114746094, 406.36383056640625]), ([724.7543334960938, 392.4300842285156], [669.3189697265625, 768.9247436523438]), ([74.43437957763672, 351.3310241699219], [793.35107421875, 765.3089599609375]), ([91.24552917480469, 285.8695373535156], [669.9788818359375, 726.218505859375])] starts within 10px of (0,0)=[] zeroMoves=0 max gap=1063.0 viewport exits=[]  [C10]
+SUMMARY: 48 PASS, 4 FAIL, 35 INFO; exit 1
+exit=1
+
+$ head -1 branch-clean.txt; grep -E 'C10\)|^SUMMARY|^exit=' branch-clean.txt
+$ cd /Users/dphang/dev/agent-browser-wt/issue-76 && uv run --project abx python stealth-check/t_abx.py --out /Users/dphang/dev/agent-browser-wt/issue-76/evidence/issues/76-c10-first-move/r2-verifier/branch-clean   # branch @ 07922da, unmodified
+PASS probe: each pointer path starts where the last ended, never at/near (0,0) (C10) — bursts=11 jumps(prev end -> start, > 30px)=[] starts within 10px of (0,0)=[] zeroMoves=0 max gap=1.3 viewport exits=[]  [C10]
+SUMMARY: 49 PASS, 3 FAIL, 35 INFO; exit 1
+exit=1
+
+$ head -1 main-clean.txt; grep -E 'C10\)|^SUMMARY|^exit=' main-clean.txt
+$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v76r2/main-clean && uv run --project abx python stealth-check/t_abx.py --out /Users/dphang/dev/agent-browser-wt/issue-76/evidence/issues/76-c10-first-move/r2-verifier/main-clean   # origin/main @ 1ec5375 (git archive), unmodified
+PASS probe: never a mousemove at (0,0) (C10) — first moves=[[682, 506], [64, 288], None, None, None, None, None]  [C10]
+SUMMARY: 49 PASS, 3 FAIL, 35 INFO; exit 1
+exit=1
+

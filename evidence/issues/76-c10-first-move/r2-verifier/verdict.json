@@ -1,0 +1,76 @@
+{
+ "stage": "issue-76-verifier",
+ "round": 2,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "references/verdict.schema.json",
+  "gh issue view 76 (json)",
+  "evidence/issues/76-c10-first-move/INTENT.md",
+  "r1-coder/verdict.json",
+  "r1-coder/mutation.patch",
+  "r1-coder/mutation-b.patch",
+  "r1-verifier/verdict.json",
+  "r1-verifier/branch-clean.txt",
+  "r1-verifier/tests-diff.txt",
+  "git diff origin/main..HEAD (t_abx.py, probe.js)",
+  "DECISIONS.md",
+  "gh issue list --state all --limit 200"
+ ],
+ "checks": [
+  {
+   "name": "unit suite on branch 07922da (191 passed)",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests untouched since tests commit 787a29e (empty diff); tests commit's changed lines vs main ruled in DECISIONS.md",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "integration on unmodified branch: 49 PASS, new C10 PASS (11 bursts, max gap 1.3 px, no corner start, zeroMoves 0); only FAILs are the 3 lock-forced NOT EXERCISED focus lines",
+   "result": "pass",
+   "evidence": "branch-clean.txt"
+  },
+  {
+   "name": "issue's proof: new C10 FAILS on mutation A (Tab.mouse=(0,0)) and mutation B (persisted pointer lost); main's old C10 PASSES on mutation B (the hole) and FAILS on mutation A",
+   "result": "pass",
+   "evidence": "proof.txt"
+  },
+  {
+   "name": "main-vs-branch regression: same t_abx.py run on origin/main 1ec5375 and branch; no check main PASSes that branch FAILs, in clean and both mutated runs",
+   "result": "pass",
+   "evidence": "regression-compare.txt"
+  },
+  {
+   "name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state-*.txt = com.apple.loginwindow in all six runs; this change touches no launch/focus code"
+  }
+ ],
+ "findings": [
+  {
+   "id": "V1",
+   "severity": "should-fix",
+   "lens": "fit",
+   "location": "evidence/issues/76-c10-first-move/INTENT.md Done-when 1",
+   "claim": "Still open (no fix wave was pushed after r1; HEAD is still 07922da). INTENT Done-when 1 says main's check PASSES with Tab.mouse forced to (0,0) and cites repro-main-mutated.txt, but the verifier's own run shows main FAILs that mutation (first moves [[0,0],[-1,0]]); the hole only reproduces for a lost persisted pointer (mutation B, main PASS). The check itself is correct; the stated proof is wrong and would mislead REPORT.md/the PR.",
+   "evidence": "main-mutA.txt (FAIL probe: never a mousemove at (0,0)), main-mutB.txt (PASS)",
+   "reproduced": true,
+   "fix": "amend INTENT Done-when 1 (and REPORT.md/PR) to cite mutation B as the hole; keep mutation A as an extra red"
+  },
+  {
+   "id": "V2",
+   "severity": "should-fix",
+   "lens": "stealth",
+   "location": "abx/abx/human.py mouse_path (control-point offset, no viewport clamp)",
+   "claim": "Carried from r1 (coder C2), out of this issue's scope: a long near-vertical path near the viewport edge bows outside it, dispatching mouseMoved at x<0; the new check tolerates it only via the C10_EDGE_PX exemption. Not exercised by this round's clean run (viewport exits=[]). Proposed as a new issue (dedup: #47 and #71 are related but do not cover it).",
+   "evidence": "../r1-coder/pre-amend/README.txt, ../r1-coder/pre-amend/integration.txt",
+   "reproduced": true,
+   "fix": "clamp mouse_path points to the viewport, or bow toward the interior"
+  }
+ ],
+ "summary": "Round 2 (narrowed). No fix wave exists since r1 (origin/main..HEAD = 787a29e tests + 07922da evidence/TELLS), so there is no fix-wave diff to check; r1's open finding V1 is still open. The verifier ran all six integration runs itself on a locked screen: branch clean C10 PASS; branch C10 FAILs on both mutations; main misses mutation B (the hole) and catches mutation A; main vs branch identical except the renamed C10 check, no regression. Unit 191 passed; tests untouched since 787a29e; the tests commit's two changed lines are ruled (accepted, strictly stronger) in DECISIONS.md. Open: V1 (INTENT doc), V2 (out of scope, new issue)."
+}

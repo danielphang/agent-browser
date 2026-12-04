@@ -140,3 +140,14 @@ Each entry: decision · why · evidence. Newest last.
 - The everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, or a dir inside it) is refused
   wherever it comes from (exit 2, Chrome untouched), on top of Chrome 136+ refusing the debugging port there.
 - Evidence: `evidence/issues/19-named-profiles/r1-coder/` (unit.txt, live-profiles.txt: two profiles side by side).
+
+## Test-change ruling: #76 C10 check (2026-12-04, verifier r2)
+- Ruled: the tests commit `787a29e` changes two existing lines of `stealth-check/t_abx.py` against main: the label of
+  `ALL_CHECKS[41]` ("never a mousemove at (0,0)" -> "each pointer path starts where the last ended, never at/near
+  (0,0)") and the C10 `check(...)` condition. **Accepted**: the new condition keeps the old one (`zeroMoves == 0` on
+  every page) and adds `bursts >= 5`, no jump > 30 px between a burst's start and the previous burst's end, and no
+  burst start within 10 px of (0,0). The viewport-border exemption applies only to the new jump rule, so nothing the
+  old check failed can pass now. No test line has changed since `787a29e` (empty diff).
+- Evidence: `evidence/issues/76-c10-first-move/r2-verifier/` (tests-diff.txt; regression-compare.txt: main and branch
+  both 49 PASS on unmodified abx, branch FAILs C10 on both pointer mutations, main misses mutation B).
+- Undo: revert `787a29e` (and the probe.js burst recorder it adds).

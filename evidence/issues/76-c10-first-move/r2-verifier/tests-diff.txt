@@ -1,0 +1,17 @@
+$ git diff 787a29e -- abx/tests stealth-check/t_abx.py
+exit=0 (empty = untouched since tests commit)
+
+$ git diff --stat origin/main..787a29e -- abx/tests stealth-check/t_abx.py
+ stealth-check/t_abx.py | 27 ++++++++++++++++++++++++---
+ 1 file changed, 24 insertions(+), 3 deletions(-)
+
+$ git log --oneline origin/main..HEAD
+07922da #76: evidence (red on two pointer mutations, green on abx) and TELLS C10 -> TESTED
+787a29e tests for #76: C10 check gates on each pointer burst's start, not only exact (0,0)
+
+$ git diff --stat origin/main..HEAD
+ .../issues/76-c10-first-move/r1-coder/unit.txt     |   5 +
+ .../issues/76-c10-first-move/r1-coder/verdict.json |  29 ++
+ stealth-check/t_abx.py                             |  27 +-
+ stealth-check/www/probe.js                         |  17 +-
+ 50 files changed, 5528 insertions(+), 6 deletions(-)

@@ -1,0 +1,63 @@
+$ git diff 787a29e -- abx/tests stealth-check/t_abx.py
+exit=0 (empty = untouched since tests commit)
+
+$ git diff origin/main..787a29e -- abx/tests stealth-check/t_abx.py   # the tests commit itself vs main
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 763df6c..bf86e5b 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -16,6 +16,7 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
+ import argparse
+ import http.server
+ import json
++import math
+ import os
+ import re
+ import shutil
+@@ -281,7 +282,7 @@ ALL_CHECKS = [
+     "action log: one JSON line per command, typed text redacted", "probe: webdriver false everywhere",
+     "probe: no cdpNow/cdpEver", "probe: no untrusted input", "probe: no automation globals",
+     "probe: no input while hidden/unfocused (B5)", "probe: no scroll without wheel (C7/C11)",
+-    "probe: every mousedown preceded by >=10 moves, buttons==1", "probe: never a mousemove at (0,0) (C10)",
++    "probe: every mousedown preceded by >=10 moves, buttons==1", "probe: each pointer path starts where the last ended, never at/near (0,0) (C10)",
+     "focus: no focus steal during commands (lsappinfo)",
+     "type: non-ASCII lands; one trusted keydown per char; insertText, no composition",
+     "429: open reports backoff, logs status 429, holds the domain >= 120 s",
+@@ -292,6 +293,9 @@ ALL_CHECKS = [
+     "probe: no foreign stack frames in hooked DOM APIs (B3)",
+     "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
+ ]
++C10_JUMP_PX = 30    # a path's first dispatched step from the persisted pointer is a few px (ease-in); a reset jumps
++C10_CORNER_PX = 10  # initial_pointer is in the central half of the viewport, never this close to (0,0)
++C10_EDGE_PX = 20    # a path that left the viewport re-enters within this of its border (scrollbar included)
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+ 
+@@ -665,8 +669,25 @@ def run_checks():
+     check(ALL_CHECKS[40], bool(allc) and all(c["moves"] >= 10 and c["buttons"] == 1 for c in allc),
+           f"clicks={len(allc)} min moves={min((c['moves'] for c in allc), default=None)} "
+           f"moves(events, excl. coalesced)={[c['movesEv'] for c in allc]}", "C2; Integration")
+-    check(ALL_CHECKS[41], bool(P) and all(l["x"]["zeroMoves"] == 0 for l in P),
+-          f"first moves={[l['x']['firstMove'] for l in P]}", "C10")
++    # C10 (#76): move_to never dispatches a path's start point, so a pointer reset to (0,0) shows up only as each
++    # command's first move landing near the corner, away from where the last command left the pointer. All pages share
++    # abx's one persisted pointer, so bursts (one per command, see probe.js) are chained across pages by wall time.
++    # A long bowed path can leave the viewport and re-enter (no events while outside): a gap whose both ends sit on
++    # the viewport border is that, not a reset.
++    def on_edge(p, l):
++        return min(p[0], p[1], l["inner"][0] - p[0], l["inner"][1] - p[1]) < C10_EDGE_PX
++
++    bursts = sorted(((b, l) for l in P for b in l["x"]["bursts"]), key=lambda bl: bl[0]["wall"])
++    gaps = [(a["e"], b["s"], on_edge(a["e"], la) and on_edge(b["s"], lb))
++            for (a, la), (b, lb) in zip(bursts, bursts[1:])]
++    jumps = [(e, s) for e, s, edge in gaps if math.dist(e, s) > C10_JUMP_PX and not edge]
++    corner = [b["s"] for b, _ in bursts if math.hypot(*b["s"]) < C10_CORNER_PX]
++    check(ALL_CHECKS[41], len(bursts) >= 5 and not jumps and not corner and all(l["x"]["zeroMoves"] == 0 for l in P),
++          f"bursts={len(bursts)} jumps(prev end -> start, > {C10_JUMP_PX}px)={jumps} "
++          f"starts within {C10_CORNER_PX}px of (0,0)={corner} zeroMoves={sum(l['x']['zeroMoves'] for l in P)} "
++          f"max gap={max((round(math.dist(e, s), 1) for e, s, edge in gaps if not edge), default=None)} "
++          f"viewport exits={[(e, s) for e, s, edge in gaps if edge]}",
++          "C10")
+ 
+     # issue #16: A4 headless traits, A11 cross-context consistency, B3 stack signatures (control pages excluded)
+     PG = [l for l in P if l.get("tag") not in CONTROL_TAGS]
