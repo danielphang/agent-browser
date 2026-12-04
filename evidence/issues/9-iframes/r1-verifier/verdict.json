@@ -1,0 +1,30 @@
+{
+  "stage": "issue-9-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 9", "evidence/issues/9-iframes/INTENT.md",
+    "evidence/issues/9-iframes/r1-coder/verdict.json", "git diff 1ec5375..54ca754 (abx/abx/cli.py, abx/abx/page.py, abx/abx/cdp.py, DECISIONS.md, TELLS.md, abx/tests/test_allowlist.py, stealth-check/www/frame(s).html)",
+    "git diff 6e65194..54ca754 -- abx/tests stealth-check/t_abx.py", "stealth-check/t_abx.py check_frames", "stealth-check/server.py"],
+  "checks": [
+    {"name": "unit suite on the branch (54ca754): 204 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration stealth-check/t_abx.py on the branch, screen unlocked (screen-state.txt: ghostty front): 56 PASS 0 FAIL incl. the 4 frames checks and focus checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests untouched after the tests commit 6e65194: diff of abx/tests, t_abx.py, www has only added lines (0 removed); no ruling needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof end to end on local pages (frames.html on 127.0.0.1:8772, cross-site frame on localhost = OOPIF; throwaway Chrome on 9336): snapshot lists inner button+field of both frames with fKeN refs; click and type land in both (frame reports trusted click and typed value); top-frame ref still clicks; nested fake captcha -> exit 3, not listed", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "main-vs-branch, same reproduction: origin/main 1ec5375 (repro-main-source.txt) lists no frame content, cannot click/type in frames, and gives exit 0 for the nested captcha; branch does all of it (repro-main.txt vs repro-branch.txt). Full integration on main 52 PASS vs branch 56 PASS, same 52 common checks all PASS on both (integration-main.txt vs integration.txt). Main does better nowhere", "result": "pass", "evidence": "repro-main.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "blocking", "lens": "correctness",
+     "location": "abx/abx/page.py FRAME_BOX_JS / Tab.frame_box / Tab.box (OOPIF quads + owner content-box origin, no scale)",
+     "claim": "On an out-of-process iframe with a CSS transform (v-scaled.html: <iframe style='transform:scale(.5)'> on localhost), `abx click f2e118` (the 'cross button') exits 0 with 'ok' but the frame reports 'cross clicked other trusted=true': the click landed on a different element in the same frame. The in-frame hit test uses the intended local point, not where the dispatched point really lands, and the parent hit test only sees the <iframe>, so neither guard catches it. This is SKILL Severity (b) (success reported for an act on a different element). The coder's C2 (nit, unreproduced) assumed the hit test would mostly refuse; it does not. Same-origin (in-process) scaled frame is fine (its quads are already in top coordinates).",
+     "evidence": "repro-branch/results.json scenario scaled.cross_no_wrong_element; repro-branch/transcript.txt ('abx click f2e118' exit=0, next obs snapshot: 'cross clicked other trusted=true'); page pages/v-scaled.html + pages/v-frame.html?layout=far",
+     "reproduced": true,
+     "fix": "In FRAME_BOX_JS also return the owner's scale (getBoundingClientRect().width / offsetWidth, same for height) and either map OOPIF-local quads and hit-test points through it, or raise NotClickable('transformed iframe') when it is not 1 (the smaller change; keeps INTENT's out-of-scope note honest). Add a unit test (fake owner box with scale != 1 -> refusal or scaled point) and keep pages/v-scaled.html as a local check."},
+    {"id": "V2", "severity": "nit", "lens": "fit",
+     "location": "abx/abx/cli.py read_frames / page.py format_snapshot",
+     "claim": "Content of an opacity:0 iframe is listed in snapshot (refs f1e202, f2e137); click on it is correctly refused 'not clickable (hidden)'. Same as main-frame behaviour for invisible elements, so only noise for the agent.",
+     "evidence": "repro-branch/results.json hidden.*; pages/v-hidden.html",
+     "reproduced": true}
+  ],
+  "summary": "Re-ran everything myself: unit 204 green, integration 56/56 (unlocked screen), tests diff add-only. The issue's proof holds end to end on local pages, plus paths the tests miss: overlays over both frames refused (covered), frames below the fold and buttons below a frame's own fold reached by wheel and clicked, nested 127->localhost->127 frames clicked/typed, stale refs after frame navigation / process swap / page re-open all refused as stale, no main-thread pause or focus/visibility events in frames across 5 snapshots (maxgap 8 ms branch vs 7 ms main), frames saw 5-51 mouse moves before each click (TELLS B13 residual mild). Main does better nowhere (main: no frame content, captcha-in-frame exit 0). One blocking defect: a click into a CSS-scaled out-of-process iframe reports ok but lands on a different element (V1). Allowlist: only DOM.describeNode added, recorded in DECISIONS.md and TELLS B13."
+}
