@@ -1051,12 +1051,14 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `evidence/issues/73-screenshot-css-px/gates.txt`, `REPORT.md`. Undo: reopen #73 and work #154 as findings.
 
 ## outer size 0 on hidden pages (2026-12-04, #62)
-- New tell A12 in `TELLS.md`: a document created while its page is hidden reports `outerWidth/outerHeight = 0`
-  (inner size correct), which reads as headless. Seen only with the screen locked so far
-  (`evidence/issues/62-outer-zero-hidden/r1-coder/research.txt`).
+- New tell A12 in `TELLS.md`, two forms: (a) a document created while its page is hidden reports
+  `outerWidth/outerHeight = 0` (inner size correct) for its whole life, which reads as headless. Seen only with the
+  screen locked so far (`evidence/issues/62-outer-zero-hidden/r1-coder/research.txt`). (b) a visible page reported
+  `[0,0]` and then its real size 160 ms later in the same document
+  (`evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt` lines 1-2).
 - No abx change: abx neither reads nor sets window size, and patching `outerWidth` in the page or sending
-  `Emulation.*`/`Browser.setWindowBounds` would be a worse tell (B4/B7) and a new CDP method. Mitigation is operational:
-  keep the agent window visible while pages load.
-- Open question (occluded but unminimised window, unlocked screen) needs one run of
-  `evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py` on an unlocked screen; proposed as a `needs-user`
-  follow-up. Undo: delete the A12 row.
+  `Emulation.*`/`Browser.setWindowBounds` would be a worse tell (B4/B7) and a new CDP method. The operational
+  mitigation (keep the agent window visible while pages load) covers form (a) only; form (b) has no mitigation yet.
+- Open questions, deferred to `needs-user` #98: does an occluded but unminimised window on an unlocked screen report 0
+  (one run of `evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py` on an unlocked screen), and how often
+  and how long does form (b) happen? Undo: delete the A12 row.
