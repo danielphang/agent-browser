@@ -1,0 +1,18 @@
+{
+  "stage": "06-verify-fix-wave-1",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "skills/browser/SKILL.md",
+    "abx/abx/pace.py",
+    "evidence/issues/12-pacing-window-caps/r1-review/probe_review.txt",
+    "evidence/issues/12-pacing-window-caps/rf1-coder/verdict.json"
+  ],
+  "checks": [
+    {"name": "R1 fixed: SKILL.md long-wait advice now covers any `paced: waiting` (cap or backoff), says up to hours for the daily cap, and that a killed wait still counts; matches review probe (19.46 h max wait, killed slot kept in hist)", "result": "pass", "evidence": "fix_diff.txt"},
+    {"name": "fix wave is docs-only (only skills/browser/SKILL.md outside evidence changed in cd3b36f)", "result": "pass", "evidence": "fix_diff.txt"},
+    {"name": "unit regression: cd abx && uv run pytest -q (187 passed)", "result": "pass", "evidence": "unit_pytest.txt"}
+  ],
+  "findings": [],
+  "summary": "R1 is fixed by a docs-only edit to skills/browser/SKILL.md; the new wording is consistent with the review probe (r1_review_probe_excerpt.txt). Unit suite 187 passed. Integration not re-run: no code or browser behaviour changed in this fix wave (only SKILL.md), so the r1-verifier integration run still stands."
+}
