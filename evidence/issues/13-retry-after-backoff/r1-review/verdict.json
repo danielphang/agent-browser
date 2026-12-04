@@ -1,0 +1,83 @@
+{
+  "stage": "issue-13-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 13",
+    "git diff origin/main...HEAD (DECISIONS.md, DESIGN-abx.md, TELLS.md, abx/abx/cli.py, pace.py, page.py, abx/tests/CONTRACT.md, test_pace.py, test_status.py, skills/browser/SKILL.md, stealth-check/t_abx.py) -> pr-diff.txt",
+    "abx/abx/cli.py act/check_status/check_challenge, abx/abx/page.py Tab.read/location, abx/abx/pace.py Pacer",
+    "abx/tests/test_allowlist.py",
+    "evidence/issues/13-retry-after-backoff/r2-verifier/verdict.json",
+    "evidence/issues/13-retry-after-backoff/r3-verifier/verdict.json",
+    "evidence/issues/13-retry-after-backoff/r3-verifier/integration/transcript.txt",
+    "evidence/issues/13-retry-after-backoff/r3-verifier/integration/results.json",
+    "evidence/issues/13-retry-after-backoff/r3-verifier/unit.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on branch head (157 passed)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "no new CDP method: only Page.getNavigationHistory added to code, already on the allowlist; no forbidden method in abx/abx",
+      "result": "pass",
+      "evidence": "cdp-methods.txt"
+    },
+    {
+      "name": "evidence proves the issue's promise: r3-verifier integration transcript shows open -> 'backoff: HTTP 429 from ::1 ... 122s', next open on ::1 still 'paced: waiting 122.3s' at 6 s, server hit only /first",
+      "result": "pass",
+      "evidence": "spot-check-r3-integration.txt"
+    },
+    {
+      "name": "docs updated with the behaviour change (SKILL.md backoff/HTTP/load failed lines, DESIGN-abx.md, TELLS.md D12 partial, DECISIONS.md entry, CONTRACT.md Pacer.response)",
+      "result": "pass",
+      "evidence": "pr-diff.txt"
+    },
+    {
+      "name": "integration test re-run",
+      "result": "not-exercised",
+      "evidence": "reviewer role: only lane A runs integration; r3-verifier/integration.txt is the latest run (44 PASS, 3 focus checks not-exercised: screen locked)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:204 (check_status: `domain = pace.domain_of(self.url)`)",
+      "claim": "act() sets self.url = '' when Tab.location() stays unreadable for 5 s (the 'url=? (page still loading; run snapshot)' case), but check_status then does its own DOC_JS read with a fresh 5 s wait; if that succeeds with 429/503, Pacer.response holds domain '' and prints 'backoff: HTTP 429 from ; ...'. The real site is not held, so the next act there retries early - the exact D12 tell this issue fixes. Code path reproduced with the test fakes; the real-browser timing (a slow 429 page) is not reproduced.",
+      "evidence": "empty-url-repro.txt: lines: ['backoff: HTTP 429 from ; the next act there waits 131s'], backoff: {'': 1} next keys: ['']",
+      "reproduced": false,
+      "fix": "In check_status fall back when the landed URL is unknown, e.g. `domain = pace.domain_of(self.url) or self.domain` (for open, self.domain is the target domain), or re-read `(await self.tab.location())[0]`; add a test_status case with run.url = ''."
+    },
+    {
+      "id": "RV2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:153 (act: `doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]`)",
+      "claim": "With wait=0 a single CDPError (page mid-navigation from a previous command) makes doc_before None, so check_status treats whatever document is there afterwards as new and counts its status again (e.g. a second 429 on the same page doubles the streak). Errs toward waiting, never an early retry; same family as accepted R2V2 (bfcache back).",
+      "reproduced": false
+    },
+    {
+      "id": "RV3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/pace.py:84-88 (Pacer.response streak)",
+      "claim": "The persisted 'backoff' streak never decays with time: one 429 today and another a week later (with no successful document on that domain in between) counts as n=2 (240 s). Conservative; consider resetting after the hold has long expired (e.g. 24 h, like the challenge multiplier).",
+      "reproduced": false
+    },
+    {
+      "id": "RV4",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:74-77",
+      "claim": "Holds go up to 30 min (+20 %), longer than common agent tool timeouts (e.g. 10 min). SKILL.md says 'give that command a long enough timeout'; it could add that if the command is killed the wait is kept in pacing state and the next act resumes it, so re-running is safe.",
+      "reproduced": false
+    }
+  ],
+  "summary": "PR #56 delivers the issue: 429/503 read from the navigation timing entry in the isolated world (no new CDP method), conservative persisted per-domain backoff (Retry-After unreadable without Network, recorded in DECISIONS.md and TELLS D12 'partial'), wait announced before the sleep, status in the action log, Chrome error-page cases handled; docs updated; unit 157 green; r3 integration transcript shows the next act on the 429 domain waiting with no early hit. One should-fix: when the landed URL is unknown (self.url == '') the hold lands on domain '' instead of the site (cli.py:204), code path reproduced with fakes. Three nits."
+}

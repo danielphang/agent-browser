@@ -1,0 +1,13 @@
+$ uv run --project abx python <r2-review/redirect_hold_repro.py>   (HEAD f18fb39; reviewer's original script, unchanged: calls response(landed) only, so it still shows the old call shape)
+backoff wait on www.example.com: 128s
+hold left on example.com (act domain of the retry): 0s
+hold left on www.example.com: 113s
+=> the retry's before('example.com') waits only the normal gap; Chrome then follows the redirect to www early
+exit=0
+
+$ uv run --project abx python rf2-coder/redirect_hold_repro_after.py
+backoff wait on www.example.com: 126s
+hold left on example.com (act domain of the retry): 106s
+hold left on www.example.com: 111s
+=> after R2-1 both domains are held
+exit=0

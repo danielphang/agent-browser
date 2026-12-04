@@ -1,0 +1,9 @@
+$ git diff origin/main HEAD -- abx/abx | grep -E "send\(|_world\(|\"[A-Z][a-zA-Z]+\.[a-z][a-zA-Z]+\""
+36:         await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
+38:         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+exit=0 (only pre-existing Emulation.setFocusEmulationEnabled context line expected; new reads go through Tab.read -> Runtime.evaluate in the isolated world)
+
+$ cd abx && uv run pytest -q tests/test_allowlist.py
+....                                                                     [100%]
+4 passed in 0.01s
+exit=0

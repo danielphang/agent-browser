@@ -145,8 +145,13 @@ class Tab:
                 await asyncio.sleep(0.2)
 
     async def location(self):
-        """[url, title]; ["", ""] if the page stays unreadable (mid-navigation) for 5 s."""
-        return await self.read("[location.href, document.title]", ["", ""])
+        """[url, title]; ["", ""] if the page stays unreadable (mid-navigation) for 5 s. On Chrome's own error page
+        (chrome-error://) the url is the one it failed to load, so pacing and backoff go to the right domain."""
+        url, title = await self.read("[location.href, document.title]", ["", ""])
+        if url.startswith("chrome-error:"):
+            h = await self.send("Page.getNavigationHistory")
+            url = h["entries"][h["currentIndex"]]["url"]
+        return [url, title]
 
     async def challenge(self):
         title, frames = await self.read(f"[document.title, {FRAMES_JS}]", ["", []])

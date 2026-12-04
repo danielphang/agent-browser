@@ -177,3 +177,88 @@ def test_abx_pace_0_never_sleeps(tmp_path):
     p = mk(tmp_path, ft, env={"ABX_PACE": "0"})
     assert p.before("example.com") == 0
     assert ft.slept == []
+
+
+# ---- HTTP 429/503 backoff (#13, TELLS D12) ------------------------------------------------------------------------
+# Retry-After is not readable without the Network domain, so the backoff is conservative: 120 s x 2^(n-1) for the n-th
+# consecutive 429/503 on a domain, capped at 30 min, +0-20 % jitter; a normal response resets n.
+@pytest.mark.parametrize("status", [429, 503])
+def test_backoff_holds_the_domain(tmp_path, status):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    t0 = ft.t
+    p.after("open", "example.com")
+    wait = p.response("example.com", status)
+    assert 120 <= wait <= 144
+    assert p.next_allowed("example.com") == pytest.approx(t0 + wait)
+    assert p.before("example.com") == pytest.approx(wait, abs=1e-6)
+    assert ft.t >= t0 + 120
+
+
+@pytest.mark.parametrize("status", [0, 200, 204, 301, 404, 500, 502])
+def test_other_statuses_do_not_back_off(tmp_path, status):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    gap = p.after("open", "example.com")
+    assert p.response("example.com", status) == 0
+    assert p.next_allowed("example.com") == pytest.approx(ft.t + gap)
+
+
+def test_backoff_doubles_per_consecutive_429_and_caps(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    waits = []
+    for _ in range(8):
+        waits.append(p.response("example.com", 429))
+        ft.t += waits[-1]
+    for n, w in enumerate(waits[:4]):
+        assert 120 * 2 ** n <= w <= 1.2 * 120 * 2 ** n, (n, w)
+    assert all(1800 <= w <= 1.2 * 1800 for w in waits[5:]), waits
+
+
+def test_normal_response_resets_backoff(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response("example.com", 429)
+    ft.t += p.response("example.com", 429)
+    assert p.response("example.com", 200) == 0
+    assert 120 <= p.response("example.com", 429) <= 144
+
+
+def test_backoff_is_per_domain_and_persisted(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response("a.com", 429)
+    assert p.before("b.com") == 0
+    assert 240 <= mk(tmp_path, ft, seed=7).response("a.com", 503) <= 288, "count must persist across processes"
+    assert "a.com" in json.loads((tmp_path / "pacing.json").read_text())["next"]
+
+
+def test_backoff_never_shortens_a_later_slot(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response("example.com", 429)
+    later = p.next_allowed("example.com") + 10_000
+    with p._state() as st:
+        st["next"]["example.com"] = later
+    p.response("example.com", 429)
+    assert p.next_allowed("example.com") == later
+
+
+@pytest.mark.parametrize("dom,env", [("127.0.0.1", {}), ("localhost", {}), ("example.com", {"ABX_PACE": "0"})])
+def test_backoff_skipped_where_pacing_is(tmp_path, dom, env):
+    ft = FakeTime()
+    p = mk(tmp_path, ft, env=env)
+    assert p.response(dom, 429) == 0
+    assert p.before(dom) == 0
+    assert ft.slept == []
+
+
+def test_wait_is_announced_before_sleeping(tmp_path, capsys):
+    ft = FakeTime()
+    seen = []
+    p = pace.Pacer(tmp_path / "pacing.json", clock=ft.clock, rng=random.Random(0), env={},
+                   sleep=lambda s: (seen.append(capsys.readouterr().err), ft.sleep(s)))
+    wait = p.response("example.com", 429)
+    p.before("example.com")
+    assert seen and f"paced: waiting {wait:.1f}s" in seen[0]

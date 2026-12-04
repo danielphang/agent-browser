@@ -69,7 +69,14 @@ url=https://www.iana.org/help/example-domains title=Example Domains
 
 Line 1 of stdout is `ok` or `error: <reason>`; details follow. Usage errors (exit 2) are the exception: they print
 only a usage message on stderr, before Chrome is touched. Waits caused by pacing are printed on stderr
-(`paced: waited 4.2s`) — that is normal, don't work around it.
+before they start (`paced: waiting 4.2s`) — that is normal, don't work around it.
+If a page answers "too many requests" or "unavailable" (HTTP 429/503), the act prints `backoff: HTTP 429 from
+<site>; the next act there waits 131s` and the next act on that site sleeps that long (2 min, doubling up to 30 min if
+it happens again). Don't retry sooner (not with curl or another agent either): an early retry is what gets you
+blocked. Give that command a long enough timeout, or work on another site meanwhile. Any other error status (4xx/5xx) is
+printed as `HTTP 404` etc. after the url line; the act itself succeeded.
+If a click/press/back leads to a page that could not be reached at all (refused, DNS, bad port), the url line shows
+the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error page.
 
 | exit | meaning | what you do |
 |---|---|---|

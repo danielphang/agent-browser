@@ -1,0 +1,9 @@
+$ git diff origin/main HEAD -- abx/abx | grep CDP method strings
+"Emulation.setFocusEmulationEnabled"
+"Page.getNavigationHistory"
+"Page.navigate"
+"Target.getTargets"
+$ allowlist hit:
+10:    "Page.navigate", "Page.getNavigationHistory", "Page.navigateToHistoryEntry", "Page.captureScreenshot",
+$ forbidden methods in abx/abx:
+grep exit=1

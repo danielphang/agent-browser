@@ -1,0 +1,13 @@
+$ git diff --name-status 184b4b5 HEAD -- abx/tests stealth-check/t_abx.py
+A	abx/tests/test_status.py
+exit=0
+
+$ git diff --stat origin/main...184b4b5 -- abx/tests stealth-check/t_abx.py  (tests commit vs main: additions only?)
+2	1	abx/tests/CONTRACT.md
+85	0	abx/tests/test_pace.py
+69	3	stealth-check/t_abx.py
+$ removed lines in test files since main:
+-| `Pacer.before` | `(domain: str) -> float` | sleeps (via `sleep`) until `next_allowed(domain)`; returns seconds waited; 0 and no sleep call when `pace_skipped` |
+-def abx(*a, timeout=120):
+-        p = subprocess.run(argv, env=ENV, capture_output=True, text=True, timeout=timeout, cwd=ROOT)
+-    keys = {"ts", "agent", "command", "args", "domain", "waited_s", "duration_s", "result", "url"}

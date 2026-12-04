@@ -1,0 +1,30 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "abx/abx/cli.py",
+    "abx/abx/pace.py",
+    "abx/tests/test_status.py",
+    "evidence/issues/13-retry-after-backoff/r2-review/redirect-hold-repro.txt",
+    "evidence/issues/13-retry-after-backoff/r2-review/redirect_hold_repro.py",
+    "evidence/issues/13-retry-after-backoff/rf2-coder/redirect_hold_repro_after.py",
+    "evidence/issues/13-retry-after-backoff/rf1-verifier/integration.txt"
+  ],
+  "checks": [
+    {"name": "R2-1 fixed: through Run.check_status, 429 after redirect a.test -> b.test holds both; retry before('a.test') 15 s later waits 111 s", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "R2-1 repro scripts: reviewer's original (calls Pacer directly with the old shape, still 0s) and coder's after-script (both held)", "result": "pass", "evidence": "repro-scripts.txt"},
+    {"name": "R2-1 test bites: reverting the cli.py call (M1) or holding only the landed domain in pace.py (M2) fails the new redirect test and the updated RV1 test; restored passes", "result": "pass", "evidence": "mutation.txt"},
+    {"name": "Unit regression: cd abx && uv run pytest -q (160 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "Integration regression: stealth-check/t_abx.py 44 PASS incl. both 429 D12 checks (same as rf1)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "Integration focus/frontmost checks (3)", "result": "not-exercised", "evidence": "integration.txt: screen locked (frontmost=loginwindow), checks report NOT EXERCISED; same as rf1-verifier"},
+    {"name": "No CDP method added by the fix (allowlist unaffected)", "result": "pass", "evidence": "cdp-methods.txt"},
+    {"name": "Real Chrome redirect to a paced (non-localhost) domain", "result": "not-exercised", "evidence": "pace_skipped exempts localhost/127.0.0.1 and real sites are out of bounds; proven with fakes through Run.check_status (repro-after.txt)"}
+  ],
+  "findings": [
+    {"id": "RF2V-1", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py:211", "claim": "The backoff line names the landed domain but reports the longest wait across both held domains; when the act domain draws the longer wait the stated seconds overstate the landed domain's hold by up to ~20%. Cosmetic.", "evidence": "abx/abx/pace.py response() returns max(w) over domains", "reproduced": false}
+  ],
+  "summary": "R2-1 is fixed. check_status now calls Pacer.response(self.domain, status, landed), and Pacer.response holds both domains. Driven through Run.check_status, a 429 after a.test->b.test holds both, and a retry on a.test 15 s later waits 111 s (it waited 0 s before the fix). Both mutants fail the new test. Unit tests: 160 passed. Integration: 44 PASS, the same as rf1; 3 focus checks were not exercised because the screen was locked. The fix adds no CDP methods. One cosmetic nit."
+}

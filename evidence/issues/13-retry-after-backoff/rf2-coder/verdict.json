@@ -1,0 +1,20 @@
+{
+  "stage": "issue-13-coder-review-fix",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["evidence/issues/13-retry-after-backoff/r2-review/verdict.json", "evidence/issues/13-retry-after-backoff/r2-review/redirect-hold-repro.txt",
+    "evidence/issues/13-retry-after-backoff/r2-review/redirect_hold_repro.py", "evidence/issues/13-retry-after-backoff/rf1-coder/verdict.json",
+    "abx/abx/cli.py", "abx/abx/pace.py", "abx/tests/test_status.py"],
+  "checks": [
+    {"name": "red: new test test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one fails before the fix (backoff {'b.test': 1}, a.test missing)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green (160 passed) incl. CDP allowlist; no new CDP method", "result": "pass", "evidence": "unit.txt"},
+    {"name": "reviewer's repro with the fixed call: example.com held 109 s and www.example.com 126 s, 15 s after the 429", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "tests changed: one test added; RV1 test's exact expected backoff dict updated from {busy.test} to {busy.test, ok.test} (R2-1 intentionally also holds the act domain; still asserts '' is never held)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "real Chrome redirect (apex -> www) to a 429", "result": "not-exercised", "evidence": "no local redirecting fixture; proved with fakes and the real Pacer, same as the reviewer"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "this agent is not lane A (only lane A runs integration); change is inside Pacer.response and one call site, no new CDP method"}
+  ],
+  "findings": [
+    {"id": "RF2-1", "severity": "nit", "lens": "fit", "location": "abx/abx/pace.py Pacer.response", "claim": "On a cross-domain click (page on a.test, link to b.test which answers 429) the origin a.test is now held for the backoff too, not just the normal gap. Conservative direction (slower, not a tell); it is also what makes retrying a redirecting link on a.test safe.", "reproduced": false}
+  ],
+  "summary": "R2-1 fixed: Pacer.response(domain, status, landed_domain) now holds (or clears the streak of) both the act's domain and the landed domain, mirroring Pacer.after; check_status passes self.domain and the landed domain. One test added in test_status.py (act a.test, landed b.test, 429: both held >= 119 s); RV1 test expectation updated to include the act domain. Unit 160 passed."
+}

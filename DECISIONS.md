@@ -108,3 +108,21 @@ Each entry: decision · why · evidence. Newest last.
   composition events for CJK (TELLS C15).
 - The old unit test `test_chars_outside_table_raise` (é/€/😀 must raise) encoded the contract this issue changes; it
   is replaced by `test_unprintable_chars_raise` plus positive tests for those characters.
+
+## HTTP 429/503 backoff without reading Retry-After (2026-12-04, #13)
+- After an act that loaded a new document, abx reads `performance.getEntriesByType('navigation')[0].responseStatus`
+  in its isolated world (no new CDP method; spike `evidence/issues/13-retry-after-backoff/r1-coder/spike.txt`).
+  429/503 hold the domain in `pacing.json`; the next act there waits (announced on stderr before the sleep).
+- `Retry-After` is not exposed to page JS for the document. Reading it would need `Network.enable` (forbidden, B1) or a
+  second request for the URL — which is the early retry D12 warns about. So: a conservative backoff instead, 120 s ×
+  2^(n−1) for the n-th consecutive 429/503 on the domain, capped at 30 min, +0–20 % jitter; any other status resets n.
+  Residual (TELLS D12 "partial"): a server asking for more than that is still retried early, once per doubling.
+- A challenge page (often served as 403/503) is handled by the challenge handoff, not the backoff: the user is solving
+  it, and holding the domain for 2 min after would only stall the agent.
+- localhost/127.0.0.1 and `ABX_PACE=0` still never wait (same rule as pacing).
+- Merged with review round 3's two should-fix findings deferred (loop cap reached; burn-down gatekeeper, without the
+  user): R3-1, the act's own domain (e.g. a search page) gets its own 429 streak when a click from it lands on a 429
+  site, so it is held longer than the landed site (up to 30 min) and the printed wait can be the act domain's; R3-2,
+  CONTRACT.md / DESIGN-abx.md still describe `Pacer.response` before the R2-1 fix. Both err toward waiting longer,
+  never toward an early retry (the stealth direction D12 cares about). Follow-up issue proposed to the orchestrator (not yet filed); evidence
+  `evidence/issues/13-retry-after-backoff/r3-review/` (click-holds-origin-repro.txt, doc-drift.txt).

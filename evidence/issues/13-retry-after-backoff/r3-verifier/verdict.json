@@ -1,0 +1,49 @@
+{
+  "stage": "issue-13-verify",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 13",
+    "git diff origin/main...HEAD (abx/abx/cli.py, pace.py, page.py, DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md, abx/tests/CONTRACT.md)",
+    "abx/abx/page.py (Tab.read, Tab.location)",
+    "abx/tests/test_status.py",
+    "stealth-check/t_abx.py (diff)",
+    "evidence/issues/13-retry-after-backoff/r2-verifier/verdict.json",
+    "evidence/issues/13-retry-after-backoff/r2-verifier/e2e_r2.py",
+    "evidence/issues/13-retry-after-backoff/r3-coder/verdict.json",
+    "evidence/issues/13-retry-after-backoff/r3-coder/code-diff.txt",
+    "evidence/issues/13-retry-after-backoff/r3-coder/test-diff.txt"
+  ],
+  "checks": [
+    {"name": "unit suite re-run on c37a574: 157 passed (incl. CDP allowlist test)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: since tests commit 184b4b5 only abx/tests/test_status.py was added (143+/0-); vs main test files only extend (the 4 removed lines are rewritten signatures/contract rows, no assertion dropped; 'skip' grep hits are pace_skipped, not skip markers)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "no new CDP method (only Page.getNavigationHistory, already allowlisted); no forbidden method (Runtime.enable, Network/Fetch, insertText, scrollIntoView, activateTarget, bringToFront) in abx/abx", "result": "pass", "evidence": "cdp-methods.txt"},
+    {"name": "integration re-run: 44 PASS incl. both '429:' checks (open -> backoff 122 s, log status 429; next open still waiting at 6 s, 'paced: waiting 122.3s', server saw only /first)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: frontmost=com.apple.loginwindow (frontmost.txt; integration.txt FAIL lines say NOT EXERCISED); exit=1 is only these three"},
+    {"name": "P1 issue proof on throwaway Chrome (port 9362) + local [::1] server sending 429 + Retry-After: 120: open prints 'backoff: HTTP 429 from ::1; the next act there waits 143s', log status 429; next open on ::1 prints 'paced: waiting 143.1s' and sends nothing to the server in 8 s", "result": "pass", "evidence": "e2e-r3.txt"},
+    {"name": "V1 R2V1 fix, new path (refused on a normal port, not the unsafe port r2 used): click prints 'load failed: ERR_CONNECTION_REFUSED', status 0, no backoff", "result": "pass", "evidence": "e2e-r3.txt"},
+    {"name": "V2 load failure between two 429s keeps the streak: second 429 -> backoff n=2, 282 s", "result": "pass", "evidence": "e2e-r3.txt"},
+    {"name": "V3 click target=_blank to a refused port: new tab adopted, 'load failed: ERR_CONNECTION_REFUSED'", "result": "pass", "evidence": "e2e-r3.txt"},
+    {"name": "V4 form POST (press Enter) to a refused port: 'load failed: ERR_CONNECTION_REFUSED'", "result": "pass", "evidence": "e2e-r3.txt"},
+    {"name": "V5 click to an unresolvable .invalid host: 'load failed: ERR_NAME_NOT_RESOLVED'", "result": "pass", "evidence": "e2e-r3.txt"},
+    {"name": "V6 open -> 302 to another origin (other port) -> 429: status still read through the cross-origin redirect, backoff 131 s", "result": "pass", "evidence": "e2e-r3.txt"},
+    {"name": "V7 open of a refused URL still exits 1 'navigation failed: net::ERR_CONNECTION_REFUSED'", "result": "pass", "evidence": "e2e-r3.txt"},
+    {"name": "V8 back onto a failed-load history entry prints 'load failed: ERR_CONNECTION_REFUSED' with the tried URL", "result": "pass", "evidence": "e2e-r3.txt"},
+    {"name": "V9 non-navigating acts (type, scroll) on a 429 page after the wait do not count the 429 again (backoff stays n=1, status null)", "result": "pass", "evidence": "e2e-r3-V9.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R2V2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py check_status",
+      "claim": "Still open by the coder's choice: `back` onto a bfcache-restored 429 page counts as a new 429 (needless ~2 min stall). Errs toward waiting, never an early retry; the coder's reason (navigation type back_forward also covers a real refetch) holds. Not re-run this round; accepted as is.",
+      "evidence": "../r3-coder/e2e-r2.txt N6 ('server hits during back: []' with backoff set)",
+      "reproduced": true
+    }
+  ],
+  "summary": "Issue #13 proof holds end to end on c37a574 (throwaway Chrome 9362, local [::1] servers): a 429 holds the domain >=120 s with jitter, the next act waits announced and nothing reaches the server early; streak doubles and survives an intervening load failure. R2V1 is fixed on paths r2/r3 did not test (refused normal port, new tab, form POST, DNS failure, back onto a failed entry) - each prints 'load failed: ERR_...'; open on a refused URL still fails exit 1; cross-origin redirect to a 429 still backs off; non-navigating acts don't re-count. Unit 157 green, tests only extended, no new CDP method, integration 44 PASS (3 focus checks not-exercised: screen locked). No new defects; one accepted nit (R2V2)."
+}

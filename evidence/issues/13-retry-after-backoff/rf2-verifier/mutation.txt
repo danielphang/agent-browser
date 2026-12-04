@@ -1,0 +1,30 @@
+== M1: cli.py back to the pre-fix call: self.pacer.response(domain, status)
+210:        elif wait := self.pacer.response(domain, status):
+E       AssertionError: assert {'busy.test': 1} == {'busy.test': 1, 'ok.test': 1}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'ok.test': 1}
+E         Use -v to get more diff
+E       AssertionError: assert {'b.test': 1} == {'a.test': 1, 'b.test': 1}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'a.test': 1}
+E         Use -v to get more diff
+== M2: pace.py holds only landed_domain (act domain dropped from the list)
+82:        domains = [d for d in dict.fromkeys((landed_domain or domain,)) if d and not pace_skipped(d, self.env)]
+E       AssertionError: assert {'busy.test': 1} == {'busy.test': 1, 'ok.test': 1}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'ok.test': 1}
+E         Use -v to get more diff
+E       AssertionError: assert {'b.test': 1} == {'a.test': 1, 'b.test': 1}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'a.test': 1}
+E         Use -v to get more diff
+== M0: restored
+3 passed, 9 deselected in 0.03s

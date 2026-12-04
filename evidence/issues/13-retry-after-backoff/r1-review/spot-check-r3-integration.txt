@@ -1,0 +1,22 @@
+$ sed -n 275,300p evidence/issues/13-retry-after-backoff/r3-verifier/integration/transcript.txt
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+url=http://127.0.0.1:8771/challenge.html?tag=chal title=Just a moment...
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-054938/home/runs/2026-12-04/055048-open.png
+--- stderr
+
+$ abx open http://[::1]:8772/first
+[exit 0] [1.41s] [t0=1796392248.146]
+--- stdout
+ok
+url=http://[::1]:8772/first title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 122s
+--- stderr
+
+$ abx open http://[::1]:8772/second   (pacing on; killed after 6 s)
+[running at 6 s: True] [t0=1796392249.556]
+--- stdout
+--- stderr
+paced: waiting 122.3s
+
+--- busy server hits
+[(1796392248.232528, '/first')]

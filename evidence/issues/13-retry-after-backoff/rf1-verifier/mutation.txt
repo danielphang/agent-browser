@@ -1,0 +1,16 @@
+== M1: drop the re-read (url = self.url), keep self.domain fallback
+129:            self.url = self.url
+205:        url = self.url
+>       assert st["backoff"] == {"busy.test": 1}
+E       AssertionError: assert {'ok.test': 1} == {'busy.test': 1}
+FAILED tests/test_status.py::test_429_after_unreadable_url_holds_the_site_not_empty
+1 failed, 1 passed, 9 deselected in 0.03s
+== M2: keep re-read, drop 'or self.domain' fallback
+206:        self.status, domain = status, pace.domain_of(url)
+>       assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"ok.test": 1}
+E       AssertionError: assert {'': 1} == {'ok.test': 1}
+FAILED tests/test_status.py::test_429_with_url_still_unreadable_holds_the_act_domain
+1 failed, 1 passed, 9 deselected in 0.04s
+== M0: restored
+2 passed, 9 deselected in 0.03s
+note: M1's sed also rewrote line 129 (run(): self.url = self.url or location) to 'self.url = self.url'; that line is not on the check_status path the test drives, and the RV1 test still fails for the intended reason (hold falls back to ok.test instead of re-reading busy.test). File restored from backup after each mutant; 'git diff --stat abx/abx/cli.py' empty at M0.

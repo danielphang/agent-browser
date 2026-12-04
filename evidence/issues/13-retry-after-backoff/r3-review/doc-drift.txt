@@ -1,0 +1,5 @@
+$ grep -n "Pacer.response" abx/tests/CONTRACT.md DESIGN-abx.md; grep -n "def response" abx/abx/pace.py
+DESIGN-abx.md:117:  `responseStatus` from the navigation timing entry in the isolated world. 429/503 → `Pacer.response` holds the landed
+abx/tests/CONTRACT.md:34:| `Pacer.response` | `(domain: str, status: int) -> float` | issue #13: HTTP status of a new document on `domain`. 429/503: n = consecutive count for the domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns wait. Other status: resets n, returns 0. 0 and nothing recorded when `pace_skipped` |
+78:    def response(self, domain, status, landed_domain=None):
+74:<site>; the next act there waits 131s` and the next act on that site sleeps that long (2 min, doubling up to 30 min if

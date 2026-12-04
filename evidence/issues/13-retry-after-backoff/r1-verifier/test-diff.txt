@@ -1,0 +1,13 @@
+$ git diff --name-only 184b4b5 HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (empty list = no test changed after tests commit)
+
+$ git diff --stat origin/main HEAD -- abx/tests stealth-check/t_abx.py  (tests commit only adds)
+ abx/tests/CONTRACT.md  |  3 +-
+ abx/tests/test_pace.py | 85 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py | 72 ++++++++++++++++++++++++++++++++++++++++--
+ 3 files changed, 156 insertions(+), 4 deletions(-)
+$ git diff 6182310 HEAD -- abx/tests | grep "^-[^-]"
+-| `Pacer.before` | `(domain: str) -> float` | sleeps (via `sleep`) until `next_allowed(domain)`; returns seconds waited; 0 and no sleep call when `pace_skipped` |
+-def abx(*a, timeout=120):
+-        p = subprocess.run(argv, env=ENV, capture_output=True, text=True, timeout=timeout, cwd=ROOT)
+-    keys = {"ts", "agent", "command", "args", "domain", "waited_s", "duration_s", "result", "url"}

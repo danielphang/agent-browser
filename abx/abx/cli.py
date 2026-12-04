@@ -15,6 +15,12 @@ from . import chrome, human, pace
 from .cdp import CDP, CDPError
 from .page import NotClickable, Tab, format_snapshot
 
+# Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
+DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
+# On Chrome's own error page for a load that got no HTTP response (refused, DNS, unsafe port): its net error code.
+LOAD_ERROR_JS = ("location.protocol == 'chrome-error:' && "
+                 "((document.querySelector('.error-code') || {}).textContent || 'unknown error').trim()")
+
 
 class Fail(Exception):
     def __init__(self, msg, code=1):
@@ -82,7 +88,7 @@ class Run:
         self.state = {}
         self.pacer = pace.Pacer(self.home / "pacing.json", env=env)
         self.cdp = self.tab = None
-        self.lines, self.url, self.domain, self.waited = [], "", "", 0.0
+        self.lines, self.url, self.domain, self.waited, self.status = [], "", "", 0.0, None
 
     async def main(self):
         with suppress(OSError, ValueError):
@@ -140,11 +146,11 @@ class Run:
 
     # ---- shared act machinery -------------------------------------------------------------------------------------
     async def act(self, kind, fn, domain=None):
-        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge."""
+        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge or a
+        429/503."""
         self.domain = domain or pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
-        if self.waited:
-            print(f"paced: waited {self.waited:.1f}s", file=sys.stderr)
+        doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
         await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
         front = chrome.frontmost()
         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
@@ -157,6 +163,7 @@ class Run:
             self.pacer.after(kind, self.domain, pace.domain_of(self.url))
         self.lines.append(f"url={self.url} title={title}" if self.url else "url=? (page still loading; run snapshot)")
         await self.check_challenge()
+        await self.check_status(doc)
 
     async def adopt_new_tab(self, before):
         for _ in range(10):  # a new tab may sit at about:blank briefly before its first navigation/redirect
@@ -187,6 +194,23 @@ class Run:
             self.lines.insert(0, f'challenge: {kind} — ask the user to solve it in the "{self.agent}" window, '
                                  f'then continue')
             raise Fail("challenge", 3)
+
+    async def check_status(self, doc_before):
+        """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
+        may sit between them; pace.Pacer.response),
+        print any other error status, or that the load failed with no response (Tab.location shows the URL tried)."""
+        doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
+        if doc == doc_before:
+            return
+        # act's url read may have timed out mid-load ("url=?"); never hold domain ""
+        url = self.url or (await self.tab.location())[0]
+        self.status, domain = status, pace.domain_of(url) or self.domain
+        if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
+            self.lines.append(f"load failed: {err}")
+        elif wait := self.pacer.response(self.domain, status, domain):
+            self.lines.append(f"backoff: HTTP {status} from {domain}; the next act there waits {wait:.0f}s")
+        elif status >= 400:
+            self.lines.append(f"HTTP {status}")
 
     async def check_ref(self):
         snap = self.state.get("snapshot") or {}
@@ -236,7 +260,9 @@ class Run:
     async def cmd_open(self):
         async def go():
             r = await self.tab.send("Page.navigate", {"url": self.args.url, "transitionType": "typed"}, timeout=30)
-            if r.get("errorText"):
+            # ERR_HTTP_RESPONSE_CODE_FAILURE: an error status with an empty body, shown as Chrome's own error page;
+            # it loaded, and the act's status check reports it (and backs off on 429/503)
+            if r.get("errorText") not in (None, "", "net::ERR_HTTP_RESPONSE_CODE_FAILURE"):
                 raise Fail(f"navigation failed: {r['errorText']}")
             await self.settle(max_s=20)
         await self.act("open", go, pace.domain_of(self.args.url))
@@ -292,7 +318,7 @@ def log_row(run, line1, t0):
         args["text"] = f"<{len(args['text'])} chars>"
     row = {"ts": t0, "agent": run.agent, "command": run.args.command, "args": args,
            "domain": run.domain or pace.domain_of(run.url), "waited_s": round(run.waited, 3),
-           "duration_s": round(time.time() - t0, 3), "result": line1, "url": run.url}
+           "duration_s": round(time.time() - t0, 3), "result": line1, "url": run.url, "status": run.status}
     path = run.home / "runs" / time.strftime("%Y-%m-%d") / "actions.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as f:
