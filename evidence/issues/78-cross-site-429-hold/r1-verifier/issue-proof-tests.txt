@@ -1,0 +1,10 @@
+$ (branch) uv run pytest -q -k 'cross_site or landing_elsewhere or landed_429 or normal_landing or unknown_status or unreadable_url or redirect_holds' -rA
+PASSED tests/test_pace.py::test_backoff_after_landing_elsewhere_counts_only_the_landed_domain
+PASSED tests/test_pace.py::test_landed_429_never_shortens_the_act_domains_own_hold
+PASSED tests/test_pace.py::test_normal_landing_elsewhere_keeps_the_act_domains_streak
+PASSED tests/test_pace.py::test_unknown_status_keeps_the_streak
+PASSED tests/test_status.py::test_429_after_unreadable_url_holds_the_site_not_empty
+PASSED tests/test_status.py::test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one
+PASSED tests/test_status.py::test_cross_site_clicks_onto_429s_do_not_escalate_the_source_site
+7 passed, 189 deselected in 0.05s
+exit=0

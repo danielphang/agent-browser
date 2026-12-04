@@ -1,0 +1,10 @@
+$ git archive ac68070 abx (tests commit = main code + new tests) | tar -x; cd abx && uv run pytest -q
+FAILED tests/test_pace.py::test_backoff_after_landing_elsewhere_counts_only_the_landed_domain
+FAILED tests/test_pace.py::test_landed_429_never_shortens_the_act_domains_own_hold
+FAILED tests/test_pace.py::test_normal_landing_elsewhere_keeps_the_act_domains_streak
+FAILED tests/test_pace.py::test_unknown_status_keeps_the_streak - AssertionEr...
+FAILED tests/test_status.py::test_429_after_unreadable_url_holds_the_site_not_empty
+FAILED tests/test_status.py::test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one
+FAILED tests/test_status.py::test_cross_site_clicks_onto_429s_do_not_escalate_the_source_site
+7 failed, 189 passed in 0.80s
+exit=1

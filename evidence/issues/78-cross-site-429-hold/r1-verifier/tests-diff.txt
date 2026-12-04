@@ -1,0 +1,7 @@
+$ git diff ac68070 HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+][^-+]'  (changes since the tests commit)
+-| `Pacer.response` | `(domain: str, status: int) -> float` | issue #13: HTTP status of a new document on `domain`. 429/503: n = consecutive count for the domai
++| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issues #13, #78: HTTP status of a new document after an act pac
+---
+$ git diff be98596 ac68070 -- abx/tests stealth-check/t_abx.py | grep -E '^-[^-]'  (lines removed/changed by the tests commit vs main)
+-    assert st["backoff"] == {"busy.test": 1, "ok.test": 1}
+-    assert st["backoff"] == {"a.test": 1, "b.test": 1}

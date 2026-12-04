@@ -146,6 +146,13 @@ Each entry: decision · why · evidence. Newest last.
   domain's streak, plus that the act domain is held at least as long; R2-1's hold assertion is unchanged.
   Evidence: `evidence/issues/78-cross-site-429-hold/r1-coder/` (red.txt, unit.txt, tests-diff.txt,
   click-holds-origin-after.txt). Undo: revert the PR.
+- Verifier ruling on that test change (r1-verifier, 2026-12-04): **accepted.** The tests commit removes exactly two
+  lines, both `assert st["backoff"] == {…}` lines that required the act domain's own streak (`ok.test: 1`,
+  `a.test: 1`), which is the R3-1 behaviour #78 removes. Each is replaced by the landed-only streak assertion; the
+  first test gains an assertion that `ok.test` is held at least as long as `busy.test`, and the second keeps its
+  unchanged R2-1 hold assertion (both domains held ≥ 119 s), so the no-early-retry guarantee is still tested. No test
+  line changed after the tests commit (only the CONTRACT.md doc row). Evidence:
+  `evidence/issues/78-cross-site-429-hold/r1-verifier/tests-diff.txt`, `red-tests-commit.txt`, `unit.txt`.
 
 ## Named profiles (2026-12-04, #19)
 - `$ABX_HOME/profiles.json` maps a name to `{"dir", "port"}`; `abx --profile NAME` (wins) or `ABX_PROFILE_NAME`.

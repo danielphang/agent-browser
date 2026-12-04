@@ -1,0 +1,19 @@
+$ grep -n 'def response' -A6 abx/abx/pace.py; grep -n 'Pacer.response' abx/tests/CONTRACT.md; grep -n '429/503 (D12' -A9 DESIGN-abx.md
+78:    def response(self, domain, status, landed_domain=None):
+79-        """A new document came with HTTP `status` after an act paced on `domain` that landed on `landed_domain` (they
+80-        differ after a redirect or a cross-site click). Only the landed domain answered, so only its 429/503 streak
+81-        counts: 429/503 holds it (never shortening a later slot) and returns its wait; `domain` is held at least as
+82-        long, so a retry from it cannot reach the 429 server early. Another status ends the landed domain's streak;
+83-        status 0 (none read) changes nothing."""
+84-        landed = landed_domain or domain
+34:| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issues #13, #78: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (default `domain`; they differ after a redirect or a cross-site click). 429/503: n = consecutive count for the landed domain only (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)` for the landed domain and for `domain` (which gets no count of its own); returns wait. Other status: resets the landed domain's n, returns 0. Status 0 (none read): nothing recorded, returns 0. 0 and nothing recorded when the landed domain is `pace_skipped`; `domain` is not held when it is |
+121:- HTTP 429/503 (D12, #13): after an act, if it loaded a new document (`performance.timeOrigin` changed), read its
+122-  `responseStatus` from the navigation timing entry in the isolated world. 429/503 → `Pacer.response` holds the landed
+123-  domain 120 s × 2^(n−1) (n-th in a row there; cap 30 min; +0–20 % jitter), never shortening a later slot, and the act
+124-  prints `backoff: …` with that wait. The act's own domain (the `open` URL before a redirect, or the page a click was
+125-  on) is held at least as long, so a retry from it cannot reach the 429 server early, but it gets no streak of its own
+126-  (#78). Any other status resets the landed domain's n (≥ 400 prints `HTTP <status>`); status 0 (none read) changes
+127-  nothing. Retry-After is not readable without the
+128-  Network domain. The status is logged as `status` in the action log. An error status with an empty body is Chrome's
+129-  own error page (`chrome-error://chromewebdata/`; `Page.navigate` reports `net::ERR_HTTP_RESPONSE_CODE_FAILURE`,
+130-  which `open` treats as loaded): its timing entry still carries the status, and `Tab.location` reports the URL it

@@ -1,0 +1,42 @@
+$ diff -y -W 220 edge-main.txt edge-branch.txt   (same script, main be98596 left, branch 8f3c157 right)
+$ (main be98596) cd /Users/dphang/dev/agent-browser/abx && uv run python /Users/dphang/dev/agent-browser-wt/ |	$ (branch 8f3c157) cd abx && uv run python /Users/dphang/dev/agent-browser-wt/issue-78/evidence/issues/78-cr
+E1 R2-1: open a.test -> redirect -> b.test 429									E1 R2-1: open a.test -> redirect -> b.test 429
+  wait=128													  wait=128
+  : streaks={'a.test': 1, 'b.test': 1} held_s={'a.test': 128, 'b.test': 124}				     |	  : streaks={'b.test': 1} held_s={'a.test': 128, 'b.test': 128}
+E2 retry the same open twice more (time advanced past each hold)						E2 retry the same open twice more (time advanced past each hold)
+  retry 1: wait=271											     |	  retry 1: wait=247
+  : streaks={'a.test': 2, 'b.test': 2} held_s={'a.test': 271, 'b.test': 243}				     |	  : streaks={'b.test': 2} held_s={'a.test': 247, 'b.test': 247}
+  retry 2: wait=531											     |	  retry 2: wait=542
+  : streaks={'a.test': 3, 'b.test': 3} held_s={'a.test': 531, 'b.test': 515}				     |	  : streaks={'b.test': 3} held_s={'a.test': 542, 'b.test': 542}
+E3 open a.test redirects to a different host each time (cdn0..cdn3), all 429, retried after each hold		E3 open a.test redirects to a different host each time (cdn0..cdn3), all 429, retried after each hold
+  try 1: wait=128												  try 1: wait=128
+  : streaks={'a.test': 1, 'cdn0.a-edge.test': 1} held_s={'a.test': 128}					     |	  : streaks={'cdn0.a-edge.test': 1} held_s={'a.test': 128}
+  try 2: wait=271											     |	  try 2: wait=124
+  : streaks={'a.test': 2, 'cdn0.a-edge.test': 1, 'cdn1.a-edge.test': 1} held_s={'a.test': 271}		     |	  : streaks={'cdn0.a-edge.test': 1, 'cdn1.a-edge.test': 1} held_s={'a.test': 124}
+  try 3: wait=531											     |	  try 3: wait=136
+  : streaks={'a.test': 3, 'cdn0.a-edge.test': 1, 'cdn1.a-edge.test': 1, 'cdn2.a-edge.test': 1} held_s={'a.te |	  : streaks={'cdn0.a-edge.test': 1, 'cdn1.a-edge.test': 1, 'cdn2.a-edge.test': 1} held_s={'a.test': 136}
+  try 4: wait=971											     |	  try 4: wait=122
+  : streaks={'a.test': 4, 'cdn0.a-edge.test': 1, 'cdn1.a-edge.test': 1, 'cdn2.a-edge.test': 1, 'cdn3.a-edge. |	  : streaks={'cdn0.a-edge.test': 1, 'cdn1.a-edge.test': 1, 'cdn2.a-edge.test': 1, 'cdn3.a-edge.test': 1} hel
+E4 status 0 between two 429s on the same site									E4 status 0 between two 429s on the same site
+  status0 -> 0													  status0 -> 0
+  : streaks={} held_s={'x.test': 0}									     |	  : streaks={'x.test': 1} held_s={'x.test': 0}
+  next 429 wait=124											     |	  next 429 wait=247
+E5 a.test has its own streak 1; then open a.test -> redirect -> b.test 200; then a.test 429 again		E5 a.test has its own streak 1; then open a.test -> redirect -> b.test 200; then a.test 429 again
+  after 200 on b: streaks={} held_s={'a.test': -1}							     |	  after 200 on b: streaks={'a.test': 1} held_s={'a.test': -1}
+  next a.test 429 wait=124										     |	  next a.test 429 wait=247
+E6 open a.test -> redirect -> localhost 429 (C2)								E6 open a.test -> redirect -> localhost 429 (C2)
+  wait=127.77198635599588										     |	  wait=0
+  : streaks={'a.test': 1} held_s={'a.test': 128, 'localhost': None}					     |	  : streaks=None held_s={'a.test': None, 'localhost': None}
+E7 click from localhost page onto busy.test 429									E7 click from localhost page onto busy.test 429
+  wait=128													  wait=128
+  : streaks={'busy.test': 1} held_s={'localhost': None, 'busy.test': 128}					  : streaks={'busy.test': 1} held_s={'localhost': None, 'busy.test': 128}
+E8 ABX_PACE=0													E8 ABX_PACE=0
+  wait=0													  wait=0
+  : streaks=None held_s={'a.test': None, 'b.test': None}							  : streaks=None held_s={'a.test': None, 'b.test': None}
+E9 (pre-existing?) busy.test held by a 429; within the hold a click from search.test lands on busy.test; Pac	E9 (pre-existing?) busy.test held by a 429; within the hold a click from search.test lands on busy.test; Pac
+  after 429 (wait 128): streaks={'busy.test': 1} held_s={'busy.test': 128}					  after 429 (wait 128): streaks={'busy.test': 1} held_s={'busy.test': 128}
+  after Pacer.after(act, search.test, busy.test) gap=1.3: streaks={'busy.test': 1} held_s={'busy.test': 1}	  after Pacer.after(act, search.test, busy.test) gap=1.3: streaks={'busy.test': 1} held_s={'busy.test': 1}
+  then status 0 for that landing -> 0										  then status 0 for that landing -> 0
+  : streaks={} held_s={'busy.test': 1}									     |	  : streaks={'busy.test': 1} held_s={'busy.test': 1}
+exit=0														exit=0
+exit=1 (1 = outputs differ, expected)

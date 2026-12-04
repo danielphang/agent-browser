@@ -1,0 +1,59 @@
+{
+  "stage": "issue-78-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 78 (body; no comments)",
+    "evidence/issues/78-cross-site-429-hold/INTENT.md",
+    "evidence/issues/78-cross-site-429-hold/r1-coder/verdict.json and raw files",
+    "evidence/issues/13-retry-after-backoff/r3-review/click_holds_origin_repro.py",
+    "git diff origin/main...HEAD (abx/abx/pace.py, abx/abx/cli.py, abx/tests/*, DECISIONS.md, DESIGN-abx.md)",
+    "abx/abx/pace.py (whole)",
+    "abx/abx/cli.py (act, check_status)",
+    "TELLS.md D12",
+    "skills/browser/SKILL.md backoff paragraph"
+  ],
+  "checks": [
+    {"name": "Unit suite on the branch (8f3c157): 196 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "Issue proof: the 7 #78 tests (cross-site clicks onto 429s give the source no streak, hold it no longer than the landed site, print the landed wait; Pacer.response rule; status 0 keeps the streak) pass on the branch and all 7 fail on the tests commit ac68070 (main code)", "result": "pass", "evidence": "issue-proof-tests.txt"},
+    {"name": "Issue proof: docs (CONTRACT.md row, DESIGN-abx.md D12 paragraph) match def response", "result": "pass", "evidence": "doc-match.txt"},
+    {"name": "Tests untouched since the tests commit ac68070 (only the CONTRACT.md doc row changed); the 2 lines the tests commit removed are ruled in DECISIONS.md (#78 section, verifier ruling: accepted)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "Main-vs-branch, #13 R3-1 repro: main search.test streak 2, held 268s, line prints 268s for busy1; branch no streak, held 134s = busy1's first-429 wait", "result": "pass", "evidence": "r3-1-repro-branch.txt"},
+    {"name": "Main-vs-branch, 9 Pacer edge cases (same script both trees): E3 regresses (open a.test redirecting to a different 429 host each time: main escalates a.test 128/271/531/971s, branch stays ~120-136s every try)", "result": "fail", "evidence": "main-vs-branch-edge.txt"},
+    {"name": "Integration run (stealth-check/t_abx.py) / end-to-end in a real Chrome", "result": "not-exercised", "evidence": "Task rule for this lane: unit tests only, t_abx.py belongs to lane A. Also pace_skipped() exempts localhost/127.0.0.1, so local probe pages cannot reach Pacer.response's paced branch without a host-mapping Chrome flag. Screen locked (screen-state.txt: com.apple.loginwindow), so focus checks would be not-exercised anyway."}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "correctness / stealth (D12, severity rule a)",
+      "location": "abx/abx/pace.py Pacer.response (streak[landed] only; act domain held for the landed wait)",
+      "claim": "The fix drops the act domain's escalation for `open` redirects too, not only for cross-site clicks (the issue body scopes R3-1 to 'a click on site A lands on site B'). When `open https://a.test/` is redirected by a.test to a different host on each request (load-balancer/edge/shard hosts) and each answers 429, every landed host is on its first 429, so a.test is held ~120 s per try forever: retries of the same URL go back to the rate-limited origin every ~2 min. Main escalates a.test 128 -> 271 -> 531 -> 971 s. This is the early-retry direction D12 exists to prevent; the issue's own premise was that the old behaviour only ever waited too long. With a fixed redirect target (E2) the branch escalates as main does.",
+      "evidence": "main-vs-branch-edge.txt (E3); edge-main.txt, edge-branch.txt, edge_cases.py",
+      "reproduced": true,
+      "fix": "Keep the act domain's own streak when the act itself navigated to a URL on that domain (open, or a redirect chain that started there), and drop it only for an act whose landing is a different site reached from the page (click/press from search.test). E.g. check_status passes whether the act was `open` (or the requested URL's domain) and Pacer.response counts `domain` too in that case; add a unit test for E3. Alternatively the orchestrator rules in DECISIONS.md that this corner is accepted (then this becomes should-fix)."
+    },
+    {
+      "id": "V2",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "issue #78 body 'Proof' vs INTENT.md Goal",
+      "claim": "The issue's proof says 'only the landed domain is held'; the branch also holds the act domain for the landed wait (INTENT.md re-scoped this to 'held no longer than B, no streak of its own' to keep #13's R2-1 no-early-retry hold). I agree with the re-scoping (dropping the hold would let a repeat click/open reach the 429 server early), but it is a decision made without the user and should be listed under 'Decisions made without you'.",
+      "evidence": "r3-1-repro-branch.txt (search.test held 134s)",
+      "reproduced": true
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/pace.py Pacer.response: `if not (status and landed) or pace_skipped(landed, self.env): return 0`",
+      "claim": "Confirms coder C2: a paced domain redirecting to localhost that answers 429 is no longer held at all (main: streak 1, held 128s; branch: nothing). Unreachable on a real site; recorded in DECISIONS.md.",
+      "evidence": "main-vs-branch-edge.txt (E6)",
+      "reproduced": true
+    }
+  ],
+  "summary": "Re-ran everything myself. Unit suite 196 passed on 8f3c157; the 7 #78 tests fail on the tests commit (main code) and pass on the branch; docs match the code; nothing under abx/tests changed after the tests commit except the CONTRACT.md doc row, and I ruled the tests commit's 2 changed assertions (accepted) in DECISIONS.md. The #13 R3-1 repro is fixed (main: search.test streak 2, held 268s and the line prints 268s for busy1; branch: no streak, held 134s, line prints busy1's own wait). An edge-case sweep run against main and the branch (edge_cases.py) found one regression, V1 (blocking under rule a): the act-domain streak is dropped for `open` redirects as well as cross-site clicks, so an origin that redirects to a different 429 host on each request is retried every ~2 min instead of escalating. Status 0 and normal-elsewhere cases now wait longer than main (intended). No CDP method added. Integration/end-to-end not exercised (lane rule; localhost is pacing-exempt; screen locked). Pre-existing problem found (Pacer.after overwrites a landed domain's 429 hold, E9) is proposed as a new issue."
+}
