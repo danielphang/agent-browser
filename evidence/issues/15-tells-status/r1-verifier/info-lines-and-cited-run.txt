@@ -1,0 +1,14 @@
+$ grep -n "B6 focus/blur\|offset from centre" stealth-check/t_abx.py
+447:    check("click: offset from centre (C3)", True, f"dx={c.get('dx')} dy={c.get('dy')}", "C3", gating=False)
+715:    # 15 B6 focus/blur per command (INFO only) -------------------------------------------------------------------------------
+720:        check(f"B6 focus/blur during `abx {' '.join(c.argv)[:50]}`", True, ", ".join(ev) or "none", "B6 (non-gating)",
+$ grep -c "^INFO B6 focus/blur" evidence/issues/19-named-profiles/r2-verifier/integration.txt
+32
+INFO click: offset from centre (C3) — dx=-0.233 dy=-0.102  [C3]
+$ grep -n "^FAIL\|^SUMMARY" cited run
+4:FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=20400  [Chrome lifecycle: re-activate recorded app]
+55:FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); samples=606 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+57:FAIL focus: frontmost app restored after new-tab click — NOT EXERCISED: screen locked (frontmost=loginwindow); frontmost pids 0.7-1.0 s after: [633, 633] chrome=20400  [DESIGN v2.2 focus restore]
+91:SUMMARY: 49 PASS, 3 FAIL, 35 INFO; exit 1
+$ lsof 9335 (is another lane running integration?)
+exit=1
