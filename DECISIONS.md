@@ -89,6 +89,14 @@ Each entry: decision · why · evidence. Newest last.
 - abx uses raw CDP, not patchright (spike `evidence/00-spike/`): refs = backendDOMNodeId, survive reconnect; removes
   patchright's focus emulation, programmatic scroll, (0,0) mouse origin and zero-delay moves (C9–C11).
 
+## Pacing floor (2026-12-04, #17)
+- Gaps between acts on one domain are floored at 1 s (`pace.FLOOR_S`, × challenge multiplier). Why: acceptance r1
+  check 11 could only be graded on `waited_s` > 0, which a slow-thinking agent never triggers; "no two acts closer than
+  the floor" is gradable from `actions.jsonl` and is now something abx guarantees (unclamped σ 0.4 put ~1 % of act gaps
+  under 1 s). Possible tell: a point mass at 1 s in gap timing (D1 `beh.timing.regular`); it only catches the ~1 % of
+  draws below 1 s, so CV stays ≈ 0.4. Back-to-back waits are proven in `stealth-check/t_abx.py` on `pace.localhost`
+  (abx skips pacing only for exactly `localhost`/`127.0.0.1`).
+
 ## Scheduled runs (D8) are handled by skill guidance (2026-12-03, #18)
 - `skills/browser/SKILL.md` "Recurring checks": jitter start by minutes, ≥ 15–30 min per site, back off when nothing
   changes, pause overnight unless asked, stop when the goal is met. README's example drops the fixed `/loop 30m`.

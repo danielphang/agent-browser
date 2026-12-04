@@ -110,7 +110,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - Per registrable-ish domain (host minus leading `www.`): `open` paces on the URL argument's domain, other acts on the
   current URL's domain; if an act lands on a different domain, set `next_allowed` for that domain too.
   Before an act command: sleep until `next_allowed[domain]`.
-  After: `next_allowed = now + gap`, gap log-normal: `open` median 5 s, other acts median 2.5 s, σ 0.4, × multiplier.
+  After: `next_allowed = now + gap`, gap log-normal: `open` median 5 s, other acts median 2.5 s, σ 0.4, floored at
+  `FLOOR_S` = 1 s, × multiplier. So no two acts on one domain start less than 1 s apart, whatever the agent's think time.
 - No per-window caps in this build (deferred, TELLS D1); the gap already bounds the rate (~24 acts/min max). Waits are
   printed as `paced: waited Ns` on stderr.
 - Challenge seen → multiplier ×2 (max 4), persisted; decays back to 1 after 24 h without one.

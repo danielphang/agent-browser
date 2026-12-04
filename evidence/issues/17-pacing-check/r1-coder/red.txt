@@ -1,0 +1,50 @@
+$ cd abx && uv run pytest -q
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-17/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-17/abx
+Installed 7 packages in 6ms
+........................................................................ [ 62%]
+.........................FFF...............                              [100%]
+=================================== FAILURES ===================================
+___________________ test_sample_gap_never_below_floor[open] ____________________
+
+kind = 'open'
+
+    @pytest.mark.parametrize("kind", ["open", "act"])
+    def test_sample_gap_never_below_floor(kind):
+>       assert pace.FLOOR_S == 1.0
+               ^^^^^^^^^^^^
+E       AttributeError: module 'abx.pace' has no attribute 'FLOOR_S'
+
+tests/test_pace.py:190: AttributeError
+____________________ test_sample_gap_never_below_floor[act] ____________________
+
+kind = 'act'
+
+    @pytest.mark.parametrize("kind", ["open", "act"])
+    def test_sample_gap_never_below_floor(kind):
+>       assert pace.FLOOR_S == 1.0
+               ^^^^^^^^^^^^
+E       AttributeError: module 'abx.pace' has no attribute 'FLOOR_S'
+
+tests/test_pace.py:190: AttributeError
+__________________ test_back_to_back_acts_wait_at_least_floor __________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-138/test_back_to_back_acts_wait_at0')
+
+    def test_back_to_back_acts_wait_at_least_floor(tmp_path):
+        ft = FakeTime()
+        p = pace.Pacer(tmp_path / "pacing.json", clock=ft.clock, sleep=ft.sleep, rng=TinyRng(), env={})
+        p.after("act", "example.com")
+>       assert p.before("example.com") == pytest.approx(pace.FLOOR_S)
+                                                        ^^^^^^^^^^^^
+E       AttributeError: module 'abx.pace' has no attribute 'FLOOR_S'
+
+tests/test_pace.py:199: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_pace.py::test_sample_gap_never_below_floor[open] - Attribut...
+FAILED tests/test_pace.py::test_sample_gap_never_below_floor[act] - Attribute...
+FAILED tests/test_pace.py::test_back_to_back_acts_wait_at_least_floor - Attri...
+3 failed, 112 passed in 0.70s
+[exit 1]

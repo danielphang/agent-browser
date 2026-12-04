@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 DAY = 24 * 3600
+FLOOR_S = 1.0  # no gap is shorter (before the challenge multiplier); ACCEPTANCE check 11 grades against it
 
 
 def domain_of(url):
@@ -22,7 +23,7 @@ def pace_skipped(domain, env=None):
 
 
 def sample_gap(kind, multiplier, rng):
-    return rng.lognormvariate(math.log(5.0 if kind == "open" else 2.5), 0.4) * multiplier
+    return max(FLOOR_S, rng.lognormvariate(math.log(5.0 if kind == "open" else 2.5), 0.4)) * multiplier
 
 
 class Pacer:
