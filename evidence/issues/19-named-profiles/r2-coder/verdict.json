@@ -1,0 +1,24 @@
+{
+  "stage": "issue-19-coder",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 19", "evidence/issues/19-named-profiles/INTENT.md", "evidence/issues/19-named-profiles/r1-coder/verdict.json",
+    "evidence/issues/19-named-profiles/r1-verifier/repro-profile-settings.txt", "evidence/issues/19-named-profiles/r1-verifier/repro-hand-started-chrome.txt",
+    "evidence/issues/19-named-profiles/r1-verifier/repro_profile_settings.py", "abx/abx/cli.py", "abx/abx/chrome.py",
+    "abx/tests/test_profiles.py", "stealth-check/t_profiles.py", "README.md", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "V1/V3 reproduced before the fix: lower-case and chrome/Default spellings of the everyday dir ACCEPTED, ABX_PORT=09336 refused", "result": "pass", "evidence": "repro-before.txt"},
+    {"name": "red: 5 new unit tests fail before the fix (2 case spellings, firmlink alias, ABX_PORT=09336, ABX_PORT-alone warning)", "result": "pass", "evidence": "red.txt"},
+    {"name": "V1 fixed: every spelling and the registry entry refused with exit 2; V3: ABX_PORT=09336 accepted", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "V1 extra: /System/Volumes/Data firmlink path to the default dir (resolve() keeps it) refused; ~/.agent-chrome still accepted", "result": "pass", "evidence": "repro-firmlink.txt"},
+    {"name": "unit suite green (191 passed), incl. CDP allowlist; tests only added, none changed or removed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "test diff is additions only", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "live t_profiles.py on throwaway Chromes 9336/9337: two profiles side by side, stale-entry warning, ABX_PORT alone gives no warning (V2), both spellings of the default dir refused with nothing launched", "result": "pass", "evidence": "live-profiles.txt"},
+    {"name": "integration stealth-check/t_abx.py regression run", "result": "not-exercised", "evidence": "lane rule: t_abx.py is lane A only and this coder was not told it is lane A"}
+  ],
+  "findings": [
+    {"id": "C3", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py check_profile / profile_settings ABX_PROFILE contradiction", "claim": "The mismatch warning and the ABX_PROFILE-vs-entry contradiction still compare resolved paths case-sensitively, so a case variant of the right dir gives a false warning / usage error (fails safe, not a bypass). Left as is: casefolding there would wrongly match on a case-sensitive volume.", "reproduced": false}
+  ],
+  "summary": "Fix wave for V1-V3. V1: new cli.is_default_data_dir compares the dir and its parents casefolded and with samefile on disk, so case spellings and the /System/Volumes/Data firmlink of the everyday Chrome dir are refused. V2: ABX_PORT alone (no name, no ABX_PROFILE) means 'the Chrome on that port' and skips the profile warning; README row says so. V3: ABX_PORT compared as a number. Unit 191 green, live t_profiles 16/16."
+}

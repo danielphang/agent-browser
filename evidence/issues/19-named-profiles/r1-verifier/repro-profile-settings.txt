@@ -1,0 +1,11 @@
+$ uv run --project abx python evidence/issues/19-named-profiles/r1-verifier/repro_profile_settings.py
+DEFAULT_DATA_DIR = /Users/dphang/Library/Application Support/Google/Chrome exists: True
+  '~/Library/Application Support/Google/Chrome' exists=True samefile_as_default=True
+B ABX_PROFILE='~/Library/Application Support/Google/Chrome': REFUSED code=2 -> /Users/dphang/Library/Application Support/Google/Chrome is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir
+  '~/library/application support/google/chrome' exists=True samefile_as_default=True
+B ABX_PROFILE='~/library/application support/google/chrome': ACCEPTED -> (PosixPath('/Users/dphang/library/application support/google/chrome'), 9222, 'main')
+  '~/Library/Application Support/Google/chrome/Default' exists=True samefile_as_default=n/a
+B ABX_PROFILE='~/Library/Application Support/Google/chrome/Default': ACCEPTED -> (PosixPath('/Users/dphang/Library/Application Support/Google/chrome/Default'), 9222, 'main')
+B registry daily (lower-case dir): ACCEPTED -> (PosixPath('/Users/dphang/library/application support/google/chrome'), 9339, 'daily')
+C ABX_PORT='09336' with profile work (port 9336): REFUSED code=2 -> ABX_PORT=09336 contradicts profile 'work' (port 9336); unset it
+exit=0

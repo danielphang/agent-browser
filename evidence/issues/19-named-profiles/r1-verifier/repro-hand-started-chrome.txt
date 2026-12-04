@@ -1,0 +1,54 @@
+# A: README row 'A Chrome you started yourself with --remote-debugging-port=N -> ABX_PORT=N'
+# step 1: start a Chrome 'by hand' on 9338 with a throwaway dir (abx is used only as the launcher, explicit ABX_PROFILE)
+$ env ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/hand-073528/home ABX_PACE=0 ABX_PORT=9338 ABX_PROFILE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/hand-073528/hand uv run --project abx abx open http://127.0.0.1:8782/index.html
+ok
+url=http://127.0.0.1:8782/index.html title=probe
+exit=0
+
+$ lsof listener 9338 + ps
+/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/hand-073528/hand --remote-debugging-port=9338 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check
+
+# step 2: the documented usage: only ABX_PORT=9338 (no ABX_PROFILE, no name)
+$ env -u ABX_PROFILE ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/hand-073528/home ABX_PACE=0 ABX_PORT=9338 uv run --project abx abx text
+ok
+warning: the Chrome on port 9338 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/hand-073528/hand, not /Users/dphang/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+Probe page
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+Click me
+Name field 
+Open page two
+Special offers 
+Covered button
+overlay
+Load more
+
+Scrollable box
+
+Inner button
+Far button
+exit=0
+
+$ env -u ABX_PROFILE ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/hand-073528/home ABX_PACE=0 ABX_PORT=9338 uv run --project abx abx snapshot
+ok
+warning: the Chrome on port 9338 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/hand-073528/hand, not /Users/dphang/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1:8782/index.html · probe
+- heading "Probe page" [e7]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e9]
+- button "Click me" [e10]
+- textbox "type here" [e3]
+- StaticText "Name field" [e15]
+- textbox "Name field" [e4]
+- link "Open page two" [e18] -> http://127.0.0.1:8782/page2.html?tag=p2
+- link "Special offers" [e21] -> http://127.0.0.1:8782/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e24]
+- StaticText "overlay" [e26]
+- button "Load more" [e28]
+- StaticText "Scrollable box" [e33]
+- button "Inner button" [e34]
+- button "Far button" [e36]
+exit=0
+
+# ~/.agent-chrome untouched check (only resolved as a path):
+drwx------@ 44 dphang  staff  1408 Dec  4 07:27 /Users/dphan
+after cleanup listener 9338: 

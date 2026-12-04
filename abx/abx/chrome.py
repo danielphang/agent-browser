@@ -5,8 +5,11 @@ import subprocess
 import time
 import urllib.request
 from contextlib import suppress
+from pathlib import Path
 
 CHROME_BUNDLE = "com.google.Chrome"
+# The everyday Chrome's data dir: abx never uses it (Chrome 136+ refuses the debugging port there anyway).
+DEFAULT_DATA_DIR = Path("~/Library/Application Support/Google/Chrome").expanduser()
 
 
 def parse_front(text):
@@ -27,6 +30,20 @@ def chrome_pid(port):
     """PID of the browser process listening on the debugging port (our Chrome, not the user's daily one)."""
     out = subprocess.run(["lsof", "-nP", "-t", f"-iTCP:{port}", "-sTCP:LISTEN"], capture_output=True, text=True)
     return int(out.stdout.split()[0]) if out.stdout.split() else None
+
+
+def parse_user_data_dir(cmdline):
+    """The --user-data-dir in a Chrome command line (may contain spaces); none means the default data dir."""
+    m = re.search(r"--user-data-dir=(.+?)(?= --|$)", cmdline.strip())
+    return Path(m.group(1)) if m else DEFAULT_DATA_DIR
+
+
+def user_data_dir(port):
+    """Profile dir of the Chrome listening on `port`, read from its command line with `ps` (not CDP); None if no pid."""
+    if not (pid := chrome_pid(port)):
+        return None
+    cmdline = subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(pid)], capture_output=True, text=True).stdout
+    return parse_user_data_dir(cmdline) if cmdline.strip() else None
 
 
 def should_restore(before_pid, after_pid, agent_chrome_pid):

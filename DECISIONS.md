@@ -126,3 +126,17 @@ Each entry: decision · why · evidence. Newest last.
   CONTRACT.md / DESIGN-abx.md still describe `Pacer.response` before the R2-1 fix. Both err toward waiting longer,
   never toward an early retry (the stealth direction D12 cares about). Follow-up issue proposed to the orchestrator (not yet filed); evidence
   `evidence/issues/13-retry-after-backoff/r3-review/` (click-holds-origin-repro.txt, doc-drift.txt).
+
+## Named profiles (2026-12-04, #19)
+- `$ABX_HOME/profiles.json` maps a name to `{"dir", "port"}`; `abx --profile NAME` (wins) or `ABX_PROFILE_NAME`.
+  The agent name defaults to the profile name, so a profile's window state never collides with another Chrome's
+  (the walkthrough needed ABX_PROFILE + ABX_PORT + ABX_AGENT set together). Hand-edited file; no `profiles` command.
+- An `ABX_PORT`/`ABX_PROFILE` that contradicts the named entry is a usage error (exit 2), not a silent override.
+- Mismatch is a **warning**, not an error (as the issue asks): the Chrome on the port may have been started by hand
+  on purpose. The running profile is read from the process command line (`ps -ww -o command= -p <pid of the
+  listener>`), outside the browser: no CDP method (`Browser.getBrowserCommandLine` answers only "if, and only if
+  --enable-automation is on the commandline" per the CDP protocol docs, itself a tell), so no new tell. A pid that
+  cannot be read gives no warning.
+- The everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, or a dir inside it) is refused
+  wherever it comes from (exit 2, Chrome untouched), on top of Chrome 136+ refusing the debugging port there.
+- Evidence: `evidence/issues/19-named-profiles/r1-coder/` (unit.txt, live-profiles.txt: two profiles side by side).
