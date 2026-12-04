@@ -17,6 +17,9 @@ VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptc
                      r"captcha-delivery\.com|px-cdn|perimeterx")
 FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
              " return {src: f.src, width: r.width, height: r.height}; })")
+# "<length>:<32-bit hash>" of the page's visible text: settle compares it, so the whole text is not sent every poll.
+TEXT_SIG_JS = ("(t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;"
+               " return t.length + ':' + h; })(document.body ? document.body.innerText : '')")
 
 # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
 # parent element's. Returns '' when it may be clicked, else why not.
@@ -214,29 +217,21 @@ class Tab:
         return v["clientWidth"], v["clientHeight"], v["pageX"], v["pageY"]
 
     async def settle(self, max_s=10.0, nav_s=0.0):
-        """True once the document is complete and either href + innerText length are unchanged for 2 polls, or
-        neither text length nor element count has risen above its high on this href for 4 polls (a carousel swaps
-        text and markup in place forever; a page still loading or streaming keeps growing).
+        """True once the document is complete and 2 polls in a row show nothing new: no [href, visible text,
+        readyState] that this settle has not seen already. A page still loading or streaming keeps showing new text;
+        a carousel only cycles through text it has shown before (#1).
         With nav_s, not before nav_s seconds unless the URL has changed (catches JS-delayed navigations)."""
-        prev, same, high, calm, first, start = None, 0, None, 0, None, time.monotonic()
+        seen, calm, first, start = set(), 0, None, time.monotonic()
         while time.monotonic() < start + max_s:
             await asyncio.sleep(0.3)
-            cur = await self.read("[location.href, document.body ? document.body.innerText.length : -1,"
-                                  " document.readyState, document.getElementsByTagName('*').length]", None, 0)
+            cur = await self.read(f"[location.href, {TEXT_SIG_JS}, document.readyState]", None, 0)
             if cur is None:  # mid-navigation
-                prev, same, high, calm = None, 0, None, 0
+                seen, calm = set(), 0
                 continue
-            href, text, count = cur[0], cur[1], cur[3]
-            same = same + 1 if cur == prev else 0
-            if not high or high[0] != href:
-                high, calm = (href, text, count), 0
-            elif text > high[1] or count > high[2]:
-                high, calm = (href, max(text, high[1]), max(count, high[2])), 0
-            else:
-                calm += 1
-            prev, first = cur, first or href
-            waited = cur[0] != first or time.monotonic() - start >= nav_s
-            if (same >= 2 or calm >= 4) and cur[2] == "complete" and waited:
+            key = tuple(cur[:3])
+            calm, first = (calm + 1 if key in seen else 0), first or cur[0]
+            seen.add(key)
+            if calm >= 2 and cur[2] == "complete" and (cur[0] != first or time.monotonic() - start >= nav_s):
                 return True
         return False
 

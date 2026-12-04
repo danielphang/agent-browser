@@ -384,15 +384,19 @@ Each entry: decision · why · evidence. Newest last.
   diff touches no launch/focus code. Evidence: `evidence/issues/105-snapshot-values/gates.txt`, `REPORT.md`. Undo:
   revert the #105 squash commit.
 ## Settle tolerates rotating text (2026-12-04, #1)
-- Settle is done when the document is complete and either href + `innerText.length` hold for 2 polls (as before) or,
-  for 4 polls (≈1.2 s) on the same href, neither text length nor element count rises above its highest value so far.
-  Why: a carousel swaps text (and sometimes markup) in place forever, so text length and element count go up and down
-  but never past their high; every act used to wait out the timeout (local repro: open 20.5 s, click 10.9 s —
-  `evidence/issues/1-settle-carousel/r1-coder/integration-red.txt`; markup carousel 20.2 s —
-  `evidence/issues/1-settle-carousel/r2-coder/settle_repro.txt`). A page still loading or streaming keeps raising one of the two, so it keeps waiting
-  (slow.html; an answer streamed into one element; unit tests in `abx/tests/test_settle.py`). Round 1 used "element
-  count unchanged", which settled mid-stream at 1.7 s and still timed out on markup carousels (r1-verifier V1/V2).
-- Trade-off: a page whose only sign of loading is text animating in place without growing past its longest form
-  (e.g. "Searching." → "Searching...") now settles after ≈1.2–2 s instead of waiting for the text to stop
-  (`evidence/issues/1-settle-carousel/r2-coder/settle_repro.jsonl`, dots.html). The agent's backstop is unchanged: `abx wait --text` for the result.
-  No new CDP method; one extra property read in the existing isolated-world poll.
+- Settle is done when the document is complete and 2 polls in a row show nothing new: no `[href, visible text,
+  readyState]` that this settle has not already seen (the text is compared as `length:hash`, computed in the existing
+  isolated-world poll). A carousel only cycles through text it has shown before, so it settles once every slide has
+  been seen (local: 1.7–3 s); a page still loading or streaming keeps showing text it never showed before, so it keeps
+  waiting. A page with constant text settles after 0.9 s as before. Why: every act used to wait out the timeout on a
+  carousel (local repro: open 20.5 s, click 10.9 s — `evidence/issues/1-settle-carousel/r1-coder/integration-red.txt`).
+- Rejected on the way (evidence in `evidence/issues/1-settle-carousel/`): "element count unchanged" settled
+  mid-stream and timed out on markup carousels (r1-verifier); "text length and element count stay under their high"
+  settled mid-stream on carousel pages and mid-render on same-href re-renders, and never settled on pages that keep
+  adding invisible nodes (r2-verifier R2-1..R2-3). Element count is not used: invisible nodes are not content.
+- Trade-offs: (1) a page whose only sign of loading is text animating in place ("Searching." → "Searching...")
+  settles once the animation has cycled (≈2 s) instead of waiting for the result (`r3-coder/settle_repro_after.jsonl`,
+  dots.html); (2) on a carousel page, results that arrive in one batch long after a click (carousel-spa.html, 2.5 s)
+  are missed, exactly as on a page without a carousel. The agent's backstop is unchanged: `abx wait --text`.
+  Text that changes faster than every 0.6 s and never repeats within the timeout still reports `settle: timeout`.
+  No new CDP method.
