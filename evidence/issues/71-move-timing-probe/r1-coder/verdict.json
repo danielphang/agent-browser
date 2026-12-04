@@ -1,0 +1,27 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 71",
+    "stealth-check/www/probe.js", "stealth-check/t_abx.py", "abx/abx/human.py", "abx/abx/page.py",
+    "abx/tests/test_human.py", "TELLS.md", "DECISIONS.md"
+  ],
+  "checks": [
+    {"name": "red run on the tests commit 8e8b46d (movestats missing: unit collection error, t_abx.py import error)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite (cd abx && uv run pytest -q): 205 passed incl. 14 in test_movestats.py", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py: 52 PASS; the only FAILs are the 3 lock-forced 'NOT EXERCISED: screen locked' focus/frontmost checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: 'probe: mouse-move intervals jittered, no burst (C9)' and 'probe: pointer path curved, eased (C2 linear, C9)' PASS for all 9 abx clicks; control 'raw CDP straight-line burst -> C9/C2 flagged' PASS (awaited: straight + constant speed; pipelined: burst)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow frontmost"},
+    {"name": "tests diff since tests commit 8e8b46d (abx/tests, t_abx.py) added-only or ruled", "result": "not-exercised", "evidence": "test-diff.txt shows 19 changed lines in t_abx.py's move control (cdp_playwright_move_click -> cdp_straight_moves, check_move_control); the ruling is the verifier's, not the coder's (finding C1)"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "verifier's job this round; the coder ran the branch only (integration.txt) plus the earlier branch run integration-run1-awaited-control.txt"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "should-fix", "lens": "test-change rule", "location": "stealth-check/t_abx.py cdp_straight_moves / check_move_control",
+     "claim": "The C9/C2 control in the tests commit expected Playwright-style awaited moves to be flagged as a burst. Measured: each awaited Input.dispatchMouseEvent returns once per frame, so the moves arrive frame-paced (median 8.35 ms, sd 1.9 ms, burst 5%) and the timing gate rightly passes them; only the shape gate flags them. The control was changed after the tests commit to also send a pipelined (no-wait) straight burst without a click, which the timing gate flags (median 0.1 ms, 100% burst). Needs the verifier's ruling in DECISIONS.md.",
+     "evidence": "integration-run1-awaited-control.txt (FAIL line for the control) vs integration.txt (PASS); test-diff.txt", "reproduced": true,
+     "fix": "Verifier rules the change; the check is not weaker: it still requires the awaited control's shape to be flagged and adds a timing failure that can actually occur."}
+  ],
+  "summary": "probe.js now logs every raw move (pointermove + getCoalescedEvents, [t, x, y]) since the last mouseup into each click's `path`; stealth-check/movestats.py computes interval median/sd, burst fraction, bow and step-length cv and splits timing vs shape problems; t_abx.py gates both on every abx click and has a negative control. All abx clicks pass (median 11.4-13.3 ms, sd >= 2.2 ms, bow >= 0.056, step cv >= 0.39). Finding: Playwright-style awaited moves are frame-paced, not a burst, at the page; TELLS C9 and DECISIONS updated. No abx code change, no new CDP method."
+}

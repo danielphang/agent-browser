@@ -6,6 +6,7 @@
 // abx additions (field `x`): per-click moves/buttons/hold/offset, key events, wheel vs scroll, focus/blur log,
 // honeypot hits, programmatic focus, field values, mouse-move origin.
 // issue #16 (fields `hw`, `ctx`, `b3`): A4 headless traits, A11 main/iframe/worker agreement, B3 evaluate stack frames.
+// issue #71 (`x.clicks[i].path`): [t ms, x, y] of every raw move since the last mouseup (C9 timing, C2 linearity).
 (() => {
 const tag = new URLSearchParams(location.search).get('tag') || 'none';
 const pid = Math.random().toString(36).slice(2, 10);          // one id per page load
@@ -19,7 +20,7 @@ function legacyProbe(){ let hit=false; const e=new Error(); Object.definePropert
 // ---- abx additions -----------------------------------------------------------------------------------------------
 const X = {mmEv:0, mmRaw:0, sinceUpEv:0, sinceUpRaw:0, firstMove:null, zeroMoves:0, clicks:[], keys:[], inputEv:[], wheels:0,
   scrolls:0, scrollNoWheel:0, noWheelLog:[], focusLog:[], hp:{link:0, input:0, inputKeys:0}, covered:0, progFocus:0,
-  progFocusLog:[], lastWheel:-1e9, lastDown:{t:-1e9, el:null}};
+  progFocusLog:[], lastWheel:-1e9, lastDown:{t:-1e9, el:null}, pts:[]};
 const now = () => performance.now();
 const desc = el => !el ? null : (el.id || (el.closest && el.closest('[id]') && el.closest('[id]').id) || el.tagName.toLowerCase());
 addEventListener('mousemove', ev => {
@@ -28,20 +29,29 @@ addEventListener('mousemove', ev => {
   if (!X.firstMove) X.firstMove = [ev.clientX, ev.clientY];
   if (ev.clientX === 0 && ev.clientY === 0) X.zeroMoves++;
   kick(); }, true);
+// Raw moves with their own timestamps: pointermove's coalesced events are what Chrome received, before any per-frame
+// merging. Reset at mouseup, like `moves`; the last 150 go into the click record.
+addEventListener('pointermove', ev => {
+  if (ev.pointerType !== 'mouse') return;
+  const r1 = v => Math.round(v * 10) / 10;
+  for (const e of (ev.getCoalescedEvents && ev.getCoalescedEvents().length ? ev.getCoalescedEvents() : [ev]))
+    X.pts.push([r1(e.timeStamp), r1(e.clientX), r1(e.clientY)]);
+  if (X.pts.length > 300) X.pts = X.pts.slice(-150); }, true);
 addEventListener('mousedown', ev => {
   const el = ev.target, r = el.getBoundingClientRect ? el.getBoundingClientRect() : {x:0,y:0,width:1,height:1};
   X.lastDown = {t: now(), el};
   if (X.clicks.length < 100) X.clicks.push({el: desc(el), moves: X.sinceUpRaw, movesEv: X.sinceUpEv, buttons: ev.buttons,
     button: ev.button, x: ev.clientX, y: ev.clientY,
     dx: +((ev.clientX - (r.x + r.width/2)) / (r.width || 1)).toFixed(3), dy: +((ev.clientY - (r.y + r.height/2)) / (r.height || 1)).toFixed(3),
-    t: Math.round(now()), wall: Date.now(), hold: null, upButtons: null, clicked: false, vis: document.visibilityState, focus: document.hasFocus()});
+    t: Math.round(now()), wall: Date.now(), hold: null, upButtons: null, clicked: false, vis: document.visibilityState, focus: document.hasFocus(),
+    path: X.pts.slice(-150)});
   if (el.closest && el.closest('#hp-link')) X.hp.link++;
   if (el.closest && el.closest('#covered')) X.covered++;
   kick(); }, true);
 addEventListener('mouseup', ev => {
   const c = X.clicks[X.clicks.length - 1];
   if (c && c.hold === null) { c.hold = Math.round(now() - c.t); c.upButtons = ev.buttons; }
-  X.sinceUpEv = 0; X.sinceUpRaw = 0; kick(); }, true);
+  X.sinceUpEv = 0; X.sinceUpRaw = 0; X.pts = []; kick(); }, true);
 addEventListener('click', ev => {
   const c = X.clicks[X.clicks.length - 1]; if (c) c.clicked = desc(ev.target);
   if (ev.target.closest && ev.target.closest('#hp-link')) X.hp.link++;

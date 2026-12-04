@@ -140,3 +140,15 @@ Each entry: decision · why · evidence. Newest last.
 - The everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, or a dir inside it) is refused
   wherever it comes from (exit 2, Chrome untouched), on top of Chrome 136+ refusing the debugging port there.
 - Evidence: `evidence/issues/19-named-profiles/r1-coder/` (unit.txt, live-profiles.txt: two profiles side by side).
+
+## Move timing and path shape in the harness (2026-12-04, #71)
+- `probe.js` logs every raw move (pointermove + `getCoalescedEvents()`: what Chrome received, before per-frame merging)
+  as `[t, x, y]` since the last mouseup, attached to each click as `path`. The statistics and thresholds live in
+  `stealth-check/movestats.py` (pure, unit-tested in `abx/tests/test_movestats.py` against `human.mouse_path`), not in
+  the page, so they can be tested and changed without reloading anything. No change to abx; no new CDP method.
+- Measured, and it changes TELLS C9's premise: Playwright-style awaited `mouse.move(steps=n)` (each
+  `Input.dispatchMouseEvent` sent when the previous one returned) arrives **frame-paced** — median 8.2–8.4 ms, sd ~2 ms
+  on this 120 Hz display — so the timing gate does not flag it; the shape gate does (bow 0.0001, step cv 0.001). Only a
+  pipelined send (no wait for replies) is a true burst (median 0.1 ms). The control therefore uses both
+  (`evidence/issues/71-move-timing-probe/r1-coder/integration-run1-awaited-control.txt` → `integration.txt`).
+- The control was changed after the tests commit (8e8b46d) for this reason; the test-change ruling is the verifier's.
