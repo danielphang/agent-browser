@@ -35,6 +35,16 @@ class FakeChrome:
                 await ws.send(json.dumps({"id": i, "error": {"code": -32000, "message": "No node with given id found"}}))
             elif m == "Runtime.callFunctionOn":
                 pass  # never answers -> timeout
+            elif m == "Input.dispatchMouseEvent":
+                # #8: the event a click causes arrives before the click's own response
+                await ws.send(json.dumps({"method": "Page.fileChooserOpened", "sessionId": msg.get("sessionId"),
+                                          "params": {"frameId": "F", "mode": "selectSingle", "backendNodeId": 72}}))
+                await ws.send(json.dumps({"id": i, "result": {}}))
+            elif m == "Page.setInterceptFileChooserDialog":
+                await ws.send(json.dumps({"id": i, "result": {}}))
+                await asyncio.sleep(0.2)  # #8: an event that arrives after every response was read
+                await ws.send(json.dumps({"method": "Page.fileChooserOpened", "sessionId": msg.get("sessionId"),
+                                          "params": {"frameId": "F", "mode": "selectMultiple", "backendNodeId": 9}}))
             elif m == "Target.attachToTarget":
                 await ws.send(json.dumps({"id": i, "result": {"sessionId": "SESSION-1"}}))
             else:
@@ -119,6 +129,37 @@ def test_attach_flatten():
     assert sid == "SESSION-1"
     assert msg["method"] == "Target.attachToTarget"
     assert msg["params"] == {"targetId": "TARGET-1", "flatten": True}
+
+
+# ---- events (#8: Page.fileChooserOpened) -----------------------------------
+def test_event_seen_while_waiting_for_a_response_is_kept():
+    async def body(c, fake):
+        await c.send("Input.dispatchMouseEvent", {"type": "mousePressed"}, session_id="S")
+        return await c.event("Page.fileChooserOpened", session_id="S", timeout=1)
+
+    assert run(body) == {"frameId": "F", "mode": "selectSingle", "backendNodeId": 72}
+
+
+def test_event_arriving_later_is_awaited():
+    async def body(c, fake):
+        await c.send("Page.setInterceptFileChooserDialog", {"enabled": True}, session_id="S")
+        t = time.monotonic()
+        return await c.event("Page.fileChooserOpened", session_id="S", timeout=2), time.monotonic() - t
+
+    params, waited = run(body)
+    assert params["backendNodeId"] == 9 and waited < 1.5
+
+
+def test_event_of_another_session_or_none_times_out_to_none():
+    async def body(c, fake):
+        await c.send("Input.dispatchMouseEvent", {"type": "mousePressed"}, session_id="OTHER")
+        t = time.monotonic()
+        r = await c.event("Page.fileChooserOpened", session_id="S", timeout=0.4)
+        return r, time.monotonic() - t, await c.send("Target.getTargets")
+
+    r, waited, after = run(body)
+    assert r is None and 0.3 < waited < 1.5
+    assert after == {"echo": "Target.getTargets"}  # client still usable
 
 
 # ---- chrome.create_agent_target (no focus steal) ---------------------------

@@ -10,6 +10,8 @@ ALLOW = {
     "Page.navigate", "Page.getNavigationHistory", "Page.navigateToHistoryEntry", "Page.captureScreenshot",
     "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
+    # #8 upload: a trusted click opens the chooser, intercepted (needs Page.enable for the event); DECISIONS.md D-8
+    "Page.enable", "Page.disable", "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",
 }
 
 # All CDP domains (tip-of-tree protocol). A token `<Domain>.<lowercaseMethod>` is a CDP method reference.
@@ -67,3 +69,12 @@ def test_create_target_only_in_helper():
     assert used.get("Target.createTarget") == {"chrome.py"}
     src = sources()["chrome.py"]
     assert src.count("Target.createTarget") == 1, "createTarget only via create_agent_target (focus:false)"
+
+
+def test_page_domain_enabled_only_for_upload():
+    """#8: Page.enable (needed for Page.fileChooserOpened) is scoped to the upload command and undone there."""
+    src = sources()
+    assert methods_used().get("Page.enable") == {"cli.py"} and src["cli.py"].count("Page.enable") == 1
+    body = src["cli.py"].split("async def cmd_upload", 1)[1].split("\n    async def ", 1)[0]
+    for m in ["Page.enable", "Page.disable", "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles"]:
+        assert m in body, f"{m} outside cmd_upload"

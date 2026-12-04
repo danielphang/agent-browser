@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><title>Upload probe</title>
+<!-- issue #8: what a site can observe when a file is chosen. Each file input logs its change/input events (trust,
+     user activation, the last mousedown before it, the files' names/sizes/text) as `up` in the probe line. -->
+<style>
+ body{font-family:-apple-system,sans-serif;margin:16px}
+ #out{height:60px;overflow:hidden;font-size:11px;background:#f4f4f4;margin:0 0 8px}
+ section{margin:14px 0}
+ #hidden-file{display:none}
+ #pick{font-size:20px;padding:6px 14px}
+</style>
+<body>
+<h1>Upload probe</h1>
+<pre id=out>running</pre>
+<section><label>Resume <input id=plain type=file aria-label="Resume"></label></section>
+<section><input id=hidden-file type=file multiple><button id=pick>Choose files</button></section>
+<section><button id=noop>Does nothing</button></section>
+<section><input id=hp-file type=file aria-label="Attachment confirm" style="position:absolute;left:-10000px"></section>
+<p id=status></p>
+<script>
+document.getElementById('pick').addEventListener('click', () => document.getElementById('hidden-file').click());
+window.UP = [];
+let lastDown = null;
+addEventListener('mousedown', ev => { lastDown = {t: performance.now(), el: ev.target.id || ev.target.tagName}; }, true);
+document.querySelectorAll('input[type=file]').forEach(inp => ['click', 'input', 'change', 'cancel'].forEach(t =>
+  inp.addEventListener(t, async ev => {
+    const e = {ty: t, el: inp.id, tr: ev.isTrusted, act: navigator.userActivation ? navigator.userActivation.isActive : null,
+      sinceDown: lastDown ? Math.round(performance.now() - lastDown.t) : null, downEl: lastDown && lastDown.el,
+      wall: Date.now(), files: []};
+    UP.push(e);
+    if (t === 'change') {
+      for (const f of inp.files) e.files.push({name: f.name, size: f.size, type: f.type, text: (await f.text()).slice(0, 200)});
+      document.getElementById('status').textContent = 'chosen: ' + e.files.map(f => f.name).join(', ');
+    }
+  })));
+</script>
+<script src=probe.js></script>
+</body>
