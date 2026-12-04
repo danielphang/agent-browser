@@ -11,6 +11,8 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
 - Every abx command is `uv run --project abx abx ...`; its argv, exit code, stdout, stderr go to transcript.txt.
 - Prints one `PASS|FAIL|INFO <check> — detail` line per check; exit 1 if any gating check fails, 2 on setup error.
 - B6 (focus/blur at command boundaries) is printed as INFO, never gating (DESIGN: "measured and reported").
+- A late popup (window.open after the command returned, #33) is adopted by the next command (gating); how long it left
+  the test Chrome frontmost is INFO, since abx deliberately does not take the front back between commands (DECISIONS).
 - Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
 """
 import argparse
@@ -137,9 +139,9 @@ def restore_front_if_chrome():
         time.sleep(1.0)
 
 
-def abx(*a, timeout=120, env=None):
+def abx(*a, timeout=120, env=None, restore=True):
     argv = ["uv", "run", "--project", str(ABX), "abx", *a]
-    if CMDS:
+    if CMDS and restore:
         restore_front_if_chrome()
     t0 = time.time()
     try:
@@ -291,6 +293,7 @@ ALL_CHECKS = [
     "probe control: main frame tampered -> A11 disagreement reported",
     "probe: no foreign stack frames in hooked DOM APIs (B3)",
     "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
+    "late popup: tab opened after the command returned is adopted by the next command",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -382,6 +385,36 @@ def check_probe_controls():
         f.write(f"$ (test, not abx) raw CDP Runtime.evaluate in the main world of tag=b3ctl\n--- response\n{resp}\n")
     check(ALL_CHECKS[50], r.code == 0 and (resp.get("result") or {}).get("result", {}).get("value") == "Probe page"
           and b3.get("foreign", 0) >= 1, f"exit={r.code} eval={resp} b3={b3}", "B3 control (stack signatures)")
+
+
+def check_late_popup():
+    """Issue #33 (#4 S4): the page opens a tab 3 s after the click, i.e. after `abx click` returned. The next command must
+    adopt it (gating). Whether Chrome came to the front in between is only measured (INFO): since #4/#26 abx does not
+    take the front back between commands (DECISIONS.md, Known gaps). The next command skips the harness's
+    restore_front_if_chrome(), which would otherwise hide the gap."""
+    o = abx("open", BASE + "/late.html")
+    s = abx("snapshot")
+    c = abx("click", ref(s.out, "button", "Open late") or "e0")
+    time.sleep(6.0)  # the popup opens ~3 s after the click
+    n = abx("snapshot", restore=False)
+    time.sleep(1.2)  # focus samples for 1 s after the next command
+    want = f"new tab: {BASE}/late.html?popup=1"
+    check(ALL_CHECKS[51], o.code == 0 and c.code == 0 and "new tab:" not in c.out and n.code == 0 and want in n.out,
+          f"click exit={c.code} new tab in click output={'new tab:' in c.out} ({c.secs:.1f}s); next command exit={n.code} "
+          f"out={n.out.strip()[:160]!r}", "#33; chrome.pick_new_tab in attach()")
+    cpid = chrome_main_pid()
+    locked = " — NOT EXERCISED: screen locked" if PRE_FRONT.get("bundle") == "com.apple.loginwindow" else ""
+    gap = [t for (t, fp_, _) in SAMPLES if c.t1 <= t <= n.t0 and cpid and fp_ == cpid]
+    check("focus: late popup left the test Chrome frontmost between commands", True,
+          (f"{len(gap)} samples over {gap[-1] - gap[0]:.2f}s, first {gap[0] - c.t1:+.2f}s after the click returned, "
+           f"window until the next command {n.t0 - c.t1:.2f}s" if gap else
+           f"no (0 samples in the {n.t0 - c.t1:.2f}s between the click returning and the next command)") + locked,
+          "#33; DECISIONS Known gaps (measured)", gating=False)
+    after = [fp_ for (t, fp_, _) in SAMPLES if n.t1 + 0.7 <= t <= n.t1 + 1.0]
+    check("focus: next command after a late popup gives the front back?", True,
+          f"test Chrome still frontmost 0.7-1.0 s after it returned={bool(after) and cpid in after} "
+          f"(by design yes when the popup took the front: abx moves focus only inside the command that caused it; "
+          f"frontmost pids {after[:4]} chrome={cpid}){locked}", "#33; DECISIONS Known gaps (measured)", gating=False)
 
 
 def run_checks():
@@ -611,6 +644,9 @@ def run_checks():
     check(ALL_CHECKS[29], t.code == 0 and okpng and str(shot) in t.out, f"exit={t.code} png={okpng}", "abx screenshot")
     u = abx("click")
     check(ALL_CHECKS[30], u.code == 2, f"exit={u.code}", "Exit codes: 2 usage")
+
+    # 10a late popup (#33) ----------------------------------------------------------------------------------------------
+    check_late_popup()
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()

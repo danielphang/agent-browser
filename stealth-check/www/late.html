@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><title>Late popup</title>
+<p>Issue #33 (from #4 S4): the button opens a new tab 3 s after the click (inside Chrome's 5 s user-activation window),
+i.e. after `abx click` has returned.</p>
+<button id=late onclick="setTimeout(() => window.open('/late.html?popup=1', '_blank'), 3000)">Open late</button>
