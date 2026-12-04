@@ -1,0 +1,27 @@
+$ uv run pytest -q tests/test_status.py
+.....F......                                                             [100%]
+=================================== FAILURES ===================================
+______ test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one _______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-218/test_429_after_a_redirect_hold0')
+
+    def test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one(tmp_path):
+        """R2-1 (r2-review/redirect-hold-repro.txt): `open a.test` redirected to b.test, which answered 429. Retrying the
+        same url paces a.test, so it must be held too, or the redirect reaches the 429 server early (TELLS D12)."""
+        run = run_in(tmp_path, ["snapshot"], FakeCDP("http://b.test/x", doc=(2.0, 429)))
+        run.url, run.domain = "http://b.test/x", "a.test"
+        asyncio.run(run.check_status(1.0))
+        st = json.loads((tmp_path / "pacing.json").read_text())
+>       assert st["backoff"] == {"a.test": 1, "b.test": 1}
+E       AssertionError: assert {'b.test': 1} == {'a.test': 1, 'b.test': 1}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'a.test': 1}
+E         Use -v to get more diff
+
+tests/test_status.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_status.py::test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one
+1 failed, 11 passed in 0.05s
+exit=1

@@ -75,19 +75,24 @@ class Pacer:
                 st["next"][d] = self.clock() + gap
         return gap
 
-    def response(self, domain, status):
-        """A new document on `domain` came with HTTP `status`. 429/503: hold the domain (never shortening a later
-        slot) and return the wait; anything else ends the domain's backoff streak and returns 0."""
-        if pace_skipped(domain, self.env):
+    def response(self, domain, status, landed_domain=None):
+        """A new document came with HTTP `status` after an act paced on `domain` that landed on `landed_domain` (they
+        differ after a redirect). 429/503: hold both (never shortening a later slot) and return the longest wait;
+        anything else ends their backoff streaks and returns 0."""
+        domains = [d for d in dict.fromkeys((domain, landed_domain)) if d and not pace_skipped(d, self.env)]
+        if not domains:
             return 0
+        wait = 0
         with self._state() as st:
             streak = st.setdefault("backoff", {})
-            if status not in BACKOFF_STATUS:
-                streak.pop(domain, None)
-                return 0
-            streak[domain] = n = streak.get(domain, 0) + 1
-            wait = min(BACKOFF_S * 2 ** (n - 1), BACKOFF_MAX_S) * self.rng.uniform(1.0, 1.2)
-            st["next"][domain] = max(float(st["next"].get(domain, 0.0)), self.clock() + wait)
+            for d in domains:
+                if status not in BACKOFF_STATUS:
+                    streak.pop(d, None)
+                    continue
+                streak[d] = n = streak.get(d, 0) + 1
+                w = min(BACKOFF_S * 2 ** (n - 1), BACKOFF_MAX_S) * self.rng.uniform(1.0, 1.2)
+                st["next"][d] = max(float(st["next"].get(d, 0.0)), self.clock() + w)
+                wait = max(wait, w)
         return wait
 
     def multiplier(self):

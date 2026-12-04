@@ -196,7 +196,8 @@ class Run:
             raise Fail("challenge", 3)
 
     async def check_status(self, doc_before):
-        """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain (pace.Pacer.response),
+        """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
+        may sit between them; pace.Pacer.response),
         print any other error status, or that the load failed with no response (Tab.location shows the URL tried)."""
         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
         if doc == doc_before:
@@ -206,7 +207,7 @@ class Run:
         self.status, domain = status, pace.domain_of(url) or self.domain
         if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
             self.lines.append(f"load failed: {err}")
-        elif wait := self.pacer.response(domain, status):
+        elif wait := self.pacer.response(self.domain, status, domain):
             self.lines.append(f"backoff: HTTP {status} from {domain}; the next act there waits {wait:.0f}s")
         elif status >= 400:
             self.lines.append(f"HTTP {status}")

@@ -61,12 +61,12 @@ def test_empty_body_429_on_error_page_holds_the_site_not_chromewebdata(tmp_path)
 
 def test_429_after_unreadable_url_holds_the_site_not_empty(tmp_path):
     """RV1 (r1-review/empty-url-repro.txt): act() leaves url '' when location() stays unreadable for 5 s, but the
-    status read can still succeed; the hold must go to the page's domain, not ''."""
+    status read can still succeed; the hold must go to the page's domain, not '' (and, since R2-1, to the act's)."""
     run = run_in(tmp_path, ["snapshot"], FakeCDP("http://busy.test/x", doc=(2.0, 429)))
     run.url, run.domain = "", "ok.test"
     asyncio.run(run.check_status(1.0))
     st = json.loads((tmp_path / "pacing.json").read_text())
-    assert st["backoff"] == {"busy.test": 1}
+    assert st["backoff"] == {"busy.test": 1, "ok.test": 1}
     assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)
 
 
@@ -76,6 +76,17 @@ def test_429_with_url_still_unreadable_holds_the_act_domain(tmp_path):
     run.url, run.domain = "", "ok.test"
     asyncio.run(run.check_status(1.0))
     assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"ok.test": 1}
+
+
+def test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one(tmp_path):
+    """R2-1 (r2-review/redirect-hold-repro.txt): `open a.test` redirected to b.test, which answered 429. Retrying the
+    same url paces a.test, so it must be held too, or the redirect reaches the 429 server early (TELLS D12)."""
+    run = run_in(tmp_path, ["snapshot"], FakeCDP("http://b.test/x", doc=(2.0, 429)))
+    run.url, run.domain = "http://b.test/x", "a.test"
+    asyncio.run(run.check_status(1.0))
+    st = json.loads((tmp_path / "pacing.json").read_text())
+    assert st["backoff"] == {"a.test": 1, "b.test": 1}
+    assert min(st["next"]["a.test"], st["next"]["b.test"]) - run.pacer.clock() >= 119
 
 
 def test_same_document_is_not_a_new_status(tmp_path):
