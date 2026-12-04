@@ -7,6 +7,8 @@
 - **Out of scope**: what the scripts test, ports, the probe page, abx itself, any other evidence paths.
 - **Done when / proof**: a new unit test (`abx/tests/test_it_scripts.py`) that reads both scripts' source and asserts
   the `ABX_IT_BASE` default is `tempfile.gettempdir()`-based (no absolute string literal, no session path) and that
-  the README and DESIGN list `t_profiles.py` — red before, green after; full unit suite green; the integration
-  run `t_abx.py` without `ABX_IT_BASE` set creates its run dir under the temp dir (lane A).
+  the README and DESIGN list `t_profiles.py` — red before, green after; full unit suite green; each script's
+  `SCRATCH` assignment evaluated with `ABX_IT_BASE` unset resolves under the temp dir on the branch and to the
+  session path on main, and `ABX_IT_BASE` still overrides it. No browser behaviour changes, so `t_abx.py` is not
+  a required check here (and this lane is not lane A).
 - **Tier**: small (two script constants + docs; no abx code, no CDP).
