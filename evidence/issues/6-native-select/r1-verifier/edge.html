@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>Select edges</title>
+<body>
+<h1>Select edges</h1>
+<pre id=out>running</pre>
+<p><label>Day <select id=day><option value="">Day</option></select></label></p>
+<p><label>Month <select id=month><option value="">Month</option></select></label></p>
+<p><label>Prefix <select id=prefix><option>Canada</option><option>Can</option><option>Cameroon</option></select></label></p>
+<p><label>Labelled <select id=lab><option value=a label="Alpha">Zulu text</option><option value=b label="Bravo">Yankee text</option></select></label></p>
+<p><label>Grouped <select id=grp><optgroup label="Europe"><option>Spain</option><option>Sweden</option></optgroup><optgroup label="Asia"><option>Singapore</option><option>Sri Lanka</option></optgroup></select></label></p>
+<p><label>Names <select id=names><option>Abby</option><option>Aaron</option><option>Ada</option><option>Aab</option></select></label></p>
+<script>
+for (const [id, n] of [['day', 31], ['month', 12]]) { const s = document.getElementById(id);
+  for (let i = 1; i <= n; i++) s.add(new Option(String(i), String(i))); }
+</script>
+<script src=probe.js></script>
+</body>
