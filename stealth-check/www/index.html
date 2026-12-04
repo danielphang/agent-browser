@@ -11,6 +11,9 @@
  #sdiv .inner{height:4000px;position:relative}
  #innerbtn{position:absolute;top:3900px;left:20px}
  #spacer{height:3200px}
+ #covtextwrap{position:relative;display:inline-block}
+ #textoverlay{position:absolute;inset:-6px;background:rgba(200,255,200,.85);z-index:5}
+ #hptext{opacity:0}
 </style>
 <body>
 <h1>Probe page</h1>
@@ -29,6 +32,13 @@
  <span id=covwrap><button id=covered>Covered button</button><div id=overlay>overlay</div></span>
 </section>
 <section>
+ <!-- issue #66: StaticText refs are text nodes: a label's text (toggles its checkbox), covered text, opacity-0 text.
+      aria-label keeps the label text out of the checkbox's name, so the snapshot lists it as its own StaticText. -->
+ <label id=agreelbl><input type=checkbox id=agree aria-label=Agree>I agree to terms</label>
+ <span id=covtextwrap><span id=covtext>Covered text</span><div id=textoverlay></div></span>
+ <span id=hptext>Free gift</span>
+</section>
+<section>
  <button id=loadmore>Load more</button>
  <div id=delayed></div>
 </section>
@@ -43,6 +53,8 @@ document.getElementById('loadmore').addEventListener('click', () => {
   const d = document.getElementById('delayed'); d.textContent = 'Loading…';
   setTimeout(() => { d.innerHTML = '<p>Delayed content ready</p><button id=delayedbtn>Delayed button</button>'; }, 3000);
 });
+const agree = document.getElementById('agree');  // probe fields() reports input values: expose the checked state
+agree.addEventListener('change', () => { agree.value = agree.checked ? 'checked' : 'unchecked'; });
 document.getElementById('farbtn').addEventListener('click', () => { document.getElementById('farnote').textContent = 'far clicked'; });
 document.getElementById('innerbtn').addEventListener('click', () => { document.getElementById('innerbtn').textContent = 'Inner button (clicked)'; });
 </script>

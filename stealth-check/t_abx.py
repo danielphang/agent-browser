@@ -293,6 +293,8 @@ ALL_CHECKS = [
     "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
     "caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap",
     "caps: the server sees the third request >= 30 s after the first",
+    "StaticText: clicking a label's text clicks it (checkbox toggled)",
+    "honeypot: covered StaticText refused", "honeypot: opacity-0 StaticText refused",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -586,6 +588,24 @@ def run_checks():
     check(ALL_CHECKS[17], r.code == 1 and r.line1.startswith("error: not clickable") and "covered by" in r.line1
           and pl["x"].get("covered") == 0, f"exit={r.code} line1={r.line1!r} covered={pl['x'].get('covered')}",
           "abx click guard: covered by <tag>; D9")
+
+    # issue #66: a StaticText ref is a text node; the hit test returns its parent element
+    r = abx("click", ref(s.out, "StaticText", "I agree to terms") or "e0")
+    pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("agree") == "checked" else None)(page_line("index.html", "it")))
+    cl = [c for c in clicks_in(r) if c["el"] == "agreelbl"]
+    check(ALL_CHECKS[53], r.code == 0 and bool(cl) and pl is not None,
+          f"exit={r.code} line1={r.line1!r} clicks={cl[-1:]} "
+          f"agree={(page_line('index.html', 'it') or {}).get('fields', {}).get('agree')!r}", "Issue #66")
+    r = abx("click", ref(s.out, "StaticText", "Covered text") or "e0")
+    time.sleep(1.2)
+    cl = [c for c in clicks_in(r) if c["el"] in ("covtext", "covtextwrap", "textoverlay")]
+    check(ALL_CHECKS[54], r.code == 1 and r.line1.startswith("error: not clickable") and "covered by" in r.line1
+          and not cl, f"exit={r.code} line1={r.line1!r} clicks={cl}", "Issue #66; abx click guard D9")
+    r = abx("click", ref(s.out, "StaticText", "Free gift") or "e0")
+    time.sleep(1.2)
+    cl = [c for c in clicks_in(r) if c["el"] == "hptext"]
+    check(ALL_CHECKS[55], r.code == 1 and r.line1.startswith("error: not clickable") and "hidden" in r.line1
+          and not cl, f"exit={r.code} line1={r.line1!r} clicks={cl}", "Issue #66; abx click guard D9")
 
     # 6 scrolling ---------------------------------------------------------------------------------------------------
     r = abx("click", ref(s.out, "button", "Inner button") or "e0")
