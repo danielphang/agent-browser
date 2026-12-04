@@ -1,0 +1,18 @@
+{
+  "stage": "issue-18-code",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": [
+    "evidence/issues/18-loop-jitter-guidance/r2-review/verdict.json (finding R2-1 as relayed)",
+    "README.md:72-76",
+    "skills/browser/SKILL.md:150-162"
+  ],
+  "checks": [
+    {"name": "R2-1 fixed: deleted 'back off when nothing changes, ' from the README's list of rules that 'apply either way' (rewrapped, 0 net lines); the README example names an interval, and SKILL.md:159-160 keeps a named interval without back-off", "result": "pass", "evidence": "doc-diff.txt"},
+    {"name": "README.md no longer mentions back-off anywhere (grep 'back off' -> no match, exit 1)", "result": "pass", "evidence": "readme-backoff-grep.txt"},
+    {"name": "unit suite (cd abx && uv run pytest -q): 109 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration test stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Forbidden by brief (another lane uses its ports); docs-only change (doc-diff.txt)."}
+  ],
+  "findings": [],
+  "summary": "Fixed R2-1 by deleting the back-off rule from the README's 'apply either way' list. The other rules listed there (jitter, overnight pause, 15-30 min floor) still apply to a named interval, so the README now agrees with SKILL.md:159-160. Docs-only change; unit suite still passes."
+}
