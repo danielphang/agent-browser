@@ -73,7 +73,8 @@ before they start (`paced: waiting 4.2s`) — that is normal, don't work around 
 If a page answers "too many requests" or "unavailable" (HTTP 429/503), the act prints `backoff: HTTP 429 from
 <site>; the next act there waits 131s` and the next act on that site sleeps that long (2 min, doubling up to 30 min if
 it happens again). Don't retry sooner (not with curl or another agent either): an early retry is what gets you
-blocked. Give that command a long enough timeout, or work on another site meanwhile.
+blocked. Give that command a long enough timeout, or work on another site meanwhile. Any other error status (4xx/5xx) is
+printed as `HTTP 404` etc. after the url line; the act itself succeeded.
 
 | exit | meaning | what you do |
 |---|---|---|

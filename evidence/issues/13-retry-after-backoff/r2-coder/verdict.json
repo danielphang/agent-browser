@@ -1,0 +1,25 @@
+{
+  "stage": "issue-13-coder",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/13-retry-after-backoff/r1-verifier/verdict.json", "evidence/issues/13-retry-after-backoff/r1-verifier/e2e.txt",
+    "evidence/issues/13-retry-after-backoff/r1-verifier/e2e-empty-click.txt", "evidence/issues/13-retry-after-backoff/r1-verifier/e2e.py",
+    "abx/abx/cli.py", "abx/abx/page.py", "abx/tests/test_focus.py", "abx/tests/test_allowlist.py", "skills/browser/SKILL.md", "DESIGN-abx.md"],
+  "checks": [
+    {"name": "V1/V2 reproduced before the fix with the verifier's scripts: S6/S7 open exit 1 'navigation failed: net::ERR_HTTP_RESPONSE_CODE_FAILURE', no hold; S9 click holds 'chromewebdata', not ::1", "result": "pass", "evidence": "before-e2e.txt"},
+    {"name": "V2 reproduced before the fix (S9 backoff={'chromewebdata': 1})", "result": "pass", "evidence": "before-e2e-empty-click.txt"},
+    {"name": "red: new tests/test_status.py fails 4/7 before the fix for the V1/V2 reasons", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green (155 passed) incl. CDP allowlist (no new method; Page.getNavigationHistory already allowed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "only an added test file since the tests commit (no existing test changed)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "V1 fixed, real Chrome: empty-body 429/503 open exits 0, url is the real URL, backoff from ::1 ~130 s, log status 429/503 (S6/S7)", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "V2 fixed, real Chrome: click to empty-body 429 holds ::1 for 131 s, pacing.json has no chromewebdata key, url line shows the real URL (S9)", "result": "pass", "evidence": "e2e-empty-click.txt"},
+    {"name": "regression: S1-S5, S8 of the verifier's e2e unchanged (body 429/503 backoff, streak reset, click / new tab, ABX_PACE=0 logs status)", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "integration: 44 PASS incl. both '429:' checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: frontmost=com.apple.loginwindow during the run (integration.txt line 2 and FAIL lines say NOT EXERCISED); unrelated to this change"}
+  ],
+  "findings": [
+    {"id": "C3", "severity": "nit", "lens": "public-interface", "location": "abx/abx/cli.py cmd_open / check_status", "claim": "Behaviour change: open of any empty-body error status (e.g. 404) used to exit 1 'navigation failed: net::ERR_HTTP_RESPONSE_CODE_FAILURE'; it now exits 0 and prints 'HTTP 404' after the url line (429/503 print 'backoff: …' instead). With ABX_PACE=0 a 429 prints 'HTTP 429'. Documented in skills/browser/SKILL.md and DESIGN-abx.md.", "evidence": "e2e.txt S8 line 'HTTP 429'; tests/test_status.py test_other_error_status_is_reported", "reproduced": true}
+  ],
+  "summary": "V1: open treats net::ERR_HTTP_RESPONSE_CODE_FAILURE (Chrome's error page for an empty-body error status) as loaded, so check_status runs; other navigation errors still fail. V2: Tab.location reports the URL Chrome failed to load (current Page.getNavigationHistory entry) on chrome-error:// pages, so the url line, pacing and backoff use the real domain. V3: tests/test_status.py adds unit coverage for check_status, DOC_JS on the error page, and open. Real-Chrome proof with the verifier's own scripts; integration 44 PASS, focus checks not exercised (screen locked)."
+}

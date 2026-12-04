@@ -193,13 +193,16 @@ class Run:
             raise Fail("challenge", 3)
 
     async def check_status(self, doc_before):
-        """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain (pace.Pacer.response)."""
+        """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain (pace.Pacer.response),
+        print any other error status."""
         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
         if doc == doc_before:
             return
         self.status, domain = status, pace.domain_of(self.url)
         if wait := self.pacer.response(domain, status):
             self.lines.append(f"backoff: HTTP {status} from {domain}; the next act there waits {wait:.0f}s")
+        elif status >= 400:
+            self.lines.append(f"HTTP {status}")
 
     async def check_ref(self):
         snap = self.state.get("snapshot") or {}
@@ -249,7 +252,9 @@ class Run:
     async def cmd_open(self):
         async def go():
             r = await self.tab.send("Page.navigate", {"url": self.args.url, "transitionType": "typed"}, timeout=30)
-            if r.get("errorText"):
+            # ERR_HTTP_RESPONSE_CODE_FAILURE: an error status with an empty body, shown as Chrome's own error page;
+            # it loaded, and the act's status check reports it (and backs off on 429/503)
+            if r.get("errorText") not in (None, "", "net::ERR_HTTP_RESPONSE_CODE_FAILURE"):
                 raise Fail(f"navigation failed: {r['errorText']}")
             await self.settle(max_s=20)
         await self.act("open", go, pace.domain_of(self.args.url))

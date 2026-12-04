@@ -1,0 +1,109 @@
+"""#13 round 2: HTTP status after an act, including Chrome's own error page for an error status with an empty body
+(verifier findings V1-V3, evidence/issues/13-retry-after-backoff/r1-verifier/e2e.txt S6/S7, e2e-empty-click.txt S9).
+Fakes stand in for Chrome; the real-Chrome proof is r2-coder/e2e*.txt."""
+import asyncio
+import json
+
+from abx import cli
+from abx.page import Tab
+
+ERROR_PAGE = "chrome-error://chromewebdata/"
+HISTORY = {"currentIndex": 1, "entries": [{"id": 1, "url": "http://ok.test/"}, {"id": 2, "url": "http://busy.test/x"}]}
+
+
+class FakeCDP:
+    """Answers the isolated-world eval with `href` and `doc`, and Page.getNavigationHistory with HISTORY."""
+
+    def __init__(self, href, doc=(1.0, 200), nav=None):
+        self.href, self.doc, self.nav, self.sent = href, doc, nav or {}, []
+
+    async def send(self, method, params=None, **kw):
+        self.sent.append(method)
+        if method == "Page.createIsolatedWorld":
+            return {"executionContextId": 7}
+        if method == "Page.getNavigationHistory":
+            return HISTORY
+        if method == "Page.navigate":
+            return self.nav
+        assert method == "Runtime.evaluate", method
+        expr = params["expression"]
+        value = list(self.doc) if expr == cli.DOC_JS else [self.href, "busy.test"]
+        return {"result": {"value": value}}
+
+
+def test_location_of_chrome_error_page_is_the_url_it_failed_to_load():
+    tab = Tab(FakeCDP(ERROR_PAGE), "T", "S")
+    assert asyncio.run(tab.location()) == ["http://busy.test/x", "busy.test"]
+
+
+def test_location_of_a_normal_page_does_not_read_history():
+    cdp = FakeCDP("http://ok.test/")
+    assert asyncio.run(Tab(cdp, "T", "S").location())[0] == "http://ok.test/"
+    assert "Page.getNavigationHistory" not in cdp.sent
+
+
+def run_in(tmp_path, argv, cdp):
+    run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(tmp_path)})
+    run.cdp, run.tab = cdp, Tab(cdp, "T", "S")
+    return run
+
+
+def test_empty_body_429_on_error_page_holds_the_site_not_chromewebdata(tmp_path):
+    """V2: the hold goes to the domain the browser tried to load."""
+    run = run_in(tmp_path, ["snapshot"], FakeCDP(ERROR_PAGE, doc=(2.0, 429)))
+    run.url = asyncio.run(run.tab.location())[0]
+    asyncio.run(run.check_status(1.0))
+    st = json.loads((tmp_path / "pacing.json").read_text())
+    assert st["backoff"] == {"busy.test": 1}
+    assert run.status == 429
+    assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)
+
+
+def test_same_document_is_not_a_new_status(tmp_path):
+    run = run_in(tmp_path, ["snapshot"], FakeCDP("http://busy.test/x", doc=(1.0, 429)))
+    run.url = "http://busy.test/x"
+    asyncio.run(run.check_status(1.0))
+    assert run.status is None and not (tmp_path / "pacing.json").exists()
+
+
+def test_other_error_status_is_reported(tmp_path):
+    """An empty-body 404 no longer fails `open` (V1), so the status is printed instead."""
+    run = run_in(tmp_path, ["snapshot"], FakeCDP(ERROR_PAGE, doc=(2.0, 404)))
+    run.url = asyncio.run(run.tab.location())[0]
+    asyncio.run(run.check_status(1.0))
+    assert run.status == 404 and "HTTP 404" in run.lines
+
+
+def test_open_treats_error_status_page_as_loaded(tmp_path, monkeypatch):
+    """V1: Page.navigate's net::ERR_HTTP_RESPONSE_CODE_FAILURE means Chrome committed its own error page for an
+    error status; `open` goes on to the status check instead of failing."""
+    cdp = FakeCDP(ERROR_PAGE, nav={"frameId": "T", "errorText": "net::ERR_HTTP_RESPONSE_CODE_FAILURE"})
+    run = run_in(tmp_path, ["open", "http://busy.test/x"], cdp)
+    seen = []
+
+    async def act(kind, fn, domain=None):
+        await fn()
+        seen.append(domain)
+
+    async def settle(**kw):
+        pass
+
+    monkeypatch.setattr(run, "act", act)
+    monkeypatch.setattr(run, "settle", settle)
+    asyncio.run(run.cmd_open())
+    assert seen == ["busy.test"]
+
+
+def test_open_still_fails_on_a_network_error(tmp_path, monkeypatch):
+    run = run_in(tmp_path, ["open", "http://nx.test/"], FakeCDP(ERROR_PAGE, nav={"errorText": "net::ERR_NAME_NOT_RESOLVED"}))
+
+    async def act(kind, fn, domain=None):
+        await fn()
+
+    monkeypatch.setattr(run, "act", act)
+    try:
+        asyncio.run(run.cmd_open())
+    except cli.Fail as e:
+        assert "ERR_NAME_NOT_RESOLVED" in str(e)
+    else:
+        raise AssertionError("open did not fail")
