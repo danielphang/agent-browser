@@ -815,3 +815,20 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 - `POSTMORTEM.md` from loop 2 is kept as history; its open item R3V1 was fixed in 783f1bf.
 - Focus checks not exercised (screen locked); #7 adds a caller of `act` but does not change `chrome.py` or
   `restore_front`. Evidence: `evidence/issues/7-hover/gates.txt`, `rebased-tests.txt`.
+
+## Iframes: snapshot and act inside frames (2026-12-04, #9)
+- New CDP method `DOM.describeNode` (read-only: an `<iframe>` element's `frameId`; the AX `Iframe` node does not carry
+  it). Not page-visible; recorded as TELLS B13. Rejected: `Page.getFrameTree` + `DOM.getFrameOwner` (two methods, and
+  the frame tree omits out-of-process frames anyway); `Target.setAutoAttach` (the issue's suggestion) — not needed,
+  because `Target.getTargets` already lists out-of-process frames as `iframe` targets that `Target.attachToTarget`
+  (allowlisted) attaches to; auto-attach with `waitForDebuggerOnStart` would pause new frames, a timing tell
+  (spike `evidence/issues/9-iframes/r1-coder/spike-1.txt`).
+- Refs into frames are `fKeN` (K = frame index in the snapshot): an out-of-process frame's backend node ids are
+  numbered in its own renderer and collide with the main frame's. Main-frame refs stay `eN`, so nothing changes for
+  pages without iframes. The action log now records refs as strings (`"e12"`, `"f2e5"`) instead of bare numbers.
+- Captcha/vendor frames are skipped by URL before attaching (never read, never acted on); a visible vendor frame or a
+  block-page title inside any listed frame gives exit 3 on `snapshot`. Acts check only the page, as before.
+- Proof page: `frames.html` on 127.0.0.1 with the cross-site frame on `localhost` (same server and port): a different
+  site, so Chrome isolates it in its own process — the case the issue's "two local ports" was after (ports alone are
+  same-site and would stay in process).
+- Evidence: `evidence/issues/9-iframes/r1-coder/` (spike-1/2, unit.txt, integration.txt).

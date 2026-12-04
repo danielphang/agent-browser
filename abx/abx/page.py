@@ -65,6 +65,18 @@ SCROLLER_JS = """function () {
   }
   return null;
 }"""
+# Run on an <iframe>: its content box (where the frame's viewport sits) in its own frame's viewport; null if it or an
+# element around it is scaled, rotated or skewed, since the frame's points would then not map by an offset alone.
+FRAME_BOX_JS = """function () {
+  for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) {
+    const t = getComputedStyle(e), m = new DOMMatrix(t.transform === 'none' ? undefined : t.transform);
+    if (t.scale !== 'none' || t.rotate !== 'none' || m.a !== 1 || m.b || m.c || m.d !== 1) return null;
+  }
+  const s = getComputedStyle(this), r = this.getBoundingClientRect(), px = k => parseFloat(s['padding' + k]);
+  if (Math.abs(r.width - this.offsetWidth) > 1 || Math.abs(r.height - this.offsetHeight) > 1) return null;  // zoom
+  return [r.x + this.clientLeft + px('Left'), r.y + this.clientTop + px('Top'),
+          this.clientWidth - px('Left') - px('Right'), this.clientHeight - px('Top') - px('Bottom')];
+}"""
 # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
 # The hit is never a text node: for a text node (a StaticText ref) a hit on its parent (element or shadow root) counts.
 COVER_JS = """function (h) {
@@ -132,35 +144,46 @@ def modal_ids(nodes):
     return {n["backendDOMNodeId"]: list(inside(n)) for n in nodes if _rendered(n) and _modal(n)}
 
 
-def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None):
+def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None):
     """The outline. Modal dialogs (AX modal: aria-modal, showModal()) whose backend id is in `on_screen` (None: every
     one) are listed first, then BEHIND_NOTE, then the page, so the cap cannot cut them off (#3). A modal off screen (a
     closed drawer that keeps aria-modal) and non-modal dialogs keep their place in the page.
-    With `find`, only lines whose role or name contains it (case-insensitive), plus their ancestors."""
-    by_id = {n["nodeId"]: n for n in nodes}
+    With `find`, only lines whose role or name contains it (case-insensitive), plus their ancestors.
+    `frames` = {(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}; the page is key 0. A
+    frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first."""
+    frames = frames or {}
     moved, rows = [], []  # (depth, role, name, line)
 
-    def walk(nid, depth, in_control, out):
+    def walk(key, by_id, nid, depth, in_control, out):
         node = by_id.get(nid)
         if node is None:
             return
         role, name = node.get("role", {}).get("value", ""), _name(node)
+        if (key, node.get("backendDOMNodeId")) in frames:
+            sub_key, sub = frames[key, node["backendDOMNodeId"]]
+            out.append((depth, "iframe", name, f'{"  " * depth}- iframe "{name}" -> {_url(sub[0])}'))
+            n = len(out)
+            walk(sub_key, {s["nodeId"]: s for s in sub}, sub[0]["nodeId"], depth + 1, False, out)
+            if len(out) == n:  # nothing listed inside: no line for the frame either
+                out.pop()
+            return
         modal = _rendered(node) and _modal(node)
-        if modal and out is rows and (on_screen is None or node["backendDOMNodeId"] in on_screen):
+        if modal and key == 0 and out is rows and (on_screen is None or node["backendDOMNodeId"] in on_screen):
             out, depth = moved, 0
         control = role in INTERACTIVE or role == "heading"
         keep = bool(_rendered(node) and role not in NEVER_LISTED and (role in DIALOGS or modal or control or (
             name and (all_nodes or role == "StaticText") and not (role == "StaticText" and in_control))))
         if keep:
             link = _url(node) if role == "link" else None
-            line = (f'{"  " * depth}- {role} "{name}"{_extra(node)} [e{node["backendDOMNodeId"]}]'
+            ref = f'{f"f{key}" if key else ""}e{node["backendDOMNodeId"]}'
+            line = (f'{"  " * depth}- {role} "{name}"{_extra(node)} [{ref}]'
                     + (f" -> {link}" if link else ""))
             out.append((depth, role, name, line))
         for c in node.get("childIds", []):
-            walk(c, depth + int(keep), in_control or (keep and control), out)
+            walk(key, by_id, c, depth + int(keep), in_control or (keep and control), out)
 
     if nodes:
-        walk(nodes[0]["nodeId"], 0, False, rows)
+        walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, False, rows)
     rows, k = moved + rows, len(moved)  # the first k rows are the moved ones
     if find is not None:
         needle, path, hits = find.casefold(), [], set()
@@ -226,12 +249,23 @@ def _value(r):
 
 
 class Tab:
-    def __init__(self, cdp, target_id, session_id, mouse=None):
+    """The agent's page, or (with `parent`) one of its iframes: `target_id` is then the frame id, `owner` the backend
+    id of its <iframe> element in `parent`, and `session_id` the frame's own session if it is out of process (`oopif`),
+    else its parent's. Input always goes to the page (`top`); Chrome routes it into the frame."""
+
+    def __init__(self, cdp, target_id, session_id, mouse=None, *, parent=None, owner=None, oopif=False):
         self.cdp, self.target_id, self.sid, self.ctx = cdp, target_id, session_id, None
         self.mouse, self.rng = mouse, random.Random()
+        self.parent, self.owner, self.oopif = parent, owner, oopif
+        self.top = parent.top if parent else self
 
     async def send(self, method, params=None, **kw):
         return await self.cdp.send(method, params, session_id=self.sid, **kw)
+
+    async def ax_tree(self):
+        """This frame's AX nodes: an in-process iframe shares its parent's session, so it is named by frame id."""
+        params = {"frameId": self.target_id} if self.parent and not self.oopif else {}
+        return (await self.send("Accessibility.getFullAXTree", params))["nodes"]
 
     # ---- isolated world ---------------------------------------------------------------------------------------
     async def _world(self, method, params, ctx_key):
@@ -382,7 +416,48 @@ class Tab:
         if not q:
             raise NotClickable("hidden")
         xs, ys = q[0][0::2], q[0][1::2]
-        return min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+        ox, oy = await self.root().origin()  # quads are in the local root's viewport
+        return min(xs) + ox, min(ys) + oy, max(xs) - min(xs), max(ys) - min(ys)
+
+    # ---- frames: below, points are in the page's (top-level) viewport -------------------------------------------
+    def root(self):
+        """The frame whose session this one shares (its local root): the page, or the out-of-process frame."""
+        return self if self.parent is None or self.oopif else self.parent.root()
+
+    async def frame_box(self):
+        """[x, y, w, h] of this frame's viewport (its <iframe>'s content box)."""
+        if (box := await self.parent.call(self.owner, FRAME_BOX_JS)) is None:
+            raise NotClickable("transformed iframe")
+        x, y, w, h = box
+        ox, oy = await self.parent.origin()
+        return [x + ox, y + oy, w, h]
+
+    async def origin(self):
+        return (await self.frame_box())[:2] if self.parent else [0, 0]
+
+    async def scroll(self):
+        return (await self.viewport())[2:] if self.parent is None else await self.eval("[scrollX, scrollY]")
+
+    async def hidden(self, backend_id, text=True):
+        """'' if neither the element nor any <iframe> around it is hidden, else why not (STYLE_JS)."""
+        return (await self.call(backend_id, STYLE_JS, {"value": text})
+                or (self.parent and await self.parent.hidden(self.owner, False)) or "")
+
+    async def blocked(self, backend_id):
+        """'' unless the element, or an <iframe> around it, is inert or outside an open modal (BLOCKED_JS)."""
+        return (await self.call(backend_id, BLOCKED_JS)
+                or (self.parent and await self.parent.blocked(self.owner)) or "")
+
+    async def clips(self, backend_id):
+        """Rects the element's click point must be inside: its scroll container, then each frame and the scroll
+        container around that frame, innermost first."""
+        out = []
+        if sc := await self.call(backend_id, SCROLLER_JS):
+            ox, oy = await self.origin()
+            out.append([sc[0] + ox, sc[1] + oy, sc[2], sc[3]])
+        if self.parent:
+            out += [await self.frame_box(), *await self.parent.clips(self.owner)]
+        return out
 
     async def hover_node(self, backend_id):
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
@@ -391,42 +466,45 @@ class Tab:
     async def click_node(self, backend_id, text=True, press=True):
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
         until the point is hittable."""
-        if reason := await self.call(backend_id, STYLE_JS, {"value": text}) or await self.call(backend_id, BLOCKED_JS):
+        if reason := await self.hidden(backend_id, text) or await self.blocked(backend_id):
             raise NotClickable(reason)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
-        last = None
+        top, last = self.top, None
         for _ in range(30):
-            vw, vh, sx, sy = await self.viewport()
+            vw, vh = (await top.viewport())[:2]
             x, y, w, h = await self.box(backend_id)
             px, py = x + fx * w, y + fy * h
-            sc = await self.call(backend_id, SCROLLER_JS)
-            in_view = 0 <= px < vw and 0 <= py < vh
-            clipped = sc and not (sc[0] <= px < sc[0] + sc[2] and sc[1] <= py < sc[1] + sc[3])
-            if in_view and not clipped:
-                if reason := await self.cover(backend_id, px + sx, py + sy):
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py):
                     raise NotClickable(reason)
-                await self.move_to(px, py, w)
+                await top.move_to(px, py, w)
                 # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
                 # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
-                if reason := (await self.cover(backend_id, px + sx, py + sy) if press
-                              else await self.call(backend_id, STYLE_JS, {"value": text})):
+                if reason := (await self.cover(backend_id, px, py) if press else await self.hidden(backend_id, text)):
                     raise NotClickable(reason)
-                return await self.press(px, py) if press else None
+                return await top.press(px, py) if press else None
             if (x, y) == last:
                 raise NotClickable("off-screen")
             last = (x, y)
-            await self._wheel_toward(py, sc if clipped else None, vw, vh)
+            await top._wheel_toward(py, out, vw, vh)
         raise NotClickable("off-screen")
 
     async def cover(self, backend_id, x, y):
-        """'' if the node the browser hit-tests at document point (x, y) is the element or inside it, else why not."""
-        r = await self.send("DOM.getNodeForLocation", {"x": int(x), "y": int(y), "includeUserAgentShadowDOM": True,
+        """'' if the node the browser hit-tests at page viewport point (x, y) is the element or inside it, and (in a
+        frame) each <iframe> around it is what its parent hit-tests there; else why not."""
+        root = self.root()
+        (ox, oy), (sx, sy) = await root.origin(), await root.scroll()
+        r = await self.send("DOM.getNodeForLocation", {"x": int(x - ox + sx), "y": int(y - oy + sy),
+                                                       "includeUserAgentShadowDOM": True,
                                                        "ignorePointerEventsNone": False})
         if r.get("frameId", self.target_id) != self.target_id:
-            return "covered by iframe"
-        if r["backendNodeId"] == backend_id:
-            return ""
-        return await self.call(backend_id, COVER_JS, {"objectId": await self._object(r["backendNodeId"])})
+            return "covered by iframe" if self.parent is None else "covered (by something outside its frame)"
+        if r["backendNodeId"] != backend_id and (
+                reason := await self.call(backend_id, COVER_JS, {"objectId": await self._object(r["backendNodeId"])})):
+            return reason
+        return await root.parent.cover(root.owner, x, y) if root.parent else ""
 
     async def _wheel_toward(self, py, sc, vw, vh):
         """Wheel over the scroll container `sc` (if on screen) or the page centre, bringing `py` to its middle."""
@@ -471,7 +549,7 @@ class Tab:
 
     async def expanded(self, backend_id):
         """Whether the node's popup (a <select>'s menu) is open, per the accessibility tree."""
-        nodes = (await self.send("Accessibility.getFullAXTree"))["nodes"]
+        nodes = await self.ax_tree()
         node = next((n for n in nodes if n.get("backendDOMNodeId") == backend_id), {})
         return any(p["name"] == "expanded" and p["value"].get("value") for p in node.get("properties", []))
 

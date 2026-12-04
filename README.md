@@ -120,7 +120,7 @@ and use a different `ABX_AGENT` per Chrome (window state is kept per agent name 
 
 ### Not supported yet
 
-File upload, iframes, password-manager secrets. The agent
+File upload, password-manager secrets. The agent
 says so instead of working around it. Open work is tracked in
 [GitHub issues](https://github.com/danielphang/agent-browser/issues).
 

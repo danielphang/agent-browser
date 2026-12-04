@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (SELECT_JS, SELECTED_JS, NotClickable, Tab, format_snapshot, modal_ids, pick_option,
+from .page import (SELECT_JS, SELECTED_JS, VENDORS, NotClickable, Tab, _url, format_snapshot, modal_ids, pick_option,
                    type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
@@ -31,18 +31,45 @@ class Fail(Exception):
         self.code, self.shot = code, shot  # shot=False: the page cannot answer (a dialog is open), skip the screenshot
 
 
+class Ref(int):
+    """A snapshot ref: `e12` (node 12 of the page; equal to the int 12) or `f2e5` (node 5 in the snapshot's iframe 2).
+    The int is the node's backend id in its own frame, so a ref is only sent with that frame's Tab (`Run.frame_tab`)."""
+
+    def __new__(cls, frame, node):
+        ref = super().__new__(cls, node)
+        ref.frame = frame
+        return ref
+
+    node = property(int)  # what a Tab is given: a plain backend id
+
+    def __eq__(self, other):
+        if isinstance(other, Ref):
+            return (self.frame, self.node) == (other.frame, other.node)
+        return self.frame == 0 and self.node == other
+
+    def __ne__(self, other):
+        return not self == other
+
+    __hash__ = int.__hash__
+
+    def __str__(self):
+        return f"f{self.frame}e{self.node}" if self.frame else f"e{self.node}"
+
+    __repr__ = __str__
+
+
 def target_arg(s):
-    if m := re.fullmatch(r"e(\d+)", s):
-        return int(m.group(1))
+    if m := re.fullmatch(r"(?:f([1-9]\d*))?e(\d+)", s):
+        return Ref(int(m.group(1) or 0), int(m.group(2)))
     if m := re.fullmatch(r"(-?[\d.]+),(-?[\d.]+)", s):
         return float(m.group(1)), float(m.group(2))
     raise argparse.ArgumentTypeError(f"expected a ref like e12 or a point like 300,200, got {s!r}")
 
 
 def ref_arg(s):
-    if m := re.fullmatch(r"e(\d+)", s):
-        return int(m.group(1))
-    raise argparse.ArgumentTypeError(f"expected a ref like e12, got {s!r}")
+    if isinstance(v := target_arg(s), Ref):
+        return v
+    raise argparse.ArgumentTypeError(f"expected a ref like e12 or f2e5, got {s!r}")
 
 
 def checked(validate, prefix=""):
@@ -68,7 +95,8 @@ def parser():
     sub.add_parser("text", help="visible text of the page").add_argument("--max", type=int, default=20000)
     sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
     sub.add_parser("open", help="navigate to a URL").add_argument("url")
-    sub.add_parser("click", help="click a ref (e12) or a point (300,200)").add_argument("target", type=target_arg)
+    sub.add_parser("click", help="click a ref (e12; f2e5 inside an iframe) or a point (300,200)").add_argument(
+        "target", type=target_arg)
     sub.add_parser("hover", help="move the pointer onto a ref and leave it there (opens hover menus)").add_argument(
         "ref", type=ref_arg)
     s = sub.add_parser("type", help="click a field and type text")
@@ -147,6 +175,7 @@ class Run:
         self.state = {}
         self.pacer = pace.Pacer(self.home / "pacing.json", env=env)
         self.cdp = self.tab = None
+        self.frame_tabs = {}  # frame key of the last snapshot -> its Tab, this command (Run.frame_tab)
         self.known = []  # page targets open when this command attached; with the current tab they become `seen`
         self.lines, self.url, self.domain, self.waited, self.status = [], "", "", 0.0, None
 
@@ -270,8 +299,11 @@ class Run:
         elif not done:
             self.lines.append("settle: timeout")
 
-    async def check_challenge(self):
-        if kind := await self.tab.challenge():
+    async def check_challenge(self, tabs=()):
+        for tab in (self.tab, *tabs):
+            if kind := await tab.challenge():
+                break
+        if kind:
             self.pacer.challenge()
             self.lines.insert(0, f'challenge: {kind} — ask the user to solve it in the "{self.agent}" window, '
                                  f'then continue')
@@ -299,29 +331,82 @@ class Run:
         if snap.get("targetId") != self.tab.target_id or snap.get("url") != (await self.tab.location())[0]:
             raise Fail("stale ref, run snapshot")
 
+    async def frame_tab(self, key):
+        """The Tab for frame `key` of the last snapshot (0 = the page); an out-of-process frame's session is attached
+        anew in each command, once."""
+        if key == 0:
+            return self.tab
+        if key not in self.frame_tabs:
+            frames = (self.state.get("snapshot") or {}).get("frames", [])
+            if key > len(frames):
+                raise Fail("stale ref, run snapshot")
+            f = frames[key - 1]
+            parent = await self.frame_tab(f["parent"])
+            sid = await self.cdp.attach(f["frame"]) if f["oopif"] else parent.sid
+            self.frame_tabs[key] = Tab(self.cdp, f["frame"], sid, parent=parent, owner=f["owner"], oopif=f["oopif"])
+        return self.frame_tabs[key]
+
+    async def ref_tab(self, ref):
+        """The Tab of the frame `ref` is in: every call with a ref goes through it, never straight to `self.tab`."""
+        return await self.on_ref(self.frame_tab(ref.frame))
+
     async def on_ref(self, aw):
-        """Await `aw`, which acts on a snapshot ref; a node that is gone or can't be clicked becomes the agent's error."""
+        """Await `aw`, which acts on a snapshot ref; a node or frame that is gone, or a node that can't be clicked,
+        becomes the agent's error."""
         try:
             return await aw
         except NotClickable as e:
             raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
-        except CDPError as e:
-            if "resolveNode" in str(e):
+        except CDPError as e:  # node gone, or its frame (no frame / no target with that id)
+            if re.search(r"resolveNode|createIsolatedWorld|attachToTarget", str(e)):
                 raise Fail("stale ref, run snapshot")
             raise
 
     async def click_ref(self, ref, **kw):
-        await self.on_ref(self.tab.click_node(ref, **kw))
+        await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
+
+    async def read_frames(self, nodes):
+        """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif}], format_snapshot `frames`,
+        their Tabs). Captcha/vendor frames are left out, so never listed or acted on (third-party ones are out of
+        process and not even attached to). A frame that vanishes meanwhile is skipped."""
+        frames, trees, tabs, targets, queue = [], {}, [], None, [(0, self.tab, nodes)]
+        for key, tab, ns in queue:
+            for node in ns:
+                if node.get("role", {}).get("value") != "Iframe" or node.get("ignored") or \
+                        "backendDOMNodeId" not in node:
+                    continue
+                owner = node["backendDOMNodeId"]
+                with suppress(CDPError, KeyError, IndexError):
+                    fid = (await tab.send("DOM.describeNode", {"backendNodeId": owner}))["node"]["frameId"]
+                    if targets is None:  # an out-of-process frame is its own target (no auto-attach needed)
+                        infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+                        targets = {t["targetId"]: t["url"] for t in infos if t["type"] == "iframe"}
+                    oopif = fid in targets
+                    if oopif and VENDORS.search(targets[fid]):
+                        continue
+                    child = Tab(self.cdp, fid, await self.cdp.attach(fid) if oopif else tab.sid, parent=tab,
+                                owner=owner, oopif=oopif)
+                    sub = await child.ax_tree()
+                    if VENDORS.search(_url(sub[0]) or ""):
+                        continue
+                    frames.append({"frame": fid, "owner": owner, "parent": key, "oopif": oopif})
+                    trees[key, owner] = (len(frames), sub)
+                    tabs.append(child)
+                    queue.append((len(frames), child, sub))
+        return frames, trees, tabs
 
     # ---- observe ------------------------------------------------------------------------------------------------
     async def cmd_snapshot(self):
         nodes = (await self.tab.send("Accessibility.getFullAXTree"))["nodes"]
         self.url, title = await self.tab.location()
+        frames, trees, tabs = await self.read_frames(nodes)
         self.state["snapshot"] = {"targetId": self.tab.target_id, "url": self.url}
+        if frames:
+            self.state["snapshot"]["frames"] = frames
         shown = await self.tab.on_screen(ids) if (ids := modal_ids(nodes)) else set()
         self.lines.append(format_snapshot(nodes, self.url, title, all_nodes=self.args.all, max_chars=self.args.max,
-                                         find=self.args.find, on_screen=shown))
-        await self.check_challenge()
+                                         find=self.args.find, on_screen=shown, frames=trees))
+        await self.check_challenge(tabs)
 
     async def cmd_text(self):
         self.url, _ = await self.tab.location()
@@ -357,13 +442,13 @@ class Run:
 
     async def cmd_click(self):
         t = self.args.target
-        if isinstance(t, int):
+        if isinstance(t, Ref):
             await self.check_ref()
         elif not (0 <= t[0] < (v := await self.tab.viewport())[0] and 0 <= t[1] < v[1]):
             raise Fail(f"point {t[0]:g},{t[1]:g} is outside the viewport ({v[0]:g}x{v[1]:g})")
 
         async def go():
-            await (self.tab.click_at(*t) if isinstance(t, tuple) else self.click_ref(t))
+            await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t))
             await self.settle(nav_s=1.5)
         await self.act("act", go)
 
@@ -371,7 +456,8 @@ class Run:
         await self.check_ref()
 
         async def go():
-            await self.on_ref(self.tab.hover_node(self.args.ref))
+            ref = self.args.ref
+            await self.on_ref((await self.ref_tab(ref)).hover_node(ref.node))
             await self.settle()  # a menu that opens on hover (maybe after a delay) is in the page before we return
         await self.act("act", go)
 
@@ -390,7 +476,8 @@ class Run:
         type the option's text until type-ahead selects it, click again to close the menu. Never set from script."""
         await self.check_ref()
         ref = self.args.ref
-        info = await self.on_ref(self.tab.call(ref, SELECT_JS))
+        el = await self.ref_tab(ref)  # the select's frame; keys still go to the page, which routes them to the focus
+        info = await self.on_ref(el.call(ref.node, SELECT_JS))
         if isinstance(info, str):
             raise Fail(f"cannot select ({info})")
         try:
@@ -412,7 +499,7 @@ class Run:
                     nonlocal keys, moved, done
                     keys += 1
                     try:
-                        now = await self.tab.call(ref, SELECTED_JS, {"value": i})
+                        now = await el.call(ref.node, SELECTED_JS, {"value": i})
                     except CDPError:
                         # The select went with its document. If nothing else was seen selected and these keys can
                         # select only the wanted option, its change handler likely navigated (a jump menu); but a page
@@ -439,10 +526,10 @@ class Run:
                     # an option passed on the way ran a change handler that navigated (a jump menu)
                     raise Fail(f"the page changed while selecting (now {(await self.tab.location())[0]}); run snapshot")
                 finally:
-                    if await self.tab.expanded(ref):
+                    if await el.expanded(ref.node):
                         await self.click_ref(ref)
                 if not reached:
-                    now = info["options"][await self.tab.call(ref, SELECTED_JS)][0]
+                    now = info["options"][await el.call(ref.node, SELECTED_JS)][0]
                     raise Fail(f"could not select {label!r} by typing (selected: {now!r})")
             self.lines.append(done)
             await self.settle(nav_s=1.5)
@@ -506,7 +593,8 @@ class Run:
 
 
 def log_row(run, line1, t0):
-    args = {k: v for k, v in vars(run.args).items() if k not in ("command", "profile")}
+    args = {k: str(v) if isinstance(v, Ref) else v for k, v in vars(run.args).items()
+            if k not in ("command", "profile")}
     if run.args.command == "type":
         args["text"] = f"<{len(args['text'])} chars>"
     row = {"ts": t0, "agent": run.agent, "command": run.args.command, "args": args,
