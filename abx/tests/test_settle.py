@@ -78,3 +78,20 @@ def test_carousel_on_loading_document_does_not_settle(monkeypatch):
 def test_url_change_restarts_the_wait(monkeypatch):
     ok, secs = run_settle(monkeypatch, lambda t: carousel(t, "http://x/" if t < 0.8 else "http://x/next"))
     assert ok and secs >= 1.4, (ok, secs)
+
+
+def test_streamed_text_in_one_element_waits_until_it_stops(monkeypatch):
+    """V1: an answer streamed into one existing element (element count fixed) for 5 s must not settle mid-stream."""
+    def stream(t):
+        return ["http://x/", 100 + 3 * min(int(t / 0.15), 33), "complete", 40]
+    ok, secs = run_settle(monkeypatch, stream)
+    assert ok and secs >= 5.0, (ok, secs)
+
+
+def test_carousel_swapping_markup_settles_within_2s(monkeypatch):
+    """V2: slides with 0, 1 or 2 child elements: element count goes up and down forever but never past its high."""
+    def markup(t):
+        k = int(t / 0.25) % 3
+        return ["http://x/", 1000 + 37 * k, "complete", 400 + k]
+    ok, secs = run_settle(monkeypatch, markup)
+    assert ok and secs <= 2.0, (ok, secs)
