@@ -50,6 +50,11 @@ Generated from origin/main vs this branch (`r1-coder/row-map.txt`). Every quoted
 | quoted names exist and PASS | pass | `r1-coder/check-names.txt` |
 | unit suite (191 passed) | pass | `r1-coder/unit.txt` |
 | no test changed | pass | `r1-coder/test-diff.txt` |
+| exact-match checker (independent, r3 review): 27/29 names exact, 2 unchanged rows (A4, C15) are unique-prefix abbreviations of passing checks | pass | `r3-review/exact-names.txt` |
+| check bodies behind newly TESTED rows assert what the row says | pass | `r3-review/check-bodies.txt` |
+| docs-only scope: only TELLS.md changed outside evidence/; no test changed | pass | `r3-review/scope-and-pr.txt`, `rf2-verifier/diff-scope.txt` |
+| unit suite on final branch before rebase (191 passed) | pass | `rf2-verifier/unit.txt` |
+| gate.py on every verdict.json | last verifier pass, last review pass | `gates.txt` |
 | fresh integration run on this branch | not-exercised (docs-only; not lane A) | — |
 
 ## Review rounds and gates
@@ -61,11 +66,29 @@ Generated from origin/main vs this branch (`r1-coder/row-map.txt`). Every quoted
 | rf1 coder | pass: C14 clause replaced in 9c1bf54 | `rf1-coder/gate.txt` |
 | rf1 verifier | pass | `rf1-verifier/gate.txt` |
 | r2 review | fail: R2-1 should-fix, this report was missing and the PR body did not disclose the run's exit 1 | `r2-review/gate.txt` |
-| rf2 coder | see `rf2-coder/gate.txt`: adds this REPORT.md and regenerates the PR body from it | `rf2-coder/gate.txt` |
+| rf2 coder | pass: adds this REPORT.md and regenerates the PR body from it | `rf2-coder/gate.txt` |
+| rf2 verifier | pass: R2-1 fixed | `rf2-verifier/gate.txt`, `rf2-verifier/r2-1-check.txt` |
+| r3 review | pass (3 nits) | `r3-review/gate.txt`, `r3-review/nits.txt` |
 
-Open nit, not fixed here: R2-2 (A1 row names `bin/agent-chrome`, which does not exist; abx launches Chrome from `chrome.py`), `r2-review/verdict.json`.
+All gates re-derived by the gatekeeper: `gates.txt`.
+
+## Unproven / not-exercised
+- No fresh t_abx.py integration run on this branch (docs-only change; not lane A). The cited run, `evidence/issues/19-named-profiles/r2-verifier/integration.txt`, exits 1 on 3 screen-locked focus checks that TELLS.md does not cite.
+- CI "unit" check on PR #69 was pending at review time; the local unit suite passes (`rf2-verifier/unit.txt`, and after rebase `rebased-tests.txt`).
+- A6 bar not screenshotted; D7 reload count not checked; C2 path linearity unit-only (see decisions below).
+
+## Deferred (nits, not fixed here)
+- R3-1: TELLS.md legend still defines TODO as "(no test yet)", though C3/C9/C13 rows now say "TODO (unit only)" / "(harness logs, does not gate)". `r3-review/nits.txt`.
+- R3-2: A4 and C15 quote abbreviated check names without a consistent ellipsis (rows unchanged by this PR). `r3-review/exact-names.txt`.
+- R3-3 (= R2-2): A1 says Chrome is launched by `bin/agent-chrome`, which does not exist; abx launches it from `chrome.py`. `r3-review/nits.txt`.
+
+## Follow-up issues filed (rows still TODO that can be tested locally, plus review findings)
+#70 C3 click offset · #71 C9/C2 move timing and path shape · #72 C13 modifier location · #73 C14 CSS px screenshot + point click · #74 B6 cross-tab focus · #75 B9 asset request count · #76 C10 first-move check strength · #77 D1 status text.
 
 ## Decisions made without you
 - A6 is marked "TESTED (mitigation)". "launch: exact Chrome flags" proves abx does not pass the flag, but the bar itself is not screenshotted.
 - D7 is marked "TESTED (handoff + backoff)". The reload count is not checked.
 - C2 is TESTED for teleport only. Path linearity is covered by unit tests only.
+- TODO now means "no gating t_abx.py check" (unit tests or INFO lines may exist); the legend was not updated (nit R3-1, deferred).
+- Merged by the burn-down gatekeeper with only nits open and no fresh integration run, because the change is docs-only.
+- Duplicate follow-up proposals from the verifier and reviewer were merged into one issue per row (C3, C9, C13, C14, B6). The proposed `test` label does not exist in the repo, so issues were filed with `stealth` (and `docs` for #77) only.
