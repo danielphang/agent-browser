@@ -124,5 +124,5 @@ Each entry: decision · why · evidence. Newest last.
   user): R3-1, the act's own domain (e.g. a search page) gets its own 429 streak when a click from it lands on a 429
   site, so it is held longer than the landed site (up to 30 min) and the printed wait can be the act domain's; R3-2,
   CONTRACT.md / DESIGN-abx.md still describe `Pacer.response` before the R2-1 fix. Both err toward waiting longer,
-  never toward an early retry (the stealth direction D12 cares about). Follow-up issue filed; evidence
+  never toward an early retry (the stealth direction D12 cares about). Follow-up issue proposed to the orchestrator (not yet filed); evidence
   `evidence/issues/13-retry-after-backoff/r3-review/` (click-holds-origin-repro.txt, doc-drift.txt).
