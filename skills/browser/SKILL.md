@@ -30,7 +30,7 @@ output before the next one.
 
 ## The loop: observe → act → verify
 
-1. `abx open <url>` — start from a URL the user gave you or one you saw on a page. Never guess URLs.
+1. `abx open <url>` — only for the start URL the user gave you. Never guess URLs.
 2. `abx snapshot` — read the outline; pick the element's ref (`e123`).
 3. Act on that ref: `abx click e123`, `abx type e45 "text"`, `abx press Enter`.
 4. Verify: read the act's output (`url=… title=…`, `new tab: …`), then `abx snapshot` (or `abx text`) again.
@@ -212,8 +212,8 @@ these), `error: navigation failed: net::ERR_…`.
   (password, email, settings). Never enter personal data or create accounts unless the user told you to.
 - **Only through abx.** Never use curl, WebFetch, `fetch()`, wget or any HTTP client against the site you are
   browsing — it looks like a bot and can get the user's real account blocked. Reading unrelated docs is fine.
-- **Don't guess URLs.** Navigate by clicking what the page shows, or open URLs that appeared in a snapshot
-  (`-> <url>`) or that the user gave you.
+- **Click links, don't `open` them.** Navigate by clicking what the page shows; `open` only a URL the user gave you
+  (each `open` looks like a typed URL with no `Referer`). Don't guess URLs.
 - **Don't repeat identical queries.** If a search or click didn't give what you wanted, change something
   (different words, different element) instead of re-running the same command.
 - **Never touch hidden elements.** If abx says `not clickable (hidden)` or `(off-screen)`, the page may just have
