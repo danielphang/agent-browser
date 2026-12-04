@@ -1,0 +1,13 @@
+$ git rev-parse HEAD origin/issue/4-prove-focus-restore
+924ba3284631fa4c2fd01ec52adef3583d24b955
+924ba3284631fa4c2fd01ec52adef3583d24b955
+$ git diff --stat e1dc772..HEAD -- . ':!evidence'  (changes since r1-review, non-evidence)
+ README.md               | 3 ++-
+ skills/browser/SKILL.md | 5 +++--
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+$ git diff --stat origin/main..HEAD -- abx/abx stealth-check/www  (production code / probe pages vs main)
+ abx/abx/cli.py | 3 ---
+ 1 file changed, 3 deletions(-)
+(exit 0; empty = identical)
+$ git merge-base --is-ancestor b5ded93 HEAD
+exit 0

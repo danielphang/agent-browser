@@ -1,0 +1,21 @@
+$ git merge-base HEAD origin/main
+730a96a2f0aa8114894d77baf9677f632f878533
+$ git diff --stat $MB..HEAD -- abx/abx  (PR's own change to production code)
+(empty = PR changes no production code)
+$ git log --oneline $MB..origin/main -- abx/abx/cli.py  (main moved after branch point)
+260232d Document macOS-only; refuse other OSes with a clear error (#24) (#31)
+$ git diff $MB origin/main -- abx/abx/cli.py
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index f9bbce2..3547255 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -301,6 +301,9 @@ def log_row(run, line1, t0):
+ 
+ def main(argv=None):
+     args = parser().parse_args(argv)
++    if sys.platform != "darwin":  # launch and focus restore use open/lsappinfo/lsof/JXA (#24)
++        print(f"error: abx supports macOS only (this is {sys.platform}); see issue #24")
++        sys.exit(1)
+     t0, run = time.time(), Run(args, os.environ)
+     run.state_path.parent.mkdir(parents=True, exist_ok=True)
+     with open(run.state_path.with_suffix(".lock"), "w") as lock:
