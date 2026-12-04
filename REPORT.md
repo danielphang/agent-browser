@@ -41,9 +41,9 @@ Exit codes: 0 ok · 1 error · 2 bad usage · 3 hand-off to you (challenge, logi
 - Real site: full Baylands → EZLinks flow on a cold profile, no challenge.
 
 ## Not proven / known gaps (be skeptical here)
-1. **Focus behaviour is untested end to end.** Your screen was locked for the whole build, so Chrome could not come to
-   the front; the 3 front-app checks report "NOT EXERCISED". The restore logic is reviewed and unit-tested only.
-   To check: unlock, then `uv run --project abx python stealth-check/t_abx.py` (needs 44/44).
+1. ~~Focus behaviour is untested end to end.~~ Proven in #4 with the screen unlocked: integration 44/44 including the
+   3 front-app checks, and a cold launch restores the frontmost app (Chrome front ~0.5 s during launch only).
+   Evidence: `evidence/issues/4-prove-focus-restore/r1-coder/`.
 2. **Slow pages with carousels:** `settle` waits for the page text to stop changing; Baylands' rotating carousel never
    does, so `open` took 20 s and each click 10 s. Works, but slow — top follow-up.
 3. Pacing never had to wait during acceptance (the agent's thinking time between commands was 7–16 s); pacing waits are

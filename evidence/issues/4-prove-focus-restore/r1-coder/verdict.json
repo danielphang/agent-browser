@@ -1,0 +1,21 @@
+{
+  "stage": "issue-4-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 4", "stealth-check/t_abx.py", "abx/abx/chrome.py", "DECISIONS.md", "REPORT.md", "evidence/issues/4-prove-focus-restore/INTENT.md"],
+  "checks": [
+    {"name": "red baseline: 3 front-app checks NOT EXERCISED in build run (screen locked)", "result": "pass", "evidence": "red.txt"},
+    {"name": "integration with screen unlocked (frontmost=com.mitchellh.ghostty): 44 PASS, 0 FAIL, exit 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "launch: frontmost app restored after launch (pid 69992 ghostty before and after)", "result": "pass", "evidence": "integration/results.json"},
+    {"name": "focus: no focus steal during commands (484 lsappinfo samples, stolen=[])", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus: frontmost app restored after new-tab click", "result": "pass", "evidence": "integration/focus-samples.json"},
+    {"name": "launch flicker measured (INFO): 4 samples / 0.45 s span, last 3.30 s before abx exit", "result": "pass", "evidence": "integration.txt"},
+    {"name": "cold launch (9335 closed, fresh throwaway profile): ghostty BEFORE, AFTER+1s, AFTER+3s; Chrome front for 3 samples (~0.5 s) right after start", "result": "pass", "evidence": "cold-launch.txt"},
+    {"name": "unit suite 109 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "no test file changed after tests commit b5ded93", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {"id": "N1", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py flicker INFO line", "claim": "Span is last-first sample, so true frontmost time is up to one sample period (~0.1-0.15 s) longer than reported; non-gating, informational only.", "evidence": "integration/focus-samples.json", "reproduced": true}
+  ],
+  "summary": "Prove-only issue: no production code changed. With the screen unlocked, all 3 previously NOT EXERCISED front-app checks pass (44/44), cold launch restores the frontmost app, and launch flicker is measured at ~0.4-0.5 s. DECISIONS.md and REPORT.md updated from UNTESTED."
+}

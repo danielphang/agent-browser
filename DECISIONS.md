@@ -52,7 +52,8 @@ Each entry: decision · why · evidence. Newest last.
 - With Chrome already running, abx never steals focus provided it: creates agent windows only via
   `Target.createTarget {newWindow:true, focus:false}`; never calls `ctx.new_page()` or `bring_to_front()`. Enforced in code + regression test.
 - Launch always steals focus (all 3 methods). Mitigation: record frontmost app before launch, re-activate it once Chrome's
-  port answers (brief flicker, [UNTESTED]). Launch happens once per Chrome session, so this is rare. Alternative if it bothers
+  port answers (brief flicker, [TESTED #4]: test Chrome frontmost ~0.4–0.5 s early in launch, then the recorded app is
+  back ~3.3 s before `abx open` returns; `evidence/issues/4-prove-focus-restore/r1-coder/`). Launch happens once per Chrome session, so this is rare. Alternative if it bothers
   you: start `~/.agent-chrome` at login.
 
 ## Coverage against the bot-protection server design (2026-12-02)

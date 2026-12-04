@@ -1,0 +1,6 @@
+# Red baseline for #4 (prove-only issue: the behaviour exists; 'red' = the 3 focus checks could not run).
+# Source: evidence/04-verify-r2/integration.txt (build run, screen locked). Lines quoted verbatim:
+FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=84355  [Chrome lifecycle: re-activate recorded app]
+FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); samples=480 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+FAIL focus: frontmost app restored after new-tab click — NOT EXERCISED: screen locked (frontmost=loginwindow); frontmost pids 0.7-1.0 s after: [633, 633, 633] chrome=84355  [DESIGN v2.2 focus restore]
+SUMMARY: 41 PASS, 3 FAIL, 30 INFO; exit 1
