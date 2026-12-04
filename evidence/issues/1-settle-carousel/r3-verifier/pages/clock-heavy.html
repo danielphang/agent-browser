@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>Heavy countdown page</title>
+<body><h1>Catalogue</h1><p>Offer ends in <span id=c>02:13:45</span></p><table id=t></table>
+<script>
+// Verifier r3: the 1 s countdown on a big page (6000 rows), so reading innerText each poll costs more.
+const t = document.getElementById('t'); let h = '';
+for (let k = 0; k < 6000; k++) h += '<tr><td>Item ' + k + '</td><td>Description of catalogue item number ' + k + ' in stock</td><td>$' + (k % 97) + '.99</td></tr>';
+t.innerHTML = h;
+let s = 2 * 3600 + 13 * 60 + 45; const f = n => String(n).padStart(2, '0');
+setInterval(() => { s--; document.getElementById('c').textContent = f(Math.floor(s / 3600)) + ':' + f(Math.floor(s / 60) % 60) + ':' + f(s % 60); }, 1000);
+</script></body>

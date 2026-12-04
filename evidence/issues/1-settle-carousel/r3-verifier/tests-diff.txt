@@ -1,0 +1,23 @@
+$ git diff --name-only 3b115ad HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0]
+
+$ git diff --stat origin/main HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_settle.py | 120 +++++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py   |  10 ++++
+ 2 files changed, 130 insertions(+)
+
+# commits touching tests since main, with deleted lines (- lines) in test files:
+== 93c0a1a tests for #1: settle on a carousel page
+80	0	abx/tests/test_settle.py
+10	0	stealth-check/t_abx.py
+== 8132c70 settle: accept a stable element count when only text rotates (#1)
+== 4832389 Verifier r1 evidence for #1: issue carousel proven fixed; streamed text and markup carousel fail
+== c354f6a tests for #1 round 2: streamed text waits, markup carousel settles
+17	0	abx/tests/test_settle.py
+== e84fe28 settle: calm only while text length and element count stay under their high (#1, r2)
+== 13f3c2b Verifier r2 evidence for #1: carousel fixed; streaming on carousel pages, same-href re-render and hidden-node pages regress
+== 3b115ad tests for #1 round 3: stream on a carousel page, same-href re-render, hidden nodes
+23	0	abx/tests/test_settle.py
+== 42ec66c settle: done when 2 polls show no text not seen before (#1, r3)
+$ git diff origin/main HEAD -- abx/tests/test_allowlist.py | wc -l
+       0
