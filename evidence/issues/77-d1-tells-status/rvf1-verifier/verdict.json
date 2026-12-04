@@ -1,0 +1,24 @@
+{
+  "stage": "issue-77-verify",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/77-d1-tells-status/r1-review/verdict.json",
+    "evidence/issues/77-d1-tells-status/REPORT.md",
+    "evidence/issues/77-d1-tells-status/r2-verifier/v1-mutation-branch.txt",
+    "evidence/issues/77-d1-tells-status/rvf1-coder/test-diff.txt",
+    "gh pr view 86 (body, headRefOid)",
+    "abx/tests/test_pace.py:125-131"
+  ],
+  "checks": [
+    {"name": "R1 fixed: live PR #86 body (head 24f046c) equals REPORT.md plus the attribution lines; it states the 3 added lines in test_gap_medians (test_pace.py:129-131) and 'No production code changed'; the stale 'No code or test changed' appears only inside the quoted R1 finding (line 104); it cites rf1-coder (4x) and r2-verifier (10x); all 28 evidence paths it cites exist", "result": "pass", "evidence": "r1-check.txt"},
+    {"name": "regression: full unit suite on branch 24f046c (cd abx && uv run pytest -q): 191 passed, exit 0 (same count as origin/main 1ec5375 in r2-verifier/unit-main.txt)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched rule: git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py is add-only (3 added, 0 removed/changed); only TELLS.md and test_pace.py changed outside evidence/; fix wave rvf1 changed only REPORT.md/PR body; no ruling needed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Brief forbids it (lane A owns its ports); this fix wave changes only REPORT.md and the PR body, no browser behaviour. No integration run, so no screen-state.txt."}
+  ],
+  "findings": [],
+  "summary": "R1 is fixed: the live PR #86 body is REPORT.md plus attribution, describes the 3-line add-only test addition in test_gap_medians, says no production code changed, and cites rf1-coder and r2-verifier evidence, all of which exist. Unit suite 191 passed on 24f046c; test diff vs main still add-only. Nits R2/R3 remain listed as open nits in the PR body (not in scope for this re-check)."
+}
