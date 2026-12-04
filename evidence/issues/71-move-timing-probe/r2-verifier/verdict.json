@@ -1,0 +1,29 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 71",
+    "evidence/issues/71-move-timing-probe/r1-verifier/verdict.json", "evidence/issues/71-move-timing-probe/rf1-coder/verdict.json",
+    "git show 5c35f2a (stealth-check/movestats.py, abx/tests/test_movestats.py)", "stealth-check/t_abx.py (C9/C2 gate, lines 725-745)",
+    "DECISIONS.md (#71 entries)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) on 5c35f2a: 207 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on branch 5c35f2a: 51 PASS, 4 FAIL; 3 are lock-forced NOT EXERCISED, the 4th is a real FAIL of 'probe: pointer path curved, eased (C2 linear, C9)' (farbtn: straight: bow 0.0056 < 0.01)", "result": "fail", "evidence": "integration-branch.txt"},
+    {"name": "focus/frontmost checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-main.txt show com.apple.loginwindow frontmost"},
+    {"name": "issue proof: C9 timing PASS for all 9 abx clicks and control flags awaited straight move + pipelined burst (PASS), but C2 shape check FAILs on an abx click (farbtn)", "result": "fail", "evidence": "integration-branch.txt"},
+    {"name": "tests diff: since tests commit 8e8b46d only test_movestats.py additions + the t_abx.py control change ruled in DECISIONS.md by r1; this wave (d48e5e7..5c35f2a) removed/changed 0 test lines", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "main-vs-branch regression: main 1ec5375 vs branch 5c35f2a, same t_abx.py run; no check PASS on main and not PASS on branch (the failing C2 check is new on the branch)", "result": "pass", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [
+    {"id": "F1", "severity": "blocking", "lens": "correctness (Done-when proof fails; gate false-fails abx)",
+     "location": "stealth-check/movestats.py approach() / GAP_MS (fix wave 5c35f2a)",
+     "claim": "The V1 fix cuts a click's path at the last gap > 100 ms, assuming such a gap is a pause between movements. A delivery stall inside ONE abx movement is also > 100 ms: in this run farbtn's single movement has a 160.3 ms gap while the pointer kept moving (395 px across the gap, same direction). approach() then judges only the eased, near-straight tail (19 of 40 moves, bow 0.0056) and the C2 check FAILs, so the issue's Done-when (C9/C2 checks PASS for abx clicks) does not hold on the branch. The whole path passes (bow 0.0768) and pre-fix movestats flags 0/1800 stalled abx paths where the branch flags 20-64% (stall at 50-70% of the move). Main lacks the check, so this is not a main-vs-branch regression, but it is criterion (c) and introduced by this fix wave.",
+     "evidence": "integration-branch.txt (FAIL probe: pointer path curved ... farbtn); farbtn-audit.txt (farbtn max_gap 160.3, approach n 19 bow 0.0056 vs whole bow 0.0768); stall-repro.txt (branch: 39-127/200 abx paths flagged with one 150 ms mid-move stall) vs stall-repro-prefix.txt (d48e5e7: 0/200)",
+     "reproduced": true,
+     "fix": "Treat a gap as a pause only when the pointer was (nearly) still across it, e.g. gap > GAP_MS and step distance / gap below a small speed (V1's pause: 25 px over 3240 ms; innerbtn/loadmore: < 1 px over ~4 s; farbtn's stall: 395 px over 160 ms = moving). Add a unit test: an abx_path with a 150 ms stall injected at 50-70% of its moves passes (stall_repro.py), while the V1 two-segment case stays flagged."}
+  ],
+  "summary": "V1 (multi-movement paths judged as one) is fixed: r1's v1_repro now flags constant interval + straight + constant speed (v1-recheck.txt), and the wave changed no existing test lines. But the fix introduced F1 (blocking): a >100 ms delivery stall inside a single abx move is mistaken for a pause, the tail of the move is judged alone and can be near-straight. The fresh branch integration run FAILs the C2 shape check on farbtn for exactly this reason (160 ms stall, screen locked), and a pure repro flags 20-64% of abx paths with one mid-move stall versus 0% before the fix. Unit 207 pass; main-vs-branch shows no regression (no PASS lost); focus checks not-exercised (screen locked). V2 (nit, from r1) not in this wave and not re-checked."
+}
