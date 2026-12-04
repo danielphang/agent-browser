@@ -109,6 +109,21 @@ Each entry: decision · why · evidence. Newest last.
 - The old unit test `test_chars_outside_table_raise` (é/€/😀 must raise) encoded the contract this issue changes; it
   is replaced by `test_unprintable_chars_raise` plus positive tests for those characters.
 
+## One keystroke per grapheme cluster (2026-12-04, #53)
+- `abx type` sends one keyDown(text)+keyUp per grapheme cluster (`human.keystrokes`, a simplified UAX #29: combining
+  marks, variation selectors, skin-tone modifiers, emoji tags, ZWJ joins, regional-indicator pairs), not per code
+  point, so U+FE0F in ❤️ or U+0301 after `e` never gets a keydown of its own. ZWJ inside a cluster is no longer a usage
+  error; a cluster that starts with a format character (ZWJ, U+200E, U+00AD) still is. No new CDP method.
+- [TESTED: spike `evidence/issues/53-grapheme-type/r1-coder/spike.txt`, Chrome 158] Chrome refuses a dispatchKeyEvent
+  `text` over 3 UTF-16 units ("Invalid 'text' parameter"), so 👍🏽, flags and ZWJ sequences cannot be one keystroke:
+  they are split at code points into as few keystrokes as fit (👨‍👩‍👧 → 👨‍ · 👩‍ · 👧, was refused; 👍🏽 → 👍 · 🏽 as
+  before). Chrome also reports `key: ""` for a `key` longer than one code point, so a multi-code-point keystroke takes
+  its first printable code point's key (❤️ → `❤`; e + U+0301 → `e`/`KeyE`, as precomposed é is on its base key).
+- Not fixable within `Input.dispatchKeyEvent`: for text outside the BMP, Chrome's `keypress` charCode is the lone high
+  surrogate (😀 → 55357), whatever the cluster split (spike). A real emoji picker inserts with no key events at all,
+  which needs `Input.insertText` (forbidden, C5). Residual kept in TELLS C15. Unverified: what real macOS Chrome
+  fires for a single keystroke whose text is a surrogate pair (no such key on a US layout).
+
 ## HTTP 429/503 backoff without reading Retry-After (2026-12-04, #13)
 - After an act that loaded a new document, abx reads `performance.getEntriesByType('navigation')[0].responseStatus`
   in its isolated world (no new CDP method; spike `evidence/issues/13-retry-after-backoff/r1-coder/spike.txt`).

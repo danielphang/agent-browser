@@ -57,11 +57,63 @@ def hold_ms(rng):
     return rng.uniform(40, 140)
 
 
+_ZWJ, _CDP_TEXT_CAP = "\u200d", 3  # Chrome refuses a dispatchKeyEvent text over 3 UTF-16 units (#53 spike)
+_NO_KEY = {"key": "Unidentified", "code": "", "windowsVirtualKeyCode": 0, "shift": False}
+
+
+def _units(s):
+    return len(s.encode("utf-16-le")) // 2
+
+
+def _typable(ch):
+    return ch.isprintable() or unicodedata.category(ch) == "Zs"
+
+
+def _extends(prev, ch):
+    """True if ch belongs to the grapheme cluster ending in prev (a simplified UAX #29): combining marks, variation
+    selectors, skin-tone modifiers, emoji tags, either side of a ZWJ, and the second of a regional-indicator pair."""
+    cp, ri = ord(ch), lambda c: 0x1F1E6 <= ord(c) <= 0x1F1FF
+    return (unicodedata.category(ch) in ("Mn", "Me", "Mc") or 0xFE00 <= cp <= 0xFE0F or 0xE0100 <= cp <= 0xE01EF
+            or 0x1F3FB <= cp <= 0x1F3FF or 0xE0020 <= cp <= 0xE007F or _ZWJ in (ch, prev[-1])
+            or (len(prev) == 1 and ri(prev) and ri(ch)))
+
+
+def graphemes(text):
+    out = []
+    for ch in text:
+        if out and _extends(out[-1], ch):
+            out[-1] += ch
+        else:
+            out.append(ch)
+    return out
+
+
+def keystrokes(text):
+    """The text of each keystroke (#53): one grapheme cluster, so a variation selector or combining mark never gets a
+    keydown of its own; a cluster over Chrome's text cap (👍🏽, flags, ZWJ sequences) is split at code points into as
+    few keystrokes as fit. ValueError if a cluster does not start with a printable character."""
+    out = []
+    for cl in graphemes(text):
+        if not _typable(cl[0]):
+            raise ValueError(f"{cl!r} is not a printable character")
+        out.append("")
+        for ch in cl:
+            if out[-1] and _units(out[-1] + ch) > _CDP_TEXT_CAP:
+                out.append("")
+            out[-1] += ch
+    return out
+
+
 def key_for_char(ch):
     """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
     letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
-    ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
-    if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
+    ideographic space U+3000, claims no physical key (code "", keyCode 0). A keystroke of several code points from one
+    cluster (#53: ❤️, e + U+0301) takes its first printable code point's key, with the whole keystroke as text: Chrome
+    reports an empty `key` for a longer one."""
+    if len(ch) > 1 and len(graphemes(ch)) == 1 and _units(ch) <= _CDP_TEXT_CAP:
+        base = next((c for c in ch if c.isprintable()), None)
+        return {**(key_for_char(base) if base else _NO_KEY), "text": ch}
+    if len(ch) != 1 or not _typable(ch):
         raise ValueError(f"{ch!r} is not a single printable character")
     if not ch.isascii():
         base = unicodedata.normalize("NFD", ch)[0]
@@ -86,7 +138,7 @@ def _ev(type_, key, code, kc, modifiers=0, **extra):
 
 def char_key_events(ch):
     k = key_for_char(ch)
-    base = (ch, k["code"], k["windowsVirtualKeyCode"])
+    base = (k["key"], k["code"], k["windowsVirtualKeyCode"])
     if not k["shift"]:
         return [_ev("keyDown", *base, text=ch), _ev("keyUp", *base)]
     return [_ev("rawKeyDown", "Shift", "ShiftLeft", 16, 8), _ev("keyDown", *base, 8, text=ch),

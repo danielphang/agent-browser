@@ -1,0 +1,28 @@
+{
+  "stage": "issue-53-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 53",
+    "abx/abx/human.py", "abx/abx/page.py", "abx/abx/cli.py", "abx/tests/test_human.py", "abx/tests/test_allowlist.py",
+    "abx/tests/CONTRACT.md", "stealth-check/t_abx.py", "stealth-check/www/probe.js", "TELLS.md", "DECISIONS.md",
+    "skills/browser/SKILL.md", "evidence/issues/10-type-non-ascii/r1-verifier/e2e-summary.txt",
+    "evidence/issues/10-type-non-ascii/r1-verifier/run.sh", "evidence/issues/10-type-non-ascii/r1-coder/spike-exp.py"],
+  "checks": [
+    {"name": "spike (throwaway Chrome 158, port 9353, local page): one keyDown with a whole cluster as text; Chrome caps text at 3 UTF-16 units, reports key '' for a multi-code-point key, keypress charCode for non-BMP is the lone high surrogate", "result": "pass", "evidence": "spike.txt"},
+    {"name": "red run: 22 new unit tests fail on main before implementation", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after implementation (217 passed, incl. CDP allowlist tests)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after the tests commit 79a7bf1 (only an added CONTRACT.md row for keystrokes)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration t_abx.py: new check 'type: one keydown per grapheme cluster' and #10 non-ASCII check PASS; 50 PASS; the only FAILs are the 3 lock-forced focus checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "screen locked (screen-state.txt: com.apple.loginwindow); t_abx.py forced them to 'FAIL ... NOT EXERCISED: screen locked' (integration.txt)"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "stealth", "location": "abx/abx/human.py keystrokes; TELLS.md C15; DECISIONS.md #53",
+     "claim": "Residual, documented: (a) for non-BMP text Chrome's keypress charCode is the lone high surrogate (55357 for 😀) whatever the split; avoiding it needs Input.insertText (forbidden, C5). (b) Clusters over 3 UTF-16 units (👍🏽, flags, ZWJ sequences) are still several keystrokes because CDP refuses longer text; ZWJ sequences are now typed (3 keystrokes for 👨‍👩‍👧) instead of exit 2.",
+     "evidence": "spike.txt", "reproduced": true},
+    {"id": "C2", "severity": "nit", "lens": "process", "location": "evidence/issues/53-grapheme-type/r1-coder/integration.txt",
+     "claim": "The brief allows integration only in lane A and did not name this agent's lane; it was run once after confirming nothing listened on 9335/8771 and no t_abx.py process was running. If another lane started t_abx.py at the same time its result should be re-run.",
+     "evidence": "integration.txt", "reproduced": true}
+  ],
+  "summary": "abx type now sends one keyDown(text)+keyUp per grapheme cluster (human.graphemes/keystrokes): ❤️, e+U+0301 and keycaps are one keystroke with the first printable code point as key; clusters over Chrome's 3-unit text cap are split at code points (ZWJ family = 3 keystrokes, no longer exit 2). No new CDP method. Lone-surrogate keypress for non-BMP remains an accepted residual (TELLS C15, DECISIONS). Unit 217 green; integration green except lock-forced focus checks."
+}

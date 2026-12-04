@@ -67,7 +67,7 @@ def parser():
     sub.add_parser("click", help="click a ref (e12) or a point (300,200)").add_argument("target", type=target_arg)
     s = sub.add_parser("type", help="click a field and type text")
     s.add_argument("ref", type=ref_arg)
-    s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
+    s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in human.keystrokes(s)], "cannot type: "))
     s.add_argument("--clear", action="store_true", help="select all and delete first")
     sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab").add_argument("key", type=checked(human.press_key_events))
     s = sub.add_parser("scroll", help="wheel-scroll the page")

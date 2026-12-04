@@ -278,7 +278,8 @@ class Tab:
             await asyncio.sleep(self.rng.uniform(*gap_ms) / 1000)
 
     async def type_text(self, text):
-        for ch, (dwell, flight) in zip(text, human.key_timings(len(text), self.rng)):
+        strokes = human.keystrokes(text)
+        for ch, (dwell, flight) in zip(strokes, human.key_timings(len(strokes), self.rng)):
             ev = human.char_key_events(ch)
             down = next(i for i, e in enumerate(ev) if e.get("text"))
             await self.keys(ev[:down])
