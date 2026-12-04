@@ -1,0 +1,18 @@
+== r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-8-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus: frontmost app unchanged by upload", "full integration stealth-check/t_abx.py (regression for the CDP.send event-keeping change)"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit 0
+== r1-verifier/verdict.json
+{"gate": "fail", "stage": "issue-8-verify", "round": 1, "role": "verifier", "failed_checks": ["V7b webkitdirectory input: abx reports success but page gets trusted `cancel`, no change, no file [see extra-run.txt (CASE V7b + V4-8 page events: {ty:cancel, el:dir}); extra/run/probe.jsonl]"], "not_exercised": ["focus: frontmost app unchanged by upload", "full integration stealth-check/t_abx.py (regression for CDP.send now keeping events)", "residual tells with a real native dialog (window blur/focus, user-activation consumption)"], "blocking": 0, "should_fix": 1, "nit": 4, "rejected_deviations": 0}
+exit 20
+== r2-coder/verdict.json
+{"gate": "pass", "stage": "issue-8-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["focus: frontmost app unchanged by upload", "full integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}
+exit 0
+== r2-verifier/verdict.json
+{"gate": "fail", "stage": "issue-8-verify", "round": 2, "role": "verifier", "failed_checks": ["R1 transparent <input type=file> laid over a styled button (opacity:0 overlay): upload via the button ref and via the input ref both refused [extra-run.txt CASE R1]"], "not_exercised": ["full integration stealth-check/t_abx.py (port 9335)", "focus: frontmost app unchanged by upload", "residual tells with a real native dialog (window blur/focus, cancel on dismissal)"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit 20
+== r3-coder/verdict.json
+{"gate": "pass", "stage": "issue-8-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["focus: frontmost app unchanged by upload", "full integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit 0
+== r3-verifier/verdict.json
+{"gate": "fail", "stage": "issue-8-verify", "round": 3, "role": "verifier", "failed_checks": ["upload on a visible file input that has another transparent file input laid over it: file lands in the overlaying #decoy, not the ref, and abx says `uploaded: a.txt` with no hint [CASE E]"], "not_exercised": ["full integration stealth-check/t_abx.py (port 9335)", "focus: frontmost app unchanged by upload"], "blocking": 0, "should_fix": 1, "nit": 3, "rejected_deviations": 0}
+exit 20
