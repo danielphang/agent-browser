@@ -80,7 +80,7 @@ Each entry: decision · why · evidence. Newest last.
   `Sec-Fetch-User: ?1`, `Upgrade-Insecure-Requests: 1` and no `Referer` — the Fetch Metadata profile of a user-typed
   URL — with the same header names and order as a link click (which adds `Referer` and `same-origin`). No code change;
   `open` keeps `Page.navigate`. Guarded by the gating "nav headers" checks in `stealth-check/t_abx.py`
-  [evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt]. Not yet compared with a URL typed by hand (needs an
+  [evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt]. Not yet compared with a URL typed by hand (#60; needs an
   unlocked screen); the SKILL rule "Click links, don't `open` them … `open` only a URL the user gave you" still applies
   because a run of `open`s looks like a run of typed URLs.
 
