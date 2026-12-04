@@ -120,3 +120,9 @@ Each entry: decision · why · evidence. Newest last.
 - A challenge page (often served as 403/503) is handled by the challenge handoff, not the backoff: the user is solving
   it, and holding the domain for 2 min after would only stall the agent.
 - localhost/127.0.0.1 and `ABX_PACE=0` still never wait (same rule as pacing).
+- Merged with review round 3's two should-fix findings deferred (loop cap reached; burn-down gatekeeper, without the
+  user): R3-1, the act's own domain (e.g. a search page) gets its own 429 streak when a click from it lands on a 429
+  site, so it is held longer than the landed site (up to 30 min) and the printed wait can be the act domain's; R3-2,
+  CONTRACT.md / DESIGN-abx.md still describe `Pacer.response` before the R2-1 fix. Both err toward waiting longer,
+  never toward an early retry (the stealth direction D12 cares about). Follow-up issue filed; evidence
+  `evidence/issues/13-retry-after-backoff/r3-review/` (click-holds-origin-repro.txt, doc-drift.txt).

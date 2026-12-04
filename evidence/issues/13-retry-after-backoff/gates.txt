@@ -1,0 +1,39 @@
+== ./r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-13-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+== ./r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-13-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration test re-run"], "blocking": 0, "should_fix": 1, "nit": 3, "rejected_deviations": 0}
+exit=10
+== ./r1-verifier/verdict.json
+{"gate": "fail", "stage": "issue-13-verify", "round": 1, "role": "verifier", "failed_checks": ["e2e S6/S7: open -> 429/503 with EMPTY body -> backoff", "e2e S9: click -> 429 with EMPTY body -> backoff on the site's domain"], "not_exercised": ["integration focus checks (3)", "coder nit C2: `back` onto a 429 page from bfcache double-counts"], "blocking": 2, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=20
+== ./r2-coder/verdict.json
+{"gate": "pass", "stage": "issue-13-coder", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== ./r2-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-13-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration test re-run"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== ./r2-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-13-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== ./r3-coder/verdict.json
+{"gate": "pass", "stage": "issue-13-coder", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== ./r3-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-13-review", "round": 3, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration test re-run"], "blocking": 0, "should_fix": 2, "nit": 1, "rejected_deviations": 0}
+exit=10
+== ./r3-verifier/verdict.json
+{"gate": "pass", "stage": "issue-13-verify", "round": 3, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== ./rf1-coder/verdict.json
+{"gate": "pass", "stage": "issue-13-coder-review-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["real-Chrome timing of the url=? case followed by a 429", "integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== ./rf1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-13-verify-review-fix", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, restore after new-tab click)", "RV1 in real Chrome timing (location() unreadable 5 s after an act, then a 429 status read)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== ./rf2-coder/verdict.json
+{"gate": "pass", "stage": "issue-13-coder-review-fix", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["real Chrome redirect (apex -> www) to a 429", "integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== ./rf2-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["Integration focus/frontmost checks (3)", "Real Chrome redirect to a paced (non-localhost) domain"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
