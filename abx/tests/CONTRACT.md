@@ -17,6 +17,7 @@ Coordinates are CSS pixels, times in **milliseconds** in `human.py` and **second
 | `clear_key_events` | `() -> list[dict]` | select-all + delete exactly as DESIGN `type --clear`: MetaLeft down; `a` keyDown with `modifiers:4, commands:["selectAll"]` and **no `text`**; `a` keyUp; MetaLeft up; Backspace down/up |
 | `key_timings` | `(n: int, rng) -> list[tuple[float, float]]` | n × `(dwell_ms, flight_ms)`: dwell 50–120; flight log-normal median 140, σ 0.45, with occasional 300–900 pauses; flight = pause after this key's keyUp |
 | `scroll_steps` | `(total_px: float, rng) -> list[tuple[float, float]]` | wheel steps `(delta_px, delay_ms)`: sign of `total_px` (positive = down), magnitude 80–120 except the last (may be smaller), sum == `total_px`, delay 30–90 |
+| `dialog_ms` | `(chars: int, rng) -> float` | issue #11: pause before abx answers a JS dialog of `chars` characters: jittered reaction time plus reading time that grows with the text (capped), always 500–5000 |
 
 Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown"` or `"rawKeyDown"` are both accepted.
 

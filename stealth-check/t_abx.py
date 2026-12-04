@@ -335,6 +335,9 @@ ALL_CHECKS = [
     "frames: click lands in both iframes (trusted)",
     "frames: type lands in both iframes",
     "frames: captcha frame inside an iframe -> exit 3, its content not listed",
+    "dialog: alert closed and reported", "dialog: confirm dismissed by default, text reported",
+    "dialog: confirm --dialog accept", "dialog: prompt --dialog accept returns its default text",
+    "dialog: open for a human-like time (page-measured >= 500 ms)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -1019,6 +1022,35 @@ def run_checks():
           and bool(cl) and "chosen: js-signout" in t.out,
           f"hover exit={r.code} click exit={r2.code} line1={r2.line1!r} probe={cl[-1:] if cl else None} "
           f"chosen={'chosen: js-signout' in t.out}", "#7 proof: JS menu")
+    # issue #11: a JS dialog opened by an action is closed by abx (dismiss unless --dialog accept), reported with its text
+    o = abx("open", BASE + "/jsdialog.html?tag=dlg")
+    sd = abx("snapshot")
+    opened = []
+
+    def dlg(button, want, *flags):
+        r = abx("click", ref(sd.out, "button", button) or "e0", *flags)
+        pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("result") == want else None)(
+            page_line("jsdialog.html", "dlg")))
+        if pl:
+            opened.append(int(pl["fields"].get("openms") or 0))
+        return r, pl, f"exit={r.code} {r.secs:.1f}s out={r.out.strip()[:160]!r} result=" \
+                      f"{(page_line('jsdialog.html', 'dlg') or {}).get('fields', {}).get('result')!r}"
+
+    r, pl, d = dlg("Alert", "alert closed")
+    check(ALL_CHECKS[87], o.code == 0 and r.code == 0 and r.line1 == "ok" and pl is not None and r.secs < 12
+          and 'dialog: alert "Alert from the probe" -> dismissed' in r.out, d, "Issue #11")
+    r, pl, d = dlg("Confirm", "confirm false")
+    check(ALL_CHECKS[88], r.code == 0 and pl is not None and r.secs < 12
+          and 'dialog: confirm "Delete the probe item?" -> dismissed' in r.out and "--dialog accept" in r.out, d,
+          "Issue #11: default dismiss")
+    r, pl, d = dlg("Confirm", "confirm true", "--dialog", "accept")
+    check(ALL_CHECKS[89], r.code == 0 and pl is not None and r.secs < 12
+          and 'dialog: confirm "Delete the probe item?" -> accepted' in r.out, d, "Issue #11: --dialog accept")
+    r, pl, d = dlg("Prompt", 'prompt "probe default"', "--dialog", "accept")
+    check(ALL_CHECKS[90], r.code == 0 and pl is not None and r.secs < 12
+          and 'dialog: prompt "Your name?" -> accepted' in r.out, d, "Issue #11: prompt accept = OK")
+    check(ALL_CHECKS[91], len(opened) == 4 and min(opened) >= 500, f"open ms per dialog={opened}",
+          "Issue #11: no superhuman dialog answer")
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
