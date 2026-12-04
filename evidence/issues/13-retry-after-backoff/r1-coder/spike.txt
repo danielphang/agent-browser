@@ -1,0 +1,23 @@
+$ uv run --project abx python evidence/issues/13-retry-after-backoff/r1-coder/spike.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/spike13-1796390613
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-13/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-13/abx
+Installed 7 packages in 5ms
+$ abx open /busy -> exit 0
+ok
+url=http://[::1]:8797/busy title=t
+
+isolated-world eval: [1796390616435.9, 429, 'http://[::1]:8797/busy']
+$ abx open /ok -> exit 0
+ok
+url=http://[::1]:8797/ok title=t
+
+isolated-world eval: [1796390617563.2, 200, 'http://[::1]:8797/ok']
+$ abx open /busy?2 -> exit 0
+ok
+url=http://[::1]:8797/busy?2 title=t
+
+isolated-world eval: [1796390618691.8, 429, 'http://[::1]:8797/busy?2']
+server hits: [(1796390616.436833, '/busy'), (1796390616.4448462, '/favicon.ico'), (1796390617.5650718, '/ok'), (1796390617.572844, '/favicon.ico'), (1796390618.693286, '/busy?2'), (1796390618.698679, '/favicon.ico')]
+[exit 0]

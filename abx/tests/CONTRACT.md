@@ -27,10 +27,11 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
 | `pace_skipped` | `(domain: str, env: Mapping[str,str] \| None = None) -> bool` | True for `localhost`/`127.0.0.1` or when `env["ABX_PACE"] == "0"` (`env` defaults to `os.environ`) |
 | `sample_gap` | `(kind: str, multiplier: float, rng) -> float` | seconds; `kind` `"open"` (median 5) or `"act"` (median 2.5), log-normal σ 0.4, × multiplier |
 | `Pacer` | `(state_path, *, clock=time.time, sleep=time.sleep, rng=None, env=None)` | state persisted in `state_path` (JSON, `fcntl` lock); every instance on the same path sees the same state |
-| `Pacer.before` | `(domain: str) -> float` | sleeps (via `sleep`) until `next_allowed(domain)`; returns seconds waited; 0 and no sleep call when `pace_skipped` |
+| `Pacer.before` | `(domain: str) -> float` | sleeps (via `sleep`) until `next_allowed(domain)`, after printing `paced: waiting {s:.1f}s` to stderr; returns seconds waited; 0 and no sleep call when `pace_skipped` |
 | `Pacer.after` | `(kind: str, domain: str, landed_domain: str \| None = None) -> float` | samples gap × `multiplier()`, sets `next_allowed = clock() + gap` for `domain` and, if different, `landed_domain`; returns gap |
 | `Pacer.next_allowed` | `(domain: str) -> float` | epoch seconds, 0.0 if never set |
 | `Pacer.challenge` | `() -> float` | multiplier ×2 (cap 4), records the time; returns new multiplier |
+| `Pacer.response` | `(domain: str, status: int) -> float` | issue #13: HTTP status of a new document on `domain`. 429/503: n = consecutive count for the domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns wait. Other status: resets n, returns 0. 0 and nothing recorded when `pace_skipped` |
 | `Pacer.multiplier` | `() -> float` | current multiplier; 1.0 once 24 h have passed since the last challenge |
 
 ## abx/page.py

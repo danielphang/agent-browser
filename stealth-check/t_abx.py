@@ -14,10 +14,12 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
 - Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
 """
 import argparse
+import http.server
 import json
 import os
 import re
 import shutil
+import signal
 import socket
 import statistics
 import subprocess
@@ -25,6 +27,7 @@ import sys
 import threading
 import time
 import urllib.request
+from contextlib import suppress
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -134,13 +137,13 @@ def restore_front_if_chrome():
         time.sleep(1.0)
 
 
-def abx(*a, timeout=120):
+def abx(*a, timeout=120, env=None):
     argv = ["uv", "run", "--project", str(ABX), "abx", *a]
     if CMDS:
         restore_front_if_chrome()
     t0 = time.time()
     try:
-        p = subprocess.run(argv, env=ENV, capture_output=True, text=True, timeout=timeout, cwd=ROOT)
+        p = subprocess.run(argv, env=env or ENV, capture_output=True, text=True, timeout=timeout, cwd=ROOT)
         code, out, err = p.returncode, p.stdout, p.stderr
     except subprocess.TimeoutExpired as e:
         code, out, err = -9, (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or ""), \
@@ -281,7 +284,67 @@ ALL_CHECKS = [
     "probe: every mousedown preceded by >=10 moves, buttons==1", "probe: never a mousemove at (0,0) (C10)",
     "focus: no focus steal during commands (lsappinfo)",
     "type: non-ASCII lands; one trusted keydown per char; insertText, no composition",
+    "429: open reports backoff, logs status 429, holds the domain >= 120 s",
+    "429: next act on that domain waits (announced), no early retry reaches the server",
 ]
+
+
+# issue #13: a server on [::1] (domain "::1": not localhost/127.0.0.1, so pacing applies) that always answers 429.
+BUSY_PORT = WEB_PORT + 1
+BUSY_HITS = []  # (time, path) of document requests (favicon excluded)
+
+
+class BusyServer(http.server.ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+
+
+class Busy(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path != "/favicon.ico":
+            BUSY_HITS.append((time.time(), self.path))
+        self.send_response(429)
+        self.send_header("Retry-After", "120")
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(b"<title>Too Many Requests</title><p>slow down</p>")
+
+    def log_message(self, *a):
+        pass
+
+
+def check_429():
+    """Run with pacing on (no ABX_PACE=0): open the busy server, then check the next open on that domain waits."""
+    env = {k: v for k, v in ENV.items() if k != "ABX_PACE"}
+    busy = f"http://[::1]:{BUSY_PORT}"
+    srv = BusyServer(("::1", BUSY_PORT), Busy)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        r = abx("open", busy + "/first", env=env)
+        nxt = json.loads((HOME / "pacing.json").read_text())["next"].get("::1", 0)
+        row = next((json.loads(l) for f in (HOME / "runs").glob("*/actions.jsonl") for l in f.read_text().splitlines()
+                    if "/first" in l), {})
+        check(ALL_CHECKS[44], r.code == 0 and "backoff: HTTP 429 from ::1" in r.out and row.get("status") == 429
+              and nxt - r.t1 >= 115, f"exit={r.code} out={r.out.strip()[-200:]!r} log status={row.get('status')} "
+              f"held {nxt - r.t1:.0f}s after exit", "Issue #13; TELLS D12")
+        out, err = RUN / "busy2.out", RUN / "busy2.err"
+        argv = ["uv", "run", "--project", str(ABX), "abx", "open", busy + "/second"]
+        t0 = time.time()
+        with out.open("w") as fo, err.open("w") as fe:
+            p = subprocess.Popen(argv, env=env, stdout=fo, stderr=fe, cwd=ROOT, start_new_session=True)
+        time.sleep(6)
+        running = p.poll() is None
+        with suppress(ProcessLookupError):
+            os.killpg(p.pid, signal.SIGKILL)
+        p.wait()
+        e = err.read_text()
+        with TRANSCRIPT.open("a") as f:
+            f.write(f"$ abx open {busy}/second   (pacing on; killed after 6 s)\n[running at 6 s: {running}] "
+                    f"[t0={t0:.3f}]\n--- stdout\n{out.read_text()}--- stderr\n{e}\n--- busy server hits\n{BUSY_HITS}\n")
+        check(ALL_CHECKS[45], running and "paced: waiting" in e and [h for _, h in BUSY_HITS] == ["/first"],
+              f"still waiting at 6 s={running} stderr={e.strip()[-120:]!r} server hits={[h for _, h in BUSY_HITS]}",
+              "Issue #13; TELLS D12")
+    finally:
+        srv.shutdown()
 
 
 def run_checks():
@@ -524,6 +587,9 @@ def run_checks():
           f"multiplier={m.stdout.strip() or m.stderr.strip()[-200:]} run-dir pngs={len(pngs)}",
           "Challenge: bump multiplier, screenshot to the run dir")
 
+    # 11b HTTP 429 backoff (#13) ----------------------------------------------------------------------------------------
+    check_429()
+
     # 12 action log ----------------------------------------------------------------------------------------------------------
     files = list((HOME / "runs").glob("*/actions.jsonl"))
     rows, bad = [], 0
@@ -533,7 +599,7 @@ def run_checks():
                 rows.append(json.loads(ln))
             except ValueError:
                 bad += 1
-    keys = {"ts", "agent", "command", "args", "domain", "waited_s", "duration_s", "result", "url"}
+    keys = {"ts", "agent", "command", "args", "domain", "waited_s", "duration_s", "result", "url", "status"}
     n_cmds = sum(1 for c in CMDS if c.code != 2)
     raw = "".join(f.read_text() for f in files)
     check(ALL_CHECKS[33], bad == 0 and len(rows) >= n_cmds and all(keys <= set(r_) for r_ in rows)
