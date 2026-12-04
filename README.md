@@ -94,7 +94,7 @@ Across conversations, use `/loop` or `/schedule`.
 |---|---|---|
 | A second agent profile (e.g. "work" logins) | yes | `ABX_PROFILE=~/.agent-chrome-work ABX_PORT=9223 ABX_AGENT=work abx …` (abx launches it on first use) |
 | A Chrome you started yourself with `--remote-debugging-port=N` | yes | `ABX_PORT=N` |
-| Your everyday Chrome, or a profile inside it | no | Chrome 136+ refuses the debugging port on the default data directory, and abx is designed never to touch it |
+| Your everyday Chrome, or a profile inside it | no | Chrome 136+ refuses the debugging port on the default data directory ([Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port)), and abx is designed never to touch it |
 
 Gotchas: change `ABX_PORT` and `ABX_PROFILE` together (the profile is only used when abx launches Chrome; if
 something already answers on the port, it is ignored), and use a different `ABX_AGENT` per Chrome (window state is

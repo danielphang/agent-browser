@@ -1,0 +1,27 @@
+{
+  "stage": "issue-23-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "README.md",
+    "DECISIONS.md",
+    "TESTS.md",
+    "PLAN.md",
+    "evidence/issues/18-loop-jitter-guidance/INTENT.md"
+  ],
+  "checks": [
+    {"name": "doc diff: README.md, DECISIONS.md and TESTS.md each link https://developer.chrome.com/blog/remote-debugging-port", "result": "pass", "evidence": "doc-diff.txt"},
+    {"name": "grep: link present once in each of the 3 files; unsourced 'per Chrome announcement' gone (exit 1); only remaining unlinked mention is historical PLAN.md", "result": "pass", "evidence": "grep-claim.txt"},
+    {"name": "local grounding without touching any profile: installed Chrome 158 binary contains 'DevTools remote debugging requires a non-default data directory. Specify this using --user-data-dir.'", "result": "pass", "evidence": "chrome-binary-string.txt"},
+    {"name": "unit suite green (cd abx && uv run pytest -q): 109 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed (abx/tests, stealth-check/t_abx.py) vs origin/main", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "tests-first red run", "result": "not-exercised", "evidence": "Docs-only issue: no code changed; no failing test is possible for prose (brief: docs-only skips tests)."},
+    {"name": "cited URL resolves to Chrome's 'Changes to remote debugging switches to improve security' post", "result": "not-exercised", "evidence": "No real websites in this loop; URL cited from knowledge of the March 2025 Chrome for Developers post. Verifier/reviewer or the user should open it once."},
+    {"name": "Chrome actually refuses the port on the default profile", "result": "not-exercised", "evidence": "Must never be tested against the user's real profile (issue text); grounded instead by the announcement and the binary string."}
+  ],
+  "findings": [],
+  "summary": "Docs-only: replaced '[UNTESTED, per Chrome announcement]' in DECISIONS.md with a [SOURCE] tag linking Chrome's announcement (https://developer.chrome.com/blog/remote-debugging-port) plus a pointer to local evidence that Chrome's own refusal message exists in the installed binary; README's 'Using a different Chrome profile' table and TESTS.md now link the same announcement. No code or tests changed; 109 unit tests pass."
+}

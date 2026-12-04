@@ -6,7 +6,9 @@ Each entry: decision · why · evidence. Newest last.
 - **Headful only.** Why: headless=new still exposes `HeadlessChrome` in UA [TESTED, TESTS.md]; human captcha handoff needs a window.
 - **Dedicated user-data-dir `~/.agent-chrome`**, separate from the daily Chrome dir. Why: one Chrome process per user-data-dir;
   state persists on disk across quits [TESTED: Cookies/History/Local Storage present in test profile]; Chrome 136+
-  refuses the debug port on the default dir [UNTESTED, per Chrome announcement].
+  refuses the debug port on the default dir [SOURCE: https://developer.chrome.com/blog/remote-debugging-port
+  (Chrome's announcement); its refusal message "DevTools remote debugging requires a non-default data directory" is
+  in the installed binary (evidence/issues/23-cite-chrome136-source/); never run against the real profile, by design].
 - **No `--disable-blink-features=AutomationControlled`.** Why: webdriver already false without it [TESTED].
 - **Driver: patchright `connect_over_cdp`.** Why: 0 CDP-probe hits; agent-browser 6/9 [TESTED].
 

@@ -40,7 +40,7 @@ patchright `connect_over_cdp` took 0.03 s → per-command reconnect is fine, no 
 ## Not yet tested (open)
 - Real protected sites (Cloudflare Turnstile, Akamai, PerimeterX, DataDome), CreepJS, browserscan.
 - Whether `--disable-blink-features=AutomationControlled` shows Chrome's "unsupported command-line flag" infobar (couldn't screen-capture).
-- Chrome 136+ ignoring `--remote-debugging-port` on the *default* profile dir — from Chrome's announcement, not tested here.
+- Chrome 136+ ignoring `--remote-debugging-port` on the *default* profile dir — from [Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port), not tested here (by design: never run against the real profile).
 - browser-harness empirically (source shows `Runtime.enable` in `daemon.py`; not run).
 
 ## Focus stealing (2026-12-02) — `stealth-check/t_focus2.py`, `t_launch.py`

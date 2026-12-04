@@ -1,0 +1,16 @@
+$ grep -rn -i -e "136" --exclude-dir=evidence --exclude-dir=.git --exclude-dir=.venv --exclude=uv.lock .
+PLAN.md:72:- Chrome 136+ default-dir port restriction (moot: we use our own dir).
+TESTS.md:43:- Chrome 136+ ignoring `--remote-debugging-port` on the *default* profile dir — from [Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port), not tested here (by design: never run against the real profile).
+README.md:97:| Your everyday Chrome, or a profile inside it | no | Chrome 136+ refuses the debugging port on the default data directory ([Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port)), and abx is designed never to touch it |
+DECISIONS.md:8:  state persists on disk across quits [TESTED: Cookies/History/Local Storage present in test profile]; Chrome 136+
+DECISIONS.md:11:  evidence/issues/23-cite-chrome136-source/; never tested against the real default profile, by design].
+exit=0
+
+$ grep -c "developer.chrome.com/blog/remote-debugging-port" README.md DECISIONS.md TESTS.md
+DECISIONS.md:1
+TESTS.md:1
+README.md:1
+exit=0
+
+$ grep -n "per Chrome announcement" DECISIONS.md README.md TESTS.md   # expect no match (exit 1)
+exit=1
