@@ -25,7 +25,7 @@
 | late `window.open` after the command returned | Chrome stays in front until the user switches away (accepted gap, see below) | `r1-verifier/edge/edge.log` |
 | round-3 integration | 41 PASS; the 3 front-app checks NOT EXERCISED (screen locked). Code is identical to the round-1 code that passed 44/44 | `r3-coder/integration.txt`, `r3-coder/code-vs-r1.txt` |
 | unit suite (HEAD before rebase) | 110 passed | `rf1-verifier/pytest.txt` |
-| unit suite on branch rebased onto main | see file | `rebased-tests.txt` |
+| unit suite on branch rebased onto main | 112 passed, exit 0 | `rebased-tests.txt` |
 | tests changed only by additions (52 added / 0 removed in test_focus.py; t_abx.py +7 INFO) | pass | `r3-verifier/tests-diff.txt` |
 | review findings RV1/RV2 fixed (docs, PR body) | pass | `rf1-verifier/docs.txt`, `rf1-verifier/pr-body.txt` |
 | P1 (hand-off user pulled out of agent window) no longer reproduces | pass | `r3-verifier/repro-paths.txt` |
