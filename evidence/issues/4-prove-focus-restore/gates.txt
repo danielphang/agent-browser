@@ -1,0 +1,30 @@
+== evidence/issues/4-prove-focus-restore/r1-coder//verdict.json
+{"gate": "pass", "stage": "issue-4-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== evidence/issues/4-prove-focus-restore/r1-review//verdict.json
+{"gate": "fail", "stage": "issue-4-review", "round": 1, "role": "code-reviewer", "failed_checks": ["shipped docs agree with the documented focus gaps"], "not_exercised": ["own unlocked integration run"], "blocking": 0, "should_fix": 2, "nit": 2, "rejected_deviations": 0}
+exit=20
+== evidence/issues/4-prove-focus-restore/r1-verifier//verdict.json
+{"gate": "fail", "stage": "issue-4-verify", "round": 1, "role": "verifier", "failed_checks": ["S4 page opens a tab 3 s after `abx click` returned (late window.open): Chrome takes the front and keeps it (32 samples over 6 s, still front at end)", "S4b next abx command after the late popup does not give the front back (pre-command front is Chrome, so restore_front is a no-op)"], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=20
+== evidence/issues/4-prove-focus-restore/r2-coder//verdict.json
+{"gate": "pass", "stage": "issue-4-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["S4b fixed end to end (next abx command after a late popup gives the front back), re-run of edge_focus.py after the fix", "integration after fix: 41 PASS; the 3 front-app checks NOT EXERCISED (screen locked), exit 1 from those only"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+== evidence/issues/4-prove-focus-restore/r2-review//verdict.json
+{"gate": "pass", "stage": "issue-4-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["own unlocked integration run"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+== evidence/issues/4-prove-focus-restore/r2-verifier//verdict.json
+{"gate": "fail", "stage": "issue-4-verify", "round": 2, "role": "verifier", "failed_checks": ["P1 code-level: user is in the agent Chrome (e.g. after an exit-3 hand-off) and the page opens a popup; next abx command activates the terminal recorded at the previous command's end", "P2 code-level: late popup lands during a non-act command (`wait`/`snapshot`); close() records front=Chrome and the popup in `seen`; the next command neither adopts nor restores"], "not_exercised": ["integration 3 front-app checks (launch restore, no steal during commands, restore after new-tab click) on the round-2 code", "S4b end to end on the round-2 code (next abx command after a late popup gives the front back), edge_focus.py"], "blocking": 0, "should_fix": 2, "nit": 1, "rejected_deviations": 0}
+exit=20
+== evidence/issues/4-prove-focus-restore/r3-coder//verdict.json
+{"gate": "pass", "stage": "06-code-fix-wave", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["Integration front-app checks (launch restore, no steal during commands, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== evidence/issues/4-prove-focus-restore/r3-verifier//verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-4-verify", "round": 3, "role": "verifier", "failed_checks": [], "not_exercised": ["own unlocked re-run of the 3 front-app integration checks on HEAD"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== evidence/issues/4-prove-focus-restore/rf1-coder//verdict.json
+{"gate": "pass", "stage": "issue-4-review-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration not re-run: docs-only wave, and only lane A runs integration"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== evidence/issues/4-prove-focus-restore/rf1-verifier//verdict.json
+{"gate": "pass", "stage": "issue-4 review-fix re-check", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["Regression: integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
