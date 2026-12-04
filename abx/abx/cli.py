@@ -301,6 +301,9 @@ def log_row(run, line1, t0):
 
 def main(argv=None):
     args = parser().parse_args(argv)
+    if sys.platform != "darwin":  # launch and focus restore use open/lsappinfo/lsof/JXA (#24)
+        print(f"error: abx supports macOS only (this is {sys.platform}); see issue #24")
+        sys.exit(1)
     t0, run = time.time(), Run(args, os.environ)
     run.state_path.parent.mkdir(parents=True, exist_ok=True)
     with open(run.state_path.with_suffix(".lock"), "w") as lock:

@@ -11,6 +11,9 @@ through `snapshot` (an outline with refs) and `text`, and act with `click`, `typ
 
 ## Setup (once per shell call)
 
+abx runs on macOS only. If it prints `error: abx supports macOS only`, stop and tell the user this machine
+can't use the browser skill; don't try to drive Chrome another way.
+
 The `abx` project lives in `abx/` at the root of this repository (the directory two levels above this file;
 this checkout: `/Users/dphang/dev/agent-browser`).
 
