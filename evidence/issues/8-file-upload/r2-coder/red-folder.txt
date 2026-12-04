@@ -1,0 +1,22 @@
+.........F                                                               [100%]
+=================================== FAILURES ===================================
+__________________ test_upload_into_a_folder_input_is_refused __________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-283/test_upload_into_a_folder_inpu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ae57150>
+two_files = (PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-283/test_upload_into_a_fo...olders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-283/test_upload_into_a_folder_inpu0/photo one.png'))
+
+    def test_upload_into_a_folder_input_is_refused(tmp_path, monkeypatch, two_files):
+        """webkitdirectory: Chrome drops the files and fires `cancel` (r1-verifier V-1), so refuse instead of a false ok."""
+        run, _ = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "T", "mode": "selectMultiple",
+                                                                 "backendNodeId": 9})
+        run.cdp.folder = True
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_upload.py:131: Failed
+=========================== short test summary info ============================
+FAILED tests/test_upload.py::test_upload_into_a_folder_input_is_refused - Fai...
+1 failed, 9 passed in 0.05s
+[exit 1]

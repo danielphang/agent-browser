@@ -1,0 +1,66 @@
+diff --git a/abx/tests/test_upload.py b/abx/tests/test_upload.py
+index 692fc93..74ccd12 100644
+--- a/abx/tests/test_upload.py
++++ b/abx/tests/test_upload.py
+@@ -1,6 +1,6 @@
+ """#8 `abx upload <ref> <file>...`: a trusted click on the ref opens the file chooser, which abx intercepts and answers
+-with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C14). Fakes stand in for Chrome; the
+-real-Chrome proof is stealth-check/t_abx.py (upload.html) in the issue's evidence folder."""
++with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C16). Fakes stand in for Chrome; the
++real-Chrome proof is stealth-check/t_upload.py (upload.html) in the issue's evidence folder."""
+ import asyncio
+ 
+ import pytest
+@@ -14,12 +14,13 @@ UPLOAD_CALLS = {"Page.enable", "Page.disable", "Page.setInterceptFileChooserDial
+ class FakeCDP:
+     """Records CDP calls; `event` answers Page.fileChooserOpened with `chooser` (None: no chooser opened)."""
+ 
+-    def __init__(self, chooser):
+-        self.chooser, self.sent, self.waited = chooser, [], []
++    def __init__(self, chooser, folder=False):
++        self.chooser, self.folder, self.sent, self.waited = chooser, folder, [], []
+ 
+     async def send(self, method, params=None, *, session_id=None, timeout=None):
+         self.sent.append((method, params or {}))
+-        return {}
++        return {"Page.createIsolatedWorld": {"executionContextId": 1}, "DOM.resolveNode": {"object": {"objectId": "o"}},
++                "Runtime.callFunctionOn": {"result": {"value": self.folder}}}.get(method, {})
+ 
+     async def event(self, method, *, session_id=None, timeout=None):
+         self.waited.append((method, session_id, timeout))
+@@ -120,3 +121,15 @@ def test_upload_one_file_into_a_single_file_input(tmp_path, monkeypatch, two_fil
+                                                              "backendNodeId": 7})
+     asyncio.run(run.cmd_upload())
+     assert run.lines[-1] == "uploaded: cv.pdf"
++
++
++def test_upload_into_a_folder_input_is_refused(tmp_path, monkeypatch, two_files):
++    """webkitdirectory: Chrome drops the files and fires `cancel` (r1-verifier V-1), so refuse instead of a false ok."""
++    run, _ = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "T", "mode": "selectMultiple",
++                                                             "backendNodeId": 9})
++    run.cdp.folder = True
++    with pytest.raises(cli.Fail) as e:
++        asyncio.run(run.cmd_upload())
++    assert "folder" in str(e.value)
++    assert "DOM.setFileInputFiles" not in order(run)
++    assert order(run)[-2:] == ["Page.setInterceptFileChooserDialog", "Page.disable"]
+diff --git a/stealth-check/t_upload.py b/stealth-check/t_upload.py
+index a842aca..4bf0481 100644
+--- a/stealth-check/t_upload.py
++++ b/stealth-check/t_upload.py
+@@ -169,10 +169,14 @@ def run_checks():
+         h = abx("upload", r_hp, str(resume))
+         check("off-screen honeypot file input refused (not clickable)", h.returncode == 1 and
+               "not clickable" in h.stdout, h.stdout.strip().splitlines()[:1])
++    d = abx("upload", ref(s.stdout, "button", "Folder") or "e0", str(resume))
++    check("folder (webkitdirectory) input: exit 1, `takes a folder`, no false `uploaded:`", d.returncode == 1 and
++          "takes a folder" in d.stdout and "uploaded:" not in d.stdout, d.stdout.strip().splitlines()[:1])
+     m = abx("upload", r_resume, str(FILES / "missing.pdf"))
+     check("missing file: usage error exit 2", m.returncode == 2 and "no such file" in m.stderr, m.stderr.strip()[-80:])
+     pl = wait_probe("up3", lambda p: p.get("up") is not None)
+-    check("refusals delivered no file to the page", not changes(pl, "plain") and not changes(pl, "hp-file"),
++    check("refusals delivered no file to the page", not changes(pl, "plain") and not changes(pl, "hp-file") and
++          not changes(pl, "dir"),
+           (pl or {}).get("up"))
+ 
+     # 4. after the upload commands, an ordinary command still works (interception and Page domain left off)

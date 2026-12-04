@@ -1,0 +1,34 @@
+{
+  "stage": "issue-8-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/references/roles.md", "evidence/issues/8-file-upload/r1-verifier/extra-run.txt",
+    "evidence/issues/8-file-upload/r1-verifier/extra/verify8.py", "evidence/issues/8-file-upload/r1-verifier/extra/upload2.html",
+    "evidence/issues/8-file-upload/r1-coder/verdict.json", "abx/abx/cli.py", "abx/abx/page.py", "abx/abx/cdp.py",
+    "abx/tests/test_upload.py", "stealth-check/t_upload.py", "stealth-check/www/upload.html", "DECISIONS.md", "TELLS.md",
+    "DESIGN-abx.md", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "V-1 red: new unit test test_upload_into_a_folder_input_is_refused fails without the cli.py fix (false ok)", "result": "pass", "evidence": "red-folder.txt"},
+    {"name": "V-1 fixed on real Chrome: verifier's verify8.py rerun, CASE V7b now exit 1 `this input takes a folder`, no `uploaded:`; other cases unchanged", "result": "pass", "evidence": "verify8-rerun.txt"},
+    {"name": "integration t_upload.py: 17/17 incl. new folder-input refusal and no file delivered to #dir; plain-input probe clean", "result": "pass", "evidence": "integration-upload.txt"},
+    {"name": "unit suite: 205 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "test changes this round (fake answers the isolated-world call; one new test; docstring C16/t_upload.py; integration folder case). No assertion removed or loosened", "result": "pass", "evidence": "test-diff-r2.txt"},
+    {"name": "focus: frontmost app unchanged by upload", "result": "not-exercised", "evidence": "screen locked (frontmost com.apple.loginwindow); see integration-upload.txt INFO line"},
+    {"name": "full integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "lane constraint: only lane A runs t_abx.py; this coder ran t_upload.py on 9339 and verify8.py on 9341"}
+  ],
+  "findings": [
+    {"id": "C2-1", "severity": "nit", "lens": "process", "location": "abx/tests/test_upload.py FakeCDP.send",
+      "claim": "Test fixture changed after the tests commit: FakeCDP.send now answers Page.createIsolatedWorld / DOM.resolveNode / Runtime.callFunctionOn (the webkitdirectory read) instead of {} for everything; the order assertions are unchanged (those methods are not in UPLOAD_CALLS).",
+      "evidence": "test-diff-r2.txt"},
+    {"id": "C2-2", "severity": "nit", "lens": "design", "location": "abx/abx/cli.py cmd_upload",
+      "claim": "V-1 fixed by refusing webkitdirectory before DOM.setFileInputFiles, not by reading input.files after it: a post-check would wrongly fail on the common widget that clears input.value or re-renders the input in its change handler. Like the other refusals it leaves a trusted click with no cancel (existing C16 residual).",
+      "evidence": "verify8-rerun.txt"},
+    {"id": "C2-3", "severity": "nit", "lens": "response", "location": "V-2 accept=.pdf",
+      "claim": "Not fixed: matching accept (extensions, MIME, wildcards) is new logic beyond this issue; proposed as a separate issue. Still reproduces (CASE V8 exit 0).",
+      "evidence": "verify8-rerun.txt"},
+    {"id": "C2-4", "severity": "nit", "lens": "response", "location": "V-4 / V-5",
+      "claim": "V-4 agreed, no code change: the clean-probe claim covers the plain-input flow only; the button flow's untrusted click is the page's own input.click() (INFO line). V-5 no change: one command per process, events list stays small; trimming would add code.",
+      "evidence": "integration-upload.txt"}
+  ],
+  "summary": "V-1 fixed: cmd_upload reads webkitdirectory on the input Chrome names and raises `this input takes a folder` before setting files (2 lines); unit red->green, t_upload.py 17/17 with a new folder case, verifier repro V7b now exit 1. V-3 docstring fixed. V-2 deferred to a new issue; V-4/V-5 acknowledged without change. Docs: DECISIONS D-8, DESIGN-abx, SKILL.md errors list."
+}

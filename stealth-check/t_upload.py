@@ -169,10 +169,14 @@ def run_checks():
         h = abx("upload", r_hp, str(resume))
         check("off-screen honeypot file input refused (not clickable)", h.returncode == 1 and
               "not clickable" in h.stdout, h.stdout.strip().splitlines()[:1])
+    d = abx("upload", ref(s.stdout, "button", "Folder") or "e0", str(resume))
+    check("folder (webkitdirectory) input: exit 1, `takes a folder`, no false `uploaded:`", d.returncode == 1 and
+          "takes a folder" in d.stdout and "uploaded:" not in d.stdout, d.stdout.strip().splitlines()[:1])
     m = abx("upload", r_resume, str(FILES / "missing.pdf"))
     check("missing file: usage error exit 2", m.returncode == 2 and "no such file" in m.stderr, m.stderr.strip()[-80:])
     pl = wait_probe("up3", lambda p: p.get("up") is not None)
-    check("refusals delivered no file to the page", not changes(pl, "plain") and not changes(pl, "hp-file"),
+    check("refusals delivered no file to the page", not changes(pl, "plain") and not changes(pl, "hp-file") and
+          not changes(pl, "dir"),
           (pl or {}).get("up"))
 
     # 4. after the upload commands, an ordinary command still works (interception and Page domain left off)

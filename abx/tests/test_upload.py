@@ -1,6 +1,6 @@
 """#8 `abx upload <ref> <file>...`: a trusted click on the ref opens the file chooser, which abx intercepts and answers
-with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C14). Fakes stand in for Chrome; the
-real-Chrome proof is stealth-check/t_abx.py (upload.html) in the issue's evidence folder."""
+with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C16). Fakes stand in for Chrome; the
+real-Chrome proof is stealth-check/t_upload.py (upload.html) in the issue's evidence folder."""
 import asyncio
 
 import pytest
@@ -14,12 +14,13 @@ UPLOAD_CALLS = {"Page.enable", "Page.disable", "Page.setInterceptFileChooserDial
 class FakeCDP:
     """Records CDP calls; `event` answers Page.fileChooserOpened with `chooser` (None: no chooser opened)."""
 
-    def __init__(self, chooser):
-        self.chooser, self.sent, self.waited = chooser, [], []
+    def __init__(self, chooser, folder=False):
+        self.chooser, self.folder, self.sent, self.waited = chooser, folder, [], []
 
     async def send(self, method, params=None, *, session_id=None, timeout=None):
         self.sent.append((method, params or {}))
-        return {}
+        return {"Page.createIsolatedWorld": {"executionContextId": 1}, "DOM.resolveNode": {"object": {"objectId": "o"}},
+                "Runtime.callFunctionOn": {"result": {"value": self.folder}}}.get(method, {})
 
     async def event(self, method, *, session_id=None, timeout=None):
         self.waited.append((method, session_id, timeout))
@@ -120,3 +121,15 @@ def test_upload_one_file_into_a_single_file_input(tmp_path, monkeypatch, two_fil
                                                              "backendNodeId": 7})
     asyncio.run(run.cmd_upload())
     assert run.lines[-1] == "uploaded: cv.pdf"
+
+
+def test_upload_into_a_folder_input_is_refused(tmp_path, monkeypatch, two_files):
+    """webkitdirectory: Chrome drops the files and fires `cancel` (r1-verifier V-1), so refuse instead of a false ok."""
+    run, _ = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "T", "mode": "selectMultiple",
+                                                             "backendNodeId": 9})
+    run.cdp.folder = True
+    with pytest.raises(cli.Fail) as e:
+        asyncio.run(run.cmd_upload())
+    assert "folder" in str(e.value)
+    assert "DOM.setFileInputFiles" not in order(run)
+    assert order(run)[-2:] == ["Page.setInterceptFileChooserDialog", "Page.disable"]

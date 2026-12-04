@@ -385,6 +385,8 @@ class Run:
                     raise Fail("no file chooser opened; upload needs the file input, or the button/label that opens it")
                 if chooser["mode"] == "selectSingle" and len(files) > 1:
                     raise Fail(f"this input takes one file, got {len(files)}")
+                if await self.tab.call(chooser["backendNodeId"], "function() { return this.webkitdirectory }"):
+                    raise Fail("this input takes a folder; upload sends files only")  # Chrome drops files there
                 await asyncio.sleep(self.tab.rng.uniform(1.0, 3.0))  # a person picking the file in the dialog
                 await self.tab.send("DOM.setFileInputFiles", {"files": files, "backendNodeId": chooser["backendNodeId"]})
             finally:

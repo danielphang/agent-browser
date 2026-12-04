@@ -133,7 +133,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the
   input's label, e.g. `- button "Resume" [e9]`) or the button/label the page uses to open it ("Choose file",
   "Upload"). Prints `uploaded: <names>`. Errors: `no file chooser opened` (that ref doesn't open one — try the
-  other candidate), `this input takes one file`. A missing file is a usage error (exit 2). Drag-and-drop-only drop
+  other candidate), `this input takes one file`, `this input takes a folder` (folder pickers are not
+  supported). A missing file is a usage error (exit 2). Drag-and-drop-only drop
   zones are not supported. Uploading is usually a step toward submitting — the autonomy rule below applies.
 
 Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),

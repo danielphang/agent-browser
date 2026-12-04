@@ -148,6 +148,8 @@ Each entry: decision · why · evidence. Newest last.
   `DOM.setFileInputFiles` on the input Chrome named. The ref can be the file input itself or the button/label that
   opens it (a hidden `<input type=file>` behind a styled button gets its files too). No chooser within 3 s →
   `error: no file chooser opened`; two files into a single-file input → `error: this input takes one file`.
+  A folder input (`webkitdirectory`, read in the abx world on the input Chrome named) → `error: this input takes a
+  folder`: Chrome drops files set there and fires `cancel`, so an `uploaded:` would be false (r1-verifier V-1).
 - Rejected: `DOM.setFileInputFiles` alone, with no click. The spike (`evidence/issues/8-file-upload/r1-coder/
   spike-probe.jsonl`, page `7vz4r78a`) shows the page gets trusted `input`/`change` with no mousedown, no click and
   no user activation ever on the page — a file arrives from nowhere (TELLS C16). It also cannot serve the common

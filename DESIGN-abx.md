@@ -108,7 +108,7 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
 - `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle.
 - `abx upload <eN> <file>...` (#8) → `Page.enable`, `Page.setInterceptFileChooserDialog {enabled:true}`, guarded
-  click on the ref, wait ≤ 3 s for `Page.fileChooserOpened` (else error), 1–3 s pause, `DOM.setFileInputFiles` on its
+  click on the ref, wait ≤ 3 s for `Page.fileChooserOpened` (else error), refuse a `webkitdirectory` input, 1–3 s pause, `DOM.setFileInputFiles` on its
   `backendNodeId`; `finally` interception off + `Page.disable`. Then settle. Files must exist (else usage error, exit 2).
 - `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
