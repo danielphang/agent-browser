@@ -1,0 +1,11 @@
+$ grep -n "^| D1" TELLS.md
+58:| D1 | Superhuman action rate; also too-regular gaps (`beh.timing.regular`: CV < 0.05) and per-window caps (10 s / 1 min / 10 min / 1 h / 24 h per session, IP, query) | pacing engine with multi-window budgets per domain; log-normal gaps, CV ≥ 0.3 | abx unit tests on pacing timings: `abx/tests/test_pace.py::test_sample_gap_lognormal` (gap medians, 0.3 ≤ CV ≤ 0.6), `test_gap_medians` (Pacer medians) | TESTED (unit: gap CV/medians); per-window caps TODO (#12) |
+67:| D10 | Enumeration / coverage / repeats (walking dates day by day, same query again: `pat.enumeration`, `pat.coverage`, `pat.repeat`, per-query limit) | ask only what the task needs; cache results within a run; no systematic sweeps; abx counts identical repeated queries. A real sweep looks like enumeration whatever we do | — | TODO |
+68:| D11 | URL guessing → 4xx (`pat.errors`) | navigate via site UI; never guess URLs | — | TODO |
+69:| D12 | Ignoring `Retry-After` (early retry doubles the penalty) | after an act lands on a 429/503 document (status read in the isolated world, no Network domain), the domain is held 120 s × 2^(n−1) (n-th in a row, cap 30 min, +0–20 % jitter), persisted per domain; `Retry-After` itself is unreadable without the Network domain, so a longer explicit value is still undercut | `t_abx.py` "429:" checks ([::1] server answering 429) | partial (#13) |
+70:| D13 | Captcha farming (solver services, solving from another device/IP: `chal.farmed`) | user solves in the same agent window; never a solver service | — | operational |
+71:| D14 | Session churn / cookie dropping (`pat.session_churn`, `hdr.cookie.never_returned`) | persistent profile; never clear cookies, never incognito; parallel agents never share a domain (one profile = one session) | — | intrinsic |
+$ grep -n "def test_sample_gap_lognormal\|def test_gap_medians\|0.3 <= cv" abx/tests/test_pace.py
+53:def test_sample_gap_lognormal(kind, median):
+59:    assert 0.3 <= cv <= 0.6, cv  # sigma 0.4 -> CV ~0.42; D1 wants CV >= 0.3
+122:def test_gap_medians(tmp_path):

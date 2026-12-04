@@ -1,0 +1,25 @@
+{
+  "stage": "issue-77-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "TELLS.md",
+    "abx/tests/test_pace.py",
+    "gh issue view 77"
+  ],
+  "checks": [
+    {"name": "issue proof: D1 row names test_sample_gap_lognormal and test_gap_medians and reads 'TESTED (unit: gap CV/medians); per-window caps TODO (#12)'; the named tests exist and assert 0.3 <= CV <= 0.6", "result": "pass", "evidence": "d1-row.txt"},
+    {"name": "the two tests D1 cites pass on the branch (3 passed)", "result": "pass", "evidence": "d1-tests.txt"},
+    {"name": "unit suite green (cd abx && uv run pytest -q): 191 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed (abx/tests, stealth-check/t_abx.py) vs origin/main", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "tests-first red run", "result": "not-exercised", "evidence": "Docs-only issue: one TELLS.md row changed, no code; prose cannot have a failing test (brief: docs-only skips tests)."},
+    {"name": "integration test (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run by brief (lane A owns its ports); no browser behaviour changed."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "TELLS.md:58 (D1)", "claim": "Open PR branch issue/12-pacing-window-caps rewrites the same D1 row (window caps TESTED locally). Whichever merges second gets a one-row conflict; the resolution is to keep #12's caps status plus this PR's named unit tests.", "evidence": "git diff origin/main...origin/issue/12-pacing-window-caps -- TELLS.md shows a different D1 row"}
+  ],
+  "summary": "Docs-only fix for #77: TELLS.md D1 Test column now names abx/tests/test_pace.py::test_sample_gap_lognormal (medians, 0.3<=CV<=0.6) and test_gap_medians; Status is 'TESTED (unit: gap CV/medians); per-window caps TODO (#12)'. No code or test changed; unit suite 191 passed."
+}
