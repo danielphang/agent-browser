@@ -1,0 +1,57 @@
+$ HEAD=86021d6 uv run python findings-probe.py
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\U000e0067' is not a printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200d' is not a printable character
+== R1 stray ZWJ foo+ZWJ+bar foo\u200dbar
+  keystrokes: ['f', 'o', 'o\\u200d', 'b', 'a', 'r']
+  keys: ['f', 'o', 'o', 'b', 'a', 'r']  codes: ['KeyF', 'KeyO', 'KeyO', 'KeyB', 'KeyA', 'KeyR']
+  join==text: True  text fields==keystrokes: True
+  cli: accepted
+== R1 stray ZWJ a+ZWJ+e+U+0301 a\u200de\u0301
+  keystrokes: ['a\\u200d', 'e\\u0301']
+  keys: ['a', 'e']  codes: ['KeyA', 'KeyE']
+  join==text: True  text fields==keystrokes: True
+  cli: accepted
+== R1 ZWJ family (must stay joined) \U0001f468\u200d\U0001f469\u200d\U0001f467
+  keystrokes: ['\\U0001f468\\u200d', '\\U0001f469\\u200d', '\\U0001f467']
+  keys: ['\\U0001f468', '\\U0001f469', '\\U0001f467']  codes: ['', '', '']
+  join==text: True  text fields==keystrokes: True
+  cli: accepted
+== R1 eye in bubble \U0001f441\ufe0f\u200d\U0001f5e8\ufe0f
+  keystrokes: ['\\U0001f441\\ufe0f', '\\u200d\\U0001f5e8', '\\ufe0f']
+  keys: ['\\U0001f441', '\\U0001f5e8', '\\ufe0f']  codes: ['', '', '']
+  join==text: True  text fields==keystrokes: True
+  cli: accepted
+== R1 heart on fire \u2764\ufe0f\u200d\U0001f525
+  keystrokes: ['\\u2764\\ufe0f\\u200d', '\\U0001f525']
+  keys: ['\\u2764', '\\U0001f525']  codes: ['', '']
+  join==text: True  text fields==keystrokes: True
+  cli: accepted
+== R1 trans flag \U0001f3f3\ufe0f\u200d\u26a7\ufe0f
+  keystrokes: ['\\U0001f3f3\\ufe0f', '\\u200d\\u26a7\\ufe0f']
+  keys: ['\\U0001f3f3', '\\u26a7']  codes: ['', '']
+  join==text: True  text fields==keystrokes: True
+  cli: accepted
+== R1 trailing ZWJ ab\u200d
+  keystrokes: ['a', 'b\\u200d']
+  keys: ['a', 'b']  codes: ['KeyA', 'KeyB']
+  join==text: True  text fields==keystrokes: True
+  cli: accepted
+== R2 England flag \U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f
+  keystrokes: ['\\U0001f3f4', '\\U000e0067', '\\U000e0062', '\\U000e0065', '\\U000e006e', '\\U000e0067', '\\U000e007f']
+  keys: ['\\U0001f3f4', 'Unidentified', 'Unidentified', 'Unidentified', 'Unidentified', 'Unidentified', 'Unidentified']  codes: ['', '', '', '', '', '', '']
+  join==text: True  text fields==keystrokes: True
+  cli: accepted
+== R2 Scotland flag \U0001f3f4\U000e0067\U000e0062\U000e0073\U000e0063\U000e0074\U000e007f
+  keystrokes: ['\\U0001f3f4', '\\U000e0067', '\\U000e0062', '\\U000e0073', '\\U000e0063', '\\U000e0074', '\\U000e007f']
+  keys: ['\\U0001f3f4', 'Unidentified', 'Unidentified', 'Unidentified', 'Unidentified', 'Unidentified', 'Unidentified']  codes: ['', '', '', '', '', '', '']
+  join==text: True  text fields==keystrokes: True
+  cli: accepted
+== R2 lone tag (must be refused) \U000e0067
+  ValueError: '\U000e0067' is not a printable character
+  cli: SystemExit 2
+== R2 leading ZWJ (must be refused) \u200dabc
+  ValueError: '\u200d' is not a printable character
+  cli: SystemExit 2
+[exit 0]

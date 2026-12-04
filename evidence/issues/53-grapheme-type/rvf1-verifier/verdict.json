@@ -1,0 +1,27 @@
+{
+  "stage": "issue-53-verify-after-review-fix-wave-1",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "git show 86021d6 (fix-wave diff: abx/abx/human.py, abx/tests/test_graphemes.py, DECISIONS.md, TELLS.md)",
+    "evidence/issues/53-grapheme-type/r1-review/verdict.json", "evidence/issues/53-grapheme-type/r1-review/stray-zwj.txt",
+    "evidence/issues/53-grapheme-type/r1-review/edge-probe.py", "evidence/issues/53-grapheme-type/r1-review/edge-probe.txt",
+    "evidence/issues/53-grapheme-type/rvf1-coder/verdict.json", "evidence/issues/53-grapheme-type/rvf1-coder/spike.py",
+    "evidence/issues/53-grapheme-type/rvf1-coder/spike.txt", "evidence/issues/53-grapheme-type/r1-coder/integration.txt",
+    "skills/browser/SKILL.md:121-122"],
+  "checks": [
+    {"name": "R1 fixed: 'foo'+ZWJ+'bar' -> f,o,o+ZWJ,b,a,r with keys f,o,o,b,a,r (review head 31b5079 gave 'o+ZWJ+b' under key o); a+ZWJ+e+U+0301 no longer strands the mark; ZWJ family, heart-on-fire, trans flag, eye-in-bubble keystrokes identical to review head (before: findings-probe-review-head.txt)", "result": "pass", "evidence": "findings-probe-branch.txt"},
+    {"name": "R2 fixed: England and Scotland flags accepted by `abx type` parser and split into flag + 6 tag keystrokes with key 'Unidentified', code '' (review head: exit 2); a lone tag and a leading ZWJ are still exit 2 (before: findings-probe-review-head.txt)", "result": "pass", "evidence": "findings-probe-branch.txt"},
+    {"name": "R1/R2 end to end in a throwaway Chrome 158 (port 9354, scratch profile, local page rvf1-coder/spike-page.html on 127.0.0.1:8854): field value equals text for foo+ZWJ+bar, England flag, x+family+y; b keydown is KeyB/66; tag keydowns Unidentified/0", "result": "pass", "evidence": "chrome-rerun.txt"},
+    {"name": "unit suite (cd abx && uv run pytest -q): 220 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit 79a7bf1: 0 removed/changed lines in abx/tests and stealth-check/t_abx.py (only additions)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration t_abx.py on 86021d6: 50 PASS, 3 FAIL, all 3 lock-forced 'NOT EXERCISED: screen locked' (same 50 PASS as r1-coder); '#53 grapheme clusters' and '#10 non-ASCII' rows PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus/frontmost checks in t_abx.py (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow frontmost; t_abx.py reports these 3 as NOT EXERCISED (integration.txt lines 4, 56, 58)"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "correctness", "location": "abx/abx/human.py _extends (GB11 via category So)",
+     "claim": "Not new to this wave, already review nit R3: eye-in-bubble (U+1F441 FE0F ZWJ 1F5E8 FE0F) still ends in a lone U+FE0F keystroke (key '\\ufe0f') after the 3-unit split; unchanged from review head. Belongs on the existing R3 follow-up, not a new issue.",
+     "evidence": "findings-probe-branch.txt and findings-probe-review-head.txt ('R1 eye in bubble' block)", "reproduced": true}
+  ],
+  "summary": "Both review findings are fixed. R1: a ZWJ now joins only a following symbol, so 'foo'+ZWJ+'bar' types b on KeyB (review head typed it under key o); emoji ZWJ sequences split the same as before. R2: subdivision flags (England, Scotland) type as the flag plus 6 'Unidentified' tag keystrokes instead of exit 2; lone tags and leading ZWJ are still refused. Verified by a side-by-side probe against the review head and an independent Chrome 158 re-run on a local page. Regression: 220 unit pass, tests only added since 79a7bf1, t_abx.py 50 PASS with only the 3 lock-forced focus FAILs (not-exercised, screen locked)."
+}
