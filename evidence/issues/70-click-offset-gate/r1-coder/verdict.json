@@ -1,0 +1,30 @@
+{
+  "stage": "issue-70-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 70",
+    "stealth-check/t_abx.py",
+    "stealth-check/www/probe.js",
+    "abx/abx/human.py",
+    "abx/abx/page.py",
+    "abx/tests/test_human.py",
+    "TELLS.md"
+  ],
+  "checks": [
+    {"name": "issue proof (red): exact-centre mutant of human.click_point -> C3 check FAILs (centred=9/9, distinct=1)", "result": "pass", "evidence": "red.txt"},
+    {"name": "issue proof (red): fixed-relative-point mutant (0.27, 0.73) -> C3 check FAILs (distinct=1)", "result": "pass", "evidence": "red2.txt"},
+    {"name": "issue proof (red): inner-90% mutant -> C3 check FAILs (4 clicks outside inner 60%)", "result": "pass", "evidence": "red3.txt"},
+    {"name": "issue proof (green): unmodified branch -> C3 check PASSes (9 clicks, 0 outside, 0 centred, 9 distinct)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration run: every gating check PASS except the 3 lock-forced focus checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt / screen-state-green.txt show com.apple.loginwindow; t_abx.py printed FAIL ... NOT EXERCISED: screen locked for exactly these 3"},
+    {"name": "false-failure rate of the new check on unmodified abx (Monte Carlo, 200000 simulated runs on the green run's boxes): 0 failures", "result": "pass", "evidence": "flake-estimate.txt"},
+    {"name": "unit suite green (cd abx && uv run pytest -q): 191 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit 59db921 (git diff 59db921 -- abx/tests stealth-check/t_abx.py empty)", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [],
+  "summary": "Tests commit 59db921 replaces t_abx.py's single-click INFO line for C3 with a gating check over every click the probe logged (inner 60% with 1 px allowance, at most a quarter within 1 px of centre, offsets spread over at least n/2 0.1-wide buckets); probe.js now also logs the target box w/h so the allowance is in pixels. Three abx mutants (exact centre, fixed relative point, inner 90%) each fail the check; unmodified abx passes. TELLS.md C3 and beh.click.centred marked TESTED. No abx code changed. Note: the removed INFO line is in the tests commit itself, not after it."
+}

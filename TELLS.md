@@ -38,7 +38,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the 
 |---|---|---|---|---|
 | C1 | Untrusted events (`isTrusted=false`, JS `el.click()`) | CDP Input only | probe `untrustedInput` | TESTED (zendriver `.click()` fails) |
 | C2 | Click without preceding mouse movement / pointer teleport / straight line (`beh.pointer.teleport`, `beh.pointer.linear`) | curved path (Bezier + jitter), 10–40 moves | count `mousemove` before each click | TODO |
-| C3 | Click at exact element centre | random point inside inner 60% of box | log offset from centre | TODO |
+| C3 | Click at exact element centre | random point inside inner 60% of box | probe logs each click's offset from the target box centre; `t_abx.py` gates every click: inside the inner 60% (1 px allowance), at most a quarter within 1 px of centre, offsets varied (issue #70) | TESTED |
 | C4 | Zero mousedown→mouseup time | 40–140 ms hold | log down→up Δt | TODO |
 | C5 | Text inserted with no key events (`fill`/`insertText`) | `keyboard.type` per key | probe keydown count vs chars | TESTED (fill=0 keys, type=5) |
 | C6 | Uniform keystroke timing — both flight (between keys) and dwell (down→up); rule fires at sd < 5 ms (`beh.key.uniform`). Playwright `keyboard.type` sends down/up back-to-back | own loop: `keyboard.down`, 50–120 ms dwell, `up`, log-normal flight, occasional pauses | log dwell + flight Δt sd | TODO |
@@ -98,7 +98,7 @@ Every rule in that doc, mapped to our tells. "Intrinsic" = passes because it's r
 | `beh.nav.no_assets` | B9 | never block resources |
 | `beh.nav.honeypot` | D9 | **new, important** — abx must refuse hidden targets |
 | `beh.input.none`, `beh.pointer.teleport`, `beh.pointer.linear` | C2, C9, C10 | **C9/C10 found in patchright source** |
-| `beh.click.centred` | C3 | TODO |
+| `beh.click.centred` | C3 | TESTED |
 | `beh.input.untrusted` | C1 | TESTED |
 | `beh.key.uniform`, `beh.key.injected` | C5, C6 | C5 TESTED, C6 TODO (dwell too) |
 | scroll `wheel_vs_programmatic_ratio` | C7, C11 | **C11 found in patchright source** |

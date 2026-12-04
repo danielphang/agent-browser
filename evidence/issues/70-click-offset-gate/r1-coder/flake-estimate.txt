@@ -1,0 +1,35 @@
+$ uv run --project abx python <scratchpad>/c3_flake.py evidence/issues/70-click-offset-gate/r1-coder/integration-run/results.json evidence/issues/70-click-offset-gate/r1-coder/integration-run/probe-abx.jsonl
+# """Monte Carlo: chance the issue-#70 C3 check fails on an unmodified abx, using the real click_point and the box sizes
+# the green run logged (random sub-pixel box origin, whole-pixel event coordinates as the probe saw them)."""
+# import json, random, sys
+# sys.path.insert(0, "abx")
+# from abx import human
+# res = json.load(open(sys.argv[1]))
+# clicks = []
+# for l in open(sys.argv[2]):
+#     try: d = json.loads(l)
+#     except ValueError: continue
+# P = {}
+# for l in open(sys.argv[2]):
+#     try: d = json.loads(l)
+#     except ValueError: continue
+#     if "pid" in d and (d["pid"] not in P or d["wall"] >= P[d["pid"]]["wall"]): P[d["pid"]] = d
+# boxes = [(c["w"], c["h"]) for l in P.values() for c in l["x"]["clicks"]]
+# print("boxes from run:", boxes)
+# rng, N, fails = random.Random(1), 200000, {"outside": 0, "centred": 0, "varied": 0, "any": 0}
+# for _ in range(N):
+#     cs = []
+#     for w, h in boxes:
+#         bx, by = rng.uniform(0, 1), rng.uniform(0, 1)
+#         x, y = human.click_point((bx, by, w, h), rng)
+#         cx, cy = round(x), round(y)
+#         cs.append(dict(dx=round((cx - (bx + w / 2)) / w, 3), dy=round((cy - (by + h / 2)) / h, 3), w=w, h=h))
+#     px = lambda c: (abs(c["dx"]) * c["w"], abs(c["dy"]) * c["h"])
+#     o = any(px(c)[0] > 0.3 * c["w"] + 1 or px(c)[1] > 0.3 * c["h"] + 1 for c in cs)
+#     ce = sum(1 for c in cs if px(c)[0] <= 1 and px(c)[1] <= 1) > len(cs) // 4
+#     va = len({(round(c["dx"], 1), round(c["dy"], 1)) for c in cs}) < len(cs) // 2
+#     fails["outside"] += o; fails["centred"] += ce; fails["varied"] += va; fails["any"] += (o or ce or va)
+# print(f"runs={N} clicks/run={len(boxes)} failures:", {k: v for k, v in fails.items()}, f"rate={fails['any']/N:.2e}")
+boxes from run: [(131.0078125, 40.5), (216, 28.5), (216, 28.5), (216, 28.5), (87.1484375, 21.5), (76.765625, 21.5), (79.734375, 21.5), (108.5234375, 18.5), (189.4609375, 33.5)]
+runs=200000 clicks/run=9 failures: {'outside': 0, 'centred': 0, 'varied': 0, 'any': 0} rate=0.00e+00
+exit=0

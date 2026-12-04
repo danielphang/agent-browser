@@ -1,0 +1,13 @@
+diff --git a/abx/abx/human.py b/abx/abx/human.py
+index 9bd3a49..36aecc7 100644
+--- a/abx/abx/human.py
++++ b/abx/abx/human.py
+@@ -24,7 +24,7 @@ def initial_pointer(viewport_w, viewport_h, rng):
+ 
+ def click_point(box, rng):
+     x, y, w, h = box
+-    return x + w * rng.uniform(0.2, 0.8), y + h * rng.uniform(0.2, 0.8)
++    return x + w * 0.5, y + h * 0.5  # MUTANT (issue #70 red run): exact centre
+ 
+ 
+ def mouse_path(start, end, target_width, rng):
