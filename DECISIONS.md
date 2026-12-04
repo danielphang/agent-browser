@@ -142,3 +142,12 @@ Each entry: decision · why · evidence. Newest last.
 - The everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, or a dir inside it) is refused
   wherever it comes from (exit 2, Chrome untouched), on top of Chrome 136+ refusing the debugging port there.
 - Evidence: `evidence/issues/19-named-profiles/r1-coder/` (unit.txt, live-profiles.txt: two profiles side by side).
+
+## Late-popup integration check: changed harness lines ruled (2026-12-04, #33, r1 verifier)
+- The tests commit `fe3c317` changes two existing `stealth-check/t_abx.py` lines: `def abx(*a, timeout=120, env=None)`
+  gains `restore=True`, and `if CMDS:` becomes `if CMDS and restore:`. **Ruled: accepted.** The default keeps every
+  existing call identical; only the new late-popup check's follow-up `snapshot` passes `restore=False`, so the
+  harness's `restore_front_if_chrome()` does not hide the gap it measures. No assertion was removed or weakened:
+  every check that passes or fails on main does the same on the branch, plus the new PASS
+  (`evidence/issues/33-late-popup-check/r1-verifier/status-diff.txt`, from main-full.txt vs integration.txt).
+  Undo: drop the keyword and the one `restore=False`, losing only the INFO gap measurement.

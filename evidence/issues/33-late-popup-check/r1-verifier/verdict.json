@@ -1,0 +1,23 @@
+{
+  "stage": "issue-33-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 33",
+    "evidence/issues/33-late-popup-check/INTENT.md", "evidence/issues/33-late-popup-check/r1-coder/*",
+    "git diff origin/main...HEAD (DECISIONS.md, stealth-check/t_abx.py, stealth-check/www/late.html)",
+    "stealth-check/t_abx.py (check, monitor, abx, restore_front_if_chrome, focus-steal section)",
+    "abx/abx/cli.py attach() late-tab adoption", "abx/abx/chrome.py pick_new_tab", "DECISIONS.md"],
+  "checks": [
+    {"name": "unit suite green on the branch head (191 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration run on the branch: 50 PASS; the only FAILs are the 3 lock-forced 'NOT EXERCISED: screen locked' focus checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (Done-when): PASS 'late popup: tab opened after the command returned is adopted by the next command' (click output has no new tab, 2.3 s; next snapshot prints 'new tab: http://127.0.0.1:8771/late.html?popup=1') plus the two INFO gap lines", "result": "pass", "evidence": "integration.txt"},
+    {"name": "late-popup focus gap and the three existing focus checks with Chrome able to come forward", "result": "not-exercised", "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); INFO lines print NOT EXERCISED: screen locked"},
+    {"name": "tests untouched after the tests commit fe3c317 (abx/tests, t_abx.py, www); branch changes no abx code", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "main-vs-branch regression: same late-popup reproduction (branch t_abx.py) against main's abx 1ec5375 gives the same PASS", "result": "pass", "evidence": "main-repro.txt"},
+    {"name": "main-vs-branch regression: main's own t_abx.py (49 PASS, 3 lock-forced FAIL) vs branch (50 PASS, same 3) differ only by the new PASS", "result": "pass", "evidence": "status-diff.txt"},
+    {"name": "negative control: with late-tab adoption disabled in a scratch copy of abx (mutant.diff) the new check FAILs (snapshot stays on late.html, no new tab line), so the check is not vacuous", "result": "pass", "evidence": "mutant-run.txt"}
+  ],
+  "findings": [],
+  "summary": "Verified #33 independently. Unit 191 green; branch t_abx.py prints the new gating PASS and both INFO gap lines; focus numbers not-exercised (screen locked, screen-state.txt). main's abx under the same harness gives the same PASS (branch changes no abx code), main's own run differs only by the new check, and a mutant with late adoption disabled makes the new check FAIL. The tests commit changed two existing t_abx.py lines (abx(): restore=True keyword); ruled accepted in DECISIONS.md. Side observation (mutant only, not this branch): when the late tab is not adopted, the later challenge.html page reports A4 'outer' bad (mutant-run.txt). No findings."
+}

@@ -1,0 +1,13 @@
+diff --git a/abx/abx/cli.py b/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v33/mut/abx/abx/cli.py
+index ab19b7f..04664aa 100644
+--- a/abx/abx/cli.py
++++ b/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v33/mut/abx/abx/cli.py
+@@ -198,7 +198,7 @@ class Run:
+         mouse = tuple(self.state["mouse"]) if "mouse" in self.state else None
+         self.tab = Tab(self.cdp, tid, await self.cdp.attach(tid), mouse)
+         # a page our tab opened after the last command ended (late window.open) becomes the current tab
+-        if late := chrome.pick_new_tab([{"targetId": t} for t in self.state.get("seen", [])], infos, tid):
++        if False and (late := chrome.pick_new_tab([{"targetId": t} for t in self.state.get("seen", [])], infos, tid)):
+             await self.switch_to(late)
+ 
+     # ---- shared act machinery -------------------------------------------------------------------------------------
