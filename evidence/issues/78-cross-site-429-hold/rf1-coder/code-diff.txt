@@ -1,0 +1,65 @@
+$ git diff 609ad53 -- abx/abx
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index e2d2585..cbe9d70 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -254,7 +254,8 @@ class Run:
+ 
+     async def check_status(self, doc_before):
+         """If the act loaded a new document, log its HTTP status; on 429/503 back off its domain and hold the act's too (a
+-        redirect or a cross-site click may sit between them; pace.Pacer.response),
++        redirect or a cross-site click may sit between them; `open` counts against the opened domain as well:
++        pace.Pacer.response),
+         print any other error status, or that the load failed with no response (Tab.location shows the URL tried)."""
+         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
+         if doc == doc_before:
+@@ -264,7 +265,7 @@ class Run:
+         self.status, domain = status, pace.domain_of(url) or self.domain
+         if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
+             self.lines.append(f"load failed: {err}")
+-        elif wait := self.pacer.response(self.domain, status, domain):
++        elif wait := self.pacer.response(self.domain, status, domain, opened=self.args.command == "open"):
+             self.lines.append(f"backoff: HTTP {status} from {domain}; the next act there waits {wait:.0f}s")
+         elif status >= 400:
+             self.lines.append(f"HTTP {status}")
+diff --git a/abx/abx/pace.py b/abx/abx/pace.py
+index 605c845..a2b2dbd 100644
+--- a/abx/abx/pace.py
++++ b/abx/abx/pace.py
+@@ -75,22 +75,27 @@ class Pacer:
+                 st["next"][d] = self.clock() + gap
+         return gap
+ 
+-    def response(self, domain, status, landed_domain=None):
++    def response(self, domain, status, landed_domain=None, opened=False):
+         """A new document came with HTTP `status` after an act paced on `domain` that landed on `landed_domain` (they
+-        differ after a redirect or a cross-site click). Only the landed domain answered, so only its 429/503 streak
+-        counts: 429/503 holds it (never shortening a later slot) and returns its wait; `domain` is held at least as
+-        long, so a retry from it cannot reach the 429 server early. Another status ends the landed domain's streak;
+-        status 0 (none read) changes nothing."""
++        differ after a redirect or a cross-site click). A 429/503 streak counts for the domain that answered, and for
++        `domain` too when the act asked it for a URL itself (`opened`: `open`, so a redirect chain started there and a
++        retry asks it again). 429/503 holds both domains (never shortening a later slot) for the longest counted wait
++        and returns it, so a retry from `domain` cannot reach the 429 server early. Another status ends the counted
++        streaks; status 0 (none read) changes nothing."""
+         landed = landed_domain or domain
+-        if not (status and landed) or pace_skipped(landed, self.env):
++        counted = [d for d in dict.fromkeys((landed, opened and domain)) if d and not pace_skipped(d, self.env)]
++        if not (status and counted):
+             return 0
+         with self._state() as st:
+             streak = st.setdefault("backoff", {})
+             if status not in BACKOFF_STATUS:
+-                streak.pop(landed, None)
++                for d in counted:
++                    streak.pop(d, None)
+                 return 0
+-            streak[landed] = n = streak.get(landed, 0) + 1
+-            wait = min(BACKOFF_S * 2 ** (n - 1), BACKOFF_MAX_S) * self.rng.uniform(1.0, 1.2)
++            wait = 0
++            for d in counted:
++                streak[d] = n = streak.get(d, 0) + 1
++                wait = max(wait, min(BACKOFF_S * 2 ** (n - 1), BACKOFF_MAX_S) * self.rng.uniform(1.0, 1.2))
+             for d in {landed, domain}:
+                 if d and not pace_skipped(d, self.env):
+                     st["next"][d] = max(float(st["next"].get(d, 0.0)), self.clock() + wait)

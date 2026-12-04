@@ -1,0 +1,36 @@
+{
+  "stage": "issue-78-coder-fix",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/78-cross-site-429-hold/INTENT.md",
+    "evidence/issues/78-cross-site-429-hold/r1-verifier/verdict.json, main-vs-branch-edge.txt, edge_cases.py",
+    "abx/abx/pace.py, abx/abx/cli.py (act, check_status, cmd_open)",
+    "abx/tests/test_pace.py, abx/tests/test_status.py, abx/tests/CONTRACT.md",
+    "DESIGN-abx.md (HTTP 429/503 paragraph), DECISIONS.md (#78 section)"
+  ],
+  "checks": [
+    {"name": "Unit suite after the fix: 199 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "V1 reproduced before the fix: E3 holds a.test 128/124/136/122s, no a.test streak", "result": "pass", "evidence": "edge-before.txt"},
+    {"name": "V1 fixed: 3 new tests red before the fix (TypeError opened / missing a.test streak), green after", "result": "pass", "evidence": "red.txt"},
+    {"name": "V1 fixed (main-vs-branch): E3 after `open` (opened=True) escalates a.test 128/243/515/1057s with streak 4, as main does (128/271/531/971s); the cross-site click path (opened=False) keeps the #78 behaviour (no source streak); E6 after open holds a.test 128s again as main", "result": "pass", "evidence": "edge-e3-after.txt"},
+    {"name": "Tests: the rf1 tests commit 609ad53 only adds lines; after it only the CONTRACT.md doc row changed under abx/tests", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "Docs match the code (opened in pace.py, cli.py, CONTRACT.md; DESIGN-abx.md / DECISIONS.md updated)", "result": "pass", "evidence": "doc-match.txt"},
+    {"name": "Integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Task rule: lane A owns t_abx.py ports; unit tests only. pace_skipped exempts localhost so the local probe cannot reach this branch anyway. Screen locked (screen-state.txt: com.apple.loginwindow)."}
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "evidence/issues/78-cross-site-429-hold/INTENT.md Goal",
+      "claim": "INTENT.md's Goal still lists 'the URL given to open' among acts whose domain gets no streak; after rf1 that holds only for clicks/keys. The orchestrator owns INTENT.md, so it is left as written; DECISIONS.md and DESIGN-abx.md record the narrowing.",
+      "evidence": "DECISIONS.md #78 section (rf1 bullet)",
+      "reproduced": true
+    }
+  ],
+  "summary": "V1 is right and fixed. Reproduced E3 on the branch (a.test held ~2 min per try, no streak). Pacer.response gains `opened` (default False): when the act was `open`, the opened domain counts its own 429/503 streak too (and a normal status ends it), so an origin redirecting to a new 429 host each time escalates again (128/243/515/1057s; main 128/271/531/971s). Cross-site clicks keep #78's behaviour (no source streak). check_status passes args.command == 'open'. Tests added first (3 red, then 199 green), no test line changed; CONTRACT.md row, DESIGN-abx.md and DECISIONS.md updated. Side effect: E6 (open -> localhost 429) holds the opened domain again, as on main."
+}

@@ -1,0 +1,23 @@
+$ (branch, fix uncommitted on 609ad53) uv run python ../evidence/issues/78-cross-site-429-hold/rf1-coder/edge_e3_opened.py
+E3 opened=True: a.test -> cdn<i>.a-edge.test 429, retried after each hold
+  try 1: wait=128
+    streaks={'cdn0.a-edge.test': 1, 'a.test': 1} held_s={'a.test': 128}
+  try 2: wait=243
+    streaks={'cdn0.a-edge.test': 1, 'a.test': 2, 'cdn1.a-edge.test': 1} held_s={'a.test': 243}
+  try 3: wait=515
+    streaks={'cdn0.a-edge.test': 1, 'a.test': 3, 'cdn1.a-edge.test': 1, 'cdn2.a-edge.test': 1} held_s={'a.test': 515}
+  try 4: wait=1057
+    streaks={'cdn0.a-edge.test': 1, 'a.test': 4, 'cdn1.a-edge.test': 1, 'cdn2.a-edge.test': 1, 'cdn3.a-edge.test': 1} held_s={'a.test': 1057}
+E3 opened=False: a.test -> cdn<i>.a-edge.test 429, retried after each hold
+  try 1: wait=128
+    streaks={'cdn0.a-edge.test': 1} held_s={'a.test': 128}
+  try 2: wait=124
+    streaks={'cdn0.a-edge.test': 1, 'cdn1.a-edge.test': 1} held_s={'a.test': 124}
+  try 3: wait=136
+    streaks={'cdn0.a-edge.test': 1, 'cdn1.a-edge.test': 1, 'cdn2.a-edge.test': 1} held_s={'a.test': 136}
+  try 4: wait=122
+    streaks={'cdn0.a-edge.test': 1, 'cdn1.a-edge.test': 1, 'cdn2.a-edge.test': 1, 'cdn3.a-edge.test': 1} held_s={'a.test': 122}
+E6 opened=True: open a.test -> redirect -> localhost 429
+  wait=128
+    streaks={'a.test': 1} held_s={'a.test': 128, 'localhost': None}
+exit=0

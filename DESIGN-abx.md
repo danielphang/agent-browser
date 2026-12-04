@@ -122,9 +122,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   `responseStatus` from the navigation timing entry in the isolated world. 429/503 → `Pacer.response` holds the landed
   domain 120 s × 2^(n−1) (n-th in a row there; cap 30 min; +0–20 % jitter), never shortening a later slot, and the act
   prints `backoff: …` with that wait. The act's own domain (the `open` URL before a redirect, or the page a click was
-  on) is held at least as long, so a retry from it cannot reach the 429 server early, but it gets no streak of its own
-  (#78). Any other status resets the landed domain's n (≥ 400 prints `HTTP <status>`); status 0 (none read) changes
-  nothing. Retry-After is not readable without the
+  on) is held at least as long, so a retry from it cannot reach the 429 server early. After a click it gets no streak
+  of its own (#78); after `open` it does, since `open` asked that domain for the URL and a retry asks it again (an
+  origin that redirects to a different 429 host each time must still escalate). Any other status resets the counted
+  domains' n (≥ 400 prints `HTTP <status>`); status 0 (none read) changes nothing. Retry-After is not readable without the
   Network domain. The status is logged as `status` in the action log. An error status with an empty body is Chrome's
   own error page (`chrome-error://chromewebdata/`; `Page.navigate` reports `net::ERR_HTTP_RESPONSE_CODE_FAILURE`,
   which `open` treats as loaded): its timing entry still carries the status, and `Tab.location` reports the URL it

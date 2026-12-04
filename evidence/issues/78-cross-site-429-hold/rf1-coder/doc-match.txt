@@ -1,0 +1,9 @@
+abx/abx/cli.py:200:        # a page our tab opened after the last command ended (late window.open) becomes the current tab
+abx/abx/cli.py:206:        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge or a
+abx/abx/cli.py:257:        redirect or a cross-site click may sit between them; `open` counts against the opened domain as well:
+abx/abx/cli.py:268:        elif wait := self.pacer.response(self.domain, status, domain, opened=self.args.command == "open"):
+abx/abx/pace.py:78:    def response(self, domain, status, landed_domain=None, opened=False):
+abx/abx/pace.py:81:        `domain` too when the act asked it for a URL itself (`opened`: `open`, so a redirect chain started there and a
+abx/abx/pace.py:86:        counted = [d for d in dict.fromkeys((landed, opened and domain)) if d and not pace_skipped(d, self.env)]
+abx/tests/CONTRACT.md:34:| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None, opened: bool = False) -> float` | issues #13, #78: 
+abx/tests/CONTRACT.md:56:| `pick_new_tab` | `(before: list[dict], after: list[dict], current_target_id: str) -> str \| None` | lists are `Target.getTargets` `ta

@@ -1,0 +1,19 @@
+$ git diff --numstat 14d4a5a 609ad53 -- abx/tests stealth-check/t_abx.py   (rf1 tests commit: added lines only)
+24	0	abx/tests/test_pace.py
+16	0	abx/tests/test_status.py
+$ git diff 14d4a5a 609ad53 -- abx/tests | grep "^-[^-]"  (removed lines; expect none)
+grep exit=1 (1 = none)
+$ git diff 609ad53 -- abx/tests stealth-check/t_abx.py   (after the rf1 tests commit; expect only the CONTRACT.md doc row)
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index d3a3dd6..1f6f396 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -31,7 +31,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
+ | `Pacer.after` | `(kind: str, domain: str, landed_domain: str \| None = None) -> float` | samples gap × `multiplier()`, sets `next_allowed = clock() + gap` for `domain` and, if different, `landed_domain`; returns gap |
+ | `Pacer.next_allowed` | `(domain: str) -> float` | epoch seconds, 0.0 if never set |
+ | `Pacer.challenge` | `() -> float` | multiplier ×2 (cap 4), records the time; returns new multiplier |
+-| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issues #13, #78: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (default `domain`; they differ after a redirect or a cross-site click). 429/503: n = consecutive count for the landed domain only (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)` for the landed domain and for `domain` (which gets no count of its own); returns wait. Other status: resets the landed domain's n, returns 0. Status 0 (none read): nothing recorded, returns 0. 0 and nothing recorded when the landed domain is `pace_skipped`; `domain` is not held when it is |
++| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None, opened: bool = False) -> float` | issues #13, #78: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (default `domain`; they differ after a redirect or a cross-site click). Counted domains: the landed one, plus `domain` when `opened` (the act was `open`: it asked `domain` for the URL). 429/503: n = consecutive count per counted domain (persisted), wait = the largest `min(120·2^(n−1), 1800) × U(1.0, 1.2)` among them, `next_allowed = max(next_allowed, clock() + wait)` for the landed domain and for `domain` (which, unless `opened`, gets no count of its own); returns wait. Other status: resets the counted domains' n, returns 0. Status 0 (none read): nothing recorded, returns 0. `pace_skipped` domains are neither counted nor held; 0 and nothing recorded when no domain is counted |
+ | `Pacer.multiplier` | `() -> float` | current multiplier; 1.0 once 24 h have passed since the last challenge |
+ 
+ ## abx/page.py

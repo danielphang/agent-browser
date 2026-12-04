@@ -133,11 +133,20 @@ Each entry: decision · why · evidence. Newest last.
   least the landed domain's slot, never longer by itself. R2-1's purpose is kept (a retry of the same `open` paces the
   act domain, so it must not reach the 429 server early); what is dropped is the act domain's own escalating streak,
   which held a search page up to 30 min although it never rate-limited, and printed its wait for the landed site.
-- A normal status on the landed domain ends only the landed domain's streak (it says nothing about the act domain).
+- Narrowed in fix wave rf1 (r1-verifier V1, blocking under rule a): the act domain still counts its own streak when
+  the act was `open`, since `open` asked that domain for the URL and every retry asks it again. Without this, an
+  origin that redirects to a different host on each request, each answering 429, was held only ~2 min per try and
+  never escalated (main: 128/271/531/971 s). Only cross-site clicks/keys (acts paced on the current page's domain)
+  drop the act domain's streak, which is the #13 R3-1 case. `Pacer.response` gained `opened`; `check_status` passes
+  `args.command == "open"`. Evidence: `evidence/issues/78-cross-site-429-hold/r1-verifier/main-vs-branch-edge.txt`,
+  `rf1-coder/` (red.txt, unit.txt, edge-e3-after.txt). Undo: drop `opened` (back to the r1 behaviour).
+- A normal status on the landed domain ends only the landed domain's streak (it says nothing about the act domain),
+  and also the opened domain's after `open` (it answered, with a redirect, not a 429).
 - R3-3/R2-2: status 0 means no status was read (a timed-out read, a file: page); it no longer ends a streak, so the
   next real 429 still doubles. Errs toward waiting.
-- Behaviour change in a corner: a redirect from a paced domain to localhost/127.0.0.1 that answers 429 no longer holds
-  the paced domain (the server that answered is exempt from pacing). Not reachable on a real site.
+- Behaviour change in a corner: a click from a paced domain that lands on localhost/127.0.0.1 answering 429 no longer
+  holds the paced domain (the server that answered is exempt from pacing). After `open` (rf1) the opened domain is
+  counted and held as before. Not reachable on a real site.
 - R2V2 (back onto a bfcache'd 429 counts again) stays as is: skipping `back_forward` loads would also skip a real
   refetch, i.e. an early retry (`evidence/issues/13-retry-after-backoff/r3-coder/verdict.json`).
 - Test change, made in the tests commit ac68070 and flagged for the verifier's ruling: two #13 tests
