@@ -95,3 +95,26 @@ def test_carousel_swapping_markup_settles_within_2s(monkeypatch):
         return ["http://x/", 1000 + 37 * k, "complete", 400 + k]
     ok, secs = run_settle(monkeypatch, markup)
     assert ok and secs <= 2.0, (ok, secs)
+
+
+def test_hidden_nodes_added_forever_settle_on_static_text(monkeypatch):
+    """R2-3: visible text never changes but an invisible element is appended every 200 ms (pixels, tag scripts)."""
+    ok, secs = run_settle(monkeypatch, lambda t: ["http://x/", 45, "complete", 10 + int(t / 0.2)], max_s=20)
+    assert ok and secs <= 1.5, (ok, secs)
+
+
+def test_stream_on_a_carousel_page_waits_until_the_stream_stops(monkeypatch):
+    """R2-1: slides swing the text length by 30 chars while an answer grows by 4 chars every 300 ms until 4.8 s."""
+    def state(t):
+        return ["http://x/", 20 + (37, 7)[int(t / 3) % 2] + 4 * min(int(t / 0.3), 16), "complete", 9]
+    ok, secs = run_settle(monkeypatch, state, max_s=20)
+    assert ok and secs >= 4.8, (ok, secs)
+
+
+def test_same_href_rerender_waits_for_the_new_rows(monkeypatch):
+    """R2-2: an SPA keeps 12 old rows for 0.4 s, clears them, then renders 12 new rows one per 300 ms (until 4.0 s)."""
+    def state(t):
+        rows = min(int((t - 0.4) / 0.3) + 1, 12)
+        return ["http://x/", 178 if t < 0.4 else 20 + 13 * rows, "complete", 21 if t < 0.4 else 9 + rows]
+    ok, secs = run_settle(monkeypatch, state, nav_s=1.5)
+    assert ok and secs >= 4.0, (ok, secs)
