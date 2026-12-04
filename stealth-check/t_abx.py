@@ -291,6 +291,7 @@ ALL_CHECKS = [
     "probe control: main frame tampered -> A11 disagreement reported",
     "probe: no foreign stack frames in hooked DOM APIs (B3)",
     "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
+    "type: one keydown per grapheme cluster (VS16, combining mark, ZWJ); no empty key, no lone mark/VS keydown",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -508,6 +509,17 @@ def run_checks():
           f"exit={r.code} value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r} "
           f"keys={[(k['key'], k['code'], k['kc']) for k in ks][-len(na):]} input data={data[-len(na):]} "
           f"types={sorted({(e['ty'], e['it'], e['tr']) for e in iev})}", "Issue #10: non-ASCII typing")
+
+    # issue #53: one keystroke per grapheme cluster; a ZWJ sequence (over Chrome's 3-unit text cap) in 3 keystrokes
+    gc = "x\u2764\ufe0fe\u0301\U0001F468\u200d\U0001F469\u200d\U0001F467"
+    r = abx("type", tb, gc, "--clear")
+    pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("typebox") == gc else None)(page_line("index.html", "it")))
+    ks = [k["key"] for k in keys_in(r) if k["el"] == "typebox" and k["ty"] == "d"
+          and k["key"] not in ("Shift", "Meta", "a", "Backspace")]  # --clear's Cmd+A, Backspace
+    check(ALL_CHECKS[51], r.code == 0 and pl is not None
+          and ks == ["x", "\u2764", "e", "\U0001F468", "\U0001F469", "\U0001F467"],
+          f"exit={r.code} value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r} keys={ks}",
+          "Issue #53: grapheme clusters")
 
     r = abx("press", "Enter")
     ent = wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "d" and k["key"] == "Enter"])

@@ -1,0 +1,574 @@
+$ cd abx && uv run pytest -q
+..................FFFFFFFFFFFFFFFF....FFFFFF............................ [ 33%]
+........................................................................ [ 66%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_one_keystroke_per_cluster[a\u2764\ufe0fb-strokes0] ____________
+
+text = 'a❤️b', strokes = ['a', '❤️', 'b']
+
+    @pytest.mark.parametrize("text, strokes", [
+        ("a" + HEART + "b", ["a", HEART, "b"]),
+        ("é", ["é"]),
+        ("José!", ["J", "o", "s", "é", "!"]),
+        (KEYCAP, [KEYCAP]),
+        ("\U0001F600\U00020000", ["\U0001F600", "\U00020000"]),
+        ("José Ñoño 東京", list("José Ñoño 東京")),
+        ("　x", ["　", "x"]),
+    ])
+    def test_one_keystroke_per_cluster(text, strokes):
+>       assert human.keystrokes(text) == strokes
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:38: AttributeError
+_______________ test_one_keystroke_per_cluster[e\u0301-strokes1] _______________
+
+text = 'é', strokes = ['é']
+
+    @pytest.mark.parametrize("text, strokes", [
+        ("a" + HEART + "b", ["a", HEART, "b"]),
+        ("é", ["é"]),
+        ("José!", ["J", "o", "s", "é", "!"]),
+        (KEYCAP, [KEYCAP]),
+        ("\U0001F600\U00020000", ["\U0001F600", "\U00020000"]),
+        ("José Ñoño 東京", list("José Ñoño 東京")),
+        ("　x", ["　", "x"]),
+    ])
+    def test_one_keystroke_per_cluster(text, strokes):
+>       assert human.keystrokes(text) == strokes
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:38: AttributeError
+_____________ test_one_keystroke_per_cluster[Jose\u0301!-strokes2] _____________
+
+text = 'José!', strokes = ['J', 'o', 's', 'é', '!']
+
+    @pytest.mark.parametrize("text, strokes", [
+        ("a" + HEART + "b", ["a", HEART, "b"]),
+        ("é", ["é"]),
+        ("José!", ["J", "o", "s", "é", "!"]),
+        (KEYCAP, [KEYCAP]),
+        ("\U0001F600\U00020000", ["\U0001F600", "\U00020000"]),
+        ("José Ñoño 東京", list("José Ñoño 東京")),
+        ("　x", ["　", "x"]),
+    ])
+    def test_one_keystroke_per_cluster(text, strokes):
+>       assert human.keystrokes(text) == strokes
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:38: AttributeError
+____________ test_one_keystroke_per_cluster[1\ufe0f\u20e3-strokes3] ____________
+
+text = '1️⃣', strokes = ['1️⃣']
+
+    @pytest.mark.parametrize("text, strokes", [
+        ("a" + HEART + "b", ["a", HEART, "b"]),
+        ("é", ["é"]),
+        ("José!", ["J", "o", "s", "é", "!"]),
+        (KEYCAP, [KEYCAP]),
+        ("\U0001F600\U00020000", ["\U0001F600", "\U00020000"]),
+        ("José Ñoño 東京", list("José Ñoño 東京")),
+        ("　x", ["　", "x"]),
+    ])
+    def test_one_keystroke_per_cluster(text, strokes):
+>       assert human.keystrokes(text) == strokes
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:38: AttributeError
+________ test_one_keystroke_per_cluster[\U0001f600\U00020000-strokes4] _________
+
+text = '😀𠀀', strokes = ['😀', '𠀀']
+
+    @pytest.mark.parametrize("text, strokes", [
+        ("a" + HEART + "b", ["a", HEART, "b"]),
+        ("é", ["é"]),
+        ("José!", ["J", "o", "s", "é", "!"]),
+        (KEYCAP, [KEYCAP]),
+        ("\U0001F600\U00020000", ["\U0001F600", "\U00020000"]),
+        ("José Ñoño 東京", list("José Ñoño 東京")),
+        ("　x", ["　", "x"]),
+    ])
+    def test_one_keystroke_per_cluster(text, strokes):
+>       assert human.keystrokes(text) == strokes
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:38: AttributeError
+___ test_one_keystroke_per_cluster[Jos\xe9 \xd1o\xf1o \u6771\u4eac-strokes5] ___
+
+text = 'José Ñoño 東京', strokes = ['J', 'o', 's', 'é', ' ', 'Ñ', ...]
+
+    @pytest.mark.parametrize("text, strokes", [
+        ("a" + HEART + "b", ["a", HEART, "b"]),
+        ("é", ["é"]),
+        ("José!", ["J", "o", "s", "é", "!"]),
+        (KEYCAP, [KEYCAP]),
+        ("\U0001F600\U00020000", ["\U0001F600", "\U00020000"]),
+        ("José Ñoño 東京", list("José Ñoño 東京")),
+        ("　x", ["　", "x"]),
+    ])
+    def test_one_keystroke_per_cluster(text, strokes):
+>       assert human.keystrokes(text) == strokes
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:38: AttributeError
+_______________ test_one_keystroke_per_cluster[\u3000x-strokes6] _______________
+
+text = '\u3000x', strokes = ['\u3000', 'x']
+
+    @pytest.mark.parametrize("text, strokes", [
+        ("a" + HEART + "b", ["a", HEART, "b"]),
+        ("é", ["é"]),
+        ("José!", ["J", "o", "s", "é", "!"]),
+        (KEYCAP, [KEYCAP]),
+        ("\U0001F600\U00020000", ["\U0001F600", "\U00020000"]),
+        ("José Ñoño 東京", list("José Ñoño 東京")),
+        ("　x", ["　", "x"]),
+    ])
+    def test_one_keystroke_per_cluster(text, strokes):
+>       assert human.keystrokes(text) == strokes
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:38: AttributeError
+_ test_long_cluster_split_to_fit_cdp_text_cap[\U0001f468\u200d\U0001f469\u200d\U0001f467] _
+
+text = '👨\u200d👩\u200d👧'
+
+    @pytest.mark.parametrize("text", [FAMILY, RAINBOW, THUMB, FLAG, "x" + FAMILY + HEART])
+    def test_long_cluster_split_to_fit_cdp_text_cap(text):
+>       strokes = human.keystrokes(text)
+                  ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:43: AttributeError
+_ test_long_cluster_split_to_fit_cdp_text_cap[\U0001f3f3\ufe0f\u200d\U0001f308] _
+
+text = '🏳️\u200d🌈'
+
+    @pytest.mark.parametrize("text", [FAMILY, RAINBOW, THUMB, FLAG, "x" + FAMILY + HEART])
+    def test_long_cluster_split_to_fit_cdp_text_cap(text):
+>       strokes = human.keystrokes(text)
+                  ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:43: AttributeError
+______ test_long_cluster_split_to_fit_cdp_text_cap[\U0001f44d\U0001f3fd] _______
+
+text = '👍🏽'
+
+    @pytest.mark.parametrize("text", [FAMILY, RAINBOW, THUMB, FLAG, "x" + FAMILY + HEART])
+    def test_long_cluster_split_to_fit_cdp_text_cap(text):
+>       strokes = human.keystrokes(text)
+                  ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:43: AttributeError
+______ test_long_cluster_split_to_fit_cdp_text_cap[\U0001f1ef\U0001f1f5] _______
+
+text = '🇯🇵'
+
+    @pytest.mark.parametrize("text", [FAMILY, RAINBOW, THUMB, FLAG, "x" + FAMILY + HEART])
+    def test_long_cluster_split_to_fit_cdp_text_cap(text):
+>       strokes = human.keystrokes(text)
+                  ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:43: AttributeError
+_ test_long_cluster_split_to_fit_cdp_text_cap[x\U0001f468\u200d\U0001f469\u200d\U0001f467\u2764\ufe0f] _
+
+text = 'x👨\u200d👩\u200d👧❤️'
+
+    @pytest.mark.parametrize("text", [FAMILY, RAINBOW, THUMB, FLAG, "x" + FAMILY + HEART])
+    def test_long_cluster_split_to_fit_cdp_text_cap(text):
+>       strokes = human.keystrokes(text)
+                  ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:43: AttributeError
+_________________ test_zwj_family_is_three_keystrokes_not_five _________________
+
+    def test_zwj_family_is_three_keystrokes_not_five():
+>       assert human.keystrokes(FAMILY) == ["\U0001F468‍", "\U0001F469‍", "\U0001F467"]
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:50: AttributeError
+__________ test_heart_vs16_is_one_keydown_with_whole_cluster_as_text ___________
+
+    def test_heart_vs16_is_one_keydown_with_whole_cluster_as_text():
+>       ev = human.char_key_events(HEART)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graphemes.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+abx/human.py:88: in char_key_events
+    k = key_for_char(ch)
+        ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '❤️'
+
+    def key_for_char(ch):
+        """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
+        letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
+        ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
+        if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
+>           raise ValueError(f"{ch!r} is not a single printable character")
+E           ValueError: '❤️' is not a single printable character
+
+abx/human.py:65: ValueError
+________________ test_decomposed_accent_is_its_base_letters_key ________________
+
+    def test_decomposed_accent_is_its_base_letters_key():
+>       ev = human.char_key_events("é")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graphemes.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+abx/human.py:88: in char_key_events
+    k = key_for_char(ch)
+        ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = 'é'
+
+    def key_for_char(ch):
+        """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
+        letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
+        ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
+        if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
+>           raise ValueError(f"{ch!r} is not a single printable character")
+E           ValueError: 'é' is not a single printable character
+
+abx/human.py:65: ValueError
+_____________ test_zwj_chunk_key_is_its_first_printable_code_point _____________
+
+    def test_zwj_chunk_key_is_its_first_printable_code_point():
+>       assert human.key_for_char("‍\U0001F308")["key"] == "\U0001F308"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graphemes.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '\u200d🌈'
+
+    def key_for_char(ch):
+        """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
+        letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
+        ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
+        if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
+>           raise ValueError(f"{ch!r} is not a single printable character")
+E           ValueError: '\u200d🌈' is not a single printable character
+
+abx/human.py:65: ValueError
+__________________ test_keystrokes_refuses_unprintable[a\tb] ___________________
+
+text = 'a\tb'
+
+    @pytest.mark.parametrize("text", ["a\tb", "a\nb", "‍", "\x00"])
+    def test_keystrokes_refuses_unprintable(text):
+        with pytest.raises(ValueError):
+>           human.keystrokes(text)
+            ^^^^^^^^^^^^^^^^
+E           AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:84: AttributeError
+__________________ test_keystrokes_refuses_unprintable[a\nb] ___________________
+
+text = 'a\nb'
+
+    @pytest.mark.parametrize("text", ["a\tb", "a\nb", "‍", "\x00"])
+    def test_keystrokes_refuses_unprintable(text):
+        with pytest.raises(ValueError):
+>           human.keystrokes(text)
+            ^^^^^^^^^^^^^^^^
+E           AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:84: AttributeError
+_________________ test_keystrokes_refuses_unprintable[\u200d] __________________
+
+text = '\u200d'
+
+    @pytest.mark.parametrize("text", ["a\tb", "a\nb", "‍", "\x00"])
+    def test_keystrokes_refuses_unprintable(text):
+        with pytest.raises(ValueError):
+>           human.keystrokes(text)
+            ^^^^^^^^^^^^^^^^
+E           AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:84: AttributeError
+__________________ test_keystrokes_refuses_unprintable[\x00] ___________________
+
+text = '\x00'
+
+    @pytest.mark.parametrize("text", ["a\tb", "a\nb", "‍", "\x00"])
+    def test_keystrokes_refuses_unprintable(text):
+        with pytest.raises(ValueError):
+>           human.keystrokes(text)
+            ^^^^^^^^^^^^^^^^
+E           AttributeError: module 'abx.human' has no attribute 'keystrokes'
+
+tests/test_graphemes.py:84: AttributeError
+_________________ test_cli_accepts_zwj_and_variation_selectors _________________
+
+s = 'hi 👨\u200d👩\u200d👧❤️é'
+
+    def convert(s):
+        try:
+>           validate(s)
+
+abx/cli.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+abx/cli.py:70: in <lambda>
+    s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
+                                                   ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '\u200d'
+
+    def key_for_char(ch):
+        """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
+        letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
+        ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
+        if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
+>           raise ValueError(f"{ch!r} is not a single printable character")
+E           ValueError: '\u200d' is not a single printable character
+
+abx/human.py:65: ValueError
+
+During handling of the above exception, another exception occurred:
+
+self = ArgumentParser(prog='abx type', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='text', nargs=None, const=None, default=None, type=<function checked.<locals>.convert at 0x10b82dd00>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'hi 👨\u200d👩\u200d👧❤️é'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+>           result = type_func(arg_string)
+                     ^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = 'hi 👨\u200d👩\u200d👧❤️é'
+
+    def convert(s):
+        try:
+            validate(s)
+        except ValueError as e:
+>           raise argparse.ArgumentTypeError(prefix + str(e))
+E           argparse.ArgumentTypeError: cannot type: '\u200d' is not a single printable character
+
+abx/cli.py:51: ArgumentTypeError
+
+During handling of the above exception, another exception occurred:
+
+self = ArgumentParser(prog='abx type', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['e3', 'hi 👨\u200d👩\u200d👧❤️é']
+namespace = Namespace(ref=3, text=None, clear=False), intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2026: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2546: in _get_values
+    value = self._get_value(action, arg_string)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx type', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='text', nargs=None, const=None, default=None, type=<function checked.<locals>.convert at 0x10b82dd00>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'hi 👨\u200d👩\u200d👧❤️é'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+            result = type_func(arg_string)
+    
+        # ArgumentTypeErrors indicate errors
+        except ArgumentTypeError as err:
+            msg = str(err)
+>           raise ArgumentError(action, msg)
+E           argparse.ArgumentError: argument text: cannot type: '\u200d' is not a single printable character
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2584: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+    def test_cli_accepts_zwj_and_variation_selectors():
+        from abx import cli
+        text = "hi " + FAMILY + HEART + "é"
+>       assert cli.parser().parse_args(["type", "e3", text]).text == text
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graphemes.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1926: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2041: in take_action
+    action(self, namespace, argument_values, option_string)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1286: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1967: in _parse_known_args2
+    self.error(str(err))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx type', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "abx type: error: argument text: cannot type: '\\u200d' is not a single printable character\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200d' is not a single printable character
+_____________ test_type_text_sends_one_text_keydown_per_keystroke ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b3e3a80>
+
+    def test_type_text_sends_one_text_keydown_per_keystroke(monkeypatch):
+        sent = []
+    
+        class FakeCDP:
+            async def send(self, method, params=None, **kw):
+                sent.append((method, params))
+    
+        async def no_sleep(_):
+            pass
+    
+        text = "a" + HEART + FAMILY + "é"
+        monkeypatch.setattr(asyncio, "sleep", no_sleep)
+>       asyncio.run(Tab(FakeCDP(), "t", "s").type_text(text))
+
+tests/test_graphemes.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:282: in type_text
+    ev = human.char_key_events(ch)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/human.py:88: in char_key_events
+    k = key_for_char(ch)
+        ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '\u200d'
+
+    def key_for_char(ch):
+        """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
+        letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
+        ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
+        if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
+>           raise ValueError(f"{ch!r} is not a single printable character")
+E           ValueError: '\u200d' is not a single printable character
+
+abx/human.py:65: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_graphemes.py::test_one_keystroke_per_cluster[a\u2764\ufe0fb-strokes0]
+FAILED tests/test_graphemes.py::test_one_keystroke_per_cluster[e\u0301-strokes1]
+FAILED tests/test_graphemes.py::test_one_keystroke_per_cluster[Jose\u0301!-strokes2]
+FAILED tests/test_graphemes.py::test_one_keystroke_per_cluster[1\ufe0f\u20e3-strokes3]
+FAILED tests/test_graphemes.py::test_one_keystroke_per_cluster[\U0001f600\U00020000-strokes4]
+FAILED tests/test_graphemes.py::test_one_keystroke_per_cluster[Jos\xe9 \xd1o\xf1o \u6771\u4eac-strokes5]
+FAILED tests/test_graphemes.py::test_one_keystroke_per_cluster[\u3000x-strokes6]
+FAILED tests/test_graphemes.py::test_long_cluster_split_to_fit_cdp_text_cap[\U0001f468\u200d\U0001f469\u200d\U0001f467]
+FAILED tests/test_graphemes.py::test_long_cluster_split_to_fit_cdp_text_cap[\U0001f3f3\ufe0f\u200d\U0001f308]
+FAILED tests/test_graphemes.py::test_long_cluster_split_to_fit_cdp_text_cap[\U0001f44d\U0001f3fd]
+FAILED tests/test_graphemes.py::test_long_cluster_split_to_fit_cdp_text_cap[\U0001f1ef\U0001f1f5]
+FAILED tests/test_graphemes.py::test_long_cluster_split_to_fit_cdp_text_cap[x\U0001f468\u200d\U0001f469\u200d\U0001f467\u2764\ufe0f]
+FAILED tests/test_graphemes.py::test_zwj_family_is_three_keystrokes_not_five
+FAILED tests/test_graphemes.py::test_heart_vs16_is_one_keydown_with_whole_cluster_as_text
+FAILED tests/test_graphemes.py::test_decomposed_accent_is_its_base_letters_key
+FAILED tests/test_graphemes.py::test_zwj_chunk_key_is_its_first_printable_code_point
+FAILED tests/test_graphemes.py::test_keystrokes_refuses_unprintable[a\tb] - A...
+FAILED tests/test_graphemes.py::test_keystrokes_refuses_unprintable[a\nb] - A...
+FAILED tests/test_graphemes.py::test_keystrokes_refuses_unprintable[\u200d]
+FAILED tests/test_graphemes.py::test_keystrokes_refuses_unprintable[\x00] - A...
+FAILED tests/test_graphemes.py::test_cli_accepts_zwj_and_variation_selectors
+FAILED tests/test_graphemes.py::test_type_text_sends_one_text_keydown_per_keystroke
+22 failed, 195 passed in 0.81s
+[exit 1]
