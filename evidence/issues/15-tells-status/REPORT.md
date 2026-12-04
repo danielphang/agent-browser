@@ -54,6 +54,7 @@ Generated from origin/main vs this branch (`r1-coder/row-map.txt`). Every quoted
 | check bodies behind newly TESTED rows assert what the row says | pass | `r3-review/check-bodies.txt` |
 | docs-only scope: only TELLS.md changed outside evidence/; no test changed | pass | `r3-review/scope-and-pr.txt`, `rf2-verifier/diff-scope.txt` |
 | unit suite on final branch before rebase (191 passed) | pass | `rf2-verifier/unit.txt` |
+| unit suite on rebased branch (191 passed) | pass | `rebased-tests.txt` |
 | gate.py on every verdict.json | last verifier pass, last review pass | `gates.txt` |
 | fresh integration run on this branch | not-exercised (docs-only; not lane A) | — |
 
