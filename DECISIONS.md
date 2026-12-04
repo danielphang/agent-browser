@@ -163,3 +163,9 @@ Each entry: decision · why · evidence. Newest last.
   the timing gate (median 0.1 ms, 100% burst), so each gate is still shown able to fail.
 - Evidence: `evidence/issues/71-move-timing-probe/r1-verifier/test-diff.txt`, `.../r1-verifier/integration-branch.txt`,
   `.../r1-coder/integration-run1-awaited-control.txt`. Undo: revert t_abx.py's control to 8e8b46d (it then fails).
+
+## Gatekeeper: #71 left open at the loop cap (2026-12-04)
+- PR #95 not merged: F1 (blocking, `approach()` cuts a moving pointer's stall as a pause) survives the verify cap, and
+  Done-when 2 fails (`evidence/issues/71-move-timing-probe/r3-verifier/integration-branch.txt`). PR set to draft,
+  `POSTMORTEM.md` written; left open (not abandoned) for one carry-over fresh-coder round, since the fix is known and
+  confined to `stealth-check/movestats.py`. Undo: mark the PR ready once a fix wave passes verify and review.

@@ -1,0 +1,15 @@
+== r1-coder/verdict.json
+{"gate": "pass-with-fixes", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py", "tests diff since tests commit 8e8b46d (abx/tests, t_abx.py) added-only or ruled", "main-vs-branch regression run"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit=10
+== r1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== r2-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": ["integration t_abx.py on branch 5c35f2a: 51 PASS, 4 FAIL; 3 are lock-forced NOT EXERCISED, the 4th is a real FAIL of 'probe: pointer path curved, eased (C2 linear, C9)' (farbtn: straight: bow 0.0056 < 0.01)", "issue proof: C9 timing PASS for all 9 abx clicks and control flags awaited straight move + pipelined burst (PASS), but C2 shape check FAILs on an abx click (farbtn)"], "not_exercised": ["focus/frontmost checks (launch restore, no focus steal, new-tab restore)"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
+== r3-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 3, "role": "verifier", "failed_checks": ["integration t_abx.py on branch b552cc5 (code identical to 5c35f2a, code-since-fixwave.txt empty): 51 PASS, 4 FAIL; 3 lock-forced NOT EXERCISED, the 4th a real FAIL of 'probe: pointer path curved, eased (C2 linear, C9)' on farbtn (straight: bow 0.0068 < 0.01)", "issue proof (Done-when 2): C9 timing PASS for all 9 abx clicks and the control PASS, but the C2 shape check FAILs on an abx click (farbtn) for the second run in a row"], "not_exercised": ["focus/frontmost checks (launch restore, no focus steal, new-tab restore)"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
+== rf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus/frontmost checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
