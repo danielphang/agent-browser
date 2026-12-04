@@ -108,3 +108,22 @@ def test_bow_measures_distance_from_chord():
     p = [[0, 0, 0], [10, 50, 10], [20, 100, 0]]
     assert movestats.path_stats(p)["bow"] == pytest.approx(0.1)
     assert math.isfinite(movestats.path_stats([[0, 5, 5], [10, 5, 5], [20, 5, 5]])["bow"])
+
+
+def test_only_the_approach_after_the_last_pause_is_judged():
+    """Two straight fixed-tick moves of different lengths 3 s apart (move, wheel, move, click): judged as one path the
+    pause gave sd ~470 ms and the chord of both moves a bow of 0.49, so nothing was flagged (r1-verifier V1)."""
+    first = playwright_steps((100, 700), (1100, 300), 20, 12.0)
+    last = [[t + 3240.0, x, y] for t, x, y in playwright_steps((1100, 300), (600, 300), 20, 12.0)][1:]
+    s = movestats.path_stats(first + last)
+    probs = movestats.path_problems(s)
+    for flag in ("constant interval", "straight", "constant speed"):
+        assert any(p.startswith(flag) for p in probs), (flag, s, probs)
+    assert s["n"] == 20
+
+
+def test_abx_click_after_an_earlier_move_and_pause_passes():
+    for seed in range(30):
+        first = abx_path((50, 50), (640, 400), 640, seed)
+        last = [[t + first[-1][0] + 2500.0, x, y] for t, x, y in abx_path((640, 400), (200, 650), 40, seed + 100)][1:]
+        assert movestats.path_problems(movestats.path_stats(first + last)) == [], seed

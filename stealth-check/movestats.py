@@ -1,6 +1,10 @@
 """Pointer-path statistics for the probe's per-click move log (issue #71; TELLS C9 timing, C2 `beh.pointer.linear`).
 
-Input: the moves between the previous mouseup and a mousedown, as [t_ms, x, y] (probe.js `clicks[i].path`).
+Input: the moves between the previous mouseup and a mousedown, as [t_ms, x, y] (probe.js `clicks[i].path`). A command
+may move the pointer more than once before it clicks (e.g. into a scroll area, wheel, then to the target); only the
+approach to the click, the moves after the last pause over GAP_MS, is judged, so the pause neither inflates the
+interval sd nor turns two straight moves into one bowed chord.
+
 Playwright `mouse.move(x, y, steps=n)` sends n evenly spaced moves on a straight line with no delay between them: a
 burst (intervals ~0-2 ms), constant step length, no bow. abx (`human.mouse_path`) sends 8-16 ms jittered intervals
 along an eased, bowed Bezier. Pure; ms and CSS px.
@@ -15,9 +19,17 @@ BURST_MS, MAX_BURST = 4.0, 0.2  # fraction of intervals under 4 ms; abx only cat
 MIN_CHORD_PX = 40           # shorter moves are too short to judge their shape
 MIN_BOW = 0.01              # max distance from the start-end chord / chord; abx's Bezier bows >= 0.026
 MIN_STEP_CV = 0.2           # sd / mean of step lengths: eased velocity (abx ~0.5) vs constant speed (0)
+GAP_MS = 100.0              # a pause this long ends a movement; abx's in-move gaps were <= 28 ms (r1-verifier/path-audit.txt)
+
+
+def approach(pts):
+    """The moves after the last pause longer than GAP_MS: the movement that ends at the click."""
+    cut = max((i for i in range(1, len(pts)) if pts[i][0] - pts[i - 1][0] > GAP_MS), default=0)
+    return pts[cut:]
 
 
 def path_stats(pts):
+    pts = approach(pts)
     ts = [p[0] for p in pts]
     xy = [(p[1], p[2]) for p in pts]
     dts = [b - a for a, b in zip(ts, ts[1:])]

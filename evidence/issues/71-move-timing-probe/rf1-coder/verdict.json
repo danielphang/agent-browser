@@ -1,0 +1,26 @@
+{
+  "stage": "06-code-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/71-move-timing-probe/r1-verifier/verdict.json",
+    "evidence/issues/71-move-timing-probe/r1-verifier/path-audit.txt",
+    "evidence/issues/71-move-timing-probe/r1-verifier/v1-multisegment-repro.txt",
+    "evidence/issues/71-move-timing-probe/r1-verifier/v1_repro.py",
+    "stealth-check/movestats.py", "abx/tests/test_movestats.py", "stealth-check/t_abx.py", "stealth-check/www/probe.js",
+    "abx/abx/human.py (mouse_path)", "abx/abx/page.py (move_to, click_node, _wheel_toward)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q): 207 passed (205 + 2 new V1 tests)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "V1 red: new test_only_the_approach_after_the_last_pause_is_judged fails on pre-fix movestats (d48e5e7): sd 468 ms, problems []", "result": "pass", "evidence": "red-before-fix.txt"},
+    {"name": "V1 repro after fix: both two-segment straight fixed-tick cases flagged constant interval + straight + constant speed", "result": "pass", "evidence": "v1-repro-after.txt"},
+    {"name": "integration t_abx.py on fix: 52 PASS; only FAILs are the 3 lock-forced 'NOT EXERCISED: screen locked' focus/frontmost checks; C9, C2 and control PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus/frontmost checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow frontmost"},
+    {"name": "every abx click judged on its approach: innerbtn 61->30 moves, loadmore 126->54, all problems [] (fresh run); r1 run re-judged the same way also clean", "result": "pass", "evidence": "reaudit-rf1-run.txt"},
+    {"name": "tests diff this wave (since d48e5e7): added lines only, 0 removed/changed", "result": "pass", "evidence": "test-diff.txt"}
+  ],
+  "findings": [],
+  "summary": "V1 reproduced (r1-verifier/v1-multisegment-repro.txt; red-before-fix.txt) and fixed: movestats.path_stats now judges only approach(pts), the moves after the last pause > GAP_MS (100 ms), so a pause between two movements no longer inflates sd or bends the chord. abx in-move gaps were <= 28 ms (r1 path-audit) and every abx move_to lasts >= 200 ms (>= 13 moves), so the approach is always a whole abx movement. t_abx.py and probe.js unchanged. Two unit tests added (naive two-segment flagged; abx two-segment passes). Integration: the integration run used the test file before a later assertion-order-only edit in the new unit test; movestats.py and t_abx.py are identical to what ran. V2 (nit) not addressed: not in this wave's findings."
+}
