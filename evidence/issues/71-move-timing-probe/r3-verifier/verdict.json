@@ -1,0 +1,32 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 71 --comments", "gh pr view 95 (head b552cc5)",
+    "evidence/issues/71-move-timing-probe/INTENT.md",
+    "evidence/issues/71-move-timing-probe/r1-verifier/verdict.json", "evidence/issues/71-move-timing-probe/rf1-coder/verdict.json",
+    "evidence/issues/71-move-timing-probe/r2-verifier/verdict.json", "evidence/issues/71-move-timing-probe/r2-verifier/stall_repro.py",
+    "evidence/issues/71-move-timing-probe/r2-verifier/farbtn_audit.py",
+    "git diff 4e73ee6 5c35f2a -- stealth-check abx (the only fix wave)", "git diff 8e8b46d HEAD -- abx/tests stealth-check/t_abx.py",
+    "DECISIONS.md (#71 entries, lines 144-170)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) on b552cc5: 207 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on branch b552cc5 (code identical to 5c35f2a, code-since-fixwave.txt empty): 51 PASS, 4 FAIL; 3 lock-forced NOT EXERCISED, the 4th a real FAIL of 'probe: pointer path curved, eased (C2 linear, C9)' on farbtn (straight: bow 0.0068 < 0.01)", "result": "fail", "evidence": "integration-branch.txt"},
+    {"name": "focus/frontmost checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-main.txt show com.apple.loginwindow frontmost"},
+    {"name": "issue proof (Done-when 2): C9 timing PASS for all 9 abx clicks and the control PASS, but the C2 shape check FAILs on an abx click (farbtn) for the second run in a row", "result": "fail", "evidence": "integration-branch.txt"},
+    {"name": "tests diff: since 8e8b46d only test_movestats.py additions + the t_abx.py control change ruled in DECISIONS.md by r1; since d48e5e7 0 removed/changed test lines; no new commit since r2, so nothing to rule this round", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "main-vs-branch regression: main 1ec5375 vs branch b552cc5, same t_abx.py run; no check PASS on main and not PASS on branch (the failing C2 check is new on the branch)", "result": "pass", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [
+    {"id": "F1", "severity": "blocking", "lens": "correctness (Done-when proof fails; gate false-fails abx)",
+     "location": "stealth-check/movestats.py approach() / GAP_MS (fix wave 5c35f2a); still unfixed at PR head b552cc5",
+     "claim": "Still open: no fix wave has been made since r2 raised F1 (PR #95 head b552cc5 is r2's evidence commit; code-since-fixwave.txt is empty). Re-verified on a fresh run: approach() cuts farbtn's single abx movement at a 261.3 ms delivery stall although the pointer moved 476 px across it (1822 px/s, steps of 14.6 and 23.6 px either side), judges only the 28-move eased tail (bow 0.0068 vs 0.0604 for the whole path) and the C2 check FAILs. The pure repro still flags 39-127 of 200 abx paths with one 150 ms stall at 50-70% of the move. Criterion (c): the issue's own Done-when proof fails.",
+     "evidence": "integration-branch.txt (FAIL probe: pointer path curved ... farbtn bow 0.0068); farbtn-gap.txt (gap 261.3 ms, 476 px moved); farbtn-audit.txt (approach n 28 bow 0.0068 vs whole bow 0.0604); f1-recheck.txt (39-127/200 flagged at HEAD b552cc5)",
+     "reproduced": true,
+     "fix": "As r2 proposed: treat a gap as a pause only when the pointer was (nearly) still across it, e.g. gap > GAP_MS and distance across the gap / gap below a small speed (V1 pause: 25 px over 3240 ms; innerbtn/loadmore pauses here: max_gap 3756/4517 ms; farbtn stall: 476 px over 261 ms = moving). Add a unit test from r2-verifier/stall_repro.py (abx path with a 150-260 ms stall at 50-70% passes) while test_only_the_approach_after_the_last_pause_is_judged stays flagged."}
+  ],
+  "summary": "Narrowed round 3 found no new fix wave to check: PR #95's head b552cc5 only adds r2's evidence, so the code is still 5c35f2a. V1 (the finding that wave fixed) stays fixed (v1-recheck.txt: the two-segment fixed-tick driver is flagged constant interval + straight + constant speed). F1 (blocking, from r2) is unfixed and reproduced again on a fresh integration run: farbtn's single movement has a 261 ms stall with the pointer still moving 476 px, approach() judges only the tail (bow 0.0068) and the C2 shape check FAILs, so the issue's Done-when does not hold. Unit 207 pass; no test lines removed/changed since r1's ruling; main-vs-branch shows no lost PASS; focus checks not-exercised (screen locked). Next step for the orchestrator: a fresh-coder fix wave on F1 before any further verify round."
+}
