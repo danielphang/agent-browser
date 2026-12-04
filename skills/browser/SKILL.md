@@ -177,7 +177,8 @@ a repeated check of a site:
 
 - **Jitter the start.** Never a fixed clock minute (`:00`, `:30`) or an exact interval. Vary each gap by several
   minutes (e.g. 30 min ± 10). In Claude Code, prefer `/loop` with no interval so you pick each delay yourself;
-  with a cron-style scheduler, use odd minutes and change them now and then.
+  with a cron-style scheduler, use odd minutes and change them now and then. Never `/schedule`: it starts a cloud
+  agent, which cannot reach the agent Chrome on the user's machine.
 - **No more often than every 15–30 minutes** per site, and one pass per run: open, read what you need, stop.
 - **Back off when nothing changes.** After each run with no news, lengthen the next gap (e.g. ×1.5, up to about
   2 hours); go back to the base interval only when something changed or the user asks. If the user named an

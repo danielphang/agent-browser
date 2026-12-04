@@ -205,3 +205,12 @@ Each entry: decision · why · evidence. Newest last.
   The diff adds an output line in `Run.act` after `chrome.restore_front` but changes no launch or focus logic.
   Evidence: `evidence/issues/109-site-notes-pointer/REPORT.md`. Undo: revert the squash commit.
 - No test line was removed or changed after the tests commit 52c8d25 (additions only), so no test-change ruling.
+
+## Recurring checks never use `/schedule` (2026-12-04, #29)
+- README's "Across conversations, use `/loop` or `/schedule`" is replaced: a `/loop` left running in an open session,
+  or a local scheduler (cron/launchd) starting `claude -p` on the same Mac. `/schedule` starts a cloud agent
+  (built-in skill description, `evidence/issues/18-loop-jitter-guidance/r1-verifier/claude-code-skill-descriptions.txt`),
+  which cannot reach the local agent Chrome.
+- Also added one clause to `skills/browser/SKILL.md` "Recurring checks" (the issue named only README): an agent asked
+  to set up a recurring check reads only SKILL.md, so the same wrong turn was open there. Undo: revert that line.
+- Evidence: `evidence/issues/29-readme-schedule-local-chrome/r1-coder/` (doc-diff.txt, grep-schedule.txt).
