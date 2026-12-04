@@ -1,0 +1,110 @@
+{
+ "stage": "issue-13-verify",
+ "round": 2,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 13",
+  "git diff origin/main...HEAD (abx/abx/cli.py, abx/abx/pace.py, abx/abx/page.py, DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md)",
+  "abx/abx/page.py (read, settle, location)",
+  "stealth-check/t_abx.py (header, 429 checks)",
+  "evidence/issues/13-retry-after-backoff/r1-coder/verdict.json",
+  "evidence/issues/13-retry-after-backoff/r1-verifier/verdict.json",
+  "evidence/issues/13-retry-after-backoff/r2-coder/verdict.json",
+  "evidence/issues/13-retry-after-backoff/r2-coder/e2e.py",
+  "evidence/issues/13-retry-after-backoff/r2-coder/e2e.txt",
+  "evidence/issues/13-retry-after-backoff/r2-coder/test-diff.txt"
+ ],
+ "checks": [
+  {
+   "name": "unit suite re-run: 155 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests untouched: since tests commit 184b4b5 only abx/tests/test_status.py was added; vs main the test files only extend (removed lines are rewritten signatures/keys, no assertion dropped)",
+   "result": "pass",
+   "evidence": "test-diff.txt"
+  },
+  {
+   "name": "no new CDP method (only Page.getNavigationHistory, already allowlisted); no forbidden method in abx/abx",
+   "result": "pass",
+   "evidence": "cdp-methods.txt"
+  },
+  {
+   "name": "integration re-run: 44 PASS incl. both '429:' checks (open -> backoff 125 s, log status 429; next open still waiting at 6 s, 'paced: waiting 124.8s', server saw only /first)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked: frontmost=com.apple.loginwindow (frontmost.txt; integration.txt FAIL lines say NOT EXERCISED); exit=1 is only these three"
+  },
+  {
+   "name": "regression (r1 verifier scripts re-run on c6f3184): S1 429 holds ::1 141 s, next open waits announced, 0 server hits in 8 s; S2 streak doubles (242 s) and a 200 resets; S3 click / S4 new-tab click / S5 503 back off; S8 ABX_PACE=0 logs status only",
+   "result": "pass",
+   "evidence": "e2e.txt"
+  },
+  {
+   "name": "r1 V1 fixed: open of EMPTY-body 429/503 exits 0, url is the real URL, backoff on ::1 (126 s / 128 s), log status 429/503",
+   "result": "pass",
+   "evidence": "e2e.txt"
+  },
+  {
+   "name": "r1 V2 fixed: click to EMPTY-body 429 holds ::1 139 s; pacing.json has no chromewebdata key",
+   "result": "pass",
+   "evidence": "e2e-empty-click.txt"
+  },
+  {
+   "name": "N1 click to a 429 the server answers only after 3 s: still caught, backoff ::1 131 s",
+   "result": "pass",
+   "evidence": "e2e-r2.txt"
+  },
+  {
+   "name": "N3 click target=_blank to EMPTY-body 429 (new tab on Chrome's error page): adopted, backoff ::1 130 s",
+   "result": "pass",
+   "evidence": "e2e-r2.txt"
+  },
+  {
+   "name": "N4 form POST via press Enter to EMPTY-body 429: backoff ::1 123 s, url is the POST target",
+   "result": "pass",
+   "evidence": "e2e-r2.txt"
+  },
+  {
+   "name": "N5 open -> 302 -> 429: backoff on the landed URL's domain, status 429",
+   "result": "pass",
+   "evidence": "e2e-r2.txt"
+  },
+  {
+   "name": "N7 open EMPTY-body 404: exit 0 + 'HTTP 404' (documented behaviour change); open to a refused/unsafe port still exits 1 'navigation failed'",
+   "result": "pass",
+   "evidence": "e2e-r2.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "R2V1",
+   "severity": "should-fix",
+   "lens": "correctness",
+   "location": "abx/abx/page.py Tab.location (chrome-error: -> Page.getNavigationHistory URL) + abx/abx/cli.py check_status (status 0 prints nothing)",
+   "claim": "Regression introduced by the round-2 fix: on Chrome's error page for a network-level failure (refused/unsafe port, DNS, offline) reached by click/press/back, the url line now shows the URL that failed, with no error indication at all (status 0 prints nothing). On main the agent saw url=chrome-error://chromewebdata/, a visible failure signal. An agent reading `ok` + a normal-looking url line will assume the page loaded. HTTP error pages are fine (they print 'HTTP 404' / 'backoff: ...').",
+   "evidence": "e2e-r2.txt N2 (branch): `abx click e9` -> `ok\\nurl=http://[::1]:9/refused title=[::1]`, log status=0, nothing else; e2e-r2-main-N2.txt (main 6182310, same script ONLY=N2): `url=chrome-error://chromewebdata/ title=[::1]`; `abx text` on both shows 'This site can't be reached ... ERR_UNSAFE_PORT'",
+   "reproduced": true,
+   "fix": "When the landed document is Chrome's error page with status 0, add a line such as `load failed: Chrome error page (run text for the reason)` (e.g. have Tab.location also return whether it substituted the URL, and have check_status report it); or keep the history URL only for the domain and print the chrome-error href. Add a unit test in test_status.py for the status-0 error page."
+  },
+  {
+   "id": "R2V2",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/cli.py check_status (new timeOrigin == new response)",
+   "claim": "`back` onto a 429 page restored from bfcache sends no request but is counted as a new 429: the domain is held ~2 min (and, inside a streak, the streak doubles). Conservative direction (never an early retry), so not a stealth problem; cost is a needless stall. Confirms coder nit C2.",
+   "evidence": "e2e-r2.txt N6",
+   "reproduced": true,
+   "fix": "Optional: skip the backoff when the navigation entry's type is 'back_forward' (performance navigation entry `type`), still logging the status."
+  }
+ ],
+ "summary": "The issue's proof holds end to end on a throwaway Chrome and a local [::1] server: 429/503 (with or without body, via open, click, new-tab click, form POST, slow server, 302 redirect) hold the landed domain 120 s x 2^(n-1) with jitter, the next act on it waits announced and sends nothing to the server, a 200 resets the streak; r1 blockers V1/V2 are fixed. Unit 155 green, tests only extended, no new CDP method, integration 44 PASS (3 focus checks not exercised: screen locked). One should-fix regression from the round-2 Tab.location change: a network-level load failure reached by click now prints the failed URL with no error signal (main printed chrome-error://). One nit: bfcache `back` onto a 429 counts as a new 429. Defect reproductions are carried as findings (scripts e2e_r2.py; outputs e2e-r2.txt, e2e-r2-main-N2.txt), not as checks."
+}
