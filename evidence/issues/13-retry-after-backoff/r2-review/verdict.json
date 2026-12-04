@@ -1,0 +1,73 @@
+{
+  "stage": "issue-13-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 13",
+    "gh pr diff 56 -> pr-diff.txt (code/doc parts: abx/abx/cli.py, pace.py, page.py, DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md)",
+    "abx/abx/page.py Tab.read/location, abx/abx/pace.py Pacer (whole class)",
+    "abx/tests/test_status.py, abx/tests/test_pace.py test names, abx/tests/test_allowlist.py",
+    "evidence/issues/13-retry-after-backoff/r1-review/verdict.json",
+    "evidence/issues/13-retry-after-backoff/rf1-verifier/verdict.json",
+    "evidence/issues/13-retry-after-backoff/rf1-verifier/repro-after.txt",
+    "evidence/issues/13-retry-after-backoff/rf1-verifier/integration.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on branch head 489b009 (159 passed)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "no baseline test changed since tests commit 184b4b5: only test_status.py, which is new (added lines only)",
+      "result": "pass",
+      "evidence": "test-diff.txt"
+    },
+    {
+      "name": "no new CDP method: the diff adds only Page.getNavigationHistory to code, already on the allowlist; no forbidden method",
+      "result": "pass",
+      "evidence": "cdp-methods.txt"
+    },
+    {
+      "name": "evidence proves the promise: rf1-verifier integration lines 39-40 show open -> 'backoff: HTTP 429 from ::1 ... 142s', next open still 'paced: waiting 141.9s' at 6 s, server hits only /first",
+      "result": "pass",
+      "evidence": "../rf1-verifier/integration.txt"
+    },
+    {
+      "name": "RV1 (r1-review) fix: 429 with url unreadable holds busy.test, not ''",
+      "result": "pass",
+      "evidence": "../rf1-verifier/repro-after.txt"
+    },
+    {
+      "name": "integration test re-run",
+      "result": "not-exercised",
+      "evidence": "reviewer is not lane A; integration runs only in lane A, one at a time (task rule). Relied on rf1-verifier/integration.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:206 (check_status: `self.status, domain = status, pace.domain_of(url) or self.domain` then `self.pacer.response(domain, status)`)",
+      "claim": "On a 429/503 only the landed domain is held; the act's own domain is not. `abx open https://example.com` that redirects to www.example.com (429) holds www.example.com, but the agent's natural retry `abx open https://example.com` paces on example.com (no hold, only the normal ~5 s gap), and Chrome follows the redirect and hits www.example.com early - the D12 tell this issue exists to stop. Apex->www and http->https-host redirects are common, so this is the usual retry path, not an edge case. Pacer.after already treats both domains together ({domain, landed_domain}); response does not.",
+      "evidence": "redirect-hold-repro.txt: 'hold left on example.com (act domain of the retry): 0s', 'hold left on www.example.com: 128s' (real Pacer, same call sequence as act()/check_status). Real-Chrome redirect + responseStatus not exercised.",
+      "reproduced": true,
+      "fix": "Hold both, like after(): in check_status call self.pacer.response for {domain, self.domain} (or give Pacer.response a landed_domain argument mirroring after()). Add a unit test in test_status.py: act domain a.test, landed url b.test, status 429 -> both a.test and b.test held."
+    },
+    {
+      "id": "R2-2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:207-209 (status 0 with LOAD_ERROR_JS '' falls through to `self.pacer.response(domain, 0)`) and abx/abx/pace.py:84-86 (`streak.pop`)",
+      "claim": "A status of 0 means 'unknown' (no navigation entry, LOAD_ERROR_JS read timed out on the error page, or any case where Chrome reports responseStatus 0), yet it ends the domain's 429 streak exactly like a 200 would. The next real 429 then restarts at 120 s instead of doubling. Only a known non-error status should reset the streak. Which real pages give responseStatus 0 was not reproduced.",
+      "evidence": "cli.py: `elif wait := self.pacer.response(domain, status)` runs with status 0; pace.py response: `if status not in BACKOFF_STATUS: streak.pop(domain, None)`",
+      "reproduced": false,
+      "fix": "Skip pacer.response when status is 0 (e.g. `elif status and (wait := ...)`), with a test that a 0 between two 429s keeps n=2."
+    }
+  ],
+  "summary": "PR #56 is close: status read in the isolated world with no new CDP method, conservative per-domain backoff persisted in pacing.json, wait announced before sleeping, docs (SKILL.md, DESIGN-abx.md, TELLS D12 partial, DECISIONS.md) updated, RV1 fixed and proven, unit 159 green, no baseline test changed, rf1 integration shows the next act on the 429 domain waits with no early hit. One should-fix: only the landed domain is held, so retrying the URL the agent actually opened (apex -> www redirect) reaches the 429 server early (R2-1, reproduced with the real Pacer). One nit: status 0 (unknown) resets the backoff streak (R2-2). Integration not re-run (not lane A). The redirect repro is recorded as R2-1's evidence (a should-fix defect), not as a separate check, matching how r1-review recorded RV1."
+}
