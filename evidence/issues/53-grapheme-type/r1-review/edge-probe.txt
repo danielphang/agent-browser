@@ -1,0 +1,16 @@
+$ cd abx && uv run python ../evidence/issues/53-grapheme-type/r1-review/edge-probe.py
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\U000e0067' is not a single printable character
+eye_in_bubble keystrokes: ['\\U0001f441\\ufe0f', '\\u200d\\U0001f5e8', '\\ufe0f']
+  keys: ['\\U0001f441', '\\U0001f5e8', '\\ufe0f']
+  cli: accepted
+england_flag keystrokes: ['\\U0001f3f4', '\\U000e0067', '\\U000e0062', '\\U000e0065', '\\U000e006e', '\\U000e0067', '\\U000e007f']
+england_flag ValueError: '\U000e0067' is not a single printable character
+  cli: SystemExit 2
+e_three_marks keystrokes: ['e\\u0301\\u0302', '\\u0303']
+  keys: ['e', '\\u0303']
+  cli: accepted
+hangul_jamo keystrokes: ['\\u1100', '\\u1161', '\\u11a8']
+  keys: ['\\u1100', '\\u1161', '\\u11a8']
+  cli: accepted
+[exit 0]

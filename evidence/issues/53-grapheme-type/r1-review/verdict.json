@@ -1,0 +1,41 @@
+{
+  "stage": "issue-53-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 53", "gh pr diff 100",
+    "abx/abx/human.py", "abx/abx/cli.py", "abx/abx/page.py", "abx/tests/test_graphemes.py", "abx/tests/CONTRACT.md",
+    "stealth-check/t_abx.py", "skills/browser/SKILL.md", "DECISIONS.md", "TELLS.md",
+    "evidence/issues/53-grapheme-type/INTENT.md", "evidence/issues/53-grapheme-type/r1-coder/verdict.json",
+    "evidence/issues/53-grapheme-type/r1-coder/spike.txt", "evidence/issues/53-grapheme-type/r1-coder/integration.txt",
+    "evidence/issues/53-grapheme-type/r1-coder/unit.txt", "evidence/issues/53-grapheme-type/r1-coder/test-diff.txt",
+    "evidence/issues/53-grapheme-type/r1-coder/screen-state.txt"],
+  "checks": [
+    {"name": "unit suite on branch head d13295f (217 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after tests commit 79a7bf1 (only an added CONTRACT.md row); tests commit only adds lines (test_graphemes.py +108/-0, t_abx.py +12/-0)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration t_abx.py re-run by reviewer", "result": "not-exercised", "evidence": "reviewer lane does not run t_abx.py (one lane at a time); coder's run ../r1-coder/integration.txt line 20 shows the new #53 check PASS, lock-forced focus FAILs only (screen-state.txt = com.apple.loginwindow)"}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/human.py:77 (_extends: `_ZWJ in (ch, prev[-1])`)",
+     "claim": "Any character after a ZWJ is joined into the previous cluster, not only an emoji (UAX #29 GB11 joins ZWJ x Extended_Pictographic). A stray ZWJ between letters (common in copied web text), e.g. 'foo\\u200dbar', becomes keystroke 'o\\u200db' with key 'o': the letter 'b' is inserted by a keydown whose key is 'o' (key/text mismatch tell), where main refused it with exit 2. SKILL.md now says ZWJ is only refused 'on its own'.",
+     "evidence": "stray-zwj.txt: ['f', 'o', 'o\\u200db', 'a', 'r'] keys ['f','o','o','a','r']", "reproduced": true,
+     "fix": "Join after a ZWJ only when ch is pictographic (e.g. category So/Sk or cp >= 0x1F000, or U+2600-27BF); otherwise ZWJ only extends the preceding cluster and the next char starts a new one. Add a unit test for 'foo\\u200dbar'."},
+    {"id": "R2", "severity": "should-fix", "lens": "correctness/docs", "location": "abx/abx/human.py:77 (tags 0xE0020-0xE007F) + human.py:113-117 (key_for_char single-code-point branch); skills/browser/SKILL.md:121-122; DECISIONS.md:114",
+     "claim": "Emoji tag sequences are clustered but each tag (2 UTF-16 units, category Cf) is split into its own keystroke, and key_for_char rejects a lone Cf code point, so subdivision flags (England 🏴󠁧󠁢󠁥󠁮󠁧󠁿) are refused with exit 2 'cannot type: '\\U000e0067''. SKILL.md says flags can be typed and DECISIONS lists emoji tags as handled.",
+     "evidence": "edge-probe.txt: england_flag ValueError, cli: SystemExit 2", "reproduced": true,
+     "fix": "Either make the doc claim precise (regional-indicator flags only; tag-sequence flags still exit 2) or let key_for_char accept a continuation chunk of a valid cluster with _NO_KEY. Add a test either way."},
+    {"id": "R3", "severity": "nit", "lens": "docs", "location": "abx/abx/human.py:92-95 (keystrokes docstring); DECISIONS.md:114-116; t_abx.py check name 'no lone mark/VS keydown'",
+     "claim": "'a variation selector or combining mark never gets a keydown of its own' is not true after the 3-unit split: 👁️‍🗨️ ends in a lone U+FE0F keystroke (key '\\ufe0f'), and e+3 combining marks ends in a lone U+0303 keystroke. Unavoidable under the cap for some sequences, but the wording overclaims.",
+     "evidence": "edge-probe.txt: eye_in_bubble keystrokes [..., '\\ufe0f'], e_three_marks [..., '\\u0303']", "reproduced": true,
+     "fix": "Say 'unless the cluster exceeds Chrome's 3-unit cap' in the docstring, DECISIONS and CONTRACT."},
+    {"id": "R4", "severity": "nit", "lens": "docs", "location": "abx/tests/CONTRACT.md:14 (key_for_char row)",
+     "claim": "The key_for_char row still states `key == text == ch`, which no longer holds for multi-code-point keystrokes (❤️ -> key '❤'); the amendment lives only in the keystrokes row.",
+     "evidence": "CONTRACT.md:14 vs CONTRACT.md:16; test_graphemes.py test_heart_vs16_is_one_keydown_with_whole_cluster_as_text", "reproduced": true,
+     "fix": "Qualify the key_for_char row: 'for a single code point'."},
+    {"id": "R5", "severity": "nit", "lens": "correctness", "location": "abx/abx/human.py:71-78",
+     "claim": "Simplified UAX #29 does not join Hangul conjoining jamo (U+1100 U+1161 U+11A8 -> 3 keystrokes) or prepend/spacing-mark rules beyond Mc. Rare in typed input; text still lands.",
+     "evidence": "edge-probe.txt: hangul_jamo keystrokes three entries", "reproduced": true,
+     "fix": "Document as a known simplification, or follow-up issue if ever needed."}
+  ],
+  "summary": "Diff is small and readable: keystrokes() clusters text, splits clusters at Chrome's 3-unit text cap (spike.txt confirms 'Invalid text parameter' at 4 units), key_for_char takes the first printable code point's key; no new CDP method; tests only added; docs (SKILL.md, TELLS C15, DECISIONS, CONTRACT) updated. Unit 217 green. Done-when proof (unit tests, spike, integration #53 check PASS) is in the raw files. Two should-fix: the ZWJ rule joins any following char so stray ZWJ between letters yields a key/text-mismatched keystroke (R1), and tag-sequence flags still exit 2 although docs say flags/tags are typable (R2). Nits on overclaiming wording and CONTRACT row."
+}
