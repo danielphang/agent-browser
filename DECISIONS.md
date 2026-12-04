@@ -168,3 +168,9 @@ Each entry: decision · why · evidence. Newest last.
   trusted click with no `cancel` event, where a person dismissing the dialog would fire `cancel`.
 - Out of scope: drag-and-drop drop zones (no click opens a chooser; would need `Input.dispatchDragEvent`), file
   inputs inside cross-origin iframes (abx does not drive iframes).
+- See-through file inputs (r2-verifier V2-1): the common widget lays an `opacity:0` `<input type=file>` over a
+  styled button; a person clicking the button clicks the input. For `upload` only, the click guard therefore treats
+  a transparent file input as visible, and a file input covering the ref as not covering it (`file_ok` in
+  `page.click_node`); size, `visibility:hidden`, off-screen and every other cover still refuse. `click` is unchanged.
+  Cost: an `opacity:0` file input that covers nothing (a would-be honeypot) is no longer refused by `upload`; the
+  off-screen honeypot still is (`evidence/issues/8-file-upload/r3-coder/integration-upload.txt`).

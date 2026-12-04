@@ -183,6 +183,19 @@ def run_checks():
     k = abx("click", r_noop)
     check("a later click works normally", k.returncode == 0, k.stdout.strip().splitlines()[-1:])
 
+    # 5. a transparent <input type=file> laid over a styled button: a person clicking the button hits the input
+    for tag, name in (("up4", "Upload photo"), ("up5", "Photo overlay")):
+        abx("open", f"{BASE}/upload.html?tag={tag}")
+        s = abx("snapshot")
+        u = abx("upload", ref(s.stdout, "button", name) or "e0", str(resume))
+        check(f"opacity:0 input over a button, ref {name!r}: exit 0, `uploaded: resume.txt`", u.returncode == 0 and
+              "uploaded: resume.txt" in u.stdout, u.stdout.strip().splitlines()[:1])
+        pl = wait_probe(tag, lambda p: changes(p, "overlay"))
+        ev = [(e["ty"], e["el"], e["tr"]) for e in (pl or {}).get("up") or []]
+        check(f"overlay ({name}): trusted click -> input -> change on the overlay input with the file", ev == [
+            ("click", "overlay", True), ("input", "overlay", True), ("change", "overlay", True)] and
+            [f["name"] for f in changes(pl, "overlay")[0]["files"]] == ["resume.txt"], ev)
+
 
 def main():
     srv = subprocess.Popen([sys.executable, str(SC / "server.py"), str(SC / "www"), str(LOG), str(WEB)])

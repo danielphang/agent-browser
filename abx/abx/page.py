@@ -18,12 +18,14 @@ VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptc
 FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
              " return {src: f.src, width: r.width, height: r.height}; })")
 
-# Run on the element. Returns '' when it may be clicked, else why not.
-STYLE_JS = """function () {
+# Run on the element. Returns '' when it may be clicked, else why not. `fileOk`: a see-through file input is fine
+# (the usual upload widget is an opacity:0 <input type=file> laid over a styled button).
+STYLE_JS = """function (fileOk) {
   const r = this.getBoundingClientRect(), s = getComputedStyle(this);
   let o = 1;
   for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
   if (!this.isConnected) return 'detached';
+  if (fileOk && this.type === 'file') o = 1;
   return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
 }"""
 # Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
@@ -38,9 +40,10 @@ SCROLLER_JS = """function () {
   }
   return null;
 }"""
-# Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
-COVER_JS = """function (h) {
-  for (let e = h; e; e = e.parentNode || e.host) if (e === this) return '';
+# Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree),
+# or, with `fileOk`, inside a file input (a person clicking the button under a see-through file input opens its chooser).
+COVER_JS = """function (h, fileOk) {
+  for (let e = h; e; e = e.parentNode || e.host) if (e === this || fileOk && e.type === 'file') return '';
   return 'covered by ' + h.nodeName.toLowerCase();
 }"""
 
@@ -224,9 +227,10 @@ class Tab:
         xs, ys = q[0][0::2], q[0][1::2]
         return min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
 
-    async def click_node(self, backend_id):
-        """Guarded click: refuse hidden/covered elements; wheel (never script-scroll) until the point is hittable."""
-        if reason := await self.call(backend_id, STYLE_JS):
+    async def click_node(self, backend_id, file_ok=False):
+        """Guarded click: refuse hidden/covered elements; wheel (never script-scroll) until the point is hittable.
+        `file_ok` (upload): a transparent file input, on the element or covering it, does not count as hiding it."""
+        if reason := await self.call(backend_id, STYLE_JS, {"value": file_ok}):
             raise NotClickable(reason)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
         last = None
@@ -238,7 +242,7 @@ class Tab:
             in_view = 0 <= px < vw and 0 <= py < vh
             clipped = sc and not (sc[0] <= px < sc[0] + sc[2] and sc[1] <= py < sc[1] + sc[3])
             if in_view and not clipped:
-                if reason := await self.cover(backend_id, px + sx, py + sy):
+                if reason := await self.cover(backend_id, px + sx, py + sy, file_ok):
                     raise NotClickable(reason)
                 return await self.click_at(px, py, w)
             if (x, y) == last:
@@ -247,7 +251,7 @@ class Tab:
             await self._wheel_toward(py, sc if clipped else None, vw, vh)
         raise NotClickable("off-screen")
 
-    async def cover(self, backend_id, x, y):
+    async def cover(self, backend_id, x, y, file_ok=False):
         """'' if the node the browser hit-tests at document point (x, y) is the element or inside it, else why not."""
         r = await self.send("DOM.getNodeForLocation", {"x": int(x), "y": int(y), "includeUserAgentShadowDOM": True,
                                                        "ignorePointerEventsNone": False})
@@ -255,7 +259,8 @@ class Tab:
             return "covered by iframe"
         if r["backendNodeId"] == backend_id:
             return ""
-        return await self.call(backend_id, COVER_JS, {"objectId": await self._object(r["backendNodeId"])})
+        return await self.call(backend_id, COVER_JS, {"objectId": await self._object(r["backendNodeId"])},
+                               {"value": file_ok})
 
     async def _wheel_toward(self, py, sc, vw, vh):
         """Wheel over the scroll container `sc` (if on screen) or the page centre, bringing `py` to its middle."""

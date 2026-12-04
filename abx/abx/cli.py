@@ -285,8 +285,8 @@ class Run:
             raise Fail("stale ref, run snapshot")
 
     async def click_ref(self, ref):
-        try:
-            await self.tab.click_node(ref)
+        try:  # upload: a see-through file input over (or as) the ref is what a person clicks
+            await self.tab.click_node(ref, file_ok=self.args.command == "upload")
         except NotClickable as e:
             raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
         except CDPError as e:
