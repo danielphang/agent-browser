@@ -1,0 +1,27 @@
+{
+  "stage": "issue-14-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 14",
+    "TELLS.md", "DECISIONS.md", "stealth-check/server.py", "stealth-check/t_abx.py", "stealth-check/www/page2.html",
+    "stealth-check/www/index.html", "abx/abx/cli.py (cmd_open)", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "red: nav-header checks fail before server logs headers (tests commit ac6d5e2)", "result": "pass", "evidence": "red.txt"},
+    {"name": "integration: nav headers: open sends the typed-URL profile", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: nav headers: link click (same-tab + target=_blank) sends link profile with Referer", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: open and click header names/order identical apart from Referer", "result": "pass", "evidence": "integration.txt"},
+    {"name": "side-by-side diff of 3 opens vs 2 clicks from the raw header log", "result": "pass", "evidence": "nav-diff.txt"},
+    {"name": "integration: all other gating checks (44 non-focus)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: 3 focus checks (launch restore, no steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: frontmost=com.apple.loginwindow (integration.txt line 2; harness marks them FAIL 'NOT EXERCISED')"},
+    {"name": "(c) URL typed by hand in a throwaway Chrome, headers compared with abx open", "result": "not-exercised", "evidence": "screen locked (frontmost=com.apple.loginwindow, integration.txt line 2) and it needs a person or OS keystrokes at the window; reference used instead: Fetch Metadata user-typed profile"},
+    {"name": "unit suite", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests unchanged since tests commit", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "issue #14 proof (c)",
+     "claim": "The hand-typed URL leg was not captured (locked screen, needs a person). The gating check compares open against the spec's typed profile; a real typed capture should confirm it once.",
+     "evidence": "integration.txt line 2 (loginwindow frontmost)",
+     "fix": "Follow-up issue (needs-user): run server.py with a header log, type the URL by hand in a throwaway Chrome, diff with integration/headers.jsonl."}
+  ],
+  "summary": "abx open (Page.navigate, transitionType=typed) sends the typed-URL Fetch Metadata profile (Sec-Fetch-Site none, Sec-Fetch-User ?1, UIR 1, no Referer) with header names/order identical to link clicks apart from Referer; no tell, no abx code change. Probe server now logs GET headers; t_abx.py has 3 gating nav-header checks. TELLS B8 and DECISIONS updated. Hand-typed capture and focus checks not-exercised (screen locked)."
+}
