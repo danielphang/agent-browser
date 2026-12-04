@@ -1,0 +1,33 @@
+== evidence/issues/14-nav-header-parity/r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-14-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration: 3 focus checks (launch restore, no steal, new-tab restore)", "(c) URL typed by hand in a throwaway Chrome, headers compared with abx open"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== evidence/issues/14-nav-header-parity/r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration re-run by reviewer", "issue proof leg (c): URL typed by hand in the agent window"], "blocking": 0, "should_fix": 1, "nit": 3, "rejected_deviations": 0}
+exit=10
+== evidence/issues/14-nav-header-parity/r1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-14-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["(c) URL typed by hand in a throwaway Chrome, compared with abx open", "focus checks in integration (launch restore, no steal, new-tab restore)"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit=10
+== evidence/issues/14-nav-header-parity/r2-coder/verdict.json
+{"gate": "pass", "stage": "issue-14-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration: 3 focus checks"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== evidence/issues/14-nav-header-parity/r2-review/verdict.json
+{"gate": "fail", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": ["R1 (round 1 should-fix) fixed: follow-up issue for hand-typed leg (c) exists and is cited in PR/TELLS/DECISIONS"], "not_exercised": ["integration re-run by reviewer", "issue proof leg (c): same URL typed by hand in the agent window"], "blocking": 0, "should_fix": 1, "nit": 3, "rejected_deviations": 0}
+exit=20
+== evidence/issues/14-nav-header-parity/r2-verifier/verdict.json
+{"gate": "pass", "stage": "issue-14-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["(c) same URL typed by hand in a throwaway Chrome, compared with abx open", "integration focus checks (launch restore, no steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+== evidence/issues/14-nav-header-parity/r3-review/verdict.json
+{"gate": "fail", "stage": "07-review", "round": 3, "role": "code-reviewer", "failed_checks": ["R1 (carried should-fix): follow-up issue for hand-typed leg (c) exists and is cited in PR body/TELLS/DECISIONS"], "not_exercised": ["integration re-run by reviewer", "issue proof leg (c): same URL typed by hand in the agent window"], "blocking": 0, "should_fix": 1, "nit": 3, "rejected_deviations": 0}
+exit=20
+== evidence/issues/14-nav-header-parity/rf1-coder/verdict.json
+{"gate": "pass", "stage": "issue-14-review-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["R1 fix: follow-up issue filed and its number cited in PR, TELLS B8, DECISIONS", "integration"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== evidence/issues/14-nav-header-parity/rf1-verifier/verdict.json
+{"gate": "fail", "stage": "issue-14-review-fix-recheck", "round": 1, "role": "verifier", "failed_checks": ["R1: a follow-up issue tracks the hand-typed URL capture (leg c of #14) \u2014 gh issue list --state all for hand-typed / typed by hand / omnibox returns only #14; newest issue is #58, unrelated", "R1: PR #59 body cites the follow-up number \u2014 body line 26 still 'A follow-up was proposed.' with no number; line 1 still 'Closes #14'", "R1: TELLS.md B8 (lines 31, 84) and DECISIONS.md:83 cite the follow-up number \u2014 only #14 appears on the hand-typed lines; TELLS:84 still 'hand-typed capture pending'"], "not_exercised": ["regression: integration"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit=20
+== evidence/issues/14-nav-header-parity/rf2-coder/verdict.json
+{"gate": "pass", "stage": "issue-14-review-fix", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["R1 fix: follow-up issue filed and #N cited in TELLS.md:31, TELLS.md:84, DECISIONS.md:83 and PR body line 26", "integration"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== evidence/issues/14-nav-header-parity/rf2-verifier/verdict.json
+{"gate": "fail", "stage": "issue-14-review-fix-recheck", "round": 2, "role": "verifier", "failed_checks": ["R1: a follow-up issue tracks the hand-typed URL capture (leg c of #14). gh issue searches for hand-typed / typed by hand / hand typed / omnibox return only #14; newest issue is still #58", "R1: PR #59 body cites the follow-up number. Line 26 still reads 'A follow-up was proposed.' and line 1 still 'Closes #14'", "R1: TELLS.md:31, TELLS.md:84 and DECISIONS.md:83 cite the follow-up number. No #N on those lines; TELLS:84 still 'hand-typed capture pending'"], "not_exercised": ["regression: integration"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit=20
