@@ -1,0 +1,68 @@
+$ ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abxhome.TaId ABX_PORT=9351 ABX_PROFILE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abxhome.TaId/prof uv run --project abx python -c "import sys; sys.platform='linux'; from abx import cli; cli.main(sys.argv[1:])" open http://127.0.0.1:1/
+error: abx supports macOS only (this is linux); see issue #24
+exit=1
+
+$ ls -A /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abxhome.TaId | wc -l   # 0 = nothing written (no lock/state/log/profile)
+       0
+exit=0
+
+$ ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abxhome.AHYp ABX_PORT=9351 ABX_PROFILE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abxhome.AHYp/prof uv run --project abx python -c "import sys; sys.platform='freebsd14'; from abx import cli; cli.main(sys.argv[1:])" open http://127.0.0.1:1/
+error: abx supports macOS only (this is freebsd14); see issue #24
+exit=1
+
+$ ls -A /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abxhome.AHYp | wc -l   # 0 = nothing written (no lock/state/log/profile)
+       0
+exit=0
+
+$ ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abxhome.wxfS ABX_PORT=9351 ABX_PROFILE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abxhome.wxfS/prof uv run --project abx python -c "import sys; sys.platform='cygwin'; from abx import cli; cli.main(sys.argv[1:])" open http://127.0.0.1:1/
+error: abx supports macOS only (this is cygwin); see issue #24
+exit=1
+
+$ ls -A /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abxhome.wxfS | wc -l   # 0 = nothing written (no lock/state/log/profile)
+       0
+exit=0
+
+$ ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abxhome.Wcsg uv run --project abx python -c "import sys; sys.platform='linux'; from abx import cli; cli.main(sys.argv[1:])" snapshot --all
+error: abx supports macOS only (this is linux); see issue #24
+exit=1
+
+$ ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abxhome.Wcsg uv run --project abx python -c "import sys; sys.platform='linux'; from abx import cli; cli.main(sys.argv[1:])" click notaref   # usage error (exit 2) comes from argparse before the guard
+usage: abx click [-h] target
+abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'notaref'
+exit=2
+
+$ uv run --project abx python -c "import sys; sys.platform='linux'; from abx import cli; cli.main(sys.argv[1:])" --help | head -3   # help still works
+usage: abx [-h]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+
+exit=0
+
+# Windows simulation: block the Unix-only fcntl module, then import cli (README claims it fails earlier, importing fcntl)
+$ uv run --project abx python -c "import sys; sys.platform='win32'; sys.modules['fcntl']=None; from abx import cli" | tail -3
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.platform='win32'; sys.modules['fcntl']=None; from abx import cli
+                                                                 ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-24/abx/abx/cli.py", line 4, in <module>
+    import asyncio
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/__init__.py", line 43, in <module>
+    from .windows_events import *
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/windows_events.py", line 8, in <module>
+    import _overlapped
+ModuleNotFoundError: No module named '_overlapped'
+exit=0
+
+# chrome.py / other modules import fine without fcntl? (which modules import fcntl)
+$ grep -n '^import fcntl\|^from fcntl' abx/abx/*.py
+abx/abx/cli.py:5:import fcntl
+abx/abx/pace.py:2:import fcntl
+exit=0
+
+# port 9351 must have nothing listening (no Chrome launched by the simulated runs)
+$ lsof -nP -iTCP:9351 -sTCP:LISTEN | wc -l
+lsof: WARNING: can't stat() smbfs file system /Volumes/.timemachine/home._smb._tcp.local./57332012-9F47-4D0F-8AE5-28A9193B8F4D/Shared
+      Output information may be incomplete.
+      assuming "dev=36000281" from mount table
+       0
+exit=0
+

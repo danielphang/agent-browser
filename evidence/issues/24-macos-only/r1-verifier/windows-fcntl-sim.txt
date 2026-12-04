@@ -1,0 +1,10 @@
+# Windows simulation, take 2: setting sys.platform='win32' before import breaks asyncio (_overlapped) on this mac, an artifact of the simulation. Here only fcntl is blocked (it does not exist on Windows) to check the README claim that Windows fails importing fcntl before main()'s guard.
+$ uv run --project abx python -c "import sys; sys.modules['fcntl']=None; from abx import cli; cli.main(['snapshot'])"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.modules['fcntl']=None; from abx import cli; cli.main(['snapshot'])
+                                           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-24/abx/abx/cli.py", line 5, in <module>
+    import fcntl
+ModuleNotFoundError: import of fcntl halted; None in sys.modules
+exit=1
