@@ -1,0 +1,13 @@
+diff --git a/Users/dphang/dev/agent-browser-wt/issue-73/abx/abx/page.py b/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mutant-tree/abx/abx/page.py
+index bdb606c..e7004d9 100644
+--- a/Users/dphang/dev/agent-browser-wt/issue-73/abx/abx/page.py
++++ b/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mutant-tree/abx/abx/page.py
+@@ -181,7 +181,7 @@ class Tab:
+     async def screenshot(self, path):
+         """Viewport PNG in CSS pixels, so a point in the image is a point for `click x,y`."""
+         w, h, x, y = await self.viewport()
+-        clip = {"x": x, "y": y, "width": w, "height": h, "scale": 1 / await self.eval("devicePixelRatio")}
++        clip = {"x": x, "y": y, "width": w, "height": h, "scale": 1}  # VERIFIER MUTANT: device px
+         data = (await self.send("Page.captureScreenshot", {"format": "png", "clip": clip}))["data"]
+         path.parent.mkdir(parents=True, exist_ok=True)
+         path.write_bytes(base64.b64decode(data))
