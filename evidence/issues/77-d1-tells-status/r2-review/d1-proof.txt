@@ -1,0 +1,23 @@
+$ uv run pytest -q tests/test_pace.py::test_sample_gap_lognormal tests/test_pace.py::test_gap_medians -v
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-77/abx
+configfile: pyproject.toml
+collected 3 items
+
+tests/test_pace.py ...                                                   [100%]
+
+============================== 3 passed in 0.10s ===============================
+exit=0
+
+$ grep -n "^| D1 \|^| D2 " ../TELLS.md
+58:| D1 | Superhuman action rate; also too-regular gaps (`beh.timing.regular`: CV < 0.05) and per-window caps (10 s / 1 min / 10 min / 1 h / 24 h per session, IP, query) | pacing engine with multi-window budgets per domain; log-normal gaps, CV ≥ 0.3 | abx unit tests on pacing timings: `abx/tests/test_pace.py::test_sample_gap_lognormal` (gap medians, 0.3 ≤ CV ≤ 0.6), `test_gap_medians` (Pacer medians, 0.3 ≤ CV ≤ 0.6) | TESTED (unit: gap CV/medians); per-window caps TODO (#12) |
+59:| D2 | No dwell/read time after navigation; multi-field form done in < 1 s; first API call < 150 ms after page (`beh.timing.fast`) | log-normal dwell scaled by page text length; per-field think time | same | TODO |
+
+$ grep -n "0.3 <= cv <= 0.6" tests/test_pace.py
+59:    assert 0.3 <= cv <= 0.6, cv  # sigma 0.4 -> CV ~0.42; D1 wants CV >= 0.3
+131:        assert 0.3 <= cv <= 0.6, cv
+
+$ grep -n "^Status:" ../TELLS.md; sed -n 105p
+4:Status: **TESTED** (passes in harness) · **PROBE** (harness checks it, not yet run against abx) · **TODO** (no test yet) · **RESEARCH** (unclear if it's a real tell).
+| `beh.timing.fast/regular/periodic`, `pat.no_sleep` | D1, D2, D8 | pacing design |

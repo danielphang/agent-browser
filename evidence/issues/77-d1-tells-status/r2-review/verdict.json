@@ -1,0 +1,40 @@
+{
+  "stage": "issue-77-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 77 (json; no comments)",
+    "gh pr diff 86; gh pr view 86 (state, mergeable, head, body)",
+    "TELLS.md (legend line 4, D1/D2 rows 58-59, coverage row 105)",
+    "abx/tests/test_pace.py",
+    "abx/abx/pace.py (sample_gap, Pacer.after)",
+    "evidence/issues/77-d1-tells-status/REPORT.md",
+    "evidence/issues/77-d1-tells-status/r1-review/verdict.json",
+    "evidence/issues/77-d1-tells-status/rvf1-verifier/verdict.json",
+    "evidence/issues/77-d1-tells-status/r2-verifier/cv-seeds.txt, cv_seeds.py"
+  ],
+  "checks": [
+    {"name": "unit suite on branch 4d53b19 (cd abx && uv run pytest -q): 191 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof (Done-when): TELLS.md:58 D1 status 'TESTED (unit: gap CV/medians); per-window caps TODO (#12)', names test_sample_gap_lognormal and test_gap_medians; both pass (3 passed); both assert 0.3 <= cv <= 0.6 (test_pace.py:59, :131)", "result": "pass", "evidence": "d1-proof.txt"},
+    {"name": "tests-untouched rule: git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py is add-only (3 added, 0 removed/changed); outside evidence/ only TELLS.md (1 line) and test_pace.py (+3) change; merge-base == origin/main 1ec5375", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Brief forbids it (lane A owns its ports); diff is one TELLS.md row plus 3 unit-test asserts, no browser behaviour or CDP call changed, so no screen-state.txt."}
+  ],
+  "findings": [
+    {"id": "R2", "severity": "nit", "lens": "docs", "location": "TELLS.md:105",
+     "claim": "Still open from round 1: the coverage row for beh.timing.fast/regular/periodic says 'pacing design' although D1's regular-gap part is now TESTED (unit).",
+     "evidence": "d1-proof.txt (last line, TELLS.md:105)", "reproduced": true,
+     "fix": "e.g. 'regular: D1 TESTED (unit); fast: D2 TODO; periodic: D8 skill guidance'."},
+    {"id": "R3", "severity": "nit", "lens": "readability", "location": "TELLS.md:59",
+     "claim": "Still open from round 1: D2's Test cell 'same' now points at D1's named gap-CV tests, which do not test dwell/think time. Status TODO, so nothing false is claimed.",
+     "evidence": "d1-proof.txt (TELLS.md:58-59)", "reproduced": true,
+     "fix": "Replace 'same' with '—' or 'abx unit test on dwell timings (none yet)'."},
+    {"id": "R4", "severity": "nit", "lens": "docs", "location": "TELLS.md:4",
+     "claim": "The legend defines TESTED as 'passes in harness'; D1 is now TESTED by unit tests only. The '(unit: ...)' qualifier on D1 makes the meaning clear, but the legend does not mention unit-level TESTED.",
+     "evidence": "d1-proof.txt (TELLS.md:4 and :58)", "reproduced": true,
+     "fix": "Optionally add 'qualifier says where: harness, locally, unit' to the legend."}
+  ],
+  "summary": "Round-2 review of PR #86 at 4d53b19: the final diff is one TELLS.md row (D1 -> 'TESTED (unit: gap CV/medians); per-window caps TODO (#12)', naming test_sample_gap_lognormal and test_gap_medians) plus 3 add-only asserts holding the real Pacer.after gaps to 0.3 <= CV <= 0.6. Correct, minimal, nothing to delete; no production code, CDP method or DECISIONS.md ruling involved. Done-when holds (d1-proof.txt), 191 unit tests pass, test diff add-only, branch based on current origin/main, PR open, not draft, MERGEABLE. Round-1 R1 is closed: live PR body contains REPORT.md verbatim plus attribution and 'Closes #77' (pr-body-check.txt). Earlier evidence spot-checked: cv-seeds.txt shows Pacer CV 0.379..0.486 over 400 runs, so the new bound is not seed-brittle. No blocking or should-fix findings; only doc nits R2, R3 (carried from round 1) and R4 remain, suitable for the follow-up issue at merge."
+}
