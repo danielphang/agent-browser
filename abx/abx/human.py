@@ -69,12 +69,18 @@ def _typable(ch):
     return ch.isprintable() or unicodedata.category(ch) == "Zs"
 
 
+def _tag(s):
+    return len(s) == 1 and 0xE0020 <= ord(s) <= 0xE007F  # emoji tag (subdivision flags such as England)
+
+
 def _extends(prev, ch):
     """True if ch belongs to the grapheme cluster ending in prev (a simplified UAX #29): combining marks, variation
-    selectors, skin-tone modifiers, emoji tags, either side of a ZWJ, and the second of a regional-indicator pair."""
+    selectors, skin-tone modifiers, emoji tags, a ZWJ, a symbol (emoji) after a ZWJ, and the second of a
+    regional-indicator pair. A letter after a stray ZWJ starts a new cluster (GB11 joins only pictographs)."""
     cp, ri = ord(ch), lambda c: 0x1F1E6 <= ord(c) <= 0x1F1FF
     return (unicodedata.category(ch) in ("Mn", "Me", "Mc") or 0xFE00 <= cp <= 0xFE0F or 0xE0100 <= cp <= 0xE01EF
-            or 0x1F3FB <= cp <= 0x1F3FF or 0xE0020 <= cp <= 0xE007F or _ZWJ in (ch, prev[-1])
+            or 0x1F3FB <= cp <= 0x1F3FF or _tag(ch) or ch == _ZWJ
+            or (prev[-1] == _ZWJ and unicodedata.category(ch) == "So")
             or (len(prev) == 1 and ri(prev) and ri(ch)))
 
 
@@ -109,8 +115,8 @@ def key_for_char(ch):
     letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
     ideographic space U+3000, claims no physical key (code "", keyCode 0). A keystroke of several code points from one
     cluster (#53: ❤️, e + U+0301) takes its first printable code point's key, with the whole keystroke as text: Chrome
-    reports an empty `key` for a longer one."""
-    if len(ch) > 1 and len(graphemes(ch)) == 1 and _units(ch) <= _CDP_TEXT_CAP:
+    reports an empty `key` for a longer one. A lone emoji tag (a split-off piece of a subdivision flag) claims no key."""
+    if (len(ch) > 1 or _tag(ch)) and len(graphemes(ch)) == 1 and _units(ch) <= _CDP_TEXT_CAP:
         base = next((c for c in ch if c.isprintable()), None)
         return {**(key_for_char(base) if base else _NO_KEY), "text": ch}
     if len(ch) != 1 or not _typable(ch):

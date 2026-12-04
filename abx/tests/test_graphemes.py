@@ -106,3 +106,32 @@ def test_type_text_sends_one_text_keydown_per_keystroke(monkeypatch):
     downs = [p["text"] for m, p in sent if m == "Input.dispatchKeyEvent" and p.get("text")]
     assert downs == human.keystrokes(text) == ["a", HEART, "\U0001F468‍", "\U0001F469‍", "\U0001F467",
                                                "é"]
+
+
+# Review fix wave 1 (R1): a ZWJ joins only a following pictograph (UAX #29 GB11); a stray ZWJ between letters stays on
+# the letter before it, so the next letter is its own keystroke with its own key.
+def test_stray_zwj_between_letters_does_not_join_the_next_letter():
+    strokes = human.keystrokes("foo‍bar")
+    assert strokes == ["f", "o", "o‍", "b", "a", "r"]
+    assert [human.key_for_char(s)["key"] for s in strokes] == list("foobar")
+
+
+# Review fix wave 1 (R2): a tag-sequence flag (England) is split at Chrome's text cap into the black flag plus one
+# keystroke per emoji tag; a tag piece claims no key instead of being refused.
+ENGLAND = "\U0001F3F4\U000E0067\U000E0062\U000E0065\U000E006E\U000E0067\U000E007F"
+
+
+def test_tag_sequence_flag_is_typable():
+    strokes = human.keystrokes(ENGLAND)
+    assert "".join(strokes) == ENGLAND and all(1 <= units(s) <= 3 for s in strokes)
+    keys = [human.key_for_char(s) for s in strokes]
+    assert keys[0]["key"] == "\U0001F3F4"
+    assert all((k["key"], k["code"], k["windowsVirtualKeyCode"]) == ("Unidentified", "", 0) for k in keys[1:])
+    assert [k["text"] for k in keys] == strokes
+    from abx import cli
+    assert cli.parser().parse_args(["type", "e3", "go " + ENGLAND]).text == "go " + ENGLAND
+
+
+def test_lone_emoji_tag_text_is_still_refused():
+    with pytest.raises(ValueError):
+        human.keystrokes("\U000E0067")

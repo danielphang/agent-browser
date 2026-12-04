@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><input id=f autofocus>
+<script>
+window.LOG=[];
+for (const t of ['keydown','keypress','keyup','beforeinput','input','compositionstart','compositionend','textInput'])
+  document.addEventListener(t, e => LOG.push([t, e.key, e.code, e.keyCode, e.charCode, e.isTrusted, e.inputType, e.data]), true);
+</script>

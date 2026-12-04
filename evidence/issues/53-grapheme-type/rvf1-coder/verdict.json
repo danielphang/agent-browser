@@ -1,0 +1,31 @@
+{
+  "stage": "issue-53-coder-fix-wave",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 53",
+    "evidence/issues/53-grapheme-type/r1-review/verdict.json", "evidence/issues/53-grapheme-type/r1-review/stray-zwj.txt",
+    "evidence/issues/53-grapheme-type/r1-review/edge-probe.txt", "evidence/issues/53-grapheme-type/r1-review/edge-probe.py",
+    "evidence/issues/53-grapheme-type/r1-coder/verdict.json", "evidence/issues/53-grapheme-type/r1-coder/spike.py",
+    "abx/abx/human.py", "abx/abx/page.py", "abx/tests/test_graphemes.py", "abx/tests/test_human.py",
+    "skills/browser/SKILL.md", "DECISIONS.md", "TELLS.md", "abx/tests/CONTRACT.md"],
+  "checks": [
+    {"name": "red: the 2 new R1/R2 tests fail against human.py at 31b5079 (review head)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green with the fix (220 passed: 217 + 3 new)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after tests commit 79a7bf1: only added lines (0 removed/changed)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "proof of R1/R2 in a throwaway Chrome 158 (port 9354, local page): 'foo'+ZWJ+'bar' types as f,o,o+ZWJ,b,a,r with b on key b; England flag types (7 keystrokes, value matches); ZWJ family unchanged", "result": "pass", "evidence": "spike.txt"},
+    {"name": "integration t_abx.py re-run", "result": "not-exercised", "evidence": "brief allows t_abx.py only in lane A and did not assign this agent lane A; change is confined to human.keystrokes/key_for_char, exercised end to end in spike.txt instead. Screen locked (screen-state.txt), so focus checks could not pass anyway."}
+  ],
+  "findings": [
+    {"id": "F1", "severity": "nit", "lens": "stealth", "location": "abx/abx/human.py key_for_char (_tag branch); TELLS C15",
+     "claim": "R2 fixed by typing a subdivision flag rather than refusing it: the 6 emoji-tag pieces each get a keydown with key 'Unidentified', code '', keyCode 0. No keyboard sends that; recorded as a residual in TELLS C15 and DECISIONS #53. Chrome's 3-unit text cap leaves no one-keystroke option without Input.insertText (forbidden).",
+     "evidence": "spike.txt (England flag section)", "reproduced": true},
+    {"id": "F2", "severity": "nit", "lens": "correctness", "location": "abx/abx/human.py _extends",
+     "claim": "R1 uses Unicode category So as the stand-in for Extended_Pictographic (unicodedata has no such property). Covers the emoji in the tests and the review probe (🗨, 🌈, 👩, ❤, ⚕); a ZWJ before a non-So pictograph would leave it as its own keystroke, which still types correctly.",
+     "evidence": "unit.txt; spike.txt", "reproduced": true},
+    {"id": "F3", "severity": "nit", "lens": "process", "location": "review findings R3, R4, R5",
+     "claim": "Review nits R3 (docstring overclaim), R4 (CONTRACT.md key_for_char row) and R5 (Hangul jamo) were not in this fix wave's brief and are left open; R4 would change an existing line under abx/tests, which needs a verifier ruling.",
+     "evidence": "../r1-review/verdict.json", "reproduced": true}
+  ],
+  "summary": "R1: a ZWJ now joins only a following symbol (So), so a stray ZWJ stays on the preceding letter and the next letter is its own keystroke with its own key. R2: key_for_char accepts a lone emoji tag (piece of a split subdivision flag) with no key, so the England flag types instead of exit 2; docs (DECISIONS #53, TELLS C15) record the residual. +3 added tests (red before, green after), 220 unit pass, Chrome spike proves both on a local page. Integration not re-run (lane)."
+}

@@ -1,0 +1,10 @@
+$ (human.py at 31b5079, new tests) cd abx && uv run pytest -q tests/test_graphemes.py
+>           raise ValueError(f"{ch!r} is not a single printable character")
+E           ValueError: '\U000e0067' is not a single printable character
+
+abx/human.py:117: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_graphemes.py::test_stray_zwj_between_letters_does_not_join_the_next_letter
+FAILED tests/test_graphemes.py::test_tag_sequence_flag_is_typable - ValueErro...
+2 failed, 27 passed in 0.04s
+[exit 1: pytest summary above, 2 failed — pipeline status not captured by the wrapper]

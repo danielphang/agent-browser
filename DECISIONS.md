@@ -111,7 +111,8 @@ Each entry: decision · why · evidence. Newest last.
 
 ## One keystroke per grapheme cluster (2026-12-04, #53)
 - `abx type` sends one keyDown(text)+keyUp per grapheme cluster (`human.keystrokes`, a simplified UAX #29: combining
-  marks, variation selectors, skin-tone modifiers, emoji tags, ZWJ joins, regional-indicator pairs), not per code
+  marks, variation selectors, skin-tone modifiers, emoji tags, a ZWJ and the emoji after it, regional-indicator
+  pairs), not per code
   point, so U+FE0F in ❤️ or U+0301 after `e` never gets a keydown of its own. ZWJ inside a cluster is no longer a usage
   error; a cluster that starts with a format character (ZWJ, U+200E, U+00AD) still is. No new CDP method.
 - [TESTED: spike `evidence/issues/53-grapheme-type/r1-coder/spike.txt`, Chrome 158] Chrome refuses a dispatchKeyEvent
@@ -123,6 +124,12 @@ Each entry: decision · why · evidence. Newest last.
   surrogate (😀 → 55357), whatever the cluster split (spike). A real emoji picker inserts with no key events at all,
   which needs `Input.insertText` (forbidden, C5). Residual kept in TELLS C15. Unverified: what real macOS Chrome
   fires for a single keystroke whose text is a surrogate pair (no such key on a US layout).
+- Review fix wave 1 (`evidence/issues/53-grapheme-type/rvf1-coder/spike.txt`, Chrome 158): a ZWJ joins only a
+  following symbol (category So, standing in for Extended_Pictographic, UAX #29 GB11), so a stray ZWJ in copied text
+  (`foo` ZWJ `bar`) stays on the letter before it (`o`+ZWJ, key `o`) and `b` is its own keystroke; before, `b` was
+  typed under key `o`. A tag-sequence flag (England 🏴 + 6 emoji tags, 14 UTF-16 units) is typed as 7 keystrokes: the
+  black flag, then one per tag with `key: "Unidentified"`, code "", keyCode 0 (no key claimed; was exit 2). Residual
+  tell, like the 👍🏽 split: no physical keyboard sends those 6 keydowns (TELLS C15). Undo: revert the fix-wave commit.
 
 ## HTTP 429/503 backoff without reading Retry-After (2026-12-04, #13)
 - After an act that loaded a new document, abx reads `performance.getEntriesByType('navigation')[0].responseStatus`
