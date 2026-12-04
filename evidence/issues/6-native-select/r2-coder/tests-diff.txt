@@ -1,0 +1,8 @@
+$ git diff --name-only 3850532 -- abx/tests stealth-check/t_abx.py   (working tree)
+abx/tests/test_select.py
+[exit 0]
+changed: test_select.py — added ChromeTab model + 4 tests; one assertion relaxed (typed == 'Z' -> set(typed) == {'Z'}), ruled wrong in DECISIONS.md (#6 r2)
+$ git diff 3850532 -- abx/tests | grep "^-[^-]"
+-    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+-    assert tab.typed == "Z" and not tab.open and len(clicks(tab)) == 2
+run_select helper: sleep patched to ChromeTab.sleep (fake clock) for ChromeTab, no_sleep otherwise — unchanged for existing tests

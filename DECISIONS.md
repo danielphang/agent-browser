@@ -543,3 +543,12 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
   click closes it. Pure keyboard focus (Tab from a starting point) was rejected: no reliable starting point.
 - Not exercised with the screen unlocked (the real NSMenu visible): whether the menu shows over another app or brings
   the agent Chrome forward, and whether the second click still closes it. Possible tells recorded as C17.
+- r2 (verifier r1 V1): Chrome's type-ahead (Blink `TypeAhead`) treats a lone character, or the same character typed
+  again, as "next option after the selected one starting with it", so typing the label `11` stops at `10`, and `2`
+  with `10` selected lands on `20`. When typing the label does not reach the option, `abx select` waits 1.2–1.6 s
+  (Chrome forgets typed text after 1 s) and presses the first character again, at most once per option starting with
+  it. Evidence: `evidence/issues/6-native-select/r2-coder/repro-before.txt`, `after.txt`; unit `ChromeTab` model.
+- Test ruled wrong (r2): `test_select_unreachable_by_typing_fails_and_closes_menu` asserted `typed == "Z"`. Its fake
+  type-ahead never cycles, which real Chrome does (`Z` again moves Zug → Zürich, now covered by
+  `test_select_shared_ascii_prefix_reached_on_chrome_type_ahead`), so the fallback's extra `Z` presses are correct
+  behaviour. The assertion is now `set(typed) == {"Z"}`: still only the US-keyboard part of the label is typed.

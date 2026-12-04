@@ -1,0 +1,91 @@
+$ r1-verifier/verify2.sh <scratch>  (before the fix, at ae2fba7)
+frontmost:     bundleID="com.apple.loginwindow"
+=== case: select Day '11' on a fresh page
+$ abx select e3 11
+error: could not select '11' by typing (selected: '10')
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2a/home/runs/2026-12-04/034854-select.png
+[exit 1]
+AX combobox Day expanded= False value= 10
+AX combobox Month expanded= False value= Month
+=== case: select Day '22' on a fresh page
+$ abx select e116 22
+error: could not select '22' by typing (selected: '20')
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2a/home/runs/2026-12-04/034858-select.png
+[exit 1]
+AX combobox Day expanded= False value= 20
+AX combobox Month expanded= False value= Month
+=== case: select Day '2' on a fresh page
+$ abx select e228 2
+ok
+selected: "2"
+[exit 0]
+AX combobox Day expanded= False value= 2
+AX combobox Month expanded= False value= Month
+=== case: select Day '1' on a fresh page
+$ abx select e344 1
+ok
+selected: "1"
+[exit 0]
+AX combobox Day expanded= False value= 1
+AX combobox Month expanded= False value= Month
+=== case: select Day '12' on a fresh page
+$ abx select e460 12
+ok
+selected: "12"
+[exit 0]
+AX combobox Day expanded= False value= 12
+AX combobox Month expanded= False value= Month
+=== case: select Month '11' on a fresh page
+$ abx select e576 11
+error: could not select '11' by typing (selected: '10')
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2a/home/runs/2026-12-04/034920-select.png
+[exit 1]
+AX combobox Day expanded= False value= Day
+AX combobox Month expanded= False value= 10
+=== case: select Month '12' on a fresh page
+$ abx select e690 12
+ok
+selected: "12"
+[exit 0]
+AX combobox Day expanded= False value= Day
+AX combobox Month expanded= False value= 12
+=== case: Day '2' 2 s after a failed Day '11' (same page)
+$ abx select e803 11
+error: could not select '11' by typing (selected: '10')
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2a/home/runs/2026-12-04/034931-select.png
+[exit 1]
+AX combobox Day expanded= False value= 10
+AX combobox Month expanded= False value= Month
+$ abx select e803 2
+error: could not select '2' by typing (selected: '20')
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2a/home/runs/2026-12-04/034934-select.png
+[exit 1]
+AX combobox Day expanded= False value= 20
+AX combobox Month expanded= False value= Month
+=== case: Day '2' 0 s after Day '31' (same page, back to back)
+$ abx select e803 31
+ok
+selected: "31"
+[exit 0]
+$ abx select e803 2
+ok
+selected: "2"
+[exit 0]
+AX combobox Day expanded= False value= 2
+AX combobox Month expanded= False value= Month
+--- probe tag=seq keydowns/changes
+keydowns [('1', 1796384970230), ('1', 1796384970509), ('2', 1796384973779), ('3', 1796384974882), ('1', 1796384975117), ('2', 1796384977384)]
+change {'ty': 'input', 'el': 'day', 'value': '1', 'trusted': True, 'wall': 1796384970231}
+change {'ty': 'change', 'el': 'day', 'value': '1', 'trusted': True, 'wall': 1796384970231}
+change {'ty': 'input', 'el': 'day', 'value': '10', 'trusted': True, 'wall': 1796384970509}
+change {'ty': 'change', 'el': 'day', 'value': '10', 'trusted': True, 'wall': 1796384970510}
+change {'ty': 'input', 'el': 'day', 'value': '20', 'trusted': True, 'wall': 1796384973780}
+change {'ty': 'change', 'el': 'day', 'value': '20', 'trusted': True, 'wall': 1796384973780}
+change {'ty': 'input', 'el': 'day', 'value': '30', 'trusted': True, 'wall': 1796384974882}
+change {'ty': 'change', 'el': 'day', 'value': '30', 'trusted': True, 'wall': 1796384974883}
+change {'ty': 'input', 'el': 'day', 'value': '31', 'trusted': True, 'wall': 1796384975117}
+change {'ty': 'change', 'el': 'day', 'value': '31', 'trusted': True, 'wall': 1796384975118}
+change {'ty': 'input', 'el': 'day', 'value': '2', 'trusted': True, 'wall': 1796384977384}
+change {'ty': 'change', 'el': 'day', 'value': '2', 'trusted': True, 'wall': 1796384977385}
+untrustedInput False progFocus 0
+[exit 0]

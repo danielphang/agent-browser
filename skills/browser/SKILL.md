@@ -149,9 +149,11 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx select <eN> "<option>"` — choose an option of a dropdown (a `combobox` in the snapshot, with its `option`
   lines under it) by the option's text as the snapshot shows it (case doesn't matter). Prints `selected: "<option>"`.
   Works like a keyboard user: clicks the dropdown, types the option's text until it is selected, clicks again to close
-  the menu. Don't `click` the option lines (they are refused as hidden). Typing passes through options with the same
-  first letters, and each one fires the page's change handler; if a page reacts to every change (e.g. reloads), pick
-  the option, then `snapshot` to check. `error: no option '<x>' (options: …)` lists what is there. An option whose
+  the menu; when typing lands on a look-alike (`11` stops at `10`), it waits a second and presses the first letter
+  again until the option is selected. Don't `click` the option lines (they are refused as hidden). On the way it passes
+  through other options (those with the same first letters, sometimes an empty "Choose…" placeholder), and each one
+  fires the page's change handler; if a page reacts to every change (e.g. clears or reloads), pick the option, then
+  `snapshot` to check. `error: no option '<x>' (options: …)` lists what is there. An option whose
   text starts with a non-ASCII character can't be reached (`error: could not select …`); say so in your report.
 - `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
   Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.

@@ -391,8 +391,15 @@ class Run:
         async def go():
             if info["selected"] != i:
                 await self.click_ref(ref)
-                try:  # type-ahead matches a prefix, so the US-keyboard part before any other character is enough
-                    reached = await self.tab.type_text(re.match(r"[ -~]*", label).group(), until=selected)
+                typed = re.match(r"[ -~]*", label).group()  # type-ahead matches a prefix: the US-keyboard part will do
+                try:
+                    reached = await self.tab.type_text(typed, until=selected)
+                    if not reached and typed:
+                        # A lone or repeated character jumps to the next option starting with it ("11" selects 1, then
+                        # 10): once type-ahead forgets the text (1 s), press the first character again for each such option.
+                        await asyncio.sleep(self.tab.rng.uniform(1.2, 1.6))
+                        n = sum(o.split()[0][0].lower() == typed[0].lower() for o, _ in info["options"] if o.split())
+                        reached = await self.tab.type_text(typed[0] * n, until=selected)
                 finally:
                     if await self.tab.expanded(ref):
                         await self.click_ref(ref)
