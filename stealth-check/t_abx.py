@@ -291,6 +291,7 @@ ALL_CHECKS = [
     "probe control: main frame tampered -> A11 disagreement reported",
     "probe: no foreign stack frames in hooked DOM APIs (B3)",
     "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
+    "probe: click points inside inner 60% of the box, off-centre, varied (C3)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -444,7 +445,6 @@ def run_checks():
     last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
     check(ALL_CHECKS[7], r.line1 == "ok" and "url=" in last and "title=" in last, f"last line={last!r}",
           "Commands: act ends with url=… title=…")
-    check("click: offset from centre (C3)", True, f"dx={c.get('dx')} dy={c.get('dy')}", "C3", gating=False)
 
     # 4 type ---------------------------------------------------------------------------------------------------------
     text = "Hello World 42!"
@@ -667,6 +667,20 @@ def run_checks():
           f"moves(events, excl. coalesced)={[c['movesEv'] for c in allc]}", "C2; Integration")
     check(ALL_CHECKS[41], bool(P) and all(l["x"]["zeroMoves"] == 0 for l in P),
           f"first moves={[l['x']['firstMove'] for l in P]}", "C10")
+    # issue #70, C3: abx clicks a random point in the inner 60% of the box (human.click_point). Offsets are relative to
+    # the mousedown target's box; 1 px allowance for whole-pixel event coordinates. "Centred" = within 1 px of the
+    # centre on both axes: rare by chance (a few % per click on small boxes), every click when abx regresses.
+    # "Varied" = the offsets fall in at least half as many 0.1-wide buckets as there are clicks.
+    def px(c):
+        return abs(c["dx"]) * c["w"], abs(c["dy"]) * c["h"]
+    outside = [c for c in allc if px(c)[0] > 0.3 * c["w"] + 1 or px(c)[1] > 0.3 * c["h"] + 1]
+    centred = [c for c in allc if px(c)[0] <= 1 and px(c)[1] <= 1]
+    offsets = {(round(c["dx"], 1), round(c["dy"], 1)) for c in allc}  # 0.1 buckets: a fixed relative point collapses
+    check(ALL_CHECKS[51], len(allc) >= 5 and not outside and len(centred) <= len(allc) // 4
+          and len(offsets) >= len(allc) // 2,
+          f"clicks={len(allc)} outside={[(c['el'], c['dx'], c['dy'], c['w'], c['h']) for c in outside]} "
+          f"centred={len(centred)} distinct={len(offsets)} offsets={[(c['el'], c['dx'], c['dy']) for c in allc]}",
+          "C3 beh.click.centred")
 
     # issue #16: A4 headless traits, A11 cross-context consistency, B3 stack signatures (control pages excluded)
     PG = [l for l in P if l.get("tag") not in CONTROL_TAGS]
