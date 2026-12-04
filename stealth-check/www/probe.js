@@ -5,6 +5,7 @@
 // (4) framework globals (5) UA brands (6) trusted input events, hidden/unfocused input.
 // abx additions (field `x`): per-click moves/buttons/hold/offset, key events, wheel vs scroll, focus/blur log,
 // honeypot hits, programmatic focus, field values, mouse-move origin.
+// issue #16 (fields `hw`, `ctx`, `b3`): A4 headless traits, A11 main/iframe/worker agreement, B3 evaluate stack frames.
 (() => {
 const tag = new URLSearchParams(location.search).get('tag') || 'none';
 const pid = Math.random().toString(36).slice(2, 10);          // one id per page load
@@ -79,6 +80,49 @@ addEventListener('focus', () => flog('focus'));
 addEventListener('blur', () => flog('blur'));
 document.addEventListener('visibilitychange', () => flog('vis:' + document.visibilityState));
 
+// ---- issue #16 ---------------------------------------------------------------------------------------------------
+// A4: WebGL renderer (SwiftShader/llvmpipe = headless or no GPU), screen size, Notification permission vs
+// permissions.query (headless: denied vs prompt). outer/inner sizes are logged as `outer`/`inner` below.
+const HW = {gl: null, screen: [screen.width, screen.height],
+  notif: typeof Notification === 'undefined' ? null : Notification.permission, notifQuery: null};
+try { const g = document.createElement('canvas').getContext('webgl'), ext = g && g.getExtension('WEBGL_debug_renderer_info');
+  HW.gl = g && g.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : g.RENDERER); } catch {}
+navigator.permissions?.query({name: 'notifications'}).then(s => { HW.notifQuery = s.state; kick(); }, () => {});
+
+// A11: the same fields read in the main frame, a fresh same-origin iframe and a dedicated worker must agree.
+function fp(w){ const n = w.navigator; return {userAgent: n.userAgent, platform: n.platform, languages: n.languages.join(','),
+  hardwareConcurrency: n.hardwareConcurrency, timeZone: new w.Intl.DateTimeFormat().resolvedOptions().timeZone}; }
+let CTX = null;   // null until the worker has answered
+function crossContext(){
+  const main = fp(window), f = document.createElement('iframe'); f.style.display = 'none'; document.body.appendChild(f);
+  const iframe = fp(f.contentWindow); f.remove();
+  const done = worker => { CTX = {main, iframe, worker, diff: Object.keys(main).filter(k => iframe[k] !== main[k] ||
+    !worker || worker[k] !== main[k])}; kick(); };
+  try { const w = new Worker(URL.createObjectURL(new Blob([`postMessage((${fp})(self))`], {type: 'text/javascript'})));
+    w.onmessage = e => { w.terminate(); done(e.data); }; w.onerror = () => done(null); } catch { done(null); }
+}
+
+// B3: wrap DOM APIs a driver reads and look at the caller's stack. A frame not from this origin (`<anonymous>:1:N` from
+// a main-world CDP evaluate, `__playwright_evaluation_script__`, `pptr:…`) is foreign. Calls from an isolated world
+// (where abx evaluates) never reach these main-world wrappers.
+const B3 = {hooked: 0, foreign: 0, samples: []};
+const foreign = stack => stack.split('\n').slice(1).filter(f => /__playwright|__puppeteer|pptr:/.test(f) ||
+  [...f.matchAll(/([^\s()]+):\d+:\d+/g)].some(m => !m[1].startsWith(location.origin + '/')));
+function hook(obj, name, getter){
+  const d = Object.getOwnPropertyDescriptor(obj, name), orig = d && (getter ? d.get : d.value);
+  if (typeof orig !== 'function') return;
+  const wrapped = function(...a){
+    const lim = Error.stackTraceLimit; Error.stackTraceLimit = 50; const bad = foreign(new Error().stack);
+    Error.stackTraceLimit = lim;
+    if (bad.length) { B3.foreign++; if (B3.samples.length < 5) B3.samples.push(name + ': ' + bad.join(' | ')); kick(); }
+    return orig.apply(this, a); };
+  Object.defineProperty(obj, name, getter ? {...d, get: wrapped} : {...d, value: wrapped}); B3.hooked++;
+}
+['querySelector', 'querySelectorAll', 'getElementById', 'elementFromPoint'].forEach(n => hook(Document.prototype, n));
+['title', 'readyState'].forEach(n => hook(Document.prototype, n, true));
+['querySelector', 'querySelectorAll', 'getAttribute', 'getBoundingClientRect'].forEach(n => hook(Element.prototype, n));
+hook(HTMLElement.prototype, 'innerText', true); hook(Node.prototype, 'textContent', true); hook(window, 'getComputedStyle');
+
 function fields(){ const o = {}; document.querySelectorAll('input[id],textarea[id]').forEach(e => o[e.id] = e.value); return o; }
 function sdiv(){ const d = document.getElementById('sdiv'); return d ? d.scrollTop : null; }
 
@@ -92,7 +136,7 @@ function build(){
     ua:navigator.userAgent.includes('Headless'), vis:document.visibilityState, focus:document.hasFocus(), inputs:sticky.inputs, inputHidden:sticky.inputHidden, inputUnfocused:sticky.inputUnfocused, brands, plugins:navigator.plugins.length, langs:navigator.languages.join(','), outer:[outerWidth,outerHeight], ev:events.join('').slice(-60),
     // abx additions
     pid, page: location.pathname, wall: Date.now(), inner: [innerWidth, innerHeight], scrollY: Math.round(scrollY),
-    sdivTop: sdiv(), fields: fields(), x: X};
+    sdivTop: sdiv(), fields: fields(), x: X, hw: HW, ctx: CTX, b3: B3};
 }
 function show(r){ const o = document.getElementById('out'); if (!o) return;
   o.textContent = JSON.stringify({webdriver:r.webdriver, cdpEver:r.cdpEver, untrustedInput:r.untrustedInput, inputs:r.inputs, clicks:X.clicks.length, keys:X.keys.length}); }
@@ -107,5 +151,6 @@ let timer = null;
 function kick(){ if (!timer) timer = setTimeout(() => { timer = null; post(false); }, 150); }
 addEventListener('pagehide', () => { try { navigator.sendBeacon('/log', JSON.stringify(build())); } catch {} });
 setInterval(() => post(false), 1000);
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => post(true)); else post(true);
+const start = () => { crossContext(); post(true); };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

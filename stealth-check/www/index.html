@@ -46,5 +46,13 @@ document.getElementById('loadmore').addEventListener('click', () => {
 document.getElementById('farbtn').addEventListener('click', () => { document.getElementById('farnote').textContent = 'far clicked'; });
 document.getElementById('innerbtn').addEventListener('click', () => { document.getElementById('innerbtn').textContent = 'Inner button (clicked)'; });
 </script>
+<script>
+// A11 control (t_abx.py, tag=a11ctl): ?tamper=1 overrides a navigator field in the main frame only; probe.js must
+// then report a main/iframe/worker disagreement.
+if (/[?&]tamper=1/.test(location.search)) {
+  const g = Object.getOwnPropertyDescriptor(Navigator.prototype, 'hardwareConcurrency').get;
+  Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', {get() { return g.call(this) + 1; }, configurable: true});
+}
+</script>
 <script src=probe.js></script>
 </body>
