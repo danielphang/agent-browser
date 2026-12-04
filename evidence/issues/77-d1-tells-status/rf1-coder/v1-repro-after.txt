@@ -1,0 +1,27 @@
+# Same mutation as v1-repro-before.txt (constant Pacer gap, scratch copy), now with the fixed test_gap_medians
+73:            gap = (5.0 if kind == "open" else 2.5) * self._mult(st)
+$ uv run pytest -q -p no:cacheprovider tests/test_pace.py::test_gap_medians
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________________ test_gap_medians _______________________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-331/test_gap_medians0')
+
+    def test_gap_medians(tmp_path):
+        ft = FakeTime()
+        p = mk(tmp_path, ft, seed=5)
+        opens = [p.after("open", "example.com") for _ in range(600)]
+        acts = [p.after("act", "example.com") for _ in range(600)]
+        assert 4.4 <= statistics.median(opens) <= 5.6
+        assert 2.2 <= statistics.median(acts) <= 2.8
+        for g in (opens, acts):  # D1: the real Pacer path must not be too regular (beh.timing.regular)
+            cv = statistics.pstdev(g) / statistics.mean(g)
+>           assert 0.3 <= cv <= 0.6, cv
+E           AssertionError: 0.0
+E           assert 0.3 <= 0.0
+
+tests/test_pace.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pace.py::test_gap_medians - AssertionError: 0.0
+1 failed in 0.11s
+exit=1

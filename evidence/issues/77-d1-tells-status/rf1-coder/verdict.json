@@ -1,0 +1,22 @@
+{
+  "stage": "issue-77-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 77",
+    "evidence/issues/77-d1-tells-status/r1-verifier/ (verdict.json, gap-pacer-constant.txt)",
+    "abx/abx/pace.py",
+    "abx/tests/test_pace.py",
+    "TELLS.md"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q): 191 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests diff vs origin/main is add-only (3 lines in test_gap_medians, 0 removed/changed; no DECISIONS.md ruling needed)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof: D1 row names test_sample_gap_lognormal and test_gap_medians, status 'TESTED (unit: gap CV/medians); per-window caps TODO (#12)'", "result": "pass", "evidence": "d1-row.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Brief forbids it (lane A owns its ports); no browser behaviour changed (test + docs only)."}
+  ],
+  "findings": [],
+  "summary": "V1 (should-fix) fixed. Reproduced first: with Pacer.after using a constant median gap (scratch copy), test_gap_medians passed (v1-repro-before.txt). Added three lines to test_gap_medians asserting 0.3 <= CV <= 0.6 for the Pacer's open and act gaps; the same mutation now fails with CV 0.0 (v1-repro-after.txt). TELLS.md D1 Test column now says test_gap_medians checks Pacer medians and CV. No production code changed; tests diff add-only; 191 passed."
+}

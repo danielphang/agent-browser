@@ -126,6 +126,9 @@ def test_gap_medians(tmp_path):
     acts = [p.after("act", "example.com") for _ in range(600)]
     assert 4.4 <= statistics.median(opens) <= 5.6
     assert 2.2 <= statistics.median(acts) <= 2.8
+    for g in (opens, acts):  # D1: the real Pacer path must not be too regular (beh.timing.regular)
+        cv = statistics.pstdev(g) / statistics.mean(g)
+        assert 0.3 <= cv <= 0.6, cv
 
 
 def test_challenge_multiplier_doubles_caps_at_4_and_scales_gaps(tmp_path):
