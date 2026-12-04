@@ -1,0 +1,14 @@
+$ uv run --project abx abx snapshot --profile work
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: unrecognized arguments: --profile work
+exit=2
+
+$ grep -n t_profiles README.md DESIGN-abx.md AGENTS.md WORKFLOW.md
+exit=1
+
+$ grep -n "ABX_IT_BASE" -A1 stealth-check/*.py
+stealth-check/t_abx.py:37:    "ABX_IT_BASE",
+stealth-check/t_abx.py-38-    "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it"))
+stealth-check/t_profiles.py:25:    "ABX_IT_BASE",
+stealth-check/t_profiles.py-26-    "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it"))

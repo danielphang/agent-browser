@@ -1,0 +1,43 @@
+{
+  "stage": "issue-19-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 19", "gh pr view 63",
+    "git diff origin/main...HEAD (abx/abx/cli.py, abx/abx/chrome.py, README.md, skills/browser/SKILL.md, DECISIONS.md, DESIGN-abx.md)",
+    "abx/tests/test_profiles.py", "abx/tests/test_status.py", "abx/tests/test_focus.py", "stealth-check/t_profiles.py",
+    "evidence/issues/19-named-profiles/r1-verifier/verdict.json", "evidence/issues/19-named-profiles/r2-verifier/verdict.json",
+    "evidence/issues/19-named-profiles/r2-verifier/live-profiles.txt", "evidence/issues/19-named-profiles/r2-verifier/unit.txt",
+    "evidence/issues/19-named-profiles/r2-verifier/test-diff.txt", "evidence/issues/19-named-profiles/r2-verifier/integration.txt",
+    "evidence/issues/19-named-profiles/r2-verifier/repro-hand-started-chrome.txt"
+  ],
+  "checks": [
+    {"name": "unit suite re-run by reviewer at ed88f41: 191 passed (incl. CDP allowlist)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "diff adds no CDP method (running profile read with lsof+ps outside the browser); TELLS.md correctly unchanged, decision recorded in DECISIONS.md", "result": "pass", "evidence": "pr-files.txt"},
+    {"name": "issue proof present in raw files: two named profiles side by side on 9336/9337, each agent in its own Chrome, mismatch warning on line 2 naming both dirs, default-dir refusals (r2-verifier live-profiles.txt 16/16)", "result": "pass", "evidence": "../r2-verifier/live-profiles.txt"},
+    {"name": "docs updated with behaviour: README, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md all in the diff", "result": "pass", "evidence": "pr-files.txt"},
+    {"name": "edge reproductions at the Run level (relative registry dir; ABX_PORT alone on an everyday-dir Chrome)", "result": "pass", "evidence": "repro-edges.txt"}
+  ],
+  "findings": [
+    {"id": "RV1", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py:115",
+     "claim": "A registry entry with a relative dir ('relprof') is accepted and passed to chrome.ensure as-is; Chrome launched by `open` resolves it against its own cwd while abx's check_profile resolves it against the caller's cwd, so the launched dir and the compared dir can differ (Chrome side not run). Same as V5 from r2-verifier, still open.",
+     "evidence": "repro-edges.txt line R1", "reproduced": true,
+     "fix": "In the entry check, require dir to start with '/' or '~' (one more condition on line 115)."},
+    {"id": "RV2", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py:135,167",
+     "claim": "With ABX_PORT alone the whole check is skipped, including a Chrome running the everyday data dir (no --user-data-dir). Unreachable in practice because Chrome 136+ refuses the debugging port there; matches V4.",
+     "evidence": "repro-edges.txt line R2 (lines = [])", "reproduced": true,
+     "fix": "Optional: in check_profile, still warn when is_default_data_dir(actual) even if any_profile."},
+    {"id": "RV3", "severity": "nit", "lens": "readability", "location": "stealth-check/t_profiles.py:24",
+     "claim": "The new live-proof script copies t_abx.py's default ABX_IT_BASE, a path inside one Claude session's scratchpad (/private/tmp/claude-501/...cafcf137.../scratchpad/abx-it), so it only works for uid 501 and that session; and t_profiles.py is not listed with the other test commands in README.md/DESIGN-abx.md.",
+     "evidence": "docs-and-scripts.txt", "reproduced": true,
+     "fix": "Default to tempfile.gettempdir()/abx-it in both scripts (filed separately as it is pre-existing in t_abx.py); add one line for t_profiles.py under README's test commands."},
+    {"id": "RV4", "severity": "nit", "lens": "docs", "location": "abx/abx/cli.py:58",
+     "claim": "--profile is a top-level option, so `abx snapshot --profile work` is a usage error (exit 2, Chrome untouched). Docs consistently show `abx --profile NAME <command>`, so this is safe, just easy to misplace.",
+     "evidence": "docs-and-scripts.txt (exit=2, unrecognized arguments)", "reproduced": true},
+    {"id": "RV5", "severity": "nit", "lens": "readability", "location": "abx/abx/cli.py:87",
+     "claim": "is_default_data_dir computes resolved(path) twice in one tuple expression; bind it once for readability.",
+     "reproduced": true}
+  ],
+  "summary": "PR #63 does what issue #19 asks: profiles.json registry, --profile / ABX_PROFILE_NAME selecting dir+port+default agent, a line-2 warning when the Chrome on the port runs another --user-data-dir, and refusal of the everyday Chrome dir in every spelling. No new CDP method (ps/lsof outside the browser, recorded in DECISIONS.md); README, SKILL.md, DESIGN-abx.md, DECISIONS.md updated. Unit 191 green on re-run; the r2-verifier raw files prove the two-profile side-by-side behaviour, the warning and the refusals on throwaway Chromes. Earlier blocking/should-fix findings (V1, V2) are fixed. Only nits remain (relative registry dir, ABX_PORT-alone skip, session-specific scratch default in the new script, flag position, small readability)."
+}
