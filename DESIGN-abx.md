@@ -48,6 +48,11 @@ stealth-check/t_abx.py     integration test: abx against the probe page on a thr
 ## Configuration (env)
 `ABX_PORT` (9222) · `ABX_PROFILE` (`~/.agent-chrome`) · `ABX_AGENT` (`main`) · `ABX_HOME` (`~/.abx`) · `ABX_PACE` (`1`; `0` disables
 sleeping, for tests). Pacing is also skipped for 127.0.0.1/localhost.
+Named profiles (#19): `abx --profile NAME` or `ABX_PROFILE_NAME=NAME` reads `$ABX_HOME/profiles.json`
+(`{"NAME": {"dir": ..., "port": N}}`) for the profile dir and port; the agent name defaults to NAME. Unknown name,
+malformed entry, a contradicting `ABX_PORT`/`ABX_PROFILE`, or a dir equal to/inside the default Chrome data dir →
+exit 2 before Chrome is touched (`cli.profile_settings`). After `ensure`, `chrome.user_data_dir(port)` reads the
+listening Chrome's `--user-data-dir` with `ps`; a different dir adds a `warning:` line (`Run.check_profile`).
 
 ## Chrome lifecycle (chrome.py)
 - Port answers `/json/version` → attach. Else launch: record frontmost app bundle id (`lsappinfo front` → `lsappinfo info

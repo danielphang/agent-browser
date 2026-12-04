@@ -55,6 +55,8 @@ def checked(validate, prefix=""):
 
 def parser():
     p = argparse.ArgumentParser(prog="abx", description=__doc__)
+    p.add_argument("--profile", metavar="NAME", help="named profile from $ABX_HOME/profiles.json (default: "
+                                                      "$ABX_PROFILE_NAME); sets the Chrome profile dir, port and agent")
     sub = p.add_subparsers(dest="command", required=True)
     s = sub.add_parser("snapshot", help="outline of the page with refs")
     s.add_argument("--all", action="store_true", help="every named node, not just interactive ones")
@@ -78,12 +80,46 @@ def parser():
     return p
 
 
+def resolved(path):
+    return Path(path).expanduser().resolve()
+
+
+def profile_settings(env, name, home):
+    """(profile dir, port, default agent name): from ABX_PROFILE / ABX_PORT, or from entry `name` in
+    $ABX_HOME/profiles.json = {"<name>": {"dir": "<path>", "port": <n>}} (#19). Fail(code 2) on a bad name or entry,
+    an ABX_PROFILE / ABX_PORT that contradicts the entry, or the everyday Chrome's data dir."""
+    if not name:
+        profile, port, agent = env.get("ABX_PROFILE", "~/.agent-chrome"), int(env.get("ABX_PORT", "9222")), "main"
+    else:
+        path = home / "profiles.json"
+        try:
+            profiles = json.loads(path.read_text())
+            if not isinstance(profiles, dict):
+                raise ValueError("not a JSON object of names")
+        except (OSError, ValueError) as e:
+            raise Fail(f"profile {name!r}: cannot read {path} ({e})", 2)
+        if name not in profiles:
+            raise Fail(f"unknown profile {name!r}; {path} has: {', '.join(sorted(profiles)) or 'none'}", 2)
+        entry = profiles[name]
+        if not (isinstance(entry, dict) and isinstance(entry.get("dir"), str) and type(entry.get("port")) is int):
+            raise Fail(f'profile {name!r} in {path} must look like {{"dir": "<path>", "port": <number>}}', 2)
+        profile, port, agent = entry["dir"], entry["port"], name
+        if "ABX_PORT" in env and env["ABX_PORT"] != str(port):
+            raise Fail(f"ABX_PORT={env['ABX_PORT']} contradicts profile {name!r} (port {port}); unset it", 2)
+        if "ABX_PROFILE" in env and resolved(env["ABX_PROFILE"]) != resolved(profile):
+            raise Fail(f"ABX_PROFILE={env['ABX_PROFILE']} contradicts profile {name!r} ({profile}); unset it", 2)
+    profile, default = Path(profile).expanduser(), chrome.DEFAULT_DATA_DIR.resolve()
+    if default in (resolved(profile), *resolved(profile).parents):
+        raise Fail(f"{profile} is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir", 2)
+    return profile, port, agent
+
+
 class Run:
     def __init__(self, args, env):
         self.args, self.env = args, env
         self.home = Path(env.get("ABX_HOME", "~/.abx")).expanduser()
-        self.agent = env.get("ABX_AGENT", "main")
-        self.port = int(env.get("ABX_PORT", "9222"))
+        self.profile, self.port, agent = profile_settings(env, args.profile or env.get("ABX_PROFILE_NAME"), self.home)
+        self.agent = env.get("ABX_AGENT", agent)
         self.state_path = self.home / "agents" / f"{self.agent}.json"
         self.state = {}
         self.pacer = pace.Pacer(self.home / "pacing.json", env=env)
@@ -94,10 +130,10 @@ class Run:
         with suppress(OSError, ValueError):
             self.state = json.loads(self.state_path.read_text())
         try:
-            profile = Path(self.env.get("ABX_PROFILE", "~/.agent-chrome")).expanduser()
             with open(self.home / "chrome.lock", "w") as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX)  # only one agent may launch Chrome
-                url = chrome.ensure(self.port, profile)
+                url = chrome.ensure(self.port, self.profile)
+            self.check_profile()
             self.cdp = await CDP.connect(url)
             await self.attach()
             await getattr(self, "cmd_" + self.args.command)()
@@ -111,6 +147,13 @@ class Run:
             code, msg = 1, f"{type(e).__name__}: {e}"
         await self.error_shot()
         return [f"error: {msg}"] + self.lines, code
+
+    def check_profile(self):
+        """Something else may already answer on the port (a Chrome started by hand or for another profile): say so."""
+        actual = chrome.user_data_dir(self.port)
+        if actual and resolved(actual) != resolved(self.profile):
+            self.lines.append(f"warning: the Chrome on port {self.port} runs profile {actual}, not {self.profile}; "
+                              f"commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json")
 
     async def close(self):
         if self.tab and self.tab.mouse:
@@ -313,7 +356,7 @@ class Run:
 
 
 def log_row(run, line1, t0):
-    args = {k: v for k, v in vars(run.args).items() if k != "command"}
+    args = {k: v for k, v in vars(run.args).items() if k not in ("command", "profile")}
     if run.args.command == "type":
         args["text"] = f"<{len(args['text'])} chars>"
     row = {"ts": t0, "agent": run.agent, "command": run.args.command, "args": args,
@@ -330,7 +373,11 @@ def main(argv=None):
     if sys.platform != "darwin":  # launch and focus restore use open/lsappinfo/lsof/JXA (#24)
         print(f"error: abx supports macOS only (this is {sys.platform}); see issue #24")
         sys.exit(1)
-    t0, run = time.time(), Run(args, os.environ)
+    try:
+        t0, run = time.time(), Run(args, os.environ)
+    except Fail as e:  # bad profile settings: a usage error, Chrome untouched
+        print(f"error: {e}")
+        sys.exit(e.code)
     run.state_path.parent.mkdir(parents=True, exist_ok=True)
     with open(run.state_path.with_suffix(".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)  # one command at a time per agent

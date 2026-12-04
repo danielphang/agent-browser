@@ -1,0 +1,99 @@
+$  abx --profile work open http://127.0.0.1:8781/page2.html
+exit=0
+--- stdout
+ok
+url=http://127.0.0.1:8781/page2.html title=Page two
+--- stderr
+
+$ ABX_PROFILE_NAME=play abx open http://127.0.0.1:8781/index.html
+exit=0
+--- stdout
+ok
+url=http://127.0.0.1:8781/index.html title=probe
+--- stderr
+
+$  abx --profile work text
+exit=0
+--- stdout
+ok
+Page two
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+
+Opened from the probe page with target=_blank rel=noopener.
+
+Page two button
+--- stderr
+
+$  abx --profile play text
+exit=0
+--- stdout
+ok
+Probe page
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+Click me
+Name field 
+Open page two
+Special offers 
+Covered button
+overlay
+Load more
+
+Scrollable box
+
+Inner button
+Far button
+--- stderr
+
+$  abx --profile work snapshot
+exit=0
+--- stdout
+ok
+http://127.0.0.1:8781/page2.html · Page two
+- heading "Page two" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e13]
+- StaticText "Opened from the probe page with target=_blank rel=noopener." [e8]
+- button "Page two button" [e9]
+--- stderr
+
+$  abx --profile play snapshot
+exit=0
+--- stdout
+ok
+http://127.0.0.1:8781/index.html · probe
+- heading "Probe page" [e7]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e47]
+- button "Click me" [e10]
+- textbox "type here" [e3]
+- StaticText "Name field" [e15]
+- textbox "Name field" [e4]
+- link "Open page two" [e18] -> http://127.0.0.1:8781/page2.html?tag=p2
+- link "Special offers" [e21] -> http://127.0.0.1:8781/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e24]
+- StaticText "overlay" [e26]
+- button "Load more" [e28]
+- StaticText "Scrollable box" [e33]
+- button "Inner button" [e34]
+- button "Far button" [e36]
+--- stderr
+
+$  abx --profile stale snapshot
+exit=0
+--- stdout
+ok
+warning: the Chrome on port 9336 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/profiles-20261204-073045/work, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/profiles-20261204-073045/stale; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+about:blank · 
+--- stderr
+
+$ ABX_PROFILE=~/Library/Application Support/Google/Chrome ABX_PORT=9338 abx snapshot
+exit=2
+--- stdout
+error: /Users/dphang/Library/Application Support/Google/Chrome is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir
+--- stderr
+
+$ ABX_PORT=9337 abx --profile work snapshot
+exit=2
+--- stdout
+error: ABX_PORT=9337 contradicts profile 'work' (port 9336); unset it
+--- stderr
+
