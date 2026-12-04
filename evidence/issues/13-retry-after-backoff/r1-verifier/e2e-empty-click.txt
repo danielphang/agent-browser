@@ -1,0 +1,51 @@
+=== S9 click link -> empty-body 429 (Chrome error page) ===
+
+$ ABX_HOME=h9 abx open http://[::1]:8794/ok?s=9   [4.1s]
+exit=0
+--- stdout
+ok
+url=http://[::1]:8794/ok?s=9 title=ok
+--- stderr
+
+
+$ ABX_HOME=h9 abx snapshot   [0.1s]
+exit=0
+--- stdout
+ok
+http://[::1]:8794/ok?s=9 · ok
+- StaticText "fine" [e4]
+- link "busy link" [e5] -> http://[::1]:8794/busy?from=click
+- link "busy blank" [e7] -> http://[::1]:8794/busy?from=blank
+- link "empty link" [e9] -> http://[::1]:8794/empty429?from=click
+--- stderr
+
+ref for 'empty link': e9
+
+$ ABX_HOME=h9 abx click e9   [2.6s]
+exit=0
+--- stdout
+ok
+url=chrome-error://chromewebdata/ title=[::1]
+backoff: HTTP 429 from chromewebdata; the next act there waits 130s
+--- stderr
+
+[S9 after click] pacing.json backoff={'chromewebdata': 1} next[::1]-now=4.3  last log row status=429 result='ok'
+full pacing.json: {"next": {"::1": 1796391068.6372356, "chromewebdata": 1796391194.3483887}, "backoff": {"chromewebdata": 1}}
+last log row: {"ts": 1796391061.801447, "agent": "v", "command": "click", "args": {"target": 9}, "domain": "::1", "waited_s": 0, "duration_s": 2.498, "result": "ok", "url": "chrome-error://chromewebdata/", "status": 429}
+
+$ ABX_HOME=h9 abx text   [0.1s]
+exit=0
+--- stdout
+ok
+This page isn’t working
+
+If the problem continues, contact the site owner.
+
+HTTP ERROR 429
+Reload
+--- stderr
+
+
+=== all server hits ===
+(1796391060.322, '/ok?s=9')
+(1796391062.669, '/empty429?from=click')
