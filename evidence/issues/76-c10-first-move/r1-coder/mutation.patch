@@ -1,0 +1,7 @@
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -197,3 +197,3 @@
+             self.state = {"targetId": tid}
+-        mouse = tuple(self.state["mouse"]) if "mouse" in self.state else None
++        mouse = (0, 0)  # MUTATION (#76 repro): pointer resets to the corner on every reconnect, as patchright's Mouse
+         self.tab = Tab(self.cdp, tid, await self.cdp.attach(tid), mouse)

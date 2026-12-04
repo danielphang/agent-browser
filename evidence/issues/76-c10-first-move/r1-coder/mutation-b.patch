@@ -1,0 +1,7 @@
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -197,3 +197,3 @@
+             self.state = {"targetId": tid}
+-        mouse = tuple(self.state["mouse"]) if "mouse" in self.state else None
++        mouse = None  # MUTATION B (#76 repro): persisted pointer lost; every command starts from a fresh random point
+         self.tab = Tab(self.cdp, tid, await self.cdp.attach(tid), mouse)

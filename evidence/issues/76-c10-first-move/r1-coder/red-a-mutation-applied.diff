@@ -1,0 +1,13 @@
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index ab19b7f..9909c1e 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -195,7 +195,7 @@ class Run:
+             tid = await chrome.create_agent_target(self.cdp.send)
+             chrome.restore_front(front, self.port)
+             self.state = {"targetId": tid}
+-        mouse = tuple(self.state["mouse"]) if "mouse" in self.state else None
++        mouse = (0, 0)  # MUTATION (#76 repro): pointer resets to the corner on every reconnect, as patchright's Mouse
+         self.tab = Tab(self.cdp, tid, await self.cdp.attach(tid), mouse)
+         # a page our tab opened after the last command ended (late window.open) becomes the current tab
+         if late := chrome.pick_new_tab([{"targetId": t} for t in self.state.get("seen", [])], infos, tid):

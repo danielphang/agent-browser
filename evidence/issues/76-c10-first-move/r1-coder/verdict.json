@@ -1,0 +1,29 @@
+{
+  "stage": "issue-76-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 76",
+    "stealth-check/t_abx.py", "stealth-check/www/probe.js", "abx/abx/page.py", "abx/abx/human.py", "abx/abx/cli.py", "TELLS.md"],
+  "checks": [
+    {"name": "issue's proof (hole): main's exact-(0,0) check PASSES when abx loses its persisted pointer (mutation B: Tab.mouse=None on every attach)", "result": "pass", "evidence": "repro-main-mutated-b.txt"},
+    {"name": "red: new C10 check FAILS on mutation A (Tab.mouse=(0,0) on every attach): 9 jumps, 10 corner starts", "result": "pass", "evidence": "red-a.txt"},
+    {"name": "red: new C10 check FAILS on mutation B (persisted pointer lost): 10 jumps", "result": "pass", "evidence": "red-b.txt"},
+    {"name": "integration on unmodified abx: new C10 check PASSES (11 bursts, max gap 1.4 px), 49 PASS, only lock-forced FAILs", "result": "pass", "evidence": "integration.txt"},
+    {"name": "unit suite (191 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since the tests commit 787a29e (empty diff)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt = com.apple.loginwindow; integration.txt FAIL lines say NOT EXERCISED; this change touches no launch/focus code"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "issue #76 body",
+     "claim": "The issue's premise is only half right. For a reset to exactly (0,0), main's check did catch it in our run: the first dispatched step is < 1 px from the corner and MouseEvent.clientX/Y are integers, so it reads as (0,0) or (-1,0). The real hole is a pointer that is not persisted (a fresh random start each command), which main misses and the new continuity check catches.",
+     "evidence": "repro-main-mutated.txt (main FAILs on mutation A), repro-main-mutated-b.txt (main PASSes on mutation B)", "reproduced": true},
+    {"id": "C2", "severity": "should-fix", "lens": "stealth", "location": "abx/abx/human.py mouse_path",
+     "claim": "Out of scope, proposed as a new issue: a long, near-vertical move bows up to 20% of its length sideways, so with a target near the viewport edge the path leaves the viewport (dispatches at x<0). Seen on the far-target click: path (61,440)->(58,1435) went silent for ~500 ms after x=0.54 and re-entered at x=0.80. The first version of the new check flagged it as a jump; the check now exempts gaps whose ends are both on the viewport border.",
+     "evidence": "pre-amend/README.txt, pre-amend/integration.txt, pre-amend/integration/probe-abx.jsonl", "reproduced": true,
+     "fix": "clamp mouse_path's control points (or every point) to the viewport, or bow toward the inside"},
+    {"id": "C3", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py C10 check",
+     "claim": "Assumption, not reproduced: a person moving the physical mouse over the throwaway Chrome window during a run produces trusted moves the probe cannot tell apart from abx's, which could break the chain and fail the check. Locked-screen runs cannot hit this.",
+     "reproduced": false}
+  ],
+  "summary": "probe.js now records each burst of pointer moves (a >250 ms pause starts one, so each command does) with its first and last point, coalesced moves included. t_abx.py's C10 check chains the bursts across pages by wall time and requires each to start within 30 px of where the last ended (except exit/re-entry at the viewport border), never within 10 px of (0,0), and zeroMoves==0. It fails on a (0,0) reset and on a lost persisted pointer, and passes on abx (max gap 1.4 px). No abx code changed. TELLS C10 updated."
+}
