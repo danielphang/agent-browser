@@ -105,9 +105,13 @@ def run_checks():
           lines[:2])
     check("stale: no Chrome launched for its dir", not (RUN / "stale").exists(), RUN / "stale")
 
-    d = abx("snapshot", ABX_PROFILE="~/Library/Application Support/Google/Chrome", ABX_PORT="9338")
-    check("default Chrome data dir refused, exit 2, nothing on 9338",
-          d.returncode == 2 and "default Chrome data dir" in d.stdout and not listener(9338), d.stdout.strip())
+    h = abx("snapshot", ABX_PORT=str(PORTS["work"]))
+    check("ABX_PORT alone (a Chrome started by hand): no warning", h.returncode == 0 and "warning:" not in h.stdout,
+          h.stdout.splitlines()[:2])
+    for d in ("~/Library/Application Support/Google/Chrome", "~/library/application support/google/chrome"):
+        r = abx("snapshot", ABX_PROFILE=d, ABX_PORT="9338")
+        check(f"default Chrome data dir {d!r} refused, exit 2, nothing on 9338",
+              r.returncode == 2 and "default Chrome data dir" in r.stdout and not listener(9338), r.stdout.strip())
     c = abx("--profile", "work", "snapshot", ABX_PORT=str(PORTS["play"]))
     check("ABX_PORT contradicting the profile refused, exit 2", c.returncode == 2 and "ABX_PORT" in c.stdout,
           c.stdout.strip())

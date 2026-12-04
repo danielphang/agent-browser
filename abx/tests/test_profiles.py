@@ -48,6 +48,11 @@ def test_matching_env_vars_are_allowed_with_a_name(tmp_path):
     assert run.port == 9336
 
 
+def test_port_is_compared_as_a_number(tmp_path):
+    registry(tmp_path, work={"dir": str(tmp_path / "work"), "port": 9336})
+    assert run_with(tmp_path, {"ABX_PROFILE_NAME": "work", "ABX_PORT": "09336"}).port == 9336
+
+
 def usage_error(home, env=None, argv=("snapshot",)):
     with pytest.raises(cli.Fail) as e:
         run_with(home, env, argv)
@@ -79,9 +84,19 @@ def test_conflicting_env_var_is_a_usage_error(tmp_path, var, value):
 
 
 @pytest.mark.parametrize("d", [str(DEFAULT_DIR), str(DEFAULT_DIR / "Default"),
-                               "~/Library/Application Support/Google/Chrome/"])
+                               "~/Library/Application Support/Google/Chrome/",
+                               "~/library/application support/google/chrome",
+                               "~/Library/Application Support/Google/chrome/Default"])
 def test_default_chrome_data_dir_is_refused_from_env(tmp_path, d):
+    """macOS folder names ignore case, so every spelling of the dir is the everyday Chrome's."""
     assert "default Chrome data dir" in usage_error(tmp_path, {"ABX_PROFILE": d})
+
+
+@pytest.mark.skipif(not DEFAULT_DIR.exists(), reason="no everyday Chrome data dir on this Mac")
+def test_default_chrome_data_dir_is_refused_by_another_path_to_the_same_folder(tmp_path):
+    """/System/Volumes/Data/Users/... is a firmlink to the same folder, and resolve() keeps it as written."""
+    alias = Path("/System/Volumes/Data") / DEFAULT_DIR.relative_to("/")
+    assert "default Chrome data dir" in usage_error(tmp_path, {"ABX_PROFILE": str(alias / "Default")})
 
 
 def test_default_chrome_data_dir_is_refused_from_registry(tmp_path):
@@ -145,5 +160,13 @@ def test_match_prints_nothing(tmp_path, monkeypatch, actual):
     seen = {"same": tmp_path / "work", "symlink": tmp_path / "link", "unknown": None}[actual]
     monkeypatch.setattr(chrome, "user_data_dir", lambda port: seen)
     run = run_with(tmp_path, {"ABX_PROFILE": str(tmp_path / "work")})
+    run.check_profile()
+    assert run.lines == []
+
+
+def test_abx_port_alone_means_whatever_chrome_is_on_that_port(tmp_path, monkeypatch):
+    """README: a Chrome you started yourself is `ABX_PORT=N`; its profile is not ~/.agent-chrome and that is fine."""
+    monkeypatch.setattr(chrome, "user_data_dir", lambda port: tmp_path / "by-hand")
+    run = run_with(tmp_path, {"ABX_PORT": "9338"})
     run.check_profile()
     assert run.lines == []

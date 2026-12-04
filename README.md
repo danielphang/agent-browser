@@ -97,7 +97,7 @@ Across conversations, use `/loop` or `/schedule`.
 | You want | Works? | How |
 |---|---|---|
 | A second agent profile (e.g. "work" logins) | yes | add it to `~/.abx/profiles.json` (below), then `abx --profile work …` or `ABX_PROFILE_NAME=work abx …` (abx launches it on first use) |
-| A Chrome you started yourself with `--remote-debugging-port=N` | yes | `ABX_PORT=N` |
+| A Chrome you started yourself with `--remote-debugging-port=N` | yes | `ABX_PORT=N` (alone: abx then uses whatever profile that Chrome runs, without a warning) |
 | Your everyday Chrome, or a profile inside it | no | Chrome 136+ refuses the debugging port on the default data directory ([Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port)), and abx is designed never to touch it |
 
 Named profiles live in `~/.abx/profiles.json`, one entry per Chrome, each with its own dir and port:
@@ -108,7 +108,7 @@ Named profiles live in `~/.abx/profiles.json`, one entry per Chrome, each with i
 
 A name sets the profile dir, the port and the default agent name (`ABX_AGENT` still overrides it), so one variable
 is enough. An `ABX_PORT` or `ABX_PROFILE` that contradicts the named entry is a usage error, and so is the
-everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`), from either place. If a different
+everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, in any spelling), from either place. If a different
 Chrome already answers on the port (started by hand or for another profile), the command still runs there, and
 line 2 of its output is `warning: the Chrome on port N runs profile X, not Y …` (abx reads Chrome's
 `--user-data-dir` with `ps`). Without a name, `ABX_PORT` and `ABX_PROFILE` work as before: change them together

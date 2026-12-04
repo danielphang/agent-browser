@@ -84,6 +84,17 @@ def resolved(path):
     return Path(path).expanduser().resolve()
 
 
+def is_default_data_dir(path):
+    """`path` is the everyday Chrome's data dir or inside it. macOS folder names ignore case, and the same folder can
+    have another path (the /System/Volumes/Data firmlink) that resolve() keeps, so compare casefolded and on disk."""
+    default, chain = chrome.DEFAULT_DATA_DIR.resolve(), (resolved(path), *resolved(path).parents)
+    if str(default).casefold() in (str(p).casefold() for p in chain):
+        return True
+    with suppress(OSError):
+        return any(p.exists() and p.samefile(default) for p in chain)
+    return False
+
+
 def profile_settings(env, name, home):
     """(profile dir, port, default agent name): from ABX_PROFILE / ABX_PORT, or from entry `name` in
     $ABX_HOME/profiles.json = {"<name>": {"dir": "<path>", "port": <n>}} (#19). Fail(code 2) on a bad name or entry,
@@ -104,12 +115,12 @@ def profile_settings(env, name, home):
         if not (isinstance(entry, dict) and isinstance(entry.get("dir"), str) and type(entry.get("port")) is int):
             raise Fail(f'profile {name!r} in {path} must look like {{"dir": "<path>", "port": <number>}}', 2)
         profile, port, agent = entry["dir"], entry["port"], name
-        if "ABX_PORT" in env and env["ABX_PORT"] != str(port):
+        if "ABX_PORT" in env and (not env["ABX_PORT"].isdigit() or int(env["ABX_PORT"]) != port):
             raise Fail(f"ABX_PORT={env['ABX_PORT']} contradicts profile {name!r} (port {port}); unset it", 2)
         if "ABX_PROFILE" in env and resolved(env["ABX_PROFILE"]) != resolved(profile):
             raise Fail(f"ABX_PROFILE={env['ABX_PROFILE']} contradicts profile {name!r} ({profile}); unset it", 2)
-    profile, default = Path(profile).expanduser(), chrome.DEFAULT_DATA_DIR.resolve()
-    if default in (resolved(profile), *resolved(profile).parents):
+    profile = Path(profile).expanduser()
+    if is_default_data_dir(profile):
         raise Fail(f"{profile} is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir", 2)
     return profile, port, agent
 
@@ -118,7 +129,10 @@ class Run:
     def __init__(self, args, env):
         self.args, self.env = args, env
         self.home = Path(env.get("ABX_HOME", "~/.abx")).expanduser()
-        self.profile, self.port, agent = profile_settings(env, args.profile or env.get("ABX_PROFILE_NAME"), self.home)
+        name = args.profile or env.get("ABX_PROFILE_NAME")
+        self.profile, self.port, agent = profile_settings(env, name, self.home)
+        # ABX_PORT alone means "the Chrome on that port" (one you started yourself), whatever its profile
+        self.any_profile = "ABX_PORT" in env and not name and "ABX_PROFILE" not in env
         self.agent = env.get("ABX_AGENT", agent)
         self.state_path = self.home / "agents" / f"{self.agent}.json"
         self.state = {}
@@ -150,7 +164,7 @@ class Run:
 
     def check_profile(self):
         """Something else may already answer on the port (a Chrome started by hand or for another profile): say so."""
-        actual = chrome.user_data_dir(self.port)
+        actual = None if self.any_profile else chrome.user_data_dir(self.port)
         if actual and resolved(actual) != resolved(self.profile):
             self.lines.append(f"warning: the Chrome on port {self.port} runs profile {actual}, not {self.profile}; "
                               f"commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json")
