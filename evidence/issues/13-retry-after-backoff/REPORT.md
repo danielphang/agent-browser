@@ -52,7 +52,7 @@ Closes #13
 - No acceptance run on a real site (none in this loop). Retry-After itself is never read (by design, D12 is partial).
 - Review round 3 did not re-run integration, but no code changed after `rf2-verifier` (`r3-review/code-since-rf2.txt`).
 
-## Deferred should-fix items (a follow-up issue was filed)
+## Deferred should-fix items (a follow-up issue was proposed but not yet filed)
 - **R3-1** (`r3-review/click-holds-origin-repro.txt`): since the R2-1 fix, the act's domain gets its own 429 streak.
   Two clicks from search.test to two different 429 sites hold search.test for 253 s, and this can grow to 30 min.
   The backoff line can also print the act domain's longer wait. Suggested fix: keep a streak only for the landed
