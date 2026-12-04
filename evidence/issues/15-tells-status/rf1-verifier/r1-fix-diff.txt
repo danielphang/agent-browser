@@ -1,0 +1,13 @@
+$ git diff 26b97c9 9c1bf54 --stat -- . ":(exclude)evidence"
+ TELLS.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+exit 0
+
+$ git diff origin/main HEAD --stat -- abx skills stealth-check
+(empty = no code/test/skill change)
+
+$ grep -n "clicks go by ref" TELLS.md
+exit 1 (1 = clause gone)
+
+$ grep -n "^| C14" TELLS.md
+51:| C14 | Screenshot coordinates in device px vs CSS px → clicks at 2× offsets (reliability, and clicks landing on wrong elements) | screenshots captured at CSS scale (`page.py` clip `scale: 1/devicePixelRatio`); `click x,y` takes CSS px, so a screenshot point is a click point | t_abx.py "screenshot" checks only that a PNG is written, not its size; no check clicks a point | TODO (no size check) |
