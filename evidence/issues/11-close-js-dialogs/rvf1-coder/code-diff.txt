@@ -1,0 +1,32 @@
+diff --git a/abx/abx/cdp.py b/abx/abx/cdp.py
+index cb176f5..27fe454 100644
+--- a/abx/abx/cdp.py
++++ b/abx/abx/cdp.py
+@@ -29,15 +29,19 @@ class CDP:
+ 
+     async def send(self, method, params=None, *, session_id=None, timeout=None):
+         mid = await self.post(method, params, session_id=session_id)
+-        async with asyncio.timeout(timeout or self.timeout):
+-            while True:
++        loop = asyncio.get_running_loop()
++        deadline = loop.time() + (timeout or self.timeout)
++        while True:
++            async with asyncio.timeout_at(deadline):  # only waiting for Chrome counts, not our handlers' pauses
+                 r = json.loads(await self.ws.recv())
+-                if handler := self.handlers.get(r.get("method")):
+-                    await handler(r.get("params", {}), r.get("sessionId"))
+-                if r.get("id") == mid:
+-                    if "error" in r:
+-                        raise CDPError(f"{method}: {r['error'].get('message')}")
+-                    return r["result"]
++            if handler := self.handlers.get(r.get("method")):
++                start = loop.time()
++                await handler(r.get("params", {}), r.get("sessionId"))
++                deadline += loop.time() - start
++            if r.get("id") == mid:
++                if "error" in r:
++                    raise CDPError(f"{method}: {r['error'].get('message')}")
++                return r["result"]
+ 
+     async def attach(self, target_id):
+         r = await self.send("Target.attachToTarget", {"targetId": target_id, "flatten": True})

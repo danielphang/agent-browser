@@ -208,3 +208,74 @@ def test_close_does_not_answer_a_late_dialog(tmp_path):
     r.cdp.handlers["Page.javascriptDialogOpening"] = r.on_dialog
     asyncio.run(r.close())
     assert r.cdp.posted == [] and r.lines == []
+
+
+# ---- review R1 (= verifier V5): handler time does not count against the waiting call's timeout ---------------------
+class BurstChrome(DialogChrome):
+    """One click opens `n` dialogs in a row (the next opens when the previous is answered), as a click handler with
+    several confirm() calls does; the click's answer comes only after the last one."""
+
+    def __init__(self, n):
+        super().__init__()
+        self.left = n
+
+    async def handler(self, ws):
+        async for raw in ws:
+            msg = json.loads(raw)
+            self.received.append(msg)
+            m, i, sid = msg["method"], msg["id"], msg.get("sessionId")
+            if m == "Page.handleJavaScriptDialog":
+                await ws.send(json.dumps({"id": i, "result": {}, "sessionId": sid}))
+            if m == "Input.dispatchMouseEvent":
+                self.pending = (i, sid)
+            if m in ("Input.dispatchMouseEvent", "Page.handleJavaScriptDialog"):
+                if self.left:
+                    self.left -= 1
+                    await ws.send(json.dumps({"method": "Page.javascriptDialogOpening", "params": DIALOG,
+                                              "sessionId": sid}))
+                else:
+                    pi, psid = self.pending
+                    await ws.send(json.dumps({"id": pi, "result": {}, "sessionId": psid}))
+            else:
+                await ws.send(json.dumps({"id": i, "result": {}, **({"sessionId": sid} if sid else {})}))
+
+
+def test_slow_handlers_do_not_use_up_the_waiting_calls_timeout():
+    async def main():
+        fake = BurstChrome(2)
+        async with serve(fake.handler, "127.0.0.1", 0) as server:
+            port = server.sockets[0].getsockname()[1]
+            c = await cdp.CDP.connect(f"ws://127.0.0.1:{port}/devtools/browser/fake", timeout=1)
+            answered = []
+
+            async def on_dialog(params, session_id):
+                await asyncio.sleep(0.6)  # a human pause longer than half the call's timeout
+                await c.post("Page.handleJavaScriptDialog", {"accept": False}, session_id=session_id)
+                answered.append(session_id)
+
+            c.handlers["Page.javascriptDialogOpening"] = on_dialog
+            try:
+                r = await c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1")
+                return r, answered
+            finally:
+                await c.close()
+
+    r, answered = asyncio.run(main())
+    assert r == {}
+    assert answered == ["S1", "S1"]
+
+
+def test_timeout_still_applies_while_waiting_for_chrome():
+    async def main():
+        fake = BurstChrome(1)
+        async with serve(fake.handler, "127.0.0.1", 0) as server:
+            port = server.sockets[0].getsockname()[1]
+            c = await cdp.CDP.connect(f"ws://127.0.0.1:{port}/devtools/browser/fake", timeout=0.5)
+            c.handlers["Page.javascriptDialogOpening"] = lambda p, s: asyncio.sleep(0.8)  # never answers the dialog
+            try:
+                with pytest.raises(TimeoutError):
+                    await c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1")
+            finally:
+                await c.close()
+
+    asyncio.run(main())
