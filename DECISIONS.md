@@ -94,3 +94,17 @@ Each entry: decision · why · evidence. Newest last.
   changes, pause overnight unless asked, stop when the goal is met. README's example drops the fixed `/loop 30m`.
 - abx does not (yet) warn or refuse when a domain's runs look periodic: it would need cross-run per-domain history and
   thresholds (warn vs refuse) — a separate design decision, filed as #28.
+
+## Non-ASCII typing (2026-12-04, #10)
+- `abx type` accepts any printable character; tab, newline, control and format characters (ZWJ) are still a usage
+  error (exit 2). Still only `Input.dispatchKeyEvent` (no new CDP method; `Input.insertText` stays forbidden, C5).
+- Event shape [TESTED: spike `evidence/issues/10-type-non-ascii/r1-coder/spike-variants.txt`, Chrome 158]: one
+  keyDown carrying `text` + keyUp per character. An accented Latin letter is its base letter's key (`é` → `KeyE`/69,
+  `Ñ` with Shift); anything else (東, 😀, €, ß) has `code ""`, keyCode 0. Chrome then fires keydown → keypress →
+  beforeinput/input `insertText` → keyup, all trusted.
+- Rejected: faking an IME key (`key: "Process"`, keyCode 229) — Chrome also fires a `keypress` for it, which a real IME
+  never does; a dead-key sequence (`Dead` then the letter) — on macOS real dead keys go through composition events,
+  which `dispatchKeyEvent` cannot produce, so it would add events without matching reality. Accepted residual: no
+  composition events for CJK (TELLS C15).
+- The old unit test `test_chars_outside_table_raise` (é/€/😀 must raise) encoded the contract this issue changes; it
+  is replaced by `test_unprintable_chars_raise` plus positive tests for those characters.

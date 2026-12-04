@@ -1,0 +1,25 @@
+{
+  "stage": "issue-10-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 10",
+    "abx/abx/human.py", "abx/abx/page.py", "abx/abx/cli.py", "abx/tests/test_human.py", "abx/tests/CONTRACT.md",
+    "stealth-check/t_abx.py", "stealth-check/www/probe.js", "stealth-check/www/index.html", "TELLS.md", "DECISIONS.md",
+    "skills/browser/SKILL.md", "README.md"],
+  "checks": [
+    {"name": "spike: dispatchKeyEvent variants for é/東/😀 (base key, no key, Process/229, dead key) in throwaway Chrome 158 on port 9341", "result": "pass", "evidence": "spike-variants.txt"},
+    {"name": "red run: new unit tests fail before implementation (13 failed)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after implementation (128 passed, incl. CDP allowlist tests)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed after the tests commit", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "local probe: abx type 'José Ñoño 東京' and '😀 €ß Ü' land; one trusted keydown per char; beforeinput/input insertText only; 0 composition, 0 untrusted; webdriver/cdpEver false", "result": "pass", "evidence": "local-proof-summary.txt"},
+    {"name": "local probe: tab in text -> exit 2 usage error, nothing typed", "result": "pass", "evidence": "local-proof-type.txt"},
+    {"name": "t_abx.py and probe.js parse", "result": "pass", "evidence": "syntax.txt"},
+    {"name": "integration stealth-check/t_abx.py (new check 'type: non-ASCII lands...')", "result": "not-exercised", "evidence": "Not run by this coder: the brief allows only lane A to run integration (port 9335), and this agent was not designated lane A. The same behaviour was exercised with real abx commands on a throwaway Chrome (port 9341) against stealth-check/www: local-proof-summary.txt."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "stealth", "location": "abx/abx/human.py key_for_char; TELLS.md C15",
+     "claim": "Residual tell, accepted and documented: CJK/emoji arrive as plain insertText key events with code '' and keyCode 0, with no composition events a macOS IME would produce. dispatchKeyEvent cannot produce composition; Input.imeSetComposition would be a new CDP method (stealth decision) and was not added.",
+     "evidence": "spike-variants.txt", "reproduced": true}
+  ],
+  "summary": "abx type now types any printable character: accented Latin letters on their base letter's key (Shift for capitals), other chars with no claimed key; tab/newline/control/ZWJ still exit 2. No new CDP method. Unit suite green; behaviour proven on the local probe in a throwaway Chrome; t_abx.py integration check added but not run here (lane A only)."
+}

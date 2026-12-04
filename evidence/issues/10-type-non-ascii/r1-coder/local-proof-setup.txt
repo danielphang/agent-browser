@@ -1,0 +1,23 @@
+$ abx open http://127.0.0.1:8781/index.html?tag=i10
+ok
+url=http://127.0.0.1:8781/index.html?tag=i10 title=probe
+[exit 0]
+$ abx snapshot --max 3000
+ok
+http://127.0.0.1:8781/index.html?tag=i10 · probe
+- heading "Probe page" [e7]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e9]
+- button "Click me" [e10]
+- textbox "type here" [e3]
+- StaticText "Name field" [e15]
+- textbox "Name field" [e4]
+- link "Open page two" [e18] -> http://127.0.0.1:8781/page2.html?tag=p2
+- link "Special offers" [e21] -> http://127.0.0.1:8781/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e24]
+- StaticText "overlay" [e26]
+- button "Load more" [e28]
+- StaticText "Scrollable box" [e33]
+- button "Inner button" [e34]
+- button "Far button" [e36]
+[exit 0]

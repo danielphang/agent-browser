@@ -111,7 +111,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
   located from a screenshot. Points outside the visible page are refused.
 - `abx type <eN> "<text>" [--clear]` — click the field, then type the text key by key. `--clear` first selects all
-  and deletes the existing content. Only printable ASCII can be typed (anything else is a usage error, exit 2, nothing typed).
+  and deletes the existing content. Any printable text can be typed, including accents, CJK and emoji (`"José Ñoño 東京"`);
+  tabs, newlines and other control characters are a usage error (exit 2, nothing typed) — use `abx press Tab`/`Enter`.
   Typing does not submit: follow with `abx press Enter` or click the submit button.
 - `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
   Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.

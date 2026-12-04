@@ -1,0 +1,94 @@
+final typebox value: '😀 €ß Ü'
+probe: webdriver {False} untrustedInput ever False cdpEver False
+-- keydown/keyup on typebox (key, code, keyCode, shift)
+  d 'Shift'    'ShiftLeft'    16 sh=True meta=False
+  d 'J'        'KeyJ'         74 sh=True meta=False
+  u 'J'        'KeyJ'         74 sh=True meta=False
+  u 'Shift'    'ShiftLeft'    16 sh=False meta=False
+  d 'o'        'KeyO'         79 sh=False meta=False
+  u 'o'        'KeyO'         79 sh=False meta=False
+  d 's'        'KeyS'         83 sh=False meta=False
+  u 's'        'KeyS'         83 sh=False meta=False
+  d 'é'        'KeyE'         69 sh=False meta=False
+  u 'é'        'KeyE'         69 sh=False meta=False
+  d ' '        'Space'        32 sh=False meta=False
+  u ' '        'Space'        32 sh=False meta=False
+  d 'Shift'    'ShiftLeft'    16 sh=True meta=False
+  d 'Ñ'        'KeyN'         78 sh=True meta=False
+  u 'Ñ'        'KeyN'         78 sh=True meta=False
+  u 'Shift'    'ShiftLeft'    16 sh=False meta=False
+  d 'o'        'KeyO'         79 sh=False meta=False
+  u 'o'        'KeyO'         79 sh=False meta=False
+  d 'ñ'        'KeyN'         78 sh=False meta=False
+  u 'ñ'        'KeyN'         78 sh=False meta=False
+  d 'o'        'KeyO'         79 sh=False meta=False
+  u 'o'        'KeyO'         79 sh=False meta=False
+  d ' '        'Space'        32 sh=False meta=False
+  u ' '        'Space'        32 sh=False meta=False
+  d '東'        ''              0 sh=False meta=False
+  u '東'        ''              0 sh=False meta=False
+  d '京'        ''              0 sh=False meta=False
+  u '京'        ''              0 sh=False meta=False
+  d 'Meta'     'MetaLeft'     91 sh=False meta=True
+  d 'a'        'KeyA'         65 sh=False meta=True
+  u 'a'        'KeyA'         65 sh=False meta=True
+  u 'Meta'     'MetaLeft'     91 sh=False meta=False
+  d 'Backspace' 'Backspace'     8 sh=False meta=False
+  u 'Backspace' 'Backspace'     8 sh=False meta=False
+  d '😀'        ''              0 sh=False meta=False
+  u '😀'        ''              0 sh=False meta=False
+  d ' '        'Space'        32 sh=False meta=False
+  u ' '        'Space'        32 sh=False meta=False
+  d '€'        ''              0 sh=False meta=False
+  u '€'        ''              0 sh=False meta=False
+  d 'ß'        ''              0 sh=False meta=False
+  u 'ß'        ''              0 sh=False meta=False
+  d ' '        'Space'        32 sh=False meta=False
+  u ' '        'Space'        32 sh=False meta=False
+  d 'Shift'    'ShiftLeft'    16 sh=True meta=False
+  d 'Ü'        'KeyU'         85 sh=True meta=False
+  u 'Ü'        'KeyU'         85 sh=True meta=False
+  u 'Shift'    'ShiftLeft'    16 sh=False meta=False
+-- text-input events on typebox (type, inputType, data, isTrusted)
+  beforeinput  insertText             'J'    trusted=True
+  input        insertText             'J'    trusted=True
+  beforeinput  insertText             'o'    trusted=True
+  input        insertText             'o'    trusted=True
+  beforeinput  insertText             's'    trusted=True
+  input        insertText             's'    trusted=True
+  beforeinput  insertText             'é'    trusted=True
+  input        insertText             'é'    trusted=True
+  beforeinput  insertText             ' '    trusted=True
+  input        insertText             ' '    trusted=True
+  beforeinput  insertText             'Ñ'    trusted=True
+  input        insertText             'Ñ'    trusted=True
+  beforeinput  insertText             'o'    trusted=True
+  input        insertText             'o'    trusted=True
+  beforeinput  insertText             'ñ'    trusted=True
+  input        insertText             'ñ'    trusted=True
+  beforeinput  insertText             'o'    trusted=True
+  input        insertText             'o'    trusted=True
+  beforeinput  insertText             ' '    trusted=True
+  input        insertText             ' '    trusted=True
+  beforeinput  insertText             '東'    trusted=True
+  input        insertText             '東'    trusted=True
+  beforeinput  insertText             '京'    trusted=True
+  input        insertText             '京'    trusted=True
+  beforeinput  deleteContentBackward  None   trusted=True
+  input        deleteContentBackward  None   trusted=True
+  beforeinput  insertText             '😀'    trusted=True
+  input        insertText             '😀'    trusted=True
+  beforeinput  insertText             ' '    trusted=True
+  input        insertText             ' '    trusted=True
+  beforeinput  insertText             '€'    trusted=True
+  input        insertText             '€'    trusted=True
+  beforeinput  insertText             'ß'    trusted=True
+  input        insertText             'ß'    trusted=True
+  beforeinput  insertText             ' '    trusted=True
+  input        insertText             ' '    trusted=True
+  beforeinput  insertText             'Ü'    trusted=True
+  input        insertText             'Ü'    trusted=True
+composition events: 0 | untrusted: 0 | inputTypes: ['deleteContentBackward', 'insertText']
+-- typebox values seen in the probe log (wall ms, value) after each abx type
+1796386667253 '😀 €ß Ü'
+1796386662264 'José Ñoño 東京'

@@ -1,5 +1,6 @@
 """Human-like input shapes: pointer paths, key events and timings, wheel steps. Pure (no I/O); ms and CSS px."""
 import math
+import unicodedata
 
 _SHIFTED = dict(zip('~!@#$%^&*()_+{}|:"<>?', "`1234567890-=[]\\;',./"))
 _PUNCT = {"`": ("Backquote", 192), "-": ("Minus", 189), "=": ("Equal", 187), "[": ("BracketLeft", 219),
@@ -57,8 +58,15 @@ def hold_ms(rng):
 
 
 def key_for_char(ch):
-    if len(ch) != 1 or not " " <= ch <= "~":
-        raise ValueError(f"no US-keyboard key for {ch!r}")
+    """US-layout key for printable ASCII. Other printable chars (#10): an accented Latin letter is its base letter's key
+    (as a layout with that letter on the key reports it); anything else claims no physical key (code "", keyCode 0)."""
+    if len(ch) != 1 or not ch.isprintable():
+        raise ValueError(f"{ch!r} is not a single printable character")
+    if not ch.isascii():
+        base = unicodedata.normalize("NFD", ch)[0]
+        if not (base.isascii() and base.isalpha()):
+            return {"key": ch, "code": "", "windowsVirtualKeyCode": 0, "text": ch, "shift": False}
+        return {**key_for_char(base.lower()), "key": ch, "text": ch, "shift": ch.isupper()}
     base = _SHIFTED.get(ch, ch.lower())
     if base.isalpha():
         code, kc = f"Key{base.upper()}", ord(base.upper())
