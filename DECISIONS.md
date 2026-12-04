@@ -532,3 +532,14 @@ Undo: revert the #3 squash commit.
   closed zero-area drawer listed first) were not filed. Fix waves rf4 and rvf1 fixed both on this branch
   (`rvf1-verifier/regression.txt`, `ALL_CHECKS[71]`).
 Undo: revert the #3 squash commit; reopen #40 if needed.
+
+## Native `<select>`: click, type-ahead, click (2026-12-04, #6)
+- `abx select <ref> "<option>"` picks an option like a keyboard user: click the select, type the option's text until
+  type-ahead selects it, click again to close the menu. No new CDP method (`Input.dispatchMouseEvent`,
+  `Input.dispatchKeyEvent`, `Runtime.callFunctionOn` reads, `Accessibility.getFullAXTree` for `expanded`); no script
+  sets the value (C16). Why [spike `evidence/issues/6-native-select/r1-coder/spike.txt`, screen locked]: on macOS a
+  click (also on the `<label>`) opens the native menu (`expanded: true`); CDP `Escape`/`Enter`/`ArrowDown` neither
+  close it nor move the selection, but typed letters select by type-ahead with trusted `input`+`change`, and a second
+  click closes it. Pure keyboard focus (Tab from a starting point) was rejected: no reliable starting point.
+- Not exercised with the screen unlocked (the real NSMenu visible): whether the menu shows over another app or brings
+  the agent Chrome forward, and whether the second click still closes it. Possible tells recorded as C17.

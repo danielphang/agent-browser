@@ -146,6 +146,13 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   zero-width joiners (joined emoji such as 👨‍👩‍👧 or 🏳️‍🌈), direction marks (U+200E/U+200F, often in text copied
   from right-to-left pages) and soft hyphens (U+00AD). Remove them from the text first.
   Typing does not submit: follow with `abx press Enter` or click the submit button.
+- `abx select <eN> "<option>"` — choose an option of a dropdown (a `combobox` in the snapshot, with its `option`
+  lines under it) by the option's text as the snapshot shows it (case doesn't matter). Prints `selected: "<option>"`.
+  Works like a keyboard user: clicks the dropdown, types the option's text until it is selected, clicks again to close
+  the menu. Don't `click` the option lines (they are refused as hidden). Typing passes through options with the same
+  first letters, and each one fires the page's change handler; if a page reacts to every change (e.g. reloads), pick
+  the option, then `snapshot` to check. `error: no option '<x>' (options: …)` lists what is there. An option whose
+  text starts with a non-ASCII character can't be reached (`error: could not select …`); say so in your report.
 - `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
   Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
@@ -180,7 +187,6 @@ Errors you will see: `error: stale ref, run snapshot` (the page changed since yo
   (e.g. a different element, `wait --text` then snapshot, `text` or `screenshot` to understand the page, keyboard:
   click the field then `press Tab`/`ArrowDown`/`Enter`). Still stuck → stop and report what you tried and what you
   saw (include the last screenshot path).
-- Native `<select>` dropdowns are not supported yet; if a task needs one, say so in your report.
 - If the user moves their own mouse over the agent window, the pointer may appear to jump. Harmless.
 
 ## Recurring checks (watching a site on a schedule)

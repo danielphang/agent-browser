@@ -73,6 +73,16 @@ COVER_JS = """function (h) {
   return 'covered by ' + h.nodeName.toLowerCase();
 }"""
 
+# Run on a <select>: its options as [label, disabled] and the selected index, or why it is not a dropdown.
+SELECT_JS = """function () {
+  if (this.tagName !== 'SELECT') return 'not a <select>';
+  if (this.multiple || this.size > 1) return 'a list box, not a dropdown: click the option instead';
+  if (this.disabled) return 'disabled';
+  return {options: [...this.options].map(o => [o.label, o.disabled]), selected: this.selectedIndex};
+}"""
+SELECTED_JS = "function () { return this.selectedIndex; }"
+
+
 def _name(node):
     return " ".join(str(node.get("name", {}).get("value", "")).split())
 
@@ -163,6 +173,21 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
         return text
     n = sum(1 for size in accumulate(len(line) + 1 for line in out) if size - 1 <= max_chars)
     return "\n".join(out[:n] + [f"… truncated ({len(out) - n} more lines; use --max)"])
+
+
+def pick_option(options, text):
+    """Index of the option labelled `text` in `options` ([label, disabled] pairs): exact, else ignoring case;
+    whitespace runs count as one space. ValueError (listing the options) when there is none or it is disabled."""
+    norm = lambda s: " ".join(s.split())
+    labels = [norm(label) for label, _ in options]
+    want = norm(text)
+    i = labels.index(want) if want in labels else next(
+        (i for i, label in enumerate(labels) if label.lower() == want.lower()), None)
+    if i is None:
+        raise ValueError(f"no option {want!r} (options: {', '.join(labels)})")
+    if options[i][1]:
+        raise ValueError(f"option {want!r} is disabled")
+    return i
 
 
 def detect_challenge(title, frames):
@@ -400,7 +425,10 @@ class Tab:
             await self.send("Input.dispatchKeyEvent", e)
             await asyncio.sleep(self.rng.uniform(*gap_ms) / 1000)
 
-    async def type_text(self, text):
+    async def type_text(self, text, until=None):
+        """Type `text` key by key. With `until` (async, no args): stop as soon as it returns true after a key, and keep
+        each pause short enough for a <select>'s type-ahead, which forgets the typed prefix after 1 s.
+        Returns whether `until` became true (False without one)."""
         for ch, (dwell, flight) in zip(text, human.key_timings(len(text), self.rng)):
             ev = human.char_key_events(ch)
             down = next(i for i, e in enumerate(ev) if e.get("text"))
@@ -408,5 +436,16 @@ class Tab:
             await self.send("Input.dispatchKeyEvent", ev[down])
             await asyncio.sleep(dwell / 1000)
             await self.keys(ev[down + 1:])
+            if until:
+                if await until():
+                    return True
+                flight = min(flight, 600)
             await asyncio.sleep(flight / 1000)
+        return False
+
+    async def expanded(self, backend_id):
+        """Whether the node's popup (a <select>'s menu) is open, per the accessibility tree."""
+        nodes = (await self.send("Accessibility.getFullAXTree"))["nodes"]
+        node = next((n for n in nodes if n.get("backendDOMNodeId") == backend_id), {})
+        return any(p["name"] == "expanded" and p["value"].get("value") for p in node.get("properties", []))
 

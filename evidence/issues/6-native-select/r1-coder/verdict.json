@@ -1,0 +1,24 @@
+{
+  "stage": "issue-6-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 6",
+    "abx/abx/cli.py", "abx/abx/page.py", "abx/abx/human.py", "abx/abx/chrome.py", "abx/tests/test_allowlist.py",
+    "abx/tests/test_focus.py", "abx/tests/CONTRACT.md", "stealth-check/t_abx.py", "stealth-check/www/probe.js",
+    "skills/browser/SKILL.md", "README.md", "DESIGN-abx.md", "TELLS.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "spike: click opens the menu (AX expanded), CDP Escape/ArrowDown/Enter don't close or move it, typed letter selects with trusted input+change, second click closes", "result": "pass", "evidence": "spike.txt"},
+    {"name": "red run: new select tests fail before the implementation (13 failed, 115 passed)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after implementation (128 passed)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests unchanged since the tests commit", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "local proof: abx select picks France / United States / united kingdom / Uruguay / Large; probe trusted input+change, keydowns on the select, progFocus 0, untrustedInput false, cdpEver false; AX expanded False after each; unknown option, non-select, point target, stale ref refused", "result": "pass", "evidence": "proof.txt"},
+    {"name": "integration t_abx.py with the new select: checks", "result": "not-exercised", "evidence": "integration-not-run.txt: coder is not lane A (only lane A runs integration); t_abx.py compiles"},
+    {"name": "visible macOS menu (screen unlocked): menu over another app, focus, second click closes it", "result": "not-exercised", "evidence": "integration-not-run.txt: frontmost is com.apple.loginwindow (screen locked)"}
+  ],
+  "findings": [
+    {"id": "F1", "severity": "nit", "lens": "stealth", "location": "abx/abx/cli.py cmd_select",
+     "claim": "The click that opens the menu reaches the page as a 1-10 ms mousedown->mouseup (40-140 ms hold sent), and type-ahead fires one trusted change per option passed on the way (e.g. United Kingdom before United States). Recorded as TELLS C16 (RESEARCH) and in SKILL.md.",
+     "evidence": "proof.txt (probe click holds 3/2/1/9/10 ms on opening clicks; change log gb then us)", "reproduced": true}
+  ],
+  "summary": "abx select <ref> \"<option>\": click the select, type its label (US-keyboard prefix) until type-ahead selects it, click again if the AX tree says the menu is expanded. No new CDP method, no script value setting. Unit tests green, local proof on a throwaway Chrome passes; integration run and the visible-NSMenu case not exercised (not lane A; screen locked)."
+}
