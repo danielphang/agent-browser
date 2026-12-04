@@ -1,0 +1,19 @@
+$ git diff origin/main...HEAD --stat -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git diff origin/main...HEAD --stat -- . ':!evidence'
+ TELLS.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git diff origin/main...HEAD -- . ':!evidence'
+diff --git a/TELLS.md b/TELLS.md
+index caee576..2d365bb 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -55,7 +55,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ ## D. Behaviour / pacing / network
+ | # | Tell | Mitigation | Test | Status |
+ |---|---|---|---|---|
+-| D1 | Superhuman action rate; also too-regular gaps (`beh.timing.regular`: CV < 0.05) and per-window caps (10 s / 1 min / 10 min / 1 h / 24 h per session, IP, query) | pacing engine with multi-window budgets per domain; log-normal gaps, CV ≥ 0.3 | abx unit test on pacing timings | TODO |
++| D1 | Superhuman action rate; also too-regular gaps (`beh.timing.regular`: CV < 0.05) and per-window caps (10 s / 1 min / 10 min / 1 h / 24 h per session, IP, query) | pacing engine with multi-window budgets per domain; log-normal gaps, CV ≥ 0.3 | abx unit tests on pacing timings: `abx/tests/test_pace.py::test_sample_gap_lognormal` (gap medians, 0.3 ≤ CV ≤ 0.6), `test_gap_medians` (Pacer medians) | TESTED (unit: gap CV/medians); per-window caps TODO (#12) |
+ | D2 | No dwell/read time after navigation; multi-field form done in < 1 s; first API call < 150 ms after page (`beh.timing.fast`) | log-normal dwell scaled by page text length; per-field think time | same | TODO |
+ | D3 | Deep-link jumping with no referrer / site navigation | prefer site UI for multi-step flows | — | — |
+ | D4 | Parallel tabs hitting one domain | one in-flight action per domain | — | TODO |

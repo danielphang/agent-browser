@@ -1,0 +1,14 @@
+# Gap hunt (scratch copy, not committed): Pacer.after uses a CONSTANT median gap instead of sample_gap -> zero CV on the real Pacer path.
+$ sed 's/gap = sample_gap(kind, self._mult(st), self.rng)/gap = (5.0 if kind == "open" else 2.5) * self._mult(st)/' abx/pace.py
+73:            gap = (5.0 if kind == "open" else 2.5) * self._mult(st)
+$ uv run pytest -q -p no:cacheprovider tests/test_pace.py::test_sample_gap_lognormal tests/test_pace.py::test_gap_medians
+Installed 7 packages in 5ms
+...                                                                      [100%]
+3 passed in 0.11s
+exit=0
+$ uv run pytest -q -p no:cacheprovider   # full suite with the mutation
+........................................................................ [ 37%]
+........................................................................ [ 75%]
+...............................................                          [100%]
+191 passed in 0.75s
+exit=0

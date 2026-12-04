@@ -1,0 +1,37 @@
+{
+  "stage": "issue-77-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 77",
+    "gh pr view 86",
+    "TELLS.md",
+    "abx/tests/test_pace.py",
+    "abx/abx/pace.py",
+    "evidence/issues/77-d1-tells-status/INTENT.md",
+    "evidence/issues/77-d1-tells-status/r1-coder/ (verdict.json, d1-row.txt, test-diff.txt, unit.txt)",
+    "git diff origin/main...origin/issue/12-pacing-window-caps -- TELLS.md"
+  ],
+  "checks": [
+    {"name": "unit suite on branch 7ccf301 (cd abx && uv run pytest -q): 191 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof (Done-when): d1_proof.py parses the D1 row, status equals 'TESTED (unit: gap CV/medians); per-window caps TODO (#12)', every test it names exists and passes (3 passed)", "result": "pass", "evidence": "proof-branch.txt"},
+    {"name": "issue proof, teeth: the cited test fails when gaps become too regular (sigma 0.4 -> 0.04, CV 0.04 < 0.3; scratch copy)", "result": "pass", "evidence": "mutation-low-cv.txt"},
+    {"name": "main-vs-branch, same reproduction: d1_proof.py on origin/main 1ec5375 fails (D1 'TODO', no test named) where the branch passes", "result": "pass", "evidence": "proof-main.txt"},
+    {"name": "main-vs-branch regression: the cited tests pass on origin/main as on the branch (3 passed each); full suite on main 191 passed", "result": "pass", "evidence": "d1-tests-main.txt"},
+    {"name": "tests untouched: git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py is empty; only TELLS.md changed outside evidence/ (no DECISIONS.md ruling needed)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Brief forbids it (lane A owns ports 9335/probe); the diff is one TELLS.md row, no browser behaviour changed. No integration run, so no screen-state.txt."}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "should-fix", "lens": "test-coverage", "location": "abx/tests/test_pace.py:122 (test_gap_medians); abx/abx/pace.py:73",
+     "claim": "The CV >= 0.3 half of D1's 'TESTED (unit: gap CV/medians)' is guarded only at sample_gap. test_gap_medians checks Pacer medians, not spread: replacing Pacer.after's sample_gap call with a constant median gap (zero CV, exactly beh.timing.regular) passes the cited tests and all 191 unit tests. The row is true today because Pacer calls sample_gap (pace.py:64, :73), but a refactor could make the real path too regular with D1 still reading TESTED. Out of scope for this docs-only issue (needs a test change); proposed as a new issue.",
+     "evidence": "gap-pacer-constant.txt", "reproduced": true,
+     "fix": "In test_gap_medians add `assert 0.3 <= statistics.pstdev(opens) / statistics.mean(opens) <= 0.6` (and the same for acts)."},
+    {"id": "V2", "severity": "nit", "lens": "fit", "location": "TELLS.md:58 (D1)",
+     "claim": "Confirms coder's C1: origin/issue/12-pacing-window-caps rewrites the same D1 row and its version drops the unit-test names; whichever PR merges second must keep both (#12's caps status and this PR's named tests).",
+     "evidence": "git diff origin/main...origin/issue/12-pacing-window-caps -- TELLS.md (D1 row: 'abx unit test on pacing timings; t_abx.py \"caps: …\" | TESTED locally (#12 …')"}
+  ],
+  "summary": "Docs-only PR #86 (one TELLS.md row) holds up. Done-when proven on branch 7ccf301: D1 names test_sample_gap_lognormal and test_gap_medians, status is exactly the required text, the named tests exist and pass, and the CV test fails on a low-CV mutation (so 'TESTED' is real). origin/main fails the same proof (D1 TODO); cited tests and full suite (191) pass on both, so no regression. No test file changed, so nothing to rule in DECISIONS.md. Coder's raw files (191 passed, empty test diff, D1 row) match my re-runs. One should-fix outside scope (V1: Pacer-path CV untested; proposed issue) and one nit (V2: row conflict with #12). Integration not-exercised (brief; no browser behaviour changed)."
+}

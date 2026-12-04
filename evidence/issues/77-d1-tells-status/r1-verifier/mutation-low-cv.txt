@@ -1,0 +1,20 @@
+# Mutation check (scratch copy of branch abx/, not committed): do the D1-cited tests fail when the gaps become too regular?
+$ sed 's/, 0.4) \* multiplier/, 0.04) * multiplier/' abx/pace.py   # sigma 0.4 -> 0.04, CV ~0.04 (< 0.05 = beh.timing.regular)
+29:    return rng.lognormvariate(math.log(5.0 if kind == "open" else 2.5), 0.04) * multiplier
+$ uv run pytest -q -p no:cacheprovider tests/test_pace.py::test_sample_gap_lognormal tests/test_pace.py::test_gap_medians
+        assert all(x > 0 for x in g)
+        assert 0.9 * median <= statistics.median(g) <= 1.1 * median
+>       assert 0.3 <= cv <= 0.6, cv  # sigma 0.4 -> CV ~0.42; D1 wants CV >= 0.3
+E       AssertionError: 0.0395717122224534
+E       assert 0.3 <= 0.0395717122224534
+tests/test_pace.py:59: AssertionError
+        assert all(x > 0 for x in g)
+        assert 0.9 * median <= statistics.median(g) <= 1.1 * median
+>       assert 0.3 <= cv <= 0.6, cv  # sigma 0.4 -> CV ~0.42; D1 wants CV >= 0.3
+E       AssertionError: 0.03957171222245339
+E       assert 0.3 <= 0.03957171222245339
+tests/test_pace.py:59: AssertionError
+FAILED tests/test_pace.py::test_sample_gap_lognormal[open-5.0] - AssertionErr...
+FAILED tests/test_pace.py::test_sample_gap_lognormal[act-2.5] - AssertionErro...
+2 failed, 1 passed in 0.12s
+exit=1
