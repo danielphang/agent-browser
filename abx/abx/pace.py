@@ -55,8 +55,8 @@ class Pacer:
             f.seek(0)
             try:
                 st = json.loads(f.read() or "{}")
-            except ValueError:
-                st = {}
+            except ValueError as e:  # never rewrite it: it holds the user's caps and the 429/503 holds
+                raise ValueError(f"{self.path} is not valid JSON ({e}); fix or delete it") from None
             st.setdefault("next", {})
             yield st
             f.seek(0)

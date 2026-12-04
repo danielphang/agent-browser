@@ -119,6 +119,21 @@ def test_state_persists_across_instances(tmp_path):
     json.loads((tmp_path / "pacing.json").read_text())  # valid JSON on disk
 
 
+def test_empty_state_file_is_fresh_state(tmp_path):
+    (tmp_path / "pacing.json").write_text("")
+    assert mk(tmp_path, FakeTime()).before("example.com") == 0
+
+
+def test_invalid_state_file_raises_and_is_kept(tmp_path):
+    """A hand-edit typo must not erase the user's caps or a 429 hold (review R2-1)."""
+    path, bad = tmp_path / "pacing.json", '{"caps": {"*": {"1m": 5,}}, "next": {"example.com": 9e12}}'
+    path.write_text(bad)
+    ft = FakeTime()
+    with pytest.raises(ValueError, match="not valid JSON.*fix or delete it"):
+        mk(tmp_path, ft).before("example.com")
+    assert path.read_text() == bad and ft.slept == []
+
+
 def test_gap_medians(tmp_path):
     ft = FakeTime()
     p = mk(tmp_path, ft, seed=5)
