@@ -46,6 +46,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
 | `CDPError` | `Exception` subclass | raised for an `error` response; `str(e)` contains Chrome's message |
 | `CDP.connect` | `async classmethod (ws_url: str, *, timeout: float = 15.0) -> CDP` | websocket with `max_size=None` (messages > 1 MiB) |
 | `CDP.send` | `async (method: str, params: dict \| None = None, *, session_id: str \| None = None, timeout: float \| None = None) -> dict` | unique increasing `id`; adds `sessionId` when given; returns `result` of the matching response, skipping events and other ids; raises `TimeoutError` after `timeout` (default the connect timeout) |
+| `CDP.event` | `async (method: str, *, session_id: str \| None = None, timeout: float \| None = None) -> dict \| None` | issue #8: `params` of the first `method` event for that session — one `send` already read past (events are kept), or the next to arrive; `None` after `timeout` |
 | `CDP.attach` | `async (target_id: str) -> str` | `Target.attachToTarget {targetId, flatten: true}` → `sessionId` |
 | `CDP.close` | `async () -> None` | closes the socket |
 

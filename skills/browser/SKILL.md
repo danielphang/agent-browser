@@ -129,6 +129,12 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
   bottom of a long page quickly. Not needed for targets a few screens away — `click` scrolls by itself.
 - `abx back` — previous page in this tab.
+- `abx upload <eN> <file> [<file>...]` — choose files for an upload: clicks the ref the way `click` does and answers
+  the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the
+  input's label, e.g. `- button "Resume" [e9]`) or the button/label the page uses to open it ("Choose file",
+  "Upload"). Prints `uploaded: <names>`. Errors: `no file chooser opened` (that ref doesn't open one — try the
+  other candidate), `this input takes one file`. A missing file is a usage error (exit 2). Drag-and-drop-only drop
+  zones are not supported. Uploading is usually a step toward submitting — the autonomy rule below applies.
 
 Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
 `error: no previous page in this tab`, `error: navigation failed: net::ERR_…`.

@@ -140,3 +140,29 @@ Each entry: decision · why · evidence. Newest last.
 - The everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, or a dir inside it) is refused
   wherever it comes from (exit 2, Chrome untouched), on top of Chrome 136+ refusing the debugging port there.
 - Evidence: `evidence/issues/19-named-profiles/r1-coder/` (unit.txt, live-profiles.txt: two profiles side by side).
+
+## File upload: click, intercept the chooser, answer it (2026-12-04, #8) — D-8
+- `abx upload <eN> <file>...` clicks the ref like any click (Bezier path, hit-test guard, hold), with
+  `Page.setInterceptFileChooserDialog {enabled:true}` on, so Chrome shows no native dialog and instead sends
+  `Page.fileChooserOpened {backendNodeId, mode}`; after 1–3 s (a person picking the file) abx answers with
+  `DOM.setFileInputFiles` on the input Chrome named. The ref can be the file input itself or the button/label that
+  opens it (a hidden `<input type=file>` behind a styled button gets its files too). No chooser within 3 s →
+  `error: no file chooser opened`; two files into a single-file input → `error: this input takes one file`.
+- Rejected: `DOM.setFileInputFiles` alone, with no click. The spike (`evidence/issues/8-file-upload/r1-coder/
+  spike-probe.jsonl`, page `7vz4r78a`) shows the page gets trusted `input`/`change` with no mousedown, no click and
+  no user activation ever on the page — a file arrives from nowhere (TELLS C16). It also cannot serve the common
+  "styled button opens a hidden input" pattern without guessing which input.
+- New CDP surface (allowlist, `abx/tests/test_allowlist.py`): `Page.enable`, `Page.disable`,
+  `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles`, and the event `Page.fileChooserOpened`. The spike
+  (`spike-intercept.txt` vs `spike-intercept-2.txt`) shows the event is only sent with the Page domain enabled, so
+  `Page.enable` is needed; it is scoped to `cmd_upload` (a unit test pins it there) and undone in a `finally`
+  (interception off, `Page.disable`); the per-command CDP session also ends when abx exits. `Page.enable` has no
+  page-visible effect we know of (unlike `Runtime.enable`, B1): with it on, the probe still reports cdpNow/cdpEver
+  false, no untrusted input, no automation globals (`r1-coder/integration-upload.txt`). TELLS B11.
+- The allowlist test's scan matches event names too, so `Page.fileChooserOpened` was added to `ALLOW` after the
+  tests commit (`r1-coder/test-diff.txt`): an addition covered by this decision, nothing removed or loosened.
+- Residuals (TELLS C16): no window blur/focus around the choice (a real macOS file sheet takes focus; not measured
+  here — it needs a real dialog on an unlocked screen); a refused upload (no chooser / too many files) leaves a
+  trusted click with no `cancel` event, where a person dismissing the dialog would fire `cancel`.
+- Out of scope: drag-and-drop drop zones (no click opens a chooser; would need `Input.dispatchDragEvent`), file
+  inputs inside cross-origin iframes (abx does not drive iframes).

@@ -12,6 +12,7 @@ ALLOW = {
     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
     # #8 upload: a trusted click opens the chooser, intercepted (needs Page.enable for the event); DECISIONS.md D-8
     "Page.enable", "Page.disable", "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",
+    "Page.fileChooserOpened",  # the event abx waits for (the scan sees event names too)
 }
 
 # All CDP domains (tip-of-tree protocol). A token `<Domain>.<lowercaseMethod>` is a CDP method reference.

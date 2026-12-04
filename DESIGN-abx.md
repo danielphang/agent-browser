@@ -23,7 +23,8 @@ Consequences:
   `Accessibility.getFullAXTree`, `DOM.getContentQuads`, `DOM.getNodeForLocation` (hit test, v2.3), `DOM.resolveNode`, `Page.createIsolatedWorld`, `Page.navigate`,
   `Page.getNavigationHistory`, `Page.navigateToHistoryEntry`, `Page.captureScreenshot`, `Page.getLayoutMetrics`,
   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
-  `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`.
+  `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`; for `upload` only (#8, DECISIONS D-8): `Page.enable`,
+  `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles`, `Page.disable` (+ the event `Page.fileChooserOpened`).
   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
   `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`.
 - The main frame's `frameId` == its `targetId` [TESTED in spike]. Isolated world name is fixed (`abx`).
@@ -106,6 +107,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
 - `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle.
+- `abx upload <eN> <file>...` (#8) → `Page.enable`, `Page.setInterceptFileChooserDialog {enabled:true}`, guarded
+  click on the ref, wait ≤ 3 s for `Page.fileChooserOpened` (else error), 1–3 s pause, `DOM.setFileInputFiles` on its
+  `backendNodeId`; `finally` interception off + `Page.disable`. Then settle. Files must exist (else usage error, exit 2).
 - `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same). Focus/blur at command boundaries: measured and reported by the integration test, does not gate (B6, RESEARCH).

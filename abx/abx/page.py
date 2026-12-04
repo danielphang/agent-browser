@@ -101,6 +101,9 @@ class Tab:
     async def send(self, method, params=None, **kw):
         return await self.cdp.send(method, params, session_id=self.sid, **kw)
 
+    async def event(self, method, timeout=None):
+        return await self.cdp.event(method, session_id=self.sid, timeout=timeout)
+
     # ---- isolated world ---------------------------------------------------------------------------------------
     async def _world(self, method, params, ctx_key):
         """Send a call that runs in the abx isolated world (created on demand; forgotten when a call fails)."""
