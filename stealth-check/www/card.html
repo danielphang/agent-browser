@@ -14,6 +14,36 @@
  #menu{list-style:none;margin:0;padding:0;width:200px}
  #menu li{padding:4px}
  #menu a{display:block;padding:8px 12px}
+ /* rf1 (r1 verifier's hunt.html shapes). #menu2: a menu item holding its link and a shortcut hint narrow enough to sit
+    outside the inner 60 % a click aims at, so main follows the link every time. #tile: an image tile whose only text
+    is its icon cart button. #row: a row holding a Delete span with an onclick and no role. #tab: a tab holding its link
+    and a close button that fills a third of the tab. #cb: an ARIA 1.1 combobox wrapper holding its input and a toggle
+    button. #menu3: a menu item wrapping its own button and a shortcut hint (main presses the button every time).
+    #drafts: a closable tab with its own onclick, its close button a third of it. Every link and button here logs its
+    id on mousedown (probe.js); a button's handler also logs to #hits. */
+ #menu2{list-style:none;margin:8px 0;padding:0;width:300px}
+ #save{display:flex}
+ #savelink{flex:1;display:block;padding:8px 12px}
+ #savekey{padding:8px 4px;color:#888;font-size:11px}
+ #tile{position:relative;width:200px;height:120px;margin:8px 0;background:#cde;border:1px solid #888;box-sizing:border-box}
+ #tile button{position:absolute;left:0;right:0;bottom:0;height:50%;font-size:18px}
+ #row{display:flex;width:320px;margin:8px 0;border:1px solid #888}
+ #row span{flex:1;padding:10px}
+ #del{background:#fdd}
+ #tabs{display:flex;margin:8px 0}
+ #tab{display:flex;border:1px solid #888}
+ #tablink{display:block;width:80px;padding:6px 0;text-align:center}
+ #tabclose{width:40px;border:0;padding:6px}
+ #cb{display:inline-flex;border:1px solid #888;margin:8px 0}
+ #cbin{border:0;width:160px;padding:6px}
+ #cbbtn{width:60px}
+ #menu3{list-style:none;margin:8px 0;padding:0;width:300px}
+ #open{display:flex}
+ #openbtn{flex:1;text-align:left;padding:8px 12px}
+ #openkey{padding:8px 4px;color:#888;font-size:11px}
+ #tabs2{display:flex;margin:8px 0}
+ #drafts{display:flex;align-items:center;width:120px;padding-left:10px;border:1px solid #888}
+ #drclose{margin-left:auto;width:40px}
 </style>
 <body>
 <pre id=out>running</pre>
@@ -22,6 +52,15 @@
 <div id=full class=card role=link aria-label="Blue shoe" onclick="hit('full')"><p>Blue shoe, size 10</p>
  <button id=buy onclick="event.stopPropagation(); hit('buy')">Buy now</button></div>
 <ul id=menu role=menu><li id=item role=menuitem><a id=itemlink href="#products">Products</a></li></ul>
+<ul id=menu2 role=menu><li id=save role=menuitem><a id=savelink href="#saved" onclick="hit('savelink')">Save</a><span id=savekey>Ctrl+S</span></li></ul>
+<div id=tile role=link aria-label="Green shoe" onclick="hit('tile')">
+ <button id=tilecart onclick="event.stopPropagation(); hit('tilecart')">&#128722;</button></div>
+<div id=row role=link aria-label="Invoice 42" onclick="hit('row')"><span id=rowtext>Invoice 42</span>
+ <span id=del onclick="event.stopPropagation(); hit('del')">Delete</span></div>
+<div id=tabs role=tablist><div id=tab role=tab aria-selected=true><a id=tablink href="#inbox" onclick="hit('tablink')">Inbox</a><button id=tabclose aria-label="Close Inbox" onclick="event.stopPropagation(); hit('close')">x</button></div></div>
+<div id=cb role=combobox aria-label="City" aria-expanded=false><input id=cbin aria-label="City name"><button id=cbbtn tabindex=-1 aria-label="Show cities" onclick="hit('cbbtn')">v</button></div>
+<ul id=menu3 role=menu><li id=open role=menuitem><button id=openbtn onclick="hit('open')">Open</button><span id=openkey>Ctrl+O</span></li></ul>
+<div id=tabs2 role=tablist><div id=drafts role=tab aria-selected=true onclick="hit('drafts')">Drafts<button id=drclose aria-label="Close Drafts" onclick="event.stopPropagation(); hit('close')">x</button></div></div>
 <p id=hits>hits:</p>
 <script>function hit(w) { document.getElementById('hits').textContent += ' ' + w; }</script>
 <script src=probe.js></script>

@@ -415,6 +415,14 @@ ALL_CHECKS = [
     "click: a card whose own button fills every point a click draws is refused naming that button, nothing pressed (#165)",
     "click: the card's own button clicked by its own ref is pressed (#165)",
     "click: a menu item that only wraps its link follows the link (#165)",
+    "hover: a card whose own button fills every point a hover draws prints ok, nothing pressed (#165 V3)",
+    "type: into an ARIA 1.1 combobox wrapper (input + toggle button) lands in its input each time, exit 0 (#165 V2)",
+    "click: a menu item holding its link and a shortcut hint follows the link every time (#165 V1)",
+    "click: an image tile whose only text is its icon cart button never presses that button (#165 V4)",
+    "click: a row never presses its own Delete span (onclick, no role) (#165 V5)",
+    "click: a tab holding its link and a close button follows the link every time, never closes (#165 V6)",
+    "click: a menu item wrapping its own button and a shortcut hint presses that button every time (#165 rf1)",
+    "click: a closable tab (its own onclick) never presses its close button (#165 rf1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -672,6 +680,44 @@ def check_card():
     check(ALL_CHECKS[118], bool(item) and r.code == 0 and r.line1 == "ok" and cl == ["itemlink"] and "#products" in r.out,
           f"item={item} exit={r.code} line1={r.line1!r} new mousedowns={cl} url line="
           f"{next((ln for ln in r.out.splitlines() if ln.startswith('url=')), None)!r}", "#165 wrapper is not a card")
+
+
+def check_card_shapes():
+    """#165 rf1, the r1 verifier's shapes on card.html: a hover on a card's own button hovers the card; type into a
+    combobox wrapper reaches its input; a menu item or tab holding its link follows the link; a tile, row or tab never
+    presses its own icon button, Delete span or close button; a menu item wrapping its button presses it. Each passes
+    on main except the never-presses ones.
+    Following a link changes the URL, which makes refs stale, so each command reads its ref from a fresh snapshot."""
+    def downs():
+        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
+
+    def repeat(cmd, role, name, *rest, n=6):
+        before, rs, refs_ = len(downs()), [], []
+        for _ in range(n):
+            refs_.append(ref(abx("snapshot").out, role, name))
+            rs.append(abx(cmd, refs_[-1] or "e0", *rest))
+        time.sleep(1.2)
+        return (all(refs_) and all(r.code == 0 and r.line1 == "ok" for r in rs), rs, downs()[before:],
+                f"refs={refs_} printed={[(r.code, r.line1) for r in rs]} mousedowns={downs()[before:]}")
+
+    abx("open", BASE + "/card.html?tag=card2")
+    ok, rs, got, seen = repeat("hover", "link", "Blue shoe", n=3)
+    check(ALL_CHECKS[119], ok and got == [], seen, "#165 V3")
+    ok, rs, got, seen = repeat("type", "combobox", "City", "Paris", "--clear", n=3)
+    city = (page_line("card.html", "card2") or {"fields": {}})["fields"].get("cbin")
+    check(ALL_CHECKS[120], ok and got == ["cbin"] * 3 and city == "Paris", f"{seen} cbin={city!r}", "#165 V2")
+    ok, rs, got, seen = repeat("click", "menuitem", "Save Ctrl+S")
+    check(ALL_CHECKS[121], ok and got == ["savelink"] * 6 and all("#saved" in r.out for r in rs), seen, "#165 V1")
+    ok, rs, got, seen = repeat("click", "link", "Green shoe")
+    check(ALL_CHECKS[122], ok and got == ["tile"] * 6, seen, "#165 V4")
+    ok, rs, got, seen = repeat("click", "link", "Invoice 42")
+    check(ALL_CHECKS[123], ok and len(got) == 6 and "del" not in got, seen, "#165 V5")
+    ok, rs, got, seen = repeat("click", "tab", "Inbox Close Inbox")
+    check(ALL_CHECKS[124], ok and got == ["tablink"] * 6 and all("#inbox" in r.out for r in rs), seen, "#165 V6")
+    ok, rs, got, seen = repeat("click", "menuitem", "Open Ctrl+O")
+    check(ALL_CHECKS[125], ok and got == ["openbtn"] * 6, seen, "#165 rf1 a wrapper's own button")
+    ok, rs, got, seen = repeat("click", "tab", "Drafts Close Drafts")
+    check(ALL_CHECKS[126], ok and len(got) == 6 and "drclose" not in got, seen, "#165 rf1 a wrapper's other button")
 
 
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
@@ -1298,6 +1344,7 @@ def run_checks():
     check_cut_emoji()
     # 10g a click on a card never presses the card's own button (#165) -----------------------------------------------
     check_card()
+    check_card_shapes()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

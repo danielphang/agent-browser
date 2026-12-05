@@ -139,3 +139,23 @@ def test_a_foreign_cover_is_still_refused_at_once():
             assert str(e) == "covered by div" and presses(cdp) == [] and cdp.hits == [20]
             return
     raise AssertionError("no seed drew a first point under the overlay")
+
+
+def test_hover_on_the_cards_own_button_hovers_the_card():
+    """A hover presses nothing, and the pointer on the card's own button is on the card (V3): no refusal, no press,
+    the pointer rests inside the card."""
+    cdp = FakeCDP(button=CARD)
+    click(cdp, 0, press=False)
+    moves = [(p["x"], p["y"]) for m, p in cdp.sent if m == "Input.dispatchMouseEvent" and p["type"] == "mouseMoved"]
+    assert presses(cdp) == [] and moves and inside(CARD, *moves[-1])
+
+
+def test_a_point_half_a_pixel_above_the_button_is_not_pressed(monkeypatch):
+    """Chrome presses the nearest whole pixel (y 199.7 lands on y 200, the button's first row: rf1-coder/edge.txt), so
+    a point there counts as on the button and is drawn again; the press lands where the second point is."""
+    points = iter([(0.5, (199.7 - CARD[1]) / CARD[3]), (0.5, 0.3)])
+    monkeypatch.setattr(page.human, "click_point", lambda box, rng: next(points))
+    cdp = FakeCDP(button=BOTTOM_HALF)
+    click(cdp, 0)
+    (x, y), = presses(cdp)
+    assert not inside(BOTTOM_HALF, round(x), round(y)) and (round(x), round(y)) == (260, 160)
