@@ -296,6 +296,7 @@ ALL_CHECKS = [
     "StaticText: clicking a label's text clicks it (checkbox toggled)",
     "honeypot: covered StaticText refused", "honeypot: opacity-0 StaticText refused",
     "StaticText: clicking text directly under a shadow root clicks it",
+    "StaticText: type on a text ref is refused (not an element), no click or keys",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -611,6 +612,11 @@ def run_checks():
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "shadowtext"])
     check(ALL_CHECKS[56], r.code == 0 and bool(cl), f"exit={r.code} line1={r.line1!r} clicks={cl[-1:]}",
           "Issue #66 (verify r1 V1-1)")
+    r = abx("type", ref(s.out, "StaticText", "I agree to terms") or "e0", "hi")
+    time.sleep(1.2)
+    cl, ks = [c for c in clicks_in(r) if c["el"] == "agreelbl"], keys_in(r)
+    check(ALL_CHECKS[57], r.code == 1 and r.line1 == "error: not clickable (not an element)" and not cl and not ks,
+          f"exit={r.code} line1={r.line1!r} clicks={cl} keys={ks[:3]}", "Issue #66 (review2 R2-B1)")
 
     # 6 scrolling ---------------------------------------------------------------------------------------------------
     r = abx("click", ref(s.out, "button", "Inner button") or "e0")
