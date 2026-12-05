@@ -1068,7 +1068,7 @@ def run_checks():
     pl = wait_for(lambda: page_line("shot.html", "shot"))
     inner = pl["inner"] if pl else None
     size = png_size(shot2) if t.code == 0 and shot2.exists() else None
-    check(ALL_CHECKS[-2], bool(size and inner) and abs(size[0] - inner[0]) <= 1 and abs(size[1] - inner[1]) <= 1,
+    check(ALL_CHECKS[102], bool(size and inner) and abs(size[0] - inner[0]) <= 1 and abs(size[1] - inner[1]) <= 1,
           f"open exit={o.code} screenshot exit={t.code} png={size} inner={inner}", "abx screenshot clip scale; C14")
     # With PNG px == CSS px (checked above), a point in the screenshot is the same point on the page, so the click
     # goes to the button's centre as shot.html fixes it (left 300, top 180, 160x60). This does not catch a clip-origin
@@ -1077,7 +1077,7 @@ def run_checks():
     r = abx("click", f"{pt[0]},{pt[1]}") if pt else None
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "shottarget"]) if r else []
     c = cl[-1] if cl else {}
-    check(ALL_CHECKS[-1], bool(r) and r.code == 0 and c.get("clicked") == "shottarget" and c.get("buttons") == 1
+    check(ALL_CHECKS[103], bool(r) and r.code == 0 and c.get("clicked") == "shottarget" and c.get("buttons") == 1
           and abs(c.get("x", -99) - pt[0]) <= 2 and abs(c.get("y", -99) - pt[1]) <= 2,
           f"point={pt} click exit={r.code if r else None} "
           f"line1={r.line1 if r else None!r} probe={ {k: c.get(k) for k in ('el', 'clicked', 'x', 'y', 'buttons')} }",
