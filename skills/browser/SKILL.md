@@ -78,8 +78,9 @@ url=https://www.iana.org/help/example-domains title=Example Domains
 
 ## Output and exit codes
 
-Line 1 of stdout is `ok` or `error: <reason>`; details follow. Usage errors (exit 2) are the exception: they print
-only a usage message on stderr, before Chrome is touched. Waits caused by pacing are printed on stderr
+Line 1 of stdout is `ok` or `error: <reason>`; details follow. Half an emoji that the page itself cut off prints as
+`\ud83d` (or another `\udXXX`): that is the page's text, not an abx error. Usage errors (exit 2) are the exception:
+they print only a usage message on stderr, before Chrome is touched. Waits caused by pacing are printed on stderr
 before they start (`paced: waiting 4.2s`) — that is normal, don't work around it. Each site also has a budget per
 window (by default at most 5 acts per 10 s, 20 per minute, 120 per 10 min, 400 per hour, 2000 per day); when one is
 used up the next act waits and says why (`paced: waiting 312.0s (cap 120 per 10m on example.com)`). A long task or

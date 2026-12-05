@@ -689,6 +689,7 @@ def main(argv=None):
             finally:
                 await run.close()
         out, code = asyncio.run(go())
-    print("\n".join(out))
+    # half an emoji the page cut off (a lone surrogate) has no UTF-8 form: it prints as \ud83d instead of raising (#163)
+    print("\n".join(out).encode(errors="backslashreplace").decode())
     log_row(run, out[0], t0)
     sys.exit(code)
