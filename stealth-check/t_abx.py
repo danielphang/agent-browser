@@ -295,6 +295,7 @@ ALL_CHECKS = [
     "caps: the server sees the third request >= 30 s after the first",
     "StaticText: clicking a label's text clicks it (checkbox toggled)",
     "honeypot: covered StaticText refused", "honeypot: opacity-0 StaticText refused",
+    "StaticText: clicking text directly under a shadow root clicks it",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -606,6 +607,10 @@ def run_checks():
     cl = [c for c in clicks_in(r) if c["el"] == "hptext"]
     check(ALL_CHECKS[55], r.code == 1 and r.line1.startswith("error: not clickable") and "hidden" in r.line1
           and not cl, f"exit={r.code} line1={r.line1!r} clicks={cl}", "Issue #66; abx click guard D9")
+    r = abx("click", ref(s.out, "StaticText", "Shadow root text") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "shadowtext"])
+    check(ALL_CHECKS[56], r.code == 0 and bool(cl), f"exit={r.code} line1={r.line1!r} clicks={cl[-1:]}",
+          "Issue #66 (verify r1 V1-1)")
 
     # 6 scrolling ---------------------------------------------------------------------------------------------------
     r = abx("click", ref(s.out, "button", "Inner button") or "e0")

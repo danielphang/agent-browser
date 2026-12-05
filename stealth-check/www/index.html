@@ -37,6 +37,7 @@
  <label id=agreelbl><input type=checkbox id=agree aria-label=Agree>I agree to terms</label>
  <span id=covtextwrap><span id=covtext>Covered text</span><div id=textoverlay></div></span>
  <span id=hptext>Free gift</span>
+ <div id=shadowtext></div>
 </section>
 <section>
  <button id=loadmore>Load more</button>
@@ -53,6 +54,8 @@ document.getElementById('loadmore').addEventListener('click', () => {
   const d = document.getElementById('delayed'); d.textContent = 'Loading…';
   setTimeout(() => { d.innerHTML = '<p>Delayed content ready</p><button id=delayedbtn>Delayed button</button>'; }, 3000);
 });
+// issue #66: text directly under a shadow root (the hit test returns the ShadowRoot, not an element)
+document.getElementById('shadowtext').attachShadow({mode: 'open'}).append('Shadow root text');
 const agree = document.getElementById('agree');  // probe fields() reports input values: expose the checked state
 agree.addEventListener('change', () => { agree.value = agree.checked ? 'checked' : 'unchecked'; });
 document.getElementById('farbtn').addEventListener('click', () => { document.getElementById('farnote').textContent = 'far clicked'; });
