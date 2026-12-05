@@ -1,0 +1,382 @@
+# branch abx = 9c5a18bedca44c9e6eed001112b4fec40e4e1a6f
+
+=== branch: 1 showmodal.html: link behind a showModal() dialog (issue repro)
+$ abx open http://127.0.0.1:8796/showmodal.html
+[exit 0]
+ok
+url=http://127.0.0.1:8796/showmodal.html title=showModal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/showmodal.html · showModal
+- heading "showModal page" [e3]
+- button "Open dialog" [e6]
+- link "Behind link" [e9] -> http://127.0.0.1:8796/showmodal.html#behind
+- link "Side link" [e13] -> http://127.0.0.1:8796/showmodal.html#side
+$ abx click e6
+[exit 0]
+ok
+url=http://127.0.0.1:8796/showmodal.html title=showModal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/showmodal.html · showModal
+- heading "Cookie choices" [e16]
+- button "Inside button" [e17]
+- button "Close" [e18]
+$ abx click e9
+[exit 1]
+error: not clickable (covered by dialog "Cookie choices")
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/runs/branch-174236/home/runs/2026-12-04/174243-click.png
+  -> url now: http://127.0.0.1:8796/showmodal.html
+
+=== branch: 2 showmodal.html: button inside the dialog
+$ abx click e17
+[exit 0]
+ok
+url=http://127.0.0.1:8796/showmodal.html#inside title=showModal
+  -> url now: http://127.0.0.1:8796/showmodal.html#inside
+
+=== branch: 3 showmodal.html: link in the inert section after closing
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/showmodal.html#inside · showModal
+- heading "Cookie choices" [e16]
+- button "Inside button" [e17]
+- button "Close" [e18]
+$ abx click e18
+[exit 0]
+ok
+url=http://127.0.0.1:8796/showmodal.html#inside title=showModal
+$ abx click e13
+[exit 1]
+error: not clickable (inert)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/runs/branch-174236/home/runs/2026-12-04/174249-click.png
+  -> url now: http://127.0.0.1:8796/showmodal.html#inside
+
+=== branch: 4 sibling.html: button in the TOPMOST of two sibling modals
+$ abx open http://127.0.0.1:8796/sibling.html
+[exit 0]
+ok
+url=http://127.0.0.1:8796/sibling.html title=sibling modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/sibling.html · sibling modals
+- button "Open A" [e29]
+$ abx click e29
+[exit 0]
+ok
+url=http://127.0.0.1:8796/sibling.html title=sibling modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/sibling.html · sibling modals
+- button "A button" [e36]
+- button "Open B" [e39]
+$ abx click e39
+[exit 0]
+ok
+url=http://127.0.0.1:8796/sibling.html title=sibling modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/sibling.html · sibling modals
+- button "B button" [e42]
+$ abx click e42
+[exit 0]
+ok
+url=http://127.0.0.1:8796/sibling.html#b title=sibling modals
+  -> url now: http://127.0.0.1:8796/sibling.html#b
+
+=== branch: 5 sibling.html: button in the LOWER modal (inert under B), ref from the earlier snapshot
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/sibling.html#b · sibling modals
+- button "B button" [e42]
+$ abx click e36
+[exit 1]
+error: not clickable (covered by dialog "Confirm")
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/runs/branch-174236/home/runs/2026-12-04/174258-click.png
+  -> url now: http://127.0.0.1:8796/sibling.html#b
+
+=== branch: 6 nested.html: button in the inner (topmost) modal nested inside the outer one
+$ abx open http://127.0.0.1:8796/nested.html
+[exit 0]
+ok
+url=http://127.0.0.1:8796/nested.html title=nested modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/nested.html · nested modals
+- button "Open A" [e48]
+$ abx click e48
+[exit 0]
+ok
+url=http://127.0.0.1:8796/nested.html title=nested modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/nested.html · nested modals
+- button "A button" [e55]
+- button "Open B" [e58]
+$ abx click e58
+[exit 0]
+ok
+url=http://127.0.0.1:8796/nested.html title=nested modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/nested.html · nested modals
+- button "B button" [e61]
+$ abx click e61
+[exit 0]
+ok
+url=http://127.0.0.1:8796/nested.html#b title=nested modals
+  -> url now: http://127.0.0.1:8796/nested.html#b
+
+=== branch: 7 nested.html: outer-modal button while the inner is open
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/nested.html#b · nested modals
+- button "B button" [e61]
+$ abx click e55
+[exit 1]
+error: not clickable (covered by dialog "Inner")
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/runs/branch-174236/home/runs/2026-12-04/174308-click.png
+  -> url now: http://127.0.0.1:8796/nested.html#b
+
+=== branch: 8 shadow.html: link behind a showModal() dialog that lives in a shadow root
+$ abx open http://127.0.0.1:8796/shadow.html
+[exit 0]
+ok
+url=http://127.0.0.1:8796/shadow.html title=shadow modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/shadow.html · shadow modal
+- button "Open dialog" [e67]
+- link "Behind link" [e70] -> http://127.0.0.1:8796/shadow.html#behind
+$ abx click e67
+[exit 0]
+ok
+url=http://127.0.0.1:8796/shadow.html title=shadow modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/shadow.html · shadow modal
+- button "Inside button" [e77]
+$ abx click e70
+[exit 1]
+error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+    at HTMLAnchorElement.<anonymous> (<anonymous>:4:37)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/runs/branch-174236/home/runs/2026-12-04/174313-click.png
+  -> url now: http://127.0.0.1:8796/shadow.html
+
+=== branch: 9 typing.html: type into a field behind a modal whose own field has focus
+$ abx open http://127.0.0.1:8796/typing.html
+[exit 0]
+ok
+url=http://127.0.0.1:8796/typing.html title=typing behind modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/typing.html · typing behind modal
+- button "Open dialog" [e84]
+- button "Open nonmodal" [e86]
+- textbox "Behind field" [e80]
+- link "Behind link" [e91] -> http://127.0.0.1:8796/typing.html#behind
+- StaticText "Behind words here" [e94]
+- StaticText "bf= df=" [e96]
+$ abx click e84
+[exit 0]
+ok
+url=http://127.0.0.1:8796/typing.html title=typing behind modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/typing.html · typing behind modal
+- textbox "Dialog field" [e81]
+$ abx type e80 hello
+[exit 1]
+error: not clickable (covered by dialog "Search")
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/runs/branch-174236/home/runs/2026-12-04/174317-type.png
+  -> page text: ok | Open dialog Open nonmodal |  | Behind link |  | Behind words here |  | bf= df= | 
+
+=== branch: 10 typing.html: StaticText ref behind the modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/typing.html · typing behind modal
+- textbox "Dialog field" [e81]
+$ abx click e94
+[exit 1]
+error: not clickable (covered by dialog "Search")
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/runs/branch-174236/home/runs/2026-12-04/174318-click.png
+  -> url now: http://127.0.0.1:8796/typing.html
+
+=== branch: 11 typing.html: non-modal dialog (show()) open; link behind it must still click
+$ abx open http://127.0.0.1:8796/typing.html
+[exit 0]
+ok
+url=http://127.0.0.1:8796/typing.html title=typing behind modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/typing.html · typing behind modal
+- button "Open dialog" [e108]
+- button "Open nonmodal" [e110]
+- textbox "Behind field" [e104]
+- link "Behind link" [e115] -> http://127.0.0.1:8796/typing.html#behind
+- StaticText "Behind words here" [e118]
+- StaticText "bf= df=" [e120]
+$ abx click e110
+[exit 0]
+ok
+url=http://127.0.0.1:8796/typing.html title=typing behind modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/typing.html · typing behind modal
+- button "Open dialog" [e108]
+- button "Open nonmodal" [e110]
+- textbox "Behind field" [e104]
+- link "Behind link" [e115] -> http://127.0.0.1:8796/typing.html#behind
+- StaticText "Behind words here" [e118]
+- StaticText "Nonmodal note" [e127]
+- StaticText "bf= df=" [e120]
+$ abx click e115
+[exit 0]
+ok
+url=http://127.0.0.1:8796/typing.html#behind title=typing behind modal
+  -> url now: http://127.0.0.1:8796/typing.html#behind
+
+=== branch: 12 stackedmodal.html: button in the topmost of two stacked modals (top modal in a corner)
+$ abx open http://127.0.0.1:8796/stackedmodal.html
+[exit 0]
+ok
+url=http://127.0.0.1:8796/stackedmodal.html title=stacked modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/stackedmodal.html · stacked modals
+- button "Open settings" [e130]
+$ abx click e130
+[exit 0]
+ok
+url=http://127.0.0.1:8796/stackedmodal.html title=stacked modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/stackedmodal.html · stacked modals
+- button "Settings button" [e137]
+- button "Open confirm" [e140]
+$ abx click e140
+[exit 0]
+ok
+url=http://127.0.0.1:8796/stackedmodal.html title=stacked modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/stackedmodal.html · stacked modals
+- button "Confirm button" [e143]
+$ abx click e143
+[exit 0]
+ok
+url=http://127.0.0.1:8796/stackedmodal.html#b title=stacked modals
+  -> url now: http://127.0.0.1:8796/stackedmodal.html#b
+
+=== branch: 13 stackedmodal.html: lower-modal button (not covered by the top modal's box), ref from earlier snapshot
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/stackedmodal.html#b · stacked modals
+- button "Confirm button" [e143]
+$ abx click e137
+[exit 1]
+error: not clickable (covered by dialog "Confirm")
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/runs/branch-174236/home/runs/2026-12-04/174334-click.png
+  -> url now: http://127.0.0.1:8796/stackedmodal.html#b
+
+=== branch: 14 closeb.html: lower modal usable again after the top modal is closed
+$ abx open http://127.0.0.1:8796/closeb.html
+[exit 0]
+ok
+url=http://127.0.0.1:8796/closeb.html title=close top modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/closeb.html · close top modal
+- button "Open A" [e149]
+$ abx click e149
+[exit 0]
+ok
+url=http://127.0.0.1:8796/closeb.html title=close top modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/closeb.html · close top modal
+- button "A button" [e156]
+- button "Open B" [e159]
+$ abx click e159
+[exit 0]
+ok
+url=http://127.0.0.1:8796/closeb.html title=close top modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/closeb.html · close top modal
+- button "Close B" [e162]
+$ abx click e162
+[exit 0]
+ok
+url=http://127.0.0.1:8796/closeb.html title=close top modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/closeb.html · close top modal
+- button "A button" [e156]
+- button "Open B" [e159]
+$ abx click e156
+[exit 0]
+ok
+url=http://127.0.0.1:8796/closeb.html#a title=close top modal
+  -> url now: http://127.0.0.1:8796/closeb.html#a
+
+=== branch: 15 shadowcentre.html: link behind a modal whose centre is a shadow host
+$ abx open http://127.0.0.1:8796/shadowcentre.html
+[exit 0]
+ok
+url=http://127.0.0.1:8796/shadowcentre.html title=shadow centre
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/shadowcentre.html · shadow centre
+- button "Open dialog" [e167]
+- link "Behind link" [e170] -> http://127.0.0.1:8796/shadowcentre.html#behind
+$ abx click e167
+[exit 0]
+ok
+url=http://127.0.0.1:8796/shadowcentre.html title=shadow centre
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8796/shadowcentre.html · shadow centre
+- StaticText "shadow content" [e177]
+- button "Inside button" [e179]
+$ abx click e170
+[exit 1]
+error: not clickable (covered by dialog "Shadow panel")
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/runs/branch-174236/home/runs/2026-12-04/174350-click.png
+  -> url now: http://127.0.0.1:8796/shadowcentre.html
+
+=== branch: 16 shadowcentre.html: button inside that modal
+$ abx click e179
+[exit 0]
+ok
+url=http://127.0.0.1:8796/shadowcentre.html#in title=shadow centre
+  -> url now: http://127.0.0.1:8796/shadowcentre.html#in
+[driver exit 0]

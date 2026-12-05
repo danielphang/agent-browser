@@ -1,0 +1,80 @@
+case 1
+  main:   abx click e9 -> [exit 1] error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+          url now: http://127.0.0.1:8795/showmodal.html
+  branch: abx click e9 -> [exit 1] error: not clickable (covered by dialog "Cookie choices")
+          url now: http://127.0.0.1:8796/showmodal.html
+case 2
+  main:   abx click e17 -> [exit 0] ok
+          url now: http://127.0.0.1:8795/showmodal.html#inside
+  branch: abx click e17 -> [exit 0] ok
+          url now: http://127.0.0.1:8796/showmodal.html#inside
+case 3
+  main:   abx click e13 -> [exit 1] error: not clickable (covered by body)
+          url now: http://127.0.0.1:8795/showmodal.html#inside
+  branch: abx click e13 -> [exit 1] error: not clickable (inert)
+          url now: http://127.0.0.1:8796/showmodal.html#inside
+case 4
+  main:   abx click e42 -> [exit 0] ok
+          url now: http://127.0.0.1:8795/sibling.html#b
+  branch: abx click e42 -> [exit 0] ok
+          url now: http://127.0.0.1:8796/sibling.html#b
+case 5
+  main:   abx click e36 -> [exit 1] error: not clickable (covered by dialog)
+          url now: http://127.0.0.1:8795/sibling.html#b
+  branch: abx click e36 -> [exit 1] error: not clickable (covered by dialog "Confirm")
+          url now: http://127.0.0.1:8796/sibling.html#b
+case 6
+  main:   abx click e61 -> [exit 0] ok
+          url now: http://127.0.0.1:8795/nested.html#b
+  branch: abx click e61 -> [exit 0] ok
+          url now: http://127.0.0.1:8796/nested.html#b
+case 7
+  main:   abx click e55 -> [exit 1] error: not clickable (covered by dialog)
+          url now: http://127.0.0.1:8795/nested.html#b
+  branch: abx click e55 -> [exit 1] error: not clickable (covered by dialog "Inner")
+          url now: http://127.0.0.1:8796/nested.html#b
+case 8
+  main:   abx click e70 -> [exit 1] error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+          url now: http://127.0.0.1:8795/shadow.html
+  branch: abx click e70 -> [exit 1] error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+          url now: http://127.0.0.1:8796/shadow.html
+case 9
+  main:   abx type e80 hello -> [exit 1] error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+          page text: ok | Open dialog Open nonmodal |  | Behind link |  | Behind words here |  | bf= df= |
+  branch: abx type e80 hello -> [exit 1] error: not clickable (covered by dialog "Search")
+          page text: ok | Open dialog Open nonmodal |  | Behind link |  | Behind words here |  | bf= df= |
+case 10
+  main:   abx click e94 -> [exit 1] error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+          url now: http://127.0.0.1:8795/typing.html
+  branch: abx click e94 -> [exit 1] error: not clickable (covered by dialog "Search")
+          url now: http://127.0.0.1:8796/typing.html
+case 11
+  main:   abx click e116 -> [exit 0] ok
+          url now: http://127.0.0.1:8795/typing.html#behind
+  branch: abx click e115 -> [exit 0] ok
+          url now: http://127.0.0.1:8796/typing.html#behind
+case 12
+  main:   abx click e144 -> [exit 0] ok
+          url now: http://127.0.0.1:8795/stackedmodal.html#b
+  branch: abx click e143 -> [exit 0] ok
+          url now: http://127.0.0.1:8796/stackedmodal.html#b
+case 13
+  main:   abx click e138 -> [exit 1] error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+          url now: http://127.0.0.1:8795/stackedmodal.html#b
+  branch: abx click e137 -> [exit 1] error: not clickable (covered by dialog "Confirm")
+          url now: http://127.0.0.1:8796/stackedmodal.html#b
+case 14
+  main:   abx click e157 -> [exit 0] ok
+          url now: http://127.0.0.1:8795/closeb.html#a
+  branch: abx click e156 -> [exit 0] ok
+          url now: http://127.0.0.1:8796/closeb.html#a
+case 15
+  main:   abx click e171 -> [exit 1] error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+          url now: http://127.0.0.1:8795/shadowcentre.html
+  branch: abx click e170 -> [exit 1] error: not clickable (covered by dialog "Shadow panel")
+          url now: http://127.0.0.1:8796/shadowcentre.html
+case 16
+  main:   abx click e180 -> [exit 0] ok
+          url now: http://127.0.0.1:8795/shadowcentre.html#in
+  branch: abx click e179 -> [exit 0] ok
+          url now: http://127.0.0.1:8796/shadowcentre.html#in
