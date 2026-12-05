@@ -840,3 +840,22 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   option. Translate-only transforms (incl. `translateZ(0)` wrappers) still click. Undo: return the scale from
   `FRAME_BOX_JS` and multiply through `Tab.frame_box`/`box`/`clips`/`cover`. Evidence:
   `evidence/issues/9-iframes/rf1-coder/` (repro-before.txt, repro-after.txt, repro-extra.txt, red-transformed.txt).
+- Rebase onto main 0895963 (loop 3, r3-verifier L3-V1/L3-V2; coder `rf3-coder`). Main had grown `hover`, `select`,
+  `type` on element refs only (#66), modal-first snapshots, `--find` and field values. Merged so that (a) every
+  command that takes a ref gets its Tab from `Run.ref_tab(ref)` (cached per command, so one attach per frame) and
+  passes the Tab a plain backend id (`Ref.node`), so an `f`-ref can never reach the page's session; `hover` and
+  `select` are supported in frames rather than refused, because both are `click_node` plus calls on that same
+  Tab (`select`'s menu-open check reads the frame's own AX tree: `Tab.ax_tree`). (b) One coordinate convention:
+  `Tab.click_node` works in the page's viewport, and `Tab.cover` converts to its local root's document coordinates
+  itself (the page: + scroll, as main's `px + sx` did), including main's re-check after the pointer moves. (c)
+  `BLOCKED_JS` (#42) also runs on each `<iframe>` up the chain, so a frame behind a parent's modal is refused like
+  any element there. (d) `Ref` subclasses `int` so main's `ref == 12` contracts hold for page refs, and compares
+  frame and node for frame refs; the snapshot state only gets `frames` when there are any (main's
+  `{targetId, url}` contract). (e) `format_snapshot` moves only the page's modals first (frame node ids are the
+  frame's own). Undo: revert the PR. Evidence: `evidence/issues/9-iframes/rf3-coder/` (unit.txt,
+  red-naive-merge.txt, integration.txt).
+- t_abx.py tests commit on the rebased branch (L3-V2, the r3-verifier's resolution): `check_frames()` runs before
+  `check_wait_popup()` (which must stay the last page check) and its checks are `ALL_CHECKS[83..86]` (were 51..54,
+  which main's caps/StaticText/back checks now use). Four `check(ALL_CHECKS[..])` lines change index only, assertions
+  unchanged — awaiting the rebased round's verifier ruling. Evidence:
+  `evidence/issues/9-iframes/r3-verifier/tests-commit-resolution.txt`, `rf3-coder/tests-diff.txt`.

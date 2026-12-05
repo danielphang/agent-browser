@@ -289,3 +289,115 @@ def test_click_in_transformed_frame_is_refused(tmp_path, ref):
     with pytest.raises(cli.Fail, match=re.escape("not clickable (transformed iframe)")):
         asyncio.run(run.click_ref(cli.Ref(*ref)))
     assert not pressed(fake)
+
+
+# ---- every ref command goes to the ref's frame (L3-V1: rebase onto hover #7, select #6, type text=False #66) ----------
+CROSS_BUTTON = (17 + 8, 290.375 + 8, 17 + 134, 290.375 + 29.5)  # the OOPIF button's rect in page viewport coordinates
+
+
+def frame_cmd(monkeypatch, tmp_path, argv, fake):
+    async def act(self, kind, fn, domain=None):
+        await fn()
+
+    async def settle(self, *a, **k):
+        pass
+
+    monkeypatch.setattr(cli.Run, "act", act)
+    monkeypatch.setattr(cli.Run, "settle", settle)
+    run = run_with(tmp_path, argv, fake, json.loads(json.dumps(STATE)))
+    asyncio.run(getattr(run, "cmd_" + argv[0])())
+    return run
+
+
+def calls(fake, fn):
+    return [s for s, m, p in fake.sent if m == "Runtime.callFunctionOn" and p["functionDeclaration"] == fn]
+
+
+def test_hover_on_frame_ref_moves_into_the_frame_without_pressing(monkeypatch, tmp_path):
+    fake = FakeChrome()
+    run = frame_cmd(monkeypatch, tmp_path, ["hover", "f2e3"], fake)
+    moves = [p for s, m, p in fake.sent if m == "Input.dispatchMouseEvent"]
+    assert moves and all(p["type"] == "mouseMoved" for p in moves) and not pressed(fake)
+    x0, y0, x1, y1 = CROSS_BUTTON
+    assert x0 <= moves[-1]["x"] <= x1 and y0 <= moves[-1]["y"] <= y1, moves[-1]
+    assert {s for s, m, _ in fake.sent if m == "Input.dispatchMouseEvent"} == {"S"}
+    assert "S-FB" in calls(fake, page.STYLE_JS), "the hover's checks run on the frame's node, not the page's node 3"
+    assert run.tab.mouse == (moves[-1]["x"], moves[-1]["y"])
+
+
+def test_hover_on_ref_into_missing_frame_is_stale(monkeypatch, tmp_path):
+    with pytest.raises(cli.Fail, match="stale ref, run snapshot"):
+        frame_cmd(monkeypatch, tmp_path, ["hover", "f3e1"], FakeChrome())
+
+
+def test_type_on_frame_ref_clicks_in_the_frame_then_keys_go_to_the_page(monkeypatch, tmp_path):
+    fake = FakeChrome()
+    orig = fake.send
+
+    async def send(method, params=None, *, session_id=None, timeout=None):
+        if method == "Input.dispatchKeyEvent":
+            fake.sent.append((session_id, method, params))
+            return {}
+        return await orig(method, params, session_id=session_id, timeout=timeout)
+    fake.send = send
+    monkeypatch.setitem(QUADS, ("S-FB", 7), [8, 40, 300, 40, 300, 60, 8, 60])  # the cross frame field
+    frame_cmd(monkeypatch, tmp_path, ["type", "f2e7", "hi"], fake)
+    (sid, p), = pressed(fake)
+    assert sid == "S" and 17 + 8 <= p["x"] <= 17 + 300 and 290.375 + 40 <= p["y"] <= 290.375 + 60, p
+    styles = [p["arguments"] for s, m, p in fake.sent if m == "Runtime.callFunctionOn"
+              and p["functionDeclaration"] == page.STYLE_JS and s == "S-FB"]
+    assert styles and styles[0] == [{"value": False}], "type refuses text nodes (#66) inside frames too"
+    keys = [(s, p.get("text")) for s, m, p in fake.sent if m == "Input.dispatchKeyEvent" and p.get("text")]
+    assert keys == [("S", "h"), ("S", "i")]
+
+
+@pytest.mark.parametrize("ref, sid, ax", [("f2e3", "S-FB", {}), ("f1e9", "S", {"frameId": "FA"})])
+def test_select_on_frame_ref_reads_the_select_in_its_frame(monkeypatch, tmp_path, ref, sid, ax):
+    fake, sel = FakeChrome(), {"i": 0}
+    orig = fake.send
+
+    async def send(method, params=None, *, session_id=None, timeout=None):
+        fn = (params or {}).get("functionDeclaration")
+        if fn in (page.SELECT_JS, page.SELECTED_JS):
+            fake.sent.append((session_id, method, params))
+            assert session_id == sid, f"select read on {session_id}, not the frame's session {sid}"
+            v = {"options": [["Choose", False], ["France", False]], "selected": sel["i"]} if fn == page.SELECT_JS \
+                else sel["i"]
+            return {"result": {"value": v}}
+        if method == "Input.dispatchKeyEvent":
+            fake.sent.append((session_id, method, params))
+            if params.get("text") == "F":
+                sel["i"] = 1
+            return {}
+        return await orig(method, params, session_id=session_id, timeout=timeout)
+    fake.send = send
+    run = frame_cmd(monkeypatch, tmp_path, ["select", ref, "France"], fake)
+    assert 'selected: "France"' in run.lines
+    assert {s for s, _ in pressed(fake)} == {"S"}
+    assert {s for s, m, _ in fake.sent if m == "Input.dispatchKeyEvent"} == {"S"}
+    assert (sid, ax) in [(s, p) for s, m, p in fake.sent if m == "Accessibility.getFullAXTree"], \
+        "the menu-open check reads the frame's own AX tree"
+
+
+def test_find_keeps_the_iframe_line_above_a_frame_match(tmp_path):
+    run = run_with(tmp_path, ["snapshot", "--find", "cross frame button"], FakeChrome())
+    asyncio.run(run.cmd_snapshot())
+    out = "\n".join(run.lines).split("\n")
+    assert [ln.strip() for ln in out[1:]] == [f'- iframe "Cross-site frame" -> {CROSS_URL}',
+                                              '- button "cross frame button" [f2e3]'], out
+
+
+def test_only_the_pages_modals_move_first(tmp_path):
+    """A frame's node ids are its own: a modal inside a frame keeps its place under the iframe line."""
+    modal = {"name": "modal", "value": {"type": "boolean", "value": True}}
+    sub = [n(1, "RootWebArea", "Frame", 2, [2], CROSS_URL), {**n(2, "dialog", "Frame dialog", 7, [3]),
+                                                              "properties": [modal]}, n(3, "button", "Close", 8)]
+    out = page.format_snapshot(MAIN, MAIN_URL, "Frames", frames={(0, 15): (1, sub)}, on_screen={7}).split("\n")
+    assert page.BEHIND_NOTE not in out
+    assert out.index('  - dialog "Frame dialog" [f1e7]') == out.index(f'- iframe "Cross-site frame" -> {CROSS_URL}') + 1
+
+
+def test_page_ref_is_still_a_plain_node_id():
+    ref = cli.ref_arg("e12")
+    assert ref == 12 and 12 == ref and ref != cli.Ref(1, 12) and cli.Ref(1, 12) != 12
+    assert str(ref) == "e12" and str(cli.Ref(1, 12)) == "f1e12" and json.dumps(cli.Ref(1, 12).node) == "12"
