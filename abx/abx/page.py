@@ -53,9 +53,10 @@ def _url(node):
     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
 
 
-def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000):
+def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None):
+    """The outline. With `find`, only lines whose role or name contains it (case-insensitive), plus their ancestors."""
     by_id = {n["nodeId"]: n for n in nodes}
-    out = [f"{url} · {title}"]
+    rows = []  # (depth, role, name, line)
 
     def walk(nid, depth, in_control):
         node = by_id.get(nid)
@@ -67,12 +68,21 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000):
             control or (name and (all_nodes or role == "StaticText") and not (role == "StaticText" and in_control))))
         if keep:
             link = _url(node) if role == "link" else None
-            out.append(f'{"  " * depth}- {role} "{name}" [e{node["backendDOMNodeId"]}]' + (f" -> {link}" if link else ""))
+            line = f'{"  " * depth}- {role} "{name}" [e{node["backendDOMNodeId"]}]' + (f" -> {link}" if link else "")
+            rows.append((depth, role, name, line))
         for c in node.get("childIds", []):
             walk(c, depth + int(keep), in_control or (keep and control))
 
     if nodes:
         walk(nodes[0]["nodeId"], 0, False)
+    if find is not None:
+        needle, path, hits = find.casefold(), [], set()
+        for i, (depth, role, name, _) in enumerate(rows):
+            path[depth:] = [i]  # this row and its kept ancestors
+            if needle in role.casefold() or needle in name.casefold():
+                hits.update(path)
+        rows = [r for i, r in enumerate(rows) if i in hits] or [(0, "", "", f'(nothing matches "{find}")')]
+    out = [f"{url} · {title}"] + [row[-1] for row in rows]
     text = "\n".join(out)
     if len(text) <= max_chars:
         return text

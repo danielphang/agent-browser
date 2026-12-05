@@ -124,7 +124,7 @@ says so instead of working around it. Open work is tracked in
 
 | | |
 |---|---|
-| observe (never paced) | `snapshot [--all] [--max N]`, `text [--max N]`, `screenshot [path]`, `wait --text "<s>" [--timeout S]` |
+| observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `wait --text "<s>" [--timeout S]` |
 | act (paced per site) | `open <url>`, `click <eN \| x,y>`, `type <eN> "<text>" [--clear]`, `press <key>`, `scroll <down\|up> [px]`, `back` |
 | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
 | environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) |
