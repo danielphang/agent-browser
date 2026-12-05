@@ -1,8 +1,11 @@
 # Issue #2: name the covering element and its close button in covered-click errors
 
-**Outcome (burn-down loop 3): ready to merge under the merge rule.** No open `blocking` finding and no failed check
-in the last verifier (`rf1-verifier`, gate pass-with-fixes) or the last reviewer (`r1-review`, gate pass-with-fixes;
-its one should-fix, RV1 = this stale report, is fixed in `rvf1-coder`). Gates per round are in the tables below.
+**Outcome (burn-down loop 3, gatekeeper): merged at the loop cap. The open should-fix and nit items are deferred to
+#151.** Neither the last verifier (`rvf1-verifier`, gate pass) nor the last reviewer (`r2-review`, gate
+pass-with-fixes) has a `blocking` finding or a failed check. The reviewer read the final code diff (code head bd25251,
+unchanged since). Since the tests commit, tests were only added to, so the test-change rule needs no ruling. The full
+unit suite on the rebased branch passed (473), run locally on macOS: `rebased-tests.txt`. All gates and the
+gatekeeper's spot checks of the raw files are in `gates.txt`.
 
 ## What changed (branch `issue/2-name-covering-dialog`, code head bd25251, based on main c0a39d4)
 - `abx/abx/page.py`: a pure function `describe_cover(nodes, hit, target, *, spans, shown)` implements rules R0-R6 of
@@ -35,30 +38,39 @@ its one should-fix, RV1 = this stale report, is fixed in `rvf1-coder`). Gates pe
 | tests only added to since the tests commit 34151b0; allowlist test unchanged | pass | `rvf1-coder/test-diff.txt` |
 | main (c0a39d4) vs branch over 40 local pages: no page where main is better | pass | `rf1-verifier/matrix-compare.txt` |
 | integration focus checks (launch restore, no focus steal, new-tab restore) | not-exercised | screen locked: `rf1-verifier/screen-state.txt` (`com.apple.loginwindow`) |
+| full unit suite on the rebased branch (merge-base = origin/main c0a39d4), macOS: 473 passed | pass | `rebased-tests.txt` |
 
-## Open findings (none blocking)
-- **V2 (should-fix, design-accepted residual risk):** a full-viewport veil that *contains* one shown non-modal chat
-  dialog names `dialog "Chat with us"`; closing it leaves the veil, and the retry then says main's `covered by div`.
-  Left as is on purpose: in the AX tree and in geometry this page is identical to the issue's own proof page, so any
-  rule that drops it also drops the Done-when (`DECISIONS.md`; `rf1-verifier/verdict.json`).
-- **V5 (nit):** decorated dismiss names ("Close (Esc)", "Close ×") give the dialog with no close ref. That is the
-  conservative side of the V1 fix, and still not worse than main.
-- **RV2-RV4 (nits, `r1-review/verdict.json`):** the ref format is written in three places; `modal_ids` now also takes
-  non-modal dialogs; `shown` is measured for all named dialogs, not only the R3/R5 candidates.
-- Deferred to one follow-up issue (filed by the gatekeeper): V2, V5, RV2-RV4, V3 (quotes in names not escaped),
-  V4 (iframe target under a top-page modal still `covered (by something outside its frame)`, same as main).
+## Deferred to #151 (Follow-up to #2)
+The loop cap was reached, so under the merge rule these went into one follow-up issue instead of another fix wave:
+- **RV2-1 (should-fix):** the fallback to main's message on a CDP error is a stated safety contract, but it has no
+  test. A mutant that removes it passes every cover test (`r2-review/mutant-cdperror-fallback.txt`).
+- **V2 (should-fix, residual accepted in the design):** a full-viewport veil that *contains* one shown non-modal chat
+  dialog names `dialog "Chat with us"`. Closing the chat leaves the veil, and the retry says main's `covered by div`.
+  This was left as is on purpose: in the AX tree and in geometry the page looks the same as the issue's own proof page
+  (`rf1-verifier/matrix-compare.txt`, veil-wraps-chat row).
+- **V5, V3, V4 (nits):** decorated dismiss names ("Close (Esc)") get no close ref; quotes in names are not escaped;
+  an iframe target under a top-page modal still gets `covered (by something outside its frame)`, the same as on main.
+- **RV2-2, RV2, RV3, RV4 (nits):** the SKILL.md wording "bare `(covered by div)`", the ref format written in three
+  places, the name of `modal_ids` that now also returns non-modal dialogs, and `shown` measured for all named dialogs.
 
 ## Unproven / not-exercised
-- The 3 integration focus checks: the screen was locked on every loop-3 run. They are unrelated to this change.
-- No real-site acceptance run in this loop.
+- The 3 integration focus checks (launch restore, no focus steal, new-tab restore) did not run: the screen was locked
+  on every loop-3 integration run (`rf1-verifier/screen-state.txt`, `com.apple.loginwindow`). The diff does not touch
+  launch or focus code. `chrome.py` is unchanged, and the only change in `cli.py` adds `key=` where frame Tabs are built.
+- No real-site acceptance run. The change is proven on local pages only (3 in `stealth-check/www/` and 40 in the
+  main-vs-branch matrix).
 
-## Decisions made without the user (all in `DECISIONS.md`, "Covered-click errors name the cover")
-- The branch was reset onto main c0a39d4 and reimplemented on main's modal/frame helpers (design section 0). Three loop-2
-  expectations (backdrop *beside* a non-modal dialog names it) are reversed by the design: those pages stay at main's
-  message, because they cannot be told apart from the loop-2 F2 shape (loading veil plus chat widget).
+## Decisions made without the user (all in `DECISIONS.md`, "Covered-click errors name the cover" and "#2 gatekeeper")
+- The branch was reset onto main c0a39d4 and reimplemented on main's modal and frame helpers (design section 0). The
+  design reverses three loop-2 expectations, in which a backdrop *beside* a non-modal dialog names that dialog. Those
+  pages stay at main's message, because they cannot be told apart from the loop-2 F2 shape (loading veil plus chat
+  widget).
 - Residual risks accepted at design review (S3): R5 can name a shown aria-modal dialog over an unrelated veil, and R3
   can name a non-modal dialog inside a veil (V2).
-- Close names must match whole (rf1-coder), which departs from the design's "regex kept" because of V1.
+- A close control's whole name must be a dismiss action (rf1-coder). This departs from the design's "regex kept",
+  because of V1 ("Close account" was offered as a close ref).
+- Merged at the loop cap with should-fix RV2-1 and V2 open and deferred to #151, as the merge rule allows. The
+  orchestrator also proposed a separate issue for V4. It was not filed separately because #151 already includes it.
 
 ## Loop 2 (abandoned, superseded)
 The loop-2 attempt (folders `r1-*`, `r2-*`, `r3-*`, code head f47186e) was abandoned at the loop cap on blocking
@@ -66,20 +78,8 @@ finding F1: an unrelated dialog was named where main said `covered by div`. See 
 Loop 3 restarted from a design note with a negative-case matrix (`design.md`) that covers F1-F3. The rows `penone`,
 `loading` and `scrollbar` are in `rf1-verifier/matrix-compare.txt`.
 
-## Loop-3 gates and checks (generated by `scripts/report.py`; raw output `rvf1-coder/report-tables.txt`)
 
-### l3-designer — designer round 1
-
-gate: `{"gate": "pass-with-fixes", "stage": "issue-2-design", "round": 1, "role": "designer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
-
-| check | result | evidence file |
-|---|---|---|
-| spike: Chrome 158 AX `modal` property is true for aria-modal and showModal(), false for plain role=dialog; aria-modal does not prune the page (hit node and link keep AX nodes) | pass | `l3-designer/ax-spike.txt` |
-| main c0a39d4 measured on all 25 matrix pages (headless throwaway Chrome, port 9341): 'covered by div' everywhere except cookie ('covered by p'); native not clickable by ref (BLOCKED_JS path, #42) | pass | `l3-designer/matrix-main.txt` |
-| PR 41 head measured on the same pages: misnames penone, loading, ariamodal-penone, ariamodal-two, header-popover (new negative case for its inside-the-hit rule) | pass | `l3-designer/matrix-pr41.txt` |
-
-Findings:
-- **D1** (should-fix) PR 41 was built on 8491e01; main has moved 29 commits (BLOCKED_JS #42, modal_ids/on_screen #3, frame refs #9). Rebasing it as is would conflict and duplicate main's modal/on-screen helpers; the design resets the branch onto origin/main and reimplements against them. — matrix-main.txt (main header) ; git log 8491e01..origin/main
+## Loop-3 gates and checks (generated by `scripts/report.py` over the 10 loop-3 folders; all gates in `gates.txt`)
 
 ### l3-design-review — design-reviewer round 1
 
@@ -95,6 +95,19 @@ Findings:
 - **S1** (should-fix) Tab.box returns page-viewport coords while spans is defined against the frame's documentElement.clientWidth/Height; mixing them breaks frame-modal. Compute spans in-frame via getBoundingClientRect on H. — checks.txt
 - **S2** (should-fix) The caller is told to compute `shown` only for R3/R5 candidates, which the pure function selects; compute it for all rendered named dialogs or expose a pure candidate helper. — ../design.md
 - **S3** (should-fix) R3 would name a non-modal dialog contained in a viewport-spanning non-backdrop veil; not a failure seen so far; add a negative page and record as residual risk. — ../design-pages/loading.html
+
+### l3-designer — designer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-2-design", "round": 1, "role": "designer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| spike: Chrome 158 AX `modal` property is true for aria-modal and showModal(), false for plain role=dialog; aria-modal does not prune the page (hit node and link keep AX nodes) | pass | `l3-designer/ax-spike.txt` |
+| main c0a39d4 measured on all 25 matrix pages (headless throwaway Chrome, port 9341): 'covered by div' everywhere except cookie ('covered by p'); native not clickable by ref (BLOCKED_JS path, #42) | pass | `l3-designer/matrix-main.txt` |
+| PR 41 head measured on the same pages: misnames penone, loading, ariamodal-penone, ariamodal-two, header-popover (new negative case for its inside-the-hit rule) | pass | `l3-designer/matrix-pr41.txt` |
+
+Findings:
+- **D1** (should-fix) PR 41 was built on 8491e01; main has moved 29 commits (BLOCKED_JS #42, modal_ids/on_screen #3, frame refs #9). Rebasing it as is would conflict and duplicate main's modal/on-screen helpers; the design resets the branch onto origin/main and reimplements against them. — matrix-main.txt (main header) ; git log 8491e01..origin/main
 
 ### rH-coder — coder round 1
 
@@ -189,3 +202,33 @@ gate: `{"gate": "pass", "stage": "issue-2-code (burn-down loop 3, review fix wav
 | unit suite on branch (code unchanged since bd25251; this wave touches only evidence/REPORT.md): 473 passed | pass | `rvf1-coder/unit.txt` |
 | tests-untouched diff since tests commit 34151b0: 0 removed/changed lines (test_cover.py +21, test_hover.py +2); test_allowlist.py unchanged vs origin/main; branch 0 commits behind origin/main | pass | `rvf1-coder/test-diff.txt` |
 | integration t_abx.py | not-exercised | no code or browser-behaviour change in this wave (REPORT.md and PR body only); last run on the same code bd25251: ../rf1-verifier/integration.txt (98 PASS, 0 FAIL, 3 focus checks not exercised, screen locked) |
+
+### rvf1-verifier — verifier round 1
+
+gate: `{"gate": "pass", "stage": "issue-2-verify (burn-down loop 3, re-check after review fix wave 1: RV1 stale REPORT.md / PR body)", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration t_abx.py re-run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| RV1 fixed, REPORT.md: tables regenerated by report.py over the 8 loop-3 folders match REPORT.md line for line (91/91 lines, 0 missing); no loop-2 verdict section in the tables; 'abandoned' / f47186e appear only in the short 'Loop 2 (abandoned, superseded)' pointer and in RV1's own quoted claim; prose names describe_cover(nodes, hit, target, *, spans, shown) which matches page.py:172, Tab.name_cover (page.py:587), Tab key= in cli.py and the three www pages, all present | pass | `rvf1-verifier/report-regen-check.txt` |
+| RV1 fixed, REPORT claims grounded in the code: describe_cover signature, name_cover, SEEN_JS/SPANS_JS, cli.py key=key, www/modal.html, ariamodal.html, cover-penone.html | pass | `rvf1-verifier/report-claims.txt` |
+| RV1 fixed, PR 41: body = 'Closes #2' + REPORT.md verbatim + evidence pointer and attribution trailer; isDraft=false, state OPEN, mergeable MERGEABLE, headRefOid 6e32112 = branch HEAD | pass | `rvf1-verifier/pr-body-vs-report.txt` |
+| issue proof (Done-when) rows cited in REPORT.md exist at the cited lines of rf1-verifier/integration.txt (74-79: dialog "2027 Links Card" (close: e65), close works, retry clicks; Spring sale same; 23, 25 honeypot covered by div) | pass | `rvf1-verifier/../rf1-verifier/integration.txt` |
+| fix wave changed no code: git diff bd25251..HEAD outside evidence/ is empty; branch 0 commits behind origin/main | pass | `rvf1-verifier/code-unchanged.txt` |
+| regression: full unit suite on HEAD 6e32112: 473 passed | pass | `rvf1-verifier/unit.txt` |
+| tests-untouched diff since tests commit 34151b0: 0 removed/changed lines (test_cover.py +21, test_hover.py +2); test_allowlist.py unchanged vs origin/main | pass | `rvf1-verifier/test-diff.txt` |
+| integration t_abx.py re-run | not-exercised | browser behaviour unchanged: the fix wave touched only evidence/ (code-unchanged.txt); last integration run on the identical code bd25251 is ../rf1-verifier/integration.txt (98 PASS, 0 FAIL, 3 focus checks not exercised, screen locked) |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-2-review (burn-down loop 3, round 2: code review of PR 41 final diff at 6d07e6f, code head bd25251)", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on PR head 6d07e6f (code = bd25251): 473 passed | pass | `r2-review/unit.txt` |
+| tests-untouched diff since tests commit 34151b0: 0 removed/changed lines (test_cover.py +21, test_hover.py +2); test_allowlist.py unchanged vs main; no CDP method string added in abx/abx; branch merge-base = origin/main c0a39d4 | pass | `r2-review/test-diff.txt` |
+| issue proof (Done-when), read in the last verifier's raw run on the same code bd25251: modal.html error 'covered by dialog "2027 Links Card" (close: e65)', the ref closes it, the link is then clicked; aria-modal row and penone R0 row also pass; 98 PASS / 0 FAIL | pass | `r2-review/../rf1-verifier/integration.txt` |
+| main (c0a39d4) vs branch regression over 40 local pages, read row by row: no row where main is better (branch-only names all hold the hit point or are the one shown declared modal; veil-wraps-chat is the design-accepted residual V2) | pass | `r2-review/../rf1-verifier/matrix-compare.txt` |
+| integration focus checks (launch restore, no focus steal, new-tab restore) | not-exercised | screen locked in the last integration run: ../rf1-verifier/screen-state.txt (com.apple.loginwindow); this reviewer ran no integration (lane A only; code unchanged since that run) |
+
+Findings:
+- **RV2-1** (should-fix) The design's safety contract 'on any CDP error the message stays main's covered by <tag>' (design.md section 1, DESIGN-abx.md, REPORT.md) has no test. Mutating the fallback to 'except ZeroDivisionError' leaves every test that reaches Tab.cover green (118 passed in test_cover/test_hover/test_page/test_select/test_click_guard). The fallback matters: without it, a cover node that detaches between the hit test and name_cover raises 'DOM.resolveNode: node is detached', which cli.on_ref (cli.py, re.search resolveNode) turns into 'stale ref, run snapshot', blaming the agent's valid ref instead of reporting the cover. A later refactor could drop it silently. — r2-review/mutant-cdperror-fallback.txt (mutant at page.py:595, cover tests 118 passed, exit 0; the full-suite failures there are path-only tests run from a copy outside the repo, listed in the file)
