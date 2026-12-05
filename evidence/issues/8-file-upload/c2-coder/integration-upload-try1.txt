@@ -1,0 +1,40 @@
+$ uv run --project abx python stealth-check/t_upload.py --out evidence/issues/8-file-upload/c2-coder/t_upload-run
+PASS open upload.html — ['ok', 'url=http://127.0.0.1:8783/upload.html?tag=up1 title=Upload probe']
+FAIL snapshot lists the file input, the chooser button and the decoy — {'resume': None, 'pick': 'e14', 'noop': 'e24', 'honeypot': None}
+INFO snapshot: how a file input is listed — - button "Resume" = "No file chosen" [e9]
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser-wt/issue-8/stealth-check/t_upload.py", line 249, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-8/stealth-check/t_upload.py", line 233, in main
+    run_checks()
+    ~~~~~~~~~~^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-8/stealth-check/t_upload.py", line 112, in run_checks
+    u = abx("upload", r_resume, str(resume))
+  File "/Users/dphang/dev/agent-browser-wt/issue-8/stealth-check/t_upload.py", line 47, in abx
+    p = subprocess.run(cmd, capture_output=True, text=True, env=ENV, timeout=120)
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/subprocess.py", line 1921, in _execute_child
+    self.pid = _fork_exec(
+               ~~~~~~~~~~^
+            args, executable_list,
+            ^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+            process_group, gid, gids, uid, umask,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            preexec_fn, _USE_VFORK)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: expected str, bytes or os.PathLike object, not NoneType
+[exit 1]

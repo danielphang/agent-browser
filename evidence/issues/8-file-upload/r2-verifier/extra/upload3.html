@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf-8><title>Upload probe 3</title>
+<!-- r2-verifier #8: paths neither t_upload.py nor r1-verifier covered. Same logging as upload.html (window.UP). -->
+<style>body{font-family:-apple-system,sans-serif;margin:16px} #out{height:40px;overflow:hidden;font-size:11px}
+ section{margin:14px 0} .wrap{position:relative;display:inline-block}
+ .wrap button{font-size:18px;padding:6px 14px}
+ .wrap input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+ .vh{display:none}</style>
+<body><h1>Upload probe 3</h1><pre id=out>running</pre>
+<section><span class=wrap><button id=ovbtn tabindex=-1>Upload photo</button><input id=overlay type=file aria-label="Photo overlay"></span></section>
+<section><label>Vanishing <input id=vanish type=file aria-label="Vanishing"></label></section>
+<section><input id=picker-file class=vh type=file><button id=pickerbtn>Show picker</button></section>
+<section><label>Disabled <input id=dis type=file disabled aria-label="Disabled"></label></section>
+<section><form id=f method=get action="/upload.html"><input type=hidden name=tag value=r5next>
+  <label>Autosubmit <input id=auto name=doc type=file aria-label="Autosubmit"></label></form></section>
+<section><label>Folder <input id=dir type=file webkitdirectory aria-label="Folder"></label></section>
+<section><label>Plain <input id=plain type=file aria-label="Plain"></label></section>
+<p id=status></p>
+<script>
+// a widget that re-renders on click: the input the chooser belongs to is removed 300 ms later
+document.getElementById('vanish').addEventListener('click', ev => setTimeout(() => { const i = ev.target; const n = i.cloneNode(); n.id = 'vanish2'; i.replaceWith(n); }, 300));
+document.getElementById('pickerbtn').addEventListener('click', () => document.getElementById('picker-file').showPicker());
+document.getElementById('auto').addEventListener('change', () => document.getElementById('f').submit());
+window.UP = [];
+let lastDown = null;
+addEventListener('mousedown', ev => { lastDown = {t: performance.now(), el: ev.target.id || ev.target.tagName}; }, true);
+document.querySelectorAll('input[type=file]').forEach(inp => ['click', 'input', 'change', 'cancel'].forEach(t =>
+  inp.addEventListener(t, async ev => {
+    const e = {ty: t, el: inp.id, tr: ev.isTrusted, act: navigator.userActivation ? navigator.userActivation.isActive : null,
+      sinceDown: lastDown ? Math.round(performance.now() - lastDown.t) : null, downEl: lastDown && lastDown.el,
+      wall: Date.now(), files: []};
+    UP.push(e);
+    if (t === 'change') for (const f of inp.files) e.files.push({name: f.name, size: f.size});
+  })));
+</script>
+<script src=probe.js></script></body>

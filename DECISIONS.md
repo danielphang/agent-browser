@@ -1064,3 +1064,141 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 - Open questions, deferred to `needs-user` #98: does an occluded but unminimised window on an unlocked screen report 0
   (one run of `evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py` on an unlocked screen), and how long,
   within its first ~150 ms, does form (b) last? Undo: delete the A12 row.
+
+## File upload: click, intercept the chooser, answer it (2026-12-04, #8) — D-8
+- `abx upload <eN> <file>...` clicks the ref like any click (Bezier path, hit-test guard, hold), with
+  `Page.setInterceptFileChooserDialog {enabled:true}` on, so Chrome shows no native dialog and instead sends
+  `Page.fileChooserOpened {backendNodeId, mode}`; after 1–3 s (a person picking the file) abx answers with
+  `DOM.setFileInputFiles` on the input Chrome named. The ref can be the file input itself or the button/label that
+  opens it (a hidden `<input type=file>` behind a styled button gets its files too). No chooser within 3 s →
+  `error: no file chooser opened`; two files into a single-file input → `error: this input takes one file`.
+  A folder input (`webkitdirectory`, read in the abx world on the input Chrome named) → `error: this input takes a
+  folder`: Chrome drops files set there and fires `cancel`, so an `uploaded:` would be false (r1-verifier V-1).
+- Rejected: `DOM.setFileInputFiles` alone, with no click. The spike (`evidence/issues/8-file-upload/r1-coder/
+  spike-probe.jsonl`, page `7vz4r78a`) shows the page gets trusted `input`/`change` with no mousedown, no click and
+  no user activation ever on the page — a file arrives from nowhere (TELLS C18; C16 before the rebase). It also cannot serve the common
+  "styled button opens a hidden input" pattern without guessing which input.
+- New CDP surface (allowlist, `abx/tests/test_allowlist.py`): `Page.enable`, `Page.disable`,
+  `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles`, and the event `Page.fileChooserOpened`. The spike
+  (`spike-intercept.txt` vs `spike-intercept-2.txt`) shows the event is only sent with the Page domain enabled, so
+  `Page.enable` is needed; it is scoped to `cmd_upload` (a unit test pins it there) and undone in a `finally`
+  (interception off, `Page.disable`); the per-command CDP session also ends when abx exits. `Page.enable` has no
+  page-visible effect we know of (unlike `Runtime.enable`, B1): with it on, the probe still reports cdpNow/cdpEver
+  false, no untrusted input, no automation globals (`r1-coder/integration-upload.txt`). TELLS B11 (now B12, #11).
+  Superseded by the c2 rebase (below): `Page.enable` now comes from every act (#11) and `Page.disable` is gone.
+- The allowlist test's scan matches event names too, so `Page.fileChooserOpened` was added to `ALLOW` after the
+  tests commit (`r1-coder/test-diff.txt`): an addition covered by this decision, nothing removed or loosened.
+- Residuals (TELLS C18): no window blur/focus around the choice (a real macOS file sheet takes focus; not measured
+  here — it needs a real dialog on an unlocked screen); a refused upload (no chooser / too many files) leaves a
+  trusted click with no `cancel` event, where a person dismissing the dialog would fire `cancel`.
+- Out of scope: drag-and-drop drop zones (no click opens a chooser; would need `Input.dispatchDragEvent`), file
+  inputs inside cross-origin iframes (refused since c2: `upload inside a cross-site iframe is not supported`).
+- See-through file inputs (r2-verifier V2-1): the common widget lays an `opacity:0` `<input type=file>` over a
+  styled button; a person clicking the button clicks the input. For `upload` only, the click guard therefore treats
+  a transparent file input as visible, and a file input covering the ref as not covering it (`file_ok` in
+  `page.click_node`); size, `visibility:hidden`, off-screen and every other cover still refuse. `click` is unchanged.
+  Cost: an `opacity:0` file input that covers nothing (a would-be honeypot) is no longer refused by `upload`; the
+  off-screen honeypot still is (`evidence/issues/8-file-upload/r3-coder/integration-upload.txt`).
+- Test-line ruling (r4-verifier, 2026-12-04): the changed lines in `abx/tests/test_upload.py` since the tests commit
+  552fead are (1) the module docstring, which now cites TELLS C16 and `stealth-check/t_upload.py` (the entry and the
+  proof script that exist) instead of C14 and `t_abx.py`, and (2) `FakeCDP.__init__`/`send`, which gain a `folder`
+  flag and answer `Page.createIsolatedWorld`/`DOM.resolveNode`/`Runtime.callFunctionOn` so the r2 folder check can run
+  against the fake. No assertion was removed or loosened; every pre-existing test still asserts what it did, and one
+  test was added. Accepted. Evidence: `evidence/issues/8-file-upload/r4-verifier/test-diff.txt`. Undo: revert those
+  lines (the folder test would then need another fake).
+- **c2 coder, burn-down loop 3 (2026-12-05): rebase onto main and fixes.** Main gained #9 (iframes, `Ref` with a
+  frame), #11 (every act sends `Page.enable`; a `Page.javascriptDialogOpening` handler answers dialogs during any
+  call), #66/#42/#2 (click guard reworked). The branch's code commits were squashed into one and replayed by hand
+  (`e5b2dff`), keeping both intents; then:
+  - **Rebase defect, fixed: `upload` no longer sends `Page.enable`/`Page.disable`.** On main, the upload's
+    `finally: Page.disable` switched off the Page domain the act enabled for dialogs, so a page that alerts after the
+    file lands hung abx (`page not responding`, exit 3, dialog left open). Red: `c2-coder/red-port.txt` (case 7 on
+    `e5b2dff`); green: `c2-coder/integration-upload.txt`. `Page.disable` is removed from the allowlist.
+  - **V3-1 (blocking), fixed in `COVER_JS`:** a hit inside a file input counts as the target only when the ref is not
+    itself a file input. A visible file input with another transparent one over it is now refused
+    (`not clickable (covered …)`) before any click; before, the file went to the overlay and abx said `uploaded:`.
+    Red `red-port.txt` case 6, green `integration-upload.txt` case 6.
+  - **V3-2 (nit), fixed in `STYLE_JS`:** with `fileOk` only the file input's own opacity is skipped; an ancestor's
+    still counts, so a file input inside an `opacity:0` section is `hidden` for `upload` as for `click`.
+  - **Iframes:** `upload` acts through the ref's frame Tab (intercept, event, folder check, set files). A ref inside
+    an out-of-process (cross-site) frame is refused before any click: Page is not enabled on that session, so no
+    chooser event would come. Not exercised on a real frame page (unit tests only).
+  - `CDP` keeps main's `handlers` and the branch's `events`; `event()` also runs handlers, so a dialog while waiting
+    for the chooser is answered.
+  - `STYLE_JS` gets the `fileOk` argument only when it is true, so main's call-argument tests stay unchanged.
+  - **Test lines changed after the tests commit (`5937e99` after the rebase), for the next verifier to rule**
+    (`c2-coder/test-diff.txt`): (1) `test_allowlist.py`: `test_page_domain_enabled_only_for_upload` replaced by
+    `test_file_chooser_methods_only_in_upload` — the old test (Page.enable once in cli.py, inside `cmd_upload`)
+    contradicts main's #11 (`ready_tab` enables Page for every act); the new one pins the chooser methods to
+    `cmd_upload` and asserts `Page.disable` is never used; `"Page.disable"` dropped from `ALLOW`. (2)
+    `test_upload.py`: the expected call order drops `Page.enable`/`Page.disable` and failure paths assert the
+    interception is turned off last and `Page.disable` never sent (stricter); the fake `click_ref` takes `**kw`
+    (cmd_upload passes `file_ok=True`); docstring cites C18. (3) `stealth-check/t_upload.py`: the ref regex accepts
+    the `= "value"` that #105 snapshots print, and the scratch base defaults to the temp dir as `t_abx.py` does (#64).
+    Added: 4 unit tests, integration cases 6–7, three sections in `upload.html`.
+  - Undo: revert the c2 commit.
+- **Test-line ruling (c2-verifier, burn-down loop 3 round 4, 2026-12-05): accepted.** Every removed or changed line in
+  `git diff 5937e99 HEAD -- abx/tests stealth-check/t_abx.py stealth-check/t_upload.py stealth-check/www/upload.html`
+  (`evidence/issues/8-file-upload/c2-verifier/test-diff.txt`; the tests commit itself removes no line of main's tests)
+  was checked: (1) `test_page_domain_enabled_only_for_upload` → `test_file_chooser_methods_only_in_upload`: the dropped
+  assertion (Page.enable used once, inside `cmd_upload`) cannot hold after #11, whose `ready_tab` enables Page for every
+  act; that placement stays pinned by main's `test_dialog.py` (`ready_tab` → `Page.enable`). The new test still pins
+  the chooser methods to `cmd_upload`, now also by `methods_used()`, and adds `Page.disable` never used — not weaker.
+  `"Page.disable"` leaving `ALLOW` makes the allowlist stricter. (2) `test_upload.py` call-order and failure-path
+  asserts drop only `Page.enable`/`Page.disable`; each still asserts the interception is turned off last and no
+  `DOM.setFileInputFiles` on refusal, and `test_upload_never_disables_the_page_domain` is added. The fake
+  `click_ref(ref, **kw)` records the kwargs (a new test asserts `file_ok=True`); docstring C16→C18 is a rename.
+  (3) `t_upload.py`: the ref regex only widens to the `= "value"` suffix #105 prints (names and roles still exact); the
+  scratch default moves to the temp dir (#64). No assertion was removed or loosened. Behaviour re-checked end to end:
+  units 491 passed, `t_upload.py` 26/26, `t_abx.py` 98/0 (`c2-verifier/`). Undo: revert those lines.
+- **Review fix wave 1 (rvf1-coder, burn-down loop 3, 2026-12-05), for findings R1-1..R1-4 of `r1-review/`:**
+  - **R1-1:** `CDP.event()` put its timeout around the handlers it ran, so a dialog's human pause (0.7–4.3 s) could be
+    cancelled by upload's 3 s chooser wait, leaving the dialog unanswered (the c2 note above, "event() also runs
+    handlers, so a dialog … is answered", did not hold). `send()` and `event()` now share one read loop
+    (`CDP._read_until`): only waiting for Chrome counts, handler time extends the deadline, capped at twice the
+    timeout as before (#11 RV1). Red/green: `evidence/issues/8-file-upload/rvf1-coder/red-R1-1.txt`, `unit.txt`.
+  - **R1-2:** with `fileOk`, `COVER_JS` accepted a hit inside any file input for a non-file-input ref, so a `<label>`
+    (or its text) under an unrelated transparent file input uploaded into that input and printed `uploaded:`. Now a
+    ref inside a `<label>` accepts only the label's own control (`label.control`); a foreign overlay is `covered`.
+    Chosen over naming the receiving input in the output: it refuses before any click, as V3-1 does, and adds no
+    output format. Refs not in a label (a styled button with an overlay input, the usual widget) are unchanged. Red
+    `rvf1-coder/red-R1-2-integration.txt` (case 8, file lands in `decoy2`), green `rvf1-coder/integration-upload.txt`.
+  - R1-4 (nit): SKILL.md's file-input example shows the `= "No file chosen"` value #105 prints. R1-5 (nit) left as is.
+  - Test lines: only added (`rvf1-coder/test-diff.txt`: one `test_cdp.py` test with a fake `Page.reload` branch;
+    `t_upload.py` case 8 and its `upload.html` section). Undo: revert the rvf1 commit.
+- **Gatekeeper, burn-down loop 3 (2026-12-05): left open, not merged.** rvf1-verifier passed; r2-review gave
+  pass-with-fixes with one should-fix (R2-1: the cross-site-iframe guard misses a same-process frame nested in an
+  OOPIF). The loop cap is not reached, so by the merge rule R2-1 goes to a fix wave first. No test line is unruled
+  (rvf1 added lines only). R2-3 (file-input cover named `#document-fragment`, pre-existing on main) filed as #152.
+  Evidence: `evidence/issues/8-file-upload/gates.txt`, `REPORT.md`, `r2-review/verdict.json`. Undo: merge PR #65 as
+  is and track R2-1 as a follow-up.
+- **Review fix wave 2 (rvf2-coder, burn-down loop 4, 2026-12-05), for R2-1 of `r2-review/`:**
+  - **Branch history.** The loop-3 rebase was never pushed (the force-push was refused), so this wave starts from the
+    PR as pushed (9a84c02). It merges origin/main b2feab3 as `ebe3997`, with no rebase. Each conflicted file is
+    resolved as the rebase resolved it, that is `git merge-tree f43bce2 origin/main`; DECISIONS.md and SKILL.md keep
+    both sides, main first. The 8 loop-3 commits are then cherry-picked from tag `loop3-rebased-8`. The tree equals
+    the tag merged with main. Only two DECISIONS.md sections are reordered, and SKILL.md keeps main's rewording of the
+    `back` bullet. The rulings above cite tag SHAs, and their test patches are unchanged (same patch-id): tests commit
+    5937e99 is 552fead here, c2 8a168f6 is 54c0171, rvf1 9c94bab is c1c447e. The full map is in
+    `evidence/issues/8-file-upload/rvf2-coder/branch-state.txt`. Undo: reset the local branch to the tag; pushing that
+    would need a force-push.
+  - **R2-1 fixed:** `cmd_upload` now checks the ref frame's local root (`el.root().oopif`), not only the frame
+    itself. A same-site frame nested in a cross-site one is refused before any click. Red: `rvf2-coder/red-R2-1-unit.txt`
+    and `red-R2-1-e2e.txt`. In the e2e red run the page got a trusted click and `cancel` on the nested input, then
+    `no file chooser opened` after 3.9 s. Green: `unit.txt` and `green-R2-1-e2e.txt` (refused in 0.2 s, no page
+    event). Undo: revert 46e1579.
+  - **Test lines for the next verifier to rule (the coder does not rule):** merge ebe3997 resolves
+    `abx/tests/test_allowlist.py` (`git show --remerge-diff ebe3997`, in `rvf2-coder/test-diff.txt`). It drops the
+    branch's `"Page.enable"` entry because main's #11 line already lists it; `ALLOW` is a set, so its members are the
+    same. Its comment changes from "(needs Page.enable for the event)" to "(Page.enable delivers the event)". The tagged
+    rebase made the same resolution. This wave's own test diff only adds lines (one unit test).
+- **Test-line ruling (rvf2-verifier, burn-down loop 4, 2026-12-05): accepted.** Merge ebe3997's resolution of
+  `abx/tests/test_allowlist.py` removes two lines, both the branch's own (from tests commit 552fead), never main's: the
+  duplicate `"Page.enable"` entry, which main's #11 line still lists, and the comment wording. `ALLOW` at HEAD and at
+  tag `loop3-rebased-8` parse to the same 26 members, `Page.enable` in and `Page.disable` out. The tagged rebase's
+  tests commit 5937e99 made this exact resolution: its +/- lines differ from 552fead's only in these two lines. The
+  c2 and rvf1 test patches are the ones already ruled (same patch-id as 8a168f6 and 9c94bab). End state:
+  `git diff origin/main HEAD` on the test files removes or changes 0 lines of main's tests, and the fix wave's own
+  commits (055fef1, 46e1579) remove 0. No assertion was removed or loosened. Evidence:
+  `evidence/issues/8-file-upload/rvf2-verifier/test-diff.txt`. Undo: restore the two lines; the set is unchanged
+  either way.

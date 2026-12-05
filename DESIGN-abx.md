@@ -25,7 +25,8 @@ Consequences:
   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
   `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`, `Page.close` (only `back` in an adopted tab with no
   previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9), `Page.enable` +
-  `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event).
+  `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event); for `upload` only (#8,
+  DECISIONS D-8): `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles` (+ the event `Page.fileChooserOpened`).
   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
   `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`,
   `Target.closeTarget` (closes without the page's `beforeunload`, unlike a person's close: #106 V106-1).
@@ -170,6 +171,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   no screenshot (the page cannot answer while the dialog is up). No opener, or it is gone → `error: no previous page in this tab`, nothing closed. Not paced. No
   visibility check on the opener: `visibilityState` follows focus emulation and window occlusion, not which tab
   Chrome shows (`evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`; TELLS B11).
+- `abx upload <eN> <file>...` (#8) → `Page.setInterceptFileChooserDialog {enabled:true}` on the ref's session (Page is
+  already enabled by the act, #11), guarded click on the ref (`file_ok`: a see-through file input over a non-file ref
+  counts as the target; one file input over another does not), wait ≤ 3 s for `Page.fileChooserOpened` (else error),
+  refuse a `webkitdirectory` input, 1–3 s pause, `DOM.setFileInputFiles` on its `backendNodeId`; `finally`
+  interception off (Page stays enabled so a dialog the upload opens is still answered). Then settle. A ref inside an
+  out-of-process iframe is refused (Page is not enabled on that session). Files must exist (else usage error, exit 2).
 - `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx

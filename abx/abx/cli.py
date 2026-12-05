@@ -73,6 +73,12 @@ def ref_arg(s):
     raise argparse.ArgumentTypeError(f"expected a ref like e12 or f2e5, got {s!r}")
 
 
+def file_arg(s):
+    if not (p := resolved(s)).is_file():
+        raise argparse.ArgumentTypeError(f"no such file: {s}")
+    return str(p)
+
+
 def checked(validate, prefix=""):
     """argparse type that runs `validate` on the string, so bad input is a usage error before Chrome is touched."""
     def convert(s):
@@ -114,6 +120,10 @@ def parser():
     s = sub.add_parser("scroll", help="wheel-scroll the page", parents=[act])
     s.add_argument("direction", choices=["down", "up"])
     s.add_argument("px", nargs="?", type=int, default=600)
+    s = sub.add_parser("upload", help="click a file input (or the button/label that opens the file chooser) and "
+                                      "choose files in it", parents=[act])
+    s.add_argument("ref", type=ref_arg)
+    s.add_argument("files", nargs="+", type=file_arg, metavar="file")
     sub.add_parser("back", help="go back one page", parents=[act])
     s = sub.add_parser("wait", help="wait until the page text contains a string")
     s.add_argument("--text", required=True)
@@ -570,6 +580,35 @@ class Run:
             await self.tab.move_to(*human.initial_pointer(*(await self.tab.viewport())[:2], self.tab.rng))
             await self.tab.wheel(self.args.px if self.args.direction == "down" else -self.args.px)
             await asyncio.sleep(0.3)
+        await self.act("act", go)
+
+    async def cmd_upload(self):
+        """Click the ref like a person; the chooser it opens is intercepted (no native dialog) and answered with the
+        files, so the page sees a trusted click, then input/change on the input Chrome names (DECISIONS.md D-8).
+        Page is already enabled by the act (#11), which Page.fileChooserOpened needs; it stays on for dialogs."""
+        await self.check_ref()
+        ref, files = self.args.ref, self.args.files
+        el = await self.ref_tab(ref)
+        if el.root().oopif:  # an out-of-process frame's session, where Page is not enabled: no chooser event comes
+            raise Fail("upload inside a cross-site iframe is not supported")
+
+        async def go():
+            await el.send("Page.setInterceptFileChooserDialog", {"enabled": True})
+            try:
+                await self.click_ref(ref, file_ok=True)
+                chooser = await el.event("Page.fileChooserOpened", timeout=3)
+                if chooser is None:
+                    raise Fail("no file chooser opened; upload needs the file input, or the button/label that opens it")
+                if chooser["mode"] == "selectSingle" and len(files) > 1:
+                    raise Fail(f"this input takes one file, got {len(files)}")
+                if await el.call(chooser["backendNodeId"], "function() { return this.webkitdirectory }"):
+                    raise Fail("this input takes a folder; upload sends files only")  # Chrome drops files there
+                await asyncio.sleep(self.tab.rng.uniform(1.0, 3.0))  # a person picking the file in the dialog
+                await el.send("DOM.setFileInputFiles", {"files": files, "backendNodeId": chooser["backendNodeId"]})
+            finally:
+                await el.send("Page.setInterceptFileChooserDialog", {"enabled": False})
+            self.lines.append("uploaded: " + ", ".join(Path(f).name for f in files))
+            await self.settle(nav_s=1.5)
         await self.act("act", go)
 
     async def cmd_back(self):

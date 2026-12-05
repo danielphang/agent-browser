@@ -1,0 +1,121 @@
+$ abx open http://127.0.0.1:8783/upload.html?tag=up1
+[exit 0] [4.32s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up1 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up1 · Upload probe
+- heading "Upload probe" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e6]
+- StaticText "Resume" [e8]
+- button "Resume" [e9]
+- button "Choose files" [e14]
+- button "Does nothing" [e17]
+- button "Attachment confirm" [e20]
+--- stderr
+
+$ abx upload e9 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/files/resume.txt
+[exit 0] [3.84s]
+--- stdout
+ok
+uploaded: resume.txt
+url=http://127.0.0.1:8783/upload.html?tag=up1 title=Upload probe
+--- stderr
+
+$ abx screenshot /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/after-upload.png
+[exit 0] [0.20s]
+--- stdout
+ok
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/after-upload.png
+--- stderr
+
+$ abx open http://127.0.0.1:8783/upload.html?tag=up2
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up2 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up2 · Upload probe
+- heading "Upload probe" [e33]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e35]
+- StaticText "Resume" [e37]
+- button "Resume" [e38]
+- button "Choose files" [e43]
+- button "Does nothing" [e46]
+- button "Attachment confirm" [e49]
+--- stderr
+
+$ abx upload e43 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/files/resume.txt /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/files/notes two.txt
+[exit 0] [4.80s]
+--- stdout
+ok
+uploaded: resume.txt, notes two.txt
+url=http://127.0.0.1:8783/upload.html?tag=up2 title=Upload probe
+--- stderr
+
+$ abx open http://127.0.0.1:8783/upload.html?tag=up3
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up3 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up3 · Upload probe
+- heading "Upload probe" [e61]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e86]
+- StaticText "Resume" [e65]
+- button "Resume" [e66]
+- button "Choose files" [e71]
+- button "Does nothing" [e74]
+- button "Attachment confirm" [e77]
+--- stderr
+
+$ abx upload e66 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/files/resume.txt /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/files/notes two.txt
+[exit 1] [0.76s]
+--- stdout
+error: this input takes one file, got 2
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/home/runs/2026-12-04/075904-upload.png
+--- stderr
+
+$ abx upload e74 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/files/resume.txt
+[exit 1] [3.78s]
+--- stdout
+error: no file chooser opened; upload needs the file input, or the button/label that opens it
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/home/runs/2026-12-04/075908-upload.png
+--- stderr
+
+$ abx upload e77 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/files/resume.txt
+[exit 1] [1.08s]
+--- stdout
+error: not clickable (off-screen)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/home/runs/2026-12-04/075909-upload.png
+--- stderr
+
+$ abx upload e66 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/files/missing.pdf
+[exit 2] [0.07s]
+--- stdout
+--- stderr
+usage: abx upload [-h] ref file [file ...]
+abx upload: error: argument file: no such file: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075847/files/missing.pdf
+
+$ abx click e74
+[exit 0] [2.18s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up3 title=Upload probe
+--- stderr
+

@@ -1,0 +1,21 @@
+$ uv run --project abx python evidence/issues/8-file-upload/rvf2-verifier/extra/nested_oopif.py . evidence/issues/8-file-upload/rvf2-verifier/extra/branch-run   (branch tree: ef7fd01)
+CASE snapshot :: "ok\nhttp://127.0.0.1:8801/nest-top.html?tag=n1 \u00b7 Nest top\n- heading \"Nest top\" [e4]\n- iframe \"Cross-site frame\" -> http://localhost:8801/nest-mid.html?tag=n1\n  - StaticText \"Cross-site frame\" [f1e4]\n  - iframe \"Nested frame\" -> http://localhost:8801/nest-in.html?tag=n1\n    - button \"Nested file\" = \"No file chosen\" [f2e5]\n"
+CASE nested file-input ref :: "f2e5"
+CASE upload on the nested ref (want: refused before any click, cross-site iframe) :: [1, ["error: upload inside a cross-site iframe is not supported", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2nest-070509/home/runs/2026-12-05/070514-upload.png"], 0.2]
+CASE events on the nested input (want: none) :: []
+[exit 0]
+
+$ uv run --project abx python evidence/issues/8-file-upload/rvf2-verifier/extra/nested_oopif.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/wt-055 evidence/issues/8-file-upload/rvf2-verifier/extra/prefix-run   (prefix tree: 055fef1)
+CASE snapshot :: "ok\nhttp://127.0.0.1:8801/nest-top.html?tag=n1 \u00b7 Nest top\n- heading \"Nest top\" [e4]\n- iframe \"Cross-site frame\" -> http://localhost:8801/nest-mid.html?tag=n1\n  - StaticText \"Cross-site frame\" [f1e5]\n  - iframe \"Nested frame\" -> http://localhost:8801/nest-in.html?tag=n1\n    - button \"Nested file\" = \"No file chosen\" [f2e6]\n"
+CASE nested file-input ref :: "f2e6"
+CASE upload on the nested ref (want: refused before any click, cross-site iframe) :: [1, ["error: no file chooser opened; upload needs the file input, or the button/label that opens it", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2nest-070518/home/runs/2026-12-05/070527-upload.png"], 4.0]
+CASE events on the nested input (want: none) :: [["click", true, []], ["cancel", true, []]]
+[exit 0]
+
+$ uv run --project abx python evidence/issues/8-file-upload/rvf2-verifier/extra/nested_oopif.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/wt-main evidence/issues/8-file-upload/rvf2-verifier/extra/main-run   (main tree: b2feab3)
+CASE snapshot :: "ok\nhttp://127.0.0.1:8801/nest-top.html?tag=n1 \u00b7 Nest top\n- heading \"Nest top\" [e4]\n- iframe \"Cross-site frame\" -> http://localhost:8801/nest-mid.html?tag=n1\n  - StaticText \"Cross-site frame\" [f1e4]\n  - iframe \"Nested frame\" -> http://localhost:8801/nest-in.html?tag=n1\n    - button \"Nested file\" = \"No file chosen\" [f2e5]\n"
+CASE nested file-input ref :: "f2e5"
+CASE upload on the nested ref (want: refused before any click, cross-site iframe) :: [2, [], 0.1]
+CASE events on the nested input (want: none) :: []
+[exit 0]
+

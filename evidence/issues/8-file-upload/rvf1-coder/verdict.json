@@ -1,0 +1,20 @@
+{
+  "stage": "issue-8-review-fix",
+  "round": 1,
+  "role": "coder (review fix wave 1, burn-down loop 3)",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 8 --comments",
+    "evidence/issues/8-file-upload/r1-review/verdict.json", "r1-review/event-handler-timeout.txt", "c2-verifier/branch-repro.txt",
+    "c2-verifier/extra/upload5.html", "c2-verifier/verdict.json", "abx/abx/cdp.py", "abx/abx/cli.py cmd_upload", "abx/abx/page.py COVER_JS",
+    "abx/tests/test_cdp.py", "stealth-check/t_upload.py", "stealth-check/www/upload.html", "DECISIONS.md D-8", "REPORT.md"],
+  "checks": [
+    {"name": "R1-1 red: new test_cdp test_event_lets_a_slow_handler_finish fails on 4921d4f (handler cancelled, event() None)", "result": "pass", "evidence": "red-R1-1.txt"},
+    {"name": "unit suite after the fix (macOS): 492 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "R1-2 red: t_upload.py case 8 against the pre-fix page.py: 26/28, file lands in decoy2 with `uploaded:`", "result": "pass", "evidence": "red-R1-2-integration.txt"},
+    {"name": "issue proof: t_upload.py on throwaway Chrome 9339 after the fix: 28/28 PASS, exit 0 (incl. new case 8)", "result": "pass", "evidence": "integration-upload.txt"},
+    {"name": "full integration t_abx.py (9335): 98 PASS, 0 FAIL, 3 not exercised, exit 0", "result": "pass", "evidence": "integration-t_abx.txt"},
+    {"name": "tests-untouched diff for this wave: only added lines (0 removed/changed)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "focus: frontmost app unchanged by upload / t_abx focus checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow"}
+  ],
+  "findings": [],
+  "summary": "R1-1 fixed: CDP.send() and CDP.event() share one read loop (_read_until) where only waiting for Chrome counts toward the timeout and handler time extends it (capped at 2x), so a dialog handler is never cancelled mid-pause; red/green unit test added. R1-2 fixed by the stricter option: in COVER_JS (upload only) a ref inside a <label> accepts a file-input hit only when it is the label's own control, so a foreign transparent overlay is refused as covering it before any click; red/green integration case 8 added to t_upload.py with an upload.html section. R1-3: REPORT.md regenerated with report.py and rewritten prose. R1-4 nit fixed (SKILL.md example). R1-5 nit left. Code commit 9c94bab; decisions recorded in DECISIONS.md D-8."
+}

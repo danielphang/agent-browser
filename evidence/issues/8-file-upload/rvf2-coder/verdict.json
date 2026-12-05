@@ -1,0 +1,59 @@
+{
+ "stage": "issue-8-review-fix",
+ "round": 2,
+ "role": "coder (review fix wave 2, burn-down loop 4, fresh; folder rvf2-coder because c2-coder/ holds loop-3 evidence that DECISIONS.md D-8 cites)",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 8 --comments",
+  "evidence/issues/8-file-upload/REPORT.md",
+  "evidence/issues/8-file-upload/gates.txt",
+  "evidence/issues/8-file-upload/r2-review/verdict.json",
+  "evidence/issues/8-file-upload/rvf1-verifier/verdict.json",
+  "evidence/issues/8-file-upload/rvf1-verifier/extra/verify8rvf1.py",
+  "DECISIONS.md (D-8)",
+  "abx/abx/cli.py (cmd_upload, frame_tab, ref_tab)",
+  "abx/abx/page.py (Tab.root)",
+  "abx/tests/test_upload.py",
+  "stealth-check/www/frames.html",
+  "stealth-check/www/frame.html",
+  "stealth-check/t_upload.py",
+  "stealth-check/server.py"
+ ],
+ "checks": [
+  {
+   "name": "unit suite, macOS, on the branch after git merge origin/main (b2feab3): 494 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "issue proof: stealth-check/t_upload.py on a throwaway Chrome (9339), 28/28",
+   "result": "pass",
+   "evidence": "integration-upload.txt"
+  },
+  {
+   "name": "integration stealth-check/t_abx.py (9335): 103 PASS, 0 FAIL, 3 not exercised (screen locked)",
+   "result": "pass",
+   "evidence": "integration-t_abx.txt"
+  },
+  {
+   "name": "tests-untouched diff (first-parent commits since 552fead + remerge-diff of merge ebe3997)",
+   "result": "not-exercised",
+   "evidence": "awaiting the verifier's ruling (the coder does not rule): merge ebe3997 changes 3 test_allowlist.py lines (duplicate \"Page.enable\" dropped, comment reworded; same ALLOW members), listed in DECISIONS.md D-8 rvf2 bullet; this wave's own test diff adds lines only. Raw: test-diff.txt"
+  },
+  {
+   "name": "focus: frontmost app unchanged / t_abx focus checks",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state.txt, screen-state-t_abx.txt (com.apple.loginwindow); t_abx reports its 3 focus checks NOT EXERCISED"
+  },
+  {
+   "name": "main-vs-branch regression run",
+   "result": "not-exercised",
+   "evidence": "the verifier's run; this wave changes only cmd_upload's frame guard, a command main does not have (c2-verifier/regression-main-vs-branch.txt is the last one)"
+  }
+ ],
+ "findings": [],
+ "summary": "Started from PR #65 as pushed (9a84c02), merged origin/main b2feab3 (ebe3997, conflicts resolved as the tagged loop-3 rebase did), cherry-picked the 8 loop-3 commits from tag loop3-rebased-8; the tree equals the tag merged with main except two reordered DECISIONS.md sections and main's rewording of SKILL.md's back bullet (branch-state.txt). R2-1 fixed in 46e1579: cmd_upload checks el.root().oopif, so a ref in a same-site frame nested in a cross-site iframe is refused before any click. Red then green: unit (red-R2-1-unit.txt: 'no file chooser opened' instead of the refusal) and end to end on local pages (red-R2-1-e2e.txt: trusted click + cancel on the nested input, then 'no file chooser opened' after 3.9 s; green-R2-1-e2e.txt: 'upload inside a cross-site iframe is not supported' in 0.2 s, no page event). R2-1 is now reproduced end to end. Regression: units 494 passed, t_upload 28/28, t_abx 103/0/3 not exercised (screen locked). One test-line change from the merge awaits the verifier's ruling (DECISIONS.md D-8 rvf2)."
+}

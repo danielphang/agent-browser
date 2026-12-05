@@ -120,7 +120,7 @@ and use a different `ABX_AGENT` per Chrome (window state is kept per agent name 
 
 ### Not supported yet
 
-File upload, password-manager secrets. The agent
+Password-manager secrets. The agent
 says so instead of working around it. Open work is tracked in
 [GitHub issues](https://github.com/danielphang/agent-browser/issues).
 
@@ -129,7 +129,7 @@ says so instead of working around it. Open work is tracked in
 | | |
 |---|---|
 | observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `wait --text "<s>" [--timeout S]` |
-| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener); each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
+| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
 | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
 | environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) |
 | per-site budgets | default 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h acts per site; a full window makes the next act wait (`paced: waiting …s (cap …)`). Override in `~/.abx/pacing.json`: `"caps": {"*": {"1h": 300}, "<site>": {"24h": 500}}`, `null` = off |
@@ -142,6 +142,7 @@ Full reference: `skills/browser/SKILL.md`. Per-site notes the agent keeps: `skil
 cd abx && uv run pytest -q                                  # unit tests (no Chrome)
 uv run --project abx python stealth-check/t_abx.py          # integration: throwaway Chrome on 9335 + local probe page
 uv run --project abx python stealth-check/t_profiles.py     # integration: two named profiles on throwaway Chromes (9336/9337)
+uv run --project abx python stealth-check/t_upload.py       # abx upload on stealth-check/www/upload.html (Chrome on 9339)
 ```
 
 The integration test drives a throwaway Chrome against a local page that records what a site's bot script would see

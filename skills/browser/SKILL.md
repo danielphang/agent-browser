@@ -191,6 +191,13 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
   the list URL again — the one page you may `open` that the user did not give you. A page you typed into may ask
   "Leave site?" instead: `back` then exits 3 and the tab stays open; hand it to the user (they choose, it is their data), do not retry.
+- `abx upload <eN> <file> [<file>...]` — choose files for an upload: clicks the ref the way `click` does and answers
+  the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the
+  input's label and its value, e.g. `- button "Resume" = "No file chosen" [e9]`) or the button/label the page uses to open it ("Choose file",
+  "Upload"). Prints `uploaded: <names>`. Errors: `no file chooser opened` (that ref doesn't open one — try the
+  other candidate), `this input takes one file`, `this input takes a folder` (folder pickers are not
+  supported, nor are refs inside a cross-site iframe). A missing file is a usage error (exit 2). Drag-and-drop-only drop
+  zones are not supported. Uploading is usually a step toward submitting — the autonomy rule below applies.
 
 **JS dialogs** (alert / confirm / prompt / "Leave site?"): when an act opens one, abx closes it after a short pause
 and prints `dialog: confirm "Delete this item?" -> dismissed`. By default it answers **Cancel** (an alert just closes;

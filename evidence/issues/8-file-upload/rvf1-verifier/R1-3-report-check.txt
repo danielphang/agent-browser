@@ -1,0 +1,11 @@
+$ python3 dev-skills/devel-workflow/scripts/report.py evidence/issues/8-file-upload > gen.md; sed -n "69,$p" REPORT.md | diff - gen.md
+diff exit 0 (0 = tables identical; gen made before this verdict existed)
+
+$ grep stale claims in REPORT.md prose (lines 1-66)
+24:  `Page.enable` comes from #11, and `Page.disable` is not used. All of this is recorded in DECISIONS.md D-8 and
+34:| full t_abx.py regression (9335) | 98 PASS, 0 FAIL, 3 not exercised (screen locked) | `rvf1-coder/integration-t_abx.txt` |
+---
+24:  `Page.enable` comes from #11, and `Page.disable` is not used. All of this is recorded in DECISIONS.md D-8 and
+25:  TELLS.md C18.
+35:| unit suite, macOS | 492 passed | `rvf1-coder/unit.txt` |
+44:- Residual tells (TELLS C18):

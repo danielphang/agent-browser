@@ -140,7 +140,7 @@ function build(){
     ua:navigator.userAgent.includes('Headless'), vis:document.visibilityState, focus:document.hasFocus(), inputs:sticky.inputs, inputHidden:sticky.inputHidden, inputUnfocused:sticky.inputUnfocused, brands, plugins:navigator.plugins.length, langs:navigator.languages.join(','), outer:[outerWidth,outerHeight], ev:events.join('').slice(-60),
     // abx additions
     pid, page: location.pathname, wall: Date.now(), inner: [innerWidth, innerHeight], scrollY: Math.round(scrollY),
-    sdivTop: sdiv(), fields: fields(), x: X, hw: HW, ctx: CTX, b3: B3};
+    sdivTop: sdiv(), fields: fields(), x: X, hw: HW, ctx: CTX, b3: B3, up: window.UP || null};  // up: upload.html (#8)
 }
 function show(r){ const o = document.getElementById('out'); if (!o) return;
   o.textContent = JSON.stringify({webdriver:r.webdriver, cdpEver:r.cdpEver, untrustedInput:r.untrustedInput, inputs:r.inputs, clicks:X.clicks.length, keys:X.keys.length}); }

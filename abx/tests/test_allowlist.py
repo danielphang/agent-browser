@@ -13,6 +13,9 @@ ALLOW = {
     "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
     "Page.enable", "Page.handleJavaScriptDialog",  # #11 JS dialogs (DECISIONS.md, TELLS.md B12)
     "Page.javascriptDialogOpening",  # #11: an event abx listens for (the scan cannot tell events from methods)
+    # #8 upload: a trusted click opens the chooser, intercepted (Page.enable delivers the event); DECISIONS.md D-8
+    "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",
+    "Page.fileChooserOpened",  # the event abx waits for (the scan sees event names too)
 }
 ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
 
@@ -72,3 +75,13 @@ def test_create_target_only_in_helper():
     assert used.get("Target.createTarget") == {"chrome.py"}
     src = sources()["chrome.py"]
     assert src.count("Target.createTarget") == 1, "createTarget only via create_agent_target (focus:false)"
+
+
+def test_file_chooser_methods_only_in_upload():
+    """#8: the chooser interception and setting files are scoped to the upload command. Page itself is enabled for
+    every act (#11, ready_tab) and never disabled, so a dialog the upload opens is still answered."""
+    src = sources()
+    body = src["cli.py"].split("async def cmd_upload", 1)[1].split("\n    async def ", 1)[0]
+    for m in ["Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles", "Page.fileChooserOpened"]:
+        assert methods_used().get(m) == {"cli.py"} and m in body, f"{m} outside cmd_upload"
+    assert "Page.disable" not in methods_used()

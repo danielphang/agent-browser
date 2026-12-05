@@ -1,0 +1,43 @@
+{
+  "stage": "issue-8-verify",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 8", "git show 832740c (abx/abx/cli.py, abx/abx/page.py, stealth-check/t_upload.py, stealth-check/www/upload.html, DECISIONS.md)",
+    "abx/abx/cli.py cmd_upload, click_ref", "DECISIONS.md D-8", "TELLS.md C16",
+    "evidence/issues/8-file-upload/r3-coder/verdict.json", "evidence/issues/8-file-upload/r2-verifier/verdict.json",
+    "evidence/issues/8-file-upload/r2-verifier/extra/verify8r2.py", "evidence/issues/8-file-upload/r2-verifier/extra/upload3.html"
+  ],
+  "checks": [
+    {"name": "unit suite re-run: 205 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff vs tests commit 552fead: abx/tests changes are the r1/r2 ones already reviewed (allowlist event entry, FakeCDP isolated-world answers, one added test, docstring); r3 round (9d5954d..HEAD) touches no abx/tests or t_abx.py; t_upload.py has no removed assertion lines", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration t_upload.py on throwaway Chrome 9339: 21 PASS / 0 FAIL, incl. new overlay case for both refs (trusted click->input->change on #overlay with resume.txt), off-screen honeypot still refused, folder refused, probe clean", "result": "pass", "evidence": "integration-upload.txt"},
+    {"name": "screenshot after plain upload shows resume.txt in the input and `chosen: resume.txt`", "result": "pass", "evidence": "t_upload-run/after-upload.png"},
+    {"name": "V2-1 re-check on my own page: overlay button ref -> exit 0 `uploaded: a.txt`, page sees trusted click/input/change on #overlay with a.txt; probe clean [CASE A]", "result": "pass", "evidence": "extra-run.txt"},
+    {"name": "overlay at opacity 0.05 (below old 0.1 threshold) via button: lands on #faint [CASE B]", "result": "pass", "evidence": "extra-run.txt"},
+    {"name": "regression: `click` (not upload) still refuses the overlay button (covered by input) and the transparent input (hidden), page gets no events; `click` on a file input in an opacity:0 section still refused [CASE K1, K2, D click]", "result": "pass", "evidence": "extra-run.txt"},
+    {"name": "upload on a visible file input that has another transparent file input laid over it: file lands in the overlaying #decoy, not the ref, and abx says `uploaded: a.txt` with no hint [CASE E]", "result": "fail", "evidence": "extra-run.txt"},
+    {"name": "full integration stealth-check/t_abx.py (port 9335)", "result": "not-exercised", "evidence": "lane constraint: only lane A runs t_abx.py; click path regression covered by CASE K1/K2/D-click and t_upload `a later click works normally`"},
+    {"name": "focus: frontmost app unchanged by upload", "result": "not-exercised", "evidence": "screen locked (INFO line in integration-upload.txt)"}
+  ],
+  "findings": [
+    {"id": "V3-1", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/page.py COVER_JS (fileOk branch) + abx/abx/cli.py cmd_upload",
+     "claim": "New in r3: with file_ok, a hit inside ANY file input counts as not covering the ref. When the ref is itself a visible <input type=file> and a different transparent file input lies over it, upload exits 0 `uploaded: a.txt` but the page's change fires on #decoy, not on the ref; #target stays empty. Before r3 this was refused (`covered by input`). The agent is told it succeeded on the input it chose.",
+     "evidence": "extra-run.txt CASE E (exit 0) and `E page events` (click/input/change all on `decoy`); page extra/upload4.html section E; script extra/verify8r3.py",
+     "reproduced": true,
+     "fix": "In COVER_JS accept a covering file input only when the ref is not itself a file input (`fileOk && this.type !== 'file' && e.type === 'file'`), or in cmd_upload refuse when the ref is a file input and chooser.backendNodeId != ref. Add case E to upload.html/t_upload.py."},
+    {"id": "V3-2", "severity": "nit", "lens": "stealth", "location": "abx/abx/page.py STYLE_JS `if (fileOk && this.type === 'file') o = 1`",
+     "claim": "The reset drops ancestor opacity as well as the input's own: a normal file input inside a fully invisible (opacity:0) section is uploaded into (exit 0, trusted click/change on #ghost) though nothing there is visible. D-8's recorded cost mentions only an opacity:0 input that covers nothing; this broader invisible-section case is not recorded.",
+     "evidence": "extra-run.txt CASE D (exit 0, events on ghost) vs CASE D click (refused hidden); extra/upload4.html section D",
+     "reproduced": true,
+     "fix": "Skip only the element's own opacity for a file input (start the ancestor product at parentElement when fileOk && type==='file'), or record the case in D-8."},
+    {"id": "V3-3", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py click_node random click point",
+     "claim": "When the transparent input covers only part of the button, the outcome depends on the random click point: 3 of 6 runs exit 1 `no file chooser opened`. Same as a person missing the hot area; the error message tells the agent to use the input ref, which works. No change needed.",
+     "evidence": "extra-run.txt CASE F"},
+    {"id": "V3-4", "severity": "nit", "lens": "process", "location": "evidence/issues/8-file-upload/r3-verifier/extra-run-1.txt",
+     "claim": "My first run had two page bugs (zero-size #target, #ghost with its own opacity:0); kept for honesty, superseded by extra-run.txt.",
+     "evidence": "extra-run-1.txt"}
+  ],
+  "summary": "Issue #8 holds on a throwaway Chrome: t_upload.py 21/21 (plain, hidden-input button, opacity:0 overlay via both refs, refusals, clean probe), units 205 passed, no test weakened, and V2-1 is fixed (CASE A/B). click is unchanged (K1/K2). One should-fix from the r3 relaxation: a transparent file input over a visible file-input ref silently takes the file (V3-1, CASE E). Nits: ancestor opacity ignored (V3-2), half-covered button is click-point dependent (V3-3). t_abx.py not run (lane constraint)."
+}

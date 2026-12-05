@@ -1,0 +1,35 @@
+{
+  "stage": "issue-8-verify",
+  "round": 4,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 8 --comments", "gh pr view 65 (draft, head 818faf0)",
+    "evidence/issues/8-file-upload/INTENT.md", "evidence/issues/8-file-upload/gates.txt",
+    "evidence/issues/8-file-upload/r3-verifier/verdict.json", "evidence/issues/8-file-upload/r3-verifier/extra-run.txt",
+    "evidence/issues/8-file-upload/r3-verifier/extra/verify8r3.py", "DECISIONS.md D-8",
+    "git diff 552fead 818faf0 -- abx/tests stealth-check/t_abx.py stealth-check/t_upload.py"
+  ],
+  "checks": [
+    {"name": "fix-wave state: no round-4 coder commit exists; origin/issue/8-file-upload == HEAD == 818faf0 and abx/ + stealth-check/ are byte-identical to r3's 832740c (empty diff), so V3-1 was not addressed", "result": "pass", "evidence": "fix-wave-state.txt"},
+    {"name": "unit suite re-run on 818faf0: 205 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff vs tests commit 552fead: only additions plus the test_upload.py docstring and FakeCDP changes from r1/r2; no assertion removed or loosened; those changed lines ruled in DECISIONS.md D-8 this round", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof stealth-check/t_upload.py on throwaway Chrome 9339: 21 PASS / 0 FAIL, exit 0 (plain input name/size/contents, hidden-input button two files, human click then trusted input/change, clean probe, refusals)", "result": "pass", "evidence": "integration-upload.txt"},
+    {"name": "main-vs-branch regression, same script and page (verify8r3.py + upload4.html, port 9345/8795): `click` cases K1 (covered by input), K2 (hidden), D-click (hidden) give the same refusal and no page events on main 1ec5375 and on the branch; main has no `upload` command (exit 2), so main does not do better than the branch on any shared case", "result": "pass", "evidence": "main-repro.txt"},
+    {"name": "full integration stealth-check/t_abx.py (port 9335)", "result": "not-exercised", "evidence": "no browser-behaviour change since r3 (fix-wave-state.txt: empty diff of abx/ and stealth-check/), and lane constraint (only lane A runs t_abx.py); click-path regression covered by main-repro.txt vs branch-repro.txt K1/K2/D-click"},
+    {"name": "focus: frontmost app unchanged by upload", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration-upload.txt INFO `NOT EXERCISED: screen locked`"}
+  ],
+  "findings": [
+    {"id": "V3-1", "severity": "blocking", "lens": "correctness", "location": "abx/abx/page.py COVER_JS (fileOk branch) + abx/abx/cli.py cmd_upload",
+     "claim": "Still open (no fix wave landed). Upload on a visible <input type=file> ref with another transparent file input (#decoy) laid over it exits 0 `uploaded: a.txt`, but the page's trusted click/input/change all fire on #decoy and the ref stays empty. Reclassified from should-fix to blocking: SKILL.md Severity (b), abx reports success for something that happened to a different element.",
+     "evidence": "branch-repro.txt `CASE E` (exit 0, `ok uploaded: a.txt`) and `CASE E page events` (click/input/change on `decoy`, files [a.txt]); raw run extra/branch-run/; page extra/upload4.html section E",
+     "reproduced": true,
+     "fix": "In COVER_JS accept a covering file input only when the ref is not itself a file input, or in cmd_upload refuse when the ref is a file input and chooser.backendNodeId differs from the ref's backend node. Add case E to upload.html/t_upload.py."},
+    {"id": "V3-2", "severity": "nit", "lens": "stealth", "location": "abx/abx/page.py STYLE_JS `if (fileOk && this.type === 'file') o = 1`",
+     "claim": "Carried from r3, still reproduces: a file input inside a fully opacity:0 section is uploaded into (exit 0) while `click` refuses it as hidden; D-8's recorded cost covers only an opacity:0 input itself.",
+     "evidence": "branch-repro.txt CASE D (exit 0, events on ghost) vs CASE D click (refused hidden)",
+     "reproduced": true,
+     "fix": "Skip only the input's own opacity (start the ancestor product at parentElement), or record the case in D-8."}
+  ],
+  "summary": "No round-4 fix wave exists: the branch is unchanged since r3 (818faf0, empty abx/stealth-check diff vs 832740c), so the finding it was to fix, V3-1, still reproduces on my own run (CASE E: `uploaded: a.txt` while the file lands on the overlaying #decoy). Under SKILL.md Severity (b) that is blocking, not should-fix as r3 filed it. Everything else holds: units 205 passed, t_upload.py 21/21 (the issue's Done-when), main-vs-branch click regression identical, tests diff only additions plus r1/r2 fixture/docstring changes, now ruled in DECISIONS.md D-8. Not exercised: t_abx.py (no behaviour change since r3; lane constraint), focus (screen locked). Next: a coder round on V3-1."
+}

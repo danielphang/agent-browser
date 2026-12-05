@@ -1,0 +1,5 @@
+$ uv run --project abx python evidence/issues/8-file-upload/r2-review/nested_oopif_guard.py
+nested.oopif = False -> cmd_upload's guard `if el.oopif` does not refuse
+nested.sid = S-oopif top.sid = S-top -> intercept/event go to the OOPIF session (no Page.enable there)
+nested.root() is oopif: True -> `el.root().oopif` (or el.sid != self.tab.sid) would refuse
+exit 0

@@ -1,6 +1,7 @@
 """Minimal CDP client over the browser websocket (flattened sessions)."""
 import asyncio
 import json
+from contextlib import suppress
 
 from websockets.asyncio.client import connect
 
@@ -13,6 +14,7 @@ class CDP:
     def __init__(self, ws, timeout):
         self.ws, self.timeout, self._id = ws, timeout, 0
         self.handlers = {}  # event method -> async fn(params, session_id), run while a call waits for its answer
+        self.events = []  # every event read so far, for event() (#8: one may arrive before the call's answer)
 
     @classmethod
     async def connect(cls, ws_url, *, timeout=15.0):
@@ -29,21 +31,45 @@ class CDP:
 
     async def send(self, method, params=None, *, session_id=None, timeout=None):
         mid = await self.post(method, params, session_id=session_id)
+        r = await self._read_until(lambda r: r.get("id") == mid, timeout)
+        if "error" in r:
+            raise CDPError(f"{method}: {r['error'].get('message')}")
+        return r["result"]
+
+    async def _read_until(self, done, timeout):
+        """Read messages, running event handlers, until `done(message)`; TimeoutError after `timeout`. Only waiting
+        for Chrome counts, not our handlers' pauses (a dialog's), but never past twice the timeout: a page that re-opens
+        a dialog as soon as it is answered (while (!confirm(…))) must still end in a timeout (#11 RV1, #8 R1-1)."""
         loop, t = asyncio.get_running_loop(), timeout or self.timeout
-        # only waiting for Chrome counts, not our handlers' pauses, but never past twice the timeout: a page that
-        # re-opens a dialog as soon as it is answered (while (!confirm(…))) must still end in a timeout (#11 RV1)
         deadline, hard = loop.time() + t, loop.time() + 2 * t
         while True:
             async with asyncio.timeout_at(deadline):
                 r = json.loads(await self.ws.recv())
-            if handler := self.handlers.get(r.get("method")):
-                start = loop.time()
-                await handler(r.get("params", {}), r.get("sessionId"))
+            start = loop.time()
+            if await self._on_event(r):
                 deadline = min(deadline + loop.time() - start, hard)
-            if r.get("id") == mid:
-                if "error" in r:
-                    raise CDPError(f"{method}: {r['error'].get('message')}")
-                return r["result"]
+            if done(r):
+                return r
+
+    async def _on_event(self, r):
+        """Keep an event and run its handler; True if a handler ran."""
+        if "method" not in r:
+            return False
+        self.events.append(r)
+        if handler := self.handlers.get(r["method"]):
+            await handler(r.get("params", {}), r.get("sessionId"))
+            return True
+        return False
+
+    async def event(self, method, *, session_id=None, timeout=None):
+        """Params of the first `method` event for the session (one already read, or the next to arrive); None after
+        `timeout`."""
+        def match(r):
+            return r.get("method") == method and r.get("sessionId") == session_id
+        if not any(map(match, self.events)):
+            with suppress(TimeoutError):
+                await self._read_until(match, timeout)
+        return next((r["params"] for r in self.events if match(r)), None)
 
     async def attach(self, target_id):
         r = await self.send("Target.attachToTarget", {"targetId": target_id, "flatten": True})

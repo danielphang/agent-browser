@@ -1,0 +1,20 @@
+HEAD 24b26ab8ab7c23974e15ed4ff5095f2e2c8a45cf; origin/main b2feab336cd596d23f48329eec89c1ad6763ae10
+origin/main is an ancestor of HEAD (merged)
+
+$ git diff --stat origin/main...HEAD -- . ':!evidence'
+ DECISIONS.md                  | 138 ++++++++++++++++++++++
+ DESIGN-abx.md                 |   9 +-
+ README.md                     |   5 +-
+ TELLS.md                      |   1 +
+ abx/abx/cdp.py                |  44 +++++--
+ abx/abx/cli.py                |  39 +++++++
+ abx/abx/page.py               |  42 ++++---
+ abx/tests/CONTRACT.md         |   1 +
+ abx/tests/test_allowlist.py   |  13 +++
+ abx/tests/test_cdp.py         |  66 +++++++++++
+ abx/tests/test_upload.py      | 187 ++++++++++++++++++++++++++++++
+ skills/browser/SKILL.md       |   7 ++
+ stealth-check/t_upload.py     | 262 ++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/www/probe.js    |   2 +-
+ stealth-check/www/upload.html |  51 ++++++++
+ 15 files changed, 840 insertions(+), 27 deletions(-)

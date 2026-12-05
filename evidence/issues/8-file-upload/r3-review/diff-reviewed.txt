@@ -1,0 +1,1143 @@
+diff --git a/DECISIONS.md b/DECISIONS.md
+index b337ff0..b3e7d59 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -1064,3 +1064,141 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
+ - Open questions, deferred to `needs-user` #98: does an occluded but unminimised window on an unlocked screen report 0
+   (one run of `evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py` on an unlocked screen), and how long,
+   within its first ~150 ms, does form (b) last? Undo: delete the A12 row.
++
++## File upload: click, intercept the chooser, answer it (2026-12-04, #8) — D-8
++- `abx upload <eN> <file>...` clicks the ref like any click (Bezier path, hit-test guard, hold), with
++  `Page.setInterceptFileChooserDialog {enabled:true}` on, so Chrome shows no native dialog and instead sends
++  `Page.fileChooserOpened {backendNodeId, mode}`; after 1–3 s (a person picking the file) abx answers with
++  `DOM.setFileInputFiles` on the input Chrome named. The ref can be the file input itself or the button/label that
++  opens it (a hidden `<input type=file>` behind a styled button gets its files too). No chooser within 3 s →
++  `error: no file chooser opened`; two files into a single-file input → `error: this input takes one file`.
++  A folder input (`webkitdirectory`, read in the abx world on the input Chrome named) → `error: this input takes a
++  folder`: Chrome drops files set there and fires `cancel`, so an `uploaded:` would be false (r1-verifier V-1).
++- Rejected: `DOM.setFileInputFiles` alone, with no click. The spike (`evidence/issues/8-file-upload/r1-coder/
++  spike-probe.jsonl`, page `7vz4r78a`) shows the page gets trusted `input`/`change` with no mousedown, no click and
++  no user activation ever on the page — a file arrives from nowhere (TELLS C18; C16 before the rebase). It also cannot serve the common
++  "styled button opens a hidden input" pattern without guessing which input.
++- New CDP surface (allowlist, `abx/tests/test_allowlist.py`): `Page.enable`, `Page.disable`,
++  `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles`, and the event `Page.fileChooserOpened`. The spike
++  (`spike-intercept.txt` vs `spike-intercept-2.txt`) shows the event is only sent with the Page domain enabled, so
++  `Page.enable` is needed; it is scoped to `cmd_upload` (a unit test pins it there) and undone in a `finally`
++  (interception off, `Page.disable`); the per-command CDP session also ends when abx exits. `Page.enable` has no
++  page-visible effect we know of (unlike `Runtime.enable`, B1): with it on, the probe still reports cdpNow/cdpEver
++  false, no untrusted input, no automation globals (`r1-coder/integration-upload.txt`). TELLS B11 (now B12, #11).
++  Superseded by the c2 rebase (below): `Page.enable` now comes from every act (#11) and `Page.disable` is gone.
++- The allowlist test's scan matches event names too, so `Page.fileChooserOpened` was added to `ALLOW` after the
++  tests commit (`r1-coder/test-diff.txt`): an addition covered by this decision, nothing removed or loosened.
++- Residuals (TELLS C18): no window blur/focus around the choice (a real macOS file sheet takes focus; not measured
++  here — it needs a real dialog on an unlocked screen); a refused upload (no chooser / too many files) leaves a
++  trusted click with no `cancel` event, where a person dismissing the dialog would fire `cancel`.
++- Out of scope: drag-and-drop drop zones (no click opens a chooser; would need `Input.dispatchDragEvent`), file
++  inputs inside cross-origin iframes (refused since c2: `upload inside a cross-site iframe is not supported`).
++- See-through file inputs (r2-verifier V2-1): the common widget lays an `opacity:0` `<input type=file>` over a
++  styled button; a person clicking the button clicks the input. For `upload` only, the click guard therefore treats
++  a transparent file input as visible, and a file input covering the ref as not covering it (`file_ok` in
++  `page.click_node`); size, `visibility:hidden`, off-screen and every other cover still refuse. `click` is unchanged.
++  Cost: an `opacity:0` file input that covers nothing (a would-be honeypot) is no longer refused by `upload`; the
++  off-screen honeypot still is (`evidence/issues/8-file-upload/r3-coder/integration-upload.txt`).
++- Test-line ruling (r4-verifier, 2026-12-04): the changed lines in `abx/tests/test_upload.py` since the tests commit
++  552fead are (1) the module docstring, which now cites TELLS C16 and `stealth-check/t_upload.py` (the entry and the
++  proof script that exist) instead of C14 and `t_abx.py`, and (2) `FakeCDP.__init__`/`send`, which gain a `folder`
++  flag and answer `Page.createIsolatedWorld`/`DOM.resolveNode`/`Runtime.callFunctionOn` so the r2 folder check can run
++  against the fake. No assertion was removed or loosened; every pre-existing test still asserts what it did, and one
++  test was added. Accepted. Evidence: `evidence/issues/8-file-upload/r4-verifier/test-diff.txt`. Undo: revert those
++  lines (the folder test would then need another fake).
++- **c2 coder, burn-down loop 3 (2026-12-05): rebase onto main and fixes.** Main gained #9 (iframes, `Ref` with a
++  frame), #11 (every act sends `Page.enable`; a `Page.javascriptDialogOpening` handler answers dialogs during any
++  call), #66/#42/#2 (click guard reworked). The branch's code commits were squashed into one and replayed by hand
++  (`e5b2dff`), keeping both intents; then:
++  - **Rebase defect, fixed: `upload` no longer sends `Page.enable`/`Page.disable`.** On main, the upload's
++    `finally: Page.disable` switched off the Page domain the act enabled for dialogs, so a page that alerts after the
++    file lands hung abx (`page not responding`, exit 3, dialog left open). Red: `c2-coder/red-port.txt` (case 7 on
++    `e5b2dff`); green: `c2-coder/integration-upload.txt`. `Page.disable` is removed from the allowlist.
++  - **V3-1 (blocking), fixed in `COVER_JS`:** a hit inside a file input counts as the target only when the ref is not
++    itself a file input. A visible file input with another transparent one over it is now refused
++    (`not clickable (covered …)`) before any click; before, the file went to the overlay and abx said `uploaded:`.
++    Red `red-port.txt` case 6, green `integration-upload.txt` case 6.
++  - **V3-2 (nit), fixed in `STYLE_JS`:** with `fileOk` only the file input's own opacity is skipped; an ancestor's
++    still counts, so a file input inside an `opacity:0` section is `hidden` for `upload` as for `click`.
++  - **Iframes:** `upload` acts through the ref's frame Tab (intercept, event, folder check, set files). A ref inside
++    an out-of-process (cross-site) frame is refused before any click: Page is not enabled on that session, so no
++    chooser event would come. Not exercised on a real frame page (unit tests only).
++  - `CDP` keeps main's `handlers` and the branch's `events`; `event()` also runs handlers, so a dialog while waiting
++    for the chooser is answered.
++  - `STYLE_JS` gets the `fileOk` argument only when it is true, so main's call-argument tests stay unchanged.
++  - **Test lines changed after the tests commit (`5937e99` after the rebase), for the next verifier to rule**
++    (`c2-coder/test-diff.txt`): (1) `test_allowlist.py`: `test_page_domain_enabled_only_for_upload` replaced by
++    `test_file_chooser_methods_only_in_upload` — the old test (Page.enable once in cli.py, inside `cmd_upload`)
++    contradicts main's #11 (`ready_tab` enables Page for every act); the new one pins the chooser methods to
++    `cmd_upload` and asserts `Page.disable` is never used; `"Page.disable"` dropped from `ALLOW`. (2)
++    `test_upload.py`: the expected call order drops `Page.enable`/`Page.disable` and failure paths assert the
++    interception is turned off last and `Page.disable` never sent (stricter); the fake `click_ref` takes `**kw`
++    (cmd_upload passes `file_ok=True`); docstring cites C18. (3) `stealth-check/t_upload.py`: the ref regex accepts
++    the `= "value"` that #105 snapshots print, and the scratch base defaults to the temp dir as `t_abx.py` does (#64).
++    Added: 4 unit tests, integration cases 6–7, three sections in `upload.html`.
++  - Undo: revert the c2 commit.
++- **Test-line ruling (c2-verifier, burn-down loop 3 round 4, 2026-12-05): accepted.** Every removed or changed line in
++  `git diff 5937e99 HEAD -- abx/tests stealth-check/t_abx.py stealth-check/t_upload.py stealth-check/www/upload.html`
++  (`evidence/issues/8-file-upload/c2-verifier/test-diff.txt`; the tests commit itself removes no line of main's tests)
++  was checked: (1) `test_page_domain_enabled_only_for_upload` → `test_file_chooser_methods_only_in_upload`: the dropped
++  assertion (Page.enable used once, inside `cmd_upload`) cannot hold after #11, whose `ready_tab` enables Page for every
++  act; that placement stays pinned by main's `test_dialog.py` (`ready_tab` → `Page.enable`). The new test still pins
++  the chooser methods to `cmd_upload`, now also by `methods_used()`, and adds `Page.disable` never used — not weaker.
++  `"Page.disable"` leaving `ALLOW` makes the allowlist stricter. (2) `test_upload.py` call-order and failure-path
++  asserts drop only `Page.enable`/`Page.disable`; each still asserts the interception is turned off last and no
++  `DOM.setFileInputFiles` on refusal, and `test_upload_never_disables_the_page_domain` is added. The fake
++  `click_ref(ref, **kw)` records the kwargs (a new test asserts `file_ok=True`); docstring C16→C18 is a rename.
++  (3) `t_upload.py`: the ref regex only widens to the `= "value"` suffix #105 prints (names and roles still exact); the
++  scratch default moves to the temp dir (#64). No assertion was removed or loosened. Behaviour re-checked end to end:
++  units 491 passed, `t_upload.py` 26/26, `t_abx.py` 98/0 (`c2-verifier/`). Undo: revert those lines.
++- **Review fix wave 1 (rvf1-coder, burn-down loop 3, 2026-12-05), for findings R1-1..R1-4 of `r1-review/`:**
++  - **R1-1:** `CDP.event()` put its timeout around the handlers it ran, so a dialog's human pause (0.7–4.3 s) could be
++    cancelled by upload's 3 s chooser wait, leaving the dialog unanswered (the c2 note above, "event() also runs
++    handlers, so a dialog … is answered", did not hold). `send()` and `event()` now share one read loop
++    (`CDP._read_until`): only waiting for Chrome counts, handler time extends the deadline, capped at twice the
++    timeout as before (#11 RV1). Red/green: `evidence/issues/8-file-upload/rvf1-coder/red-R1-1.txt`, `unit.txt`.
++  - **R1-2:** with `fileOk`, `COVER_JS` accepted a hit inside any file input for a non-file-input ref, so a `<label>`
++    (or its text) under an unrelated transparent file input uploaded into that input and printed `uploaded:`. Now a
++    ref inside a `<label>` accepts only the label's own control (`label.control`); a foreign overlay is `covered`.
++    Chosen over naming the receiving input in the output: it refuses before any click, as V3-1 does, and adds no
++    output format. Refs not in a label (a styled button with an overlay input, the usual widget) are unchanged. Red
++    `rvf1-coder/red-R1-2-integration.txt` (case 8, file lands in `decoy2`), green `rvf1-coder/integration-upload.txt`.
++  - R1-4 (nit): SKILL.md's file-input example shows the `= "No file chosen"` value #105 prints. R1-5 (nit) left as is.
++  - Test lines: only added (`rvf1-coder/test-diff.txt`: one `test_cdp.py` test with a fake `Page.reload` branch;
++    `t_upload.py` case 8 and its `upload.html` section). Undo: revert the rvf1 commit.
++- **Gatekeeper, burn-down loop 3 (2026-12-05): left open, not merged.** rvf1-verifier passed; r2-review gave
++  pass-with-fixes with one should-fix (R2-1: the cross-site-iframe guard misses a same-process frame nested in an
++  OOPIF). The loop cap is not reached, so by the merge rule R2-1 goes to a fix wave first. No test line is unruled
++  (rvf1 added lines only). R2-3 (file-input cover named `#document-fragment`, pre-existing on main) filed as #152.
++  Evidence: `evidence/issues/8-file-upload/gates.txt`, `REPORT.md`, `r2-review/verdict.json`. Undo: merge PR #65 as
++  is and track R2-1 as a follow-up.
++- **Review fix wave 2 (rvf2-coder, burn-down loop 4, 2026-12-05), for R2-1 of `r2-review/`:**
++  - **Branch history.** The loop-3 rebase was never pushed (the force-push was refused), so this wave starts from the
++    PR as pushed (9a84c02). It merges origin/main b2feab3 as `ebe3997`, with no rebase. Each conflicted file is
++    resolved as the rebase resolved it, that is `git merge-tree f43bce2 origin/main`; DECISIONS.md and SKILL.md keep
++    both sides, main first. The 8 loop-3 commits are then cherry-picked from tag `loop3-rebased-8`. The tree equals
++    the tag merged with main. Only two DECISIONS.md sections are reordered, and SKILL.md keeps main's rewording of the
++    `back` bullet. The rulings above cite tag SHAs, and their test patches are unchanged (same patch-id): tests commit
++    5937e99 is 552fead here, c2 8a168f6 is 54c0171, rvf1 9c94bab is c1c447e. The full map is in
++    `evidence/issues/8-file-upload/rvf2-coder/branch-state.txt`. Undo: reset the local branch to the tag; pushing that
++    would need a force-push.
++  - **R2-1 fixed:** `cmd_upload` now checks the ref frame's local root (`el.root().oopif`), not only the frame
++    itself. A same-site frame nested in a cross-site one is refused before any click. Red: `rvf2-coder/red-R2-1-unit.txt`
++    and `red-R2-1-e2e.txt`. In the e2e red run the page got a trusted click and `cancel` on the nested input, then
++    `no file chooser opened` after 3.9 s. Green: `unit.txt` and `green-R2-1-e2e.txt` (refused in 0.2 s, no page
++    event). Undo: revert 46e1579.
++  - **Test lines for the next verifier to rule (the coder does not rule):** merge ebe3997 resolves
++    `abx/tests/test_allowlist.py` (`git show --remerge-diff ebe3997`, in `rvf2-coder/test-diff.txt`). It drops the
++    branch's `"Page.enable"` entry because main's #11 line already lists it; `ALLOW` is a set, so its members are the
++    same. Its comment changes from "(needs Page.enable for the event)" to "(Page.enable delivers the event)". The tagged
++    rebase made the same resolution. This wave's own test diff only adds lines (one unit test).
++- **Test-line ruling (rvf2-verifier, burn-down loop 4, 2026-12-05): accepted.** Merge ebe3997's resolution of
++  `abx/tests/test_allowlist.py` removes two lines, both the branch's own (from tests commit 552fead), never main's: the
++  duplicate `"Page.enable"` entry, which main's #11 line still lists, and the comment wording. `ALLOW` at HEAD and at
++  tag `loop3-rebased-8` parse to the same 26 members, `Page.enable` in and `Page.disable` out. The tagged rebase's
++  tests commit 5937e99 made this exact resolution: its +/- lines differ from 552fead's only in these two lines. The
++  c2 and rvf1 test patches are the ones already ruled (same patch-id as 8a168f6 and 9c94bab). End state:
++  `git diff origin/main HEAD` on the test files removes or changes 0 lines of main's tests, and the fix wave's own
++  commits (055fef1, 46e1579) remove 0. No assertion was removed or loosened. Evidence:
++  `evidence/issues/8-file-upload/rvf2-verifier/test-diff.txt`. Undo: restore the two lines; the set is unchanged
++  either way.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index e7908ec..fc3291f 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -25,7 +25,8 @@ Consequences:
+   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
+   `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`, `Page.close` (only `back` in an adopted tab with no
+   previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9), `Page.enable` +
+-  `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event).
++  `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event); for `upload` only (#8,
++  DECISIONS D-8): `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles` (+ the event `Page.fileChooserOpened`).
+   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
+   `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`,
+   `Target.closeTarget` (closes without the page's `beforeunload`, unlike a person's close: #106 V106-1).
+@@ -170,6 +171,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` /
+   no screenshot (the page cannot answer while the dialog is up). No opener, or it is gone → `error: no previous page in this tab`, nothing closed. Not paced. No
+   visibility check on the opener: `visibilityState` follows focus emulation and window occlusion, not which tab
+   Chrome shows (`evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`; TELLS B11).
++- `abx upload <eN> <file>...` (#8) → `Page.setInterceptFileChooserDialog {enabled:true}` on the ref's session (Page is
++  already enabled by the act, #11), guarded click on the ref (`file_ok`: a see-through file input over a non-file ref
++  counts as the target; one file input over another does not), wait ≤ 3 s for `Page.fileChooserOpened` (else error),
++  refuse a `webkitdirectory` input, 1–3 s pause, `DOM.setFileInputFiles` on its `backendNodeId`; `finally`
++  interception off (Page stays enabled so a dialog the upload opens is still answered). Then settle. A ref inside an
++  out-of-process iframe is refused (Page is not enabled on that session). Files must exist (else usage error, exit 2).
+ - `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).
+ - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
+   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
+diff --git a/README.md b/README.md
+index abdb78f..f02e030 100644
+--- a/README.md
++++ b/README.md
+@@ -120,7 +120,7 @@ and use a different `ABX_AGENT` per Chrome (window state is kept per agent name
+ 
+ ### Not supported yet
+ 
+-File upload, password-manager secrets. The agent
++Password-manager secrets. The agent
+ says so instead of working around it. Open work is tracked in
+ [GitHub issues](https://github.com/danielphang/agent-browser/issues).
+ 
+@@ -129,7 +129,7 @@ says so instead of working around it. Open work is tracked in
+ | | |
+ |---|---|
+ | observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `wait --text "<s>" [--timeout S]` |
+-| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener); each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
++| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
+ | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
+ | environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) |
+ | per-site budgets | default 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h acts per site; a full window makes the next act wait (`paced: waiting …s (cap …)`). Override in `~/.abx/pacing.json`: `"caps": {"*": {"1h": 300}, "<site>": {"24h": 500}}`, `null` = off |
+@@ -142,6 +142,7 @@ Full reference: `skills/browser/SKILL.md`. Per-site notes the agent keeps: `skil
+ cd abx && uv run pytest -q                                  # unit tests (no Chrome)
+ uv run --project abx python stealth-check/t_abx.py          # integration: throwaway Chrome on 9335 + local probe page
+ uv run --project abx python stealth-check/t_profiles.py     # integration: two named profiles on throwaway Chromes (9336/9337)
++uv run --project abx python stealth-check/t_upload.py       # abx upload on stealth-check/www/upload.html (Chrome on 9339)
+ ```
+ 
+ The integration test drives a throwaway Chrome against a local page that records what a site's bot script would see
+diff --git a/TELLS.md b/TELLS.md
+index be72825..97d5a99 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -56,6 +56,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | C15 | Non-ASCII text without the events a real keyboard/IME makes (#10). `Input.insertText` = text with no key events (C5). On macOS, dead-key accents and CJK IMEs go through composition (`compositionstart/end`, `inputType: insertCompositionText`, keyCode 229), which `Input.dispatchKeyEvent` cannot produce. Residual: abx sends one plain trusted keyDown(text)+keyUp per char → `insertText`, no composition; CJK/emoji/€ and Unicode spaces (U+3000, NBSP) carry `code: ""`, keyCode 0 (no physical key claimed). abx sends one keystroke per code point: outside the BMP (😀, 𠀀) Chrome's `keypress` reports a lone high surrogate as charCode/keyCode (55357, 55360), and a combining mark (U+0301) or variation selector (U+FE0F in ❤️) gets its own keydown; the text still lands (verifier `evidence/issues/10-type-non-ascii/r1-verifier/e2e-summary.txt`). A detector that expects composition for CJK, or a layout-consistent `code` for accents, could flag it | accented Latin letter = its base letter's key (`é` → `KeyE`/69, capitals with Shift), as a layout with that letter reports it; never fake IME (`key: "Process"`/229 also fires a `keypress`, which a real IME never does: spike `evidence/issues/10-type-non-ascii/r1-coder/spike-variants.txt`) | t_abx.py "type: non-ASCII lands…"; probe logs beforeinput/input/composition | TESTED locally (`evidence/issues/10-type-non-ascii/`); residual composition gap ACCEPTED |
+ | C16 | Native `<select>` changed with no key or click behind it (script sets `value`/`selectedIndex`, synthetic `change`) | `abx select`: click, type-ahead with trusted keys, click to close (#6) | t_abx `select:` checks (trusted keydowns on the select, trusted `input`+`change`, no programmatic focus); unit `test_no_script_value_setting` | PROBE (passes on the local page, screen locked) |
+ | C17 | `abx select` side effects a page could see (#6): (a) the click that opens the menu shows a 1–10 ms mousedown→mouseup on the select (measured, screen locked; the 40–140 ms hold is sent, the page sees it compressed — on a real Mac the menu would swallow the mouseup instead); (b) type-ahead passes through options sharing the first letters, one trusted `change` each, including an empty placeholder (`Choose…`, value `''`) when its first letter matches (United States → Canada: `''` then `ca`, verifier r1 `verify.txt`); when typing stops on a look-alike, abx waits >1 s and presses the first letter again, one `change` per option walked (`2` with `10` selected: 20, 21 … 29, 2) (a keyboard user on Windows/Linux does the same; a Mac mouse user makes one) | none yet; `abx select` types only until the option is selected | `evidence/issues/6-native-select/r1-coder/proof.txt` | RESEARCH |
++| C18 | File chosen with no chooser interaction (#8): `DOM.setFileInputFiles` alone gives trusted `input`/`change` with no mousedown/click on the page and no user activation, ever. A person always clicks something that opens the dialog | `abx upload` clicks the ref (human click, C2–C4, D9 guard) with the chooser intercepted, then sets the files on the input Chrome names after 1–3 s. Page sees: mousedown/click on the input (or the button that calls `input.click()`), then trusted input/change ~1–3 s later. Residuals: no window blur/focus around the dialog (a real file sheet takes focus; unmeasured, needs a real dialog on an unlocked screen); a refused upload leaves a click with no `cancel` event | `stealth-check/t_upload.py` (`upload.html` logs click/input/change trust, user activation, the last mousedown, the files) | TESTED locally (`evidence/issues/8-file-upload/r1-coder/integration-upload.txt`); residuals RESEARCH |
+ | C8 | Event property oddities from CDP dispatch (`screenX/Y` vs `clientX/Y`, `movementX`, `pointerType`, `sourceCapabilities`) | match real values if a gap is found | compare a human click vs abx click field-by-field | RESEARCH |
+ 
+ ## D. Behaviour / pacing / network
+diff --git a/abx/abx/cdp.py b/abx/abx/cdp.py
+index 6fe2d5e..8b12716 100644
+--- a/abx/abx/cdp.py
++++ b/abx/abx/cdp.py
+@@ -1,6 +1,7 @@
+ """Minimal CDP client over the browser websocket (flattened sessions)."""
+ import asyncio
+ import json
++from contextlib import suppress
+ 
+ from websockets.asyncio.client import connect
+ 
+@@ -13,6 +14,7 @@ class CDP:
+     def __init__(self, ws, timeout):
+         self.ws, self.timeout, self._id = ws, timeout, 0
+         self.handlers = {}  # event method -> async fn(params, session_id), run while a call waits for its answer
++        self.events = []  # every event read so far, for event() (#8: one may arrive before the call's answer)
+ 
+     @classmethod
+     async def connect(cls, ws_url, *, timeout=15.0):
+@@ -29,21 +31,45 @@ class CDP:
+ 
+     async def send(self, method, params=None, *, session_id=None, timeout=None):
+         mid = await self.post(method, params, session_id=session_id)
++        r = await self._read_until(lambda r: r.get("id") == mid, timeout)
++        if "error" in r:
++            raise CDPError(f"{method}: {r['error'].get('message')}")
++        return r["result"]
++
++    async def _read_until(self, done, timeout):
++        """Read messages, running event handlers, until `done(message)`; TimeoutError after `timeout`. Only waiting
++        for Chrome counts, not our handlers' pauses (a dialog's), but never past twice the timeout: a page that re-opens
++        a dialog as soon as it is answered (while (!confirm(…))) must still end in a timeout (#11 RV1, #8 R1-1)."""
+         loop, t = asyncio.get_running_loop(), timeout or self.timeout
+-        # only waiting for Chrome counts, not our handlers' pauses, but never past twice the timeout: a page that
+-        # re-opens a dialog as soon as it is answered (while (!confirm(…))) must still end in a timeout (#11 RV1)
+         deadline, hard = loop.time() + t, loop.time() + 2 * t
+         while True:
+             async with asyncio.timeout_at(deadline):
+                 r = json.loads(await self.ws.recv())
+-            if handler := self.handlers.get(r.get("method")):
+-                start = loop.time()
+-                await handler(r.get("params", {}), r.get("sessionId"))
++            start = loop.time()
++            if await self._on_event(r):
+                 deadline = min(deadline + loop.time() - start, hard)
+-            if r.get("id") == mid:
+-                if "error" in r:
+-                    raise CDPError(f"{method}: {r['error'].get('message')}")
+-                return r["result"]
++            if done(r):
++                return r
++
++    async def _on_event(self, r):
++        """Keep an event and run its handler; True if a handler ran."""
++        if "method" not in r:
++            return False
++        self.events.append(r)
++        if handler := self.handlers.get(r["method"]):
++            await handler(r.get("params", {}), r.get("sessionId"))
++            return True
++        return False
++
++    async def event(self, method, *, session_id=None, timeout=None):
++        """Params of the first `method` event for the session (one already read, or the next to arrive); None after
++        `timeout`."""
++        def match(r):
++            return r.get("method") == method and r.get("sessionId") == session_id
++        if not any(map(match, self.events)):
++            with suppress(TimeoutError):
++                await self._read_until(match, timeout)
++        return next((r["params"] for r in self.events if match(r)), None)
+ 
+     async def attach(self, target_id):
+         r = await self.send("Target.attachToTarget", {"targetId": target_id, "flatten": True})
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index b8eada1..8d95587 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -73,6 +73,12 @@ def ref_arg(s):
+     raise argparse.ArgumentTypeError(f"expected a ref like e12 or f2e5, got {s!r}")
+ 
+ 
++def file_arg(s):
++    if not (p := resolved(s)).is_file():
++        raise argparse.ArgumentTypeError(f"no such file: {s}")
++    return str(p)
++
++
+ def checked(validate, prefix=""):
+     """argparse type that runs `validate` on the string, so bad input is a usage error before Chrome is touched."""
+     def convert(s):
+@@ -114,6 +120,10 @@ def parser():
+     s = sub.add_parser("scroll", help="wheel-scroll the page", parents=[act])
+     s.add_argument("direction", choices=["down", "up"])
+     s.add_argument("px", nargs="?", type=int, default=600)
++    s = sub.add_parser("upload", help="click a file input (or the button/label that opens the file chooser) and "
++                                      "choose files in it", parents=[act])
++    s.add_argument("ref", type=ref_arg)
++    s.add_argument("files", nargs="+", type=file_arg, metavar="file")
+     sub.add_parser("back", help="go back one page", parents=[act])
+     s = sub.add_parser("wait", help="wait until the page text contains a string")
+     s.add_argument("--text", required=True)
+@@ -572,6 +582,35 @@ class Run:
+             await asyncio.sleep(0.3)
+         await self.act("act", go)
+ 
++    async def cmd_upload(self):
++        """Click the ref like a person; the chooser it opens is intercepted (no native dialog) and answered with the
++        files, so the page sees a trusted click, then input/change on the input Chrome names (DECISIONS.md D-8).
++        Page is already enabled by the act (#11), which Page.fileChooserOpened needs; it stays on for dialogs."""
++        await self.check_ref()
++        ref, files = self.args.ref, self.args.files
++        el = await self.ref_tab(ref)
++        if el.root().oopif:  # an out-of-process frame's session, where Page is not enabled: no chooser event comes
++            raise Fail("upload inside a cross-site iframe is not supported")
++
++        async def go():
++            await el.send("Page.setInterceptFileChooserDialog", {"enabled": True})
++            try:
++                await self.click_ref(ref, file_ok=True)
++                chooser = await el.event("Page.fileChooserOpened", timeout=3)
++                if chooser is None:
++                    raise Fail("no file chooser opened; upload needs the file input, or the button/label that opens it")
++                if chooser["mode"] == "selectSingle" and len(files) > 1:
++                    raise Fail(f"this input takes one file, got {len(files)}")
++                if await el.call(chooser["backendNodeId"], "function() { return this.webkitdirectory }"):
++                    raise Fail("this input takes a folder; upload sends files only")  # Chrome drops files there
++                await asyncio.sleep(self.tab.rng.uniform(1.0, 3.0))  # a person picking the file in the dialog
++                await el.send("DOM.setFileInputFiles", {"files": files, "backendNodeId": chooser["backendNodeId"]})
++            finally:
++                await el.send("Page.setInterceptFileChooserDialog", {"enabled": False})
++            self.lines.append("uploaded: " + ", ".join(Path(f).name for f in files))
++            await self.settle(nav_s=1.5)
++        await self.act("act", go)
++
+     async def cmd_back(self):
+         h = await self.tab.send("Page.getNavigationHistory")
+         if h["currentIndex"] == 0:
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index c04d2ed..e633936 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -26,8 +26,9 @@ SETTLE_JS = ("(t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31
+              "(document.body ? document.body.innerText : '')")
+ 
+ # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
+-# parent element's. Returns '' when it may be clicked, else why not.
+-STYLE_JS = """function (text) {
++# parent element's. Returns '' when it may be clicked, else why not. `fileOk` (upload): a file input's own opacity does
++# not count (the usual upload widget is an opacity:0 <input type=file> laid over a styled button); its ancestors' does.
++STYLE_JS = """function (text, fileOk) {
+   if (this.nodeType !== 1 && !(text && this.nodeType === 3)) return 'not an element';
+   const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
+   if (!this.isConnected || !el) return 'detached';
+@@ -35,7 +36,8 @@ STYLE_JS = """function (text) {
+   g.selectNodeContents(this);
+   const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect(), s = getComputedStyle(el);
+   let o = 1;
+-  for (let e = el; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
++  const own = fileOk && el.type === 'file' ? el.parentElement || el.getRootNode().host : el;
++  for (let e = own; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+   return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
+ }"""
+ # Run on the element: '' unless the page made it unreachable — inside an `inert` subtree, or outside an open modal
+@@ -79,9 +81,15 @@ FRAME_BOX_JS = """function () {
+ }"""
+ # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
+ # The hit is never a text node: for a text node (a StaticText ref) a hit on its parent (element or shadow root) counts.
+-COVER_JS = """function (h) {
++# `fileOk` (upload): a hit inside a file input counts too when the element is not itself one (a person clicking the
++# button under a see-through file input opens that input's chooser); a file input under another one is covered, and so
++# is a <label> (or its text) under a file input that is not the label's own (#8 R1-2: the file would go elsewhere).
++COVER_JS = """function (h, fileOk) {
+   if (this.nodeType === 3 && h === this.parentNode) return '';
+-  for (let e = h; e; e = e.parentNode || e.host) if (e === this) return '';
++  const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
++  const own = el?.closest?.('label')?.control, over = fileOk && this.type !== 'file';
++  for (let e = h; e; e = e.parentNode || e.host)
++    if (e === this || over && e.type === 'file' && (!own || e === own)) return '';
+   return 'covered by ' + h.nodeName.toLowerCase();
+ }"""
+ # Run on the node hit at a refused click point: true if its box covers this frame's whole viewport (a backdrop), the
+@@ -337,6 +345,9 @@ class Tab:
+     async def send(self, method, params=None, **kw):
+         return await self.cdp.send(method, params, session_id=self.sid, **kw)
+ 
++    async def event(self, method, timeout=None):
++        return await self.cdp.event(method, session_id=self.sid, timeout=timeout)
++
+     async def ax_tree(self):
+         """This frame's AX nodes: an in-process iframe shares its parent's session, so it is named by frame id."""
+         params = {"frameId": self.target_id} if self.parent and not self.oopif else {}
+@@ -516,9 +527,10 @@ class Tab:
+     async def scroll(self):
+         return (await self.viewport())[2:] if self.parent is None else await self.eval("[scrollX, scrollY]")
+ 
+-    async def hidden(self, backend_id, text=True):
++    async def hidden(self, backend_id, text=True, file_ok=False):
+         """'' if neither the element nor any <iframe> around it is hidden, else why not (STYLE_JS)."""
+-        return (await self.call(backend_id, STYLE_JS, {"value": text})
++        file_arg = [{"value": True}] if file_ok else []  # only `upload` passes it
++        return (await self.call(backend_id, STYLE_JS, {"value": text}, *file_arg)
+                 or (self.parent and await self.parent.hidden(self.owner, False)) or "")
+ 
+     async def blocked(self, backend_id):
+@@ -541,10 +553,10 @@ class Tab:
+         """click_node's guarded path to the element, then leave the pointer there (no press)."""
+         await self.click_node(backend_id, press=False)
+ 
+-    async def click_node(self, backend_id, text=True, press=True):
++    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+-        until the point is hittable."""
+-        if reason := await self.hidden(backend_id, text) or await self.blocked(backend_id):
++        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
++        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+             raise NotClickable(reason)
+         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+         top, last = self.top, None
+@@ -555,12 +567,13 @@ class Tab:
+             out = next((r for r in await self.clips(backend_id)
+                         if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+             if 0 <= px < vw and 0 <= py < vh and not out:
+-                if reason := await self.cover(backend_id, px, py):
++                if reason := await self.cover(backend_id, px, py, file_ok):
+                     raise NotClickable(reason)
+                 await top.move_to(px, py, w)
+                 # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                 # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+-                if reason := (await self.cover(backend_id, px, py) if press else await self.hidden(backend_id, text)):
++                if reason := (await self.cover(backend_id, px, py, file_ok) if press
++                              else await self.hidden(backend_id, text)):
+                     raise NotClickable(reason)
+                 return await top.press(px, py) if press else None
+             if (x, y) == last:
+@@ -569,7 +582,7 @@ class Tab:
+             await top._wheel_toward(py, out, vw, vh)
+         raise NotClickable("off-screen")
+ 
+-    async def cover(self, backend_id, x, y):
++    async def cover(self, backend_id, x, y, file_ok=False):
+         """'' if the node the browser hit-tests at page viewport point (x, y) is the element or inside it, and (in a
+         frame) each <iframe> around it is what its parent hit-tests there; else why not."""
+         root = self.root()
+@@ -580,7 +593,8 @@ class Tab:
+         if r.get("frameId", self.target_id) != self.target_id:
+             return "covered by iframe" if self.parent is None else "covered (by something outside its frame)"
+         if r["backendNodeId"] != backend_id and (
+-                reason := await self.call(backend_id, COVER_JS, {"objectId": await self._object(r["backendNodeId"])})):
++                reason := await self.call(backend_id, COVER_JS, {"objectId": await self._object(r["backendNodeId"])},
++                                          {"value": file_ok})):
+             return await self.name_cover(r["backendNodeId"], backend_id) or reason
+         return await root.parent.cover(root.owner, x, y) if root.parent else ""
+ 
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index 2dce04e..b538ffa 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -49,6 +49,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
+ | `CDPError` | `Exception` subclass | raised for an `error` response; `str(e)` contains Chrome's message |
+ | `CDP.connect` | `async classmethod (ws_url: str, *, timeout: float = 15.0) -> CDP` | websocket with `max_size=None` (messages > 1 MiB) |
+ | `CDP.send` | `async (method: str, params: dict \| None = None, *, session_id: str \| None = None, timeout: float \| None = None) -> dict` | unique increasing `id`; adds `sessionId` when given; returns `result` of the matching response, skipping events and other ids; raises `TimeoutError` after `timeout` (default the connect timeout) |
++| `CDP.event` | `async (method: str, *, session_id: str \| None = None, timeout: float \| None = None) -> dict \| None` | issue #8: `params` of the first `method` event for that session — one `send` already read past (events are kept), or the next to arrive; `None` after `timeout` |
+ | `CDP.attach` | `async (target_id: str) -> str` | `Target.attachToTarget {targetId, flatten: true}` → `sessionId` |
+ | `CDP.close` | `async () -> None` | closes the socket |
+ 
+diff --git a/abx/tests/test_allowlist.py b/abx/tests/test_allowlist.py
+index edb8e97..68c7aed 100644
+--- a/abx/tests/test_allowlist.py
++++ b/abx/tests/test_allowlist.py
+@@ -13,6 +13,9 @@ ALLOW = {
+     "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
+     "Page.enable", "Page.handleJavaScriptDialog",  # #11 JS dialogs (DECISIONS.md, TELLS.md B12)
+     "Page.javascriptDialogOpening",  # #11: an event abx listens for (the scan cannot tell events from methods)
++    # #8 upload: a trusted click opens the chooser, intercepted (Page.enable delivers the event); DECISIONS.md D-8
++    "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",
++    "Page.fileChooserOpened",  # the event abx waits for (the scan sees event names too)
+ }
+ ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
+ 
+@@ -72,3 +75,13 @@ def test_create_target_only_in_helper():
+     assert used.get("Target.createTarget") == {"chrome.py"}
+     src = sources()["chrome.py"]
+     assert src.count("Target.createTarget") == 1, "createTarget only via create_agent_target (focus:false)"
++
++
++def test_file_chooser_methods_only_in_upload():
++    """#8: the chooser interception and setting files are scoped to the upload command. Page itself is enabled for
++    every act (#11, ready_tab) and never disabled, so a dialog the upload opens is still answered."""
++    src = sources()
++    body = src["cli.py"].split("async def cmd_upload", 1)[1].split("\n    async def ", 1)[0]
++    for m in ["Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles", "Page.fileChooserOpened"]:
++        assert methods_used().get(m) == {"cli.py"} and m in body, f"{m} outside cmd_upload"
++    assert "Page.disable" not in methods_used()
+diff --git a/abx/tests/test_cdp.py b/abx/tests/test_cdp.py
+index 68a732f..905b23b 100644
+--- a/abx/tests/test_cdp.py
++++ b/abx/tests/test_cdp.py
+@@ -35,6 +35,23 @@ class FakeChrome:
+                 await ws.send(json.dumps({"id": i, "error": {"code": -32000, "message": "No node with given id found"}}))
+             elif m == "Runtime.callFunctionOn":
+                 pass  # never answers -> timeout
++            elif m == "Input.dispatchMouseEvent":
++                # #8: the event a click causes arrives before the click's own response
++                await ws.send(json.dumps({"method": "Page.fileChooserOpened", "sessionId": msg.get("sessionId"),
++                                          "params": {"frameId": "F", "mode": "selectSingle", "backendNodeId": 72}}))
++                await ws.send(json.dumps({"id": i, "result": {}}))
++            elif m == "Page.setInterceptFileChooserDialog":
++                await ws.send(json.dumps({"id": i, "result": {}}))
++                await asyncio.sleep(0.2)  # #8: an event that arrives after every response was read
++                await ws.send(json.dumps({"method": "Page.fileChooserOpened", "sessionId": msg.get("sessionId"),
++                                          "params": {"frameId": "F", "mode": "selectMultiple", "backendNodeId": 9}}))
++            elif m == "Page.reload":
++                # #8 R1-1: a dialog opens before the awaited event; its handler outlasts event()'s timeout
++                await ws.send(json.dumps({"id": i, "result": {}}))
++                await ws.send(json.dumps({"method": "Page.javascriptDialogOpening", "sessionId": msg.get("sessionId"),
++                                          "params": {"type": "alert", "message": "hi"}}))
++                await ws.send(json.dumps({"method": "Page.fileChooserOpened", "sessionId": msg.get("sessionId"),
++                                          "params": {"frameId": "F", "mode": "selectSingle", "backendNodeId": 5}}))
+             elif m == "Target.attachToTarget":
+                 await ws.send(json.dumps({"id": i, "result": {"sessionId": "SESSION-1"}}))
+             else:
+@@ -121,6 +138,55 @@ def test_attach_flatten():
+     assert msg["params"] == {"targetId": "TARGET-1", "flatten": True}
+ 
+ 
++# ---- events (#8: Page.fileChooserOpened) -----------------------------------
++def test_event_seen_while_waiting_for_a_response_is_kept():
++    async def body(c, fake):
++        await c.send("Input.dispatchMouseEvent", {"type": "mousePressed"}, session_id="S")
++        return await c.event("Page.fileChooserOpened", session_id="S", timeout=1)
++
++    assert run(body) == {"frameId": "F", "mode": "selectSingle", "backendNodeId": 72}
++
++
++def test_event_arriving_later_is_awaited():
++    async def body(c, fake):
++        await c.send("Page.setInterceptFileChooserDialog", {"enabled": True}, session_id="S")
++        t = time.monotonic()
++        return await c.event("Page.fileChooserOpened", session_id="S", timeout=2), time.monotonic() - t
++
++    params, waited = run(body)
++    assert params["backendNodeId"] == 9 and waited < 1.5
++
++
++def test_event_of_another_session_or_none_times_out_to_none():
++    async def body(c, fake):
++        await c.send("Input.dispatchMouseEvent", {"type": "mousePressed"}, session_id="OTHER")
++        t = time.monotonic()
++        r = await c.event("Page.fileChooserOpened", session_id="S", timeout=0.4)
++        return r, time.monotonic() - t, await c.send("Target.getTargets")
++
++    r, waited, after = run(body)
++    assert r is None and 0.3 < waited < 1.5
++    assert after == {"echo": "Target.getTargets"}  # client still usable
++
++
++def test_event_lets_a_slow_handler_finish():
++    """#8 R1-1: as send(), only waiting for Chrome counts toward event()'s timeout, so a dialog handler's human pause
++    is never cancelled mid-way (which would leave the dialog unanswered)."""
++    log = []
++
++    async def answer(params, session_id):
++        await asyncio.sleep(0.6)
++        log.append("answered")
++
++    async def body(c, fake):
++        c.handlers["Page.javascriptDialogOpening"] = answer
++        await c.send("Page.reload", session_id="S")
++        return await c.event("Page.fileChooserOpened", session_id="S", timeout=0.4)
++
++    assert run(body) == {"frameId": "F", "mode": "selectSingle", "backendNodeId": 5}
++    assert log == ["answered"]
++
++
+ # ---- chrome.create_agent_target (no focus steal) ---------------------------
+ def test_create_agent_target_never_steals_focus():
+     calls = []
+diff --git a/abx/tests/test_upload.py b/abx/tests/test_upload.py
+new file mode 100644
+index 0000000..fad6922
+--- /dev/null
++++ b/abx/tests/test_upload.py
+@@ -0,0 +1,187 @@
++"""#8 `abx upload <ref> <file>...`: a trusted click on the ref opens the file chooser, which abx intercepts and answers
++with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C18). Fakes stand in for Chrome; the
++real-Chrome proof is stealth-check/t_upload.py (upload.html) in the issue's evidence folder."""
++import asyncio
++
++import pytest
++
++from abx import cli
++from abx.page import Tab
++
++UPLOAD_CALLS = {"Page.enable", "Page.disable", "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles"}
++
++
++class FakeCDP:
++    """Records CDP calls; `event` answers Page.fileChooserOpened with `chooser` (None: no chooser opened)."""
++
++    def __init__(self, chooser, folder=False):
++        self.chooser, self.folder, self.sent, self.waited = chooser, folder, [], []
++
++    async def send(self, method, params=None, *, session_id=None, timeout=None):
++        self.sent.append((method, params or {}))
++        return {"Page.createIsolatedWorld": {"executionContextId": 1}, "DOM.resolveNode": {"object": {"objectId": "o"}},
++                "Runtime.callFunctionOn": {"result": {"value": self.folder}}}.get(method, {})
++
++    async def event(self, method, *, session_id=None, timeout=None):
++        self.waited.append((method, session_id, timeout))
++        self.sent.append(("<wait " + method + ">", {}))
++        return self.chooser
++
++
++def make_run(tmp_path, monkeypatch, files, chooser, ref="e5"):
++    run = cli.Run(cli.parser().parse_args(["upload", ref, *map(str, files)]), {"ABX_HOME": str(tmp_path)})
++    run.cdp = FakeCDP(chooser)
++    run.tab = Tab(run.cdp, "T", "S")
++
++    async def act(kind, fn, domain=None):  # pacing/focus/status are act()'s job, tested elsewhere
++        await fn()
++    clicked = []
++
++    async def click_ref(ref, **kw):
++        clicked.append(ref)
++        run.cdp.sent.append(("<click>", {"ref": ref, **kw}))
++
++    async def check_ref():
++        pass
++
++    async def no_sleep(s):
++        pass
++    monkeypatch.setattr(run, "act", act)
++    monkeypatch.setattr(run, "click_ref", click_ref)
++    monkeypatch.setattr(run, "check_ref", check_ref)
++    monkeypatch.setattr(run, "settle", lambda *a, **k: no_sleep(0))
++    monkeypatch.setattr(cli.asyncio, "sleep", no_sleep)
++    return run, clicked
++
++
++@pytest.fixture
++def two_files(tmp_path):
++    a, b = tmp_path / "cv.pdf", tmp_path / "photo one.png"
++    a.write_text("pdf")
++    b.write_text("png")
++    return a, b
++
++
++def order(run):
++    return [m for m, _ in run.cdp.sent if m in UPLOAD_CALLS or m.startswith("<")]
++
++
++def test_parser_upload_resolves_paths(tmp_path, two_files, monkeypatch):
++    monkeypatch.chdir(tmp_path)
++    a = cli.parser().parse_args(["upload", "e12", "cv.pdf", str(two_files[1])])
++    assert a.command == "upload" and a.ref == 12
++    assert a.files == [str(two_files[0].resolve()), str(two_files[1].resolve())]
++
++
++@pytest.mark.parametrize("argv", [["upload", "e12"], ["upload", "e12", "/no/such/file.pdf"],
++                                  ["upload", "300,200", "FILE"], ["upload", "e12", "DIR"]])
++def test_parser_upload_usage_errors(tmp_path, two_files, argv, capsys):
++    argv = [str(two_files[0]) if x == "FILE" else str(tmp_path) if x == "DIR" else x for x in argv]
++    with pytest.raises(SystemExit) as e:
++        cli.parser().parse_args(argv)
++    assert e.value.code == 2
++
++
++def test_upload_clicks_then_sets_the_files_on_the_input_chrome_names(tmp_path, monkeypatch, two_files):
++    chooser = {"frameId": "T", "mode": "selectMultiple", "backendNodeId": 72}
++    run, clicked = make_run(tmp_path, monkeypatch, two_files, chooser)
++    asyncio.run(run.cmd_upload())
++    assert clicked == [5]
++    # Page is enabled by act() (#11) and stays on, so a JS dialog the upload opens is still answered (c2 rebase)
++    assert order(run) == ["Page.setInterceptFileChooserDialog", "<click>",
++                          "<wait Page.fileChooserOpened>", "DOM.setFileInputFiles",
++                          "Page.setInterceptFileChooserDialog"]
++    sets = [p for m, p in run.cdp.sent if m == "DOM.setFileInputFiles"][0]
++    assert sets == {"files": [str(p.resolve()) for p in two_files], "backendNodeId": 72}
++    intercepts = [p for m, p in run.cdp.sent if m == "Page.setInterceptFileChooserDialog"]
++    assert intercepts == [{"enabled": True}, {"enabled": False}]
++    assert run.cdp.waited[0][1] == "S"  # waits on this tab's session
++    assert any(l == "uploaded: cv.pdf, photo one.png" for l in run.lines), run.lines
++
++
++def test_upload_without_a_chooser_fails_and_undoes_the_interception(tmp_path, monkeypatch, two_files):
++    run, _ = make_run(tmp_path, monkeypatch, two_files[:1], None)
++    with pytest.raises(cli.Fail) as e:
++        asyncio.run(run.cmd_upload())
++    assert "no file chooser" in str(e.value)
++    assert "DOM.setFileInputFiles" not in order(run)
++    assert order(run)[-1] == "Page.setInterceptFileChooserDialog" and "Page.disable" not in order(run)
++
++
++def test_upload_two_files_into_a_single_file_input_is_refused(tmp_path, monkeypatch, two_files):
++    run, _ = make_run(tmp_path, monkeypatch, two_files, {"frameId": "T", "mode": "selectSingle", "backendNodeId": 7})
++    with pytest.raises(cli.Fail) as e:
++        asyncio.run(run.cmd_upload())
++    assert "one file" in str(e.value)
++    assert "DOM.setFileInputFiles" not in order(run)
++    assert order(run)[-1] == "Page.setInterceptFileChooserDialog"
++
++
++def test_upload_one_file_into_a_single_file_input(tmp_path, monkeypatch, two_files):
++    run, _ = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "T", "mode": "selectSingle",
++                                                             "backendNodeId": 7})
++    asyncio.run(run.cmd_upload())
++    assert run.lines[-1] == "uploaded: cv.pdf"
++
++
++def test_upload_into_a_folder_input_is_refused(tmp_path, monkeypatch, two_files):
++    """webkitdirectory: Chrome drops the files and fires `cancel` (r1-verifier V-1), so refuse instead of a false ok."""
++    run, _ = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "T", "mode": "selectMultiple",
++                                                             "backendNodeId": 9})
++    run.cdp.folder = True
++    with pytest.raises(cli.Fail) as e:
++        asyncio.run(run.cmd_upload())
++    assert "folder" in str(e.value)
++    assert "DOM.setFileInputFiles" not in order(run)
++    assert order(run)[-1] == "Page.setInterceptFileChooserDialog" and "Page.disable" not in order(run)
++
++
++# ---- c2 (rebase onto #9 iframes, #11 dialogs) -------------------------------
++def test_upload_clicks_with_the_see_through_file_input_guard(tmp_path, monkeypatch, two_files):
++    """Only `upload` relaxes the click guard for transparent file inputs (STYLE_JS/COVER_JS `fileOk`)."""
++    run, _ = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "T", "mode": "selectSingle",
++                                                             "backendNodeId": 7})
++    asyncio.run(run.cmd_upload())
++    assert [p for m, p in run.cdp.sent if m == "<click>"] == [{"ref": 5, "file_ok": True}]
++
++
++def test_upload_never_disables_the_page_domain(tmp_path, monkeypatch, two_files):
++    """act() enables Page for JS dialogs (#11); turning it off would leave a dialog the upload opens unanswered."""
++    run, _ = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "T", "mode": "selectSingle",
++                                                             "backendNodeId": 7})
++    asyncio.run(run.cmd_upload())
++    assert not [m for m, _ in run.cdp.sent if m in ("Page.enable", "Page.disable")]
++
++
++def test_upload_in_a_cross_site_iframe_is_refused_before_any_click(tmp_path, monkeypatch, two_files):
++    """An out-of-process frame has its own session without Page enabled: no chooser event would come (#9)."""
++    run, clicked = make_run(tmp_path, monkeypatch, two_files[:1], None, ref="f1e5")
++    run.frame_tabs[1] = Tab(run.cdp, "F1", "S-OOPIF", parent=run.tab, owner=3, oopif=True, key=1)
++    with pytest.raises(cli.Fail) as e:
++        asyncio.run(run.cmd_upload())
++    assert "cross-site iframe" in str(e.value)
++    assert clicked == [] and not order(run)
++
++
++def test_upload_in_a_frame_nested_in_a_cross_site_iframe_is_refused_before_any_click(tmp_path, monkeypatch,
++                                                                                      two_files):
++    """A same-site frame inside an out-of-process one shares that frame's session, where Page is not enabled (R2-1)."""
++    run, clicked = make_run(tmp_path, monkeypatch, two_files[:1], None, ref="f2e5")
++    run.frame_tabs[1] = Tab(run.cdp, "F1", "S-OOPIF", parent=run.tab, owner=3, oopif=True, key=1)
++    run.frame_tabs[2] = Tab(run.cdp, "F2", "S-OOPIF", parent=run.frame_tabs[1], owner=4, key=2)
++    with pytest.raises(cli.Fail) as e:
++        asyncio.run(run.cmd_upload())
++    assert "cross-site iframe" in str(e.value)
++    assert clicked == [] and not order(run)
++
++
++def test_upload_in_a_same_site_iframe_uses_the_frame_world(tmp_path, monkeypatch, two_files):
++    """An in-process frame shares the page's session: intercept, wait and set there (#9)."""
++    run, clicked = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "F1", "mode": "selectSingle",
++                                                                   "backendNodeId": 7}, ref="f1e5")
++    run.frame_tabs[1] = Tab(run.cdp, "F1", "S", parent=run.tab, owner=3, key=1)
++    asyncio.run(run.cmd_upload())
++    assert [str(r) for r in clicked] == ["f1e5"] and run.cdp.waited[0][1] == "S"
++    assert [p for m, p in run.cdp.sent if m == "DOM.setFileInputFiles"] == [{"files": [str(two_files[0].resolve())],
++                                                                             "backendNodeId": 7}]
++    assert run.lines[-1] == "uploaded: cv.pdf"
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 7967688..a5a572c 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -191,6 +191,13 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
+   the list URL again — the one page you may `open` that the user did not give you. A page you typed into may ask
+   "Leave site?" instead: `back` then exits 3 and the tab stays open; hand it to the user (they choose, it is their data), do not retry.
++- `abx upload <eN> <file> [<file>...]` — choose files for an upload: clicks the ref the way `click` does and answers
++  the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the
++  input's label and its value, e.g. `- button "Resume" = "No file chosen" [e9]`) or the button/label the page uses to open it ("Choose file",
++  "Upload"). Prints `uploaded: <names>`. Errors: `no file chooser opened` (that ref doesn't open one — try the
++  other candidate), `this input takes one file`, `this input takes a folder` (folder pickers are not
++  supported, nor are refs inside a cross-site iframe). A missing file is a usage error (exit 2). Drag-and-drop-only drop
++  zones are not supported. Uploading is usually a step toward submitting — the autonomy rule below applies.
+ 
+ **JS dialogs** (alert / confirm / prompt / "Leave site?"): when an act opens one, abx closes it after a short pause
+ and prints `dialog: confirm "Delete this item?" -> dismissed`. By default it answers **Cancel** (an alert just closes;
+diff --git a/stealth-check/t_upload.py b/stealth-check/t_upload.py
+new file mode 100644
+index 0000000..8efb42e
+--- /dev/null
++++ b/stealth-check/t_upload.py
+@@ -0,0 +1,262 @@
++#!/usr/bin/env python3
++"""#8 proof: `abx upload` against stealth-check/www/upload.html on a throwaway Chrome, and what the page observed.
++
++    uv run --project abx python stealth-check/t_upload.py [--out DIR]
++
++- Serves stealth-check/www with server.py on 127.0.0.1:8783 (the page POSTs its own measurements to probe.jsonl).
++- Starts no Chrome itself: the first `abx open` launches one on port 9339 with a scratch profile (ABX_PACE=0).
++- Never touches 9222/9333-9338 or any real profile; kills the Chrome it caused (matched by scratch path) on exit.
++- Prints `PASS|FAIL|INFO <check> — detail`; argv, exit code, stdout, stderr of every abx call go to transcript.txt.
++"""
++import argparse
++import json
++import os
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++import time
++import urllib.request
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++SC = ROOT / "stealth-check"
++SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))  # as t_abx.py (#64)
++WEB, PORT = 8783, 9339
++BASE = f"http://127.0.0.1:{WEB}"
++assert PORT not in {9222, 9333, 9334, 9335, 9336, 9337, 9338}
++
++ap = argparse.ArgumentParser()
++ap.add_argument("--out")
++args = ap.parse_args()
++
++RUN = SCRATCH / time.strftime("upload-%Y%m%d-%H%M%S")
++HOME, FILES, LOG, TRANSCRIPT = RUN / "home", RUN / "files", RUN / "probe.jsonl", RUN / "transcript.txt"
++for d in (HOME, FILES):
++    d.mkdir(parents=True)
++LOG.touch()
++ENV = {k: v for k, v in os.environ.items() if not k.startswith("ABX_")}
++ENV.update(ABX_HOME=str(HOME), ABX_PROFILE=str(RUN / "profile"), ABX_PORT=str(PORT), ABX_PACE="0", ABX_AGENT="up")
++RESULTS = []
++
++
++def abx(*argv):
++    cmd = ["uv", "run", "--project", str(ROOT / "abx"), "abx", *argv]
++    t0 = time.time()
++    p = subprocess.run(cmd, capture_output=True, text=True, env=ENV, timeout=120)
++    p.t0, p.t1 = t0, time.time()
++    with TRANSCRIPT.open("a") as f:
++        f.write(f"$ abx {' '.join(argv)}\n[exit {p.returncode}] [{p.t1 - t0:.2f}s]\n--- stdout\n{p.stdout}"
++                f"--- stderr\n{p.stderr}\n")
++    return p
++
++
++def check(name, ok, detail="", gating=True):
++    if gating:
++        RESULTS.append(bool(ok))
++    print(f"{('PASS' if ok else 'FAIL') if gating else 'INFO'} {name} — {detail}", flush=True)
++
++
++def probe(tag):
++    """Latest probe line of the last page load with this tag."""
++    ls = [json.loads(l) for l in LOG.read_text().splitlines() if l.strip()]
++    ls = [l for l in ls if l.get("tag") == tag]
++    if not ls:
++        return None
++    pid = max(ls, key=lambda l: l["wall"])["pid"]
++    return max((l for l in ls if l["pid"] == pid), key=lambda l: l["wall"])
++
++
++def wait_probe(tag, pred, timeout=5.0):
++    end = time.time() + timeout
++    while not ((pl := probe(tag)) and pred(pl)) and time.time() < end:
++        time.sleep(0.25)
++    return pl
++
++
++def ref(snapshot, role, name):
++    # a field's value/state may follow the name since #105: `- button "Resume" = "No file chosen" [e9]`
++    m = re.search(rf'^\s*- {role} "{re.escape(name)}"(?: [^\n\[]*)? \[(e\d+)\]', snapshot, re.M)
++    return m.group(1) if m else None
++
++
++def front_bundle():
++    asn = subprocess.run(["lsappinfo", "front"], capture_output=True, text=True).stdout.strip()
++    out = subprocess.run(["lsappinfo", "info", "-only", "bundleid", asn], capture_output=True, text=True).stdout
++    m = re.search(r'bundleID="([^"]+)"', out)
++    return m.group(1) if m else None
++
++
++def changes(pl, el):
++    return [e for e in (pl or {}).get("up") or [] if e["ty"] == "change" and e["el"] == el]
++
++
++def run_checks():
++    resume, second = FILES / "resume.txt", FILES / "notes two.txt"
++    resume.write_text("hello-from-abx resume\n")
++    second.write_text("second file\n")
++
++    o = abx("open", f"{BASE}/upload.html?tag=up1")
++    check("open upload.html", o.returncode == 0, o.stdout.splitlines()[:2])
++    s = abx("snapshot")
++    r_resume, r_pick, r_noop = ref(s.stdout, "button", "Resume"), ref(s.stdout, "button", "Choose files"), \
++        ref(s.stdout, "button", "Does nothing")
++    r_hp = ref(s.stdout, "button", "Attachment confirm")
++    check("snapshot lists the file input, the chooser button and the decoy", r_resume and r_pick and r_noop,
++          dict(resume=r_resume, pick=r_pick, noop=r_noop, honeypot=r_hp))
++    resume_line = next((l.strip() for l in s.stdout.splitlines() if 'button "Resume"' in l), None)
++    check("snapshot: how a file input is listed", True, resume_line, gating=False)
++
++    # 1. a plain <input type=file>: the page gets the file, after a trusted click on that input
++    front0 = front_bundle()
++    u = abx("upload", r_resume, str(resume))
++    front1 = front_bundle()
++    check("upload <input type=file>: exit 0, `uploaded: resume.txt`", u.returncode == 0 and
++          "uploaded: resume.txt" in u.stdout, u.stdout.strip().splitlines())
++    pl = wait_probe("up1", lambda p: changes(p, "plain"))
++    ch = changes(pl, "plain")
++    got = ch[0]["files"] if ch else []
++    check("page received the file (name, size, contents)", len(ch) == 1 and got == [
++        {"name": "resume.txt", "size": resume.stat().st_size, "type": "text/plain", "text": resume.read_text()}], got)
++    ev = [(e["ty"], e["tr"]) for e in (pl or {}).get("up") or []]
++    check("page saw trusted click -> input -> change on the input, all isTrusted", ev == [
++        ("click", True), ("input", True), ("change", True)], ev)
++    c = ch[0] if ch else {}
++    check("change follows a mousedown on that input", c.get("downEl") == "plain" and c.get("sinceDown") is not None
++          and c["sinceDown"] >= 1000, f"downEl={c.get('downEl')} sinceDown={c.get('sinceDown')}ms act={c.get('act')}")
++    clicks = (pl or {}).get("x", {}).get("clicks", [])
++    check("the click was a human click (>=10 moves, buttons==1)", clicks and clicks[-1]["moves"] >= 10 and
++          clicks[-1]["buttons"] == 1 and clicks[-1]["el"] == "plain", clicks[-1:])
++    check("probe: webdriver false, no cdpNow/cdpEver, no untrusted input, no automation globals", pl and
++          pl["webdriver"] is False and not pl["cdpNow"] and not pl["cdpEver"] and not pl["untrustedInput"] and
++          not pl["globals"], pl and {k: pl[k] for k in ("webdriver", "cdpNow", "cdpEver", "untrustedInput", "globals")})
++    blur = [f for f in (pl or {}).get("x", {}).get("focusLog", []) if u.t0 * 1000 <= f["wall"] <= u.t1 * 1000]
++    check("window focus/blur during upload (a native dialog would blur the page; intercepted, none)", True, blur,
++          gating=False)
++    if front0 == "com.apple.loginwindow":
++        check("focus: frontmost app unchanged by upload", True, "NOT EXERCISED: screen locked", gating=False)
++    else:
++        check("focus: frontmost app unchanged by upload", front1 == front0, f"before={front0} after={front1}")
++    shot = RUN / "after-upload.png"
++    abx("screenshot", str(shot))
++
++    # 2. a styled button that calls hiddenInput.click(): Chrome names the hidden input; two files
++    abx("open", f"{BASE}/upload.html?tag=up2")
++    s = abx("snapshot")
++    u = abx("upload", ref(s.stdout, "button", "Choose files") or "e0", str(resume), str(second))
++    check("upload via a button that opens a hidden multiple input: exit 0, both names", u.returncode == 0 and
++          "uploaded: resume.txt, notes two.txt" in u.stdout, u.stdout.strip().splitlines())
++    pl = wait_probe("up2", lambda p: changes(p, "hidden-file"))
++    ch = changes(pl, "hidden-file")
++    check("page received both files in the hidden input", ch and [f["name"] for f in ch[0]["files"]] ==
++          ["resume.txt", "notes two.txt"], ch and ch[0]["files"])
++    check("button flow: the page's own input.click() is untrusted (as for a person); change trusted", True,
++          [(e["ty"], e["el"], e["tr"]) for e in (pl or {}).get("up") or []], gating=False)
++
++    # 3. refusals
++    abx("open", f"{BASE}/upload.html?tag=up3")
++    s = abx("snapshot")
++    r_resume, r_noop = ref(s.stdout, "button", "Resume"), ref(s.stdout, "button", "Does nothing")
++    r_hp = ref(s.stdout, "button", "Attachment confirm")
++    t = abx("upload", r_resume, str(resume), str(second))
++    check("two files into a single-file input: exit 1, `takes one file`", t.returncode == 1 and
++          "takes one file" in t.stdout, t.stdout.strip().splitlines()[:1])
++    n = abx("upload", r_noop, str(resume))
++    check("ref that opens no chooser: exit 1, `no file chooser opened`", n.returncode == 1 and
++          "no file chooser opened" in n.stdout, n.stdout.strip().splitlines()[:1])
++    if r_hp:
++        h = abx("upload", r_hp, str(resume))
++        check("off-screen honeypot file input refused (not clickable)", h.returncode == 1 and
++              "not clickable" in h.stdout, h.stdout.strip().splitlines()[:1])
++    d = abx("upload", ref(s.stdout, "button", "Folder") or "e0", str(resume))
++    check("folder (webkitdirectory) input: exit 1, `takes a folder`, no false `uploaded:`", d.returncode == 1 and
++          "takes a folder" in d.stdout and "uploaded:" not in d.stdout, d.stdout.strip().splitlines()[:1])
++    m = abx("upload", r_resume, str(FILES / "missing.pdf"))
++    check("missing file: usage error exit 2", m.returncode == 2 and "no such file" in m.stderr, m.stderr.strip()[-80:])
++    pl = wait_probe("up3", lambda p: p.get("up") is not None)
++    check("refusals delivered no file to the page", not changes(pl, "plain") and not changes(pl, "hp-file") and
++          not changes(pl, "dir"),
++          (pl or {}).get("up"))
++
++    # 4. after the upload commands, an ordinary command still works (interception and Page domain left off)
++    k = abx("click", r_noop)
++    check("a later click works normally", k.returncode == 0, k.stdout.strip().splitlines()[-1:])
++
++    # 5. a transparent <input type=file> laid over a styled button: a person clicking the button hits the input
++    for tag, name in (("up4", "Upload photo"), ("up5", "Photo overlay")):
++        abx("open", f"{BASE}/upload.html?tag={tag}")
++        s = abx("snapshot")
++        u = abx("upload", ref(s.stdout, "button", name) or "e0", str(resume))
++        check(f"opacity:0 input over a button, ref {name!r}: exit 0, `uploaded: resume.txt`", u.returncode == 0 and
++              "uploaded: resume.txt" in u.stdout, u.stdout.strip().splitlines()[:1])
++        pl = wait_probe(tag, lambda p: changes(p, "overlay"))
++        ev = [(e["ty"], e["el"], e["tr"]) for e in (pl or {}).get("up") or []]
++        check(f"overlay ({name}): trusted click -> input -> change on the overlay input with the file", ev == [
++            ("click", "overlay", True), ("input", "overlay", True), ("change", "overlay", True)] and
++            [f["name"] for f in changes(pl, "overlay")[0]["files"]] == ["resume.txt"], ev)
++
++    # 6. c2: a file input under another transparent one is covered (V3-1); one in a transparent section is hidden
++    #    (V3-2); neither gets the file
++    abx("open", f"{BASE}/upload.html?tag=up6")
++    s = abx("snapshot")
++    e = abx("upload", ref(s.stdout, "button", "Target visible") or "e0", str(resume))
++    check("file input with a transparent file input over it: exit 1 `not clickable (covered`, no `uploaded:`",
++          e.returncode == 1 and "not clickable (covered" in e.stdout and "uploaded:" not in e.stdout,
++          e.stdout.strip().splitlines()[:1])
++    g = abx("upload", ref(s.stdout, "button", "Ghost section") or "e0", str(resume))
++    check("file input inside an opacity:0 section: exit 1 `not clickable (hidden)`, as `click` refuses it",
++          g.returncode == 1 and "not clickable (hidden)" in g.stdout, g.stdout.strip().splitlines()[:1])
++    pl = wait_probe("up6", lambda p: p.get("up") is not None)
++    check("neither the covered input, its cover nor the hidden one received a file or a click", not [
++        x for x in (pl or {}).get("up") or [] if x["el"] in ("target", "decoy", "ghost")], (pl or {}).get("up"))
++
++    # 7. c2: a dialog the page opens after the files land is still answered (Page stays enabled, #11)
++    abx("open", f"{BASE}/upload.html?tag=up7")
++    s = abx("snapshot")
++    a = abx("upload", ref(s.stdout, "button", "Receipt") or "e0", str(resume))
++    check("change handler alerts 300 ms later: exit 0, `uploaded:` and `dialog: alert \"Receipt received\"`",
++          a.returncode == 0 and "uploaded: resume.txt" in a.stdout and 'dialog: alert "Receipt received"' in a.stdout,
++          a.stdout.strip().splitlines())
++    k = abx("snapshot")
++    check("the page answers after that upload (no dialog left open)", k.returncode == 0, k.stdout.splitlines()[:1])
++
++    # 8. #8 R1-2: a label (by its text ref) under a transparent file input that is not its own: refused as covered,
++    #    no `uploaded:`, neither input gets a file
++    abx("open", f"{BASE}/upload.html?tag=up8")
++    s = abx("snapshot")
++    lab = abx("upload", ref(s.stdout, "StaticText", "Cover letter") or "e0", str(resume))
++    check("label text ref under a foreign transparent file input: exit 1 `not clickable (covered`, no `uploaded:`",
++          lab.returncode == 1 and "not clickable (covered" in lab.stdout and "uploaded:" not in lab.stdout,
++          lab.stdout.strip().splitlines()[:1])
++    pl = wait_probe("up8", lambda p: p.get("up") is not None)
++    check("neither the label's own input nor the foreign one received a file or a click", not [
++        x for x in (pl or {}).get("up") or [] if x["el"] in ("own", "decoy2")], (pl or {}).get("up"))
++
++
++def main():
++    srv = subprocess.Popen([sys.executable, str(SC / "server.py"), str(SC / "www"), str(LOG), str(WEB)])
++    try:
++        for _ in range(50):
++            try:
++                urllib.request.urlopen(BASE + "/upload.html", timeout=0.5)
++                break
++            except OSError:
++                time.sleep(0.1)
++        run_checks()
++    finally:
++        for sig in ("-TERM", "-9"):
++            subprocess.run(["pkill", sig, "-f", f"user-data-dir={RUN}"], capture_output=True)
++            time.sleep(1)
++        srv.terminate()
++        if args.out:
++            Path(args.out).mkdir(parents=True, exist_ok=True)
++            for f in ("transcript.txt", "probe.jsonl", "after-upload.png"):
++                if (RUN / f).exists():
++                    shutil.copy(RUN / f, Path(args.out) / f)
++    print(f"{sum(RESULTS)}/{len(RESULTS)} passed; run dir {RUN}")
++    return 0 if RESULTS and all(RESULTS) else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/stealth-check/www/probe.js b/stealth-check/www/probe.js
+index d22c267..31b4d8d 100644
+--- a/stealth-check/www/probe.js
++++ b/stealth-check/www/probe.js
+@@ -140,7 +140,7 @@ function build(){
+     ua:navigator.userAgent.includes('Headless'), vis:document.visibilityState, focus:document.hasFocus(), inputs:sticky.inputs, inputHidden:sticky.inputHidden, inputUnfocused:sticky.inputUnfocused, brands, plugins:navigator.plugins.length, langs:navigator.languages.join(','), outer:[outerWidth,outerHeight], ev:events.join('').slice(-60),
+     // abx additions
+     pid, page: location.pathname, wall: Date.now(), inner: [innerWidth, innerHeight], scrollY: Math.round(scrollY),
+-    sdivTop: sdiv(), fields: fields(), x: X, hw: HW, ctx: CTX, b3: B3};
++    sdivTop: sdiv(), fields: fields(), x: X, hw: HW, ctx: CTX, b3: B3, up: window.UP || null};  // up: upload.html (#8)
+ }
+ function show(r){ const o = document.getElementById('out'); if (!o) return;
+   o.textContent = JSON.stringify({webdriver:r.webdriver, cdpEver:r.cdpEver, untrustedInput:r.untrustedInput, inputs:r.inputs, clicks:X.clicks.length, keys:X.keys.length}); }
+diff --git a/stealth-check/www/upload.html b/stealth-check/www/upload.html
+new file mode 100644
+index 0000000..15b9ff0
+--- /dev/null
++++ b/stealth-check/www/upload.html
+@@ -0,0 +1,51 @@
++<!doctype html><meta charset=utf-8><title>Upload probe</title>
++<!-- issue #8: what a site can observe when a file is chosen. Each file input logs its change/input events (trust,
++     user activation, the last mousedown before it, the files' names/sizes/text) as `up` in the probe line. -->
++<style>
++ body{font-family:-apple-system,sans-serif;margin:16px}
++ #out{height:60px;overflow:hidden;font-size:11px;background:#f4f4f4;margin:0 0 8px}
++ section{margin:14px 0}
++ #hidden-file{display:none}
++ #pick{font-size:20px;padding:6px 14px}
++ .wrap{position:relative;display:inline-block}
++ #overlay{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
++ #decoy{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}
++</style>
++<body>
++<h1>Upload probe</h1>
++<pre id=out>running</pre>
++<section><label>Resume <input id=plain type=file aria-label="Resume"></label></section>
++<section><input id=hidden-file type=file multiple><button id=pick>Choose files</button></section>
++<section><span class=wrap><button id=ovbtn tabindex=-1>Upload photo</button><input id=overlay type=file aria-label="Photo overlay"></span></section>
++<section><button id=noop>Does nothing</button></section>
++<section><label>Folder <input id=dir type=file webkitdirectory aria-label="Folder"></label></section>
++<section><input id=hp-file type=file aria-label="Attachment confirm" style="position:absolute;left:-10000px"></section>
++<!-- c2: a visible file input with another, transparent file input laid over it (V3-1: must be refused, not filled) -->
++<section><span class=wrap><input id=target type=file aria-label="Target visible"><input id=decoy type=file aria-label="Decoy"></span></section>
++<!-- c2: a normal file input inside a fully transparent section (V3-2: hidden, like `click` says) -->
++<section style="opacity:0"><label>Ghost <input id=ghost type=file aria-label="Ghost section"></label></section>
++<!-- c2: an input whose change handler alerts a moment later (the act must still answer the dialog, #11) -->
++<section><label>Receipt <input id=alerting type=file aria-label="Receipt"></label></section>
++<!-- #8 R1-2: a label wrapping its own file input, with an unrelated transparent file input over the label -->
++<section><span class=wrap><label>Cover letter <input id=own type=file aria-label="Own letter"></label><input id=decoy2 type=file aria-label="Decoy two" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0"></span></section>
++<p id=status></p>
++<script>
++document.getElementById('pick').addEventListener('click', () => document.getElementById('hidden-file').click());
++document.getElementById('alerting').addEventListener('change', () => setTimeout(() => alert('Receipt received'), 300));
++window.UP = [];
++let lastDown = null;
++addEventListener('mousedown', ev => { lastDown = {t: performance.now(), el: ev.target.id || ev.target.tagName}; }, true);
++document.querySelectorAll('input[type=file]').forEach(inp => ['click', 'input', 'change', 'cancel'].forEach(t =>
++  inp.addEventListener(t, async ev => {
++    const e = {ty: t, el: inp.id, tr: ev.isTrusted, act: navigator.userActivation ? navigator.userActivation.isActive : null,
++      sinceDown: lastDown ? Math.round(performance.now() - lastDown.t) : null, downEl: lastDown && lastDown.el,
++      wall: Date.now(), files: []};
++    UP.push(e);
++    if (t === 'change') {
++      for (const f of inp.files) e.files.push({name: f.name, size: f.size, type: f.type, text: (await f.text()).slice(0, 200)});
++      document.getElementById('status').textContent = 'chosen: ' + e.files.map(f => f.name).join(', ');
++    }
++  })));
++</script>
++<script src=probe.js></script>
++</body>
