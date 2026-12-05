@@ -91,7 +91,7 @@ the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error 
 
 Every act command (`open click type press scroll back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
 `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
-appear at the start of any command when a page opened a tab late), `settle: timeout` (the page kept changing for
+appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran), `settle: timeout` (the page kept changing for
 10 s, 20 s for `open` — normal for pages with tickers/clocks/ads; snapshot anyway and check), `screenshot: <path>`
 (saved on errors; look at it), `site notes: <path>` (this repo has notes for the host you just landed on — read
 that file before going on; said once per host until abx opens a new window). `url=? (page still loading; run

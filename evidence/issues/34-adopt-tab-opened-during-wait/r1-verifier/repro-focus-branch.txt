@@ -1,0 +1,28 @@
+# project=/Users/dphang/dev/agent-browser-wt/issue-34/abx
+
+## S6 adoption by the next command with the user's app frontmost: does it bring Chrome forward?
+$ ABX_AGENT=s6 abx open http://127.0.0.1:8781/waitpopup.html   [exit=0 4.2s front before=com.anthropic.claudefordesktop after=com.anthropic.claudefordesktop]
+    ok
+    url=http://127.0.0.1:8781/waitpopup.html title=Popup during wait
+$ ABX_AGENT=s6 abx snapshot   [exit=0 0.1s front before=com.anthropic.claudefordesktop after=com.anthropic.claudefordesktop]
+    ok
+    http://127.0.0.1:8781/waitpopup.html · Popup during wait
+    - StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e4]
+    - button "Open during wait" [e5]
+    - StaticText "waiting" [e8]
+$ ABX_AGENT=s6 abx click e5   [exit=0 2.7s front before=com.anthropic.claudefordesktop after=com.anthropic.claudefordesktop]
+    ok
+    url=http://127.0.0.1:8781/waitpopup.html title=Popup during wait
+$ ABX_AGENT=s6 abx wait --text Opener done --timeout 15   [exit=0 5.3s front before=com.anthropic.claudefordesktop after=com.google.Chrome]
+    ok
+    url=http://127.0.0.1:8781/waitpopup.html title=Popup during wait
+    [harness: re-activated com.anthropic.claudefordesktop; front now=com.anthropic.claudefordesktop]
+$ ABX_AGENT=s6 abx snapshot   [exit=0 0.2s front before=com.anthropic.claudefordesktop after=com.anthropic.claudefordesktop]
+    ok
+    new tab: http://127.0.0.1:8781/waitpopup.html?popup=1
+    http://127.0.0.1:8781/waitpopup.html?popup=1 · Popup during wait
+    - StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e13]
+    - button "Open during wait" [e14]
+    - StaticText "waiting" [e17]
+    front samples during snapshot (+0.5 s): 11 distinct=['com.anthropic.claudefordesktop']
+RESULT {"next_new_tab": true, "chrome_front_during": false}

@@ -1,0 +1,27 @@
+{
+  "stage": "issue-34-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 34", "abx/abx/cli.py", "abx/abx/chrome.py",
+    "abx/tests/test_focus.py", "abx/tests/test_cdp.py (pick_new_tab tests)", "stealth-check/t_abx.py",
+    "evidence/issues/4-prove-focus-restore/r3-coder/repro_paths.py", "origin/issue/33-late-popup-check: t_abx.py diff, late.html, r1-coder/integration.txt",
+    "skills/browser/SKILL.md", "DESIGN-abx.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "red unit run on the tests commit (main's code): 3 parametrized test_tabs cases fail (next command stays on opener 'A' instead of 'B'); 1 passes", "result": "pass", "evidence": "red.txt"},
+    {"name": "red integration on the tests commit 7149758 (main's code): only the #34 check fails (wait printed no new tab, next snapshot stays on waitpopup.html); 64 PASS", "result": "pass", "evidence": "integration-red.txt"},
+    {"name": "unit suite green on the branch (248 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on the branch: 65 PASS, 0 FAIL, exit 0, incl. the #34 check and the focus checks (screen unlocked)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests untouched since the tests commit (git diff 7149758 -- abx/tests stealth-check/t_abx.py is empty)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof: a tab the local page opens during `abx wait --text` is not adopted by that wait and is adopted by the next command ('new tab: http://127.0.0.1:8771/waitpopup.html?popup=1')", "result": "pass", "evidence": "integration.txt"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "process", "location": "evidence/issues/34-adopt-tab-opened-during-wait/r1-coder/integration-red-try1-fixture-bug.txt, integration-red-try2-popup-window.txt",
+     "claim": "Two fixture problems found by red runs and fixed in the (amended, never pushed) tests commit before any implementation: try1 the page's own description contained the wait text, so wait returned at once; try2 the check ran mid-suite, so later probe pages loaded in the popup window (A4 'outer' flagged, outer == inner there) and Chrome's self-activation for the popup counted as a steal by `wait`. Final: check runs last; the wait command is excluded from the gating steal check and measured as INFO (ruled in DECISIONS.md #34).",
+     "evidence": "integration-red-try2-popup-window.txt", "reproduced": true},
+    {"id": "C2", "severity": "nit", "lens": "fit", "location": "abx/abx/cli.py cmd_wait",
+     "claim": "Out of scope, proposed follow-up: `wait --text` keeps polling the tab it started on; if the text the agent waits for appears in a tab the page opens during the wait, wait times out and only the next command switches. Separately, PR #33's branch also appends to t_abx.py ALL_CHECKS; whichever merges second renumbers its check index on rebase.",
+     "reproduced": false}
+  ],
+  "summary": "Run.close() now saves as `seen` the page targets attach() listed at command start plus the current tab, instead of every target open at command end; a tab the page opens during wait/snapshot/text/screenshot is adopted by the next command (same openerId rule). Deletes the close()-time Target.getTargets call; no new CDP method. Tests first: abx/tests/test_tabs.py (fake CDP) and a gating t_abx.py check on new local page stealth-check/www/waitpopup.html, red on main, green on the branch. Integration run as lane A with the screen unlocked (focus checks exercised). Docs: SKILL.md, DESIGN-abx.md, DECISIONS.md."
+}

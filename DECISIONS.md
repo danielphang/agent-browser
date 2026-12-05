@@ -324,3 +324,33 @@ Each entry: decision · why · evidence. Newest last.
   rather than a fix wave; focus/frontmost checks not exercised (screen locked), diff does not touch launch/focus code.
   Evidence: `evidence/issues/42-modal-dialog-inert-click/` (gates.txt, rebased-tests.txt, REPORT.md). Undo: revert the
   #42 squash commit.
+
+## Tabs opened during a non-act command are adopted next (2026-12-04, #34)
+- `Run.close()` no longer lists the targets open at command end as `seen`; it records the page targets `attach()`
+  listed at command start plus the tab the command ends on. So a tab the page opens while `wait`, `snapshot`, `text` or
+  `screenshot` runs (or after an act's 2 s new-tab window) still looks new to the next command, whose `attach()` adopts
+  it if its `openerId` is our tab (same rule as before; orphans and other agents' tabs are never adopted). Why this and
+  not a new-tab check inside `cmd_wait` (the issue's other option): it covers every command in one place and removes a
+  `Target.getTargets` call from `close()`; no CDP method added. `wait --text` itself keeps polling the tab it started
+  on; it does not switch mid-wait. Undo: restore the `Target.getTargets` block in `close()`.
+- Focus is unchanged: abx moves the front only inside the command that caused it (#4). The local proof page opens its
+  tab 4 s after the click, which Chrome turns into a popup window and brings to the front during the `wait`; that is
+  measured as an INFO line ("focus: tab the page opened during `wait` activates Chrome? (#34)") and the `wait` command
+  is excluded from the gating "no focus steal" check, like the target=_blank click before it. This was decided in the
+  tests commit, before any implementation. Evidence: `evidence/issues/34-adopt-tab-opened-during-wait/r1-coder/`
+  (integration-red.txt: only the #34 check fails on main's code; integration-red-try2-popup-window.txt: the first
+  placement made later probe pages load in that popup window, A4 `outer == inner`, and counted the popup as a steal;
+  integration.txt: all gating checks pass on the branch).
+- Test-change ruling (r1 verifier, #34): the tests commit 7149758 changed one existing `stealth-check/t_abx.py` line, the
+  gating "no focus steal" list, to also exclude the `wait` command of the #34 check. Accepted: the same reproduction
+  on main's code shows Chrome coming to the front during that `wait` too (`repro-main.txt` S1, `front after=
+  com.google.Chrome`), so it is the page's late `window.open` (Chrome activates itself for the popup window), not abx;
+  the exclusion covers that one command object only, it stays measured as INFO, and the command that adopts the tab
+  does not bring Chrome forward (`repro-focus-branch.txt` S6: only the user's app frontmost during it). Leaving Chrome
+  frontmost after such a popup is tracked in #32. No test line changed after the tests commit (`tests-diff.txt`).
+  Evidence: `evidence/issues/34-adopt-tab-opened-during-wait/r1-verifier/`. Undo: restore the old `stolen = …` line.
+- Gatekeeper (#34): merged after one round with only nits open (verifier V1/V2, reviewer R1-R3, coder C1/C2; no
+  `blocking`, no `should-fix`, no failed check), rather than spending a fix wave on wording. Deferred to #132 (nits),
+  #130 (`wait --text` does not look in a tab opened during the wait, C2) and #131 (adopted popup windows: later `open`
+  loads inside the popup, A4 outer == inner, V2). Evidence: `evidence/issues/34-adopt-tab-opened-during-wait/gates.txt`,
+  `REPORT.md`. Undo: revert the #34 squash commit.

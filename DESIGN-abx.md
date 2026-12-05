@@ -65,6 +65,9 @@ listening Chrome's `--user-data-dir` with `ps`; a different dir adds a `warning:
   before Baylands' 302). Adopt a new `type:"page"` target only if its `openerId` == current target (set even for rel=noopener
   [TESTED, evidence/04-review-r2/opener-check.txt]); never adopt orphans (another agent's window or a user tab). Adopt = attach, send focus
   emulation, settle there, then report `new tab: <url>`; the agent's current target becomes it.
+  Between commands: `close()` saves as `seen` the page targets open when the command attached plus its current tab;
+  the next command's `attach()` adopts a page not in `seen` whose `openerId` is the current target (a late
+  `window.open`, #4/#33, or one opened while a non-act command such as `wait` ran, #34).
 - **Focus restore on every act** (test-writer finding F1: a trusted click on a `target=_blank` link makes Chrome activate
   itself [TESTED, evidence/02-tests-r1/probe-validate.txt]): record the frontmost app (`lsappinfo front`) before the act;
   if Chrome is frontmost after it and wasn't before, re-activate the recorded app before returning (same helper as launch).

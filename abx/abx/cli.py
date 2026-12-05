@@ -141,6 +141,7 @@ class Run:
         self.state = {}
         self.pacer = pace.Pacer(self.home / "pacing.json", env=env)
         self.cdp = self.tab = None
+        self.known = []  # page targets open when this command attached; with the current tab they become `seen`
         self.lines, self.url, self.domain, self.waited, self.status = [], "", "", 0.0, None
 
     async def main(self):
@@ -173,11 +174,11 @@ class Run:
                               f"commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json")
 
     async def close(self):
-        if self.tab and self.tab.mouse:
-            self.state["mouse"] = list(self.tab.mouse)
-        with suppress(Exception):
-            infos = (await self.cdp.send("Target.getTargets", timeout=3))["targetInfos"]
-            self.state["seen"] = [t["targetId"] for t in infos if t["type"] == "page"]
+        if self.tab:
+            if self.tab.mouse:
+                self.state["mouse"] = list(self.tab.mouse)
+            # not the tabs open now: one the page opened during this command must look new to the next one (#34)
+            self.state["seen"] = list(dict.fromkeys([*self.known, self.tab.target_id]))
         with suppress(Exception):
             await self.cdp.close()
         tmp = self.state_path.with_suffix(".tmp")
@@ -192,6 +193,7 @@ class Run:
 
     async def attach(self):
         infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+        self.known = [t["targetId"] for t in infos if t["type"] == "page"]
         tid = self.state.get("targetId")
         if not any(t["targetId"] == tid and t["type"] == "page" for t in infos):
             front = chrome.frontmost()

@@ -302,6 +302,7 @@ ALL_CHECKS = [
     "click: element in an inert subtree refused, nothing clicked (#42)",
     "click: button in the topmost of two stacked modal dialogs still clicked (#42)",
     "click: button in the modal dialog under the topmost one refused, nothing clicked (#42)",
+    "wait: tab the page opened during `wait --text` is adopted by the next command (#34)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -373,6 +374,27 @@ def cdp_main_world_eval(url_part, expr):
     with connect(ws, max_size=None) as c:
         c.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": expr, "returnByValue": True}}))
         return json.loads(c.recv())
+
+
+WAIT_POPUP = {}  # the `wait` command during which the page opened a tab (#34); Chrome activates itself for it
+
+
+def check_wait_popup():
+    """Issue #34: the page opens a tab ~4 s after the click, i.e. while `abx wait --text` runs (a non-act command). That
+    wait must not adopt it (it was not open when wait started) and the next command must. Chrome opens this late
+    window.open as a popup window and comes to the front during the wait; abx moves focus only inside the command that
+    caused it (DECISIONS, #4), so that is measured as INFO in step 14, not counted as a steal."""
+    o = abx("open", BASE + "/waitpopup.html")
+    s = abx("snapshot")
+    c = abx("click", ref(s.out, "button", "Open during wait") or "e0")
+    w = WAIT_POPUP["cmd"] = abx("wait", "--text", "Opener done", "--timeout", "15")
+    n = abx("snapshot")
+    want = f"new tab: {BASE}/waitpopup.html?popup=1"
+    check(ALL_CHECKS[63], o.code == 0 and c.code == 0 and "new tab:" not in c.out and w.code == 0
+          and "new tab:" not in w.out and n.code == 0 and want in n.out,
+          f"click exit={c.code} ({c.secs:.1f}s) new tab={'new tab:' in c.out}; wait exit={w.code} ({w.secs:.1f}s) "
+          f"new tab={'new tab:' in w.out}; next snapshot exit={n.code} out={n.out.strip()[:160]!r}",
+          "#34; Run.close() seen = targets at command start")
 
 
 def check_probe_controls():
@@ -759,6 +781,8 @@ def run_checks():
 
     # 11b HTTP 429 backoff (#13) ----------------------------------------------------------------------------------------
     check_429()
+    # 11c popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+    check_wait_popup()
 
     # 12 action log ----------------------------------------------------------------------------------------------------------
     files = list((HOME / "runs").glob("*/actions.jsonl"))
@@ -829,12 +853,16 @@ def run_checks():
             return None
         return any(c.t0 <= t <= c.t1 + 0.3 and fp_ == cpid for (t, fp_, _) in SAMPLES)
     newtab_cmd = next((c for c in CMDS if c.argv[:1] == ("click",) and "new tab:" in c.out), None)
-    stolen = [" ".join(c.argv) for c in CMDS[1:] if c is not newtab_cmd and c.t0 > launch_end + 1.0 and steal(c)]
+    stolen = [" ".join(c.argv) for c in CMDS[1:]
+              if c not in (newtab_cmd, WAIT_POPUP.get("cmd")) and c.t0 > launch_end + 1.0 and steal(c)]
     check(ALL_CHECKS[42], len(SAMPLES) > 10 and not stolen, f"samples={len(SAMPLES)} stolen during={stolen[:5]}",
           "Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing")
     check("focus: new-tab (target=_blank) click activates Chrome?", True,
           f"stole={steal(newtab_cmd) if newtab_cmd else 'n/a (no new-tab command)'}", "B6/DECISIONS (measured)",
           gating=False)
+    check("focus: tab the page opened during `wait` activates Chrome? (#34)", True,
+          f"stole={steal(WAIT_POPUP['cmd']) if 'cmd' in WAIT_POPUP else 'n/a (check did not run)'}",
+          "#34; DECISIONS Known gaps (measured)", gating=False)
     # Orchestrator decision (DESIGN v2.2): if an act brings Chrome to the front, abx re-activates the previous app before
     # returning. Gate: by 1 s after the new-tab click returns, Chrome is no longer frontmost.
     cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
