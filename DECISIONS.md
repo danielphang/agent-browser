@@ -1242,3 +1242,20 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   (`r1-verifier/e2e-branch.txt`, "single" line). The landed-domain obligations (max with a later slot, recorded as a
   slot there) are all still stated.
 - **Undo.** Restore the old row; the code would then contradict it.
+
+## A normal status ends only the landed domain's backoff streak (2026-12-05, #175, burn-down loop 4, r1 coder)
+- **What.** `Pacer.response(domain, status, landed_domain)` popped the 429/503 streak of both domains on any other
+  status. It now pops only `landed_domain or domain`, the domain whose server answered. Which domains a 429/503 holds
+  and escalates is unchanged (both, #13 R2-1).
+- **Why.** For `back` or a click, the paced domain is the page the act started on. After b.com answers 429 the tab
+  sits on b.com's error page, so `back` to a.com is paced on b.com and lands on a.com with 200; b.com answered
+  nothing, yet its streak was cleared and its next 429 waited 2 min again instead of 4 (TELLS D12: repeated early
+  retries escalate the penalty). Repro on main: 140 s then 138 s (open/back/open) and 130 s (click/back/click); on the
+  branch 276 s and 252 s (`evidence/issues/175-landed-domain-reset/r1-coder/repro-main.txt`, `repro-branch.txt`).
+- **Residual, toward waiting longer.** An `open a.com` that redirects to b.com with 200 no longer ends a.com's
+  streak, although a.com did answer (with the redirect, whose status abx cannot read). a.com's next 429 then waits
+  the doubled time. This errs toward waiting too long, the direction D12 accepts; PR #83 (closed) made the same call.
+- **Test lines for the r1 verifier to rule (the coder does not rule).** Tests commit 093d37a changes one line of
+  `abx/tests/CONTRACT.md`, the `Pacer.response` row: it adds the `landed_domain` argument the code has had since #13
+  R2-1 and states the #175 reset rule. `test_pace.py` only adds lines (`r1-coder/tests-commit.txt`).
+- **Undo.** Revert the fix commit; `test_a_normal_status_on_another_domain_keeps_the_streak` then fails again.
