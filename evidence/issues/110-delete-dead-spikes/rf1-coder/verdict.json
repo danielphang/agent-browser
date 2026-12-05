@@ -1,0 +1,27 @@
+{
+  "stage": "issue-110-code",
+  "round": 2,
+  "role": "coder (fix wave 1)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/110-delete-dead-spikes/r1-verifier/f1-rt_enable-is-b1-positive-control.txt",
+    "evidence/issues/110-delete-dead-spikes/r1-coder/verdict.json",
+    "TESTS.md",
+    "DECISIONS.md",
+    "stealth-check/t_abx.py (grep for 9333 and probe controls)"
+  ],
+  "checks": [
+    {"name": "V1 fix: stealth-check/rt_enable.py restored byte-identical to origin/main", "result": "pass", "evidence": "restore.txt"},
+    {"name": "issue proof: t_patchright/t_pr2/t_zendriver and PLAN.md absent and unreferenced outside evidence/ and DECISIONS.md; rt_enable.py present and named in TESTS.md:19", "result": "pass", "evidence": "refs-after.txt"},
+    {"name": "DECISIONS.md wording corrected and TESTS.md:19 names the control script", "result": "pass", "evidence": "doc-diff.txt"},
+    {"name": "unit suite green (cd abx && uv run pytest -q): 241 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test line changed since the round-1 commit (abx/tests, stealth-check/t_abx.py)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration test (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run per brief (lane A owns its ports); docs plus restoring an unchanged script, no abx code touched."}
+  ],
+  "findings": [
+    {"id": "CF1-N1", "severity": "nit", "lens": "fit", "location": "issue #110 part (1)", "claim": "Deviation from the issue's literal ask: the issue lists rt_enable.py for deletion; it is kept because it is the B1 probe's only positive control (verifier r1 V1). Recorded in DECISIONS.md. A B1 positive control inside t_abx.py (like a11ctl/b3ctl) would let rt_enable.py go later; not filed here (gatekeeper's call).", "evidence": "doc-diff.txt", "reproduced": true}
+  ],
+  "summary": "V1 reproduced and fixed by the conservative option: restored stealth-check/rt_enable.py from main, named it in the TESTS.md harness-validation row, and replaced the DECISIONS.md 'deleted as unreferenced' wording with a note on why it was restored. Unit suite 241 passed; no test line changed."
+}

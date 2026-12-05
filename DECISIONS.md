@@ -226,13 +226,15 @@ Each entry: decision · why · evidence. Newest last.
 
 ## Dead spike scripts and PLAN.md deleted (2026-12-04, #110)
 - Deleted `stealth-check/t_patchright.py`, `t_pr2.py`, `t_zendriver.py` (spikes importing patchright/zendriver,
-  undeclared in `abx/pyproject.toml`), `rt_enable.py` (a 7-line one-off that sends `Runtime.enable` to a hard-coded
-  port-9333 tab; its only import, websockets, is declared, so it is deleted as unreferenced, not as unrunnable) —
-  none referenced outside `evidence/` — and `PLAN.md` (v4 plan
+  undeclared in `abx/pyproject.toml`; none referenced outside `evidence/`) and `PLAN.md` (v4 plan
   "CLI on patchright", superseded by `DESIGN-abx.md` and the raw-CDP decision above). The plan's content survives in
   git history and the decisions it fed are already in this file and `DESIGN-abx.md`. Undo: revert the squash commit.
 - Part 3 of the issue (moving raw evidence out of git) changes `WORKFLOW.md` and the issue itself says it needs the
   operator's yes, so it was not done; left on the issue for the operator.
 - `stealth-check/t_b5.py` and `t_focus2.py` also import patchright but are cited as evidence (`DECISIONS.md` B5 result,
   `TESTS.md` focus section, `t_abx.py` comments) and were not named by the issue: kept, proposed as a follow-up.
-- Evidence: `evidence/issues/110-delete-dead-spikes/r1-coder/` (refs-before.txt, refs-after.txt, unit.txt).
+- `stealth-check/rt_enable.py` was deleted in round 1 as unreferenced and restored in fix wave 1 (verifier r1 V1):
+  it is the positive control in `TESTS.md` "Validation of the harness" (raw `Runtime.enable` for 4 s → probe
+  `cdpNow`=true), the only runnable proof that the B1 probe can fire; `t_abx.py` checks B1 negatively only. It is
+  now named in that `TESTS.md` row. Evidence: `evidence/issues/110-delete-dead-spikes/r1-verifier/f1-rt_enable-is-b1-positive-control.txt`.
+- Evidence: `evidence/issues/110-delete-dead-spikes/r1-coder/` (refs-before.txt, refs-after.txt, unit.txt), `rf1-coder/`.

@@ -16,7 +16,7 @@ the page POSTs its own probe results every second, so reading results never requ
 | Case | Result |
 |---|---|
 | Tab opened via `PUT /json/new` (port open, no session attached) | webdriver=false, CDP=false, brands=`Chromium|Not.A/Brand|Google Chrome`, plugins=5 |
-| Raw websocket sends `Runtime.enable` for 4 s (positive control) | CDP=**true** exactly during t≈6–8 s, false after disconnect ✅ probe works |
+| Raw websocket sends `Runtime.enable` for 4 s (positive control, `stealth-check/rt_enable.py` against a `tag=baseline` tab on port 9333) | CDP=**true** exactly during t≈6–8 s, false after disconnect ✅ probe works |
 | Legacy stack-getter probe | always false on Chrome 158 (confirms it's dead) |
 
 ## Drivers attached to the same headful real Chrome (isolated runs, other test tabs closed)
