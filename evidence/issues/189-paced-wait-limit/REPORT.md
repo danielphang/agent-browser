@@ -1,10 +1,11 @@
 # #189 A pacing wait longer than the agent can wait out is refused, not slept
 
-Status at review fix wave rvf1: no blocking or should-fix finding is open. Verifier round 1 failed on V1: a mistyped
-`ABX_MAX_WAIT` crashed every command with a traceback where main runs it. Fix wave rf1 made it a usage error, and
-verifier round 2 passed with V1 and V3 closed (`r2-verifier/gate.txt`). Review round 1 passed with fixes: 0 blocking,
-one should-fix (RV1, this report was stale, fixed in rvf1) and three nits. The open nits are listed under "Unproven /
-not-exercised".
+Status at the gatekeeper (head 2ef59c9): **not merged; left open for one fix wave on RR1.** No blocking finding and
+no failed check is open. The last verifier round (rvf1, round 3) passed. The last review round (r2) passed with
+fixes: 0 blocking, one should-fix (RR1, the shipped 540 s default is pinned by no test) and two nits (RR2, RR3).
+The verify loop has not reached its cap, so under the merge rule RR1 goes to a fix wave before a merge
+(`gates.txt`). RR3 (this report lacked the last two rounds) is closed by
+this rewrite: the Gates section below is a fresh `report.py` run.
 
 ## What changed
 
@@ -37,14 +38,36 @@ not-exercised".
 | full unit suite | | 511 passed at the PR head | `rvf1-coder/unit.txt` |
 | no test line removed or changed after the tests commit | | 0 removed or changed lines; only rf1's added test | `rvf1-coder/test-diff.txt` |
 
+
+## Merge rule at the gatekeeper
+
+| condition | state | evidence |
+|---|---|---|
+| (1) no open blocking finding, no failed check in the last verifier (rvf1) and last reviewer (r2) verdicts | holds | `gates.txt` |
+| (2) a reviewer read the final diff | holds: r2 read the diff at 5787421; nothing outside `evidence/` changed since | `gatekeeper/test-diff.txt` |
+| test-change rule | holds: 0 removed or changed test lines after 9cc503a, no merge commits; the tests commit's two `CONTRACT.md` rows are ruled accepted in DECISIONS.md | `gatekeeper/test-diff.txt` |
+| (3) unit suite after `git merge origin/main` | not run: origin/main (8d4086f) is already the merge base; runs at merge time | `gatekeeper/test-diff.txt` |
+| (4) REPORT.md proves the Done-when | holds | Proof table above |
+| should-fix before the loop cap goes to a fix wave | **RR1 open, cap not reached: fix wave first** | `r2-review/verdict.json`, `r2-review/mutations.txt` |
+
+Spot checks of raw files the last two verdicts cite: `rvf1-verifier/report-tables-diff.txt` (diff exit 0),
+`rvf1-verifier/unit.txt` (511 passed), `r2-review/mutations.txt` (MAX_WAIT_S 0, 3, 3000 each leave 511 passing),
+`r2-review/killed-wait-branch.txt` (refused 6 times with `hist=[0]`, acts at +3600 s). Each says what its verdict
+claims (`gatekeeper/spot-check.txt`).
+
 ## Unproven / not-exercised
 
-- `stealth-check/t_abx.py` was not run (lane A owns its ports). No browser behaviour changed: the refusal happens
-  before anything is sent to the page, and `test_paced_refusal.py` checks that through `cli.main` with a fake Chrome.
+- `stealth-check/t_abx.py` was not run (lane A owns its ports), so no focus check ran on this code. No browser
+  behaviour changed: `Pacer.before` raises in `act()` before `chrome.frontmost()` is read and before anything is sent
+  to the page, and `test_paced_refusal.py` checks that through `cli.main` with a fake Chrome. The diff does not touch
+  `chrome.py` or the `restore_front` calls.
 - Seen on main and left alone: a non-numeric `ABX_PORT` ends in an uncaught `ValueError` traceback, not an `error:`
   line (`r1-coder/bad-env-value.txt`, open #172). SKILL.md:82-84 says usage errors print only on stderr, but a bad
   profile setting prints `error:` on stdout (`r1-review/verdict.json` summary).
-- Open nits for the follow-up:
+- Open should-fix, for the next fix wave:
+  - RR1: the 540 s default (`pace.MAX_WAIT_S`) is pinned by no test; 0, 3 and 3000 all leave the suite green
+    (`r2-review/mutations.txt`). A working test with added lines only is `r2-review/default_limit_probe_test.py`.
+- Open nits:
   - V2: an act run without the 10-minute timeout can still be killed mid-wait under a short cap (`r1-verifier`).
   - V4: the refusal rounds to whole seconds, so 540.4 s reads `allowed in 540s` (`r1-verifier`).
   - R2-1: an empty `ABX_MAX_WAIT` is a usage error rather than the default (`r2-verifier/max-wait-values-branch.txt`).
@@ -52,6 +75,21 @@ not-exercised".
   - RV3: `ABX_MAX_WAIT=inf` turns the limit off, and README does not say so.
   - RV4: `pace.before` builds the reason suffix with nested conditional f-strings; `cli.max_wait` stringifies the
     default only to parse it back.
+  - RR2: after a 429/503 the act line says "the next act there waits Ns", but from the 4th 429 in a row that wait is
+    refused, not slept (`r2-review/verdict.json`).
+
+## Deferred
+
+Nothing deferred yet: the loop cap is not reached, so no follow-up issue is filed. If the loop reaches its cap with
+only nits open, they go into one `Follow-up to #189` issue cited here.
+
+## Decisions made without you
+
+- The 540 s default for `ABX_MAX_WAIT` (a minute under Claude Code's 600 s foreground cap), the limit in the CLI
+  rather than in `Pacer`, and exit 1 rather than 3 for a refusal (DECISIONS.md, "A pacing wait over `ABX_MAX_WAIT`
+  is refused, not slept").
+- The tests commit's two `CONTRACT.md` row changes, ruled accepted by the r1 verifier (DECISIONS.md, "Ruling: the two
+  `CONTRACT.md` rows changed by the #189 tests commit").
 
 ## Gates
 
@@ -135,3 +173,31 @@ gate: `{"gate": "pass", "stage": "issue-189-coder", "round": 3, "role": "coder",
 | issue proof (Done when), fake-clock killed-wait reproduction on the branch (cap 1 per 1h, retry every 600 s, kill at 600 s): refused at once with the time left in 6 attempts, hist stays [0], acts at +3600 s with hist [0, 3600] | pass | `rvf1-coder/killed-wait-branch.txt` |
 | main-vs-branch regression run, same reproduction on main 8d4086f (= origin/main): asks 3600, 6600 ... 24600 s, hist grows one slot per killed attempt, never acts in 8 attempts (branch does better) | pass | `rvf1-coder/killed-wait-main.txt` |
 | integration stealth-check/t_abx.py | not-exercised | Not run: the brief reserves t_abx.py for lane A (fixed ports), unit tests only. This wave changes only REPORT.md and adds this evidence folder; no code, test or doc outside evidence/ changed. |
+
+### rvf1-verifier — verifier round 3
+
+gate: `{"gate": "pass", "stage": "issue-189-verify", "round": 3, "role": "verifier", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| RV1 fixed: REPORT.md's status prose (lines 3-7) no longer says verifier round 1 failed or 'awaiting the round 2 re-verify'; it states the current state (V1/V3 closed by r2, review r1 pass-with-fixes, RV1 fixed in rvf1). A gate section exists for every round folder with a verdict.json, r2-verifier, r1-review and rvf1-coder included | pass | `rvf1-verifier/report-status.txt` |
+| RV1 fixed: REPORT.md's Gates section is byte-identical to a fresh `report.py` run at HEAD fd298f9 (diff exit 0), so the tables were regenerated, not hand-edited | pass | `rvf1-verifier/report-tables-diff.txt` |
+| RV1 fixed: every evidence path REPORT.md cites exists on disk (globs expanded in the trailing block); the PR body links REPORT.md on the issue branch, whose head is fd298f9 = this checkout | pass | `rvf1-verifier/report-paths.txt` |
+| full unit suite at fd298f9 (the PR head), re-run by the verifier: 511 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| tests-untouched: no merge commits in 9cc503a..HEAD; git log -p --first-parent --no-merges 9cc503a..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed lines (only rf1's added parametrized test). The fix wave 2cd6073..fd298f9 touches 0 files outside evidence/ | pass | `rvf1-verifier/test-diff.txt` |
+| integration stealth-check/t_abx.py | not-exercised | Not run: the brief reserves t_abx.py for lane A (fixed ports), unit tests only. This fix wave changes only evidence files (test-diff.txt), so no browser behaviour could change. |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-189-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at the PR head 5787421 (branch base 8d4086f = origin/main, no merge needed), re-run by the reviewer: 511 passed, exit 0 | pass | `r2-review/unit.txt` |
+| tests-untouched: no merge commits in 9cc503a..HEAD; git log -p --first-parent --no-merges 9cc503a..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines (only rf1's added parametrized test); the tests commit's two CONTRACT.md rows are ruled accepted in DECISIONS.md | pass | `r2-review/test-diff.txt` |
+| issue proof (Done when), re-run at HEAD: the issue's fake-clock killed-wait reproduction (cap 1 per 1h, retry every 600 s, kill at 600 s) is refused at once with the time left, hist stays [0], and acts at +3600 s with hist [0, 3600]; the FakeTime over-limit/at-limit tests are in the passing suite (unit.txt) | pass | `r2-review/killed-wait-branch.txt` |
+| main-vs-branch regression run, same reproduction on origin/main 8d4086f: asks 3600, 6600 ... 24600 s, hist grows one slot per killed attempt, never acts in 8 attempts (branch does better) | pass | `r2-review/killed-wait-main.txt` |
+| integration stealth-check/t_abx.py | not-exercised | Not run: the brief reserves t_abx.py for lane A (fixed ports), unit tests only. No code changed since f3ecfe1 (git diff --stat f3ecfe1 HEAD outside evidence/ is empty); the refusal sends only the attach calls (../r2-verifier/killed-cli-branch.txt) and the diff adds no CDP method. |
+
+Findings:
+- **RR1** (should-fix) The shipped default limit, the one number SKILL.md tells every agent to rely on ('An act sleeps at most 9 min ... run act commands with a 10-minute timeout'), is not pinned by any test. Setting MAX_WAIT_S to 0 (every paced act after the first refused, even the 2.5 s gap), 3 or 3000 (back over the 600 s tool timeout, so the issue returns for waits of 600-3000 s) leaves all 511 tests green. The FakeTime tests pass max_wait=540 explicitly, test_abx_max_wait_sets_the_limit sets ABX_MAX_WAIT=60, and the 3600 s CLI test only proves the default is under 3600. The docstring of test_abx_max_wait_sets_the_limit says 'A 2-minute hold is under the default limit' but nothing asserts it. A later edit to the default ships silently. — mutations.txt (MAX_WAIT_S 0, 3, 3000: '511 passed' each; control mutation of cli.max_wait: 115 failed); default-limit-probe.txt (the probe test passes at HEAD, fails for MAX_WAIT_S=0 and =3000)
