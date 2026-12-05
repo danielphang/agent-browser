@@ -1,0 +1,23 @@
+{
+  "stage": "issue-110-verify",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/references/roles.md (Verifier)",
+    "evidence/issues/110-delete-dead-spikes/r1-review/f1-part3-pointer.txt",
+    "evidence/issues/110-delete-dead-spikes/r2-verifier/verdict.json",
+    "git show 6397cf3 (review fix wave 1)",
+    "gh pr view 121 --json body,state,headRefOid",
+    "gh issue view 111 --json state,title"
+  ],
+  "checks": [
+    {"name": "R1 fixed: DECISIONS.md:233 now cites '#111 (open)'; 'left on the issue' gone; live PR #121 body cites open #111 in the Closes line and the Part 3 decision; 'Proposed as its own issue' gone; #111 is OPEN", "result": "pass", "evidence": "r1-check.txt"},
+    {"name": "unit suite on branch HEAD 6397cf3 (cd abx && uv run pytest -q): 241 passed, exit 0 (same count as r2-verifier main and branch)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests and abx/skill code untouched: fix wave changes only DECISIONS.md (1 line) plus rvf1-coder evidence; origin/main...HEAD diff on abx/tests, abx/abx, skills, stealth-check/t_abx.py is empty", "result": "pass", "evidence": "tests-and-code-untouched.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run per brief (lane A owns the ports); fix is a one-line doc change. Screen locked (screen-state.txt = com.apple.loginwindow)."}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "nit", "lens": "fit", "location": "DECISIONS.md:233; PR #121 body", "claim": "RESOLVED by review fix wave 1: part 3 now cites open #111 in DECISIONS.md and the PR body. Kept only to record closure; nothing to do.", "evidence": "r1-check.txt", "reproduced": true}
+  ],
+  "summary": "Review fix wave 1 re-check. R1 is fixed: DECISIONS.md:233 and the live PR #121 body both cite open #111 for part 3, and the stale phrases are gone. Regression: unit suite 241 passed on HEAD 6397cf3; fix touches one DECISIONS.md line plus evidence, no tests or code. t_abx.py not exercised (lane A ports; screen locked)."
+}
