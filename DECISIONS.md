@@ -1093,3 +1093,17 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   R72-1/V72-1 stay as triage left them (#92 closed, not planned).
 - Focus checks not exercised (screen locked in every run); the diff touches no launch or focus code.
   Undo: revert the squash commit.
+
+## #72 gatekeeper, burn-down loop 4 (2026-12-05, without the user): not merged, back to draft
+- The loop-3 rebase (local 4c65ed9) could not be pushed without a force-push, so the branch had diverged from the PR
+  head 671dd40. Reconciled with no history rewrite: merged 671dd40 into the rebased branch with every conflict
+  resolved to the rebased side (tree identical to 4c65ed9, merge 74aaa3c), then merged origin/main b2feab3 (05e7715).
+  Both pushed as a plain fast-forward. Undo: revert the two merges, or `git reset` a local copy to 671dd40.
+- Conflicts with main kept both intents: DECISIONS.md main's entries then #72's; TELLS.md #72's C13 row and #73's C14
+  row; t_abx.py C13 name appended after main's 104 checks.
+- **Unruled test change, so blocking (Severity e):** main grew `ALL_CHECKS` from 75 to 104 entries and `[75]` is now
+  a #106 `back:` check, so the resolution changed `check(ALL_CHECKS[75], ...)` to `check(ALL_CHECKS[104], ...)` for
+  C13 (`evidence/issues/72-probe-key-location/loop4-gatekeeper/tests-diff.txt`). The gatekeeper made the change, so it
+  cannot rule on it. The same class was accepted in loop 3 ([51] to [75]). Next: one fresh verifier round that rules on
+  the change here and runs `t_abx.py` at 05e7715+ (C13 PASS under its own name, main-vs-branch run). Then merge.
+- Unit suite 474 passed after the merge (`loop4-gatekeeper/rebased-tests.txt`). PR #91 turned back to draft.

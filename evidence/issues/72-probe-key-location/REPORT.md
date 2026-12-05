@@ -2,48 +2,38 @@
 
 Closes #72
 
+**Status (loop-4 gatekeeper, HEAD 05e7715 on origin/main b2feab3): not merged, PR back to draft.** Merging main
+forced one test-line change, C13's `check(ALL_CHECKS[75], ...)` to `check(ALL_CHECKS[104], ...)`, because main's
+`[75]` is now a #106 check. Nobody has ruled on it yet, so it is blocking (G4-1, `loop4-gatekeeper/tests-diff.txt`).
+Next: one verifier round that rules on it in `DECISIONS.md` and runs `t_abx.py` at this head. Then merge.
+
 ## What changed
 - `stealth-check/www/probe.js`: every keydown/keyup logs `loc` (`KeyboardEvent.location`).
-- `stealth-check/t_abx.py` (tests commit 9181a7c after the loop-3 rebase, untouched since): `abx press
-  Control+Alt+Meta+Shift+End` so all four left modifiers are sent, and a probe-wide check "probe: left
-  Shift/Meta/Control/Alt report location 1, every other key 0 (C13)" over every key event of the run (`type`,
-  `type --clear`, `press`, `select` type-ahead).
+- `stealth-check/t_abx.py`: `abx press Control+Alt+Meta+Shift+End` (sends all four left modifiers) and a probe-wide
+  check "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)" over every key event.
 - `TELLS.md`: C13 TODO -> TESTED locally. `DECISIONS.md`: #72 entries. No abx code, CDP method or allowlist change
-  (the fix already existed in `human._ev`, unit-tested by `test_focus.py::test_left_modifiers_carry_location_1`).
+  (the fix is already in `human._ev`, unit-tested by `test_focus.py::test_left_modifiers_carry_location_1`).
 
-## Proof (Done-when), on the branch rebased onto main 95cf648
-1. Green: the C13 check PASSes; Alt/Control/Meta/Shift keydown and keyup all report location 1, every other key 0,
-   120 key events, `bad=[]` — `loop3-r1-verifier/integration.txt` line 80 (opened by the gatekeeper).
-2. Red: the same harness with main's probe.js FAILs C13 (`loc=None`) — `loop3-r1-verifier/red-run.txt` line 85.
-3. The check can fail on abx: with `human._ev`'s `location: 1` removed (scratch copy) it FAILs with the modifiers at
-   0 — `loop3-r1-verifier/mutation-run.txt` line 85.
-4. Main vs branch: main 74 PASS / 3 lock FAIL, branch 75 PASS / 3 lock FAIL, regressions `[]`; the only difference is
-   the new check — `loop3-r1-verifier/compare.txt`.
-5. Unit suite: 333 passed on the final rebased HEAD — `loop3-gatekeeper/rebased-tests.txt`.
-6. Tests: diff after the tests commit is empty. The rebase changed one tests-commit line (`ALL_CHECKS[51]` ->
-   `ALL_CHECKS[75]`, because main grew the list); ruled accepted by the loop-3 verifier in `DECISIONS.md` —
-   `loop3-r1-verifier/tests-diff.txt`.
-7. Gates: all five verdicts `pass` — `loop3-gatekeeper/gates.txt`.
+## Proof (Done-when)
+Last run at main 95cf648, not yet at 05e7715:
+1. Green: C13 PASS, Alt/Control/Meta/Shift keydown+keyup location 1, every other key 0, 120 key events, `bad=[]`.
+   Evidence: `loop3-r1-verifier/integration.txt` line 80.
+2. Red: with main's probe.js, C13 FAILs (`loc=None`). Evidence: `loop3-r1-verifier/red-run.txt`.
+3. Can fail on abx: with `location: 1` removed from `human._ev`, C13 FAILs with the modifiers at 0. Evidence:
+   `loop3-r1-verifier/mutation-run.txt`.
+4. Main vs branch at 95cf648: regressions `[]`. Evidence: `loop3-r1-verifier/compare.txt`.
+5. Unit suite after merging b2feab3: 474 passed. Evidence: `loop4-gatekeeper/rebased-tests.txt`.
 
 ## Unproven / not-exercised
-- The 3 integration focus/frontmost checks: screen locked (`com.apple.loginwindow`) before every run —
-  `loop3-r1-verifier/screen-state.txt`. The diff touches no launch or focus code (only the probe page, `t_abx.py`,
-  `TELLS.md`, `DECISIONS.md`).
-- The C13 check covers key events on probe pages only (L3V-2, nit): every abx key path goes through `human._ev`
-  today (`loop3-r1-verifier/key-paths.txt`), so nothing escapes now.
-
-## Deferred
-- No follow-up issue for #72 (not at the loop cap). R72-1 and V72-1 were deferred to #92 in loop 1; triage closed
-  #92 as not planned. L3V-1/RV2-1 (stale report) are fixed by this report; RV2-2 (stale DECISIONS line) is reworded.
-- Out of scope, filed: #140 — t_abx.py caps check flaky when a random act gap is long (seen in
-  `loop3-r1-verifier/mutation-run.txt` lines 66-67).
+- C13 and the main-vs-branch run at 05e7715 (needs a lane-A `t_abx.py` run). Inferred to pass, not run: every abx key
+  event is still built by `human._ev` (`abx/abx/page.py` `keys`/`type_text`).
+- Focus/frontmost checks: screen locked in every earlier run. The diff touches no launch or focus code.
 
 ## Decisions made without you
-- Coder: `End` as the key under the four-modifier `press` (no Chrome shortcut, harmless in the focused text field).
-- Coder: gate location over the whole run (keydown and keyup; non-modifiers must be 0), not only Shift keydowns.
-- Verifier (loop 3): ruled the rebase's `ALL_CHECKS[51]` -> `[75]` index change accepted.
-- Gatekeeper (loop 3): merged under the merge rule with nits closed as above and the focus checks not exercised;
-  reworded the stale loop-2 `DECISIONS.md` line after the reviewer's pass (text only). Recorded in `DECISIONS.md`.
+- Coder: `End` as the key under the four-modifier `press`; location gated over the whole run (non-modifiers must be 0).
+- Loop-3 verifier: accepted the `ALL_CHECKS[51]` -> `[75]` index change from the rebase.
+- Loop-4 gatekeeper: reconciled the diverged branch by merging the pushed head 671dd40 (tree unchanged, 74aaa3c),
+  with no force-push; merged main (05e7715); turned the PR back to draft over G4-1.
 
 ### r1-coder — coder round 1
 
@@ -113,3 +103,17 @@ gate: `{"gate": "pass", "stage": "issue-72-review-loop3", "round": 1, "role": "c
 | issue proof (raw files opened, not re-run): C13 PASS on branch with Alt/Control/Meta/Shift keydown+keyup loc 1, bad=[], 120 key events; FAIL with main's probe.js (loc None); FAIL with human._ev location:1 removed (loc 0) | pass | `review2/../loop3-r1-verifier/integration.txt` |
 | main-vs-branch regression (raw files opened, not re-run): main 74 PASS / 3 lock FAIL, branch 75 PASS / 3 lock FAIL, regressions [] | pass | `review2/../loop3-r1-verifier/compare.txt` |
 | integration focus/frontmost checks | not-exercised | reviewer did not run t_abx.py; loop3-r1-verifier/screen-state.txt shows com.apple.loginwindow before all 4 runs; the diff touches no launch or focus code |
+
+### loop4-gatekeeper — gatekeeper round 1
+
+gate: `{"gate": "fail", "stage": "issue-72-gatekeeper-loop4", "round": 1, "role": "gatekeeper", "failed_checks": ["tests-untouched diff: branch commits after tests commit 9181a7c touch no test file (empty); merge 74aaa3c's resolution keeps the loop-3-ruled ALL_CHECKS[75]; merge 05e7715's resolution changes ALL_CHECKS[75] -> ALL_CHECKS[104], not yet ruled"], "not_exercised": ["issue proof (C13 PASS / red / mutation) at this head 05e7715", "integration run and main-vs-branch regression run at 05e7715 vs origin/main b2feab3"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite on HEAD 05e7715 after git merge origin/main (b2feab3): 474 passed | pass | `loop4-gatekeeper/rebased-tests.txt` |
+| tests-untouched diff: branch commits after tests commit 9181a7c touch no test file (empty); merge 74aaa3c's resolution keeps the loop-3-ruled ALL_CHECKS[75]; merge 05e7715's resolution changes ALL_CHECKS[75] -> ALL_CHECKS[104], not yet ruled | fail | `loop4-gatekeeper/tests-diff.txt` |
+| issue proof (C13 PASS / red / mutation) at this head 05e7715 | not-exercised | gatekeeper runs the unit suite only; the proof was last run at 95cf648 (../loop3-r1-verifier/integration.txt line 80). Needs a t_abx.py run at 05e7715 in lane A. |
+| integration run and main-vs-branch regression run at 05e7715 vs origin/main b2feab3 | not-exercised | gatekeeper role does not run t_abx.py (one lane at a time); last run at 95cf648: ../loop3-r1-verifier/compare.txt |
+
+Findings:
+- **G4-1** (blocking) Merging origin/main b2feab3 grew ALL_CHECKS from 75 to 104 main entries. ALL_CHECKS[75] is now main's #106 check 'back: no previous page in an adopted tab closes it, url= is its opener', so the conflict resolution changed the C13 line to check(ALL_CHECKS[104], ...). That is a changed test line in a conflict resolution. It has no verifier ruling, and the gatekeeper made it, so it cannot rule on it. Left as [75], C13 would be reported under the #106 check's name. The same class was accepted in loop 3 ([51] -> [75]). — tests-diff.txt (remerge-diff of 05e7715: '-    check(ALL_CHECKS[75], ...' '+    check(ALL_CHECKS[104], ...'); index map checked by parsing ALL_CHECKS: 105 entries, C13 string at 104, no index used twice
