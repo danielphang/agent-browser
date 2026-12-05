@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>Hidden burst page</title>
+<body><h1>Hidden burst</h1><p>Static visible text. BURST-PAGE</p><div id=sink hidden></div>
+<script>
+// Verifier r2 repro: an invisible element appended every 200 ms for 6 s, then nothing (third-party tags loading).
+const t = setInterval(() => document.getElementById('sink').appendChild(document.createElement('img')), 200);
+setTimeout(() => clearInterval(t), 6000);
+</script></body>

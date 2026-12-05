@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>Blink loading page</title>
+<body><h1>Search</h1><p id=st>Loading results</p><ul id=r></ul>
+<script>
+// Verifier r3: "Loading results" blinks (visibility toggled every 300 ms) for 4 s, then 10 results (dots trade-off family).
+let on = true; const t = setInterval(() => { on = !on; document.getElementById('st').style.visibility = on ? 'visible' : 'hidden'; }, 300);
+setTimeout(() => { clearInterval(t); const st = document.getElementById('st'); st.style.visibility = 'visible'; st.textContent = 'Results';
+  for (let k = 0; k < 10; k++) { const li = document.createElement('li'); li.textContent = 'RESULT-READY ' + k; document.getElementById('r').appendChild(li); } }, 4000);
+</script></body>

@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>Stream carousel stall page</title>
+<body><h1>Answer</h1><p id=slide>Welcome</p><p id=a>Answer:</p>
+<script>
+// Verifier rH (row 4b, review A1, real Chrome): carousel forever; answer streams w1..w10 at 150 ms, stalls 1.5 s, then w11..w33 + STREAM-COMPLETE.
+const slides = ['Welcome', 'Twilight rates after 3 pm every day', 'Book a tee time', 'Junior golf camps now open for summer'];
+let i = 0; setInterval(() => { document.getElementById('slide').textContent = slides[++i % slides.length]; }, 250);
+let n = 0; const a = document.getElementById('a');
+function step() { n++; a.textContent += ' w' + n; if (n >= 33) { a.textContent += ' STREAM-COMPLETE'; return; }
+  setTimeout(step, n === 10 ? 1650 : 150); }
+setTimeout(step, 150);
+</script></body>

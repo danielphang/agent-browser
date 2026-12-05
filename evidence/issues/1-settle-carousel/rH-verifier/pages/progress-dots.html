@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>Progress dots page</title>
+<body><h1>Search</h1><p id=st>Searching</p><ul id=r></ul>
+<script>
+// Verifier rH hunt: "Searching." dots (250 ms) while results arrive one every 1.5 s (4 rows), then ALL-ROWS-DONE (a pause in loading, no carousel).
+let d = 0; const t = setInterval(() => { document.getElementById('st').textContent = 'Searching' + '.'.repeat(++d % 4); }, 250);
+let n = 0; const u = setInterval(() => { const li = document.createElement('li'); li.textContent = 'Result ' + (++n);
+  document.getElementById('r').appendChild(li);
+  if (n >= 4) { clearInterval(u); clearInterval(t); document.getElementById('st').textContent = 'ALL-ROWS-DONE'; } }, 1500);
+</script></body>

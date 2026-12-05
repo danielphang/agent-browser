@@ -1,0 +1,20 @@
+$ git diff --name-only 93c0a1a HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+[exit 0] (empty list = no test changed after tests commit)
+
+$ git show --stat 93c0a1a
+commit 93c0a1ac68ccfd0fb93660e4afa7352509d35ff9
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 4 00:39:54 2026 -0800
+
+    tests for #1: settle on a carousel page
+    
+    Unit tests drive Tab.settle on a fake clock; integration adds carousel.html (text rotating every 250 ms) and a check
+    that open and click on it return fast without 'settle: timeout'.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+ abx/tests/test_settle.py        | 80 +++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py          | 10 ++++++
+ stealth-check/www/carousel.html | 15 ++++++++
+ 3 files changed, 105 insertions(+)

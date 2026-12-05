@@ -1,0 +1,155 @@
+{
+  "stage": "issue-1-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 1",
+    "git diff origin/main...HEAD (abx/abx/page.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/carousel.html)",
+    "git diff 93c0a1a c354f6a -- abx stealth-check",
+    "abx/tests/test_settle.py",
+    "abx/abx/cli.py (settle callers)",
+    "evidence/issues/1-settle-carousel/r1-verifier/verdict.json",
+    "evidence/issues/1-settle-carousel/r2-coder/verdict.json",
+    "evidence/issues/1-settle-carousel/r2-coder/settle_repro.py",
+    "evidence/issues/1-settle-carousel/r2-coder/settle_repro.txt",
+    "evidence/issues/1-settle-carousel/r2-coder/settle_repro.jsonl",
+    "evidence/issues/1-settle-carousel/r2-coder/tests-diff.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite re-run by verifier: 122 passed (incl. test_allowlist, test_settle)",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "no test changed since round-2 tests commit c354f6a; c354f6a only adds 17 lines to test_settle.py; test_allowlist.py unchanged vs main",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "no new CDP method: page.py change is only the isolated-world poll expression (+getElementsByTagName('*').length); allowlist test green",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "integration re-run: 42 PASS incl. carousel open 2.3 s / click 2.7 s, slow.html progressive, delayed render, all stealth probe checks (webdriver, cdp, untrusted input, B5, C7/C10/C11)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration focus checks (3)",
+      "result": "not-exercised",
+      "evidence": "integration.txt + leftover-chrome.txt: screen locked (frontmost=com.apple.loginwindow); unrelated to settle"
+    },
+    {
+      "name": "proof, issue page carousel.html: branch open 1.73 s / click 3.01 s, no settle: timeout; base open 20.25 s / click 10.8 s, both settle: timeout",
+      "result": "pass",
+      "evidence": "settle_repro.jsonl"
+    },
+    {
+      "name": "r1 V2 markup carousel: branch 2.03 s no timeout (base 20.49 s timeout); node-moving carousel 1.11 s",
+      "result": "pass",
+      "evidence": "settle_repro.jsonl"
+    },
+    {
+      "name": "r1 V1 stream.html: branch waits and returns STREAM-COMPLETE (both runs)",
+      "result": "pass",
+      "evidence": "settle_repro.jsonl"
+    },
+    {
+      "name": "stream.html branch 8.1/9.6 s vs base 5.98 s is Chrome timer throttling, not settle: per-poll trace shows the stream itself ends at ~8.8 s in both impls and both settle 2 polls later",
+      "result": "pass",
+      "evidence": "settle_trace.txt"
+    },
+    {
+      "name": "slow.html progressive page still waits (branch 3.55 s, Slow ready present)",
+      "result": "pass",
+      "evidence": "settle_repro.jsonl"
+    },
+    {
+      "name": "carousel + answer streamed into one element (stream-carousel.html) waits for the answer — branch 2.94 s, marker absent; base 20.21 s timeout, marker present; settle_trace.txt (branch settles at 1.54 s with 'Answer: w1 .. w7')",
+      "result": "fail",
+      "evidence": "settle_repro.jsonl"
+    },
+    {
+      "name": "same-href SPA re-render with rows rendered one by one (refilter.html, click) waits for the rows — branch click 2.2 s, NEWDONE absent; base 5.46 s, present; settle_trace.txt (3 of 12 new rows)",
+      "result": "fail",
+      "evidence": "settle_repro.jsonl"
+    },
+    {
+      "name": "static text + invisible elements appended forever (hidden-nodes.html) settles fast as on base — branch 20.21 s settle: timeout; base 1.13 s; settle_trace.txt",
+      "result": "fail",
+      "evidence": "settle_repro.jsonl"
+    },
+    {
+      "name": "static text + invisible elements appended for 6 s (hidden-burst.html) settles as fast as base — branch 6.86 s; base 1.13 s",
+      "result": "fail",
+      "evidence": "settle_repro.jsonl"
+    },
+    {
+      "name": "fake-clock replay of the three regressions on branch vs base Tab.settle — branch: hidden-nodes timeout 20.1 s, stream-carousel settles 3.9 s mid-stream, refilter settles 1.5 s mid-render; base: 0.9 s, 5.7 s, 4.5 s",
+      "result": "fail",
+      "evidence": "fakeclock_repro.txt"
+    },
+    {
+      "name": "carousel + results 2.5 s after click (carousel-spa.html, info) — branch 2.98 s with TEE-READY; base 10.89 s timeout",
+      "result": "pass",
+      "evidence": "settle_repro.jsonl"
+    },
+    {
+      "name": "no throwaway Chrome left after verifier runs; 9222 never used (ports 9335/9336/9337)",
+      "result": "pass",
+      "evidence": "leftover-chrome.txt"
+    },
+    {
+      "name": "real site carousel (baylandsgolflinks.com)",
+      "result": "not-exercised",
+      "evidence": "no real sites in this loop; needs an acceptance run"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:175-181 (high-water calm counter); DECISIONS.md #1 entry ('A page still loading or streaming keeps raising one of the two'); DESIGN-abx.md settle",
+      "claim": "On a page with a carousel, content that is still streaming/loading settles early with partial content and no 'settle: timeout' hint, because the carousel's text-length swing is larger than the per-poll growth, so the total stays under the high for 4 polls. stream-carousel.html: branch open settled at 1.54 s (trace) / 2.94 s (repro) with 'Answer: w1 .. w7'; base waited (timeout) and had STREAM-COMPLETE. This is exactly the page type the issue targets (carousel pages that also load results), and the DECISIONS/DESIGN claim the rule rests on is refuted. Silent partial content is worse than the old slow-but-flagged timeout.",
+      "evidence": "settle_trace.txt (branch stream-carousel polls: 58, 41, 41, 36, 53 -> settled), settle_repro.jsonl (url=stream-carousel.html), fakeclock_repro.txt (3 s carousel: settles 3.9 s, stream ends 4.8 s), pages/stream-carousel.html",
+      "reproduced": true,
+      "fix": "Unverified suggestion: count a poll as calm only when its (text length, element count) pair was already seen earlier in this settle on the same href (a carousel cycles through repeating states; streaming or progressive rendering keeps producing new ones). Add fakeclock_repro.py's three cases as unit tests first."
+    },
+    {
+      "id": "R2-2",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:175-181 (high initialised from the first poll after the action, i.e. the pre-click page)",
+      "claim": "Regression on plain pages without any carousel: an in-place SPA re-render on the same href (old results kept while fetching, then new rows rendered one by one) settles mid-render, because the high comes from the old, larger result list and the new rows never exceed it. refilter.html click: branch returned at 2.2 s with 3 of 12 new rows; base waited (5.46 s) and had all rows. Breaks the issue's own constraint 'keep the SPA case (results rendered after load) working'.",
+      "evidence": "settle_trace.txt (refilter click polls 178 -> 20 -> 33 -> 33 -> 46 -> settled; text = NEW result 0..2), settle_repro.jsonl (url=refilter.html), fakeclock_repro.txt (branch 1.5 s vs base 4.5 s), pages/refilter.html",
+      "reproduced": true,
+      "fix": "Same as R2-1 (a 'seen before' rule waits here: every partial list is a new state). Unit test from fakeclock_repro.py 'refilter' case."
+    },
+    {
+      "id": "R2-3",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:166-173 (`same` now compares the whole 4-field poll incl. element count)",
+      "claim": "The old fast path got stricter: `cur == prev` now includes element count, so a page whose visible text is stable but which keeps adding invisible nodes (ad/analytics tags, pixels) no longer settles via text length, and the calm path also resets on every new count high. hidden-nodes.html: branch open 20.21 s settle: timeout (base 1.13 s); hidden-burst.html (nodes for 6 s): branch 6.86 s (base 1.13 s). The issue's symptom moves to a different class of pages.",
+      "evidence": "settle_repro.jsonl (url=hidden-nodes.html, hidden-burst.html), settle_trace.txt (hidden-nodes: text 45 constant, count 10 -> 92, timeout), fakeclock_repro.txt",
+      "reproduced": true,
+      "fix": "Compare only href, text length and readyState for `same` (cur[:3] == prev[:3]), so the base rule is kept unchanged and the new rule only adds a way to settle."
+    },
+    {
+      "id": "R2-4",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "DECISIONS.md #1 trade-off",
+      "claim": "Documented trade-off still holds: dots.html ('Searching.' 4 s then results) settles at 2.04 s without results (base 5.06 s with them).",
+      "evidence": "settle_repro.jsonl (url=dots.html)",
+      "reproduced": true
+    }
+  ],
+  "summary": "The issue's carousel case is fixed and proven end to end in a throwaway Chrome: carousel.html open 1.73 s / click 3.01 s on the branch vs 20.25 s / 10.8 s with settle: timeout on main; the r1 findings V1 (stream.html) and V2 (markup carousel, 2.03 s vs 20.49 s) are fixed; unit suite 122 passed, tests untouched since c354f6a, integration 42 PASS (3 focus checks not-exercised, screen locked), no new CDP method, stealth probe checks clean. But the high-water rule has three reproduced regressions: (R2-1, blocking) a carousel page that is still streaming settles at ~1.5-3 s with partial content; (R2-2, blocking) a same-href SPA re-render with progressive rows settles with 3 of 12 rows on a page with no carousel at all (base was correct); (R2-3, should-fix) comparing element count in the old 2-poll rule makes pages that add invisible nodes time out at 20 s (base 1.1 s). Reproductions: settle_repro.jsonl, settle_trace.txt, fakeclock_repro.txt, pages/."
+}

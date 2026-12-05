@@ -1,0 +1,114 @@
+$ cd abx && uv run pytest -q   (tests commit, r3 settle code; HEAD c9c85eb + new tests)
+........................................................................ [ 25%]
+........................................................................ [ 51%]
+........................................................................ [ 77%]
+..FFFFFFF.....................................................           [100%]
+=================================== FAILURES ===================================
+_______________ test_carousel_rows_settle_early_and_say_cycling ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107721d30>
+
+    def test_carousel_rows_settle_early_and_say_cycling(monkeypatch):
+        """Rows 1-2: the issue's target. Main times out on every one of these."""
+        limits = {"carousel open": 2.0, "carousel click": 2.5, "carousel-markup": 2.0, "two-carousels": 5.0}
+        for name, limit in limits.items():
+            ok, secs, _, ref = settle_page(monkeypatch, name)
+>           assert ok == "cycling" and secs <= limit and ref[0] is False, (name, ok, secs, ref)
+E           AssertionError: ('carousel open', True, 1.8, (False, 20.100000000000026))
+E           assert (True == 'cycling')
+
+tests/test_settle.py:253: AssertionError
+________ test_stream_on_carousel_page_settles_complete_and_says_cycling ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10736f150>
+
+    def test_stream_on_carousel_page_settles_complete_and_says_cycling(monkeypatch):
+        """Row 4 (R2-1): the stream holds settle until it ends; then the carousel repeats and settle says so."""
+        ok, secs, marker, ref = settle_page(monkeypatch, "stream-carousel")
+>       assert ok == "cycling" and marker and secs < ref[1], (ok, secs, marker, ref)
+E       AssertionError: (True, 6.599999999999998, True, (False, 20.100000000000026))
+E       assert (True == 'cycling')
+
+tests/test_settle.py:259: AssertionError
+__________ test_stalled_stream_on_carousel_page_is_flagged_never_true __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10736faf0>
+
+    def test_stalled_stream_on_carousel_page_is_flagged_never_true(monkeypatch):
+        """Row 4b (design review A1): a 1.5 s pause mid-stream lets the carousel repeat; settle may stop on the partial
+        answer, but only as the recorded trade-off, i.e. with "cycling", never as a plain True."""
+        ok, secs, marker, ref = settle_page(monkeypatch, "stream-carousel-stall")
+>       assert ok == "cycling", (ok, secs, marker, ref)
+E       AssertionError: (True, 2.9999999999999996, False, (False, 20.100000000000026))
+E       assert True == 'cycling'
+
+tests/test_settle.py:266: AssertionError
+___________________ test_loading_animation_rows_say_cycling ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10736fee0>
+
+    def test_loading_animation_rows_say_cycling(monkeypatch):
+        """Row 8 (8a dots, 8b blink, 8c carousel plus a late batch): indistinguishable from the carousel before the results
+        arrive, so settle stops early; it must say "cycling" so the agent knows to `abx wait --text`."""
+        for name in ("dots", "blink-loading", "carousel-spa"):
+            ok, secs, _, ref = settle_page(monkeypatch, name)
+>           assert ok == "cycling" and (not ref[0] or secs < ref[1]), (name, ok, secs, ref)
+E           AssertionError: ('dots', True, 1.8, (True, 4.799999999999999))
+E           assert (True == 'cycling')
+
+tests/test_settle.py:274: AssertionError
+_____________ test_carousel_with_ticking_clock_times_out_like_main _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10736e510>
+
+    def test_carousel_with_ticking_clock_times_out_like_main(monkeypatch):
+        """Row 9 (V3-3, out of scope): no full text repeats and the length swings, so neither rule fires; same as main."""
+        ok, secs, _, ref = settle_page(monkeypatch, "carousel-clock")
+>       assert ok is False and (ok, secs) == ref, (ok, secs, ref)
+E       AssertionError: (True, 1.8, (False, 20.100000000000026))
+E       assert (True is False)
+
+tests/test_settle.py:280: AssertionError
+_________ test_never_later_than_main_and_cycling_exactly_when_earlier __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10736f770>
+
+    def test_never_later_than_main_and_cycling_exactly_when_earlier(monkeypatch):
+        """Design Properties 1 and 2 on 2000 seeded random poll sequences: settle never ends later than main's rule, and it
+        returns "cycling" exactly when it ends earlier (so a plain True means main would have stopped on that same poll)."""
+        rng = random.Random(1)
+        for i in range(2000):
+            seq = random_sequence(rng)
+            state = lambda t, s=seq: s[min(int(round(t / 0.3)) - 1, len(s) - 1)]  # noqa: E731
+            kw = dict(max_s=rng.choice([3.0, 10.0]), nav_s=rng.choice([0.0, 1.5]))
+            ok, secs = run_settle(monkeypatch, state, **kw)
+            ref_ok, ref_secs = main_rule(state, **kw)
+            earlier = bool(ok) and (not ref_ok or secs < ref_secs - 1e-9)
+            assert not (ref_ok and (not ok or secs > ref_secs + 1e-9)), ("later than main", i, seq, kw, ok, secs, ref_secs)
+>           assert (ok == "cycling") == earlier, ("cycling mismatch", i, seq, kw, ok, secs, ref_ok, ref_secs)
+E           AssertionError: ('cycling mismatch', 1, [['http://x/', 5, 'complete', 0], ['http://x/', 5, 'complete', 543883], ['http://x/', 4, 'comp...'http://x/', 4, 'complete', 1], ['http://x/', 7, 'interactive', 3], ...], {'max_s': 3.0, 'nav_s': 0.0}, True, 2.4, ...)
+E           assert (True == 'cycling') == True
+
+tests/test_settle.py:320: AssertionError
+____________ test_cli_prints_cycling_line_and_never_timeout_with_it ____________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-518/test_cli_prints_cycling_line_a0')
+
+    def test_cli_prints_cycling_line_and_never_timeout_with_it(tmp_path):
+>       assert cli_settle_lines(tmp_path, "cycling") == [CYCLING]
+E       assert [] == ['settle: cyc..."<expected>"']
+E         
+E         Right contains one more item: 'settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"'
+E         Use -v to get more diff
+
+tests/test_settle.py:343: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_settle.py::test_carousel_rows_settle_early_and_say_cycling
+FAILED tests/test_settle.py::test_stream_on_carousel_page_settles_complete_and_says_cycling
+FAILED tests/test_settle.py::test_stalled_stream_on_carousel_page_is_flagged_never_true
+FAILED tests/test_settle.py::test_loading_animation_rows_say_cycling - Assert...
+FAILED tests/test_settle.py::test_carousel_with_ticking_clock_times_out_like_main
+FAILED tests/test_settle.py::test_never_later_than_main_and_cycling_exactly_when_earlier
+FAILED tests/test_settle.py::test_cli_prints_cycling_line_and_never_timeout_with_it
+7 failed, 271 passed in 1.10s
+[exit 1]

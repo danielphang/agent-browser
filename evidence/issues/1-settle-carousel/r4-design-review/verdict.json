@@ -1,0 +1,35 @@
+{
+  "stage": "issue-1-design-review",
+  "round": 4,
+  "role": "design-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 1 --comments",
+    "evidence/issues/1-settle-carousel/design.md", "evidence/issues/1-settle-carousel/design-review.md (loop 2)",
+    "evidence/issues/1-settle-carousel/gates.txt", "evidence/issues/1-settle-carousel/r{1,2,3}-verifier/verdict.json",
+    "evidence/issues/1-settle-carousel/r3-verifier/settle_repro.txt",
+    "evidence/issues/1-settle-carousel/r4-designer/{prototype.diff,matrix_replay.py,matrix_proto.txt,proto_pytest.txt,verdict.json}",
+    "origin/main:abx/abx/page.py Tab.settle", "origin/main:abx/abx/cli.py settle and wait"
+  ],
+  "checks": [
+    {"name": "independent re-run of the designer's fake-clock matrix on origin/main c7fe6a6: matches r4-designer/matrix_main.txt", "result": "pass", "evidence": "replay_main.txt"},
+    {"name": "independent re-run on HEAD + prototype.diff: every row at or under main except row 8 (flagged 'cycling'); differential later=0, mismatches=0", "result": "pass", "evidence": "replay_proto.txt"},
+    {"name": "branch unit suite (125, incl. r1-r3 settle tests) passes against the prototype", "result": "pass", "evidence": "proto_pytest.txt"},
+    {"name": "real throwaway Chrome run of the design", "result": "not-exercised", "evidence": "design stage, no code; the r4 verifier's job per design.md Verification plan"}
+  ],
+  "findings": [
+    {"id": "DR4-1", "severity": "should-fix", "lens": "fit", "location": "design.md, matrix row 4 ('Rule 2 cannot fire while the answer grows')",
+     "claim": "Holds only while the stream grows on every poll. A stall of about one carousel cycle makes combined states repeat; the design then settles mid-stream with partial content (flagged cycling), where main timed out with the answer complete. R2-1's symptom, now flagged: belongs to the row-8 trade-off class, but the matrix does not say so.",
+     "evidence": "stall_replay.txt (main False 20.15 s STREAM-COMPLETE present; proto cycling 3.1 s, 'Answer: w1 .. w10')", "reproduced": true,
+     "fix": "Add matrix row 4b + a fake-clock test asserting 'cycling' (never True); DECISIONS #1 and SKILL.md wording: 'loading animation or a pause in loading on a carousel page'"},
+    {"id": "DR4-2", "severity": "nit", "lens": "feasibility", "location": "design.md, Specification, SETTLE_JS",
+     "claim": "main's no-body length is -1; SETTLE_JS gives 0, so cur[:3] is not main's poll exactly and a no-body to empty-body change can return True one poll before main, breaking Property 2's 'True = main's exact poll'.",
+     "evidence": "main_settle.txt line 222 vs r4-designer/prototype.diff SETTLE_JS", "reproduced": false,
+     "fix": "Emit -1 for length when document.body is null"},
+    {"id": "DR4-3", "severity": "nit", "lens": "fit", "location": "design.md, Row 9",
+     "claim": "carousel-clock still times out (same as main). #36 closed as duplicate of #1, so it is untracked unless a follow-up is filed.",
+     "evidence": "replay_proto.txt row 9", "reproduced": true,
+     "fix": "Gatekeeper files 'settle: carousel plus ticking clock still times out (was #36)'"}
+  ],
+  "summary": "ACCEPTED with amendments A1-A3. Design = main's rule unchanged OR full poll seen before; matrix covers every r1-r3 failure; reproduced: never later than main (later=0), identical to main on stream/re-render/hidden/ticker rows, better on carousel rows, worse only on the row-8 class (indistinguishable from the issue's carousel, pre-allowed by loop-2 review, now flagged by a 'settle: cycling' line). Stall variant of row 4 (DR4-1) joins that class and must be written into the matrix and tests. Fits module boundaries; no new CDP method."
+}

@@ -1,0 +1,74 @@
+{
+  "stage": "issue-1-verify",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 1",
+    "evidence/issues/1-settle-carousel/INTENT.md",
+    "git diff origin/main...HEAD (abx/abx/page.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/carousel.html)",
+    "abx/abx/page.py (Tab.read, Tab.settle)",
+    "abx/abx/cli.py (settle callers)",
+    "abx/tests/test_settle.py",
+    "evidence/issues/1-settle-carousel/r2-verifier/verdict.json",
+    "evidence/issues/1-settle-carousel/r3-coder/verdict.json",
+    "evidence/issues/1-settle-carousel/r3-coder/settle_repro.py",
+    "evidence/issues/1-settle-carousel/r3-coder/settle_repro_after.txt",
+    "evidence/issues/1-settle-carousel/r3-coder/settle_trace.py",
+    "evidence/issues/1-settle-carousel/r3-coder/settle_trace.txt",
+    "evidence/issues/1-settle-carousel/r3-coder/tests-diff.txt",
+    "evidence/05-acceptance-r1/commands.txt"
+  ],
+  "checks": [
+    {"name": "unit suite re-run by verifier: 125 passed (incl. test_allowlist, test_settle)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched: no test file changed since r3 tests commit 3b115ad; every tests commit since main only adds lines (0 deletions); test_allowlist.py unchanged vs main", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no new CDP method: production diff only changes the isolated-world poll expression (TEXT_SIG_JS); no Domain.method string added", "result": "pass", "evidence": "code-diff.txt"},
+    {"name": "integration re-run: 42 PASS incl. carousel open 2.0 s / click 2.1 s, settle progressive page (slow.html), delayed render, all stealth probe checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (3)", "result": "not-exercised", "evidence": "integration.txt: screen locked (frontmost=com.apple.loginwindow); unrelated to settle"},
+    {"name": "PROOF issue fixed, throwaway Chrome: carousel.html open 2.02 s / click 2.93 s, no settle: timeout (main: 20.26 s / 10.84 s, both settle: timeout)", "result": "pass", "evidence": "settle_repro.jsonl"},
+    {"name": "two fast carousels (12 combined states): open 2.95 s / click 2.46 s (main 20.51 s / 10.69 s timeout)", "result": "pass", "evidence": "settle_repro.jsonl"},
+    {"name": "R2-1 re-check: stream-carousel.html waits for STREAM-COMPLETE (8.37 s, marker present)", "result": "pass", "evidence": "settle_repro.jsonl"},
+    {"name": "R2-2 re-check: refilter.html click waits for NEWDONE (5.49 s; main 5.51 s)", "result": "pass", "evidence": "settle_repro.jsonl"},
+    {"name": "R2-3 re-check: hidden-nodes.html 1.13 s (main 1.12 s)", "result": "pass", "evidence": "settle_repro.jsonl"},
+    {"name": "slow.html progressive page waits (3.54 s, Slow ready present)", "result": "pass", "evidence": "settle_repro.jsonl"},
+    {"name": "hash cost: ~3 MB static text page settles 1.16 s (main 1.16 s); 6000-row page + 1 s countdown 1.14 s (main 1.11 s); 1 s HH:MM:SS countdown 1.08 s", "result": "pass", "evidence": "settle_repro.jsonl"},
+    {"name": "same-length text that changes faster than every ~0.6 s settles as fast as on main: clock-tenths.html branch 20.21 s settle: timeout (main 1.12 s); viewers.html (random 3-digit counter / 500 ms) branch 20.43 s and 9.83 s (main 1.12 s)", "result": "fail", "evidence": "settle_repro.jsonl"},
+    {"name": "poll trace of the regression: every poll on clock-tenths shows a new length:hash -> timeout; viewers settles only when 3 polls by chance fall in one 500 ms value", "result": "fail", "evidence": "settle_trace.txt"},
+    {"name": "fake-clock replay (same text sequence to both impls): tenths countdown branch no settle in 20 s vs main 0.93 s; random counter branch 14.88 s vs main 0.93 s; 1 s countdown and static both 0.93 s", "result": "fail", "evidence": "fakeclock_repro.txt"},
+    {"name": "no throwaway Chrome left; port 9222 (user agent Chrome) never used", "result": "pass", "evidence": "leftover-chrome.txt"},
+    {"name": "real site carousel (baylandsgolflinks.com)", "result": "not-exercised", "evidence": "no real sites in this loop; needs an acceptance run"}
+  ],
+  "findings": [
+    {
+      "id": "V3-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:174-178 (calm counts only keys already in `seen`; main's 'same text length for 2 polls' path removed)",
+      "claim": "Regression on a page class main handled: visible text that keeps its length but changes faster than every ~0.6 s and does not repeat (a countdown with tenths/centiseconds, a 'N people viewing' random counter, a price ticker with a fixed format) used to settle in ~1.1 s because main compared only innerText length; the branch compares length:hash, sees a new key on almost every poll and waits out the timeout (20 s on open, 10 s on every act) - the issue's own symptom moved to another class of pages. Not covered by DECISIONS #1 trade-offs (which mention only text that never repeats 'still reports settle: timeout', not that main settled these).",
+      "evidence": "settle_repro.jsonl (clock-tenths.html branch 20.21 s settle_timeout=true vs base 1.12 s; viewers.html branch 20.43 s vs base 1.12 s), settle_trace.txt (clock-tenths: every poll new -> settle: timeout; viewers: 9.83 s), fakeclock_repro.txt, pages/clock-tenths.html, pages/viewers.html",
+      "reproduced": true,
+      "fix": "Unverified suggestion: also count a poll as calm when [href, text length, readyState] equals the previous poll's (main's rule), i.e. settle on either rule; the union is never later than main on any page and keeps the new carousel path. Add fakeclock_repro.py's 'tenths countdown' and 'random counter' cases as unit tests first. Or, if rejected, document it as trade-off (3) in DECISIONS #1."
+    },
+    {
+      "id": "V3-2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "DECISIONS.md #1 trade-off (1)",
+      "claim": "Same family as documented trade-off (1), but faster and with a two-state indicator: a 'Loading results' line blinking via visibility every 300 ms settles at 1.33-1.42 s with no results (main waited, 5.07 s, results present). Backstop abx wait --text still applies; the doc could say 'a blinking or animated loading text'.",
+      "evidence": "settle_repro.jsonl (blink-loading.html), settle_trace.txt (polls 23 -> 6 -> 23 -> 23 settled), pages/blink-loading.html",
+      "reproduced": true
+    },
+    {
+      "id": "V3-3",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/page.py settle",
+      "claim": "Not a regression (main also times out): a fast carousel plus a 1 s countdown on the same page (carousel-clock.html) still times out at 20.28 s, since every second the countdown makes every carousel slide a new state. Real sites often combine a hero carousel with a countdown; filed as a new issue rather than widening #1.",
+      "evidence": "settle_repro.jsonl (carousel-clock.html branch 20.28 s, base 20.26 s, both settle_timeout=true)",
+      "reproduced": true
+    }
+  ],
+  "summary": "Issue #1 is fixed and proven end to end in a throwaway Chrome: carousel.html open 2.02 s / click 2.93 s on the branch vs 20.26 s / 10.84 s with settle: timeout on main; a two-carousel page also settles (2.95 s vs 20.51 s). The r2 regressions are gone (stream-carousel waits for STREAM-COMPLETE, refilter waits for NEWDONE, hidden-nodes 1.13 s). Unit suite 125 passed, tests untouched (additions only), integration 42 PASS (3 focus checks not-exercised, screen locked), no new CDP method, stealth probe checks clean, hashing cost negligible on a 3 MB page. One new regression (V3-1, should-fix): same-length text that changes faster than ~0.6 s without repeating (tenths countdown, random viewer counter) now times out (20 s) where main settled in 1.1 s. Two nits: a blinking loading line settles early (trade-off family), carousel + countdown still times out (as on main; new issue)."
+}

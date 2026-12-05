@@ -254,7 +254,11 @@ class Run:
         self.lines.append(f"new tab: {(await self.tab.location())[0]}")
 
     async def settle(self, max_s=10.0, nav_s=0.0):
-        if not await self.tab.settle(max_s, nav_s):
+        done = await self.tab.settle(max_s, nav_s)
+        if done == "cycling":
+            self.lines.append('settle: cycling text (carousel or loading animation); '
+                              'if content is missing, abx wait --text "<expected>"')
+        elif not done:
             self.lines.append("settle: timeout")
 
     async def check_challenge(self):

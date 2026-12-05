@@ -1,0 +1,18 @@
+$ git diff 735c901 HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www   (tests commit 735c901 -> HEAD 22f2944)
+exit=0 (empty diff above = no test line added/removed/changed since the tests commit)
+
+$ git diff 253bcf8 22f2944 --stat   (fix wave)
+ DECISIONS.md                                       |   8 +-
+ .../issues/1-settle-carousel/rf1-coder/gate.txt    |   2 +
+ .../1-settle-carousel/rf1-coder/integration.txt    | 154 +++++++++++++++++++++
+ .../issues/1-settle-carousel/rf1-coder/pytest.txt  |   7 +
+ .../1-settle-carousel/rf1-coder/screen-state.txt   |  20 +++
+ .../1-settle-carousel/rf1-coder/tests-diff.txt     |   6 +
+ .../1-settle-carousel/rf1-coder/v1_repro.jsonl     |   6 +
+ .../1-settle-carousel/rf1-coder/v1_repro.txt       |   8 ++
+ .../1-settle-carousel/rf1-coder/verdict.json       |  27 ++++
+ skills/browser/SKILL.md                            |   3 +-
+ 10 files changed, 238 insertions(+), 3 deletions(-)
+
+$ git diff 253bcf8 22f2944 -- abx/abx   (fix wave code changes)
+exit=0 (empty = no code change)

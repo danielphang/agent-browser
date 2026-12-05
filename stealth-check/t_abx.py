@@ -306,6 +306,9 @@ ALL_CHECKS = [
     "wait: tab the page opened during `wait --text` is adopted by the next command (#34)",
     "snapshot: field values and states shown (value, checked, mixed, expanded, disabled, focused), password masked (#105)",
     "snapshot: after type and click, the next snapshot shows the typed value and the ticked checkbox (#105)",
+    "settle: carousel page (text rotating forever) settles fast on open and click",
+    "settle: carousel open prints the `settle: cycling` line (#1)",
+    "settle: same-length tenths ticker opens in < 4 s with no `settle:` line (#1, V3-1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -784,6 +787,20 @@ def run_checks():
           f"type exit={t.code} click exit={c.code} snapshot exit={s8.code} missing={miss8} "
           f"lines={[l.strip() for l in s8.out.splitlines() if 'Empty box' in l or 'Early bird' in l]}",
           "abx snapshot: verify step after type/click; #105")
+
+    # 10a3 settle with a carousel (#1): rotating text alone must not hold settle until its timeout (20 s open, 10 s act)
+    o = abx("open", BASE + "/carousel.html?tag=car")
+    s5 = abx("snapshot")
+    r = abx("click", ref(s5.out, "button", "Carousel button") or "e0")
+    check(ALL_CHECKS[66], o.code == 0 and r.code == 0 and o.secs < 4 and r.secs < 6
+          and not any("settle: timeout" in c.out for c in (o, r)),
+          f"open exit={o.code} {o.secs:.1f}s; click exit={r.code} {r.secs:.1f}s; "
+          f"timeouts={[c.argv[0] for c in (o, r) if 'settle: timeout' in c.out]}", "Settle; issue #1")
+    check(ALL_CHECKS[67], o.code == 0 and "settle: cycling text" in o.out, f"open out={o.out.strip()[-200:]!r}",
+          "Settle: main's rule OR seen before; issue #1 loop 3")
+    t = abx("open", BASE + "/ticker.html?tag=tick")
+    check(ALL_CHECKS[68], t.code == 0 and t.secs < 4 and "settle:" not in t.out,
+          f"exit={t.code} {t.secs:.1f}s out={t.out.strip()[-200:]!r}", "Settle: main's rule kept; issue #1 V3-1")
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()

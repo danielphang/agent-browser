@@ -17,6 +17,11 @@ VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptc
                      r"captcha-delivery\.com|px-cdn|perimeterx")
 FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
              " return {src: f.src, width: r.width, height: r.height}; })")
+# settle's poll: [href, visible-text length (-1 without a body, as before), readyState, 32-bit hash of the visible text].
+# The hash stands in for the text, so the whole text is not sent every poll.
+SETTLE_JS = ("(t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;"
+             " return [location.href, document.body ? t.length : -1, document.readyState, h]; })"
+             "(document.body ? document.body.innerText : '')")
 
 # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
 # parent element's. Returns '' when it may be clicked, else why not.
@@ -214,19 +219,28 @@ class Tab:
         return v["clientWidth"], v["clientHeight"], v["pageX"], v["pageY"]
 
     async def settle(self, max_s=10.0, nav_s=0.0):
-        """True once href and innerText length are unchanged for 2 polls and the document is complete.
-        With nav_s, not before nav_s seconds unless the URL has changed (catches JS-delayed navigations)."""
-        prev, same, first, start = None, 0, None, time.monotonic()
+        """Wait until the page stops changing; with nav_s, not before nav_s seconds unless the URL has changed
+        (catches JS-delayed navigations). A poll is calm when either rule holds; done after 2 calm polls in a row on a
+        complete document:
+        1. [href, text length, readyState] equals the previous poll (the original rule, kept so no page settles later
+           than before: tickers, clocks, hidden nodes, streams);
+        2. the whole poll, text hash included, was already seen in this settle: a carousel only cycles through text it
+           has shown, so rule 1 alone waited out the timeout on it (#1).
+        Returns True when rule 1 alone would have stopped here, "cycling" when only rule 2 let it stop (a carousel, a
+        loading animation, or a pause in loading on such a page: content may still be missing), False on timeout."""
+        prev, same, calm, seen, first, start = None, 0, 0, set(), None, time.monotonic()
         while time.monotonic() < start + max_s:
             await asyncio.sleep(0.3)
-            cur = await self.read("[location.href, document.body ? document.body.innerText.length : -1,"
-                                  " document.readyState]", None, 0)
+            cur = await self.read(SETTLE_JS, None, 0)
             if cur is None:  # mid-navigation
-                prev, same = None, 0
+                prev, same, calm, seen = None, 0, 0, set()
                 continue
-            same, prev, first = (same + 1 if cur == prev else 0), cur, first or cur[0]
-            if same >= 2 and cur[2] == "complete" and (cur[0] != first or time.monotonic() - start >= nav_s):
-                return True
+            same = same + 1 if cur[:3] == prev else 0
+            calm = calm + 1 if same or tuple(cur) in seen else 0
+            prev, first = cur[:3], first or cur[0]
+            seen.add(tuple(cur))
+            if calm >= 2 and cur[2] == "complete" and (cur[0] != first or time.monotonic() - start >= nav_s):
+                return True if same >= 2 else "cycling"
         return False
 
     async def screenshot(self, path):

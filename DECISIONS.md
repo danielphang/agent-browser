@@ -383,3 +383,46 @@ Each entry: decision · why · evidence. Newest last.
   check, rather than a fix wave. Deferred to #134 (V2) and #135 (V1). Focus checks not exercised (screen locked); the
   diff touches no launch/focus code. Evidence: `evidence/issues/105-snapshot-values/gates.txt`, `REPORT.md`. Undo:
   revert the #105 squash commit.
+
+## Settle tolerates rotating text (2026-12-04, #1)
+- A settle poll is calm when either (1) `[href, innerText.length, readyState]` equals the previous poll — main's rule,
+  unchanged — or (2) the whole poll `[href, length, readyState, 32-bit hash of innerText]` was already seen in this
+  settle. Done after 2 calm polls in a row on a complete document (`nav_s`, `max_s`, mid-navigation reset as before).
+  Why: a carousel swaps text in place forever, so rule 1 never held and every act waited out the timeout (local
+  repro: open 20.5 s, click 10.9 s — `evidence/issues/1-settle-carousel/r1-coder/integration-red.txt`); it only
+  cycles through text it has shown, so rule 2 settles it in ~2 s.
+- Rule 2 is only added, never replacing rule 1, so no page settles later than on main (Property 1, by induction:
+  the calm count is ≥ main's count at every poll). `settle` returns `True` when rule 1 alone would stop on that poll
+  and `"cycling"` otherwise; the CLI then prints `settle: cycling text (carousel or loading animation); if content is
+  missing, abx wait --text "<expected>"`. Pinned by a 2000-sequence differential test against main's rule
+  (`abx/tests/test_settle.py`). Design and matrix: `evidence/issues/1-settle-carousel/design.md`, review
+  `design-review.md` (loop 3).
+- Rejected on the way (evidence in `evidence/issues/1-settle-carousel/`): r1 "element count unchanged" settled
+  mid-stream and timed out on markup carousels; r2 "text length and element count stay under their high" settled
+  mid-stream on carousel pages and mid-render on same-href re-renders, and never settled on pages that keep adding
+  invisible nodes (R2-1..R2-3); r3 "no poll not seen before" (rule 2 alone) timed out on same-length fast tickers that
+  main settled in ~1 s (V3-1). Each replaced main's rule and lost a page class it handled. Element count is not used:
+  invisible nodes are not content.
+- Decisions made without the user — trade-off (row 8 of the design matrix, accepted by the loop-3 design review): a
+  page whose only sign of loading is text animating in place ("Searching." → "Searching..", a blinking label), a
+  carousel page whose results arrive in one batch later (carousel-spa.html), a pause in loading on a page with a
+  carousel (a stalled stream, review A1), or a click on a carousel page whose script navigates more than 1.5 s
+  later (carousel-nav.html: the act returns at ~2.5 s with `url=` still the old page; main returned at 4.3 s on the
+  new page only because the carousel kept it unsettled, and without a carousel main misses it too — verifier V-1,
+  `evidence/issues/1-settle-carousel/rH-verifier/matrix_real_chrome.txt`, `rf1-coder/v1_repro.jsonl`) can settle
+  before the content or the new page arrives. Before it arrives these
+  look exactly like the issue's carousel in the polled text, so any rule that fixes the issue settles them early. They
+  are always reported with the `settle: cycling` line (never a plain success), and the agent's backstop is
+  `abx wait --text`. Undo: revert the #1 squash commit.
+- Still open, same as main: a carousel plus a ticking clock (carousel-clock.html) never repeats a full text and its
+  length swings, so it still times out (design row 9, review A3; follow-up #136). No new CDP
+  method; the poll is still one isolated-world `Runtime.evaluate`.
+- Test-change ruling (verifier, loop 3 round 1, #1): **accepted**. Rebasing the r1 tests commit (old 93c0a1a, now
+  610b133) onto origin/main c7fe6a6 changed two lines of its `stealth-check/t_abx.py` hunk: the section comment
+  `# 10b settle with a carousel` became `# 10a3 …`, and `check(ALL_CHECKS[43], …` became `check(ALL_CHECKS[66], …`,
+  because main's `ALL_CHECKS` list grew to 66 entries and the carousel entry is appended at its end. The assertion
+  (open < 4 s, click < 6 s, exit 0, no `settle: timeout`), its page (`stealth-check/www/carousel.html`, identical) and
+  its name are unchanged, and the check ran and passed under its own name. Every line of the old branch's
+  `abx/tests/test_settle.py` is still present; versus origin/main no test line is removed or changed; nothing in
+  `abx/tests`, `t_abx.py` or `stealth-check/www` changed after the loop-3 tests commit 735c901. Evidence:
+  `evidence/issues/1-settle-carousel/rH-verifier/tests-diff.txt`, `integration.txt`. Undo: revert the #1 squash commit.

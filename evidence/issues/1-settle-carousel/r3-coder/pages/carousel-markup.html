@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>Carousel markup page</title>
+<body><h1>Carousel markup</h1><div id=slide>Welcome</div><button>Carousel button</button>
+<script>
+// Verifier repro: a carousel that swaps slide MARKUP (slides have 0, 1 or 2 child elements), every 250 ms, forever.
+const slides = ['Welcome', '<b>Twilight</b> rates after 3 pm', '<a href="#">Book</a> a <i>tee time</i>'];
+let i = 0; setInterval(() => { document.getElementById('slide').innerHTML = slides[++i % slides.length]; }, 250);
+</script></body>
