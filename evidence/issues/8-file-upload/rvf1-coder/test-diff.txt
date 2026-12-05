@@ -1,0 +1,68 @@
+$ git diff HEAD -- abx/tests stealth-check/t_abx.py stealth-check/t_upload.py   (this wave: added lines only)
+diff --git a/abx/tests/test_cdp.py b/abx/tests/test_cdp.py
+index e1ed7ec..905b23b 100644
+--- a/abx/tests/test_cdp.py
++++ b/abx/tests/test_cdp.py
+@@ -45,6 +45,13 @@ class FakeChrome:
+                 await asyncio.sleep(0.2)  # #8: an event that arrives after every response was read
+                 await ws.send(json.dumps({"method": "Page.fileChooserOpened", "sessionId": msg.get("sessionId"),
+                                           "params": {"frameId": "F", "mode": "selectMultiple", "backendNodeId": 9}}))
++            elif m == "Page.reload":
++                # #8 R1-1: a dialog opens before the awaited event; its handler outlasts event()'s timeout
++                await ws.send(json.dumps({"id": i, "result": {}}))
++                await ws.send(json.dumps({"method": "Page.javascriptDialogOpening", "sessionId": msg.get("sessionId"),
++                                          "params": {"type": "alert", "message": "hi"}}))
++                await ws.send(json.dumps({"method": "Page.fileChooserOpened", "sessionId": msg.get("sessionId"),
++                                          "params": {"frameId": "F", "mode": "selectSingle", "backendNodeId": 5}}))
+             elif m == "Target.attachToTarget":
+                 await ws.send(json.dumps({"id": i, "result": {"sessionId": "SESSION-1"}}))
+             else:
+@@ -162,6 +169,24 @@ def test_event_of_another_session_or_none_times_out_to_none():
+     assert after == {"echo": "Target.getTargets"}  # client still usable
+ 
+ 
++def test_event_lets_a_slow_handler_finish():
++    """#8 R1-1: as send(), only waiting for Chrome counts toward event()'s timeout, so a dialog handler's human pause
++    is never cancelled mid-way (which would leave the dialog unanswered)."""
++    log = []
++
++    async def answer(params, session_id):
++        await asyncio.sleep(0.6)
++        log.append("answered")
++
++    async def body(c, fake):
++        c.handlers["Page.javascriptDialogOpening"] = answer
++        await c.send("Page.reload", session_id="S")
++        return await c.event("Page.fileChooserOpened", session_id="S", timeout=0.4)
++
++    assert run(body) == {"frameId": "F", "mode": "selectSingle", "backendNodeId": 5}
++    assert log == ["answered"]
++
++
+ # ---- chrome.create_agent_target (no focus steal) ---------------------------
+ def test_create_agent_target_never_steals_focus():
+     calls = []
+diff --git a/stealth-check/t_upload.py b/stealth-check/t_upload.py
+index 56cfcca..8efb42e 100644
+--- a/stealth-check/t_upload.py
++++ b/stealth-check/t_upload.py
+@@ -221,6 +221,18 @@ def run_checks():
+     k = abx("snapshot")
+     check("the page answers after that upload (no dialog left open)", k.returncode == 0, k.stdout.splitlines()[:1])
+ 
++    # 8. #8 R1-2: a label (by its text ref) under a transparent file input that is not its own: refused as covered,
++    #    no `uploaded:`, neither input gets a file
++    abx("open", f"{BASE}/upload.html?tag=up8")
++    s = abx("snapshot")
++    lab = abx("upload", ref(s.stdout, "StaticText", "Cover letter") or "e0", str(resume))
++    check("label text ref under a foreign transparent file input: exit 1 `not clickable (covered`, no `uploaded:`",
++          lab.returncode == 1 and "not clickable (covered" in lab.stdout and "uploaded:" not in lab.stdout,
++          lab.stdout.strip().splitlines()[:1])
++    pl = wait_probe("up8", lambda p: p.get("up") is not None)
++    check("neither the label's own input nor the foreign one received a file or a click", not [
++        x for x in (pl or {}).get("up") or [] if x["el"] in ("own", "decoy2")], (pl or {}).get("up"))
++
+ 
+ def main():
+     srv = subprocess.Popen([sys.executable, str(SC / "server.py"), str(SC / "www"), str(LOG), str(WEB)])
+removed/changed lines: 0
