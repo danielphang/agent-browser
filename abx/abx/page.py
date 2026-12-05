@@ -2,10 +2,11 @@
 import asyncio
 import base64
 import json
+import math
 import random
 import re
 import time
-from itertools import accumulate, takewhile
+from itertools import accumulate, product, takewhile
 
 from . import human
 from .cdp import CDPError
@@ -86,10 +87,11 @@ FRAME_BOX_JS = """function () {
 # button under a see-through file input opens that input's chooser); a file input under another one is covered, and so
 # is a <label> (or its text) under a file input that is not the label's own (#8 R1-2: the file would go elsewhere).
 # A hit inside another control within the element (a card's own "Add to cart", #165) is that control's: OWN + its role
-# and name. Not when the control has the element's name (a link that only wraps its button), nor, in an element that
-# is not itself a link or button (a menu item, tab or combobox), when the control is its link or field, or a button
-# whose name begins the element's (a menu item's "Open" before its "Ctrl+O"): that is what such an element stands for.
-# A user-agent or closed shadow tree is its host's (a file input's own button).
+# and name. Not when the control has the element's name (a link that only wraps its button); nor in a menu item, tab or
+# tree item when the control is its link or a control whose name begins the item's (a menu item's "Open" before its
+# "Ctrl+O"); nor in a combobox, textbox, searchbox or spinbutton when it is its field. A checkbox, option or card keeps
+# every other control separate. Inside a native link an `[onclick]` element alone is not a control: the link is
+# followed whatever its handler does short of preventDefault. A user-agent or closed shadow tree is its host's.
 OWN = "covered by its own "
 COVER_JS = """function (h, fileOk) {
   if (this.nodeType === 3 && h === this.parentNode) return '';
@@ -97,18 +99,19 @@ COVER_JS = """function (h, fileOk) {
   const own = el?.closest?.('label')?.control, over = fileOk && this.type !== 'file';
   const role = e => e.getAttribute?.('role')?.trim().split(/\\s+/)[0];
   const name = e => (e.getAttribute('aria-label') || (e.innerText ?? e.textContent)).split(/\\s+/).join(' ').trim();
-  const button = e => role(e) === 'button'
-    || !role(e) && e.matches('button, summary, [onclick]:not(a, input, select, textarea)');
+  const controls = 'a[href], button, input, select, textarea, summary'
+    + (this.matches?.('a[href]') ? '' : ', [onclick]');
   let c = null, e = h;
   for (; e && e !== this; e = e.parentNode || e.host) {
     if (over && e.type === 'file' && (!own || e === own)) return '';
-    c = e.nodeType === 11 && e.host.shadowRoot !== e ? null
-      : e.matches?.('a[href], button, input, select, textarea, summary, [onclick]') || %s.includes(role(e)) ? e : c;
+    c = e.nodeType === 11 && e.host.shadowRoot !== e ? null : e.matches?.(controls) || %s.includes(role(e)) ? e : c;
   }
   if (!e) return 'covered by ' + h.nodeName.toLowerCase();
-  if (!c || name(c) === name(this)) return '';
-  const acts = button(this) || role(this) === 'link' || !role(this) && this.matches('a[href]');
-  if (!acts && (!button(c) || name(c) && name(this).startsWith(name(c)))) return '';
+  if (!c || name(c) === name(this)
+      || /^(menuitem|tab|treeitem)$/.test(role(this))
+         && (c.matches('a[href]') || role(c) === 'link' || name(c) && name(this).startsWith(name(c)))
+      || /^(combobox|textbox|searchbox|spinbutton)$/.test(role(this)) && c.matches('input, select, textarea'))
+    return '';
   return '%s' + (role(c) || (c.localName === 'a' ? 'link' : c.localName))
     + (name(c) ? ` "${name(c).slice(0, 60)}"` : '');
 }""" % (json.dumps(sorted(INTERACTIVE)), OWN)
@@ -633,20 +636,23 @@ class Tab:
         raise NotClickable("off-screen")
 
     async def cover(self, backend_id, x, y, file_ok=False):
-        """'' if the node the browser hit-tests at page viewport point (x, y) is the element or inside it, and (in a
-        frame) each <iframe> around it is what its parent hit-tests there; else why not. Chrome presses the nearest
-        whole pixel (#165 rf1: y 202.51 lands on a button whose top is y 203), so that is the pixel tested."""
+        """'' if every node the browser hit-tests at the whole pixels around page viewport point (x, y) is the element
+        or inside it, and (in a frame) each <iframe> around it is what its parent hit-tests there; else why not. A press
+        lands on what meets the device pixel that starts at the point, and a hit test at a whole pixel sees only the
+        device pixel that starts there (#165 rf2: x 180.4 presses a button whose right edge is 180.5, and y 180.1 one
+        whose top is 180.5), so the whole pixels on both sides of the point are tested, the one main tested first."""
         root = self.root()
         (ox, oy), (sx, sy) = await root.origin(), await root.scroll()
-        r = await self.send("DOM.getNodeForLocation", {"x": round(x - ox + sx), "y": round(y - oy + sy),
-                                                       "includeUserAgentShadowDOM": True,
-                                                       "ignorePointerEventsNone": False})
-        if r.get("frameId", self.target_id) != self.target_id:
-            return "covered by iframe" if self.parent is None else "covered (by something outside its frame)"
-        if r["backendNodeId"] != backend_id and (
-                reason := await self.call(backend_id, COVER_JS, {"objectId": await self._object(r["backendNodeId"])},
-                                          {"value": file_ok})):
-            return reason if reason.startswith(OWN) else await self.name_cover(r["backendNodeId"], backend_id) or reason
+        lx, ly = x - ox + sx, y - oy + sy
+        for hx, hy in product(sorted({math.floor(lx), math.ceil(lx)}), sorted({math.floor(ly), math.ceil(ly)})):
+            r = await self.send("DOM.getNodeForLocation", {"x": hx, "y": hy, "includeUserAgentShadowDOM": True,
+                                                           "ignorePointerEventsNone": False})
+            if r.get("frameId", self.target_id) != self.target_id:
+                return "covered by iframe" if self.parent is None else "covered (by something outside its frame)"
+            hit = r["backendNodeId"]
+            if hit != backend_id and (reason := await self.call(
+                    backend_id, COVER_JS, {"objectId": await self._object(hit)}, {"value": file_ok})):
+                return reason if reason.startswith(OWN) else await self.name_cover(hit, backend_id) or reason
         return await root.parent.cover(root.owner, x, y) if root.parent else ""
 
     async def name_cover(self, hit, target):

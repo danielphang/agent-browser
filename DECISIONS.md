@@ -1374,10 +1374,10 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   (`rvf1-verifier/hunt-branch.txt`, `hunt-main.txt`).
 - **Undo.** Restore main's line; the contract would then omit a state the code prints.
 
-## A click on a card never presses the card's own button (2026-12-05, #165, burn-down loop 4, r1 and rf1 coder)
+## A click on a card never presses the card's own button (2026-12-05, #165, burn-down loop 4, r1, rf1 and rf2 coder)
 - **What.** `COVER_JS` walks from the hit node up to the clicked element. If it crosses another control on the way
-  (`a[href]`, `button`, `input`, `select`, `textarea`, `summary`, `[onclick]`, or an element whose first ARIA role is
-  one the snapshot lists, `INTERACTIVE`), the point is that control's, and the answer is
+  (`a[href]`, `button`, `input`, `select`, `textarea`, `summary`, `[onclick]` except inside a native link, or an
+  element whose first ARIA role is one the snapshot lists, `INTERACTIVE`), the point is that control's, and the answer is
   `covered by its own <role> "<name>"` (the tag when it has no role, e.g. `span "Delete"`). `click_node` then draws
   another point, 10 points at most, and refuses with that answer when none is free. `cover` returns the answer as is:
   `name_cover` would read the AX tree and rename it `covered by button "Add to cart"`. `type` shares the path; `hover`
@@ -1386,30 +1386,42 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   main pressed the card's "Add to cart" 2 of 8 times and "Buy now" on the filled card, all printing ok; the branch
   pressed it 0 of 8 times and refused the filled card by name
   (`evidence/issues/165-nested-control-click/r1-coder/repro-main.txt`, `repro-branch.txt`).
-- **Which inner control is the element itself (rf1).** r1 compared `innerText`: a control holding all the element's
-  text was the element. The r1 verifier measured where that fails (`r1-verifier/repro-*.txt`, page `hunt.html`): a
-  menu item holding its link and a shortcut hint, a tab holding its link and a close button, and an ARIA 1.1
-  combobox holding its input and a toggle were refused or pressed only the hint, where main followed the link or typed;
-  an image tile whose only text is its icon cart button was pressed as on main. The rule now has two parts. (1) A
-  control with the element's name (`aria-label`, else its text) is the element: a link that only wraps its button, a
-  menu item that only wraps its button or link. Reading `aria-label` first is what tells the "Green shoe" tile from
-  its cart glyph. (2) An element that is not itself a link or a button (a menu item, tab, option, combobox, heading)
-  stands for the link or field inside it, or for a button whose name begins its own (a menu item's "Open" before its
-  "Ctrl+O"); any other button inside it (`button`, `summary`, `role=button`, or an `[onclick]` element that is not a
-  link or field) is a separate control, like a tab's "Close Drafts". A link with an `onclick` stays a link. Without
-  the "begins" part, a menu item wrapping its button and a hint was refused 20 of 20 where main pressed the button
-  20 of 20 (`rf1-coder/rate-017136e-menuitem.txt`, `rate-main-menuitem.txt`, page `tools/menubtn.html`). After the fix the same script on the same pages
-  (`rf1-coder/repro-after.txt`, `main-vs-branch.txt`): the tab followed its link 10 of 10 (main pressed close 2 of
-  10), the combobox took the text 3 of 3, the tile and the row's Delete span were never pressed (main 6 and 5 of 10).
-  The menu item followed its link 32 of 40 and pressed the hint 8 of 40, as main did (33 and 7,
-  `rf1-coder/menu-rate-*.txt`): the hint fills about a sixth of the area a click aims at, and main's 10 of 10 in r1 was
-  chance. The t_abx checks 119-126 pin each shape on `card.html`. What is left, inferred from
-  the rule and not run: a card with no `aria-label` whose only text is its button's (an image and "Add to cart") is
-  pressed as on main; a control whose handler is attached by script, with no role and no `onclick` attribute, is not
-  seen, as on main; a wrapper whose own button's name does not begin its name lands beside the button.
-- **Why `[onclick]` and `summary` (rf1, V5).** The issue listed both and r1 left them out with no reason. Both are read
-  as markup in the isolated world, which the page cannot see. A row's `<span onclick>Delete` was pressed 5 of 10 on
-  main and 0 of 10 now (`rf1-coder/repro-after.txt`).
+- **Which inner control is the element itself (rf1, rf2).** r1 compared `innerText`: a control holding all the
+  element's text was the element. The r1 verifier measured where that fails (`r1-verifier/repro-*.txt`, page
+  `hunt.html`): a menu item holding its link and a shortcut hint, a tab holding its link and a close button, and an
+  ARIA 1.1 combobox holding its input and a toggle were refused or pressed only the hint, where main followed the link
+  or typed; an image tile whose only text is its icon cart button was pressed as on main. The rule now has three parts.
+  (1) A control with the element's name (`aria-label`, else its text) is the element: a link that only wraps its
+  button, a menu item that only wraps its button or link. Reading `aria-label` first is what tells the "Green shoe"
+  tile from its cart glyph. (2) A menu item, tab or tree item stands for the link inside it, and for a control whose
+  name begins its own (a menu item's "Open" before its "Ctrl+O"). (3) A combobox, textbox, searchbox or spinbutton
+  stands for the field inside it. Any other inner control is separate: a tab's "Close Drafts", an option's "Remove", a
+  checkbox's terms link, a card's "Add to cart". rf1 let every element that is not itself a link or button stand for
+  its link or field; the r2 verifier found a custom checkbox whose label holds a terms link, which the branch followed
+  8 of 10 times, printing ok (main 6 of 10, `r2-verifier/r2hunt-*-shapes.txt`, F3). A checkbox, radio, switch or option
+  acts on its own, so rf2 names the roles that stand for their content instead. The checkbox was then pressed 10
+  of 10 and its link never (`rf2-coder/after-shapes.txt`; 6 of 10 followed the link at 79acbab, `before-shapes.txt`). Without the "begins" part, a
+  menu item wrapping its button and a hint was refused 20 of 20 where main pressed the button 20 of 20
+  (`rf1-coder/rate-017136e-menuitem.txt`, `rate-main-menuitem.txt`, page `tools/menubtn.html`). After rf1 the same
+  script on the same pages (`rf1-coder/repro-after.txt`, `main-vs-branch.txt`): the tab followed its link 10 of 10
+  (main pressed close 2 of 10), the combobox took the text 3 of 3, the tile and the row's Delete span were never pressed
+  (main 6 and 5 of 10). The menu item followed its link 32 of 40 and pressed the hint 8 of 40, as main did (33 and 7,
+  `rf1-coder/menu-rate-*.txt`): the hint fills about a sixth of the area a click aims at. The t_abx checks 119-126 and
+  127-129 pin each shape on `card.html`. What is left, inferred from the rule and not run: a card with no `aria-label`
+  whose only text is its button's (an image and "Add to cart") is pressed as on main; a control whose handler is
+  attached by script, with no role and no `onclick` attribute, is not seen, as on main; a heading or row holding a link
+  and other text is pressed beside the link (main sometimes followed it); a wrapper whose own button's name does not
+  begin its name lands beside the button.
+- **Why `[onclick]` and `summary` (rf1, V5), and not `[onclick]` inside a native link (rf2, F2).** The issue listed both
+  and r1 left them out with no reason. Both are read as markup in the isolated world, which the page cannot see. A
+  row's `<span onclick>Delete` was pressed 5 of 10 on main and 0 of 10 after rf1 (`rf1-coder/repro-after.txt`). Inside
+  a native `<a href>`, an element that only has an `onclick` is not a separate control: a click on any descendant with
+  no activation behaviour of its own runs the link's, whatever the handler does short of `preventDefault`. rf1 refused
+  the r2 verifier's link whose content is a `<div onclick>` 10 of 10 where main followed it 10 of 10
+  (`r2-verifier/r2hunt-*-shapes.txt`); rf2 followed it 10 of 10 (`rf2-coder/after-shapes.txt`). A `role=link` wrapper
+  keeps `[onclick]`: its action is its own handler, which the inner span's `stopPropagation` blocks (V5). A native
+  button, input or `role=button` inside a native link stays separate. An `onclick` inside a native link that calls
+  `preventDefault` and does something else is not seen, as on main.
 - **Why user-agent and closed shadow trees count as their host.** Measured on Chrome 158: a hit on a file input can be
   its user-agent `input[type=button]#file-upload-button`, or the user-agent ShadowRoot itself, and a hit on a date
   input can be a user-agent `span[role=spinbutton]`
@@ -1428,16 +1440,28 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 - **Why a hover does not redraw (rf1, V3).** A hover presses nothing, and a pointer on the card's own button is on the
   card, so the card is hovered. r1 kept the rule for hovers, and a hover on a card whose button fills it was refused
   where main printed ok. A hover now takes the first point, as on main.
-- **Why the hit test rounds (rf1).** `cover` hit-tested `int(x)`, while Chrome presses the nearest whole pixel: on
-  `card.html`, `abx click 176,202.49` pressed the card and `176,202.51` pressed its button, whose top is y 203
-  (`rf1-coder/edge.txt`). So a point less than half a pixel above an own button passed the check and pressed the button,
-  printing ok: 1 of 60 traced clicks (`rf1-coder/trace-after-60.txt`, press at y 202.886) and 1 of 20 in the repro
-  (`rf1-coder/repro-mid-int.txt`); 0 of 20 after the change (`repro-after.txt`).
-  The same gap let a press land half a pixel inside any cover on main. `cover` now tests `round(x)`. Pressing at a whole
-  pixel instead would hide the gap but tell: a page's `pointerdown` carries the fractional point
-  (`rf1-coder/coords.txt`: clientX 120.37). **Test change for the r2 verifier to rule (the coder does not rule):**
-  `abx/tests/test_frames.py:222-223` assert the hit test at `int(...)` of the press point; they now assert `round(...)`,
-  the pixel Chrome presses. With `round` in `cover` and the old lines the test failed 4 of 5 runs.
+- **Why the whole pixels on both sides of the point (rf2, F1).** Main hit-tested `int(x)`, `int(y)`; rf1 `round`,
+  on the idea that Chrome presses the nearest whole pixel (`rf1-coder/edge.txt`: y 202.51 pressed a button whose top is
+  203). That holds only for an edge on a whole pixel: the r2 verifier saw a button whose top is y 180.5 pressed from y
+  180.1 on, while `round` tests 180, the tile (`r2-verifier/edge-fractional.txt`), and the tile's cart pressed 1 of 10
+  and 3 of 30, printing ok. rf2 measured all four edges of a button with edges on half pixels and of one with edges on
+  whole pixels, 80 presses at 2x (`rf2-coder/edges-dpr2.txt`, page `tools/edges.html`): a press hits the button exactly
+  when the device pixel that starts at the point, [x, x + 0.5) by [y, y + 0.5), meets it, so from 0.4 px before a left
+  or top edge and up to a right or bottom edge. That model predicted 80 of 80. Point + 0.5 (the r2 verifier's model)
+  predicted 64 and missed every right and bottom edge (a press at y 399.7 hits a button whose bottom is 400); the exact
+  point predicted 64. `DOM.getNodeForLocation` takes whole pixels and sees the device pixel that starts there. So
+  `cover` tests the whole pixels on both sides of the point, floor and ceil of x by floor and ceil of y (up to 4 hit
+  tests, none visible to the page), main's first, and the point is free only when all pass. Anything at least a CSS
+  pixel wide and tall that meets the pressed device pixel meets one of those, whatever the device pixel ratio. The r2
+  verifier's floor and ceil of point + 0.5 would miss the right and bottom edges above. After rf2 the 11 px tile with a
+  half-pixel edge was pressed through to its cart 0 of 30 times (`rf2-coder/after-mini.txt`; 3 of 30 at 79acbab,
+  `before-mini.txt`). The trade: a cover that is not the element's (a banner) is now seen up to a pixel past
+  the point on the right and below, as main already saw it up to a pixel on the left and above, so a click just beside
+  a banner's edge is refused a little more often; nothing it would have pressed is missed. Pressing at whole pixels
+  instead would tell: a page's `pointerdown` carries the fraction (`rf1-coder/coords.txt`: clientX 120.37).
+  `abx/tests/test_frames.py:222-223` (`round`, ruled by the r2 verifier below) pass unchanged, since `round` is one of
+  the pixels tested, so rf2 changes no test line. The device pixel ratio 1 case was not measured; the rule does not
+  depend on it.
 - **Undo.** Revert the fix commits. Clicks then accept any hit inside the element again.
 
 ## Test-change ruling: abx/tests/test_frames.py:222-223 in #165 (2026-12-05, burn-down loop 4, r2 verifier)

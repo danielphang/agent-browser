@@ -137,12 +137,14 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
   and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
-  (D9); a guard script that throws fails the command and nothing is pressed (#108). The hit test is at the whole pixel
-  Chrome presses (the nearest one). A hit inside another control within the element (`a[href]`, button, input,
-  select, textarea, summary, `[onclick]`, or an explicit role the snapshot lists: a card's own "Add to cart", #165) is
-  not the element's, unless that control has the element's name (`aria-label`, else text), or the element is not
-  itself a link or button (a menu item, tab, combobox) and the control is its link or field, or a button whose name
-  begins the element's (what the element stands for); user-agent and closed shadow trees count as their host. For a press such a point is drawn again, 10
+  (D9); a guard script that throws fails the command and nothing is pressed (#108). A press lands on whatever meets
+  the device pixel that starts at the point, so the hit test runs at each whole pixel on both sides of the point (up to
+  four), and every one must pass. A hit inside another control within the element (`a[href]`, button, input, select,
+  textarea, summary, `[onclick]` except inside a native link, or an explicit role the snapshot lists: a card's own "Add
+  to cart", #165) is not the element's, unless that control has the element's name (`aria-label`, else text), or the
+  element is a menu item, tab or tree item and the control is its link or names itself first, or the element is a
+  combobox, textbox, searchbox or spinbutton and the control is its field; user-agent and closed shadow trees count as
+  their host. For a press such a point is drawn again, 10
   points at most, then `covered by its own <role> "<name>"` (never renamed from the AX tree); a hover takes it, since
   the pointer is still on the element. Before the move a redraw sends no input;
   after it (the hover showed the control under the pointer) the pointer moves on to the new point. On a cover
