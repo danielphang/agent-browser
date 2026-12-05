@@ -132,6 +132,11 @@ Each entry: decision · why · evidence. Newest last.
   `before()`'s reservation would skew the D1 gap distribution. Residual: a hold another agent sets on the paced
   domain *during* this act is still overwritten (narrow race; proposed as a follow-up). Same issue: `Tab.call` raises on a JS exception like
   `Tab.eval`, so a click guard that throws refuses instead of passing. Evidence `evidence/issues/108-fail-closed/`.
+- #108 test-change ruling (r1 verifier): the tests commit 97ee195 changed one line of `abx/tests/CONTRACT.md` (the
+  `Pacer.after` row: the landed domain's slot is now set "without shortening a later slot already there"). Accepted:
+  it is the contract text for the new behaviour, no test assertion was removed or weakened (only added lines in
+  `test_pace.py` / `test_page.py`), and nothing under `abx/tests` changed after 97ee195. Evidence
+  `evidence/issues/108-fail-closed/r1-verifier/test-diff.txt`.
 
 ## Named profiles (2026-12-04, #19)
 - `$ABX_HOME/profiles.json` maps a name to `{"dir", "port"}`; `abx --profile NAME` (wins) or `ABX_PROFILE_NAME`.
