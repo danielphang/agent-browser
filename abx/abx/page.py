@@ -85,27 +85,32 @@ FRAME_BOX_JS = """function () {
 # `fileOk` (upload): a hit inside a file input counts too when the element is not itself one (a person clicking the
 # button under a see-through file input opens that input's chooser); a file input under another one is covered, and so
 # is a <label> (or its text) under a file input that is not the label's own (#8 R1-2: the file would go elsewhere).
-# A hit inside another control within the element (one the snapshot would list: a card's own "Add to cart", #165) is
-# that control's: OWN + its role and name, unless it holds all the element's text (a menu item that only wraps its
-# link is the same thing to a person). A user-agent or closed shadow tree is its host's (a file input's own button).
+# A hit inside another control within the element (a card's own "Add to cart", #165) is that control's: OWN + its role
+# and name. Not when the control has the element's name (a link that only wraps its button), nor, in an element that
+# is not itself a link or button (a menu item, tab or combobox), when the control is its link or field, or a button
+# whose name begins the element's (a menu item's "Open" before its "Ctrl+O"): that is what such an element stands for.
+# A user-agent or closed shadow tree is its host's (a file input's own button).
 OWN = "covered by its own "
 COVER_JS = """function (h, fileOk) {
   if (this.nodeType === 3 && h === this.parentNode) return '';
   const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
   const own = el?.closest?.('label')?.control, over = fileOk && this.type !== 'file';
   const role = e => e.getAttribute?.('role')?.trim().split(/\\s+/)[0];
-  const text = e => (e.innerText ?? e.textContent).split(/\\s+/).join(' ').trim();
+  const name = e => (e.getAttribute('aria-label') || (e.innerText ?? e.textContent)).split(/\\s+/).join(' ').trim();
+  const button = e => role(e) === 'button'
+    || !role(e) && e.matches('button, summary, [onclick]:not(a, input, select, textarea)');
   let c = null, e = h;
   for (; e && e !== this; e = e.parentNode || e.host) {
     if (over && e.type === 'file' && (!own || e === own)) return '';
     c = e.nodeType === 11 && e.host.shadowRoot !== e ? null
-      : e.matches?.('a[href], button, input, select, textarea') || %s.includes(role(e)) ? e : c;
+      : e.matches?.('a[href], button, input, select, textarea, summary, [onclick]') || %s.includes(role(e)) ? e : c;
   }
   if (!e) return 'covered by ' + h.nodeName.toLowerCase();
-  if (!c || text(c) === text(this)) return '';
-  const name = (c.getAttribute('aria-label') || text(c)).slice(0, 60);
-  return '%s' + (role(c) || (c.localName === 'a' ? 'link' : c.localName === 'input' ? c.type : c.localName))
-    + (name ? ` "${name}"` : '');
+  if (!c || name(c) === name(this)) return '';
+  const acts = button(this) || role(this) === 'link' || !role(this) && this.matches('a[href]');
+  if (!acts && (!button(c) || name(c) && name(this).startsWith(name(c)))) return '';
+  return '%s' + (role(c) || (c.localName === 'a' ? 'link' : c.localName))
+    + (name(c) ? ` "${name(c).slice(0, 60)}"` : '');
 }""" % (json.dumps(sorted(INTERACTIVE)), OWN)
 # Run on the node hit at a refused click point: true if its box covers this frame's whole viewport (a backdrop), the
 # scrollbar excluded (clientWidth, not innerWidth: r3 F3), with 1 px slack. In quirks mode scrollingElement is <body>.
@@ -594,9 +599,9 @@ class Tab:
 
     async def click_node(self, backend_id, text=True, press=True, file_ok=False):
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
-        until the point is hittable. A point on a control of the element's own (COVER_JS: a card's "Add to cart",
-        #165) is drawn again, 10 points at most, then refused. `file_ok` (upload): see-through file inputs, see
-        STYLE_JS and COVER_JS."""
+        until the point is hittable. A press on a control of the element's own (COVER_JS: a card's "Add to cart",
+        #165) is drawn again, 10 points at most, then refused; a hover there hovers the element. `file_ok` (upload):
+        see-through file inputs, see STYLE_JS and COVER_JS."""
         if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
             raise NotClickable(reason)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
@@ -608,7 +613,7 @@ class Tab:
             out = next((r for r in await self.clips(backend_id)
                         if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
             if 0 <= px < vw and 0 <= py < vh and not out:
-                if not (reason := await self.cover(backend_id, px, py, file_ok)):
+                if not (reason := await self.cover(backend_id, px, py, file_ok)) or not press and reason.startswith(OWN):
                     await top.move_to(px, py, w)
                     # Again after the move: the path can leave a hover menu, which then closes; never press what
                     # replaced it. A hover presses nothing and what it reveals may cover the element, so it only checks
@@ -629,10 +634,11 @@ class Tab:
 
     async def cover(self, backend_id, x, y, file_ok=False):
         """'' if the node the browser hit-tests at page viewport point (x, y) is the element or inside it, and (in a
-        frame) each <iframe> around it is what its parent hit-tests there; else why not."""
+        frame) each <iframe> around it is what its parent hit-tests there; else why not. Chrome presses the nearest
+        whole pixel (#165 rf1: y 202.51 lands on a button whose top is y 203), so that is the pixel tested."""
         root = self.root()
         (ox, oy), (sx, sy) = await root.origin(), await root.scroll()
-        r = await self.send("DOM.getNodeForLocation", {"x": int(x - ox + sx), "y": int(y - oy + sy),
+        r = await self.send("DOM.getNodeForLocation", {"x": round(x - ox + sx), "y": round(y - oy + sy),
                                                        "includeUserAgentShadowDOM": True,
                                                        "ignorePointerEventsNone": False})
         if r.get("frameId", self.target_id) != self.target_id:

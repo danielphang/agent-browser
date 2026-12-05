@@ -137,11 +137,14 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
   and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
-  (D9); a guard script that throws fails the command and nothing is pressed (#108). A hit inside another control
-  within the element (`a[href]`, button, input, select, textarea, or an explicit role the snapshot lists: a card's own
-  "Add to cart", #165) is not the element's, unless that control holds all the element's text (a menu item wrapping
-  its link); user-agent and closed shadow trees count as their host. Such a point is drawn again, 10 points at most,
-  then `covered by its own <role> "<name>"` (never renamed from the AX tree). Before the move a redraw sends no input;
+  (D9); a guard script that throws fails the command and nothing is pressed (#108). The hit test is at the whole pixel
+  Chrome presses (the nearest one). A hit inside another control within the element (`a[href]`, button, input,
+  select, textarea, summary, `[onclick]`, or an explicit role the snapshot lists: a card's own "Add to cart", #165) is
+  not the element's, unless that control has the element's name (`aria-label`, else text), or the element is not
+  itself a link or button (a menu item, tab, combobox) and the control is its link or field, or a button whose name
+  begins the element's (what the element stands for); user-agent and closed shadow trees count as their host. For a press such a point is drawn again, 10
+  points at most, then `covered by its own <role> "<name>"` (never renamed from the AX tree); a hover takes it, since
+  the pointer is still on the element. Before the move a redraw sends no input;
   after it (the hover showed the control under the pointer) the pointer moves on to the new point. On a cover
   error only (#2), `Tab.name_cover` reads this frame's AX tree and `describe_cover` may name the cover as
   `<role> "<name>"` plus ` (close: <ref>)` (a button/link in it whose whole name is close/dismiss [this/the] [dialog/modal/…],
