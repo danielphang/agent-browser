@@ -1259,3 +1259,17 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `abx/tests/CONTRACT.md`, the `Pacer.response` row: it adds the `landed_domain` argument the code has had since #13
   R2-1 and states the #175 reset rule. `test_pace.py` only adds lines (`r1-coder/tests-commit.txt`).
 - **Undo.** Revert the fix commit; `test_a_normal_status_on_another_domain_keeps_the_streak` then fails again.
+
+## Ruling: the `Pacer.response` row of abx/tests/CONTRACT.md (2026-12-05, #175, burn-down loop 4, r1 verifier)
+- **What.** Tests commit 093d37a changes one existing test line: the `Pacer.response` row of `abx/tests/CONTRACT.md`.
+  It is the only removed or changed line under `abx/tests` and `stealth-check/t_abx.py` on the branch. `test_pace.py`
+  only adds lines, nothing under those paths changed after 093d37a, and the branch has no merge commits
+  (`evidence/issues/175-landed-domain-reset/r1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The old row gave the pre-#13-R2-1 signature `(domain, status)` and "returns wait"; the code
+  has taken `landed_domain` and returned the longest of two waits since #13 R2-1, so the new row corrects a stale
+  contract line and loosens nothing the code did. Its 429/503 clause matches the code and `test_pace.py`. Its "other
+  status" clause states the #175 rule (`landed_domain or domain` only); the r1 verifier's finding V1 (an `open` that
+  redirects to another site: its domain answered with the redirect, yet its streak no longer ends, so main does better,
+  `r1-verifier/redirect-main.txt` vs `redirect-branch.txt`) means a fix wave will likely change that clause again;
+  that round's verifier rules the change.
+- **Undo.** Restore the old row; it would then contradict code that has been on main since #13 R2-1.
