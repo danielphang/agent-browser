@@ -1,0 +1,29 @@
+$ git merge origin/main  (branch at origin/issue/17-pacing-check 3e304ab, origin/main b2feab3)
+ACCEPTANCE.md
+DESIGN-abx.md
+abx/abx/pace.py
+abx/tests/test_pace.py
+stealth-check/t_abx.py
+
+--- t_abx.py conflict
+2:index 60f0628,92411dd..0000000
+21:++<<<<<<< HEAD
+24:++=======
+78:++>>>>>>> origin/main
+117:+         check(ALL_CHECKS[44], r.code == 0 and "backoff: HTTP 429 from ::1" in r.out and row.get("status") == 429
+134:+         check(ALL_CHECKS[45], running and "paced: waiting" in e and [h for _, h in BUSY_HITS] == ["/first"],
+155:+ def check_wait_popup():
+265:+               and "paced: waiting" in r3.err and row3.get("waited_s", 0) > 0 and row3.get("cap") == "2/30s"
+327:++<<<<<<< HEAD
+328: +    # 11b pacing on a non-localhost site (issue #17) ---------------------------------------------------------------------
+337: +    check(ALL_CHECKS[43], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
+338: +          and all(r_["waited_s"] > 0 for r_ in prow[1:]) and all("paced: waited" in c.err for c in pc[1:]),
+344: +    check(ALL_CHECKS[44], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
+347:++=======
+348:+     # 11b HTTP 429 backoff (#13) ----------------------------------------------------------------------------------------
+352:+     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+353:+     check_wait_popup()
+354:++>>>>>>> origin/main
+
+--- main's pacing stderr
+origin/main:abx/abx/pace.py:108:        print(f"paced: waiting {slot - now:.1f}s{why}", file=sys.stderr, flush=True)

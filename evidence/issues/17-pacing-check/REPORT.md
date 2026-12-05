@@ -71,3 +71,11 @@ Paths are relative to `evidence/issues/17-pacing-check/`.
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+## Loop 4 gatekeeper: not merged (merge with main is non-trivial)
+The r1 verdicts still gate pass (`gates.txt`, `loop4-gatekeeper/gates-loop4.txt`). `git merge origin/main` (b2feab3,
+35 commits ahead) conflicts in five files (`loop4-gatekeeper/merge-conflicts.txt`). The `t_abx.py` conflict is not
+mechanical. Main now prints `paced: waiting` where this branch's check asserts `paced: waited`, check indices 43/44
+belong to main now, and section 11b must come before main's last page check. The merge was aborted. The
+`rebased-tests.txt` row above is from loop 1, against an older main. Next is one fresh-coder merge round, then a
+verifier ruling on the changed assertion and a `t_abx.py` run (finding G4-1, `loop4-gatekeeper/verdict.json`).
