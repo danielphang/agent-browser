@@ -230,7 +230,7 @@ Each entry: decision · why · evidence. Newest last.
   "CLI on patchright", superseded by `DESIGN-abx.md` and the raw-CDP decision above). The plan's content survives in
   git history and the decisions it fed are already in this file and `DESIGN-abx.md`. Undo: revert the squash commit.
 - Part 3 of the issue (moving raw evidence out of git) changes `WORKFLOW.md` and the issue itself says it needs the
-  operator's yes, so it was not done; left on the issue for the operator.
+  operator's yes, so it was not done; it is tracked by #111 (open), which outlives this closed issue.
 - `stealth-check/t_b5.py` and `t_focus2.py` also import patchright but are cited as evidence (`DECISIONS.md` B5 result,
   `TESTS.md` focus section, `t_abx.py` comments) and were not named by the issue: kept, proposed as a follow-up.
 - `stealth-check/rt_enable.py` was deleted in round 1 as unreferenced and restored in fix wave 1 (verifier r1 V1):
