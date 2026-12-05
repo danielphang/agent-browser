@@ -412,3 +412,12 @@ Each entry: decision · why · evidence. Newest last.
 - Still open, same as main: a carousel plus a ticking clock (carousel-clock.html) never repeats a full text and its
   length swings, so it still times out (design row 9; follow-up to be filed by the gatekeeper, review A3). No new CDP
   method; the poll is still one isolated-world `Runtime.evaluate`.
+- Test-change ruling (verifier, loop 3 round 1, #1): **accepted**. Rebasing the r1 tests commit (old 93c0a1a, now
+  610b133) onto origin/main c7fe6a6 changed two lines of its `stealth-check/t_abx.py` hunk: the section comment
+  `# 10b settle with a carousel` became `# 10a3 …`, and `check(ALL_CHECKS[43], …` became `check(ALL_CHECKS[66], …`,
+  because main's `ALL_CHECKS` list grew to 66 entries and the carousel entry is appended at its end. The assertion
+  (open < 4 s, click < 6 s, exit 0, no `settle: timeout`), its page (`stealth-check/www/carousel.html`, identical) and
+  its name are unchanged, and the check ran and passed under its own name. Every line of the old branch's
+  `abx/tests/test_settle.py` is still present; versus origin/main no test line is removed or changed; nothing in
+  `abx/tests`, `t_abx.py` or `stealth-check/www` changed after the loop-3 tests commit 735c901. Evidence:
+  `evidence/issues/1-settle-carousel/rH-verifier/tests-diff.txt`, `integration.txt`. Undo: revert the #1 squash commit.

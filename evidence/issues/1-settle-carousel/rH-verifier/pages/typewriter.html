@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>Typewriter page</title>
+<body><h1>Welcome</h1><p>Static text. TYPE-READY</p><p id=t></p>
+<script>
+// Verifier rH hunt: a typewriter headline typed char by char (100 ms), held, erased, forever (a cycle of ~5 s; no carousel element swap).
+const s = 'Book your tee time today'; let k = 0, dir = 1;
+setInterval(() => { k += dir; if (k >= s.length) dir = -1; if (k <= 0) dir = 1; document.getElementById('t').textContent = s.slice(0, k); }, 100);
+</script></body>

@@ -1,0 +1,17 @@
+Mutation check: does the unit suite (HEAD tests) catch each mutant of HEAD's settle? (git archive HEAD abx in scratch)
+## mutant drop-rule1: page.py: 'calm = calm + 1 if same or tuple(cur) in seen else 0' -> 'calm = calm + 1 if tuple(cur) in seen else 0'
+5 failed, 273 passed in 1.33s
+## mutant drop-rule2: page.py: 'calm = calm + 1 if same or tuple(cur) in seen else 0' -> 'calm = calm + 1 if same else 0'
+11 failed, 267 passed in 1.58s
+## mutant always-true: page.py: 'return True if same >= 2 else "cycling"' -> 'return True'
+6 failed, 272 passed in 1.20s
+## mutant always-cycling: page.py: 'return True if same >= 2 else "cycling"' -> 'return "cycling"'
+4 failed, 274 passed in 1.20s
+## mutant no-seen-reset: page.py: 'prev, same, calm, seen = None, 0, 0, set()' -> 'prev, same, calm = None, 0, 0'
+1 failed, 277 passed in 1.52s
+## mutant seen-on-len-only: page.py: 'seen.add(tuple(cur))' -> 'seen.add(tuple(cur[:3]))'
+11 failed, 267 passed in 1.56s
+## mutant cli-no-line: cli.py: 'if done == "cycling":' -> 'if False:'
+2 failed, 276 passed in 1.52s
+## mutant nobody-zero: page.py: 'document.body ? t.length : -1' -> 't.length'
+1 failed, 277 passed in 1.55s

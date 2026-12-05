@@ -1,0 +1,40 @@
+{
+  "stage": "issue-1-verifier",
+  "round": 1,
+  "role": "verifier (fresh, burn-down loop 3 round 1, tier high; folder rH-verifier pairs with rH-coder so loop 1's r1-verifier evidence is not overwritten)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 1 --comments (body + comments)",
+    "evidence/issues/1-settle-carousel/design.md", "evidence/issues/1-settle-carousel/INTENT.md",
+    "evidence/issues/1-settle-carousel/r4-design-review/verdict.json", "evidence/issues/1-settle-carousel/r4-design-review/stall_replay.py",
+    "evidence/issues/1-settle-carousel/r4-designer/matrix_replay.py", "evidence/issues/1-settle-carousel/r4-designer/matrix_proto.txt",
+    "evidence/issues/1-settle-carousel/rH-coder/verdict.json", "evidence/issues/1-settle-carousel/rH-coder/tests-diff.txt",
+    "evidence/issues/1-settle-carousel/rH-coder/integration.txt", "evidence/issues/1-settle-carousel/r3-verifier/settle_repro.py",
+    "evidence/issues/1-settle-carousel/r3-coder/pages/*.html", "evidence/issues/1-settle-carousel/r3-verifier/pages/*.html",
+    "git diff origin/main HEAD (abx/abx/page.py, abx/abx/cli.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www)"
+  ],
+  "checks": [
+    {"name": "unit suite on HEAD f6ccf4b (rebased on origin/main c7fe6a6): 278 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched since the loop-3 tests commit 735c901; 0 removed/changed test lines vs origin/main; every old-branch test_settle.py line kept; the 2 rebase-changed t_abx.py lines (ALL_CHECKS[43]->[66], section comment) ruled accepted in DECISIONS.md", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py on HEAD: 67 PASS incl. carousel open 2.1 s / click 2.3 s no timeout, `settle: cycling` line on open, ticker.html 1.5 s with no settle line, slow.html and delayed-render still pass, all probe checks pass; the only 3 FAILs are lock-forced NOT EXERCISED focus lines", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) at 20:27 and 20:31; the diff touches no launch/focus code"},
+    {"name": "issue proof (Done-when): local carousel page settles fast in real Chrome on open and click (branch 2.39 s / 2.44 s vs main 20.55 s / 11.06 s timeouts); slow.html (progressive) still complete 3.58 s vs main 3.63 s", "result": "pass", "evidence": "matrix_real_chrome.txt"},
+    {"name": "main-vs-branch regression run, real Chrome, 30 cases (design matrix rows 1-9 + 4b + 7 hunt pages): no row slower than main (stream.html 9.02 s one-off re-run 4x: branch 6.02-6.04 s, main 6.02-6.06 s); rows 3, 4, 5 keep their markers; content is lost only on the recorded row-8/4b trade-off pages and on carousel-nav (2.5 s), each flagged with `settle: cycling` (see V-1)", "result": "pass", "evidence": "matrix_real_chrome.txt"},
+    {"name": "design verification plan step 3: designer's fake-clock matrix replayed on HEAD is identical to matrix_proto.txt; differential 5000 sequences later=0, mismatches=0", "result": "pass", "evidence": "matrix_branch.txt"},
+    {"name": "tests catch the change: 8 mutants of settle/cli (drop rule 1, drop rule 2, always True, always cycling, no seen reset, seen keyed without hash, no cli line, no-body 0) each fail 1-11 tests", "result": "pass", "evidence": "mutation.txt"},
+    {"name": "no new CDP method: no CDP-method token in the code diff, TELLS.md and test_allowlist.py unchanged, allowlist tests pass", "result": "pass", "evidence": "cdp-methods.txt"}
+  ],
+  "findings": [
+    {"id": "V-1", "severity": "should-fix", "lens": "correctness (unrecorded trade-off member)", "location": "abx/abx/page.py Tab.settle (rule 2) with cli.py click nav_s=1.5; DECISIONS.md #1 trade-off bullet; skills/browser/SKILL.md cycling line",
+     "claim": "On a carousel page, a click whose JS navigation fires after nav_s (2.5 s) now returns on the OLD page: branch 2.60 s, `settle: cycling`, url=carousel-nav.html, LANDED-PAGE absent; main waited (only because the carousel kept it unsettled) and returned 4.31 s on landed.html. Same class as the accepted row 8c (a change arriving after a quiet carousel cycle; main catches it by accident: the no-carousel control plain-nav.html misses it on both main and branch, and a 1.0 s navigation lands on both), and it is flagged, so not blocking; but the recorded trade-off text and the SKILL.md line only speak of missing content, not of the url line showing the page before a delayed navigation.",
+     "evidence": "matrix_real_chrome.txt rows 'carousel-nav.html (2.5 s)' and 'plain-nav.html (2.5 s)'; settle_repro.jsonl; pages/carousel-nav.html, pages/plain-nav.html", "reproduced": true,
+     "fix": "Docs only: add 'or a JS navigation later than 1.5 s after a click' to the DECISIONS #1 trade-off bullet and to the SKILL.md `settle: cycling` explanation (e.g. 'if the page or content you expected is not there, abx wait --text ... or snapshot again')."},
+    {"id": "V-2", "severity": "nit", "lens": "stealth / cost", "location": "abx/abx/page.py SETTLE_JS",
+     "claim": "The hash loop makes each 300 ms poll cost ~17 ms of page main-thread time on a 3.1 MB-text page vs ~1.5 ms for main's poll (measured in-page with performance.now). Under the 50 ms long-task threshold and the same single isolated-world Runtime.evaluate as main, so not a new tell; noted for TELLS.md if huge pages matter.",
+     "evidence": "matrix_real_chrome.txt (hash-cost lines); pages/hash-cost.html", "reproduced": true},
+    {"id": "V-3", "severity": "nit", "lens": "docs", "location": "skills/browser/sites/baylandsgolflinks.com.md:6",
+     "claim": "Site note still says the carousel causes `settle: timeout` on every act (coder CH-4). Unproven on the real site; update after an acceptance run.",
+     "evidence": "git grep 'settle: timeout' skills/browser/sites", "reproduced": false}
+  ],
+  "summary": "Proof holds: on HEAD f6ccf4b the issue's carousel page settles in ~2.4 s on open and click in real Chrome (main: 20.55 s / 11.06 s timeouts), integration 67 PASS with only lock-forced focus FAILs, unit 278 pass, tests untouched since 735c901 (rebase renumbering of one t_abx.py check ruled in DECISIONS.md). Main-vs-branch on 30 real-Chrome cases: never slower than main; better on carousel, markup, two-carousel, stream-carousel, carousel-rows and typewriter pages; same on stream, refilter, hidden nodes, tickers, clocks, slow, static; content lost early only on the recorded trade-off pages (dots, blink, carousel-spa, stalled stream) and one new member of that class (V-1: JS navigation 2.5 s after a click on a carousel page), all flagged with the `settle: cycling` line. Fake-clock differential later=0/mismatches=0 reproduced; 8 mutants all killed; no new CDP method. Focus checks not exercised (screen locked)."
+}
