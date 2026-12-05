@@ -92,6 +92,32 @@ def test_no_key_when_the_click_leaves_focus_where_text_cannot_go(monkeypatch, tm
     assert len(presses(cdp)) == 1 and keys(cdp) == []
 
 
+class LateFocusCDP(FakeCDP):
+    """Focus reads `focus` for the first `reads` reads after the click, then is in the field: an icon that focuses its
+    field from a timer or after an animation (#164 V1)."""
+    def __init__(self, focus, reads):
+        super().__init__(focus=focus)
+        self.reads = reads
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if (params or {}).get("functionDeclaration") == page.FOCUS_JS:
+            self.reads -= 1
+            if self.reads < 0:
+                self.answers[page.FOCUS_JS] = ""
+        return await super().send(method, params, session_id, **kw)
+
+
+@pytest.mark.parametrize("focus", ["body", "button"])
+def test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key(monkeypatch, tmp_path, focus):
+    cdp = LateFocusCDP(focus, reads=3)
+    run_type(monkeypatch, tmp_path, cdp, "cats")
+    assert len(presses(cdp)) == 1
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "cats"
+    focus_reads = [i for i, (_, p) in enumerate(cdp.sent) if p.get("functionDeclaration") == page.FOCUS_JS]
+    first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
+    assert len(focus_reads) > 3 and first_key > focus_reads[3]
+
+
 def test_field_that_takes_text_is_clicked_then_typed(monkeypatch, tmp_path):
     cdp = FakeCDP()
     run_type(monkeypatch, tmp_path, cdp, "Hi there")

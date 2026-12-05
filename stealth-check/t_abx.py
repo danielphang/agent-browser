@@ -408,6 +408,8 @@ ALL_CHECKS = [
     "snapshot: a read-only field is marked (readonly) (#164)",
     "type: a ref whose click leaves focus on <body> is clicked once, then `nothing typed`, no key (#164)",
     "type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164)",
+    "type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1)",
+    "type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -874,6 +876,14 @@ def run_checks():
         check(ALL_CHECKS[110 + i], bool(rf) and r.code == 1 and len(cl) == 1 and not ks
               and r.line1 == f"error: nothing typed (focus is on {where})",
               f"ref={rf} exit={r.code} line1={r.line1!r} clicks={cl} keys={ks[:3]}", "Issue #164")
+    for i, (name, field) in enumerate([("Late icon", "latefield"), ("Late tab icon", "latefield2")]):
+        r = abx("type", ref(s.out, "button", name) or "e0", "late")
+        typed = wait_for(lambda: (page_line("index.html", "it") or {"fields": {}})["fields"].get(field) == "late")
+        ks = keys_in(r)
+        check(ALL_CHECKS[112 + i], r.code == 0 and typed and bool(ks) and all(k["el"] == field for k in ks),
+              f"exit={r.code} line1={r.line1!r} {field}="
+              f"{(page_line('index.html', 'it') or {'fields': {}})['fields'].get(field)!r} "
+              f"keys={[(k['ty'], k['key'], k['el']) for k in ks][:10]}", "Issue #164 V1")
 
     # 6 scrolling ---------------------------------------------------------------------------------------------------
     r = abx("click", ref(s.out, "button", "Inner button") or "e0")
