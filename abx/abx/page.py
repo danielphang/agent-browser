@@ -74,6 +74,20 @@ def _url(node):
     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
 
 
+STATES = ("checked", "selected", "pressed", "expanded", "disabled", "focused")  # printed in this order, only when set
+
+
+def _extra(node):
+    """' = "value" (checked, focused)' for a line: the AX value (whitespace collapsed, cut at 100 chars; Chrome masks
+    passwords) and the states that are set. Checked/pressed are tristate strings: "mixed" prints as itself."""
+    out = ""
+    if value := " ".join(str(node.get("value", {}).get("value", "")).split()):
+        out = f' = "{value[:100]}…"' if len(value) > 100 else f' = "{value}"'
+    props = {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
+    states = ["mixed" if props.get(s) == "mixed" else s for s in STATES if props.get(s) in (True, "true", "mixed")]
+    return out + (f' ({", ".join(states)})' if states else "")
+
+
 def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None):
     """The outline. With `find`, only lines whose role or name contains it (case-insensitive), plus their ancestors."""
     by_id = {n["nodeId"]: n for n in nodes}
@@ -89,7 +103,8 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
             control or (name and (all_nodes or role == "StaticText") and not (role == "StaticText" and in_control))))
         if keep:
             link = _url(node) if role == "link" else None
-            line = f'{"  " * depth}- {role} "{name}" [e{node["backendDOMNodeId"]}]' + (f" -> {link}" if link else "")
+            line = (f'{"  " * depth}- {role} "{name}"{_extra(node)} [e{node["backendDOMNodeId"]}]'
+                    + (f" -> {link}" if link else ""))
             rows.append((depth, role, name, line))
         for c in node.get("childIds", []):
             walk(c, depth + int(keep), in_control or (keep and control))

@@ -354,3 +354,17 @@ Each entry: decision · why · evidence. Newest last.
   #130 (`wait --text` does not look in a tab opened during the wait, C2) and #131 (adopted popup windows: later `open`
   loads inside the popup, A4 outer == inner, V2). Evidence: `evidence/issues/34-adopt-tab-opened-during-wait/gates.txt`,
   `REPORT.md`. Undo: revert the #34 squash commit.
+
+## Snapshot lines carry field values and states (2026-12-04, #105)
+- `format_snapshot` appends ` = "<value>"` and ` (<states>)` between name and ref, read from the AX nodes
+  `Accessibility.getFullAXTree` already returns: no new CDP method, no new tell. Choices made without the user, each
+  the conservative one: only states that are set print (absence = unticked/collapsed/enabled, keeps long checkbox
+  lists short); `pressed` is shown too (same mechanism as `checked`, for toggle buttons; not in the issue's list);
+  values are cut at 100 chars (a textarea can hold an essay); `--find` still matches role and name only. Chrome itself
+  masks password values (`•••••••` for `hunter2`, captured in `ax-capture.json`). Undo: drop `_extra()` from page.py.
+- Test change (needs the r1 verifier's ruling): the tests commit changed one existing `stealth-check/t_abx.py` line,
+  the `REF` regex, so `ref()` still finds a line that now carries a suffix. Without it the showModal checks would break:
+  Chrome focuses the dialog's first button (`Inside button`), so its line becomes `- button "Inside button" (focused)
+  [eN]` (`r1-coder/ax-capture-modal.txt`, `real-tree-render.txt`). The new regex matches role, name and ref exactly as
+  before and only skips an optional ` = "…"` and ` (states)` between them. Evidence:
+  `evidence/issues/105-snapshot-values/r1-coder/`.

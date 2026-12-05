@@ -104,6 +104,11 @@ Observe (never paced):
 
 - `abx snapshot [--all] [--max N] [--find TEXT]` — outline of the page. After `ok` (and any `new tab:` line) comes `<url> · <title>`, then one line per element:
   `- <role> "<name>" [eN]`, links add `-> <url>`. Indentation = nesting (e.g. options inside a listbox).
+  A field's current value and its states come between name and ref: `- textbox "Date" = "12/07/2026" [e17]`,
+  `- checkbox "Twilight" (checked) [e31]`, `- button "Book now" (disabled) [e40]`. States: `checked`, `mixed`,
+  `selected`, `pressed`, `expanded`, `disabled`, `focused` — only those that are set (an unticked box shows none).
+  Use this to verify what `type` left in a field or whether a click ticked a box. Passwords show as `•••`; values
+  over 100 chars are cut with `…`.
   Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option,
   listbox, switch, slider, spinbutton), headings and text. `--all` also shows named containers (navigation, regions,
   table cells…). Output is capped at 12000 chars (`--max` to change); a final `… truncated` line says so.

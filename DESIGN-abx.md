@@ -78,7 +78,9 @@ Observe (never paced):
 - `abx snapshot [--all] [--max N]` → header `url · title`, then an indented outline of the main frame's AX tree (no iframe
   walking): interactive roles (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option, listbox,
   switch, slider, spinbutton) plus headings and named static text, as `- <role> "<name>" [eN]`; links always add
-  `-> <url>` (AX `url` property). Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
+  `-> <url>` (AX `url` property). Between name and ref: ` = "<AX value>"` when non-empty (whitespace collapsed, cut at
+  100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/focused that are set
+  (#105; tristate "mixed" prints as `mixed`). Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
   Cap (default 12000 chars) with a truncation note. Saves `{url}` of the snapshot in the agent state (stale-ref guard).
 - `abx text [--max N]` → `document.body.innerText` from the isolated world, capped.
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
