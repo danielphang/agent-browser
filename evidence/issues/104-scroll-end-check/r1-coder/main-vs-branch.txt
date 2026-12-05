@@ -1,0 +1,19 @@
+# main-vs-branch: same t_abx.py and page (stealth-check/www/longlist.html), abx code main (03727c9) vs branch (66a39eb)
+## main (integration-main.txt)
+# abx/abx at 03727c9 (= origin/main a29aa5b code + the #104 tests); same t_abx.py
+FAIL scroll: down 20000 through a lazy list loads every batch, stops at the end, prints (at bottom), < 10 s (#104) — open exit=0; exit=0 14.8s said=None out='ok\nurl=http://127.0.0.1:8771/longlist.html?tag=scroll title=Long list' rows80=True end=True  [abx scroll; #104]
+FAIL scroll: down 20000 again at the bottom -> scrolled: 0px (at bottom) in < 5 s (#104) — exit=0 14.8s said=None out='ok\nurl=http://127.0.0.1:8771/longlist.html?tag=scroll title=Long list'  [abx scroll; #104]
+FAIL scroll: up 20000 -> (at top), page back at scrollY 0, no scroll without wheel (#104) — exit=0 14.4s said=None scrollY=0 wheels=597 scrollNoWheel=0  [abx scroll; #104; C7]
+## branch (integration.txt)
+PASS scroll: down 20000 through a lazy list loads every batch, stops at the end, prints (at bottom), < 10 s (#104) — open exit=0; exit=0 6.3s said=(3586, 'at bottom') out='ok\nscrolled: 3586px (at bottom)\nurl=http://127.0.0.1:8771/longlist.html?tag=scroll title=Long list' rows80=True end=True  [abx scroll; #104]
+PASS scroll: down 20000 again at the bottom -> scrolled: 0px (at bottom) in < 5 s (#104) — exit=0 2.9s said=(0, 'at bottom') out='ok\nscrolled: 0px (at bottom)\nurl=http://127.0.0.1:8771/longlist.html?tag=scroll title=Long list'  [abx scroll; #104]
+PASS scroll: up 20000 -> (at top), page back at scrollY 0, no scroll without wheel (#104) — exit=0 6.5s said=(3586, 'at top') scrollY=0 wheels=179 scrollNoWheel=0  [abx scroll; #104; C7]
+## wall time per command from the transcripts
+--- main-it/transcript.txt
+$ abx scroll down 20000  [exit 0] [14.77s] [t0=1796436072.102]
+$ abx scroll down 20000  [exit 0] [14.77s] [t0=1796436087.097]
+$ abx scroll up 20000  [exit 0] [14.36s] [t0=1796436101.910]
+--- it/transcript.txt
+$ abx scroll down 20000  [exit 0] [6.28s] [t0=1796435868.682]
+$ abx scroll down 20000  [exit 0] [2.93s] [t0=1796435875.198]
+$ abx scroll up 20000  [exit 0] [6.49s] [t0=1796435878.178]

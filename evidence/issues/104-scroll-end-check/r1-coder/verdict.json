@@ -1,0 +1,28 @@
+{
+  "stage": "issue-104-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 104", "abx/abx/page.py", "abx/abx/cli.py",
+    "abx/abx/human.py", "abx/tests/test_page.py", "abx/tests/test_human.py", "abx/tests/test_status.py",
+    "stealth-check/t_abx.py", "stealth-check/www/probe.js", "stealth-check/www/slow.html", "skills/browser/SKILL.md",
+    "DESIGN-abx.md", "TELLS.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "red unit run on the tests commit 03727c9: all 12 new test_scroll.py cases fail with AttributeError (Tab.scroll / cli.scrolled_line missing)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green on the branch (256 passed, incl. CDP allowlist tests; no new CDP method)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on the branch: the three #104 checks pass and every other gating check passes (64 PASS; the only FAILs are the 3 lock-forced NOT EXERCISED focus checks)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "screen locked (frontmost com.apple.loginwindow, screen-state.txt); t_abx.py printed 'FAIL ... NOT EXERCISED: screen locked' for the 3 focus/frontmost checks only (integration.txt)"},
+    {"name": "tests untouched since the tests commit (git diff 03727c9 -- abx/tests stealth-check/t_abx.py is empty)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof: on a local lazy list, scroll down 20000 loads both lazy batches and stops with 'scrolled: 3586px (at bottom)' in 6.3 s; at the bottom 'scrolled: 0px (at bottom)' in 2.9 s; up 20000 'scrolled: 3586px (at top)', scrollY 0, scrollNoWheel 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch: same t_abx.py with main's abx code: each scroll 20000 takes 14.4-14.8 s with no scrolled line (checks 63-65 fail); branch 6.3 / 2.9 / 6.5 s; lazy rows load on both", "result": "pass", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "abx/abx/page.py Tab.scroll",
+     "claim": "A lazy list that takes longer than about two screenfuls of wheeling (~1 s) to add rows gets '(at bottom)' before the rows arrive. SKILL.md now says to run text and scroll again until 'scrolled: 0px (at bottom)' and the count stops changing, so the agent's loop still converges.",
+     "reproduced": false},
+    {"id": "C2", "severity": "nit", "lens": "fit", "location": "abx/abx/cli.py cmd_scroll",
+     "claim": "'(at bottom)' describes what the pointer scrolls: the pointer still lands at a random point (human.initial_pointer, unchanged), so over a scroll container that ends with overscroll-behavior:contain it reports the container's end, not the page's. Pointer placement was out of scope.",
+     "reproduced": false}
+  ],
+  "summary": "abx scroll now wheels a screenful at a time (same human step shape) and after each one reads, in the abx isolated world (Runtime.evaluate, already allowlisted), how far the element under the pointer, its ancestors and the page scrolled; two still screenfuls end it, and it prints 'scrolled: <N>px' plus '(at bottom)'/'(at top)'. A frame under the pointer or a failed read never counts as still (prints 'scrolled: ? ...'). Tests first: 12 unit cases (fake Chrome) and 3 t_abx.py checks on the new local page stealth-check/www/longlist.html (lazy loads + probe.js). Branch 6.3 s / 2.9 s vs main 14.8 s for scroll down 20000. Screen locked: focus checks not-exercised. Docs: SKILL.md, DESIGN-abx.md, TELLS.md, DECISIONS.md. Tier recorded as standard in INTENT.md (input behaviour changes only in count of wheel events)."
+}
