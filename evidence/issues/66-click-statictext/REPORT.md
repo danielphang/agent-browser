@@ -30,8 +30,9 @@ Final code (HEAD 8420030, unchanged since; only evidence has been added after it
 - `abx type` on a StaticText ref is refused with no click or keys (R2-B1).
 
 The main-vs-branch runs (`r1-verifier/main-vs-branch.txt`, `rvf1-verifier/main-vs-branch.txt`) show no case where
-main does better. Unit suite: 241 passed on the branch, which is current with origin/main 2ce2794
-(`rebased-tests.txt`).
+main does better. Unit suite: 241 passed on the branch rebased onto origin/main a01f33e (`rebased-tests.txt`). That rebase brought in
+#110 (spike scripts deleted, no abx code); only `DECISIONS.md` had conflicts, from both sides appending, and both
+sides were kept.
 
 ## Unproven / not exercised
 
@@ -39,7 +40,8 @@ main does better. Unit suite: 241 passed on the branch, which is current with or
   round. The screen was locked (`screen-state.txt`: com.apple.loginwindow), so t_abx.py reports them as lock-forced
   `NOT EXERCISED` FAILs. The diff does not touch launch or focus code.
 - The gatekeeper did not re-run integration. The code tree is identical to the one rvf1-verifier ran
-  (`git diff 8420030 HEAD -- abx skills stealth-check` is empty), on the same main.
+  (`git diff 8420030 HEAD -- abx skills stealth-check` was empty before the last rebase). The last rebase added only
+  main's #110 deletions of unused spike scripts.
 
 ## Deferred
 

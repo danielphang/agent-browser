@@ -286,7 +286,7 @@ Each entry: decision · why · evidence. Newest last.
   its own issue #124 instead of a fix wave; the verifier's ::before-overlay edge case (also clicks on main) is #125.
   The five reviewer nits (R3-N1..N5) are deferred to #126. Why: the merge rule's conditions 1-4 hold (no blocking
   finding or failed check in rvf1-verifier and r2-review; r2-review read the final code; 241 unit tests green on the
-  branch, which is current with origin/main 2ce2794; REPORT.md proves the Done-when). Evidence:
+  branch rebased onto origin/main a01f33e (#110 landed meanwhile; only DECISIONS.md append conflicts, both kept); REPORT.md proves the Done-when). Evidence:
   `evidence/issues/66-click-statictext/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the #66 squash
   commit.
 - Focus/frontmost checks were not exercised in any round (screen locked); the diff does not touch launch or focus code.
