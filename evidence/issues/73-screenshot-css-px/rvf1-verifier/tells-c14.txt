@@ -1,0 +1,13 @@
+$ grep -n "^| C14" TELLS.md
+54:| C14 | Screenshot coordinates in device px vs CSS px → clicks at 2× offsets (reliability, and clicks landing on wrong elements) | screenshots captured at CSS scale (clip scale 1/devicePixelRatio); bounds-check click points | t_abx.py "screenshot: PNG size == innerWidth x innerHeight (CSS px, C14)" and "click x,y: point read off the screenshot lands on that button (C14)" (`www/shot.html`: PNG size checked against innerWidth x innerHeight, then `abx click X,Y` at the button's CSS centre, probe logs the click on it). A device-px mutant fails the size check on a 2× display (the click check uses the CSS centre, so it does not) | TESTED locally (`evidence/issues/73-screenshot-css-px/r2-verifier/integration.txt`; device-px mutant `r2-verifier/mutant-integration.txt`) |
+--- r2-verifier/integration.txt
+67:PASS screenshot: PNG size == innerWidth x innerHeight (CSS px, C14) — open exit=0 screenshot exit=0 png=(1200, 1459) inner=[1200, 1459]  [abx screenshot clip scale; C14]
+68:PASS click x,y: point read off the screenshot lands on that button (C14) — point=(380, 210) click exit=0 line1='ok' probe={'el': 'shottarget', 'clicked': 'shottarget', 'x': 380, 'y': 210, 'buttons': 1}  [abx click x,y from a screenshot; C14]
+--- r2-verifier/mutant-integration.txt
+72:FAIL screenshot: PNG size == innerWidth x innerHeight (CSS px, C14) — open exit=0 screenshot exit=0 png=(2400, 2918) inner=[1200, 1459]  [abx screenshot clip scale; C14]
+73:PASS click x,y: point read off the screenshot lands on that button (C14) — point=(380, 210) click exit=0 line1='ok' probe={'el': 'shottarget', 'clicked': 'shottarget', 'x': 380, 'y': 210, 'buttons': 1}  [abx click x,y from a screenshot; C14]
+--- png_bbox/magenta in cited files:
+evidence/issues/73-screenshot-css-px/r2-verifier/integration.txt:0
+evidence/issues/73-screenshot-css-px/r2-verifier/mutant-integration.txt:0
+--- r1-coder citations left in TELLS:
+4

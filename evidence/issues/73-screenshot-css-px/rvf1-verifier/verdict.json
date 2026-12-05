@@ -1,0 +1,24 @@
+{
+  "stage": "issue-73-review-fix-wave-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/73-screenshot-css-px/r1-review/verdict.json (findings R1-1, R1-2 as briefed)",
+    "git show bcf42dd (fix wave diff)", "stealth-check/t_abx.py ALL_CHECKS + C14 block + png_size", "TELLS.md C14 row",
+    "evidence/issues/73-screenshot-css-px/r2-verifier/integration.txt, mutant-integration.txt",
+    "evidence/issues/73-screenshot-css-px/rvf1-coder/verdict.json (claims only, re-checked)"
+  ],
+  "checks": [
+    {"name": "branch rebased on origin/main: merge-base == origin/main aac9ab1, HEAD 5f81aab", "result": "pass", "evidence": "head.txt"},
+    {"name": "unit suite on the rebased branch: 474 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration regression run: 103 PASS, 0 FAIL, exit 0; both C14 checks PASS under their own names (lines 67-68)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests-untouched vs main: 0 removed lines in abx/tests and stealth-check/t_abx.py; fix-wave test change (2 changed lines) ruled accepted in DECISIONS.md", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "R1-1 fixed: no ALL_CHECKS[-n] left; [102]/[103] resolve to the two C14 names; len 104", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "R1-2 fixed: TELLS C14 cites r2-verifier/integration.txt and mutant-integration.txt; neither has png_bbox/magenta; no 73 r1-coder citation left", "result": "pass", "evidence": "tells-c14.txt"},
+    {"name": "triage (decoder dropped): png_size reads IHDR bytes 16:24 only, no hand-written decoder", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration focus/frontmost checks (3)", "result": "not-exercised", "evidence": "screen-state.txt (com.apple.loginwindow); integration.txt NOT-EXERCISED lines"}
+  ],
+  "findings": [],
+  "summary": "Re-check after review fix wave 1 for #73 (PR 93). Both findings are fixed. R1-1: the C14 check() calls use ALL_CHECKS[102]/[103], which resolve to the C14 names, and no negative index remains. The test change is ruled accepted in DECISIONS.md. R1-2: TELLS C14 cites the r2-verifier runs, which contain no png_bbox output. The triage item was already done: png_size reads only IHDR. Regression on the rebased branch: unit 474 passed; integration 103 PASS, 0 FAIL. The screen was locked, so 3 focus checks are not-exercised."
+}

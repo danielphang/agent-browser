@@ -1029,3 +1029,14 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   comment and TELLS C14: the click check no longer catches a clip-origin shift that keeps the PNG size right, and
   it passes under the device-px mutant. Evidence: `evidence/issues/73-screenshot-css-px/r2-verifier/tests-diff.txt`,
   `mutant-integration.txt`, `pixel-xcheck.txt`. Undo: restore `png_bbox` and its call from b02fb1f.
+
+### #73 test-change ruling on review fix wave bcf42dd (2026-12-05, rvf1 verifier, burn-down loop 3)
+
+- **Ruled: accepted.** Fix wave bcf42dd (finding R1-1) changed two lines that the #73 tests commit added to
+  `stealth-check/t_abx.py`: the C14 `check()` calls now use `ALL_CHECKS[102]` and `ALL_CHECKS[103]` instead of
+  `[-2]` and `[-1]`. No assertion, detail string or main test line changed (0 removed lines vs origin/main). Today
+  both forms resolve to the same names (`len(ALL_CHECKS) == 104`, `[-2] == [102]`, `[-1] == [103]`). The explicit
+  form stays correct if another branch appends to `ALL_CHECKS`, and it matches the other call sites. No negative
+  index is left in the file. The rvf1 integration run reports both C14 checks PASS under their own names (lines
+  67-68). Evidence: `evidence/issues/73-screenshot-css-px/rvf1-verifier/tests-diff.txt`, `integration.txt`.
+  Undo: revert bcf42dd's two `t_abx.py` lines.
