@@ -1,0 +1,121 @@
+$ ABX_AGENT=lg1 abx open http://127.0.0.1:8772/tabs.html
+[exit 0] [4.31s]
+--- stdout
+ok
+url=http://127.0.0.1:8772/tabs.html title=Tabs
+--- stderr
+
+$ ABX_AGENT=lg1 abx snapshot
+[exit 0] [0.16s]
+--- stdout
+ok
+http://127.0.0.1:8772/tabs.html · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8772/leaveguard.html
+--- stderr
+
+$ ABX_AGENT=lg1 abx click e8
+[exit 0] [3.47s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8772/leaveguard.html
+url=http://127.0.0.1:8772/leaveguard.html title=Leave guard
+--- stderr
+
+$ ABX_AGENT=lg1 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8772/leaveguard.html · Leave guard
+- heading "Leave guard" [e3]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose." [e6]
+- textbox "Draft" [e1]
+- button "Arm" [e9]
+--- stderr
+
+$ ABX_AGENT=lg1 abx back
+[exit 1] [0.29s]
+--- stdout
+error: no previous page in this tab
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf106-qe5lvo11/home/runs/2026-12-05/003724-back.png
+--- stderr
+
+# /json/list pages: ['http://127.0.0.1:8772/leaveguard.html', 'http://127.0.0.1:8772/tabs.html', 'chrome://newtab/']
+# LG1 armed=False back exit=1 (0.3s) out='error: no previous page in this tab\nscreenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf106-qe5lvo11/home/runs/2026-12-05/003724-back.png\n' tab still open=True events=[]
+$ ABX_AGENT=lg1 abx snapshot
+[exit 0] [0.16s]
+--- stdout
+ok
+http://127.0.0.1:8772/leaveguard.html · Leave guard
+- heading "Leave guard" [e3]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose." [e6]
+- textbox "Draft" [e1]
+- button "Arm" [e9]
+--- stderr
+
+# LG1 next snapshot exit=0 head=['ok', 'http://127.0.0.1:8772/leaveguard.html · Leave guard']
+$ ABX_AGENT=lg2 abx open http://127.0.0.1:8772/tabs.html
+[exit 0] [1.61s]
+--- stdout
+ok
+url=http://127.0.0.1:8772/tabs.html title=Tabs
+--- stderr
+
+$ ABX_AGENT=lg2 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8772/tabs.html · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8772/leaveguard.html
+--- stderr
+
+$ ABX_AGENT=lg2 abx click e8
+[exit 0] [3.45s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8772/leaveguard.html
+url=http://127.0.0.1:8772/leaveguard.html title=Leave guard
+--- stderr
+
+$ ABX_AGENT=lg2 abx snapshot
+[exit 0] [0.16s]
+--- stdout
+ok
+http://127.0.0.1:8772/leaveguard.html · Leave guard
+- heading "Leave guard" [e3]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose." [e6]
+- textbox "Draft" [e1]
+- button "Arm" [e9]
+--- stderr
+
+$ ABX_AGENT=lg2 abx click e9
+[exit 0] [2.43s]
+--- stdout
+ok
+url=http://127.0.0.1:8772/leaveguard.html title=Leave guard
+--- stderr
+
+$ ABX_AGENT=lg2 abx back
+[exit 1] [0.27s]
+--- stdout
+error: no previous page in this tab
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf106-qe5lvo11/home/runs/2026-12-05/003734-back.png
+--- stderr
+
+# /json/list pages: ['http://127.0.0.1:8772/leaveguard.html', 'http://127.0.0.1:8772/tabs.html', 'http://127.0.0.1:8772/leaveguard.html', 'http://127.0.0.1:8772/tabs.html', 'chrome://newtab/']
+# LG2 armed=True back exit=1 (0.3s) out='error: no previous page in this tab\nscreenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf106-qe5lvo11/home/runs/2026-12-05/003734-back.png\n' tab still open=True events=[]
+$ ABX_AGENT=lg2 abx snapshot
+[exit 0] [0.19s]
+--- stdout
+ok
+http://127.0.0.1:8772/leaveguard.html · Leave guard
+- heading "Leave guard" [e3]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose." [e6]
+- textbox "Draft" [e1]
+- button "Arm" (focused) [e9]
+--- stderr
+
+# LG2 next snapshot exit=0 head=['ok', 'http://127.0.0.1:8772/leaveguard.html · Leave guard']

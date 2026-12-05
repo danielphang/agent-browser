@@ -166,10 +166,15 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
   bottom of a long page quickly. Not needed for targets a few screens away — `click` scrolls by itself.
-- `abx back` — previous page in this tab.
+- `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it
+  closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
+  `url=` of that tab. Use it to return to a results list that opens each result in a new tab; `open` the list URL
+  again only if that fails. A page you typed into may ask "Leave site?" instead: `back` then exits 3 and the tab
+  stays open; hand it to the user (they choose, it is their data), do not retry.
 
 Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
-`error: no previous page in this tab`, `error: navigation failed: net::ERR_…`.
+`error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
+these), `error: navigation failed: net::ERR_…`.
 
 ## Rules
 

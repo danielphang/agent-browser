@@ -10,6 +10,7 @@ ALLOW = {
     "Page.navigate", "Page.getNavigationHistory", "Page.navigateToHistoryEntry", "Page.captureScreenshot",
     "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
+    "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
 }
 
 # All CDP domains (tip-of-tree protocol). A token `<Domain>.<lowercaseMethod>` is a CDP method reference.
@@ -23,7 +24,8 @@ TOKEN = re.compile(r"(?<![\w.])(" + "|".join(sorted(DOMAINS, key=len, reverse=Tr
 
 NEVER = ["Runtime.enable", "Console.enable", "Log.enable", "Network.enable", "Fetch.enable",
          "DOM.scrollIntoViewIfNeeded", "Input.insertText", "Input.synthesizeScrollGesture",
-         "Page.addScriptToEvaluateOnNewDocument", "Runtime.addBinding", "Target.activateTarget", "Page.bringToFront"]
+         "Page.addScriptToEvaluateOnNewDocument", "Runtime.addBinding", "Target.activateTarget", "Page.bringToFront",
+         "Target.closeTarget"]  # #106 V106-1: closes a tab without its beforeunload, unlike a person's close
 
 
 def sources():

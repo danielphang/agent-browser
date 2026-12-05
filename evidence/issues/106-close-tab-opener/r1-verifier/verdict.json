@@ -1,0 +1,51 @@
+{
+ "stage": "06-verify",
+ "round": 1,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "gh issue view 106",
+  "git diff origin/main...HEAD (cli.py, test_back_close.py, test_allowlist.py, t_abx.py, DECISIONS.md, TELLS.md, DESIGN-abx.md, SKILL.md, README.md)",
+  "abx/abx/cli.py",
+  "abx/abx/chrome.py",
+  "stealth-check/t_abx.py",
+  "evidence/issues/106-close-tab-opener/INTENT.md",
+  "evidence/issues/106-close-tab-opener/r1-coder/verdict.json",
+  "evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md",
+  "evidence/issues/106-close-tab-opener/r1-coder/spike-visibility.txt",
+  "evidence/issues/106-close-tab-opener/r1-coder/tests-diff.txt",
+  "evidence/issues/106-close-tab-opener/r1-coder/integration-try1-visibility-timeout.txt"
+ ],
+ "checks": [
+  {"name": "unit suite on branch 99732cc (353 passed)", "result": "pass", "evidence": "unit.txt"},
+  {"name": "integration t_abx.py on branch: 76 PASS, 0 FAIL, 3 not exercised (lock), both #106 checks PASS, probe-wide tell checks PASS", "result": "pass", "evidence": "it-branch.txt"},
+  {"name": "focus/frontmost checks incl. the closing back", "result": "not-exercised", "evidence": "screen locked: screen-state-it-branch.txt = com.apple.loginwindow"},
+  {"name": "tests-untouched diff vs 007b520: t_abx.py additions only; one unit test changed, ruled accepted in DECISIONS.md (#106 r1 verifier ruling)", "result": "pass", "evidence": "tests-diff.txt"},
+  {"name": "issue proof: target=_blank from the local probe page, then back closes the adopted tab (gone from /json/list), url= is the opener, next snapshot is the opener; chain grand->child->opener; agent window refuses and closes nothing", "result": "pass", "evidence": "repro-branch.txt"},
+  {"name": "main-vs-branch regression run of the same reproduction (main 62fcc99 fails every back with 'no previous page', branch does better; no case where main does better)", "result": "pass", "evidence": "repro-main.txt"}
+ ],
+ "findings": [
+  {
+   "id": "V106-1",
+   "severity": "blocking",
+   "lens": "stealth",
+   "location": "abx/abx/cli.py close_to_opener (Target.closeTarget); DECISIONS.md #106 'the closed page sees what a person's close makes it see'; TELLS.md B11",
+   "claim": "Target.closeTarget closes the adopted tab WITHOUT dispatching beforeunload: the closing page gets pagehide but never beforeunload. A person's tab close (Cmd+W) runs beforeunload first and, on a page with a leave guard and user activation, shows 'Leave site?' and keeps the tab open. So (1) a page can observe a close sequence only a programmatic close produces (pagehide/unload with no preceding beforeunload: a new automation tell, severity (d)), and (2) abx silently discards a page that asked to confirm leaving (e.g. a half-filled form) and prints 'closed tab:'. The DECISIONS/TELLS claim that the closed page sees the same events as a person's close is contradicted; the coder marked beforeunload [UNTESTED]. Chrome running beforeunload on a UI close is documented Chrome behaviour, not reproduced here (no allowed way to send a browser Cmd+W on the locked screen).",
+   "evidence": "repro-branch.txt (S3: 'opener localStorage after close: ls: beforeunload=null pagehide=1796458156866', bu tab still open=False); repro-branch/results.json S3_detail + log_rows (events 'bu-armed-click','bu-pagehide', no 'bu-beforeunload'); pages/v106-bu.html (handler sets localStorage + beacon, preventDefault + returnValue)",
+   "reproduced": true,
+   "fix": "Close the way a person's close does: CDP Page.close on the tab's session is documented as 'tries to close page, running its beforeunload hooks, if any' (verify with the S3 reproduction; it is a new allowlist method needing its own DECISIONS/TELLS entry, and Target.closeTarget can then be dropped). Then confirm the target is gone (Target.getTargets) before printing 'closed tab:'; if a Leave-site dialog keeps it open, do not switch tabs: exit 3 with an error naming the dialog for the user. Add the beforeunload page to stealth-check/www and an integration check for both paths."
+  },
+  {
+   "id": "V106-2",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/cli.py close_to_opener",
+   "claim": "The Target.closeTarget reply ({success}) is ignored and the target is not re-checked before 'closed tab:' is printed; today it closes synchronously in every run seen, but any close that is refused or deferred would be reported as done (relevant to V106-1's fix).",
+   "evidence": "abx/abx/cli.py close_to_opener: `await self.cdp.send(\"Target.closeTarget\", ...)` result discarded",
+   "reproduced": false,
+   "fix": "Fold into V106-1: verify the target left Target.getTargets before switching."
+  }
+ ],
+ "summary": "Unit 353 passed; integration 76 PASS 0 FAIL (focus checks not-exercised, screen locked); the issue's proof holds end to end on local pages (close + return to opener, 3-deep chain, agent window refuses and closes nothing), and main does worse on every case. The one changed unit test is ruled accepted in DECISIONS.md. Blocking: Target.closeTarget closes without beforeunload, a page-observable divergence from a person's close that also silently discards leave-guarded pages, contradicting the DECISIONS/TELLS claim."
+}

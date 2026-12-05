@@ -1,0 +1,36 @@
+{
+ "stage": "06-verify",
+ "round": 2,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "gh issue view 106",
+  "evidence/issues/106-close-tab-opener/INTENT.md",
+  "evidence/issues/106-close-tab-opener/r1-verifier/verdict.json",
+  "evidence/issues/106-close-tab-opener/r1-verifier/repro.py",
+  "evidence/issues/106-close-tab-opener/rf1-coder/verdict.json",
+  "evidence/issues/106-close-tab-opener/rf1-coder/repro.py",
+  "evidence/issues/106-close-tab-opener/rf1-coder/repro-after.txt",
+  "evidence/issues/106-close-tab-opener/rf1-coder/repro-before.txt",
+  "git diff a62926b 79b3835 (cli.py, test_back_close.py, test_allowlist.py, t_abx.py, www/tabs.html, www/leaveguard.html, DESIGN-abx.md, TELLS.md, SKILL.md)",
+  "abx/abx/cli.py (Run.main, close, attach, switch_to, cmd_back, close_to_opener, target_gone)",
+  "abx/tests/test_allowlist.py",
+  "DECISIONS.md #106 entries"
+ ],
+ "checks": [
+  {"name": "unit suite on branch 79b3835: 354 passed", "result": "pass", "evidence": "unit.txt"},
+  {"name": "integration t_abx.py on branch 79b3835: 78 PASS, 0 FAIL, 3 not exercised (lock only); all four #106 checks PASS incl. 'beforeunload first' and 'Leave site? handed to the user (exit 3)'; probe-wide tell checks PASS", "result": "pass", "evidence": "it-branch.txt"},
+  {"name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state-it.txt = com.apple.loginwindow"},
+  {"name": "tests-untouched diff: fix wave a62926b..79b3835 changed test lines ruled accepted in DECISIONS.md ('#106 r2 verifier ruling'); t_abx.py additions only", "result": "pass", "evidence": "tests-diff-fixwave.txt"},
+  {"name": "V106-1 closed: unarmed leave guard -> beforeunload then pagehide, tab closed, back exit 0; armed guard -> beforeunload, tab kept open by 'Leave site?', back exit 3, no 'closed tab:'", "result": "pass", "evidence": "repro-leaveguard-branch.txt"},
+  {"name": "V106-1 closed on the r1 verifier's own reproduction (S3, armed + typed): back exit 3 'Leave site?', bu tab still open, probe log shows bu-beforeunload (r1 showed pagehide only, exit 0 'closed tab:')", "result": "pass", "evidence": "repro-proof-branch.txt"},
+  {"name": "V106-2 closed: close is confirmed by Target.getTargets before 'closed tab:'; a close refused by the page is not reported done (LG2/S3 exit 3, tab present in /json/list)", "result": "pass", "evidence": "repro-leaveguard-branch/transcript.txt"},
+  {"name": "Page.close documented by Chrome 158's own protocol as running beforeunload hooks; Target.closeTarget is not", "result": "pass", "evidence": "protocol-close-methods.txt"},
+  {"name": "issue proof on local pages: target=_blank from the probe page, back closes the adopted tab (gone from /json/list), url= is the opener and the next snapshot is the opener; grand->child->opener chain; agent window refuses and closes nothing", "result": "pass", "evidence": "repro-proof-branch.txt"},
+  {"name": "main-vs-branch regression, same two reproductions and pages: main 62fcc99 fails every no-history back with 'no previous page' and leaves tabs open (S1, S2, LG1, LG2); branch closes or hands off truthfully; no case where main does what the issue asks better", "result": "pass", "evidence": "repro-proof-main.txt"},
+  {"name": "main-vs-branch regression, leave-guard reproduction on main", "result": "pass", "evidence": "repro-leaveguard-main.txt"}
+ ],
+ "findings": [],
+ "summary": "Narrowed round 2. Both r1 findings are closed: back now closes with Page.close on the tab's session, so beforeunload runs before pagehide (V106-1), and the close is confirmed via Target.getTargets before 'closed tab:'; a page that keeps itself open with 'Leave site?' gets exit 3 and the agent stays on it (V106-2). Target.closeTarget is gone from the source and on the NEVER list. Unit 354 passed; integration 78 PASS 0 FAIL (focus checks not-exercised, screen locked); the issue's proof holds end to end on local pages; main does worse on every case of the same reproductions. Fix-wave test changes ruled accepted in DECISIONS.md. Noted, not failing (proposed as a follow-up issue): after the user picks 'Leave' (or a close slower than the 2 s wait) the agent's state still names the closed tab, so the next command opens a fresh agent window instead of the opener; and on S3 main leaves the guarded tab usable (exit 1) where the branch now raises Chrome's dialog, which is the designed hand-off."
+}

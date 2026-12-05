@@ -1,0 +1,242 @@
+$ ABX_AGENT=s1 abx open http://127.0.0.1:8772/index.html?tag=v1
+[exit 0] [4.44s]
+--- stdout
+ok
+url=http://127.0.0.1:8772/index.html?tag=v1 title=probe
+--- stderr
+
+$ ABX_AGENT=s1 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8772/index.html?tag=v1 · probe
+- heading "Probe page" [e8]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e10]
+- button "Click me" [e11]
+- textbox "type here" [e3]
+- StaticText "Name field" [e16]
+- textbox "Name field" [e4]
+- link "Open page two" [e19] -> http://127.0.0.1:8772/page2.html?tag=p2
+- link "Special offers" [e22] -> http://127.0.0.1:8772/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e25]
+- StaticText "overlay" [e27]
+- checkbox "Agree" [e6]
+- StaticText "I agree to terms" [e29]
+- StaticText "Covered text" [e30]
+- StaticText "Free gift" [e31]
+- StaticText "Shadow root text" [e32]
+- button "Load more" [e34]
+- StaticText "Scrollable box" [e39]
+- button "Inner button" [e40]
+- button "Far button" [e42]
+--- stderr
+
+$ ABX_AGENT=s1 abx click e19
+[exit 0] [3.62s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8772/page2.html?tag=p2
+url=http://127.0.0.1:8772/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ ABX_AGENT=s1 abx back
+[exit 0] [0.33s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8772/page2.html?tag=p2
+url=http://127.0.0.1:8772/index.html?tag=v1 title=probe
+--- stderr
+
+# /json/list pages: [('4041B252130253BAA3379D4C2AECAB63', 'http://127.0.0.1:8772/index.html?tag=v1'), ('DE4735AD0220BA8F82EAB4E3ACFEE085', 'chrome://newtab/')]
+$ ABX_AGENT=s1 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8772/index.html?tag=v1 · probe
+- heading "Probe page" [e8]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e62]
+- button "Click me" [e11]
+- textbox "type here" [e3]
+- StaticText "Name field" [e16]
+- textbox "Name field" [e4]
+- link "Open page two" (focused) [e19] -> http://127.0.0.1:8772/page2.html?tag=p2
+- link "Special offers" [e22] -> http://127.0.0.1:8772/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e25]
+- StaticText "overlay" [e27]
+- checkbox "Agree" [e6]
+- StaticText "I agree to terms" [e29]
+- StaticText "Covered text" [e30]
+- StaticText "Free gift" [e31]
+- StaticText "Shadow root text" [e32]
+- button "Load more" [e34]
+- StaticText "Scrollable box" [e39]
+- button "Inner button" [e40]
+- button "Far button" [e42]
+--- stderr
+
+# S1 back exit=0 out='ok\nclosed tab: http://127.0.0.1:8772/page2.html?tag=p2\nurl=http://127.0.0.1:8772/index.html?tag=v1 title=probe\n' pages=['http://127.0.0.1:8772/index.html?tag=v1', 'chrome://newtab/'] -> True
+$ ABX_AGENT=s2 abx open http://127.0.0.1:8772/v106-opener.html
+[exit 0] [1.61s]
+--- stdout
+ok
+url=http://127.0.0.1:8772/v106-opener.html title=v106 opener
+--- stderr
+
+$ ABX_AGENT=s2 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8772/v106-opener.html · v106 opener
+- heading "v106 opener" [e3]
+- link "Open child" [e6] -> http://127.0.0.1:8772/v106-child.html
+- link "Open leave-guard" [e9] -> http://127.0.0.1:8772/v106-bu.html
+- button "Opener button" [e12]
+- StaticText "ls:none" [e15]
+- button "Show storage" [e16]
+--- stderr
+
+$ ABX_AGENT=s2 abx click e6
+[exit 0] [3.54s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8772/v106-child.html
+url=http://127.0.0.1:8772/v106-child.html title=v106 child
+--- stderr
+
+$ ABX_AGENT=s2 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8772/v106-child.html · v106 child
+- heading "v106 child" [e2]
+- link "Open grandchild" [e5] -> http://127.0.0.1:8772/v106-grand.html
+--- stderr
+
+$ ABX_AGENT=s2 abx click e5
+[exit 0] [3.08s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8772/v106-grand.html
+url=http://127.0.0.1:8772/v106-grand.html title=v106 grand
+--- stderr
+
+$ ABX_AGENT=s2 abx back
+[exit 0] [0.33s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8772/v106-grand.html
+url=http://127.0.0.1:8772/v106-child.html title=v106 child
+--- stderr
+
+# /json/list pages: [('1983CBABA4AA1F87DD133D3452C36779', 'http://127.0.0.1:8772/v106-child.html'), ('61BC1FB2C27853971B854A65D3E1EFA5', 'http://127.0.0.1:8772/v106-opener.html'), ('4041B252130253BAA3379D4C2AECAB63', 'http://127.0.0.1:8772/index.html?tag=v1'), ('DE4735AD0220BA8F82EAB4E3ACFEE085', 'chrome://newtab/')]
+$ ABX_AGENT=s2 abx back
+[exit 0] [0.33s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8772/v106-child.html
+url=http://127.0.0.1:8772/v106-opener.html title=v106 opener
+--- stderr
+
+# /json/list pages: [('61BC1FB2C27853971B854A65D3E1EFA5', 'http://127.0.0.1:8772/v106-opener.html'), ('4041B252130253BAA3379D4C2AECAB63', 'http://127.0.0.1:8772/index.html?tag=v1'), ('DE4735AD0220BA8F82EAB4E3ACFEE085', 'chrome://newtab/')]
+$ ABX_AGENT=s2 abx back
+[exit 0] [1.49s]
+--- stdout
+ok
+url=about:blank title=
+--- stderr
+
+# /json/list pages: [('61BC1FB2C27853971B854A65D3E1EFA5', 'about:blank'), ('4041B252130253BAA3379D4C2AECAB63', 'http://127.0.0.1:8772/index.html?tag=v1'), ('DE4735AD0220BA8F82EAB4E3ACFEE085', 'chrome://newtab/')]
+$ ABX_AGENT=s2 abx back
+[exit 1] [0.19s]
+--- stdout
+error: no previous page in this tab
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v106-ygjd62p5/home/runs/2026-12-05/003502-back.png
+--- stderr
+
+# /json/list pages: [('61BC1FB2C27853971B854A65D3E1EFA5', 'about:blank'), ('4041B252130253BAA3379D4C2AECAB63', 'http://127.0.0.1:8772/index.html?tag=v1'), ('DE4735AD0220BA8F82EAB4E3ACFEE085', 'chrome://newtab/')]
+# S2 b4=(1, 'error: no previous page in this tab\nscreenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v106-ygjd62p5/home/runs/2026-12-05/003502-back.png\n') pages=['about:blank', 'http://127.0.0.1:8772/index.html?tag=v1', 'chrome://newtab/'] -> True
+# S2 b1=(0, 'ok\nclosed tab: http://127.0.0.1:8772/v106-grand.html\nurl=http://127.0.0.1:8772/v106-child.html title=v106 child\n') b2=(0, 'ok\nclosed tab: http://127.0.0.1:8772/v106-child.html\nurl=http://127.0.0.1:8772/v106-opener.html title=v106 opener\n') b3=(0, 'ok\nurl=about:blank title=\n') -> True
+$ ABX_AGENT=s3 abx open http://127.0.0.1:8772/v106-opener.html
+[exit 0] [1.60s]
+--- stdout
+ok
+url=http://127.0.0.1:8772/v106-opener.html title=v106 opener
+--- stderr
+
+$ ABX_AGENT=s3 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8772/v106-opener.html · v106 opener
+- heading "v106 opener" [e3]
+- link "Open child" [e6] -> http://127.0.0.1:8772/v106-child.html
+- link "Open leave-guard" [e9] -> http://127.0.0.1:8772/v106-bu.html
+- button "Opener button" [e12]
+- StaticText "ls:none" [e15]
+- button "Show storage" [e16]
+--- stderr
+
+$ ABX_AGENT=s3 abx click e9
+[exit 0] [3.60s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8772/v106-bu.html
+url=http://127.0.0.1:8772/v106-bu.html title=v106 leave guard
+--- stderr
+
+$ ABX_AGENT=s3 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8772/v106-bu.html · v106 leave guard
+- heading "v106 leave guard" [e3]
+- textbox "Draft" [e1]
+- button "Arm" [e7]
+--- stderr
+
+$ ABX_AGENT=s3 abx click e7
+[exit 0] [2.24s]
+--- stdout
+ok
+url=http://127.0.0.1:8772/v106-bu.html title=v106 leave guard
+--- stderr
+
+$ ABX_AGENT=s3 abx type e1 hello
+[exit 0] [2.80s]
+--- stdout
+ok
+url=http://127.0.0.1:8772/v106-bu.html title=v106 leave guard
+--- stderr
+
+# /json/list pages: [('D62CEB917A80EF60AEE37075E0ED9B25', 'http://127.0.0.1:8772/v106-bu.html'), ('B9A9BFED4D7DCCD0D6C9C89DC53E12E0', 'http://127.0.0.1:8772/v106-opener.html'), ('61BC1FB2C27853971B854A65D3E1EFA5', 'about:blank'), ('4041B252130253BAA3379D4C2AECAB63', 'http://127.0.0.1:8772/index.html?tag=v1'), ('DE4735AD0220BA8F82EAB4E3ACFEE085', 'chrome://newtab/')]
+$ ABX_AGENT=s3 abx back
+[exit 3] [2.32s]
+--- stdout
+error: this tab asks before leaving ("Leave site?") — ask the user to choose in the "s3" window, then continue
+--- stderr
+
+# /json/list pages: [('D62CEB917A80EF60AEE37075E0ED9B25', 'http://127.0.0.1:8772/v106-bu.html'), ('B9A9BFED4D7DCCD0D6C9C89DC53E12E0', 'http://127.0.0.1:8772/v106-opener.html'), ('61BC1FB2C27853971B854A65D3E1EFA5', 'about:blank'), ('4041B252130253BAA3379D4C2AECAB63', 'http://127.0.0.1:8772/index.html?tag=v1'), ('DE4735AD0220BA8F82EAB4E3ACFEE085', 'chrome://newtab/')]
+# S3 back exit=3 out='error: this tab asks before leaving ("Leave site?") — ask the user to choose in the "s3" window, then continue\n' bu-tab still open=True
+$ ABX_AGENT=s3 abx snapshot
+[exit 3] [15.22s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "s3" window, then continue
+--- stderr
+
+$ ABX_AGENT=s3 abx click e0
+[exit 3] [15.20s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "s3" window, then continue
+--- stderr
+
+$ ABX_AGENT=s3 abx text
+[exit 3] [15.19s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "s3" window, then continue
+--- stderr
+
+# S3 opener localStorage after close: ''
+# S3 next snapshot exit=3 head=['error: page not responding (JS dialog open, or page hung) — ask the user to check the "s3" window, then continue']
+# probe log events: ['', '', '', 'mmmmmmmmmm', 'mmmmmmmmmmmmmmmmmmmmmm', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmc', '', '', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmc', 'opener-visibilitychange', 'opener-visibilitychange', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmc', 'opener-visibilitychange', 'grand-pagehide', 'child-pagehide', 'opener-visibilitychange', 'opener-visibilitychange', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmc', 'opener-visibilitychange', 'opener-visibilitychange', 'opener-visibilitychange', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmc', 'bu-armed-click', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmc', 'bu-beforeunload', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmc', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmc', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmc', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmc', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmc', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmc']

@@ -663,3 +663,103 @@ PR #99 merged with only `nit` findings open (no `blocking`, no failed check; las
 its only change is the `SCRATCH` default, proven by `r1-verifier/proof-default.txt` and `review2/proof-import.txt`, and
 the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profiles-branch.txt`). Evidence:
 `evidence/issues/64-portable-it-base/`. Undo: revert the #64 squash commit.
+
+## #106: `back` closes an adopted tab and returns to its opener; `Target.closeTarget` allowlisted (2026-12-04, burn-down loop 3, r1 coder)
+
+> Superseded in rf1: the close uses `Page.close` (runs `beforeunload`); `Target.closeTarget` is on the NEVER list. See "#106 rf1 coder" below.
+
+- **What.** `abx back` in a tab with no previous page, whose `openerId` (`Target.getTargets`) is still an open page,
+  closes that tab with `Target.closeTarget` (browser connection) and continues in the opener: `closed tab: <url>`,
+  then `url=`/`title=` of the opener. Anything else (history left → navigate back as before; the agent's own window,
+  which has no opener; an opener that is gone) is unchanged, and nothing is closed.
+- **Why `back` and not a new `abx close`.** The issue offered both. `back` already fails exactly where a person would
+  press Cmd+W, the agent already reaches for it to "go back to the results", and no new command or flag is needed.
+  Conservative choice taken without the user; an explicit `close` can be added later if a case needs closing a tab
+  that still has history.
+- **New CDP method (stealth decision).** `Target.closeTarget` is browser-side, enables no domain and runs nothing in
+  any page; the closed page sees what a person's close makes it see. Tell review: TELLS.md B11. Residuals: Chrome
+  chooses which tab to show after the close and abx cannot bring the opener forward without a forbidden method
+  (`Target.activateTarget`, `Page.bringToFront`). If Chrome shows another tab (one the opener opened earlier), the
+  next act goes to the opener under focus emulation while it is not the shown tab (the B6 class). A
+  `visibilityState` check was tried in r1 and dropped: it reports focus emulation and window occlusion, not the shown
+  tab, and failed the correct path on a locked screen (`r1-coder/spike-visibility-NOTE.md`). This changed the
+  committed test `test_opener_left_hidden_after_the_close_is_an_error_not_ok` into
+  `test_opener_reported_hidden_after_the_close_still_continues_there`: **needs the r1 verifier's ruling**.
+  `beforeunload` on the closed page is [UNTESTED].
+- **Not paced.** Closing a tab sends nothing to the site; the frontmost app is recorded and restored around the close.
+- Evidence: `evidence/issues/106-close-tab-opener/r1-coder/`. Undo: revert the #106 squash commit (removes the
+  method from `cli.py` and the allowlist together).
+
+### #106 r1 verifier ruling on the changed test (2026-12-05)
+
+- **Ruled: accepted.** `abx/tests/test_back_close.py`: `test_opener_left_hidden_after_the_close_is_an_error_not_ok`
+  (tests commit `007b520`) became `test_opener_reported_hidden_after_the_close_still_continues_there`, its
+  `line1.startswith("error:") and "hidden" in line1` assertion became `line1 == "ok"`, plus an added `url=` assertion
+  (`r1-verifier/tests-diff.txt`). The test it replaces pinned a check whose signal is unsound: the coder's spike
+  (`r1-coder/spike-visibility.txt`) shows the opener reads `visible` while focus emulation is attached and `hidden` from
+  a fresh connection on an occluded window, so the check failed the correct path twice
+  (`r1-coder/integration-try1-visibility-timeout.txt`, `integration-try2-visibility-5s.txt`). This is a design change,
+  not a weakened stealth claim: the residual it targeted (Chrome showing a tab other than the opener) stays recorded in
+  TELLS B11 as the B6 class. The guarantee the old test also held — state never left on the closed tab — is kept by
+  the new test's last assertion. Evidence: `evidence/issues/106-close-tab-opener/r1-verifier/`. Undo: restore the
+  old test from `007b520` (and the check it needs).
+
+### #106 rf1 coder: `Page.close` replaces `Target.closeTarget` (V106-1) (2026-12-05)
+
+- **What.** The r1 verifier showed `Target.closeTarget` closes a tab with `pagehide` but no `beforeunload`
+  (`r1-verifier/repro-branch.txt` S3), a sequence a person's close never makes, and that it silently discards a page
+  that asks "Leave site?". Reproduced again on `a62926b` (`rf1-coder/repro-before.txt`: `events=['lg-pagehide']` with
+  and without user activation, `back` exit 0 both times). `back` now sends `Page.close` on the tab's own session
+  (documented to run `beforeunload` hooks) and waits up to 2 s for the target to leave `Target.getTargets`. Gone → as
+  before. Still open (Chrome shows "Leave site?") → exit 3, `error: this tab asks before leaving ("Leave site?") — ask
+  the user …`, the agent stays on that tab, no error screenshot (the page cannot answer while the dialog is up; it
+  would cost 15 s per CDP timeout, `rf1-coder/repro-after.txt` 2.3 s vs 17.3 s before skipping it: `Fail(shot=False)`).
+- **Allowlist.** `Page.close` added; `Target.closeTarget` removed and added to the test's NEVER list, so the
+  beforeunload-skipping close cannot come back unnoticed. Tell review: TELLS B11 (rewritten).
+- **Why not switch to the opener on the dialog path.** The verifier's suggestion was not to; the page asked the user,
+  so the choice is theirs. Residual, recorded without the user: if they choose "Leave", the agent's tab is gone and its
+  next command opens a fresh agent window (existing `attach` behaviour) instead of returning to the opener; "Stay"
+  leaves the agent on the page it was on.
+- **Test changes needing the rf1 verifier's ruling.** `abx/tests/test_back_close.py`: `FakeCDP` now closes on
+  `Page.close` (by session) instead of `Target.closeTarget` (by params), with an added `guarded` set; four assertions
+  `cdp.sent("Target.closeTarget") …` became `cdp.sent("Page.close") …` (same meaning: the close was or was not sent,
+  now on the tab's session `S-B` instead of the browser connection). `abx/tests/test_allowlist.py`: the branch-added
+  `ALLOW` line `"Target.closeTarget"` became `"Page.close"`; `NEVER` gained `"Target.closeTarget"`. Added only: unit
+  `test_tab_kept_open_by_leave_site_is_handed_to_the_user_not_reported_closed`; t_abx.py checks 77/78
+  (`check_leave_guard`, own agent and ABX_HOME, run after the action-log check) and pages `stealth-check/www/tabs.html`,
+  `leaveguard.html` (results kept in localStorage, not POSTed: the probe-wide checks read every probe-log row as a probe
+  row, `rf1-coder/integration-try1-probe-log-rows.txt`). The new checks fail on the pre-fix `cli.py`
+  (`rf1-coder/integration-prefix.txt`) and pass on the fix (`rf1-coder/integration.txt`).
+- Evidence: `evidence/issues/106-close-tab-opener/rf1-coder/`. Undo: revert the rf1 commit (restores
+  `Target.closeTarget` and its finding).
+
+### #106 r2 verifier ruling on the rf1 test changes (2026-12-05)
+
+- **Ruled: accepted.** Fix-wave tests diff `a62926b..79b3835` (`r2-verifier/tests-diff-fixwave.txt`):
+  `abx/tests/test_back_close.py` `FakeCDP` closes a page on `Page.close` by session instead of on
+  `Target.closeTarget` by params (plus an added `guarded` set), and four assertions moved from
+  `cdp.sent("Target.closeTarget")` to `cdp.sent("Page.close")`. Same meaning (the close was, or was not, sent); the
+  positive ones are stricter, pinning the tab's own session `S-B`. The negative ones would be vacuous if left on the
+  old method, and a stray `Target.closeTarget` is now caught by `test_allowlist.py` NEVER, which gained it (the
+  `NEVER` line changed only to append it). The branch-added `ALLOW` line `Target.closeTarget` became `Page.close`:
+  the method swap V106-1 asked for. Chrome's own protocol describes `Page.close` as "Tries to close page, running its
+  beforeunload hooks, if any" and `Target.closeTarget` with no such clause (`r2-verifier/protocol-close-methods.txt`,
+  Chrome 158); the leave-guard reproduction shows `beforeunload` then `pagehide` on the branch
+  (`r2-verifier/repro-leaveguard-branch.txt`). No assertion was dropped or loosened. Evidence:
+  `evidence/issues/106-close-tab-opener/r2-verifier/`. Undo: restore the test lines from `a62926b` together with
+  `Target.closeTarget` in `cli.py`.
+
+### #106 gatekeeper: merge with nits deferred to #146 (2026-12-05)
+
+- **What.** Merged under the merge rule before the loop cap: last verifier (`r2-verifier`) and last reviewer
+  (`r1-review`) gates `pass`, no blocking finding or failed check, every changed test line ruled above
+  (`r2-gatekeeper/gates.txt`). The open non-blocking items were deferred, not fixed in a fix wave: the verifier's
+  "Leave" / slow-close hand-off gap and coder nit C106-rf1-1, reviewer nits R106-1 (history read before the pacer
+  wait) and R106-2 (leftover visibility scaffolding in `test_back_close.py`), all in #146. Nits do not require a fix
+  wave; the hand-off gap is an enhancement beyond the issue's Done-when. R106-3 (stale heading above) was fixed by
+  the gatekeeper with the pointer line, a doc-only change.
+- **Not exercised.** The focus/frontmost checks of `t_abx.py`: the screen was locked in every integration run
+  (`r2-verifier/screen-state-it.txt`, `r2-gatekeeper/screen-state.txt`). The diff adds a `frontmost()`/
+  `restore_front()` pair in `close_to_opener`, so this PR touches focus code and belongs on the end-of-run
+  `needs-user` list. Also filed: #145 (`back` in the agent window lands on about:blank, pre-existing).
+- Evidence: `evidence/issues/106-close-tab-opener/r2-gatekeeper/`. Undo: revert the #106 squash commit.
