@@ -349,3 +349,8 @@ Each entry: decision · why · evidence. Newest last.
   does not bring Chrome forward (`repro-focus-branch.txt` S6: only the user's app frontmost during it). Leaving Chrome
   frontmost after such a popup is tracked in #32. No test line changed after the tests commit (`tests-diff.txt`).
   Evidence: `evidence/issues/34-adopt-tab-opened-during-wait/r1-verifier/`. Undo: restore the old `stolen = …` line.
+- Gatekeeper (#34): merged after one round with only nits open (verifier V1/V2, reviewer R1-R3, coder C1/C2; no
+  `blocking`, no `should-fix`, no failed check), rather than spending a fix wave on wording. Deferred to #132 (nits),
+  #130 (`wait --text` does not look in a tab opened during the wait, C2) and #131 (adopted popup windows: later `open`
+  loads inside the popup, A4 outer == inner, V2). Evidence: `evidence/issues/34-adopt-tab-opened-during-wait/gates.txt`,
+  `REPORT.md`. Undo: revert the #34 squash commit.
