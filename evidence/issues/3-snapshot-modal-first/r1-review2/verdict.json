@@ -1,0 +1,61 @@
+{
+  "stage": "issue-3-review (burn-down loop 3, round 1 code review of the rebased branch)",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 3 --comments", "gh pr view 37",
+    "git diff origin/main (7ef6733) .. HEAD (dc4d651): abx/abx/page.py, abx/abx/cli.py, abx/tests/test_snapshot.py, stealth-check/t_abx.py, DESIGN-abx.md, skills/browser/SKILL.md, DECISIONS.md",
+    "abx/abx/page.py Tab.box, Tab.viewport; abx/tests/test_allowlist.py",
+    "evidence/issues/3-snapshot-modal-first/INTENT.md, REPORT.md, gates.txt",
+    "evidence/issues/3-snapshot-modal-first/r5-verifier/verdict.json, e2e.sh, regression.txt, integration.txt (lines 4, 52-54, 76, 79)",
+    "evidence/issues/3-snapshot-modal-first/rf4-coder/cdp-methods-added.txt"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at dc4d651: 293 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests-untouched: 0 test lines removed or changed vs origin/main in abx/tests, t_abx.py, stealth-check/www (removals vs the tests commit ruled by the r4 verifier in DECISIONS.md)", "result": "pass", "evidence": "tests-removed-lines-vs-main.txt"},
+    {"name": "no new CDP method: no method token on added abx/abx lines (on_screen reuses Tab.box -> DOM.getContentQuads and Tab.viewport -> Page.getLayoutMetrics, both allowlisted); test_allowlist.py, cdp.py, TELLS.md untouched", "result": "pass", "evidence": "no-new-cdp.txt"},
+    {"name": "issue proof (opened, not re-run by this reviewer): integration at a04216b 'open dialog listed first, survives --max 2000' PASS with Close modal ref and truncation, plus both drawermodal checks", "result": "pass", "evidence": "../r5-verifier/integration.txt"},
+    {"name": "main-vs-branch regression run (opened, not re-run): on every open-modal page the branch lists Close whenever main does; main better only on headlessclosed.html (V5-1) and page-button counts", "result": "pass", "evidence": "../r5-verifier/regression.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked in the r5 run: ../r5-verifier/screen-state.txt, ../r5-verifier/integration.txt lines 4, 76, 79 'NOT EXERCISED: screen locked'; this change touches no focus code"}
+  ],
+  "findings": [
+    {
+      "id": "RV-1", "severity": "should-fix", "lens": "docs/evidence",
+      "location": "evidence/issues/3-snapshot-modal-first/REPORT.md:5-67",
+      "claim": "REPORT.md describes the superseded old-branch code, not this diff: it says the PR is a draft blocked by R3-1, that the moved block is cut to max_chars // 2 by a new `_cap` helper, cites 'Unit suite, 121 passed (HEAD 799358d)', a failing half-cap row, and 'No new CDP method ... (for example DOM.getBoxModel)'. The code at HEAD has no half-cap and no _cap (grep exit 1), the suite is 293, and the snapshot now calls DOM.getContentQuads/Page.getLayoutMetrics per modal. Its table does not cite the rebased-branch evidence (c2-coder, rf4-coder, r4/r5-verifier), so merge rule (4) ('REPORT.md exists and its table proves the Done-when') does not hold as written; pasted into the PR it would mislead the user.",
+      "evidence": "report-stale.txt", "reproduced": true,
+      "fix": "Regenerate the tables with scripts/report.py and rewrite the prose for the on-screen design: what changed (on_screen measurement, no half-cap), proof rows from r5-verifier/integration.txt, regression.txt and this folder's pytest.txt, deferred V5-1/RV-4..6, and the DECISIONS entries for loop 3."
+    },
+    {
+      "id": "RV-2", "severity": "should-fix", "lens": "correctness",
+      "location": "abx/abx/page.py:256 Tab.on_screen (`if not (w and h) or (...)`)",
+      "claim": "Concur with r5-verifier V5-1, still open at HEAD (only evidence changed after a04216b): every zero-area modal box counts as on screen, so a closed drawer in the Headless shape (zero-area aria-modal wrapper, position:fixed panel transformed off screen) is moved to the top with a false '--- (dialog open: the rest of the page is behind it) ---' note, where main lists it in page order. Not blocking (no open modal loses its Close button vs main), but it is a case where main does better on the same page.",
+      "evidence": "../r5-verifier/regression.txt (headlessclosed.html rows), ../r5-verifier/e2e-branch.txt, ../r5-verifier/www/headlessclosed.html",
+      "reproduced": true,
+      "fix": "For a zero-area modal box, decide by its rendered AX descendants' boxes (DOM.getContentQuads, already allowlisted): on screen if any descendant box with area overlaps the viewport; add a unit case and headlessclosed.html to t_abx.py. Or defer to the follow-up issue under the merge rule."
+    },
+    {
+      "id": "RV-3", "severity": "nit", "lens": "correctness",
+      "location": "abx/abx/page.py:148-151 (`k = sum(i < k for i in hits)`; note only when k)",
+      "claim": "With --find, the note is dropped when no line of the moved modal matches: `abx snapshot --find 'add to cart'` with a modal open prints only the page button, with no hint that it is behind a dialog. Same output as main (not a regression), and the click guard still checks cover; but SKILL.md recommends --find on long pages, exactly where a modal is likely.",
+      "evidence": "repro-find-and-unnamed.txt (case A, branch and origin/main)", "reproduced": true,
+      "fix": "Print BEHIND_NOTE (or a one-line '(dialog open: <name> [ref])') whenever something was moved, even if --find filtered out its lines."
+    },
+    {
+      "id": "RV-4", "severity": "nit", "lens": "readability/docs",
+      "location": "abx/abx/page.py:129 (`role in DIALOGS or modal or ...`)",
+      "claim": "Every rendered non-modal dialog/alertdialog now gets a line even when unnamed (`- dialog \"\" [e3]`), which main never printed without --all; SKILL.md's list of what snapshot shows (interactive elements, headings, text) was not updated to say dialogs are listed too.",
+      "evidence": "repro-find-and-unnamed.txt (case B: branch prints `- dialog \"\" [e3]`, main does not)", "reproduced": true,
+      "fix": "Either keep non-modal dialogs only when named, or add 'dialogs' to the SKILL.md sentence listing what is shown."
+    },
+    {
+      "id": "RV-5", "severity": "nit", "lens": "docs",
+      "location": "DESIGN-abx.md:84-85",
+      "claim": "DESIGN says a modal is moved when its DOM.getContentQuads box 'overlaps the viewport', but page.py:256 also moves any modal with a zero-area box (the rf4 Headless rule). The design text is narrower than the code.",
+      "evidence": "DESIGN-abx.md:84-85 vs abx/abx/page.py:256", "reproduced": true,
+      "fix": "Add '(a zero-area box counts as on screen)' to the DESIGN sentence."
+    }
+  ],
+  "summary": "Reviewed the rebased branch dc4d651 (on origin/main 7ef6733), not the GitHub PR head: PR 37 still points at the old conflicting fca13d0 (pr-head.txt), so `gh pr diff 37` shows superseded code; this review's push publishes the rebased branch. The code is small and readable: format_snapshot moves AX-modal nodes that Tab.on_screen measures as on screen, the half-cap and _cap are gone (a deletion), no new CDP method, 293 unit tests pass, 0 test lines removed vs main, and the issue proof plus main-vs-branch regression (r5-verifier, opened) hold. No blocking finding. Two should-fix: REPORT.md still describes the old half-cap branch and cannot back the merge (RV-1), and V5-1 (a closed zero-area Headless-shaped drawer is moved up with a false note) is still open at page.py:256 (RV-2). Three nits: --find drops the note, unnamed non-modal dialogs now print a line, DESIGN wording vs the zero-area rule."
+}
