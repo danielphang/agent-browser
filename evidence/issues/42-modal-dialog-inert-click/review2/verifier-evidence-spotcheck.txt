@@ -1,0 +1,55 @@
+# Reviewer spot-check of the verifier's raw files (review2, HEAD 58ab9d0)
+$ grep -n '#42' evidence/issues/42-modal-dialog-inert-click/r2-verifier/integration.txt
+42:PASS click: refused behind a showModal() dialog, nothing clicked (#42) — open dialog exit=0; exit=1 line1='error: not clickable (covered by dialog "Cookie choices")' url after='http://127.0.0.1:8771/showmodal.html'  [abx click guard: modal dialog; #42]
+43:PASS click: button inside the showModal() dialog still clicked (#42) — exit=0 line1='ok' out='ok\nurl=http://127.0.0.1:8771/showmodal.html#inside title=showModal'  [abx click guard: modal dialog; #42]
+44:PASS click: element in an inert subtree refused, nothing clicked (#42) — close exit=0; exit=1 line1='error: not clickable (inert)' url after='http://127.0.0.1:8771/showmodal.html#inside'  [abx click guard: inert; #42]
+45:PASS click: button in the topmost of two stacked modal dialogs still clicked (#42) — open exits=0,0; exit=0 line1='ok' out='ok\nurl=http://127.0.0.1:8771/stackedmodal.html#b title=stacked modals'  [abx click guard: stacked modals; #42 r1 V1]
+46:PASS click: button in the modal dialog under the topmost one refused, nothing clicked (#42) — exit=1 line1='error: not clickable (covered by dialog "Confirm")' url after='http://127.0.0.1:8771/stackedmodal.html#b'  [abx click guard: stacked modals; #42 r1 V
+$ grep -c '^PASS' / grep '^FAIL' evidence/issues/42-modal-dialog-inert-click/r2-verifier/integration.txt
+61
+FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); front after launch pid=633 bundle=c
+FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); samples=1094 stolen during=[]
+FAIL focus: frontmost app restored after new-tab click — NOT EXERCISED: screen locked (frontmost=loginwindow); frontmost pids 0.7-1.0 s afte
+SUMMARY: 61 PASS, 3 FAIL, 64 INFO; exit 1
+[exit 1]
+$ head -2 evidence/issues/42-modal-dialog-inert-click/r2-verifier/screen-state.txt (frontmost app during that run)
+    bundleID="com.apple.loginwindow"
+    bundleID="com.apple.loginwindow"
+$ evidence/issues/42-modal-dialog-inert-click/r2-verifier/summary.txt cases 1-3 (Done-when) and 4,5,12,13 (stacked): main vs branch
+case 1
+  main:   abx click e9 -> [exit 1] error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+          url now: http://127.0.0.1:8795/showmodal.html
+  branch: abx click e9 -> [exit 1] error: not clickable (covered by dialog "Cookie choices")
+          url now: http://127.0.0.1:8796/showmodal.html
+case 2
+  main:   abx click e17 -> [exit 0] ok
+          url now: http://127.0.0.1:8795/showmodal.html#inside
+  branch: abx click e17 -> [exit 0] ok
+          url now: http://127.0.0.1:8796/showmodal.html#inside
+case 3
+  main:   abx click e13 -> [exit 1] error: not clickable (covered by body)
+          url now: http://127.0.0.1:8795/showmodal.html#inside
+  branch: abx click e13 -> [exit 1] error: not clickable (inert)
+          url now: http://127.0.0.1:8796/showmodal.html#inside
+case 4
+  main:   abx click e42 -> [exit 0] ok
+          url now: http://127.0.0.1:8795/sibling.html#b
+  branch: abx click e42 -> [exit 0] ok
+          url now: http://127.0.0.1:8796/sibling.html#b
+case 10
+  main:   abx click e94 -> [exit 1] error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+          url now: http://127.0.0.1:8795/typing.html
+  branch: abx click e94 -> [exit 1] error: not clickable (covered by dialog "Search")
+          url now: http://127.0.0.1:8796/typing.html
+case 11
+  main:   abx click e116 -> [exit 0] ok
+          url now: http://127.0.0.1:8795/typing.html#behind
+$ check index mapping in stealth-check/t_abx.py
+63
+58 click: refused behind a showModal() dialog, nothing clicked (#42)
+59 click: button inside the showModal() dialog still clicked (#42)
+60 click: element in an inert subtree refused, nothing clicked (#42)
+61 click: button in the topmost of two stacked modal dialogs still clicked (#42)
+62 click: button in the modal dialog under the topmost one refused, nothing clicked (#42)
+$ git diff --stat 9c5a18b HEAD -- . ":!evidence"  (code verified by r2-verifier vs reviewed HEAD)
+[exit 0] (empty = no non-evidence change)
