@@ -1,0 +1,24 @@
+{
+  "stage": "issue-2-code (burn-down loop 3, review fix wave 1 after r1-review: RV1 stale REPORT.md / PR body)",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "evidence/issues/2-name-covering-dialog/REPORT.md (old, loop 2)",
+    "evidence/issues/2-name-covering-dialog/design.md",
+    "evidence/issues/2-name-covering-dialog/gates.txt",
+    "evidence/issues/2-name-covering-dialog/{l3-designer,l3-design-review,rH-coder,rH-verifier,rf1-coder,rf1-verifier,r1-review}/verdict.json",
+    "DECISIONS.md section 'Covered-click errors name the cover (#2, burn-down loop 3)'",
+    "gh pr view 41 (body, draft state)"
+  ],
+  "checks": [
+    {"name": "unit suite on branch (code unchanged since bd25251; this wave touches only evidence/REPORT.md): 473 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff since tests commit 34151b0: 0 removed/changed lines (test_cover.py +21, test_hover.py +2); test_allowlist.py unchanged vs origin/main; branch 0 commits behind origin/main", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "no code or browser-behaviour change in this wave (REPORT.md and PR body only); last run on the same code bd25251: ../rf1-verifier/integration.txt (98 PASS, 0 FAIL, 3 focus checks not exercised, screen locked)"}
+  ],
+  "findings": [],
+  "summary": "RV1 fixed: REPORT.md rewritten for loop 3. Tables regenerated with scripts/report.py over the loop-3 folders only (l3-designer, l3-design-review, rH-coder, rH-verifier, rf1-coder, rf1-verifier, r1-review, rvf1-coder; raw output report-tables.txt); prose describes the loop-3 code (describe_cover(nodes, hit, target, *, spans, shown), Tab.name_cover, rules R0-R6), the Done-when proof, open findings (V2 should-fix, V5/RV2-RV4 nits) and decisions; loop 2 is reduced to a short 'Loop 2 (abandoned)' pointer to POSTMORTEM.md and its folders. PR 41 body replaced with the new report and the PR marked ready. No code changed; unit suite re-run 473 passed; tests diff additions only. RV2-RV4 nits were not in this wave's brief and were left as is."
+}

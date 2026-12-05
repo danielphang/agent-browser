@@ -931,3 +931,53 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   #149. RV3-1 (stale REPORT.md / PR body) is fixed by the rewritten REPORT.md. Not exercised: the 3 focus checks
   (screen locked in every run, `c2-verifier/screen-state.txt`), although the diff adds `Page.enable` to the act flow
   next to `chrome.frontmost()`/`restore_front`. Undo: revert the squash commit.
+
+## Covered-click errors name the cover (#2, burn-down loop 3, 2026-12-05)
+- `not clickable (covered by …)` names the cover as the snapshot would and gives its close control's ref:
+  `covered by dialog "2027 Links Card" (close: e95)`. Only what holds the hit point, or the one shown dialog the page
+  declared modal (AX `modal`: aria-modal / showModal) behind a viewport-spanning backdrop, is named; whenever unsure
+  the message stays main's `covered by <tag>` byte for byte. Rules R0–R6 and the 25-page negative-case matrix:
+  `evidence/issues/2-name-covering-dialog/design.md` (reviewed: `l3-design-review/verdict.json`).
+- No new CDP method, no new tell: `Accessibility.getFullAXTree`, `Runtime.callFunctionOn`, `DOM.getContentQuads`,
+  `Page.getLayoutMetrics` are already allowlisted, and are sent only on that error path. abx never clicks the close
+  control itself; closing stays the agent's visible, paced action.
+- Branch reset onto main c0a39d4 (design §0): PR 41's code did not rebase onto main's frames/modal helpers. Three of
+  PR 41's test expectations are deliberately reversed by the design, not by a coder test change: a backdrop beside a
+  **non-modal** dialog no longer names it (`test_backdrop_beside_dialog`, `…_skips_earlier_hidden_dialog`, the
+  `backdrop=True` arm of `test_dialog_elsewhere_is_not_the_cover_of_a_small_overlay`) — that is the r3 F2 shape
+  (loading veil + chat widget), which cannot be told apart. Those pages stay at main's message.
+- Residual risks accepted (design §2, review S3): (1) one shown aria-modal dialog plus an unrelated full-viewport
+  veil over the target → R5 names the modal (the page declared the rest blocked, so closing it is a person's next
+  step too); (2) a viewport-spanning veil that *contains* one shown non-modal dialog (e.g. a chat widget inside the
+  veil) → R3 names that dialog. Neither has been seen on a page so far; both are bounded to dialogs a person can see.
+- `abx/tests/test_hover.py` FakeCDP gained two added lines (answers `Accessibility.getFullAXTree` with no nodes): the
+  covered-click path in `test_click_refuses_when_target_gone_after_move` now reads the AX tree. Added lines only; the
+  test's assertions are unchanged. Undo: revert the PR.
+- Close control: the whole name must be the dismiss action (fix wave after rH-verifier V1). Design §1 kept PR 41's
+  `\b(close|dismiss)\b` search, which offered button "Close account" as the close ref; following it ran the
+  destructive handler (`rH-verifier/matrix-branch.txt`, === close-account). Now `CLOSE.fullmatch`: `close`/`dismiss`,
+  optionally `this`/`the`, optionally one of dialog/modal/popup/window/banner/overlay/panel/message/notice/
+  notification/alert/ad, or the exact marks/phrases as before. A dialog with no such control is still named, with no
+  close ref. Tests: additions only (`test_destructive_names_containing_close_are_not_close`, …). Evidence:
+  `rf1-coder/`. Undo: revert that commit.
+- rH-verifier V2 (veil-wraps-chat names the chat) is left as is: in the AX tree and in geometry it is the issue's own
+  proof page (`www/modal.html`: viewport-spanning node wrapping one shown, non-modal, named dialog with a Close
+  button), so any rule that drops it drops the Done-when; the cost is one harmless close click, then main's message.
+  Deferred to the follow-up issue.
+
+### #2 gatekeeper: merged at the loop cap with the open items deferred to #151 (2026-12-05, burn-down loop 3)
+
+- **What.** Squash-merged under the merge rule at the loop cap. The last verifier (`rvf1-verifier`) has gate `pass`
+  and the last reviewer (`r2-review`) has gate `pass-with-fixes`. Neither has a blocking finding or a failed check.
+  Since the tests commit 34151b0 the test diff is additions only, so no ruling was needed (`r2-review/test-diff.txt`).
+  The reviewer read the final code diff, and code head bd25251 has not changed since.
+- **Deferred to #151** (one follow-up issue, per the merge rule at the cap), not fixed in another fix wave:
+  RV2-1 (should-fix: the CDPError fallback to main's message has no test, `r2-review/mutant-cdperror-fallback.txt`),
+  V2 (should-fix, the design-accepted veil-wraps-chat residual above), V5, V3, V4, RV2-2, and the r1-review nits
+  RV2-RV4. The orchestrator also proposed a separate issue for V4 (iframe target under a top-page modal). It was not
+  filed separately because #151 already includes it.
+- **Not exercised.** The 3 integration focus checks: the screen was locked in every loop-3 integration run
+  (`rf1-verifier/screen-state.txt`). The diff does not touch launch or focus code (`chrome.py` is unchanged; the only
+  change in `cli.py` passes `key=` to frame Tabs), so this PR is not marked as touching focus on the end-of-run
+  `needs-user` list.
+- Evidence: `evidence/issues/2-name-covering-dialog/gates.txt`, `REPORT.md`. Undo: revert the #2 squash commit.

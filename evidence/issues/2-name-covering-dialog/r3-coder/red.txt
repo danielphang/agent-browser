@@ -1,0 +1,59 @@
+$ cd abx && uv run pytest -q tests/test_cover.py   # before the fix
+............................FFF                                          [100%]
+=================================== FAILURES ===================================
+__________ test_dialog_elsewhere_is_not_the_cover_of_a_small_overlay ___________
+
+    def test_dialog_elsewhere_is_not_the_cover_of_a_small_overlay():
+        """r2-verifier V5: an unnamed sticky header (not a backdrop: it does not span the viewport) covers the link while a
+        non-modal chat widget sits in a corner. The chat is not the cover; offering its close ref closes the wrong thing."""
+        nodes = tree(n(30, "generic", "", 30, [], ignored=True), n(21, "dialog", "Chat with us", 21, [25]),
+                     extra=[n(25, "button", "Close", 25, [], parent=21)])
+>       assert page.describe_cover(nodes, 30, backdrop=False) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: describe_cover() got an unexpected keyword argument 'backdrop'
+
+tests/test_cover.py:134: TypeError
+___________ test_dialog_holding_the_target_is_never_the_cover[True] ____________
+
+backdrop = True
+
+    @pytest.mark.parametrize("backdrop", [True, False])
+    def test_dialog_holding_the_target_is_never_the_cover(backdrop):
+        """r2-verifier V6: the target is inside dialog 'Book a tee time'; an unnamed body-level overlay (full-page spinner,
+        or a small tooltip) covers it. Naming the target's own dialog offers a close ref that discards the agent's work."""
+        nodes = [n(1, "RootWebArea", "Page", 1, [2]),
+                 n(2, "generic", "", 2, [3, 30], ignored=True, parent=1),
+                 n(3, "dialog", "Book a tee time", 3, [4, 5], parent=2),
+                 n(4, "link", "Target link", 4, [], parent=3),
+                 n(5, "button", "Close", 5, [], parent=3),
+                 n(30, "generic", "", 30, [], ignored=True, parent=2)]
+>       assert page.describe_cover(nodes, 30, target=4, backdrop=backdrop) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: describe_cover() got an unexpected keyword argument 'backdrop'
+
+tests/test_cover.py:148: TypeError
+___________ test_dialog_holding_the_target_is_never_the_cover[False] ___________
+
+backdrop = False
+
+    @pytest.mark.parametrize("backdrop", [True, False])
+    def test_dialog_holding_the_target_is_never_the_cover(backdrop):
+        """r2-verifier V6: the target is inside dialog 'Book a tee time'; an unnamed body-level overlay (full-page spinner,
+        or a small tooltip) covers it. Naming the target's own dialog offers a close ref that discards the agent's work."""
+        nodes = [n(1, "RootWebArea", "Page", 1, [2]),
+                 n(2, "generic", "", 2, [3, 30], ignored=True, parent=1),
+                 n(3, "dialog", "Book a tee time", 3, [4, 5], parent=2),
+                 n(4, "link", "Target link", 4, [], parent=3),
+                 n(5, "button", "Close", 5, [], parent=3),
+                 n(30, "generic", "", 30, [], ignored=True, parent=2)]
+>       assert page.describe_cover(nodes, 30, target=4, backdrop=backdrop) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: describe_cover() got an unexpected keyword argument 'backdrop'
+
+tests/test_cover.py:148: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_cover.py::test_dialog_elsewhere_is_not_the_cover_of_a_small_overlay
+FAILED tests/test_cover.py::test_dialog_holding_the_target_is_never_the_cover[True]
+FAILED tests/test_cover.py::test_dialog_holding_the_target_is_never_the_cover[False]
+3 failed, 28 passed in 0.04s
+[exit 1]

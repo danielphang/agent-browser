@@ -338,6 +338,11 @@ ALL_CHECKS = [
     "dialog: alert closed and reported", "dialog: confirm dismissed by default, text reported",
     "dialog: confirm --dialog accept", "dialog: prompt --dialog accept returns its default text",
     "dialog: open for a human-like time (page-measured >= 500 ms)",
+    "cover: error names the backdrop's dialog and its close ref (#2)", "cover: that close ref closes the modal (#2)",
+    "cover: link clickable once the modal is closed (#2)",
+    "cover: aria-modal dialog beside a backdrop named with its close ref (#2)",
+    "cover: aria-modal close ref closes it (#2)", "cover: link clickable once the aria-modal dialog is closed (#2)",
+    "cover: pointer-events:none link keeps main's `covered by div`, the open modal is not named (#2 F1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -1051,6 +1056,44 @@ def run_checks():
           and 'dialog: prompt "Your name?" -> accepted' in r.out, d, "Issue #11: prompt accept = OK")
     check(ALL_CHECKS[91], len(opened) == 4 and min(opened) >= 500, f"open ms per dialog={opened}",
           "Issue #11: no superhuman dialog answer")
+
+    # 10e covered-click errors name the cover and its close ref (#2) -------------------------------------------------
+    def covered(page_name, link_name, label, el_link, el_close, i):
+        """Click `link_name` under a cover: the error names `label` and a close ref; that ref closes it; then the link
+        is clicked. Checks ALL_CHECKS[i], [i+1], [i+2]."""
+        o = abx("open", BASE + f"/{page_name}?tag=cover")
+        s = abx("snapshot")
+        link = ref(s.out, "link", link_name)
+        r = abx("click", link or "e0")
+        m = re.search(re.escape(f"covered by {label} (close: ") + r"(e\d+)\)", r.line1)
+        time.sleep(1.2)
+        hits = [c for l in latest_per_page() if l["page"].endswith(page_name) for c in l["x"]["clicks"]
+                if c["el"] == el_link]
+        check(ALL_CHECKS[i], o.code == 0 and s.code == 0 and bool(link) and r.code == 1 and bool(m) and not hits,
+              f"open exit={o.code} link={link} click exit={r.code} line1={r.line1!r} link mousedowns={len(hits)}",
+              "issue #2: covered by <role> \"<name>\" (close: eN)")
+        c = abx("click", m.group(1) if m else "e0")
+        s2 = abx("snapshot")
+        name = label.split('"')[1]
+        check(ALL_CHECKS[i + 1], c.code == 0 and s2.code == 0 and name not in s2.out
+              and bool(wait_for(lambda: [x for x in clicks_in(c) if x["el"] == el_close])),
+              f"close exit={c.code} line1={c.line1!r}; {name!r} still in snapshot={name in s2.out}",
+              "issue #2: the close ref closes the cover")
+        r = abx("click", link or "e0")
+        cl = wait_for(lambda: [x for x in clicks_in(r) if x["el"] == el_link])
+        check(ALL_CHECKS[i + 2], r.code == 0 and bool(cl),
+              f"exit={r.code} line1={r.line1!r} clicks={cl[-1:] if cl else None} out_tail={r.out.strip()[-120:]!r}",
+              "issue #2: original click works after closing")
+
+    covered("modal.html", "Book tee times", 'dialog "2027 Links Card"', "booklink", "mclose", 92)
+    covered("ariamodal.html", "Target link", 'dialog "Spring sale"', "salelink", "sclose", 95)
+    o = abx("open", BASE + "/cover-penone.html?tag=cover")
+    s = abx("snapshot")
+    r = abx("click", ref(s.out, "link", "Target link") or "e0")
+    check(ALL_CHECKS[98], o.code == 0 and s.code == 0 and r.code == 1
+          and r.line1 == "error: not clickable (covered by div)",
+          f"open exit={o.code} snapshot exit={s.code} click exit={r.code} line1={r.line1!r}",
+          "issue #2 design R0: the hit node holds the target")
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

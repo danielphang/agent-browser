@@ -1,0 +1,56 @@
+{
+  "stage": "issue-2-review (burn-down loop 3, round 2: code review of PR 41 final diff at 6d07e6f, code head bd25251)",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 2 --comments; gh pr view 41",
+    "evidence/issues/2-name-covering-dialog/design.md",
+    "evidence/issues/2-name-covering-dialog/REPORT.md",
+    "evidence/issues/2-name-covering-dialog/gates.txt",
+    "evidence/issues/2-name-covering-dialog/r1-review/verdict.json",
+    "evidence/issues/2-name-covering-dialog/rf1-verifier/verdict.json",
+    "evidence/issues/2-name-covering-dialog/rf1-verifier/integration.txt (lines 70-82, summary line 249)",
+    "evidence/issues/2-name-covering-dialog/rf1-verifier/matrix-compare.txt (all 40 rows)",
+    "evidence/issues/2-name-covering-dialog/rvf1-verifier/verdict.json",
+    "abx/abx/page.py (diff + _name/_rendered/_modal, Tab.call/_object/_value, box, root, on_screen, click_node, cover, name_cover)",
+    "abx/abx/cli.py (diff, Ref/target_arg, frame_tab, ref_tab/on_ref)",
+    "abx/abx/cdp.py (send: error types)",
+    "abx/tests/test_cover.py (Tab-level tests, lines 283-378; test names)",
+    "abx/tests/test_hover.py (diff)",
+    "stealth-check/t_abx.py (diff)",
+    "skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md, skills/browser/sites/baylandsgolflinks.com.md (diffs)"
+  ],
+  "checks": [
+    {"name": "unit suite on PR head 6d07e6f (code = bd25251): 473 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff since tests commit 34151b0: 0 removed/changed lines (test_cover.py +21, test_hover.py +2); test_allowlist.py unchanged vs main; no CDP method string added in abx/abx; branch merge-base = origin/main c0a39d4", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done-when), read in the last verifier's raw run on the same code bd25251: modal.html error 'covered by dialog \"2027 Links Card\" (close: e65)', the ref closes it, the link is then clicked; aria-modal row and penone R0 row also pass; 98 PASS / 0 FAIL", "result": "pass", "evidence": "../rf1-verifier/integration.txt"},
+    {"name": "main (c0a39d4) vs branch regression over 40 local pages, read row by row: no row where main is better (branch-only names all hold the hit point or are the one shown declared modal; veil-wraps-chat is the design-accepted residual V2)", "result": "pass", "evidence": "../rf1-verifier/matrix-compare.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked in the last integration run: ../rf1-verifier/screen-state.txt (com.apple.loginwindow); this reviewer ran no integration (lane A only; code unchanged since that run)"}
+  ],
+  "findings": [
+    {
+      "id": "RV2-1",
+      "severity": "should-fix",
+      "lens": "correctness / test-coverage",
+      "location": "abx/abx/page.py:595 (name_cover 'except CDPError'); abx/tests/test_cover.py:337",
+      "claim": "The design's safety contract 'on any CDP error the message stays main's covered by <tag>' (design.md section 1, DESIGN-abx.md, REPORT.md) has no test. Mutating the fallback to 'except ZeroDivisionError' leaves every test that reaches Tab.cover green (118 passed in test_cover/test_hover/test_page/test_select/test_click_guard). The fallback matters: without it, a cover node that detaches between the hit test and name_cover raises 'DOM.resolveNode: node is detached', which cli.on_ref (cli.py, re.search resolveNode) turns into 'stale ref, run snapshot', blaming the agent's valid ref instead of reporting the cover. A later refactor could drop it silently.",
+      "evidence": "r2-review/mutant-cdperror-fallback.txt (mutant at page.py:595, cover tests 118 passed, exit 0; the full-suite failures there are path-only tests run from a copy outside the repo, listed in the file)",
+      "reproduced": true,
+      "fix": "Add one test (additions only): FakeCDP whose Accessibility.getFullAXTree (or DOM.resolveNode for the hit node in name_cover) raises CDPError; assert Tab.cover(10, 50, 50) == 'covered by div'. About 6 lines next to test_tab_cover_keeps_mains_message_when_unsure."
+    },
+    {
+      "id": "RV2-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:48",
+      "claim": "'A bare `(covered by div)` means abx could not tell' names one tag; the unchanged fallback is any tag (matrix-compare.txt cookie row on main: 'covered by p'; chat-launcher: 'covered by button'). An agent seeing 'covered by span' may not apply the advice.",
+      "evidence": "../rf1-verifier/matrix-compare.txt (cookie, chat-launcher rows); SKILL.md:152 already writes it as `(covered by <tag>)`",
+      "reproduced": true,
+      "fix": "Write 'A bare tag, e.g. `(covered by div)`, means abx could not tell'."
+    }
+  ],
+  "summary": "Round-2 review of the final PR 41 diff (local diff at PR head 6d07e6f; gh pr diff fails with HTTP 406 because the evidence tree is >300 files, gh-pr-diff-error.txt). The code follows the approved design: describe_cover is a small pure function implementing R0-R6, name_cover runs only on the error path, refs match snapshot's format including frames (key), on_screen's new 'seen' arm is unit-tested, the CLOSE fullmatch fix keeps 'Close account' out, no new CDP method (allowlist unchanged), docs updated (SKILL.md, DESIGN-abx.md, DECISIONS.md, site note), tests additions only. Unit suite re-run: 473 passed. Raw integration and 40-page main-vs-branch evidence (rf1-verifier) re-read: Done-when holds, main never better. Earlier open items (V2 should-fix design-accepted residual, V3/V5, RV2-RV4 nits) are already recorded for the follow-up issue and not duplicated. New: RV2-1 should-fix (the CDPError fallback to main's message, a stated safety contract, is untested; a mutant removing it survives every cover test), RV2-2 nit (SKILL.md 'bare covered by div' wording). No blocking finding.",
+  "deviations": []
+}

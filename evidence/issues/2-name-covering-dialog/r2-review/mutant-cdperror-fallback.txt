@@ -1,0 +1,41 @@
+# Mutant: page.py name_cover 'except CDPError' -> 'except ZeroDivisionError' (fallback to main's message removed), copy of HEAD abx/ in scratchpad
+595:        except ZeroDivisionError:  # MUTANT: fallback removed
+$ uv run pytest -q
+ERROR tests/test_it_status.py::test_real_fail_still_exits_1_alongside_not_exercised
+ERROR tests/test_it_status.py::test_unlocked_summary_reports_zero_not_exercised
+3 failed, 459 passed, 11 errors in 12.56s
+[exit 1]
+
+# The full-suite failures/errors above are from running the copy outside the repo (tests that read ../stealth-check); list them:
+FAILED tests/test_it_scripts.py::test_it_base_default_is_the_system_temp_dir
+FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - Fi...
+FAILED tests/test_site_notes.py::test_default_sites_folder_is_the_shipped_skills_one
+ERROR tests/test_it_status.py::test_locked_focus_check_is_not_exercised[True-focus: no focus steal during commands (lsappinfo)]
+ERROR tests/test_it_status.py::test_locked_focus_check_is_not_exercised[True-launch: frontmost app restored after launch]
+ERROR tests/test_it_status.py::test_locked_focus_check_is_not_exercised[False-focus: no focus steal during commands (lsappinfo)]
+ERROR tests/test_it_status.py::test_locked_focus_check_is_not_exercised[False-launch: frontmost app restored after launch]
+ERROR tests/test_it_status.py::test_locked_screen_does_not_hide_a_real_failure
+ERROR tests/test_it_status.py::test_unlocked_focus_check_unchanged[True-PASS]
+ERROR tests/test_it_status.py::test_unlocked_focus_check_unchanged[False-FAIL]
+ERROR tests/test_it_status.py::test_locked_non_gating_check_stays_info - File...
+ERROR tests/test_it_status.py::test_not_exercised_alone_exits_0_and_is_counted
+ERROR tests/test_it_status.py::test_real_fail_still_exits_1_alongside_not_exercised
+ERROR tests/test_it_status.py::test_unlocked_summary_reports_zero_not_exercised
+
+$ uv run pytest -q tests/test_cover.py tests/test_hover.py (the tests that reach Tab.name_cover)
+..                                                                       [100%]
+74 passed in 2.42s
+[exit 0]
+
+$ grep -rln 'cover(\|click_node\|name_cover' abx/tests/
+abx/tests/test_hover.py
+abx/tests/test_select.py
+abx/tests/test_page.py
+abx/tests/test_cover.py
+abx/tests/test_click_guard.py
+
+$ uv run pytest -q tests/test_cover.py tests/test_hover.py tests/test_page.py tests/test_select.py tests/test_click_guard.py   (mutant)
+..............................................                           [100%]
+118 passed in 2.54s
+[exit 0]
+# Mutant survives: no test drives name_cover's CDPError fallback.

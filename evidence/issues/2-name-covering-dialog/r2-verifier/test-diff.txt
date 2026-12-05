@@ -1,0 +1,63 @@
+$ git diff --name-only bdd2014 HEAD -- abx/tests stealth-check/t_abx.py
+abx/tests/test_cover.py
+$ git diff bdd2014 HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"  (removed lines)
+0
+$ git diff --stat bdd2014 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_cover.py | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)
+$ git diff bdd2014 HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_cover.py b/abx/tests/test_cover.py
+index 97a5027..21481b9 100644
+--- a/abx/tests/test_cover.py
++++ b/abx/tests/test_cover.py
+@@ -97,3 +97,30 @@ def test_long_name_shortened_and_whitespace_collapsed():
+     nodes = tree(n(21, "dialog", "Big\n  sale " + "x" * 200, 21, []))
+     out = page.describe_cover(nodes, 21)
+     assert out.startswith('dialog "Big sale xxx') and out.endswith('…"') and len(out) < 100
++
++
++def test_dialog_not_rendered_on_screen_not_named():
++    """r1-verifier V1: an unnamed bar covers the link; a pre-rendered dialog (opacity 0 / off-screen) is in the AX tree
++    but not ignored. The caller passes it in `hidden`; it must not be named, nor its close ref offered."""
++    nodes = tree(n(30, "generic", "", 30, [], ignored=True), n(21, "dialog", "Newsletter signup", 21, [25]),
++                 extra=[n(25, "button", "Close", 25, [], parent=21)])
++    assert page.describe_cover(nodes, 30, hidden={21}) is None
++
++
++def test_backdrop_beside_dialog_skips_earlier_hidden_dialog():
++    """r1-verifier V2: an invisible 'Old promo' comes first in DOM order; the cover is the shown 'Spring sale'."""
++    nodes = tree(n(21, "dialog", "Old promo", 21, [25]), n(30, "generic", "", 30, [], ignored=True),
++                 n(31, "dialog", "Spring sale", 31, [35]),
++                 extra=[n(25, "button", "Close", 25, [], parent=21), n(35, "button", "Close", 35, [], parent=31)])
++    assert page.describe_cover(nodes, 30, hidden={21}) == 'dialog "Spring sale" (close: e35)'
++
++
++def test_container_of_the_target_is_not_the_cover():
++    """r1-verifier V3: an unnamed overlay inside <form aria-label="Booking search"> covers a link in the same form;
++    the form holds the target, so it is not what covers it."""
++    nodes = [n(1, "RootWebArea", "Page", 1, [2]),
++             n(2, "form", "Booking search", 2, [3, 4], parent=1),
++             n(3, "link", "Target link", 3, [], parent=2),
++             n(4, "generic", "", 4, [], ignored=True, parent=2)]
++    assert page.describe_cover(nodes, 4, target=3) is None
++    assert page.describe_cover(nodes, 4) == 'form "Booking search"'  # without the target, nearest named ancestor
+$ git show --stat bdd2014
+commit bdd201477d3b92d070ae40a36898e26177ebf6e7
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 4 02:07:20 2026 -0800
+
+    tests for #2
+    
+    Unit tests for page.describe_cover (fixture AX trees) and an integration check on a local
+    modal page: the covered-click error names the dialog and its close ref, the ref closes it,
+    and the original click then lands. Red run saved under evidence/issues/2-name-covering-dialog/r1-coder/.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+ abx/tests/test_cover.py                            |  99 +++++++
+ evidence/issues/2-name-covering-dialog/INTENT.md   |  21 ++
+ .../issues/2-name-covering-dialog/r1-coder/red.txt | 296 +++++++++++++++++++++
+ stealth-check/t_abx.py                             |  26 ++
+ stealth-check/www/modal.html                       |  25 ++
+ 5 files changed, 467 insertions(+)

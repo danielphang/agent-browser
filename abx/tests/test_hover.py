@@ -30,6 +30,8 @@ class FakeCDP:
             return {"backendNodeId": 7, "frameId": "T"}
         if method == "Input.dispatchMouseEvent":
             return {}
+        if method == "Accessibility.getFullAXTree":  # #2: a covered-click error reads the AX tree to name the cover
+            return {"nodes": []}
         raise AssertionError(f"unexpected {method}")
 
 

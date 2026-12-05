@@ -1,0 +1,637 @@
+# branch-67e8f7c: abx project=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/branch/abx port=9347
+
+=== ariamodal-drawer
+$ abx snapshot
+ok
+http://127.0.0.1:8793/ariamodal-drawer.html · ariamodal-drawer
+- link "Target link" [e4] -> http://127.0.0.1:8793/ariamodal-drawer.html#hit
+- dialog "Menu" [e7]
+  - button "Close" [e8]
+[exit 0]
+$ abx click e4
+error: not clickable (covered by div)
+[exit 1]
+
+=== ariamodal-indialog
+$ abx snapshot
+ok
+http://127.0.0.1:8793/ariamodal-indialog.html · ariamodal-indialog
+- dialog "Book a tee time" [e13]
+  - link "Target link" [e15] -> http://127.0.0.1:8793/ariamodal-indialog.html#hit
+  - button "Close" [e17]
+--- (dialog open: the rest of the page is behind it) ---
+[exit 0]
+$ abx click e15
+error: not clickable (covered by div)
+[exit 1]
+
+=== ariamodal-opacity0
+$ abx snapshot
+ok
+http://127.0.0.1:8793/ariamodal-opacity0.html · ariamodal-opacity0
+- dialog "Newsletter" [e27]
+  - button "Close" [e28]
+--- (dialog open: the rest of the page is behind it) ---
+- link "Target link" [e24] -> http://127.0.0.1:8793/ariamodal-opacity0.html#hit
+[exit 0]
+$ abx click e24
+error: not clickable (covered by div)
+[exit 1]
+
+=== ariamodal-penone
+$ abx snapshot
+ok
+http://127.0.0.1:8793/ariamodal-penone.html · ariamodal-penone
+- dialog "Cookie preferences" [e35]
+  - StaticText "We use cookies." [e37]
+  - button "Close" [e38]
+--- (dialog open: the rest of the page is behind it) ---
+- link "Target link" [e33] -> http://127.0.0.1:8793/ariamodal-penone.html#hit
+[exit 0]
+$ abx click e33
+error: not clickable (covered by div)
+[exit 1]
+
+=== ariamodal-scrollbar
+$ abx snapshot
+ok
+http://127.0.0.1:8793/ariamodal-scrollbar.html · ariamodal-scrollbar
+- dialog "Spring sale" [e48]
+  - button "Close" [e49]
+--- (dialog open: the rest of the page is behind it) ---
+- link "Target link" [e45] -> http://127.0.0.1:8793/ariamodal-scrollbar.html#hit
+[exit 0]
+$ abx click e45
+error: not clickable (covered by dialog "Spring sale" (close: e49))
+[exit 1]
+--- close ref e49 is:   - button "Close" [e49]
+--- follow the close ref e49, then retry e45
+$ abx click e49
+ok
+url=http://127.0.0.1:8793/ariamodal-scrollbar.html title=ariamodal-scrollbar
+[exit 0]
+$ abx click e45
+ok
+url=http://127.0.0.1:8793/ariamodal-scrollbar.html#hit title=ariamodal-scrollbar
+[exit 0]
+$ abx text --max 400
+ok
+Target link
+[exit 0]
+
+=== ariamodal-small-cover
+$ abx snapshot
+ok
+http://127.0.0.1:8793/ariamodal-small-cover.html · ariamodal-small-cover
+- dialog "Sign in" [e58]
+  - button "Close" [e59]
+--- (dialog open: the rest of the page is behind it) ---
+- link "Target link" [e55] -> http://127.0.0.1:8793/ariamodal-small-cover.html#hit
+[exit 0]
+$ abx click e55
+error: not clickable (covered by div)
+[exit 1]
+
+=== ariamodal-two
+$ abx snapshot
+ok
+http://127.0.0.1:8793/ariamodal-two.html · ariamodal-two
+- dialog "Spring sale" [e68]
+  - button "Close" [e69]
+- dialog "Newsletter" [e71]
+  - button "Close" [e72]
+--- (dialog open: the rest of the page is behind it) ---
+- link "Target link" [e65] -> http://127.0.0.1:8793/ariamodal-two.html#hit
+[exit 0]
+$ abx click e65
+error: not clickable (covered by div)
+[exit 1]
+
+=== ariamodal
+$ abx snapshot
+ok
+http://127.0.0.1:8793/ariamodal.html · ariamodal
+- dialog "Spring sale" [e81]
+  - button "Close" [e82]
+--- (dialog open: the rest of the page is behind it) ---
+- link "Target link" [e78] -> http://127.0.0.1:8793/ariamodal.html#hit
+[exit 0]
+$ abx click e78
+error: not clickable (covered by dialog "Spring sale" (close: e82))
+[exit 1]
+--- close ref e82 is:   - button "Close" [e82]
+--- follow the close ref e82, then retry e78
+$ abx click e82
+ok
+url=http://127.0.0.1:8793/ariamodal.html title=ariamodal
+[exit 0]
+$ abx click e78
+ok
+url=http://127.0.0.1:8793/ariamodal.html#hit title=ariamodal
+[exit 0]
+$ abx text --max 400
+ok
+Target link
+[exit 0]
+
+=== chat-launcher
+$ abx snapshot
+ok
+http://127.0.0.1:8793/chat-launcher.html · chat-launcher
+- heading "Launcher" [e87]
+- link "Target link" [e89] -> http://127.0.0.1:8793/chat-launcher.html#x
+- button "Open chat" [e91]
+[exit 0]
+$ abx click e89
+error: not clickable (covered by button "Open chat")
+[exit 1]
+
+=== chatwidget
+$ abx snapshot
+ok
+http://127.0.0.1:8793/chatwidget.html · chatwidget
+- link "Target link" [e97] -> http://127.0.0.1:8793/chatwidget.html#hit
+- dialog "Chat with us" [e100]
+  - StaticText "Need help?" [e102]
+  - button "Close" [e103]
+[exit 0]
+$ abx click e97
+error: not clickable (covered by div)
+[exit 1]
+
+=== close-account
+$ abx snapshot
+ok
+http://127.0.0.1:8793/close-account.html · close-account
+- heading "Account" [e108]
+- link "Target link" [e111] -> http://127.0.0.1:8793/close-account.html#x
+- StaticText "log:" [e114]
+- dialog "Account settings" [e116]
+  - StaticText "Manage your account." [e118]
+  - button "Close account" [e119]
+  - button "Cancel" [e121]
+[exit 0]
+$ abx click e111
+error: not clickable (covered by dialog "Account settings" (close: e119))
+[exit 1]
+--- close ref e119 is:   - button "Close account" [e119]
+--- follow the close ref e119, then retry e111
+$ abx click e119
+ok
+url=http://127.0.0.1:8793/close-account.html title=close-account
+[exit 0]
+$ abx click e111
+error: not clickable (covered by dialog "Account settings" (close: e119))
+[exit 1]
+$ abx text --max 400
+ok
+Account
+
+Target link
+
+log: ACCOUNT-CLOSED
+
+Manage your account.
+
+Close account Cancel
+[exit 0]
+
+=== cookie
+$ abx snapshot
+ok
+http://127.0.0.1:8793/cookie.html · cookie
+- link "Target link" [e128] -> http://127.0.0.1:8793/cookie.html#hit
+- StaticText "We use cookies." [e132]
+- button "Accept all" [e133]
+- button "Reject" [e135]
+[exit 0]
+$ abx click e128
+error: not clickable (covered by region "Cookie consent")
+[exit 1]
+
+=== form
+$ abx snapshot
+ok
+http://127.0.0.1:8793/form.html · form
+- link "Target link" [e141] -> http://127.0.0.1:8793/form.html#hit
+[exit 0]
+$ abx click e141
+error: not clickable (covered by div)
+[exit 1]
+
+=== frame-modal
+$ abx snapshot
+ok
+http://127.0.0.1:8793/frame-modal.html · frame-modal
+- iframe "" -> about:srcdoc
+  - link "Target link" [f1e149] -> http://127.0.0.1:8793/frame-modal.html#hit
+  - dialog "Frame offer" [f1e152]
+    - button "Close" [f1e153]
+[exit 0]
+$ abx click f1e149
+error: not clickable (covered by dialog "Frame offer" (close: f1e153))
+[exit 1]
+--- close ref f1e153 is:     - button "Close" [f1e153]
+--- follow the close ref f1e153, then retry f1e149
+$ abx click f1e153
+ok
+url=http://127.0.0.1:8793/frame-modal.html title=frame-modal
+[exit 0]
+$ abx click f1e149
+ok
+url=http://127.0.0.1:8793/frame-modal.html title=frame-modal
+[exit 0]
+$ abx text --max 400
+ok
+
+[exit 0]
+
+=== header-popover
+$ abx snapshot
+ok
+http://127.0.0.1:8793/header-popover.html · header-popover
+- link "Target link" [e165] -> http://127.0.0.1:8793/header-popover.html#hit
+- dialog "Search" [e168]
+  - textbox "Query" [e162]
+  - button "Close" [e170]
+[exit 0]
+$ abx click e165
+error: not clickable (covered by div)
+[exit 1]
+
+=== iframe-under-modal
+$ abx snapshot
+ok
+http://127.0.0.1:8793/iframe-under-modal.html · iframe-under-modal
+- heading "Frame under modal" [e176]
+- iframe "" -> about:srcdoc
+  - link "Target link" [f1e178] -> http://127.0.0.1:8793/iframe-under-modal.html#x
+- dialog "Top offer" [e182]
+  - StaticText "Offer" [e184]
+  - button "Close" [e185]
+[exit 0]
+$ abx click f1e178
+error: not clickable (covered (by something outside its frame))
+[exit 1]
+
+=== iframedialog
+$ abx snapshot
+ok
+http://127.0.0.1:8793/iframedialog.html · iframedialog
+- link "Target link" [e194] -> http://127.0.0.1:8793/iframedialog.html#hit
+- iframe "" -> about:srcdoc
+  - dialog "Support chat" [f1e197]
+    - StaticText "Hi!" [f1e199]
+    - button "Close" [f1e200]
+[exit 0]
+$ abx click e194
+error: not clickable (covered by div)
+[exit 1]
+
+=== indialog
+$ abx snapshot
+ok
+http://127.0.0.1:8793/indialog.html · indialog
+- heading "Page" [e208]
+- dialog "Book a tee time" [e210]
+  - link "Target link" [e212] -> http://127.0.0.1:8793/indialog.html#hit
+  - button "Close" [e214]
+[exit 0]
+$ abx click e212
+error: not clickable (covered by div)
+[exit 1]
+
+=== indialog2
+$ abx snapshot
+ok
+http://127.0.0.1:8793/indialog2.html · indialog2
+- heading "Page" [e221]
+- dialog "Book a tee time" [e223]
+  - link "Target link" [e225] -> http://127.0.0.1:8793/indialog2.html#hit
+  - textbox "Player name" = "filled in by agent" [e219]
+  - button "Close" [e229]
+[exit 0]
+$ abx click e225
+error: not clickable (covered by div)
+[exit 1]
+
+=== loading
+$ abx snapshot
+ok
+http://127.0.0.1:8793/loading.html · loading
+- link "Target link" [e236] -> http://127.0.0.1:8793/loading.html#hit
+- StaticText "Loading…" [e240]
+- dialog "Chat with us" [e241]
+  - StaticText "Need help?" [e243]
+  - button "Close" [e244]
+[exit 0]
+$ abx click e236
+error: not clickable (covered by div)
+[exit 1]
+
+=== long-name
+$ abx snapshot
+ok
+http://127.0.0.1:8793/long-name.html · long-name
+- heading "Long" [e249]
+- link "Target link" [e252] -> http://127.0.0.1:8793/long-name.html#x
+- dialog "Subscribe to our "Weekly" newsletter and save fifteen percent on your next order today" [e255]
+  - StaticText "Sub" [e257]
+  - button "No thanks" [e258]
+[exit 0]
+$ abx click e252
+error: not clickable (covered by dialog "Subscribe to our "Weekly" newsletter and save fifteen perce…" (close: e258))
+[exit 1]
+--- close ref e258 is:   - button "No thanks" [e258]
+--- follow the close ref e258, then retry e252
+$ abx click e258
+ok
+url=http://127.0.0.1:8793/long-name.html title=long-name
+[exit 0]
+$ abx click e252
+ok
+url=http://127.0.0.1:8793/long-name.html#x title=long-name
+[exit 0]
+$ abx text --max 400
+ok
+Long
+
+Target link
+[exit 0]
+
+=== modal
+$ abx snapshot
+ok
+http://127.0.0.1:8793/modal.html · modal
+- heading "Modal page" [e263]
+- StaticText "running" [e265]
+- link "Book tee times" [e267] -> http://127.0.0.1:8793/modal.html#booked
+- dialog "2027 Links Card" [e270]
+  - heading "2027 Links Card" [e271]
+  - StaticText "Save all year with the 2027 Links Card." [e274]
+  - button "Close" [e275]
+[exit 0]
+$ abx click e267
+error: not clickable (covered by dialog "2027 Links Card" (close: e275))
+[exit 1]
+--- close ref e275 is:   - button "Close" [e275]
+--- follow the close ref e275, then retry e267
+$ abx click e275
+ok
+url=http://127.0.0.1:8793/modal.html title=modal
+[exit 0]
+$ abx click e267
+ok
+url=http://127.0.0.1:8793/modal.html#booked title=modal
+[exit 0]
+$ abx text --max 400
+ok
+Modal page
+running
+
+Book tee times
+[exit 0]
+
+=== native
+$ abx snapshot
+ok
+http://127.0.0.1:8793/native.html · native
+- dialog "Members Offer" [e286]
+  - heading "Members Offer" [e287]
+  - button "Close" (focused) [e281]
+--- (dialog open: the rest of the page is behind it) ---
+[exit 0]
+$ abx click
+usage: abx click [-h] [--dialog {accept,dismiss}] target
+abx click: error: the following arguments are required: target
+[exit 2]
+
+=== offscreen
+$ abx snapshot
+ok
+http://127.0.0.1:8793/offscreen.html · offscreen
+- link "Target link" [e294] -> http://127.0.0.1:8793/offscreen.html#hit
+- dialog "Old promo" [e296]
+  - button "Close" [e297]
+- dialog "Spring sale" [e300]
+  - button "Close" [e301]
+[exit 0]
+$ abx click e294
+error: not clickable (covered by div)
+[exit 1]
+
+=== penone
+$ abx snapshot
+ok
+http://127.0.0.1:8793/penone.html · penone
+- link "Target link" [e306] -> http://127.0.0.1:8793/penone.html#hit
+- dialog "Cookie preferences" [e308]
+  - StaticText "We use cookies." [e310]
+  - button "Close" [e311]
+[exit 0]
+$ abx click e306
+error: not clickable (covered by div)
+[exit 1]
+
+=== quirks-modal
+$ abx snapshot
+ok
+http://127.0.0.1:8793/quirks-modal.html · quirks-modal
+- heading "Quirks" [e317]
+- link "Target link" [e320] -> http://127.0.0.1:8793/quirks-modal.html#x
+- dialog "Quirks offer" [e323]
+  - StaticText "Offer" [e325]
+  - button "Close" [e326]
+[exit 0]
+$ abx click e320
+error: not clickable (covered by dialog "Quirks offer" (close: e326))
+[exit 1]
+--- close ref e326 is:   - button "Close" [e326]
+--- follow the close ref e326, then retry e320
+$ abx click e326
+ok
+url=http://127.0.0.1:8793/quirks-modal.html title=quirks-modal
+[exit 0]
+$ abx click e320
+ok
+url=http://127.0.0.1:8793/quirks-modal.html#x title=quirks-modal
+[exit 0]
+$ abx text --max 400
+ok
+Quirks
+
+Target link
+[exit 0]
+
+=== scrollbar
+$ abx snapshot
+ok
+http://127.0.0.1:8793/scrollbar.html · scrollbar
+- link "Target link" [e333] -> http://127.0.0.1:8793/scrollbar.html#hit
+- dialog "Spring sale" [e336]
+  - button "Close" [e337]
+[exit 0]
+$ abx click e333
+error: not clickable (covered by div)
+[exit 1]
+
+=== scrolled-modal
+$ abx snapshot
+ok
+http://127.0.0.1:8793/scrolled-modal.html · scrolled-modal
+- heading "Scrolled" [e342]
+- link "Target link" [e345] -> http://127.0.0.1:8793/scrolled-modal.html#x
+- dialog "Scrolled offer" [e348]
+  - StaticText "Offer" [e350]
+  - button "Dismiss" [e351]
+[exit 0]
+$ abx click e345
+error: not clickable (covered by dialog "Scrolled offer" (close: e351))
+[exit 1]
+--- close ref e351 is:   - button "Dismiss" [e351]
+--- follow the close ref e351, then retry e345
+$ abx click e351
+ok
+url=http://127.0.0.1:8793/scrolled-modal.html title=scrolled-modal
+[exit 0]
+$ abx click e345
+ok
+url=http://127.0.0.1:8793/scrolled-modal.html#x title=scrolled-modal
+[exit 0]
+$ abx text --max 400
+ok
+Scrolled
+
+Target link
+[exit 0]
+
+=== shadow-modal
+$ abx snapshot
+ok
+http://127.0.0.1:8793/shadow-modal.html · shadow-modal
+- heading "Shadow" [e358]
+- link "Target link" [e361] -> http://127.0.0.1:8793/shadow-modal.html#x
+- dialog "Shadow offer" [e364]
+  - StaticText "Offer" [e366]
+  - button "Close" [e367]
+[exit 0]
+$ abx click e361
+error: not clickable (covered by dialog "Shadow offer" (close: e367))
+[exit 1]
+--- close ref e367 is:   - button "Close" [e367]
+--- follow the close ref e367, then retry e361
+$ abx click e367
+ok
+url=http://127.0.0.1:8793/shadow-modal.html title=shadow-modal
+[exit 0]
+$ abx click e361
+ok
+url=http://127.0.0.1:8793/shadow-modal.html#x title=shadow-modal
+[exit 0]
+$ abx text --max 400
+ok
+Shadow
+
+Target link
+[exit 0]
+
+=== sticky
+$ abx snapshot
+ok
+http://127.0.0.1:8793/sticky.html · sticky
+- link "Target link" [e374] -> http://127.0.0.1:8793/sticky.html#hit
+- dialog "Newsletter signup" [e377]
+  - button "Close" [e378]
+[exit 0]
+$ abx click e374
+error: not clickable (covered by div)
+[exit 1]
+
+=== twodialogs
+$ abx snapshot
+ok
+http://127.0.0.1:8793/twodialogs.html · two
+- link "Target link" [e384] -> http://127.0.0.1:8793/twodialogs.html#hit
+- dialog "Old promo" [e386]
+  - button "Close" [e387]
+- dialog "Spring sale" [e390]
+  - button "Close" [e391]
+[exit 0]
+$ abx click e384
+error: not clickable (covered by div)
+[exit 1]
+
+=== type-covered
+$ abx snapshot
+ok
+http://127.0.0.1:8793/type-covered.html · type-covered
+- heading "Type" [e397]
+- StaticText "Search" [e400]
+- textbox "Search" [e395]
+- link "Target link" [e403] -> http://127.0.0.1:8793/type-covered.html#x
+- dialog "Type offer" [e406]
+  - StaticText "Offer" [e408]
+  - button "Close" [e409]
+[exit 0]
+$ abx click e403
+error: not clickable (covered by dialog "Type offer" (close: e409))
+[exit 1]
+--- close ref e409 is:   - button "Close" [e409]
+--- follow the close ref e409, then retry e403
+$ abx click e409
+ok
+url=http://127.0.0.1:8793/type-covered.html title=type-covered
+[exit 0]
+$ abx click e403
+ok
+url=http://127.0.0.1:8793/type-covered.html#x title=type-covered
+[exit 0]
+$ abx text --max 400
+ok
+Type
+
+Search 
+
+Target link
+[exit 0]
+
+=== veil-wraps-chat
+$ abx snapshot
+ok
+http://127.0.0.1:8793/veil-wraps-chat.html · veil-wraps-chat
+- link "Target link" [e416] -> http://127.0.0.1:8793/veil-wraps-chat.html#hit
+- dialog "Chat with us" [e419]
+  - StaticText "Need help?" [e421]
+  - button "Close" [e422]
+[exit 0]
+$ abx click e416
+error: not clickable (covered by dialog "Chat with us" (close: e422))
+[exit 1]
+--- close ref e422 is:   - button "Close" [e422]
+--- follow the close ref e422, then retry e416
+$ abx click e422
+ok
+url=http://127.0.0.1:8793/veil-wraps-chat.html title=veil-wraps-chat
+[exit 0]
+$ abx click e416
+error: not clickable (covered by div)
+[exit 1]
+$ abx text --max 400
+ok
+Target link
+[exit 0]
+
+=== zerobox
+$ abx snapshot
+ok
+http://127.0.0.1:8793/zerobox.html · zerobox
+- link "Target link" [e428] -> http://127.0.0.1:8793/zerobox.html#hit
+- dialog "Members offer" [e431]
+  - StaticText "Join now" [e434]
+  - button "Close" [e435]
+[exit 0]
+$ abx click e428
+error: not clickable (covered by div)
+[exit 1]
+done
+[exit 0]

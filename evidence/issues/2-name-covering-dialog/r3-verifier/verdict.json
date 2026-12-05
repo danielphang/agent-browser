@@ -1,0 +1,73 @@
+{
+  "stage": "issue-2-verify",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 2",
+    "git diff bdd2014..f47186e (abx/abx/page.py, abx/tests/test_cover.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, skills/browser/sites/baylandsgolflinks.com.md)",
+    "evidence/issues/2-name-covering-dialog/INTENT.md",
+    "evidence/issues/2-name-covering-dialog/r2-verifier/verdict.json",
+    "evidence/issues/2-name-covering-dialog/r3-coder/verdict.json",
+    "evidence/issues/2-name-covering-dialog/r3-coder/edge-cases.sh",
+    "evidence/issues/2-name-covering-dialog/r3-coder/edge-cases-after.txt",
+    "evidence/issues/2-name-covering-dialog/r3-coder/pages/*.html"
+  ],
+  "checks": [
+    {"name": "unit suite re-run at f47186e: 143 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "allowlist + cover tests (35 passed); only CDP method string in the code diff is Accessibility.getFullAXTree (already allowlisted for snapshot) - no new method, no new tell", "result": "pass", "evidence": "allowlist-cover.txt"},
+    {"name": "tests untouched since tests commit bdd2014: test_cover.py +49 lines, 0 removed; t_abx.py unchanged", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration re-run: 44 PASS incl. the 3 #2 cover checks (dialog \"2027 Links Card\" (close: e95), close ref closes it, link click lands, 0 mousedowns on the link while covered); honeypot still 'covered by div'", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "integration.txt: screen locked (frontmost=com.apple.loginwindow); unrelated to this change"},
+    {"name": "PROOF on a local modal (throwaway Chrome 9335): click -> covered by dialog \"2027 Links Card\" (close: e15); abx click e15 ok; retry lands on #booked; dialog gone from snapshot. origin/main says 'covered by div' on the same page [see also: edge-cases-main.txt, shot-modal.png]", "result": "pass", "evidence": "edge-cases-branch.txt"},
+    {"name": "r2 V5/V6 re-check: chatwidget, indialog, indialog2 -> 'covered by div' (no unrelated / own dialog named)", "result": "pass", "evidence": "edge-cases-branch.txt"},
+    {"name": "no regression on earlier pages: twodialogs/offscreen name 'Spring sale' and its close works; sticky/form/iframedialog/zerobox 'covered by div'; cookie 'region \"Cookie consent\"'", "result": "pass", "evidence": "edge-cases-branch.txt"},
+    {"name": "NEW F1: target is pointer-events:none inside a full-height wrapper (hit = target's own ancestor, spans viewport) + a visible non-modal cookie dialog -> must not name the cookie dialog [see also: edge-cases-main.txt (main: covered by div), repro_f1.txt, shot-penone.png, pages/penone.html]", "result": "fail", "evidence": "edge-cases-branch.txt"},
+    {"name": "NEW F2: unnamed full-viewport loading overlay + visible chat widget dialog -> names the chat widget; closing it does not help [see also: edge-cases-main.txt, shot-loading.png, pages/loading.html]", "result": "fail", "evidence": "edge-cases-branch.txt"},
+    {"name": "NEW F3: backdrop beside dialog on a page with a layout scrollbar -> 'covered by div' instead of naming 'Spring sale' (backdrop.right=1185 < innerWidth=1200) [see also: edge-cases-branch.txt (=== scrollbar), pages/scrollbar.html]", "result": "fail", "evidence": "scrollbar-measure.txt"}
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:127-128 (describe_cover: `(backdrop and first(candidates, DIALOGS))` when `chain` is empty) and page.py:310-311 (SPANS_VIEWPORT_JS on the hit node, even when the hit node holds the target)",
+      "claim": "Same class as r2 V5, by another path. When the hit node is the target's own ancestor (target pointer-events:none - a common 'disabled' CTA - directly inside a min-height:100vh layout wrapper), nothing covers the target, but the wrapper spans the viewport so backdrop=True, `chain` is empty (all of it holds the target) and the page-wide fallback names any shown dialog: `covered by dialog \"Cookie preferences\" (close: e148)`. Following it dismisses the cookie dialog (an unneeded page action on a consent UI) and the retry still fails `covered by div`. origin/main said `covered by div`. Regression that misdirects the agent.",
+      "evidence": "edge-cases-branch.txt (=== penone: click e143 -> Cookie preferences (close: e148); click e148 ok; click e143 -> covered by div), edge-cases-main.txt (=== penone: covered by div), repro_f1.txt (describe_cover(hit=#app holds target, backdrop=True) -> dialog \"Cookie preferences\" (close: e5)), shot-penone.png, pages/penone.html",
+      "reproduced": true,
+      "fix": "Apply the backdrop fallback only when the hit node itself is a cover, i.e. not in holds_target (e.g. `backdrop and chain and chain[0] is the hit node`, or skip the SPANS_VIEWPORT_JS call / pass backdrop=False when the hit node is an ancestor of the target). Add a unit case: hit = target's ancestor, backdrop=True, unrelated dialog -> None."
+    },
+    {
+      "id": "F3",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:52-55 (SPANS_VIEWPORT_JS compares to innerWidth/innerHeight)",
+      "claim": "innerWidth/innerHeight include a layout scrollbar, which a `position:fixed; inset:0` backdrop does not cover. On any page with a non-overlay scrollbar (styled ::-webkit-scrollbar, which many sites use, or a Mac set to always show scrollbars) the backdrop-beside-dialog case is never recognised and the error falls back to `covered by div` - the very case (twodialogs/offscreen) the r3 fix kept. Not misdirecting, but the feature silently disappears on such pages.",
+      "evidence": "scrollbar-measure.txt (MEASURE innerWidth=1200 clientWidth=1185 backdrop.right=1185; click -> covered by div), edge-cases-branch.txt (=== scrollbar), pages/scrollbar.html (same as twodialogs plus a styled scrollbar and long body)",
+      "reproduced": true,
+      "fix": "Compare against document.documentElement.clientWidth/clientHeight (viewport minus scrollbars) instead of innerWidth/innerHeight; add pages/scrollbar.html to the edge cases."
+    },
+    {
+      "id": "F2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:127 (page-wide dialog fallback for a backdrop)",
+      "claim": "Inherent ambiguity of 'backdrop beside the dialog': an unnamed full-viewport overlay that is NOT a modal backdrop (a loading/spinner veil) plus a visible non-modal chat widget is reported as `covered by dialog \"Chat with us\" (close: e163)`; closing the chat does not help and the retry says `covered by div`. Cost is one wasted click on an unrelated widget. No small fix (z-order of the dialog does not distinguish it: chat widgets sit above everything). Suggest documenting in SKILL.md that if closing the named cover does not help, take a screenshot - or prefer dialogs with aria-modal/<dialog open> for the page-wide fallback (a follow-up issue).",
+      "evidence": "edge-cases-branch.txt (=== loading), edge-cases-main.txt (=== loading: covered by div), shot-loading.png, pages/loading.html",
+      "reproduced": true,
+      "fix": "Follow-up issue; optionally restrict the page-wide fallback to aria-modal=true / modal <dialog> nodes, or one SKILL.md line."
+    },
+    {
+      "id": "V7",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py ON_SCREEN_JS",
+      "claim": "Carried from r2: a 0x0 role=dialog wrapper around a fixed panel is judged off screen -> 'covered by div'. Honest; unchanged.",
+      "evidence": "edge-cases-branch.txt (=== zerobox)",
+      "reproduced": true
+    }
+  ],
+  "summary": "The issue's behaviour is proven end to end on a local modal in a throwaway Chrome (error names dialog \"2027 Links Card\" with its close ref; the ref closes it; the retry lands) and in integration (44 PASS, the 3 #2 checks green; 3 focus checks not-exercised, screen locked). Unit 143 passed, tests only added to, no new CDP method. r2 V5/V6 are fixed on their pages and earlier pages do not regress. But a new path reproduces the V5 class: when the hit node is the target's own full-height ancestor (target pointer-events:none), the backdrop fallback names an unrelated visible cookie dialog, where main said 'covered by div' (F1, blocking, one-condition fix). Also: the backdrop check uses innerWidth/innerHeight so any page with a layout scrollbar loses the backdrop-beside-dialog naming (F3, should-fix, one-line fix); a full-page loading veil plus a chat widget names the chat (F2, nit, inherent heuristic ambiguity)."
+}

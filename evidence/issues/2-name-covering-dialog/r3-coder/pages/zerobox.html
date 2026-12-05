@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>zerobox</title>
+<!-- Backdrop beside the dialog; the role=dialog element itself is a 0x0 positioned wrapper whose fixed child is the
+     visible panel (seen on real sites). Is the visible dialog named, or dropped as "not on screen"? -->
+<style>body{margin:16px;font-family:sans-serif} #bd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
+#wrap{position:absolute;top:0;left:0;width:0;height:0;z-index:11} #panel{position:fixed;left:30%;top:40%;background:#fff;padding:12px}</style>
+<body><p><a id=t href="#hit">Target link</a></p>
+<div id=bd></div>
+<div id=wrap role=dialog aria-label="Members offer"><div id=panel><p>Join now</p><button aria-label="Close" onclick="bd.remove();wrap.remove()">×</button></div></div>
+</body>
