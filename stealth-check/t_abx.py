@@ -307,6 +307,8 @@ ALL_CHECKS = [
     "snapshot: field values and states shown (value, checked, mixed, expanded, disabled, focused), password masked (#105)",
     "snapshot: after type and click, the next snapshot shows the typed value and the ticked checkbox (#105)",
     "settle: carousel page (text rotating forever) settles fast on open and click",
+    "settle: carousel open prints the `settle: cycling` line (#1)",
+    "settle: same-length tenths ticker opens in < 4 s with no `settle:` line (#1, V3-1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -794,6 +796,11 @@ def run_checks():
           and not any("settle: timeout" in c.out for c in (o, r)),
           f"open exit={o.code} {o.secs:.1f}s; click exit={r.code} {r.secs:.1f}s; "
           f"timeouts={[c.argv[0] for c in (o, r) if 'settle: timeout' in c.out]}", "Settle; issue #1")
+    check(ALL_CHECKS[67], o.code == 0 and "settle: cycling text" in o.out, f"open out={o.out.strip()[-200:]!r}",
+          "Settle: main's rule OR seen before; issue #1 loop 3")
+    t = abx("open", BASE + "/ticker.html?tag=tick")
+    check(ALL_CHECKS[68], t.code == 0 and t.secs < 4 and "settle:" not in t.out,
+          f"exit={t.code} {t.secs:.1f}s out={t.out.strip()[-200:]!r}", "Settle: main's rule kept; issue #1 V3-1")
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()
