@@ -1,0 +1,35 @@
+{
+  "stage": "issue-110-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 110 --json (body, no comments)",
+    "gh pr view 121 --json body,state,isDraft,headRefOid",
+    "evidence/issues/110-delete-dead-spikes/INTENT.md",
+    "evidence/issues/110-delete-dead-spikes/r1-verifier/verdict.json",
+    "evidence/issues/110-delete-dead-spikes/r1-verifier/f1-rt_enable-is-b1-positive-control.txt",
+    "evidence/issues/110-delete-dead-spikes/r1-verifier/f2-part3-tracker.txt",
+    "evidence/issues/110-delete-dead-spikes/rf1-coder/verdict.json",
+    "git show d70ec1d (fix wave 1 diff: DECISIONS.md, TESTS.md, stealth-check/rt_enable.py)",
+    "stealth-check/server.py, stealth-check/www/probe.js (log format)",
+    "gh issue list --state all --limit 200 (dedup)"
+  ],
+  "checks": [
+    {"name": "unit suite on branch HEAD d70ec1d (cd abx && uv run pytest -q): 241 passed, exit 0", "result": "pass", "evidence": "unit-branch.txt"},
+    {"name": "main-vs-branch regression, unit suite: origin/main 2ce2794 via git archive also 241 passed, exit 0 (branch not worse)", "result": "pass", "evidence": "unit-main.txt"},
+    {"name": "main-vs-branch regression, same reproduction on both refs: main has the 4 scripts + PLAN.md and 3 PLAN.md mentions; HEAD has t_patchright/t_pr2/t_zendriver/PLAN.md absent, rt_enable.py present and byte-identical to main, the only name hits outside evidence/ are the DECISIONS.md entry and TESTS.md:19", "result": "pass", "evidence": "refs-main-vs-branch.txt"},
+    {"name": "issue proof as amended by V1 (Done-when a+b): files gone and unreferenced outside evidence/ except DECISIONS.md; rt_enable.py kept and named in TESTS.md:19", "result": "pass", "evidence": "refs-main-vs-branch.txt"},
+    {"name": "V1 fix proven end to end on a local page: throwaway Chrome (scratch profile) on 9333, probe server on 8799, tag=baseline page from stealth-check/www; the branch's restored rt_enable.py exits 0 and the probe logs cdpNow=false before, cdpNow=true while Runtime.enable is held, false after disconnect (cdpEver stays true) - matches TESTS.md:19", "result": "pass", "evidence": "b1-control-branch.txt"},
+    {"name": "main-vs-branch regression of the same B1 control: main's rt_enable.py (same sha afcdaa7) gives the identical false/true/false pattern", "result": "pass", "evidence": "b1-control-main.txt"},
+    {"name": "tests and abx/skill/probe code untouched vs origin/main and within fix wave e7fb1ec..d70ec1d (no test line removed or changed, so no DECISIONS.md ruling needed)", "result": "pass", "evidence": "tests-and-code-untouched.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run per brief (lane A owns ports 9335/probe server); diff touches no abx, probe or t_abx.py code (tests-and-code-untouched.txt). Screen locked: screen-state.txt = com.apple.loginwindow, so focus checks would be not-exercised anyway."}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "fit", "location": "stealth-check/rt_enable.py; TESTS.md:19; DECISIONS.md:236-239", "claim": "RESOLVED by fix wave 1. rt_enable.py restored byte-identical to main, named in TESTS.md:19, DECISIONS.md wording corrected; the control demonstrably still fires the B1 probe on the local page. Kept as a nit only to record the closure; nothing to do.", "evidence": "b1-control-branch.txt, refs-main-vs-branch.txt", "reproduced": true},
+    {"id": "V2", "severity": "nit", "lens": "fit", "location": "DECISIONS.md:232-233; PR #121 body 'Decisions made without you' line 1", "claim": "Still open (fix wave 1 did not address it): part 3 of #110 is tracked by open issue #111, but DECISIONS.md still says 'left on the issue for the operator' (stale once Closes #110 merges) and the PR body says 'Proposed as its own issue' without citing #111.", "evidence": "v2-still-open.txt", "reproduced": true, "fix": "Replace both phrases with 'tracked by #111' (DECISIONS.md and PR body); gatekeeper need not file a new part-3 issue."}
+  ],
+  "summary": "Narrowed round 2. V1 (should-fix) is fixed and proven: rt_enable.py is back, byte-identical to main, named in TESTS.md:19, DECISIONS.md corrected, and run end to end against a local tag=baseline probe page in a throwaway Chrome it flips cdpNow false->true->false on both branch and main. Regression: unit suite 241 passed on branch and main; the same refs/file-presence reproduction shows main still carries the dead files and PLAN.md mentions while the branch carries none. Fix wave diff touches only DECISIONS.md, TESTS.md and the restored script; no test or abx code changed, so no test-change ruling. V2 nit (cite #111 for part 3) remains open, non-blocking. Integration t_abx.py not exercised (lane A ports; screen locked)."
+}

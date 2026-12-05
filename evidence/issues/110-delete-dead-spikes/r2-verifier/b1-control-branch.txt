@@ -1,0 +1,46 @@
+$ zsh b1_control.sh <branch worktree> branch
+# script: #!/bin/zsh
+# script: # B1 positive control end to end: throwaway Chrome on 9333 (throwaway profile), probe server on 8799,
+# script: # tag=baseline local page, then run rt_enable.py (from the given tree) and read the probe log.
+# script: # usage: b1_control.sh <tree-with-stealth-check> <label> <outfile-prefix>
+# script: TREE=$1; LABEL=$2; OUT=$3
+# script: SCR=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad
+# script: PROF=$SCR/prof-b1-$LABEL; LOG=$OUT-probe.jsonl
+# script: rm -rf $PROF; rm -f $LOG
+# script: echo "tree=$TREE label=$LABEL rt_enable sha=$(shasum $TREE/stealth-check/rt_enable.py)"
+# script: uv run --project /Users/dphang/dev/agent-browser-wt/issue-110/abx python $TREE/stealth-check/server.py $TREE/stealth-check/www $LOG 8799 &
+# script: SRV=$!
+# script: sleep 1
+# script: open -gna 'Google Chrome' --args --user-data-dir=$PROF --remote-debugging-port=9333 --remote-debugging-address=127.0.0.1 \
+# script:   --no-first-run --no-default-browser-check "http://127.0.0.1:8799/?tag=baseline"
+# script: for i in {1..30}; do curl -s http://127.0.0.1:9333/json/version >/dev/null && break; sleep 0.5; done
+# script: sleep 4
+# script: echo "lines before rt_enable: $(wc -l < $LOG)"
+# script: T0=$(python3 -c 'import time;print(time.time())')
+# script: echo "\$ uv run --project abx python $TREE/stealth-check/rt_enable.py"
+# script: uv run --project /Users/dphang/dev/agent-browser-wt/issue-110/abx python $TREE/stealth-check/rt_enable.py; echo "rt_enable exit=$?"
+# script: sleep 4
+# script: pkill -f "user-data-dir=$PROF"; kill $SRV; sleep 1
+# script: echo "summary (tag, t ms, cdpNow, cdpEver) per probe line:"
+# script: python3 -c '
+# script: import json,sys
+# script: L=[json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+# script: for l in L: print(l.get("tag"), l.get("t"), "cdpNow=",l.get("cdpNow"), "cdpEver=",l.get("cdpEver"))
+# script: on=[l for l in L if l.get("cdpNow")]
+# script: print("TOTAL",len(L),"cdpNow_true",len(on),"before_first_true_all_false", all(not l.get("cdpNow") for l in L[:L.index(on[0])]) if on else None,
+# script:       "last_line_cdpNow", L[-1].get("cdpNow") if L else None)
+# script: ' $LOG
+tree=/Users/dphang/dev/agent-browser-wt/issue-110 label=branch rt_enable sha=afcdaa73e96b56fa4c21bcc66b6d3a7de48a8f6b  /Users/dphang/dev/agent-browser-wt/issue-110/stealth-check/rt_enable.py
+lines before rt_enable:        3
+$ uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-110/stealth-check/rt_enable.py
+rt_enable exit=0
+summary (tag, t ms, cdpNow, cdpEver) per probe line:
+baseline 117 cdpNow= False cdpEver= False
+baseline 263 cdpNow= False cdpEver= False
+baseline 1687 cdpNow= False cdpEver= False
+baseline 4695 cdpNow= True cdpEver= True
+baseline 8690 cdpNow= False cdpEver= True
+baseline 14686 cdpNow= False cdpEver= True
+baseline 19694 cdpNow= False cdpEver= True
+TOTAL 7 cdpNow_true 1 before_first_true_all_false True last_line_cdpNow False
+exit=0

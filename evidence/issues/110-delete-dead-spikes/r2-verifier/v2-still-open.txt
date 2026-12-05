@@ -1,0 +1,7 @@
+$ git grep -n -E "#111|left on the issue|Part 3" HEAD -- DECISIONS.md
+HEAD:DECISIONS.md:232:- Part 3 of the issue (moving raw evidence out of git) changes `WORKFLOW.md` and the issue itself says it needs the
+HEAD:DECISIONS.md:233:  operator's yes, so it was not done; left on the issue for the operator.
+exit=0
+$ gh pr view 121 --json body | grep part 3 sentence
+19:- **Part 3 (moving raw evidence out of git) is not done.** It changes `WORKFLOW.md`, and the issue says it needs your yes. Proposed as its own issue so closing #110 does not lose it.
+exit=0
