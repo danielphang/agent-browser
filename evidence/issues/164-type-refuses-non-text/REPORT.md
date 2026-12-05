@@ -45,6 +45,29 @@ later than in r1 (`rf1-coder/timings.txt`).
 still gets the keys, as on main (C3). Focus that arrives more than about 0.5 s after the click is still refused. A
 click that navigates gives `error: stale ref, run snapshot` with no key sent, although the click happened (verifier
 nit V2, `r1-verifier/hunt-branch.txt`). An earlier version of this report said a raw `CDPError`, which was wrong.
+A native `<select>` is refused with `(select)` where main's type-ahead picked an option (V3); `abx select` is the
+command for it.
+
+**Final gate (gatekeeper, HEAD 9a34095, code b01adf6).** Every verdict gates `pass` or `pass-with-fixes`; the
+last verifier (rvf1, round 4) and last reviewer (r2) both gate `pass` with no blocking or should-fix finding and no
+failed check (`gatekeeper/gates.txt`). Their raw files say what the verdicts claim (`gatekeeper/spot-check.txt`). The
+only removed or changed test line since the tests commit 078441f is `abx/tests/CONTRACT.md:43` (adds `readonly`),
+ruled accepted in DECISIONS.md by the rvf1 verifier (`gatekeeper/tests-diff.txt`). origin/main 8d4086f is merged,
+and the full unit suite passes on macOS after the merge: 520 passed (`gatekeeper/rebased-tests.txt`). The last
+integration run on this code is 114 PASS, 0 FAIL, 3 not exercised (`rvf1-verifier/integration-run2.txt`). Its first
+run failed only check 63, the #34 wait-popup check, which is known flake #149 on main
+(`rvf1-verifier/known-flake-34.txt`).
+
+**Deferred and filed** (none of these blocks the merge; the verify loop did not reach its cap).
+- #205: `abx type` prints ok when the page moves focus off the field partway through the text. Main does the
+  same, 3 of 3 runs on both (`r2-verifier/edges-main.txt`, `r2-verifier/edges-branch.txt`).
+- #206: `abx select` refuses a custom combobox while SKILL.md points agents at it. Already on main
+  (`r1-review/button-combobox.txt`).
+- #207: a Fail raised after a click skips new-tab adoption, so `nothing typed` after a role=link click that opened a
+  tab stays on the old tab (review nit RV2-2, not reproduced).
+- Nits left open, not filed: RV2-1 (SKILL.md gives no next step for a read-only input that triggers a search or
+  picker overlay), RV2-3 and RV4 (unit tests count FOCUS_JS reads and pin the fake's reason strings), R2-1 (the
+  focus loop sleeps once more after its last read). See `r2-review/verdict.json` and `r2-verifier/verdict.json`.
 
 ### r1-coder — coder round 1
 
@@ -134,3 +157,27 @@ gate: `{"gate": "pass", "stage": "issue-164-coder", "round": 3, "role": "coder (
 | tests-untouched diff since the tests commit 078441f at HEAD b01adf6: stealth-check/t_abx.py gains lines only (f799839); one changed line, abx/tests/CONTRACT.md:43 (1850978, RV3: the word `readonly,` added to the states list), awaits this round's verifier ruling in DECISIONS.md; the merge e61116e touched no test file (remerge-diff empty) | pass | `rvf1-coder/tests-diff.txt` |
 | focus checks (launch restore, no focus steal, restore after new-tab click) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow before integration-red, integration-1850978, both hunts and the final integration run; integration.txt lists the three as NOT-EXERCISED. The diff touches no launch or focus code. |
 
+### rvf1-verifier — verifier (rvf1: re-check of review r1 findings RV1-RV3 after fix wave 1850978/b01adf6) round 4
+
+gate: `{"gate": "pass", "stage": "issue-164-verify-after-review-fix-wave-1", "round": 4, "role": "verifier (rvf1: re-check of review r1 findings RV1-RV3 after fix wave 1850978/b01adf6)", "failed_checks": [], "not_exercised": ["focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 0b21dee (origin/main 8d4086f already merged, origin/main unchanged): 520 passed | pass | `rvf1-verifier/unit.txt` |
+| integration t_abx.py at HEAD 0b21dee: run 2 114 PASS, 0 FAIL, 3 not exercised (screen lock only), new check 114 (<button role=combobox> type-ahead) PASS. Run 1 (integration.txt) was 113 PASS / 1 FAIL: only check 63, the #34 wait-popup check (no type command in it; the popup never opened), the known flake #149 with the same FAIL in 13 earlier evidence runs (known-flake-34.txt) | pass | `rvf1-verifier/integration-run2.txt` |
+| issue Done-when at HEAD 0b21dee: t_abx button / disabled / read-only refused with no click and no key, rofield='fixed', snapshot prints (readonly) | pass | `rvf1-verifier/integration-run2.txt` |
+| main 8d4086f vs branch 0b21dee: hunt page with the coder's 5 cases plus 3 of mine. Every case where main types into a field or widget that takes keys, the branch does the same (Fruit list -> Banana, Veg picker -> Leek, City picker popup search -> 'rome'), except the native <button>/<a href> search icons that the Done-when requires refusing (RV2, documented). Disabled combobox buttons (attribute and <fieldset disabled>) and a read-only input are refused before the click where main sent keys to <body> or the field and printed ok. t_abx run 2 has 0 FAIL, so no t_abx check is better on main | pass | `rvf1-verifier/main-vs-branch.txt` |
+| tests-untouched diff since tests commit 078441f at HEAD 0b21dee: one changed line (abx/tests/CONTRACT.md:43, 1850978, adds 'readonly,'), ruled accepted in DECISIONS.md by this round; t_abx.py and test_*.py added lines only; merge e61116e remerge-diff empty on test paths | pass | `rvf1-verifier/tests-diff.txt` |
+| focus checks (launch restore, no focus steal, restore after new-tab click) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow at round start and before both integration runs and both hunts; integration-run2.txt lines 4, 123, 126 are NOT-EXERCISED. The fix wave touches no launch or focus code. |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "06-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration run t_abx.py by the reviewer"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD c959c83 (code = b01adf6, origin/main 8d4086f merged, origin/main not ahead): 520 passed | pass | `r2-review/unit.txt` |
+| tests-untouched diff since tests commit 078441f: one changed line (abx/tests/CONTRACT.md:43, 1850978) ruled accepted in DECISIONS.md:1364; other test commits add lines only; merge e61116e remerge-diff empty on test paths | pass | `r2-review/tests-diff.txt` |
+| issue Done-when, read from the rvf1 verifier's raw run at 0b21dee (same code as HEAD): button / disabled / read-only refused exit 1 with the reason, clicks=[] keys=[] rofield='fixed'; snapshot prints (readonly); 114 PASS 0 FAIL | pass | `r2-review/../rvf1-verifier/integration-run2.txt` |
+| main-vs-branch regression run, read from the rvf1 verifier (same code as HEAD): only main-better cases are the native <button>/<a href> icons the Done-when requires refusing (documented, RV2) | pass | `r2-review/../rvf1-verifier/main-vs-branch.txt` |
+| integration run t_abx.py by the reviewer | not-exercised | reviewer reads the diff; lane A integration belongs to the verifier, and ../rvf1-verifier/integration-run2.txt ran it on identical code (git diff b01adf6 HEAD touches DECISIONS.md and evidence only, head.txt) |
