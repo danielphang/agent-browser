@@ -82,11 +82,14 @@ FRAME_BOX_JS = """function () {
 # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
 # The hit is never a text node: for a text node (a StaticText ref) a hit on its parent (element or shadow root) counts.
 # `fileOk` (upload): a hit inside a file input counts too when the element is not itself one (a person clicking the
-# button under a see-through file input opens that input's chooser); a file input under another one is covered.
+# button under a see-through file input opens that input's chooser); a file input under another one is covered, and so
+# is a <label> (or its text) under a file input that is not the label's own (#8 R1-2: the file would go elsewhere).
 COVER_JS = """function (h, fileOk) {
   if (this.nodeType === 3 && h === this.parentNode) return '';
-  const over = fileOk && this.type !== 'file';
-  for (let e = h; e; e = e.parentNode || e.host) if (e === this || over && e.type === 'file') return '';
+  const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
+  const own = el?.closest?.('label')?.control, over = fileOk && this.type !== 'file';
+  for (let e = h; e; e = e.parentNode || e.host)
+    if (e === this || over && e.type === 'file' && (!own || e === own)) return '';
   return 'covered by ' + h.nodeName.toLowerCase();
 }"""
 # Run on the node hit at a refused click point: true if its box covers this frame's whole viewport (a backdrop), the

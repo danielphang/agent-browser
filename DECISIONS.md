@@ -1151,3 +1151,18 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   (3) `t_upload.py`: the ref regex only widens to the `= "value"` suffix #105 prints (names and roles still exact); the
   scratch default moves to the temp dir (#64). No assertion was removed or loosened. Behaviour re-checked end to end:
   units 491 passed, `t_upload.py` 26/26, `t_abx.py` 98/0 (`c2-verifier/`). Undo: revert those lines.
+- **Review fix wave 1 (rvf1-coder, burn-down loop 3, 2026-12-05), for findings R1-1..R1-4 of `r1-review/`:**
+  - **R1-1:** `CDP.event()` put its timeout around the handlers it ran, so a dialog's human pause (0.7–4.3 s) could be
+    cancelled by upload's 3 s chooser wait, leaving the dialog unanswered (the c2 note above, "event() also runs
+    handlers, so a dialog … is answered", did not hold). `send()` and `event()` now share one read loop
+    (`CDP._read_until`): only waiting for Chrome counts, handler time extends the deadline, capped at twice the
+    timeout as before (#11 RV1). Red/green: `evidence/issues/8-file-upload/rvf1-coder/red-R1-1.txt`, `unit.txt`.
+  - **R1-2:** with `fileOk`, `COVER_JS` accepted a hit inside any file input for a non-file-input ref, so a `<label>`
+    (or its text) under an unrelated transparent file input uploaded into that input and printed `uploaded:`. Now a
+    ref inside a `<label>` accepts only the label's own control (`label.control`); a foreign overlay is `covered`.
+    Chosen over naming the receiving input in the output: it refuses before any click, as V3-1 does, and adds no
+    output format. Refs not in a label (a styled button with an overlay input, the usual widget) are unchanged. Red
+    `rvf1-coder/red-R1-2-integration.txt` (case 8, file lands in `decoy2`), green `rvf1-coder/integration-upload.txt`.
+  - R1-4 (nit): SKILL.md's file-input example shows the `= "No file chosen"` value #105 prints. R1-5 (nit) left as is.
+  - Test lines: only added (`rvf1-coder/test-diff.txt`: one `test_cdp.py` test with a fake `Page.reload` branch;
+    `t_upload.py` case 8 and its `upload.html` section). Undo: revert the rvf1 commit.

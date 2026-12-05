@@ -221,6 +221,18 @@ def run_checks():
     k = abx("snapshot")
     check("the page answers after that upload (no dialog left open)", k.returncode == 0, k.stdout.splitlines()[:1])
 
+    # 8. #8 R1-2: a label (by its text ref) under a transparent file input that is not its own: refused as covered,
+    #    no `uploaded:`, neither input gets a file
+    abx("open", f"{BASE}/upload.html?tag=up8")
+    s = abx("snapshot")
+    lab = abx("upload", ref(s.stdout, "StaticText", "Cover letter") or "e0", str(resume))
+    check("label text ref under a foreign transparent file input: exit 1 `not clickable (covered`, no `uploaded:`",
+          lab.returncode == 1 and "not clickable (covered" in lab.stdout and "uploaded:" not in lab.stdout,
+          lab.stdout.strip().splitlines()[:1])
+    pl = wait_probe("up8", lambda p: p.get("up") is not None)
+    check("neither the label's own input nor the foreign one received a file or a click", not [
+        x for x in (pl or {}).get("up") or [] if x["el"] in ("own", "decoy2")], (pl or {}).get("up"))
+
 
 def main():
     srv = subprocess.Popen([sys.executable, str(SC / "server.py"), str(SC / "www"), str(LOG), str(WEB)])

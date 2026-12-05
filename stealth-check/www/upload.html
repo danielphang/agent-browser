@@ -26,6 +26,8 @@
 <section style="opacity:0"><label>Ghost <input id=ghost type=file aria-label="Ghost section"></label></section>
 <!-- c2: an input whose change handler alerts a moment later (the act must still answer the dialog, #11) -->
 <section><label>Receipt <input id=alerting type=file aria-label="Receipt"></label></section>
+<!-- #8 R1-2: a label wrapping its own file input, with an unrelated transparent file input over the label -->
+<section><span class=wrap><label>Cover letter <input id=own type=file aria-label="Own letter"></label><input id=decoy2 type=file aria-label="Decoy two" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0"></span></section>
 <p id=status></p>
 <script>
 document.getElementById('pick').addEventListener('click', () => document.getElementById('hidden-file').click());
