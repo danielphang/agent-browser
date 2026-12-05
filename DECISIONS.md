@@ -572,3 +572,14 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
 - Loop 3 rebase onto main: main's TELLS.md used C15 for non-ASCII typing (#10), so this PR's select tells are now C16
   (no script value setting) and C17 (side effects); the `select:` integration checks moved to `ALL_CHECKS[72..74]`.
   `click_ref` passes main's `text=` flag through as a keyword so the select tests' fake tab is unchanged.
+- Verifier r4 ruling on the test changes (the only removed/changed test lines since the tests commit `3648171`,
+  per `git diff 3648171 HEAD -- abx/tests stealth-check/t_abx.py`, saved as
+  `evidence/issues/6-native-select/r4-verifier/tests-diff.txt`): (1) `run_select` patches `asyncio.sleep` with the
+  `ChromeTab` model's own clock for `ChromeTab` and keeps `no_sleep` for every other fake tab: **accepted**, the old
+  tabs behave exactly as before and the model needs time to forget typed text (Chrome's 1 s reset). (2) V5,
+  `test_select_unreachable_by_typing_fails_and_closes_menu`: `tab.typed == "Z"` became
+  `set(tab.typed) == {"Z"} and len(tab.typed) <= 3`: **accepted**, it still asserts that only the US-keyboard part of
+  the label is typed and bounds the fallback at one press per option starting with it (Zug, Zürich: 1 + 2); the
+  error, the closed menu and the two clicks are still asserted on the next line. Real Chrome cycles on a repeated
+  key, which the old exact assertion forbade. The loop-3 tests commit `55daadf` only adds lines (73), and the fix
+  commit `42508cc` touches no test. Undo: restore the two lines from `3648171`.

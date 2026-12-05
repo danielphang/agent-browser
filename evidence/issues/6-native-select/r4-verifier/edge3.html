@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><title>Select edges r3</title>
+<body>
+<h1>Select edges r3</h1>
+<pre id=out>running</pre>
+<p><label>Shirt <select id=shirt><option value="" disabled selected hidden>Choose a size</option><option>Small</option><option>Medium</option><option>Large</option></select></label></p>
+<p><label>Color <select id=color><option>Blue</option><option style="display:none">Cobalt</option><option>Cyan</option></select></label></p>
+<fieldset disabled><legend>Locked</legend><label>Lock <select id=lock><option>One</option><option>Two</option></select></label></fieldset>
+<p><label>Grouped <select id=grp><option>Any</option><optgroup label="Europe"><option>France</option><option>Spain</option></optgroup></select></label></p>
+<p id=rr><label>Rerender <select id=rer><option value="">Choose…</option><option value=ca>Canada</option><option value=gb>United Kingdom</option><option value=us>United States</option></select></label></p>
+<script>
+document.getElementById('rr').addEventListener('change', e => {
+  if (e.target.id !== 'rer') return;
+  const s = e.target, c = s.cloneNode(true); c.value = s.value; s.replaceWith(c);  // React-style re-render
+});
+</script>
+<script src=probe.js></script>
+</body>
