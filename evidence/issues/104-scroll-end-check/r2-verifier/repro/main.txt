@@ -1,0 +1,99 @@
+$ git archive origin/main abx | tar -x -C $SCRATCHPAD/main-abx; SCRATCH=$SCRATCHPAD python3 evidence/issues/104-scroll-end-check/r2-verifier/repro/run_repro.py $SCRATCHPAD/main-abx/abx main   # origin/main a29aa5b9731fa3251734a8c5444eb1cbe345a5a9
+# abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx (main); git: export
+## v-lightbox.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-lightbox.html  [exit 0] [4.7s]
+ok
+url=http://127.0.0.1:8781/v-lightbox.html title=start
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx
+Installed 7 packages in 7ms
+
+$ abx scroll down 20000  [exit 0] [14.0s]
+ok
+url=http://127.0.0.1:8781/v-lightbox.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [13.9s]
+ok
+url=http://127.0.0.1:8781/v-lightbox.html title=top=10741 max=10741
+
+## v-r2-closed-slot-longdoc.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-r2-closed-slot-longdoc.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-r2-closed-slot-longdoc.html title=start
+
+$ abx scroll down 20000  [exit 0] [13.9s]
+ok
+url=http://127.0.0.1:8781/v-r2-closed-slot-longdoc.html title=top=10741 max=10741 doc=3000
+
+$ abx scroll down 20000  [exit 0] [15.5s]
+ok
+url=http://127.0.0.1:8781/v-r2-closed-slot-longdoc.html title=top=10741 max=10741 doc=3000
+
+## v-r2-div-closed.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-r2-div-closed.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-r2-div-closed.html title=start
+
+$ abx scroll down 20000  [exit 0] [13.8s]
+ok
+url=http://127.0.0.1:8781/v-r2-div-closed.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [13.6s]
+ok
+url=http://127.0.0.1:8781/v-r2-div-closed.html title=top=10741 max=10741
+
+## v-r2-light-ce.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-r2-light-ce.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-r2-light-ce.html title=start
+
+$ abx scroll down 20000  [exit 0] [14.8s]
+ok
+url=http://127.0.0.1:8781/v-r2-light-ce.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [15.3s]
+ok
+url=http://127.0.0.1:8781/v-r2-light-ce.html title=top=10741 max=10741
+
+## v-shadow-closed-slot.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-shadow-closed-slot.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-shadow-closed-slot.html title=start
+
+$ abx scroll down 20000  [exit 0] [14.1s]
+ok
+url=http://127.0.0.1:8781/v-shadow-closed-slot.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [13.8s]
+ok
+url=http://127.0.0.1:8781/v-shadow-closed-slot.html title=top=10741 max=10741
+
+## v-shadow-closed.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-shadow-closed.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-shadow-closed.html title=start
+
+$ abx scroll down 20000  [exit 0] [14.2s]
+ok
+url=http://127.0.0.1:8781/v-shadow-closed.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [13.7s]
+ok
+url=http://127.0.0.1:8781/v-shadow-closed.html title=top=10741 max=10741
+
+## v-shadow-slot.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-shadow-slot.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-shadow-slot.html title=start
+
+$ abx scroll down 20000  [exit 0] [14.1s]
+ok
+url=http://127.0.0.1:8781/v-shadow-slot.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [14.0s]
+ok
+url=http://127.0.0.1:8781/v-shadow-slot.html title=top=10741 max=10741
+
+exit 0

@@ -1,0 +1,36 @@
+$ git diff 03727c9 -- abx/tests stealth-check/t_abx.py
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 7ec2f44..9b6beee 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -305,6 +305,9 @@ ALL_CHECKS = [
+     "scroll: down 20000 through a lazy list loads every batch, stops at the end, prints (at bottom), < 10 s (#104)",
+     "scroll: down 20000 again at the bottom -> scrolled: 0px (at bottom) in < 5 s (#104)",
+     "scroll: up 20000 -> (at top), page back at scrollY 0, no scroll without wheel (#104)",
++    "scroll: rows slotted into an open shadow root's scroller -> reaches the end, (at bottom) measured (#104 V1)",
++    "scroll: scroller in a closed shadow root -> reaches the end, no false (at bottom) (#104 V1)",
++    "scroll: rows slotted into a closed shadow root's scroller -> reaches the end, no false (at bottom) (#104 V1)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -443,6 +446,18 @@ def check_scroll_end():
+           and pl["x"].get("wheels", 0) > 0 and pl["x"].get("scrollNoWheel") == 0,
+           f"exit={r.code} {r.secs:.1f}s said={s} scrollY={pl.get('scrollY')} wheels={pl['x'].get('wheels')} "
+           f"scrollNoWheel={pl['x'].get('scrollNoWheel')}", "abx scroll; #104; C7")
++    # V1: a scroller in a shadow tree. Measured where a page script can see it (open root, slotted rows); where it
++    # cannot (closed root), abx must not claim the end: it wheels the whole amount and prints `scrolled: ?`.
++    for i, mode in ((66, "slot"), (67, "closed"), (68, "closed-slot")):
++        o = abx("open", f"{BASE}/shadowscroll.html?tag=shadow-{mode}&mode={mode}")
++        r = abx("scroll", "down", "20000")
++        s, pos = said(r), re.search(r"title=top=(\d+) max=(\d+)", r.out)
++        end = bool(pos) and int(pos[1]) >= int(pos[2]) > 0
++        ok = (s is not None and s[1] == "at bottom" and end and abs(s[0] - int(pos[2])) <= 2 if mode == "slot"
++              else "scrolled: ? " in r.out and s is None)
++        check(ALL_CHECKS[i], o.code == 0 and r.code == 0 and end and ok,
++              f"open exit={o.code}; exit={r.code} {r.secs:.1f}s said={s} pos={pos and pos.groups()} "
++              f"out={r.out.strip()[-160:]!r}", "abx scroll; #104 V1")
+ 
+ 
+ def check_caps():
+--- removed/changed lines (excluding headers):
+       0
