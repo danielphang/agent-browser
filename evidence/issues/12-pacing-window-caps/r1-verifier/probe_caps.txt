@@ -1,0 +1,14 @@
+$ cd abx && uv run python ../evidence/issues/12-pacing-window-caps/r1-verifier/probe_caps.py <scratch>/v12
+1 long default run: acts=2500 span_h=25.09 max_per_window={'10s': 5, '1m': 20, '10m': 120, '1h': 400, '24h': 2000} caps={'10s': 5, '1m': 20, '10m': 120, '1h': 400, '24h': 2000} cap_waits={'20/1m': 393, '120/10m': 334, '5/10s': 9, '400/1h': 254, '2000/24h': 82} file_bytes=39402
+  violations: none
+2 random caps x200 trials, two Pacers on one file: window violations = 0
+3 open a.com -> lands b.com x4 under b.com cap 2/30s: b.com loads at +[0.0, 4.0, 8.0, 13.6] s; max in 30s window = 4 (cap 2)
+  next act on b.com then waits 24.4s cap=2/30s
+4 caps={"*": 300} -> TypeError: 'int' object is not a mapping; file intact=True
+4 caps=[] -> AttributeError: 'list' object has no attribute 'get'; file intact=True
+4 caps={"*": {"1d": 5}} -> ValueError: pacing.json caps: bad window '1d' (use e.g. 10s, 1m, 24h); file intact=True
+4 caps={"a.com": {"1m": "5"}} -> ValueError: pacing.json caps: '1m' must be a positive whole number or null, not '5'; file intact=True
+4 caps="x" -> AttributeError: 'str' object has no attribute 'get'; file intact=True
+5 hist after 30 days: {'once.com': 1, 'other.com': 1}
+6 before() with full history: 1.2 ms per call
+exit=0

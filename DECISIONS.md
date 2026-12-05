@@ -140,3 +140,29 @@ Each entry: decision · why · evidence. Newest last.
 - The everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, or a dir inside it) is refused
   wherever it comes from (exit 2, Chrome untouched), on top of Chrome 136+ refusing the debugging port there.
 - Evidence: `evidence/issues/19-named-profiles/r1-coder/` (unit.txt, live-profiles.txt: two profiles side by side).
+
+## Per-window pacing caps (2026-12-04, #12)
+- Caps are per domain (same key as pacing), counted in act slots: defaults 5/10s, 20/1m, 120/10m, 400/1h, 2000/24h.
+  Why these: the gap alone allows ~24 acts/min; a person clicking through one site rarely sustains more than ~20/min,
+  and a long session averages far less (~12/min over 10 min, ~7/min over an hour). The 24 h cap bounds an unattended
+  `/loop`. They are guesses at "human-plausible", not measured — tune in `pacing.json` `"caps"` when a site says so.
+- A cap hit waits (announced on stderr before the sleep, logged as `cap`), never fails: failing would push the agent
+  toward retrying or another route, which is the early retry D1/D12 warn about.
+- Defaults live in code, not written into `pacing.json`, so changing them reaches existing installs; the file holds
+  only the user's overrides. Per-IP and per-query caps from TELLS D1 are not modelled (one IP; no query notion).
+- The window check counts every recorded slot after `slot − window`, including slots other agents reserved later than
+  this one; this can only make an act wait longer, never shorter.
+- No new CDP method.
+- Test changes after the tests commit: `test_caps_override_order_and_null_disables` asserted the a.com wait was ≥ 60 s,
+  but the fake clock had already advanced by b.com's gap wait (2.5 s), so the correct wait is 60 s − 2.5 s; the test
+  now asserts the act lands exactly 60 s after the first a.com slot (stricter). `stealth-check/t_abx.py` gained the
+  two `caps:` checks (additive; no existing check changed), `test_bad_cap_value_raises` was added after implementation (a `0` cap crashed on empty history;
+  now a clear error, as for a bad window key), and `abx/tests/CONTRACT.md` (the interface
+  spec) documents `caps`, `window_s` and the new `before`/`after` behaviour.
+- Merged at the review loop cap (r3) with R3-1 (should-fix) and nits open, as the merge rule allows: deferred to #112
+  (R3-1, R3-2/R2-2/RF2V-1, RF2V-2, V3, C2) and #58 (V1/V2/V4). Undo: revert the squash commit, or fix via #112.
+- Loop-3 rebase: `stealth-check/t_abx.py` conflicted with #16's probe checks (`ALL_CHECKS[46..50]`); both kept, the
+  two `caps:` checks renumbered to `[51]`/`[52]` and run as step 10c after the 10b probe controls (still before the
+  challenge check); no check text or condition changed. Integration not re-run on the rebased tree (one integration
+  lane; gatekeeper runs the unit suite only), so it is not-exercised there. Evidence:
+  `evidence/issues/12-pacing-window-caps/rebased-tests.txt` (220 passed), `rebase-tests-diff-vs-main.txt`.

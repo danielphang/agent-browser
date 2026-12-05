@@ -14,6 +14,10 @@ DAY = 24 * 3600
 # HTTP 429/503 (TELLS D12). Retry-After is not readable without the Network domain, so back off conservatively:
 # BACKOFF_S x 2^(n-1) for the n-th consecutive one on a domain, at most BACKOFF_MAX_S, +0-20 % jitter.
 BACKOFF_STATUS, BACKOFF_S, BACKOFF_MAX_S = (429, 503), 120.0, 1800.0
+# Per-window budgets per domain (TELLS D1): at most N act slots in any window. Overridable in pacing.json
+# "caps": {"*": {...}, "<domain>": {...}}; a domain's entry beats "*", which beats these; null turns a window off.
+DEFAULT_CAPS = {"10s": 5, "1m": 20, "10m": 120, "1h": 400, "24h": 2000}
+UNIT_S = {"s": 1, "m": 60, "h": 3600}
 
 
 def domain_of(url):
@@ -25,6 +29,14 @@ def pace_skipped(domain, env=None):
     return domain in ("localhost", "127.0.0.1") or env.get("ABX_PACE") == "0"
 
 
+def window_s(key):
+    """'10s' / '1m' / '24h' -> seconds."""
+    n, unit = key[:-1], key[-1:]
+    if not (n.isdigit() and int(n) > 0 and unit in UNIT_S):
+        raise ValueError(f"pacing.json caps: bad window {key!r} (use e.g. 10s, 1m, 24h)")
+    return int(n) * UNIT_S[unit]
+
+
 def sample_gap(kind, multiplier, rng):
     return rng.lognormvariate(math.log(5.0 if kind == "open" else 2.5), 0.4) * multiplier
 
@@ -33,6 +45,7 @@ class Pacer:
     def __init__(self, state_path, *, clock=time.time, sleep=time.sleep, rng=None, env=None):
         self.path, self.clock, self.sleep = Path(state_path), clock, sleep
         self.rng, self.env = rng or random.Random(), env
+        self.cap = None  # the cap that made the last before() wait, e.g. "20/1m"
 
     @contextmanager
     def _state(self):
@@ -42,8 +55,8 @@ class Pacer:
             f.seek(0)
             try:
                 st = json.loads(f.read() or "{}")
-            except ValueError:
-                st = {}
+            except ValueError as e:  # never rewrite it: it holds the user's caps and the 429/503 holds
+                raise ValueError(f"{self.path} is not valid JSON ({e}); fix or delete it") from None
             st.setdefault("next", {})
             yield st
             f.seek(0)
@@ -54,17 +67,45 @@ class Pacer:
         with self._state() as st:
             return float(st["next"].get(domain, 0.0))
 
+    def caps(self, domain):
+        with self._state() as st:
+            return self._caps(st, domain)
+
+    def _caps(self, st, domain):
+        caps = st.get("caps", {})
+        merged = {k: v for k, v in {**DEFAULT_CAPS, **caps.get("*", {}), **caps.get(domain, {})}.items() if v is not None}
+        for k, v in merged.items():
+            window_s(k)  # a bad window key raises here
+            if not (type(v) is int and v > 0):
+                raise ValueError(f"pacing.json caps: {k!r} must be a positive whole number or null, not {v!r}")
+        return merged
+
+    def _record(self, st, domain, t):
+        """Add an act slot to the domain's history, dropping what no window of its caps can still see."""
+        oldest = self.clock() - max(map(window_s, self._caps(st, domain)), default=0)
+        hist = st.setdefault("hist", {})
+        hist[domain] = [x for x in hist.get(domain, []) if x > oldest] + [t]
+
     def before(self, domain):
-        """Wait for this domain's next slot. The slot is reserved under the lock, so agents on one domain take turns."""
+        """Wait for this domain's next slot: its gap, and room in every capped window. The slot is reserved under the
+        lock, so agents on one domain take turns."""
+        self.cap = None
         if pace_skipped(domain, self.env):
             return 0
         with self._state() as st:
             now = self.clock()
             slot = max(float(st["next"].get(domain, 0.0)), now)
+            hist = sorted(st.get("hist", {}).get(domain, []))
+            for key, cap in self._caps(st, domain).items():
+                # the cap-th most recent slot must have left the window (counts later slots too: errs toward waiting)
+                if len(hist) >= cap and (free := hist[-cap] + window_s(key)) > slot:
+                    slot, self.cap = free, f"{cap}/{key}"
             st["next"][domain] = slot + sample_gap("act", self._mult(st), self.rng)
+            self._record(st, domain, slot)
         if slot <= now:
             return 0
-        print(f"paced: waiting {slot - now:.1f}s", file=sys.stderr, flush=True)
+        why = f" (cap {self.cap.replace('/', ' per ')} on {domain})" if self.cap else ""
+        print(f"paced: waiting {slot - now:.1f}s{why}", file=sys.stderr, flush=True)
         self.sleep(slot - now)
         return slot - now
 
@@ -73,6 +114,8 @@ class Pacer:
             gap = sample_gap(kind, self._mult(st), self.rng)
             for d in {domain, landed_domain or domain}:
                 st["next"][d] = self.clock() + gap
+            if landed_domain and landed_domain != domain and not pace_skipped(landed_domain, self.env):
+                self._record(st, landed_domain, self.clock())  # the act loaded a page there too
         return gap
 
     def response(self, domain, status, landed_domain=None):

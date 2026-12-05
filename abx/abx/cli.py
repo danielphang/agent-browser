@@ -374,7 +374,7 @@ def log_row(run, line1, t0):
     if run.args.command == "type":
         args["text"] = f"<{len(args['text'])} chars>"
     row = {"ts": t0, "agent": run.agent, "command": run.args.command, "args": args,
-           "domain": run.domain or pace.domain_of(run.url), "waited_s": round(run.waited, 3),
+           "domain": run.domain or pace.domain_of(run.url), "waited_s": round(run.waited, 3), "cap": run.pacer.cap,
            "duration_s": round(time.time() - t0, 3), "result": line1, "url": run.url, "status": run.status}
     path = run.home / "runs" / time.strftime("%Y-%m-%d") / "actions.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)

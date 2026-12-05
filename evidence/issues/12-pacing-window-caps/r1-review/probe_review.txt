@@ -1,0 +1,6 @@
+$ uv run --project abx python evidence/issues/12-pacing-window-caps/r1-review/probe_review.py 2>probe_review.stderr.txt
+1. third act killed during its cap wait (cap=2/1m)
+   hist after kill (rel s): [0.0, 3.0, 60.0] -> the killed act's slot is kept
+   retry at the same time waits 63.0s (lands t=66.0 vs 60.0 for the killed one), cap=None: the phantom slot's gap/cap delays it a few seconds, erring toward waiting
+2. 2001 back-to-back acts, default caps: longest single wait 70048s (19.46 h), cap=2000/24h
+exit=0

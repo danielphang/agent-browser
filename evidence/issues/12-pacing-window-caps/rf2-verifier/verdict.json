@@ -1,0 +1,28 @@
+{
+  "stage": "06-verify-fix-wave-2",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/references/roles.md",
+    "abx/abx/pace.py",
+    "abx/abx/cli.py",
+    "abx/tests/test_pace.py",
+    "evidence/issues/12-pacing-window-caps/r2-review/probe_r2.txt",
+    "evidence/issues/12-pacing-window-caps/rf2-coder/verdict.json",
+    "evidence/issues/12-pacing-window-caps/rf2-coder/probe_rf2.txt"
+  ],
+  "checks": [
+    {"name": "R2-1 fixed: reviewer's scenario (user caps + 429 hold, then trailing-comma hand-edit): before/after/response/challenge all raise ValueError '<path> is not valid JSON (...); fix or delete it', file byte-identical, nothing slept", "result": "pass", "evidence": "probe_rf2v.txt"},
+    {"name": "R2-1: after fixing the typo the 429 hold is still honoured (before() waited 136.7 s, was 0.0 s in r2-review probe)", "result": "pass", "evidence": "probe_rf2v.txt"},
+    {"name": "R2-1: empty pacing.json is still fresh state (before() -> 0, file rewritten as valid JSON)", "result": "pass", "evidence": "probe_rf2v.txt"},
+    {"name": "R2-1 unit tests present and passing (test_empty_state_file_is_fresh_state, test_invalid_state_file_raises_and_is_kept)", "result": "pass", "evidence": "unit_r2_tests.txt"},
+    {"name": "fix touches only pace.py JSON-parse branch and test_pace.py; no CDP method added", "result": "pass", "evidence": "fix_diff.txt"},
+    {"name": "unit regression: cd abx && uv run pytest -q (189 passed)", "result": "pass", "evidence": "unit_pytest.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "No browser behaviour changed in this fix wave (fix_diff.txt: only the invalid-JSON branch of Pacer._state plus unit tests); integration is lane A only and the r1-verifier integration run still stands."}
+  ],
+  "findings": [
+    {"id": "RF2V-1", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py:163 / abx/abx/pace.py:112 (Pacer.after)", "claim": "On a pace-skipped domain (localhost, 127.0.0.1, ABX_PACE=0) before() never reads pacing.json, so with a broken file the act runs and only then after() raises: the command reports 'error: ValueError ... fix or delete it' exit 1 although the click/type/open already happened. An agent that retries could repeat the act. Safe direction (file kept), and the message tells the agent to fix the file first, so not blocking.", "evidence": "probe_rf2v.txt section 5: 'ABX_PACE=0 before() -> 0 (no state read)' then 'ABX_PACE=0 after(): raised ValueError (act already ran)'", "reproduced": true, "fix": "Optional: have before() read/validate the state even when skipped, or skip after() for skipped domains."},
+    {"id": "RF2V-2", "severity": "nit", "lens": "correctness", "location": "abx/abx/pace.py:57-59 (Pacer._state)", "claim": "Valid JSON that is not an object (e.g. '[]') raises AttributeError (\"'list' object has no attribute 'setdefault'\") instead of the clear 'fix or delete it' message. File is still kept, so no data loss.", "evidence": "probe_rf2v.txt section 6", "reproduced": true, "fix": "Optional: treat a non-dict as invalid in the same ValueError."}
+  ],
+  "summary": "R2-1 is fixed: a non-empty pacing.json that is not valid JSON now raises a clear ValueError from every Pacer entry point and is never rewritten; the user's caps and the 429 hold survive and are honoured once the typo is fixed; an empty file is still fresh state. Unit suite 189 passed. Integration not re-run (no browser behaviour change). Two nits, neither blocking."
+}

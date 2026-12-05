@@ -128,6 +128,7 @@ says so instead of working around it. Open work is tracked in
 | act (paced per site) | `open <url>`, `click <eN \| x,y>`, `type <eN> "<text>" [--clear]`, `press <key>`, `scroll <down\|up> [px]`, `back` |
 | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
 | environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) |
+| per-site budgets | default 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h acts per site; a full window makes the next act wait (`paced: waiting …s (cap …)`). Override in `~/.abx/pacing.json`: `"caps": {"*": {"1h": 300}, "<site>": {"24h": 500}}`, `null` = off |
 
 Full reference: `skills/browser/SKILL.md`. Per-site notes the agent keeps: `skills/browser/sites/`.
 

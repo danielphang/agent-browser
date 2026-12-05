@@ -69,12 +69,16 @@ url=https://www.iana.org/help/example-domains title=Example Domains
 
 Line 1 of stdout is `ok` or `error: <reason>`; details follow. Usage errors (exit 2) are the exception: they print
 only a usage message on stderr, before Chrome is touched. Waits caused by pacing are printed on stderr
-before they start (`paced: waiting 4.2s`) — that is normal, don't work around it.
+before they start (`paced: waiting 4.2s`) — that is normal, don't work around it. Each site also has a budget per
+window (by default at most 5 acts per 10 s, 20 per minute, 120 per 10 min, 400 per hour, 2000 per day); when one is
+used up the next act waits and says why (`paced: waiting 312.0s (cap 120 per 10m on example.com)`). A long task or
+`/loop` on one site will slow down; that is intended — don't spread one site over several agents to get around it.
 If a page answers "too many requests" or "unavailable" (HTTP 429/503), the act prints `backoff: HTTP 429 from
 <site>; the next act there waits 131s` and the next act on that site sleeps that long (2 min, doubling up to 30 min if
 it happens again). Don't retry sooner (not with curl or another agent either): an early retry is what gets you
-blocked. Give that command a long enough timeout, or work on another site meanwhile. Any other error status (4xx/5xx) is
-printed as `HTTP 404` etc. after the url line; the act itself succeeded.
+blocked. Any `paced: waiting` (cap or backoff) can be long, up to hours for the daily cap: give that command a long
+enough timeout, or work on another site meanwhile. A wait killed by a timeout still counts against the budget.
+Any other error status (4xx/5xx) is printed as `HTTP 404` etc. after the url line; the act itself succeeded.
 If a click/press/back leads to a page that could not be reached at all (refused, DNS, bad port), the url line shows
 the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error page.
 
@@ -198,6 +202,8 @@ need `wait --text`, quirks, what failed. Keep it short and factual.
 use one only when the user names it; sets profile dir, port and the default agent name) · `ABX_AGENT` (window name,
 default `main` or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (`~/.agent-chrome`) · `ABX_HOME`
 (`~/.abx`: agent state, pacing, logs in `runs/<date>/actions.jsonl`, error screenshots) · `ABX_PACE=0` disables
-pacing (tests only; pacing is always off for localhost).
+pacing (tests only; pacing is always off for localhost). The user may change the per-site budgets in
+`~/.abx/pacing.json` under `"caps"` (e.g. `{"*": {"1h": 300}, "example.com": {"24h": 500}}`; `null` turns a window
+off) — don't raise them yourself.
 If output line 2 is `warning: the Chrome on port N runs profile X, not Y`, you are in the wrong Chrome (wrong
 logins): stop and tell the user. Never point abx at the user's everyday Chrome profile; abx refuses it.
