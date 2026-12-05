@@ -368,3 +368,13 @@ Each entry: decision · why · evidence. Newest last.
   [eN]` (`r1-coder/ax-capture-modal.txt`, `real-tree-render.txt`). The new regex matches role, name and ref exactly as
   before and only skips an optional ` = "…"` and ` (states)` between them. Evidence:
   `evidence/issues/105-snapshot-values/r1-coder/`.
+- Test-change ruling (r1 verifier, #105): **accepted**, both changed test lines in tests commit 830edd5. (1)
+  `stealth-check/t_abx.py` `REF`: the name group went from greedy `"(.*)"` to lazy `"(.*?)"` plus optional
+  ` = ".*?"` and ` \([a-z, ]+\)` before the ref; the pattern stays anchored at `$`, so the ref is still the last
+  `[eN]` on the line even when a value contains `"`, `(x)` or `[e1]` (`ref-regex-quote-check.txt`), and every
+  pre-existing check passes with it (main-vs-branch: 67 gating checks, the only differences are the two new #105
+  checks, FAIL on main, PASS on branch). Without it `ref()` would miss `- button "Inside button" (focused) [eN]` in the
+  showModal checks. (2) `abx/tests/CONTRACT.md` `format_snapshot` row: the old text is kept verbatim and only extended
+  with the value/state clause, matching the new behaviour. Neither weakens a check. Evidence:
+  `evidence/issues/105-snapshot-values/r1-verifier/` (`tests-untouched.txt`, `main-vs-branch.txt`,
+  `integration-branch.txt`, `integration-main.txt`).

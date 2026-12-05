@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><title>edge</title>
+<!-- r1 verifier probe for #105: field kinds and states fields.html does not cover. -->
+<body>
+<p><label>Play date <input type=date id=d value="2026-12-07"></label></p>
+<p><label>Tee time <input type=time id=t value="07:10"></label></p>
+<p><label>Players <input type=number id=n value="4"></label></p>
+<p><label>Email <input type=email id=e value="a@b.example"></label></p>
+<p><label>Find <input type=search id=s value="golf"></label></p>
+<p><input type=submit value="Book tee time"> <input type=button value="Reset form"></p>
+<p><select id=nolabel><option>A</option><option selected>B</option></select></p>
+<p><select id=multi aria-label="Extras" multiple size=3><option selected>Cart</option><option>Range</option><option selected>Lunch</option></select></p>
+<p><div role=switch aria-checked=true tabindex=0 aria-label="Notifications">x</div></p>
+<p><div role=tablist><div role=tab aria-selected=true tabindex=0>Morning</div><div role=tab aria-selected=false tabindex=-1>Evening</div></div></p>
+<details open><summary>Open details</summary>body text</details>
+<details><summary>Closed details</summary>hidden text</details>
+<p><button aria-pressed=mixed>Half mute</button></p>
+<p><div contenteditable=true role=textbox aria-label="Rich editor">rich <b>bold</b> text</div></p>
+<p><label>Quote box <input id=q value='say "hi" (x) [e1]'></label></p>
+<p><label>Readonly <input readonly value="locked value"></label> <label>Disabled field <input disabled value="grey value"></label></p>
+<p><label>Placeholder only <input placeholder="MM/DD/YYYY"></label></p>
+<p><input type=checkbox aria-label="Tick me" id=tick></p>
+</body>
