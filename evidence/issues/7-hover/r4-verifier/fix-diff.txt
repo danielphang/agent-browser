@@ -1,0 +1,37 @@
+$ git show 783f1bf -- abx/abx  # fix wave code diff
+commit 783f1bfc4b52aaddff7539eb39bd111966bb349b
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 00:51:39 2026 -0800
+
+    Fix R3V1 (#7): hover re-checks only that the target is still shown after the move
+    
+    The post-move hit test from r3 (R2V1: never press what replaced the target)
+    also ran for hover, so hovering a product card whose own overlay covers it
+    exited 1 "covered by button" although the overlay opened. Click keeps the
+    re-hit-test; hover now only re-runs STYLE_JS (hidden when a menu closed).
+    The r3 test that asserted the defect for press=False now covers click only
+    (pending verifier ruling, DECISIONS.md); two hover tests added.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index 8303804..9d6b9ff 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -407,7 +407,9 @@ class Tab:
+                     raise NotClickable(reason)
+                 await self.move_to(px, py, w)
+                 # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+-                if reason := await self.cover(backend_id, px + sx, py + sy):
++                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
++                if reason := (await self.cover(backend_id, px + sx, py + sy) if press
++                              else await self.call(backend_id, STYLE_JS, {"value": text})):
+                     raise NotClickable(reason)
+                 return await self.press(px, py) if press else None
+             if (x, y) == last:
+
+$ git diff origin/main HEAD -- abx/abx | grep -oE '"[A-Z][A-Za-z]+\.[a-zA-Z]+"' | sort -u   # CDP method literals added/removed vs main
+$ (cd abx && uv run pytest -q tests/test_allowlist.py tests/test_hover.py)
+...........                                                              [100%]
+11 passed in 2.31s

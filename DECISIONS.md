@@ -793,3 +793,13 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   covers `click` only (`test_click_refuses_when_target_gone_after_move`); two hover tests were added
   (`test_hover_ok_when_what_it_reveals_covers_the_element`, `test_hover_refuses_when_element_hidden_after_move`).
   Diff: `evidence/issues/7-hover/c2-coder/tests-diff-vs-r3.txt`. Pending the c2 verifier's ruling.
+- **Ruling (r4 verifier, 2026-12-05): accepted.** The removed lines are the r3 parametrized test
+  `test_click_and_hover_refuse_when_target_gone_after_move[True/False]` (added in r3, after the tests commit a35b797).
+  Its `press=True` case survives unchanged in substance as `test_click_refuses_when_target_gone_after_move` (same
+  fixture, same `covered by p` assertion, same moves-only check). Its `press=False` case asserted the R3V1 defect
+  (hover failing when what it reveals covers the element; reproduced 4/4 in `r3-verifier/overlay-head.txt`), so
+  keeping it would have pinned a bug; the R2V1 intent for hover (a menu that closed on the way is an error) is kept
+  by the new `test_hover_refuses_when_element_hidden_after_move`, red before the fix (`c2-coder/red.txt`). No
+  assertion was weakened for `click`; the tests-commit tests are untouched apart from the import line already ruled.
+  Evidence: `evidence/issues/7-hover/r4-verifier/tests-diff.txt`, `r4-verifier/e2e-head.txt`. Undo: restore the
+  r3 test from 837e46a.
