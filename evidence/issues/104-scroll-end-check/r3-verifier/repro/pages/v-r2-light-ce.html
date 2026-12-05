@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- r2 verifier (heuristic cost, C4): a long normal page whose rows are light-DOM custom elements with no shadow root
+     (Angular / YouTube style). Title: window scrollY/max after each scroll event. -->
+<style>body{margin:0;font-family:-apple-system,sans-serif} list-row{display:block;height:60px;border-bottom:1px solid #ddd}</style>
+<script>customElements.define('list-row', class extends HTMLElement {});
+let h = ''; for (let i = 1; i <= 200; i++) h += '<list-row>Row ' + i + '</list-row>'; document.write(h);
+addEventListener('scroll', () => document.title = 'top=' + Math.round(scrollY) + ' max=' + (document.documentElement.scrollHeight - innerHeight), {passive: true});
+</script>

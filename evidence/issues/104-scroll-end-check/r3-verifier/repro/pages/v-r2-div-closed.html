@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- r2 verifier: a plain <div> (not a custom element) hosts a CLOSED shadow root holding the scroller; the page itself
+     cannot scroll. Title: inner scroller top/max after each scroll event. -->
+<style>html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,sans-serif} #host{height:100vh}</style>
+<div id=host></div>
+<script>
+const r = document.getElementById('host').attachShadow({mode: 'closed'});
+let h = ''; for (let i = 1; i <= 200; i++) h += '<p style="height:60px;margin:0;border-bottom:1px solid #ddd">Row ' + i + '</p>';
+r.innerHTML = '<div id=s style="height:100vh;overflow:auto">' + h + '</div>';
+const s = r.getElementById('s');
+s.addEventListener('scroll', () => document.title = 'top=' + Math.round(s.scrollTop) + ' max=' + (s.scrollHeight - s.clientHeight), {passive: true});
+</script>

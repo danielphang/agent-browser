@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- r3 verifier (the rf2 coder's "known gap"): a long document (3000px above) ends in a plain <div> hosting a CLOSED
+     shadow root that holds a 100vh scroller of 200 rows. Once the document is at its bottom, the pointer is over the
+     host; wheeling moves only the hidden scroller. Title: list top/max and window scrollY after each scroll event. -->
+<style>body{margin:0;font-family:-apple-system,sans-serif} .head{height:3000px;background:#eef} #host{height:100vh}</style>
+<div class=head>above the list</div><div id=host></div>
+<script>
+const r = document.getElementById('host').attachShadow({mode: 'closed'});
+let h = ''; for (let i = 1; i <= 200; i++) h += '<p style="height:60px;margin:0;border-bottom:1px solid #ddd">Row ' + i + '</p>';
+r.innerHTML = '<div id=s style="height:100vh;overflow:auto">' + h + '</div>';
+const s = r.getElementById('s');
+const show = () => document.title = 'top=' + Math.round(s.scrollTop) + ' max=' + (s.scrollHeight - s.clientHeight) + ' doc=' + Math.round(scrollY);
+s.addEventListener('scroll', show, {passive: true}); addEventListener('scroll', show, {passive: true});
+</script>

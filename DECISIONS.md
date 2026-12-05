@@ -370,3 +370,10 @@ Each entry: decision · why · evidence. Newest last.
   screenful and changes integration check 67's expected `?`, a test change; proposed as a follow-up. Evidence:
   `evidence/issues/104-scroll-end-check/rf2-coder/` (repro/before.txt vs repro/after.txt, integration.txt checks
   69-71, new page `stealth-check/www/shadowscroll2.html`). Undo: revert the rf2 commit.
+- Test-change ruling (r3 verifier, #104, 2026-12-04): the one changed test line since the tests commit 03727c9,
+  `abx/tests/test_scroll.py` `test_scrolled_line`'s `None` case (`"scrolled: ? (a frame is under the pointer)"` ->
+  `"scrolled: ? (could not measure the scroll under the pointer)"`, commit 0fd0b1e), is **accepted**. It follows the
+  behaviour it pins: since the fix wave, `None` also stands for closed shadow roots and pages that cannot scroll, where
+  "a frame" names the wrong cause (r2 verifier R2-S1, `r2-verifier/repro/branch.txt` v-r2-light-ce). The assertion is
+  as strict as before (exact string, same inputs); no case was removed or loosened. Evidence:
+  `evidence/issues/104-scroll-end-check/r3-verifier/tests-diff.txt`. Undo: revert that line with the cli.py wording.

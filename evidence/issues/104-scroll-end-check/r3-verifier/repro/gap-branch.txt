@@ -1,0 +1,51 @@
+$ ONLY=v-r3-docend-div-closed.html,v-r3-docend-ce-closed.html STEPS=3000,20000,20000 SCRATCH=$SCRATCHPAD python3 evidence/issues/104-scroll-end-check/r3-verifier/repro/run_repro.py abx branch   # branch HEAD 97673636ae8d40dca530fb9ea29c5c4ff5ec5f18
+# abx project: /Users/dphang/dev/agent-browser-wt/issue-104/abx (branch); git: 97673636ae8d40dca530fb9ea29c5c4ff5ec5f18
+## v-r3-docend-div-closed.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-r3-docend-div-closed.html  [exit 0] [4.5s]
+ok
+url=http://127.0.0.1:8781/v-r3-docend-div-closed.html title=start
+
+$ abx scroll down 3000  [exit 0] [3.0s]
+ok
+scrolled: ? (could not measure the scroll under the pointer)
+url=http://127.0.0.1:8781/v-r3-docend-div-closed.html title=top=726 max=10741 doc=2274
+
+$ abx scroll down 20000  [exit 0] [10.9s]
+ok
+scrolled: ? (could not measure the scroll under the pointer)
+url=http://127.0.0.1:8781/v-r3-docend-div-closed.html title=top=10741 max=10741 doc=3000
+
+$ abx scroll down 20000  [exit 0] [3.3s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-r3-docend-div-closed.html title=top=10741 max=10741 doc=3000
+
+$ abx text --max 60  [exit 0] [0.2s]
+ok
+above the list
+
+## v-r3-docend-ce-closed.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-r3-docend-ce-closed.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-r3-docend-ce-closed.html title=start
+
+$ abx scroll down 3000  [exit 0] [3.3s]
+ok
+scrolled: ? (could not measure the scroll under the pointer)
+url=http://127.0.0.1:8781/v-r3-docend-ce-closed.html title=top=590 max=10741 doc=2410
+
+$ abx scroll down 20000  [exit 0] [11.0s]
+ok
+scrolled: ? (could not measure the scroll under the pointer)
+url=http://127.0.0.1:8781/v-r3-docend-ce-closed.html title=top=10741 max=10741 doc=3000
+
+$ abx scroll down 20000  [exit 0] [3.3s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-r3-docend-ce-closed.html title=top=10741 max=10741 doc=3000
+
+$ abx text --max 60  [exit 0] [0.2s]
+ok
+above the list
+
+exit 0
