@@ -1,0 +1,40 @@
+$ abx open http://127.0.0.1:8781/hover.html?tag=c1
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=c1 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=c1 · Hover menus
+- heading "Hover menus" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e6]
+- button "Products" [e7]
+- button "Account" [e9]
+- StaticText "chosen: none" [e12]
+
+$ abx hover e7
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=c1 title=Hover menus
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=c2
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=c2 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=c2 · Hover menus
+- heading "Hover menus" [e30]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e32]
+- button "Products" [e33]
+- button "Account" [e35]
+- StaticText "chosen: none" [e38]
+
+$ abx click e35
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=c2 title=Hover menus
+

@@ -1,0 +1,88 @@
+{
+ "stage": "issue-7-verify",
+ "round": 3,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 7",
+  "evidence/issues/7-hover/INTENT.md",
+  "evidence/issues/7-hover/r2-verifier/verdict.json",
+  "evidence/issues/7-hover/r2-verifier/nested-misclick.txt",
+  "evidence/issues/7-hover/r3-coder/verdict.json",
+  "evidence/issues/7-hover/r3-coder/nested/run.py",
+  "evidence/issues/7-hover/r3-coder/nested/www/vnested.html",
+  "git diff 371fcd3 729fa0b (page.py, test_hover.py, SKILL.md, DESIGN-abx.md)",
+  "abx/abx/page.py (move_to, press, click_node, cover, snapshot keep rule)",
+  "abx/abx/cli.py (run, close: mouse state saved)",
+  "stealth-check/server.py",
+  "stealth-check/t_abx.py (config)",
+  "stealth-check/www/hover.html"
+ ],
+ "checks": [
+  {
+   "name": "unit suite re-run by verifier at 729fa0b: 118 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "tests since tests commit 699715e: only additions to abx/tests/test_hover.py (one import widened, one new parametrized test); t_abx.py unchanged; code diff is cli.py, page.py",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "integration t_abx.py re-run: 45 PASS incl. 4 hover checks (items absent before hover; hover no press + CSS menu listed; Laptops click lands 47 moves buttons 1; JS menu Sign out click lands)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked: frontmost=com.apple.loginwindow (lsappinfo before run; integration.txt FAIL lines say NOT EXERCISED)"
+  },
+  {
+   "name": "R2V1 re-check, nested CSS flyout (hover Catalog, hover More options, click Deep two), 10 trials at HEAD: 0 silent misclicks (exit 0 iff landed); 5 landed, 5 refused 'not clickable (covered by p)' exit 1 [transcript e2e/transcript-head.txt, results e2e/results-head.json]",
+   "result": "pass",
+   "evidence": "e2e-head.txt"
+  },
+  {
+   "name": "R2V1 refused trials pressed nothing: probe clicks=[] for headN2/4/5/6/9; landed trials clicked n-deep2 buttons 1; webdriver/cdpEver/untrustedInput false, inputHidden/inputUnfocused 0 in every trial [from e2e/probe-head.jsonl]",
+   "result": "pass",
+   "evidence": "probe-clicks.txt"
+  },
+  {
+   "name": "hover on a product-card link whose :hover overlay button (sibling) covers it: at HEAD hover exits 1 'not clickable (covered by button)' 4/4 although snapshot right after lists 'Quick view' 4/4 (the hover worked) [transcript e2e/transcript-headO.txt, fixture e2e/www/voverlay.html]",
+   "result": "fail",
+   "evidence": "overlay-head.txt"
+  },
+  {
+   "name": "same overlay scenario on pre-fix abx (371fcd3, git archive): hover exits 0 'ok' 4/4 and Quick view listed 4/4 -> the r3 fix introduced the false hover failure [transcript e2e/transcript-baseO.txt]",
+   "result": "pass",
+   "evidence": "overlay-base371.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "R3V1",
+   "severity": "should-fix",
+   "lens": "correctness",
+   "location": "abx/abx/page.py click_node, second cover() after move_to (applies to hover_node via press=False)",
+   "claim": "The post-move hit test also runs for `hover`. When the thing the agent hovers reveals hover UI over itself (product card 'Quick view'/'Add to cart' overlay, a common shop pattern), the hit test finds the new overlay and `abx hover` exits 1 'not clickable (covered by button)' although the hover did exactly what it is for (snapshot lists Quick view, 4/4). Pre-fix abx returned ok 4/4. SKILL.md then tells the agent the menu closed and to hover again, which fails the same way every time. Nothing is pressed, so there is no safety reason for the re-check on hover. Compare overlay-base371.txt; transcript e2e/transcript-headO.txt shows hover exit 1 then snapshot listing button \"Quick view\".",
+   "evidence": "overlay-head.txt",
+   "reproduced": true,
+   "fix": "Keep the post-move cover() only when press=True. For hover, after the move check only that the target is still rendered (box()/STYLE_JS -> 'hidden' when a menu closed), so a closed nested menu still errors while a revealed overlay is ok. The coder's r3 unit test parametrizes press=False expecting 'covered by p'; that case would need the orchestrator's ruling (it was added in r3, not in the tests commit) or a hover variant asserting 'hidden'."
+  },
+  {
+   "id": "R3V2",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "abx/abx/human.py mouse_path (curved path leaves nested flyouts)",
+   "claim": "Nested CSS flyout item clicks are now honest but refused 5/10 on the first try in this run (coder saw 3/10). Agents must follow the SKILL.md retry recipe. Out of scope for #7; proposed as a new issue.",
+   "evidence": "e2e-head.txt",
+   "reproduced": true,
+   "fix": "New issue: menu-aware path that stays inside the open menu's boxes."
+  }
+ ],
+ "summary": "Issue #7 proof holds at 729fa0b on local pages in a throwaway Chrome (:9335): integration 45 PASS incl. the 4 hover checks; unit 118 passed; tests only added to. R2V1 is fixed: 10 nested-flyout trials, 0 silent misclicks, refused trials press nothing (probe clicks=[]), stealth flags clean, no new CDP method. New regression from the r3 fix: the post-move hit test also runs for hover, so hovering an element whose hover reveals an overlay over itself (product-card Quick view) now exits 1 'covered by button' 4/4 although the overlay opened; pre-fix abx returned ok 4/4. Focus checks not exercised (screen locked)."
+}

@@ -116,10 +116,15 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   before any pointer input: an element in an `inert` subtree (`inert`) or outside an open `:modal` element
   (`covered by dialog "<name>"`) — hit-testing does not report a modal's `::backdrop`
   as a cover (#42); with stacked modals only the ones not blocked by a higher modal count.
+  The hit-test runs again after the pointer has moved and before the press: the path can leave a hover menu,
+  which closes; then the same error, and nothing is pressed (and at the end of `hover`) (#7).
   Point: random inside inner 60 % of box. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
   random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms between moves,
   duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. `mouseMoved` (buttons 0) … `mousePressed` (button left,
   buttons 1, clickCount 1), hold 40–140 ms, `mouseReleased` (buttons 0, clickCount 1). Then settle.
+- `abx hover <eN>` (#7) → the `click` path and guards above, ending with the last `mouseMoved` inside the element and
+  no press; the pointer position is saved as for a click. Then settle (a hover menu that renders late is in the page
+  before the command returns). Refusals reuse the click wording (`not clickable (…)`).
 - `abx type <eN> "<text>" [--clear]` → click the field, optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
   windowsVirtualKeyCode:65, modifiers:4, commands:["selectAll"]}` with **no `text`**; keyUp; MetaLeft keyUp; Backspace), then per char using a US-layout table (`key`, `code`,
   `windowsVirtualKeyCode`; shifted chars wrapped in ShiftLeft down/up with modifiers 8): keyDown(text) · dwell 50–120 ms ·
@@ -205,6 +210,6 @@ different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent p
   record result + any site notes in `sites/baylandsgolflinks.com.md`.
 
 ## Non-goals now
-1Password `--secret`, `batch`, `upload`, `hover`, `tabs`, `js`, iframes, console/network
+1Password `--secret`, `batch`, `upload`, `tabs`, `js`, iframes, console/network
 reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2), per-window pacing caps (D1).
 SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).

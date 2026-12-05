@@ -763,3 +763,20 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `restore_front()` pair in `close_to_opener`, so this PR touches focus code and belongs on the end-of-run
   `needs-user` list. Also filed: #145 (`back` in the agent window lands on about:blank, pre-existing).
 - Evidence: `evidence/issues/106-close-tab-opener/r2-gatekeeper/`. Undo: revert the #106 squash commit.
+
+## `abx hover <eN>` reuses the click path (2026-12-04, #7)
+- `hover` = `click_node` without the press: same guards (hidden / covered / off-screen refused), same wheel-scroll and
+  Bezier path, pointer left inside the element and saved. No new CDP method (only `mouseMoved`), so no new tell; the
+  probe log shows no mousedown during `hover` (`evidence/issues/7-hover/r1-coder/integration.txt`).
+- Refs only, no `hover x,y`: nothing needs it yet. Refusals keep the click wording (`not clickable (…)`) rather than a
+  second vocabulary. After the move, settle (as click) so a menu that renders late is in the next snapshot.
+
+## Test-change ruling for #7, r3 (2026-12-04, gatekeeper, loop 2)
+- `git diff 699715e HEAD -- abx/tests stealth-check/t_abx.py` has one removed line: the import in
+  `abx/tests/test_hover.py` went from `STYLE_JS, NotClickable, Tab` to `COVER_JS, STYLE_JS, NotClickable, Tab`
+  (`evidence/issues/7-hover/r3-verifier/tests-diff.txt`). **Accepted**: it only adds a name the new r3 test needs; no
+  assertion, test or fixture was removed or loosened. Undo: drop `COVER_JS` with the r3 test.
+- Not ruled here: the r3 test's `press=False` case expects `covered by p`. The R3V1 fix (hover keeps only the
+  "still rendered" check) would change that expectation. That change must be ruled by the verifier of the round that
+  makes it.
+- #7 left open as a draft at the loop cap; see `evidence/issues/7-hover/POSTMORTEM.md`.
