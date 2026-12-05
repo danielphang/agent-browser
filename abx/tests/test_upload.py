@@ -1,5 +1,5 @@
 """#8 `abx upload <ref> <file>...`: a trusted click on the ref opens the file chooser, which abx intercepts and answers
-with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C16). Fakes stand in for Chrome; the
+with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C18). Fakes stand in for Chrome; the
 real-Chrome proof is stealth-check/t_upload.py (upload.html) in the issue's evidence folder."""
 import asyncio
 
@@ -37,9 +37,9 @@ def make_run(tmp_path, monkeypatch, files, chooser, ref="e5"):
         await fn()
     clicked = []
 
-    async def click_ref(ref):
+    async def click_ref(ref, **kw):
         clicked.append(ref)
-        run.cdp.sent.append(("<click>", {"ref": ref}))
+        run.cdp.sent.append(("<click>", {"ref": ref, **kw}))
 
     async def check_ref():
         pass
@@ -87,9 +87,10 @@ def test_upload_clicks_then_sets_the_files_on_the_input_chrome_names(tmp_path, m
     run, clicked = make_run(tmp_path, monkeypatch, two_files, chooser)
     asyncio.run(run.cmd_upload())
     assert clicked == [5]
-    assert order(run) == ["Page.enable", "Page.setInterceptFileChooserDialog", "<click>",
+    # Page is enabled by act() (#11) and stays on, so a JS dialog the upload opens is still answered (c2 rebase)
+    assert order(run) == ["Page.setInterceptFileChooserDialog", "<click>",
                           "<wait Page.fileChooserOpened>", "DOM.setFileInputFiles",
-                          "Page.setInterceptFileChooserDialog", "Page.disable"]
+                          "Page.setInterceptFileChooserDialog"]
     sets = [p for m, p in run.cdp.sent if m == "DOM.setFileInputFiles"][0]
     assert sets == {"files": [str(p.resolve()) for p in two_files], "backendNodeId": 72}
     intercepts = [p for m, p in run.cdp.sent if m == "Page.setInterceptFileChooserDialog"]
@@ -104,7 +105,7 @@ def test_upload_without_a_chooser_fails_and_undoes_the_interception(tmp_path, mo
         asyncio.run(run.cmd_upload())
     assert "no file chooser" in str(e.value)
     assert "DOM.setFileInputFiles" not in order(run)
-    assert order(run)[-2:] == ["Page.setInterceptFileChooserDialog", "Page.disable"]
+    assert order(run)[-1] == "Page.setInterceptFileChooserDialog" and "Page.disable" not in order(run)
 
 
 def test_upload_two_files_into_a_single_file_input_is_refused(tmp_path, monkeypatch, two_files):
@@ -113,7 +114,7 @@ def test_upload_two_files_into_a_single_file_input_is_refused(tmp_path, monkeypa
         asyncio.run(run.cmd_upload())
     assert "one file" in str(e.value)
     assert "DOM.setFileInputFiles" not in order(run)
-    assert order(run)[-1] == "Page.disable"
+    assert order(run)[-1] == "Page.setInterceptFileChooserDialog"
 
 
 def test_upload_one_file_into_a_single_file_input(tmp_path, monkeypatch, two_files):
@@ -132,4 +133,43 @@ def test_upload_into_a_folder_input_is_refused(tmp_path, monkeypatch, two_files)
         asyncio.run(run.cmd_upload())
     assert "folder" in str(e.value)
     assert "DOM.setFileInputFiles" not in order(run)
-    assert order(run)[-2:] == ["Page.setInterceptFileChooserDialog", "Page.disable"]
+    assert order(run)[-1] == "Page.setInterceptFileChooserDialog" and "Page.disable" not in order(run)
+
+
+# ---- c2 (rebase onto #9 iframes, #11 dialogs) -------------------------------
+def test_upload_clicks_with_the_see_through_file_input_guard(tmp_path, monkeypatch, two_files):
+    """Only `upload` relaxes the click guard for transparent file inputs (STYLE_JS/COVER_JS `fileOk`)."""
+    run, _ = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "T", "mode": "selectSingle",
+                                                             "backendNodeId": 7})
+    asyncio.run(run.cmd_upload())
+    assert [p for m, p in run.cdp.sent if m == "<click>"] == [{"ref": 5, "file_ok": True}]
+
+
+def test_upload_never_disables_the_page_domain(tmp_path, monkeypatch, two_files):
+    """act() enables Page for JS dialogs (#11); turning it off would leave a dialog the upload opens unanswered."""
+    run, _ = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "T", "mode": "selectSingle",
+                                                             "backendNodeId": 7})
+    asyncio.run(run.cmd_upload())
+    assert not [m for m, _ in run.cdp.sent if m in ("Page.enable", "Page.disable")]
+
+
+def test_upload_in_a_cross_site_iframe_is_refused_before_any_click(tmp_path, monkeypatch, two_files):
+    """An out-of-process frame has its own session without Page enabled: no chooser event would come (#9)."""
+    run, clicked = make_run(tmp_path, monkeypatch, two_files[:1], None, ref="f1e5")
+    run.frame_tabs[1] = Tab(run.cdp, "F1", "S-OOPIF", parent=run.tab, owner=3, oopif=True, key=1)
+    with pytest.raises(cli.Fail) as e:
+        asyncio.run(run.cmd_upload())
+    assert "cross-site iframe" in str(e.value)
+    assert clicked == [] and not order(run)
+
+
+def test_upload_in_a_same_site_iframe_uses_the_frame_world(tmp_path, monkeypatch, two_files):
+    """An in-process frame shares the page's session: intercept, wait and set there (#9)."""
+    run, clicked = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "F1", "mode": "selectSingle",
+                                                                   "backendNodeId": 7}, ref="f1e5")
+    run.frame_tabs[1] = Tab(run.cdp, "F1", "S", parent=run.tab, owner=3, key=1)
+    asyncio.run(run.cmd_upload())
+    assert [str(r) for r in clicked] == ["f1e5"] and run.cdp.waited[0][1] == "S"
+    assert [p for m, p in run.cdp.sent if m == "DOM.setFileInputFiles"] == [{"files": [str(two_files[0].resolve())],
+                                                                             "backendNodeId": 7}]
+    assert run.lines[-1] == "uploaded: cv.pdf"

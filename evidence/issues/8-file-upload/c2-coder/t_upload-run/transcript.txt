@@ -1,0 +1,346 @@
+$ abx open http://127.0.0.1:8783/upload.html?tag=up1
+[exit 0] [4.17s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up1 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up1 · Upload probe
+- heading "Upload probe" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e6]
+- StaticText "Resume" [e8]
+- button "Resume" = "No file chosen" [e9]
+- button "Choose files" [e14]
+- button "Upload photo" [e17]
+- button "Photo overlay" = "No file chosen" [e19]
+- button "Does nothing" [e24]
+- StaticText "Folder" [e27]
+- button "Folder" = "No file chosen" [e28]
+- button "Attachment confirm" = "No file chosen" [e33]
+- button "Target visible" = "No file chosen" [e38]
+- button "Decoy" = "No file chosen" [e42]
+- StaticText "Ghost" [e47]
+- button "Ghost section" = "No file chosen" [e48]
+- StaticText "Receipt" [e53]
+- button "Receipt" = "No file chosen" [e54]
+--- stderr
+
+$ abx upload e9 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/resume.txt
+[exit 0] [5.05s]
+--- stdout
+ok
+uploaded: resume.txt
+url=http://127.0.0.1:8783/upload.html?tag=up1 title=Upload probe
+--- stderr
+
+$ abx screenshot /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/after-upload.png
+[exit 0] [0.22s]
+--- stdout
+ok
+/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/after-upload.png
+--- stderr
+
+$ abx open http://127.0.0.1:8783/upload.html?tag=up2
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up2 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up2 · Upload probe
+- heading "Upload probe" [e71]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e73]
+- StaticText "Resume" [e75]
+- button "Resume" = "No file chosen" [e76]
+- button "Choose files" [e81]
+- button "Upload photo" [e84]
+- button "Photo overlay" = "No file chosen" [e86]
+- button "Does nothing" [e91]
+- StaticText "Folder" [e94]
+- button "Folder" = "No file chosen" [e95]
+- button "Attachment confirm" = "No file chosen" [e100]
+- button "Target visible" = "No file chosen" [e105]
+- button "Decoy" = "No file chosen" [e109]
+- StaticText "Ghost" [e114]
+- button "Ghost section" = "No file chosen" [e115]
+- StaticText "Receipt" [e120]
+- button "Receipt" = "No file chosen" [e121]
+--- stderr
+
+$ abx upload e81 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/resume.txt /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/notes two.txt
+[exit 0] [4.02s]
+--- stdout
+ok
+uploaded: resume.txt, notes two.txt
+url=http://127.0.0.1:8783/upload.html?tag=up2 title=Upload probe
+--- stderr
+
+$ abx open http://127.0.0.1:8783/upload.html?tag=up3
+[exit 0] [1.52s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up3 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up3 · Upload probe
+- heading "Upload probe" [e138]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e140]
+- StaticText "Resume" [e142]
+- button "Resume" = "No file chosen" [e143]
+- button "Choose files" [e148]
+- button "Upload photo" [e151]
+- button "Photo overlay" = "No file chosen" [e153]
+- button "Does nothing" [e158]
+- StaticText "Folder" [e161]
+- button "Folder" = "No file chosen" [e162]
+- button "Attachment confirm" = "No file chosen" [e167]
+- button "Target visible" = "No file chosen" [e172]
+- button "Decoy" = "No file chosen" [e176]
+- StaticText "Ghost" [e181]
+- button "Ghost section" = "No file chosen" [e182]
+- StaticText "Receipt" [e187]
+- button "Receipt" = "No file chosen" [e188]
+--- stderr
+
+$ abx upload e143 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/resume.txt /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/notes two.txt
+[exit 1] [0.81s]
+--- stdout
+error: this input takes one file, got 2
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/home/runs/2026-12-05/033731-upload.png
+--- stderr
+
+$ abx upload e158 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/resume.txt
+[exit 1] [3.89s]
+--- stdout
+error: no file chooser opened; upload needs the file input, or the button/label that opens it
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/home/runs/2026-12-05/033735-upload.png
+--- stderr
+
+$ abx upload e167 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/resume.txt
+[exit 1] [1.00s]
+--- stdout
+error: not clickable (off-screen)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/home/runs/2026-12-05/033736-upload.png
+--- stderr
+
+$ abx upload e162 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/resume.txt
+[exit 1] [0.87s]
+--- stdout
+error: this input takes a folder; upload sends files only
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/home/runs/2026-12-05/033737-upload.png
+--- stderr
+
+$ abx upload e143 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/missing.pdf
+[exit 2] [0.06s]
+--- stdout
+--- stderr
+usage: abx upload [-h] [--dialog {accept,dismiss}] ref file [file ...]
+abx upload: error: argument file: no such file: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/missing.pdf
+
+$ abx click e158
+[exit 0] [2.47s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up3 title=Upload probe
+--- stderr
+
+$ abx open http://127.0.0.1:8783/upload.html?tag=up4
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up4 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up4 · Upload probe
+- heading "Upload probe" [e206]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e208]
+- StaticText "Resume" [e210]
+- button "Resume" = "No file chosen" [e211]
+- button "Choose files" [e216]
+- button "Upload photo" [e219]
+- button "Photo overlay" = "No file chosen" [e221]
+- button "Does nothing" [e226]
+- StaticText "Folder" [e229]
+- button "Folder" = "No file chosen" [e230]
+- button "Attachment confirm" = "No file chosen" [e235]
+- button "Target visible" = "No file chosen" [e240]
+- button "Decoy" = "No file chosen" [e244]
+- StaticText "Ghost" [e249]
+- button "Ghost section" = "No file chosen" [e250]
+- StaticText "Receipt" [e255]
+- button "Receipt" = "No file chosen" [e256]
+--- stderr
+
+$ abx upload e219 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/resume.txt
+[exit 0] [4.32s]
+--- stdout
+ok
+uploaded: resume.txt
+url=http://127.0.0.1:8783/upload.html?tag=up4 title=Upload probe
+--- stderr
+
+$ abx open http://127.0.0.1:8783/upload.html?tag=up5
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up5 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up5 · Upload probe
+- heading "Upload probe" [e274]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e276]
+- StaticText "Resume" [e278]
+- button "Resume" = "No file chosen" [e279]
+- button "Choose files" [e284]
+- button "Upload photo" [e287]
+- button "Photo overlay" = "No file chosen" [e289]
+- button "Does nothing" [e294]
+- StaticText "Folder" [e297]
+- button "Folder" = "No file chosen" [e298]
+- button "Attachment confirm" = "No file chosen" [e303]
+- button "Target visible" = "No file chosen" [e308]
+- button "Decoy" = "No file chosen" [e312]
+- StaticText "Ghost" [e317]
+- button "Ghost section" = "No file chosen" [e318]
+- StaticText "Receipt" [e323]
+- button "Receipt" = "No file chosen" [e324]
+--- stderr
+
+$ abx upload e289 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/resume.txt
+[exit 0] [4.23s]
+--- stdout
+ok
+uploaded: resume.txt
+url=http://127.0.0.1:8783/upload.html?tag=up5 title=Upload probe
+--- stderr
+
+$ abx open http://127.0.0.1:8783/upload.html?tag=up6
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up6 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up6 · Upload probe
+- heading "Upload probe" [e342]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e344]
+- StaticText "Resume" [e346]
+- button "Resume" = "No file chosen" [e347]
+- button "Choose files" [e352]
+- button "Upload photo" [e355]
+- button "Photo overlay" = "No file chosen" [e357]
+- button "Does nothing" [e362]
+- StaticText "Folder" [e365]
+- button "Folder" = "No file chosen" [e366]
+- button "Attachment confirm" = "No file chosen" [e371]
+- button "Target visible" = "No file chosen" [e376]
+- button "Decoy" = "No file chosen" [e380]
+- StaticText "Ghost" [e385]
+- button "Ghost section" = "No file chosen" [e386]
+- StaticText "Receipt" [e391]
+- button "Receipt" = "No file chosen" [e392]
+--- stderr
+
+$ abx upload e376 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/resume.txt
+[exit 1] [0.29s]
+--- stdout
+error: not clickable (covered by span)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/home/runs/2026-12-05/033753-upload.png
+--- stderr
+
+$ abx upload e386 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/resume.txt
+[exit 1] [0.27s]
+--- stdout
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/home/runs/2026-12-05/033754-upload.png
+--- stderr
+
+$ abx open http://127.0.0.1:8783/upload.html?tag=up7
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8783/upload.html?tag=up7 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up7 · Upload probe
+- heading "Upload probe" [e411]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e413]
+- StaticText "Resume" [e415]
+- button "Resume" = "No file chosen" [e416]
+- button "Choose files" [e421]
+- button "Upload photo" [e424]
+- button "Photo overlay" = "No file chosen" [e426]
+- button "Does nothing" [e431]
+- StaticText "Folder" [e434]
+- button "Folder" = "No file chosen" [e435]
+- button "Attachment confirm" = "No file chosen" [e440]
+- button "Target visible" = "No file chosen" [e445]
+- button "Decoy" = "No file chosen" [e449]
+- StaticText "Ghost" [e454]
+- button "Ghost section" = "No file chosen" [e455]
+- StaticText "Receipt" [e460]
+- button "Receipt" = "No file chosen" [e461]
+--- stderr
+
+$ abx upload e461 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/upload-20261205-033714/files/resume.txt
+[exit 0] [4.38s]
+--- stdout
+ok
+uploaded: resume.txt
+dialog: alert "Receipt received" -> dismissed
+url=http://127.0.0.1:8783/upload.html?tag=up7 title=Upload probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8783/upload.html?tag=up7 · Upload probe
+- heading "Upload probe" [e411]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e476]
+- StaticText "Resume" [e415]
+- button "Resume" = "No file chosen" [e416]
+- button "Choose files" [e421]
+- button "Upload photo" [e424]
+- button "Photo overlay" = "No file chosen" [e426]
+- button "Does nothing" [e431]
+- StaticText "Folder" [e434]
+- button "Folder" = "No file chosen" [e435]
+- button "Attachment confirm" = "No file chosen" [e440]
+- button "Target visible" = "No file chosen" [e445]
+- button "Decoy" = "No file chosen" [e449]
+- StaticText "Ghost" [e454]
+- button "Ghost section" = "No file chosen" [e455]
+- StaticText "Receipt" [e460]
+- button "Receipt" = "resume.txt" (focused) [e461]
+- StaticText "chosen: resume.txt" [e477]
+--- stderr
+

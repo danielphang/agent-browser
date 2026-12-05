@@ -1076,7 +1076,7 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   folder`: Chrome drops files set there and fires `cancel`, so an `uploaded:` would be false (r1-verifier V-1).
 - Rejected: `DOM.setFileInputFiles` alone, with no click. The spike (`evidence/issues/8-file-upload/r1-coder/
   spike-probe.jsonl`, page `7vz4r78a`) shows the page gets trusted `input`/`change` with no mousedown, no click and
-  no user activation ever on the page — a file arrives from nowhere (TELLS C16). It also cannot serve the common
+  no user activation ever on the page — a file arrives from nowhere (TELLS C18; C16 before the rebase). It also cannot serve the common
   "styled button opens a hidden input" pattern without guessing which input.
 - New CDP surface (allowlist, `abx/tests/test_allowlist.py`): `Page.enable`, `Page.disable`,
   `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles`, and the event `Page.fileChooserOpened`. The spike
@@ -1084,14 +1084,15 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `Page.enable` is needed; it is scoped to `cmd_upload` (a unit test pins it there) and undone in a `finally`
   (interception off, `Page.disable`); the per-command CDP session also ends when abx exits. `Page.enable` has no
   page-visible effect we know of (unlike `Runtime.enable`, B1): with it on, the probe still reports cdpNow/cdpEver
-  false, no untrusted input, no automation globals (`r1-coder/integration-upload.txt`). TELLS B11.
+  false, no untrusted input, no automation globals (`r1-coder/integration-upload.txt`). TELLS B11 (now B12, #11).
+  Superseded by the c2 rebase (below): `Page.enable` now comes from every act (#11) and `Page.disable` is gone.
 - The allowlist test's scan matches event names too, so `Page.fileChooserOpened` was added to `ALLOW` after the
   tests commit (`r1-coder/test-diff.txt`): an addition covered by this decision, nothing removed or loosened.
-- Residuals (TELLS C16): no window blur/focus around the choice (a real macOS file sheet takes focus; not measured
+- Residuals (TELLS C18): no window blur/focus around the choice (a real macOS file sheet takes focus; not measured
   here — it needs a real dialog on an unlocked screen); a refused upload (no chooser / too many files) leaves a
   trusted click with no `cancel` event, where a person dismissing the dialog would fire `cancel`.
 - Out of scope: drag-and-drop drop zones (no click opens a chooser; would need `Input.dispatchDragEvent`), file
-  inputs inside cross-origin iframes (abx does not drive iframes).
+  inputs inside cross-origin iframes (refused since c2: `upload inside a cross-site iframe is not supported`).
 - See-through file inputs (r2-verifier V2-1): the common widget lays an `opacity:0` `<input type=file>` over a
   styled button; a person clicking the button clicks the input. For `upload` only, the click guard therefore treats
   a transparent file input as visible, and a file input covering the ref as not covering it (`file_ok` in
@@ -1105,3 +1106,34 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   against the fake. No assertion was removed or loosened; every pre-existing test still asserts what it did, and one
   test was added. Accepted. Evidence: `evidence/issues/8-file-upload/r4-verifier/test-diff.txt`. Undo: revert those
   lines (the folder test would then need another fake).
+- **c2 coder, burn-down loop 3 (2026-12-05): rebase onto main and fixes.** Main gained #9 (iframes, `Ref` with a
+  frame), #11 (every act sends `Page.enable`; a `Page.javascriptDialogOpening` handler answers dialogs during any
+  call), #66/#42/#2 (click guard reworked). The branch's code commits were squashed into one and replayed by hand
+  (`e5b2dff`), keeping both intents; then:
+  - **Rebase defect, fixed: `upload` no longer sends `Page.enable`/`Page.disable`.** On main, the upload's
+    `finally: Page.disable` switched off the Page domain the act enabled for dialogs, so a page that alerts after the
+    file lands hung abx (`page not responding`, exit 3, dialog left open). Red: `c2-coder/red-port.txt` (case 7 on
+    `e5b2dff`); green: `c2-coder/integration-upload.txt`. `Page.disable` is removed from the allowlist.
+  - **V3-1 (blocking), fixed in `COVER_JS`:** a hit inside a file input counts as the target only when the ref is not
+    itself a file input. A visible file input with another transparent one over it is now refused
+    (`not clickable (covered …)`) before any click; before, the file went to the overlay and abx said `uploaded:`.
+    Red `red-port.txt` case 6, green `integration-upload.txt` case 6.
+  - **V3-2 (nit), fixed in `STYLE_JS`:** with `fileOk` only the file input's own opacity is skipped; an ancestor's
+    still counts, so a file input inside an `opacity:0` section is `hidden` for `upload` as for `click`.
+  - **Iframes:** `upload` acts through the ref's frame Tab (intercept, event, folder check, set files). A ref inside
+    an out-of-process (cross-site) frame is refused before any click: Page is not enabled on that session, so no
+    chooser event would come. Not exercised on a real frame page (unit tests only).
+  - `CDP` keeps main's `handlers` and the branch's `events`; `event()` also runs handlers, so a dialog while waiting
+    for the chooser is answered.
+  - `STYLE_JS` gets the `fileOk` argument only when it is true, so main's call-argument tests stay unchanged.
+  - **Test lines changed after the tests commit (`5937e99` after the rebase), for the next verifier to rule**
+    (`c2-coder/test-diff.txt`): (1) `test_allowlist.py`: `test_page_domain_enabled_only_for_upload` replaced by
+    `test_file_chooser_methods_only_in_upload` — the old test (Page.enable once in cli.py, inside `cmd_upload`)
+    contradicts main's #11 (`ready_tab` enables Page for every act); the new one pins the chooser methods to
+    `cmd_upload` and asserts `Page.disable` is never used; `"Page.disable"` dropped from `ALLOW`. (2)
+    `test_upload.py`: the expected call order drops `Page.enable`/`Page.disable` and failure paths assert the
+    interception is turned off last and `Page.disable` never sent (stricter); the fake `click_ref` takes `**kw`
+    (cmd_upload passes `file_ok=True`); docstring cites C18. (3) `stealth-check/t_upload.py`: the ref regex accepts
+    the `= "value"` that #105 snapshots print, and the scratch base defaults to the temp dir as `t_abx.py` does (#64).
+    Added: 4 unit tests, integration cases 6–7, three sections in `upload.html`.
+  - Undo: revert the c2 commit.

@@ -26,8 +26,8 @@ SETTLE_JS = ("(t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 
              "(document.body ? document.body.innerText : '')")
 
 # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
-# parent element's. Returns '' when it may be clicked, else why not. `fileOk`: a see-through file input is fine
-# (the usual upload widget is an opacity:0 <input type=file> laid over a styled button).
+# parent element's. Returns '' when it may be clicked, else why not. `fileOk` (upload): a file input's own opacity does
+# not count (the usual upload widget is an opacity:0 <input type=file> laid over a styled button); its ancestors' does.
 STYLE_JS = """function (text, fileOk) {
   if (this.nodeType !== 1 && !(text && this.nodeType === 3)) return 'not an element';
   const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
@@ -36,8 +36,8 @@ STYLE_JS = """function (text, fileOk) {
   g.selectNodeContents(this);
   const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect(), s = getComputedStyle(el);
   let o = 1;
-  for (let e = el; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
-  if (fileOk && el.type === 'file') o = 1;
+  const own = fileOk && el.type === 'file' ? el.parentElement || el.getRootNode().host : el;
+  for (let e = own; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
   return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
 }"""
 # Run on the element: '' unless the page made it unreachable — inside an `inert` subtree, or outside an open modal
@@ -81,11 +81,12 @@ FRAME_BOX_JS = """function () {
 }"""
 # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
 # The hit is never a text node: for a text node (a StaticText ref) a hit on its parent (element or shadow root) counts.
-# With `fileOk`, a hit inside a file input counts too (a person clicking the button under a see-through file input
-# opens its chooser).
+# `fileOk` (upload): a hit inside a file input counts too when the element is not itself one (a person clicking the
+# button under a see-through file input opens that input's chooser); a file input under another one is covered.
 COVER_JS = """function (h, fileOk) {
   if (this.nodeType === 3 && h === this.parentNode) return '';
-  for (let e = h; e; e = e.parentNode || e.host) if (e === this || fileOk && e.type === 'file') return '';
+  const over = fileOk && this.type !== 'file';
+  for (let e = h; e; e = e.parentNode || e.host) if (e === this || over && e.type === 'file') return '';
   return 'covered by ' + h.nodeName.toLowerCase();
 }"""
 # Run on the node hit at a refused click point: true if its box covers this frame's whole viewport (a backdrop), the

@@ -15,15 +15,14 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SC = ROOT / "stealth-check"
-SCRATCH = Path(os.environ.get(
-    "ABX_IT_BASE",
-    "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it"))
+SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))  # as t_abx.py (#64)
 WEB, PORT = 8783, 9339
 BASE = f"http://127.0.0.1:{WEB}"
 assert PORT not in {9222, 9333, 9334, 9335, 9336, 9337, 9338}
@@ -77,7 +76,8 @@ def wait_probe(tag, pred, timeout=5.0):
 
 
 def ref(snapshot, role, name):
-    m = re.search(rf'^\s*- {role} "{re.escape(name)}" \[(e\d+)\]', snapshot, re.M)
+    # a field's value/state may follow the name since #105: `- button "Resume" = "No file chosen" [e9]`
+    m = re.search(rf'^\s*- {role} "{re.escape(name)}"(?: [^\n\[]*)? \[(e\d+)\]', snapshot, re.M)
     return m.group(1) if m else None
 
 
@@ -195,6 +195,31 @@ def run_checks():
         check(f"overlay ({name}): trusted click -> input -> change on the overlay input with the file", ev == [
             ("click", "overlay", True), ("input", "overlay", True), ("change", "overlay", True)] and
             [f["name"] for f in changes(pl, "overlay")[0]["files"]] == ["resume.txt"], ev)
+
+    # 6. c2: a file input under another transparent one is covered (V3-1); one in a transparent section is hidden
+    #    (V3-2); neither gets the file
+    abx("open", f"{BASE}/upload.html?tag=up6")
+    s = abx("snapshot")
+    e = abx("upload", ref(s.stdout, "button", "Target visible") or "e0", str(resume))
+    check("file input with a transparent file input over it: exit 1 `not clickable (covered`, no `uploaded:`",
+          e.returncode == 1 and "not clickable (covered" in e.stdout and "uploaded:" not in e.stdout,
+          e.stdout.strip().splitlines()[:1])
+    g = abx("upload", ref(s.stdout, "button", "Ghost section") or "e0", str(resume))
+    check("file input inside an opacity:0 section: exit 1 `not clickable (hidden)`, as `click` refuses it",
+          g.returncode == 1 and "not clickable (hidden)" in g.stdout, g.stdout.strip().splitlines()[:1])
+    pl = wait_probe("up6", lambda p: p.get("up") is not None)
+    check("neither the covered input, its cover nor the hidden one received a file or a click", not [
+        x for x in (pl or {}).get("up") or [] if x["el"] in ("target", "decoy", "ghost")], (pl or {}).get("up"))
+
+    # 7. c2: a dialog the page opens after the files land is still answered (Page stays enabled, #11)
+    abx("open", f"{BASE}/upload.html?tag=up7")
+    s = abx("snapshot")
+    a = abx("upload", ref(s.stdout, "button", "Receipt") or "e0", str(resume))
+    check("change handler alerts 300 ms later: exit 0, `uploaded:` and `dialog: alert \"Receipt received\"`",
+          a.returncode == 0 and "uploaded: resume.txt" in a.stdout and 'dialog: alert "Receipt received"' in a.stdout,
+          a.stdout.strip().splitlines())
+    k = abx("snapshot")
+    check("the page answers after that upload (no dialog left open)", k.returncode == 0, k.stdout.splitlines()[:1])
 
 
 def main():

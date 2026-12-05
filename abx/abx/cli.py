@@ -584,27 +584,29 @@ class Run:
 
     async def cmd_upload(self):
         """Click the ref like a person; the chooser it opens is intercepted (no native dialog) and answered with the
-        files, so the page sees a trusted click, then input/change on the input Chrome names (DECISIONS.md D-8)."""
+        files, so the page sees a trusted click, then input/change on the input Chrome names (DECISIONS.md D-8).
+        Page is already enabled by the act (#11), which Page.fileChooserOpened needs; it stays on for dialogs."""
         await self.check_ref()
-        files = self.args.files
+        ref, files = self.args.ref, self.args.files
+        el = await self.ref_tab(ref)
+        if el.oopif:  # its own session, where Page is not enabled: the chooser event would never come
+            raise Fail("upload inside a cross-site iframe is not supported")
 
         async def go():
-            await self.tab.send("Page.enable")  # Page.fileChooserOpened is only sent with the Page domain on
-            await self.tab.send("Page.setInterceptFileChooserDialog", {"enabled": True})
+            await el.send("Page.setInterceptFileChooserDialog", {"enabled": True})
             try:
-                await self.click_ref(self.args.ref, file_ok=True)
-                chooser = await self.tab.event("Page.fileChooserOpened", timeout=3)
+                await self.click_ref(ref, file_ok=True)
+                chooser = await el.event("Page.fileChooserOpened", timeout=3)
                 if chooser is None:
                     raise Fail("no file chooser opened; upload needs the file input, or the button/label that opens it")
                 if chooser["mode"] == "selectSingle" and len(files) > 1:
                     raise Fail(f"this input takes one file, got {len(files)}")
-                if await self.tab.call(chooser["backendNodeId"], "function() { return this.webkitdirectory }"):
+                if await el.call(chooser["backendNodeId"], "function() { return this.webkitdirectory }"):
                     raise Fail("this input takes a folder; upload sends files only")  # Chrome drops files there
                 await asyncio.sleep(self.tab.rng.uniform(1.0, 3.0))  # a person picking the file in the dialog
-                await self.tab.send("DOM.setFileInputFiles", {"files": files, "backendNodeId": chooser["backendNodeId"]})
+                await el.send("DOM.setFileInputFiles", {"files": files, "backendNodeId": chooser["backendNodeId"]})
             finally:
-                await self.tab.send("Page.setInterceptFileChooserDialog", {"enabled": False})
-                await self.tab.send("Page.disable")
+                await el.send("Page.setInterceptFileChooserDialog", {"enabled": False})
             self.lines.append("uploaded: " + ", ".join(Path(f).name for f in files))
             await self.settle(nav_s=1.5)
         await self.act("act", go)
