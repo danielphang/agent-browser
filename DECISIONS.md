@@ -319,3 +319,8 @@ Each entry: decision · why · evidence. Newest last.
   changed and no line was removed; ruled acceptable. After the rebase the tests diff since the tests commit is empty
   and the tests commit adds lines only vs main. Evidence: `evidence/issues/42-modal-dialog-inert-click/r1-verifier/`
   (rebase.txt, test-diff.txt, integration.txt: `[58..60]` PASS).
+- Gatekeeper (loop 3): merge rule holds (r2-verifier and review2 pass, no blocking or failed check; reviewer read the
+  final code diff; `rebased-tests.txt` 244 passed; `REPORT.md`). Four open nits (RV2-1..4, V4) deferred to #127
+  rather than a fix wave; focus/frontmost checks not exercised (screen locked), diff does not touch launch/focus code.
+  Evidence: `evidence/issues/42-modal-dialog-inert-click/` (gates.txt, rebased-tests.txt, REPORT.md). Undo: revert the
+  #42 squash commit.
