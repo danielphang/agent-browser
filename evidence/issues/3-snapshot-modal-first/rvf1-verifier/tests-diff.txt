@@ -1,0 +1,8 @@
+$ git diff 64cec25 HEAD --stat -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_snapshot.py | 28 ++++++++++++++++++++++++++++
+ stealth-check/t_abx.py     | 12 ++++++++++++
+ 2 files changed, 40 insertions(+)
+$ removed/changed test lines this wave (git diff 64cec25 HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]")
+[count 0]
+$ removed test lines vs origin/main (git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]")
+[count 0]
