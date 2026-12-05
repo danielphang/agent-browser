@@ -264,7 +264,7 @@ class Run:
         429/503."""
         self.domain = domain or pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
-        doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
+        doc, start_status = await self.tab.read(DOC_JS, [None, 0], 0)
         await self.ready_tab()
         front = chrome.frontmost()
         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
@@ -278,7 +278,7 @@ class Run:
         self.lines.append(f"url={self.url} title={title}" if self.url else "url=? (page still loading; run snapshot)")
         self.point_at_site_notes()
         await self.check_challenge()
-        await self.check_status(doc, kind)
+        await self.check_status(doc, kind, start_status)
 
     def point_at_site_notes(self):
         told, host = self.state.setdefault("site_notes", []), pace.domain_of(self.url)
@@ -341,7 +341,7 @@ class Run:
                                  f'then continue')
             raise Fail("challenge", 3)
 
-    async def check_status(self, doc_before, kind="act"):
+    async def check_status(self, doc_before, kind="act", start_status=0):
         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
         may sit between them; pace.Pacer.response),
         print any other error status, or that the load failed with no response (Tab.location shows the URL tried)."""
@@ -353,7 +353,7 @@ class Run:
         self.status, domain = status, pace.domain_of(url) or self.domain
         if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
             self.lines.append(f"load failed: {err}")
-        elif wait := self.pacer.response(self.domain, status, domain, kind):
+        elif wait := self.pacer.response(self.domain, status, domain, kind, start_status):
             self.lines.append(f"backoff: HTTP {status} from {domain}; the next act there waits {wait:.0f}s")
         elif status >= 400:
             self.lines.append(f"HTTP {status}")

@@ -1284,9 +1284,9 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   redirect-growth.txt`; real abx 275 s against main's 139 s, `redirect-branch.txt` vs `redirect-main.txt`). After the
   fix the same cycles, called as `open` now calls them, wait 140, 130, 132, 139, 134, 142, 138 s, as on main
   (`rf1-coder/repro-after-open.txt`), and the #175 proof still waits 276 s and 252 s (`rf1-coder/proof-175.txt`).
-- **Residual, toward waiting longer.** A click whose request went to the paced domain and was redirected to another
-  site keeps the paced domain's streak, although that domain answered: without the Network domain abx cannot tell that
-  hop from a cross-site link. The streak ends at that domain's next landed normal status.
+- **Residual (false, closed by the fix wave below).** This entry said a click that left the paced domain keeps its
+  streak only until that domain next lands with a normal status. The r2 verifier showed a results list whose links
+  open in new tabs never lands again, so the list site's streak compounds to the 30-min cap (V2).
 - **Test lines for the rf1 verifier to rule (the coder does not rule).** The fix commit changes the `Pacer.response`
   row of `abx/tests/CONTRACT.md` again: it adds the `kind` argument and the `open` clause. Tests commit 0b7ce24 only
   adds lines (`test_pace.py`, `test_status.py`; `rf1-coder/test-diff.txt`).
@@ -1306,3 +1306,36 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   keeps the list site's streak, which then compounds to the 30-min cap) means a later fix wave will likely change the
   "other status" clause again; that round's verifier rules the change.
 - **Undo.** Restore the 093d37a row; it would then contradict the `kind` argument the code takes.
+
+## A normal status ends the act's own domain's streak unless the act left that domain's error page (2026-12-05, #175 V2, burn-down loop 4, rf2 coder)
+- **What.** `Pacer.response` takes `start_status`, the HTTP status of the page the act started on, which `Run.act`
+  already read with `DOC_JS` and now keeps. On a status other than 429/503 it pops `landed_domain or domain`, and
+  `domain` too when `kind == "open"` or `start_status` is not 0, 429 or 503. So only a `back` or click from `domain`'s
+  own error page, or from a page with no status, keeps `domain`'s streak; that is the only difference from main.
+- **Why.** r2 verifier finding V2: a results list whose links open in new tabs, worked as SKILL.md says (click,
+  then `abx back` closes the tab without an act). Each click is paced on the list site, and a result's 429 holds and
+  escalates it too (#13 R2-1). With only the landed domain reset, the list site never landed again, so its streak
+  never ended: seven cycles waited 140, 260, 529, 1110, 1972, 2127, 1901 s (`evidence/issues/175-landed-domain-reset/
+  r2-verifier/growth.txt`; real abx 252 s against main's 126 s, `r2-verifier/newtab-branch.txt`, `newtab-main.txt`).
+  V1 and V2 broke one premise: that the paced domain answered nothing unless the act was an `open`. That holds only
+  when the act left the paced domain's own error page, and the start page's status shows it, not the act's kind. A
+  429 hold of the paced domain assumes it may have answered; the reset now assumes the same, except on the page where
+  it surely did not. After the fix the V2 cycles wait 140, 130, 132, 139, 134, 142, 138 s, as on main; V1's cycles
+  match main and the #175 proof still waits 276 s and 252 s (`rf2-coder/flows.txt`).
+- **Why the `open` clause stays (the verifier suggested dropping it).** With the start page's status alone, an `open`
+  that leaves the landing site's 429 page (V1's real sequence: open twitter.com, x.com answers 429, open twitter.com
+  from that error page) keeps twitter.com's streak, and V1's growth comes back (`rf2-coder/mutants.txt`, M2). Telling
+  that page apart needs its domain, one more read on every `open`; the act's kind already says `open` asked `domain`.
+- **No status counts like 429/503.** A page with no HTTP status (Chrome's page for a load that got no response, or a
+  timing entry that could not be read) is one `domain` answered nothing on, so a `back` or click from it keeps
+  `domain`'s streak, erring toward waiting longer. 0 is also the default, so the issue's Done-when call
+  `response('b.com', 200, 'a.com')` still keeps b.com's streak.
+- **Test lines for the next verifier to rule (the coder does not rule).** Tests commit 09e6919 changes
+  `abx/tests/test_status.py` `test_a_200_ends_the_streak_of_each_domain_that_answered`: its `click-lands-elsewhere`
+  case now expects `{}` (twitter.test's streak ends, as on main: the click started on a 200 page; the old `{"twitter.test":
+  1}` pinned V2's defect), the parametrize gains a `start` column and two cases (`open-from-its-429-page-redirects`
+  expects `{}`, `act-from-its-429-page` expects `{"twitter.test": 1}`), `ActCDP` gets the start page's status, and the
+  docstring states the new rule. It also changes the `Pacer.response` row of `abx/tests/CONTRACT.md` (`start_status`
+  argument and reset clause). `test_pace.py` only adds lines (`rf2-coder/test-diff.txt`).
+- **Undo.** Revert the fix commit; `test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak` and
+  `test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere]` then fail.
