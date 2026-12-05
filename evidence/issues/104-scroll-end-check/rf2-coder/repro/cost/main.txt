@@ -1,0 +1,21 @@
+$ git archive origin/main abx | tar -x -C $SCRATCHPAD/main-abx2; SCRATCH=$SCRATCHPAD python3 evidence/issues/104-scroll-end-check/rf2-coder/repro/cost/run_repro.py $SCRATCHPAD/main-abx2/abx main   # origin/main a29aa5b9731fa3251734a8c5444eb1cbe345a5a9
+# abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx2/abx (main); git: export
+## v-rf2-short.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-rf2-short.html  [exit 0] [4.7s]
+ok
+url=http://127.0.0.1:8781/v-rf2-short.html title=scrollY=0
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx2/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx2/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx2/abx
+Installed 7 packages in 5ms
+
+$ abx scroll down 20000  [exit 0] [15.3s]
+ok
+url=http://127.0.0.1:8781/v-rf2-short.html title=scrollY=0
+
+$ abx scroll down 20000  [exit 0] [15.2s]
+ok
+url=http://127.0.0.1:8781/v-rf2-short.html title=scrollY=0
+
+exit 0

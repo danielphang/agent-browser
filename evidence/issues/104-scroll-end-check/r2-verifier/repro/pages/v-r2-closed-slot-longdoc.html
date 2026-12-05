@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- r2 verifier: rows slotted into a CLOSED shadow root's scroller (custom element host), but the document itself is
+     also long (3000px below). Title: inner scroller top/max and window scrollY after each scroll event. -->
+<style>body{margin:0;font-family:-apple-system,sans-serif} scroll-box{display:block;height:100vh} .tail{height:3000px;background:#eef}</style>
+<scroll-box></scroll-box><div class=tail>below the list</div>
+<script>
+let s;
+const show = () => document.title = 'top=' + Math.round(s.scrollTop) + ' max=' + (s.scrollHeight - s.clientHeight) + ' doc=' + Math.round(scrollY);
+customElements.define('scroll-box', class extends HTMLElement { constructor() { super();
+  const r = this.attachShadow({mode: 'closed'});
+  r.innerHTML = '<div id=s style="height:100vh;overflow:auto"><slot></slot></div>';
+  s = r.getElementById('s'); s.addEventListener('scroll', show, {passive: true});
+}});
+let h = ''; for (let i = 1; i <= 200; i++) h += '<p style="height:60px;margin:0;border-bottom:1px solid #ddd">Row ' + i + '</p>';
+document.querySelector('scroll-box').innerHTML = h;
+addEventListener('scroll', show, {passive: true});
+</script>

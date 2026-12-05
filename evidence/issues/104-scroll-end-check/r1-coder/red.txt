@@ -1,0 +1,246 @@
+$ cd abx && uv run pytest -q tests/test_scroll.py
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-104/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-104/abx
+Installed 7 packages in 6ms
+FFFFFFFFFFFF                                                             [100%]
+=================================== FAILURES ===================================
+______________ test_stops_after_two_screenfuls_that_moved_nothing ______________
+
+    def test_stops_after_two_screenfuls_that_moved_nothing():
+        """Nothing below: `scroll down 20000` wheels at most two screenfuls, not 20000 px (the 15 s case in #104)."""
+        c = FakeChrome(rest=0)
+>       assert scroll(c, 20000) == (0, True)
+               ^^^^^^^^^^^^^^^^
+
+tests/test_scroll.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chrome = <test_scroll.FakeChrome object at 0x1072463c0>, px = 20000
+
+    def scroll(chrome, px):
+>       return asyncio.run(Tab(chrome, "T", "S", mouse=(600, 400)).scroll(px))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Tab' object has no attribute 'scroll'
+
+tests/test_scroll.py:46: AttributeError
+__________ test_scrolls_the_whole_amount_while_the_page_keeps_moving ___________
+
+    def test_scrolls_the_whole_amount_while_the_page_keeps_moving():
+        c = FakeChrome(rest=SCREEN)
+>       moved, at_end = scroll(c, 5000)
+                        ^^^^^^^^^^^^^^^
+
+tests/test_scroll.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chrome = <test_scroll.FakeChrome object at 0x1072f96d0>, px = 5000
+
+    def scroll(chrome, px):
+>       return asyncio.run(Tab(chrome, "T", "S", mouse=(600, 400)).scroll(px))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Tab' object has no attribute 'scroll'
+
+tests/test_scroll.py:46: AttributeError
+___________________ test_one_still_screenful_is_not_the_end ____________________
+
+    def test_one_still_screenful_is_not_the_end():
+        """A lazy list: at the bottom for one screenful, then the page grows and moves again."""
+        c = FakeChrome(moves=[0, SCREEN, SCREEN, 0, 300, SCREEN, 0, 0], rest=0)  # first read is the baseline
+>       assert scroll(c, 20000) == (2700, True)
+               ^^^^^^^^^^^^^^^^
+
+tests/test_scroll.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chrome = <test_scroll.FakeChrome object at 0x1072fa5d0>, px = 20000
+
+    def scroll(chrome, px):
+>       return asyncio.run(Tab(chrome, "T", "S", mouse=(600, 400)).scroll(px))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Tab' object has no attribute 'scroll'
+
+tests/test_scroll.py:46: AttributeError
+________________ test_up_reports_signed_movement_and_wheels_up _________________
+
+    def test_up_reports_signed_movement_and_wheels_up():
+        c = FakeChrome(moves=[0, -SCREEN, -500], rest=0)
+>       assert scroll(c, -20000) == (-1300, True)
+               ^^^^^^^^^^^^^^^^^
+
+tests/test_scroll.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chrome = <test_scroll.FakeChrome object at 0x1070dd480>, px = -20000
+
+    def scroll(chrome, px):
+>       return asyncio.run(Tab(chrome, "T", "S", mouse=(600, 400)).scroll(px))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Tab' object has no attribute 'scroll'
+
+tests/test_scroll.py:46: AttributeError
+___________________ test_wheel_steps_keep_their_human_shape ____________________
+
+    def test_wheel_steps_keep_their_human_shape():
+        c = FakeChrome(rest=SCREEN)
+>       scroll(c, 3000)
+
+tests/test_scroll.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chrome = <test_scroll.FakeChrome object at 0x10728b6f0>, px = 3000
+
+    def scroll(chrome, px):
+>       return asyncio.run(Tab(chrome, "T", "S", mouse=(600, 400)).scroll(px))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Tab' object has no attribute 'scroll'
+
+tests/test_scroll.py:46: AttributeError
+_______________ test_unmeasurable_scroll_never_stops_early[None] _______________
+
+rest = None
+
+    @pytest.mark.parametrize("rest", [None, CDPError])
+    def test_unmeasurable_scroll_never_stops_early(rest):
+        """A frame under the pointer (or a read that fails) is not "nothing moved": the whole amount is wheeled."""
+        c = FakeChrome(rest=rest)
+>       assert scroll(c, 3000) == (None, False)
+               ^^^^^^^^^^^^^^^
+
+tests/test_scroll.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chrome = <test_scroll.FakeChrome object at 0x1072bf650>, px = 3000
+
+    def scroll(chrome, px):
+>       return asyncio.run(Tab(chrome, "T", "S", mouse=(600, 400)).scroll(px))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Tab' object has no attribute 'scroll'
+
+tests/test_scroll.py:46: AttributeError
+_____________ test_unmeasurable_scroll_never_stops_early[CDPError] _____________
+
+rest = <class 'abx.cdp.CDPError'>
+
+    @pytest.mark.parametrize("rest", [None, CDPError])
+    def test_unmeasurable_scroll_never_stops_early(rest):
+        """A frame under the pointer (or a read that fails) is not "nothing moved": the whole amount is wheeled."""
+        c = FakeChrome(rest=rest)
+>       assert scroll(c, 3000) == (None, False)
+               ^^^^^^^^^^^^^^^
+
+tests/test_scroll.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chrome = <test_scroll.FakeChrome object at 0x1071f39b0>, px = 3000
+
+    def scroll(chrome, px):
+>       return asyncio.run(Tab(chrome, "T", "S", mouse=(600, 400)).scroll(px))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Tab' object has no attribute 'scroll'
+
+tests/test_scroll.py:46: AttributeError
+______ test_scrolled_line[1234.4-True-20000-scrolled: 1234px (at bottom)] ______
+
+moved = 1234.4, at_end = True, px = 20000, line = 'scrolled: 1234px (at bottom)'
+
+    @pytest.mark.parametrize("moved, at_end, px, line", [
+        (1234.4, True, 20000, "scrolled: 1234px (at bottom)"),
+        (-800, True, -20000, "scrolled: 800px (at top)"),
+        (600, False, 600, "scrolled: 600px"),
+        (0, True, 20000, "scrolled: 0px (at bottom)"),
+        (None, False, 600, "scrolled: ? (a frame is under the pointer)"),
+    ])
+    def test_scrolled_line(moved, at_end, px, line):
+>       assert cli.scrolled_line(moved, at_end, px) == line
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.cli' has no attribute 'scrolled_line'
+
+tests/test_scroll.py:99: AttributeError
+________ test_scrolled_line[-800-True--20000-scrolled: 800px (at top)] _________
+
+moved = -800, at_end = True, px = -20000, line = 'scrolled: 800px (at top)'
+
+    @pytest.mark.parametrize("moved, at_end, px, line", [
+        (1234.4, True, 20000, "scrolled: 1234px (at bottom)"),
+        (-800, True, -20000, "scrolled: 800px (at top)"),
+        (600, False, 600, "scrolled: 600px"),
+        (0, True, 20000, "scrolled: 0px (at bottom)"),
+        (None, False, 600, "scrolled: ? (a frame is under the pointer)"),
+    ])
+    def test_scrolled_line(moved, at_end, px, line):
+>       assert cli.scrolled_line(moved, at_end, px) == line
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.cli' has no attribute 'scrolled_line'
+
+tests/test_scroll.py:99: AttributeError
+______________ test_scrolled_line[600-False-600-scrolled: 600px] _______________
+
+moved = 600, at_end = False, px = 600, line = 'scrolled: 600px'
+
+    @pytest.mark.parametrize("moved, at_end, px, line", [
+        (1234.4, True, 20000, "scrolled: 1234px (at bottom)"),
+        (-800, True, -20000, "scrolled: 800px (at top)"),
+        (600, False, 600, "scrolled: 600px"),
+        (0, True, 20000, "scrolled: 0px (at bottom)"),
+        (None, False, 600, "scrolled: ? (a frame is under the pointer)"),
+    ])
+    def test_scrolled_line(moved, at_end, px, line):
+>       assert cli.scrolled_line(moved, at_end, px) == line
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.cli' has no attribute 'scrolled_line'
+
+tests/test_scroll.py:99: AttributeError
+__________ test_scrolled_line[0-True-20000-scrolled: 0px (at bottom)] __________
+
+moved = 0, at_end = True, px = 20000, line = 'scrolled: 0px (at bottom)'
+
+    @pytest.mark.parametrize("moved, at_end, px, line", [
+        (1234.4, True, 20000, "scrolled: 1234px (at bottom)"),
+        (-800, True, -20000, "scrolled: 800px (at top)"),
+        (600, False, 600, "scrolled: 600px"),
+        (0, True, 20000, "scrolled: 0px (at bottom)"),
+        (None, False, 600, "scrolled: ? (a frame is under the pointer)"),
+    ])
+    def test_scrolled_line(moved, at_end, px, line):
+>       assert cli.scrolled_line(moved, at_end, px) == line
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.cli' has no attribute 'scrolled_line'
+
+tests/test_scroll.py:99: AttributeError
+_ test_scrolled_line[None-False-600-scrolled: ? (a frame is under the pointer)] _
+
+moved = None, at_end = False, px = 600
+line = 'scrolled: ? (a frame is under the pointer)'
+
+    @pytest.mark.parametrize("moved, at_end, px, line", [
+        (1234.4, True, 20000, "scrolled: 1234px (at bottom)"),
+        (-800, True, -20000, "scrolled: 800px (at top)"),
+        (600, False, 600, "scrolled: 600px"),
+        (0, True, 20000, "scrolled: 0px (at bottom)"),
+        (None, False, 600, "scrolled: ? (a frame is under the pointer)"),
+    ])
+    def test_scrolled_line(moved, at_end, px, line):
+>       assert cli.scrolled_line(moved, at_end, px) == line
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.cli' has no attribute 'scrolled_line'
+
+tests/test_scroll.py:99: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_scroll.py::test_stops_after_two_screenfuls_that_moved_nothing
+FAILED tests/test_scroll.py::test_scrolls_the_whole_amount_while_the_page_keeps_moving
+FAILED tests/test_scroll.py::test_one_still_screenful_is_not_the_end - Attrib...
+FAILED tests/test_scroll.py::test_up_reports_signed_movement_and_wheels_up - ...
+FAILED tests/test_scroll.py::test_wheel_steps_keep_their_human_shape - Attrib...
+FAILED tests/test_scroll.py::test_unmeasurable_scroll_never_stops_early[None]
+FAILED tests/test_scroll.py::test_unmeasurable_scroll_never_stops_early[CDPError]
+FAILED tests/test_scroll.py::test_scrolled_line[1234.4-True-20000-scrolled: 1234px (at bottom)]
+FAILED tests/test_scroll.py::test_scrolled_line[-800-True--20000-scrolled: 800px (at top)]
+FAILED tests/test_scroll.py::test_scrolled_line[600-False-600-scrolled: 600px]
+FAILED tests/test_scroll.py::test_scrolled_line[0-True-20000-scrolled: 0px (at bottom)]
+FAILED tests/test_scroll.py::test_scrolled_line[None-False-600-scrolled: ? (a frame is under the pointer)]
+12 failed in 0.10s
+exit=1
+
+# Why red: all 12 fail with AttributeError (Tab.scroll / cli.scrolled_line do not exist yet) - the interface under test is missing, not a fixture error.

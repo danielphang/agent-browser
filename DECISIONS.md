@@ -324,3 +324,65 @@ Each entry: decision · why · evidence. Newest last.
   rather than a fix wave; focus/frontmost checks not exercised (screen locked), diff does not touch launch/focus code.
   Evidence: `evidence/issues/42-modal-dialog-inert-click/` (gates.txt, rebased-tests.txt, REPORT.md). Undo: revert the
   #42 squash commit.
+
+## `abx scroll` stops at the end and says how far it went (2026-12-04, #104)
+
+- What: `Tab.scroll` wheels a screenful (viewport height) at a time with the unchanged step shape
+  (`human.scroll_steps`); after each screenful one isolated-world `Runtime.evaluate` (`SCROLLED_JS`, already
+  allowlisted) returns how far the scroll offsets of the element under the pointer, its ancestors (crossing shadow
+  roots) and `document.scrollingElement` moved. Two screenfuls in a row that moved < 1 px end the command; it prints
+  `scrolled: <N>px` plus `(at bottom)`/`(at top)` when it stopped that way.
+- Why two screenfuls (the issue's first judge) and not "~3 wheel steps" via `Page.getLayoutMetrics` (second judge):
+  a lazy list loads a moment after the reader reaches the bottom, and a scroll container under the pointer moves while
+  `pageY` does not; reading the chain under the pointer covers both. No new CDP method, so no new tell; the page sees
+  the same wheel events, only fewer when nothing moves. The read runs in the abx world, so page hooks on
+  `elementFromPoint` (probe B3) do not see it.
+- Conservative choices: a frame under the pointer (its inside is unreadable) or a failed read never counts as "did
+  not move", so abx wheels the full amount as before and prints `scrolled: ? (a frame is under the pointer)`.
+- Evidence: `evidence/issues/104-scroll-end-check/r1-coder/` (unit.txt, integration.txt checks 63-65, main-vs-branch.txt).
+  Undo: revert the #104 commit (cmd_scroll goes back to one `Tab.wheel` call).
+- Shadow trees (fix wave after r1 verifier V1, 2026-12-04): the chain under the pointer is walked in the composed tree
+  (`assignedSlot`, then `parentElement`, then the shadow host), so rows slotted into a scroller in an open shadow root
+  are measured. A closed shadow root cannot be read by any page script, isolated world included, so the read returns
+  null (unmeasurable, like a frame: full amount wheeled, `scrolled: ?`) when the hit is a custom element with no open
+  shadow root, or when nothing in the chain can scroll while a custom element in it has no open shadow root (rows
+  slotted into a closed root). Cost of the heuristic: on a page made of light-DOM custom elements (no shadow root) the
+  same conditions can fire and abx wheels the whole amount as main did, never stopping early on a guess. Not chosen:
+  `DOM.getNodeForLocation` (allowlisted; pierces closed roots) per screenful, three more CDP calls per screenful for
+  the closed-slot case it still would not solve. The `scrolled: ?` text still says "a frame is under the pointer"
+  because test_scroll.py pins it; rewording it is a test change for a verifier to rule on (proposed as a follow-up).
+  Evidence: `evidence/issues/104-scroll-end-check/rf1-coder/` (repro/before.txt vs repro/after.txt, integration.txt
+  checks 66-68). Undo: revert the rf1 commit.
+- No name guess (fix wave after r2 verifier R2-V1/R2-S1, 2026-12-04): the custom-element test (`closed()`) is gone.
+  It missed a closed root on a plain `<div>` and rows slotted into a closed root on a page that also scrolls (false
+  `(at bottom)` at 27%), and it turned off the early stop on every page of light-DOM custom elements. Now a screenful
+  in which nothing measured moved counts as "still" only when (1) the element that was under the pointer did not move
+  on screen (rows slotted into a hidden scroller do) and (2) a scroller in the chain under the pointer was or is at
+  its end in the wheel's direction (`Tab.scroll` passes the direction). Anything else is unmeasurable: full amount,
+  `scrolled: ?`, reworded to `(could not measure the scroll under the pointer)` since it is no longer only frames
+  (the one changed line in `test_scroll.py`; for the verifier to rule on). "Was or is" keeps a lazy list that grew
+  between the last wheel step and the read from turning the whole command into `?`. Costs, conservative side: a page
+  that cannot scroll at all (shorter than the window, or scroll-locked) now wheels the whole amount and prints `?`,
+  as main did (`rf2-coder/repro/cost/`: 15.5 s vs main 15.3 s), because it looks the same as a closed root on a plain
+  `<div>`; content under the pointer that moves by itself (an animation) also reads as `?`. Known gap (reasoned, not
+  reproduced): a closed root on a plain `<div>` whose page is itself scrolled to the bottom still reads as the end. Not chosen: `DOM.getNodeForLocation` per screenful (allowlisted, pierces
+  closed roots, would measure the `<div>` case and short pages exactly), because it needs three more CDP calls per
+  screenful and changes integration check 67's expected `?`, a test change; proposed as a follow-up. Evidence:
+  `evidence/issues/104-scroll-end-check/rf2-coder/` (repro/before.txt vs repro/after.txt, integration.txt checks
+  69-71, new page `stealth-check/www/shadowscroll2.html`). Undo: revert the rf2 commit.
+- Test-change ruling (r3 verifier, #104, 2026-12-04): the one changed test line since the tests commit 03727c9,
+  `abx/tests/test_scroll.py` `test_scrolled_line`'s `None` case (`"scrolled: ? (a frame is under the pointer)"` ->
+  `"scrolled: ? (could not measure the scroll under the pointer)"`, commit 0fd0b1e), is **accepted**. It follows the
+  behaviour it pins: since the fix wave, `None` also stands for closed shadow roots and pages that cannot scroll, where
+  "a frame" names the wrong cause (r2 verifier R2-S1, `r2-verifier/repro/branch.txt` v-r2-light-ce). The assertion is
+  as strict as before (exact string, same inputs); no case was removed or loosened. Evidence:
+  `evidence/issues/104-scroll-end-check/r3-verifier/tests-diff.txt`. Undo: revert that line with the cli.py wording.
+- Gatekeeper (loop 3, #104, 2026-12-04): **abandoned at the loop cap**. PR #128 is back to draft. R3-V1 is blocking:
+  a closed root on a half-height `<div>` at the document end gives a false `(at bottom)` while main reaches the end
+  (`evidence/issues/104-scroll-end-check/r3-verifier/repro/gap2-branch.txt` vs `gap2-main.txt`). The three proposed
+  follow-up issues were not filed:
+  - The `scrolled: ?` wording issue is stale: rf2 reworded it and r3 ruled the change.
+  - The `DOM.getNodeForLocation` redesign and the test_scroll.py float-flake fix describe code that is only on this
+    unmerged branch. They are on #104 and in `evidence/issues/104-scroll-end-check/POSTMORTEM.md` as the plan for
+    the next attempt (tier high).
+  Undo: file them as separate issues if preferred.

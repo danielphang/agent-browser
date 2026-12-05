@@ -1,0 +1,18 @@
+== r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-104-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit 0
+== r1-verifier/verdict.json
+{"gate": "fail", "stage": "issue-104-verify", "round": 1, "role": "verifier", "failed_checks": ["main-vs-branch regression run, same commands on the same local pages: branch beats main on longlist.html (6.6 s/3.3 s vs 15.7 s/15.8 s, 80 rows both) and on a light-DOM scroller (v-lightbox), but main does better on two shadow-DOM scrollers: main reaches top=10741 of max=10741, branch stops at top=2918 and prints 'scrolled: 0px (at bottom)' (finding V1)"], "not_exercised": ["integration focus/frontmost checks"], "blocking": 1, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit 20
+== r2-verifier/verdict.json
+{"gate": "fail", "stage": "issue-104-verify", "round": 2, "role": "verifier", "failed_checks": ["main-vs-branch regression run on the V1 pages (rf1 coder's four + three r2 variants), same runner, same commands: branch equal to or better than main on v-lightbox, v-shadow-slot, v-shadow-closed, v-shadow-closed-slot, v-r2-light-ce; main does better on v-r2-closed-slot-longdoc and v-r2-div-closed (main reaches top=10741/10741, branch stops at top=2918 with 'scrolled: 0px (at bottom)')"], "not_exercised": [], "blocking": 1, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit 20
+== r3-verifier/verdict.json
+{"gate": "fail", "stage": "issue-104-verify", "round": 3, "role": "verifier", "failed_checks": ["main-vs-branch, fix wave's own recorded 'known gap' (closed shadow root on a plain <div>, half-height, at the end of a long page), open + 5x 'scroll down 20000': main reaches the list end (top=11471/11470) once the pointer lands on the list; branch prints 'scrolled: 0px (at bottom)' while the hidden list moves 0 -> 2918 -> 5836 of 11470"], "not_exercised": [], "blocking": 1, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit 20
+== rf1-coder/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-104-fix-wave", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit 10
+== rf2-coder/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-104-fix-wave", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks", "tests diff since tests commit 03727c9: additions plus ONE changed line (test_scrolled_line's '?' wording, requested by R2-S1); a changed test line is ruled by this round's verifier, not the coder"], "blocking": 0, "should_fix": 2, "nit": 1, "rejected_deviations": 0}
+exit 10

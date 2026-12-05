@@ -1,0 +1,29 @@
+{
+  "stage": "issue-104-fix-wave",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 104 (json)",
+    "evidence/issues/104-scroll-end-check/r1-verifier/verdict.json", "evidence/issues/104-scroll-end-check/r1-verifier/repro/ (run_repro.py, pages, branch.txt, main.txt)",
+    "abx/abx/page.py", "abx/abx/cli.py", "abx/tests/test_scroll.py", "abx/tests/test_allowlist.py", "stealth-check/t_abx.py",
+    "stealth-check/www/longlist.html", "stealth-check/www/probe.js", "skills/browser/SKILL.md", "DESIGN-abx.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "unit suite on the fix (256 passed, incl. CDP allowlist: no new CDP method)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py: 67 PASS incl. #104 checks 63-65 and new V1 checks 66-68 (open-slot scroller measured: 'scrolled: 10741px (at bottom)' at top=max; closed and closed-slot: 'scrolled: ?' and top=max) and the probe-wide checks; only FAILs are the 3 lock-forced NOT EXERCISED focus checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt prints 'NOT EXERCISED: screen locked' for the 3 focus/frontmost checks"},
+    {"name": "tests changed since tests commit 03727c9 by additions only (0 removed or changed lines in abx/tests and t_abx.py; test_scroll.py untouched)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof on longlist.html still holds: 'scrolled: 3586px (at bottom)' 6.6 s with 80 rows + End of list; again 'scrolled: 0px (at bottom)' 3.1 s; up -> (at top), scrollY 0, scrollNoWheel 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch on V1's pages: branch now reaches the end on all three shadow pages like main (open slot top=max in 10.8 s vs main 14.0 s; closed / closed-slot both reach top=max, ~14-15 s each, branch prints 'scrolled: ?' instead of the false '(at bottom)'); light-DOM control unchanged", "result": "pass", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [
+    {"id": "C3", "severity": "should-fix", "lens": "fit", "location": "abx/abx/cli.py scrolled_line; abx/tests/test_scroll.py test_scrolled_line",
+     "claim": "V2 (verifier nit) now matters more: every unmeasurable case, including the new closed-shadow-root ones, prints 'scrolled: ? (a frame is under the pointer)', which names the wrong cause on those pages. test_scroll.py pins that exact string, so rewording it is a test change a verifier must rule on; the coder may not make it. SKILL.md now says the '?' line also covers lists inside a web component.",
+     "evidence": "repro/after.txt: v-shadow-closed.html prints 'scrolled: ? (a frame is under the pointer)' with no frame on the page",
+     "reproduced": true,
+     "fix": "Reword to 'scrolled: ? (could not measure: a frame or closed shadow root under the pointer, or the page changed)' and update the test_scrolled_line case, with a DECISIONS.md ruling."},
+    {"id": "C4", "severity": "nit", "lens": "fit", "location": "abx/abx/page.py SCROLLED_JS (closed())",
+     "claim": "The closed-root guard is a heuristic: a custom element with no open shadow root may be a plain light-DOM component (Angular style). When it is the element under the pointer, or when nothing in the chain scrolls, abx returns '?' and wheels the whole amount as main did; it never stops early on a guess. A customized built-in (e.g. a div) with a closed root is not caught. Recorded in DECISIONS.md.",
+     "reproduced": false}
+  ],
+  "summary": "V1 reproduced first (repro/before.txt: open-slot, closed and closed-slot shadow scrollers all stop at top=2918/10741 with a false 'scrolled: 0px (at bottom)'). Fix in SCROLLED_JS only: walk the composed tree (assignedSlot || parentElement || shadow host), and return null (unmeasurable, like a frame) when the hit is a custom element with no open shadow root, or when nothing in the chain can scroll while such an element is in it. After: open-slot is measured and stops at the real end ('scrolled: 10741px (at bottom)', 10.8 s; then '0px (at bottom)' 3.3 s); closed cases wheel the full amount and reach the end with 'scrolled: ?' like main (repro/after.txt). New local page stealth-check/www/shadowscroll.html (+probe.js) and t_abx.py checks 66-68, additions only. No new CDP method. Unit 256 passed; integration 67 PASS, focus checks not-exercised (screen locked). V2's wording is pinned by a test and left for a ruled test change (C3); V3 not changed."
+}

@@ -1,0 +1,82 @@
+{
+  "stage": "issue-104-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 104 (title/state; body via INTENT.md)",
+    "evidence/issues/104-scroll-end-check/INTENT.md",
+    "evidence/issues/104-scroll-end-check/r1-verifier/verdict.json",
+    "evidence/issues/104-scroll-end-check/rf1-coder/verdict.json",
+    "evidence/issues/104-scroll-end-check/rf1-coder/repro/after.txt",
+    "evidence/issues/104-scroll-end-check/rf1-coder/repro/run_repro.py",
+    "git show cf5aeda (abx/abx/page.py SCROLLED_JS, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/shadowscroll.html)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on branch HEAD 117a6ba: 256 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests changed since tests commit 03727c9 by additions only (0 removed/changed lines in abx/tests and stealth-check/t_abx.py); no DECISIONS.md ruling needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py on 117a6ba: SUMMARY 70 PASS, 0 FAIL, exit 0; screen unlocked (screen-state.txt: com.anthropic.claudefordesktop), so the focus/frontmost checks were exercised and passed; #104 checks 63-68 and probe-wide C7/C11 pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue Done-when proof on longlist.html: down 20000 -> 'scrolled: 3586px (at bottom)' 5.8 s, 80 rows; again -> 'scrolled: 0px (at bottom)' 3.0 s; up -> (at top) scrollY 0 scrollNoWheel 0 (integration)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch on longlist.html (issue reproduction), branch side: 'scrolled: 3586px (at bottom)' 6.0 s, then 'scrolled: 0px (at bottom)' 3.2 s, 'Loaded 80 rows'",
+      "result": "pass",
+      "evidence": "repro/longlist-branch.txt"
+    },
+    {
+      "name": "main-vs-branch on longlist.html, main side: 15.2 s and 16.1 s, no scrolled: line, 'Loaded 80 rows' (branch better)",
+      "result": "pass",
+      "evidence": "repro/longlist-main.txt"
+    },
+    {
+      "name": "main-vs-branch regression run on the V1 pages (rf1 coder's four + three r2 variants), same runner, same commands: branch equal to or better than main on v-lightbox, v-shadow-slot, v-shadow-closed, v-shadow-closed-slot, v-r2-light-ce; main does better on v-r2-closed-slot-longdoc and v-r2-div-closed (main reaches top=10741/10741, branch stops at top=2918 with 'scrolled: 0px (at bottom)')",
+      "result": "fail",
+      "evidence": "repro/branch.txt"
+    },
+    {
+      "name": "main-vs-branch on the V1 pages, main side (same runner and pages): every page reaches top=10741 max=10741 in one command, incl. v-r2-closed-slot-longdoc and v-r2-div-closed",
+      "result": "pass",
+      "evidence": "repro/main.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-V1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py SCROLLED_JS (closed = localName.includes('-') && !shadowRoot; `if (!els.some(scrolls) && els.some(closed)) return null`)",
+      "claim": "V1 is only partly fixed. The closed-root guard fires only when the hit is a hyphenated custom element, or when nothing in the chain can scroll. Two variants of V1's closed-root case still stop after two screenfuls and print a false 'scrolled: 0px (at bottom)' while main reaches the end: (1) rows slotted into a closed shadow root's scroller on a page whose document is also scrollable (the document is in the chain and scrolls, so the guard is skipped; the document does not move while the hidden scroller does); (2) a closed shadow root on a plain <div> host (attachShadow is allowed on div/section/article/span etc.; not hyphenated, so closed(hit) is false). Severity (a) main does better on the same reproduction, and (b) abx reports '(at bottom)' when the list is 27% scrolled; with the SKILL.md loop an agent stops reading there.",
+      "evidence": "repro/branch.txt lines 23-31: v-r2-closed-slot-longdoc.html 'scrolled: 0px (at bottom)' title=top=2918 max=10741 doc=0, then top=5836; v-r2-div-closed.html 'scrolled: 0px (at bottom)' top=2918 max=10741. repro/main.txt: both pages top=10741 max=10741 after one command. Pages: repro/pages/v-r2-*.html",
+      "reproduced": true,
+      "fix": "Replace the name heuristic with a check that needs no sight of the scroller: count a still screenful only when some scrollable element in the measured chain (document included) is actually at its end in the wheel direction (scrollTop+clientHeight >= scrollHeight-1 for down, scrollTop <= 0 for up); if nothing in the chain can scroll, or nothing moved while a chain scroller is not at its end, return null (unmeasurable, wheel the full amount). That covers both variants and the custom-element cases and lets `closed()` be deleted. Tab.scroll passes the direction. Add v-r2-closed-slot-longdoc / v-r2-div-closed as shadowscroll.html modes with t_abx.py checks (additions only)."
+    },
+    {
+      "id": "R2-S1",
+      "severity": "should-fix",
+      "lens": "fit",
+      "location": "abx/abx/page.py SCROLLED_JS `closed(hit)`; abx/abx/cli.py scrolled_line",
+      "claim": "Cost of the rf1 heuristic (coder's C4), now reproduced: on an ordinary long page whose rows are light-DOM custom elements with no shadow root (Angular, YouTube ytd-*, GitHub elements), the hit is a hyphenated element, so every read is null: abx never stops early (14.6 s, same as main) and prints 'scrolled: ? (a frame is under the pointer)' with no frame on the page. Not worse than main in time, but the issue's goal is lost on many real pages and the message names the wrong cause (coder's C3 still open).",
+      "evidence": "repro/branch.txt v-r2-light-ce.html: [14.6s] 'scrolled: ? (a frame is under the pointer)' top=10741 max=10741; repro/main.txt same page 14.8 s",
+      "reproduced": true,
+      "fix": "The R2-V1 fix removes closed() and so fixes this; reword the '?' line neutrally (C3), which changes the pinned string in test_scroll.py and needs a verifier ruling in DECISIONS.md in that round."
+    }
+  ],
+  "summary": "Narrowed round 2 on 117a6ba. Unit 256 passed; tests changed by additions only (no ruling needed); integration 70 PASS 0 FAIL with the screen unlocked (focus checks exercised); the issue's Done-when holds on longlist.html (branch 6.0 s/3.2 s vs main 15.2 s/16.1 s, 80 rows). The fix wave fixes V1's original pages (open slot measured to the end; closed and closed-slot now print 'scrolled: ?' and reach the end like main). But the closed-root guard is a name heuristic: rows slotted into a closed root on a scrollable document, and a closed root on a plain <div> host, still stop at top=2918/10741 with a false 'scrolled: 0px (at bottom)' while main reaches the end (R2-V1, blocking under (a)/(b)). The heuristic also disables the early stop on any page of light-DOM custom elements and prints a wrong 'frame' message (R2-S1, should-fix). Suggested fix: count a still screenful only when a chain scroller is at its end in the wheel direction, and delete closed()."
+}

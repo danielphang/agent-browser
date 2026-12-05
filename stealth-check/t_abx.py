@@ -302,6 +302,15 @@ ALL_CHECKS = [
     "click: element in an inert subtree refused, nothing clicked (#42)",
     "click: button in the topmost of two stacked modal dialogs still clicked (#42)",
     "click: button in the modal dialog under the topmost one refused, nothing clicked (#42)",
+    "scroll: down 20000 through a lazy list loads every batch, stops at the end, prints (at bottom), < 10 s (#104)",
+    "scroll: down 20000 again at the bottom -> scrolled: 0px (at bottom) in < 5 s (#104)",
+    "scroll: up 20000 -> (at top), page back at scrollY 0, no scroll without wheel (#104)",
+    "scroll: rows slotted into an open shadow root's scroller -> reaches the end, (at bottom) measured (#104 V1)",
+    "scroll: scroller in a closed shadow root -> reaches the end, no false (at bottom) (#104 V1)",
+    "scroll: rows slotted into a closed shadow root's scroller -> reaches the end, no false (at bottom) (#104 V1)",
+    "scroll: closed-root slotted list on a page that scrolls too -> reaches the end, no false (at bottom) (#104 R2-V1)",
+    "scroll: closed shadow root on a plain <div> -> reaches the end, no false (at bottom) (#104 R2-V1)",
+    "scroll: long page of light-DOM custom elements -> (at bottom) measured; again -> 0px (at bottom) < 5 s (#104 R2-S1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -410,6 +419,63 @@ class Ok(Busy):
         self.send_header("Content-Type", "text/html")
         self.end_headers()
         self.wfile.write(b"<title>ok</title><p>ok</p>")
+
+
+SCROLLED = re.compile(r"^scrolled: (\d+)px(?: \((at bottom|at top)\))?$", re.M)
+
+
+def check_scroll_end():
+    """Issue #104: `abx scroll` stops once the page stops moving and says how far it went; lazy rows still load."""
+    def said(r):
+        m = SCROLLED.search(r.out)
+        return (int(m.group(1)), m.group(2)) if m else None
+    o = abx("open", BASE + "/longlist.html?tag=scroll")
+    r = abx("scroll", "down", "20000")
+    t = abx("text")
+    s = said(r)
+    check(ALL_CHECKS[63], o.code == 0 and r.code == 0 and s is not None and s[0] > 3000 and s[1] == "at bottom"
+          and "Loaded 80 rows" in t.out and "End of list" in t.out and r.secs < 10,
+          f"open exit={o.code}; exit={r.code} {r.secs:.1f}s said={s} out={r.out.strip()[-160:]!r} "
+          f"rows80={'Loaded 80 rows' in t.out} end={'End of list' in t.out}", "abx scroll; #104")
+    r = abx("scroll", "down", "20000")
+    s = said(r)
+    check(ALL_CHECKS[64], r.code == 0 and s == (0, "at bottom") and r.secs < 5,
+          f"exit={r.code} {r.secs:.1f}s said={s} out={r.out.strip()[-160:]!r}", "abx scroll; #104")
+    r = abx("scroll", "up", "20000")
+    s = said(r)
+    time.sleep(1.5)
+    pl = page_line("longlist.html", "scroll") or {"x": {}}
+    check(ALL_CHECKS[65], r.code == 0 and s is not None and s[0] > 3000 and s[1] == "at top" and pl.get("scrollY") == 0
+          and pl["x"].get("wheels", 0) > 0 and pl["x"].get("scrollNoWheel") == 0,
+          f"exit={r.code} {r.secs:.1f}s said={s} scrollY={pl.get('scrollY')} wheels={pl['x'].get('wheels')} "
+          f"scrollNoWheel={pl['x'].get('scrollNoWheel')}", "abx scroll; #104; C7")
+    # V1: a scroller in a shadow tree. Measured where a page script can see it (open root, slotted rows); where it
+    # cannot (closed root), abx must not claim the end: it wheels the whole amount and prints `scrolled: ?`.
+    for i, mode in ((66, "slot"), (67, "closed"), (68, "closed-slot")):
+        o = abx("open", f"{BASE}/shadowscroll.html?tag=shadow-{mode}&mode={mode}")
+        r = abx("scroll", "down", "20000")
+        s, pos = said(r), re.search(r"title=top=(\d+) max=(\d+)", r.out)
+        end = bool(pos) and int(pos[1]) >= int(pos[2]) > 0
+        ok = (s is not None and s[1] == "at bottom" and end and abs(s[0] - int(pos[2])) <= 2 if mode == "slot"
+              else "scrolled: ? " in r.out and s is None)
+        check(ALL_CHECKS[i], o.code == 0 and r.code == 0 and end and ok,
+              f"open exit={o.code}; exit={r.code} {r.secs:.1f}s said={s} pos={pos and pos.groups()} "
+              f"out={r.out.strip()[-160:]!r}", "abx scroll; #104 V1")
+    # R2: a closed root the guard must not miss (slotted rows over a page that also scrolls; a plain <div> host), and
+    # the price of guessing: a page of light-DOM custom elements is measured and stops early.
+    for i, mode in ((69, "longdoc"), (70, "div"), (71, "ce")):
+        o = abx("open", f"{BASE}/shadowscroll2.html?tag=shadow2-{mode}&mode={mode}")
+        r = abx("scroll", "down", "20000")
+        s, pos = said(r), re.search(r"title=top=(\d+) max=(\d+)", r.out)
+        end = bool(pos) and int(pos[1]) >= int(pos[2]) > 0
+        again = abx("scroll", "down", "20000") if mode == "ce" else None  # at the bottom: stops early
+        ok = (s is not None and s[1] == "at bottom" and abs(s[0] - int(pos[2])) <= 2 and again.code == 0
+              and said(again) == (0, "at bottom") and again.secs < 5 if mode == "ce"
+              else "scrolled: ? " in r.out and s is None)
+        check(ALL_CHECKS[i], o.code == 0 and r.code == 0 and end and ok,
+              f"open exit={o.code}; exit={r.code} {r.secs:.1f}s said={s} pos={pos and pos.groups()} "
+              f"out={r.out.strip()[-160:]!r}" + (again and f"; again {again.secs:.1f}s said={said(again)}" or ""),
+              "abx scroll; #104 R2")
 
 
 def check_caps():
@@ -740,6 +806,8 @@ def run_checks():
           and u.endswith("/stackedmodal.html#b"), f"exit={r.code} line1={r.line1!r} url after={u!r}",
           "abx click guard: stacked modals; #42 r1 V1")
 
+    # 10a2 scroll to the end of a lazy list (issue #104) ----------------------------------------------------------------
+    check_scroll_end()
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()
     # 10c per-window caps (#12), before the challenge doubles the gaps ---------------------------------------------------

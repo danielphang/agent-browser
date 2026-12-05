@@ -1,0 +1,52 @@
+{
+  "stage": "issue-104-verify",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 104 (title, body)",
+    "evidence/issues/104-scroll-end-check/INTENT.md",
+    "evidence/issues/104-scroll-end-check/r2-verifier/verdict.json",
+    "evidence/issues/104-scroll-end-check/r2-verifier/repro/ (run_repro.py, pages)",
+    "evidence/issues/104-scroll-end-check/rf2-coder/verdict.json",
+    "evidence/issues/104-scroll-end-check/rf2-coder/repro/after.txt",
+    "git show 0fd0b1e (abx/abx/page.py SCROLLED_JS + Tab.scroll, abx/abx/cli.py, abx/tests/test_scroll.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md)",
+    "stealth-check/www/shadowscroll2.html",
+    "abx/abx/human.py initial_pointer",
+    "abx/tests/test_allowlist.py"
+  ],
+  "checks": [
+    {"name": "unit suite on branch HEAD 9767363: 256 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests diff since tests commit 03727c9: additions plus one changed line (test_scrolled_line None case wording); ruled ACCEPTED by this verifier in DECISIONS.md (assertion as strict as before, follows the reworded cli.scrolled_line)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py on 9767363: SUMMARY 73 PASS, 0 FAIL, exit 0; screen unlocked (screen-state.txt: com.mitchellh.ghostty) so focus/frontmost checks were exercised and passed; #104 checks (longlist, shadowscroll, shadowscroll2 longdoc/div/ce) and probe-wide C7/C11, B5 pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue Done-when proof on longlist.html: down 20000 -> 'scrolled: 3586px (at bottom)' 6.1 s with every lazy batch loaded; again -> 'scrolled: 0px (at bottom)' 3.2 s; up 20000 -> (at top), scrollY 0, scrollNoWheel 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch, issue reproduction (longlist.html): branch 6.2 s 'scrolled: 3586px (at bottom)' then 3.4 s '0px (at bottom)', 'Loaded 80 rows'; main 15.3 s / 14.9 s, no scrolled: line, 'Loaded 80 rows' (branch better)", "result": "pass", "evidence": "repro/longlist-branch.txt"},
+    {"name": "main-vs-branch, r1/r2 verifier pages + two r3 full-height doc-end closed-root pages, open + 2x 'scroll down 20000': branch reaches top=max on every page like main (repro/main.txt), '?' instead of a false (at bottom) on all closed-root pages; R2-V1's pages (v-r2-closed-slot-longdoc, v-r2-div-closed) now reach the end", "result": "pass", "evidence": "repro/branch.txt"},
+    {"name": "main-vs-branch, fix wave's own recorded 'known gap' (closed shadow root on a plain <div>, half-height, at the end of a long page), open + 5x 'scroll down 20000': main reaches the list end (top=11471/11470) once the pointer lands on the list; branch prints 'scrolled: 0px (at bottom)' while the hidden list moves 0 -> 2918 -> 5836 of 11470", "result": "fail", "evidence": "repro/gap2-branch.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R3-V1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py SCROLLED_JS: `return Math.abs(moved) >= 1 || (!shifted && (last.end || now.end)) ? moved : null;`",
+      "claim": "R2-V1 (closed shadow root on a plain <div> -> false '(at bottom)') is fixed only when no other scroller in the chain is at its end. When the document itself is at its bottom (any page with such a widget at its end, or a long page an agent already scrolled down), the document counts as 'a scroller in the chain at its end', the host does not move on screen while its hidden scroller does, so two screenfuls read as still: abx stops after ~1600 px and prints 'scrolled: 0px (at bottom)' while the list is at 2918/11470. Main wheels the full amount and reaches the list end. Severity (a) main does better on the same reproduction and (b) abx reports reaching the bottom when it did not. The rf2 coder recorded this as a 'known gap (reasoned, not reproduced)' in DECISIONS.md; it is now reproduced. A full-height host at the document end does not trigger it (wheel chaining scrolls the inner list first: repro/gap-branch.txt), the half-height host does once the random pointer (human.initial_pointer, 25-75% of the viewport) lands on it.",
+      "evidence": "repro/gap2-branch.txt: commands 3 and 5 print 'scrolled: 0px (at bottom)' [3.2 s] with title top=2918 then top=5836 max=11470 doc=2271. repro/gap2-main.txt: same page and commands, command 3 ends at top=11471 max=11470. Page: repro/pages/v-r3-docend-div-closed-half.html",
+      "reproduced": true,
+      "fix": "Measure what is under the pointer through closed roots instead of inferring it: per screenful, DOM.getNodeForLocation (already allowlisted and used in page.py:337; it pierces closed shadow roots) + DOM.resolveNode in the abx isolated world, and run the chain walk from that node, so the hidden scroller is in the measured chain; then the 'shifted'/'end' inference can be deleted. If that is rejected, the conservative alternative: when the hit is an element whose shadowRoot is null but attachShadow is permitted on it (custom element names and div/span/section/article/aside/blockquote/body/footer/h1-h6/header/main/nav/p), do not let a scroller outside the hit count as 'at its end' (return null). Add the half-height page as a shadowscroll2.html mode with a t_abx.py check that scrolls the document to the end first and then wheels with the pointer over the list (additions only)."
+    },
+    {
+      "id": "R3-S1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/tests/test_scroll.py:53 test_stops_after_two_screenfuls_that_moved_nothing",
+      "claim": "Confirms RF2-C2: `sum(c.wheel) <= 2 * SCREEN` fails on a float sum of 1600.0000000000002 in 6 of 30 runs of test_scroll.py on this HEAD. Merge rule (3) needs a green local unit run, so the merge can fail by chance. Pre-existing since the tests commit 03727c9, not caused by the fix wave.",
+      "evidence": "flake-test_scroll.txt",
+      "reproduced": true,
+      "fix": "Test change ruled by the next verifier: `<= 2 * SCREEN + 1e-6` (or pytest.approx on the bound). Not a weakening: the bound it guards is 'at most two screenfuls', not float equality."
+    }
+  ],
+  "summary": "Narrowed round 3 on 9767363 (base = origin/main a29aa5b, no rebase needed). Unit 256 passed; integration 73 PASS 0 FAIL with the screen unlocked (focus checks exercised); the issue's Done-when holds (longlist: branch 6.2 s/3.4 s with (at bottom) vs main 15.3/14.9 s, 80 rows both). The one changed test line (reworded '?' message) is ruled accepted in DECISIONS.md. R2-V1's and R2-S1's pages are fixed: every r1/r2 verifier page reaches the end like main, closed roots print '?', and the light custom-element page stops early. But the fix wave's own recorded 'known gap' reproduces: a closed root on a plain <div> on a page whose document is already at its bottom stops after two screenfuls with a false 'scrolled: 0px (at bottom)' (list at 2918/11470) while main reaches the list end (R3-V1, blocking under (a)/(b)). Suggested fix: hit-test with DOM.getNodeForLocation (allowlisted, pierces closed roots) and measure the chain from that node. The pre-existing float flake in test_scroll.py (RF2-C2) reproduces 6/30 (R3-S1, should-fix)."
+}

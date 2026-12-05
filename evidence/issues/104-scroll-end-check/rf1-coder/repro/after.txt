@@ -1,0 +1,63 @@
+$ SCRATCH=$SCRATCHPAD python3 evidence/issues/104-scroll-end-check/rf1-coder/repro/run_repro.py abx after-fix   # HEAD 687a941 + uncommitted rf1 SCROLLED_JS fix (committed next)
+# abx project: /Users/dphang/dev/agent-browser-wt/issue-104/abx (after); git: 687a941cf253ab9f6326e9ec7152e9b057069ad2
+## v-lightbox.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-lightbox.html  [exit 0] [4.1s]
+ok
+url=http://127.0.0.1:8781/v-lightbox.html title=start
+
+$ abx scroll down 20000  [exit 0] [10.8s]
+ok
+scrolled: 10741px (at bottom)
+url=http://127.0.0.1:8781/v-lightbox.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [3.2s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-lightbox.html title=top=10741 max=10741
+
+## v-shadow-closed-slot.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-shadow-closed-slot.html  [exit 0] [1.4s]
+ok
+url=http://127.0.0.1:8781/v-shadow-closed-slot.html title=start
+
+$ abx scroll down 20000  [exit 0] [14.6s]
+ok
+scrolled: ? (a frame is under the pointer)
+url=http://127.0.0.1:8781/v-shadow-closed-slot.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [14.0s]
+ok
+scrolled: ? (a frame is under the pointer)
+url=http://127.0.0.1:8781/v-shadow-closed-slot.html title=top=10741 max=10741
+
+## v-shadow-closed.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-shadow-closed.html  [exit 0] [1.4s]
+ok
+url=http://127.0.0.1:8781/v-shadow-closed.html title=start
+
+$ abx scroll down 20000  [exit 0] [15.0s]
+ok
+scrolled: ? (a frame is under the pointer)
+url=http://127.0.0.1:8781/v-shadow-closed.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [14.6s]
+ok
+scrolled: ? (a frame is under the pointer)
+url=http://127.0.0.1:8781/v-shadow-closed.html title=top=10741 max=10741
+
+## v-shadow-slot.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-shadow-slot.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-shadow-slot.html title=start
+
+$ abx scroll down 20000  [exit 0] [10.8s]
+ok
+scrolled: 10741px (at bottom)
+url=http://127.0.0.1:8781/v-shadow-slot.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [3.3s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-shadow-slot.html title=top=10741 max=10741
+
+exit=0

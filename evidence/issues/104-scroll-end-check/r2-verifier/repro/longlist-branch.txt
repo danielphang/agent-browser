@@ -1,0 +1,35 @@
+$ ONLY=longlist.html SCRATCH=$SCRATCHPAD python3 evidence/issues/104-scroll-end-check/r2-verifier/repro/run_repro.py abx branch   # branch 117a6baf93f31dbbcdbe5203ff11374fe69310e5 / main a29aa5b9731fa3251734a8c5444eb1cbe345a5a9
+# abx project: /Users/dphang/dev/agent-browser-wt/issue-104/abx (branch); git: 117a6baf93f31dbbcdbe5203ff11374fe69310e5
+## longlist.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/longlist.html  [exit 0] [4.2s]
+ok
+url=http://127.0.0.1:8781/longlist.html title=Long list
+
+$ abx scroll down 20000  [exit 0] [6.0s]
+ok
+scrolled: 3586px (at bottom)
+url=http://127.0.0.1:8781/longlist.html title=Long list
+
+$ abx scroll down 20000  [exit 0] [3.2s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/longlist.html title=Long list
+
+$ abx text --max 60  [exit 0] [0.1s]
+ok
+Long list
+
+Loaded 80 rows
+
+Row 1
+
+Row 2
+
+Row 3
+
+Row 4
+
+Row 5
+… truncated (609 more chars; use --max)
+
+exit 0

@@ -46,8 +46,9 @@ Common page patterns:
   `not clickable (covered by …)`.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
   `abx press Enter` — before opening a calendar widget.
-- **Long or lazy-loaded lists:** `text` returns only what is rendered so far. `abx scroll down 20000`, run `text`
-  again, and repeat until the number of results stops changing.
+- **Long or lazy-loaded lists:** `text` returns only what is rendered so far. `abx scroll down 20000` (it stops by
+  itself at the end), run `text` again, and repeat until it prints `scrolled: 0px (at bottom)` and the number of
+  results stops changing.
 
 Example (illustrative refs):
 ```
@@ -136,7 +137,11 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
   Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
-  bottom of a long page quickly. Not needed for targets a few screens away — `click` scrolls by itself.
+  bottom of a long page. Prints `scrolled: <N>px`; `(at bottom)` / `(at top)` after it means the page under the
+  pointer stopped moving and abx stopped early (a lazy list may still add rows a moment later: `text`, then scroll
+  again). `scrolled: ? (could not measure the scroll under the pointer)` means it could not tell (a frame, or a
+  list inside a web component it cannot see into) and wheeled the whole amount: check with `text`. Not needed for targets a few
+  screens away — `click` scrolls by itself.
 - `abx back` — previous page in this tab.
 
 Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),

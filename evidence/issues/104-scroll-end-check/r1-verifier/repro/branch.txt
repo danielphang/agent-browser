@@ -1,0 +1,52 @@
+$ SCRATCH=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad python3 evidence/issues/104-scroll-end-check/r1-verifier/repro/run_repro.py abx branch
+# abx project: /Users/dphang/dev/agent-browser-wt/issue-104/abx (branch); git: 487f483680d182990c24a978ac4f73fb82eb1c54
+## v-lightbox.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-lightbox.html  [exit 0] [4.1s]
+ok
+url=http://127.0.0.1:8781/v-lightbox.html title=start
+
+$ abx scroll down 20000  [exit 0] [11.1s]
+ok
+scrolled: 10741px (at bottom)
+url=http://127.0.0.1:8781/v-lightbox.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [3.2s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-lightbox.html title=top=10741 max=10741
+
+## v-shadow-closed.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-shadow-closed.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-shadow-closed.html title=start
+
+$ abx scroll down 20000  [exit 0] [3.0s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-shadow-closed.html title=top=2918 max=10741
+
+$ abx scroll down 20000  [exit 0] [3.4s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-shadow-closed.html title=top=5836 max=10741
+
+## v-shadow-slot.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-shadow-slot.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-shadow-slot.html title=start
+
+$ abx scroll down 20000  [exit 0] [3.3s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-shadow-slot.html title=top=2918 max=10741
+
+$ abx scroll down 20000  [exit 0] [3.3s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-shadow-slot.html title=top=5836 max=10741
+
+pkill: illegal option -- -
+usage: pkill [-signal] [-ILfilnovx] [-F pidfile] [-G gid]
+             [-P ppid] [-U uid] [-g pgrp] [-t tty] [-u euid]
+             pattern ...
+exit=0

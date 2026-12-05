@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>Long list</title>
+<!-- Issue #104: a long page whose list grows when the reader nears the bottom (400 ms later, twice), like a lazy
+     results list. `abx scroll down 20000` must keep going through both loads, then stop at the real end. -->
+<style>body{font-family:-apple-system,sans-serif;margin:16px} .row{height:60px;margin:0;border-bottom:1px solid #ddd}</style>
+<body>
+<h1>Long list</h1>
+<p id=count></p>
+<div id=rows></div>
+<script>
+let n = 0, loads = 0, loading = false;
+function add(k) {
+  for (let i = 0; i < k; i++) { const p = document.createElement('p'); p.className = 'row'; p.textContent = 'Row ' + ++n;
+                                document.getElementById('rows').appendChild(p); }
+  document.getElementById('count').textContent = 'Loaded ' + n + ' rows';
+}
+add(40);
+addEventListener('scroll', () => {
+  if (loading || loads === 2 || innerHeight + scrollY < document.documentElement.scrollHeight - 300) return;
+  loading = true;
+  setTimeout(() => {
+    add(20); loading = false;
+    if (++loads === 2) { const p = document.createElement('p'); p.textContent = 'End of list'; document.body.appendChild(p); }
+  }, 400);
+}, {passive: true});
+</script>
+<script src=probe.js></script>
+</body>

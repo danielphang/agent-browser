@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- Issue #104 (r1 verifier V1): the page cannot scroll; a web component's shadow root holds the scroller.
+     ?mode=slot: light-DOM rows slotted into it (open root, the ion-content pattern); closed: rows inside a closed root;
+     closed-slot: rows slotted into a closed root. The title shows the scroller's top/max after each scroll event.
+     `abx scroll down 20000` must reach the end, and say "(at bottom)" only when it measured that. -->
+<style>html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,sans-serif}
+  scroll-box{display:block;height:100vh} .row{height:60px;margin:0;border-bottom:1px solid #ddd}</style>
+<scroll-box></scroll-box>
+<script>
+const mode = new URLSearchParams(location.search).get('mode') || 'slot';
+const rows = () => { let h = ''; for (let i = 1; i <= 200; i++) h += '<p class=row style="height:60px;margin:0">Row ' + i + '</p>'; return h; };
+customElements.define('scroll-box', class extends HTMLElement { constructor() { super();
+  const r = this.attachShadow({mode: mode === 'slot' ? 'open' : 'closed'});
+  r.innerHTML = '<div id=s style="height:100vh;overflow:auto">' + (mode === 'closed' ? rows() : '<slot></slot>') + '</div>';
+  const s = r.getElementById('s');
+  s.addEventListener('scroll', () => document.title = 'top=' + Math.round(s.scrollTop) + ' max=' + (s.scrollHeight - s.clientHeight), {passive: true});
+}});
+if (mode !== 'closed') document.querySelector('scroll-box').innerHTML = rows();
+</script>
+<script src=probe.js></script>

@@ -1,0 +1,22 @@
+$ cd abx && uv run pytest -q   # f13df96332e4620a83c78f1ce35098754e26bb74 + working tree (rf2 fix)
+........................................................................ [ 28%]
+........................................................................ [ 56%]
+...........................................................F............ [ 84%]
+........................................                                 [100%]
+=================================== FAILURES ===================================
+______________ test_stops_after_two_screenfuls_that_moved_nothing ______________
+
+    def test_stops_after_two_screenfuls_that_moved_nothing():
+        """Nothing below: `scroll down 20000` wheels at most two screenfuls, not 20000 px (the 15 s case in #104)."""
+        c = FakeChrome(rest=0)
+        assert scroll(c, 20000) == (0, True)
+>       assert 0 < sum(c.wheel) <= 2 * SCREEN
+E       assert 1600.0000000000002 <= (2 * 800)
+E        +  where 1600.0000000000002 = sum([87.90721995088543, 95.05922248659722, 82.77093576254666, 85.12175437733687, 84.94183310736473, 80.46628461718745, ...])
+E        +    where [87.90721995088543, 95.05922248659722, 82.77093576254666, 85.12175437733687, 84.94183310736473, 80.46628461718745, ...] = <test_scroll.FakeChrome object at 0x1074370e0>.wheel
+
+tests/test_scroll.py:53: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_scroll.py::test_stops_after_two_screenfuls_that_moved_nothing
+1 failed, 255 passed in 0.94s
+exit 1

@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- r1 verifier control: a plain light-DOM scroller filling the viewport. The page itself cannot scroll. -->
+<style>html,body{margin:0;height:100%;overflow:hidden} .row{height:60px;margin:0;border-bottom:1px solid #ddd}</style>
+<div id=s style="height:100vh;overflow:auto"></div>
+<script>
+const s = document.getElementById('s');
+for (let i = 1; i <= 200; i++) { const p = document.createElement('p'); p.className = 'row'; p.textContent = 'Row ' + i; s.appendChild(p); }
+s.addEventListener('scroll', () => document.title = 'top=' + Math.round(s.scrollTop) + ' max=' + (s.scrollHeight - s.clientHeight), {passive: true});
+</script>

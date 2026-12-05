@@ -1,0 +1,64 @@
+diff --git a/abx/tests/test_scroll.py b/abx/tests/test_scroll.py
+index 5ed231f..ad7c0ef 100644
+--- a/abx/tests/test_scroll.py
++++ b/abx/tests/test_scroll.py
+@@ -93,7 +93,7 @@ def test_unmeasurable_scroll_never_stops_early(rest):
+     (-800, True, -20000, "scrolled: 800px (at top)"),
+     (600, False, 600, "scrolled: 600px"),
+     (0, True, 20000, "scrolled: 0px (at bottom)"),
+-    (None, False, 600, "scrolled: ? (a frame is under the pointer)"),
++    (None, False, 600, "scrolled: ? (could not measure the scroll under the pointer)"),
+ ])
+ def test_scrolled_line(moved, at_end, px, line):
+     assert cli.scrolled_line(moved, at_end, px) == line
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 7ec2f44..f77402e 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -305,6 +305,12 @@ ALL_CHECKS = [
+     "scroll: down 20000 through a lazy list loads every batch, stops at the end, prints (at bottom), < 10 s (#104)",
+     "scroll: down 20000 again at the bottom -> scrolled: 0px (at bottom) in < 5 s (#104)",
+     "scroll: up 20000 -> (at top), page back at scrollY 0, no scroll without wheel (#104)",
++    "scroll: rows slotted into an open shadow root's scroller -> reaches the end, (at bottom) measured (#104 V1)",
++    "scroll: scroller in a closed shadow root -> reaches the end, no false (at bottom) (#104 V1)",
++    "scroll: rows slotted into a closed shadow root's scroller -> reaches the end, no false (at bottom) (#104 V1)",
++    "scroll: closed-root slotted list on a page that scrolls too -> reaches the end, no false (at bottom) (#104 R2-V1)",
++    "scroll: closed shadow root on a plain <div> -> reaches the end, no false (at bottom) (#104 R2-V1)",
++    "scroll: long page of light-DOM custom elements -> (at bottom) measured; again -> 0px (at bottom) < 5 s (#104 R2-S1)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -443,6 +449,33 @@ def check_scroll_end():
+           and pl["x"].get("wheels", 0) > 0 and pl["x"].get("scrollNoWheel") == 0,
+           f"exit={r.code} {r.secs:.1f}s said={s} scrollY={pl.get('scrollY')} wheels={pl['x'].get('wheels')} "
+           f"scrollNoWheel={pl['x'].get('scrollNoWheel')}", "abx scroll; #104; C7")
++    # V1: a scroller in a shadow tree. Measured where a page script can see it (open root, slotted rows); where it
++    # cannot (closed root), abx must not claim the end: it wheels the whole amount and prints `scrolled: ?`.
++    for i, mode in ((66, "slot"), (67, "closed"), (68, "closed-slot")):
++        o = abx("open", f"{BASE}/shadowscroll.html?tag=shadow-{mode}&mode={mode}")
++        r = abx("scroll", "down", "20000")
++        s, pos = said(r), re.search(r"title=top=(\d+) max=(\d+)", r.out)
++        end = bool(pos) and int(pos[1]) >= int(pos[2]) > 0
++        ok = (s is not None and s[1] == "at bottom" and end and abs(s[0] - int(pos[2])) <= 2 if mode == "slot"
++              else "scrolled: ? " in r.out and s is None)
++        check(ALL_CHECKS[i], o.code == 0 and r.code == 0 and end and ok,
++              f"open exit={o.code}; exit={r.code} {r.secs:.1f}s said={s} pos={pos and pos.groups()} "
++              f"out={r.out.strip()[-160:]!r}", "abx scroll; #104 V1")
++    # R2: a closed root the guard must not miss (slotted rows over a page that also scrolls; a plain <div> host), and
++    # the price of guessing: a page of light-DOM custom elements is measured and stops early.
++    for i, mode in ((69, "longdoc"), (70, "div"), (71, "ce")):
++        o = abx("open", f"{BASE}/shadowscroll2.html?tag=shadow2-{mode}&mode={mode}")
++        r = abx("scroll", "down", "20000")
++        s, pos = said(r), re.search(r"title=top=(\d+) max=(\d+)", r.out)
++        end = bool(pos) and int(pos[1]) >= int(pos[2]) > 0
++        again = abx("scroll", "down", "20000") if mode == "ce" else None  # at the bottom: stops early
++        ok = (s is not None and s[1] == "at bottom" and abs(s[0] - int(pos[2])) <= 2 and again.code == 0
++              and said(again) == (0, "at bottom") and again.secs < 5 if mode == "ce"
++              else "scrolled: ? " in r.out and s is None)
++        check(ALL_CHECKS[i], o.code == 0 and r.code == 0 and end and ok,
++              f"open exit={o.code}; exit={r.code} {r.secs:.1f}s said={s} pos={pos and pos.groups()} "
++              f"out={r.out.strip()[-160:]!r}" + (again and f"; again {again.secs:.1f}s said={said(again)}" or ""),
++              "abx scroll; #104 R2")
+ 
+ 
+ def check_caps():
