@@ -1,0 +1,40 @@
+{
+  "stage": "issue-3-verify (loop 3 carry-over, narrowed, after fix wave rf4)",
+  "round": 5,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 3 --comments",
+    "evidence/issues/3-snapshot-modal-first/gates.txt",
+    "evidence/issues/3-snapshot-modal-first/r4-verifier/verdict.json, e2e.sh, regression.py, www/headless.html",
+    "evidence/issues/3-snapshot-modal-first/rf4-coder/verdict.json, regression.txt, www-files.txt",
+    "git show a04216b (fix wave rf4: abx/abx/page.py Tab.on_screen, abx/tests/test_snapshot.py, DECISIONS.md)",
+    "abx/abx/page.py Tab.box, Tab.on_screen, format_snapshot; DECISIONS.md #3 entries"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at a04216b: 293 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "integration t_abx.py at a04216b: 70 PASS incl. 'open dialog listed first, survives --max 2000' and both drawermodal checks (12000/4000); the only 3 FAILs are lock-forced NOT EXERCISED", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt (com.apple.loginwindow); integration.txt FAIL lines say NOT EXERCISED: screen locked"},
+    {"name": "tests-untouched: fix wave rf4 adds one test and removes/changes 0 test lines; 0 test lines removed vs origin/main; the 5 removed vs tests commit 90aa81f were ruled by the r4 verifier in DECISIONS.md, so no new ruling is needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof end to end (throwaway Chrome 9371, local dialog.html, abx snapshot --max 2000): dialog first, button \"Close modal\" on outline line 4, note on line 5; main at the same cap does not list Close", "result": "pass", "evidence": "regression.txt"},
+    {"name": "main-vs-branch regression run, run by this verifier on both sides (origin/main 7ef6733 export on Chrome 9372 vs branch a04216b on 9371, same 5 local pages x default/2000): on the open-modal pages (dialog, drawermodal, headless, longmodal) the branch lists the Close button whenever main does and in 5 more cases; main better only on headlessclosed.html (finding V5-1) and on page-button count at longmodal 2000 (accepted trade-off V4-2)", "result": "pass", "evidence": "regression.txt"},
+    {"name": "V4-1 fixed: headless.html (Headless UI open modal, zero-height aria-modal wrapper) Close modal on line 3 at default and --max 2000 (main: line 163 / cut)", "result": "pass", "evidence": "regression.txt"},
+    {"name": "V4-1 test is a real guard: with the pre-fix-wave on_screen condition restored, test_tab_on_screen_keeps_a_zero_area_modal_box fails", "result": "pass", "evidence": "red-recheck.txt"},
+    {"name": "no new CDP method in the fix wave: no method token on added abx/abx lines; cdp.py, test_allowlist.py, TELLS.md untouched", "result": "pass", "evidence": "fixwave-code-diff.txt"}
+  ],
+  "findings": [
+    {
+      "id": "V5-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:256 Tab.on_screen (`if not (w and h) or ...`)",
+      "claim": "The fix wave's own diff reopens the #38/#40 false positive for a CLOSED drawer in the same Headless shape: a static role=dialog aria-modal wrapper with a zero-area box whose only child is a position:fixed panel moved off screen by transform. Every zero-area box now counts as on screen, so abx moves the closed drawer to the top and prints '--- (dialog open: the rest of the page is behind it) ---' although no modal is open; at --max 2000 it also displaces 3 page buttons (branch 27, main 30). Main and the pre-fix-wave branch list it in page order with no note. Classified should-fix, not blocking under Severity (a), following the recorded precedent for this heuristic family (#39 opacity:0 closed modal accepted as a cost in DECISIONS.md; r4's V4-2 page-button trade-off ruled nit): the issue's reproduction and every open-modal page are as good or better than main, and a static closed aria-modal wrapper of this shape is uncommon (Headless UI and Radix unmount closed dialogs). The orchestrator may rule otherwise.",
+      "evidence": "regression.txt rows headlessclosed.html; e2e-branch.txt block 'branch headlessclosed.html max=2000' (dialog \"Menu drawer\" on line 2, note after it); e2e-main.txt same page; page www/headlessclosed.html",
+      "reproduced": true,
+      "fix": "For a modal whose own box is zero-area, judge it by its rendered descendants instead: measure the AX descendants that have a backendDOMNodeId (DOM.getContentQuads, already allowlisted) and count the modal as on screen if any descendant box with area overlaps the viewport. Add a Tab.on_screen unit case (zero-area wrapper whose child quad is off screen -> not shown) and www/headlessclosed.html to t_abx.py next to drawermodal."
+    }
+  ],
+  "summary": "Narrowed round 5 on a04216b (rebased on origin/main 7ef6733). V4-1 is fixed: the Headless-UI-shaped open modal (zero-height aria-modal wrapper at the end of a long page) is now moved up, Close modal on line 3 at default and --max 2000, and the new unit test fails without the fix. 293 unit tests pass; integration 70 PASS with only the 3 lock-forced focus checks not exercised (screen locked). Issue proof holds end to end (dialog.html --max 2000: Close modal on line 4; main cuts it). Fix wave changes no test line (one test added) and adds no CDP method. Main-vs-branch run by this verifier on 5 local pages: main is never better on an open modal's Close button. One should-fix in the fix wave's own diff (V5-1): treating every zero-area box as on screen moves a closed Headless-shaped drawer (fixed child off screen) to the top with a false 'dialog open' note, where main lists it in page order."
+}
