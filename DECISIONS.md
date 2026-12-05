@@ -1339,3 +1339,23 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   argument and reset clause). `test_pace.py` only adds lines (`rf2-coder/test-diff.txt`).
 - **Undo.** Revert the fix commit; `test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak` and
   `test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere]` then fail.
+
+## Ruling: the #175 V2 fix wave's test lines (2026-12-05, #175 V2 fix wave, burn-down loop 4, r3 verifier)
+- **What.** Tests commit 09e6919 changes `abx/tests/test_status.py`
+  `test_a_200_ends_the_streak_of_each_domain_that_answered`: the parametrize gains a `start` column, the
+  `click-lands-elsewhere` case now expects `{}` where it expected `{"twitter.test": 1}`, two cases are added
+  (`open-from-its-429-page-redirects` → `{}`, `act-from-its-429-page` → `{"twitter.test": 1}`), `ActCDP` gets the start
+  page's status, and the docstring states the new rule. Fix commit d0a573a changes the `Pacer.response` row of
+  `abx/tests/CONTRACT.md` (`start_status` argument and reset clause). `test_pace.py` only adds lines; `t_abx.py` is
+  untouched; the branch has no merge commits. Net against tests commit 093d37a the CONTRACT.md row is still the only
+  removed line (`evidence/issues/175-landed-domain-reset/r3-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The flipped `click-lands-elsewhere` expectation pinned finding V2, a case where main did
+  better than the branch (r2 verifier: real abx 126 s on main vs 252 s on the branch). The new expectation matches
+  main for a click from a 200 page, and the #175 behaviour it gave up is pinned more precisely by the added
+  `act-from-its-429-page` case and by the untouched Done-when tests in `test_pace.py`, which all pass at 6df3e51
+  (`r3-verifier/donewhen-tests.txt`). Each of the 7 mutants of the rule is killed (`r3-verifier/mutants.txt`). The
+  CONTRACT.md row states what `Pacer.response` at 6df3e51 does. Real abx at 6df3e51, local pages: the issue's proof
+  waits 272 s (click) and 269 s (open) against main's 139 s and 143 s; V2's new-tab list waits 137 s with the list
+  site's streak ended, as on main (139 s); V1's redirect waits 128 s, main 131 s (`r3-verifier/e2e-*.txt`,
+  `newtab-*.txt`, `redirect-*.txt`). Nothing is loosened.
+- **Undo.** Revert 09e6919 and d0a573a together; reverting the fix alone leaves the new tests red (`rf2-coder/red.txt`).
