@@ -20,6 +20,7 @@ FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.ge
 
 # Run on the element. Returns '' when it may be clicked, else why not.
 STYLE_JS = """function () {
+  if (this.nodeType !== 1) return 'not an element';
   const r = this.getBoundingClientRect(), s = getComputedStyle(this);
   let o = 1;
   for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
