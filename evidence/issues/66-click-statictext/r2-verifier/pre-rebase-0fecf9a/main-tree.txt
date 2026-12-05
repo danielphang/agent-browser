@@ -1,0 +1,67 @@
+main tree: origin/main 209e643 with branch HEAD 95d691a stealth-check/ overlaid
+Only in abx/abx: __pycache__
+diff --color -r /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v66r2-main/abx/abx/pace.py abx/abx/pace.py
+114,120c114,118
+<             gap, now = sample_gap(kind, self._mult(st), self.rng), self.clock()
+<             st["next"][domain] = now + gap
+<             if landed_domain and landed_domain != domain:
+<                 # never shorten a later slot there, e.g. a 429/503 hold (#108)
+<                 st["next"][landed_domain] = max(float(st["next"].get(landed_domain, 0.0)), now + gap)
+<                 if not pace_skipped(landed_domain, self.env):
+<                     self._record(st, landed_domain, now)  # the act loaded a page there too
+---
+>             gap = sample_gap(kind, self._mult(st), self.rng)
+>             for d in {domain, landed_domain or domain}:
+>                 st["next"][d] = self.clock() + gap
+>             if landed_domain and landed_domain != domain and not pace_skipped(landed_domain, self.env):
+>                 self._record(st, landed_domain, self.clock())  # the act loaded a page there too
+diff --color -r /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v66r2-main/abx/abx/page.py abx/abx/page.py
+21c21,22
+< # Run on the element. Returns '' when it may be clicked, else why not.
+---
+> # Run on the element, or on a text node (a StaticText ref): its box is the text's, its style its parent element's.
+> # Returns '' when it may be clicked, else why not.
+23,24c24,28
+<   if (this.nodeType !== 1) return 'not an element';
+<   const r = this.getBoundingClientRect(), s = getComputedStyle(this);
+---
+>   const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
+>   if (!this.isConnected || !el) return 'detached';
+>   const g = document.createRange();
+>   g.selectNodeContents(this);
+>   const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect(), s = getComputedStyle(el);
+26,27c30
+<   for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+<   if (!this.isConnected) return 'detached';
+---
+>   for (let e = el; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+42a46
+> # The hit is never a text node: for a text node (a StaticText ref) a hit on its parent (element or shadow root) counts.
+43a48
+>   if (this.nodeType === 3 && h === this.parentNode) return '';
+97,104d101
+< def _value(r):
+<     """A Runtime.evaluate/callFunctionOn result's value. A JS exception raises CDPError (fail closed: a guard that
+<     throws must not read as "nothing to object to")."""
+<     if d := r.get("exceptionDetails"):
+<         raise CDPError(d.get("exception", {}).get("description") or d.get("text") or "evaluation failed")
+<     return r["result"].get("value")
+< 
+< 
+126c123,126
+<         return _value(await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId"))
+---
+>         r = await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId")
+>         if "exceptionDetails" in r:
+>             raise CDPError(r["exceptionDetails"].get("text", "evaluation failed"))
+>         return r["result"].get("value")
+136,138c136,139
+<         return _value(await self.send("Runtime.callFunctionOn", {"objectId": await self._object(backend_id),
+<                                                                  "functionDeclaration": fn, "arguments": list(args),
+<                                                                  "returnByValue": True}))
+---
+>         r = await self.send("Runtime.callFunctionOn", {"objectId": await self._object(backend_id),
+>                                                        "functionDeclaration": fn, "arguments": list(args),
+>                                                        "returnByValue": True})
+>         return r["result"].get("value")
+[diff exit 1]

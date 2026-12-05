@@ -1,0 +1,30 @@
+{
+  "stage": "issue-66-verify",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 66 (body, no comments)",
+    "evidence/issues/66-click-statictext/INTENT.md",
+    "evidence/issues/66-click-statictext/r2-verifier/verdict.json, main-tree.txt, main-vs-branch.txt",
+    "evidence/issues/66-click-statictext/rf2-coder/verdict.json, rebase.txt",
+    "git show 1517abf (fix wave rf2: SKILL.md one-line deletion; 71db8fe after this round's rebase)",
+    "git diff origin/main HEAD -- abx skills TELLS.md stealth-check DECISIONS.md",
+    "git diff ecb0f2d f9f4d38 -- skills/browser/SKILL.md (#118, landed during this round)"
+  ],
+  "checks": [
+    {"name": "full unit suite on the branch rebased onto origin/main f9f4d38 (241 passed, includes the CDP allowlist test; no CDP method added)", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "integration stealth-check/t_abx.py on rebased HEAD 63918c8: 55 PASS; the only FAILs are the 3 lock-forced 'NOT EXERCISED: screen locked' focus checks", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "issue proof (Done-when 1-3) plus V1-1: label StaticText click exit 0, trusted click on agreelbl, agree='checked'; covered StaticText refused 'covered by div', no click; opacity-0 StaticText refused 'hidden', no click; text directly under a shadow root clicked (exit 0, click on shadowtext)", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "main-vs-branch, same t_abx.py + probe page (branch stealth-check/) against main f9f4d38 abx code: 58 vs 58 gated checks, no check passes on main and fails on the branch; the 4 #66 checks flip FAIL->PASS (main refuses every StaticText ref 'not an element')", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "R2V-1 re-check: the stale SKILL.md line is gone; no doc says '(not an element)' means StaticText; fix-wave diff is a one-line deletion only", "result": "pass", "evidence": "R2V-1-check.txt"},
+    {"name": "tests untouched since the rf1 tests commit (55671fd after rebase); tests vs main are additions only (t_abx.py 25/0, index.html 15/0)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen-state.txt and screen-state-main-run.txt: frontmost com.apple.loginwindow (screen locked); the diff does not touch launch or focus code"}
+  ],
+  "findings": [
+    {"id": "R2V-2", "severity": "nit", "lens": "process", "location": "abx/abx/page.py:24 (STYLE_JS)", "claim": "Carried from r2, still open: the r2 verifier's rebase resolution of STYLE_JS ('not an element' widened to allow text nodes) has not yet been read by a reviewer; merge rule (2) needs a reviewer on the final diff. Behaviour is covered by the integration run here.", "evidence": "DECISIONS.md 'verifier r2 rebase ruling'; integration-branch.txt", "reproduced": true, "fix": "Reviewer round reads `git diff origin/main HEAD -- abx/abx/page.py`."}
+  ],
+  "summary": "Narrowed round 3. origin/main moved ecb0f2d -> f9f4d38 (#118) mid-round: first runs on ecb0f2d kept in pre-rebase-ecb0f2d/ (same result), then rebased (DECISIONS.md append-only conflict, both kept; ruled in DECISIONS.md) and re-ran everything. R2V-1 is fixed: the stale '(not an element) means StaticText' line is deleted and nothing else in the docs repeats it; the fix wave is that one-line deletion. Unit 241 passed; integration 55 PASS with only lock-forced focus FAILs (not-exercised, screen locked). Done-when 1-3 and the shadow-root case pass on the branch; the same t_abx.py against main's code shows no regression and the four #66 checks flipping FAIL->PASS. Tests untouched since the tests commit. Only open item: nit R2V-2 (reviewer must read the final page.py diff)."
+}

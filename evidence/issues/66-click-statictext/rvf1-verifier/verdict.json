@@ -1,0 +1,58 @@
+{
+  "stage": "issue-66-review-fix-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 66",
+    "git diff 78a92bc..d8f5bae (fix wave: abx/abx/cli.py, abx/abx/page.py, SKILL.md, DECISIONS.md, t_abx.py)",
+    "evidence/issues/66-click-statictext/review2/edge/edge-branch.txt, edge-main.txt, repro_type.py",
+    "evidence/issues/66-click-statictext/rvf1-coder/verdict.json"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite on HEAD 8420030 (rebased on origin/main 2ce2794, current): 241 passed",
+      "result": "pass",
+      "evidence": "rebased-tests.txt"
+    },
+    {
+      "name": "integration t_abx.py: 56 PASS incl. 'StaticText: type on a text ref is refused' and the 4 earlier #66 StaticText click checks; the only FAILs are the 3 lock-forced NOT EXERCISED focus checks",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "R2-B1 / main-vs-branch on the reviewer's repro: type on StaticText paragraph -> exit 1 'not clickable (not an element)', page saw nothing, identical to main 2ce2794; type on button unchanged (ok, keys to btn) on both",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests untouched since wave tests commit 0bb2906 (empty diff); no removed test lines vs origin/main; wave tests commit adds lines only",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue #66 proof: clicking a label's StaticText toggles its checkbox",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); fix wave does not touch launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-S1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py COVER_JS (h.nodeName.toLowerCase())",
+      "claim": "Not fixed in this wave (pre-existing on main, out of scope for #66, proposed as a new issue). Still reproduces: click on a StaticText ref covered by its parent's ::after gives 'error: CDPError: TypeError: Cannot read properties of undefined (reading toLowerCase)'. Fails closed (no click; page saw nothing). Main refuses the same ref with 'not an element'; on main a button covered by its own ::after hits the same TypeError.",
+      "evidence": "repro-branch.txt line 4 vs repro-main.txt line 4; ../review2/edge/edge-main-pseudo-button.txt",
+      "reproduced": true,
+      "fix": "In Tab.cover map a pseudo-element hit to its originating element before COVER_JS (or treat a hit with no nodeName as its host); add a probe check with a button covered by its own ::after. Tracked as a follow-up issue."
+    }
+  ],
+  "summary": "R2-B1 fixed: abx type on a StaticText ref is refused with 'not clickable (not an element)' exactly as on main (repro-branch.txt vs repro-main.txt), and a new t_abx.py check passes; abx click on StaticText refs still works (all #66 integration checks pass). Unit 241 passed, integration 56 PASS with only lock-forced focus FAILs (screen locked: not-exercised). Tests untouched since the wave's tests commit. R2-S1 remains open as a pre-existing, out-of-scope should-fix, proposed as a new issue (dedup: none found)."
+}

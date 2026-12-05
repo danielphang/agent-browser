@@ -1,0 +1,30 @@
+main tree: origin/main f9f4d38 with branch HEAD 63918c8 stealth-check/ overlaid, at /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v66r3-main2 (git archive)
+diff --color -r -x __pycache__ /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v66r3-main2/abx/abx/page.py abx/abx/page.py
+21c21,22
+< # Run on the element. Returns '' when it may be clicked, else why not.
+---
+> # Run on the element, or on a text node (a StaticText ref): its box is the text's, its style its parent element's.
+> # Returns '' when it may be clicked, else why not.
+23,24c24,29
+<   if (this.nodeType !== 1) return 'not an element';
+<   const r = this.getBoundingClientRect(), s = getComputedStyle(this);
+---
+>   if (this.nodeType !== 1 && this.nodeType !== 3) return 'not an element';
+>   const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
+>   if (!this.isConnected || !el) return 'detached';
+>   const g = document.createRange();
+>   g.selectNodeContents(this);
+>   const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect(), s = getComputedStyle(el);
+26,27c31
+<   for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+<   if (!this.isConnected) return 'detached';
+---
+>   for (let e = el; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+42a47
+> # The hit is never a text node: for a text node (a StaticText ref) a hit on its parent (element or shadow root) counts.
+43a49
+>   if (this.nodeType === 3 && h === this.parentNode) return '';
+[diff abx/abx main vs branch exit 1]
+[diff stealth-check exit 0]
+Only in abx/tests: __pycache__
+[diff abx/tests exit 1]

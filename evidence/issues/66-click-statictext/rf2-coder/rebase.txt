@@ -1,0 +1,22 @@
+$ git rebase origin/main (ecb0f2d, #115 landed during this round); DECISIONS.md conflict resolved by keeping both appended sections (#107 and #66 r1 ruling)
+1:  9b475c5 = 1:  837e85b tests for #66: click StaticText refs (label text, covered text, opacity-0 text)
+2:  db8b24b = 2:  95418a2 Click StaticText refs: treat a text node's parent as its hit, measure text via Range (#66)
+3:  beeb1bd = 3:  3f862a2 evidence #66: r1 code review (gate pass, 3 nits)
+4:  88aed7e ! 4:  2b7dd2a evidence #66: r1 verify (gate pass-with-fixes: shadow-root text still refused); rule rebase test renumbering
+    @@ Commit message
+     
+      ## DECISIONS.md ##
+     @@ DECISIONS.md: Each entry: decision · why · evidence. Newest last.
+    -   challenge check); no check text or condition changed. Integration not re-run on the rebased tree (one integration
+    -   lane; gatekeeper runs the unit suite only), so it is not-exercised there. Evidence:
+    -   `evidence/issues/12-pacing-window-caps/rebased-tests.txt` (220 passed), `rebase-tests-diff-vs-main.txt`.
+    +   Evidence: `evidence/issues/107-snapshot-find/REPORT.md`. Undo: revert the squash commit.
+    + - No test line was removed or changed after the tests commit d595cc6 (the tests commit adds 87 lines, removes 0), so
+    +   no test-change ruling was needed.
+     +
+     +## Click StaticText refs (2026-12-04, #66) — verifier r1 test-change ruling
+     +- Loop-3 rebase onto main 0fecf9a: `stealth-check/t_abx.py` conflicted with #12's two `caps:` checks, which took
+5:  4d40d7e = 5:  7d59819 tests for #66 V1-1: click text directly under a shadow root
+6:  45e4eb7 = 6:  b4c3648 COVER_JS: accept a text node's parentNode as its hit, so shadow-root text clicks (#66, V1-1)
+7:  05f5cb0 = 7:  132829a evidence #66: r2 verify (gate pass-with-fixes: V1-1 fixed; rebased onto 209e643, STYLE_JS conflict ruled; SKILL.md line from #113 now stale)
+-:  ------- > 8:  1517abf SKILL.md: drop the stale '(not an element) means StaticText' line (#66, R2V-1)

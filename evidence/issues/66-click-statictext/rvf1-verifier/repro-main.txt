@@ -1,0 +1,5 @@
+$ python3 repro_type.py <origin/main 2ce2794 tree via git archive> repro/main
+type StaticText "Plain paragraph text": ref=e4 exit=1 out=error: not clickable (not an element) | page saw: nothing
+type button "Plain button": ref=e5 exit=0 out=ok | page saw: click(btn) key(btn) key(btn)
+click StaticText "Pseudo covered text": ref=e7 exit=1 out=error: not clickable (not an element) | page saw: nothing
+[exit 0]

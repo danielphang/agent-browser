@@ -1,0 +1,8 @@
+$ git diff 55671fd HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www   (rf1 tests commit = last tests commit)
+[exit 0]
+$ git diff --numstat origin/main HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+25	0	stealth-check/t_abx.py
+15	0	stealth-check/www/index.html
+$ git log --oneline origin/main..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+55671fd tests for #66 V1-1: click text directly under a shadow root
+f7252e9 tests for #66: click StaticText refs (label text, covered text, opacity-0 text)

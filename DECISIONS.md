@@ -240,3 +240,53 @@ Each entry: decision · why · evidence. Newest last.
   A B1 positive control inside `t_abx.py` (so `rt_enable.py` can go) is #123.
 - Evidence: `evidence/issues/110-delete-dead-spikes/r1-coder/refs-before.txt` (before), `rf1-coder/refs-after.txt`
   (final state), `REPORT.md`.
+## Click StaticText refs (2026-12-04, #66) — verifier r1 test-change ruling
+- Loop-3 rebase onto main 0fecf9a: `stealth-check/t_abx.py` conflicted with #12's two `caps:` checks, which took
+  `ALL_CHECKS[51]`/`[52]`. Both sets kept; the three #66 checks are appended after them and their `check(ALL_CHECKS[…])`
+  indexes changed 51/52/53 → 53/54/55. Ruled **accepted**: index renumbering only, no check text, condition or order
+  changed, and without it the #66 results would have been recorded under the `caps:` names. TELLS.md D9 kept main's
+  TESTED row and appended the two #66 honeypot checks. Evidence:
+  `evidence/issues/66-click-statictext/r1-verifier/rebase-range-diff.txt`, `tests-diff.txt` (only added lines vs main),
+  `integration-branch.txt` (checks 53–55 PASS under their own names). Undo: revert the tests commit.
+
+## Click StaticText refs (2026-12-04, #66) — verifier r2 rebase ruling
+- Rebase onto main 209e643 (#113 fail-closed landed during this round): `abx/abx/page.py` STYLE_JS conflicted. Main
+  added `if (this.nodeType !== 1) return 'not an element';` (fail closed for a StaticText ref, which used to throw and
+  pass silently); #66 makes text nodes measurable. Resolved as `if (this.nodeType !== 1 && this.nodeType !== 3) return
+  'not an element';` followed by the #66 lines: text refs are handled, any other non-element still fails closed, and
+  #113's `_value` still raises on a JS exception. Why: keeps both changes' intent; no test line changed (tests diff vs
+  main is additions only). Evidence: `evidence/issues/66-click-statictext/r2-verifier/rebase.txt`,
+  `rebased-tests.txt` (225 passed), `integration-branch.txt`, `main-vs-branch.txt` (no regression; main now refuses
+  every StaticText ref as `not an element`). Undo: revert the #66 squash commit (main's line comes back as it was).
+- No removed or changed test line in r2 (`tests-diff.txt`: empty since the rf1 tests commit; 25/0 vs main).
+
+## Click StaticText refs (2026-12-04, #66) — verifier r3 rebase ruling
+- Rebase onto main f9f4d38 (#118 site notes pointer landed during this round): only `DECISIONS.md` conflicted (both
+  sides appended a section at the end); kept both, main's #109 section first. No code or test conflict; #118's
+  SKILL.md edits (site notes lines) do not touch the `abx click` lines this PR changes. No removed or changed test
+  line: tests untouched since the rf1 tests commit, additions only vs main (t_abx.py 25/0, index.html 15/0).
+  Evidence: `evidence/issues/66-click-statictext/r3-verifier/rebase.txt`, `tests-diff.txt`, `rebased-tests.txt`
+  (241 passed), `main-vs-branch.txt`. First runs on the old base ecb0f2d kept in `r3-verifier/pre-rebase-ecb0f2d/`.
+  Undo: revert the #66 squash commit.
+
+## Click StaticText refs (2026-12-04, #66) — review fix wave 1 (R2-B1)
+- `abx type` keeps refusing a `StaticText` ref (`error: not clickable (not an element)`, as main did) while `abx click`
+  accepts one: `click_node(…, text=False)` from `cmd_type` makes STYLE_JS treat a text node as before #66. Why: typing
+  needs a focusable target; clicking a paragraph's text sent the keys to BODY and reported `ok`, and clicking a
+  label's text toggled its checkbox and sent the keys there (review2 R2-B1). Conservative over checking
+  `document.activeElement` after the click, which would still click. New t_abx.py check "StaticText: type on a text
+  ref is refused" (added lines only). Evidence: `evidence/issues/66-click-statictext/rvf1-coder/` (integration-red.txt
+  FAIL → integration.txt PASS, repro-type.txt). Undo: drop the `text` argument (STYLE_JS accepts text nodes for both).
+
+## Click StaticText refs (2026-12-04, #66) — gatekeeper merge ruling
+- Merged before the loop cap with two should-fix findings open, without a further fix wave. R3-S1 (PR head on GitHub
+  stale, no REPORT.md) is a process finding the gatekeeper closed itself: pushed the reviewed branch with
+  `--force-with-lease` and replaced the PR body with REPORT.md. R2-S1/R3-S2 (a CSS pseudo-element hit makes COVER_JS
+  throw a raw TypeError; fails closed) is pre-existing on main for element refs and outside #66's scope, so it went to
+  its own issue #124 instead of a fix wave; the verifier's ::before-overlay edge case (also clicks on main) is #125.
+  The five reviewer nits (R3-N1..N5) are deferred to #126. Why: the merge rule's conditions 1-4 hold (no blocking
+  finding or failed check in rvf1-verifier and r2-review; r2-review read the final code; 241 unit tests green on the
+  branch rebased onto origin/main a01f33e (#110 landed meanwhile; only DECISIONS.md append conflicts, both kept); REPORT.md proves the Done-when). Evidence:
+  `evidence/issues/66-click-statictext/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the #66 squash
+  commit.
+- Focus/frontmost checks were not exercised in any round (screen locked); the diff does not touch launch or focus code.

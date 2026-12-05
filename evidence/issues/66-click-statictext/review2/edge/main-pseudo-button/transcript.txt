@@ -1,0 +1,53 @@
+$ abx open http://127.0.0.1:8771/rv66-type.html
+[exit 0]
+--- stdout
+ok
+url=http://127.0.0.1:8771/rv66-type.html title=rv66 type
+--- stderr
+
+$ abx snapshot
+[exit 0]
+--- stdout
+ok
+http://127.0.0.1:8771/rv66-type.html · rv66 type
+- StaticText "Plain paragraph text" [e4]
+- button "Plain button" [e5]
+- StaticText "Pseudo covered text" [e7]
+- button "Pseudo covered button" [e8]
+- StaticText "log:" [e11]
+--- stderr
+
+$ abx text
+[exit 0]
+--- stdout
+ok
+Plain paragraph text
+
+Plain button
+Pseudo covered text
+Pseudo covered button
+
+log:
+--- stderr
+
+$ abx click e8
+[exit 1]
+--- stdout
+error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+    at HTMLButtonElement.<anonymous> (<anonymous>:3:37)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rv66-170124/home/runs/2026-12-04/170129-click.png
+--- stderr
+
+$ abx text
+[exit 0]
+--- stdout
+ok
+Plain paragraph text
+
+Plain button
+Pseudo covered text
+Pseudo covered button
+
+log:
+--- stderr
+

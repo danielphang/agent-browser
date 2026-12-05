@@ -1,0 +1,136 @@
+diff --git a/TELLS.md b/TELLS.md
+index caee576..657a157 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -63,7 +63,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | D6 | TLS/HTTP2/TCP fingerprint, header set/order, client hints (`tls.*`, `h2.*`, `tcp.*`, `hdr.*`) | real Chrome on the real OS (intrinsic); never emulate UA | header parity: server logs abx-driven vs human-driven headers | intrinsic; parity test TODO |
+ | D7 | Retrying hard after a challenge; challenge loops (≥5 unsolved → block, `chal.loop`) | backoff + human handoff on challenge; ≤1 reload of a challenge page | — | TODO |
+ | D8 | Periodic/scheduled runs (same minute every hour/day, 24/7 polling: `beh.timing.periodic`, `pat.no_sleep`) | jitter scheduled start by minutes; back off when nothing changes; no all-night polling — skill guidance (`skills/browser/SKILL.md` "Recurring checks"); abx itself does not detect periodic runs | — | skill guidance only |
+-| D9 | Honeypots: hidden links/fields (`display:none`, off-screen, opacity 0, `email_confirm`-style inputs, robots-Disallow paths) — hard override ≥80 (`beh.nav.honeypot`). An a11y snapshot can list visually hidden elements | snapshot marks/omits non-visible elements; abx refuses to click/type into an element that isn't visible or isn't the hit-test target at the click point (`elementFromPoint` in isolated world); never visit Disallow paths | honeypot link + field on probe page; abx must refuse | TODO |
++| D9 | Honeypots: hidden links/fields (`display:none`, off-screen, opacity 0, `email_confirm`-style inputs, robots-Disallow paths) — hard override ≥80 (`beh.nav.honeypot`). An a11y snapshot can list visually hidden elements | snapshot marks/omits non-visible elements; abx refuses to click/type into an element that isn't visible or isn't the hit-test target at the click point (`elementFromPoint` in isolated world); never visit Disallow paths | honeypot link + field on probe page, opacity-0 and covered text (StaticText refs, #66); abx must refuse | TODO |
+ | D10 | Enumeration / coverage / repeats (walking dates day by day, same query again: `pat.enumeration`, `pat.coverage`, `pat.repeat`, per-query limit) | ask only what the task needs; cache results within a run; no systematic sweeps; abx counts identical repeated queries. A real sweep looks like enumeration whatever we do | — | TODO |
+ | D11 | URL guessing → 4xx (`pat.errors`) | navigate via site UI; never guess URLs | — | TODO |
+ | D12 | Ignoring `Retry-After` (early retry doubles the penalty) | after an act lands on a 429/503 document (status read in the isolated world, no Network domain), the domain is held 120 s × 2^(n−1) (n-th in a row, cap 30 min, +0–20 % jitter), persisted per domain; `Retry-After` itself is unreadable without the Network domain, so a longer explicit value is still undercut | `t_abx.py` "429:" checks ([::1] server answering 429) | partial (#13) |
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index bdb606c..9e67c61 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -18,12 +18,16 @@ VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptc
+ FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
+              " return {src: f.src, width: r.width, height: r.height}; })")
+ 
+-# Run on the element. Returns '' when it may be clicked, else why not.
++# Run on the element, or on a text node (a StaticText ref): its box is the text's, its style its parent element's.
++# Returns '' when it may be clicked, else why not.
+ STYLE_JS = """function () {
+-  const r = this.getBoundingClientRect(), s = getComputedStyle(this);
++  const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
++  if (!this.isConnected || !el) return 'detached';
++  const g = document.createRange();
++  g.selectNodeContents(this);
++  const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect(), s = getComputedStyle(el);
+   let o = 1;
+-  for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+-  if (!this.isConnected) return 'detached';
++  for (let e = el; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+   return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
+ }"""
+ # Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
+@@ -39,7 +43,9 @@ SCROLLER_JS = """function () {
+   return null;
+ }"""
+ # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
++# The hit is never a text node: for a text node (a StaticText ref) a hit on its parent element itself counts.
+ COVER_JS = """function (h) {
++  if (this.nodeType === 3 && h === (this.parentElement || this.getRootNode().host)) return '';
+   for (let e = h; e; e = e.parentNode || e.host) if (e === this) return '';
+   return 'covered by ' + h.nodeName.toLowerCase();
+ }"""
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index e6dd8b0..13e0606 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -112,7 +112,7 @@ Observe (never paced):
+ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ 
+ - `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s).
+-- `abx click <eN>` — click an element from the latest snapshot. Scrolls it into view with the mouse wheel if needed
++- `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
+   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
+   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`.
+   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 763df6c..805e556 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -291,6 +291,8 @@ ALL_CHECKS = [
+     "probe control: main frame tampered -> A11 disagreement reported",
+     "probe: no foreign stack frames in hooked DOM APIs (B3)",
+     "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
++    "StaticText: clicking a label's text clicks it (checkbox toggled)",
++    "honeypot: covered StaticText refused", "honeypot: opacity-0 StaticText refused",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -534,6 +536,24 @@ def run_checks():
+           and pl["x"].get("covered") == 0, f"exit={r.code} line1={r.line1!r} covered={pl['x'].get('covered')}",
+           "abx click guard: covered by <tag>; D9")
+ 
++    # issue #66: a StaticText ref is a text node; the hit test returns its parent element
++    r = abx("click", ref(s.out, "StaticText", "I agree to terms") or "e0")
++    pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("agree") == "checked" else None)(page_line("index.html", "it")))
++    cl = [c for c in clicks_in(r) if c["el"] == "agreelbl"]
++    check(ALL_CHECKS[51], r.code == 0 and bool(cl) and pl is not None,
++          f"exit={r.code} line1={r.line1!r} clicks={cl[-1:]} "
++          f"agree={(page_line('index.html', 'it') or {}).get('fields', {}).get('agree')!r}", "Issue #66")
++    r = abx("click", ref(s.out, "StaticText", "Covered text") or "e0")
++    time.sleep(1.2)
++    cl = [c for c in clicks_in(r) if c["el"] in ("covtext", "covtextwrap", "textoverlay")]
++    check(ALL_CHECKS[52], r.code == 1 and r.line1.startswith("error: not clickable") and "covered by" in r.line1
++          and not cl, f"exit={r.code} line1={r.line1!r} clicks={cl}", "Issue #66; abx click guard D9")
++    r = abx("click", ref(s.out, "StaticText", "Free gift") or "e0")
++    time.sleep(1.2)
++    cl = [c for c in clicks_in(r) if c["el"] == "hptext"]
++    check(ALL_CHECKS[53], r.code == 1 and r.line1.startswith("error: not clickable") and "hidden" in r.line1
++          and not cl, f"exit={r.code} line1={r.line1!r} clicks={cl}", "Issue #66; abx click guard D9")
++
+     # 6 scrolling ---------------------------------------------------------------------------------------------------
+     r = abx("click", ref(s.out, "button", "Inner button") or "e0")
+     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "innerbtn"])
+diff --git a/stealth-check/www/index.html b/stealth-check/www/index.html
+index 6a155a5..a2cfe57 100644
+--- a/stealth-check/www/index.html
++++ b/stealth-check/www/index.html
+@@ -11,6 +11,9 @@
+  #sdiv .inner{height:4000px;position:relative}
+  #innerbtn{position:absolute;top:3900px;left:20px}
+  #spacer{height:3200px}
++ #covtextwrap{position:relative;display:inline-block}
++ #textoverlay{position:absolute;inset:-6px;background:rgba(200,255,200,.85);z-index:5}
++ #hptext{opacity:0}
+ </style>
+ <body>
+ <h1>Probe page</h1>
+@@ -28,6 +31,13 @@
+  <a id=hp-none href="trap2.html" style="display:none">Hidden deal</a>
+  <span id=covwrap><button id=covered>Covered button</button><div id=overlay>overlay</div></span>
+ </section>
++<section>
++ <!-- issue #66: StaticText refs are text nodes: a label's text (toggles its checkbox), covered text, opacity-0 text.
++      aria-label keeps the label text out of the checkbox's name, so the snapshot lists it as its own StaticText. -->
++ <label id=agreelbl><input type=checkbox id=agree aria-label=Agree>I agree to terms</label>
++ <span id=covtextwrap><span id=covtext>Covered text</span><div id=textoverlay></div></span>
++ <span id=hptext>Free gift</span>
++</section>
+ <section>
+  <button id=loadmore>Load more</button>
+  <div id=delayed></div>
+@@ -43,6 +53,8 @@ document.getElementById('loadmore').addEventListener('click', () => {
+   const d = document.getElementById('delayed'); d.textContent = 'Loading…';
+   setTimeout(() => { d.innerHTML = '<p>Delayed content ready</p><button id=delayedbtn>Delayed button</button>'; }, 3000);
+ });
++const agree = document.getElementById('agree');  // probe fields() reports input values: expose the checked state
++agree.addEventListener('change', () => { agree.value = agree.checked ? 'checked' : 'unchecked'; });
+ document.getElementById('farbtn').addEventListener('click', () => { document.getElementById('farnote').textContent = 'far clicked'; });
+ document.getElementById('innerbtn').addEventListener('click', () => { document.getElementById('innerbtn').textContent = 'Inner button (clicked)'; });
+ </script>
