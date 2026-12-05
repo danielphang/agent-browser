@@ -123,7 +123,6 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`.
-  `(not an element)` means the ref is a `StaticText`: click the link or button that contains that text instead.
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
   located from a screenshot. Points outside the visible page are refused.
 - `abx type <eN> "<text>" [--clear]` — click the field, then type the text key by key. `--clear` first selects all
