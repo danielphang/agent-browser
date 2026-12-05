@@ -158,7 +158,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   before the command returns). Refusals reuse the click wording (`not clickable (…)`).
 - `abx type <eN> "<text>" [--clear]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
   input/textarea/select/button/link not matching `:read-write` → `cannot type into <ref> (<why>)`, #164); click the
-  field; then, before any key, refuse if focus in the ref's document is on `<body>` (not contenteditable), on such a
+  field; then, before any key, read focus up to 10 times 50 ms apart (an icon may focus its field late) and refuse if
+  it is still not in an editable element: focus in the ref's document on `<body>` (not contenteditable), on such a
   control, or on a non-editable element with a key-activated ARIA role (button, checkbox, link, menuitem*, radio,
   switch, tab) (`FOCUS_JS`, open shadow roots crossed → `nothing typed (focus is on <what>)`); optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
   windowsVirtualKeyCode:65, modifiers:4, commands:["selectAll"]}` with **no `text`**; keyUp; MetaLeft keyUp; Backspace), then per char using a US-layout table (`key`, `code`,

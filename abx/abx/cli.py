@@ -504,7 +504,11 @@ class Run:
 
         async def go():
             await self.click_ref(ref, text=False)  # keys need a focusable element, not its text
-            if where := await self.on_ref(el.call(ref.node, FOCUS_JS)):
+            for _ in range(10):  # an icon may focus its field a moment after the click (a timer, an animation)
+                if not (where := await self.on_ref(el.call(ref.node, FOCUS_JS))):
+                    break
+                await asyncio.sleep(0.05)
+            if where:
                 raise Fail(f"nothing typed (focus is on {where})")
             if self.args.clear:
                 await self.tab.keys(human.clear_key_events())

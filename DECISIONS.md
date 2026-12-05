@@ -1278,6 +1278,14 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 - **Why ARIA-role controls are not refused before the click.** A `div role=button` may be a search icon that focuses a
   field when clicked, which the issue wants to keep working. Only the after-click check covers it: if its click
   leaves focus on `<body>` or on the custom button itself, nothing is typed, but it has been clicked.
+- **Why the after-click check waits up to ~0.5 s (rf1, verifier finding V1).** Read once, a few ms after the click,
+  it refused icons that focus their field from a timer: `setTimeout` 30 and 150 ms on a plain `div role=button`
+  (`focus is on body`) and on a `tabindex=0` one (`focus is on button`), 3/3 each. Main typed part of the text into
+  `<body>` and printed ok. Now focus is read up to 10 times, 50 ms apart, and any answer other than "editable" is
+  read again. No input is sent while waiting, and the reads stay in the isolated world, so there is no new tell. Every
+  late case types in full, and an icon that focuses nothing is still refused, about 0.5 s later:
+  `evidence/issues/164-type-refuses-non-text/rf1-coder/late-{before,main,after}.txt`. Undo: drop the loop in
+  `cmd_type`, which leaves one read.
 - **Why `callFunctionOn` on the node, not `Runtime.evaluate`.** It is the issue's design. It reads the focus in the
   ref's own document, so a frame ref is checked in its frame. If the click removed the node and Chrome dropped it, the
   error is `stale ref, run snapshot` and nothing is typed.
