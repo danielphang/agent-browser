@@ -378,3 +378,8 @@ Each entry: decision · why · evidence. Newest last.
   with the value/state clause, matching the new behaviour. Neither weakens a check. Evidence:
   `evidence/issues/105-snapshot-values/r1-verifier/` (`tests-untouched.txt`, `main-vs-branch.txt`,
   `integration-branch.txt`, `integration-main.txt`).
+- Gatekeeper (#105): merged after one round with only nits open (verifier V1 unescaped values, V2 date/time inputs
+  shown only as sub-spinbuttons; coder C1 resolved by the verifier's ruling) and no `blocking`, `should-fix` or failed
+  check, rather than a fix wave. Deferred to #134 (V2) and #135 (V1). Focus checks not exercised (screen locked); the
+  diff touches no launch/focus code. Evidence: `evidence/issues/105-snapshot-values/gates.txt`, `REPORT.md`. Undo:
+  revert the #105 squash commit.
