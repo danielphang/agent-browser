@@ -1,0 +1,40 @@
+{
+  "stage": "issue-186-coder",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/gate.py",
+    "gh issue view 186", "README.md", "DESIGN-abx.md", "TELLS.md", "abx/tests/CONTRACT.md", "DECISIONS.md",
+    "abx/abx/cdp.py", "abx/abx/chrome.py", "abx/abx/pace.py", "abx/abx/human.py (key_for_char, scroll_steps)",
+    "abx/abx/page.py (format_snapshot, cover, MODAL check)", "abx/abx/cli.py (parser, profile_settings, main)",
+    "abx/tests/test_allowlist.py", "abx/tests/test_cdp.py (pick_new_tab)", "abx/tests/test_profiles.py (skipif)",
+    ".github/workflows/test.yml", "stealth-check/t_abx.py, t_profiles.py, t_upload.py (ABX_IT_BASE lines)",
+    "skills/browser/SKILL.md:265"],
+  "checks": [
+    {"name": "unit suite at 14bb58a + docs diff: 500 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests diff vs origin/main (docs-only, no tests commit): no test code line changed (abx/tests/*.py, stealth-check/t_abx.py); abx/tests/CONTRACT.md has 3 changed doc rows, ruled by the r1 verifier (finding C1)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof 1: the issue's grep over README.md DESIGN-abx.md TELLS.md prints nothing (exit 1); main prints 8 lines", "result": "pass", "evidence": "branch-grep.txt"},
+    {"name": "issue proof 2: every CONTRACT.md row's parameter list equals inspect.signature of the code, and neither the pick_new_tab row nor the code adopts a lone orphan (check_contract.py exit 0; main exit 1 on Pacer.response, format_snapshot, pick_new_tab)", "result": "pass", "evidence": "branch-contract.txt"},
+    {"name": "issue proof 3: each bullet checked line by line against the cited code (table in bullets.md); runtime facts: line count, allowlist size, key_for_char on non-ASCII and non-printables, abx type usage error exit 2, scroll_steps, default port, CI runner, skipif, ABX_IT_BASE, hit test", "result": "pass", "evidence": "code-facts.txt"},
+    {"name": "B6/D4 rewrite: two agents on one domain, B's act starts at 3.2 s during A's 10 s act (pacing does not keep one act in flight)", "result": "pass", "evidence": "pacing-overlap.txt"},
+    {"name": "wider grep for cited phrases the issue's grep misses (D9 elementFromPoint, 'Characters outside the table', 'Both scripts', upload and caps non-goals, UNTESTED flicker): 7 lines on main, none on the branch", "result": "pass", "evidence": "wider-grep.txt"},
+    {"name": "main vs branch, same grep and CONTRACT check: main 8 hits and 3 failures, branch 0 and 0; no check passes on main and fails on the branch", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "docs-only change (README, DESIGN-abx.md, TELLS.md, DECISIONS.md, abx/tests/CONTRACT.md); no browser behaviour changed, and this lane may not run t_abx.py (lane A owns its ports)"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "process", "location": "abx/tests/CONTRACT.md:37,43,60",
+     "claim": "Three CONTRACT.md rows changed (Pacer.response gains landed_domain; format_snapshot gains find/on_screen/frames; pick_new_tab no longer adopts a lone orphan). The file sits under abx/tests, so the test-change rule needs the r1 verifier's ruling in DECISIONS.md; the coder's #186 DECISIONS entry says it is not that ruling. Unruled at the gatekeeper is blocking (Severity e). No test code changed.",
+     "evidence": "tests-diff.txt; main-contract.txt", "reproduced": true},
+    {"id": "C2", "severity": "nit", "lens": "fit", "location": "TELLS.md:68 (D4)",
+     "claim": "D4 is not in the issue's bullet list, but its 'one in-flight action per domain' matches the issue's Done-when grep and is false for the same reason as B6. Fixed with B6; recorded in DECISIONS.md.",
+     "evidence": "main-grep.txt; pacing-overlap.txt", "reproduced": true},
+    {"id": "C3", "severity": "nit", "lens": "fit", "location": "abx/tests/CONTRACT.md (whole file)",
+     "claim": "Nothing checks CONTRACT.md against the code: three rows drifted while their tests passed. check_contract.py in r1-coder compares every row's parameter list with inspect.signature and would have caught the Pacer.response and format_snapshot rows; as a unit test it would keep the file honest. Proposed as a new issue, not done here (docs-only issue).",
+     "evidence": "main-contract.txt", "reproduced": true},
+    {"id": "C4", "severity": "nit", "lens": "fit", "location": "DESIGN-abx.md:18, :51-52 (branch numbering)",
+     "claim": "Seen while reading, not cited by #186: DESIGN says 'our ~100-line client' (cdp.py is 79 lines, a number that drifts) and its Layout lists t_abx.py and t_profiles.py but not stealth-check/t_upload.py. Proposed as a new issue.",
+     "evidence": "code-facts.txt (wc -l)", "reproduced": true}
+  ],
+  "summary": "Docs-only fix for #186. README drops the line count and CDP method count, says 'These scripts', and states CI runs on Ubuntu, skips Markdown/evidence-only changes and skips the one Mac-only test. DESIGN-abx.md no longer lists upload or per-window caps as non-goals, describes the launch restore as the code does it (pid + bundle, 2 s of restore_front, open -b or JXA by pid, TESTED #4), names cdp.py's event handlers and event(), names DOM.getNodeForLocation as the hit test, and says non-ASCII text is typed (only non-printables are a usage error). TELLS A1, A7, B6, C7, D9 (and D4, which the issue's grep matches) say what the code does; A7 drops 'non-default port' and keeps 9222. CONTRACT.md's Pacer.response, format_snapshot and pick_new_tab rows match the code. Proof: the issue's grep is empty (main: 8 lines), check_contract.py passes every row (main: 3 failures), bullets.md maps each bullet to its code line, unit suite 500 passed, no test code changed. The CONTRACT.md rows need the r1 verifier's ruling (C1). DECISIONS.md records the A7 and B6/D4 choices. Skipped: the no-comments Comment Sicko spawn and /deslop (no agent-spawn tool or cursor-team-kit in this session; the diff adds no code)."
+}

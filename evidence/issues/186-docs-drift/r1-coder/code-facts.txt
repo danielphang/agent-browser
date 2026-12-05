@@ -1,0 +1,58 @@
+# code facts behind the rewritten lines, at 14bb58a
+
+$ wc -l abx/abx/*.py
+       0 abx/abx/__init__.py
+      79 abx/abx/cdp.py
+     109 abx/abx/chrome.py
+     695 abx/abx/cli.py
+     141 abx/abx/human.py
+     156 abx/abx/pace.py
+     662 abx/abx/page.py
+    1842 total
+
+$ allowlist size (abx/tests/test_allowlist.py ALLOW; events named in it: Page.javascriptDialogOpening, Page.fileChooserOpened)
+24 methods + 2 events
+
+$ key_for_char on non-ASCII and non-printable input (human.py:65-83)
+'é' KeyE 69 
+'É' KeyE 69 shift
+'東' "" 0 
+'😀' "" 0 
+'€' "" 0 
+'\xa0' "" 0 
+'\u3000' "" 0 
+'\t' ValueError: '\t' is not a single printable character
+'\n' ValueError: '\n' is not a single printable character
+'\u200d' ValueError: '\u200d' is not a single printable character
+'\x07' ValueError: '\x07' is not a single printable character
+
+$ ABX_HOME=<scratch> ABX_PORT=9399 uv run --project abx abx type e1 $'a	b'   # argparse rejects it before Chrome (cli.main parses first)
+usage: abx type [-h] [--dialog {accept,dismiss}] [--clear] ref text
+abx type: error: argument text: cannot type: '\t' is not a single printable character
+exit=2
+
+$ grep -n "uniform(80, 120)\|uniform(30, 90)" abx/abx/human.py   # scroll_steps: uniform steps, no easing
+138:        d = min(rng.uniform(80, 120), left)
+139:        steps.append((sign * d, rng.uniform(30, 90)))
+
+$ grep -n "ABX_PORT\", \"9222\"" abx/abx/cli.py   # default port
+154:        profile, port, agent = env.get("ABX_PROFILE", "~/.agent-chrome"), int(env.get("ABX_PORT", "9222")), "main"
+
+$ grep -n "runs-on\|paths-ignore" .github/workflows/test.yml
+7:    paths-ignore: ['evidence/**', '**/*.md']
+10:    paths-ignore: ['evidence/**', '**/*.md']
+18:    runs-on: ubuntu-latest
+
+$ grep -rn "skipif" abx/tests/*.py   # the one test CI cannot run
+abx/tests/test_profiles.py:95:@pytest.mark.skipif(not DEFAULT_DIR.exists(), reason="no everyday Chrome data dir on this Mac")
+
+$ grep -n "ABX_IT_BASE" stealth-check/*.py   # README "These scripts": all three keep their files there
+stealth-check/t_abx.py:41:SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))
+stealth-check/t_upload.py:25:SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))  # as t_abx.py (#64)
+stealth-check/t_profiles.py:25:SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))
+
+$ grep -n "getNodeForLocation\|elementFromPoint" abx/abx/page.py   # hit test vs the stacked-modal check
+44:# (showModal() dialog, :modal). Hit-testing cannot see a modal: DOM.getNodeForLocation does not report its ::backdrop
+45:# as a cover (#42, #124). A modal under another is blocked too: elementFromPoint at its centre lands on the top modal
+50:                      return inside(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2), m); };
+590:        r = await self.send("DOM.getNodeForLocation", {"x": int(x - ox + sx), "y": int(y - oy + sy),

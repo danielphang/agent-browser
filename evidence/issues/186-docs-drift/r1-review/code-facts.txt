@@ -1,0 +1,35 @@
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+    print("default port:", cli.profile_settings(None, {})[1] if True else "")
+                           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+TypeError: profile_settings() missing 1 required positional argument: 'home'
+'é' KeyE 69 
+'É' KeyE 69 shift
+'東' "" 0 
+'€' "" 0 
+'\xa0' "" 0 
+'😀' "" 0 
+'́' "" 0 
+'\t' ValueError: '\t' is not a single printable character
+'\n' ValueError: '\n' is not a single printable character
+'\u200b' ValueError: '\u200b' is not a single printable character
+'\xad' ValueError: '\xad' is not a single printable character
+scroll steps px: [85, 111, 100, 106, 84, 113, 110, 98, 89, 104] ms: [81, 45, 57, 77, 32, 56, 30, 73, 87, 32]
+Pacer.response (self, domain, status, landed_domain=None)
+format_snapshot (nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None)
+pick_new_tab (before, after, current_target_id)
+lone orphan -> None
+exit=1
+# re-run of the default-port line with the real signature (the line above failed on a wrong call, not on abx)
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+    print("profile_settings(None, {}, home):", cli.profile_settings(None, {}, Path(tempfile.mkdtemp())))
+                                               ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-186/abx/abx/cli.py", line 154, in profile_settings
+    profile, port, agent = env.get("ABX_PROFILE", "~/.agent-chrome"), int(env.get("ABX_PORT", "9222")), "main"
+                           ^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'
+exit=1
+# signature is (env, name, home); re-run
+profile_settings({}, None, home): (PosixPath('/Users/dphang/.agent-chrome'), 9222, 'main')
+exit=0

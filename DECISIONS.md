@@ -1254,6 +1254,57 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   encoding, the order does not change this bug, and logging first would print nothing when the log write fails.
   Other print failures (a closed pipe) stay out of scope. Undo: revert the `cli.main` print line.
 
+## SKILL.md finds the repo root with `realpath`, not "two levels above this file" (2026-12-05, #184, burn-down loop 4, r1 coder)
+- SKILL.md's setup named one checkout's absolute path. It now says `realpath "<this skill's directory>/../.."` prints
+  the repo root and writes the uv and install commands as `"<root>/abx"`, quoted so a clone path with a space works.
+  Evidence: `evidence/issues/184-skill-portable-path/r1-coder/`, `rvf1-coder/`.
+- Not taken from the issue's proposal: "two directories above SKILL.md". Claude Code reports this skill's base
+  directory as the `.claude/skills/browser` link (`r1-coder/skill-base-dir.txt`), and uv normalizes `..` without following the
+  link, so `<link>/../../abx` is `.claude/abx` and uv exits 2 (`r1-coder/main-repro.txt` §4). `realpath` follows the link.
+  Chosen over `git rev-parse --show-toplevel` (needs a git checkout) and over a launcher script (new shipped file).
+- Undo: revert the SKILL.md setup paragraph.
+
+## Unit guards for typed-text redaction and the hung-page hand-off (2026-12-05, #185, burn-down loop 4, r1 coder)
+- `abx/tests/test_hung_page.py` drives `cli.main` against a fake Chrome on a local websocket whose page session never
+  answers; the real CDP client times out (its timeout cut to 0.2 s). `abx snapshot` must exit 3 with the
+  `page not responding` line naming the agent's window; `abx type` must log `<10 chars>` and no typed text. Each test
+  fails when its guarded block in `cli.py` is removed (`evidence/issues/185-log-redaction-hang-tests/r1-coder/red.txt`).
+- Not taken from the issue's proposal: asserts added to `test_frames.py`'s `log_row` test, and a fake CDP object whose
+  `send` raises `TimeoutError`. Driving `cli.main` checks what `abx` writes and exits with, whichever function does the
+  redaction, and a page that does not answer exercises the real timeout instead of assuming its exception type.
+  No production code changed. Undo: delete the test file.
+
+## Docs match the code: README, DESIGN-abx.md, TELLS.md, tests/CONTRACT.md (2026-12-05, #186, burn-down loop 4, r1 coder)
+- Each line #186 cites now says what its cited code does. README drops the line count and the CDP method count
+  instead of updating them (they drift; the allowlist test is the real limit). Evidence:
+  `evidence/issues/186-docs-drift/r1-coder/` (`bullets.md` maps every bullet to the code line it was checked against).
+- TELLS A7: "non-default port" is dropped, not made true. The default stays 9222, and the row now says so. Moving it
+  would change where every existing agent Chrome listens, which is a behaviour change outside a docs fix. Undo: restore
+  the A7 cell, or move the default in `cli.profile_settings` with its own DECISIONS entry.
+- TELLS B6 and D4 no longer claim "one in-flight per domain". Pacing reserves each act's start under the lock and
+  releases it before the act, so a second agent's act can start while the first is still running
+  (`r1-coder/pacing-overlap.txt`: B starts at 3.2 s during A's 10 s act). D4 was not in the issue's list, but its
+  Done-when grep matches it. Making acts truly one-at-a-time per domain is a code change, not taken here.
+- DESIGN-abx.md's click guard names `DOM.getNodeForLocation`, the hit test the code runs (`page.py:590`). The
+  `elementFromPoint` left in `page.py:45-50` is the stacked-modal check, which the guard text covers separately.
+- The changed CONTRACT.md rows sit under `abx/tests/`, so the r1 verifier rules them (test-change rule); this entry is
+  not that ruling. Undo for the whole change: revert the PR.
+
+## Test-change ruling: abx/tests/CONTRACT.md rows in #186 (2026-12-05, burn-down loop 4, r1 verifier)
+- Ruled: **accepted**, all three changed rows. Each row now states what the code already does at `origin/main` 14bb58a
+  (the PR changes no code and no test `.py`; `r1-verifier/tests-diff.txt`). No assertion was weakened: the old rows
+  described behaviour the code does not have, so a test written from them would have failed.
+  - `Pacer.response`: adds `landed_domain`; both domains held on 429/503, longest wait returned, streaks reset on other
+    statuses, nothing recorded when both are pace-skipped. Signature equals `inspect.signature`, behaviour reproduced
+    (`r1-verifier/contract-main-vs-branch.txt`); `test_status.py::test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one` already pins it.
+  - `format_snapshot`: adds the `find`, `on_screen`, `frames` keyword-only parameters with their defaults; matches the
+    code's signature and docstring (same file). Tests in `test_snapshot.py`/`test_frames.py` already call them.
+  - `pick_new_tab`: the "exactly one new page with no `openerId` → adopt it" clause is removed. The code never adopts an
+    orphan (`chrome.py:105-109`), DESIGN-abx.md "never adopt orphans" forbids it, and adopting would take over a user's
+    tab. Reproduced: a lone orphan returns `None` (same file). No unit test pins the lone-orphan case
+    (`test_cdp.py:223-228` covers two orphans only); proposed as a follow-up issue, not changed here.
+- Undo: revert the three rows (they would again disagree with the code).
+
 ## `abx type` refuses what takes no text (2026-12-05, #164, burn-down loop 4, r1 coder)
 - **What.** Before the act, `type` runs `NO_TEXT_JS` on the ref in its frame. A native control
   (`input, textarea, select, button, a[href]`) that does not match `:read-write` is refused as

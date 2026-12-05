@@ -1,0 +1,39 @@
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 7dc5995..2aa0435 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -1255,9 +1255,9 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
+   Other print failures (a closed pipe) stay out of scope. Undo: revert the `cli.main` print line.
+ 
+ ## SKILL.md finds the repo root with `realpath`, not "two levels above this file" (2026-12-05, #184, burn-down loop 4, r1 coder)
+-- SKILL.md's setup named one checkout's absolute path. It now says `realpath <this skill's directory>/../..` prints
+-  the repo root and writes the uv and install commands as `<root>/abx`. Evidence:
+-  `evidence/issues/184-skill-portable-path/r1-coder/`.
++- SKILL.md's setup named one checkout's absolute path. It now says `realpath "<this skill's directory>/../.."` prints
++  the repo root and writes the uv and install commands as `"<root>/abx"`, quoted so a clone path with a space works.
++  Evidence: `evidence/issues/184-skill-portable-path/r1-coder/`, `rvf1-coder/`.
+ - Not taken from the issue's proposal: "two directories above SKILL.md". Claude Code reports this skill's base
+   directory as the `.claude/skills/browser` link (`skill-base-dir.txt`), and uv normalizes `..` without following the
+   link, so `<link>/../../abx` is `.claude/abx` and uv exits 2 (`main-repro.txt` §4). `realpath` follows the link.
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index db1e707..ca03897 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -15,14 +15,14 @@ through `snapshot` (an outline with refs) and `text`, and act with `click`, `typ
+ abx runs on macOS only. If it prints `error: abx supports macOS only`, stop and tell the user this machine
+ can't use the browser skill; don't try to drive Chrome another way.
+ 
+-The `abx` project lives in `abx/` at the root of this repository. `realpath <this skill's directory>/../..` prints
++The `abx` project lives in `abx/` at the root of this repository. `realpath "<this skill's directory>/../.."` prints
+ that root; `<root>` below stands for it. Use `realpath`, not the bare `../..`: this skill is often loaded through the
+ `.claude/skills/browser` link, and two levels above the link is `.claude/`.
+ 
+ - If `command -v abx` finds it, use `abx …`.
+-- Otherwise run it through uv: `uv run --project <root>/abx abx …`
++- Otherwise run it through uv: `uv run --project "<root>/abx" abx …`
+   (from the repo root: `uv run --project abx abx …`). The examples below write just `abx`.
+-- To put it on PATH permanently (ask the user first): `uv tool install --editable <root>/abx`.
++- To put it on PATH permanently (ask the user first): `uv tool install --editable "<root>/abx"`.
+ 
+ Chrome: the first command starts the agent Chrome if it isn't running (profile `~/.agent-chrome`, port 9222) and
+ gives focus back to whatever app the user was in. Don't start, quit or reconfigure Chrome yourself.

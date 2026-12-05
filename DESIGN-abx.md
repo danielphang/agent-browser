@@ -2,7 +2,7 @@
 
 Scope of this build: the `abx` CLI + the `browser` skill, enough to run a real free-form task end to end
 (acceptance: "open baylandsgolflinks.com, find the book-a-tee-time link, report tomorrow's tee times").
-Later steps (1Password, batch, upload, full stealth probe suite) are out of scope unless the acceptance task needs them.
+Later steps (1Password, batch, full stealth probe suite) are out of scope unless the acceptance task needs them.
 Tags: [TESTED] ran here · [SOURCE] read in code · [UNTESTED].
 Platform: macOS only (`open -na`, `lsappinfo`, `lsof`, JXA in `chrome.py`); `cli.main` refuses other OSes with exit 1
 before touching Chrome. Linux/Windows would need per-OS launch and focus restore (e.g. xdotool/wmctrl) — issue #24.
@@ -36,7 +36,9 @@ Consequences:
 ```
 abx/                       uv project; console script `abx`
   pyproject.toml
-  abx/cdp.py               minimal CDP client: browser ws (`max_size=None`), send() with timeout (default 15 s), session attach
+  abx/cdp.py               minimal CDP client: browser ws (`max_size=None`), send() with timeout (default 15 s), session
+                           attach; event handlers that run while a call waits (JS dialogs, #11); `event()` returns an
+                           event already read or waits for the next (file chooser, #8)
   abx/chrome.py            ensure Chrome is up (launch if port dead, restore frontmost app), agent target lookup/creation
   abx/page.py              snapshot, text, screenshot, quads, isolated-world eval, hit/visibility check, load wait
   abx/human.py             pure functions: mouse path, key timings, scroll steps (unit-tested, no I/O)
@@ -60,10 +62,12 @@ exit 2 before Chrome is touched (`cli.profile_settings`). After `ensure`, `chrom
 listening Chrome's `--user-data-dir` with `ps`; a different dir adds a `warning:` line (`Run.check_profile`).
 
 ## Chrome lifecycle (chrome.py)
-- Port answers `/json/version` → attach. Else launch: record frontmost app bundle id (`lsappinfo front` → `lsappinfo info
-  -only bundleid`), run `open -na "Google Chrome" --args --user-data-dir=$ABX_PROFILE --remote-debugging-port=$ABX_PORT
-  --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check`, poll the port ≤15 s, then re-activate the
-  recorded app (`open -b <bundleid>`) [UNTESTED: flicker only]. Exact flags; nothing else (A1, A6).
+- Port answers `/json/version` → attach. Else launch: record the frontmost app's pid and bundle id (`lsappinfo front` →
+  `lsappinfo info -only pid -only bundleid`), run `open -na "Google Chrome" --args --user-data-dir=$ABX_PROFILE
+  --remote-debugging-port=$ABX_PORT --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check`,
+  poll the port ≤15 s, then for 2 s give the front back to the recorded app whenever our Chrome has taken it
+  (`restore_front`: `open -b <bundleid>`, or by pid through JXA when that app is another Chrome) [TESTED #4: brief
+  flicker; DECISIONS.md "No focus stealing"]. Exact flags; nothing else (A1, A6).
 - Agent target: `$ABX_HOME/agents/<agent>.json = {"targetId": ...}`. If missing or the target is gone, create with
   `Target.createTarget {url:"about:blank", newWindow:true, focus:false}` [TESTED no focus steal].
 - New tabs: `Target.getTargets` before each act and again after settle (retry up to 2 s; the tab may start at about:blank
@@ -131,7 +135,7 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   move the pointer (same Bezier path as clicks, from the saved position) over the target's nearest visible scroll
   container (or page centre) and wheel toward it (steps of
   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
-  and `elementFromPoint(point)` is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
+  and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
   (D9); a guard script that throws fails the command and nothing is pressed (#108). On that
   error only (#2), `Tab.name_cover` reads this frame's AX tree and `describe_cover` may name the cover as
@@ -164,7 +168,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   switch, tab) (`FOCUS_JS`, open shadow roots crossed → `nothing typed (focus is on <what>)`); optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
   windowsVirtualKeyCode:65, modifiers:4, commands:["selectAll"]}` with **no `text`**; keyUp; MetaLeft keyUp; Backspace), then per char using a US-layout table (`key`, `code`,
   `windowsVirtualKeyCode`; shifted chars wrapped in ShiftLeft down/up with modifiers 8): keyDown(text) · dwell 50–120 ms ·
-  keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Characters outside the table → error.
+  keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Other printable characters (#10,
+  TELLS C15): an accented Latin letter goes on its base letter's key; anything else (CJK, emoji, €, NBSP) is sent with
+  `code ""` and keyCode 0. A character that is not printable (tab, newline, a control or format character) is a usage
+  error (exit 2).
 - `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, ArrowUp/Down/Left/Right, PageDown/Up,
   Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle.
 - `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
@@ -257,6 +264,6 @@ different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent p
   record result + any site notes in `sites/baylandsgolflinks.com.md`.
 
 ## Non-goals now
-1Password `--secret`, `batch`, `upload`, `tabs`, `js`, console/network
-reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2), per-window pacing caps (D1).
+1Password `--secret`, `batch`, `tabs`, `js`, console/network
+reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2).
 SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).
