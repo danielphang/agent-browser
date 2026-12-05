@@ -1,0 +1,25 @@
+# main-vs-branch, same reproductions. main = git archive origin/main 14bb58a extracted to the scratchpad; branch = this worktree at HEAD
+
+== unit suite on main
+$ cd <main>/abx && uv run pytest -q
+....................................................................     [100%]
+500 passed in 14.26s
+
+== unit suite on branch: see unit.txt (500 passed, exit 0)
+500 passed in 13.90s
+exit=0
+
+== Done-when grep (issue pattern): main 8 lines, branch none: see done-when-grep.txt
+$ grep -c <pattern> README.md DESIGN-abx.md TELLS.md
+main:
+README.md:3
+DESIGN-abx.md:0
+TELLS.md:5
+branch:
+README.md:0
+DESIGN-abx.md:0
+TELLS.md:0
+
+== CONTRACT rows vs code: main 4 failures, branch 0: see contract-main-vs-branch.txt
+
+Result: no reproduction where main does better than the branch.

@@ -1289,3 +1289,18 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `elementFromPoint` left in `page.py:45-50` is the stacked-modal check, which the guard text covers separately.
 - The changed CONTRACT.md rows sit under `abx/tests/`, so the r1 verifier rules them (test-change rule); this entry is
   not that ruling. Undo for the whole change: revert the PR.
+
+## Test-change ruling: abx/tests/CONTRACT.md rows in #186 (2026-12-05, burn-down loop 4, r1 verifier)
+- Ruled: **accepted**, all three changed rows. Each row now states what the code already does at `origin/main` 14bb58a
+  (the PR changes no code and no test `.py`; `r1-verifier/tests-diff.txt`). No assertion was weakened: the old rows
+  described behaviour the code does not have, so a test written from them would have failed.
+  - `Pacer.response`: adds `landed_domain`; both domains held on 429/503, longest wait returned, streaks reset on other
+    statuses, nothing recorded when both are pace-skipped. Signature equals `inspect.signature`, behaviour reproduced
+    (`r1-verifier/contract-main-vs-branch.txt`); `test_status.py::test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one` already pins it.
+  - `format_snapshot`: adds the `find`, `on_screen`, `frames` keyword-only parameters with their defaults; matches the
+    code's signature and docstring (same file). Tests in `test_snapshot.py`/`test_frames.py` already call them.
+  - `pick_new_tab`: the "exactly one new page with no `openerId` → adopt it" clause is removed. The code never adopts an
+    orphan (`chrome.py:105-109`), DESIGN-abx.md "never adopt orphans" forbids it, and adopting would take over a user's
+    tab. Reproduced: a lone orphan returns `None` (same file). No unit test pins the lone-orphan case
+    (`test_cdp.py:223-228` covers two orphans only); proposed as a follow-up issue, not changed here.
+- Undo: revert the three rows (they would again disagree with the code).
