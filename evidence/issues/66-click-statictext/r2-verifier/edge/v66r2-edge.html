@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><title>v66 r2 edge</title>
+<style>body{font:16px sans-serif} .row{position:relative;margin:14px 0;width:320px;height:24px}
+#lightov{position:absolute;left:0;top:0;width:320px;height:24px;background:#fff;z-index:5}</style>
+<div class=row id=plain></div>
+<div class=row id=ov></div>
+<div class=row id=faded style="opacity:0"></div>
+<div class=row id=lightcov><div id=lightov></div></div>
+<div class=row id=slotted>Slotted light text</div>
+<div class=row id=nested></div>
+<p id=log>log:</p>
+<script>
+const L = s => document.getElementById('log').textContent += ' ' + s;
+document.addEventListener('click', e => L('click(' + (e.composedPath()[0].id || e.composedPath()[0].nodeName || e.target.id) + '/' + e.target.id + ' trusted=' + e.isTrusted + ')'), true);
+document.getElementById('plain').attachShadow({mode:'open'}).append('Shadow plain text');
+const o = document.getElementById('ov').attachShadow({mode:'open'});
+o.innerHTML = '<style>:host{display:block;position:relative} i{position:absolute;inset:0;background:#fff;z-index:2}</style>';
+o.append('Shadow overlaid text'); const i = document.createElement('i'); i.id = 'shov'; o.append(i);
+document.getElementById('faded').attachShadow({mode:'open'}).append('Shadow faded text');
+document.getElementById('lightcov').attachShadow({mode:'open'}).innerHTML = '<span>x</span>';
+document.getElementById('lightcov').shadowRoot.append('Shadow light covered text');
+document.getElementById('lightcov').shadowRoot.innerHTML = 'Shadow light covered text<slot></slot>';
+document.getElementById('slotted').attachShadow({mode:'open'}).innerHTML = '<b id=sb><slot></slot></b>';
+const n = document.getElementById('nested').attachShadow({mode:'open'}); n.innerHTML = '<div id=inner></div>';
+n.getElementById('inner').attachShadow({mode:'open'}).append('Nested shadow text');
+</script>

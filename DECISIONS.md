@@ -248,3 +248,14 @@ Each entry: decision · why · evidence. Newest last.
   TESTED row and appended the two #66 honeypot checks. Evidence:
   `evidence/issues/66-click-statictext/r1-verifier/rebase-range-diff.txt`, `tests-diff.txt` (only added lines vs main),
   `integration-branch.txt` (checks 53–55 PASS under their own names). Undo: revert the tests commit.
+
+## Click StaticText refs (2026-12-04, #66) — verifier r2 rebase ruling
+- Rebase onto main 209e643 (#113 fail-closed landed during this round): `abx/abx/page.py` STYLE_JS conflicted. Main
+  added `if (this.nodeType !== 1) return 'not an element';` (fail closed for a StaticText ref, which used to throw and
+  pass silently); #66 makes text nodes measurable. Resolved as `if (this.nodeType !== 1 && this.nodeType !== 3) return
+  'not an element';` followed by the #66 lines: text refs are handled, any other non-element still fails closed, and
+  #113's `_value` still raises on a JS exception. Why: keeps both changes' intent; no test line changed (tests diff vs
+  main is additions only). Evidence: `evidence/issues/66-click-statictext/r2-verifier/rebase.txt`,
+  `rebased-tests.txt` (225 passed), `integration-branch.txt`, `main-vs-branch.txt` (no regression; main now refuses
+  every StaticText ref as `not an element`). Undo: revert the #66 squash commit (main's line comes back as it was).
+- No removed or changed test line in r2 (`tests-diff.txt`: empty since the rf1 tests commit; 25/0 vs main).
