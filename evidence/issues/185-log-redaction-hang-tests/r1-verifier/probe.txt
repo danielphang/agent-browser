@@ -1,0 +1,22 @@
+$ ls -laT ~/.abx/runs | tail -3 before (the real ABX_HOME must stay untouched)
+drwxr-xr-x@ 3 dphang  staff   96 Dec  3 20:27:28 2026 .
+drwxr-xr-x@ 6 dphang  staff  192 Dec  3 20:27:28 2026 ..
+drwxr-xr-x@ 4 dphang  staff  128 Dec  3 23:13:29 2026 2026-12-03
+$ cp r1-verifier/probe_test_185.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v185/branch/abx/tests/test_probe_185.py && uv run pytest -p no:cacheprovider -s -q tests/test_probe_185.py
+PROBE argv=['snapshot'] exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue'
+PROBE cdp calls (method, sessionId)=[('Target.getTargets', None), ('Target.attachToTarget', None), ('Accessibility.getFullAXTree', 'S')]
+PROBE subprocesses=[]
+PROBE files under ABX_HOME=['agents/shopper.json', 'agents/shopper.lock', 'chrome.lock', 'runs/2026-12-05/actions.jsonl']
+PROBE files containing 'hunter2'=[]
+.PROBE argv=['type', 'e12', 'hunter2 pw'] exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue'
+PROBE cdp calls (method, sessionId)=[('Target.getTargets', None), ('Target.attachToTarget', None), ('Page.createIsolatedWorld', 'S')]
+PROBE subprocesses=[]
+PROBE files under ABX_HOME=['agents/shopper.json', 'agents/shopper.lock', 'chrome.lock', 'runs/2026-12-05/actions.jsonl']
+PROBE files containing 'hunter2'=[]
+.
+2 passed in 0.48s
+exit=0
+$ ls -laT ~/.abx/runs | tail -3 after
+drwxr-xr-x@ 3 dphang  staff   96 Dec  3 20:27:28 2026 .
+drwxr-xr-x@ 6 dphang  staff  192 Dec  3 20:27:28 2026 ..
+drwxr-xr-x@ 4 dphang  staff  128 Dec  3 23:13:29 2026 2026-12-03

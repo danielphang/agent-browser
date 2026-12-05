@@ -1,0 +1,77 @@
+{
+  "stage": "issue-185-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md, principle-minimize-reader-load, principle-test-behavior-not-implementation",
+    "gh issue view 185 (body, comments: none)",
+    "gh pr view 198 (body, 33 lines) and gh pr diff 198 (whole diff)",
+    "abx/tests/test_hung_page.py",
+    "abx/tests/test_output.py (fake_chrome fixture)",
+    "abx/abx/cli.py (Run.__init__, Run.main 196-220, check_ref 361-364, log_row 658-670)",
+    "abx/abx/cdp.py (CDP.connect, send, _read_until)",
+    "DECISIONS.md (#185 entry)",
+    "evidence/issues/185-log-redaction-hang-tests/INTENT.md, REPORT.md",
+    "r1-coder: verdict.json, red.txt, mutate.sh, unit.txt, tests-diff.txt, type-run-peek.txt",
+    "r1-verifier: verdict.json, mutations.txt, main-vs-branch.txt, tests-untouched.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD a33f437 (origin/main 8f0411c is an ancestor): 500 passed, exit 0; the two new tests also pass with -W error on Python 3.13.13 (no warning from the functools.partial set on CDP.connect)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff: no change to abx/tests or t_abx.py after the tests commit d183293; 0 removed test lines vs origin/main; no production, skill, allowlist, TELLS, README or DESIGN change, so no ruling and no CDP decision is needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof (Done-when): both tests pass on main's code and each fails when its guarded cli.py block is removed. Read the raw files: r1-coder/red.txt (two deletions, each fails only its own test, 'hunter2 pw' in the row / exit 1 not 3) and r1-verifier/mutations.txt (8/8 killed, unmutated control 2 passed), r1-verifier/main-vs-branch.txt (new file on main's code: 2 passed)",
+      "result": "pass",
+      "evidence": "../r1-verifier/mutations.txt"
+    },
+    {
+      "name": "integration run (stealth-check/t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "kickoff gives t_abx.py to lane A; the branch changes no production code (tests-untouched.txt), so no browser behaviour can differ"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_hung_page.py:18-39",
+      "claim": "The hung_page fixture is test_output.py:27-44's fake_chrome with four lines changed (handler skips session messages, CDP.connect timeout, ABX_AGENT, state file). Two copies are fine; a third fake-Chrome test should pull the shared part into conftest.py. Not worth doing here: it would change test_output.py, a test edit that needs a ruling.",
+      "evidence": "findings.txt (R1 diff)",
+      "reproduced": true,
+      "fix": "None in this PR. Extract a shared fixture when a third copy appears."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/185-log-redaction-hang-tests/REPORT.md:31,49; PR #198 body, Verification",
+      "claim": "REPORT.md and the PR body still say the main-vs-branch run was not exercised. r1-verifier ran it and it passed (main 498, branch 500, new file on main's code 2 passed). The report understates the proof. It does not overstate it.",
+      "evidence": "findings.txt (R2 grep); ../r1-verifier/main-vs-branch.txt",
+      "reproduced": true,
+      "fix": "Regenerate REPORT.md with scripts/report.py after this round and edit the PR's Verification line to cite r1-verifier/main-vs-branch.txt."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_hung_page.py:38",
+      "claim": "The state file's \"snapshot\": {\"targetId\": \"T\"} is there only so `abx type` passes check_ref's targetId test and reaches the hung page session (cli.py:361-364). A reader of the fixture cannot see that, and it is shared with the snapshot test, which does not need it. Without it, `type` would end in a stale-ref Fail and still log a redacted row (code reading, not run).",
+      "evidence": "findings.txt (R3)",
+      "reproduced": false,
+      "fix": "Optional: move the snapshot entry into the type test (write the state there), so each test holds what it needs."
+    }
+  ],
+  "summary": "Approve. The PR adds one test file (60 lines, tests commit alone), one DECISIONS.md entry and evidence. It changes no production code, CDP method, tell or doc, and removes no test line. Both tests drive cli.main and assert what users can see: exit code, stdout line 1, and the actions.jsonl row. They survive internal refactors, except for the acknowledged coupling to CDP.connect's timeout keyword (coder nit C1). They also catch the behaviour breaks: 8/8 mutations killed in r1-verifier/mutations.txt, and I opened that file and red.txt. Done-when holds. Unit suite 500 passed at HEAD a33f437 with origin/main as an ancestor. Nothing is blocking or should-fix. There are three nits: a near-copy of test_output.py's fixture, REPORT/PR text that understates the verifier's main-vs-branch pass, and an unexplained snapshot entry in the shared fixture state. No new issues proposed."
+}

@@ -1263,3 +1263,13 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   link, so `<link>/../../abx` is `.claude/abx` and uv exits 2 (`r1-coder/main-repro.txt` §4). `realpath` follows the link.
   Chosen over `git rev-parse --show-toplevel` (needs a git checkout) and over a launcher script (new shipped file).
 - Undo: revert the SKILL.md setup paragraph.
+
+## Unit guards for typed-text redaction and the hung-page hand-off (2026-12-05, #185, burn-down loop 4, r1 coder)
+- `abx/tests/test_hung_page.py` drives `cli.main` against a fake Chrome on a local websocket whose page session never
+  answers; the real CDP client times out (its timeout cut to 0.2 s). `abx snapshot` must exit 3 with the
+  `page not responding` line naming the agent's window; `abx type` must log `<10 chars>` and no typed text. Each test
+  fails when its guarded block in `cli.py` is removed (`evidence/issues/185-log-redaction-hang-tests/r1-coder/red.txt`).
+- Not taken from the issue's proposal: asserts added to `test_frames.py`'s `log_row` test, and a fake CDP object whose
+  `send` raises `TimeoutError`. Driving `cli.main` checks what `abx` writes and exits with, whichever function does the
+  redaction, and a page that does not answer exercises the real timeout instead of assuming its exception type.
+  No production code changed. Undo: delete the test file.
