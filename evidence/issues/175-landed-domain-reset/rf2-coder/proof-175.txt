@@ -1,0 +1,17 @@
+$ uv run --project abx python r1-coder/repro.py   # at d0a573a
+pace.py: /Users/dphang/dev/agent-browser-wt/issue-175/abx/abx/pace.py
+open b.com, back to a.com, open b.com: 1st 429 waits 140.3s; back ('b.com', 200, 'a.com') -> 0; backoff after back {'b.com': 1}; 2nd 429 waits 276.4s; expected 240-288s: OK
+click a.com->b.com, back, click again: 1st 429 waits 140.3s; back ('b.com', 200, 'a.com') -> 0; backoff after back {'b.com': 1}; 2nd 429 waits 252.4s; expected 240-288s: OK
+exit=0
+
+$ cd abx && uv run pytest -q -k 'another_domain_keeps_the_streak or normal_response_resets_backoff or landed_domains_streak' tests/test_pace.py -v   # Done-when test and the existing reset-on-same-domain test
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-175/abx
+configfile: pyproject.toml
+collected 78 items / 74 deselected / 4 selected
+
+tests/test_pace.py ....                                                  [100%]
+
+======================= 4 passed, 74 deselected in 0.03s =======================
+exit=0
