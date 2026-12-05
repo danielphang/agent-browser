@@ -299,11 +299,162 @@ def test_dialog_contents_not_listed_twice():
         i for i, ln in enumerate(ls) if BEHIND in ln), "the rest of the page follows the note"
 
 
-def test_alertdialog_and_aria_modal_also_hoisted():
-    for role, modal in [("alertdialog", False), ("dialog", False), ("generic", True)]:
-        out = page.format_snapshot(dialog_fixture(role=role, modal=modal), URL, "Big", max_chars=2000)
-        assert len(find(out, "button", "Close modal")) == 1, (role, modal)
-        assert any(BEHIND in ln for ln in lines(out)), (role, modal)
+def test_aria_modal_hoisted_whatever_its_role():
+    out = page.format_snapshot(dialog_fixture(role="generic", modal=True), URL, "Big", max_chars=2000)
+    assert LINE.match(lines(out)[1]).group(2, 3) == ("generic", "Sign up for offers"), out[:400]
+    assert len(find(out, "button", "Close modal")) == 1
+    assert any(BEHIND in ln for ln in lines(out))
+
+
+def test_non_modal_dialog_stays_in_page_order():
+    """show() dialogs, closed off-canvas drawers and plain role=dialog/alertdialog are AX modal=false: nothing is behind
+    them, so they keep their DOM place (with their role line) and get no note (r1-verifier V1, r1-review R1)."""
+    for role in ["dialog", "alertdialog"]:
+        out = page.format_snapshot(dialog_fixture(k=5, role=role, modal=False), URL, "Big")
+        ls = lines(out)
+        assert LINE.match(ls[1]).group(2) == "button", (role, out[:400])
+        d = find(out, role, "Sign up for offers")
+        assert len(d) == 1 and ls.index(d[0].group(0)) > ls.index(find(out, "button", "Button number 14")[0].group(0))
+        assert len(find(out, "button", "Close modal")) == 1, role
+        assert BEHIND not in out, role
+
+
+def test_closed_drawer_does_not_spend_the_cap():
+    """A closed off-canvas drawer (role=dialog, modal=false) with many links, last in the DOM, must not push the page's
+    own content out of the default cap (r1-review R1, drawer-budget.txt)."""
+    nodes = big_fixture(160)
+    nodes[1]["childIds"].append("5000")
+    nodes.append(n(5000, "dialog", "Menu drawer", 5000, list(range(5001, 5300)), parent=2))
+    nodes += [n(i, "link", f"Category {i}", i, [], url=f"https://shop.example/c/{i}", parent=5000)
+              for i in range(5001, 5300)]
+    out = page.format_snapshot(nodes, URL, "Shop")
+    assert sum('button "Button number' in ln for ln in lines(out)) == 160, out[:400]
+    assert BEHIND not in out
+
+
+def modal_drawer(nid=5000, links=299):
+    """A closed drawer that keeps aria-modal=true (AX modal=true) with many links (r2-review R3)."""
+    drawer = n(nid, "dialog", "Menu drawer", nid, list(range(nid + 1, nid + 1 + links)), parent=2)
+    drawer["properties"] = modal_prop()
+    return [drawer] + [n(i, "link", f"Category {i}", i, [], url=f"https://shop.example/c/{i}", parent=nid)
+                       for i in range(nid + 1, nid + 1 + links)]
+
+
+def test_off_screen_modal_stays_in_page_order():
+    """A closed drawer that keeps aria-modal=true sits off screen: it is not moved up, gets no note and does not spend
+    the cap ahead of the page (r2-review R3, without the half-cap of fix wave 2)."""
+    nodes = big_fixture(100)
+    nodes[1]["childIds"].append("5000")
+    nodes += modal_drawer()
+    out = page.format_snapshot(nodes, URL, "Shop", on_screen=set())
+    ls = lines(out)
+    assert LINE.match(ls[1]).group(2) == "button", out[:400]
+    assert BEHIND not in out
+    assert sum('button "Button number' in ln for ln in ls) == 100, out[-400:]
+    assert len(find(out, "dialog", "Menu drawer")) == 1, "still listed, in its DOM place"
+
+
+def test_long_modal_on_short_page_is_not_cut():
+    """A real modal longer than half the cap on a page that fits the cap is listed whole (r3-review R3-1)."""
+    nodes = big_fixture(5)
+    nodes[1]["childIds"].append("9000")
+    opts = list(range(9010, 9160))
+    nodes += [dict(n(9000, "dialog", "Store picker", 9000, opts + [9003], parent=2), properties=modal_prop())]
+    nodes += [n(i, "button", f"Store number {i} on the long high street", i, [], parent=9000) for i in opts]
+    nodes += [n(9003, "button", "Close modal", 9003, [], parent=9000)]
+    out = page.format_snapshot(nodes, URL, "Big", on_screen={9000})
+    assert 12000 // 2 < len(out) <= 12000, len(out)
+    assert "truncat" not in out.lower()
+    assert len(find(out, "button", "Close modal")) == 1
+    assert LINE.match(lines(out)[1]).group(2, 3) == ("dialog", "Store picker")
+
+
+def test_open_modal_first_when_closed_modal_drawer_comes_earlier():
+    """#40: a closed aria-modal drawer early in the DOM (off screen) does not crowd out the open modal after it."""
+    nodes = dialog_fixture(k=150)
+    nodes[1]["childIds"].insert(0, "5000")
+    nodes += modal_drawer()
+    for cap in (12000, 4000):
+        out = page.format_snapshot(nodes, URL, "Big", max_chars=cap, on_screen={9000})
+        ls = lines(out)
+        assert LINE.match(ls[1]).group(2, 3) == ("dialog", "Sign up for offers"), (cap, out[:400])
+        assert len(find(out, "button", "Close modal")) == 1, cap
+        assert BEHIND in ls[4], (cap, ls[:6])
+        assert "Menu drawer" not in "\n".join(ls[:4]), cap
+
+
+def test_find_keeps_the_moved_block_and_note():
+    out = page.format_snapshot(dialog_fixture(k=5), URL, "Big", find="close modal")
+    assert lines(out)[1:] == [find(out, "dialog", "Sign up for offers")[0].group(0),
+                              find(out, "button", "Close modal")[0].group(0), page.BEHIND_NOTE], out
+    out = page.format_snapshot(dialog_fixture(k=5), URL, "Big", find="Button number 12")
+    assert BEHIND not in out and len(find(out, "button", "Button number 12")) == 1, out
+
+
+def test_tab_on_screen_keeps_boxes_that_overlap_the_viewport():
+    import asyncio
+    quads = {1: [0, 0, 300, 0, 300, 200, 0, 200],            # open modal at the top left
+             2: [-420, 0, -20, 0, -20, 900, -420, 900],      # drawer moved off to the left (translateX(-110%))
+             3: [100, 900, 300, 900, 300, 1000, 100, 1000],  # below the fold
+             4: None}                                        # no box
+
+    class FakeCDP:
+        async def send(self, method, params=None, session_id=None, **kw):
+            if method == "Page.getLayoutMetrics":
+                return {"cssVisualViewport": {"clientWidth": 800, "clientHeight": 600, "pageX": 0, "pageY": 0}}
+            assert method == "DOM.getContentQuads", method
+            q = quads[params["backendNodeId"]]
+            return {"quads": [q] if q else []}
+
+    assert asyncio.run(page.Tab(FakeCDP(), "T", "S").on_screen([1, 2, 3, 4])) == {1}
+
+
+def test_cli_snapshot_moves_only_modals_on_screen(tmp_path):
+    import asyncio
+    from abx import cli
+
+    nodes = dialog_fixture(k=5)
+    nodes[1]["childIds"].insert(0, "5000")
+    nodes += modal_drawer(links=3)
+    asked = []
+
+    class FakeTab:
+        target_id = "T1"
+
+        async def send(self, method, params=None, **kw):
+            assert method == "Accessibility.getFullAXTree"
+            return {"nodes": nodes}
+
+        async def on_screen(self, ids):
+            asked.append(sorted(ids))
+            return {9000}
+
+        async def location(self):
+            return URL, "Big"
+
+        async def challenge(self):
+            return None
+
+    run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
+    run.tab = FakeTab()
+    asyncio.run(run.cmd_snapshot())
+    ls = lines("\n".join(run.lines))
+    assert asked == [[5000, 9000]]
+    assert LINE.match(ls[1]).group(2, 3) == ("dialog", "Sign up for offers") and BEHIND in ls[4], ls[:6]
+    drawer = find("\n".join(ls), "dialog", "Menu drawer")
+    assert len(drawer) == 1 and ls.index(drawer[0].group(0)) > 4, "the off-screen drawer stays in the page"
+
+
+def test_nested_dialog_keeps_its_role_line():
+    """A dialog inside a hoisted dialog is listed under it, with its own line (r1-verifier V2)."""
+    nodes = dialog_fixture(k=5)
+    nodes[-4]["childIds"].append("9010")  # the outer dialog (9000)
+    nodes += [n(9010, "alertdialog", "Inner confirm", 9010, [9011], parent=9000),
+              n(9011, "button", "Inner OK", 9011, [], parent=9010)]
+    out = page.format_snapshot(nodes, URL, "Big")
+    inner = find(out, "alertdialog", "Inner confirm")
+    assert len(inner) == 1 and inner[0].group(1) == "  ", out[:400]
+    assert find(out, "button", "Inner OK")[0].group(1) == "    ", out[:400]
 
 
 def test_hidden_dialog_not_hoisted():

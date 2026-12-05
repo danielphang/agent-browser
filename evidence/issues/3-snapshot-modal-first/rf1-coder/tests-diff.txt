@@ -1,0 +1,53 @@
+diff --git a/abx/tests/test_snapshot.py b/abx/tests/test_snapshot.py
+index 1e18833..ee7c691 100644
+--- a/abx/tests/test_snapshot.py
++++ b/abx/tests/test_snapshot.py
+@@ -212,19 +212,36 @@ def test_dialog_contents_not_listed_twice():
+         i for i, ln in enumerate(ls) if BEHIND in ln), "the rest of the page follows the note"
+ 
+ 
+-def test_alertdialog_and_aria_modal_also_hoisted():
+-    for role, modal in [("alertdialog", False), ("dialog", False), ("generic", True)]:
+-        out = page.format_snapshot(dialog_fixture(role=role, modal=modal), URL, "Big", max_chars=2000)
+-        assert len(find(out, "button", "Close modal")) == 1, (role, modal)
+-        assert any(BEHIND in ln for ln in lines(out)) == modal, (role, modal)
+-
+-
+-def test_non_modal_dialog_hoisted_without_behind_note():
+-    """show() dialogs and closed off-canvas drawers are role=dialog with AX modal=false: listed first, but nothing is
+-    behind them, so no note (r1-verifier V1)."""
+-    out = page.format_snapshot(dialog_fixture(modal=False), URL, "Big", max_chars=2000)
+-    assert LINE.match(lines(out)[1]).group(2) == "dialog", out[:400]
++def test_aria_modal_hoisted_whatever_its_role():
++    out = page.format_snapshot(dialog_fixture(role="generic", modal=True), URL, "Big", max_chars=2000)
++    assert LINE.match(lines(out)[1]).group(2, 3) == ("generic", "Sign up for offers"), out[:400]
+     assert len(find(out, "button", "Close modal")) == 1
++    assert any(BEHIND in ln for ln in lines(out))
++
++
++def test_non_modal_dialog_stays_in_page_order():
++    """show() dialogs, closed off-canvas drawers and plain role=dialog/alertdialog are AX modal=false: nothing is behind
++    them, so they keep their DOM place (with their role line) and get no note (r1-verifier V1, r1-review R1)."""
++    for role in ["dialog", "alertdialog"]:
++        out = page.format_snapshot(dialog_fixture(k=5, role=role, modal=False), URL, "Big")
++        ls = lines(out)
++        assert LINE.match(ls[1]).group(2) == "button", (role, out[:400])
++        d = find(out, role, "Sign up for offers")
++        assert len(d) == 1 and ls.index(d[0].group(0)) > ls.index(find(out, "button", "Button number 14")[0].group(0))
++        assert len(find(out, "button", "Close modal")) == 1, role
++        assert BEHIND not in out, role
++
++
++def test_closed_drawer_does_not_spend_the_cap():
++    """A closed off-canvas drawer (role=dialog, modal=false) with many links, last in the DOM, must not push the page's
++    own content out of the default cap (r1-review R1, drawer-budget.txt)."""
++    nodes = big_fixture(160)
++    nodes[1]["childIds"].append("5000")
++    nodes.append(n(5000, "dialog", "Menu drawer", 5000, list(range(5001, 5300)), parent=2))
++    nodes += [n(i, "link", f"Category {i}", i, [], url=f"https://shop.example/c/{i}", parent=5000)
++              for i in range(5001, 5300)]
++    out = page.format_snapshot(nodes, URL, "Shop")
++    assert sum('button "Button number' in ln for ln in lines(out)) == 160, out[:400]
+     assert BEHIND not in out
+ 
+ 

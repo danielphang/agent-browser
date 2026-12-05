@@ -1,0 +1,85 @@
+{
+ "stage": "07-review",
+ "round": 3,
+ "role": "correctness-reviewer",
+ "inputs_read": [
+  "gh issue view 3",
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "git diff origin/main...HEAD (non-evidence part saved as pr-diff-code.txt)",
+  "abx/abx/page.py",
+  "abx/tests/test_snapshot.py",
+  "stealth-check/t_abx.py",
+  "stealth-check/www/dialog.html",
+  "DECISIONS.md",
+  "DESIGN-abx.md",
+  "skills/browser/SKILL.md",
+  "evidence/issues/3-snapshot-modal-first/rf2-verifier/integration.txt",
+  "evidence/issues/3-snapshot-modal-first/rf2-verifier/e2e.txt",
+  "evidence/issues/3-snapshot-modal-first/rf2-verifier/gate.txt"
+ ],
+ "checks": [
+  {
+   "name": "unit suite (cd abx && uv run pytest -q) at 41a9993",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "no new CDP method in abx/abx; cdp.py, test_allowlist.py, TELLS.md untouched",
+   "result": "pass",
+   "evidence": "no-new-cdp.txt"
+  },
+  {
+   "name": "moved modal block not truncated when the whole snapshot fits the cap (no regression vs origin/main)",
+   "result": "fail",
+   "evidence": "half-cap-under-cap.txt"
+  },
+  {
+   "name": "closed aria-modal drawer before the real modal: branch no worse than origin/main (both drop the modal; R3-2 nit, new issue)",
+   "result": "pass",
+   "evidence": "two-modals.txt"
+  },
+  {
+   "name": "candidate fix for R3-1 keeps all 121 unit tests green (scratch copy, not applied)",
+   "result": "pass",
+   "evidence": "candidate-fix.txt"
+  },
+  {
+   "name": "issue proof: integration check 'open dialog listed first, survives --max 2000' (verifier rf2 run, spot-checked)",
+   "result": "pass",
+   "evidence": "../rf2-verifier/integration.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "R3-1",
+   "severity": "should-fix",
+   "lens": "correctness",
+   "location": "abx/abx/page.py:89",
+   "claim": "The moved modal block is always cut at max_chars // 2, even when the whole snapshot fits within max_chars. A real open modal longer than half the cap (e.g. a cookie-preferences or store-picker modal with ~150 options, Close button last) on a short page loses its Close button and gets a '… truncated' line, although the full output is 7171 chars under a 12000 cap; origin/main shows it in full. This is a regression against main on exactly the button the issue is about. The half-cap only needs to apply when the output would overflow the cap (the R3 drawer case). DECISIONS.md fix-wave-2 'cost accepted' frames the tail cut as the price of the drawer guard, but in the fits case it buys nothing.",
+   "evidence": "half-cap-under-cap.txt: branch '6442 chars (cap 12000); Close modal lines: 0; truncated: True' vs origin/main page.py on the same nodes '7171 chars (cap 12000); Close modal lines: 1; truncated: False'",
+   "reproduced": true,
+   "fix": "Apply the half-cap only when the uncapped output exceeds max_chars (2-line change shown in candidate-fix.txt; all 121 unit tests pass and the repro shows Close modal again). Add a unit test: short page + modal longer than max_chars//2 but total under the cap -> no 'truncat', Close button present. Narrow the DECISIONS.md cost line to 'when the page does not fit'."
+  },
+  {
+   "id": "R3-2",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/page.py:74-75,89",
+   "claim": "All AX-modal nodes share one half-cap block in DOM order, so a closed drawer that keeps aria-modal=true and comes earlier in the DOM (header drawers do) fills the block and the real open modal after it is dropped entirely (neither in the block nor in the page). Not a regression: origin/main drops it too. Out of this round's scope; filed as a new issue.",
+   "evidence": "two-modals.txt: branch and origin/main both 'Close modal lines: 0' at max 12000 and 4000; branch line1 is the drawer",
+   "reproduced": true,
+   "fix": "Give each modal block its own share of the half-cap (or list the last modal in DOM order first); decide in a follow-up issue."
+  },
+  {
+   "id": "R3-3",
+   "severity": "nit",
+   "lens": "readability",
+   "location": "abx/abx/page.py:74,77",
+   "claim": "_modal(node) is evaluated twice per node (hoist test and keep test). Compute it once next to `rendered`, e.g. `modal = rendered and _modal(node)`, and use it in both places.",
+   "evidence": "lines.txt: grep shows _modal(node) at page.py:74 and page.py:77",
+   "reproduced": true
+  }
+ ],
+ "summary": "The PR does what issue #3 asks on the local proof page (rf2-verifier integration: modal and Close button listed first under --max 2000). Docs (SKILL.md, DESIGN-abx.md, DECISIONS.md) match the behaviour, there is no new CDP method, and the 121 unit tests pass. One should-fix: the half-cap guard added in fix wave 2 also cuts a long real modal when the whole snapshot fits the cap. That is a regression against main (Close button lost at 6442 of 12000 chars) and has a 2-line fix that keeps all tests green. Two nits: a closed aria-modal drawer that comes before the real modal still crowds it out (main does the same; new issue), and _modal() is called twice per node."
+}

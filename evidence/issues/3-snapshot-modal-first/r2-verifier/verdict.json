@@ -1,0 +1,41 @@
+{
+  "stage": "issue-3-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 3",
+                  "git diff origin/main...HEAD (abx/abx/page.py, abx/tests/test_snapshot.py, stealth-check/t_abx.py, stealth-check/www/dialog.html, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md)",
+                  "evidence/issues/3-snapshot-modal-first/r1-coder/verdict.json", "r1-verifier/verdict.json", "r1-verifier/e2e.sh",
+                  "r1-verifier/www/*.html", "r2-coder/verdict.json", "r2-coder/e2e.sh", "r2-coder/e2e.txt", "r2-coder/tests-diff.txt",
+                  "stealth-check/server.py"],
+  "checks": [
+    {"name": "unit suite re-run at 41f9f9f: 119 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests vs tests commit 5908782: one assertion changed (note always -> note iff modal; hoisting still asserted for all 3 cases), 2 tests added, no test removed, t_abx.py unchanged; ruling recorded in DECISIONS.md", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no CDP-method token added or removed in abx/abx production diff", "result": "pass", "evidence": "no-new-cdp.txt"},
+    {"name": "ISSUE PROOF, real throwaway Chrome (CDP 9349), stealth-check/www/dialog.html, snapshot --max 2000: BEFORE (main 8491e01) no dialog and no Close modal, truncated; AFTER: line 2 = dialog \"Sign up for offers\", Close modal [e331] on line 5, then the behind note, then the page, truncated", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "--all --max 2000 on dialog.html: dialog first, Close modal listed exactly once", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "dynamic modal: no dialog/no note before; after abx click on Open offers the new aria-modal dialog is first with note; clicking its hoisted Close ref removes it and the next snapshot has no dialog/no note", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "screenshot confirms the dynamic modal is visible over the page when snapshot hoists it", "result": "pass", "evidence": "dynamic-open.png"},
+    {"name": "aria-modal dialog inside an open shadow root is hoisted with its button", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "closed Bootstrap-style modals (display:none + aria-hidden, and aria-hidden only) not hoisted, no note", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "mixed page: non-modal show() chat + late aria-modal cookie dialog: both hoisted, note printed (one is modal)", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "r1 V1/V2 independently re-checked on HEAD: show() and closed drawer hoisted without note; showModal hoisted with note; nested alertdialog 'Inner confirm' has its own indented line; aria-hidden/visibility:hidden dialogs not hoisted", "result": "pass", "evidence": "e2e-r1pages.txt"},
+    {"name": "probe: 31 rows on verifier pages, webdriver/cdpEver/untrustedInput all false", "result": "pass", "evidence": "probe-summary.txt"},
+    {"name": "integration t_abx.py at 41f9f9f: 42 PASS incl. 'snapshot: open dialog listed first, survives --max 2000'", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "Screen locked: frontmost=com.apple.loginwindow (integration.txt lines 2, 4, 48, 50 report NOT EXERCISED). Change is snapshot formatting only; no focus code touched."}
+  ],
+  "findings": [
+    {"id": "V3", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py _open_dialog/_modal; skills/browser/SKILL.md snapshot bullet",
+     "claim": "A closed modal hidden only by opacity:0 + pointer-events:none but still role=dialog aria-modal=true (not aria-hidden) is hoisted with '--- (dialog open: the rest of the page is behind it) ---', although nothing is visible (screenshot). The AX tree does not expose opacity, so this is a site a11y bug that abx inherits; SKILL.md then tells the agent to deal with an invisible dialog first. Rare pattern; outside what the AX tree can tell without a new check.",
+     "evidence": "e2e.txt (opacity.html block: dialog \"Newsletter (closed)\" + note); opacity.png (no modal visible); www/opacity.html",
+     "reproduced": true,
+     "fix": "Optional follow-up: SKILL.md hint to screenshot when a hoisted modal's close button seems to do nothing; or a cheap visibility check on hoisted modals only (would need a stealth decision). Proposed as a new issue."},
+    {"id": "V4", "severity": "nit", "lens": "process", "location": "abx/tests/test_snapshot.py test_alertdialog_and_aria_modal_also_hoisted; DECISIONS.md '#3 round 2'",
+     "claim": "One tests-commit assertion changed (note always -> note iff modal). Verified it is not a weakening: hoisting is still asserted for all three cases and the non-modal cases now assert the note's absence, which the r1-verifier V1 defect requires. The ruling in DECISIONS.md is written by the coder and still needs the orchestrator's confirmation per the Issue-mode rule.",
+     "evidence": "tests-diff.txt", "reproduced": true},
+    {"id": "V5", "severity": "nit", "lens": "usability", "location": "abx/abx/page.py format_snapshot",
+     "claim": "When a non-modal dialog (show() chat) and a modal one are both open, both are listed above the single 'behind it' note, so the output does not say which one is modal. Unnamed native dialogs print as dialog \"\". Cosmetic; content and refs are all present.",
+     "evidence": "e2e.txt (mixed.html block)", "reproduced": true}
+  ],
+  "summary": "Issue #3 is fixed and proven end to end: on a throwaway Chrome, stealth-check/www/dialog.html with --max 2000 shows no modal on main and shows the dialog and its Close modal right after the header on the branch; dynamic open/close, shadow-DOM modals, --all, closed Bootstrap modals and the r1 V1/V2 fixes all behave as stated. 119 unit + 42 integration PASS (3 focus checks not-exercised: screen locked), no new CDP method, no probe tells. Test change is a documented strengthening awaiting orchestrator ruling. Only nits remain (opacity-hidden aria-modal false positive, mixed-dialog labelling)."
+}

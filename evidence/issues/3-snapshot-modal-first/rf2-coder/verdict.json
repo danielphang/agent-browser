@@ -1,0 +1,67 @@
+{
+  "stage": "issue-3-review-fix",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/3-snapshot-modal-first/r2-review/counts.txt",
+    "r2-review/e2e.sh",
+    "r2-review/www/ariadrawer.html",
+    "rf1-coder/verdict.json",
+    "abx/abx/page.py",
+    "abx/tests/test_snapshot.py",
+    "DECISIONS.md",
+    "DESIGN-abx.md",
+    "skills/browser/SKILL.md"
+  ],
+  "checks": [
+    {
+      "name": "new test test_modal_block_leaves_half_the_cap_to_the_page red against HEAD 3f56dfe page.py (note cut off by the cap)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "unit suite green with the fix: 121 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "real throwaway Chrome (CDP 9352, local pages on 8792): ariadrawer 80 of 80 page buttons (was 46), drawer block cut with truncation line before the note; hiddendrawer unchanged; dialog/native/two still moved to the top with the note",
+      "result": "pass",
+      "evidence": "e2e.txt"
+    },
+    {
+      "name": "per-page counts from e2e.txt: ariadrawer page buttons 80 of 80, behind-note 1; hiddendrawer 80 of 80, no note",
+      "result": "pass",
+      "evidence": "counts.txt"
+    },
+    {
+      "name": "no CDP method token added or removed in abx/abx vs origin/main",
+      "result": "pass",
+      "evidence": "no-new-cdp.txt"
+    },
+    {
+      "name": "tests only added (no test edited, skipped or deleted)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Not lane A (only lane A runs integration). The change only bounds the moved block; real-Chrome e2e.txt covers modal and drawer pages."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C7",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py format_snapshot; DECISIONS.md 'moved modal block gets at most half the cap'",
+      "claim": "A closed drawer that keeps static aria-modal=true is still moved up with a false 'behind it' note (now limited to half the cap). A real modal longer than half the cap has its tail cut. Accepted and recorded in DECISIONS.md; SKILL.md says to screenshot when the note looks wrong.",
+      "evidence": "e2e.txt lines 7-113 (ariadrawer: truncation line then note)",
+      "reproduced": true
+    }
+  ],
+  "summary": "R3 fixed: the moved AX-modal block is cut to whole lines within max_chars//2 via a shared _cap helper (the old inline truncation reused), so the page keeps room. Closed aria-modal drawer repro: 80 of 80 page buttons (was 46). New unit test red before, green after; 121 pass. Real modals unchanged in real throwaway Chrome. DECISIONS.md records the remaining false note; DESIGN-abx.md and SKILL.md updated. No new CDP method."
+}

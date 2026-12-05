@@ -1,0 +1,381 @@
+main=8491e01 worktree=8d35ab7
+########## dialog.html (issue proof page)
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx open http://127.0.0.1:8787/dialog.html?tag=v
+ok
+url=http://127.0.0.1:8787/dialog.html?tag=v title=Dialog page
+[exit 0]
+
+=== BEFORE
+$ uv run --project /Users/dphang/dev/agent-browser/abx abx snapshot --max 2000
+ok
+http://127.0.0.1:8787/dialog.html?tag=v · Dialog page
+- heading "Dialog page" [e4]
+- StaticText "Tee time row 1" [e7]
+- button "Book row 1" [e8]
+- StaticText "Tee time row 2" [e11]
+- button "Book row 2" [e12]
+- StaticText "Tee time row 3" [e15]
+- button "Book row 3" [e16]
+- StaticText "Tee time row 4" [e19]
+- button "Book row 4" [e20]
+- StaticText "Tee time row 5" [e23]
+- button "Book row 5" [e24]
+- StaticText "Tee time row 6" [e27]
+- button "Book row 6" [e28]
+- StaticText "Tee time row 7" [e31]
+- button "Book row 7" [e32]
+- StaticText "Tee time row 8" [e35]
+- button "Book row 8" [e36]
+- StaticText "Tee time row 9" [e39]
+- button "Book row 9" [e40]
+- StaticText "Tee time row 10" [e43]
+- button "Book row 10" [e44]
+- StaticText "Tee time row 11" [e47]
+- button "Book row 11" [e48]
+- StaticText "Tee time row 12" [e51]
+- button "Book row 12" [e52]
+- StaticText "Tee time row 13" [e55]
+- button "Book row 13" [e56]
+- StaticText "Tee time row 14" [e59]
+- button "Book row 14" [e60]
+- StaticText "Tee time row 15" [e63]
+- button "Book row 15" [e64]
+- StaticText "Tee time row 16" [e67]
+- button "Book row 16" [e68]
+- StaticText "Tee time row 17" [e71]
+- button "Book row 17" [e72]
+- StaticText "Tee time row 18" [e75]
+- button "Book row 18" [e76]
+- StaticText "Tee time row 19" [e79]
+- button "Book row 19" [e80]
+- StaticText "Tee time row 20" [e83]
+- button "Book row 20" [e84]
+- StaticText "Tee time row 21" [e87]
+- button "Book row 21" [e88]
+- StaticText "Tee time row 22" [e91]
+- button "Book row 22" [e92]
+- StaticText "Tee time row 23" [e95]
+- button "Book row 23" [e96]
+- StaticText "Tee time row 24" [e99]
+- button "Book row 24" [e100]
+- StaticText "Tee time row 25" [e103]
+- button "Book row 25" [e104]
+- StaticText "Tee time row 26" [e107]
+- button "Book row 26" [e108]
+- StaticText "Tee time row 27" [e111]
+- button "Book row 27" [e112]
+- StaticText "Tee time row 28" [e115]
+- button "Book row 28" [e116]
+- StaticText "Tee time row 29" [e119]
+- button "Book row 29" [e120]
+… truncated (105 more lines; use --max)
+[exit 0]
+
+=== AFTER
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx snapshot --max 2000
+ok
+http://127.0.0.1:8787/dialog.html?tag=v · Dialog page
+- dialog "Sign up for offers" [e3]
+  - heading "Sign up for offers" [e327]
+  - StaticText "Get tee time deals by email." [e330]
+  - button "Close modal" [e331]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Dialog page" [e4]
+- StaticText "Tee time row 1" [e7]
+- button "Book row 1" [e8]
+- StaticText "Tee time row 2" [e11]
+- button "Book row 2" [e12]
+- StaticText "Tee time row 3" [e15]
+- button "Book row 3" [e16]
+- StaticText "Tee time row 4" [e19]
+- button "Book row 4" [e20]
+- StaticText "Tee time row 5" [e23]
+- button "Book row 5" [e24]
+- StaticText "Tee time row 6" [e27]
+- button "Book row 6" [e28]
+- StaticText "Tee time row 7" [e31]
+- button "Book row 7" [e32]
+- StaticText "Tee time row 8" [e35]
+- button "Book row 8" [e36]
+- StaticText "Tee time row 9" [e39]
+- button "Book row 9" [e40]
+- StaticText "Tee time row 10" [e43]
+- button "Book row 10" [e44]
+- StaticText "Tee time row 11" [e47]
+- button "Book row 11" [e48]
+- StaticText "Tee time row 12" [e51]
+- button "Book row 12" [e52]
+- StaticText "Tee time row 13" [e55]
+- button "Book row 13" [e56]
+- StaticText "Tee time row 14" [e59]
+- button "Book row 14" [e60]
+- StaticText "Tee time row 15" [e63]
+- button "Book row 15" [e64]
+- StaticText "Tee time row 16" [e67]
+- button "Book row 16" [e68]
+- StaticText "Tee time row 17" [e71]
+- button "Book row 17" [e72]
+- StaticText "Tee time row 18" [e75]
+- button "Book row 18" [e76]
+- StaticText "Tee time row 19" [e79]
+- button "Book row 19" [e80]
+- StaticText "Tee time row 20" [e83]
+- button "Book row 20" [e84]
+- StaticText "Tee time row 21" [e87]
+- button "Book row 21" [e88]
+- StaticText "Tee time row 22" [e91]
+- button "Book row 22" [e92]
+- StaticText "Tee time row 23" [e95]
+- button "Book row 23" [e96]
+- StaticText "Tee time row 24" [e99]
+- button "Book row 24" [e100]
+- StaticText "Tee time row 25" [e103]
+- button "Book row 25" [e104]
+- StaticText "Tee time row 26" [e107]
+- button "Book row 26" [e108]
+… truncated (108 more lines; use --max)
+[exit 0]
+
+########## native.html
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx open http://127.0.0.1:8787/native.html
+ok
+url=http://127.0.0.1:8787/native.html title=Native showModal
+[exit 0]
+
+=== AFTER --max 1200
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx snapshot --max 1200
+ok
+http://127.0.0.1:8787/native.html · Native showModal
+- dialog "" [e664]
+  - heading "Native modal" [e665]
+  - button "Close native" [e340]
+--- (dialog open: the rest of the page is behind it) ---
+[exit 0]
+
+########## nonmodal.html
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx open http://127.0.0.1:8787/nonmodal.html
+ok
+url=http://127.0.0.1:8787/nonmodal.html title=Non-modal dialog
+[exit 0]
+
+=== AFTER --max 1200
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx snapshot --max 1200
+ok
+http://127.0.0.1:8787/nonmodal.html · Non-modal dialog
+- dialog "" [e995]
+  - heading "Chat with us" [e996]
+  - button "Close chat" [e672]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Nonmodal" [e673]
+- StaticText "Row 1" [e676]
+- button "Book row 1" [e677]
+- StaticText "Row 2" [e680]
+- button "Book row 2" [e681]
+- StaticText "Row 3" [e684]
+- button "Book row 3" [e685]
+- StaticText "Row 4" [e688]
+- button "Book row 4" [e689]
+- StaticText "Row 5" [e692]
+- button "Book row 5" [e693]
+- StaticText "Row 6" [e696]
+- button "Book row 6" [e697]
+- StaticText "Row 7" [e700]
+- button "Book row 7" [e701]
+- StaticText "Row 8" [e704]
+- button "Book row 8" [e705]
+- StaticText "Row 9" [e708]
+- button "Book row 9" [e709]
+- StaticText "Row 10" [e712]
+- button "Book row 10" [e713]
+- StaticText "Row 11" [e716]
+- button "Book row 11" [e717]
+- StaticText "Row 12" [e720]
+- button "Book row 12" [e721]
+- StaticText "Row 13" [e724]
+- button "Book row 13" [e725]
+- StaticText "Row 14" [e728]
+- button "Book row 14" [e729]
+- StaticText "Row 15" [e732]
+- button "Book row 15" [e733]
+- StaticText "Row 16" [e736]
+- button "Book row 16" [e737]
+- StaticText "Row 17" [e740]
+… truncated (127 more lines; use --max)
+[exit 0]
+
+########## offscreen.html
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx open http://127.0.0.1:8787/offscreen.html
+ok
+url=http://127.0.0.1:8787/offscreen.html title=Closed drawer
+[exit 0]
+
+=== AFTER --max 1200
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx snapshot --max 1200
+ok
+http://127.0.0.1:8787/offscreen.html · Closed drawer
+- dialog "Menu drawer" [e1325]
+  - button "Close menu" [e1326]
+  - link "Menu link" [e1328] -> http://127.0.0.1:8787/x
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Drawer closed" [e1003]
+- StaticText "Row 1" [e1006]
+- button "Book row 1" [e1007]
+- StaticText "Row 2" [e1010]
+- button "Book row 2" [e1011]
+- StaticText "Row 3" [e1014]
+- button "Book row 3" [e1015]
+- StaticText "Row 4" [e1018]
+- button "Book row 4" [e1019]
+- StaticText "Row 5" [e1022]
+- button "Book row 5" [e1023]
+- StaticText "Row 6" [e1026]
+- button "Book row 6" [e1027]
+- StaticText "Row 7" [e1030]
+- button "Book row 7" [e1031]
+- StaticText "Row 8" [e1034]
+- button "Book row 8" [e1035]
+- StaticText "Row 9" [e1038]
+- button "Book row 9" [e1039]
+- StaticText "Row 10" [e1042]
+- button "Book row 10" [e1043]
+- StaticText "Row 11" [e1046]
+- button "Book row 11" [e1047]
+- StaticText "Row 12" [e1050]
+- button "Book row 12" [e1051]
+- StaticText "Row 13" [e1054]
+- button "Book row 13" [e1055]
+- StaticText "Row 14" [e1058]
+- button "Book row 14" [e1059]
+- StaticText "Row 15" [e1062]
+- button "Book row 15" [e1063]
+- StaticText "Row 16" [e1066]
+… truncated (129 more lines; use --max)
+[exit 0]
+
+########## two.html
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx open http://127.0.0.1:8787/two.html
+ok
+url=http://127.0.0.1:8787/two.html title=Two dialogs
+[exit 0]
+
+=== AFTER --max 1200
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx snapshot --max 1200
+ok
+http://127.0.0.1:8787/two.html · Two dialogs
+- dialog "Outer" [e1656]
+  - button "Outer close" [e1657]
+  - button "Inner OK" [e1660]
+- alertdialog "Cookie consent" [e1662]
+  - button "Accept cookies" [e1663]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Two" [e1334]
+- StaticText "Row 1" [e1337]
+- button "Book row 1" [e1338]
+- StaticText "Row 2" [e1341]
+- button "Book row 2" [e1342]
+- StaticText "Row 3" [e1345]
+- button "Book row 3" [e1346]
+- StaticText "Row 4" [e1349]
+- button "Book row 4" [e1350]
+- StaticText "Row 5" [e1353]
+- button "Book row 5" [e1354]
+- StaticText "Row 6" [e1357]
+- button "Book row 6" [e1358]
+- StaticText "Row 7" [e1361]
+- button "Book row 7" [e1362]
+- StaticText "Row 8" [e1365]
+- button "Book row 8" [e1366]
+- StaticText "Row 9" [e1369]
+- button "Book row 9" [e1370]
+- StaticText "Row 10" [e1373]
+- button "Book row 10" [e1374]
+- StaticText "Row 11" [e1377]
+- button "Book row 11" [e1378]
+- StaticText "Row 12" [e1381]
+- button "Book row 12" [e1382]
+- StaticText "Row 13" [e1385]
+- button "Book row 13" [e1386]
+- StaticText "Row 14" [e1389]
+- button "Book row 14" [e1390]
+- StaticText "Row 15" [e1393]
+- button "Book row 15" [e1394]
+… truncated (130 more lines; use --max)
+[exit 0]
+
+########## inert.html
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx open http://127.0.0.1:8787/inert.html
+ok
+url=http://127.0.0.1:8787/inert.html title=aria-hidden modal
+[exit 0]
+
+=== AFTER --max 1200
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx snapshot --max 1200
+ok
+http://127.0.0.1:8787/inert.html · aria-hidden modal
+- heading "Hidden" [e1669]
+- StaticText "Row 1" [e1672]
+- button "Book row 1" [e1673]
+- StaticText "Row 2" [e1676]
+- button "Book row 2" [e1677]
+- StaticText "Row 3" [e1680]
+- button "Book row 3" [e1681]
+- StaticText "Row 4" [e1684]
+- button "Book row 4" [e1685]
+- StaticText "Row 5" [e1688]
+- button "Book row 5" [e1689]
+- StaticText "Row 6" [e1692]
+- button "Book row 6" [e1693]
+- StaticText "Row 7" [e1696]
+- button "Book row 7" [e1697]
+- StaticText "Row 8" [e1700]
+- button "Book row 8" [e1701]
+- StaticText "Row 9" [e1704]
+- button "Book row 9" [e1705]
+- StaticText "Row 10" [e1708]
+- button "Book row 10" [e1709]
+- StaticText "Row 11" [e1712]
+- button "Book row 11" [e1713]
+- StaticText "Row 12" [e1716]
+- button "Book row 12" [e1717]
+- StaticText "Row 13" [e1720]
+- button "Book row 13" [e1721]
+- StaticText "Row 14" [e1724]
+- button "Book row 14" [e1725]
+- StaticText "Row 15" [e1728]
+- button "Book row 15" [e1729]
+- StaticText "Row 16" [e1732]
+- button "Book row 16" [e1733]
+- StaticText "Row 17" [e1736]
+- button "Book row 17" [e1737]
+- StaticText "Row 18" [e1740]
+- button "Book row 18" [e1741]
+- StaticText "Row 19" [e1744]
+… truncated (123 more lines; use --max)
+[exit 0]
+
+########## click the hoisted close button on dialog.html, then re-snapshot
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx open http://127.0.0.1:8787/dialog.html?tag=v2
+ok
+url=http://127.0.0.1:8787/dialog.html?tag=v2 title=Dialog page
+[exit 0]
+
+ok
+http://127.0.0.1:8787/dialog.html?tag=v2 · Dialog page
+- dialog "Sign up for offers" [e2002]
+  - heading "Sign up for offers" [e2326]
+  - StaticText "Get tee time deals by email." [e2329]
+  - button "Close modal" [e2330]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Dialog page" [e2003]
+close ref=e2330
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx screenshot /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify3/dialog-open.png
+ok
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/verify3/dialog-open.png
+[exit 0]
+
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-3/abx abx click e2330
+ok
+url=http://127.0.0.1:8787/dialog.html?tag=v2 title=Dialog page
+[exit 0]
+
+/Users/dphang/dev/agent-browser-wt/issue-3/evidence/issues/3-snapshot-modal-first/r1-verifier/e2e.sh: line 28: 49792 Terminated: 15          python3 "$WT/stealth-check/server.py" "$WWW" "$RUN/probe.jsonl" 8787

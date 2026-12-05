@@ -1,0 +1,4 @@
+$ git diff origin/main...HEAD -- abx/abx | grep -E "^[+-]" | grep -oE "[A-Z][a-zA-Z]+[.][a-z][A-Za-z]+"
+grep_exit=1 (1 = no CDP-like Domain.method tokens in changed lines)
+$ git diff --name-only origin/main...HEAD -- abx/abx/cdp.py abx/tests/test_allowlist.py TELLS.md
+(empty = untouched)

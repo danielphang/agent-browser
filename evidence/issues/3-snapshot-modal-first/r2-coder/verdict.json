@@ -1,0 +1,32 @@
+{
+  "stage": "issue-3-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json",
+                  "evidence/issues/3-snapshot-modal-first/r1-verifier/verdict.json", "r1-verifier/e2e.sh", "r1-verifier/e2e.txt",
+                  "r1-verifier/ax-props.txt", "r1-verifier/www/*.html", "r1-coder/verdict.json",
+                  "abx/abx/page.py", "abx/tests/test_snapshot.py", "stealth-check/t_abx.py", "stealth-check/www/dialog.html",
+                  "skills/browser/SKILL.md", "DESIGN-abx.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "V1 and V2 reproduced before the fix at aa7110e: note printed for modal=false show() dialog and closed drawer; nested alertdialog 'Inner confirm' has no line", "result": "pass", "evidence": "repro-before.txt"},
+    {"name": "after the fix: no note for modal=false dialogs (still listed first), note kept for modal=true, nested alertdialog has its own indented line", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "new/changed tests are red against r1 page.py (3 failed)", "result": "pass", "evidence": "red-new-tests.txt"},
+    {"name": "fix alone vs the tests-commit test: test_alertdialog_and_aria_modal_also_hoisted fails on its modal=false note assertion (the V1 defect it encoded)", "result": "pass", "evidence": "pytest-before-test-ruling.txt"},
+    {"name": "unit suite green: 119 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "test diff vs tests commit 5908782: one assertion changed (note present -> note present iff modal), two tests added, nothing removed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no CDP method string in production diff", "result": "pass", "evidence": "no-new-cdp.txt"},
+    {"name": "real throwaway Chrome (CDP 9348, local pages on 8788): dialog/native show the note; nonmodal/offscreen listed first without it; two.html shows 'alertdialog \"Inner confirm\"' nested under Outer, note present; inert not hoisted", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "integration t_abx.py: 42 PASS incl. 'snapshot: open dialog listed first, survives --max 2000'", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "Screen locked: frontmost=com.apple.loginwindow (integration.txt INFO line and the 3 NOT EXERCISED lines). Change is output formatting only."}
+  ],
+  "findings": [
+    {"id": "C3", "severity": "nit", "lens": "process", "location": "abx/tests/test_snapshot.py test_alertdialog_and_aria_modal_also_hoisted; DECISIONS.md 'Snapshot behind it note only for modal dialogs'",
+     "claim": "Fixing V1 as briefed required changing one assertion in a tests-commit test: it asserted the 'behind it' note for modal=false fixtures, i.e. it encoded the V1 defect. Now asserts the note iff modal (stronger, not weaker; hoisting still asserted for all three cases). Ruling proposed in DECISIONS.md; the orchestrator must confirm or reject it.",
+     "evidence": "pytest-before-test-ruling.txt; tests-diff.txt", "reproduced": true},
+    {"id": "C4", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py format_snapshot",
+     "claim": "A popup that is visually modal but marked only role=dialog (no aria-modal) now gets no 'behind it' note; it is still listed first. Accepted in DECISIONS.md as the cost of not asserting a closed drawer is open.",
+     "evidence": "r1-verifier/ax-props.txt (plain role=dialog / alertdialog report modal=false)", "reproduced": false}
+  ],
+  "summary": "V1 fixed: the 'rest of the page is behind it' note prints only when a hoisted dialog has AX modal=true; non-modal dialogs and closed drawers are still listed first without it (SKILL.md, DESIGN-abx.md, DECISIONS.md updated). V2 fixed in the same line: dialogs nested in a hoisted dialog keep their own role line (keep = dialog). No new CDP call. 119 unit, 42 integration PASS (3 focus checks not-exercised, screen locked), real-Chrome before/after on the verifier's pages. One tests-commit assertion changed from 'note always' to 'note iff modal' — needs the orchestrator's ruling (C3)."
+}

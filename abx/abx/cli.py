@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import NotClickable, Tab, format_snapshot
+from .page import NotClickable, Tab, format_snapshot, modal_ids
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -305,8 +305,9 @@ class Run:
         nodes = (await self.tab.send("Accessibility.getFullAXTree"))["nodes"]
         self.url, title = await self.tab.location()
         self.state["snapshot"] = {"targetId": self.tab.target_id, "url": self.url}
+        shown = await self.tab.on_screen(ids) if (ids := modal_ids(nodes)) else set()
         self.lines.append(format_snapshot(nodes, self.url, title, all_nodes=self.args.all, max_chars=self.args.max,
-                                         find=self.args.find))
+                                         find=self.args.find, on_screen=shown))
         await self.check_challenge()
 
     async def cmd_text(self):

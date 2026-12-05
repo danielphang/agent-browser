@@ -1,0 +1,23 @@
+$ abx open dialog.html; ax_props.py snapshot --max 300
+[open exit 0]
+AXNODE dialog.html dialog "Sign up for offers" ignored=False props={"modal": true, "labelledby": null}
+[exit 0]
+$ abx open native.html; ax_props.py snapshot --max 300
+[open exit 0]
+AXNODE native.html dialog "" ignored=False props={"focusable": true, "modal": true}
+[exit 0]
+$ abx open nonmodal.html; ax_props.py snapshot --max 300
+[open exit 0]
+AXNODE nonmodal.html dialog "" ignored=False props={"focusable": true, "modal": false}
+[exit 0]
+$ abx open offscreen.html; ax_props.py snapshot --max 300
+[open exit 0]
+AXNODE offscreen.html dialog "Menu drawer" ignored=False props={"modal": false}
+[exit 0]
+$ abx open two.html; ax_props.py snapshot --max 300
+[open exit 0]
+AXNODE two.html dialog "Outer" ignored=False props={"modal": true}
+AXNODE two.html alertdialog "Cookie consent" ignored=False props={"modal": false}
+AXNODE two.html alertdialog "Inner confirm" ignored=False props={"modal": false}
+[exit 0]
+/Users/dphang/dev/agent-browser-wt/issue-3/evidence/issues/3-snapshot-modal-first/r1-verifier/ax_props.sh: line 12: 50041 Terminated: 15          python3 "$WT/stealth-check/server.py" "$WWW" "$RUN/probe.jsonl" 8787

@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>Closed aria-modal drawer</title>
+<style>.drawer{position:fixed;top:0;left:0;width:300px;height:100%;background:#eee;transform:translateX(-110%)}</style>
+<body><h1>Drawer closed (static aria-modal)</h1><div id=rows></div>
+<script>const r=document.getElementById("rows");for(let i=1;i<=80;i++){const p=document.createElement("p");p.textContent="Row "+i+" ";const b=document.createElement("button");b.textContent="Book row "+i;p.appendChild(b);r.appendChild(p);}</script>
+<!-- Closed off-canvas drawer that keeps role=dialog aria-modal=true while closed (hidden only by transform). -->
+<div class=drawer id=d role=dialog aria-modal=true aria-label="Menu drawer"><button>Close menu</button></div>
+<script>const d=document.getElementById("d");for(let i=1;i<=150;i++){const a=document.createElement("a");a.href="/c/"+i;a.textContent="Category "+i;d.appendChild(a);}</script>
+<script src=probe.js></script></body>
