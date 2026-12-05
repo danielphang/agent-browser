@@ -259,3 +259,12 @@ Each entry: decision · why · evidence. Newest last.
   `rebased-tests.txt` (225 passed), `integration-branch.txt`, `main-vs-branch.txt` (no regression; main now refuses
   every StaticText ref as `not an element`). Undo: revert the #66 squash commit (main's line comes back as it was).
 - No removed or changed test line in r2 (`tests-diff.txt`: empty since the rf1 tests commit; 25/0 vs main).
+
+## Click StaticText refs (2026-12-04, #66) — verifier r3 rebase ruling
+- Rebase onto main f9f4d38 (#118 site notes pointer landed during this round): only `DECISIONS.md` conflicted (both
+  sides appended a section at the end); kept both, main's #109 section first. No code or test conflict; #118's
+  SKILL.md edits (site notes lines) do not touch the `abx click` lines this PR changes. No removed or changed test
+  line: tests untouched since the rf1 tests commit, additions only vs main (t_abx.py 25/0, index.html 15/0).
+  Evidence: `evidence/issues/66-click-statictext/r3-verifier/rebase.txt`, `tests-diff.txt`, `rebased-tests.txt`
+  (241 passed), `main-vs-branch.txt`. First runs on the old base ecb0f2d kept in `r3-verifier/pre-rebase-ecb0f2d/`.
+  Undo: revert the #66 squash commit.
