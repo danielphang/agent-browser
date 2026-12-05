@@ -1,0 +1,13 @@
+$ grep -n '/Users/' skills/browser/SKILL.md
+[exit 1]
+
+$ uv run --project abx python evidence/issues/184-skill-portable-path/r1-coder/check_act_list.py skills/browser/SKILL.md
+abx.cli from: /Users/dphang/dev/agent-browser-wt/issue-184/abx/abx/cli.py
+SKILL.md   : open click hover type select press scroll upload back
+parser act : open click hover type select press scroll upload back
+missing from SKILL.md: none
+not act commands     : none
+[exit 0]
+
+$ grep -n 'parents=\[act\]' abx/abx/cli.py | wc -l
+       9
