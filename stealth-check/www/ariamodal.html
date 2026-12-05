@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><title>ariamodal</title>
+<style>
+ body{font-family:-apple-system,sans-serif;margin:16px}
+ #out{height:60px;overflow:hidden;font-size:11px;background:#f4f4f4}
+ #salelink{font-size:24px}
+ /* A backdrop BESIDE (not wrapping) an aria-modal="true" dialog: the page declared everything else blocked, so the
+    covered-click error names this dialog (issue #2, design R5). */
+ #bd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
+ #sale{position:fixed;left:30%;top:50%;background:#fff;z-index:11;padding:16px;width:260px}
+</style>
+<body>
+<h1>Aria-modal page</h1>
+<pre id=out>running</pre>
+<p><a id=salelink href="#sale">Target link</a></p>
+<div id=bd></div>
+<div id=sale role=dialog aria-modal=true aria-label="Spring sale"><p>20% off this week.</p>
+ <button id=sclose aria-label="Close">×</button></div>
+<script>document.getElementById('sclose').addEventListener('click', () => { bd.remove(); sale.remove(); });</script>
+<script src=probe.js></script>
+</body>
