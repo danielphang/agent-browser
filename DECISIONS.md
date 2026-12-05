@@ -687,3 +687,17 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 - **Not paced.** Closing a tab sends nothing to the site; the frontmost app is recorded and restored around the close.
 - Evidence: `evidence/issues/106-close-tab-opener/r1-coder/`. Undo: revert the #106 squash commit (removes the
   method from `cli.py` and the allowlist together).
+
+### #106 r1 verifier ruling on the changed test (2026-12-05)
+
+- **Ruled: accepted.** `abx/tests/test_back_close.py`: `test_opener_left_hidden_after_the_close_is_an_error_not_ok`
+  (tests commit `007b520`) became `test_opener_reported_hidden_after_the_close_still_continues_there`, its
+  `line1.startswith("error:") and "hidden" in line1` assertion became `line1 == "ok"`, plus an added `url=` assertion
+  (`r1-verifier/tests-diff.txt`). The test it replaces pinned a check whose signal is unsound: the coder's spike
+  (`r1-coder/spike-visibility.txt`) shows the opener reads `visible` while focus emulation is attached and `hidden` from
+  a fresh connection on an occluded window, so the check failed the correct path twice
+  (`r1-coder/integration-try1-visibility-timeout.txt`, `integration-try2-visibility-5s.txt`). This is a design change,
+  not a weakened stealth claim: the residual it targeted (Chrome showing a tab other than the opener) stays recorded in
+  TELLS B11 as the B6 class. The guarantee the old test also held — state never left on the closed tab — is kept by
+  the new test's last assertion. Evidence: `evidence/issues/106-close-tab-opener/r1-verifier/`. Undo: restore the
+  old test from `007b520` (and the check it needs).
