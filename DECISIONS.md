@@ -666,6 +666,8 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 
 ## #106: `back` closes an adopted tab and returns to its opener; `Target.closeTarget` allowlisted (2026-12-04, burn-down loop 3, r1 coder)
 
+> Superseded in rf1: the close uses `Page.close` (runs `beforeunload`); `Target.closeTarget` is on the NEVER list. See "#106 rf1 coder" below.
+
 - **What.** `abx back` in a tab with no previous page, whose `openerId` (`Target.getTargets`) is still an open page,
   closes that tab with `Target.closeTarget` (browser connection) and continues in the opener: `closed tab: <url>`,
   then `url=`/`title=` of the opener. Anything else (history left → navigate back as before; the agent's own window,
@@ -746,3 +748,18 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   (`r2-verifier/repro-leaveguard-branch.txt`). No assertion was dropped or loosened. Evidence:
   `evidence/issues/106-close-tab-opener/r2-verifier/`. Undo: restore the test lines from `a62926b` together with
   `Target.closeTarget` in `cli.py`.
+
+### #106 gatekeeper: merge with nits deferred to #146 (2026-12-05)
+
+- **What.** Merged under the merge rule before the loop cap: last verifier (`r2-verifier`) and last reviewer
+  (`r1-review`) gates `pass`, no blocking finding or failed check, every changed test line ruled above
+  (`r2-gatekeeper/gates.txt`). The open non-blocking items were deferred, not fixed in a fix wave: the verifier's
+  "Leave" / slow-close hand-off gap and coder nit C106-rf1-1, reviewer nits R106-1 (history read before the pacer
+  wait) and R106-2 (leftover visibility scaffolding in `test_back_close.py`), all in #146. Nits do not require a fix
+  wave; the hand-off gap is an enhancement beyond the issue's Done-when. R106-3 (stale heading above) was fixed by
+  the gatekeeper with the pointer line, a doc-only change.
+- **Not exercised.** The focus/frontmost checks of `t_abx.py`: the screen was locked in every integration run
+  (`r2-verifier/screen-state-it.txt`, `r2-gatekeeper/screen-state.txt`). The diff adds a `frontmost()`/
+  `restore_front()` pair in `close_to_opener`, so this PR touches focus code and belongs on the end-of-run
+  `needs-user` list. Also filed: #145 (`back` in the agent window lands on about:blank, pre-existing).
+- Evidence: `evidence/issues/106-close-tab-opener/r2-gatekeeper/`. Undo: revert the #106 squash commit.
