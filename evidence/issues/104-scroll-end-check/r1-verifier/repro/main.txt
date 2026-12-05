@@ -1,0 +1,47 @@
+$ SCRATCH=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad python3 evidence/issues/104-scroll-end-check/r1-verifier/repro/run_repro.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v104-main/abx main   # main = a29aa5b9731fa3251734a8c5444eb1cbe345a5a9, via git archive origin/main abx
+# abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v104-main/abx (main); git: export
+## v-lightbox.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-lightbox.html  [exit 0] [4.6s]
+ok
+url=http://127.0.0.1:8781/v-lightbox.html title=start
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v104-main/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v104-main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v104-main/abx
+Installed 7 packages in 6ms
+
+$ abx scroll down 20000  [exit 0] [14.2s]
+ok
+url=http://127.0.0.1:8781/v-lightbox.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [14.1s]
+ok
+url=http://127.0.0.1:8781/v-lightbox.html title=top=10741 max=10741
+
+## v-shadow-closed.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-shadow-closed.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-shadow-closed.html title=start
+
+$ abx scroll down 20000  [exit 0] [13.7s]
+ok
+url=http://127.0.0.1:8781/v-shadow-closed.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [13.7s]
+ok
+url=http://127.0.0.1:8781/v-shadow-closed.html title=top=10741 max=10741
+
+## v-shadow-slot.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-shadow-slot.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-shadow-slot.html title=start
+
+$ abx scroll down 20000  [exit 0] [14.0s]
+ok
+url=http://127.0.0.1:8781/v-shadow-slot.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [13.7s]
+ok
+url=http://127.0.0.1:8781/v-shadow-slot.html title=top=10741 max=10741
+
+exit=0

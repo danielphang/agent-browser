@@ -1,0 +1,40 @@
+{
+  "stage": "issue-104-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 104 (json)",
+    "evidence/issues/104-scroll-end-check/INTENT.md", "evidence/issues/104-scroll-end-check/r1-coder/verdict.json",
+    "evidence/issues/104-scroll-end-check/r1-coder/main-vs-branch.txt", "evidence/issues/104-scroll-end-check/r1-coder/integration.txt",
+    "git diff origin/main...HEAD (abx/abx/page.py, abx/abx/cli.py, abx/tests/test_scroll.py, stealth-check/t_abx.py, stealth-check/www/longlist.html, skills/browser/SKILL.md, DECISIONS.md, DESIGN-abx.md, TELLS.md)",
+    "abx/abx/page.py (Tab._world, eval, viewport, wheel)", "abx/abx/human.py initial_pointer", "stealth-check/server.py"],
+  "checks": [
+    {"name": "unit suite on branch HEAD 487f483 (256 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit 03727c9 (empty diff) and no test line removed vs origin/main (additions only), so no DECISIONS.md ruling needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py on branch: 64 PASS incl. the three #104 checks and probe-wide C7/C11, B3, C10; only FAILs are the 3 lock-forced NOT EXERCISED focus checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow frontmost; integration.txt prints 'NOT EXERCISED: screen locked' for the 3 focus/frontmost checks"},
+    {"name": "issue Done-when proof on the local lazy list (longlist.html): down 20000 -> 'scrolled: 3586px (at bottom)' 6.5 s with 80 rows + End of list; again -> 'scrolled: 0px (at bottom)' 3.3 s; up 20000 -> '(at top)', scrollY 0, scrollNoWheel 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch regression run, same commands on the same local pages: branch beats main on longlist.html (6.6 s/3.3 s vs 15.7 s/15.8 s, 80 rows both) and on a light-DOM scroller (v-lightbox), but main does better on two shadow-DOM scrollers: main reaches top=10741 of max=10741, branch stops at top=2918 and prints 'scrolled: 0px (at bottom)' (finding V1)", "result": "fail", "evidence": "repro/branch.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "blocking", "lens": "correctness",
+     "location": "abx/abx/page.py SCROLLED_JS (ancestor walk `e.parentElement || e.getRootNode().host`; elementFromPoint cannot pierce closed shadow roots)",
+     "claim": "When the scroller under the pointer lives in a shadow tree that SCROLLED_JS does not walk, abx measures 0 px while the container is in fact scrolling, stops after two screenfuls and prints 'scrolled: 0px (at bottom)' with most of the list still below. Two cases reproduced: (1) light-DOM rows slotted into an overflow:auto div inside an open shadow root (the ion-content / web-component pattern) - the walk follows parentElement (light tree) and skips the shadow-tree scroller, so assignedSlot is never followed; (2) a scroller inside a closed shadow root - elementFromPoint stops at the host. Severity (a) main does better on the same reproduction: main reaches the end (top=10741 max=10741) in one command; branch stops at top=2918 and again at 5836 on the second call, both times saying 'scrolled: 0px (at bottom)'. Also (b): abx reports '(at bottom)' for something that did not happen, and the new SKILL.md loop ('repeat until it prints scrolled: 0px (at bottom)') makes an agent stop after the first call with ~70% of the list unread. The unit tests fake Runtime.evaluate, so SCROLLED_JS itself is only exercised by longlist.html (document scroller), which misses both paths.",
+     "evidence": "repro/branch.txt vs repro/main.txt (pages in repro/pages/, runner repro/run_repro.py, screen state repro/screen-state*.txt): branch v-shadow-slot.html 'scrolled: 0px (at bottom)' title=top=2918 max=10741; main same page title=top=10741 max=10741",
+     "reproduced": true,
+     "fix": "Walk the composed tree: next = e.assignedSlot || e.parentElement || e.getRootNode().host (and descend open shadow roots as now). For what cannot be seen (a hit that is a shadow host whose shadowRoot is not readable, e.g. a custom element with a closed root), treat it like a frame: return null so abx never stops early. Add v-shadow-slot / v-shadow-closed style pages to stealth-check/www and a t_abx.py check that scroll down 20000 reaches the container's end (or prints 'scrolled: ?') on each."},
+    {"id": "V2", "severity": "nit", "lens": "fit",
+     "location": "abx/abx/page.py Tab._scrolled (except CDPError: return None) + abx/abx/cli.py scrolled_line",
+     "claim": "Any failed read (e.g. the page navigated mid-scroll, context destroyed) yields moved=None and the output 'scrolled: ? (a frame is under the pointer)', which names the wrong cause. Not reproduced; read from the code.",
+     "evidence": "page.py `_scrolled`: `except CDPError:  # e.g. the page navigated` returns None; cli.py scrolled_line returns the frame message for every None.",
+     "reproduced": false,
+     "fix": "Word the None case neutrally, e.g. 'scrolled: ? (could not measure: a frame under the pointer or the page changed)'."},
+    {"id": "V3", "severity": "nit", "lens": "fit",
+     "location": "abx/abx/page.py Tab.scroll (`while left > 0 and still < 2`, batch = min(screen, left))",
+     "claim": "A request of two screenfuls or less (the default `abx scroll down` is 600 px, under one screenful) can never print '(at bottom)'/'(at top)', even when nothing moved; it prints 'scrolled: 0px'. SKILL.md documents '(at bottom)' as the end signal, so small scrolls give a weaker answer. Documented behaviour would be enough.",
+     "evidence": "Tab.scroll: `still` needs two batches; for total_px <= viewport height the loop runs one batch.",
+     "reproduced": false,
+     "fix": "Either say in SKILL.md that only scrolls longer than two screens report the end, or treat 'scrolled: 0px' on a full small request as at the end."}
+  ],
+  "summary": "Re-ran everything myself on 487f483: unit 256 passed, tests untouched (additions only, no ruling needed), integration 64 PASS incl. the three #104 checks and probe-wide C7/C11/B3 (focus checks not-exercised, screen locked). The issue's Done-when holds on longlist.html and branch beats main there (6.6 s vs 15.7 s, all lazy rows load). No new CDP method and no probe-visible tell found. But hunting paths the tests miss, SCROLLED_JS misses scrollers in shadow trees: on a local page with slotted rows in an open-shadow scroller, and on one with a closed-shadow scroller, branch stops after two screenfuls at top=2918/10741 and prints 'scrolled: 0px (at bottom)', while main reaches the end. That is blocking under (a) and (b) (V1). Two nits on output wording and small scrolls."
+}
