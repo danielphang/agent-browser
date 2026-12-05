@@ -377,3 +377,12 @@ Each entry: decision · why · evidence. Newest last.
   "a frame" names the wrong cause (r2 verifier R2-S1, `r2-verifier/repro/branch.txt` v-r2-light-ce). The assertion is
   as strict as before (exact string, same inputs); no case was removed or loosened. Evidence:
   `evidence/issues/104-scroll-end-check/r3-verifier/tests-diff.txt`. Undo: revert that line with the cli.py wording.
+- Gatekeeper (loop 3, #104, 2026-12-04): **abandoned at the loop cap**. PR #128 is back to draft. R3-V1 is blocking:
+  a closed root on a half-height `<div>` at the document end gives a false `(at bottom)` while main reaches the end
+  (`evidence/issues/104-scroll-end-check/r3-verifier/repro/gap2-branch.txt` vs `gap2-main.txt`). The three proposed
+  follow-up issues were not filed:
+  - The `scrolled: ?` wording issue is stale: rf2 reworded it and r3 ruled the change.
+  - The `DOM.getNodeForLocation` redesign and the test_scroll.py float-flake fix describe code that is only on this
+    unmerged branch. They are on #104 and in `evidence/issues/104-scroll-end-check/POSTMORTEM.md` as the plan for
+    the next attempt (tier high).
+  Undo: file them as separate issues if preferred.
