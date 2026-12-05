@@ -1,0 +1,32 @@
+# tests-untouched diff: tests commit b70ed0f .. HEAD 803ca5e, branch's own commits (no merge commits on the branch: git log --merges b70ed0f..HEAD is empty)
+$ git log --merges --oneline b70ed0f..HEAD
+$ git log -p --first-parent --no-merges b70ed0f..HEAD -- abx/tests stealth-check/t_abx.py
+commit 55ea6bf80c511e72c4152e9b756e5b2fbc4569a2
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 09:33:53 2026 -0800
+
+    test(abx): pin that half an emoji prints as \ud83d (#163 review R1)
+    
+    skills/browser/SKILL.md tells agents that half an emoji the page cut off
+    prints as \ud83d, but the unit test only checked the line's prefix, so a
+    fix that printed "?" (errors=replace) or dropped it (errors=ignore) still
+    passed. Assert the whole line. Added line only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_output.py b/abx/tests/test_output.py
+index 9569923..74b6076 100644
+--- a/abx/tests/test_output.py
++++ b/abx/tests/test_output.py
+@@ -51,5 +51,6 @@ def test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row(fake_chrome, ca
+     assert e.value.code == 0
+     assert out[0] == "ok"
+     assert out[1].startswith("Loved the noodles ")
++    assert out[1] == "Loved the noodles \\ud83d…"
+     rows = [json.loads(ln) for f in fake_chrome.glob("runs/*/actions.jsonl") for ln in f.read_text().splitlines()]
+     assert [(r["command"], r["result"]) for r in rows] == [("text", "ok")]
+
+# removed/changed test lines (lines starting with a single "-", excluding the --- header):
+count=0
+added=1
