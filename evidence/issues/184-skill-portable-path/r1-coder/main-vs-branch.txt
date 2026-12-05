@@ -1,0 +1,64 @@
+# #184 main vs branch: the same checks on a copy of main (b4c1679, git archive at M) and a clone of the branch (fd8322f, at B), both away from the original checkout
+M=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy
+B=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser
+
+## absolute user paths in SKILL.md (count)
+$ grep -c '/Users/' /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy/skills/browser/SKILL.md
+3
+[main exit 0]
+
+$ grep -c '/Users/' /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/skills/browser/SKILL.md
+0
+[branch exit 1]
+
+## the root each version tells the agent to use, taken from the .claude/skills/browser link Claude Code reports; then uv run --project <that>/abx abx --help from /
+$ cd / && uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy/.claude/skills/browser/../../abx abx --help
+error: Failed to spawn: `abx`
+  Caused by: No such file or directory (os error 2)
+[main ('two levels above this file') exit 2]
+
+$ cd / && uv run --project $(realpath /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/.claude/skills/browser/../..)/abx abx --help
+                        $ABX_PROFILE_NAME); sets the Chrome profile dir, port
+                        and agent
+[branch (realpath <dir>/../..) exit 0]
+
+## the same from the skill's real directory
+$ cd / && uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy/skills/browser/../../abx abx --help
+                        $ABX_PROFILE_NAME); sets the Chrome profile dir, port
+                        and agent
+[main exit 0]
+
+$ cd / && uv run --project $(realpath /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/skills/browser/../..)/abx abx --help
+                        $ABX_PROFILE_NAME); sets the Chrome profile dir, port
+                        and agent
+[branch exit 0]
+
+## from the repo root (unchanged form; both should pass)
+$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy && uv run --project abx abx --help
+                        $ABX_PROFILE_NAME); sets the Chrome profile dir, port
+                        and agent
+[main exit 0]
+
+$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser && uv run --project abx abx --help
+                        $ABX_PROFILE_NAME); sets the Chrome profile dir, port
+                        and agent
+[branch exit 0]
+
+## act-command list vs parser
+$ cd / && uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy/abx python /Users/dphang/dev/agent-browser-wt/issue-184/evidence/issues/184-skill-portable-path/r1-coder/check_act_list.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy/skills/browser/SKILL.md
+abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy/abx/abx/cli.py
+SKILL.md   : open click hover type press scroll back
+parser act : open click hover type select press scroll upload back
+missing from SKILL.md: ['select', 'upload']
+not act commands     : none
+[main exit 1]
+
+$ cd / && uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/abx python /Users/dphang/dev/agent-browser-wt/issue-184/evidence/issues/184-skill-portable-path/r1-coder/check_act_list.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/skills/browser/SKILL.md
+abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/abx/abx/cli.py
+SKILL.md   : open click hover type select press scroll upload back
+parser act : open click hover type select press scroll upload back
+missing from SKILL.md: none
+not act commands     : none
+[branch exit 0]
+
+Result: no row where main passes and the branch fails.
