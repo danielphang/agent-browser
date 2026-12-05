@@ -132,7 +132,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   container (or page centre) and wheel toward it (steps of
   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
   and `elementFromPoint(point)` is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
-  until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden)` (D9). On that
+  until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
+  (D9); a guard script that throws fails the command and nothing is pressed (#108). On that
   error only (#2), `Tab.name_cover` reads this frame's AX tree and `describe_cover` may name the cover as
   `<role> "<name>"` plus ` (close: <ref>)` (a button/link in it whose whole name is close/dismiss [this/the] [dialog/modal/…],
   ×, no thanks, not now or maybe later — never "Close account"; the ref as `snapshot` prints it, `fKeN` in a frame). Only something that holds the hit point is named — a dialog or
@@ -191,8 +192,11 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 ## Pacing (pace.py) — `$ABX_HOME/pacing.json`, `fcntl` lock
 - Per registrable-ish domain (host minus leading `www.`): `open` paces on the URL argument's domain, other acts on the
   current URL's domain; if an act lands on a different domain, set `next_allowed` for that domain too.
-  Before an act command: sleep until `next_allowed[domain]`.
+  Before an act command: sleep until `next_allowed[domain]`, and reserve the next turn there (`slot + gap`) under
+  the lock, so agents on one domain take turns.
   After: `next_allowed = now + gap`, gap log-normal: `open` median 5 s, other acts median 2.5 s, σ 0.4, × multiplier.
+  It replaces only the turn this command's `before` reserved; a later slot found there (another agent's turn, a
+  429/503 hold, on the paced or the landed domain) is never shortened (#108, #114).
 - Per-window caps (D1, #12): every reserved act slot is recorded per domain (`hist`; an act that lands on another
   domain records it there too). `before` also moves the slot until, for each window, fewer than `cap` recorded slots
   are newer than `slot − window` (later reserved slots count too, erring toward waiting). Defaults

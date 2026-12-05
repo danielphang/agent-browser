@@ -1,0 +1,35 @@
+d31f6f9a93d7e91ef4f55a9004cdea0ec935aba0
+Closes #114
+
+## Why
+Agents on one site are meant to take turns, and a 429/503 hold must not be cut short. `Pacer.before` reserves the next agent's turn, but `Pacer.after` wrote `now + gap` over whatever it found. Suppose agent B reserved a turn, or another agent set a hold, while A's act ran. A's next command could then act 0 ms after B, or retry the held site about 2.5 s later.
+
+## What changed
+- `abx/abx/pace.py`: `before()` remembers the `next_allowed` value it reserved. `after()` replaces only that value with `now + gap`. Any other value (another agent's turn, a hold, the landed domain's slot) keeps `max(next, now + gap)`. The #108 landed-domain branch is now the same loop.
+- DESIGN-abx.md (R1): how pacing turns work and the `after()` rule, plus `not an element` in the click error list. TELLS.md D1 and DECISIONS.md record the decision.
+- V3 and R2 needed no change, because #89 already resolved both (t_abx.py check 57; SKILL.md sentence removed). Evidence: `v3-r2-on-main.txt`.
+
+## Scope
+`pace.py` only. No CDP method, no state format change, no cli.py change.
+
+## Tradeoffs
+- I did not use a plain `max()`: a lone agent would keep the later of its reservation and `now + gap`, which pushes D1 gaps upward. I did not take the issue's first suggestion (max only during a backoff streak) either: it keeps holds but not turns.
+- The match is exact float equality. JSON round-trips floats exactly, and a hold (at least 120 s) always ends after an act's own reservation (one gap).
+- Decisions made without you: the two points above, recorded in DECISIONS.md "#114".
+
+## Blast Radius
+Pacing for agents that share a domain: when another agent acted meanwhile, an agent now waits longer, never shorter. A lone agent's gap does not change.
+
+## Verification
+- Tests first, in 4a9ec69. Two #114 tests fail on main (`red.txt`). The unit suite passes at cef8c7c with 497 passed (`unit.txt`). No test line changed after the tests commit (`test-diff.txt`). The tests commit changes one CONTRACT.md row, which the r1 verifier must rule on (`tests-commit.txt`).
+- Main vs branch, fake-clock simulation over 2000 seeds (`turns_sim.py`, 0.3 s act):
+  - A's next command lands before B's turn: main 815/2000, branch 0/2000.
+  - A mid-act hold is cut short: main 2000/2000, branch 0/2000.
+  - The lone-agent median gap is 2.499 s on both (`sim-main.txt`, `sim-branch.txt`).
+- Not exercised: `stealth-check/t_abx.py` (lane A owns its ports). pace.py makes no CDP calls.
+- Report: [evidence/issues/114-pacer-turns/REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/114-pacer-turns/evidence/issues/114-pacer-turns/REPORT.md). All evidence paths above are under `r1-coder/` in that folder.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+

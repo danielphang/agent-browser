@@ -1,0 +1,38 @@
+{
+  "stage": "issue-114-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 114 (body and comments)",
+    "gh pr view 190 (body)", "gh pr diff 190 (whole diff)", "abx/abx/pace.py (full)",
+    "abx/abx/cli.py:262-357 (act, check_status: before -> after -> response order)",
+    "abx/abx/page.py:320-330 (_value fail-closed, for the DESIGN-abx.md wording)",
+    "abx/tests/test_pace.py (#114 additions)", "abx/tests/CONTRACT.md (Pacer.after row)",
+    "DECISIONS.md, DESIGN-abx.md, TELLS.md (branch diff)", "skills/browser/SKILL.md:263",
+    "evidence/issues/114-pacer-turns/INTENT.md", "evidence/issues/114-pacer-turns/REPORT.md",
+    "evidence/issues/114-pacer-turns/r1-coder/{verdict.json,sim-main.txt,sim-branch.txt,unit.txt,test-diff.txt,v3-r2-on-main.txt}",
+    "evidence/issues/114-pacer-turns/r1-verifier/{verdict.json,test-diff.txt,unit.txt,red-on-main-pace.txt,e2e-main.txt,e2e-branch.txt,edge-main.txt,edge-branch.txt}"
+  ],
+  "checks": [
+    {"name": "unit suite at d31f6f9, run by the reviewer: 497 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: no merge commits, nothing under abx/tests or t_abx.py changed after tests commit 4a9ec69; the one changed CONTRACT.md line in 4a9ec69 is ruled accepted in DECISIONS.md (r1 verifier, d31f6f9); no CDP method string added, test_allowlist.py untouched, only pace.py changed under abx/abx", "result": "pass", "evidence": "diff-checks.txt"},
+    {"name": "issue proof (Done-when), raw file opened: branch test_pace.py on main's pace.py fails exactly the two #114 tests (2 failed, 71 passed incl. every D1 distribution test); green on the branch (unit.txt)", "result": "pass", "evidence": "../r1-verifier/red-on-main-pace.txt"},
+    {"name": "main-vs-branch regression run, raw files opened: real processes + real flock, A before B main 10/30 vs branch 0/30, mid-act hold cut main 30/30 vs 0/30, lone-agent next = act end + gap on both (e2e-main.txt vs e2e-branch.txt); fake-clock 2000 seeds agrees (r1-coder/sim-*.txt)", "result": "pass", "evidence": "../r1-verifier/e2e-branch.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the brief reserves t_abx.py for lane A (unit tests only). pace.py makes no CDP calls and localhost is pace-skipped (pace.py:27-29), so a local-page run would not reach this diff anyway."}
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #190 body, Verification bullet 1 (r1-review/pr-body.txt:24); evidence/issues/114-pacer-turns/REPORT.md:3",
+      "claim": "Both are stale after d31f6f9: the PR body still says the CONTRACT.md row is one 'the r1 verifier must rule on' (it was ruled accepted in DECISIONS.md), and REPORT.md still says 'Status: coder round 1' with no verifier or reviewer section. A reader of the PR would think a blocking (e) item is still open.",
+      "evidence": "r1-review/pr-body.txt:24; DECISIONS.md 'Ruling: the Pacer.after row of abx/tests/CONTRACT.md'",
+      "reproduced": true,
+      "fix": "Gatekeeper: regenerate REPORT.md with report.py and change the PR body bullet to 'ruled accepted in DECISIONS.md (r1 verifier)'."
+    }
+  ],
+  "summary": "No blocking or should-fix finding. pace.py:114-124: after() replaces next_allowed only when it still equals this Pacer's own before() reservation (domain, value), otherwise takes max(next, now + gap); the #108 landed-domain branch folds into the same loop with identical record/skip behaviour (d != domain and not pace_skipped). Traced against cli.py:266-277/356 (before -> act -> after -> response, one Pacer per command): a lone agent always hits the exact-match branch, so its next slot stays act end + gap (D1 unchanged; guarded by test_single_agent_next_slot_is_the_gap_after_its_act, whose reservation_was_later > 0 assertion proves it discriminates plain max()). Exact float equality is sound (before() stores the same float it writes; json round-trips repr exactly). Pace-skipped domains get max() instead of overwrite; harmless (only before() reads next and it skips them). Test lens: the three #114 tests drive the public Pacer interface with FakeTime, derive expectations from the requirement (B's reserved gap end, the 429 hold end), fail on main's pace.py (red-on-main-pace.txt) and survive internal changes. Reader-load lens: _reserved is one cross-call field consumed by one reader (after), set and cleared in before(); threading it through cli.py would change before()'s contract and add a layer, so the field is the smaller load. Docs: DESIGN-abx.md pacing and click-error wording match code (page.py:_value fail-closed; t_abx.py check 57), TELLS.md D1 and DECISIONS.md updated; SKILL.md:263's 'they take turns' now holds, no change needed. Net +3 lines in pace.py. PR body is 34 lines with the required headings. One nit: PR body and REPORT.md status are stale after the verifier's ruling."
+}

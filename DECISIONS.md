@@ -1203,6 +1203,46 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `evidence/issues/8-file-upload/rvf2-verifier/test-diff.txt`. Undo: restore the two lines; the set is unchanged
   either way.
 
+## Pacer.after keeps another agent's turn or hold (2026-12-05, #114, burn-down loop 4, r1 coder)
+- **What.** `Pacer.before` remembers the `next_allowed` value it reserved (`(domain, slot + gap)`). `Pacer.after`
+  writes `now + gap` over that value only. Any other value it finds keeps `max(next_allowed, now + gap)`: a turn another
+  agent reserved while this act ran, a 429/503 hold another agent set meanwhile, or the landed domain's slot (the
+  #108 landed-domain branch is now the same loop).
+- **Why.** `after()` used to write `now + gap` over whatever was on the paced domain, so it moved back a turn or a
+  hold set during the act. With main's code (eb74eca), a fake-clock run of two Pacers over 2000 seeds and a 0.3 s act
+  put A's next slot before B's turn in 815 runs and inside B's sampled gap in 1796. Every hold set mid-act was cut,
+  by up to 143 s. On the branch all three counts are 0 (`evidence/issues/114-pacer-turns/r1-coder/sim-main.txt`,
+  `sim-branch.txt`; script `turns_sim.py`).
+- **Not a plain max().** For a lone agent that would keep the later of `before()`'s reservation and `now + gap`,
+  which pushes D1's lognormal gaps upward (the reason the #108 bullet above refused it). **Not the issue's first
+  suggestion** (max() only while a backoff streak is active) either: it keeps holds but not turns. The single-agent gap
+  from act end to the next slot has a median of 2.499 s and a CV of 0.433 on both main and the branch (`sim-*.txt`).
+  `test_single_agent_next_slot_is_the_gap_after_its_act` guards that rule.
+- **Match test.** The check is exact float equality. JSON stores a float as its `repr`, which reads back to the same
+  float. A hold always ends after this act's own reservation, because holds are at least 120 s and the reservation is
+  one gap.
+- **V3 and R2 needed no change.** #89 (cb442d8) added `t_abx.py` check 57, which asserts
+  `error: not clickable (not an element)` for `type` on a StaticText ref, so the guard has its test. #89 also removed
+  the SKILL.md sentence R2 quoted. R1 is done in DESIGN-abx.md (click error list; pacing turns).
+- **Test lines for the r1 verifier to rule (the coder does not rule).** Tests commit 4a9ec69 changes one line of
+  `abx/tests/CONTRACT.md`, the `Pacer.after` row, so that it states the #114 rule. `test_pace.py` only adds lines.
+  Nothing under `abx/tests` changed after 4a9ec69 (`r1-coder/tests-commit.txt`, `test-diff.txt`).
+- **Undo.** Revert the fix commit. The two #114 tests in 4a9ec69 then fail again.
+
+## Ruling: the `Pacer.after` row of abx/tests/CONTRACT.md (2026-12-05, #114, burn-down loop 4, r1 verifier)
+- **What.** Tests commit 4a9ec69 changes one existing test line: the `Pacer.after` row of `abx/tests/CONTRACT.md`. It
+  is the only removed or changed line under `abx/tests` and `stealth-check/t_abx.py` on the branch. `test_pace.py`
+  only adds lines, nothing changed after 4a9ec69, and the branch has no merge commits
+  (`evidence/issues/114-pacer-turns/r1-verifier/test-diff.txt`).
+- **Ruling: accepted.** The old row said `next_allowed = clock() + gap` for the paced domain unconditionally. The new
+  row extends the "never shorten a later slot" rule from the landed domain to the paced domain, and names the one
+  value `after()` may still shorten: the reservation this Pacer's own `before()` left. That change is the #114 fix the
+  issue asks for. Nothing was loosened for a lone agent. `test_single_agent_next_slot_is_the_gap_after_its_act`
+  (added) still pins `clock() + gap`, and a real-process run measured next = act end + gap within 0.4 ms in 30/30 trials
+  (`r1-verifier/e2e-branch.txt`, "single" line). The landed-domain obligations (max with a later slot, recorded as a
+  slot there) are all still stated.
+- **Undo.** Restore the old row; the code would then contradict it.
+
 ## Half an emoji in page text prints as `\ud83d` (2026-12-05, #163, burn-down loop 4, r1 coder)
 - A page that cuts a string between the two halves of an emoji leaves a lone UTF-16 surrogate. CDP sends it as
   `\ud83d` and `json.loads` keeps it, and `cli.main`'s print raised `UnicodeEncodeError` after the command had run.
