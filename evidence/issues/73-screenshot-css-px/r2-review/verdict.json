@@ -1,0 +1,35 @@
+{
+  "stage": "issue-73-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 73 (json; no comments)",
+    "git diff origin/main...HEAD (HEAD 7b0a5de == PR 93 headRefOid; merge-base == origin/main aac9ab1, no rebase needed)",
+    "stealth-check/t_abx.py:287-294 (png_size), 398-402 (ALL_CHECKS), 1064-1084 (C14 block), 201-223 (clicks_in, wait_for, page_line)",
+    "stealth-check/www/shot.html", "stealth-check/www/probe.js:142 (inner logged)", "abx/abx/cli.py:467-475 (click x,y bounds check)",
+    "abx/abx/page.py:456 (clip scale 1/devicePixelRatio)", "TELLS.md C14 (branch and origin/main)", "DECISIONS.md #73 rulings",
+    "evidence/issues/73-screenshot-css-px/r1-review/verdict.json", "evidence/issues/73-screenshot-css-px/rvf1-verifier/{verdict.json,integration.txt,screen-state.txt}",
+    "evidence/issues/73-screenshot-css-px/r2-verifier/{mutant-integration.txt,pixel-xcheck.txt}", "gh pr view 93 body"
+  ],
+  "checks": [
+    {"name": "branch on origin/main: merge-base(HEAD 7b0a5de, origin/main aac9ab1) == aac9ab1", "result": "pass", "evidence": "head.txt"},
+    {"name": "unit suite on HEAD 7b0a5de (macOS): 474 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched vs main: t_abx.py +30/-0, 0 removed lines in abx/tests and t_abx.py, no abx/abx change (no new CDP method); post-tests-commit changes ruled in DECISIONS.md (two #73 rulings)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof on current code (raw file opened by this reviewer): rvf1-verifier integration 103 PASS 0 FAIL exit 0; line 67 png=(1200,1459) inner=[1200,1459] PASS; line 68 point=(380,210) probe clicked shottarget x=380 y=210 buttons=1 PASS; device-px mutant FAILs size check png=(2400,2918) (r2-verifier/mutant-integration.txt:72); Pillow puts magenta centre at (379.5,209.5) in the branch PNG (r2-verifier/pixel-xcheck.txt)", "result": "pass", "evidence": "../rvf1-verifier/integration.txt"},
+    {"name": "main-vs-branch regression: main 101 PASS 0 FAIL vs branch 103 PASS 0 FAIL (code unchanged since; rvf1 run is on the same t_abx.py)", "result": "pass", "evidence": "../r2-verifier/main-vs-branch.txt"},
+    {"name": "integration run by this reviewer", "result": "not-exercised", "evidence": "reviewer is not integration lane A; code tree unchanged since rvf1-verifier's run (HEAD 7b0a5de adds evidence only on top of bcf42dd)"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "screen locked in rvf1-verifier run (../rvf1-verifier/screen-state.txt = com.apple.loginwindow); diff touches no launch or focus code"}
+  ],
+  "findings": [
+    {"id": "R2-1", "severity": "should-fix", "lens": "docs", "location": "PR #93 description (gh pr view 93 body)",
+     "claim": "The PR body describes the removed design and is wrong about the current code. It says the click check 'decodes the PNG (stdlib zlib + struct), takes the centre of the magenta pixel box', cites r1-coder evidence and a PNG decoder self-check, says the device-px mutant makes 'both C14 checks FAIL' (now only the size check fails: r2-verifier/mutant-integration.txt:73 shows the click check PASS), says 'lines only added; tests commit 2d140c2' (the tests commit is b02fb1f and two test-change rulings exist in DECISIONS.md), and 'Decisions made without you: None'. A reader merging from the PR page would trust a test that no longer exists.",
+     "evidence": "r2-review/pr-body.json vs stealth-check/t_abx.py:1076 and DECISIONS.md '#73 test-change ruling' entries", "reproduced": true,
+     "fix": "Replace the PR body with REPORT.md (gatekeeper) citing rvf1-verifier/integration.txt, r2-verifier/mutant-integration.txt and pixel-xcheck.txt, and list both DECISIONS.md rulings under 'Decisions made without you'."},
+    {"id": "R2-2", "severity": "nit", "lens": "readability", "location": "stealth-check/t_abx.py:402, stealth-check/t_abx.py:1064",
+     "claim": "Carried from R1-3, still open: the check name 'click x,y: point read off the screenshot lands on that button' and the section comment say the point is read off the screenshot, but the code clicks shot.html's fixed CSS centre (t_abx.py:1076) and the check PASSes under the device-px mutant (r2-verifier/mutant-integration.txt:73). The comment at 1073-1075 and TELLS C14 state the limit, so only the name overstates.",
+     "evidence": "evidence/issues/73-screenshot-css-px/r2-verifier/mutant-integration.txt:73", "reproduced": true,
+     "fix": "Optional rename, e.g. 'click x,y: the button's CSS centre (= its screenshot point once sizes match) lands on it (C14)'; a changed test line needs a verifier ruling, so defer to the follow-up issue rather than open another round."}
+  ],
+  "summary": "Round-2 review of PR 93 (HEAD 7b0a5de, already on origin/main aac9ab1, so no rebase was needed). The triage is done: the hand-written PNG decoder is gone and png_size reads only IHDR bytes 16:24 (t_abx.py:291-293). The change is test-only: t_abx.py +30/-0 vs main, shot.html, TELLS C14, DECISIONS rulings. No abx code changed and no CDP method was added. SKILL.md and DESIGN need no update because behaviour is unchanged. The R1-1 and R1-2 fixes are in place: ALL_CHECKS[102]/[103] resolve to the C14 names (len 104), and TELLS cites the r2-verifier runs. I opened the raw evidence and it proves the Done-when: PNG 1200x1459 == inner, a trusted click on shottarget at (380,210), the device-px mutant fails the size check, and main-vs-branch shows no regression. Unit suite: 474 passed. No blocking findings. One should-fix: the PR body is stale and still describes the decoder. It is fixed by pasting REPORT.md, with no code change. One nit carried from R1-3: the check name."
+}
