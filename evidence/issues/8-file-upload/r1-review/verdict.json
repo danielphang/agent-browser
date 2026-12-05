@@ -1,0 +1,52 @@
+{
+  "stage": "issue-8-review",
+  "round": 1,
+  "role": "code reviewer (burn-down loop 3; reviews local HEAD 5016c47 = rebased branch, since PR #65 on GitHub still shows the pre-rebase head 9a84c02: see branch-state.txt)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 8 (body + comments)", "gh pr view 65 --comments",
+    "git diff origin/main...HEAD (all non-evidence files; saved as diff-reviewed.txt)",
+    "abx/abx/cli.py (main, act, ready_tab, on_dialog, frame_tab, ref_tab, on_ref, click_ref, cmd_upload)",
+    "abx/abx/cdp.py", "abx/abx/human.py dialog_ms", "abx/tests/test_upload.py", "stealth-check/t_upload.py (check list)",
+    "DECISIONS.md D-8", "evidence/issues/8-file-upload/REPORT.md", "evidence/issues/8-file-upload/gates.txt",
+    "evidence/issues/8-file-upload/c2-verifier/verdict.json", "c2-verifier/integration-upload.txt",
+    "c2-verifier/integration-t_abx.txt", "c2-verifier/unit.txt", "c2-verifier/screen-state.txt",
+    "c2-verifier/regression-main-vs-branch.txt", "c2-verifier/branch-repro.txt", "c2-verifier/extra/upload5.html"
+  ],
+  "checks": [
+    {"name": "unit suite on local HEAD 5016c47 (rebased onto origin/main 9260b74), macOS: 491 passed, exit 0", "result": "pass", "evidence": "unit.txt"}
+  ],
+  "findings": [
+    {"id": "R1-1", "severity": "should-fix", "lens": "correctness",
+     "location": "abx/abx/cdp.py:65-66 (CDP.event: `async with asyncio.timeout(timeout or self.timeout)` around `self._on_event(...)`); used by abx/abx/cli.py:598 with timeout=3",
+     "claim": "CDP.event() puts its timeout around the event handlers it runs, while CDP.send() (cdp.py, #11) deliberately times only the wait for Chrome and extends its deadline by handler time. cli.Run.on_dialog sleeps a human pause of 0.7-4.3 s (human.dialog_ms) before Page.handleJavaScriptDialog. A JS dialog that opens asynchronously after the upload click (e.g. a click handler that alerts after a fetch or setTimeout) while cmd_upload waits for the chooser is caught by the 3 s timeout mid-pause: the handler is cancelled, the dialog is never answered, abx exits 1 `no file chooser opened`, and the next command hits `page not responding` (exit 3). The #11 guarantee (abx answers a dialog its act opens) silently does not hold during this wait.",
+     "evidence": "event-handler-timeout.txt (event_handler_timeout.py: same 1.0 s handler, 0.5 s timeout: event() returns None with the handler cancelled, log []; send() completes with the handler's 'answered')",
+     "reproduced": true,
+     "fix": "Mirror send(): time only the ws.recv() (asyncio.timeout_at on a deadline) and extend the deadline by the handler's run time (capped as send() caps it), or shield the handler. Add a test_cdp case: a dialog-like event whose handler outlasts the event() timeout still completes."},
+    {"id": "R1-2", "severity": "should-fix", "lens": "correctness",
+     "location": "abx/abx/cli.py:609 (`uploaded: <names>` never names the receiving input) with abx/abx/page.py COVER_JS (`over = fileOk && this.type !== 'file'`)",
+     "claim": "When the ref is not itself a file input but has its own file input (a <label> or its text wrapping an input), and an unrelated transparent file input lies over it, upload sends the file to the overlay and prints `uploaded: a.txt`; the input the label belongs to stays empty. This is the V3-1 pattern (fixed only for file-input refs) through a label ref, and the agent gets no hint the file went elsewhere. The c2 verifier saw it and only listed it as a proposed issue.",
+     "evidence": "../c2-verifier/branch-repro.txt lines 23-24 (CASE L2: label text ref -> exit 0 `uploaded: a.txt`, page events click/input/change on `decoy2`, nothing on `own`); page ../c2-verifier/extra/upload5.html",
+     "reproduced": true,
+     "fix": "Smallest: when chooser.backendNodeId != the ref's node, name the receiving input in the result line (e.g. `uploaded: a.txt (into button \"Decoy two\")`), reusing name_cover-style naming. Stricter: in COVER_JS with fileOk, when the ref is or is inside a <label> whose `control` is a file input, accept only a hit inside that control."},
+    {"id": "R1-3", "severity": "should-fix", "lens": "docs/evidence",
+     "location": "evidence/issues/8-file-upload/REPORT.md:3, :19, :31, :39",
+     "claim": "REPORT.md describes the loop-2 state, not the branch under review: outcome `left open as a draft`, allowlist lists `Page.enable`/`Page.disable` (Page.disable is gone and Page.enable comes from #11), TELLS `B11 / C16` (now C18), unit suite `205 passed` (now 491), and a FAIL row for V3-1 (fixed in c2). The merge rule needs a REPORT.md whose table proves the Done-when; as committed it contradicts the code and says the proof fails.",
+     "evidence": "REPORT.md lines 3, 19, 31, 39 vs ../c2-verifier/verdict.json (V3-1 closed, units 491, t_upload 26/26) and DECISIONS.md D-8 c2 entry (`Page.disable` removed from the allowlist)",
+     "reproduced": true,
+     "fix": "Regenerate with scripts/report.py from the c2-coder/c2-verifier/r1-review verdicts and rewrite the prose (outcome, what changed, allowlist, deferred items)."},
+    {"id": "R1-4", "severity": "nit", "lens": "docs",
+     "location": "skills/browser/SKILL.md:195",
+     "claim": "Example `- button \"Resume\" [e9]` predates #105: snapshots now print a file input as `- button \"Resume\" = \"No file chosen\" [e9]` (c2-verifier/integration-upload.txt INFO line). An agent matching the example literally may not recognise the file input.",
+     "evidence": "../c2-verifier/integration-upload.txt line 4",
+     "reproduced": true,
+     "fix": "Update the example to include ` = \"No file chosen\"`."},
+    {"id": "R1-5", "severity": "nit", "lens": "readability",
+     "location": "abx/abx/page.py:529",
+     "claim": "hidden() passes the fileOk argument only when true (`file_arg = [{\"value\": True}] if file_ok else []`) so main's call-argument tests stay byte-identical, while cover() always passes `{\"value\": file_ok}`. Two styles for the same flag; the conditional exists for the tests, not the code.",
+     "evidence": "diff-reviewed.txt (page.py hunks for hidden() and cover())",
+     "reproduced": true,
+     "fix": "Leave as is unless the test owners rule the call-argument assertion may change; then pass `{\"value\": file_ok}` unconditionally."}
+  ],
+  "summary": "Reviewed the rebased branch (local 5016c47; PR #65 on GitHub still shows the pre-rebase 9a84c02 because the c2 force-push was refused, so the gatekeeper must get the branch pushed before merging or the merged code will not be what was reviewed). The design is sound and minimal: click with the chooser intercepted, then DOM.setFileInputFiles on the input Chrome names; the three new CDP names are on the allowlist and recorded in DECISIONS D-8 and TELLS C18; docs (SKILL.md, README, DESIGN-abx.md) are updated. The Done-when proof holds in the c2 verifier's raw files (t_upload.py 26/26: the page received resume.txt with name, size, contents; trusted click/input/change; clean probe), t_abx.py 98/0, and the main-vs-branch run shows no regression; my own unit run is 491 passed. No blocking finding. Three should-fix: R1-1 CDP.event() times out the dialog handler it runs (reproduced at unit level), R1-2 a label ref under a foreign transparent file input uploads into the overlay with an unqualified `uploaded:` (verifier's CASE L2), R1-3 REPORT.md is stale and contradicts the code. Two nits (SKILL.md example, hidden()/cover() argument style)."
+}
