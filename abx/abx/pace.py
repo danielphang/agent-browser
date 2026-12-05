@@ -111,11 +111,13 @@ class Pacer:
 
     def after(self, kind, domain, landed_domain=None):
         with self._state() as st:
-            gap = sample_gap(kind, self._mult(st), self.rng)
-            for d in {domain, landed_domain or domain}:
-                st["next"][d] = self.clock() + gap
-            if landed_domain and landed_domain != domain and not pace_skipped(landed_domain, self.env):
-                self._record(st, landed_domain, self.clock())  # the act loaded a page there too
+            gap, now = sample_gap(kind, self._mult(st), self.rng), self.clock()
+            st["next"][domain] = now + gap
+            if landed_domain and landed_domain != domain:
+                # never shorten a later slot there, e.g. a 429/503 hold (#108)
+                st["next"][landed_domain] = max(float(st["next"].get(landed_domain, 0.0)), now + gap)
+                if not pace_skipped(landed_domain, self.env):
+                    self._record(st, landed_domain, now)  # the act loaded a page there too
         return gap
 
     def response(self, domain, status, landed_domain=None):

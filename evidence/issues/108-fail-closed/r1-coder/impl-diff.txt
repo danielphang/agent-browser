@@ -1,0 +1,70 @@
+tests commit: 97ee195
+$ git diff 97ee195 -- abx/abx
+diff --git a/abx/abx/pace.py b/abx/abx/pace.py
+index 35d8fa3..d7cc2fe 100644
+--- a/abx/abx/pace.py
++++ b/abx/abx/pace.py
+@@ -111,11 +111,13 @@ class Pacer:
+ 
+     def after(self, kind, domain, landed_domain=None):
+         with self._state() as st:
+-            gap = sample_gap(kind, self._mult(st), self.rng)
+-            for d in {domain, landed_domain or domain}:
+-                st["next"][d] = self.clock() + gap
+-            if landed_domain and landed_domain != domain and not pace_skipped(landed_domain, self.env):
+-                self._record(st, landed_domain, self.clock())  # the act loaded a page there too
++            gap, now = sample_gap(kind, self._mult(st), self.rng), self.clock()
++            st["next"][domain] = now + gap
++            if landed_domain and landed_domain != domain:
++                # never shorten a later slot there, e.g. a 429/503 hold (#108)
++                st["next"][landed_domain] = max(float(st["next"].get(landed_domain, 0.0)), now + gap)
++                if not pace_skipped(landed_domain, self.env):
++                    self._record(st, landed_domain, now)  # the act loaded a page there too
+         return gap
+ 
+     def response(self, domain, status, landed_domain=None):
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index bdb606c..b2153a6 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -93,6 +93,14 @@ class NotClickable(Exception):
+     pass
+ 
+ 
++def _value(r):
++    """A Runtime.evaluate/callFunctionOn result's value. A JS exception raises CDPError (fail closed: a guard that
++    throws must not read as "nothing to object to")."""
++    if d := r.get("exceptionDetails"):
++        raise CDPError(d.get("exception", {}).get("description") or d.get("text") or "evaluation failed")
++    return r["result"].get("value")
++
++
+ class Tab:
+     def __init__(self, cdp, target_id, session_id, mouse=None):
+         self.cdp, self.target_id, self.sid, self.ctx = cdp, target_id, session_id, None
+@@ -114,10 +122,7 @@ class Tab:
+             raise
+ 
+     async def eval(self, expr):
+-        r = await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId")
+-        if "exceptionDetails" in r:
+-            raise CDPError(r["exceptionDetails"].get("text", "evaluation failed"))
+-        return r["result"].get("value")
++        return _value(await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId"))
+ 
+     async def _object(self, backend_id):
+         obj = (await self._world("DOM.resolveNode", {"backendNodeId": backend_id}, "executionContextId"))["object"]
+@@ -127,10 +132,9 @@ class Tab:
+ 
+     async def call(self, backend_id, fn, *args):
+         """Run `fn` with `this` = the node, in the abx world; args are CDP CallArguments."""
+-        r = await self.send("Runtime.callFunctionOn", {"objectId": await self._object(backend_id),
+-                                                       "functionDeclaration": fn, "arguments": list(args),
+-                                                       "returnByValue": True})
+-        return r["result"].get("value")
++        return _value(await self.send("Runtime.callFunctionOn", {"objectId": await self._object(backend_id),
++                                                                 "functionDeclaration": fn, "arguments": list(args),
++                                                                 "returnByValue": True}))
+ 
+     async def read(self, expr, default, wait=5.0):
+         """eval that rides out navigations (context destroyed / no frame): retries, then returns `default`.

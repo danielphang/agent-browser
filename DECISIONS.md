@@ -126,6 +126,12 @@ Each entry: decision · why · evidence. Newest last.
   CONTRACT.md / DESIGN-abx.md still describe `Pacer.response` before the R2-1 fix. Both err toward waiting longer,
   never toward an early retry (the stealth direction D12 cares about). Follow-up issue proposed to the orchestrator (not yet filed); evidence
   `evidence/issues/13-retry-after-backoff/r3-review/` (click-holds-origin-repro.txt, doc-drift.txt).
+- #108 (2026-12-04): `Pacer.after` used to overwrite the landed domain's slot, so an act paced on site A that landed
+  on site B under a hold replaced B's 2-30 min hold with a ~2.5 s gap. It now keeps the later of the two. The paced
+  domain's own slot is still set to `now + gap`: `before()` has just waited out anything held there, and a max() with
+  `before()`'s reservation would skew the D1 gap distribution. Residual: a hold another agent sets on the paced
+  domain *during* this act is still overwritten (narrow race; proposed as a follow-up). Same issue: `Tab.call` raises on a JS exception like
+  `Tab.eval`, so a click guard that throws refuses instead of passing. Evidence `evidence/issues/108-fail-closed/`.
 
 ## Named profiles (2026-12-04, #19)
 - `$ABX_HOME/profiles.json` maps a name to `{"dir", "port"}`; `abx --profile NAME` (wins) or `ABX_PROFILE_NAME`.
