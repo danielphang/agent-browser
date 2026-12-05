@@ -410,6 +410,7 @@ ALL_CHECKS = [
     "type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164)",
     "type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1)",
     "type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)",
+    "type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -884,6 +885,14 @@ def run_checks():
               f"exit={r.code} line1={r.line1!r} {field}="
               f"{(page_line('index.html', 'it') or {'fields': {}})['fields'].get(field)!r} "
               f"keys={[(k['ty'], k['key'], k['el']) for k in ks][:10]}", "Issue #164 V1")
+    r = abx("type", ref(s.out, "combobox", "Fruit picker") or "e0", "b")
+    picked = wait_for(lambda: (page_line("index.html", "it") or {"fields": {}})["fields"].get("fruitpick") == "Banana")
+    cl, ks = [c for c in clicks_in(r) if c["el"] == "fruitbtn"], keys_in(r)
+    check(ALL_CHECKS[114], r.code == 0 and picked and len(cl) == 1 and bool(ks)
+          and all(k["el"] == "fruitbtn" for k in ks),
+          f"exit={r.code} line1={r.line1!r} fruitpick="
+          f"{(page_line('index.html', 'it') or {'fields': {}})['fields'].get('fruitpick')!r} clicks={len(cl)} "
+          f"keys={[(k['ty'], k['key'], k['el']) for k in ks][:10]}", "Issue #164 RV1")
 
     # 6 scrolling ---------------------------------------------------------------------------------------------------
     r = abx("click", ref(s.out, "button", "Inner button") or "e0")
