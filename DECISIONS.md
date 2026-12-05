@@ -82,7 +82,7 @@ Each entry: decision · why · evidence. Newest last.
   `Page.navigate`. Guarded by the gating "nav headers" checks in `stealth-check/t_abx.py`
   [evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt]. A capture of the URL typed by hand is out of scope:
   #60 was closed by triage, since it needs a person at an unlocked screen and cannot change abx. The SKILL rule "Click
-  links, don't `open` them … `open` only a URL the user gave you" still applies because a run of `open`s looks like a
+  links, don't `open` them … `open` only a URL the user gave you" (or a list page `back` could not return to) still applies because a run of `open`s looks like a
   run of typed URLs.
 
 ## Skill packaging (2026-12-03)
@@ -1001,3 +1001,16 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   diff is the added `abx/tests/test_nav_headers.py` only (additions). Evidence:
   `evidence/issues/14-nav-header-parity/r4-verifier/loop3/tests-diff.txt`, `loop3/integration-branch.txt`
   (101 PASS, 0 FAIL). Undo: restore those lines from ac6d5e2 and renumber.
+
+### #14 gatekeeper (2026-12-05, burn-down loop 3)
+
+- **Test-change ruling: accepted.** The tests commit (ac6d5e2, rebased 4d36987) changed one existing main line of
+  `stealth-check/t_abx.py`: the probe server's `subprocess.Popen([...])` call gains a 6th argument `str(HDRLOG)` so
+  the server also logs request headers. Harness wiring only; no assertion is removed or changed, and every main check
+  still runs (`r4-verifier/loop3/integration-branch.txt`, 101 PASS, 0 FAIL). Evidence:
+  `evidence/issues/14-nav-header-parity/review3/diff-checks.txt`. Undo: drop the argument (the server's 4th argument
+  is optional).
+- **Deferred to #153** (nits, not a cap deferral): RV2-2 unchecked "Probe home" click result in t_abx.py 9b, RV2-3
+  typed-profile gate asserts only the launch `open`, RVF1-N1 SKILL.md line length. Integration focus checks were not
+  exercised (screen locked); the diff does not touch launch or focus code. Evidence:
+  `evidence/issues/14-nav-header-parity/review3/verdict.json`, `REPORT.md`. Undo: reopen as findings on #14.
