@@ -1,64 +1,73 @@
 Closes #3
+Closes #40
 
 # #3: snapshot lists an open modal dialog first
 
-**Status:** review fix wave 1 of burn-down loop 3 (rvf1-coder) is done. The narrowed re-verify and a reviewer round on
-the final diff come next; the merge rule decides after them. This report describes the branch rebased on origin/main
-7ef6733 (the earlier half-cap design is gone).
+**Outcome:** merged at the loop cap. The last verifier (`rvf1-verifier`) and the last reviewer (`r2-review2`, who read
+the final rebased diff) both gate `pass`. The remaining nits and the not-exercised focus checks are deferred to
+**#138**. The branch is rebased on origin/main 7ef6733. The unit suite on the rebased branch is in `rebased-tests.txt`.
 
 ## What changed
-- `abx/abx/page.py` `format_snapshot`: rendered nodes with the AX `modal` property (`aria-modal="true"` or
-  `showModal()`) that are **on screen** are listed right after the `<url> · <title>` line with their contents, then
-  `--- (dialog open: the rest of the page is behind it) ---`, then the rest of the page. Contents are not listed twice.
-  A modal off screen (a closed drawer that keeps `aria-modal`) and non-modal `dialog`/`alertdialog` nodes keep their
-  place in the page (non-modal dialogs now always get their role line). Only the whole output is capped; there is no
-  separate cap for the moved block. With `--find`, the note stays only when a moved line matches.
-- `Tab.on_screen` + `modal_ids` (called from `cli.py` only when the page has a modal node): a modal is on screen when
-  its `DOM.getContentQuads` box overlaps the viewport (`Page.getLayoutMetrics`). A zero-area box (Headless UI: a
-  relative wrapper whose children are `position:fixed`) is judged by its first descendant box with area; with none, it
-  counts as on screen. Both CDP methods were already on the allowlist; no new method, nothing runs in the page.
-- Tests: `abx/tests/test_snapshot.py` (dialog-first, cap, closed/off-screen drawers, Headless shapes, `--find`, CLI
-  wiring); `stealth-check/www/dialog.html`, `drawermodal.html`, `headlessmodal.html`; integration checks
-  `ALL_CHECKS[69]`–`[71]` in `stealth-check/t_abx.py`.
-- Docs: `skills/browser/SKILL.md`, `DESIGN-abx.md`, `DECISIONS.md` (#3 entries, loop 3 and its fix waves).
+- `abx/abx/page.py` `format_snapshot`: modal nodes that are **on screen** come right after the `<url> · <title>` line,
+  with their contents. A modal node is one with the AX `modal` property (`aria-modal="true"` or `showModal()`). Next
+  comes `--- (dialog open: the rest of the page is behind it) ---`, then the rest of the page. Contents are not listed
+  twice. These keep their place in the page: an off-screen modal (a closed drawer that keeps `aria-modal`) and
+  non-modal `dialog`/`alertdialog` nodes. Non-modal dialogs now always get their role line. Only the whole output is
+  capped; the moved block has no cap of its own. With `--find`, the note stays only when a moved line matches.
+- `Tab.on_screen` and `modal_ids` (`cli.py` calls them only when the page has a modal node): a modal is on screen when
+  its `DOM.getContentQuads` box overlaps the viewport (`Page.getLayoutMetrics`). A zero-area box is judged by its
+  first descendant box with area; with none, it counts as on screen. Headless UI is that case: a relative wrapper
+  whose children are `position:fixed`. Both CDP methods were already allowlisted, so there is no new method and
+  nothing runs in the page.
+- Tests: `abx/tests/test_snapshot.py`; `stealth-check/www/dialog.html`, `drawermodal.html`, `headlessmodal.html`;
+  integration checks `ALL_CHECKS[69]`-`[71]` in `stealth-check/t_abx.py`.
+- Docs: `skills/browser/SKILL.md`, `DESIGN-abx.md`, `DECISIONS.md`.
 
-## Proof (current branch)
-All paths are relative to `evidence/issues/3-snapshot-modal-first/`.
+## Proof (final code)
+All paths are relative to `evidence/issues/3-snapshot-modal-first/`. Rows come from the independent verifier unless noted.
 
 | check | result | evidence file |
 |---|---|---|
-| Unit suite, 295 passed (this fix wave) | pass | rvf1-coder/pytest.txt |
-| Issue proof, integration: `snapshot --max 2000` on dialog.html lists `dialog "Sign up for offers"` on line 2 plus its Close button, with the note (`ALL_CHECKS[69]`) | pass | rvf1-coder/integration.txt (line 52) |
-| Closed transform-hidden aria-modal drawer first in the DOM stays in the page; the open modal is listed first, at `--max 12000` and `4000` (#40) | pass | rvf1-coder/integration.txt (lines 53-54) |
-| Headless UI shapes: closed drawer (zero-area wrapper, panel off screen) stays in the page; open modal (zero-area wrapper, panel on screen) listed first (`ALL_CHECKS[71]`, V4-1, V5-1) | pass | rvf1-coder/integration.txt (line 55) |
-| Integration t_abx.py: 71 PASS; the only 3 FAILs are lock-forced focus checks (below) | pass | rvf1-coder/integration.txt |
-| Main vs branch on 5 local pages x 2 caps: on every open-modal page the branch lists the Close button whenever main does (5 more cases than main); closed Headless drawer now matches main (no note, 30 page buttons) | pass | rvf1-coder/regression.txt, r5-verifier/regression.txt |
-| New zero-area tests fail on the previous code (red) | pass | rvf1-coder/red.txt |
-| V4-1 test is a real guard (fails with the pre-rf4 condition) | pass | r5-verifier/red-recheck.txt |
-| No test line removed or changed vs origin/main; this wave only adds tests | pass | rvf1-coder/tests-diff.txt, r1-review2/tests-removed-lines-vs-main.txt |
-| No new CDP method; cdp.py, test_allowlist.py, TELLS.md untouched | pass | rvf1-coder/no-new-cdp.txt, r1-review2/no-new-cdp.txt |
-| Gate of every verdict | see file | gates.txt |
+| Issue's Done-when: on a long local page with the modal at the end of the DOM, `snapshot --max 2000` prints `dialog "Sign up for offers"` on line 2 and its Close button (`ALL_CHECKS[69]`) | pass | rvf1-verifier/integration.txt (line 52) |
+| #40: a closed aria-modal drawer earlier in the DOM stays in the page, and the open modal is listed first at `--max 12000` and `4000` | pass | rvf1-verifier/integration.txt (lines 53-54) |
+| Headless UI shapes: the closed zero-area drawer stays in the page and the open modal is listed first (`ALL_CHECKS[71]`) | pass | rvf1-verifier/integration.txt (line 55) |
+| Integration t_abx.py: 71 PASS; the only 3 FAILs are lock-forced `NOT EXERCISED` | pass | rvf1-verifier/integration.txt |
+| Main vs branch, 8 local pages x 2 caps (throwaway Chromes): the branch lists the Close button on every open-modal page where main does, and in 5 cases where main does not; closed drawers match main | pass | rvf1-verifier/regression.txt |
+| New tests fail on the previous code | pass | rvf1-verifier/red-recheck.txt |
+| Unit suite, 295 passed (reviewer, final diff) | pass | r2-review2/pytest.txt |
+| Unit suite on the rebased branch (gatekeeper) | pass | rebased-tests.txt |
+| No test line removed or changed vs origin/main; the one removal vs the tests commit is ruled in DECISIONS.md | pass | r2-review2/tests-diff.txt |
+| No new CDP method; cdp.py, test_allowlist.py, TELLS.md untouched | pass | r2-review2/no-new-cdp.txt |
+| Gate of every verdict (none invalid) | see file | gates.txt |
 
 ## Unproven / not-exercised
-- Integration focus checks (frontmost app restored after launch, no focus steal during commands, restore after a
-  new-tab click): not exercised, the screen was locked (rvf1-coder/screen-state.txt; integration.txt lines 4, 77, 80).
-  This change touches only snapshot text and geometry reads, not focus code.
-- No real-site run (out of scope for this loop). The site in the issue was not re-run.
+- The integration focus checks were not exercised because the screen was locked
+  (`rvf1-verifier/screen-state-integration.txt`; `integration.txt` lines 4, 77, 80). They cover the frontmost app
+  restored after launch, no focus steal, and restore after a new-tab click. The diff does not touch chrome.py or the
+  launch/focus code; `cli.py` only adds the `on_screen` call in `cmd_snapshot`. Deferred to #138.
+- No real-site run was done; the Baylands page from the issue was not re-run.
 
-## Open and deferred findings
-- RV-3 (nit): with `--find`, the note is dropped when no moved line matches (same as main; r1-review2/repro-find-and-unnamed.txt).
-- RV-4 (nit): an unnamed non-modal dialog prints `- dialog ""`; SKILL.md does not say dialogs are listed.
-- Accepted costs (DECISIONS.md): a closed modal hidden only by `opacity:0` while on screen is still moved up (#39);
-  at small caps the moved modal takes room from page buttons (V4-2).
+## Deferred (follow-up #138)
+- RR2-1 (nit): `Tab.on_screen` accepts a list or a dict, but only the dict is used outside tests.
+- RR2-2 (nit): the `modal_ids` docstring says "DOM order"; the walk is in AX tree order.
+- RR2-3 (nit, assumption, not reproduced): an aria-modal wrapper with area off screen whose fixed panel is on screen
+  stays in page order. main behaves the same.
+- RV-3 (nit): with `--find`, the note is dropped when no moved line matches. main behaves the same.
+- RV-4 (nit): an unnamed non-modal dialog prints `- dialog ""`, and SKILL.md does not say dialogs are listed.
+- The not-exercised focus checks above.
+- Accepted costs, not deferred (DECISIONS.md): a closed modal hidden only by `opacity:0` while on screen is still moved
+  up (#39). At small caps the moved modal takes room from page buttons behind it (V4-2).
 
 ## Decisions made without the user
-- Only AX-modal nodes are moved to the top, and only when on screen; this narrows the issue's literal
-  "dialog/alertdialog" wording because closed drawers used up the cap (DECISIONS.md, #3 fix wave 1 and loop 3).
-- The snapshot measures each modal node's box with `DOM.getContentQuads` (allowlisted, used by every click), only when
-  the page has a modal node; for a zero-area box, its descendants are measured until one has area (DECISIONS.md, loop 3,
-  rf4 and rvf1).
-- Test rulings: the removed `test_alertdialog_and_aria_modal_also_hoisted` and the replaced half-cap test were ruled
-  `accepted` by the round-4 verifier (DECISIONS.md, "Test-change rulings for #3").
+- Only AX-modal nodes are moved to the top, and only when they are on screen. This narrows the issue's literal
+  "dialog/alertdialog" wording, because closed drawers used up the cap (DECISIONS.md, #3 fix wave 1 and loop 3).
+- The snapshot measures modal boxes with `DOM.getContentQuads`, which is allowlisted and already used by every click.
+  It runs only when the page has a modal node. For a zero-area box, descendants are measured until one has area
+  (DECISIONS.md, rf4 and rvf1).
+- Test rulings: the round-4 verifier ruled the removed `test_alertdialog_and_aria_modal_also_hoisted` and the
+  replaced half-cap test `accepted` (DECISIONS.md, "Test-change rulings for #3").
+- Gatekeeper: merged at the cap with nits deferred to #138, and this PR also closes #40. The two verifier-proposed
+  issues (V4-1, V5-1) were not filed because this branch fixed both (DECISIONS.md, "Gatekeeper for #3").
 
 ## All verdicts (generated by scripts/report.py)
 ### r1-coder — coder round 1
@@ -337,3 +346,32 @@ gate: `{"gate": "pass", "stage": "issue-3-review-fix (burn-down loop 3, review f
 | tests-untouched: this wave removes or changes 0 test lines (2 unit tests, 1 integration check and one www page added); 0 test lines removed vs origin/main | pass | `rvf1-coder/tests-diff.txt` |
 | main-vs-branch regression on the r5 page set (branch rerun here on throwaway Chrome 9381; main = r5 verifier's origin/main 7ef6733 run, copied): headlessclosed.html now has no note and 30 page buttons at --max 2000, same as main (was note + 27); every other row is identical to r5-verifier/regression.txt | pass | `rvf1-coder/regression.txt` |
 | no new CDP method: no method token on added abx/abx lines; cdp.py, test_allowlist.py, TELLS.md untouched | pass | `rvf1-coder/no-new-cdp.txt` |
+
+### rvf1-verifier — verifier round 1
+
+gate: `{"gate": "pass", "stage": "issue-3-verify (burn-down loop 3, re-check after review fix wave 1: RV-1, RV-2)", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 57c4528 (cd abx && uv run pytest -q): 295 passed | pass | `rvf1-verifier/pytest.txt` |
+| integration t_abx.py at HEAD: 71 PASS incl. 'open dialog listed first, survives --max 2000' (issue proof), both drawermodal caps and 'Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first'; the only 3 FAILs are lock-forced NOT EXERCISED | pass | `rvf1-verifier/integration.txt` |
+| integration focus checks (launch restore, no focus steal, new-tab restore) | not-exercised | screen locked: screen-state-integration.txt (com.apple.loginwindow); integration.txt lines 4, 77, 80 'NOT EXERCISED: screen locked' |
+| RV-2 / V5-1: main-vs-branch regression, both run here on throwaway Chromes (branch 9383, origin/main 7ef6733 export 9384), 8 local pages x 2 caps: headlessclosed.html now has no note and the drawer in page order with 80/30 page buttons, same as main (r5 had note + 27); headlessmodal.html lists the open modal first with the closed drawer left in page order; ariadrawer/hiddendrawer stay in page order with no note as on main; every other row identical to r5-verifier/regression.txt | pass | `rvf1-verifier/regression.txt` |
+| RV-2 tests are real guards: both new unit tests fail with the pre-fix page.py (64cec25) under HEAD's tests | pass | `rvf1-verifier/red-recheck.txt` |
+| RV-1: REPORT.md prose and proof table describe the on-screen design (no '_cap', '121 passed', R3-1 'left open', 799358d or DOM.getBoxModel; 'half-cap' only as 'is gone'/historical ruling); every cited evidence file exists; spot-checked claims (295 passed, integration lines 52-55, headlessclosed regression rows) match the raw files; page.py has no half-cap code | pass | `rvf1-verifier/report-check.txt` |
+| tests-untouched: fix wave (64cec25..HEAD) removes or changes 0 test lines; 0 test lines removed vs origin/main | pass | `rvf1-verifier/tests-diff.txt` |
+| no new CDP method: no method token on added abx/abx lines in the fix wave; cdp.py, test_allowlist.py, TELLS.md unchanged vs origin/main | pass | `rvf1-verifier/no-new-cdp.txt` |
+
+### r2-review2 — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "issue-3-review (burn-down loop 3, round 2 code review of the final rebased diff)", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 5, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (cd abx && uv run pytest -q) at HEAD 785a0ac: 295 passed | pass | `r2-review2/pytest.txt` |
+| tests-untouched: 0 test lines removed or changed vs origin/main; vs tests commit 90aa81f the only removal is test_alertdialog_and_aria_modal_also_hoisted, ruled accepted by the round-4 verifier in DECISIONS.md ('Test-change rulings for #3') | pass | `r2-review2/tests-diff.txt` |
+| no new CDP method: no method literal on added abx/abx lines; on_screen uses Tab.viewport (Page.getLayoutMetrics) and Tab.box (DOM.getContentQuads), both allowlisted; cdp.py, test_allowlist.py, TELLS.md untouched | pass | `r2-review2/no-new-cdp.txt` |
+| issue proof (opened, not re-run by this reviewer): integration at the code of HEAD 'snapshot: open dialog listed first, survives --max 2000' PASS, line2 = dialog 'Sign up for offers', Close modal ref, truncated last line; drawermodal x2 and headless checks PASS | pass | `r2-review2/../rvf1-verifier/integration.txt` |
+| integration run (opened): 71 PASS, the only 3 FAILs are lock-forced 'NOT EXERCISED: screen locked' focus checks | pass | `r2-review2/../rvf1-verifier/integration.txt` |
+| integration focus checks (launch restore, no focus steal, new-tab restore) | not-exercised | screen locked during the rvf1 run: ../rvf1-verifier/screen-state-integration.txt (com.apple.loginwindow); integration.txt lines 4, 77, 80. The diff touches no launch or focus code. |
+| main-vs-branch regression run (opened, not re-run): on every open-modal page the branch lists Close whenever main does; closed drawers (ariadrawer, hiddendrawer, headlessclosed) match main (no note, same page buttons). Main lists more page buttons only behind an open modal (dialog/headless/longmodal at --max 2000, drawermodal default), covered content; accepted cost V4-2 | pass | `r2-review2/../rvf1-verifier/regression.txt` |

@@ -518,3 +518,17 @@ line is removed or changed (`evidence/issues/3-snapshot-modal-first/r4-verifier/
   R3-1 showed loses a fitting modal's Close button; the same drawer fixture is now asserted not moved, no note, all 100
   page buttons listed. R3-1 itself is covered by `test_long_modal_on_short_page_is_not_cut`.
 Undo: revert the #3 squash commit.
+
+## Gatekeeper for #3: merged at the loop cap with nits deferred to #138 (2026-12-04, burn-down loop 3)
+- The last verifier (`rvf1-verifier`) and the last reviewer (`r2-review2`, who read the final rebased diff) both gate
+  `pass`, with no blocking or should-fix finding and no failed check (`evidence/issues/3-snapshot-modal-first/gates.txt`).
+  The loop cap was reached, so the open nits RR2-1, RR2-2, RR2-3, RV-3 and RV-4 and the not-exercised integration
+  focus checks (screen locked, `rvf1-verifier/screen-state-integration.txt`) are deferred to the single follow-up
+  issue #138 instead of another fix wave. The diff does not touch chrome.py or the launch/focus code.
+- The PR also closes #40 (a closed aria-modal drawer earlier in the DOM crowded out the real modal). The loop-3
+  design folds it in (entry above), and integration `ALL_CHECKS[70]` on `stealth-check/www/drawermodal.html` proves
+  it at `--max 12000` and `4000` (`rvf1-verifier/integration.txt` lines 53-54).
+- The two issues proposed by the round-4 and round-5 verifiers (a zero-height Headless UI modal not listed first; a
+  closed zero-area drawer listed first) were not filed. Fix waves rf4 and rvf1 fixed both on this branch
+  (`rvf1-verifier/regression.txt`, `ALL_CHECKS[71]`).
+Undo: revert the #3 squash commit; reopen #40 if needed.
