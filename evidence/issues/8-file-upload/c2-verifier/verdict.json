@@ -1,0 +1,39 @@
+{
+  "stage": "issue-8-verify",
+  "round": 4,
+  "role": "verifier (burn-down loop 3, after the c2 fix wave; folder c2-verifier because r4-verifier/ holds the committed loop-2 round-4 verdict that DECISIONS.md D-8 cites)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 8 --comments",
+    "evidence/issues/8-file-upload/gates.txt", "evidence/issues/8-file-upload/r4-verifier/verdict.json",
+    "evidence/issues/8-file-upload/r4-verifier/extra/verify8r3.py", "evidence/issues/8-file-upload/r4-verifier/extra/upload4.html",
+    "evidence/issues/8-file-upload/c2-coder/verdict.json", "evidence/issues/8-file-upload/c2-coder/integration-upload.txt",
+    "git show 8a168f6 -- abx stealth-check DECISIONS.md", "git diff 9260b74 HEAD -- abx/abx/page.py abx/abx/cdp.py",
+    "abx/abx/cli.py (act, ready_tab, ref_tab, cmd_upload)", "abx/abx/page.py (name_cover)",
+    "stealth-check/t_abx.py check_frames", "stealth-check/www/frames.html", "stealth-check/www/frame.html", "DECISIONS.md D-8"
+  ],
+  "checks": [
+    {"name": "unit suite on the rebased branch 8a168f6 (macOS): 491 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff vs tests commit 5937e99: removed/changed lines listed; tests commit removes no line of main's tests; every c2 change ruled accepted in DECISIONS.md D-8 (c2-verifier ruling), none weakens an assertion", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done-when) stealth-check/t_upload.py on throwaway Chrome 9339: 26/26 PASS, exit 0 — page receives the file (name, size, contents) with trusted click/input/change, clean probe; V3-1 and V3-2 refusals; dialog after upload answered", "result": "pass", "evidence": "integration-upload.txt"},
+    {"name": "full integration stealth-check/t_abx.py (port 9335) on 8a168f6: 98 PASS, 0 FAIL, 3 not exercised (screen locked), exit 0", "result": "pass", "evidence": "integration-t_abx.txt"},
+    {"name": "main-vs-branch regression, same script and pages (verify8c2.py; upload4/upload5/upframes, frames.html; port 9346/8796): click cases K1-K4 refused on both with no page events, iframe clicks trusted in both frames on both; every upload case is exit 2 on main (no command), so main does better than the branch on no case", "result": "pass", "evidence": "regression-main-vs-branch.txt"},
+    {"name": "cover-wording difference seen in that run (K1 main `covered by button \"Photo overlay\"`, branch `covered by span`) is the random click point inside the file input's UA shadow, not a regression: 8 runs each give the same mix of button/input/span/#document-fragment on main and branch", "result": "pass", "evidence": "cover-wording-main-vs-branch.txt"},
+    {"name": "focus: frontmost app unchanged by upload / t_abx focus checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration-t_abx.txt lines 4/104/107 NOT-EXERCISED"}
+  ],
+  "findings": [
+    {"id": "V3-1", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py COVER_JS (`over = fileOk && this.type !== 'file'`)",
+     "claim": "Closed. The r3/r4 reproduction (visible #target file input with transparent #decoy over it) is now refused before any click: exit 1 `not clickable (covered …)`, no page events; the R1 widget (button or input ref under a see-through input) still uploads into the overlay with trusted click/input/change.",
+     "evidence": "branch-repro.txt CASE E (exit 1, events []), CASE A/A2 (exit 0, overlay got a.txt); integration-upload.txt case 6", "reproduced": true},
+    {"id": "V3-2", "severity": "nit", "lens": "stealth", "location": "abx/abx/page.py STYLE_JS (`own = fileOk && el.type === 'file' ? parent : el`)",
+     "claim": "Closed. A file input inside an opacity:0 section is refused `not clickable (hidden)` by upload, as by click; no page events.",
+     "evidence": "branch-repro.txt CASE D and K3", "reproduced": true},
+    {"id": "C5-1", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py cmd_upload (no Page.enable/Page.disable)",
+     "claim": "Confirmed fixed: an alert opened by the change handler after the upload is answered (`dialog: alert \"Receipt received\" -> dismissed`) and the next snapshot works.",
+     "evidence": "integration-upload.txt case 7", "reproduced": true},
+    {"id": "C5-iframe", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py cmd_upload (`el = await self.ref_tab(ref)`, `el.oopif`)",
+     "claim": "Coder marked the iframe path not exercised on a real page; exercised here: upload into a same-origin iframe's file input lands there (`same got a.txt:4 change.trusted=true clicks=[true]`); a cross-site (out-of-process) one is refused `upload inside a cross-site iframe is not supported` and receives nothing.",
+     "evidence": "branch-repro.txt CASE UF1, UF2, UF after", "reproduced": true}
+  ],
+  "summary": "The c2 fix wave holds. V3-1 (file input under a transparent file input) and V3-2 (file input in an opacity:0 section) are refused before any click on my own runs, while the see-through widget still uploads; the rebase defect (Page.disable killing #11 dialog answering) is fixed; the new iframe path works for a same-origin frame and refuses a cross-site one on a real local page. Units 491 passed, t_upload.py 26/26 (the issue's Done-when), t_abx.py 98/0, main-vs-branch run shows no case where main does better (the only wording difference is random click-point noise, repeated 8x on both). c2 test-line changes ruled accepted in DECISIONS.md D-8. Not exercised: focus checks (screen locked). Two new non-blocking items returned as proposed issues (upload into a label under a foreign transparent file input fills that input; cover naming for hits inside a file input's UA shadow)."
+}

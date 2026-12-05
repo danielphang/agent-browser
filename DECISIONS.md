@@ -1137,3 +1137,17 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
     the `= "value"` that #105 snapshots print, and the scratch base defaults to the temp dir as `t_abx.py` does (#64).
     Added: 4 unit tests, integration cases 6–7, three sections in `upload.html`.
   - Undo: revert the c2 commit.
+- **Test-line ruling (c2-verifier, burn-down loop 3 round 4, 2026-12-05): accepted.** Every removed or changed line in
+  `git diff 5937e99 HEAD -- abx/tests stealth-check/t_abx.py stealth-check/t_upload.py stealth-check/www/upload.html`
+  (`evidence/issues/8-file-upload/c2-verifier/test-diff.txt`; the tests commit itself removes no line of main's tests)
+  was checked: (1) `test_page_domain_enabled_only_for_upload` → `test_file_chooser_methods_only_in_upload`: the dropped
+  assertion (Page.enable used once, inside `cmd_upload`) cannot hold after #11, whose `ready_tab` enables Page for every
+  act; that placement stays pinned by main's `test_dialog.py` (`ready_tab` → `Page.enable`). The new test still pins
+  the chooser methods to `cmd_upload`, now also by `methods_used()`, and adds `Page.disable` never used — not weaker.
+  `"Page.disable"` leaving `ALLOW` makes the allowlist stricter. (2) `test_upload.py` call-order and failure-path
+  asserts drop only `Page.enable`/`Page.disable`; each still asserts the interception is turned off last and no
+  `DOM.setFileInputFiles` on refusal, and `test_upload_never_disables_the_page_domain` is added. The fake
+  `click_ref(ref, **kw)` records the kwargs (a new test asserts `file_ok=True`); docstring C16→C18 is a rename.
+  (3) `t_upload.py`: the ref regex only widens to the `= "value"` suffix #105 prints (names and roles still exact); the
+  scratch default moves to the temp dir (#64). No assertion was removed or loosened. Behaviour re-checked end to end:
+  units 491 passed, `t_upload.py` 26/26, `t_abx.py` 98/0 (`c2-verifier/`). Undo: revert those lines.

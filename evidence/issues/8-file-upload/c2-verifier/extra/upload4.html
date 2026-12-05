@@ -1,0 +1,38 @@
+<!doctype html><meta charset=utf-8><title>Upload probe 4</title>
+<!-- r3-verifier #8: edges of the r3 `file_ok` relaxation (see-through file inputs). Same logging as upload.html. -->
+<style>body{font-family:-apple-system,sans-serif;margin:16px} #out{height:40px;overflow:hidden;font-size:11px}
+ section{margin:12px 0} .wrap{position:relative;display:inline-block}
+ .wrap button{font-size:18px;padding:6px 14px}
+ .wrap input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+ #half{position:absolute;left:0;top:0;width:50%!important;height:100%;opacity:0}
+ #lone{opacity:0}
+ .wrap #target{position:static;opacity:1;width:auto;height:auto}
+ #decoy{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}
+ #faint{opacity:0.05!important}
+</style>
+<body><h1>Upload probe 4</h1><pre id=out>running</pre>
+<!-- A: the plain overlay widget (button under an opacity:0 input) -->
+<section><span class=wrap><button id=ovbtn tabindex=-1>Upload photo</button><input id=overlay type=file aria-label="Photo overlay"></span></section>
+<!-- B: same widget, input at opacity 0.05 -->
+<section><span class=wrap><button id=fbtn tabindex=-1>Faint upload</button><input id=faint type=file aria-label="Faint overlay"></span></section>
+<!-- C: an opacity:0 file input that covers nothing (would-be honeypot, on screen) -->
+<section><label>Lone <input id=lone type=file aria-label="Lone invisible"></label></section>
+<!-- D: a whole invisible section (opacity:0 wrapper) holding a normal file input -->
+<section style="opacity:0"><label>Ghost <input id=ghost type=file aria-label="Ghost section"></label></section>
+<!-- E: a visible input A with an unrelated transparent input B laid over it -->
+<section><span class=wrap style="display:inline-block"><input id=target type=file aria-label="Target visible"><input id=decoy type=file aria-label="Decoy"></span></section>
+<!-- F: transparent input covering only the left half of a button that does nothing -->
+<section><span class=wrap><button id=hbtn tabindex=-1 style="width:220px">Half covered</button><input id=half type=file aria-label="Half overlay"></span></section>
+<p id=status></p>
+<script>
+window.UP = [];
+let lastDown = null;
+addEventListener('mousedown', ev => { lastDown = {t: performance.now(), el: ev.target.id || ev.target.tagName}; }, true);
+document.querySelectorAll('input[type=file]').forEach(inp => ['click', 'input', 'change', 'cancel'].forEach(t =>
+  inp.addEventListener(t, async ev => {
+    const e = {ty: t, el: inp.id, tr: ev.isTrusted, wall: Date.now(), files: []};
+    UP.push(e);
+    if (t === 'change') for (const f of inp.files) e.files.push({name: f.name, size: f.size});
+  })));
+</script>
+<script src=probe.js></script></body>
