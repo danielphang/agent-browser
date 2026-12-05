@@ -1,0 +1,18 @@
+# late focus: a role=button icon that focuses its field after the click (v164late.html), `abx type <icon> cats`
+# counted from late-{branch,main}-{1,2,3}.txt (3 runs x 5 cases) and late8-{branch,main}.txt (8 rounds x 3 cases)
+# outcome per case: full = exit 0 and field == 'cats'; partial = exit 0 and field != 'cats' (keys lost, ok printed);
+# refused = exit 1 'nothing typed (focus is on body)'
+
+## branch
+  focus in setTimeout 0                    n=11  full=10  refused=1
+  focus in requestAnimationFrame           n=11  full=11
+  focus in setTimeout 30                   n= 3  refused=3
+  focus in setTimeout 150                  n= 3  refused=3
+  focus on mouseup + setTimeout 0          n=11  full=11
+
+## main
+  focus in setTimeout 0                    n=11  full=11
+  focus in requestAnimationFrame           n=11  full=11
+  focus in setTimeout 30                   n= 3  partial=3
+  focus in setTimeout 150                  n= 3  partial=3
+  focus on mouseup + setTimeout 0          n=11  full=9  partial=2
