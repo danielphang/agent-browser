@@ -614,7 +614,7 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
 ## Probe KeyboardEvent.location check (2026-12-04, #72)
 - The probe logs `KeyboardEvent.location` and `t_abx.py` gates C13 probe-wide (left modifiers 1, everything else 0);
   `abx press Control+Alt+Meta+Shift+End` covers all four modifiers. No abx code or CDP change.
-- Merged by the burn-down gatekeeper (without the user) with two nits open, before the loop cap: R72-1 (press exit
+- Planned for merge by the loop-2 gatekeeper (without the user; the push was refused, see the correction below) with two nits open, before the loop cap: R72-1 (press exit
   code not in the C13 detail) and V72-1 (probe key-log cap). Deferred to #92 rather than a fix wave because both are
   diagnosability only. Focus checks not exercised (screen locked); the diff touches no focus code.
   Evidence `evidence/issues/72-probe-key-location/` (REPORT.md, r1-verifier/, r1-review/). Undo: revert the squash commit.
@@ -629,3 +629,13 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
   closed by triage, so V72-1/R72-1 are no longer tracked there.
 - Evidence: `evidence/issues/72-probe-key-location/loop3-r1-verifier/tests-diff.txt` (range-diff of the tests commit),
   `integration.txt` (C13 PASS, 120 key events), `red-run.txt` and `mutation-run.txt` (C13 FAIL). Undo: revert the PR.
+
+## #72 gatekeeper, burn-down loop 3 (2026-12-04, without the user)
+- Merge rule held on the rebased branch (origin/main 95cf648): last verifier and reviewer gates pass, no blocking,
+  should-fix or failed check; the reviewer read the final code diff; unit suite 333 passed
+  (`evidence/issues/72-probe-key-location/loop3-gatekeeper/rebased-tests.txt`); REPORT.md regenerated.
+- Open nits handled, no follow-up issue (not at the loop cap): L3V-1/RV2-1 (stale REPORT.md) fixed by the new
+  report; RV2-2 fixed by rewording the loop-2 entry above; L3V-2 (C13 covers probe pages only) needs no change today.
+  R72-1/V72-1 stay as triage left them (#92 closed, not planned).
+- Focus checks not exercised (screen locked in every run); the diff touches no launch or focus code.
+  Undo: revert the squash commit.
