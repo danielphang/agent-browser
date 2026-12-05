@@ -730,3 +730,19 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   (`rf1-coder/integration-prefix.txt`) and pass on the fix (`rf1-coder/integration.txt`).
 - Evidence: `evidence/issues/106-close-tab-opener/rf1-coder/`. Undo: revert the rf1 commit (restores
   `Target.closeTarget` and its finding).
+
+### #106 r2 verifier ruling on the rf1 test changes (2026-12-05)
+
+- **Ruled: accepted.** Fix-wave tests diff `a62926b..79b3835` (`r2-verifier/tests-diff-fixwave.txt`):
+  `abx/tests/test_back_close.py` `FakeCDP` closes a page on `Page.close` by session instead of on
+  `Target.closeTarget` by params (plus an added `guarded` set), and four assertions moved from
+  `cdp.sent("Target.closeTarget")` to `cdp.sent("Page.close")`. Same meaning (the close was, or was not, sent); the
+  positive ones are stricter, pinning the tab's own session `S-B`. The negative ones would be vacuous if left on the
+  old method, and a stray `Target.closeTarget` is now caught by `test_allowlist.py` NEVER, which gained it (the
+  `NEVER` line changed only to append it). The branch-added `ALLOW` line `Target.closeTarget` became `Page.close`:
+  the method swap V106-1 asked for. Chrome's own protocol describes `Page.close` as "Tries to close page, running its
+  beforeunload hooks, if any" and `Target.closeTarget` with no such clause (`r2-verifier/protocol-close-methods.txt`,
+  Chrome 158); the leave-guard reproduction shows `beforeunload` then `pagehide` on the branch
+  (`r2-verifier/repro-leaveguard-branch.txt`). No assertion was dropped or loosened. Evidence:
+  `evidence/issues/106-close-tab-opener/r2-verifier/`. Undo: restore the test lines from `a62926b` together with
+  `Target.closeTarget` in `cli.py`.
