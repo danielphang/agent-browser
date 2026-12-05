@@ -187,7 +187,8 @@ class Run:
         self.agent = env.get("ABX_AGENT", agent)
         self.state_path = self.home / "agents" / f"{self.agent}.json"
         self.state = {}
-        self.pacer = pace.Pacer(self.home / "pacing.json", env=env)
+        self.pacer = pace.Pacer(self.home / "pacing.json", env=env,
+                                max_wait=float(env.get("ABX_MAX_WAIT", pace.MAX_WAIT_S)))
         self.cdp = self.tab = None
         self.frame_tabs = {}  # frame key of the last snapshot -> its Tab, this command (Run.frame_tab)
         self.known = []  # page targets open when this command attached; with the current tab they become `seen`
@@ -210,6 +211,8 @@ class Run:
             code, msg = e.code, str(e)
             if not e.shot:
                 return [f"error: {msg}"] + self.lines, code
+        except pace.TooLong as e:  # nothing reached the page, so no screenshot
+            return [f"error: {e}"] + self.lines, 1
         except TimeoutError:  # e.g. a JS dialog opened while no action was running (abx only answers its own, #11)
             return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
                     f'"{self.agent}" window, then continue'] + self.lines, 3

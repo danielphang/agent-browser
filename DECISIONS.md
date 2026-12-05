@@ -1304,3 +1304,32 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
     tab. Reproduced: a lone orphan returns `None` (same file). No unit test pins the lone-orphan case
     (`test_cdp.py:223-228` covers two orphans only); proposed as a follow-up issue, not changed here.
 - Undo: revert the three rows (they would again disagree with the code).
+
+## A pacing wait over `ABX_MAX_WAIT` is refused, not slept (2026-12-05, #189, burn-down loop 4, r1 coder)
+- **What.** `Pacer.before` computes the slot as before, then, if `slot - now` is over `max_wait`, raises
+  `pace.TooLong` inside the locked block before anything is written. `pacing.json` stays byte-identical, nothing is
+  reserved and nothing goes into `hist`. `cli.Run` passes `max_wait=float(ABX_MAX_WAIT or 540)` and turns `TooLong` into
+  `error: paced: next act on <domain> allowed in Ns (<cap N per W | backoff after HTTP 429/503>); not waiting` with
+  exit 1 and no error screenshot (nothing reached the page). The `paced: waiting` line now names a backoff the way it
+  already named a cap.
+- **Why.** The slot was reserved before the sleep, and a command killed by the agent's tool timeout (600 s at most in
+  Claude Code) kept it. Under a cap, each retry then waited a full window longer. On main's `pace.py`, a cap of 1 per
+  1h with a retry every 600 s asked for 3600, 6600, 9600 … 24600 s and never acted in 8 attempts. On the branch every
+  attempt is refused at once, `hist` stays `[0]`, and the act runs at +3600 s
+  (`evidence/issues/189-paced-wait-limit/r1-coder/killed-wait-main.txt`, `killed-wait-branch.txt`).
+- **Default 540 s (decided without the user).** Claude Code's foreground commands stop at 600 s. 540 s leaves a minute
+  for a Chrome launch and the act itself, so SKILL.md can give one rule: run act commands with a 10-minute timeout.
+  The first two 429/503 backoffs (120-144 s, 240-288 s) are always slept and the third (480-576 s) about 5 times in
+  8. A harness with a shorter timeout sets `ABX_MAX_WAIT` lower.
+- **The limit lives in the CLI, not in `Pacer`.** `Pacer(max_wait=math.inf)` by default, so the existing FakeTime tests
+  that wait an hour (`test_history_persists_and_is_pruned`, `test_default_caps_never_exceeded`) keep testing the
+  pacing rule unchanged. Exit 1, not 3: nothing needs the user, and the agent can work elsewhere.
+- **"backoff" label.** It is shown whenever the domain has a 429/503 streak and no cap set the slot. After a hold, an
+  act that loads no new document (a scroll on the 429 page) leaves the streak, so the next plain gap is labelled
+  backoff too. Storing which slot was a hold would change the `backoff` state format, so this was left.
+- **Not taken.** Releasing the slot when the command is killed: SIGKILL cannot be caught, and the slot is already
+  wrong while the sleep runs. A `--max-wait` flag: every other knob is an `ABX_*` variable.
+- **Test lines for the r1 verifier to rule (the coder does not rule).** Tests commit 9cc503a changes two rows of
+  `abx/tests/CONTRACT.md`: `Pacer` (adds `max_wait=math.inf`) and `Pacer.before` (adds the backoff label and the
+  `TooLong` refusal). `test_pace.py` only adds lines, and `test_paced_refusal.py` is new.
+- **Undo.** Revert the fix commit. The seven #189 tests then fail again.
