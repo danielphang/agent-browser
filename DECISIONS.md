@@ -1053,12 +1053,14 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 ## outer size 0 on hidden pages (2026-12-04, #62)
 - New tell A12 in `TELLS.md`, two forms: (a) a document created while its page is hidden reports
   `outerWidth/outerHeight = 0` (inner size correct) for its whole life, which reads as headless. Seen only with the
-  screen locked so far (`evidence/issues/62-outer-zero-hidden/r1-coder/research.txt`). (b) a visible page reported
-  `[0,0]` and then its real size 160 ms later in the same document
-  (`evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt` lines 1-2).
+  screen locked so far (`evidence/issues/62-outer-zero-hidden/r1-coder/research.txt`). (b) a visible page reads
+  `[0,0]` within 20 ms of document start, then its real size at its next read: 35 of 564 such early reads in 116 saved
+  `t_abx.py` probe logs, locked and unlocked screens (`evidence/issues/62-outer-zero-hidden/r1-verifier/outer-zero-scan.txt`,
+  `evidence/issues/62-outer-zero-hidden/rf1-coder/repro-timing.txt`). The A4 check in `t_abx.py` reads only the latest
+  row per page, so it does not catch (b).
 - No abx change: abx neither reads nor sets window size, and patching `outerWidth` in the page or sending
   `Emulation.*`/`Browser.setWindowBounds` would be a worse tell (B4/B7) and a new CDP method. The operational
   mitigation (keep the agent window visible while pages load) covers form (a) only; form (b) has no mitigation yet.
 - Open questions, deferred to `needs-user` #98: does an occluded but unminimised window on an unlocked screen report 0
-  (one run of `evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py` on an unlocked screen), and how often
-  and how long does form (b) happen? Undo: delete the A12 row.
+  (one run of `evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py` on an unlocked screen), and how long,
+  within its first ~150 ms, does form (b) last? Undo: delete the A12 row.
