@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>ariamodal-small-cover</title>
+<!-- NEGATIVE: an unnamed fixed header (NOT viewport-spanning) covers the link; an aria-modal dialog is open elsewhere.
+     The header is the cover; naming the modal would send the agent to close the wrong thing. -->
+<style>body{margin:16px;font-family:sans-serif} #hdr{position:fixed;top:0;left:0;right:0;height:120px;background:#ccc;z-index:5}
+.dl{position:fixed;right:16px;bottom:16px;background:#fff;padding:10px;border:1px solid #888}</style>
+<body><p style="margin-top:60px"><a id=t href="#hit">Target link</a></p><div id=hdr></div>
+<div class=dl role=dialog aria-modal=true aria-label="Sign in"><button aria-label="Close" onclick="this.parentNode.remove()">×</button></div></body>

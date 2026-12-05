@@ -1,0 +1,24 @@
+# HEAD=f47186e
+$ abx open http://127.0.0.1:8774/scrollbar-measure.html
+ok
+url=http://127.0.0.1:8774/scrollbar-measure.html title=scrollbar
+[exit 0]
+$ abx text
+ok
+Target link
+
+×
+
+MEASURE innerWidth=1200 innerHeight=1459 clientWidth=1185 backdrop.right=1185 backdrop.bottom=1459
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8774/scrollbar-measure.html · scrollbar
+- link "Target link" [e4] -> http://127.0.0.1:8774/scrollbar-measure.html#hit
+- button "Close" [e8]
+- StaticText "MEASURE innerWidth=1200 innerHeight=1459 clientWidth=1185 backdrop.right=1185 backdrop.bottom=1459" [e11]
+[exit 0]
+$ abx click e4
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v3/run-measure-023128/home/runs/2026-12-04/023133-click.png
+[exit 1]

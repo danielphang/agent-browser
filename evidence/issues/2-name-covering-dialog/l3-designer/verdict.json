@@ -1,0 +1,26 @@
+{
+  "stage": "issue-2-design",
+  "round": 1,
+  "role": "designer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 2 --comments",
+    "evidence/issues/2-name-covering-dialog/POSTMORTEM.md", "evidence/issues/2-name-covering-dialog/design-review.md",
+    "evidence/issues/2-name-covering-dialog/gates.txt", "evidence/issues/2-name-covering-dialog/INTENT.md",
+    "evidence/issues/2-name-covering-dialog/r3-verifier/edge-cases-main.txt", "evidence/issues/2-name-covering-dialog/r3-verifier/edge-cases-branch.txt",
+    "evidence/issues/2-name-covering-dialog/r3-verifier/pages/*.html", "evidence/issues/2-name-covering-dialog/r1-verifier/*.txt",
+    "evidence/issues/2-name-covering-dialog/r2-verifier/edge-cases-main.txt", "evidence/issues/2-name-covering-dialog/r3-verifier/scrollbar-measure.txt",
+    "git diff origin/main...issue/2-name-covering-dialog -- abx/abx", "abx/tests/test_cover.py (PR 41)",
+    "origin/main c0a39d4: abx/abx/page.py, abx/abx/cli.py (frame refs), abx/tests/test_allowlist.py, DECISIONS.md (#42)"
+  ],
+  "checks": [
+    {"name": "spike: Chrome 158 AX `modal` property is true for aria-modal and showModal(), false for plain role=dialog; aria-modal does not prune the page (hit node and link keep AX nodes)", "result": "pass", "evidence": "ax-spike.txt"},
+    {"name": "main c0a39d4 measured on all 25 matrix pages (headless throwaway Chrome, port 9341): 'covered by div' everywhere except cookie ('covered by p'); native not clickable by ref (BLOCKED_JS path, #42)", "result": "pass", "evidence": "matrix-main.txt"},
+    {"name": "PR 41 head measured on the same pages: misnames penone, loading, ariamodal-penone, ariamodal-two, header-popover (new negative case for its inside-the-hit rule)", "result": "pass", "evidence": "matrix-pr41.txt"}
+  ],
+  "findings": [
+    {"id": "D1", "severity": "should-fix", "lens": "feasibility", "location": "design.md §0", "claim": "PR 41 was built on 8491e01; main has moved 29 commits (BLOCKED_JS #42, modal_ids/on_screen #3, frame refs #9). Rebasing it as is would conflict and duplicate main's modal/on-screen helpers; the design resets the branch onto origin/main and reimplements against them.", "evidence": "matrix-main.txt (main header) ; git log 8491e01..origin/main", "reproduced": true, "fix": "Reset branch onto origin/main keeping evidence; fresh tests commit; DECISIONS.md ruling for the 3 reversed PR 41 expectations."},
+    {"id": "D2", "severity": "nit", "lens": "fit", "location": "design.md §2 header-popover row", "claim": "PR 41's 'dialog inside the hit node' rule names a non-modal dialog contained in a small header far from the target; the design gates that rule on the hit node spanning the viewport.", "evidence": "matrix-pr41.txt (=== header-popover)", "reproduced": true}
+  ],
+  "summary": "Design note written (design.md): name only what contains the hit point (ancestor chain cut at the target's own containers; a dialog inside a viewport-spanning backdrop) or the single shown dialog the page declared modal (AX modal=true); otherwise main's message byte-for-byte. Non-modal backdrop-beside dialogs are given up (equal to main). 25-row negative-case matrix measured on main c0a39d4: no row worse than main, 5 rows better. Awaiting a fresh design reviewer."
+}

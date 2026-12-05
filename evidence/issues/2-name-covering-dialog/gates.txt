@@ -1,0 +1,18 @@
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-2-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-verifier/verdict.json
+{"gate": "fail", "stage": "issue-2-verify", "round": 1, "role": "verifier", "failed_checks": ["unnamed fixed bar over link + invisible pre-rendered dialog elsewhere -> must not name the invisible dialog", "visible dialog with sibling backdrop + earlier invisible dialog -> must name the visible one; following the given close ref must clear the cover", "unnamed overlay inside a named form that also contains the target -> must not name the target's own container"], "not_exercised": ["integration focus checks (3)"], "blocking": 2, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+[exit 20]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r2-coder/verdict.json
+{"gate": "pass", "stage": "issue-2-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r2-verifier/verdict.json
+{"gate": "fail", "stage": "issue-2-verify", "round": 2, "role": "verifier", "failed_checks": ["NEW: visible non-modal dialog elsewhere on the page (chat widget) must not be named when an unnamed header covers the target  [see also: edge-cases-branch.txt (=== chatwidget), shot-chatwidget.png, edge-cases-main.txt (main: covered by div), pages/chatwidget.html]", "NEW: the dialog that holds the target must not be named as the cover, nor its close ref offered  [see also: edge-cases-branch-indialog2.txt, shot-indialog2.png, edge-cases-branch.txt (=== indialog), edge-cases-main.txt (main: covered by div), pages/indialog2.html, pages/indialog.html]"], "not_exercised": ["integration focus checks (3)"], "blocking": 2, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+[exit 20]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r3-coder/verdict.json
+{"gate": "pass", "stage": "issue-2-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r3-verifier/verdict.json
+{"gate": "fail", "stage": "issue-2-verify", "round": 3, "role": "verifier", "failed_checks": ["NEW F1: target is pointer-events:none inside a full-height wrapper (hit = target's own ancestor, spans viewport) + a visible non-modal cookie dialog -> must not name the cookie dialog [see also: edge-cases-main.txt (main: covered by div), repro_f1.txt, shot-penone.png, pages/penone.html]", "NEW F2: unnamed full-viewport loading overlay + visible chat widget dialog -> names the chat widget; closing it does not help [see also: edge-cases-main.txt, shot-loading.png, pages/loading.html]", "NEW F3: backdrop beside dialog on a page with a layout scrollbar -> 'covered by div' instead of naming 'Spring sale' (backdrop.right=1185 < innerWidth=1200) [see also: edge-cases-branch.txt (=== scrollbar), pages/scrollbar.html]"], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 1, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+[exit 20]

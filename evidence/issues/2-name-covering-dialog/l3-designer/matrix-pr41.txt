@@ -1,0 +1,377 @@
+# PR 41 head (branch issue/2-name-covering-dialog, base 8491e01) for reference; same Chrome
+$ matrix.sh <worktree>/abx pr41 design-pages 9341
+# pr41: abx project=/Users/dphang/dev/agent-browser-wt/issue-2/abx (f216995) port=9341
+
+=== ariamodal-drawer
+$ abx snapshot
+ok
+http://127.0.0.1:8791/ariamodal-drawer.html · ariamodal-drawer
+- link "Target link" [e4] -> http://127.0.0.1:8791/ariamodal-drawer.html#hit
+- button "Close" [e8]
+[exit 0]
+$ abx click e4
+error: not clickable (covered by div)
+[exit 1]
+
+=== ariamodal-indialog
+$ abx snapshot
+ok
+http://127.0.0.1:8791/ariamodal-indialog.html · ariamodal-indialog
+- link "Target link" [e15] -> http://127.0.0.1:8791/ariamodal-indialog.html#hit
+- button "Close" [e17]
+[exit 0]
+$ abx click e15
+error: not clickable (covered by div)
+[exit 1]
+
+=== ariamodal-penone
+$ abx snapshot
+ok
+http://127.0.0.1:8791/ariamodal-penone.html · ariamodal-penone
+- link "Target link" [e23] -> http://127.0.0.1:8791/ariamodal-penone.html#hit
+- StaticText "We use cookies." [e27]
+- button "Close" [e28]
+[exit 0]
+$ abx click e23
+error: not clickable (covered by dialog "Cookie preferences" (close: e28))
+[exit 1]
+--- follow the close ref e28, then retry e23
+$ abx click e28
+ok
+url=http://127.0.0.1:8791/ariamodal-penone.html title=ariamodal-penone
+[exit 0]
+$ abx click e23
+error: not clickable (covered by div)
+[exit 1]
+
+=== ariamodal-scrollbar
+$ abx snapshot
+ok
+http://127.0.0.1:8791/ariamodal-scrollbar.html · ariamodal-scrollbar
+- link "Target link" [e35] -> http://127.0.0.1:8791/ariamodal-scrollbar.html#hit
+- button "Close" [e39]
+[exit 0]
+$ abx click e35
+error: not clickable (covered by div)
+[exit 1]
+
+=== ariamodal-small-cover
+$ abx snapshot
+ok
+http://127.0.0.1:8791/ariamodal-small-cover.html · ariamodal-small-cover
+- link "Target link" [e45] -> http://127.0.0.1:8791/ariamodal-small-cover.html#hit
+- button "Close" [e49]
+[exit 0]
+$ abx click e45
+error: not clickable (covered by div)
+[exit 1]
+
+=== ariamodal-two
+$ abx snapshot
+ok
+http://127.0.0.1:8791/ariamodal-two.html · ariamodal-two
+- link "Target link" [e55] -> http://127.0.0.1:8791/ariamodal-two.html#hit
+- button "Close" [e59]
+- button "Close" [e62]
+[exit 0]
+$ abx click e55
+error: not clickable (covered by dialog "Spring sale" (close: e59))
+[exit 1]
+--- follow the close ref e59, then retry e55
+$ abx click e59
+ok
+url=http://127.0.0.1:8791/ariamodal-two.html title=ariamodal-two
+[exit 0]
+$ abx click e55
+error: not clickable (covered by dialog "Spring sale" (close: e59))
+[exit 1]
+
+=== ariamodal
+$ abx snapshot
+ok
+http://127.0.0.1:8791/ariamodal.html · ariamodal
+- link "Target link" [e68] -> http://127.0.0.1:8791/ariamodal.html#hit
+- button "Close" [e72]
+[exit 0]
+$ abx click e68
+error: not clickable (covered by dialog "Spring sale" (close: e72))
+[exit 1]
+--- follow the close ref e72, then retry e68
+$ abx click e72
+ok
+url=http://127.0.0.1:8791/ariamodal.html title=ariamodal
+[exit 0]
+$ abx click e68
+ok
+url=http://127.0.0.1:8791/ariamodal.html#hit title=ariamodal
+[exit 0]
+
+=== chatwidget
+$ abx snapshot
+ok
+http://127.0.0.1:8791/chatwidget.html · chatwidget
+- link "Target link" [e78] -> http://127.0.0.1:8791/chatwidget.html#hit
+- StaticText "Need help?" [e83]
+- button "Close" [e84]
+[exit 0]
+$ abx click e78
+error: not clickable (covered by div)
+[exit 1]
+
+=== cookie
+$ abx snapshot
+ok
+http://127.0.0.1:8791/cookie.html · cookie
+- link "Target link" [e90] -> http://127.0.0.1:8791/cookie.html#hit
+- StaticText "We use cookies." [e94]
+- button "Accept all" [e95]
+- button "Reject" [e97]
+[exit 0]
+$ abx click e90
+error: not clickable (covered by region "Cookie consent")
+[exit 1]
+
+=== form
+$ abx snapshot
+ok
+http://127.0.0.1:8791/form.html · form
+- link "Target link" [e103] -> http://127.0.0.1:8791/form.html#hit
+[exit 0]
+$ abx click e103
+error: not clickable (covered by div)
+[exit 1]
+
+=== frame-modal
+$ abx snapshot
+ok
+http://127.0.0.1:8791/frame-modal.html · frame-modal
+[exit 0]
+$ abx click
+usage: abx click [-h] target
+abx click: error: the following arguments are required: target
+[exit 2]
+
+=== header-popover
+$ abx snapshot
+ok
+http://127.0.0.1:8791/header-popover.html · header-popover
+- link "Target link" [e123] -> http://127.0.0.1:8791/header-popover.html#hit
+- textbox "Query" [e120]
+- button "Close" [e128]
+[exit 0]
+$ abx click e123
+error: not clickable (covered by dialog "Search" (close: e128))
+[exit 1]
+--- follow the close ref e128, then retry e123
+$ abx click e128
+ok
+url=http://127.0.0.1:8791/header-popover.html title=header-popover
+[exit 0]
+$ abx click e123
+error: not clickable (covered by dialog "Search" (close: e128))
+[exit 1]
+
+=== iframedialog
+$ abx snapshot
+ok
+http://127.0.0.1:8791/iframedialog.html · iframedialog
+- link "Target link" [e133] -> http://127.0.0.1:8791/iframedialog.html#hit
+[exit 0]
+$ abx click e133
+error: not clickable (covered by div)
+[exit 1]
+
+=== indialog
+$ abx snapshot
+ok
+http://127.0.0.1:8791/indialog.html · indialog
+- heading "Page" [e147]
+- link "Target link" [e151] -> http://127.0.0.1:8791/indialog.html#hit
+- button "Close" [e153]
+[exit 0]
+$ abx click e151
+error: not clickable (covered by div)
+[exit 1]
+
+=== indialog2
+$ abx snapshot
+ok
+http://127.0.0.1:8791/indialog2.html · indialog2
+- heading "Page" [e160]
+- link "Target link" [e164] -> http://127.0.0.1:8791/indialog2.html#hit
+- textbox "Player name" [e158]
+- button "Close" [e168]
+[exit 0]
+$ abx click e164
+error: not clickable (covered by div)
+[exit 1]
+
+=== loading
+$ abx snapshot
+ok
+http://127.0.0.1:8791/loading.html · loading
+- link "Target link" [e175] -> http://127.0.0.1:8791/loading.html#hit
+- StaticText "Loading…" [e179]
+- StaticText "Need help?" [e182]
+- button "Close" [e183]
+[exit 0]
+$ abx click e175
+error: not clickable (covered by dialog "Chat with us" (close: e183))
+[exit 1]
+--- follow the close ref e183, then retry e175
+$ abx click e183
+ok
+url=http://127.0.0.1:8791/loading.html title=loading
+[exit 0]
+$ abx click e175
+error: not clickable (covered by div)
+[exit 1]
+
+=== modal
+$ abx snapshot
+ok
+http://127.0.0.1:8791/modal.html · modal
+- heading "Modal page" [e188]
+- StaticText "running" [e190]
+- link "Book tee times" [e192] -> http://127.0.0.1:8791/modal.html#booked
+- heading "2027 Links Card" [e196]
+- StaticText "Save all year with the 2027 Links Card." [e199]
+- button "Close" [e200]
+[exit 0]
+$ abx click e192
+error: not clickable (covered by dialog "2027 Links Card" (close: e200))
+[exit 1]
+--- follow the close ref e200, then retry e192
+$ abx click e200
+ok
+url=http://127.0.0.1:8791/modal.html title=modal
+[exit 0]
+$ abx click e192
+ok
+url=http://127.0.0.1:8791/modal.html#booked title=modal
+[exit 0]
+
+=== native
+$ abx snapshot
+ok
+http://127.0.0.1:8791/native.html · native
+- heading "Members Offer" [e212]
+- button "Close" [e206]
+[exit 0]
+$ abx click
+usage: abx click [-h] target
+abx click: error: the following arguments are required: target
+[exit 2]
+
+=== offscreen
+$ abx snapshot
+ok
+http://127.0.0.1:8791/offscreen.html · offscreen
+- link "Target link" [e219] -> http://127.0.0.1:8791/offscreen.html#hit
+- button "Close" [e222]
+- button "Close" [e226]
+[exit 0]
+$ abx click e219
+error: not clickable (covered by dialog "Spring sale" (close: e226))
+[exit 1]
+--- follow the close ref e226, then retry e219
+$ abx click e226
+ok
+url=http://127.0.0.1:8791/offscreen.html title=offscreen
+[exit 0]
+$ abx click e219
+ok
+url=http://127.0.0.1:8791/offscreen.html#hit title=offscreen
+[exit 0]
+
+=== penone
+$ abx snapshot
+ok
+http://127.0.0.1:8791/penone.html · penone
+- link "Target link" [e231] -> http://127.0.0.1:8791/penone.html#hit
+- StaticText "We use cookies." [e235]
+- button "Close" [e236]
+[exit 0]
+$ abx click e231
+error: not clickable (covered by dialog "Cookie preferences" (close: e236))
+[exit 1]
+--- follow the close ref e236, then retry e231
+$ abx click e236
+ok
+url=http://127.0.0.1:8791/penone.html title=penone
+[exit 0]
+$ abx click e231
+error: not clickable (covered by div)
+[exit 1]
+
+=== scrollbar
+$ abx snapshot
+ok
+http://127.0.0.1:8791/scrollbar.html · scrollbar
+- link "Target link" [e243] -> http://127.0.0.1:8791/scrollbar.html#hit
+- button "Close" [e247]
+[exit 0]
+$ abx click e243
+error: not clickable (covered by div)
+[exit 1]
+
+=== sticky
+$ abx snapshot
+ok
+http://127.0.0.1:8791/sticky.html · sticky
+- link "Target link" [e253] -> http://127.0.0.1:8791/sticky.html#hit
+- button "Close" [e257]
+[exit 0]
+$ abx click e253
+error: not clickable (covered by div)
+[exit 1]
+
+=== twodialogs
+$ abx snapshot
+ok
+http://127.0.0.1:8791/twodialogs.html · two
+- link "Target link" [e263] -> http://127.0.0.1:8791/twodialogs.html#hit
+- button "Close" [e266]
+- button "Close" [e270]
+[exit 0]
+$ abx click e263
+error: not clickable (covered by dialog "Spring sale" (close: e270))
+[exit 1]
+--- follow the close ref e270, then retry e263
+$ abx click e270
+ok
+url=http://127.0.0.1:8791/twodialogs.html title=two
+[exit 0]
+$ abx click e263
+ok
+url=http://127.0.0.1:8791/twodialogs.html#hit title=two
+[exit 0]
+
+=== zerobox
+$ abx snapshot
+ok
+http://127.0.0.1:8791/zerobox.html · zerobox
+- link "Target link" [e276] -> http://127.0.0.1:8791/zerobox.html#hit
+- StaticText "Join now" [e282]
+- button "Close" [e283]
+[exit 0]
+$ abx click e276
+error: not clickable (covered by div)
+[exit 1]
+done
+[exit 0]
+
+# appended run: ariamodal-opacity0
+# pr41: abx project=/Users/dphang/dev/agent-browser-wt/issue-2/abx (f216995) port=9341
+
+=== ariamodal-opacity0
+$ abx snapshot
+ok
+http://127.0.0.1:8791/ariamodal-opacity0.html · ariamodal-opacity0
+- link "Target link" [e4] -> http://127.0.0.1:8791/ariamodal-opacity0.html#hit
+- button "Close" [e8]
+[exit 0]
+$ abx click e4
+error: not clickable (covered by div)
+[exit 1]
+done
