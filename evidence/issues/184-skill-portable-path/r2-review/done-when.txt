@@ -1,0 +1,29 @@
+HEAD=9f15743; copy root=<s>/Some Dir/agent-browser (git archive HEAD); <s>=this session scratchpad/r2rev184
+$ test -L <link> && readlink <link>
+../../skills/browser
+[exit 0]
+
+## Done-when 1: grep -n '/Users/' skills/browser/SKILL.md
+[exit 1]
+
+## Done-when 2: SKILL.md setup lines as written, placeholders filled with the link dir / the realpath result, run from /
+$ realpath "<link>/../.."
+<s>/Some Dir/agent-browser
+[exit 0] equals copy root: yes
+$ uv run --project "<root>/abx" abx --help
+Using CPython 3.13.13
+Creating virtual environment at: <s>/Some Dir/agent-browser/abx/.venv
+Installed 7 packages in 10ms
+[exit 0]
+$ uv run --project "<root>/abx" python -c 'import abx; print(abx.__file__)' (exit below is the pipeline tail; the printed path is the check)
+<s>/Some Dir/agent-browser/abx/abx/__init__.py
+[exit 0]
+$ (lexical, what the doc warns against) uv run --project "<link>/../../abx" abx --help
+[exit 2]
+
+## Done-when 3: act list vs parents=[act]
+SKILL.md: Every act command (`open click hover type select press scroll upload back`)
+parser: open click hover type select press scroll upload back
+doc   : open click hover type select press scroll upload back
+equal: True count: 9
+[exit 0]

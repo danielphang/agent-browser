@@ -1,0 +1,19 @@
+# uv tool install --editable <root>/abx with UV_TOOL_DIR/UV_TOOL_BIN_DIR in the scratchpad (the user's global uv tools untouched)
+root=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser
+$ UV_TOOL_DIR="/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/tools" UV_TOOL_BIN_DIR="/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/bin" uv tool install --editable "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx"
+Resolved 2 packages in 265ms
+Installed 2 packages in 2ms
+ + abx==0.1.0 (from file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184%20work/branch%20copy/agent-browser/abx)
+ + websockets==17.4
+Installed 1 executable: abx
+warning: `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/bin` is not on your PATH. To use installed tools, run `export PATH="/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/bin:$PATH"` or `uv tool update-shell`.
+exit=0
+$ "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/bin/abx" --help | head -2
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+exit=0
+$ installed tool's python imports abx from:
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx/abx/__init__.py
+exit=0
+$ uv tool list (user's global, unchanged check)
+(no abx in global uv tools)
