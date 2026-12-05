@@ -1,7 +1,8 @@
 # #189 A pacing wait longer than the agent can wait out is refused, not slept
 
-Status: verifier round 1 gate `fail`: one blocking finding (V1, a mistyped `ABX_MAX_WAIT` crashes every command with a
-traceback where main runs it) goes back to the coder. The fix itself is proven end to end (`r1-verifier/killed-cli-*.txt`).
+Status: verifier round 1 gate `fail` on one blocking finding (V1, a mistyped `ABX_MAX_WAIT` crashed every command
+with a traceback where main runs it). Fix wave rf1 makes it a usage error (`rf1-coder/repro-after.txt`); awaiting the
+round 2 re-verify. The fix itself is proven end to end (`r1-verifier/killed-cli-*.txt`).
 
 ## What changed
 
@@ -9,7 +10,9 @@ traceback where main runs it) goes back to the coder. The fix itself is proven e
   `max_wait`, it raises `pace.TooLong` inside the locked block before anything is written, so `pacing.json` is
   byte-identical: no slot reserved, nothing added to `hist`. The `paced: waiting` line now names a backoff
   (`(backoff after HTTP 429/503 on <domain>)`) the way it already named a cap.
-- `abx/abx/cli.py`: `Run` passes `max_wait=float(ABX_MAX_WAIT or 540)`. `Run.main` prints
+- `abx/abx/cli.py`: `Run` passes `max_wait` from `ABX_MAX_WAIT` (default 540). Anything but a number of seconds
+  >= 0 (`10m`, `abc`, `nan`, `-1`) ends every command with `error: ABX_MAX_WAIT must be a number of seconds, 0 or
+  more, not '10m'`, exit 2, before Chrome is touched (rf1, V1). `Run.main` prints
   `error: paced: next act on <domain> allowed in Ns (<cap N per W | backoff after HTTP 429/503>); not waiting`,
   exit 1, no error screenshot (nothing reached the page).
 - Docs: SKILL.md (run acts with a 10-minute timeout; what to do with the refusal; `ABX_MAX_WAIT`), README.md,
@@ -26,14 +29,18 @@ traceback where main runs it) goes back to the coder. The fix itself is proven e
 | killed-wait reproduction: cap 1 per 1h, retry every 600 s, tool kill at 600 s | asks 3600, 6600, 9600 ... 24600 s; `hist` grows each attempt; never acts in 8 | refused at once with the time left; `hist` stays `[0]`; acts at +3600 s | `r1-coder/killed-wait-main.txt`, `r1-coder/killed-wait-branch.txt` |
 | full unit suite | | 507 passed | `r1-coder/unit.txt` |
 | no test line changed after the tests commit | | empty diff | `r1-coder/test-diff.txt` |
+| `ABX_MAX_WAIT=10m` / `abc` on `snapshot` and `scroll down` (V1) | runs the command (4 CDP methods) | before rf1: traceback, 0 CDP; after rf1: `error: ABX_MAX_WAIT must be …`, exit 2, 0 CDP, no traceback | `r1-verifier/bad-max-wait-main.txt`, `rf1-coder/repro-before.txt`, `rf1-coder/repro-after.txt` |
+| rf1 unit suite | | 511 passed; new bad-value test red then green | `rf1-coder/unit.txt`, `rf1-coder/red.txt`, `rf1-coder/green.txt` |
 
 ## Unproven / not-exercised
 
 - `stealth-check/t_abx.py` was not run (lane A owns its ports). No browser behaviour changed: the refusal happens
   before anything is sent to the page, and `test_paced_refusal.py` checks that through `cli.main` with a fake Chrome.
-- Seen on main and left alone: a non-numeric `ABX_PORT` (and now `ABX_MAX_WAIT`) ends in an uncaught `ValueError`
-  traceback, not an `error:` line (`r1-coder/bad-env-value.txt`). Open issue #172 already covers this for
-  `ABX_PORT`; its fix (catch parse errors from `Run()` in `cli.main`) covers `ABX_MAX_WAIT` too.
+- Seen on main and left alone: a non-numeric `ABX_PORT` ends in an uncaught `ValueError` traceback, not an `error:`
+  line (`r1-coder/bad-env-value.txt`). Open issue #172 covers it. `ABX_MAX_WAIT` no longer does (rf1).
+- Open nits from r1-verifier, left for the reviewer or the follow-up: V2 (an act run without the 10-minute timeout
+  can still be killed mid-wait under a short cap) and V4 (the refusal rounds the seconds down, so 540.4 s reads
+  `540s`).
 
 ### Verifier round 1: end-to-end proof
 
@@ -73,3 +80,17 @@ gate: `{"gate": "fail", "stage": "issue-189-verify", "round": 1, "role": "verifi
 
 Findings:
 - **V1** (blocking) Severity (a), main does better on the same reproduction. A non-numeric ABX_MAX_WAIT (e.g. `10m`, the window syntax pacing.json caps use, or `abc`) makes every abx command, observe commands like `snapshot` included, die in Run() with a Python traceback: no `error:` line on stdout, no action-log row, nothing sent to Chrome. On main the same environment runs the command (it reaches Chrome and sends its CDP calls). Main has the same class of crash for ABX_PORT (open #172), but this PR adds a new variable that breaks commands that never pace. — bad-max-wait-branch.txt (4/4 runs: `ValueError: could not convert string to float: '10m'`, traceback True, 0 CDP methods sent) vs bad-max-wait-main.txt (4/4 runs reach Chrome, 4 CDP methods, an `error:` line from the fake Chrome's empty replies, no traceback)
+
+### rf1-coder — coder round 2
+
+gate: `{"gate": "pass", "stage": "issue-189-coder", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| V1 reproduced before the fix with the verifier's script at 9d90c82: ABX_MAX_WAIT=10m/abc on snapshot and scroll down, 4/4 runs `ValueError: could not convert string to float`, traceback, 0 CDP methods sent | pass | `rf1-coder/repro-before.txt` |
+| red run: the new cli.main test (ABX_MAX_WAIT 10m, abc, nan, -1 on `snapshot` must give exit 2, an `error: ABX_MAX_WAIT` line and no CDP) fails 4/4 at 5d0adff: 10m/abc raise ValueError out of cli.main, nan/-1 are accepted and the command runs (exit 1 from the fake Chrome's empty replies) | pass | `rf1-coder/red.txt` |
+| green: test_paced_refusal.py 6 passed after the fix | pass | `rf1-coder/green.txt` |
+| V1 reproduction after the fix, same script: 4/4 runs print `error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not '10m'` (or 'abc') on line 1, exit 2, no traceback, 0 CDP methods sent | pass | `rf1-coder/repro-after.txt` |
+| full unit suite at 152e657: 511 passed | pass | `rf1-coder/unit.txt` |
+| tests-untouched: git log -p --first-parent --no-merges 9cc503a..HEAD -- abx/tests stealth-check/t_abx.py shows only the added bad-value test (0 removed or changed lines, no merge commits), so no ruling is needed | pass | `rf1-coder/test-diff.txt` |
+| integration stealth-check/t_abx.py | not-exercised | Not run: the brief reserves t_abx.py for lane A (fixed ports), unit tests only. The change only parses an environment variable before Chrome is touched; repro-after.txt drives the real CLI in its own process against a fake Chrome. |
