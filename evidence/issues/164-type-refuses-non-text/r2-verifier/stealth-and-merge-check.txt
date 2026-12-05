@@ -1,0 +1,21 @@
+$ git diff --stat 917b801 HEAD -- abx/abx abx/tests/test_allowlist.py TELLS.md   # fix wave code + stealth records
+ abx/abx/cli.py | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+[exit 0]
+
+$ git diff 917b801 HEAD -- abx/abx | grep -oE "\"[A-Z][A-Za-z]+\.[a-zA-Z]+\""   # CDP method literals added/removed by the fix wave
+[grep exit 1] (1 = none)
+
+$ grep -n "^import asyncio" abx/abx/cli.py
+4:import asyncio
+[exit 0]
+
+$ git merge-tree --write-tree --name-only HEAD origin/main   # would merging origin/main conflict? (no worktree change)
+a47ad9152111551800a143726f72d3b1e651bc40
+DECISIONS.md
+
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+Auto-merging DESIGN-abx.md
+Auto-merging skills/browser/SKILL.md
+[exit 1] (0 = clean, 1 = conflicts listed)

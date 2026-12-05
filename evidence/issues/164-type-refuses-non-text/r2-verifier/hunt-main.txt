@@ -1,0 +1,286 @@
+# MAIN 8d4086f: abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx; page http://127.0.0.1:8779/v164hunt.html; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/hunt164-iymug0yu
+
+===== CASE: native button
+snapshot line before: '- button "Submit order" [e21]'
+$ abx type e21 'hi '
+[exit 0] [2.44s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(submitbtn) key(submitbtn:h) key(submitbtn:i) key(submitbtn: ) click(submitbtn)
+page text head: ['ok', 'LOG: click(submitbtn) key(submitbtn:h) key(submitbtn:i) key(submitbtn: ) click(submitbtn)']
+snapshot after [Submit order]: '- button "Submit order" (focused) [e21]'
+
+===== CASE: disabled input
+snapshot line before: '- textbox "Disabled field" (disabled) [e95]'
+$ abx type e95 'hi '
+[exit 0] [1.32s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: key(none:h) key(none:i) key(none: )
+page text head: ['ok', 'LOG: key(none:h) key(none:i) key(none: )']
+snapshot after [Disabled field]: '- textbox "Disabled field" (disabled) [e95]'
+
+===== CASE: readonly input --clear
+snapshot line before: '- textbox "Readonly field" = "fixed" [e188]'
+$ abx type e188 'hi ' --clear
+[exit 0] [1.66s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(ro) key(ro:Meta) key(ro:a) key(ro:Backspace) key(ro:h) key(ro:i) key(ro: )
+page text head: ['ok', 'LOG: click(ro) key(ro:Meta) key(ro:a) key(ro:Backspace) key(ro:h) key(ro:i) key(ro: )']
+snapshot after [Readonly field]: '- textbox "Readonly field" = "fixed" (focused) [e188]'
+
+===== CASE: normal input
+snapshot line before: '- textbox "Normal field" [e281]'
+$ abx type e281 'Hi there'
+[exit 0] [3.07s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(normal) key(normal:Shift) key(normal:H) key(normal:i) key(normal: ) key(normal:t) key(normal:h) key(normal:e) key(normal:r) key(normal:e)
+page text head: ['ok', 'LOG: click(normal) key(normal:Shift) key(normal:H) key(normal:i) key(normal: ) key(normal:t) key(normal:h) key(normal:e) key(normal:r) key(normal:e)']
+snapshot after [Normal field]: '- textbox "Normal field" = "Hi there" (focused) [e281]'
+
+===== CASE: readonly textarea
+snapshot line before: '- textbox "Readonly area" = "locked" [e375]'
+$ abx type e375 'hi '
+[exit 0] [2.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(rota) key(rota:h) key(rota:i) key(rota: )
+page text head: ['ok', 'LOG: click(rota) key(rota:h) key(rota:i) key(rota: )']
+snapshot after [Readonly area]: '- textbox "Readonly area" = "locked" (focused) [e375]'
+
+===== CASE: input in disabled fieldset
+snapshot line before: '- textbox "Fieldset disabled field" (disabled) [e468]'
+$ abx type e468 'hi '
+[exit 0] [1.59s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: key(none:h) key(none:i) key(none: )
+page text head: ['ok', 'LOG: key(none:h) key(none:i) key(none: )']
+snapshot after [Fieldset disabled field]: '- textbox "Fieldset disabled field" (disabled) [e468]'
+
+===== CASE: checkbox
+snapshot line before: '- checkbox "Agree box" [e584]'
+$ abx type e584 'hi '
+[exit 0] [1.81s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(cb) key(cb:h) key(cb:i) key(cb: ) click(cb)
+page text head: ['ok', 'LOG: click(cb) key(cb:h) key(cb:i) key(cb: ) click(cb)']
+snapshot after [Agree box]: '- checkbox "Agree box" (focused) [e584]'
+
+===== CASE: native select
+snapshot line before: '- combobox "Size" = "Small" [e653]'
+$ abx type e653 L
+[exit 0] [1.17s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(sel) key(sel:Shift) key(sel:L)
+page text head: ['ok', 'LOG: click(sel) key(sel:Shift) key(sel:L)']
+snapshot after [Size]: '- combobox "Size" = "Large" (focused) [e653]'
+
+===== CASE: link
+snapshot line before: '- link "Plain link" [e771] -> http://127.0.0.1:8779/v164hunt.html#nowhere'
+$ abx type e771 'hi '
+[exit 0] [1.91s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html#nowhere title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(lnk) key(lnk:h) key(lnk:i) key(lnk: )
+page text head: ['ok', 'LOG: click(lnk) key(lnk:h) key(lnk:i) key(lnk: )']
+snapshot after [Plain link]: '- link "Plain link" (focused) [e771] -> http://127.0.0.1:8779/v164hunt.html#nowhere'
+
+===== CASE: number input
+snapshot line before: '- spinbutton "Number field" [e840]'
+$ abx type e840 42
+[exit 0] [1.37s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(num) key(num:4) key(num:2)
+page text head: ['ok', 'LOG: click(num) key(num:4) key(num:2)']
+snapshot after [Number field]: '- spinbutton "Number field" = "42" (focused) [e840]'
+
+===== CASE: role=button search icon focuses a field
+snapshot line before: '- button "Search icon" [e994]'
+$ abx type e994 cats
+[exit 0] [1.94s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(searchicon) key(q:c) key(q:a) key(q:t) key(q:s)
+page text head: ['ok', 'LOG: click(searchicon) key(q:c) key(q:a) key(q:t) key(q:s)']
+snapshot after [Search query]: '- textbox "Search query" = "cats" (focused) [e934]'
+
+===== CASE: role=button replaces itself with a focused input
+snapshot line before: '- button "Open search" [e1088]'
+$ abx type e1088 dogs
+[exit 0] [2.04s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(swapbtn) key(swapq:d) key(swapq:o) key(swapq:g) key(swapq:s)
+page text head: ['ok', 'LOG: click(swapbtn) key(swapq:d) key(swapq:o) key(swapq:g) key(swapq:s)']
+snapshot after [Swapped query]: '- textbox "Swapped query" = "dogs" (focused) [e1110]'
+snapshot after [Open search]: None
+
+===== CASE: role=button navigates
+snapshot line before: '- button "Go elsewhere" [e1184]'
+$ abx type e1184 'hi '
+[exit 0] [1.68s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/page2.html title=Page two
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG line not found (page left?)
+page text head: ['ok', 'Page two']
+
+===== CASE: field whose click moves focus to a button
+snapshot line before: '- textbox "Opens modal" [e1230]'
+$ abx type e1230 'hi '
+[exit 0] [1.46s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(modalfield) key(mclose:h) key(mclose:i) key(mclose: ) click(mclose)
+page text head: ['ok', 'LOG: click(modalfield) key(mclose:h) key(mclose:i) key(mclose: ) click(mclose)']
+snapshot after [Opens modal]: '- textbox "Opens modal" [e1230]'
+snapshot after [Close modal]: '- button "Close modal" (focused) [e1268]'
+
+===== CASE: field that refuses focus (mousedown preventDefault)
+snapshot line before: '- textbox "Refuses focus" [e1323]'
+$ abx type e1323 'hi '
+[exit 0] [1.57s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(nofocus) key(none:h) key(none:i) key(none: )
+page text head: ['ok', 'LOG: click(nofocus) key(none:h) key(none:i) key(none: )']
+snapshot after [Refuses focus]: '- textbox "Refuses focus" [e1323]'
+
+===== CASE: field in open shadow root
+snapshot line before: '- textbox "Open shadow field" [e1416]'
+$ abx type e1416 abc
+[exit 0] [1.37s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(openin) key(openin:a) key(openin:b) key(openin:c)
+page text head: ['ok', 'LOG: click(openin) key(openin:a) key(openin:b) key(openin:c)']
+snapshot after [Open shadow field]: '- textbox "Open shadow field" = "abc" (focused) [e1416]'
+
+===== CASE: field in closed shadow root
+snapshot line before: '- textbox "Closed shadow field" [e1510]'
+$ abx type e1510 abc
+[exit 0] [1.55s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(closedhost) key(closedhost:a) key(closedhost:b) key(closedhost:c)
+page text head: ['ok', 'LOG: click(closedhost) key(closedhost:a) key(closedhost:b) key(closedhost:c)']
+snapshot after [Closed shadow field]: '- textbox "Closed shadow field" = "abc" (focused) [e1510]'
+
+===== CASE: contenteditable role=textbox
+snapshot line before: '- textbox "Rich editor" [e1646]'
+$ abx type e1646 abc
+[exit 0] [2.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(ce) key(ce:a) key(ce:b) key(ce:c)
+page text head: ['ok', 'LOG: click(ce) key(ce:a) key(ce:b) key(ce:c)']
+snapshot after [Rich editor]: '- textbox "Rich editor" = "abc" (focused) [e1646]'
+
+===== CASE: custom role=textbox tabindex=0 (keydown handler)
+snapshot line before: '- textbox "Custom textbox" [e1741]'
+$ abx type e1741 abc
+[exit 0] [1.78s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(customtb) key(customtb:a) key(customtb:b) key(customtb:c)
+page text head: ['ok', 'LOG: click(customtb) key(customtb:a) key(customtb:b) key(customtb:c)']
+snapshot after [Custom textbox]: '- textbox "Custom textbox" = "abc" (focused) [e1741]'
+
+===== CASE: button role=combobox opening a listbox with type-ahead
+snapshot line before: '- combobox "" = "Fruit" [e1836]'
+$ abx type e1836 b
+[exit 0] [1.41s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(combo) key(none:b)
+page text head: ['ok', 'LOG: click(combo) key(none:b)']
+snapshot after [Fruit]: '- combobox "" = "Fruit" (expanded) [e1836]'
+snapshot after [Banana]: '- option "Banana" (selected, focused) [e1864]'
+
+# done MAIN 8d4086f
+[exit 0]

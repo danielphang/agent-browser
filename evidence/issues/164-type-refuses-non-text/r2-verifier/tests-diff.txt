@@ -1,0 +1,28 @@
+$ git log --oneline 078441f^..HEAD   # branch commits (078441f = r1 tests commit, baseline)
+25ec4dc evidence(#164): rf1 coder runs (late-focus repro, unit, integration), REPORT.md
+b13abb1 fix(abx): type waits for focus that reaches the field after the click (#164 V1)
+7c23a1c test(abx): type gets every key when focus reaches the field after the click (#164 V1)
+917b801 evidence(#164): r1 verifier runs, hunt pages, verdict
+b8b8557 evidence(#164): r1 coder runs, spikes, REPORT.md
+7b33f02 fix(abx): type refuses what takes no text instead of printing ok (#164)
+078441f test(abx): tests for #164
+[exit 0]
+
+$ git log --merges --oneline 078441f..HEAD   # merge commits (empty = none, so no --remerge-diff needed)
+[exit 0]
+
+$ git log --first-parent --no-merges --format="%h %s" --numstat 078441f..HEAD -- abx/tests stealth-check/t_abx.py   # every test-file change after the r1 tests commit
+7c23a1c test(abx): type gets every key when focus reaches the field after the click (#164 V1)
+
+26	0	abx/tests/test_type.py
+10	0	stealth-check/t_abx.py
+[exit 0]
+
+$ git log -p --first-parent --no-merges 078441f..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]"   # removed or changed test lines
+[grep exit 1] (1 = none)
+
+$ git log -p --first-parent --no-merges 7c23a1c..HEAD -- abx/tests stealth-check/t_abx.py   # after the rf1 tests commit (empty = untouched)
+[exit 0]
+
+$ git diff 917b801 HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]"   # fix wave rf1 as a whole: removed/changed test lines
+[grep exit 1] (1 = none)
