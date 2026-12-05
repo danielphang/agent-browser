@@ -159,3 +159,20 @@ def test_a_point_half_a_pixel_above_the_button_is_not_pressed(monkeypatch):
     click(cdp, 0)
     (x, y), = presses(cdp)
     assert not inside(BOTTOM_HALF, round(x), round(y)) and (round(x), round(y)) == (260, 160)
+
+
+@pytest.mark.parametrize("button, first, then", [
+    ((100.0, 200.5, 320.0, 99.5), (260.0, 200.2), (260.0, 160.0)),  # its top on a half pixel, the point 0.3 above it
+    ((100.0, 100.0, 320.0, 100.0), (260.0, 199.8), (260.0, 240.0)),  # its bottom on a whole pixel, the point 0.2 above
+    ((100.0, 100.0, 160.0, 200.0), (259.7, 160.0), (356.0, 200.0)),  # its right edge, the point 0.3 left of it
+    ((260.5, 100.0, 159.5, 200.0), (260.2, 160.0), (164.0, 200.0)),  # its left edge on a half pixel, the point 0.3 left
+])
+def test_a_point_whose_device_pixel_meets_the_button_is_not_pressed(monkeypatch, button, first, then):
+    """A press lands on what meets the device pixel that starts at the point: at 2x, x 80.1 presses a button whose left
+    edge is 80.5 and x 180.4 one whose right edge is 180.5 (rf2-coder/edges-dpr2.txt). Such a point is drawn again, and
+    the press lands at the next point, which is free."""
+    points = iter([((p[0] - CARD[0]) / CARD[2], (p[1] - CARD[1]) / CARD[3]) for p in (first, then)])
+    monkeypatch.setattr(page.human, "click_point", lambda box, rng: next(points))
+    cdp = FakeCDP(button=button)
+    click(cdp, 0)
+    assert presses(cdp) == [pytest.approx(then)]

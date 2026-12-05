@@ -423,6 +423,9 @@ ALL_CHECKS = [
     "click: a tab holding its link and a close button follows the link every time, never closes (#165 V6)",
     "click: a menu item wrapping its own button and a shortcut hint presses that button every time (#165 rf1)",
     "click: a closable tab (its own onclick) never presses its close button (#165 rf1)",
+    "click: 30 clicks on a tile whose own button's top edge sits on a half pixel never press that button (#165 F1)",
+    "click: a native link whose content is a div with an inline onclick follows the link every time (#165 F2)",
+    "click: a custom checkbox never follows the terms link in its label; each click lands on the checkbox (#165 F3)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -719,6 +722,48 @@ def check_card_shapes():
     ok, rs, got, seen = repeat("click", "tab", "Drafts Close Drafts")
     check(ALL_CHECKS[126], ok and len(got) == 6 and "drclose" not in got, seen, "#165 rf1 a wrapper's other button")
 
+
+def check_card_shapes_r2():
+    """#165 rf2, the r2 verifier's shapes on card.html. An 8 px tile whose own button's top edge sits on a half pixel:
+    a press up to half a pixel above that edge lands on the button, so 30 clicks on the tile never press it (or abx
+    refuses naming it). The tile is clicked first, on a fresh page, so no scroll moves its edge off the half pixel.
+    A native link whose content is an onclick div is followed, as on main. A custom checkbox whose label holds a terms
+    link never follows that link (or abx refuses naming it)."""
+    def downs():
+        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
+
+    def clicks(role, name):
+        """6 clicks, each on a ref from a fresh snapshot: following a link makes refs stale."""
+        before, rs, refs_ = len(downs()), [], []
+        for _ in range(6):
+            refs_.append(ref(abx("snapshot").out, role, name))
+            rs.append(abx("click", refs_[-1] or "e0"))
+        time.sleep(1.2)
+        got = downs()[before:]
+        urls = [next((ln for ln in r.out.splitlines() if ln.startswith("url=")), "") for r in rs]
+        seen = f"refs={refs_} printed={[(r.code, r.line1) for r in rs]} mousedowns={got} urls={urls}"
+        return refs_, rs, got, urls, seen
+
+    abx("open", BASE + "/card.html?tag=card3")
+    mini, before = ref(abx("snapshot").out, "link", "Mini shoe"), len(downs())
+    own = 'error: not clickable (covered by its own button "Add mini to cart")'
+    rs = [abx("click", mini or "e0") for _ in range(30)]
+    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
+    got = wait_for(lambda: (lambda d: d if len(d) >= ok else None)(downs()[before:])) or downs()[before:]
+    check(ALL_CHECKS[127], bool(mini) and ok >= 1 and got == ["mini"] * ok
+          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
+          f"mini={mini} printed={sorted((r.code, r.line1) for r in rs)} mousedowns={got}", "#165 F1 half-pixel edge")
+
+    refs_, rs, got, urls, seen = clicks("link", "Grey boot $20")
+    check(ALL_CHECKS[128], all(refs_) and all(r.code == 0 and r.line1 == "ok" for r in rs) and got == ["ptrack"] * 6
+          and all("#prod" in u for u in urls), seen, "#165 F2 an onclick inside a native link")
+
+    refs_, rs, got, urls, seen = clicks("checkbox", "I accept the terms of service and privacy policy")
+    own = 'error: not clickable (covered by its own link "terms of service and privacy policy")'
+    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
+    check(ALL_CHECKS[129], all(refs_) and ok >= 1 and got == ["acc"] * ok and not any("#terms" in u for u in urls)
+          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
+          seen, "#165 F3 a checkbox's own link")
 
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
 
@@ -1345,6 +1390,7 @@ def run_checks():
     # 10g a click on a card never presses the card's own button (#165) -----------------------------------------------
     check_card()
     check_card_shapes()
+    check_card_shapes_r2()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

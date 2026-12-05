@@ -44,6 +44,20 @@
  #tabs2{display:flex;margin:8px 0}
  #drafts{display:flex;align-items:center;width:120px;padding-left:10px;border:1px solid #888}
  #drclose{margin-left:auto;width:40px}
+ /* rf2 (the r2 verifier's r2hunt.html shapes). #plink: a native link whose content is a div with an inline onclick
+    (no stopPropagation) filling the area a click aims at, plus a price: a click there follows the link. #acc: a custom
+    checkbox whose label holds a terms link that stops propagation, about half the area a click aims at: the link is
+    not what the checkbox stands for.
+    #mini: an 8 px tall link tile placed absolutely, so its own button's top edge sits at y 104.5, a half pixel; a press
+    up to half a pixel above it (at 2x) lands on the button. */
+ #plink{display:block;position:relative;width:220px;height:120px;border:1px solid #888;margin:8px 0;color:#000;
+   text-decoration:none}
+ #ptrack{position:absolute;left:0;right:0;top:0;bottom:20px;background:#cde;padding:8px;box-sizing:border-box}
+ #price{position:absolute;left:0;bottom:0;height:20px;padding:0 8px}
+ #acc{display:block;width:400px;padding:6px;border:1px solid #888;margin:8px 0;cursor:pointer;white-space:nowrap}
+ #terms{display:inline-block;width:140px;overflow:hidden;vertical-align:bottom}
+ #mini{position:absolute;left:400px;top:100px;width:160px;height:8px;background:#cde}
+ #minicart{position:absolute;left:0;right:0;top:4.5px;bottom:0;padding:0;border:0;font-size:0;background:#e88}
 </style>
 <body>
 <pre id=out>running</pre>
@@ -61,6 +75,9 @@
 <div id=cb role=combobox aria-label="City" aria-expanded=false><input id=cbin aria-label="City name"><button id=cbbtn tabindex=-1 aria-label="Show cities" onclick="hit('cbbtn')">v</button></div>
 <ul id=menu3 role=menu><li id=open role=menuitem><button id=openbtn onclick="hit('open')">Open</button><span id=openkey>Ctrl+O</span></li></ul>
 <div id=tabs2 role=tablist><div id=drafts role=tab aria-selected=true onclick="hit('drafts')">Drafts<button id=drclose aria-label="Close Drafts" onclick="event.stopPropagation(); hit('close')">x</button></div></div>
+<a id=plink href="#prod"><div id=ptrack onclick="hit('ptrack')">Grey boot</div><small id=price>$20</small></a>
+<div id=acc role=checkbox aria-checked=false tabindex=0 onclick="this.setAttribute('aria-checked', String(this.getAttribute('aria-checked') !== 'true')); hit('acc')">I accept the <a id=terms href="#terms" onclick="event.stopPropagation(); hit('terms')">terms of service and privacy policy</a></div>
+<div id=mini role=link aria-label="Mini shoe" onclick="hit('mini')"><button id=minicart aria-label="Add mini to cart" onclick="event.stopPropagation(); hit('minicart')"></button></div>
 <p id=hits>hits:</p>
 <script>function hit(w) { document.getElementById('hits').textContent += ' ' + w; }</script>
 <script src=probe.js></script>
