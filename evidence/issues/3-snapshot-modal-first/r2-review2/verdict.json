@@ -1,0 +1,63 @@
+{
+  "stage": "issue-3-review (burn-down loop 3, round 2 code review of the final rebased diff)",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 3 --comments", "gh pr view 37",
+    "git diff origin/main (7ef6733)...HEAD (785a0ac): DECISIONS.md, DESIGN-abx.md, abx/abx/cli.py, abx/abx/page.py, abx/tests/test_snapshot.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/{dialog,drawermodal,headlessmodal}.html",
+    "abx/abx/page.py Tab.box, Tab.viewport, format_snapshot truncation; abx/tests/test_allowlist.py",
+    "evidence/issues/3-snapshot-modal-first/REPORT.md, gates.txt",
+    "evidence/issues/3-snapshot-modal-first/r1-review2/verdict.json, refused-commands.txt",
+    "evidence/issues/3-snapshot-modal-first/rvf1-verifier/verdict.json, integration.txt (lines 1-10, 52-55, 77, 80, 164), regression.txt, screen-state.txt, screen-state-integration.txt, refused-commands.txt"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at HEAD 785a0ac: 295 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests-untouched: 0 test lines removed or changed vs origin/main; vs tests commit 90aa81f the only removal is test_alertdialog_and_aria_modal_also_hoisted, ruled accepted by the round-4 verifier in DECISIONS.md ('Test-change rulings for #3')", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no new CDP method: no method literal on added abx/abx lines; on_screen uses Tab.viewport (Page.getLayoutMetrics) and Tab.box (DOM.getContentQuads), both allowlisted; cdp.py, test_allowlist.py, TELLS.md untouched", "result": "pass", "evidence": "no-new-cdp.txt"},
+    {"name": "issue proof (opened, not re-run by this reviewer): integration at the code of HEAD 'snapshot: open dialog listed first, survives --max 2000' PASS, line2 = dialog 'Sign up for offers', Close modal ref, truncated last line; drawermodal x2 and headless checks PASS", "result": "pass", "evidence": "../rvf1-verifier/integration.txt"},
+    {"name": "integration run (opened): 71 PASS, the only 3 FAILs are lock-forced 'NOT EXERCISED: screen locked' focus checks", "result": "pass", "evidence": "../rvf1-verifier/integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked during the rvf1 run: ../rvf1-verifier/screen-state-integration.txt (com.apple.loginwindow); integration.txt lines 4, 77, 80. The diff touches no launch or focus code."},
+    {"name": "main-vs-branch regression run (opened, not re-run): on every open-modal page the branch lists Close whenever main does; closed drawers (ariadrawer, hiddendrawer, headlessclosed) match main (no note, same page buttons). Main lists more page buttons only behind an open modal (dialog/headless/longmodal at --max 2000, drawermodal default), covered content; accepted cost V4-2", "result": "pass", "evidence": "../rvf1-verifier/regression.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RR2-1", "severity": "nit", "lens": "readability",
+      "location": "abx/abx/page.py:255-260 (Tab.on_screen, `inside = modals if isinstance(modals, dict) else {}`)",
+      "claim": "on_screen takes either a list or the modal_ids dict; the only caller (cli.py cmd_snapshot) always passes the dict, the list form exists only for two unit tests. A dict of {id: []} behaves the same, so the isinstance branch and the two-shape docstring could go.",
+      "evidence": "abx/abx/cli.py:308 passes modal_ids(nodes); abx/tests/test_snapshot.py test_tab_on_screen_keeps_boxes_that_overlap_the_viewport and test_tab_on_screen_keeps_a_zero_area_modal_box pass lists",
+      "reproduced": true,
+      "fix": "Deferred: deleting the list form needs those two test call sites changed, which is a test change requiring a ruling; do it in a follow-up with the ruling, not in this PR."
+    },
+    {
+      "id": "RR2-2", "severity": "nit", "lens": "docs",
+      "location": "abx/abx/page.py:108 (modal_ids docstring 'in DOM order')",
+      "claim": "The descendants are listed in AX tree order (childIds walk, ignored nodes included), which differs from DOM order under aria-owns; the docstring and DECISIONS.md rvf1 entry ('AX tree order') disagree.",
+      "evidence": "page.py:107-117 walks node['childIds']; DECISIONS.md '#3 loop 3' rvf1 bullet says 'first descendant (AX tree order, ignored nodes included)'",
+      "reproduced": true,
+      "fix": "Say 'in AX tree order' in the docstring."
+    },
+    {
+      "id": "RR2-3", "severity": "nit", "lens": "correctness",
+      "location": "abx/abx/page.py:255-275 (Tab.on_screen: a modal box with area is judged by itself only)",
+      "claim": "Assumption, not reproduced: an aria-modal wrapper that has some height (e.g. a static focus sentinel) at the end of a long page, whose visible panel is position:fixed on screen, measures as wholly off screen and is left in page order, so the issue's cap problem returns for that shape. Same output as main (not a regression); the zero-area rule only covers wrappers with no area.",
+      "reproduced": false,
+      "fix": "Reproduce on a local page first; if real, judge any modal whose own box is off screen by its first descendant box with area, as the zero-area case already does."
+    },
+    {
+      "id": "RV-3", "severity": "nit", "lens": "correctness",
+      "location": "abx/abx/page.py:157 (`k = sum(i < k for i in hits)`; note only when k)",
+      "claim": "Still open from r1-review2 (listed in REPORT.md 'Open and deferred'): with --find the note is dropped when no moved line matches. Same as main.",
+      "evidence": "../r1-review2/repro-find-and-unnamed.txt (case A)", "reproduced": true,
+      "fix": "Defer to the follow-up issue."
+    },
+    {
+      "id": "RV-4", "severity": "nit", "lens": "docs",
+      "location": "abx/abx/page.py:138 (`role in DIALOGS or modal or ...`); skills/browser/SKILL.md:116-121",
+      "claim": "Still open from r1-review2: unnamed non-modal dialogs now print `- dialog \"\"`, and SKILL.md's list of what snapshot shows does not name dialogs.",
+      "evidence": "../r1-review2/repro-find-and-unnamed.txt (case B)", "reproduced": true,
+      "fix": "Defer to the follow-up issue."
+    }
+  ],
+  "summary": "Reviewed the final rebased branch HEAD 785a0ac on origin/main 7ef6733 (code unchanged since b774b49), not the GitHub PR head: PR 37 still points at the old conflicting fca13d0 (pr-head.txt) because force-with-lease pushes of the rebased branch were refused in earlier rounds, so `gh pr diff 37` shows superseded code and the merge cannot happen until the orchestrator pushes the branch. The diff is small and readable: format_snapshot moves AX-modal nodes that Tab.on_screen measures on screen (zero-area wrappers judged by their first descendant box with area), with the note after them; the old half-cap code is gone. RV-1 (stale REPORT.md) and RV-2/V5-1 (closed Headless drawer hoisted) from round 1 are fixed: REPORT.md describes this design and its rows cite files that say what they claim (integration.txt lines 52-55, regression.txt headlessclosed rows); RV-5 is fixed (DESIGN-abx.md names the zero-area rule). Docs (SKILL.md, DESIGN-abx.md, DECISIONS.md) match the behaviour. 295 unit tests pass here, 0 test lines removed vs main (the one removal vs the tests commit is ruled in DECISIONS.md), no new CDP method. No blocking or should-fix finding; five nits (two carried from round 1) for the follow-up issue."
+}
