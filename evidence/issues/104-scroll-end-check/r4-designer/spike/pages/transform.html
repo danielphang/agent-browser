@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- #104 design spike: a wheel-hijacking page (smooth-scroll library in transform mode): the document cannot scroll,
+     a non-passive wheel listener cancels the wheel and moves the content with a transform. Title: content offset. -->
+<style>html,body{margin:0;height:100%;overflow:hidden} .r{height:60px;margin:0;border-bottom:1px solid #ddd}</style>
+<div id=c></div>
+<script>
+const c = document.getElementById('c'); let h = ''; for (let i = 1; i <= 200; i++) h += '<p class=r>Row ' + i + '</p>'; c.innerHTML = h;
+let y = 0; const max = 200 * 61 - innerHeight;
+addEventListener('wheel', e => { e.preventDefault(); y = Math.max(0, Math.min(max, y + e.deltaY));
+  c.style.transform = 'translateY(' + -y + 'px)'; document.title = 'y=' + Math.round(y) + ' max=' + max; }, {passive: false});
+</script>

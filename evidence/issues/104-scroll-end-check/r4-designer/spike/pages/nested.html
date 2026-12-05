@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- #104 design spike: a visible inner scroller (50vh, 1100 px of room) at the top of a long document (3000 px below).
+     Does a continuous run of CDP wheel events chain to the document once the inner list is at its end (latching)?
+     Title: inner top and document scrollY after each scroll event. -->
+<style>body{margin:0} #in{height:50vh;overflow:auto;margin-top:25vh} .r{height:60px;margin:0;border-bottom:1px solid #ddd} .tail{height:3000px;background:#eef}</style>
+<div id=in></div><div class=tail>tail</div>
+<script>
+const s = document.getElementById('in'); let h = ''; for (let i = 1; i <= 25; i++) h += '<p class=r>Row ' + i + '</p>'; s.innerHTML = h;
+const show = () => document.title = 'in=' + Math.round(s.scrollTop) + '/' + (s.scrollHeight - s.clientHeight) + ' doc=' + Math.round(scrollY);
+s.addEventListener('scroll', show, {passive: true}); addEventListener('scroll', show, {passive: true});
+</script>

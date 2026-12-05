@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- #104 design spike: scroll lock by body{overflow:hidden} alone (it propagates to the viewport), rows taller than the
+     window. Title: scrollY/max. -->
+<style>body{margin:0;overflow:hidden} .r{height:60px;margin:0;border-bottom:1px solid #ddd}</style>
+<script>let h = ''; for (let i = 1; i <= 200; i++) h += '<p class=r>Row ' + i + '</p>'; document.write(h);
+document.title = 'y=' + scrollY + ' max=' + (document.documentElement.scrollHeight - innerHeight);</script>

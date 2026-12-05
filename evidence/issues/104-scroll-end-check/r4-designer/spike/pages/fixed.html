@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- #104 design spike: a position:fixed band across the middle of the window (where the pointer lands) over a long
+     document. The wheel over a fixed element scrolls the document; the band stays put. Title: scrollY/max. -->
+<style>body{margin:0} .r{height:60px;margin:0;border-bottom:1px solid #ddd}
+  .band{position:fixed;left:0;right:0;top:20%;height:60%;background:rgba(255,255,200,.9)}</style>
+<div class=band>fixed band</div>
+<script>let h = ''; for (let i = 1; i <= 200; i++) h += '<p class=r>Row ' + i + '</p>'; document.write(h);
+addEventListener('scroll', () => document.title = 'y=' + Math.round(scrollY) + ' max=' + (document.documentElement.scrollHeight - innerHeight), {passive: true});</script>

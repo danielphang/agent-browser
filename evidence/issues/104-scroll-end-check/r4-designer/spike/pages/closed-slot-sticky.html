@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- #104 design spike: rows slotted into a CLOSED shadow root's scroller; the left column of the slotted content is
+     position:sticky, so it stays put while the hidden scroller scrolls. The page itself cannot scroll.
+     Title: hidden scroller top/max after each scroll event. -->
+<style>html,body{margin:0;height:100%;overflow:hidden} scroll-box{display:block;height:100vh}
+  .wrap{display:flex;align-items:flex-start} .side{position:sticky;top:0;width:50%;height:100vh;background:#fee} .rows{width:50%}
+  .r{height:60px;margin:0;border-bottom:1px solid #ddd}</style>
+<scroll-box><div class=wrap><div class=side>sticky side</div><div class=rows></div></div></scroll-box>
+<script>
+customElements.define('scroll-box', class extends HTMLElement { constructor() { super();
+  const r = this.attachShadow({mode: 'closed'});
+  r.innerHTML = '<div id=s style="height:100vh;overflow:auto"><slot></slot></div>';
+  const s = r.getElementById('s');
+  s.addEventListener('scroll', () => document.title = 'top=' + Math.round(s.scrollTop) + ' max=' + (s.scrollHeight - s.clientHeight), {passive: true});
+}});
+let h = ''; for (let i = 1; i <= 200; i++) h += '<p class=r>Row ' + i + '</p>'; document.querySelector('.rows').innerHTML = h;
+</script>

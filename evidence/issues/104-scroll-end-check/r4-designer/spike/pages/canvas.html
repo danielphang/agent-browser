@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- #104 design spike: a canvas app that scrolls its own drawing on wheel (preventDefault); no DOM node moves.
+     Title: drawing offset. -->
+<style>html,body{margin:0;height:100%;overflow:hidden} canvas{display:block}</style>
+<canvas id=c></canvas>
+<script>
+const c = document.getElementById('c'); c.width = innerWidth; c.height = innerHeight; const g = c.getContext('2d');
+let y = 0; const max = 12000;
+const draw = () => { g.clearRect(0, 0, c.width, c.height); for (let i = 0; i < 200; i++) g.fillText('Row ' + i, 10, i * 61 - y + 30); };
+draw();
+addEventListener('wheel', e => { e.preventDefault(); y = Math.max(0, Math.min(max, y + e.deltaY)); draw(); document.title = 'y=' + Math.round(y) + ' max=' + max; }, {passive: false});
+</script>

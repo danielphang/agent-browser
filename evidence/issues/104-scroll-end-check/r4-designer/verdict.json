@@ -1,0 +1,68 @@
+{
+  "stage": "issue-104-design",
+  "round": 4,
+  "role": "designer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 104 --comments (body and the loop-3 gatekeeper comment)",
+    "evidence/issues/104-scroll-end-check/POSTMORTEM.md, gates.txt, INTENT.md, REPORT.md",
+    "evidence/issues/104-scroll-end-check/r3-verifier/repro/ (main.txt, branch.txt, gap-branch.txt, gap2-branch.txt, gap2-main.txt, pages/)",
+    "evidence/issues/104-scroll-end-check/rf2-coder/repro/cost/ (branch.txt, main.txt)",
+    "git diff origin/main...HEAD (abx/abx/page.py, abx/abx/cli.py, abx/tests/test_scroll.py, stealth-check/t_abx.py, DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md)",
+    "origin/main abx/abx/page.py (Tab.cover, Tab.call, Tab.scroll, Tab.wheel), abx/abx/cli.py cmd_scroll, abx/abx/human.py, abx/tests/test_allowlist.py, abx/abx/chrome.py",
+    "stealth-check/www/shadowscroll.html, shadowscroll2.html, longlist.html",
+    "git merge-tree --write-tree origin/main HEAD (conflicts: DECISIONS.md, abx/abx/page.py, skills/browser/SKILL.md, stealth-check/t_abx.py)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite",
+      "result": "not-exercised",
+      "evidence": "design stage: no code for the new design yet"
+    },
+    {
+      "name": "integration run (t_abx.py, lane A)",
+      "result": "not-exercised",
+      "evidence": "design stage: no code yet; the designer's spike ran a separate headless Chrome on port 9347 (r4-designer/spike/), not t_abx.py"
+    },
+    {
+      "name": "tests untouched since the tests commit",
+      "result": "not-exercised",
+      "evidence": "design stage: no test commit yet; design.md section 4 lists the test lines that will need a verifier ruling"
+    },
+    {
+      "name": "issue Done-when proof (longlist.html)",
+      "result": "not-exercised",
+      "evidence": "design stage: no code yet"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "design stage: no code yet; design.md section 3 gives main's behaviour per row from the loop-3 runs, and r4-designer/main-scroll-unchanged.txt shows main's scroll code is byte-identical at a29aa5b and eb74eca"
+    }
+  ],
+  "findings": [
+    {
+      "id": "D4-O1",
+      "severity": "nit",
+      "lens": "feasibility",
+      "location": "design.md section 3 row 22, section 6 O1",
+      "claim": "Whether headed macOS Chrome latches a continuous CDP wheel run to an inner scroller at its end is unmeasured. The headless spike chains to the document inside one run, so it does not latch. If headed Chrome does latch, a visible scroller slotted into a closed root's scroller could print (at bottom) while a new gesture could still move the outer scroller. The end position would match main's.",
+      "evidence": "r4-designer/spike/spike-output.txt (last two lines: nested.html in=1168/1168 doc=1796 after one continuous 3000 px run)",
+      "reproduced": false,
+      "fix": "The test writer measures it on lane A on main. If headed Chrome latches, choose between a short pause before the second end read and a documented residual."
+    },
+    {
+      "id": "D4-O2",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "design.md section 2.1 (Unmeasurable), section 6 O2",
+      "claim": "A sticky element on the path makes the read unmeasurable: no early stop, which is main's behaviour, and the line prints ?. The cost falls on pages where the random pointer lands on a sticky sidebar.",
+      "evidence": "r4-designer/spike/summary.txt closed-slot-sticky.html x=300: batch 1 S1=True S2=True dOff=0, while the hidden list moved to 713",
+      "reproduced": true,
+      "fix": "None proposed. A CDP flat-tree walk (DOM.describeNode reports assignedSlot for closed roots) would make it measurable for about 10-30 more calls per screenful; not chosen."
+    }
+  ],
+  "summary": "Design for the next #104 attempt, in evidence/issues/104-scroll-end-check/design.md. Attacked premise: a scroll can be seen through what elementFromPoint returns in a page-script world. The spike shows it returns the host on every closed-root page. New rule: hit-test the pointer with DOM.getNodeForLocation, which pierces closed roots, and walk that node's path in the abx world. A screenful counts toward the end only when the measured offsets did not move (S0), every readable scroll container is at its end, with the root and <body> always counted so scroll locks never read as an end (S1), and the hit is the same node and did not move on screen (S2). Canvas, frame, embed, object and sticky-on-path hits are unmeasurable and get main's behaviour. The SCROLLED_JS shifted/end inference is deleted. No new CDP method. Negative-case matrix: 23 rows. On all 12 earlier-failure rows, the headless spike of the rule either stopped at the true end (R3-V1 page: 11843/11843) or was still moving at its own 20-screenful cap; it never claimed an end early. The new rows are sticky, transform, canvas, nested, frames, two locks, fixed, virtual, animated, up and a latching residual. Open items O1 (headed latching), O2 (sticky cost), O3 ((at bottom) = the area under the random pointer). The reviewer decides acceptance."
+}

@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- #104 design spike: scroll lock by html,body{height:100%;overflow:hidden} on a page whose rows are taller than the
+     window. The wheel cannot move anything; the rows below stay unreachable. Title: body scrollTop/max. -->
+<style>html,body{margin:0;height:100%;overflow:hidden} .r{height:60px;margin:0;border-bottom:1px solid #ddd}</style>
+<script>let h = ''; for (let i = 1; i <= 200; i++) h += '<p class=r>Row ' + i + '</p>'; document.write(h);
+document.title = 'body=' + document.body.scrollTop + '/' + (document.body.scrollHeight - document.body.clientHeight);</script>
