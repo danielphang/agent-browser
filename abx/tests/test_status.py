@@ -189,16 +189,20 @@ class ActCDP(FakeCDP):
         return await super().send(method, params, **kw)
 
 
-@pytest.mark.parametrize("kind,domain,left", [("open", "twitter.test", {}), ("act", None, {"twitter.test": 1})],
-                         ids=["open-redirects", "click-lands-elsewhere"])
-def test_a_200_ends_the_streak_of_each_domain_that_answered(tmp_path, monkeypatch, kind, domain, left):
+@pytest.mark.parametrize("kind,domain,start,left", [
+    ("open", "twitter.test", 200, {}), ("act", None, 200, {}),
+    ("open", "twitter.test", 429, {}), ("act", None, 429, {"twitter.test": 1}),
+], ids=["open-redirects", "click-lands-elsewhere", "open-from-its-429-page-redirects", "act-from-its-429-page"])
+def test_a_200_ends_the_streak_of_each_domain_that_answered(tmp_path, monkeypatch, kind, domain, start, left):
     """#175 V1 (r1-verifier/redirect-main.txt vs redirect-branch.txt): `open http://twitter.test/` redirects to x.test,
-    which answers 200; twitter.test answered too, with the redirect, so its streak ends. A click on twitter.test's
-    page that lands on x.test got no answer from twitter.test, so its streak goes on."""
+    which answers 200; twitter.test answered too, with the redirect, so its streak ends, even when the open left
+    twitter.test's own 429 page. V2 (r2-verifier/newtab-main.txt vs newtab-branch.txt): a click on twitter.test's
+    normal page that lands on x.test may have gone through twitter.test, as a 429 there would have assumed, so its
+    streak ends too. A `back` or click from twitter.test's own 429 page got no answer from it, so its streak goes on."""
     monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
     monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
     (tmp_path / "pacing.json").write_text(json.dumps({"backoff": {"twitter.test": 1, "x.test": 1}}))
-    cdp = ActCDP("http://twitter.test/")
+    cdp = ActCDP("http://twitter.test/", (1.0, start))
     run = run_in(tmp_path, ["snapshot"], cdp)
     run.state = {}
 

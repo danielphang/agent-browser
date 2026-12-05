@@ -270,6 +270,17 @@ def test_a_normal_status_after_an_open_ends_the_opened_domains_streak(tmp_path):
     assert 120 <= p.response("twitter.com", 429, "x.com", kind="open") <= 144
 
 
+def test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak(tmp_path):
+    """#175 V2 (r2-verifier/growth.txt): each click on list.com's results page (HTTP 200) opens a result in a new tab,
+    and `abx back` closes that tab without an act, so list.com never lands again. A result's 429 holds list.com too;
+    the next result's 200 ends list.com's streak as well, so a later 429 waits 120-144 s again, not the doubled time."""
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response("list.com", 429, "result.com", start_status=200)
+    assert p.response("list.com", 200, "result.com", start_status=200) == 0
+    assert 120 <= p.response("list.com", 429, "result.com", start_status=200) <= 144
+
+
 def test_backoff_is_per_domain_and_persisted(tmp_path):
     ft = FakeTime()
     p = mk(tmp_path, ft)
