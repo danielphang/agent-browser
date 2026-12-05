@@ -122,6 +122,28 @@ SELECT_JS = """function () {
 # The selected index, or null once a change handler has replaced the select (re-render) without choosing `want`.
 SELECTED_JS = "function (want) { return this.isConnected || this.selectedIndex === want ? this.selectedIndex : null; }"
 
+# Run on a node `type` would click (#164): why a native control cannot take typed text (a disabled or read-only field,
+# a button, link, checkbox, select...), else ''. Any other node may be a widget that focuses a field when clicked.
+NO_TEXT_JS = """function () {
+  if (!this.matches?.('input, textarea, select, button, a[href]') || this.matches(':read-write')) return '';
+  if (this.matches(':disabled')) return 'disabled ' + this.localName;
+  if (this.readOnly) return 'read-only ' + this.localName;
+  return this.localName === 'a' ? 'link' : this.localName === 'input' ? this.type : this.localName;
+}"""
+# Run on the clicked node: where keys would go in its document, if not somewhere that may take them: 'body' when
+# nothing editable has focus (page shortcuts listen there), the role of a custom control a key would activate, else
+# NO_TEXT_JS's reason for the focused element, open shadow roots crossed.
+FOCUS_JS = """function () {
+  const doc = this.ownerDocument;
+  let el = doc.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  if (!el || el === doc.body || el === doc.documentElement) return el?.isContentEditable ? '' : 'body';
+  if (el.matches(':read-write')) return '';
+  const role = el.getAttribute('role')?.trim().split(/\\s+/)[0];
+  return ['button', 'checkbox', 'link', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'radio', 'switch', 'tab']
+    .includes(role) ? role : (%s).call(el);
+}""" % NO_TEXT_JS
+
 
 def _name(node):
     return " ".join(str(node.get("name", {}).get("value", "")).split())
@@ -131,7 +153,7 @@ def _url(node):
     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
 
 
-STATES = ("checked", "selected", "pressed", "expanded", "disabled", "focused")  # printed in this order, only when set
+STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly", "focused")  # in this order, when set
 
 
 def _extra(node):

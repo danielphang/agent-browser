@@ -1253,3 +1253,32 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 - Not taken from the issue's proposal: writing the log row before the print. Once the print cannot raise on
   encoding, the order does not change this bug, and logging first would print nothing when the log write fails.
   Other print failures (a closed pipe) stay out of scope. Undo: revert the `cli.main` print line.
+
+## `abx type` refuses what takes no text (2026-12-05, #164, burn-down loop 4, r1 coder)
+- **What.** Before the act, `type` runs `NO_TEXT_JS` on the ref in its frame. A native control
+  (`input, textarea, select, button, a[href]`) that does not match `:read-write` is refused as
+  `cannot type into <ref> (<why>)`, with why one of `disabled <tag>`, `read-only <tag>`, `button`, `link`, `select`,
+  or the input's type (`checkbox`, `radio`, `file`, `submit`...). Nothing is clicked. After the click and before the
+  first key (`--clear`'s keys included), `FOCUS_JS` runs on the clicked node. It refuses as
+  `nothing typed (focus is on <what>)` when its document's deep active element is `<body>` (and not contenteditable),
+  such a control, or a non-editable element whose explicit first ARIA role is one a key activates (`button`,
+  `checkbox`, `link`, `menuitem`, `menuitemcheckbox`, `menuitemradio`, `radio`, `switch`, `tab`). The snapshot prints
+  the AX `readonly` state. No new CDP method: both checks use `Runtime.callFunctionOn` in the isolated world, which
+  pages cannot see, so TELLS.md is unchanged.
+- **Why the post-click check refuses a list, not "anything not editable".** The issue proposed the strict check
+  (focus must match `:read-write`). It would refuse elements main types into: a focused custom widget that handles keys
+  itself (a `tabindex` listbox or combobox with type-ahead), a field in a closed shadow root (focus reads as its host),
+  an editor iframe's `<iframe>` element. Those still get the keys, as on main, so the branch is never worse than main.
+  Refused: `<body>` (keys reach page shortcuts), a native non-text control and a custom control a key activates (a
+  space presses a `div role=button tabindex=0`, which real sites use often). Real Chrome 158 spikes:
+  `evidence/issues/164-type-refuses-non-text/r1-coder/spike-read-write.txt` (`:read-write` holds for every text,
+  number and date/time input type, textarea and contenteditable; not for disabled, read-only or non-text controls),
+  `spike-focus.txt` (contenteditable and designMode `<body>` pass) and `spike-roles.txt` (role=button/switch/tab
+  refused; combobox, listbox, plain `tabindex` and contenteditable pass).
+- **Why ARIA-role controls are not refused before the click.** A `div role=button` may be a search icon that focuses a
+  field when clicked, which the issue wants to keep working. Only the after-click check covers it: if its click
+  leaves focus on `<body>` or on the custom button itself, nothing is typed, but it has been clicked.
+- **Why `callFunctionOn` on the node, not `Runtime.evaluate`.** It is the issue's design. It reads the focus in the
+  ref's own document, so a frame ref is checked in its frame. If the click removed the node and Chrome dropped it, the
+  error is `stale ref, run snapshot` and nothing is typed.
+- **Undo.** Revert the fix commit: `type` clicks and types into anything again, and `(readonly)` is no longer printed.
