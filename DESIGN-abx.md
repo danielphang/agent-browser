@@ -79,7 +79,9 @@ Observe (never paced):
   Cap (default 12000 chars) with a truncation note. Saves `{url}` of the snapshot in the agent state (stale-ref guard).
 - `abx text [--max N]` → `document.body.innerText` from the isolated world, capped.
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
-Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant):
+Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant, and
+`site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
+`site_notes` list does not have that host yet — #109):
 - Refs `eN` are refused with `error: stale ref, run snapshot` if the current target or its main-frame URL differs from the
   last snapshot's (agent state stores `snapshot: {targetId, url}`).
 - **Settle** (after open/click/press/back): poll every 300 ms, done when `location.href` and `body.innerText.length` are
