@@ -75,14 +75,15 @@ Each entry: decision · why · evidence. Newest last.
 - **Honeypot guard (D9):** abx refuses to act on elements that aren't visible or aren't the hit-test target — the doc's
   honeypot rule is a hard override to block.
 - **Pacing gains multi-window caps and `Retry-After`** (D1, D12), and gap jitter must have CV ≥ 0.3 (the doc flags < 0.05).
-- ~~Open, needs a test: whether `Page.navigate` sends different `Sec-Fetch-*`/`Referer` than a typed URL (B8).~~
-  Tested (#14, 2026-12-04, Chrome 158): `abx open` (`Page.navigate`, transitionType=typed) sends `Sec-Fetch-Site: none`,
-  `Sec-Fetch-User: ?1`, `Upgrade-Insecure-Requests: 1` and no `Referer` — the Fetch Metadata profile of a user-typed
-  URL — with the same header names and order as a link click (which adds `Referer` and `same-origin`). No code change;
-  `open` keeps `Page.navigate`. Guarded by the gating "nav headers" checks in `stealth-check/t_abx.py`
-  [evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt]. Not yet compared with a URL typed by hand (#60; needs an
-  unlocked screen); the SKILL rule "Click links, don't `open` them … `open` only a URL the user gave you" still applies
-  because a run of `open`s looks like a run of typed URLs.
+- **`open` sends typed-URL navigation headers (B8).** Tested (#14, 2026-12-04, Chrome 158): `abx open`
+  (`Page.navigate`, transitionType=typed) sends `Sec-Fetch-Site: none`, `Sec-Fetch-User: ?1`,
+  `Upgrade-Insecure-Requests: 1` and no `Referer` — the Fetch Metadata profile of a user-typed URL — with the same
+  header names and order as a link click (which adds `Referer` and `same-origin`). No code change; `open` keeps
+  `Page.navigate`. Guarded by the gating "nav headers" checks in `stealth-check/t_abx.py`
+  [evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt]. A capture of the URL typed by hand is out of scope:
+  #60 was closed by triage, since it needs a person at an unlocked screen and cannot change abx. The SKILL rule "Click
+  links, don't `open` them … `open` only a URL the user gave you" still applies because a run of `open`s looks like a
+  run of typed URLs.
 
 ## Skill packaging (2026-12-03)
 - Skill lives at `skills/browser/SKILL.md` (harness-neutral); `.claude/skills/browser` is a relative symlink to it.
