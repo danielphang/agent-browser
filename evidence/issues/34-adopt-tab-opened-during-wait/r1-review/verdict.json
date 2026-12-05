@@ -1,0 +1,36 @@
+{
+  "stage": "issue-34-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 34 (json)", "gh pr view 129 (body, commits, files)",
+    "git diff origin/main...HEAD -- DECISIONS.md DESIGN-abx.md abx/ skills/ stealth-check/",
+    "abx/abx/cli.py:130-330 (Run.__init__/main/close/attach/act/adopt_new_tab/switch_to/cmd_wait)", "abx/abx/chrome.py:95-110 (create_agent_target, pick_new_tab)",
+    "abx/tests/test_tabs.py", "abx/tests/test_allowlist.py:8",
+    "evidence/.../r1-coder/unit.txt, tests-diff.txt, integration.txt, screen-state-integration.txt",
+    "evidence/.../r1-verifier/verdict.json, tests-diff.txt, unit.txt, repro-main.txt, repro-branch.txt"],
+  "checks": [
+    {"name": "unit suite on branch 3b05a69, re-run by the reviewer: 248 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit 7149758 (empty diff); the one changed main line is ruled in DECISIONS.md (#34, r1 verifier)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof read from raw files: t_abx.py #34 check PASS (wait prints no `new tab:`, next snapshot prints `new tab: .../waitpopup.html?popup=1`), 65 PASS 0 FAIL, screen unlocked; verifier's main-vs-branch run: main never adopts (repro-main.txt S1/S2), branch adopts (repro-branch.txt:22,53), orphan/other-agent tabs not adopted on either", "result": "pass", "evidence": "../r1-coder/integration.txt"},
+    {"name": "integration run by the reviewer", "result": "not-exercised", "evidence": "Reviewer role reads the diff; coder and verifier each ran t_abx.py on this code (r1-coder/integration.txt, r1-verifier/integration.txt), only one lane may run it"}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "nit", "lens": "docs", "location": "DECISIONS.md:331",
+     "claim": "\"or after an act's 2 s new-tab window\" describes a window the code does not have: act() checks for a new tab once, right after fn() (cli.py:220-221 -> adopt_new_tab); the 10 x 0.2 s loop at cli.py:238-245 only waits for an already-found tab to leave about:blank. A reader may think a tab opened 1.5 s after a click is adopted by that click.",
+     "evidence": "abx/abx/cli.py:236-248 adopt_new_tab: `if not tid: return` on the first pass; sleep only when the found tab is about:blank",
+     "reproduced": true,
+     "fix": "Say \"or after the act's own new-tab check\"."},
+    {"id": "R2", "severity": "nit", "lens": "test readability", "location": "abx/tests/test_tabs.py:57",
+     "claim": "The parametrize over wait/snapshot/text only changes the parsed argv; the test runs attach() and close() and never a cmd_* body, so the three cases are one case. Harmless, but reads as coverage of three commands (the real `wait` is covered by the t_abx.py #34 check).",
+     "evidence": "abx/tests/test_tabs.py:48-54 `command()` calls only run.attach(); test body calls only run.close()",
+     "reproduced": true,
+     "fix": "Drop the parametrize or note in the docstring that close() is command-independent."},
+    {"id": "R3", "severity": "nit", "lens": "docs", "location": "skills/browser/SKILL.md:94",
+     "claim": "Edited line is 160 chars, not re-wrapped (same as verifier V1).",
+     "evidence": "awk 'length>120' skills/browser/SKILL.md -> 94: 160",
+     "reproduced": true,
+     "fix": "Re-wrap the paragraph."}
+  ],
+  "summary": "The fix is a net simplification in one place: close() no longer calls Target.getTargets and instead saves the page targets attach() listed plus the current tab (cli.py:176-181, 196), so a tab opened during any non-act command is adopted by the next attach() under the unchanged openerId rule. Walked the edge paths: new agent target created in attach() (state reset, current tab still saved), act adoption (current tab saved), page-closed current tab (attach recreates), attach failure (self.tab None -> previous seen kept, harmless), tabs opened by another tab/agent/user (absorbed into seen at the next attach, never adopted). No CDP method added; DESIGN-abx.md, SKILL.md and DECISIONS.md updated; the changed t_abx.py line is ruled. Evidence matches the Done-when (raw integration and main-vs-branch files opened). Three nits, no blocking or should-fix."
+}
