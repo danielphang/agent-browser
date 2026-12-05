@@ -1,0 +1,56 @@
+########## e2e-branch.txt, section E6
+=== E6: R5/RV1: a page that re-asks until OK (while(!confirm())) under default --dialog dismiss
+$ abx open http://127.0.0.1:8809/nag.html   [start 1796464300505]
+ok
+url=http://127.0.0.1:8809/nag.html title=Nag
+[exit 0] [end 1796464304844] [4339ms]
+$ abx click e7   [start 1796464305011]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2" window, then continue
+dialog: confirm "Please confirm 1" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 2" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 3" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 4" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 5" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 6" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 7" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 8" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 9" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 10" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 11" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 12" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 13" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 14" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 15" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 16" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 17" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 18" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 19" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 20" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Please confirm 21" -> dismissed (to answer OK instead, rerun with --dialog accept)
+[exit 3] [end 1796464337682] [32671ms]
+--- nag answers seen by the page: 21
+{"page":"nag","t":1796464334561,"ev":"answer","n":19,"r":false}
+{"page":"nag","t":1796464335848,"ev":"answer","n":20,"r":false}
+{"page":"nag","t":1796464337545,"ev":"answer","n":21,"r":false}
+$ abx snapshot   [start 1796464337703]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2" window, then continue
+[exit 3] [end 1796464352907] [15204ms]
+
+########## e2e-main.txt, section E6
+=== E6: R5/RV1: a page that re-asks until OK (while(!confirm())) under default --dialog dismiss
+$ abx open http://127.0.0.1:8809/nag.html   [start 1796464361751]
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2-main-src/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2-main-src/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2-main-src/abx
+Installed 7 packages in 5ms
+ok
+url=http://127.0.0.1:8809/nag.html title=Nag
+[exit 0] [end 1796464366657] [4906ms]
+$ abx click e7   [start 1796464366843]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2" window, then continue
+[exit 3] [end 1796464383123] [16280ms]
+--- nag answers seen by the page: 0
+$ abx snapshot   [start 1796464383144]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2" window, then continue
+[exit 3] [end 1796464398352] [15208ms]

@@ -80,8 +80,8 @@ minute every hour and all-night polling look like a bot. The skill's "Recurring 
 no more often than every 15–30 minutes) apply either way.
 
 **Hand-offs to you**
-Captcha, "checking your browser", access-denied pages, or a JavaScript alert: abx exits with code 3 and the agent
-stops with *"Please solve the check in the 'main' Chrome window, then tell me to continue."* You solve it, say
+Captcha, "checking your browser", access-denied pages, or a JavaScript alert the page opened on its own between
+commands (or that a new tab showed while loading): abx exits with code 3 and the agent stops with *"Please solve the check in the 'main' Chrome window, then tell me to continue."* You solve it, say
 "continue", and it picks up where it was. It never tries to solve or bypass a challenge.
 
 ### Does it "hold the goal"?
@@ -129,7 +129,7 @@ says so instead of working around it. Open work is tracked in
 | | |
 |---|---|
 | observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `wait --text "<s>" [--timeout S]` |
-| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener) |
+| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener); each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
 | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
 | environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) |
 | per-site budgets | default 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h acts per site; a full window makes the next act wait (`paced: waiting …s (cap …)`). Override in `~/.abx/pacing.json`: `"caps": {"*": {"1h": 300}, "<site>": {"24h": 500}}`, `null` = off |

@@ -1,0 +1,26 @@
+{
+  "stage": "issue-11-verify",
+  "round": 4,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 11 --comments",
+    "evidence/issues/11-close-js-dialogs/INTENT.md", "evidence/issues/11-close-js-dialogs/r3-verifier/verdict.json",
+    "evidence/issues/11-close-js-dialogs/r3-verifier/e2e.sh, e2e-out.txt, www/*",
+    "git log/diff 4a51e48..HEAD and 05facac..HEAD (abx, skills, stealth-check, DECISIONS.md, TELLS.md)",
+    "abx/abx/cdp.py CDP.send"
+  ],
+  "checks": [
+    {"name": "unit suite on branch HEAD 27563bc (cd abx && uv run pytest -q): 150 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests since tests commit 80a526b: 0 removed/changed lines in abx/tests and stealth-check/t_abx.py (additions only, no DECISIONS.md ruling needed)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (E1, throwaway Chrome 9381, local dialog.html): alert dismissed, confirm dismissed (default), confirm --dialog accept, prompt --dialog accept each closed and reported with type and text, exit 0; page recorded 'alert closed', 'confirm false', 'confirm true', 'prompt \"probe default\"', open 1058-1783 ms (>= 500); probe 0 hits for webdriver/cdpNow/cdpEver/untrustedInput/inputHidden/inputUnfocused", "result": "pass", "evidence": "e2e-branch.txt"},
+    {"name": "regression main (1ec5375, git archive copy) vs branch on the same e2e.sh: main's click on Alert exits 3 after 16 s with the alert left open and every later command exits 3, page fields stay empty; main has no --dialog flag (exit 2). Branch closes and reports all four. E5 sync.html: main cannot run it (--dialog unknown, exit 2), branch accepts 3 of 4 then exits 3 (V5). Main does not do better than the branch on any step.", "result": "pass", "evidence": "e2e-main.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "No browser-behaviour change since the r3 verifier's integration run (fix-wave-diff.txt: code identical to 05facac, only REPORT.md/gates.txt added); r3-verifier/integration.txt covers this exact code. Not re-run to keep the single-lane rule for fixed port 9335."},
+    {"name": "focus: no focus steal while a dialog is open/answered", "result": "not-exercised", "evidence": "Screen locked: screen-state.txt shows bundleID com.apple.loginwindow."}
+  ],
+  "findings": [
+    {"id": "V5", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/cdp.py:32-36 CDP.send (handler awaited inside `async with asyncio.timeout(timeout or self.timeout)`)", "claim": "Still open: no fix wave landed after r3 (branch HEAD 27563bc = the r3 gatekeeper commit; code identical to 05facac). Dialog human pauses still count against the waiting CDP call's 15 s timeout, so one click handler that opens 4 long confirms back to back exits 3 after accepting 3, leaves the 4th open, and the next command exits 3. Reproduced again 1/1.", "evidence": "e2e-branch.txt (=== E5: click exit 3 after 15961 ms with 3 dialog lines; probe answers long 1-3 only, openms 3710-4103; next snapshot exit 3 after 15108 ms); fix-wave-diff.txt", "reproduced": true, "fix": "Do not charge handler time to the waiting call: keep the asyncio.timeout context as `t` and `t.reschedule(t.when() + elapsed)` after the handler, or apply the deadline only to ws.recv()."},
+    {"id": "V6", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py Run.act (url= line appended before check_challenge)", "claim": "Carried from r3 unchanged (no code change): a dialog answered during check_challenge prints after the url= line. Not re-reproduced this round.", "evidence": "r3-verifier/e2e-out.txt (=== E2-dismiss)", "reproduced": true, "fix": "Optional: append the url= line after check_challenge."}
+  ],
+  "summary": "Narrowed round 4 on #11 / PR 54. No fix wave ran after r3: the branch head is the r3 gatekeeper commit and the code is identical to 05facac, so the open finding V5 is unaddressed. Re-checked independently: unit 150 passed; tests additions-only since 80a526b; Done-when proof holds end to end on a throwaway Chrome with local dialog.html (alert/confirm/prompt closed and reported, page recorded the expected answers, open >= 1 s, 0 tell hits); main-vs-branch on the same script shows main hanging 16 s with exit 3 at the first alert, so no regression. V5 (should-fix) reproduced again: 4 long synchronous confirms from one click still end in exit 3 with the 4th left open. Integration not re-run (no behaviour change since r3's run; port lane rule); focus not exercised (screen locked). The next step needs a coder fix wave for V5 before another verify."
+}

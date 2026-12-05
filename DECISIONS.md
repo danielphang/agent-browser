@@ -876,3 +876,58 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   (`rebased-tests.txt`, 384 passed); `REPORT.md` proves the Done-when. The nits and the unexercised focus checks are
   deferred to #148. Evidence: `evidence/issues/9-iframes/gates.txt`, `rebased-tests.txt`, `REPORT.md`.
   Undo: revert the squash commit.
+
+## JS dialogs are answered by the act that opened them (2026-12-04, #11)
+- **New CDP: `Page.enable` + `Page.handleJavaScriptDialog`** (and the `Page.javascriptDialogOpening` event), on act
+  sessions only. Why [TESTED, Chrome 158, `evidence/issues/11-close-js-dialogs/r1-coder/spike*.txt`]:
+  `Page.handleJavaScriptDialog` without `Page.enable` → `No dialog is showing`; `Page.enable` sent after the dialog
+  opened times out (the renderer is blocked) and still cannot close it; a session that enabled Page *before* the
+  dialog gets the event (type, message, default prompt) and can close it with either answer; closing that session
+  unanswered leaves the dialog open. Possible tell: `Page.enable` itself (no page-visible effect known; probe
+  `cdpNow`/`cdpEver` stay false) and an instant answer (TELLS B12).
+- **Deviation from the issue text: no `abx dialog accept|dismiss` command.** abx connects per command, and a new
+  process cannot close a dialog it did not see open (above). Instead every act command takes `--dialog accept|dismiss`
+  (default `dismiss` = Cancel, the conservative answer: an OK may be a commit such as "Delete?"); the agent reads the
+  `dialog: <type> "<text>" -> dismissed` line and repeats the act with `--dialog accept` if OK was wanted.
+- abx waits `human.dialog_ms` (0.7–1.3 s + 30 ms/char of message, ≤ 4.3 s) before answering, since a page can time
+  how long its `confirm()` blocked. Accepting a prompt sends its default text (what OK returns; CDP's bare accept
+  returns ""). Custom prompt text is not supported.
+- Unchanged: a dialog opened while no act runs (between commands, or during snapshot/text/screenshot/wait) still
+  makes the next command time out → exit 3 hand-off.
+- Tests commit note: the allowlist scan matches event names too, so `Page.javascriptDialogOpening` is in `ALLOW`; it
+  was added by amending the (unpushed) tests commit after the first implementation run flagged it.
+- **Bounded dialog pauses (2026-12-05, review R5 = verifier RV1, c2 coder).** `CDP.send` keeps not counting handler
+  pauses against a call's timeout (R1), but never waits past twice the timeout (30 s for a default call). Why: with no
+  bound, a page that re-opens a confirm as soon as it is answered (`while (!confirm(…))`, default dismiss) made
+  `abx click` run forever (`r2-review/rv1-unit-repro.txt`, `rvf1-verifier/regression-E6.txt`). 2x is enough for the
+  R1 case (4 long confirms, ~18 s: `rvf1-verifier/e2e-branch.txt` E5) and ends a re-asking page in exit 3 with the
+  dialog lines collected. Cost: main hands off such a page after ~16 s, the branch after ~31 s (it answers and
+  reports the dialogs meanwhile). Unit test `test_dialog_pauses_extend_a_call_at_most_to_twice_its_timeout`
+  (red without the fix: `evidence/issues/11-close-js-dialogs/c2-coder/red.txt`). Undo: drop `hard` in `cdp.py`.
+- **Rebase onto main 2d5b140 (c2 coder), for the verifier to rule on the test lines it touched:**
+  (a) `stealth-check/www/dialog.html` now exists on main (#3, a modal page), so this issue's JS-dialog page is
+  `stealth-check/www/jsdialog.html` (same content) and t_abx.py opens `/jsdialog.html`; (b) main added checks
+  44–86, so this issue's five `dialog: …` checks are appended as `ALL_CHECKS[87..91]` (text unchanged); (c) main uses
+  TELLS B11 for #106, so this issue's tell is **B12** (comment in `test_allowlist.py` updated to match);
+  (d) `test_site_notes.py`'s FakeCDP (#109, from main) allowed only `Emulation.setFocusEmulationEnabled` before the
+  act's input; acts now also send `Page.enable` (this issue's design), so that one line accepts both — a changed test
+  line, not a removed check; (e) r3's `handlers.clear()` in `Run.close()` is dropped: main's `close()` (#34) no
+  longer sends any CDP call, so no event can be handled there (`test_close_does_not_answer_a_late_dialog` still
+  passes); `--dialog` also goes on main's new act commands `hover` and `select`.
+- Review nit R2 (use `self.tab.rng` in `on_dialog`) not applied: the unit tests call `on_dialog` on a `Run` with no
+  tab; changing them is not the coder's call.
+- **Verifier ruling on the rebase's test changes (2026-12-05, c2 verifier).** `git diff f6fd543 HEAD -- abx/tests
+  stealth-check/t_abx.py` removes/changes exactly two lines (`evidence/issues/11-close-js-dialogs/c2-verifier/test-diff.txt`):
+  (1) `test_allowlist.py` comment `TELLS.md B11` -> `B12`: comment only, accepted (main took B11 for #106);
+  (2) `test_site_notes.py` FakeCDP `== "Emulation.setFocusEmulationEnabled"` -> `in (…, "Page.enable")`: accepted —
+  it widens a fake's allowed setup calls by the one method this issue's design adds to every act; the assertion that
+  everything else is `Runtime.evaluate` and every check of the test stay. The rebased tests commit itself differs from
+  the original 80a526b only by `dialog.html` -> `jsdialog.html` and `ALL_CHECKS[44..48]` -> `[87..91]` (assertions
+  unchanged): accepted. Undo: revert these lines with the PR.
+- **#11 gatekeeper, burn-down loop 3 (2026-12-05).** Merged before any loop cap with only nits open: the last
+  verifier (c2) and reviewer (r3) gates are `pass`, both test-line changes are ruled above, unit suite 406 passed on
+  the rebased branch (`evidence/issues/11-close-js-dialogs/rebased-tests.txt`). Nits RV3-2, R2/V4-4, V4-3, V4-1, V6
+  and the unexercised focus checks are deferred to #150; the #34 wait-popup flake seen in the c2 integration run is
+  #149. RV3-1 (stale REPORT.md / PR body) is fixed by the rewritten REPORT.md. Not exercised: the 3 focus checks
+  (screen locked in every run, `c2-verifier/screen-state.txt`), although the diff adds `Page.enable` to the act flow
+  next to `chrome.frontmost()`/`restore_front`. Undo: revert the squash commit.

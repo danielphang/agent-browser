@@ -11,6 +11,8 @@ ALLOW = {
     "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
     "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
+    "Page.enable", "Page.handleJavaScriptDialog",  # #11 JS dialogs (DECISIONS.md, TELLS.md B12)
+    "Page.javascriptDialogOpening",  # #11: an event abx listens for (the scan cannot tell events from methods)
 }
 ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
 

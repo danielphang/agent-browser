@@ -104,7 +104,8 @@ waiting because the page only repeated text it had already shown — a carousel,
 loading on a page with a carousel; after a click whose script navigates late, the `url=` line can still show the
 page you clicked from; if the page or content you expected is not there, `abx wait --text "<expected>"` or snapshot again),
 `screenshot: <path>`
-(saved on errors; look at it), `site notes: <path>` (this repo has notes for the host you just landed on — read
+(saved on errors; look at it), `dialog: <alert|confirm|prompt|beforeunload> "<text>" -> dismissed|accepted`, on a dismissed
+confirm/prompt followed by ` (to answer OK instead, rerun with --dialog accept)` (see JS dialogs below), `site notes: <path>` (this repo has notes for the host you just landed on — read
 that file before going on; said once per host until abx opens a new window). `url=? (page still loading; run
 snapshot)` replaces the url line when the page was mid-navigation for 5 s after the action — the action itself
 happened; don't repeat it, just snapshot.
@@ -186,6 +187,16 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   again only if that fails. A page you typed into may ask "Leave site?" instead: `back` then exits 3 and the tab
   stays open; hand it to the user (they choose, it is their data), do not retry.
 
+**JS dialogs** (alert / confirm / prompt / "Leave site?"): when an act opens one, abx closes it after a short pause
+and prints `dialog: confirm "Delete this item?" -> dismissed`. By default it answers **Cancel** (an alert just closes;
+a prompt returns nothing; a "Leave site?" keeps you on the page: `open` fails with `net::ERR_ABORTED`, `back` prints the same `url=`).
+To answer **OK** instead, repeat the same act with `--dialog accept` (any act command takes it; a prompt gets its
+pre-filled text). Read the dialog text first: OK on "Delete …?", "Confirm purchase?" and the like is a commit —
+ask the user (Rules, Autonomy).
+A dialog that a page in a **new tab** shows while it loads (e.g. a link that opens a tab which alerts at once) is not
+closed: you get `page not responding` (exit 3) — hand off as below. So does a page that asks again every time it is
+answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still open).
+
 Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
 `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
 these), `error: navigation failed: net::ERR_…`.
@@ -208,9 +219,10 @@ these), `error: navigation failed: net::ERR_…`.
 - **Exit 3 = stop.** On a challenge (captcha, "checking your browser", access denied): stop, and tell the user
   exactly what the output says — e.g. `Please solve the check in the "main" Chrome window, then tell me to
   continue.` Wait for their reply, then `abx snapshot` and carry on. Never try to solve or bypass it yourself.
-  Same for `page not responding (JS dialog open, or page hung)`: usually the page showed an alert/confirm box,
-  which abx cannot close (every command times out until it is closed). Ask the user to close it in the agent window, then
-  `abx snapshot` — the click that opened it did happen; don't repeat it.
+  Same for `page not responding (JS dialog open, or page hung)`: usually the page showed an alert/confirm box on its
+  own, between commands, or a new tab showed one while loading — abx closes only dialogs its own act opened in the
+  current tab (every command times out until it is closed).
+  Ask the user to close it in the agent window, then `abx snapshot` — the click before it did happen; don't repeat it.
 - **When stuck:** retry the same step once (after a fresh `snapshot`). Then try at most 3 *different* strategies
   (e.g. a different element, `wait --text` then snapshot, `text` or `screenshot` to understand the page, keyboard:
   click the field then `press Tab`/`ArrowDown`/`Enter`). Still stuck → stop and report what you tried and what you

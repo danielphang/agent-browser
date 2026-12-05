@@ -19,7 +19,7 @@ class FakeCDP:
             return {"executionContextId": 7}
         if method == "Target.getTargets":
             return {"targetInfos": [{"targetId": "T", "type": "page", "url": self.href}]}
-        if method == "Emulation.setFocusEmulationEnabled":
+        if method in ("Emulation.setFocusEmulationEnabled", "Page.enable"):  # #11: acts enable Page for JS dialogs
             return {}
         assert method == "Runtime.evaluate", method
         expr = params["expression"]
