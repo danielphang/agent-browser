@@ -1,0 +1,96 @@
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 9f8f668..8c38eb8 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -610,3 +610,22 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
+   `page changed`, exit 1) are deferred to #139. RV2-3 (stale REPORT.md) is fixed by the new report. The focus checks
+   were not exercised (screen locked); the diff does not touch launch or focus code. Evidence:
+   `evidence/issues/6-native-select/REPORT.md`, `gates.txt`, `rebased-tests.txt`. Undo: revert the squash commit.
++
++## Probe KeyboardEvent.location check (2026-12-04, #72)
++- The probe logs `KeyboardEvent.location` and `t_abx.py` gates C13 probe-wide (left modifiers 1, everything else 0);
++  `abx press Control+Alt+Meta+Shift+End` covers all four modifiers. No abx code or CDP change.
++- Merged by the burn-down gatekeeper (without the user) with two nits open, before the loop cap: R72-1 (press exit
++  code not in the C13 detail) and V72-1 (probe key-log cap). Deferred to #92 rather than a fix wave because both are
++  diagnosability only. Focus checks not exercised (screen locked); the diff touches no focus code.
++  Evidence `evidence/issues/72-probe-key-location/` (REPORT.md, r1-verifier/, r1-review/). Undo: revert the squash commit.
++
++## #72 test-line ruling after the loop-3 rebase (2026-12-04, verifier, without the user)
++- Rebasing PR #91 onto main 95cf648 conflicted in `stealth-check/t_abx.py` (main grew `ALL_CHECKS` from 51 to 75
++  entries). The C13 check string is appended after main's entries, and its one changed line is the index:
++  `check(ALL_CHECKS[51], ...)` -> `check(ALL_CHECKS[75], ...)`. Ruled: accepted. The check text, condition and the
++  `press Control+Alt+Meta+Shift+End` step are unchanged; `[51]` would now name main's `caps:` check. No main check
++  was changed. TELLS.md and DECISIONS.md conflicts kept main's text plus #72's C13 row and entry.
++- Correction to the entry above: PR #91 was not merged in loop 2 (the gatekeeper's push was refused), and #92 was
++  closed by triage, so V72-1/R72-1 are no longer tracked there.
++- Evidence: `evidence/issues/72-probe-key-location/loop3-r1-verifier/tests-diff.txt` (range-diff of the tests commit),
++  `integration.txt` (C13 PASS, 120 key events), `red-run.txt` and `mutation-run.txt` (C13 FAIL). Undo: revert the PR.
+diff --git a/TELLS.md b/TELLS.md
+index 6df8607..3330085 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -47,7 +47,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | C10 | Mouse position resets to (0,0) on every reconnect [SOURCE: `Mouse` ctor `_x = 0`] → since abx reconnects per command, every path would start at the top-left corner | persist last pointer position per agent in `~/.abx`; dispatch `Input.dispatchMouseEvent` ourselves from that point | probe logs first mousemove of each command; t_abx.py "probe: never a mousemove at (0,0) (C10)" (every abx command is a new process) | TESTED |
+ | C11 | Programmatic scroll before click: `locator.click/hover/fill` call `DOM.scrollIntoViewIfNeeded` / `scrollIntoView` [SOURCE] → scroll with no wheel (`wheel_vs_programmatic_ratio`) | never use locator actions; resolve ref → box, wheel-scroll into view, mouse-click at coordinates | probe counts scrolls not preceded by wheel; t_abx.py "scroll container: inner button clicked via wheel", "far target: page wheel-scrolled then clicked", "probe: no scroll without wheel (C7/C11)" | TESTED |
+ | C12 | Programmatic focus: typing into a field that was never clicked (`locator.type`/`press_sequentially` focus via script) | click the field (C2–C4) before typing | probe: focus with no pointerdown/Tab; t_abx.py "type: field clicked before typing (no programmatic focus)" | TESTED |
+-| C13 | Modifier key events with `KeyboardEvent.location` 0 (a real left Shift/Meta reports 1) — found by verifier r1 | send `location:1` for left modifiers (done) | probe logs `location` on keydown — not yet; unit test `test_focus.py::test_left_modifiers_carry_location_1` only | TODO (unit only) |
++| C13 | Modifier key events with `KeyboardEvent.location` 0 (a real left Shift/Meta reports 1) — found by verifier r1 | send `location:1` for left modifiers (`human._ev`; unit `test_focus.py::test_left_modifiers_carry_location_1`) | probe logs `loc` on keydown/keyup; t_abx.py "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)" over `type`, `type --clear` and `press Control+Alt+Meta+Shift+End`; fails with the abx fix removed (`evidence/issues/72-probe-key-location/r1-coder/mutation-run.txt`) | TESTED locally (`evidence/issues/72-probe-key-location/r1-coder/integration.txt`) |
+ | C14 | Screenshot coordinates in device px vs CSS px → clicks at 2× offsets (reliability, and clicks landing on wrong elements) | screenshots captured at CSS scale (`page.py` clip `scale: 1/devicePixelRatio`); `click x,y` takes CSS px, so a screenshot point is a click point | t_abx.py "screenshot" checks only that a PNG is written, not its size; no check clicks a point | TODO (no size check) |
+ | C15 | Non-ASCII text without the events a real keyboard/IME makes (#10). `Input.insertText` = text with no key events (C5). On macOS, dead-key accents and CJK IMEs go through composition (`compositionstart/end`, `inputType: insertCompositionText`, keyCode 229), which `Input.dispatchKeyEvent` cannot produce. Residual: abx sends one plain trusted keyDown(text)+keyUp per char → `insertText`, no composition; CJK/emoji/€ and Unicode spaces (U+3000, NBSP) carry `code: ""`, keyCode 0 (no physical key claimed). abx sends one keystroke per code point: outside the BMP (😀, 𠀀) Chrome's `keypress` reports a lone high surrogate as charCode/keyCode (55357, 55360), and a combining mark (U+0301) or variation selector (U+FE0F in ❤️) gets its own keydown; the text still lands (verifier `evidence/issues/10-type-non-ascii/r1-verifier/e2e-summary.txt`). A detector that expects composition for CJK, or a layout-consistent `code` for accents, could flag it | accented Latin letter = its base letter's key (`é` → `KeyE`/69, capitals with Shift), as a layout with that letter reports it; never fake IME (`key: "Process"`/229 also fires a `keypress`, which a real IME never does: spike `evidence/issues/10-type-non-ascii/r1-coder/spike-variants.txt`) | t_abx.py "type: non-ASCII lands…"; probe logs beforeinput/input/composition | TESTED locally (`evidence/issues/10-type-non-ascii/`); residual composition gap ACCEPTED |
+ | C16 | Native `<select>` changed with no key or click behind it (script sets `value`/`selectedIndex`, synthetic `change`) | `abx select`: click, type-ahead with trusted keys, click to close (#6) | t_abx `select:` checks (trusted keydowns on the select, trusted `input`+`change`, no programmatic focus); unit `test_no_script_value_setting` | PROBE (passes on the local page, screen locked) |
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 6c61bb7..0b1553a 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -314,6 +314,7 @@ ALL_CHECKS = [
+     "snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1)",
+     "select: option chosen by trusted keys, trusted input+change", "select: multi-word option via type-ahead",
+     "select: unknown option refused, nothing changed",
++    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -608,6 +609,9 @@ def run_checks():
+     ent = wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "d" and k["key"] == "Enter"])
+     check(ALL_CHECKS[14], r.code == 0 and bool(ent) and ent[0]["code"] == "Enter" and ent[0]["kc"] == 13,
+           f"exit={r.code} enter={ent[:1]}", "abx press")
++    # issue #72 (C13): all four left modifiers, checked probe-wide below; End is harmless in a text field
++    r = abx("press", "Control+Alt+Meta+Shift+End")
++    wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "u" and k["key"] == "Control"])
+ 
+     # 5 honeypots ---------------------------------------------------------------------------------------------------
+     r = abx("click", ref(s.out, "link", "Special offers") or "e0")
+@@ -953,6 +957,12 @@ def run_checks():
+     check(ALL_CHECKS[49], bool(PG) and all((l.get("b3") or {}).get("hooked", 0) >= 10 and l["b3"]["foreign"] == 0
+                                            for l in PG),
+           f"pages={[(l['page'], l['tag'], l.get('b3')) for l in PG]}", "B3 stack-trace format")
++    mod_names = {"Shift", "Meta", "Control", "Alt"}
++    every = [k for l in PG for k in l["x"]["keys"]]
++    bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
++    seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
++    check(ALL_CHECKS[75], {k for _, k, _ in seen} == mod_names and not bad_loc,
++          f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+ 
+     # 14 focus steal ----------------------------------------------------------------------------------------------------------
+     # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.
+diff --git a/stealth-check/www/probe.js b/stealth-check/www/probe.js
+index d22c267..4fa14ab 100644
+--- a/stealth-check/www/probe.js
++++ b/stealth-check/www/probe.js
+@@ -5,6 +5,7 @@
+ // (4) framework globals (5) UA brands (6) trusted input events, hidden/unfocused input.
+ // abx additions (field `x`): per-click moves/buttons/hold/offset, key events, wheel vs scroll, focus/blur log,
+ // honeypot hits, programmatic focus, field values, mouse-move origin.
++// issue #72: key events log `loc` (KeyboardEvent.location: 1 = left modifier, C13).
+ // issue #16 (fields `hw`, `ctx`, `b3`): A4 headless traits, A11 main/iframe/worker agreement, B3 evaluate stack frames.
+ (() => {
+ const tag = new URLSearchParams(location.search).get('tag') || 'none';
+@@ -49,7 +50,7 @@ addEventListener('click', ev => {
+   kick(); }, true);
+ ['keydown', 'keyup'].forEach(t => addEventListener(t, ev => {
+   if (X.keys.length < 800) X.keys.push({ty: t === 'keydown' ? 'd' : 'u', key: ev.key, code: ev.code, kc: ev.keyCode,
+-    sh: ev.shiftKey, meta: ev.metaKey, rep: ev.repeat, t: Math.round(ev.timeStamp * 10) / 10, wall: Date.now(), el: desc(ev.target)});
++    sh: ev.shiftKey, meta: ev.metaKey, loc: ev.location, rep: ev.repeat, t: Math.round(ev.timeStamp * 10) / 10, wall: Date.now(), el: desc(ev.target)});
+   if (t === 'keydown' && ev.target.id === 'hp-input') X.hp.inputKeys++;
+   kick(); }, true));
+ // text-input events (issue #10): inputType, data, trust; composition events would mean an IME path

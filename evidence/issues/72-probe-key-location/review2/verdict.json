@@ -1,0 +1,45 @@
+{
+  "stage": "issue-72-review-loop3",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 72 --comments; gh issue view 92 (CLOSED, NOT_PLANNED)",
+    "git diff origin/main(95cf648)..HEAD(987c625): stealth-check/www/probe.js, stealth-check/t_abx.py, TELLS.md, DECISIONS.md (review2/pr-code-diff.txt)",
+    "stealth-check/t_abx.py: ALL_CHECKS (76 entries; [75] is the C13 string, [51] is main's caps check), latest_per_page, keys_in, PG, lines 609-614 and 960-965",
+    "evidence/issues/72-probe-key-location/REPORT.md",
+    "evidence/issues/72-probe-key-location/loop3-r1-verifier/{verdict.json, compare.txt, screen-state.txt, unit.txt, key-paths.txt, integration.txt, main-integration.txt, red-run.txt, red.diff, mutation-run.txt, mutation.diff, integration-run/probe-abx.jsonl}"
+  ],
+  "checks": [
+    {"name": "unit suite on HEAD 987c625 (rebased on origin/main 95cf648, the current tip): 333 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after the rebased tests commit 9181a7c (empty diff over abx/tests and t_abx.py); no abx code or allowlist change vs main (empty diff over abx/)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (raw files opened, not re-run): C13 PASS on branch with Alt/Control/Meta/Shift keydown+keyup loc 1, bad=[], 120 key events; FAIL with main's probe.js (loc None); FAIL with human._ev location:1 removed (loc 0)", "result": "pass", "evidence": "../loop3-r1-verifier/integration.txt"},
+    {"name": "main-vs-branch regression (raw files opened, not re-run): main 74 PASS / 3 lock FAIL, branch 75 PASS / 3 lock FAIL, regressions []", "result": "pass", "evidence": "../loop3-r1-verifier/compare.txt"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "reviewer did not run t_abx.py; loop3-r1-verifier/screen-state.txt shows com.apple.loginwindow before all 4 runs; the diff touches no launch or focus code"}
+  ],
+  "findings": [
+    {
+      "id": "RV2-1",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/72-probe-key-location/REPORT.md:5,13,20,31,37",
+      "claim": "REPORT.md (pasted into the PR body) is stale after the loop-3 rebase: it names tests commit 8bdc22c (now 9181a7c), 191 unit tests (now 333), 96 key events (now 120), says the gatekeeper merged the PR, and defers R72-1/V72-1 to #92, which triage closed as NOT_PLANNED. The Done-when proof it rests on still holds in loop3-r1-verifier/. Same as L3V-1; repeated because the merge rule (4) reads this file.",
+      "evidence": "REPORT.md lines quoted; review2/unit.txt (333 passed); loop3-r1-verifier/integration.txt C13 line (key events checked=120); gh issue view 92 -> CLOSED NOT_PLANNED",
+      "reproduced": true,
+      "fix": "Gatekeeper regenerates REPORT.md with report.py over this folder, points the proof at loop3-r1-verifier/, and replaces the Deferred section with 'R72-1/V72-1 closed by triage (#92 not planned)'."
+    },
+    {
+      "id": "RV2-2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "DECISIONS.md:617",
+      "claim": "The loop-2 entry still says 'Merged by the burn-down gatekeeper ... Deferred to #92'; both are false. The correction is appended at DECISIONS.md:628, so a cold reader gets it right only if they read the next entry.",
+      "evidence": "DECISIONS.md:617 vs :628; gh pr view 91 -> state OPEN",
+      "reproduced": true,
+      "fix": "Optional: reword line 617 to 'Planned merge (refused push, see below)'; the appended correction is acceptable as is."
+    }
+  ],
+  "summary": "Reviewed the whole PR diff on the rebased branch (HEAD 987c625 on origin/main 95cf648): probe.js adds `loc: ev.location` to key events (+1 comment line), t_abx.py adds one ALL_CHECKS string at index 75 (verified as the 76th and only C13 entry; [51] is now main's caps check, so the ruled index change is right), a `press Control+Alt+Meta+Shift+End` step, and a probe-wide check over latest_per_page probe pages (no double-counting) that each modifier is seen with loc 1 and every key event's loc is 1 for modifiers, 0 otherwise. TELLS C13 updated TODO -> TESTED locally. No abx code, CDP method or allowlist change (empty diff over abx/), so no new tell. Small, readable, nothing to delete. The evidence proves the Done-when: C13 PASS on branch, FAIL with main's probe (loc None) and with the abx fix mutated out (loc 0), no main-vs-branch regression. Unit 333 passed; tests untouched since 9181a7c. Only nits on stale REPORT.md/DECISIONS text (gatekeeper's job). R72-1 (press exit code not in the C13 detail, t_abx.py:613) remains as triage left it (#92 not planned); not re-raised. GitHub's PR head (671dd40) is the pre-rebase branch until this push."
+}
