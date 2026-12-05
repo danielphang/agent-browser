@@ -268,3 +268,12 @@ Each entry: decision · why · evidence. Newest last.
   Evidence: `evidence/issues/66-click-statictext/r3-verifier/rebase.txt`, `tests-diff.txt`, `rebased-tests.txt`
   (241 passed), `main-vs-branch.txt`. First runs on the old base ecb0f2d kept in `r3-verifier/pre-rebase-ecb0f2d/`.
   Undo: revert the #66 squash commit.
+
+## Click StaticText refs (2026-12-04, #66) — review fix wave 1 (R2-B1)
+- `abx type` keeps refusing a `StaticText` ref (`error: not clickable (not an element)`, as main did) while `abx click`
+  accepts one: `click_node(…, text=False)` from `cmd_type` makes STYLE_JS treat a text node as before #66. Why: typing
+  needs a focusable target; clicking a paragraph's text sent the keys to BODY and reported `ok`, and clicking a
+  label's text toggled its checkbox and sent the keys there (review2 R2-B1). Conservative over checking
+  `document.activeElement` after the click, which would still click. New t_abx.py check "StaticText: type on a text
+  ref is refused" (added lines only). Evidence: `evidence/issues/66-click-statictext/rvf1-coder/` (integration-red.txt
+  FAIL → integration.txt PASS, repro-type.txt). Undo: drop the `text` argument (STYLE_JS accepts text nodes for both).

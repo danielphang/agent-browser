@@ -125,7 +125,7 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`.
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
   located from a screenshot. Points outside the visible page are refused.
-- `abx type <eN> "<text>" [--clear]` — click the field, then type the text key by key. `--clear` first selects all
+- `abx type <eN> "<text>" [--clear]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key. `--clear` first selects all
   and deletes the existing content. Printable text can be typed, including accents, CJK, single emoji and
   full-width/no-break spaces (`"José Ñoño 東京"`). A usage error (exit 2, nothing typed, the character is named):
   tabs, newlines and other control characters — use `abx press Tab`/`Enter` — and invisible format characters:

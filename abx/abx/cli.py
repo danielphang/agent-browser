@@ -284,9 +284,9 @@ class Run:
         if snap.get("targetId") != self.tab.target_id or snap.get("url") != (await self.tab.location())[0]:
             raise Fail("stale ref, run snapshot")
 
-    async def click_ref(self, ref):
+    async def click_ref(self, ref, text=True):
         try:
-            await self.tab.click_node(ref)
+            await self.tab.click_node(ref, text)
         except NotClickable as e:
             raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
         except CDPError as e:
@@ -351,7 +351,7 @@ class Run:
         await self.check_ref()
 
         async def go():
-            await self.click_ref(self.args.ref)
+            await self.click_ref(self.args.ref, text=False)  # keys need a focusable element, not its text
             if self.args.clear:
                 await self.tab.keys(human.clear_key_events())
             await self.tab.type_text(self.args.text)
