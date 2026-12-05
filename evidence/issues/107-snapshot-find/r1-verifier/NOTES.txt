@@ -1,0 +1,19 @@
+r1 verifier notes (#107) — how the raw files were produced
+- e2e.sh: own throwaway Chrome on CDP port 9341 (fresh profile in the scratchpad) + stealth-check/server.py on
+  127.0.0.1:8791 serving stealth-check/www (index.html). Lane A's 9335/8771 and 9222 untouched. ABX_PACE=0.
+- Same script run twice: branch (worktree abx/, HEAD cb79f23) -> transcript-branch.txt, probe-branch.jsonl,
+  actions-branch.jsonl; main (origin/main 209e643, abx/ extracted with git archive) -> transcript-main.txt etc.
+  The script was last edited before both final runs (the ref-fallback line); both transcripts come from the copy
+  saved here as e2e.sh.
+- In transcript-main.txt the note "# ref taken from the --find output: e36" is misleading: main rejects --find
+  (exit 2), and the ref grep matches the Far button line of the earlier full `snapshot`, so the [ -z ] fallback
+  never ran. The click on main therefore used a ref from the plain snapshot. Same ref e36 on both.
+- regression-diff.txt: main vs branch minus the commands whose name starts with `snapshot --find`. Remaining
+  differences: (1) `--max 300 --find far` and `--all --find "probe page"` (exit 2 on main = expected, the flag is new);
+  (2) one StaticText ref e9 vs e50 = probe.js's live #out <pre> text node was rebuilt between runs (it prints
+  its own counters), not abx. All other non-find output identical, including `snapshot`, `--all`, `--max 300`,
+  click, text.
+- tells-summary.txt: webdriver/cdpEver/cdpNow/untrustedInput/legacyEver false in every probe row on both runs.
+- fuzz.py/fuzz.txt: 42000 random AX trees x needles; --find output equals a brute-force oracle (matches + every
+  indentation ancestor from the full outline), 0 mismatches, 24620 cases with depth>=2 lines.
+- screen-state.txt: com.apple.loginwindow (locked) before every run -> focus checks not-exercised.
