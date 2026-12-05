@@ -1,0 +1,20 @@
+$ sed -n 13,15p README.md
+- **The `browser` skill** — `skills/browser/SKILL.md`, the instructions an agent follows: observe → act → verify,
+  when to stop and hand off to you, and what it must never do. Harness-neutral; Claude Code picks it up through
+  `.claude/skills/browser`, other agents through `AGENTS.md`.
+$ grep -n "from this directory" README.md
+35:In Claude Code, from this directory:
+$ ls -l .claude/skills/browser
+lrwxr-xr-x@ 1 dphang  staff  20 Dec  4 09:41 .claude/skills/browser -> ../../skills/browser
+exit=0
+$ ls ~/.claude/skills/browser (user-level skill would load from any cwd)
+ls: /Users/dphang/.claude/skills/browser: No such file or directory
+exit=1
+$ command -v claude uv
+/Users/dphang/.local/bin/claude
+/opt/homebrew/bin/uv
+$ env -i /bin/sh -c "PATH=/usr/bin:/bin; command -v claude || echo not-on-cron-default-PATH"
+not-on-cron-default-PATH
+$ grep -c abx .claude/settings.json
+0
+exit=1

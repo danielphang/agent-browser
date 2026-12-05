@@ -1,0 +1,46 @@
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 6d65451..fdfd822 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -140,3 +140,12 @@ Each entry: decision · why · evidence. Newest last.
+ - The everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, or a dir inside it) is refused
+   wherever it comes from (exit 2, Chrome untouched), on top of Chrome 136+ refusing the debugging port there.
+ - Evidence: `evidence/issues/19-named-profiles/r1-coder/` (unit.txt, live-profiles.txt: two profiles side by side).
++
++## Recurring checks never use `/schedule` (2026-12-04, #29)
++- README's "Across conversations, use `/loop` or `/schedule`" is replaced: a `/loop` left running in an open session,
++  or a local scheduler (cron/launchd) starting `claude -p` on the same Mac. `/schedule` starts a cloud agent
++  (built-in skill description, `evidence/issues/18-loop-jitter-guidance/r1-verifier/claude-code-skill-descriptions.txt`),
++  which cannot reach the local agent Chrome.
++- Also added one clause to `skills/browser/SKILL.md` "Recurring checks" (the issue named only README): an agent asked
++  to set up a recurring check reads only SKILL.md, so the same wrong turn was open there. Undo: revert that line.
++- Evidence: `evidence/issues/29-readme-schedule-local-chrome/r1-coder/` (doc-diff.txt, grep-schedule.txt).
+diff --git a/README.md b/README.md
+index 30ca3b2..5a4fc2b 100644
+--- a/README.md
++++ b/README.md
+@@ -90,7 +90,9 @@ Within a conversation, yes: the agent keeps the goal and loops until it's done o
+ most three different approaches, then reports what it tried with a screenshot). abx itself is stateless apart from
+ each agent's window, pointer position and last snapshot. So `/browser book me a tee time` will find the slot and go
+ as far as the confirm screen, then ask you — log in once yourself in the agent window, or say "go ahead and book".
+-Across conversations, use `/loop` or `/schedule`.
++Across conversations: a `/loop` left running in an open Claude Code session keeps going; for checks that must
++outlive the session, have a local scheduler (cron or launchd) start `claude -p "…"` on this Mac. Not `/schedule`:
++it starts a cloud agent, which cannot reach the agent Chrome on your machine.
+ 
+ ### Using a different Chrome profile
+ 
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index e6dd8b0..bf5b298 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -168,7 +168,8 @@ a repeated check of a site:
+ 
+ - **Jitter the start.** Never a fixed clock minute (`:00`, `:30`) or an exact interval. Vary each gap by several
+   minutes (e.g. 30 min ± 10). In Claude Code, prefer `/loop` with no interval so you pick each delay yourself;
+-  with a cron-style scheduler, use odd minutes and change them now and then.
++  with a cron-style scheduler, use odd minutes and change them now and then. Never `/schedule`: it starts a cloud
++  agent, which cannot reach the agent Chrome on the user's machine.
+ - **No more often than every 15–30 minutes** per site, and one pass per run: open, read what you need, stop.
+ - **Back off when nothing changes.** After each run with no news, lengthen the next gap (e.g. ×1.5, up to about
+   2 hours); go back to the base interval only when something changed or the user asks. If the user named an

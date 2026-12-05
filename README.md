@@ -90,7 +90,11 @@ Within a conversation, yes: the agent keeps the goal and loops until it's done o
 most three different approaches, then reports what it tried with a screenshot). abx itself is stateless apart from
 each agent's window, pointer position and last snapshot. So `/browser book me a tee time` will find the slot and go
 as far as the confirm screen, then ask you — log in once yourself in the agent window, or say "go ahead and book".
-Across conversations, use `/loop` or `/schedule`.
+Across conversations: a `/loop` left running in an open Claude Code session keeps going; for checks that must
+outlive the session, have a local scheduler (cron or launchd) on this Mac run
+`cd /path/to/agent-browser && PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH" claude -p "…" --allowedTools "Bash(uv run --project abx abx *)"`
+(the skill loads only from this directory, cron's PATH has neither `claude` nor `uv`, and a headless run cannot
+approve abx calls). Not `/schedule`: it starts a cloud agent, which cannot reach the agent Chrome on your machine.
 
 ### Using a different Chrome profile
 

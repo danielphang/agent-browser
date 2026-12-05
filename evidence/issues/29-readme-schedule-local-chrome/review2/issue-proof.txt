@@ -1,0 +1,32 @@
+===== origin/main
+$ git grep -n '/schedule' origin/main -- README.md skills/browser/SKILL.md
+origin/main:README.md:93:Across conversations, use `/loop` or `/schedule`.
+exit=0
+===== HEAD
+$ git grep -n '/schedule' HEAD -- README.md skills/browser/SKILL.md
+HEAD:README.md:94:outlive the session, have a local scheduler (cron or launchd) start `claude -p "…"` on this Mac. Not `/schedule`:
+HEAD:skills/browser/SKILL.md:180:  with a cron-style scheduler, use odd minutes and change them now and then. Never `/schedule`: it starts a cloud
+exit=0
+
+$ sed -n 88,95p README.md (HEAD)
+
+Within a conversation, yes: the agent keeps the goal and loops until it's done or stuck (it retries once, tries at
+most three different approaches, then reports what it tried with a screenshot). abx itself is stateless apart from
+each agent's window, pointer position and last snapshot. So `/browser book me a tee time` will find the slot and go
+as far as the confirm screen, then ask you — log in once yourself in the agent window, or say "go ahead and book".
+Across conversations: a `/loop` left running in an open Claude Code session keeps going; for checks that must
+outlive the session, have a local scheduler (cron or launchd) start `claude -p "…"` on this Mac. Not `/schedule`:
+it starts a cloud agent, which cannot reach the agent Chrome on your machine.
+
+$ sed -n 178,181p skills/browser/SKILL.md (HEAD)
+- **Jitter the start.** Never a fixed clock minute (`:00`, `:30`) or an exact interval. Vary each gap by several
+  minutes (e.g. 30 min ± 10). In Claude Code, prefer `/loop` with no interval so you pick each delay yourself;
+  with a cron-style scheduler, use odd minutes and change them now and then. Never `/schedule`: it starts a cloud
+  agent, which cannot reach the agent Chrome on the user's machine.
+
+$ git show origin/main:evidence/issues/18-loop-jitter-guidance/r1-verifier/claude-code-skill-descriptions.txt | grep -n schedule
+3:- schedule: "Create, update, list, or run cloud scheduled tasks (formerly "routines"): each starts a cloud agent on a cron schedule or once at a set time."
+5:Also: /schedule starts a CLOUD agent, which cannot reach the user's local agent Chrome (port 9222 on this Mac);
+6:README.md:89 "Across conversations, use `/loop` or `/schedule`." predates this PR (present on origin/main).
+7:87:Across conversations, use `/loop` or `/schedule`.
+exit=0

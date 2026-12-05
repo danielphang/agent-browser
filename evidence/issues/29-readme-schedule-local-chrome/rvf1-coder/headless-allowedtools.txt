@@ -1,0 +1,41 @@
+# cronjob.sh (harness; cron-like env: env -i, PATH=/usr/bin:/bin, full path to claude):
+#!/bin/sh
+# usage: cronjob.sh '<allowedTools rule or empty>' '<bash command to ask for>'
+cd /Users/dphang/dev/agent-browser-wt/issue-29 || exit 9
+P="Run exactly this Bash command once and print its first output line, nothing else. If it is blocked, say BLOCKED. Command: $2"
+if [ -n "$1" ]; then
+  "$HOME/.local/bin/claude" -p "$P" --allowedTools "$1"
+else
+  "$HOME/.local/bin/claude" -p "$P"
+fi
+
+$ env -i HOME=$HOME USER=$USER PATH=/usr/bin:/bin cronjob.sh '' 'uv run --project abx abx --help'
+BLOCKED
+exit=0
+
+$ env -i HOME=$HOME USER=$USER PATH=/usr/bin:/bin cronjob.sh 'Bash(uv run --project abx abx *)' 'uv run --project abx abx --help'
+(eval):1: command not found: uv
+exit=0
+
+$ env -i HOME=$HOME USER=$USER PATH=/usr/bin:/bin cronjob.sh 'Bash(uv run --project abx abx *)' 'ABX_AGENT=cron uv run --project abx abx --help'
+BLOCKED
+exit=0
+
+# cronjob2.sh (PATH set inside the job, as the README recipe does):
+#!/bin/sh
+# usage: cronjob2.sh '<bash command to ask for>' <allowedTools rule>...   (README recipe shape)
+C="$1"; shift
+cd /Users/dphang/dev/agent-browser-wt/issue-29 || exit 9
+PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH" claude -p "Run exactly this Bash command once and print its first output line, nothing else. If it is blocked, say BLOCKED. Command: $C" --allowedTools "$@"
+
+$ env -i HOME=$HOME USER=$USER PATH=/usr/bin:/bin cronjob2.sh 'uv run --project abx abx --help' 'Bash(uv run --project abx abx *)' 
+Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+usage: abx [-h] [--profile NAME]
+exit=0
+
+$ env -i HOME=$HOME USER=$USER PATH=/usr/bin:/bin cronjob2.sh 'ABX_AGENT=cron uv run --project abx abx --help' 'Bash(uv run --project abx abx *)' 'Bash(ABX_AGENT=* uv run --project abx abx *)' 
+Permission allow rule (--allowed-tools): Bash(ABX_AGENT=* uv run --project abx abx *) has a * in a variable's value. A * also matches spaces, so this rule can also approve a different command that has uv later in the line, without a prompt. Give the variable an exact value instead.
+Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+usage: abx [-h] [--profile NAME]
+exit=0
+

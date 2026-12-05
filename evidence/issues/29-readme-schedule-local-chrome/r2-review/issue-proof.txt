@@ -1,0 +1,33 @@
+$ grep -n "/schedule" README.md skills/browser/SKILL.md (branch)
+README.md:97:approve abx calls). Not `/schedule`: it starts a cloud agent, which cannot reach the agent Chrome on your machine.
+skills/browser/SKILL.md:180:  with a cron-style scheduler, use odd minutes and change them now and then. Never `/schedule`: it starts a cloud
+$ git show origin/main:README.md | grep -n "/schedule"
+93:Across conversations, use `/loop` or `/schedule`.
+$ sed -n 88,98p README.md
+
+Within a conversation, yes: the agent keeps the goal and loops until it's done or stuck (it retries once, tries at
+most three different approaches, then reports what it tried with a screenshot). abx itself is stateless apart from
+each agent's window, pointer position and last snapshot. So `/browser book me a tee time` will find the slot and go
+as far as the confirm screen, then ask you — log in once yourself in the agent window, or say "go ahead and book".
+Across conversations: a `/loop` left running in an open Claude Code session keeps going; for checks that must
+outlive the session, have a local scheduler (cron or launchd) on this Mac run
+`cd /path/to/agent-browser && PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH" claude -p "…" --allowedTools "Bash(uv run --project abx abx *)"`
+(the skill loads only from this directory, cron's PATH has neither `claude` nor `uv`, and a headless run cannot
+approve abx calls). Not `/schedule`: it starts a cloud agent, which cannot reach the agent Chrome on your machine.
+
+$ sed -n 176,182p skills/browser/SKILL.md
+a repeated check of a site:
+
+- **Jitter the start.** Never a fixed clock minute (`:00`, `:30`) or an exact interval. Vary each gap by several
+  minutes (e.g. 30 min ± 10). In Claude Code, prefer `/loop` with no interval so you pick each delay yourself;
+  with a cron-style scheduler, use odd minutes and change them now and then. Never `/schedule`: it starts a cloud
+  agent, which cannot reach the agent Chrome on the user's machine.
+- **No more often than every 15–30 minutes** per site, and one pass per run: open, read what you need, stop.
+$ git cat-file -e origin/main:evidence/issues/18-loop-jitter-guidance/r1-verifier/claude-code-skill-descriptions.txt
+exit=0
+$ ls REPORT.md in evidence folder
+ls: evidence/issues/29-readme-schedule-local-chrome/REPORT.md: No such file or directory
+$ claude --help | grep -n -i -E "allowed-?tools|--print"
+22:  --allowedTools, --allowed-tools <tools...>
+82:  --disallowedTools, --disallowed-tools <tools...>
+170:  -p, --print                           Print response and exit (useful for

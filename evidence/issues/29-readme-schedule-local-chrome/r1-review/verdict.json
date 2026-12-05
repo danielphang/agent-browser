@@ -1,0 +1,48 @@
+{
+  "stage": "issue-29-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 29",
+    "gh pr diff 87",
+    "README.md",
+    "skills/browser/SKILL.md",
+    "DECISIONS.md",
+    "evidence/issues/29-readme-schedule-local-chrome/INTENT.md",
+    "evidence/issues/29-readme-schedule-local-chrome/r1-coder/ (all files)",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/claude-code-skill-descriptions.txt"
+  ],
+  "checks": [
+    {"name": "unit suite green on the PR branch (cd abx && uv run pytest -q): 191 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py is empty", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof: main README:93 recommends /schedule; branch README and SKILL.md mention it only as 'Not/Never /schedule'; non-evidence diff is README, SKILL.md, DECISIONS.md only; claude CLI has -p/--print", "result": "pass", "evidence": "issue-proof.txt"},
+    {"name": "integration test (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Docs-only PR, no browser behaviour changed; brief forbids running t_abx.py in this lane."},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "No code changed (issue-proof.txt diff --stat: only README.md, SKILL.md, DECISIONS.md); nothing to regress."}
+  ],
+  "findings": [
+    {
+      "id": "R1-N1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "README.md:93",
+      "claim": "Lead-in 'Across conversations: a `/loop` left running in an open Claude Code session keeps going' is self-contradictory: a /loop lives inside one conversation (issue #29 body says so). The reader may think /loop survives closing the session.",
+      "evidence": "README.md:93-94 quoted in issue-proof.txt; issue #29 body: '`/loop` runs inside the current session, so it does not carry across conversations either.'",
+      "reproduced": true,
+      "fix": "e.g. 'Beyond one conversation: leave a `/loop` running in an open Claude Code session, or, for checks that must outlive it, have a local scheduler ...'"
+    },
+    {
+      "id": "R1-N2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "README.md:94",
+      "claim": "Assumption, not reproduced: an unattended `claude -p \"…\"` started by cron/launchd cannot answer permission prompts, so its abx Bash calls may be denied unless abx is pre-allowed (--allowedTools or project settings). The README pointer does not mention this, so a user's first scheduled run may do nothing.",
+      "evidence": "issue-proof.txt: claude --help lists --allowedTools and --permission-mode; no headless run was attempted.",
+      "reproduced": false,
+      "fix": "Append e.g. 'with abx allowed (`--allowedTools \"Bash(uv run --project abx abx:*)\"` or the project's settings)' after reproducing the exact rule."
+    }
+  ],
+  "summary": "Docs-only PR (README.md:93-95, skills/browser/SKILL.md:171, DECISIONS.md entry) does what issue #29 asks: drops /schedule, names a running /loop or local cron/launchd + `claude -p`, and says why /schedule cannot reach the local agent Chrome. The SKILL.md scope extension is recorded in DECISIONS.md with an undo. The cited #18 evidence file exists on main. Unit suite green, no test changed, no CDP/code change. Two nits only (wording of the 'Across conversations' lead-in; headless claude -p permission caveat, unreproduced). REPORT.md is not yet in the evidence folder (gatekeeper step)."
+}
