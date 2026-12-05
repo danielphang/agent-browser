@@ -44,9 +44,9 @@ SCROLLER_JS = """function () {
   return null;
 }"""
 # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
-# The hit is never a text node: for a text node (a StaticText ref) a hit on its parent element itself counts.
+# The hit is never a text node: for a text node (a StaticText ref) a hit on its parent (element or shadow root) counts.
 COVER_JS = """function (h) {
-  if (this.nodeType === 3 && h === (this.parentElement || this.getRootNode().host)) return '';
+  if (this.nodeType === 3 && h === this.parentNode) return '';
   for (let e = h; e; e = e.parentNode || e.host) if (e === this) return '';
   return 'covered by ' + h.nodeName.toLowerCase();
 }"""
