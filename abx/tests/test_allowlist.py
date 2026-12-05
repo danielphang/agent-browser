@@ -12,6 +12,7 @@ ALLOW = {
     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
     "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
 }
+ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
 
 # All CDP domains (tip-of-tree protocol). A token `<Domain>.<lowercaseMethod>` is a CDP method reference.
 DOMAINS = """Accessibility Animation Audits Autofill BackgroundService BluetoothEmulation Browser CSS CacheStorage Cast

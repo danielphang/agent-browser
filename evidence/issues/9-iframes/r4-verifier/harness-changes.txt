@@ -1,0 +1,8 @@
+2c2
+< """#9 verifier driver (r2-verifier copy of rf1-coder/verify_frames.py; adds s_tx_* transform variants) (local pages only). Usage: verify_frames.py <abx project dir> <label> <out dir> <scenarios,...>
+---
+> """#9 verifier driver (r4-verifier copy of r2-verifier/verify_frames.py, REF regex widened for value/state suffixes; r2 was a copy of rf1-coder/verify_frames.py; adds s_tx_* transform variants) (local pages only). Usage: verify_frames.py <abx project dir> <label> <out dir> <scenarios,...>
+36c36
+< REF = re.compile(r'^\s*- (\w+) "([^"]*)" \[(\w+)\]')
+---
+> REF = re.compile(r'^\s*- (\w+) "([^"]*)"[^\[]*\[(\w+)\]')  # r4: tolerate main's  = "value" (focused) suffix

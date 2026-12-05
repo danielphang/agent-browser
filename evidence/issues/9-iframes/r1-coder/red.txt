@@ -1,0 +1,767 @@
+..................FFFFFFFFFFFF.......................................... [ 35%]
+........................................................................ [ 70%]
+...........................................................              [100%]
+=================================== FAILURES ===================================
+____________________________ test_frame_refs_parse _____________________________
+
+    def test_frame_refs_parse():
+>       assert cli.target_arg("e12") == cli.Ref(0, 12)
+                                        ^^^^^^^
+E       AttributeError: module 'abx.cli' has no attribute 'Ref'
+
+tests/test_frames.py:148: AttributeError
+____________________ test_click_and_type_accept_frame_refs _____________________
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='target', nargs=None, const=None, default=None, type=<function target_arg at 0x10b3e5d00>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'f2e5'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+>           result = type_func(arg_string)
+                     ^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = 'f2e5'
+
+    def target_arg(s):
+        if m := re.fullmatch(r"e(\d+)", s):
+            return int(m.group(1))
+        if m := re.fullmatch(r"(-?[\d.]+),(-?[\d.]+)", s):
+            return float(m.group(1)), float(m.group(2))
+>       raise argparse.ArgumentTypeError(f"expected a ref like e12 or a point like 300,200, got {s!r}")
+E       argparse.ArgumentTypeError: expected a ref like e12 or a point like 300,200, got 'f2e5'
+
+abx/cli.py:36: ArgumentTypeError
+
+During handling of the above exception, another exception occurred:
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['f2e5'], namespace = Namespace(target=None), intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2026: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2546: in _get_values
+    value = self._get_value(action, arg_string)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='target', nargs=None, const=None, default=None, type=<function target_arg at 0x10b3e5d00>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'f2e5'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+            result = type_func(arg_string)
+    
+        # ArgumentTypeErrors indicate errors
+        except ArgumentTypeError as err:
+            msg = str(err)
+>           raise ArgumentError(action, msg)
+E           argparse.ArgumentError: argument target: expected a ref like e12 or a point like 300,200, got 'f2e5'
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2584: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+    def test_click_and_type_accept_frame_refs():
+>       assert cli.parser().parse_args(["click", "f2e5"]).target == cli.Ref(2, 5)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_frames.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1926: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2041: in take_action
+    action(self, namespace, argument_values, option_string)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1286: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1967: in _parse_known_args2
+    self.error(str(err))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'f2e5'\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx click [-h] target
+abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'f2e5'
+___________ test_snapshot_lists_in_process_and_out_of_process_frames ___________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-401/test_snapshot_lists_in_process0')
+
+    def test_snapshot_lists_in_process_and_out_of_process_frames(tmp_path):
+        run, code, out = snapshot(tmp_path, FakeChrome())
+        assert code == 0, out
+        assert ref_of(out, "button", "Top button").group(4) == "e7"
+>       same, cross = ref_of(out, "button", "same frame button"), ref_of(out, "button", "cross frame button")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_frames.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+out = 'http://127.0.0.1:8771/frames.html · Frames\n- button "Top button" [e7]'
+role = 'button', name = 'same frame button'
+
+    def ref_of(out, role, name):
+        hits = [m for m in map(LINE.match, out.split("\n")) if m and m.group(2) == role and m.group(3) == name]
+>       assert len(hits) == 1, (role, name, out)
+E       AssertionError: ('button', 'same frame button', 'http://127.0.0.1:8771/frames.html · Frames
+E         - button "Top button" [e7]')
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_frames.py:142: AssertionError
+_________________ test_snapshot_records_frames_for_later_acts __________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-401/test_snapshot_records_frames_f0')
+
+    def test_snapshot_records_frames_for_later_acts(tmp_path):
+        run, code, _ = snapshot(tmp_path, FakeChrome())
+        snap = run.state["snapshot"]
+        assert snap["targetId"] == "T" and snap["url"] == MAIN_URL
+>       frames = snap["frames"]
+                 ^^^^^^^^^^^^^^
+E       KeyError: 'frames'
+
+tests/test_frames.py:181: KeyError
+______________ test_out_of_process_frame_read_on_its_own_session _______________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-401/test_out_of_process_frame_read0')
+
+    def test_out_of_process_frame_read_on_its_own_session(tmp_path):
+        fake = FakeChrome()
+        snapshot(tmp_path, fake)
+        ax = [(s, p) for s, m, p in fake.sent if m == "Accessibility.getFullAXTree"]
+>       assert ("S", {"frameId": "FA"}) in ax and ("S-FB", {}) in ax
+E       AssertionError: assert (('S', {'frameId': 'FA'}) in [('S', {})])
+
+tests/test_frames.py:191: AssertionError
+________________ test_captcha_frame_never_listed_and_hands_off _________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-401/test_captcha_frame_never_liste0')
+
+    def test_captcha_frame_never_listed_and_hands_off(tmp_path):
+        fake = FakeChrome(captcha=True)
+        run, code, out = snapshot(tmp_path, fake)
+>       assert code == 3
+E       assert 0 == 3
+
+tests/test_frames.py:198: AssertionError
+_________ test_click_in_out_of_process_frame_translates_to_top_coords __________
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='target', nargs=None, const=None, default=None, type=<function target_arg at 0x10b3e5d00>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'f2e3'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+>           result = type_func(arg_string)
+                     ^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = 'f2e3'
+
+    def target_arg(s):
+        if m := re.fullmatch(r"e(\d+)", s):
+            return int(m.group(1))
+        if m := re.fullmatch(r"(-?[\d.]+),(-?[\d.]+)", s):
+            return float(m.group(1)), float(m.group(2))
+>       raise argparse.ArgumentTypeError(f"expected a ref like e12 or a point like 300,200, got {s!r}")
+E       argparse.ArgumentTypeError: expected a ref like e12 or a point like 300,200, got 'f2e3'
+
+abx/cli.py:36: ArgumentTypeError
+
+During handling of the above exception, another exception occurred:
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['f2e3'], namespace = Namespace(target=None), intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2026: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2546: in _get_values
+    value = self._get_value(action, arg_string)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='target', nargs=None, const=None, default=None, type=<function target_arg at 0x10b3e5d00>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'f2e3'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+            result = type_func(arg_string)
+    
+        # ArgumentTypeErrors indicate errors
+        except ArgumentTypeError as err:
+            msg = str(err)
+>           raise ArgumentError(action, msg)
+E           argparse.ArgumentError: argument target: expected a ref like e12 or a point like 300,200, got 'f2e3'
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2584: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-401/test_click_in_out_of_process_f0')
+
+    def test_click_in_out_of_process_frame_translates_to_top_coords(tmp_path):
+        fake = FakeChrome()
+>       run = run_with(tmp_path, ["click", "f2e3"], fake, json.loads(json.dumps(STATE)))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_frames.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_frames.py:121: in run_with
+    run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(tmp_path)})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1926: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2041: in take_action
+    action(self, namespace, argument_values, option_string)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1286: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1967: in _parse_known_args2
+    self.error(str(err))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'f2e3'\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx click [-h] target
+abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'f2e3'
+________________________ test_click_in_in_process_frame ________________________
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='target', nargs=None, const=None, default=None, type=<function target_arg at 0x10b3e5d00>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'f1e9'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+>           result = type_func(arg_string)
+                     ^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = 'f1e9'
+
+    def target_arg(s):
+        if m := re.fullmatch(r"e(\d+)", s):
+            return int(m.group(1))
+        if m := re.fullmatch(r"(-?[\d.]+),(-?[\d.]+)", s):
+            return float(m.group(1)), float(m.group(2))
+>       raise argparse.ArgumentTypeError(f"expected a ref like e12 or a point like 300,200, got {s!r}")
+E       argparse.ArgumentTypeError: expected a ref like e12 or a point like 300,200, got 'f1e9'
+
+abx/cli.py:36: ArgumentTypeError
+
+During handling of the above exception, another exception occurred:
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['f1e9'], namespace = Namespace(target=None), intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2026: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2546: in _get_values
+    value = self._get_value(action, arg_string)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='target', nargs=None, const=None, default=None, type=<function target_arg at 0x10b3e5d00>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'f1e9'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+            result = type_func(arg_string)
+    
+        # ArgumentTypeErrors indicate errors
+        except ArgumentTypeError as err:
+            msg = str(err)
+>           raise ArgumentError(action, msg)
+E           argparse.ArgumentError: argument target: expected a ref like e12 or a point like 300,200, got 'f1e9'
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2584: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-401/test_click_in_in_process_frame0')
+
+    def test_click_in_in_process_frame(tmp_path):
+        fake = FakeChrome()
+>       run = run_with(tmp_path, ["click", "f1e9"], fake, json.loads(json.dumps(STATE)))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_frames.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_frames.py:121: in run_with
+    run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(tmp_path)})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1926: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2041: in take_action
+    action(self, namespace, argument_values, option_string)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1286: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1967: in _parse_known_args2
+    self.error(str(err))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'f1e9'\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx click [-h] target
+abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'f1e9'
+________________________ test_covered_frame_is_refused _________________________
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='target', nargs=None, const=None, default=None, type=<function target_arg at 0x10b3e5d00>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'f2e3'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+>           result = type_func(arg_string)
+                     ^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = 'f2e3'
+
+    def target_arg(s):
+        if m := re.fullmatch(r"e(\d+)", s):
+            return int(m.group(1))
+        if m := re.fullmatch(r"(-?[\d.]+),(-?[\d.]+)", s):
+            return float(m.group(1)), float(m.group(2))
+>       raise argparse.ArgumentTypeError(f"expected a ref like e12 or a point like 300,200, got {s!r}")
+E       argparse.ArgumentTypeError: expected a ref like e12 or a point like 300,200, got 'f2e3'
+
+abx/cli.py:36: ArgumentTypeError
+
+During handling of the above exception, another exception occurred:
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['f2e3'], namespace = Namespace(target=None), intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2026: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2546: in _get_values
+    value = self._get_value(action, arg_string)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='target', nargs=None, const=None, default=None, type=<function target_arg at 0x10b3e5d00>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'f2e3'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+            result = type_func(arg_string)
+    
+        # ArgumentTypeErrors indicate errors
+        except ArgumentTypeError as err:
+            msg = str(err)
+>           raise ArgumentError(action, msg)
+E           argparse.ArgumentError: argument target: expected a ref like e12 or a point like 300,200, got 'f2e3'
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2584: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-401/test_covered_frame_is_refused0')
+
+    def test_covered_frame_is_refused(tmp_path):
+        fake = FakeChrome()
+        orig = fake.send
+    
+        async def send(method, params=None, *, session_id=None, timeout=None):
+            if method == "DOM.getNodeForLocation" and session_id == "S":
+                fake.sent.append((session_id, method, params))
+                return {"backendNodeId": 99, "frameId": "T"}  # an overlay in the main page over the iframe
+            return await orig(method, params, session_id=session_id, timeout=timeout)
+        fake.send = send
+>       run = run_with(tmp_path, ["click", "f2e3"], fake, json.loads(json.dumps(STATE)))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_frames.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_frames.py:121: in run_with
+    run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(tmp_path)})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1926: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2041: in take_action
+    action(self, namespace, argument_values, option_string)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1286: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1967: in _parse_known_args2
+    self.error(str(err))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx click', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'f2e3'\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx click [-h] target
+abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'f2e3'
+_______________ test_ref_into_missing_frame_is_stale[ref0-gone0] _______________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-401/test_ref_into_missing_frame_is0')
+ref = (2, 3), gone = {'FB'}
+
+    @pytest.mark.parametrize("ref, gone", [((2, 3), {"FB"}), ((1, 9), {"FA"}), ((3, 1), set())])
+    def test_ref_into_missing_frame_is_stale(tmp_path, ref, gone):
+>       fake, ref = FakeChrome(gone=gone), cli.Ref(*ref)
+                                           ^^^^^^^
+E       AttributeError: module 'abx.cli' has no attribute 'Ref'
+
+tests/test_frames.py:255: AttributeError
+_______________ test_ref_into_missing_frame_is_stale[ref1-gone1] _______________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-401/test_ref_into_missing_frame_is1')
+ref = (1, 9), gone = {'FA'}
+
+    @pytest.mark.parametrize("ref, gone", [((2, 3), {"FB"}), ((1, 9), {"FA"}), ((3, 1), set())])
+    def test_ref_into_missing_frame_is_stale(tmp_path, ref, gone):
+>       fake, ref = FakeChrome(gone=gone), cli.Ref(*ref)
+                                           ^^^^^^^
+E       AttributeError: module 'abx.cli' has no attribute 'Ref'
+
+tests/test_frames.py:255: AttributeError
+_______________ test_ref_into_missing_frame_is_stale[ref2-gone2] _______________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-401/test_ref_into_missing_frame_is2')
+ref = (3, 1), gone = set()
+
+    @pytest.mark.parametrize("ref, gone", [((2, 3), {"FB"}), ((1, 9), {"FA"}), ((3, 1), set())])
+    def test_ref_into_missing_frame_is_stale(tmp_path, ref, gone):
+>       fake, ref = FakeChrome(gone=gone), cli.Ref(*ref)
+                                           ^^^^^^^
+E       AttributeError: module 'abx.cli' has no attribute 'Ref'
+
+tests/test_frames.py:255: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_frames.py::test_frame_refs_parse - AttributeError: module '...
+FAILED tests/test_frames.py::test_click_and_type_accept_frame_refs - SystemEx...
+FAILED tests/test_frames.py::test_snapshot_lists_in_process_and_out_of_process_frames
+FAILED tests/test_frames.py::test_snapshot_records_frames_for_later_acts - Ke...
+FAILED tests/test_frames.py::test_out_of_process_frame_read_on_its_own_session
+FAILED tests/test_frames.py::test_captcha_frame_never_listed_and_hands_off - ...
+FAILED tests/test_frames.py::test_click_in_out_of_process_frame_translates_to_top_coords
+FAILED tests/test_frames.py::test_click_in_in_process_frame - SystemExit: 2
+FAILED tests/test_frames.py::test_covered_frame_is_refused - SystemExit: 2
+FAILED tests/test_frames.py::test_ref_into_missing_frame_is_stale[ref0-gone0]
+FAILED tests/test_frames.py::test_ref_into_missing_frame_is_stale[ref1-gone1]
+FAILED tests/test_frames.py::test_ref_into_missing_frame_is_stale[ref2-gone2]
+12 failed, 191 passed in 0.78s
+exit=1

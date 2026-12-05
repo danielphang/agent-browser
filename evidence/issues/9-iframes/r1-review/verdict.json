@@ -1,0 +1,76 @@
+{
+ "stage": "issue-9-review",
+ "round": 1,
+ "role": "code-reviewer",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 9 (body; no comments)",
+  "evidence/issues/9-iframes/INTENT.md",
+  "git diff origin/main...HEAD -- abx skills stealth-check README.md DESIGN-abx.md TELLS.md DECISIONS.md (saved as reviewed-diff.txt)",
+  "abx/abx/cli.py (cmd_type, cmd_select, check_ref, frame_tab, ref_tab, read_frames)",
+  "abx/abx/page.py (Tab.challenge, frame/box/cover/clips)",
+  "abx/abx/cdp.py (attach)",
+  "abx/tests/test_frames.py (test list, fake Chrome)",
+  "evidence/issues/9-iframes/r4-verifier/verdict.json",
+  "evidence/issues/9-iframes/r4-verifier/integration.txt",
+  "evidence/issues/9-iframes/r4-verifier/main-vs-branch.txt",
+  "evidence/issues/9-iframes/r4-verifier/screen-state*.txt"
+ ],
+ "checks": [
+  {
+   "name": "unit suite on HEAD 52a4cb0 (already rebased: merge-base = origin/main 0895963), macOS: 384 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests untouched after tests commit c8b6623: 0 removed/changed lines, only additions in abx/tests/test_frames.py (the rebase-time index-only t_abx.py change is ruled ACCEPTED in DECISIONS.md by r4-verifier)",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "production and test code at HEAD identical to the verified c3f41a3, branch base = origin/main tip (so r4-verifier's runs apply to this diff)",
+   "result": "pass",
+   "evidence": "code-identity.txt"
+  },
+  {
+   "name": "issue proof (opened raw file): integration lines 73-76 PASS - snapshot lists same-origin f1eN and cross-site OOPIF f2eN button+field, click trusted=true in both, type lands in both, nested captcha -> exit 3 with captcha content not listed; SUMMARY 86 PASS 0 FAIL 3 not exercised, exit 0",
+   "result": "pass",
+   "evidence": "../r4-verifier/integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression (opened raw file): every scenario True on main is True on the branch; main better nowhere",
+   "result": "pass",
+   "evidence": "../r4-verifier/main-vs-branch.txt"
+  },
+  {
+   "name": "focus/frontmost checks of t_abx.py",
+   "result": "not-exercised",
+   "evidence": "screen locked (com.apple.loginwindow) in screen-state.txt here and ../r4-verifier/screen-state-integration.txt; integration.txt lines 4, 92, 95 NOT-EXERCISED"
+  }
+ ],
+ "findings": [
+  {
+   "id": "R1-N1",
+   "severity": "nit",
+   "lens": "docs",
+   "location": "DESIGN-abx.md:104 (vs abx/abx/cli.py:389-390)",
+   "claim": "DESIGN says captcha/vendor frames 'by target or document URL' are never read, but an in-process frame is only recognised as a vendor by its document URL after its AX tree has been fetched (cli.py:389 `sub = await child.ax_tree()`, then :390 VENDORS check). Out-of-process vendor frames are skipped before attach, as stated. Not page-visible, so no tell; the doc overstates.",
+   "evidence": "reviewed-diff.txt (cli.py read_frames hunk; DESIGN-abx.md Iframes (#9) hunk)",
+   "reproduced": true,
+   "fix": "DESIGN-abx.md:104: 'never listed or acted on (out-of-process ones are not even attached to)'."
+  },
+  {
+   "id": "R1-N2",
+   "severity": "nit",
+   "lens": "readability",
+   "location": "abx/abx/cli.py:16",
+   "claim": "cli.py imports the private helper `_url` from page.py for read_frames' vendor check; a public name (or a small page.frame_url(nodes) helper) would keep the module boundary clean.",
+   "evidence": "reviewed-diff.txt (cli.py import hunk)",
+   "reproduced": true,
+   "fix": "Rename page._url to page.ax_url (or export it) and use it in both modules."
+  }
+ ],
+ "summary": "Reviewed the whole non-evidence diff of PR 101 (cli.py Ref/frame_tab/ref_tab/read_frames, page.py frame-aware box/clips/cover/hidden/blocked, FRAME_BOX_JS transform refusal, format_snapshot frame subtrees, docs, tests, t_abx frames checks). Branch is already rebased (merge-base = origin/main 0895963); code at HEAD is identical to the r4-verified c3f41a3. Correctness: every ref command goes through Run.ref_tab so an f-ref never reaches the page session; input stays on the top session; cover hit-tests in the local root then up each owner <iframe>; frames vanishing map to 'stale ref' (resolveNode/createIsolatedWorld/attachToTarget); Ref(int) equality keeps main's e-ref contracts and the action log stringifies refs. Only new CDP method DOM.describeNode is on the allowlist and recorded in DECISIONS.md and TELLS B13. SKILL.md, README.md and DESIGN-abx.md are updated for the new behaviour. Unit suite 384 passed on HEAD; tests untouched since c8b6623 (additions only). The raw integration file proves the Done-when (lines 73-76 PASS) and main does better nowhere. Two nits only (a doc overstatement and a private import); no blocking or should-fix findings. Focus checks not exercised (screen locked)."
+}

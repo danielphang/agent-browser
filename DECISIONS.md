@@ -815,3 +815,64 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 - `POSTMORTEM.md` from loop 2 is kept as history; its open item R3V1 was fixed in 783f1bf.
 - Focus checks not exercised (screen locked); #7 adds a caller of `act` but does not change `chrome.py` or
   `restore_front`. Evidence: `evidence/issues/7-hover/gates.txt`, `rebased-tests.txt`.
+
+## Iframes: snapshot and act inside frames (2026-12-04, #9)
+- New CDP method `DOM.describeNode` (read-only: an `<iframe>` element's `frameId`; the AX `Iframe` node does not carry
+  it). Not page-visible; recorded as TELLS B13. Rejected: `Page.getFrameTree` + `DOM.getFrameOwner` (two methods, and
+  the frame tree omits out-of-process frames anyway); `Target.setAutoAttach` (the issue's suggestion) — not needed,
+  because `Target.getTargets` already lists out-of-process frames as `iframe` targets that `Target.attachToTarget`
+  (allowlisted) attaches to; auto-attach with `waitForDebuggerOnStart` would pause new frames, a timing tell
+  (spike `evidence/issues/9-iframes/r1-coder/spike-1.txt`).
+- Refs into frames are `fKeN` (K = frame index in the snapshot): an out-of-process frame's backend node ids are
+  numbered in its own renderer and collide with the main frame's. Main-frame refs stay `eN`, so nothing changes for
+  pages without iframes. The action log now records refs as strings (`"e12"`, `"f2e5"`) instead of bare numbers.
+- Captcha/vendor frames are skipped by URL before attaching (never read, never acted on); a visible vendor frame or a
+  block-page title inside any listed frame gives exit 3 on `snapshot`. Acts check only the page, as before.
+- Proof page: `frames.html` on 127.0.0.1 with the cross-site frame on `localhost` (same server and port): a different
+  site, so Chrome isolates it in its own process — the case the issue's "two local ports" was after (ports alone are
+  same-site and would stay in process).
+- Evidence: `evidence/issues/9-iframes/r1-coder/` (spike-1/2, unit.txt, integration.txt).
+- Transformed iframes (verifier r1 V1): a ref inside a frame whose `<iframe>`, or an element around it, is scaled,
+  rotated, skewed or zoomed is refused with `not clickable (transformed iframe)` instead of mapping coordinates
+  through the transform. Why: with `transform:scale(.5)` an out-of-process frame's click landed on a different
+  element and abx said ok; mapping scale correctly would touch every coordinate path (box, clips, scroll container,
+  hit test, nested frames) and rotations cannot be mapped by offset + scale at all, so refusal is the conservative
+  option. Translate-only transforms (incl. `translateZ(0)` wrappers) still click. Undo: return the scale from
+  `FRAME_BOX_JS` and multiply through `Tab.frame_box`/`box`/`clips`/`cover`. Evidence:
+  `evidence/issues/9-iframes/rf1-coder/` (repro-before.txt, repro-after.txt, repro-extra.txt, red-transformed.txt).
+- Rebase onto main 0895963 (loop 3, r3-verifier L3-V1/L3-V2; coder `rf3-coder`). Main had grown `hover`, `select`,
+  `type` on element refs only (#66), modal-first snapshots, `--find` and field values. Merged so that (a) every
+  command that takes a ref gets its Tab from `Run.ref_tab(ref)` (cached per command, so one attach per frame) and
+  passes the Tab a plain backend id (`Ref.node`), so an `f`-ref can never reach the page's session; `hover` and
+  `select` are supported in frames rather than refused, because both are `click_node` plus calls on that same
+  Tab (`select`'s menu-open check reads the frame's own AX tree: `Tab.ax_tree`). (b) One coordinate convention:
+  `Tab.click_node` works in the page's viewport, and `Tab.cover` converts to its local root's document coordinates
+  itself (the page: + scroll, as main's `px + sx` did), including main's re-check after the pointer moves. (c)
+  `BLOCKED_JS` (#42) also runs on each `<iframe>` up the chain, so a frame behind a parent's modal is refused like
+  any element there. (d) `Ref` subclasses `int` so main's `ref == 12` contracts hold for page refs, and compares
+  frame and node for frame refs; the snapshot state only gets `frames` when there are any (main's
+  `{targetId, url}` contract). (e) `format_snapshot` moves only the page's modals first (frame node ids are the
+  frame's own). Undo: revert the PR. Evidence: `evidence/issues/9-iframes/rf3-coder/` (unit.txt,
+  red-naive-merge.txt, integration.txt).
+- t_abx.py tests commit on the rebased branch (L3-V2, the r3-verifier's resolution): `check_frames()` runs before
+  `check_wait_popup()` (which must stay the last page check) and its checks are `ALL_CHECKS[83..86]` (were 51..54,
+  which main's caps/StaticText/back checks now use). Four `check(ALL_CHECKS[..])` lines change index only, assertions
+  unchanged — awaiting the rebased round's verifier ruling. Evidence:
+  `evidence/issues/9-iframes/r3-verifier/tests-commit-resolution.txt`, `rf3-coder/tests-diff.txt`.
+- Test-change ruling (r4 verifier, rebased round, #9): ACCEPTED. Against the pushed tests commit 6e65194 the rebased
+  tests commit c8b6623 changes exactly four `stealth-check/t_abx.py` lines, `check(ALL_CHECKS[51..54], …)` ->
+  `ALL_CHECKS[83..86]`, index only, assertion expressions byte-identical; and against main it changes one comment line
+  (`# 11c popup during wait` -> `# 11d …`, renumbered because `# 11c iframes` now sits before it; the check and its
+  "last page check" rule are unchanged). Why it is right: main's ALL_CHECKS has 83 entries, so 51..54 would have
+  reported the frames results under main's caps/back/hover names; 83..86 are exactly the four new "frames: …" names
+  (ALL_CHECKS length 87), and `check_wait_popup()` stays the last page check. No test was weakened, skipped or
+  removed; nothing changed after c8b6623 except 144 added lines in `abx/tests/test_frames.py`. Evidence:
+  `evidence/issues/9-iframes/r4-verifier/tests-commit-interdiff.txt`, `r4-verifier/tests-diff.txt`,
+  `r4-verifier/integration.txt` (frames checks reported under their own names). Undo: revert the PR.
+- Merge (gatekeeper, loop 3, #9): PR #101 squash-merged with two review `nit`s open (R1-N1 DESIGN vendor-frame
+  wording, R1-N2 private `_url` import) and the 3 `t_abx.py` focus/frontmost checks `not-exercised` (screen locked in
+  every round-4 run). Why: last verifier (r4) and last reviewer (r1-review) gates pass with no `blocking` finding and no
+  failed check; the reviewer read the final diff; the unit suite is green on the branch at origin/main 0895963
+  (`rebased-tests.txt`, 384 passed); `REPORT.md` proves the Done-when. The nits and the unexercised focus checks are
+  deferred to #148. Evidence: `evidence/issues/9-iframes/gates.txt`, `rebased-tests.txt`, `REPORT.md`.
+  Undo: revert the squash commit.

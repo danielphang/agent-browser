@@ -127,7 +127,10 @@ Observe (never paced):
   `--- (dialog open: the rest of the page is behind it) ---` line and then the page: deal with the dialog (e.g. its
   close button) before clicking things behind it, which are covered. A drawer marked modal but closed off-screen,
   and non-modal dialogs (a chat box), stay where they are in the page.
-  Elements hidden from people (display:none) are not listed. Only the main page is covered, not iframes.
+  Elements hidden from people (display:none) are not listed. Content inside iframes (embedded booking/payment
+  widgets) is listed under an `- iframe "<name>" -> <url>` line, one level deeper, with refs like `[f2e5]`; use them
+  exactly like `eN` refs (`abx click f2e5`, `abx type f2e7 "text"`, `hover`, `select`). Captcha frames are never
+  listed: they give the `challenge:` hand-off (exit 3).
   `--find "<text>"` prints only elements whose role or name contains the text (any case), each under its parent lines,
   with the same refs — use it on long pages instead of raising `--max` (e.g. `abx snapshot --find "close"`).
 - `abx text [--max N]` — the visible text of the page (default cap 20000 chars). Good for reading results/tables.
@@ -143,7 +146,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`,
-  `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`.
+  `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`;
+  `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead.
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
   located from a screenshot. Points outside the visible page are refused.
 - `abx hover <eN>` — move the pointer onto an element (same path and checks as `click`) and leave it there, no

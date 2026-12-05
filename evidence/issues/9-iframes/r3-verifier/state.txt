@@ -1,0 +1,50 @@
+branch head: 1697f70d35491db4216740623955e215ab7c7239
+origin/main: 0895963602196ece093435f370f06430acead332
+merge-base: 1ec5375be2dfc2e4b4b85f1ace3812d4ad188f59
+
+$ git log --oneline merge-base..origin/main -- abx skills stealth-check
+0895963 Add abx hover <eN> for menus that open on mouseover (#7) (#45)
+1e7ef28 back closes an adopted tab and returns to its opener (#106) (#144)
+62fcc99 stealth-check: default ABX_IT_BASE to the system temp dir (#64) (#99)
+a1c5edc t_abx.py: report lock-forced focus checks as NOT-EXERCISED, not FAIL + exit 1 (#81) (#84)
+95cf648 Native <select> support: abx select (#6) (#48)
+6551031 Snapshot: list open dialogs first so the cap can't cut them off (#3) (#37)
+7ef6733 settle: don't wait out carousels (#1) (#35)
+c7fe6a6 snapshot: show field values and states (#105) (#133)
+1121ed6 Adopt a tab the page opened during a non-act command (#34) (#129)
+a29aa5b Click guard: refuse clicks behind a showModal() dialog or in inert content (#42) (#88)
+cb442d8 Click StaticText refs: label text, covered/opacity-0 text guarded (#66) (#89)
+a01f33e Delete dead spike scripts and PLAN.md (#110) (#121)
+2ce2794 README/SKILL: /schedule cannot drive the local agent Chrome (#29) (#87)
+f9f4d38 open/click: point at the site notes file when one exists for the landed host (#109) (#118)
+ecb0f2d snapshot --find TEXT: print only matching lines with their ancestors (#107) (#115)
+209e643 Fail closed: Tab.call on a JS exception, Pacer.after on an active 429 hold (#108) (#113)
+0fecf9a Pacing: per-window caps per site (#12) (#57)
+
+$ git ls-tree origin/issue/9-iframes evidence/issues/9-iframes/
+evidence/issues/9-iframes/INTENT.md
+evidence/issues/9-iframes/r1-coder
+evidence/issues/9-iframes/r1-verifier
+evidence/issues/9-iframes/r2-verifier
+evidence/issues/9-iframes/rf1-coder
+
+# main call sites that take a ref and would need frame routing after the rebase
+302:    async def on_ref(self, aw):
+313:    async def click_ref(self, ref, **kw):
+314:        await self.on_ref(self.tab.click_node(ref, **kw))
+366:            await (self.tab.click_at(*t) if isinstance(t, tuple) else self.click_ref(t))
+370:    async def cmd_hover(self):
+374:            await self.on_ref(self.tab.hover_node(self.args.ref))
+378:    async def cmd_type(self):
+382:            await self.click_ref(self.args.ref, text=False)  # keys need a focusable element, not its text
+388:    async def cmd_select(self):
+393:        info = await self.on_ref(self.tab.call(ref, SELECT_JS))
+408:                await self.click_ref(ref)
+415:                        now = await self.tab.call(ref, SELECTED_JS, {"value": i})
+443:                        await self.click_ref(ref)
+445:                    now = info["options"][await self.tab.call(ref, SELECTED_JS)][0]
+
+# main Tab.cover takes document coords (px + sx); branch passes top-viewport coords
+406:                if reason := await self.cover(backend_id, px + sx, py + sy):
+411:                if reason := (await self.cover(backend_id, px + sx, py + sy) if press
+301:                if reason := await self.cover(backend_id, px, py):

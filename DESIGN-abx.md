@@ -24,7 +24,7 @@ Consequences:
   `Page.getNavigationHistory`, `Page.navigateToHistoryEntry`, `Page.captureScreenshot`, `Page.getLayoutMetrics`,
   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
   `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`, `Page.close` (only `back` in an adopted tab with no
-  previous page, #106).
+  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9).
   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
   `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`,
   `Target.closeTarget` (closes without the page's `beforeunload`, unlike a person's close: #106 V106-1).
@@ -78,8 +78,8 @@ listening Chrome's `--user-data-dir` with `ps`; a different dir adds a `warning:
 
 ## Commands (cli.py) — output: plain text; line 1 = `ok` or `error: <reason>`; then details
 Observe (never paced):
-- `abx snapshot [--all] [--max N]` → header `url · title`, then an indented outline of the main frame's AX tree (no iframe
-  walking): interactive roles (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option, listbox,
+- `abx snapshot [--all] [--max N]` → header `url · title`, then an indented outline of the main frame's AX tree (iframes:
+  see "Iframes (#9)" below): interactive roles (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option, listbox,
   switch, slider, spinbutton) plus headings and named static text, as `- <role> "<name>" [eN]`; links always add
   `-> <url>` (AX `url` property). Between name and ref: ` = "<AX value>"` when non-empty (whitespace collapsed, cut at
   100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/focused that are set
@@ -97,7 +97,25 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
 `site_notes` list does not have that host yet — #109):
 - Refs `eN` are refused with `error: stale ref, run snapshot` if the current target or its main-frame URL differs from the
-  last snapshot's (agent state stores `snapshot: {targetId, url}`).
+  last snapshot's (agent state stores `snapshot: {targetId, url, frames}`).
+- **Iframes (#9).** An AX `Iframe` node → `DOM.describeNode` gives its `frameId`. If `Target.getTargets` has an `iframe`
+  target with that id the frame is out of process: `Target.attachToTarget` it (no auto-attach) and read its AX tree on
+  that session; otherwise `Accessibility.getFullAXTree {frameId}` on the parent's session. Breadth first, nested
+  frames too; captcha/vendor frames (`VENDORS`, by target or document URL) are never read. Frame K's content is listed
+  under `- iframe "<name>" -> <url>` with refs `fKeN` (OOPIF backend ids collide with the main frame's); the snapshot
+  stores `frames: [{frame, owner, parent, oopif}]` (only when there are frames) and each act re-attaches. Frame
+  content's challenge check (`FRAMES_JS` + title) runs on snapshot. Only the page's own modals are moved first.
+  Every command that takes a ref (`click`, `type`, `hover`, `select`) sends it only to the Tab of its frame
+  (`Run.ref_tab`); the Tab is given the plain backend id. Points: everything in `Tab.click_node` is in the page's
+  (top-level) viewport; `Tab.cover` converts to its local root's document coordinates itself, and is re-run after
+  the pointer moves, as on the page. An OOPIF's quads are local to it, so add its `<iframe>` content-box
+  origin (isolated-world script on the owner); the frame's content box is a clip rect like a scroll container (wheel
+  over it); hit test in the frame's local root, then each `<iframe>` up the chain must be what its parent hits there;
+  a hidden `<iframe>`, or one that is inert or behind a modal in its parent, hides or blocks its content. Input
+  (mouse and keys) always goes to the page's session; Chrome routes it, trusted, into the frame [TESTED: spike
+  `evidence/issues/9-iframes/r1-coder/spike-2.txt`]. A click into a frame whose `<iframe>` (or an element around it)
+  is scaled, rotated, skewed or zoomed is refused, `not clickable (transformed iframe)`, instead of landing somewhere
+  else (r1-verifier V1); `click x,y` from a screenshot still works there.
 - **Settle** (after open/click/press/back): poll `[location.href, body.innerText.length, readyState, hash of
   innerText]` every 300 ms. A poll is calm when its first three fields equal the previous poll's (the original rule)
   or the whole poll was already seen during this settle (a carousel only repeats text it has shown — #1). Done after
@@ -212,6 +230,6 @@ different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent p
   record result + any site notes in `sites/baylandsgolflinks.com.md`.
 
 ## Non-goals now
-1Password `--secret`, `batch`, `upload`, `tabs`, `js`, iframes, console/network
+1Password `--secret`, `batch`, `upload`, `tabs`, `js`, console/network
 reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2), per-window pacing caps (D1).
 SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).

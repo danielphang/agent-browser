@@ -1,0 +1,93 @@
+$ [before] abx open http://127.0.0.1:8772/v-scaled.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-scaled.html title=VScaled
+--stderr--
+
+
+$ [before] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-scaled.html · VScaled
+- heading "Scaled" [e8]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e10]
+  - button "same other" [f1e12]
+  - textbox "same field" [f1e5]
+  - StaticText "not clicked" [f1e16]
+  - StaticText "nothing typed" [f1e18]
+  - StaticText "same stats maxgap=8 events=pageshow" [f1e27]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e3]
+  - button "cross other" [f2e5]
+  - textbox "cross field" [f2e1]
+  - StaticText "not clicked" [f2e9]
+  - StaticText "nothing typed" [f2e11]
+  - StaticText "cross stats maxgap=6 events=pageshow" [f2e13]
+--stderr--
+
+
+$ [before] abx click f1e10
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-scaled.html title=VScaled
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-scaled.html · VScaled
+- heading "Scaled" [e8]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e10]
+  - button "same other" [f1e12]
+  - textbox "same field" [f1e5]
+  - StaticText "same clicked main trusted=true moves_before=17 downs=1" [f1e28]
+  - StaticText "nothing typed" [f1e18]
+  - StaticText "same stats maxgap=8 events=pageshow|focus|focus" [f1e29]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e3]
+  - button "cross other" [f2e5]
+  - textbox "cross field" [f2e1]
+  - StaticText "not clicked" [f2e9]
+  - StaticText "nothing typed" [f2e11]
+  - StaticText "cross stats maxgap=6 events=pageshow" [f2e13]
+--stderr--
+
+
+$ [before] abx click f2e3
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-scaled.html title=VScaled
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-scaled.html · VScaled
+- heading "Scaled" [e8]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e10]
+  - button "same other" [f1e12]
+  - textbox "same field" [f1e5]
+  - StaticText "same clicked main trusted=true moves_before=17 downs=1" [f1e28]
+  - StaticText "nothing typed" [f1e18]
+  - StaticText "same stats maxgap=8 events=pageshow|focus|focus|blur|blur" [f1e30]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e3]
+  - button "cross other" [f2e5]
+  - textbox "cross field" [f2e1]
+  - StaticText "cross clicked other trusted=true moves_before=21 downs=1" [f2e17]
+  - StaticText "nothing typed" [f2e11]
+  - StaticText "cross stats maxgap=7 events=pageshow|focus|focus" [f2e18]
+--stderr--
+
+

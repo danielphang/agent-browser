@@ -1,0 +1,28 @@
+{
+  "stage": "issue-9-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 9 (json)", "evidence/issues/9-iframes/INTENT.md",
+    "evidence/issues/9-iframes/r1-verifier/verdict.json", "evidence/issues/9-iframes/rf1-coder/verdict.json",
+    "evidence/issues/9-iframes/rf1-coder/verify_frames.py", "evidence/issues/9-iframes/rf1-coder/pages/*",
+    "evidence/issues/9-iframes/rf1-coder/repro-extra.txt", "git show d99c4da (DECISIONS.md, DESIGN-abx.md, abx/abx/page.py, abx/tests/test_frames.py, skills/browser/SKILL.md)",
+    "abx/abx/page.py Tab.frame_box/origin/clips/box/click_node/cover", "abx/abx/cli.py click_ref"],
+  "checks": [
+    {"name": "unit suite on the branch head d99c4da: 206 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration stealth-check/t_abx.py on the branch, screen unlocked (frontmost com.google.Chrome): 56 PASS 0 FAIL incl. frames and focus checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests untouched after the tests commit 6e65194: 0 removed/changed lines; the fix wave added 20 lines to test_frames.py only; no DECISIONS.md ruling needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof end to end on local pages (frames.html, same-origin + cross-site OOPIF on localhost, throwaway Chrome on 9336): snapshot lists inner button+field of both with fKeN refs; click and type land (trusted); top ref still clicks; nested captcha -> exit 3 and not listed", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "V1 (blocking, r1-verifier) fixed: scale(.5) same/cross frames refused 'not clickable (transformed iframe)', no 'clicked other' anywhere; also refused for variants the fix wave did not test: zoom:.5 on the iframe and on a wrapper, perspective+translateZ (visual scale with a=d=1), the individual `scale` property, a scaled outer iframe (both mid and nested deep refs), a scaled inner iframe (deep refused, unscaled mid still clicks right); translate-only frames still click the right element", "result": "pass", "evidence": "repro-transforms.txt"},
+    {"name": "main-vs-branch, same 17-scenario reproduction: branch 43/43 OK, main (origin/main 1ec5375, repro-main-source.txt) 8/40 OK, all 8 also OK on the branch (they are vacuous on main: no frame refs); main does better nowhere", "result": "pass", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [
+    {"id": "R2-V1", "severity": "nit", "lens": "fit", "location": "abx/abx/page.py FRAME_BOX_JS",
+     "claim": "Confirms rf1-coder RF1-C1: content in a scaled/zoomed same-origin iframe, which clicked correctly in r1, is now refused too (conservative; recorded in DECISIONS.md with undo). Mapping coordinates through the transform would restore it; proposed as a follow-up issue, not needed for #9's Done-when (INTENT lists transforms as out of scope).",
+     "evidence": "repro-transforms.txt (v-zoom.same, scaled.same refused)", "reproduced": true},
+    {"id": "R2-V2", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py Tab.click_node / frame_box",
+     "claim": "Checked the refusal fires before any input: for an OOPIF ref box() -> root().origin() -> frame_box raises first; for an in-process ref clips() -> frame_box raises before any wheel/click; the unit test asserts nothing was pressed. No defect.",
+     "evidence": "repro-branch/transcript.txt lines ~1118-1152 (click f1e394 / f2e264 exit=1, frames show no click)", "reproduced": true}
+  ],
+  "summary": "Narrowed round 2. The fix wave (d99c4da) closes V1: refs into scaled, rotated, zoomed, perspective-projected or `scale`-property iframes, at any nesting level, are refused 'not clickable (transformed iframe)' with no input sent, and translate-only frames still click correctly; nothing landed on the wrong element in 43 branch scenarios. Unit 206 green, integration 56/56 on an unlocked screen, tests diff add-only (no ruling needed). The issue's proof holds end to end; main does better nowhere on the same reproduction. Only nits; one follow-up issue proposed (map coordinates through iframe transforms instead of refusing)."
+}
