@@ -10,10 +10,14 @@ ALLOW = {
     "Page.navigate", "Page.getNavigationHistory", "Page.navigateToHistoryEntry", "Page.captureScreenshot",
     "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
-    # #8 upload: a trusted click opens the chooser, intercepted (needs Page.enable for the event); DECISIONS.md D-8
-    "Page.enable", "Page.disable", "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",
+    "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
+    "Page.enable", "Page.handleJavaScriptDialog",  # #11 JS dialogs (DECISIONS.md, TELLS.md B12)
+    "Page.javascriptDialogOpening",  # #11: an event abx listens for (the scan cannot tell events from methods)
+    # #8 upload: a trusted click opens the chooser, intercepted (Page.enable delivers the event); DECISIONS.md D-8
+    "Page.disable", "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",
     "Page.fileChooserOpened",  # the event abx waits for (the scan sees event names too)
 }
+ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
 
 # All CDP domains (tip-of-tree protocol). A token `<Domain>.<lowercaseMethod>` is a CDP method reference.
 DOMAINS = """Accessibility Animation Audits Autofill BackgroundService BluetoothEmulation Browser CSS CacheStorage Cast
@@ -26,7 +30,8 @@ TOKEN = re.compile(r"(?<![\w.])(" + "|".join(sorted(DOMAINS, key=len, reverse=Tr
 
 NEVER = ["Runtime.enable", "Console.enable", "Log.enable", "Network.enable", "Fetch.enable",
          "DOM.scrollIntoViewIfNeeded", "Input.insertText", "Input.synthesizeScrollGesture",
-         "Page.addScriptToEvaluateOnNewDocument", "Runtime.addBinding", "Target.activateTarget", "Page.bringToFront"]
+         "Page.addScriptToEvaluateOnNewDocument", "Runtime.addBinding", "Target.activateTarget", "Page.bringToFront",
+         "Target.closeTarget"]  # #106 V106-1: closes a tab without its beforeunload, unlike a person's close
 
 
 def sources():

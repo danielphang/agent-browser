@@ -1,0 +1,14 @@
+$ git diff 830edd5 HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+exit=0
+
+$ git diff origin/main 830edd5 --stat -- abx/tests stealth-check
+ abx/tests/CONTRACT.md         |   2 +-
+ abx/tests/ax_fields.json      | 101 +++++++++++++++++++++++++++++++++++++++++
+ abx/tests/test_snapshot.py    | 103 ++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py        |  25 +++++++++-
+ stealth-check/www/fields.html |  24 ++++++++++
+ 5 files changed, 253 insertions(+), 2 deletions(-)
+$ removed/changed lines in tests commit (lines starting with - in diff of test files)
+-| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node, which would repeat its name). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated` |
+-REF = re.compile(r'^\s*- (\S+) "(.*)" \[(e\d+)\](?: -> (\S+))?\s*$')
+exit=0

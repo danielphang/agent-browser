@@ -1,0 +1,36 @@
+{
+ "LG1": {
+  "armed": false,
+  "back_exit": 0,
+  "back_out": "ok\nclosed tab: http://127.0.0.1:8772/leaveguard.html\nurl=http://127.0.0.1:8772/tabs.html title=Tabs\n",
+  "back_secs": 0.33,
+  "leaveguard_tab_still_open": false,
+  "events_after_back": [
+   "lg-beforeunload",
+   "lg-pagehide"
+  ],
+  "next_snapshot": {
+   "exit": 0,
+   "head": [
+    "ok",
+    "http://127.0.0.1:8772/tabs.html \u00b7 Tabs"
+   ]
+  }
+ },
+ "LG2": {
+  "armed": true,
+  "back_exit": 3,
+  "back_out": "error: this tab asks before leaving (\"Leave site?\") \u2014 ask the user to choose in the \"lg2\" window, then continue\n",
+  "back_secs": 2.28,
+  "leaveguard_tab_still_open": true,
+  "events_after_back": [
+   "lg-beforeunload"
+  ],
+  "next_snapshot": {
+   "exit": 3,
+   "head": [
+    "error: page not responding (JS dialog open, or page hung) \u2014 ask the user to check the \"lg2\" window, then continue"
+   ]
+  }
+ }
+}

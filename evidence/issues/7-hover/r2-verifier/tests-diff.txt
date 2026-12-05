@@ -1,0 +1,16 @@
+$ git diff --name-only 699715e -- abx/tests stealth-check/t_abx.py
+[exit 0]
+$ git diff --name-only origin/main...HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+abx/tests/test_hover.py
+stealth-check/t_abx.py
+stealth-check/www/hover.html
+[exit 0]
+$ git diff --stat 699715e HEAD -- . ":!evidence"
+ DECISIONS.md            |  7 +++++++
+ DESIGN-abx.md           |  5 ++++-
+ README.md               |  4 ++--
+ abx/abx/cli.py          | 18 ++++++++++++++----
+ abx/abx/page.py         |  8 ++++++--
+ skills/browser/SKILL.md |  7 +++++++
+ 6 files changed, 40 insertions(+), 9 deletions(-)
+[exit 0]

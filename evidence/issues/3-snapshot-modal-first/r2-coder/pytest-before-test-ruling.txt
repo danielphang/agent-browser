@@ -1,0 +1,20 @@
+$ cd abx && uv run pytest -q   (fix applied, test from tests commit 5908782 unchanged)
+........................................................................ [ 61%]
+.......................................F.....                            [100%]
+=================================== FAILURES ===================================
+_________________ test_alertdialog_and_aria_modal_also_hoisted _________________
+
+    def test_alertdialog_and_aria_modal_also_hoisted():
+        for role, modal in [("alertdialog", False), ("dialog", False), ("generic", True)]:
+            out = page.format_snapshot(dialog_fixture(role=role, modal=modal), URL, "Big", max_chars=2000)
+            assert len(find(out, "button", "Close modal")) == 1, (role, modal)
+>           assert any(BEHIND in ln for ln in lines(out)), (role, modal)
+E           AssertionError: ('alertdialog', False)
+E           assert False
+E            +  where False = any(<generator object test_alertdialog_and_aria_modal_also_hoisted.<locals>.<genexpr> at 0x1092d3d30>)
+
+tests/test_snapshot.py:219: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_alertdialog_and_aria_modal_also_hoisted
+1 failed, 116 passed in 0.60s
+[exit 1]

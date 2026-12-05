@@ -1,0 +1,10 @@
+$ git rebase origin/main (verifier r1)
+before: 84ba379 (base 1ec5375); after: 0a285ba on origin/main cb442d8
+conflicts: stealth-check/t_abx.py ALL_CHECKS (main #66/#12 checks at [51..57]; #42 checks appended as [58..60], call sites renumbered), abx/abx/page.py click_node (main's text=True arg kept + BLOCKED_JS call), DECISIONS.md (append; both kept)
+
+$ git diff origin/main fcf57c5 --numstat -- abx/tests stealth-check/t_abx.py
+62	0	abx/tests/test_click_guard.py
+28	0	stealth-check/t_abx.py
+
+$ git diff fcf57c5 HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0

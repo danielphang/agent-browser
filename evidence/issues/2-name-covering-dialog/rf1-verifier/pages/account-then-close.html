@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>account-then-close</title>
+<style>#bd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
+#dlg{position:absolute;left:30%;top:40%;background:#fff;padding:16px;width:300px}</style>
+<body><h1>account-then-close</h1><p><a href="#x" id=t>Target link</a></p><p id=log>log:</p>
+<!-- fix-wave diff: destructive "Close account" first, real "Close" after; the close ref must be the real one and the log must stay empty -->
+<div id=bd><div id=dlg role=dialog aria-label="Account settings"><p>Body text.</p><button onclick="log.textContent+=' ACCOUNT-CLOSED'">Close account</button><button onclick="bd.remove()">Close</button></div></div></body>

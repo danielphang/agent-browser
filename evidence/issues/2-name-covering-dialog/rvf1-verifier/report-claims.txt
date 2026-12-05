@@ -1,0 +1,334 @@
+$ grep -n "def describe_cover\|def name_cover\|SEEN_JS\|SPANS_JS" abx/abx/page.py
+89:SPANS_JS = """function () {
+96:SEEN_JS = """function () {
+172:def describe_cover(nodes, hit, target, *, spans=False, shown=frozenset()):
+587:    async def name_cover(self, hit, target):
+$ git diff c0a39d4 bd25251 --stat
+ DECISIONS.md                                       |   33 +
+ DESIGN-abx.md                                      |   10 +-
+ abx/abx/cli.py                                     |    3 +-
+ abx/abx/page.py                                    |  117 +-
+ abx/tests/test_cover.py                            |  378 +++++
+ abx/tests/test_hover.py                            |    2 +
+ evidence/issues/2-name-covering-dialog/INTENT.md   |   21 +
+ .../issues/2-name-covering-dialog/POSTMORTEM.md    |   33 +
+ evidence/issues/2-name-covering-dialog/REPORT.md   |   53 +
+ .../design-pages/ariamodal-drawer.html             |    7 +
+ .../design-pages/ariamodal-indialog.html           |    7 +
+ .../design-pages/ariamodal-opacity0.html           |    7 +
+ .../design-pages/ariamodal-penone.html             |    7 +
+ .../design-pages/ariamodal-scrollbar.html          |    5 +
+ .../design-pages/ariamodal-small-cover.html        |    7 +
+ .../design-pages/ariamodal-two.html                |    6 +
+ .../design-pages/ariamodal.html                    |    4 +
+ .../design-pages/chatwidget.html                   |    9 +
+ .../design-pages/cookie.html                       |    6 +
+ .../2-name-covering-dialog/design-pages/form.html  |    5 +
+ .../design-pages/frame-modal.html                  |    4 +
+ .../design-pages/header-popover.html               |    8 +
+ .../design-pages/iframedialog.html                 |    9 +
+ .../design-pages/indialog.html                     |    9 +
+ .../design-pages/indialog2.html                    |    9 +
+ .../design-pages/loading.html                      |    9 +
+ .../2-name-covering-dialog/design-pages/modal.html |   25 +
+ .../design-pages/native.html                       |    5 +
+ .../design-pages/offscreen.html                    |   10 +
+ .../design-pages/penone.html                       |    9 +
+ .../design-pages/scrollbar.html                    |   11 +
+ .../design-pages/sticky.html                       |    9 +
+ .../design-pages/twodialogs.html                   |    9 +
+ .../design-pages/zerobox.html                      |    9 +
+ .../issues/2-name-covering-dialog/design-review.md |   82 +
+ evidence/issues/2-name-covering-dialog/design.md   |  155 ++
+ evidence/issues/2-name-covering-dialog/gates.txt   |   18 +
+ .../l3-design-review/checks.txt                    |   64 +
+ .../l3-design-review/gate.txt                      |    2 +
+ .../l3-design-review/verdict.json                  |   23 +
+ .../l3-designer/ax-pages/ariamodal-chat.html       |    4 +
+ .../l3-designer/ax-pages/ariamodal.html            |    4 +
+ .../l3-designer/ax-pages/native.html               |    3 +
+ .../l3-designer/ax-pages/nonmodal.html             |    4 +
+ .../l3-designer/ax-pages/wrapmodal.html            |    3 +
+ .../l3-designer/ax-spike.txt                       |   25 +
+ .../2-name-covering-dialog/l3-designer/chrome.sh   |    2 +
+ .../2-name-covering-dialog/l3-designer/gate.txt    |    2 +
+ .../l3-designer/matrix-main.txt                    |  341 ++++
+ .../l3-designer/matrix-pr41.txt                    |  377 ++++
+ .../2-name-covering-dialog/l3-designer/matrix.sh   |   23 +
+ .../2-name-covering-dialog/l3-designer/spike.py    |   41 +
+ .../l3-designer/verdict.json                       |   26 +
+ .../2-name-covering-dialog/r1-coder/gate.txt       |    1 +
+ .../r1-coder/integration.txt                       |   89 +
+ .../r1-coder/integration/focus-samples.json        |    1 +
+ .../r1-coder/integration/probe-abx.jsonl           |  147 ++
+ .../r1-coder/integration/results.json              |  506 ++++++
+ .../r1-coder/integration/transcript.txt            |  323 ++++
+ .../r1-coder/modal-covered-click.png               |  Bin 0 -> 28648 bytes
+ .../issues/2-name-covering-dialog/r1-coder/red.txt |  296 ++++
+ .../2-name-covering-dialog/r1-coder/test-diff.txt  |    2 +
+ .../2-name-covering-dialog/r1-coder/unit.txt       |    5 +
+ .../2-name-covering-dialog/r1-coder/verdict.json   |   22 +
+ .../r1-verifier/baseline-vs-branch.sh              |   22 +
+ .../r1-verifier/baseline-vs-branch.txt             |   85 +
+ .../r1-verifier/edge-cases.sh                      |   22 +
+ .../r1-verifier/edge-cases.txt                     |  100 ++
+ .../2-name-covering-dialog/r1-verifier/gate.txt    |    2 +
+ .../r1-verifier/integration.txt                    |   89 +
+ .../r1-verifier/integration/focus-samples.json     |    1 +
+ .../r1-verifier/integration/probe-abx.jsonl        |  149 ++
+ .../r1-verifier/integration/results.json           |  506 ++++++
+ .../r1-verifier/integration/transcript.txt         |  323 ++++
+ .../r1-verifier/native-after-click.png             |  Bin 0 -> 15351 bytes
+ .../r1-verifier/native-before-click.png            |  Bin 0 -> 15351 bytes
+ .../r1-verifier/pages/cookie.html                  |    6 +
+ .../r1-verifier/pages/form.html                    |    5 +
+ .../r1-verifier/pages/native.html                  |    7 +
+ .../r1-verifier/pages/sticky.html                  |    9 +
+ .../r1-verifier/pages/twodialogs.html              |    9 +
+ .../r1-verifier/sticky-click.png                   |  Bin 0 -> 8335 bytes
+ .../r1-verifier/test-diff.txt                      |   25 +
+ .../r1-verifier/twodialogs-click.png               |  Bin 0 -> 10269 bytes
+ .../2-name-covering-dialog/r1-verifier/unit.txt    |    5 +
+ .../r1-verifier/verdict.json                       |  111 ++
+ .../r2-coder/edge-cases-after.txt                  |  103 ++
+ .../2-name-covering-dialog/r2-coder/edge-cases.sh  |   24 +
+ .../2-name-covering-dialog/r2-coder/gate.txt       |    2 +
+ .../r2-coder/integration.txt                       |   89 +
+ .../r2-coder/integration/focus-samples.json        |    1 +
+ .../r2-coder/integration/probe-abx.jsonl           |  150 ++
+ .../r2-coder/integration/results.json              |  506 ++++++
+ .../r2-coder/integration/transcript.txt            |  323 ++++
+ .../r2-coder/pages/cookie.html                     |    6 +
+ .../r2-coder/pages/form.html                       |    5 +
+ .../r2-coder/pages/native.html                     |    7 +
+ .../r2-coder/pages/offscreen.html                  |   10 +
+ .../r2-coder/pages/sticky.html                     |    9 +
+ .../r2-coder/pages/twodialogs.html                 |    9 +
+ .../issues/2-name-covering-dialog/r2-coder/red.txt |   47 +
+ .../r2-coder/repro-before.txt                      |  103 ++
+ .../2-name-covering-dialog/r2-coder/test-diff.txt  |   40 +
+ .../r2-coder/twodialogs-after.png                  |  Bin 0 -> 10021 bytes
+ .../r2-coder/twodialogs-before.png                 |  Bin 0 -> 10277 bytes
+ .../2-name-covering-dialog/r2-coder/unit.txt       |    5 +
+ .../2-name-covering-dialog/r2-coder/verdict.json   |   30 +
+ .../r2-verifier/allowlist.txt                      |    6 +
+ .../r2-verifier/edge-cases-branch-indialog2.txt    |   38 +
+ .../r2-verifier/edge-cases-branch.txt              |  255 +++
+ .../r2-verifier/edge-cases-main.txt                |   95 ++
+ .../r2-verifier/edge-cases.sh                      |   26 +
+ .../2-name-covering-dialog/r2-verifier/gate.txt    |    2 +
+ .../r2-verifier/integration.txt                    |   89 +
+ .../r2-verifier/integration/focus-samples.json     |    1 +
+ .../r2-verifier/integration/probe-abx.jsonl        |  151 ++
+ .../r2-verifier/integration/results.json           |  506 ++++++
+ .../r2-verifier/integration/transcript.txt         |  323 ++++
+ .../r2-verifier/pages/chatwidget.html              |    9 +
+ .../r2-verifier/pages/cookie.html                  |    6 +
+ .../r2-verifier/pages/form.html                    |    5 +
+ .../r2-verifier/pages/iframedialog.html            |    9 +
+ .../r2-verifier/pages/indialog.html                |    9 +
+ .../r2-verifier/pages/indialog2.html               |    9 +
+ .../r2-verifier/pages/modal.html                   |   25 +
+ .../r2-verifier/pages/offscreen.html               |   10 +
+ .../r2-verifier/pages/sticky.html                  |    9 +
+ .../r2-verifier/pages/twodialogs.html              |    9 +
+ .../r2-verifier/pages/zerobox.html                 |    9 +
+ .../r2-verifier/shot-chatwidget.png                |  Bin 0 -> 10148 bytes
+ .../r2-verifier/shot-cookie.png                    |  Bin 0 -> 12984 bytes
+ .../r2-verifier/shot-form.png                      |  Bin 0 -> 10033 bytes
+ .../r2-verifier/shot-iframedialog.png              |  Bin 0 -> 9249 bytes
+ .../r2-verifier/shot-indialog.png                  |  Bin 0 -> 12068 bytes
+ .../r2-verifier/shot-indialog2.png                 |  Bin 0 -> 14004 bytes
+ .../r2-verifier/shot-modal.png                     |  Bin 0 -> 24336 bytes
+ .../r2-verifier/shot-offscreen.png                 |  Bin 0 -> 10269 bytes
+ .../r2-verifier/shot-sticky.png                    |  Bin 0 -> 8335 bytes
+ .../r2-verifier/shot-twodialogs.png                |  Bin 0 -> 10277 bytes
+ .../r2-verifier/shot-zerobox.png                   |  Bin 0 -> 11559 bytes
+ .../r2-verifier/test-diff.txt                      |   63 +
+ .../2-name-covering-dialog/r2-verifier/unit.txt    |    7 +
+ .../r2-verifier/verdict.json                       |  125 ++
+ .../r3-coder/edge-cases-after.txt                  |  241 +++
+ .../2-name-covering-dialog/r3-coder/edge-cases.sh  |   26 +
+ .../2-name-covering-dialog/r3-coder/gate.txt       |    2 +
+ .../r3-coder/integration.txt                       |   89 +
+ .../r3-coder/integration/focus-samples.json        |    1 +
+ .../r3-coder/integration/probe-abx.jsonl           |  149 ++
+ .../r3-coder/integration/results.json              |  506 ++++++
+ .../r3-coder/integration/transcript.txt            |  323 ++++
+ .../r3-coder/pages/chatwidget.html                 |    9 +
+ .../r3-coder/pages/cookie.html                     |    6 +
+ .../r3-coder/pages/form.html                       |    5 +
+ .../r3-coder/pages/iframedialog.html               |    9 +
+ .../r3-coder/pages/indialog.html                   |    9 +
+ .../r3-coder/pages/indialog2.html                  |    9 +
+ .../r3-coder/pages/modal.html                      |   25 +
+ .../r3-coder/pages/offscreen.html                  |   10 +
+ .../r3-coder/pages/sticky.html                     |    9 +
+ .../r3-coder/pages/twodialogs.html                 |    9 +
+ .../r3-coder/pages/zerobox.html                    |    9 +
+ .../issues/2-name-covering-dialog/r3-coder/red.txt |   59 +
+ .../r3-coder/repro-before.txt                      |  121 ++
+ .../r3-coder/shot-chatwidget.png                   |  Bin 0 -> 10148 bytes
+ .../r3-coder/shot-cookie.png                       |  Bin 0 -> 12984 bytes
+ .../2-name-covering-dialog/r3-coder/shot-form.png  |  Bin 0 -> 10033 bytes
+ .../r3-coder/shot-iframedialog.png                 |  Bin 0 -> 9249 bytes
+ .../r3-coder/shot-indialog.png                     |  Bin 0 -> 12068 bytes
+ .../r3-coder/shot-indialog2.png                    |  Bin 0 -> 14004 bytes
+ .../2-name-covering-dialog/r3-coder/shot-modal.png |  Bin 0 -> 24336 bytes
+ .../r3-coder/shot-offscreen.png                    |  Bin 0 -> 10269 bytes
+ .../r3-coder/shot-sticky.png                       |  Bin 0 -> 8335 bytes
+ .../r3-coder/shot-twodialogs.png                   |  Bin 0 -> 10269 bytes
+ .../r3-coder/shot-zerobox.png                      |  Bin 0 -> 11559 bytes
+ .../2-name-covering-dialog/r3-coder/test-diff.txt  |   60 +
+ .../2-name-covering-dialog/r3-coder/unit.txt       |    5 +
+ .../2-name-covering-dialog/r3-coder/verdict.json   |   31 +
+ .../r3-verifier/allowlist-cover.txt                |   12 +
+ .../r3-verifier/cdp-methods-in-diff.txt            |    1 +
+ .../r3-verifier/edge-cases-branch.txt              |  321 ++++
+ .../r3-verifier/edge-cases-main.txt                |   80 +
+ .../r3-verifier/edge-cases.sh                      |   26 +
+ .../2-name-covering-dialog/r3-verifier/gate.txt    |    2 +
+ .../r3-verifier/integration.txt                    |   89 +
+ .../r3-verifier/integration/focus-samples.json     |    1 +
+ .../r3-verifier/integration/probe-abx.jsonl        |  148 ++
+ .../r3-verifier/integration/results.json           |  506 ++++++
+ .../r3-verifier/integration/transcript.txt         |  323 ++++
+ .../r3-verifier/pages/chatwidget.html              |    9 +
+ .../r3-verifier/pages/cookie.html                  |    6 +
+ .../r3-verifier/pages/form.html                    |    5 +
+ .../r3-verifier/pages/iframedialog.html            |    9 +
+ .../r3-verifier/pages/indialog.html                |    9 +
+ .../r3-verifier/pages/indialog2.html               |    9 +
+ .../r3-verifier/pages/loading.html                 |    9 +
+ .../r3-verifier/pages/modal.html                   |   25 +
+ .../r3-verifier/pages/offscreen.html               |   10 +
+ .../r3-verifier/pages/penone.html                  |    9 +
+ .../r3-verifier/pages/scrollbar-measure.html       |   11 +
+ .../r3-verifier/pages/scrollbar.html               |   11 +
+ .../r3-verifier/pages/sticky.html                  |    9 +
+ .../r3-verifier/pages/twodialogs.html              |    9 +
+ .../r3-verifier/pages/zerobox.html                 |    9 +
+ .../2-name-covering-dialog/r3-verifier/repro_f1.py |   16 +
+ .../r3-verifier/repro_f1.txt                       |    4 +
+ .../r3-verifier/scrollbar-measure.txt              |   24 +
+ .../r3-verifier/shot-chatwidget.png                |  Bin 0 -> 10148 bytes
+ .../r3-verifier/shot-cookie.png                    |  Bin 0 -> 12984 bytes
+ .../r3-verifier/shot-form.png                      |  Bin 0 -> 10033 bytes
+ .../r3-verifier/shot-iframedialog.png              |  Bin 0 -> 9249 bytes
+ .../r3-verifier/shot-indialog.png                  |  Bin 0 -> 12068 bytes
+ .../r3-verifier/shot-indialog2.png                 |  Bin 0 -> 14004 bytes
+ .../r3-verifier/shot-loading.png                   |  Bin 0 -> 12963 bytes
+ .../r3-verifier/shot-modal.png                     |  Bin 0 -> 24336 bytes
+ .../r3-verifier/shot-offscreen.png                 |  Bin 0 -> 10269 bytes
+ .../r3-verifier/shot-penone.png                    |  Bin 0 -> 13594 bytes
+ .../r3-verifier/shot-scrollbar.png                 |  Bin 0 -> 10281 bytes
+ .../r3-verifier/shot-sticky.png                    |  Bin 0 -> 8335 bytes
+ .../r3-verifier/shot-twodialogs.png                |  Bin 0 -> 10269 bytes
+ .../r3-verifier/shot-zerobox.png                   |  Bin 0 -> 11559 bytes
+ .../r3-verifier/test-diff.txt                      |    5 +
+ .../2-name-covering-dialog/r3-verifier/unit.txt    |    5 +
+ .../r3-verifier/verdict.json                       |   73 +
+ .../2-name-covering-dialog/rH-coder/gate.txt       |    2 +
+ .../rH-coder/integration.txt                       |  250 +++
+ .../rH-coder/integration/focus-samples.json        |    1 +
+ .../rH-coder/integration/probe-abx.jsonl           |  322 ++++
+ .../rH-coder/integration/results.json              | 1472 ++++++++++++++++
+ .../rH-coder/integration/transcript.txt            | 1795 ++++++++++++++++++++
+ .../rH-coder/matrix-branch.txt                     |  391 +++++
+ .../rH-coder/matrix-compare.txt                    |   28 +
+ .../rH-coder/matrix-main.txt                       |  347 ++++
+ .../2-name-covering-dialog/rH-coder/matrix.sh      |   23 +
+ .../rH-coder/pages/ariamodal-drawer.html           |    7 +
+ .../rH-coder/pages/ariamodal-indialog.html         |    7 +
+ .../rH-coder/pages/ariamodal-opacity0.html         |    7 +
+ .../rH-coder/pages/ariamodal-penone.html           |    7 +
+ .../rH-coder/pages/ariamodal-scrollbar.html        |    5 +
+ .../rH-coder/pages/ariamodal-small-cover.html      |    7 +
+ .../rH-coder/pages/ariamodal-two.html              |    6 +
+ .../rH-coder/pages/ariamodal.html                  |    4 +
+ .../rH-coder/pages/chatwidget.html                 |    9 +
+ .../rH-coder/pages/cookie.html                     |    6 +
+ .../rH-coder/pages/form.html                       |    5 +
+ .../rH-coder/pages/frame-modal.html                |    4 +
+ .../rH-coder/pages/header-popover.html             |    8 +
+ .../rH-coder/pages/iframedialog.html               |    9 +
+ .../rH-coder/pages/indialog.html                   |    9 +
+ .../rH-coder/pages/indialog2.html                  |    9 +
+ .../rH-coder/pages/loading.html                    |    9 +
+ .../rH-coder/pages/modal.html                      |   25 +
+ .../rH-coder/pages/native.html                     |    5 +
+ .../rH-coder/pages/offscreen.html                  |   10 +
+ .../rH-coder/pages/penone.html                     |    9 +
+ .../rH-coder/pages/scrollbar.html                  |   11 +
+ .../rH-coder/pages/sticky.html                     |    9 +
+ .../rH-coder/pages/twodialogs.html                 |    9 +
+ .../rH-coder/pages/veil-wraps-chat.html            |    9 +
+ .../rH-coder/pages/zerobox.html                    |    9 +
+ .../issues/2-name-covering-dialog/rH-coder/red.txt | 1236 ++++++++++++++
+ .../rH-coder/screen-state.txt                      |    6 +
+ .../2-name-covering-dialog/rH-coder/test-diff.txt  |   15 +
+ .../2-name-covering-dialog/rH-coder/unit.txt       |   10 +
+ .../2-name-covering-dialog/rH-coder/verdict.json   |   28 +
+ .../rH-verifier/allowlist.txt                      |   10 +
+ .../2-name-covering-dialog/rH-verifier/gate.txt    |    2 +
+ .../2-name-covering-dialog/rH-verifier/head.txt    |    1 +
+ .../rH-verifier/integration-2.txt                  |  250 +++
+ .../rH-verifier/integration-2/focus-samples.json   |    1 +
+ .../rH-verifier/integration-2/probe-abx.jsonl      |  305 ++++
+ .../rH-verifier/integration-2/results.json         | 1472 ++++++++++++++++
+ .../rH-verifier/integration-2/transcript.txt       | 1795 ++++++++++++++++++++
+ .../rH-verifier/integration.txt                    |  250 +++
+ .../rH-verifier/integration/focus-samples.json     |    1 +
+ .../rH-verifier/integration/probe-abx.jsonl        |  310 ++++
+ .../rH-verifier/integration/results.json           | 1472 ++++++++++++++++
+ .../rH-verifier/integration/transcript.txt         | 1794 +++++++++++++++++++
+ .../rH-verifier/matrix-branch.txt                  |  637 +++++++
+ .../rH-verifier/matrix-compare.txt                 |   36 +
+ .../rH-verifier/matrix-main.txt                    |  462 +++++
+ .../2-name-covering-dialog/rH-verifier/matrix.sh   |   23 +
+ .../rH-verifier/pages/chat-launcher.html           |    5 +
+ .../rH-verifier/pages/close-account.html           |    9 +
+ .../rH-verifier/pages/iframe-under-modal.html      |    7 +
+ .../rH-verifier/pages/long-name.html               |    6 +
+ .../rH-verifier/pages/quirks-modal.html            |    7 +
+ .../rH-verifier/pages/scrolled-modal.html          |    6 +
+ .../rH-verifier/pages/shadow-modal.html            |   12 +
+ .../rH-verifier/pages/type-covered.html            |    6 +
+ .../rH-verifier/screen-state-2.txt                 |    6 +
+ .../rH-verifier/screen-state.txt                   |    6 +
+ .../rH-verifier/test-diff.txt                      |   22 +
+ .../rH-verifier/type-hover.txt                     |   36 +
+ .../2-name-covering-dialog/rH-verifier/unit.txt    |   10 +
+ .../rH-verifier/verdict.json                       |  100 ++
+ .../2-name-covering-dialog/rf1-coder/gate.txt      |    2 +
+ .../rf1-coder/integration.txt                      |  250 +++
+ .../rf1-coder/matrix-branch.txt                    |  615 +++++++
+ .../rf1-coder/matrix-compare.txt                   |   36 +
+ .../rf1-coder/matrix-main.txt                      |  461 +++++
+ .../2-name-covering-dialog/rf1-coder/matrix.sh     |   23 +
+ .../2-name-covering-dialog/rf1-coder/red.txt       |  105 ++
+ .../rf1-coder/screen-state.txt                     |    6 +
+ .../2-name-covering-dialog/rf1-coder/test-diff.txt |   49 +
+ .../2-name-covering-dialog/rf1-coder/unit.txt      |   11 +
+ .../2-name-covering-dialog/rf1-coder/verdict.json  |   26 +
+ skills/browser/SKILL.md                            |    8 +-
+ skills/browser/sites/baylandsgolflinks.com.md      |    3 +-
+ stealth-check/t_abx.py                             |   43 +
+ stealth-check/www/ariamodal.html                   |   20 +
+ stealth-check/www/cover-penone.html                |   17 +
+ stealth-check/www/modal.html                       |   25 +
+ 313 files changed, 28576 insertions(+), 17 deletions(-)
+$ ls stealth-check/www/{modal,ariamodal,cover-penone}.html
+stealth-check/www/ariamodal.html
+stealth-check/www/cover-penone.html
+stealth-check/www/modal.html
+$ grep -n "key" in cli.py diff
+9:-            self.frame_tabs[key] = Tab(self.cdp, f["frame"], sid, parent=parent, owner=f["owner"], oopif=f["oopif"])
+10:+            self.frame_tabs[key] = Tab(self.cdp, f["frame"], sid, parent=parent, owner=f["owner"], oopif=f["oopif"],
+11:+                                       key=key)
+$ grep -nE "abandoned|f47186e|describe_cover\(nodes, hit\)" REPORT.md
+63:## Loop 2 (abandoned, superseded)
+64:The loop-2 attempt (folders `r1-*`, `r2-*`, `r3-*`, code head f47186e) was abandoned at the loop cap on blocking
+181:- **RV1** (should-fix) REPORT.md and the PR body are the abandoned loop-2 report: 'Outcome: abandoned', code head f47186e, the old describe_cover(nodes, hit) signature, F1 listed as a failing blocking row. None of it describes the loop-3 code (R0-R6, describe_cover(nodes, hit, target, *, spans, shown), name_cover, SEEN_JS/SPANS_JS) or its proof. Merge rule (4) needs a REPORT.md whose table proves the Done-when; shipped as is, the PR tells the user the change was abandoned. — REPORT.md lines 3 and 8-9 ('Outcome: abandoned', 'code head f47186e', 'describe_cover(nodes, hit)'); gh pr view 41 body begins with the same text
+$ grep -c "Closes #2" pr body
+1

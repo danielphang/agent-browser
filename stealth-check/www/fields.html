@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>fields</title>
+<!-- Issue #105: form controls whose value or state the snapshot must show. -->
+<style>body{margin:16px;font-family:-apple-system,sans-serif} input,select,button,textarea{font-size:20px;margin:4px}</style>
+<body>
+<h1>Fields page</h1>
+<p><label>Date <input id=date value="12/07/2026"></label></p>
+<p><label>Empty box <input id=empty></label></p>
+<p><label>Password <input id=pw type=password value="hunter2"></label></p>
+<p><label>Notes <textarea id=notes>line one
+line two</textarea></label></p>
+<p><label><input type=checkbox id=twilight checked> Twilight</label>
+   <label><input type=checkbox id=early> Early bird</label>
+   <input type=checkbox id=mixed aria-label="Some options"></p>
+<p><label><input type=radio name=p id=p2 checked> 2 players</label> <label><input type=radio name=p id=p4> 4 players</label></p>
+<p><label>Course <select id=course><option>North</option><option selected>South</option></select></label></p>
+<p><select id=times aria-label="Times" size=3><option>7:00 AM</option><option selected>7:10 AM</option><option>7:20 AM</option></select></p>
+<p><button id=menu aria-expanded=true>Menu</button> <button id=more aria-expanded=false>More</button></p>
+<p><button id=off disabled>Book now</button> <button id=on>Search</button></p>
+<p><button id=mute aria-pressed=true>Mute</button></p>
+<p><input type=range id=vol aria-label="Volume" min=0 max=10 value=3></p>
+<p><a id=lnk href="page2.html">Page two</a></p>
+<p><input id=focusme aria-label="Focus box" value="typed" autofocus></p>
+<script>document.getElementById('mixed').indeterminate = true;</script>
+</body>

@@ -1,0 +1,50 @@
+{
+  "stage": "issue-29-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 29 (json)",
+    "gh pr view 87 (json)",
+    "README.md (main and branch)",
+    "skills/browser/SKILL.md (main and branch)",
+    "DECISIONS.md",
+    ".claude/settings.json",
+    "evidence/issues/29-readme-schedule-local-chrome/INTENT.md",
+    "evidence/issues/29-readme-schedule-local-chrome/r1-coder/verdict.json, claude-help-print.txt, grep-schedule.txt",
+    "evidence/issues/29-readme-schedule-local-chrome/r1-review/verdict.json",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/claude-code-skill-descriptions.txt (on origin/main)"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch rebased onto origin/main f9f4d38 (cd abx && uv run pytest -q): 241 passed", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "tests untouched: git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py is empty (no ruling needed)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done-when): main README:93 recommends /schedule; on the branch README:94 and SKILL.md:180 mention it only as 'Not/Never /schedule' with the cloud-agent reason; /loop and a local cron/launchd + `claude -p` are named; claude 2.1.337 has -p/--print; /schedule = cloud agent per the #18 file on main and independently per this session's skill listing", "result": "pass", "evidence": "issue-proof-main-vs-branch.txt"},
+    {"name": "main-vs-branch regression run: no .py/abx/stealth-check/allowlist/TELLS difference, so code behaviour is identical; doc grep on both refs in issue-proof-main-vs-branch.txt shows the branch strictly better", "result": "pass", "evidence": "regression-main-vs-branch.txt"},
+    {"name": "integration test (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Brief forbids it in this lane (lane A owns ports 9335); docs-only diff, no browser behaviour changed (regression-main-vs-branch.txt)."}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "README.md:94",
+      "claim": "Partly reproduces reviewer R1-N2: the project .claude/settings.json has no allow rule for abx, so an unattended `claude -p \"…\"` started by cron/launchd from this repo has no pre-approval for its abx Bash calls; the README pointer does not say to pass --allowedTools / a permission mode. A user's first scheduled run may do nothing. Headless run itself not attempted (would start a nested agent).",
+      "evidence": "headless-permissions.txt (0 abx rules); issue-proof-main-vs-branch.txt (claude --help lists --allowedTools, --permission-mode)",
+      "reproduced": false,
+      "fix": "Append e.g. 'with abx allowed (--allowedTools \"Bash(uv run --project abx abx:*)\")' after one headless run confirms the exact rule; fold into the R1-N2 follow-up."
+    },
+    {
+      "id": "V2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "README.md:94",
+      "claim": "`claude` lives in ~/.local/bin and uv in /opt/homebrew/bin; neither is on cron's default PATH (/usr/bin:/bin), so a crontab line written literally from the README (`claude -p \"…\"`) fails with command not found. A one-word hint (absolute path or set PATH) would avoid it.",
+      "evidence": "cron-path.txt",
+      "reproduced": true,
+      "fix": "e.g. 'start `~/.local/bin/claude -p \"…\"` (cron has a minimal PATH)' or leave to the follow-up issue."
+    }
+  ],
+  "summary": "Rebased PR #87 onto origin/main f9f4d38 (one DECISIONS.md append conflict with #12/#107/#109 entries, resolved by keeping both; no content change). Docs-only diff (README.md, skills/browser/SKILL.md, DECISIONS.md) meets #29's Done-when: main README recommends /schedule, the branch mentions it only as a warning with the cloud-agent reason and names /loop or a local cron/launchd + `claude -p`. Unit suite 241 passed on the rebased branch; no test, code, CDP allowlist or TELLS change, so no new tell and no test-change ruling needed. Reviewer nit R1-N1 (the 'Across conversations' lead-in) stands as worded by the reviewer. Two new nits on the headless-cron pointer (V1 permissions, partly reproduced; V2 cron PATH, reproduced). Integration not-exercised (lane rule, docs-only)."
+}

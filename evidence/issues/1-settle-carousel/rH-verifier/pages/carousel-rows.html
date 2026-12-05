@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>Carousel rows page</title>
+<body><h1>Tee times</h1><p id=slide>Welcome</p><ul id=r></ul>
+<script>
+// Verifier rH hunt: carousel forever; result rows appended one by one every 300 ms for 3 s, then ROWS-DONE (progressive render on a carousel page).
+const slides = ['Welcome', 'Twilight rates after 3 pm every day', 'Book a tee time', 'Junior golf camps now open for summer'];
+let i = 0; setInterval(() => { document.getElementById('slide').textContent = slides[++i % slides.length]; }, 250);
+let n = 0; const t = setInterval(() => { const li = document.createElement('li'); li.textContent = 'Row ' + (++n);
+  document.getElementById('r').appendChild(li); if (n >= 10) { clearInterval(t); li.textContent += ' ROWS-DONE'; } }, 300);
+</script></body>

@@ -1,0 +1,22 @@
+{
+  "stage": "issue-11-review-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 11 --comments", "evidence/issues/11-close-js-dialogs/r1-review/verdict.json",
+    "abx/abx/cdp.py", "abx/abx/cli.py:150-200", "abx/tests/test_cdp.py", "abx/tests/test_dialog.py",
+    "evidence/issues/11-close-js-dialogs/r5-verifier/e2e.sh", "evidence/issues/11-close-js-dialogs/r5-verifier/e2e-branch.txt"
+  ],
+  "checks": [
+    {"name": "red first: new R1 test fails on the unfixed code (TimeoutError), 1 failed 20 passed", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite after fix (cd abx && uv run pytest -q): 152 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests since tests commit 80a526b: only added lines (94 insertions in test_dialog.py), none removed or changed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration t_abx.py: 47 PASS; the 3 FAILs are all lock-forced NOT EXERCISED; all Issue #11 dialog rows PASS (open ms 1401-1912)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus checks (frontmost restored, no focus steal)", "result": "not-exercised", "evidence": "Screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt FAIL lines say NOT EXERCISED: screen locked"},
+    {"name": "R1/V5 reproduction (r5 verifier e2e.sh, E5: one click opens 4 long confirms, --dialog accept) on fixed branch: exit 0 in 18735 ms, 4 of 4 dialog lines, probe log shows 4 answers, next snapshot exit 0 (was exit 3 after ~15.9 s with 3 of 4)", "result": "pass", "evidence": "e2e-branch.txt"},
+    {"name": "issue proof E1 (alert, confirm dismiss, confirm accept, prompt accept) on fixed branch: all exit 0 with dialog lines", "result": "pass", "evidence": "e2e-branch.txt"}
+  ],
+  "findings": [],
+  "summary": "Fixed R1 (= V5) in abx/abx/cdp.py CDP.send: the timeout now applies only around ws.recv() via asyncio.timeout_at(deadline), and each event handler's elapsed time is added to the deadline, so dialog pauses no longer use up the waiting call's budget while a Chrome that never answers still times out. Added two tests in test_dialog.py (BurstChrome fake): two 0.6 s handlers within one send with a 1 s timeout return the result (red before the fix, red.txt), and a never-answered call still raises TimeoutError. Unit 152 passed; integration only lock-forced FAILs; the verifier's E5 reproduction now exits 0 with all 4 dialogs answered. Nits R2-R4 were not in this wave's brief and are untouched. No new CDP method, no test line changed."
+}

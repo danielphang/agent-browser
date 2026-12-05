@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><title>Carousel page</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} #slide{font-size:20px;padding:12px;background:#eef}</style>
+<body>
+<h1>Carousel page</h1>
+<p id=slide>Welcome</p>
+<button id=carbtn>Carousel button</button>
+<script>
+// Issue #1: a rotating banner that never stops. Text swaps in place every 250 ms (slides of different length, so
+// innerText length never holds for 2 polls); no element is added or removed. abx settle must not wait it out.
+const slides = ['Welcome', 'Twilight rates after 3 pm every day', 'Book a tee time', 'Junior golf camps now open for summer'];
+let i = 0;
+setInterval(() => { document.getElementById('slide').textContent = slides[++i % slides.length]; }, 250);
+</script>
+<script src=probe.js></script>
+</body>

@@ -1,0 +1,31 @@
+{
+  "stage": "issue-2-code",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 2", "abx/abx/page.py",
+                  "abx/tests/test_cover.py", "stealth-check/www/modal.html", "DESIGN-abx.md", "DECISIONS.md",
+                  "evidence/issues/2-name-covering-dialog/r2-verifier/edge-cases.sh",
+                  "evidence/issues/2-name-covering-dialog/r2-verifier/edge-cases-branch.txt",
+                  "evidence/issues/2-name-covering-dialog/r2-verifier/edge-cases-branch-indialog2.txt",
+                  "evidence/issues/2-name-covering-dialog/r2-verifier/pages/*.html",
+                  "evidence/issues/2-name-covering-dialog/r2-coder/verdict.json"],
+  "checks": [
+    {"name": "V5/V6 reproduced before the fix (page.py at HEAD): chatwidget names 'Chat with us' (close: e10), retry still 'covered by div'; indialog names the target's own 'Book a tee time' three times; indialog2 names it too; zerobox (V7) 'covered by div'", "result": "pass", "evidence": "repro-before.txt"},
+    {"name": "red: 3 new unit tests (V5 dialog elsewhere with a non-backdrop cover; V6 target's own dialog with a backdrop and with a small overlay) fail before the fix", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after the fix (143 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "V5 fixed: chatwidget -> 'covered by div' (as main); no close ref offered, chat widget left alone", "result": "pass", "evidence": "edge-cases-after.txt"},
+    {"name": "V6 fixed: indialog and indialog2 -> 'covered by div' (as main); the target's dialog is never named nor its Close offered", "result": "pass", "evidence": "edge-cases-after.txt"},
+    {"name": "no regression on earlier pages: modal and twodialogs/offscreen (backdrop beside dialog, spans viewport) still name the dialog, close ref works, retry click ok; sticky/form 'covered by div'; cookie 'region \"Cookie consent\"'", "result": "pass", "evidence": "edge-cases-after.txt"},
+    {"name": "integration: modal.html cover checks (#2) pass; honeypot 'covered by div' unchanged; 44 PASS (same as r2)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests changed since tests commit bdd2014: only additions to abx/tests/test_cover.py, t_abx.py untouched", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "no new CDP method: the backdrop check is one more Runtime.callFunctionOn on the hit node, already used by the click guard (allowlist test in unit suite)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "integration.txt: screen locked (frontmost=com.apple.loginwindow); harness marks them FAIL as NOT EXERCISED; unrelated to this change"}
+  ],
+  "findings": [
+    {"id": "V7", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py ON_SCREEN_JS",
+     "claim": "Not changed: a 0x0 role=dialog wrapper around a fixed visible panel is judged off screen, so the error falls back to 'covered by div'. Honest (no wrong ref offered); naming it would need judging descendants' boxes, i.e. more code for a rare layout. Left as is.",
+     "evidence": "edge-cases-after.txt (=== zerobox)", "reproduced": true}
+  ],
+  "summary": "V5: the page-wide dialog fallback now applies only when the hit node spans the viewport (a backdrop beside its dialog), checked with SPANS_VIEWPORT_JS via the existing Runtime.callFunctionOn and passed as describe_cover(backdrop=...); otherwise an unnamed cover reports its <tag> as on main. V6: the fallback also skips nodes that hold the target, so the target's own dialog is never named. Pages modal/twodialogs/offscreen still name the dialog and their close refs work; chatwidget/indialog/indialog2 now say 'covered by div'. V7 (nit) left unchanged by choice. DESIGN-abx.md updated. Unit 143 passed; integration 44 PASS, 3 focus checks not exercised (screen locked)."
+}

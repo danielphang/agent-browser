@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>Stopwatch page</title>
+<body><h1>Flash deal</h1><p>Ends in <span id=c>04:59.9</span></p><p>Static text. DEAL-READY</p>
+<script>
+// Verifier r3: countdown with tenths, updates every 100 ms, same length forever (a never-repeating fast ticker).
+let d = 2999;
+setInterval(() => { d--; const s = Math.floor(d / 10); document.getElementById('c').textContent =
+  String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + '.' + (d % 10); }, 100);
+</script></body>

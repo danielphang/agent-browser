@@ -1,0 +1,51 @@
+{
+  "stage": "issue-11-review",
+  "round": 3,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 11 --comments", "gh pr view 54 (body, files)", "gh issue view 55 (V1 tracker, closed not-planned)",
+    "r3-review/pr-code-diff.txt (git diff origin/main...HEAD minus evidence/, HEAD 596dac2, merge-base = origin/main 2d5b140)",
+    "abx/abx/cdp.py", "abx/abx/cli.py:186-330", "abx/abx/human.py:60-63", "abx/tests/test_dialog.py (all)",
+    "DECISIONS.md (#11 section)", "TELLS.md B12", "skills/browser/SKILL.md, README.md, DESIGN-abx.md hunks",
+    "evidence/issues/11-close-js-dialogs/REPORT.md", "evidence/issues/11-close-js-dialogs/gates.txt",
+    "evidence/issues/11-close-js-dialogs/r1-review/verdict.json", "evidence/issues/11-close-js-dialogs/r2-review/verdict.json",
+    "evidence/issues/11-close-js-dialogs/c2-verifier/verdict.json",
+    "evidence/issues/11-close-js-dialogs/c2-verifier/e2e-branch.txt (=== E1, E5)",
+    "evidence/issues/11-close-js-dialogs/c2-verifier/integration-rerun.txt (lines 68-72 dialog rows, 86 cdpNow/cdpEver, 226 summary)"
+  ],
+  "checks": [
+    {"name": "unit suite on branch HEAD 596dac2 (cd abx && uv run pytest -q): 406 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched since tests commit f6fd543: exactly 2 lines changed (test_allowlist.py comment B11->B12; test_site_notes.py FakeCDP also accepts Page.enable), both ruled accepted by the c2 verifier in DECISIONS.md ('Verifier ruling on the rebase's test changes'); everything else added", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done-when) re-run by reviewer", "result": "not-exercised", "evidence": "Reviewer role, no browser run (not lane A). Raw proof read and confirmed instead: ../c2-verifier/e2e-branch.txt === E1 (alert/confirm/confirm accept/prompt accept, exit 0, page Result 'alert closed'/'confirm false'/'confirm true'/'prompt \"probe default\"') and ../c2-verifier/integration-rerun.txt:68-72 (5 dialog rows PASS, page-measured open 1011-1949 ms), :86 (probe no cdpNow/cdpEver, hits=0), :226 (91 PASS, 0 FAIL). Code unchanged since (596dac2 adds evidence only over c9b2862)."},
+    {"name": "focus: no focus steal while a dialog is open", "result": "not-exercised", "evidence": "No integration run by reviewer; every round recorded it not-exercised with a locked screen (../c2-verifier/screen-state.txt = com.apple.loginwindow)."}
+  ],
+  "findings": [
+    {"id": "RV3-1", "severity": "nit", "lens": "docs/evidence",
+     "location": "evidence/issues/11-close-js-dialogs/REPORT.md:5-6,13,17-19,20,32,46,74,77 (and PR 54 body, which is a copy)",
+     "claim": "REPORT.md and the PR body describe the round-3 state, not the code under review: 'left open as a draft', 'reviewer stage did not run', E5 FAIL (fixed since: ../c2-verifier/e2e-branch.txt E5 exit 0), 'Run.close() clears the handlers' (dropped in the rebase, DECISIONS.md (e)), tell 'B11' (now B12), act list without hover/select, unit '150 passed' (now 406), open finding V5 (fixed). Merge rule (4) needs a REPORT.md whose table proves the Done-when; as written it says the opposite.",
+     "evidence": "REPORT.md:5 '**Status: left open as a draft, not merged.**'; REPORT.md:46 '**FAIL**: exit 3 after 15974 ms'; REPORT.md:17 'Run.close() clears the handlers'; abx/abx/cli.py Run.close has no handlers.clear()",
+     "reproduced": true,
+     "fix": "Gatekeeper rewrites REPORT.md (report.py + prose citing c2-verifier and this review) and updates the PR body before merging; no code change."},
+    {"id": "RV3-2", "severity": "nit", "lens": "correctness",
+     "location": "abx/abx/cli.py:291-294; abx/abx/cdp.py:21-28 (post)",
+     "claim": "on_dialog posts Page.handleJavaScriptDialog without reading its answer and then always prints '-> accepted|dismissed'. If the dialog is no longer open when the post lands (e.g. the user closed it in the visible agent window during the 0.7-4.3 s pause), Chrome answers 'No dialog is showing' (spike1, DECISIONS.md) and abx still reports the answer it chose, not the one the page got. Needs a human racing abx, so not a normal agent path. ASSUMPTION, not reproduced.",
+     "evidence": "cli.py:291 `await self.cdp.post(\"Page.handleJavaScriptDialog\", ...)` then cli.py:293-294 unconditional report line; cdp.py post() returns the id and send() skips its reply; error text from ../r1-coder/spike1-new-session.txt",
+     "reproduced": false,
+     "fix": "Follow-up only: read Page.javascriptDialogClosed (result) for the line, or drop the reply-skip for this one id; reproduce first with a second CDP client closing the dialog during the pause."},
+    {"id": "R2", "severity": "nit", "lens": "readability",
+     "location": "abx/abx/cli.py:8, abx/abx/cli.py:286",
+     "claim": "Still open from r1/r2 (coder declined, DECISIONS.md): on_dialog builds a fresh random.Random() per dialog instead of the tab's rng (page.py), which costs an extra import.",
+     "evidence": "cli.py:8 `import random`; cli.py:286 `random.Random()`",
+     "reproduced": true,
+     "fix": "Defer to the follow-up issue (`self.tab.rng`, give the unit tests a tab)."},
+    {"id": "V4-3", "severity": "nit", "lens": "docs",
+     "location": "README.md:84; skills/browser/SKILL.md:107-108",
+     "claim": "Still open from c2 verifier: the hand-off sentence in README is one 197-char line and SKILL.md's dialog: format line runs past the file's wrap width; content is correct.",
+     "evidence": "awk length check: README.md:84 = 197 chars; SKILL.md:107 hunk in pr-code-diff.txt",
+     "reproduced": true,
+     "fix": "Rewrap."}
+  ],
+  "summary": "Reviewer round 3 (loop 3, round 1) on PR 54 (#11), HEAD 596dac2, already rebased on main 2d5b140. Code is small and readable: CDP.send runs event handlers while waiting, deadline counts only Chrome's wait and is capped at 2x the timeout (fixes R1 and R5/RV1); post() for the in-handler answer; --dialog accept|dismiss on every act command via a parent parser; human pause before answering. New CDP methods Page.enable / Page.handleJavaScriptDialog and the event are on the allowlist and recorded in DECISIONS.md and TELLS B12; docs (SKILL.md, README, DESIGN, CONTRACT) updated. Unit 406 passed here; only 2 test lines changed since the tests commit, both ruled in DECISIONS.md. Done-when proof confirmed in raw files (c2-verifier e2e E1, integration rows 68-72 PASS, probe no cdpNow/cdpEver). No blocking or should-fix findings. Nits: REPORT.md/PR body are stale (gatekeeper must rewrite before merge), an unreproduced misreport if the dialog is closed by someone else during the pause, R2 rng, line wrap. No new issues proposed beyond the follow-up the gatekeeper files for deferred nits."
+}

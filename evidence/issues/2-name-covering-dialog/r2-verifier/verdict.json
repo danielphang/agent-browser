@@ -1,0 +1,125 @@
+{
+  "stage": "issue-2-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 2",
+    "git diff origin/main (abx/abx/page.py, abx/tests/test_cover.py, stealth-check/t_abx.py, stealth-check/www/modal.html, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, skills/browser/sites/baylandsgolflinks.com.md)",
+    "abx/tests/test_allowlist.py",
+    "evidence/issues/2-name-covering-dialog/r1-coder/verdict.json",
+    "evidence/issues/2-name-covering-dialog/r1-verifier/verdict.json",
+    "evidence/issues/2-name-covering-dialog/r2-coder/verdict.json",
+    "evidence/issues/2-name-covering-dialog/r2-coder/edge-cases.sh",
+    "evidence/issues/2-name-covering-dialog/r2-coder/edge-cases-after.txt",
+    "evidence/issues/2-name-covering-dialog/r2-coder/test-diff.txt",
+    "evidence/issues/2-name-covering-dialog/r2-coder/pages/*.html"
+  ],
+  "checks": [
+    {
+      "name": "unit suite re-run at 87793db: 140 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "CDP allowlist test passes; no new CDP method (fix uses Accessibility.getFullAXTree, DOM.resolveNode, Runtime.callFunctionOn, all already allowlisted)",
+      "result": "pass",
+      "evidence": "allowlist.txt"
+    },
+    {
+      "name": "tests since tests commit bdd2014: only abx/tests/test_cover.py, 27 added lines, 0 removed (r1-verifier V4 cases); t_abx.py untouched",
+      "result": "pass",
+      "evidence": "test-diff.txt"
+    },
+    {
+      "name": "integration re-run: 44 PASS incl. the 3 #2 cover checks (names dialog \"2027 Links Card\" (close: e95), close ref closes it, link click lands) and honeypot still 'covered by div'",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration focus checks (3)",
+      "result": "not-exercised",
+      "evidence": "integration.txt: screen locked (frontmost=com.apple.loginwindow); harness marks them FAIL / NOT EXERCISED; unrelated to this change"
+    },
+    {
+      "name": "PROOF of the issue on a local modal (copy of stealth-check/www/modal.html): click -> covered by dialog \"2027 Links Card\" (close: e15); abx click e15 ok; retry lands on #booked  [see also: edge-cases-branch.txt (=== modal), shot-modal.png]",
+      "result": "pass",
+      "evidence": "edge-cases-branch.txt"
+    },
+    {
+      "name": "r1 V1 re-check: sticky (invisible pre-rendered dialog) -> covered by div  [see also: edge-cases-branch.txt (=== sticky)]",
+      "result": "pass",
+      "evidence": "edge-cases-branch.txt"
+    },
+    {
+      "name": "r1 V2 re-check: twodialogs and offscreen -> names the visible 'Spring sale'; its close ref clears it; retry lands  [see also: edge-cases-branch.txt (=== twodialogs, === offscreen)]",
+      "result": "pass",
+      "evidence": "edge-cases-branch.txt"
+    },
+    {
+      "name": "r1 V3 re-check: form (target's own named container) -> covered by div  [see also: edge-cases-branch.txt (=== form)]",
+      "result": "pass",
+      "evidence": "edge-cases-branch.txt"
+    },
+    {
+      "name": "named non-dialog cover: cookie -> covered by region \"Cookie consent\"  [see also: edge-cases-branch.txt (=== cookie)]",
+      "result": "pass",
+      "evidence": "edge-cases-branch.txt"
+    },
+    {
+      "name": "same-origin iframe holding a role=dialog + unnamed bar over target: no crash, 'covered by div'  [see also: edge-cases-branch.txt (=== iframedialog)]",
+      "result": "pass",
+      "evidence": "edge-cases-branch.txt"
+    },
+    {
+      "name": "NEW: visible non-modal dialog elsewhere on the page (chat widget) must not be named when an unnamed header covers the target  [see also: edge-cases-branch.txt (=== chatwidget), shot-chatwidget.png, edge-cases-main.txt (main: covered by div), pages/chatwidget.html]",
+      "result": "fail",
+      "evidence": "edge-cases-branch.txt"
+    },
+    {
+      "name": "NEW: the dialog that holds the target must not be named as the cover, nor its close ref offered  [see also: edge-cases-branch-indialog2.txt, shot-indialog2.png, edge-cases-branch.txt (=== indialog), edge-cases-main.txt (main: covered by div), pages/indialog2.html, pages/indialog.html]",
+      "result": "fail",
+      "evidence": "edge-cases-branch-indialog2.txt"
+    },
+    {
+      "name": "baseline origin/main 8491e01 on the new pages: all report 'covered by div' (so chatwidget/indialog misattributions are regressions of this branch)",
+      "result": "pass",
+      "evidence": "edge-cases-main.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V5",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:121 (describe_cover: `... or first(nodes, DIALOGS)` page-wide fallback)",
+      "claim": "The page-wide fallback names ANY on-screen dialog, whether or not it is at the click point. With an unnamed sticky header over the target and a visible non-modal chat widget (role=dialog \"Chat with us\") in the bottom-right corner, the error is `covered by dialog \"Chat with us\" (close: e84)`. Following it closes the chat widget (an unneeded page action) and the retry still fails `covered by div`. origin/main honestly said `covered by div`. Same class as r1 V1 (names a dialog that is not the cover), now with a visible dialog: r2's ON_SCREEN_JS only filters invisible ones. Chat widgets / cookie dialogs with role=dialog are common on real sites.",
+      "evidence": "edge-cases-branch.txt (=== chatwidget: click e78 -> Chat with us (close: e84); click e84 ok; click e78 -> covered by div), shot-chatwidget.png (grey header at top, chat box bottom-right, far from the link), edge-cases-main.txt (=== chatwidget: covered by div), pages/chatwidget.html",
+      "reproduced": true,
+      "fix": "Only use the page-wide fallback for a backdrop: e.g. require the hit node's box to span (most of) the viewport, or require the dialog to be stacked above the hit point region; otherwise fall back to <tag>. Add a unit case (visible unrelated dialog + small unnamed cover -> None) and pages/chatwidget.html as an edge case."
+    },
+    {
+      "id": "V6",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:118-121 (holds_target filters only `chain`, not the `first(nodes, DIALOGS)` fallback)",
+      "claim": "The r2 V3 fix excludes the target's ancestors from the hit node's chain but not from the page-wide fallback, so when the target sits inside a visible dialog and an unnamed element covers it, the error names the target's OWN dialog and offers its close ref: `covered by dialog \"Book a tee time\" (close: e12)`. Following the error's advice closes the dialog the agent is working in, discarding the filled-in 'Player name' field; the retry then fails `stale ref`. In the full-page-overlay variant (indialog) the close ref is itself covered, so the agent gets the same wrong error three times. origin/main said `covered by div` in both.",
+      "evidence": "edge-cases-branch-indialog2.txt (click e8 -> Book a tee time (close: e12); click e12 ok; click e8 -> stale ref; snapshot shows the dialog and textbox gone), shot-indialog2.png (yellow unnamed box over the link inside the dialog), edge-cases-branch.txt (=== indialog), edge-cases-main.txt, pages/indialog2.html, pages/indialog.html",
+      "reproduced": true,
+      "fix": "Never name a node in holds_target (apply the filter in `first` / the fallback too, not only to `chain`). Add a unit case: target inside a shown dialog, unnamed sibling cover -> None."
+    },
+    {
+      "id": "V7",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:46-50 (ON_SCREEN_JS judges the role=dialog element's own box)",
+      "claim": "A visible dialog whose role=dialog element is a 0x0 positioned wrapper around a fixed panel is classed not-on-screen, so the error falls back to `covered by div` (as main did) instead of naming it. Honest, not wrong; just a missed naming.",
+      "evidence": "edge-cases-branch.txt (=== zerobox: covered by div), shot-zerobox.png, pages/zerobox.html",
+      "reproduced": true,
+      "fix": "Optional: treat a dialog as on screen if any shown descendant is (e.g. check its close control / first named child too)."
+    }
+  ],
+  "summary": "Issue behaviour proven again end to end on a local modal (names dialog \"2027 Links Card\" with its close ref; the ref closes it; the retry lands) and in integration (44 PASS; 3 focus checks not-exercised, screen locked). Unit 140 passed, allowlist unchanged, tests only added to. All r1 findings V1-V3 are fixed on the r1/r2 pages. But two new regressions vs origin/main, both reproduced on local pages with a throwaway Chrome: the page-wide dialog fallback names a visible but unrelated dialog (a corner chat widget) as the cover (V5), and it names the dialog that HOLDS the target, whose offered close ref closes the agent's own dialog and discards its input (V6). Both blocking: the error now actively misdirects where main said 'covered by div'."
+}

@@ -1,0 +1,17 @@
+$ cd abx && uv run pytest -q tests/test_snapshot.py   # new tests vs bce0ea0 page.py
+E         - dialog "Menu drawer" [e5000]
+E           - link "Category 5001" [e5001] -> https://shop.example/c/5001
+E           - link "Category 5002" [e5002] -> https://shop.example/c/5002
+E           - link "Category 5003" [e5003] -> https://shop.example/c/5003
+E           - link "Category 5004" [e5004] -> https://shop.example/c/5004
+E           - link "Category 5005" [e5005] -> https://shop.example/c/5005
+E           - link "Category
+E       assert 0 == 160
+E        +  where 0 = sum(<generator object test_closed_drawer_does_not_spend_the_cap.<locals>.<genexpr> at 0x1078ba190>)
+
+tests/test_snapshot.py:244: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_non_modal_dialog_stays_in_page_order - As...
+FAILED tests/test_snapshot.py::test_closed_drawer_does_not_spend_the_cap - As...
+2 failed, 19 passed in 0.07s
+[exit 1]

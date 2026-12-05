@@ -1,0 +1,26 @@
+$ diff <(main transcript minus --find commands and # notes) <(branch, same)
+50c50
+< - StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e9]
+---
+> - StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e50]
+59,62c59,62
+< usage: abx [-h] [--profile NAME]
+<            {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+< abx: error: unrecognized arguments: --find far
+< exit=2
+---
+> ok
+> http://127.0.0.1:8791/index.html · probe
+> - button "Far button" [e36]
+> exit=0
+90,93c90,93
+< usage: abx [-h] [--profile NAME]
+<            {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+< abx: error: unrecognized arguments: --find probe page
+< exit=2
+---
+> ok
+> http://127.0.0.1:8791/index.html · probe
+> - heading "Probe page" [e7]
+> exit=0
+diff exit=1

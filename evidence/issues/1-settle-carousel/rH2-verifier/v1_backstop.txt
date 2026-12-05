@@ -1,0 +1,27 @@
+$ uv run --project abx python w.py <worktree> <scratch>/vH2w   (branch HEAD 22f2944; checks the SKILL.md backstop after V-1: click 'Go late' then abx wait --text)
+$ abx open http://127.0.0.1:8797/carousel-nav.html  -> exit=0 4.93s
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8797/carousel-nav.html title=Carousel nav page
+
+$ abx snapshot  -> exit=0 0.14s
+ok
+http://127.0.0.1:8797/carousel-nav.html · Carousel nav page
+
+$ abx click e8  -> exit=0 3.13s
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8797/carousel-nav.html title=Carousel nav page
+
+$ abx wait --text LANDED-PAGE  -> exit=0 1.99s
+ok
+url=http://127.0.0.1:8797/landed.html?from=late title=Landed page
+
+$ abx text  -> exit=0 0.16s
+ok
+LANDED-PAGE
+
+Static.
+
+LANDED-PAGE in text: True
+exit=0

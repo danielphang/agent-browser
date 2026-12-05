@@ -1,0 +1,40 @@
+{
+  "stage": "issue-73-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 73 (json)",
+    "git diff origin/main...HEAD (HEAD 6a2f1d2; PR 93 on GitHub still showed pre-fix-wave head 875f428 before this push)",
+    "stealth-check/t_abx.py (check(), ALL_CHECKS, png_size, C14 block)", "stealth-check/www/shot.html",
+    "stealth-check/www/probe.js:142 (inner logged)", "abx/abx/cli.py:471-472 (click point bounds check)",
+    "TELLS.md C14", "DECISIONS.md #73 ruling", "skills/browser/SKILL.md:142-158", "DESIGN-abx.md:96",
+    "evidence/issues/73-screenshot-css-px/r2-verifier/{verdict.json,integration.txt,mutant-integration.txt,main-vs-branch.txt,pixel-xcheck.txt,screen-state.txt,head.txt}",
+    "evidence/issues/73-screenshot-css-px/rf1-coder/integration-rerun.txt",
+    "evidence/issues/73-screenshot-css-px/r1-coder/integration.txt"
+  ],
+  "checks": [
+    {"name": "branch rebased: merge-base(HEAD 6a2f1d2, origin/main) == origin/main aac9ab1", "result": "pass", "evidence": "head.txt"},
+    {"name": "unit suite on HEAD 6a2f1d2: 474 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched vs main: 30 added, 0 removed lines in stealth-check/t_abx.py; no abx/abx change (no new CDP method); post-tests-commit changes ruled in DECISIONS.md", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (size + point click) on current code: r2-verifier integration 103 PASS 0 FAIL with both C14 PASS; device-px mutant FAILs the size check png=(2400,2918) vs inner [1200,1459]; Pillow cross-check puts magenta centre at (379.5,209.5) in the branch PNG. Raw files opened by this reviewer.", "result": "pass", "evidence": "../r2-verifier/integration.txt"},
+    {"name": "main-vs-branch regression: main 101 PASS 0 FAIL, branch 103 PASS 0 FAIL, no regression (raw file opened)", "result": "pass", "evidence": "../r2-verifier/main-vs-branch.txt"},
+    {"name": "integration run by this reviewer", "result": "not-exercised", "evidence": "reviewer is not the integration lane; relied on r2-verifier and rf1-coder runs of the same tree (code commits unchanged since 7478feb; 6a2f1d2 adds evidence only)"},
+    {"name": "integration focus checks", "result": "not-exercised", "evidence": "screen locked in the r2-verifier run (../r2-verifier/screen-state.txt = com.apple.loginwindow); diff touches no launch or focus code"}
+  ],
+  "findings": [
+    {"id": "R1-1", "severity": "should-fix", "lens": "correctness", "location": "stealth-check/t_abx.py:1071, stealth-check/t_abx.py:1080",
+     "claim": "The two new checks use ALL_CHECKS[-2] and ALL_CHECKS[-1]; all 97 other call sites use explicit indices. Open branches append to ALL_CHECKS too (#104 adds 10 names, #105 2, #72 1). Whichever of those lands after #73 shifts the tail, so the C14 results get reported under another PR's check names (and that PR's own checks lose theirs) with no error, since check() takes any string.",
+     "evidence": "r1-review/positional-index.txt", "reproduced": false,
+     "fix": "Use ALL_CHECKS[102] and ALL_CHECKS[103] (len is 104 on HEAD), like the rest of the file. This is a changed test line, so the next verifier rules on it in DECISIONS.md."},
+    {"id": "R1-2", "severity": "should-fix", "lens": "docs", "location": "TELLS.md:54 (C14 status column)",
+     "claim": "C14 is marked TESTED citing r1-coder/integration.txt and red.txt. Those runs exercised the removed png_bbox version: r1-coder/integration.txt:38 still prints 'magenta box in png=(300, 180, 459, 239)'. The row's prose describes the current check, but its evidence is for different code.",
+     "evidence": "evidence/issues/73-screenshot-css-px/r1-coder/integration.txt:38 vs r2-verifier/integration.txt:68", "reproduced": true,
+     "fix": "Cite evidence/issues/73-screenshot-css-px/r2-verifier/integration.txt and the mutant run r2-verifier/mutant-integration.txt."},
+    {"id": "R1-3", "severity": "nit", "lens": "readability", "location": "stealth-check/t_abx.py:402",
+     "claim": "The check name 'click x,y: point read off the screenshot lands on that button (C14)' no longer matches the test: it clicks shot.html's fixed CSS centre (380,210), and it PASSes under the device-px mutant (r2-verifier/mutant-integration.txt:73). The code comment at 1074-1076 and TELLS do state this, so only the name overstates.",
+     "evidence": "evidence/issues/73-screenshot-css-px/r2-verifier/mutant-integration.txt:72-73", "reproduced": true,
+     "fix": "Rename, e.g. 'click x,y: CSS point (= screenshot point once sizes match) lands on that button (C14)'. Optional; it changes a test line."}
+  ],
+  "summary": "Reviewed PR 93 at local HEAD 6a2f1d2, which is already on origin/main aac9ab1. GitHub still showed the old pre-fix-wave head 875f428 with the decoder until this push. The triage is done: the hand-written PNG decoder is gone, and png_size reads only the IHDR width and height (struct, 3 lines). The click uses shot.html's fixed CSS centre. The change is test-only (t_abx.py +30, shot.html, TELLS, DECISIONS), with no abx code change and no new CDP method. SKILL.md and DESIGN need no update because behaviour is unchanged. I opened the raw evidence and it proves the Done-when on current code: both C14 checks PASS, the device-px mutant FAILs the size check, and main-vs-branch shows no regression. Unit suite: 474 passed. Two should-fix findings. R1-1: positional ALL_CHECKS[-2]/[-1] will mislabel results once another open branch appends checks. R1-2: TELLS C14 cites evidence from the removed decoder version. One nit, R1-3: a stale check name. No blocking findings."
+}

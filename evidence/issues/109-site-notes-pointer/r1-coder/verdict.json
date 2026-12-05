@@ -1,0 +1,19 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue 109", "abx/abx/cli.py", "abx/abx/pace.py", "abx/abx/page.py", "abx/abx/chrome.py", "abx/tests/test_status.py", "skills/browser/SKILL.md", "DESIGN-abx.md"],
+  "checks": [
+    {"name": "red run of the new tests before the code (tests commit 52c8d25)", "result": "pass", "evidence": "red.txt"},
+    {"name": "full unit suite (cd abx && uv run pytest -q): 241 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit (git diff 52c8d25 -- abx/tests stealth-check/t_abx.py is empty)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof: unit test with a temp sites dir driving Run.act (7 cases)", "result": "pass", "evidence": "proof-tests.txt"},
+    {"name": "issue proof against the shipped skills/browser/sites folder (fake Chrome): pointed once for www.baylandsgolflinks.com, not again, not for a host without notes", "result": "pass", "evidence": "proof-shipped-sites.txt"},
+    {"name": "integration run stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Lane A owns the integration ports in this loop (orchestrator brief); the change adds a stdout line after the url line and no browser behaviour or CDP call. Screen was also locked: screen-state.txt (com.apple.loginwindow)."},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "Verifier's job; the coder ran only the unit suite (unit.txt)."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py Run.attach", "claim": "attach() replaces the agent state with {targetId} when the agent's tab is gone, so the told-hosts list resets and the pointer is printed again after abx opens a new window. Documented in SKILL.md as 'said once per host until abx opens a new window'; judged harmless (a repeated reminder), not worth extra code.", "evidence": "abx/abx/cli.py attach(): self.state = {\"targetId\": tid}"}
+  ],
+  "summary": "Run.act now calls point_at_site_notes() right after the url line: if skills/browser/sites/<domain_of(url)>.md exists (SITES = Path(cli.py).parents[2]/skills/browser/sites) and the agent state's site_notes list lacks that host, it prints `site notes: <path>` and records the host. 9 added lines in cli.py, no CDP change, no browser behaviour change. SKILL.md (act output lines + Site notes section) and DESIGN-abx.md updated. Tests committed first (52c8d25), untouched since."
+}

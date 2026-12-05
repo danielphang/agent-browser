@@ -1,4 +1,5 @@
 # Evidence index
+Walkthrough artifact (updated every loop): https://claude.ai/artifact/NVEgykTCXDxc3rPY8o6Y5x
 
 One line per stage round, written by the orchestrator after spot-checking the raw files.
 | # | stage | round | verdict | orchestrator spot-check | next |
@@ -23,3 +24,83 @@ One line per stage round, written by the orchestrator after spot-checking the ra
 | 04 | verify | r2 (r5 overall) | PASS (focus not exercised) | read table; matches review APPROVE | acceptance r1 on real site |
 | 05 | acceptance | r1 | PASS (check 11 letter-fail noted) | diffed transcript vs actions.jsonl; viewed 03/04 png; counted 29 times; scanned agent tool log | SKILL.md doc fixes; final report |
 | 06 | SKILL.md doc fixes from acceptance notes | — | done (169 lines) | pytest still 109 pass; site notes renamed per host rule | final REPORT.md → user walkthrough |
+
+## Burn-down loop 1 (2026-12-04, ~9 h, 156 agents, workflow run wf_abf7e154-dd6)
+Per-issue evidence: `evidence/issues/<N>-*/` (REPORT.md, gates.txt); full outcomes in each PR description.
+| issue | PR | outcome | orchestrator spot-check | next |
+|---|---|---|---|---|
+| #4 focus proof | #26 | merged | read r1-coder/integration.txt lines 9, 52, 54 (unlocked run, 44/44) | late-popup gap #32 |
+| #5 CI | #25 | merged | — | CI failures → #79 |
+| #18 #23 #24 docs | #27 #30 #31 | merged | gate.py re-run on all verifier verdicts (14 pass, 3 pass-with-fixes, 4 fail = drafts) | — |
+| #10 non-ASCII | #51 | merged | read gates.txt | #52 #53 |
+| #13 429 backoff | #56 | merged with 2 deferred review fixes | follow-up was refused by permissions; filed by orchestrator | #78 |
+| #16 probes | #61 | merged | report.py run on its verdicts | — |
+| #19 profiles | #63 | merged | — | — |
+| #17 #12 #15 | #44 #57 #69 | ready; `gh pr merge` refused by permission classifier | — | loop 2 step 0 |
+| #1 #3 #7 #6 #11 #14 #8 | #35 #37 #45 #48 #54 #59 #65 | draft at loop cap (failed checks) | Fable review: all 7 ended on failed checks, 5 never reviewed | loop 2 carry-over |
+| #2 covering element | #41 | abandoned (blocking survived) | POSTMORTEM.md: design at fault | tier high or `blocked` |
+| #9 iframes | — | not reached (cap 20) | — | loop 2 |
+| #79 CI failures | #80 | merged (orchestrator fix) | job annotations: "not acquired by Runner"; ubuntu run 10 s green | — |
+Screen locked for most of loop 1: focus checks not-exercised in every PR after #4 r1.
+
+## Automated decisions
+Workflow changes proposed by the orchestrator and decided by an independent reviewer (Fable 5.2, high effort, fresh
+context, given the skill, run results and evidence). Full review: session transcript, 2026-12-04.
+| id | proposed | decision | reason | applied |
+|---|---|---|---|---|
+| P1 | At the loop cap with only should-fix left, merge + file a follow-up issue instead of a draft | accept-with-changes | As written it would merge none of the 7 drafts (all had failed checks) and would merge regressions (#1, #3, #8) and unreviewed code. Needs a severity definition, reproductions as findings not checks, one reviewer pass, follow-up filed first | SKILL.md Gates: Severity + Merge rule |
+| P2 | Issue filing / merging: grant permissions vs orchestrator files | accept: mix, mostly grant | `gh pr merge` refused on 3 of 12 identical calls (classifier not deterministic); orchestrator-only filing cost #14 a PR; but gatekeeper dedup cut 35 proposals to 18 → gatekeeper files, owner files trackers | `.claude/settings.json` allow rules for narrow `gh issue`/`gh pr` commands (user authorised granting); SKILL.md "Who files" |
+| P3 | Screen-lock preflight: warn, never block | accept-with-changes | t_abx.py turns lock into FAIL + exit 1, so "green" needs interpreting; add screen-state.txt per round and an end-of-run needs-user issue for one unlocked run | SKILL.md project rules; issue filed for a NOT-EXERCISED status in t_abx.py |
+| P4 | "Proceed, assess after, record" as the explicit default | accept-with-changes | Conflicting lines (ask once, design gate, never merge); add exceptions: skill/gate/settings changes, history rewrite on main, deleting unpushed work, permission refusals are recorded not routed around | SKILL.md "Proceed, assess after, record"; `--gated` replaces `--hands-off` |
+| P5 | Loop 2: re-run 7 drafts + #9, cap 30 | accept-with-changes | Merge the 3 passing PRs first; carry-overs get ≤2 more rounds; #1/#2 only as tier high with a design note (or `blocked`); bugs before #9 | SKILL.md burn-down order; loop 2 script |
+| P6 | CI on ubuntu, cancel superseded, paths-ignore, timeout | accept (merged #80) | paths-ignore runs CI if any changed path is not ignored (GitHub docs); 190 passed + 1 macOS-only safety test skipped on Linux → local macOS unit run stays the merge gate | SKILL.md merge rule (3) |
+| X1 | (reviewer) Narrow verifier rounds ≥2 | accept | All 6 verify-capped PRs failed round 3 on a finding first raised in round 3 | SKILL.md Issue mode step 5 |
+| X2 | (reviewer) Rule test changes in the round they happen, by the verifier | accept | #3, #6, #7 test changes left unruled; #12, #19 ruled inconsistently | SKILL.md Gates |
+| X3 | (reviewer) Make REPORT.md mechanical | accept | #7 and #12 have no REPORT.md (Write refused for subagents) yet #12 was judged merge-ready | scripts/report.py; REPORT.md required to merge |
+| X4 | Enforce squash-only merges in repo settings | proposed by reviewer | `gh api -X PATCH repos/...` refused by the permission classifier | not applied — user can switch off merge commits/rebase merges in GitHub settings |
+| L3-P1 | Update PR branches with `git merge origin/main` + plain push, never rebase/force-push | accept-with-changes | 3 `--force-with-lease` pushes refused (#44, #91, #65) while the same command passed for #57/#69: classifier not deterministic. Squash merges keep merge commits off main. Change: tests-untouched diff now uses `--first-parent --no-merges` plus `--remerge-diff` per merge; fetch/merge/push as standalone commands | yes (skill/poteto-self-repair) |
+| L3-P2 | Scan filer reuses rediscovered open issues instead of dropping them | accept-with-changes | Loop 3 filed 38 follow-ups that scan dedup would never work. Change: skip issues labelled needs-user/blocked or with an open PR, comment new evidence instead of filing, and the script skips issues already attempted this run | yes |
+| L3-P3 | Skip needs-user issues mechanically | accept-with-changes | #49 and #98 were planned in despite `needs-user` (labelled before the loop). Prose rule already failed; lane items now carry `labels`, the script refuses to start without them and skips needs-user/blocked (`skipped-label`) | yes |
+| L3-D1 | (orchestrator) No A/B lane split (pstack vs plain) for loop 4 | declined | User asked for poteto-agent as base workers; lanes A/B take different file types so are not comparable. Loop 4 is a before/after against loop 1 (src/tests/docs, evidence/ excluded), not a controlled experiment; scan mode and L3-P1..P3 also differ | recorded |
+| L3-D2 | (orchestrator) Loop 4 runs every role as `pstack:poteto-agent` (worker.md first, principle leaves per role) | user request | Reviewed by a separate session; its 5 findings (Severity vs worker.md, no-comments moved to coder, one 40-line PR body rule, logged empty scanners, pstack preflight) fixed in 9a15f93 | yes |
+
+## Burn-down loop 3 (2026-12-05)
+Per-issue evidence: `evidence/issues/<N>-*/` (REPORT.md, gates.txt). Main after the loop: `ec71a42`, unit suite 474 passed.
+Screen locked: focus checks not-exercised in every merged PR → #158 (one unlocked `t_abx.py` run on main).
+| issue | PR | outcome | gatekeeper spot-check | next |
+|---|---|---|---|---|
+| #15 | #69 | merged (9f1bb39) | REPORT.md diffed vs live PR body; gate.py re-run on all 9 verdicts | #158 |
+| #17 | #44 | merge refused (push refused) | gate.py re-run on 3 verdicts, all pass; rebased tests 194 passed | rebase + push, then merge (loop 4) |
+| #12 | #57 | merged with follow-up (0fecf9a) | r3-review gate pass-with-fixes (R3-1 should-fix); rebased tests 220 passed | follow-up R3-1; #158 |
+| #66 | #89 | merged (cb442d8) | `type` on StaticText ref exits 1 on branch and main 2ce2794 | #158 |
+| #42 | #88 | merged with follow-up (a29aa5b) | case 1: branch refuses "covered by dialog", main hits #124 TypeError | follow-up; #158 |
+| #104 | #128 | abandoned (loop cap) | gap2-branch.txt: false "scrolled: 0px (at bottom)" at 2918/11470 (R3-V1 blocking) | closed shadow root case; redesign |
+| #34 | #129 | merged (1121ed6) | repro-branch.txt: `new tab:` surfaces on next snapshot after wait | — |
+| #105 | #133 | merged | it-branch transcript: typed date/checkbox/password values shown | #158 |
+| #1 | #35 | merged (7ef6733) | regression_table: carousel 2.11 s vs main 20.33 s timeout; main-better rows are flagged trade-offs | — |
+| #3 | #37 | merged with follow-up (6551031) | integration.txt 52-55: open dialog listed first, survives --max 2000 | #138; #158 |
+| #49 | — | blocked | — (needs unlocked screen + capture) | needs-user |
+| #6 | #48 | merged with follow-up | gate.py re-run on 14 verdicts; raw files match | follow-up; #158 |
+| #98 | — | blocked | — (needs unlocked screen) | needs-user |
+| #72 | #91 | merge refused (push refused) | integration.txt:80 PASS C13; red and mutation runs FAIL loc None | rebase + push, then merge (loop 4) |
+| #81 | #84 | merged (a1c5edc) | branch 74 PASS 0 FAIL 3 not exercised; main 3 FAIL exit 1 | #158 |
+| #64 | #99 | merged (62fcc99) | proof-default.txt: SCRATCH resolves to `<gettempdir>/abx-it`, override wins | #158 |
+| #106 | #144 | merged with follow-up (1e7ef28) | it-branch.txt 78 PASS 0 FAIL, four #106 PASS lines | #146; #158 (touches focus) |
+| #7 | #45 | merged (0895963) | e2e-head.txt Part O hover 4/4; Part N 3 landed 3 refused, 0 wrong | #158 |
+| #9 | #101 | merged with follow-up | integration.txt 73-76: 4 frames PASS; 86 PASS 0 FAIL | #148; #158 (touches focus) |
+| #11 | #54 | merged (c0a39d4) | e2e-branch.txt E1: alert/confirm/prompt exit 0 with dialog: lines | #150; #158 (touches focus) |
+| #2 | #41 | merged with follow-up | unit 473 passed; code unchanged since bd25251; mutant check read | #151; #158 |
+| #8 | #65 | left open (should-fix R2-1; push refused) | integration-upload 28/28 passed | fix R2-1, push (loop 4) |
+| #14 | #59 | merged (aac9ab1) | pytest 474 passed; tests untouched; screen-state loginwindow | #153; #158 |
+| #73 | #93 | merged with follow-up (6137f0d) | integration 67-68: png = inner 1200x1459; probe click PASS | follow-up; #158 |
+| #62 | #97 | merged | rv1-check: TELLS A4 row reads latest row only, cites A12 | #157; #158 |
+| #108 | #113 | merged (209e643) | transcript: `click` on StaticText ref exits 1 "not clickable" | #158 |
+| #107 | #115 | merged with follow-up | `snapshot --find far` finds e36; click lands | follow-up; #158 |
+| #109 | #118 | merged with follow-up | main 0 vs branch 2 "site notes:" lines; diff-exit=0 | follow-up; #158 (touches focus) |
+| #29 | #87 | merged (2ce2794) | cron-replay: README:95 recipe under `env -i` runs `abx --help` | #158 |
+| #110 | #121 | merged (a01f33e) | r1-check: DECISIONS.md:233 cites #111 (open), matches PR body | #158 |
+
+Refused commands (permission system; recorded, not routed around):
+- `git -C /Users/dphang/dev/agent-browser-wt/issue-17 push --force-with-lease origin issue/17-pacing-check` (#17 / PR #44)
+- `cd …/agent-browser-wt/issue-72 && git fetch origin && git rebase origin/main … && git push --force-with-lease origin issue/72-probe-key-location` (#72 / PR #91)
+- `git push --force-with-lease origin issue/8-file-upload` from `…/agent-browser-wt/issue-8`, chained after `git fetch -q origin && git rev-parse --short origin/issue/8-file-upload` (#8 / PR #65)

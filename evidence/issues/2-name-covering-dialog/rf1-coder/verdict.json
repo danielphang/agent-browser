@@ -1,0 +1,26 @@
+{
+  "stage": "issue-2-code fix wave after rH-verifier round 1 (burn-down loop 3, fresh coder)",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 2 --comments",
+                  "evidence/issues/2-name-covering-dialog/design.md", "evidence/issues/2-name-covering-dialog/rH-verifier/verdict.json",
+                  "evidence/issues/2-name-covering-dialog/rH-verifier/matrix-compare.txt", "evidence/issues/2-name-covering-dialog/rH-verifier/pages/close-account.html",
+                  "evidence/issues/2-name-covering-dialog/rH-coder/pages/veil-wraps-chat.html", "evidence/issues/2-name-covering-dialog/rH-coder/verdict.json",
+                  "stealth-check/www/modal.html", "abx/abx/page.py (CLOSE, describe_cover)", "abx/tests/test_cover.py", "DESIGN-abx.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "red before the fix: the new V1 tests (additions only) fail on 50a0f1a's code, 6 failures, all destructive names offered as the close ref", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after the fix: 473 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff since tests commit 34151b0: 0 removed/changed lines (fix wave adds 21 lines to test_cover.py); no DECISIONS.md ruling needed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration t_abx.py: 98 PASS, 0 FAIL, 3 not exercised; cover checks 92-98 (issue proof on www/modal.html, aria-modal, cover-penone negative) pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (Done-when): modal page names 'dialog \"2027 Links Card\" (close: eN)', the close ref closes it, the link is then clicked", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main (c0a39d4) vs branch matrix over the same 34 pages as rH-verifier, headless throwaway Chrome on 9349: identical to rH-verifier's branch column except close-account, which now names the dialog with NO close ref (main: covered by div); 13 rows differ from main, as before", "result": "pass", "evidence": "matrix-compare.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt marks the 3 checks not exercised"}
+  ],
+  "findings": [
+    {"id": "V2", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/page.py describe_cover R3 (design review S3)",
+     "claim": "Not changed, deliberately: veil-wraps-chat is, in every signal the design uses (AX tree, roles, modal flag, viewport span, shown), the same as the issue's own proof page stealth-check/www/modal.html (viewport-spanning node wrapping one shown, named, non-modal dialog with a Close button). Any rule that drops veil-wraps-chat drops the Done-when; only a geometry heuristic (dialog position) could split them, which design section 1 rejects. Cost when wrong: one harmless close click, then main's 'covered by div'. Recorded in DECISIONS.md; for the follow-up issue.",
+     "evidence": "matrix-compare.txt (veil-wraps-chat and modal rows); ../rH-coder/pages/veil-wraps-chat.html vs stealth-check/www/modal.html", "reproduced": true}
+  ],
+  "summary": "V1 (blocking) reproduced as 6 red unit tests, fixed: CLOSE now fullmatches the whole name, close|dismiss optionally followed by this/the and one dismissable noun (dialog, modal, popup, window, banner, overlay, panel, message, notice, notification, alert, ad), or the exact marks/phrases as before. 'Close account', 'Close without saving', 'Dismiss and delete' are no longer close refs; a later real 'Close' is still found. close-account now says covered by dialog \"Account settings\" with no close ref. Deviation from design section 1 ('that regex is kept') recorded in DECISIONS.md; DESIGN-abx.md wording updated. V2 (should-fix) left as is with the reason above. Unit 473 passed, integration 98 PASS / 0 FAIL / 3 focus not exercised (locked), regression matrix unchanged except the fixed row."
+}

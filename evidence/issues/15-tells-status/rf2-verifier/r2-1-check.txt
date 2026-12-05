@@ -1,0 +1,68 @@
+$ gh pr view 69 --json body -q .body > pr-body-live.md; diff REPORT.md (after "Closes #15" header, before attribution)
+exit=0
+0a1,2
+> # Issue #15: TELLS.md status column
+> 
+70d71
+< 
+diff-exit=
+
+$ grep exit-1 disclosure in live PR body
+9:Generated from origin/main vs this branch (`r1-coder/row-map.txt`). Every quoted name in a TESTED row is in `ALL_CHECKS` and is a `PASS` line in the latest full integration run, `evidence/issues/19-named-profiles/r2-verifier/integration.txt`. That run used the current t_abx.py/www, which have not changed since #16 (`r1-coder/provenance.txt`). **That run as a whole exits 1** (`SUMMARY: 49 PASS, 3 FAIL, 35 INFO; exit 1`): the 3 FAILs are focus checks that were NOT EXERCISED because the screen was locked (frontmost=loginwindow), none of them cited by TELLS.md (`r2-review/cited-run-and-pr-body.txt`). Every cited name PASSes, but there is no fully passing integration run behind this PR. The checker script: `r1-coder/check_names.py`, output: `r1-coder/check-names.txt` (29 names, 0 missing, exit 0).
+63:| r2 review | fail: R2-1 should-fix, this report was missing and the PR body did not disclose the run's exit 1 | `r2-review/gate.txt` |
+exit=0
+
+$ grep stale "Gate: pass (r1-coder/gate.txt)" in live PR body
+exit=1 (1 = absent, expected)
+
+$ grep SUMMARY/FAIL in cited run
+4:FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); front after launch pid=633 bundle
+55:FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); samples=606 stolen during=
+57:FAIL focus: frontmost app restored after new-tab click — NOT EXERCISED: screen locked (frontmost=loginwindow); frontmost pids 0.7-1.0 s a
+91:SUMMARY: 49 PASS, 3 FAIL, 35 INFO; exit 1
+
+$ are the 3 FAIL names quoted anywhere in TELLS.md?
+launch: frontmost app restored after launch -> 0
+focus: no focus steal during commands -> 0
+focus: frontmost app restored after new-tab click -> 0
+
+$ every evidence path cited in REPORT.md exists
+MISSING chrome.py
+ok  evidence/issues/15-tells-status/INTENT.md
+ok  evidence/issues/16-local-probes/r1-coder/integration.txt
+ok  evidence/issues/19-named-profiles/r2-verifier/integration.txt
+ok  r1-coder/check_names.py
+ok  r1-coder/check-names-before.txt
+ok  r1-coder/check-names.txt
+ok  r1-coder/gate.txt
+ok  r1-coder/provenance.txt
+ok  r1-coder/row-map.txt
+ok  r1-coder/test-diff.txt
+ok  r1-coder/unit.txt
+ok  r1-review/c14-point-click.txt
+ok  r1-review/gate.txt
+ok  r1-verifier/gate.txt
+ok  r2-review/cited-run-and-pr-body.txt
+ok  r2-review/gate.txt
+ok  r2-review/verdict.json
+ok  rf1-coder/gate.txt
+ok  rf1-verifier/gate.txt
+ok  rf2-coder/gate.txt
+ok  stealth-check/t_abx.py
+
+$ gate files cited in rounds table
+r1-coder      {"gate": "pass", "stage": "issue-15-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["fresh integration run on this branch"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0} exit=0 
+r1-verifier   {"gate": "pass", "stage": "issue-15-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["fresh t_abx.py integration run on this branch"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0} exit=0 
+r1-review     {"gate": "fail", "stage": "issue-15-review", "round": 1, "role": "code-reviewer", "failed_checks": ["every row's new Test/Mitigation text matches the code it describes"], "not_exercised": ["fresh t_abx.py integration run on this branch"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0} exit=20 
+rf1-coder     {"gate": "pass", "stage": "06-coder-review-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0} exit=0 
+rf1-verifier  {"gate": "pass", "stage": "06-verify", "round": 1, "role": "verifier (rf1, after review fix wave 1)", "failed_checks": [], "not_exercised": ["regression: integration (stealth-check/t_abx.py)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0} exit 0 
+r2-review     {"gate": "fail", "stage": "issue-15-review", "round": 2, "role": "code-reviewer", "failed_checks": ["PR body discloses the cited run's exit 1 and reflects the review fix round (issue #15 asks for 'a passing run')"], "not_exercised": ["fresh t_abx.py integration run on this branch"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0} exit=20 
+rf2-coder     {"gate": "pass", "stage": "06-coder-review-fix", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0} exit=0 
+
+$ git show 9c1bf54 --stat
+9c1bf54 TELLS.md C14: drop false "clicks go by ref" claim (#15 review R1)
+
+ TELLS.md                                           |  2 +-
+ .../issues/15-tells-status/rf1-coder/c14-row.txt   |  4 +++
+ .../15-tells-status/rf1-coder/check-names.txt      | 32 ++++++++++++++++++++++
+abx/abx/chrome.py

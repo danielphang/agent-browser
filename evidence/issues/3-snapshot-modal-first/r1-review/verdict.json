@@ -1,0 +1,30 @@
+{
+  "stage": "issue-3-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 3",
+                  "git diff origin/main...HEAD (DECISIONS.md, DESIGN-abx.md, abx/abx/page.py, abx/tests/test_snapshot.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/dialog.html)",
+                  "r1-verifier/verdict.json", "r1-verifier/ax-props.txt", "r1-verifier/www/offscreen.html",
+                  "r2-coder/verdict.json", "r2-verifier/verdict.json", "r2-verifier/e2e-r1pages.txt", "r2-verifier/www/*.html", "README.md"],
+  "checks": [
+    {"name": "unit suite at bae28ed: 119 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "no CDP method token added/removed in abx/abx production diff", "result": "pass", "evidence": "no-new-cdp.txt"},
+    {"name": "issue proof present: stealth-check/www/dialog.html + t_abx.py check 'snapshot: open dialog listed first, survives --max 2000' (line 2 = dialog, Close modal, note, truncated); r2-verifier e2e.txt before/after on throwaway Chrome", "result": "pass", "evidence": "../r2-verifier/e2e.txt"},
+    {"name": "cap budget with a closed non-modal drawer (role=dialog, modal=false, 299 links, last in DOM), default cap: branch shows 0 of 160 page buttons, main shows 160 of 160", "result": "fail", "evidence": "drawer-budget.txt"}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "should-fix", "lens": "correctness",
+     "location": "abx/abx/page.py:62-65 (_open_dialog: role in DIALOGS or _modal), :79-81 (hoist) and :94 (dialogs placed before rest, then capped)",
+     "claim": "Every non-ignored role=dialog/alertdialog is hoisted, including non-modal ones Chrome reports modal=false: closed off-canvas nav drawers (common: menu drawers, cart/filter panels marked role=dialog, hidden only by transform). Hoisted first, such a drawer spends the cap before any page content. Repro (unit-level, real format_snapshot): a 299-link closed drawer at the end of the DOM -> branch prints 0 of 160 page buttons at the default 12000 cap, main printed all 160. Real Chrome confirms the closed drawer is hoisted above the page heading (r2-verifier/e2e-r1pages.txt offscreen.html lines 66-70). The issue asked for *open* dialogs to come first; for a closed drawer this regresses snapshots on long pages, the exact failure mode the issue was filed for, now hitting the page instead of the modal. DECISIONS.md #3 r2 accepts listing non-modal ones first but does not weigh the cap cost.",
+     "evidence": "drawer-budget.txt; drawer_budget.py; ../r2-verifier/e2e-r1pages.txt (offscreen.html block); ../r1-verifier/ax-props.txt (offscreen drawer modal=false)",
+     "reproduced": true,
+     "fix": "Hoist only AX modal=true nodes (aria-modal, showModal) - those are the ones that cover the page; leave non-modal dialogs in DOM order (nested-dialog line kept via keep = role in DIALOGS). This is a deletion: the note then prints whenever anything is hoisted, so BEHIND_NOTE's separate any(...) over all nodes and test_non_modal_dialog_hoisted_without_behind_note's hoist assertion change to 'not hoisted'; DECISIONS/SKILL.md/DESIGN text shrink. It narrows the issue's literal 'dialog/alertdialog (or aria-modal)' wording, so the orchestrator rules; alternative if non-modal hoisting is kept: cap the hoisted block (e.g. at max_chars/2) so the page always gets budget."},
+    {"id": "R2", "severity": "nit", "lens": "readability",
+     "location": "abx/abx/page.py:93",
+     "claim": "`any(_open_dialog(n) and _modal(n) for n in nodes)` rescans the whole AX tree instead of the hoisted nodes walk() already found; it is equivalent today only because every open modal reachable from the root is hoisted. Tracking it in walk (or, with R1's fix, `bool(dialogs)`) states the intent directly.",
+     "reproduced": false,
+     "fix": "With R1 applied: behind = [BEHIND_NOTE] if dialogs else []."}
+  ],
+  "summary": "The change does what issue #3 asks for the modal case: proven on throwaway Chrome (dialog.html, --max 2000) and in t_abx.py; no new CDP method; docs (SKILL.md, DESIGN-abx.md, DECISIONS.md) updated; 119 unit tests pass; the tests-commit assertion change is a documented strengthening. One should-fix (R1, reproduced): non-modal role=dialog nodes such as closed off-canvas drawers are hoisted too and can consume the whole cap, hiding the page; hoisting only AX-modal nodes fixes it and deletes code. One readability nit."
+}

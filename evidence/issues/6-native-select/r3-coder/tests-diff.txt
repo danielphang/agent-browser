@@ -1,0 +1,122 @@
+$ git diff --stat 3850532 -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_select.py | 92 ++++++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 90 insertions(+), 2 deletions(-)
+
+$ git diff 3850532 -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_select.py b/abx/tests/test_select.py
+index cf01712..d2ace30 100644
+--- a/abx/tests/test_select.py
++++ b/abx/tests/test_select.py
+@@ -91,6 +91,35 @@ class FakeTab(page.Tab):
+         return URL, "Select page"
+ 
+ 
++class ChromeTab(FakeTab):
++    """Blink's type-ahead (third_party/blink/renderer/core/html/forms/type_ahead.cc), on a clock advanced by sleeps:
++    keys less than 1 s apart build a prefix matched from the selected option on, but a lone character, or the same
++    character again, jumps to the next option after the selected one that starts with it (wrapping)."""
++
++    def __init__(self, labels, selected=0):
++        super().__init__(labels, selected)
++        self.clock, self.last, self.repeating = 0.0, -10.0, None
++
++    async def send(self, method, params=None, **kw):
++        self.log.append((method, params))
++        c = params.get("text")
++        if not c:
++            return
++        if self.clock - self.last > 1:
++            self.typed = ""
++        self.last, self.typed = self.clock, self.typed + c
++        if c == self.repeating or len(self.typed) == 1:
++            prefix, start, self.repeating = c, self.sel + 1, c
++        else:
++            prefix, start, self.repeating = self.typed, self.sel, None
++        n = len(self.labels)
++        self.sel = next((i % n for i in range(start, start + n) if self.labels[i % n].lower().startswith(prefix.lower())),
++                        self.sel)
++
++    async def sleep(self, s):
++        self.clock += s
++
++
+ def run_select(monkeypatch, tab, option):
+     async def act(self, kind, fn, domain=None):
+         await fn()
+@@ -103,7 +132,7 @@ def run_select(monkeypatch, tab, option):
+ 
+     monkeypatch.setattr(cli.Run, "act", act)
+     monkeypatch.setattr(cli.Run, "settle", settle)
+-    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
++    monkeypatch.setattr(page.asyncio, "sleep", tab.sleep if isinstance(tab, ChromeTab) else no_sleep)
+     run = cli.Run(cli.parser().parse_args(["select", "e4", option]), {"ABX_HOME": "/nonexistent"})
+     run.tab, run.state = tab, {"snapshot": {"targetId": "T", "url": URL}}
+     try:
+@@ -162,7 +191,66 @@ def test_select_unreachable_by_typing_fails_and_closes_menu(monkeypatch):
+     tab = FakeTab(["Zug", "Zürich"])  # only "Z" is typeable on a US keyboard, and it selects Zug
+     lines, err = run_select(monkeypatch, tab, "Zürich")
+     assert err is not None and err.code == 1 and "Zürich" in str(err)
+-    assert tab.typed == "Z" and not tab.open and len(clicks(tab)) == 2
++    assert set(tab.typed) == {"Z"} and len(tab.typed) <= 3, "only the US-keyboard part, once more per option with it"
++    assert not tab.open and len(clicks(tab)) == 2
++
++
++def test_select_shared_ascii_prefix_reached_on_chrome_type_ahead(monkeypatch):
++    tab = ChromeTab(["City", "Zug", "Zürich"])  # "Z" selects Zug; once the type-ahead forgets, "Z" again selects Zürich
++    lines, err = run_select(monkeypatch, tab, "Zürich")
++    assert err is None and tab.sel == 2 and [k["key"] for k in key_downs(tab)] == ["Z", "Z"]
++
++
++DAYS = ["Day"] + [str(d) for d in range(1, 32)]
++
++
++@pytest.mark.parametrize("selected, want", [(0, "11"), (0, "22"), (0, "2"), (0, "12"), (0, "31"), (10, "2"), (10, "11"),
++                                            (31, "2"), (2, "1")])
++def test_select_repeated_or_lone_character_options_on_chrome_type_ahead(monkeypatch, selected, want):
++    """Typing "11" selects 1 then 10 (a repeated character cycles), and "2" with 10 selected selects 20 (a lone
++    character searches after the selected option): after the type-ahead forgets (1 s), pressing the first character
++    again walks the options starting with it until the wanted one is selected, at most once per such option."""
++    tab = ChromeTab(DAYS, selected)
++    lines, err = run_select(monkeypatch, tab, want)
++    assert err is None and DAYS[tab.sel] == want and f'selected: "{want}"' in lines
++    starting = sum(d.startswith(want[0]) for d in DAYS)
++    assert len(key_downs(tab)) <= len(want) + starting and not tab.open
++
++
++def test_select_waits_for_type_ahead_to_forget_before_cycling(monkeypatch):
++    tab = ChromeTab(["Pick", "Ab é", "Ab ü"])  # "Ab " selects "Ab é"; "A" right after would search for "Ab A"
++    lines, err = run_select(monkeypatch, tab, "Ab ü")
++    assert err is None and tab.sel == 2 and "".join(k["key"] for k in key_downs(tab)) == "Ab A"
++
++
++def test_select_type_ahead_prefix_on_chrome_model(monkeypatch):
++    tab = ChromeTab(COUNTRIES, selected=4)  # United States -> Canada passes "Choose…" on the way
++    lines, err = run_select(monkeypatch, tab, "Canada")
++    assert err is None and tab.sel == 1 and "".join(k["key"] for k in key_downs(tab)) == "Ca"
++
++
++def test_select_js_counts_options_of_a_disabled_optgroup_and_hidden_ones_as_unavailable():
++    """option.disabled is false for an option inside <optgroup disabled> (nobody can choose it, and type-ahead skips
++    it); :disabled matches both. A hidden option is refused like other invisible targets (honeypot risk)."""
++    assert "o.matches(':disabled') || o.hidden" in page.SELECT_JS
++
++
++def test_select_page_changed_mid_way_is_reported_not_a_raw_cdp_error(monkeypatch):
++    """A jump menu: the first option passed on the way runs onchange, which navigates; the select is then gone."""
++    tab = FakeTab(COUNTRIES)
++
++    async def call(backend_id, fn, *args):
++        if fn == page.SELECT_JS:
++            return {"options": opts(*COUNTRIES), "selected": 0}
++        raise cli.CDPError("DOM.resolveNode: Node with given id does not belong to the document")
++
++    async def location():
++        return (URL + "?v=gb" if tab.typed else URL), "Select page"
++    tab.call, tab.location = call, location
++    lines, err = run_select(monkeypatch, tab, "United States")
++    assert err is not None and err.code == 1 and "CDPError" not in str(err)
++    assert str(err) == f"the page changed while selecting (now {URL}?v=gb); run snapshot"
++    assert len(key_downs(tab)) == 1 and not tab.open, "stops at the first key, and closes the menu if still open"
+ 
+ 
+ def test_select_refuses_non_select(monkeypatch):

@@ -1,0 +1,24 @@
+{
+  "stage": "issue-12-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 12",
+    "abx/abx/pace.py", "abx/abx/cli.py", "abx/tests/test_pace.py", "abx/tests/CONTRACT.md", "stealth-check/t_abx.py",
+    "DESIGN-abx.md", "TELLS.md", "DECISIONS.md", "skills/browser/SKILL.md", "README.md"],
+  "checks": [
+    {"name": "red: 19 new cap tests fail on the tests commit 31cc9f5 (no DEFAULT_CAPS/window_s/caps, no cap wait)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green (187 passed), incl. CDP allowlist (no new CDP method)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration caps: third open under a 2/30s cap on [::1] waits, stderr 'paced: waiting 16.4s (cap 2 per 30s on ::1)', actions.jsonl row waited_s 16.364 cap '2/30s'", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration caps: server hit times /cap1 0.0 s, /cap2 12.19 s, /cap3 30.01 s", "result": "pass", "evidence": "integration.txt"},
+    {"name": "raw actions.jsonl rows for ::1 (cap null on cap1/cap2, '2/30s' on cap3) and pacing.json hist", "result": "pass", "evidence": "integration-actions-caps.jsonl.txt"},
+    {"name": "integration: all other non-focus checks still pass incl. 429 backoff after the caps check (46 PASS)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: frontmost=com.apple.loginwindow during the run (integration.txt FAIL lines say NOT EXERCISED); unrelated to this change"},
+    {"name": "test files changed after the tests commit: listed and justified in DECISIONS.md (#12 section)", "result": "pass", "evidence": "test-diff.txt"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "should-fix", "lens": "correctness", "location": "abx/tests/test_pace.py test_caps_override_order_and_null_disables; abx/tests/CONTRACT.md; stealth-check/t_abx.py", "claim": "Test files changed after the tests commit: one new unit test's fake-clock arithmetic was wrong (expected >= 60 s but b.com's 2.5 s gap wait had already advanced the clock; now asserts the exact landing time, stricter); test_bad_cap_value_raises added after implementation (a 0 cap crashed with IndexError on empty history); CONTRACT.md documents the new interface; t_abx.py gained the two additive caps checks. No existing test weakened. Recorded in DECISIONS.md for the orchestrator to rule on.", "evidence": "test-diff.txt", "reproduced": true},
+    {"id": "C2", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py check_caps", "claim": "The caps integration check is timing-based: it passes only if the two open gaps (log-normal, median 5 s each at multiplier 1) plus overhead stay under 30 s. A first version with a 20 s window run after the challenge check (multiplier 2) flaked: the gap, not the cap, set the third wait. Fixed by running before the challenge step with a 30 s window; residual chance of a gap-dominated run is small but non-zero.", "evidence": "integration-flaky-20s-window.txt", "reproduced": true},
+    {"id": "C3", "severity": "nit", "lens": "fit", "location": "abx/abx/pace.py DEFAULT_CAPS", "claim": "Default cap values are reasoned guesses at human-plausible rates, not measured; per-IP and per-query caps from TELLS D1 are not modelled. Recorded in DECISIONS.md and TELLS D1.", "reproduced": true}
+  ],
+  "summary": "Pacer.before now also waits for room in per-domain windows (defaults 5/10s, 20/1m, 120/10m, 400/1h, 2000/24h; overridable in pacing.json caps with '*' and per-domain entries, null = off), announces cap waits on stderr and logs 'cap' in actions.jsonl; landed domains are counted. Unit red->green, integration proves the wait end to end on [::1]. Focus checks not exercised (screen locked)."
+}

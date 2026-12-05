@@ -1,0 +1,20 @@
+$ git diff --name-only origin/main...HEAD -- abx/ stealth-check/ skills/ bin/
+exit=0
+$ git diff --name-only origin/main...HEAD
+TELLS.md
+evidence/issues/15-tells-status/INTENT.md
+evidence/issues/15-tells-status/r1-coder/check-names-before.txt
+evidence/issues/15-tells-status/r1-coder/check-names.txt
+evidence/issues/15-tells-status/r1-coder/check_names.py
+evidence/issues/15-tells-status/r1-coder/gate.txt
+evidence/issues/15-tells-status/r1-coder/provenance.txt
+evidence/issues/15-tells-status/r1-coder/row-map.txt
+evidence/issues/15-tells-status/r1-coder/test-diff.txt
+evidence/issues/15-tells-status/r1-coder/unit.txt
+evidence/issues/15-tells-status/r1-coder/verdict.json
+$ git log --oneline origin/main..HEAD
+cf3e4a1 TELLS.md: status column matches t_abx.py checks (#15)
+$ git log -1 --format=%H origin/main -- stealth-check/t_abx.py stealth-check/www
+7f5846ab1d619ed92033dcd8989f732ba0bc02ac Probe A4 headless traits, A11 cross-context, B3 stack signatures locally (#16) (#61)
+$ git log -1 --format=%H -- evidence/issues/19-named-profiles/r2-verifier/integration.txt
+6bbe0b736ac4cdfbd70968925dcb8c2543cf1eae Named profiles: abx profile registry (#19) (#63)

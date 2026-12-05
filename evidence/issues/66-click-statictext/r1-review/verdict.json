@@ -1,0 +1,29 @@
+{
+  "stage": "issue-66-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 66 (body, no comments)",
+    "gh pr view 89 (body)",
+    "git diff origin/main...HEAD (TELLS.md, abx/abx/page.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/index.html)",
+    "abx/abx/page.py (click_node, box, cover, STYLE_JS, COVER_JS)",
+    "abx/abx/cli.py (click_ref)",
+    "evidence/issues/66-click-statictext/r1-coder/verdict.json, red.txt, integration.txt, unit.txt, tests-diff.txt, tests-commit-removed-lines.txt, screen-state.txt"
+  ],
+  "checks": [
+    {"name": "full unit suite on branch HEAD e944271 (191 passed, includes CDP allowlist test)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit c5ddbd8; tests commit only adds lines vs origin/main", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "main-vs-branch: coder's red run (main production code) vs green run (fix) differ only in the two intended checks flipping FAIL->PASS (label-text click; opacity-0 text refused as hidden); no other check changed. Re-read of the coder's raw runs, not a new integration run", "result": "pass", "evidence": "main-vs-branch-outcomes.txt"},
+    {"name": "issue proof re-run (integration t_abx.py) by the reviewer", "result": "not-exercised", "evidence": "reviewer role: the integration lane belongs to the verifier; the coder's integration.txt lines 25-27 were read and show PASS for label-text click (trusted mousedown on agreelbl, agree='checked'), covered text refused 'covered by div', opacity-0 text refused 'hidden'"},
+    {"name": "focus/frontmost checks", "result": "not-exercised", "evidence": "r1-coder/screen-state.txt: frontmost com.apple.loginwindow (screen locked) during the coder's runs; the PR diff does not touch launch or focus code"}
+  ],
+  "findings": [
+    {"id": "R1-N1", "severity": "nit", "lens": "readability", "location": "abx/abx/page.py:26-28", "claim": "STYLE_JS now creates a Range and selects the node's contents on every click, element refs included, though the Range is only read for text nodes (el !== this). The extra work is small, but it makes the element path harder to read.", "evidence": "page.py:26 `const g = document.createRange();` 27 `g.selectNodeContents(this);` 28 `const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect()`", "reproduced": true, "fix": "Build the Range only in the text branch, e.g. `let r = this.getBoundingClientRect && this.getBoundingClientRect(); if (el !== this) { const g = this.ownerDocument.createRange(); g.selectNodeContents(this); r = g.getBoundingClientRect(); }`. Using ownerDocument also keeps it right for a node from another same-process document."},
+    {"id": "R1-N2", "severity": "nit", "lens": "docs", "location": "abx/abx/page.py:254", "claim": "The cover() docstring still says '' only when the hit is the element or inside it. It now also returns '' when a text-node ref's hit is exactly its parent element (via COVER_JS).", "evidence": "page.py:254 docstring vs page.py:48 `if (this.nodeType === 3 && h === (this.parentElement || this.getRootNode().host)) return '';`", "reproduced": true, "fix": "Append ' (for a text node: its parent element)' to the docstring."},
+    {"id": "R1-N3", "severity": "nit", "lens": "process", "location": "DECISIONS.md (unchanged by PR)", "claim": "The PR lists a decision made without the user: the fixture checkbox got aria-label=Agree because Chrome folds a wrapping label's text into the checkbox's name and drops the StaticText. That decision is only in the PR body. SKILL.md 'Proceed, assess after, record' also asks for it in DECISIONS.md. It also records a product fact for agents: a <label> wrapping an unnamed control has no StaticText ref, so they click the control.", "evidence": "decisions-diff.txt (empty: DECISIONS.md not touched); PR #89 body 'Decisions made without you'", "reproduced": true, "fix": "Add one DECISIONS.md entry (what, why, evidence r1-coder/red-try1-no-ref.txt, undo = drop aria-label)."}
+  ],
+  "summary": "The diff is small (+10/-4 in page.py) and correct for the issue. COVER_JS accepts a hit exactly on a text ref's parent element or shadow host. Any other element hit, including an overlay inside the same parent, is still refused. STYLE_JS no longer throws on text nodes (Tab.call used to swallow the throw, so the hidden check silently passed). It now measures the text with a Range and reads style and opacity from the parent, so opacity-0 text is refused as 'hidden' instead of passing. 'detached' is now checked before the measurement, which is a small improvement. No new CDP method; SKILL.md and TELLS.md D9 are updated. In the coder's raw runs, red (main code) vs green (fix) differ only in the two intended checks: the label-text click (exit 0, trusted mousedown on the label, checkbox checked) and the opacity-0 text, now refused 'hidden'. The covered-text guard passes in both runs. The unit suite passes locally (191) and the tests are untouched since the tests commit. Three nits; nothing blocking or should-fix."
+}

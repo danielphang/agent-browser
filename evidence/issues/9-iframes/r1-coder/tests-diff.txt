@@ -1,0 +1,22 @@
+tests commit: 6e65194e341691e8f55d9c75790f70c33253da37
+diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
+index 651fac8..df0f4be 100644
+--- a/abx/tests/test_frames.py
++++ b/abx/tests/test_frames.py
+@@ -257,3 +257,15 @@ def test_ref_into_missing_frame_is_stale(tmp_path, ref, gone):
+     with pytest.raises(cli.Fail, match="stale ref, run snapshot"):
+         asyncio.run(run.click_ref(ref))
+     assert not pressed(fake)
++
++
++def test_action_log_row_names_the_ref(tmp_path):
++    """Integration run 1 (r1-coder/integration-run1-ref-not-json.txt): every act on a ref exited 1 after printing ok,
++    because the action log could not serialize the ref."""
++    run = cli.Run(cli.parser().parse_args(["click", "f2e5"]), {"ABX_HOME": str(tmp_path)})
++    cli.log_row(run, "ok", 0.0)
++    (row,) = [json.loads(ln) for ln in next(tmp_path.glob("runs/*/actions.jsonl")).read_text().splitlines()]
++    assert row["args"]["target"] == "f2e5"
++    run = cli.Run(cli.parser().parse_args(["type", "e12", "secret"]), {"ABX_HOME": str(tmp_path)})
++    cli.log_row(run, "ok", 0.0)
++    assert '"ref": "e12"' in next(tmp_path.glob("runs/*/actions.jsonl")).read_text()
+removed/changed lines: 0

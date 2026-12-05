@@ -1,0 +1,78 @@
+{
+ "stage": "issue-9-verify",
+ "round": 3,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 9 (json)",
+  "evidence/issues/9-iframes/*/verdict.json (r1-coder, r1-verifier, rf1-coder, r2-verifier)",
+  "git rebase origin/main conflict hunks (stealth-check/t_abx.py, abx/abx/cli.py, abx/abx/page.py, README.md, skills/browser/SKILL.md, DECISIONS.md, DESIGN-abx.md)",
+  "origin/main abx/abx/cli.py ref call sites, origin/main abx/abx/page.py Tab.cover"
+ ],
+ "checks": [
+  {
+   "name": "unit suite on the branch rebased onto origin/main 0895963 (merge rule 3): cannot be produced; the rebase stops at the implementation commit 54ca754 with 12 conflict hunks in abx/abx/cli.py (6) and abx/abx/page.py (6) plus README.md, SKILL.md, DECISIONS.md, DESIGN-abx.md. 17 main commits since the base 1ec5375 touch abx/skills/stealth-check (hover #7, select #6, back #106, StaticText refs #66, modal-first snapshot #3, field values #105, --find #107, showModal guard #42). Rebase aborted; branch left at 1697f70",
+   "result": "fail",
+   "evidence": "rebase-conflicts.txt"
+  },
+  {
+   "name": "unit suite on the un-rebased branch head 1697f70 (base 1ec5375): 206 passed (stale base; does not satisfy merge rule 3)",
+   "result": "pass",
+   "evidence": "unit-unrebased.txt"
+  },
+  {
+   "name": "integration stealth-check/t_abx.py on the rebased branch",
+   "result": "not-exercised",
+   "evidence": "no rebased code exists to run (rebase-conflicts.txt); last run on the stale base is ../r2-verifier/integration.txt (56/56)"
+  },
+  {
+   "name": "issue proof end to end on local pages, rebased branch",
+   "result": "not-exercised",
+   "evidence": "no rebased code (rebase-conflicts.txt); held on the stale base per ../r2-verifier/repro-branch.txt"
+  },
+  {
+   "name": "main-vs-branch regression run on the rebased branch",
+   "result": "not-exercised",
+   "evidence": "no rebased code (rebase-conflicts.txt); main 1ec5375 vs branch in ../r2-verifier/main-vs-branch.txt is against a main 17 commits old"
+  },
+  {
+   "name": "tests untouched after the tests commit 6e65194 (branch as pushed): 0 removed/changed lines; no DECISIONS.md ruling due this round",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "L3-V1",
+   "severity": "should-fix",
+   "lens": "fit",
+   "location": "abx/abx/cli.py (on_ref/click_ref/cmd_hover/cmd_type/cmd_select/cmd_snapshot), abx/abx/page.py (format_snapshot, Tab.click_node, Tab.cover, FRAME_BOX_JS vs COVER_JS)",
+   "claim": "The rebase is not mechanical: it is a design merge that a coder must do and a verifier then check (doing it here would mean verifying my own code). Main now routes every ref command through on_ref/click_ref(**kw) with press=/text= (hover #7, type text=False #66, select #6 calling self.tab.call(ref, SELECT_JS)), and Tab.cover takes document coordinates (px+sx) while the branch passes top-viewport coordinates and moves input through self.top.click_at. format_snapshot on main gained modal-first ordering, on_screen, --find and _extra values; the branch rewrote walk() for frame keys. If merged naively, f-refs given to hover/select/type would go to the page Tab (wrong frame) or crash on a Ref object, and the post-move re-check in click_node would hit-test the wrong point.",
+   "evidence": "rebase-conflicts.txt; state.txt (main ref call sites; cover call sites main vs branch)",
+   "reproduced": true,
+   "fix": "Fresh coder rebases onto origin/main: make Ref the type for ref_arg everywhere; route on_ref/click_ref/hover/select/type through frame_tab(ref.frame); keep main's press=/text= and post-move re-check in click_node with the branch's top.click_at coordinate model (one coordinate convention for cover); merge format_snapshot so frame content keeps _extra, modal ordering and --find; either support or explicitly refuse f-refs for select/hover with a unit test. Then re-run unit, t_abx.py, the r2 17-scenario repro and main-vs-branch on the rebased head."
+  },
+  {
+   "id": "L3-V2",
+   "severity": "should-fix",
+   "lens": "correctness",
+   "location": "stealth-check/t_abx.py run_checks (check_frames placement) and ALL_CHECKS[51..54]",
+   "claim": "The tests commit auto-merges check_frames() AFTER main's check_wait_popup(), whose comment says it must be the last page check because later pages load in the popup's own window; the frames check would then open frames.html in the popup window. Its ALL_CHECKS[51..54] indices also collide with main's caps checks (51, 52) and others (53, 54).",
+   "evidence": "tests-commit-resolution.txt (resolution I made and then discarded with the rebase abort: check_frames moved before check_wait_popup, indices 83-86, ALL_CHECKS length 87)",
+   "reproduced": true,
+   "fix": "Apply the resolution in tests-commit-resolution.txt. The index renumbering changes four test lines; the verifier of the rebased round must rule it in DECISIONS.md (renumbering only, assertions unchanged)."
+  },
+  {
+   "id": "L3-V3",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "workflow brief",
+   "claim": "The brief said PR 101 was never verified. The branch already holds r1-verifier (V1 blocking: scaled OOPIF mis-click) and r2-verifier (V1 fixed, only nits, gate would pass) on the stale base. I wrote this round to r3-verifier instead of overwriting r1-verifier evidence.",
+   "evidence": "state.txt (ls-tree of evidence/issues/9-iframes on origin/issue/9-iframes)",
+   "reproduced": true
+  }
+ ],
+ "summary": "Rebase of issue/9-iframes onto origin/main 0895963 fails with 12 conflict hunks in cli.py/page.py against 17 main commits (hover, select, StaticText, modal-first snapshot, --find, back); the merge is a design task for a fresh coder, so I aborted it and the branch is unchanged at 1697f70. Unit suite on the stale head is green (206) and r2-verifier already showed the proof and main-vs-branch on the old base, but none of that holds for the rebased code: rebased unit/integration/proof/regression are fail or not-exercised. Also found that the tests commit would auto-merge check_frames after check_wait_popup (must be before) with colliding ALL_CHECKS indices; a resolution is saved for the coder."
+}

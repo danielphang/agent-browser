@@ -1,0 +1,24 @@
+{
+  "stage": "issue-73-review-fix-wave",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/73-screenshot-css-px/r1-review/verdict.json",
+    "stealth-check/t_abx.py (ALL_CHECKS list, C14 block lines 1060-1085)", "TELLS.md C14 row"
+  ],
+  "checks": [
+    {"name": "branch already rebased: merge-base(HEAD, origin/main) == origin/main aac9ab1 (lines 1-3: HEAD before fix, origin/main, merge-base)", "result": "pass", "evidence": "head.txt"},
+    {"name": "unit suite: 474 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration on the fixed tree: 103 PASS, 0 FAIL, exit 0; both C14 checks PASS under their own names (lines 67-68: png=(1200,1459) inner=[1200,1459]; click lands on shottarget at (380,210))", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests vs main: 0 removed lines in abx/tests and stealth-check/t_abx.py", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt = com.apple.loginwindow; integration.txt lines 4, 112, 115 NOT-EXERCISED"}
+  ],
+  "findings": [
+    {"id": "RVF1-1", "severity": "nit", "lens": "process", "location": "stealth-check/t_abx.py:1071, :1080",
+     "claim": "The R1-1 fix changes two test lines after the tests commit b02fb1f (ALL_CHECKS[-2]/[-1] -> [102]/[103]). The check names it resolves to are the same (ALL_CHECKS has 104 entries; [102] and [103] are the two C14 names, confirmed by integration.txt:67-68). Under the test-change rule the next verifier must rule on it in DECISIONS.md; the coder does not rule.",
+     "evidence": "fix.diff", "reproduced": true,
+     "fix": "Next verifier records a ruling in DECISIONS.md."}
+  ],
+  "summary": "Review fix wave 1 for #73. The branch was already on origin/main aac9ab1, and the hand-written PNG decoder had already been removed (e457b0b; png_size reads IHDR only), so no rebase or triage work was needed. R1-1: the two C14 check() calls now use ALL_CHECKS[102] and [103] instead of [-2] and [-1]. R1-2: the TELLS.md C14 row now cites r2-verifier/integration.txt and r2-verifier/mutant-integration.txt. Unit suite: 474 passed. Integration: 103 PASS, 0 FAIL. The screen was locked, so 3 focus checks are not-exercised. Two test lines changed, and they need a verifier ruling."
+}

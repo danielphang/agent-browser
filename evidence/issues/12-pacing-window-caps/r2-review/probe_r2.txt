@@ -1,0 +1,14 @@
+$ uv run python ../evidence/issues/12-pacing-window-caps/r2-review/probe_r2.py 2>/dev/null
+1. test_default_caps_never_exceeded uses `ft.t += p.before()` while FakeTime.sleep also advances ft.t.
+   Python reads ft.t before calling before(), so the store overwrites the sleep's advance: single advance. Check:
+   test-side slots == pacer hist: True 450
+   worst counts on pacer hist: {'10s': 5, '1m': 20, '10m': 120, '1h': 400, '24h': 450} -> test asserts the real reserved slots (no finding)
+2. bad caps entry for a landed domain only: before() on the act's domain passes, after() raises once the act ran
+   before(a.com) -> 0
+   after(a.com, landed b.com) raised: pacing.json caps: '1m' must be a positive whole number or null, not 0
+3. user hand-edits pacing.json (as README/SKILL.md now invite) and leaves a trailing comma
+   state before edit: next={'example.com': 1800000138.811166} backoff={'example.com': 1} hist={'example.com': [1800000000.0]}
+   edited file ends with: e.com": 1}, "caps": {"*": {"1h": 300}},}
+   next before('example.com') waited 0.0s (the 429 hold was ~120-144 s)
+   file after that act: {"next": {"example.com": 1800000001.9317427}, "hist": {"example.com": [1800000000.0]}}
+exit=0

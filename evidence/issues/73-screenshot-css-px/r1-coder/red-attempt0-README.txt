@@ -1,0 +1,1 @@
+attempt 0 (tests commit 9c514b8, since amended to 2d140c2): colour match r>200,g<60,b>200 found no pixels because Chrome on this P3 display renders #f0f as (227,62,249); see bbox-attempt0.txt. Threshold changed to r-g>120 and b-g>120 BEFORE the tests commit was pushed; the red run was then repeated (red.txt).

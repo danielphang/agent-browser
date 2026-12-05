@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>Two carousels page</title>
+<body><h1>Golf</h1><p id=a>Welcome</p><p id=b>Quote one</p><button>Two button</button>
+<script>
+// Verifier r3: two independent fast carousels (4 slides / 250 ms and 3 quotes / 400 ms): 12 combined states.
+const A = ['Welcome', 'Twilight rates after 3 pm every day', 'Book a tee time', 'Junior golf camps now open for summer'];
+const B = ['Quote one', 'Second testimonial is longer', 'Third'];
+let i = 0, j = 0;
+setInterval(() => { document.getElementById('a').textContent = A[++i % A.length]; }, 250);
+setInterval(() => { document.getElementById('b').textContent = B[++j % B.length]; }, 400);
+</script></body>

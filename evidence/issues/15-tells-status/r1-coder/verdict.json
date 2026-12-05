@@ -1,0 +1,19 @@
+{
+  "stage": "issue-15-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["TELLS.md", "stealth-check/t_abx.py", "stealth-check/www/index.html", "abx/abx/page.py", "abx/tests/test_human.py", "abx/tests/test_focus.py", "abx/tests/test_pace.py", "evidence/issues/19-named-profiles/r2-verifier/integration.txt", "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md"],
+  "checks": [
+    {"name": "every quoted check name in a TESTED row is in t_abx.py ALL_CHECKS and PASSes in the latest full integration run (29 names, 0 missing)", "result": "pass", "evidence": "check-names.txt"},
+    {"name": "baseline: origin/main TELLS.md had 3 quoted names not matching any check (A5, A11, B3) - fixed here", "result": "pass", "evidence": "check-names-before.txt"},
+    {"name": "cited integration run is on the current t_abx.py/www (unchanged since #16; #19 touched only cli/chrome/t_profiles)", "result": "pass", "evidence": "provenance.txt"},
+    {"name": "row map: each changed row, old/new status, check names", "result": "pass", "evidence": "row-map.txt"},
+    {"name": "unit suite green (191 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed (abx/tests, t_abx.py)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "fresh integration run on this branch", "result": "not-exercised", "evidence": "docs-only change, no code or test changed; brief allows integration only in lane A, and this agent was not assigned lane A. Cited run: evidence/issues/19-named-profiles/r2-verifier/integration.txt"}
+  ],
+  "findings": [
+    {"id": "F1", "severity": "nit", "location": "issue #15 body", "claim": "The issue says t_abx.py checks C3, C13 and C14. It does not: C3 is printed as INFO with gating=False (t_abx.py:447), C13 has only a unit test (test_focus.py::test_left_modifiers_carry_location_1), C14 'screenshot' only checks that a PNG exists (t_abx.py:611). These rows stay TODO and are returned as new issues.", "evidence": "row-map.txt"}
+  ],
+  "summary": "TELLS.md: 10 rows re-graded with their exact gating t_abx.py check names (C2, C4, C6, C7, C10, C11, C12, D7, D9 TODO->TESTED; A6 TODO->TESTED (mitigation)); A1/B1/B2/B5/C1/C5 get check names; 3 wrong pre-existing names (A11, B3, A5) corrected; C3, C9, C13, C14, B6 stay TODO with what does exist. Mechanical name check passes against the latest full run."
+}

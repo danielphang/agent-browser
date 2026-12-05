@@ -1,0 +1,49 @@
+$ grep "#42\|SUMMARY" r1-coder/red-integration.txt (main code + new tests)
+FAIL click: refused behind a showModal() dialog, nothing clicked (#42) — open dialog exit=0; exit=0 line1='ok' url after='http://127.0.0.1:8771/showmodal.html'  [abx click guard: modal dialog; #42]
+PASS click: button inside the showModal() dialog still clicked (#42) — exit=0 line1='ok' out='ok\nurl=http://127.0.0.1:8771/showmodal.html#inside title=showModal'  [abx click guard: modal dialog; #42]
+FAIL click: element in an inert subtree refused, nothing clicked (#42) — close exit=0; exit=1 line1='error: not clickable (covered by body)' url after='http://127.0.0.1:8771/showmodal.html#inside'  [abx click guard: inert; #42]
+SUMMARY: 50 PASS, 5 FAIL, 46 INFO; exit 1
+
+$ grep "#42\|SUMMARY" r1-coder/integration.txt (branch)
+PASS click: refused behind a showModal() dialog, nothing clicked (#42) — open dialog exit=0; exit=1 line1='error: not clickable (covered by dialog "Cookie choices")' url after='http://127.0.0.1:8771/showmodal.html'  [abx click guard: modal dialog; #42]
+PASS click: button inside the showModal() dialog still clicked (#42) — exit=0 line1='ok' out='ok\nurl=http://127.0.0.1:8771/showmodal.html#inside title=showModal'  [abx click guard: modal dialog; #42]
+PASS click: element in an inert subtree refused, nothing clicked (#42) — close exit=0; exit=1 line1='error: not clickable (inert)' url after='http://127.0.0.1:8771/showmodal.html#inside'  [abx click guard: inert; #42]
+SUMMARY: 52 PASS, 3 FAIL, 46 INFO; exit 1
+
+$ grep ^FAIL on both runs (only lock-forced NOT EXERCISED lines expected on the branch)
+evidence/issues/42-modal-dialog-inert-click/r1-coder/integration.txt:3
+evidence/issues/42-modal-dialog-inert-click/r1-coder/red-integration.txt:5
+0
+$ diff of PASS/FAIL names, red vs branch
+33c33
+< FAIL click: refused behind a showModal() dialog, nothing clicked (#42) 
+---
+> PASS click: refused behind a showModal() dialog, nothing clicked (#42) 
+35c35
+< FAIL click: element in an inert subtree refused, nothing clicked (#42) 
+---
+> PASS click: element in an inert subtree refused, nothing clicked (#42) 
+diff exit=1
+
+$ transcript lines for showmodal refs
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html · showModal
+- heading "showModal page" [e83]
+- button "Open dialog" [e86]
+- link "Behind link" [e89] -> http://127.0.0.1:8771/showmodal.html#behind
+- link "Side link" [e93] -> http://127.0.0.1:8771/showmodal.html#side
+--- stderr
+
+$ abx click e86
+[exit 0] [2.14s] [t0=1796408458.806]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html title=showModal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796408460.992]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html · showModal

@@ -1,0 +1,71 @@
+$ cd abx && uv run pytest -q
+........................................................................ [ 60%]
+...........................FFF..F.F.............                         [100%]
+=================================== FAILURES ===================================
+_____________________ test_carousel_page_settles_within_2s _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1094dd8c0>
+
+    def test_carousel_page_settles_within_2s(monkeypatch):
+        ok, secs = run_settle(monkeypatch, carousel)
+>       assert ok and secs <= 2.0, (ok, secs)
+E       AssertionError: (False, 10.200000000000003)
+E       assert (False)
+
+tests/test_settle.py:37: AssertionError
+_________________ test_carousel_page_settles_within_2s_on_open _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108cf1260>
+
+    def test_carousel_page_settles_within_2s_on_open(monkeypatch):
+        ok, secs = run_settle(monkeypatch, carousel, max_s=20)
+>       assert ok and secs <= 2.0, (ok, secs)
+E       AssertionError: (False, 20.100000000000026)
+E       assert (False)
+
+tests/test_settle.py:42: AssertionError
+____________________ test_carousel_click_still_waits_nav_s _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109107b50>
+
+    def test_carousel_click_still_waits_nav_s(monkeypatch):
+        ok, secs = run_settle(monkeypatch, carousel, nav_s=1.5)
+>       assert ok and 1.5 <= secs <= 2.5, (ok, secs)
+E       AssertionError: (False, 10.200000000000003)
+E       assert (False)
+
+tests/test_settle.py:47: AssertionError
+________ test_progressive_render_with_carousel_waits_until_growth_stops ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10937caa0>
+
+    def test_progressive_render_with_carousel_waits_until_growth_stops(monkeypatch):
+        """Results still arriving on a page that also has a carousel: the carousel must not hide the growth."""
+        def growing(t):
+            rows = min(int(t / 0.25), 10)
+            return ["http://x/", carousel(t)[1] + 30 * rows, "complete", 400 + rows]
+        ok, secs = run_settle(monkeypatch, growing)
+>       assert ok and secs >= 2.5, (ok, secs)
+E       AssertionError: (False, 10.200000000000003)
+E       assert (False)
+
+tests/test_settle.py:70: AssertionError
+______________________ test_url_change_restarts_the_wait _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10947f3f0>
+
+    def test_url_change_restarts_the_wait(monkeypatch):
+        ok, secs = run_settle(monkeypatch, lambda t: carousel(t, "http://x/" if t < 0.8 else "http://x/next"))
+>       assert ok and secs >= 1.4, (ok, secs)
+E       AssertionError: (False, 10.200000000000003)
+E       assert (False)
+
+tests/test_settle.py:80: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_settle.py::test_carousel_page_settles_within_2s - Assertion...
+FAILED tests/test_settle.py::test_carousel_page_settles_within_2s_on_open - A...
+FAILED tests/test_settle.py::test_carousel_click_still_waits_nav_s - Assertio...
+FAILED tests/test_settle.py::test_progressive_render_with_carousel_waits_until_growth_stops
+FAILED tests/test_settle.py::test_url_change_restarts_the_wait - AssertionErr...
+5 failed, 115 passed in 0.66s
+[exit 1]

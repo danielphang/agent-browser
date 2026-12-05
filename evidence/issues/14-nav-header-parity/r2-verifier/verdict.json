@@ -1,0 +1,34 @@
+{
+  "stage": "issue-14-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/gate.py", "gh issue view 14",
+    "git diff origin/main...HEAD (abx/abx/cli.py, DECISIONS.md, TELLS.md, skills/browser/SKILL.md, stealth-check/server.py, stealth-check/t_abx.py, stealth-check/www/page2.html)",
+    "evidence/issues/14-nav-header-parity/r1-coder/verdict.json", "evidence/issues/14-nav-header-parity/r1-verifier/verdict.json",
+    "evidence/issues/14-nav-header-parity/r1-verifier/mutation/nav_variants.py", "evidence/issues/14-nav-header-parity/r2-coder/verdict.json",
+    "skills/browser/SKILL.md", "skills/browser/sites/*.md", "stealth-check/www/index.html"],
+  "checks": [
+    {"name": "unit suite re-run: 160 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched since tests commit ac6d5e2 (abx/tests, stealth-check/t_abx.py: empty diff)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "abx code change is a comment only (no new CDP method, allowlist unaffected)", "result": "pass", "evidence": "code-and-docs.txt"},
+    {"name": "integration re-run: 3 gating nav-header checks PASS, 47 PASS total; the only FAILs are the 3 focus checks marked NOT EXERCISED", "result": "pass", "evidence": "integration.txt"},
+    {"name": "every abx open in the integration run (launch, from loaded page tag=stale, slow, challenge) sends the typed profile; both link clicks send same-origin + Referer (raw header log)", "result": "pass", "evidence": "integration-opens.txt"},
+    {"name": "paths the gating checks miss (throwaway Chrome 9337, local server 8783): form GET submit via press Enter, 301-redirecting link click, 301-redirecting open, rel=noreferrer click, cross-site click all send human-plausible Fetch Metadata; open keeps Site=none/User=?1/no Referer across the redirect hop", "result": "pass", "evidence": "extra/run.txt"},
+    {"name": "header name order: identical for all opens, clicks and form submit; the redirect hop reorders client hints the same way for open and click (Chrome network stack, not CDP)", "result": "pass", "evidence": "extra/order-compare.txt"},
+    {"name": "V1 fix: SKILL rule 'Click links, don't open them' exists and DECISIONS quotes it verbatim; old 'open URLs seen on a page' wording gone", "result": "pass", "evidence": "code-and-docs.txt"},
+    {"name": "(c) same URL typed by hand in a throwaway Chrome, compared with abx open", "result": "not-exercised", "evidence": "screen locked: frontmost com.apple.loginwindow, CGSSessionScreenIsLocked=true (screen-state.txt); needs a person typing in the omnibox"},
+    {"name": "integration focus checks (launch restore, no steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked (screen-state.txt; integration.txt marks them NOT EXERCISED)"}
+  ],
+  "findings": [
+    {"id": "V2", "severity": "nit", "lens": "test-coverage", "location": "stealth-check/t_abx.py nav_headers_checks",
+     "claim": "Carried from r1: the gating typed-profile check asserts only the launch open (/index.html?tag=it). Opens from a loaded page are correct today (integration-opens.txt: tag=stale, slow, challenge) but unasserted, so a regression limited to in-page opens would pass.",
+     "evidence": "integration-opens.txt", "reproduced": true,
+     "fix": "Test author: also assert nav_profile(doc_request('/index.html?tag=stale')) == typed."},
+    {"id": "V4", "severity": "nit", "lens": "fit", "location": "issue #14 proof (c); TELLS.md B8; DECISIONS.md:84",
+     "claim": "The issue's proof leg (c), a URL typed by hand, is still not captured; the comparison rests on the Fetch Metadata spec's user-typed profile. Docs say so honestly ('hand-typed capture pending'), but no follow-up issue exists to close it.",
+     "evidence": "screen-state.txt", "reproduced": true,
+     "fix": "File the needs-user follow-up proposed in new_issues."}
+  ],
+  "summary": "Independently re-ran unit (160 pass) and integration (3 nav-header gating checks pass; 47 PASS, 3 focus checks not exercised, screen locked). Tests untouched since ac6d5e2; abx change is a comment only. Beyond the tests, a throwaway-Chrome run on local pages shows abx open keeps the typed-URL profile (Site none, User ?1, UIR 1, no Referer) for launch, in-page, and 301-redirected opens, and abx-driven form submit, redirecting link, noreferrer and cross-site clicks all send the headers a person's would; header order matches across open and click, including the redirect hop. V1 (SKILL rule) fixed and quoted verbatim. Unproven: hand-typed leg (c) and focus checks (screen locked). Only nits remain."
+}

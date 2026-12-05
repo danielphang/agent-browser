@@ -1,0 +1,58 @@
+$ SP=<scratchpad>/rv PAGES='oopif-left0 oopif-left700' bash matrix.sh /Users/dphang/dev/agent-browser-wt/issue-2/abx branch pages 9371 8791  (branch HEAD 99fc427fdafd91a78d4438e1e937df27d8c89c4c)
+# branch: abx project=/Users/dphang/dev/agent-browser-wt/issue-2/abx port=9371
+
+=== oopif-left0
+$ abx snapshot
+ok
+http://127.0.0.1:8791/oopif-left0.html · oopif-left0
+- iframe "" -> http://localhost:8791/oopif-inner.html
+  - link "Target link" [f1e3] -> http://localhost:8791/oopif-inner.html#hit
+  - dialog "Frame offer" [f1e6]
+    - button "Close" [f1e7]
+[exit 0]
+$ abx click f1e3
+error: not clickable (covered by dialog "Frame offer" (close: f1e7))
+[exit 1]
+--- close ref f1e7 is:     - button "Close" [f1e7]
+--- follow the close ref f1e7, then retry f1e3
+$ abx click f1e7
+ok
+url=http://127.0.0.1:8791/oopif-left0.html title=oopif-left0
+[exit 0]
+$ abx click f1e3
+ok
+url=http://127.0.0.1:8791/oopif-left0.html title=oopif-left0
+[exit 0]
+$ abx text --max 400
+ok
+
+[exit 0]
+
+=== oopif-left700
+$ abx snapshot
+ok
+http://127.0.0.1:8791/oopif-left700.html · oopif-left700
+- iframe "" -> http://localhost:8791/oopif-inner.html
+  - link "Target link" [f1e13] -> http://localhost:8791/oopif-inner.html#hit
+  - dialog "Frame offer" [f1e16]
+    - button "Close" [f1e17]
+[exit 0]
+$ abx click f1e13
+error: not clickable (covered by dialog "Frame offer" (close: f1e17))
+[exit 1]
+--- close ref f1e17 is:     - button "Close" [f1e17]
+--- follow the close ref f1e17, then retry f1e13
+$ abx click f1e17
+ok
+url=http://127.0.0.1:8791/oopif-left700.html title=oopif-left700
+[exit 0]
+$ abx click f1e13
+ok
+url=http://127.0.0.1:8791/oopif-left700.html title=oopif-left700
+[exit 0]
+$ abx text --max 400
+ok
+
+[exit 0]
+done
+[exit 0]

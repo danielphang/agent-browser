@@ -1,0 +1,33 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue 105",
+                  "git diff origin/main...HEAD (abx/abx/page.py, abx/tests/test_snapshot.py, abx/tests/CONTRACT.md, stealth-check/t_abx.py, stealth-check/www/fields.html, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md)",
+                  "evidence/issues/105-snapshot-values/INTENT.md", "evidence/issues/105-snapshot-values/r1-coder/verdict.json",
+                  "r1-coder/tests-commit-changed-lines.txt", "r1-coder/tests-diff.txt", "r1-coder/ax-capture-modal.txt", "r1-coder/unit.txt",
+                  "stealth-check/server.py"],
+  "checks": [
+    {"name": "unit suite on branch 7c3b633: 255 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after tests commit 830edd5 (empty diff on abx/tests, t_abx.py, www); the two changed test lines in 830edd5 (REF regex, CONTRACT.md row) ruled accepted in DECISIONS.md", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration t_abx.py on branch: 64 PASS, only FAILs are the 3 lock-forced NOT EXERCISED focus/frontmost checks", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "issue proof end to end (real abx, throwaway Chrome 9335, local fields.html): snapshot shows `textbox \"Date\" = \"12/07/2026\"`, `checkbox \"Twilight\" (checked)`, mixed/selected/expanded/disabled/pressed/focused, password `•••••••`; after `abx type` + `abx click` the next snapshot shows `= \"hello\"` and `(checked, focused)`", "result": "pass", "evidence": "it-branch/transcript.txt"},
+    {"name": "issue proof on more field kinds (edge.html: number/email/search/date/time spinbuttons, multi-select, switch, tab, aria-pressed=mixed, contenteditable, disabled field, type into placeholder-only box then snapshot --find)", "result": "pass", "evidence": "edge-branch.txt"},
+    {"name": "main-vs-branch regression: same t_abx.py on main 1121ed6 and branch; 67 gating checks each, only differences are the 2 new #105 checks (main FAIL, branch PASS); main better on none", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "main-vs-branch on edge.html: main prints no values/states for the same page", "result": "pass", "evidence": "edge-main.txt"},
+    {"name": "new unit tests red on main code (5 failed, 250 passed)", "result": "pass", "evidence": "red-on-main.txt"},
+    {"name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-main-run.txt show bundleID=com.apple.loginwindow; t_abx.py forced these to FAIL ... NOT EXERCISED on both main and branch. The diff touches no launch or focus code (page.py formatting only)."}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py:80-88 (_extra)",
+     "claim": "Values are printed unescaped, so a value containing quotes or bracket text yields an ambiguous-looking line: `- textbox \"Quote box\" = \"say \"hi\" (x) [e1]\" [e7]`. The ref is still the last [eN] (t_abx REF resolves e7) and names already had the same behaviour, so impact is a possible LLM misread only.",
+     "evidence": "edge-branch.txt (Quote box line); ref-regex-quote-check.txt", "reproduced": true,
+     "fix": "Optional: document in SKILL.md that the ref is always the last [eN] on the line, or escape \" in names and values."},
+    {"id": "V2", "severity": "nit", "lens": "fit", "location": "abx/abx/page.py INTERACTIVE roles (pre-existing)",
+     "claim": "Native <input type=date>/<input type=time> show only Chrome's sub-spinbuttons with doubled names (`spinbutton \"Month Month\" = \"12\"`, `spinbutton \"AM/PM AM/PM\" = \"1\"`); the container carrying the whole value (`Date \"Play date\" = \"2026-12-07\"`, `InputTime ... = \"07:10\"`) appears only with --all because roles Date/InputTime are not kept. Verifying a typed date works part by part; AM/PM reads as a number. Pre-existing role list, out of #105's scope.",
+     "evidence": "edge-branch.txt (default vs --all snapshot of Play date / Tee time)", "reproduced": true,
+     "fix": "Separate issue: keep Date/InputTime/DateTime roles as fields (value on one line) and/or de-duplicate spinbutton names."}
+  ],
+  "summary": "Proof holds end to end: real abx on a throwaway Chrome shows field values and set states on fields.html, the typed value and the ticked box after type/click, and the password stays masked (it-branch/transcript.txt). Same t_abx.py on main fails exactly the two new checks and nothing else differs (main-vs-branch.txt). Unit 255 passed; tests untouched after 830edd5; the two changed test lines ruled accepted in DECISIONS.md. No new CDP method (page.py change is pure formatting of the already-fetched AX tree), so no new tell. Screen locked: focus checks not-exercised (diff touches no focus code). Two nits, no blocking or should-fix."
+}

@@ -1,0 +1,36 @@
+{
+  "stage": "issue-29-review-fix-wave-1-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "README.md",
+    "skills/browser/SKILL.md",
+    "evidence/issues/29-readme-schedule-local-chrome/review2/cron-recipe-gaps.txt",
+    "evidence/issues/29-readme-schedule-local-chrome/r1-verifier/cron-path.txt",
+    "evidence/issues/29-readme-schedule-local-chrome/r1-verifier/headless-permissions.txt",
+    "evidence/issues/29-readme-schedule-local-chrome/rvf1-coder/*"
+  ],
+  "checks": [
+    {"name": "RV2-S1 fixed: literal README.md:95 recipe run under a cron-like env (env -i, PATH=/usr/bin:/bin) from the repo dir; headless agent loaded the browser skill, ran `uv run --project abx abx --help` and got `usage: abx ...`; control without --allowedTools -> BLOCKED", "result": "pass", "evidence": "cron-replay.txt"},
+    {"name": "RV2-S1 premises the README parenthetical states: claude and uv absent from cron default PATH; skill only project-level (.claude/skills/browser), none at ~/.claude/skills", "result": "pass", "evidence": "recipe-claims.txt"},
+    {"name": "unit suite on branch rebased onto origin/main f9f4d38 (cd abx && uv run pytest -q): 241 passed", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "no test lines changed vs origin/main (abx/tests, stealth-check/t_abx.py)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration test (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run per brief (lane A owns its ports); change is docs-only (fix-diff.txt). Screen locked: screen-state.txt shows com.apple.loginwindow."}
+  ],
+  "findings": [
+    {
+      "id": "RVF1-N1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "README.md:95; skills/browser/SKILL.md:22,191",
+      "claim": "The single allow rule `Bash(uv run --project abx abx *)` matches only the repo-relative form. SKILL.md lists the absolute form (`uv run --project /Users/.../abx abx …`) first and tells multi-agent runs to prefix `ABX_AGENT=<name>`; a scheduled agent that picks either form is denied headlessly. In this replay the agent chose the relative form and succeeded, so the README recipe works as tested; the coder's evidence shows the ABX_AGENT prefix is BLOCKED by the plain rule.",
+      "evidence": "cron-replay.txt; recipe-claims.txt; ../rvf1-coder/headless-allowedtools.txt",
+      "reproduced": false,
+      "fix": "Either add the absolute-path form as a second --allowedTools rule in the README line, or have SKILL.md say that a scheduled run from the repo root uses the relative form with the default agent. Follow-up list, not this round."
+    }
+  ],
+  "summary": "RV2-S1 is fixed. README.md:93-97 now says to `cd /path/to/agent-browser && PATH=\"$HOME/.local/bin:/opt/homebrew/bin:$PATH\" claude -p \"…\" --allowedTools \"Bash(uv run --project abx abx *)\"`. The fix puts claude on PATH instead of using its full path, which also covers uv. I ran the recipe exactly as written in a cron-like env from the worktree. The headless agent loaded the skill and ran abx successfully (`usage: abx`), and the same recipe without --allowedTools was BLOCKED (cron-replay.txt). Regression: 241 unit tests pass on the branch, which contains origin/main f9f4d38; tests untouched. One new nit (RVF1-N1) for the follow-up list: the allow rule does not cover SKILL.md's absolute-path or ABX_AGENT-prefixed forms. Integration not exercised: docs-only change, the brief excludes it, and the screen is locked."
+}

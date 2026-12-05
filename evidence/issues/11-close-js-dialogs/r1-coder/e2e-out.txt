@@ -1,0 +1,107 @@
+$ abx open http://127.0.0.1:8781/dialog.html?tag=e2e
+ok
+url=http://127.0.0.1:8781/dialog.html?tag=e2e title=Dialogs
+real 4.08
+user 0.50
+sys 0.50
+[exit 0]
+ok
+http://127.0.0.1:8781/dialog.html?tag=e2e · Dialogs
+- heading "Dialogs" [e6]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e8]
+- button "Alert" [e9]
+- button "Confirm" [e11]
+- button "Prompt" [e13]
+- StaticText "Result" [e16]
+- textbox "Result" [e3]
+- StaticText "Open ms" [e18]
+- textbox "Open ms" [e4]
+$ abx click e11
+ok
+dialog: confirm "Delete the probe item?" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8781/dialog.html?tag=e2e title=Dialogs
+real 3.75
+user 0.12
+sys 0.08
+[exit 0]
+$ abx text
+ok
+Dialogs
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Alert Confirm Prompt
+
+Result  Open ms 
+real 0.07
+user 0.04
+sys 0.01
+[exit 0]
+$ abx click e13 --dialog accept
+ok
+dialog: prompt "Your name?" -> accepted
+url=http://127.0.0.1:8781/dialog.html?tag=e2e title=Dialogs
+real 3.50
+user 0.11
+sys 0.07
+[exit 0]
+$ abx text
+ok
+Dialogs
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":6,"clicks":2,"keys":0}
+Alert Confirm Prompt
+
+Result  Open ms 
+real 0.08
+user 0.05
+sys 0.01
+[exit 0]
+$ abx open http://127.0.0.1:8782/leave.html?tag=bu
+ok
+url=http://127.0.0.1:8782/leave.html?tag=bu title=Leave
+real 1.12
+user 0.10
+sys 0.07
+[exit 0]
+$ abx click e29
+ok
+url=http://127.0.0.1:8782/leave.html?tag=bu title=Leave
+real 2.22
+user 0.11
+sys 0.08
+[exit 0]
+$ abx open http://127.0.0.1:8782/page2.html?tag=bu2
+error: navigation failed: net::ERR_ABORTED
+dialog: beforeunload "" -> dismissed (to answer OK instead, rerun with --dialog accept)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/spike11/home2/runs/2026-12-04/044545-open.png
+real 1.20
+user 0.10
+sys 0.07
+[exit 1]
+$ abx snapshot
+ok
+http://127.0.0.1:8782/leave.html?tag=bu · Leave
+- heading "Leave" [e26]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e33]
+- button "Armed" [e29]
+real 0.08
+user 0.05
+sys 0.01
+[exit 0]
+$ abx open http://127.0.0.1:8782/page2.html?tag=bu3 --dialog accept
+ok
+dialog: beforeunload "" -> accepted
+url=http://127.0.0.1:8782/page2.html?tag=bu3 title=Page two
+real 2.18
+user 0.10
+sys 0.07
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8782/page2.html?tag=bu3 · Page two
+- heading "Page two" [e37]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e39]
+- StaticText "Opened from the probe page with target=_blank rel=noopener." [e41]
+- button "Page two button" [e42]
+real 0.07
+user 0.05
+sys 0.01
+[exit 0]

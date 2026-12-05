@@ -1,0 +1,36 @@
+{
+  "stage": "issue-73-verifier",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 73 (json)",
+    "evidence/issues/73-screenshot-css-px/INTENT.md", "evidence/issues/73-screenshot-css-px/r1-verifier/verdict.json",
+    "evidence/issues/73-screenshot-css-px/r1-verifier-loop3/verdict.json", "evidence/issues/73-screenshot-css-px/rf1-coder/verdict.json",
+    "git show e457b0b (fix wave)", "git diff origin/main HEAD -- TELLS.md", "stealth-check/t_abx.py", "stealth-check/www/shot.html",
+    "DECISIONS.md (ruling format)"],
+  "checks": [
+    {"name": "branch already rebased: merge-base(HEAD 7478feb, origin/main) == origin/main aac9ab1; no abx code change (diff vs main touches only stealth-check/t_abx.py, www/shot.html, TELLS.md, evidence)", "result": "pass", "evidence": "head.txt"},
+    {"name": "unit suite on HEAD 7478feb: 474 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration on branch HEAD: 103 PASS, 0 FAIL, exit 0, both C14 checks PASS (png=(1200,1459) inner=[1200,1459]; click (380,210) -> probe clicked=shottarget x=380 y=210 buttons=1)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt = com.apple.loginwindow; integration.txt NOT-EXERCISED lines. C14 checks do not depend on focus."},
+    {"name": "tests-untouched: vs main the tests diff has 0 removed lines; since tests commit b02fb1f the fix wave removed png_bbox/zlib/try-except and changed the click point — ruled accepted in DECISIONS.md (#73 test-change ruling on fix wave e457b0b)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof 1 (size): device-px mutant (clip scale 1) fails the size check on this 2x display: png=(2400,2918) vs inner [1200,1459]", "result": "pass", "evidence": "mutant-integration.txt"},
+    {"name": "issue proof 2 (point read off the screenshot lands): independent Pillow read of the branch PNG puts the magenta button at (300,180)-(459,239), centre (379.5,209.5), pixel (380,210)=(227,62,249) magenta; t_abx clicks (380,210) and the probe logs a trusted click on shottarget at x=380 y=210; sips/file confirm 1200x1459", "result": "pass", "evidence": "pixel-xcheck.txt"},
+    {"name": "main-vs-branch regression (git archive origin/main aac9ab1): main 101 PASS 0 FAIL, branch 103 PASS 0 FAIL; no check PASS on main is not PASS on branch; branch adds the 2 C14 PASS; same 3 lock-forced NOT-EXERCISED on both", "result": "pass", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [
+    {"id": "V2-1", "severity": "nit", "lens": "claims", "location": "stealth-check/t_abx.py:402 (ALL_CHECKS name) and TELLS.md C14 test column",
+     "claim": "After the fix wave the click check no longer reads anything off the screenshot (it clicks shot.html's fixed CSS centre), yet it is still named \"click x,y: point read off the screenshot lands on that button (C14)\". It PASSes under the device-px mutant (mutant-integration.txt), so the name overstates what it proves; the size check is the only C14 discriminator. TELLS' prose does say 'CSS centre', so only the name is stale.",
+     "evidence": "mutant-integration.txt (FAIL size / PASS click under mutant)", "reproduced": true,
+     "fix": "Rename to e.g. \"click x,y: CSS point (= screenshot point once sizes match) lands on that button (C14)\"."},
+    {"id": "V2-2", "severity": "nit", "lens": "docs", "location": "TELLS.md C14 status column",
+     "claim": "C14 status still cites r1-coder/integration.txt and red.txt, which ran the removed png_bbox version of the check; current-code evidence is r2-verifier/integration.txt and mutant-integration.txt.",
+     "evidence": "git diff origin/main HEAD -- TELLS.md", "reproduced": true,
+     "fix": "Point the status at evidence/issues/73-screenshot-css-px/r2-verifier/integration.txt; mutant mutant-integration.txt."},
+    {"id": "V2-3", "severity": "nit", "lens": "carry-over", "location": "TELLS.md C14 mitigation; stealth-check/t_abx.py ALL_CHECKS[-2]/[-1]; size oracle innerWidth",
+     "claim": "Carry-over nits not in this fix wave's scope remain open: V3-2 (C14 mitigation text dropped main's page.py pointer and CSS-px contract), r1-verifier V2 (positional ALL_CHECKS[-2]/[-1]), r1-verifier V1 (innerWidth oracle includes a classic scrollbar; shot.html must not overflow).",
+     "evidence": "../r1-verifier-loop3/verdict.json, ../r1-verifier/verdict.json", "reproduced": true,
+     "fix": "Collect in the follow-up issue with V2-1/V2-2."}
+  ],
+  "summary": "Narrowed round 2 on PR 93 (HEAD 7478feb, already rebased on origin/main aac9ab1). V3-1 is fixed: the fix wave deletes png_bbox, the zlib import and the try/except (t_abx.py -35 net), reading only IHDR width/height via png_size, and clicks shot.html's CSS centre (380,210). Unit 474 passed; integration 103 PASS 0 FAIL with both C14 checks PASS; device-px mutant fails the size check (2400x2918 vs 1200x1459); an independent Pillow read shows the clicked point is the magenta button's centre in the screenshot, so the Done-when holds end to end. Main-vs-branch: no regression. Removed/changed test lines ruled accepted in DECISIONS.md. Screen locked: 3 focus checks not-exercised (C14 does not depend on focus). Mutant run also had one #34 wait-popup FAIL (known flake #149, not this diff). Nits only: stale click-check name (passes under the mutant), stale TELLS evidence path, and carry-over V3-2/V1/V2."
+}

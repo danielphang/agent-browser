@@ -1,0 +1,45 @@
+== ./c2-coder/verdict.json
+{"gate": "pass", "stage": "issue-11-review-fix", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (frontmost restored after launch / new-tab click, no focus steal)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+== ./c2-verifier/verdict.json
+{"gate": "pass", "stage": "issue-11-verify", "round": 4, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (frontmost restored after launch / new-tab click, no focus steal)"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}
+exit=0
+== ./r1-coder/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-11-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus: no focus steal during dialog commands (lsappinfo)"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit=10
+== ./r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-11-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["issue proof (Done-when) re-run by reviewer", "focus: no focus steal while a dialog is open"], "blocking": 0, "should_fix": 1, "nit": 3, "rejected_deviations": 0}
+exit=10
+== ./r1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-11-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus: no focus steal while a dialog is open/answered (lsappinfo)", "between-commands dialog still hands off with exit 3 (unchanged behaviour)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== ./r2-coder/verdict.json
+{"gate": "pass", "stage": "issue-11-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["focus: no focus steal / frontmost restored (3 lsappinfo checks)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== ./r2-review/verdict.json
+{"gate": "fail", "stage": "issue-11-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["issue proof (Done-when) re-run by reviewer", "focus: no focus steal while a dialog is open"], "blocking": 1, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=20
+== ./r2-verifier/verdict.json
+{"gate": "fail", "stage": "issue-11-verify", "round": 2, "role": "verifier", "failed_checks": ["e2e R1: a dialog that opens just as the act ends is answered without being reported (3/3 runs with --dialog accept: loop 5 r=true answered ~40 ms before the click ended, output lists loop 1-4 only; also with default dismiss in e2e-out.txt R1)"], "not_exercised": ["focus: no focus steal while a dialog is open/answered (lsappinfo)", "between-commands dialog still hands off with exit 3 (unchanged behaviour)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=20
+== ./r3-coder/verdict.json
+{"gate": "pass", "stage": "issue-11-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["focus: no focus steal / frontmost restored (3 lsappinfo checks)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== ./r3-review/verdict.json
+{"gate": "pass", "stage": "issue-11-review", "round": 3, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["issue proof (Done-when) re-run by reviewer", "focus: no focus steal while a dialog is open"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}
+exit=0
+== ./r3-verifier/verdict.json
+{"gate": "fail", "stage": "issue-11-verify", "round": 3, "role": "verifier", "failed_checks": ["e2e E5: one click handler opening 4 long (100+ char) confirms synchronously -> closed and reported without exit 3"], "not_exercised": ["focus: no focus steal while a dialog is open/answered (lsappinfo)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=20
+== ./r4-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-11-verify", "round": 4, "role": "verifier", "failed_checks": [], "not_exercised": ["integration t_abx.py", "focus: no focus steal while a dialog is open/answered"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== ./r5-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-11-verify", "round": 5, "role": "verifier", "failed_checks": [], "not_exercised": ["integration t_abx.py", "focus: no focus steal while a dialog is open/answered"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== ./rvf1-coder/verdict.json
+{"gate": "pass", "stage": "issue-11-review-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (frontmost restored, no focus steal)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== ./rvf1-verifier/verdict.json
+{"gate": "fail", "stage": "issue-11-review-fix-verify", "round": 1, "role": "verifier", "failed_checks": ["main-vs-branch regression run on the fix wave's diff (E6 nag page, while(!confirm()), default dismiss): main exits 3 after 16224 ms with the hand-off message; branch never returns (killed by timeout 120 -> exit 124, no output, 71 dialogs dismissed)"], "not_exercised": ["focus checks (frontmost restored after launch / new-tab click, no focus steal)"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20

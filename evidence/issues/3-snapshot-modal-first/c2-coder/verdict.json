@@ -1,0 +1,29 @@
+{
+  "stage": "issue-3-code (loop 3 carry-over)",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 3 --comments; gh issue view 38, 39, 40",
+    "evidence/issues/3-snapshot-modal-first/REPORT.md, gates.txt, INTENT.md",
+    "evidence/issues/3-snapshot-modal-first/r3-review/verdict.json, candidate-fix.txt, half_cap_under_cap.py, two_modals.py",
+    "evidence/issues/3-snapshot-modal-first/rf2-verifier/verdict.json",
+    "abx/abx/page.py, abx/abx/cli.py, abx/tests/test_snapshot.py, abx/tests/test_allowlist.py, stealth-check/t_abx.py (origin/main 7ef6733 and old branch fca13d0)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q), rebased on origin/main 7ef6733: 292 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "new tests red for the right reason: on-screen filter undone -> #40/off-screen/CLI tests fail; half-cap restored -> R3-1 test fails (scratch copies)", "result": "pass", "evidence": "red.txt"},
+    {"name": "R3-1 repro (r3-review/half_cap_under_cap.py): Close modal kept, not truncated, 7564 of 12000 chars", "result": "pass", "evidence": "half-cap-under-cap.txt"},
+    {"name": "integration t_abx.py: 70 PASS incl. 'open dialog listed first, survives --max 2000' and the new drawermodal.html check at --max 12000 and 4000 (#40: open modal on line 2, off-screen aria-modal drawer after the note)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt (com.apple.loginwindow); integration.txt FAIL lines say NOT EXERCISED: screen locked"},
+    {"name": "tests diff vs rebased tests commit 90aa81f: only the previously ruled test_alertdialog_and_aria_modal_also_hoisted removed; nothing removed vs origin/main", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no CDP method token added in abx/abx; cdp.py, test_allowlist.py, TELLS.md untouched", "result": "pass", "evidence": "no-new-cdp.txt"},
+    {"name": "main-vs-branch regression run on the local pages in real Chrome", "result": "not-exercised", "evidence": "left to the verifier this round (coder ran only the branch)"}
+  ],
+  "findings": [
+    {"id": "C2-1", "severity": "nit", "lens": "process", "location": "DECISIONS.md (#3 loop 3 entry)", "claim": "Test changes needing a verifier ruling: (a) test_modal_block_leaves_half_the_cap_to_the_page (fix wave 2) replaced by test_off_screen_modal_stays_in_page_order because the orchestrator dropped the half-cap; (b) the rebase changed the tests commit's t_abx.py check line from a literal name to ALL_CHECKS[69] (main's convention), same assertion.", "evidence": "tests-diff.txt", "reproduced": true},
+    {"id": "C2-2", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py Tab.on_screen", "claim": "A modal hidden only by opacity while on screen (#39, closed) is still moved up with the note; an absolutely positioned modal scrolled out of view stays in DOM order. Recorded as accepted cost in DECISIONS.md.", "reproduced": false}
+  ],
+  "summary": "Rebased onto origin/main 7ef6733 (main rewrote format_snapshot for #105/#107, so the four old code commits were ported as one commit on the rebased tests commit). Snapshot now moves an AX-modal node to the top only when its DOM.getContentQuads box overlaps the viewport (Tab.on_screen, existing allowlisted methods, called only when the page has a modal node), which folds in #40; the half-cap on the moved block is removed (R3-1), and _modal is computed once per node (R3-3). --find filters the moved block and page together. New unit tests for R3-1, #40, the off-screen drawer, --find, Tab.on_screen and the CLI wiring; new local page stealth-check/www/drawermodal.html with an integration check. 292 unit tests pass; integration 70 PASS, 3 focus checks not exercised (screen locked)."
+}

@@ -56,7 +56,7 @@ Exit codes: 0 ok · 1 error · 2 bad usage · 3 hand-off to you (challenge, logi
 4. Only Cloudflare (silent check on EZLinks) seen on a real site; Turnstile/Akamai/DataDome and CreepJS not run yet.
 5. Not built yet (by design): 1Password `--secret`, upload/hover/native `<select>`, iframes, per-window pacing caps,
    `Retry-After`. Navigation-header parity (TELLS B8) untested.
-6. The new profile `~/.agent-chrome` is cold: no Google account or logins yet (the warm-up step from PLAN.md).
+6. The new profile `~/.agent-chrome` is cold: no Google account or logins yet (warm-up: issue #21).
 
 ## Suggested walkthrough order
 `skills/browser/SKILL.md` (what an agent sees) → `abx/abx/cli.py` (commands) → `page.py` (snapshot, hit test, settle,

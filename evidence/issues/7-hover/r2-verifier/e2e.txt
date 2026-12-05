@@ -1,0 +1,18 @@
+$ python3 e2e/run.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v7
+PASS A0 below-fold menu: first click refused, then SKILL.md recipe (scroll down, hover, snapshot, click) lands -- first: hover=0 listed=e14 click=1 'error: not clickable (hidden)' ['chosen: none'] | recipe: scroll=0 hover=0 listed=e14 click=0 'ok' ['chosen: fold-c']
+PASS A1 below-fold menu: first click refused, then SKILL.md recipe (scroll down, hover, snapshot, click) lands -- first: hover=0 listed=e33 click=1 'error: not clickable (hidden)' ['chosen: none'] | recipe: scroll=0 hover=0 listed=e33 click=0 'ok' ['chosen: fold-c']
+PASS A2 below-fold menu: first click refused, then SKILL.md recipe (scroll down, hover, snapshot, click) lands -- first: hover=0 listed=e52 click=1 'error: not clickable (hidden)' ['chosen: none'] | recipe: scroll=0 hover=0 listed=e52 click=0 'ok' ['chosen: fold-c']
+PASS B0 nested flyout: hover Catalog, hover More options, click Deep two -- hover=0 hover2=0 'ok' deep2 listed=e72 click=0 'ok' ['chosen: n-deep2']
+FAIL B1 nested flyout: hover Catalog, hover More options, click Deep two -- hover=0 hover2=0 'ok' deep2 listed=e96 click=0 'ok' ['chosen: none']
+PASS B2 nested flyout: hover Catalog, hover More options, click Deep two -- hover=0 hover2=0 'ok' deep2 listed=e120 click=0 'ok' ['chosen: n-deep2']
+FAIL B3 nested flyout: hover Catalog, hover More options, click Deep two -- hover=0 hover2=0 'ok' deep2 listed=e144 click=0 'ok' ['chosen: none']
+FAIL B4 nested flyout: hover Catalog, hover More options, click Deep two -- hover=0 hover2=0 'ok' deep2 listed=e168 click=0 'ok' ['chosen: none']
+PASS C hover on JS menu: items listed, no mousedown/mouseup/click/keydown (probe inputs=0, ev only 'm'), webdriver false, cdpEver false, untrusted false -- hover=0 signout=e197 probe_lines=5 inputs=0 ev='mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm' webdriver=False cdpEver=False untrusted=False clicks=0
+PASS D usage: abx hover foo -> exit 2 -- exit=2 "abx hover: error: argument ref: expected a ref like e12, got 'foo'"
+PASS D usage: abx hover 300,200 -> exit 2 -- exit=2 "abx hover: error: argument ref: expected a ref like e12, got '300,200'"
+PASS D usage: abx hover E5 -> exit 2 -- exit=2 "abx hover: error: argument ref: expected a ref like e12, got 'E5'"
+PASS D usage: abx hover e -> exit 2 -- exit=2 "abx hover: error: argument ref: expected a ref like e12, got 'e'"
+PASS D usage: abx hover -> exit 2 -- exit=2 'abx hover: error: the following arguments are required: ref'
+PASS D usage: abx type foo x -> exit 2 -- exit=2 "abx type: error: argument ref: expected a ref like e12, got 'foo'"
+PASS D usage: abx click foo -> exit 2 -- exit=2 "abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'foo'"
+[exit 0]

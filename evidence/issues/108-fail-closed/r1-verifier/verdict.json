@@ -1,0 +1,35 @@
+{
+  "stage": "issue-108-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 108", "gh pr view 113",
+    "evidence/issues/108-fail-closed/INTENT.md", "evidence/issues/108-fail-closed/r1-coder/verdict.json",
+    "evidence/issues/108-fail-closed/r1-coder/red.txt", "evidence/issues/108-fail-closed/r1-coder/unit.txt",
+    "git diff origin/main...HEAD", "abx/abx/page.py", "abx/abx/pace.py", "abx/abx/cli.py", "abx/abx/chrome.py",
+    "abx/tests/test_page.py", "abx/tests/test_pace.py", "stealth-check/t_abx.py (header, 429 server)",
+    "skills/browser/SKILL.md (error lines)", "DECISIONS.md"],
+  "checks": [
+    {"name": "full unit suite on branch 9c6ac85 (225 passed, run by the verifier)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after tests commit 97ee195 (empty diff); the one changed line before it (CONTRACT.md Pacer.after row) ruled in DECISIONS.md", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (unit): the 3 new tests fail on main code (call does not raise; click goes on; b.com hold replaced) and pass on the branch", "result": "pass", "evidence": "red-on-main.txt"},
+    {"name": "issue proof (end to end, real abx + throwaway Chrome on 9347 + local [::1] server): after a 429 hold on ::1, a click on 127.0.0.1 that lands on ::1 leaves the hold (118.2 s left); the next `abx open [::1]/ok` announces `paced: waiting 118.0s` and no request reaches the server in 15 s", "result": "pass", "evidence": "branch-run/transcript.txt"},
+    {"name": "issue proof (end to end): STYLE_JS really throws on text-node refs in Chrome, and the branch refuses them (exit 1, page title unchanged = nothing clicked); visible button still clicked, opacity:0 button still `not clickable (hidden)`", "result": "pass", "evidence": "branch-run/result.json"},
+    {"name": "main-vs-branch regression run of the same repro.py: main lets the early retry through (hold cut to 2.5 s, `paced: waiting 2.4s`, server hit /ok); branch holds. Click outcomes identical (nothing extra clicked on either side); only the text-ref error message differs (see V1)", "result": "pass", "evidence": "main-run/transcript.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run by brief: lane A owns its ports (9335/8771). No CDP method added (diff touches only result handling and pacing state). repro.py drove the same abx CLI on a throwaway Chrome on 9347 instead."},
+    {"name": "focus/frontmost checks", "result": "not-exercised", "evidence": "screen-state.txt: frontmost = com.apple.loginwindow (screen locked); repro ran anyway, focus not assessed"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "should-fix", "lens": "usability",
+     "location": "abx/abx/cli.py:278 Run.click_ref (CDPError from Tab.call in page.py:230 re-raised)",
+     "claim": "Every StaticText ref (snapshot lists them for visible text) now fails with the raw, undocumented `error: CDPError: TypeError: this.getBoundingClientRect is not a function` (exit 1, plus an error screenshot), where main said `error: not clickable (covered by p)`. skills/browser/SKILL.md documents only `not clickable (hidden|covered by …|off-screen)` and `stale ref`; an agent gets no guidance from the new text. Both refuse and nothing is clicked, so not blocking; the coder's C2 understates it as a nit.",
+     "evidence": "branch-run/transcript.txt lines 45, 87, 129 vs main-run/transcript.txt (same steps: `not clickable (covered by p)` / `(covered by span)`)",
+     "reproduced": true,
+     "fix": "Keep fail-closed but say it in the documented form: in click_node, `try: reason = await self.call(backend_id, STYLE_JS) except CDPError as e: raise NotClickable(f'check failed: {e}')` (resolveNode errors still map to stale ref in click_ref), or map it in click_ref; mention the reason in SKILL.md if a new wording is used."},
+    {"id": "V2", "severity": "nit", "lens": "correctness",
+     "location": "abx/abx/pace.py Pacer.after (paced domain)",
+     "claim": "Agree with coder C1: the paced domain's own slot is still overwritten with now+gap, so a hold set by another agent on that domain during the act is shortened. Pre-existing, not touched by the issue's two items; follow-up.",
+     "evidence": "abx/abx/pace.py after(): `st[\"next\"][domain] = now + gap`", "reproduced": false}
+  ],
+  "summary": "Done-when holds. Unit suite green (225), the 3 new tests red on main code and green on the branch, tests untouched after the tests commit (the CONTRACT.md row change in the tests commit is ruled in DECISIONS.md). End to end on a throwaway Chrome with local servers: main lets an act that lands on a 429-held domain cut the hold to ~2.5 s and the next open hits the server; the branch keeps the hold (118 s, no hit). STYLE_JS does throw on text-node refs in real Chrome; the branch now refuses them by CDPError. No click outcome got worse versus main, no new CDP method or tell. One should-fix: that refusal surfaces as an undocumented raw `CDPError: TypeError ...` instead of a `not clickable (...)` reason."
+}

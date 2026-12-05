@@ -1,0 +1,66 @@
+{
+ "stage": "06-code",
+ "round": 1,
+ "role": "coder",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "gh issue view 106",
+  "abx/abx/cli.py",
+  "abx/abx/chrome.py",
+  "abx/abx/page.py",
+  "abx/tests/test_tabs.py",
+  "abx/tests/test_allowlist.py",
+  "stealth-check/t_abx.py",
+  "DESIGN-abx.md",
+  "TELLS.md",
+  "DECISIONS.md",
+  "skills/browser/SKILL.md",
+  "README.md"
+ ],
+ "checks": [
+  {
+   "name": "red run of the tests commit 007b520 (3 new behaviours fail for the right reason: 'no previous page in this tab')",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "unit suite (353 passed)",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py on the branch: 76 PASS, 0 FAIL, both #106 checks PASS, probe-wide tells (B1, B5, C1, ...) PASS",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue proof: back in the adopted page2 tab closes it (gone from /json/list), url= is the opener, a click there lands visible+focused",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus checks (no focus steal, incl. the closing back; frontmost restore)",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state.txt = com.apple.loginwindow"
+  },
+  {
+   "name": "tests-untouched diff vs 007b520: one committed unit test changed (needs verifier ruling, DECISIONS.md #106); t_abx.py additions only",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C106-1",
+   "severity": "should-fix",
+   "lens": "correctness",
+   "location": "abx/tests/test_back_close.py (tests commit 007b520)",
+   "claim": "The committed test required an error when the opener reports visibilityState=hidden after the close. On the real path that check failed the correct case twice on a locked screen; a spike shows visibilityState follows focus emulation and window occlusion, not which tab Chrome shows. The check was removed and the test changed to require that a hidden-reporting opener still continues there. Changed test lines need the r1 verifier's ruling in DECISIONS.md.",
+   "evidence": "spike-visibility-NOTE.md; spike-visibility.txt; integration-try1-visibility-timeout.txt; integration-try2-visibility-5s.txt; tests-diff.txt",
+   "reproduced": true,
+   "fix": "Verifier rules on the test change (accept / reject)."
+  }
+ ],
+ "summary": "back with no previous page in an adopted tab now closes it (Target.closeTarget, allowlisted, DECISIONS/TELLS B11) and continues in its opener; no-opener / opener-gone unchanged. Unit 353 passed, integration 76 PASS 0 FAIL (focus checks not-exercised, screen locked). One committed test changed after a spike disproved the visibility check; awaits verifier ruling."
+}

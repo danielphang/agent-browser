@@ -1,0 +1,264 @@
+# main abx = origin/main cb442d81dfc1a94fda2134d4705e593f772a4dd7 (git archive into scratch)
+
+=== main: 1 showmodal.html: link behind a showModal() dialog (issue repro)
+$ abx open http://127.0.0.1:8781/showmodal.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/showmodal.html title=showModal
+[stderr] Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v42/main/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v42/main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v42/main/abx
+Installed 7 packages in 6ms
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/showmodal.html · showModal
+- heading "showModal page" [e3]
+- button "Open dialog" [e6]
+- link "Behind link" [e9] -> http://127.0.0.1:8781/showmodal.html#behind
+- link "Side link" [e13] -> http://127.0.0.1:8781/showmodal.html#side
+$ abx click e6
+[exit 0]
+ok
+url=http://127.0.0.1:8781/showmodal.html title=showModal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/showmodal.html · showModal
+- heading "Cookie choices" [e16]
+- button "Inside button" [e17]
+- button "Close" [e18]
+$ abx click e9
+[exit 1]
+error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+    at HTMLAnchorElement.<anonymous> (<anonymous>:4:37)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v42/main-172701/home/runs/2026-12-04/172709-click.png
+  -> url now: http://127.0.0.1:8781/showmodal.html
+
+=== main: 2 showmodal.html: button inside the dialog
+$ abx click e17
+[exit 0]
+ok
+url=http://127.0.0.1:8781/showmodal.html#inside title=showModal
+  -> url now: http://127.0.0.1:8781/showmodal.html#inside
+
+=== main: 3 showmodal.html: link in the inert section after closing
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/showmodal.html#inside · showModal
+- heading "Cookie choices" [e16]
+- button "Inside button" [e17]
+- button "Close" [e18]
+$ abx click e18
+[exit 0]
+ok
+url=http://127.0.0.1:8781/showmodal.html#inside title=showModal
+$ abx click e13
+[exit 1]
+error: not clickable (covered by body)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v42/main-172701/home/runs/2026-12-04/172715-click.png
+  -> url now: http://127.0.0.1:8781/showmodal.html#inside
+
+=== main: 4 sibling.html: button in the TOPMOST of two sibling modals
+$ abx open http://127.0.0.1:8781/sibling.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/sibling.html title=sibling modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/sibling.html · sibling modals
+- button "Open A" [e29]
+$ abx click e29
+[exit 0]
+ok
+url=http://127.0.0.1:8781/sibling.html title=sibling modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/sibling.html · sibling modals
+- button "A button" [e36]
+- button "Open B" [e39]
+$ abx click e39
+[exit 0]
+ok
+url=http://127.0.0.1:8781/sibling.html title=sibling modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/sibling.html · sibling modals
+- button "B button" [e42]
+$ abx click e42
+[exit 0]
+ok
+url=http://127.0.0.1:8781/sibling.html#b title=sibling modals
+  -> url now: http://127.0.0.1:8781/sibling.html#b
+
+=== main: 5 sibling.html: button in the LOWER modal (inert under B), ref from the earlier snapshot
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/sibling.html#b · sibling modals
+- button "B button" [e42]
+$ abx click e36
+[exit 1]
+error: not clickable (covered by dialog)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v42/main-172701/home/runs/2026-12-04/172725-click.png
+  -> url now: http://127.0.0.1:8781/sibling.html#b
+
+=== main: 6 nested.html: button in the inner (topmost) modal nested inside the outer one
+$ abx open http://127.0.0.1:8781/nested.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/nested.html title=nested modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/nested.html · nested modals
+- button "Open A" [e48]
+$ abx click e48
+[exit 0]
+ok
+url=http://127.0.0.1:8781/nested.html title=nested modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/nested.html · nested modals
+- button "A button" [e55]
+- button "Open B" [e58]
+$ abx click e58
+[exit 0]
+ok
+url=http://127.0.0.1:8781/nested.html title=nested modals
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/nested.html · nested modals
+- button "B button" [e61]
+$ abx click e61
+[exit 0]
+ok
+url=http://127.0.0.1:8781/nested.html#b title=nested modals
+  -> url now: http://127.0.0.1:8781/nested.html#b
+
+=== main: 7 nested.html: outer-modal button while the inner is open
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/nested.html#b · nested modals
+- button "B button" [e61]
+$ abx click e55
+[exit 1]
+error: not clickable (covered by dialog)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v42/main-172701/home/runs/2026-12-04/172736-click.png
+  -> url now: http://127.0.0.1:8781/nested.html#b
+
+=== main: 8 shadow.html: link behind a showModal() dialog that lives in a shadow root
+$ abx open http://127.0.0.1:8781/shadow.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/shadow.html title=shadow modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/shadow.html · shadow modal
+- button "Open dialog" [e67]
+- link "Behind link" [e70] -> http://127.0.0.1:8781/shadow.html#behind
+$ abx click e67
+[exit 0]
+ok
+url=http://127.0.0.1:8781/shadow.html title=shadow modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/shadow.html · shadow modal
+- button "Inside button" [e77]
+$ abx click e70
+[exit 1]
+error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+    at HTMLAnchorElement.<anonymous> (<anonymous>:4:37)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v42/main-172701/home/runs/2026-12-04/172740-click.png
+  -> url now: http://127.0.0.1:8781/shadow.html
+
+=== main: 9 typing.html: type into a field behind a modal whose own field has focus
+$ abx open http://127.0.0.1:8781/typing.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/typing.html title=typing behind modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/typing.html · typing behind modal
+- button "Open dialog" [e84]
+- button "Open nonmodal" [e86]
+- textbox "Behind field" [e80]
+- link "Behind link" [e91] -> http://127.0.0.1:8781/typing.html#behind
+- StaticText "Behind words here" [e94]
+- StaticText "bf= df=" [e96]
+$ abx click e84
+[exit 0]
+ok
+url=http://127.0.0.1:8781/typing.html title=typing behind modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/typing.html · typing behind modal
+- textbox "Dialog field" [e81]
+$ abx type e80 hello
+[exit 1]
+error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+    at HTMLInputElement.<anonymous> (<anonymous>:4:37)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v42/main-172701/home/runs/2026-12-04/172745-type.png
+  -> page text: ok | Open dialog Open nonmodal |  | Behind link |  | Behind words here |  | bf= df= | 
+
+=== main: 10 typing.html: StaticText ref behind the modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/typing.html · typing behind modal
+- textbox "Dialog field" [e81]
+$ abx click e94
+[exit 1]
+error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+    at Text.<anonymous> (<anonymous>:4:37)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v42/main-172701/home/runs/2026-12-04/172745-click.png
+  -> url now: http://127.0.0.1:8781/typing.html
+
+=== main: 11 typing.html: non-modal dialog (show()) open; link behind it must still click
+$ abx open http://127.0.0.1:8781/typing.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/typing.html title=typing behind modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/typing.html · typing behind modal
+- button "Open dialog" [e109]
+- button "Open nonmodal" [e111]
+- textbox "Behind field" [e105]
+- link "Behind link" [e116] -> http://127.0.0.1:8781/typing.html#behind
+- StaticText "Behind words here" [e119]
+- StaticText "bf= df=" [e121]
+$ abx click e111
+[exit 0]
+ok
+url=http://127.0.0.1:8781/typing.html title=typing behind modal
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/typing.html · typing behind modal
+- button "Open dialog" [e109]
+- button "Open nonmodal" [e111]
+- textbox "Behind field" [e105]
+- link "Behind link" [e116] -> http://127.0.0.1:8781/typing.html#behind
+- StaticText "Behind words here" [e119]
+- StaticText "Nonmodal note" [e128]
+- StaticText "bf= df=" [e121]
+$ abx click e116
+[exit 0]
+ok
+url=http://127.0.0.1:8781/typing.html#behind title=typing behind modal
+  -> url now: http://127.0.0.1:8781/typing.html#behind
+exit=0

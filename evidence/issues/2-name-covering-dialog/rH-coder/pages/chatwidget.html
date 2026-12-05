@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>chatwidget</title>
+<!-- An unnamed sticky header covers the link at the top. A visible, NON-modal chat widget (role=dialog "Chat with us",
+     with a Close button) sits in the bottom-right corner, nowhere near the link. The cover is the header, not the chat. -->
+<style>body{margin:16px;font-family:sans-serif} #hdr{position:fixed;top:0;left:0;right:0;height:120px;background:#ccc;z-index:5}
+#chat{position:fixed;right:16px;bottom:16px;width:220px;padding:10px;background:#fff;border:1px solid #888}</style>
+<body><p style="margin-top:60px"><a id=t href="#hit">Target link</a></p>
+<div id=hdr></div>
+<div id=chat role=dialog aria-label="Chat with us"><p>Need help?</p><button aria-label="Close" onclick="this.parentNode.remove()">×</button></div>
+</body>

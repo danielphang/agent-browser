@@ -1,0 +1,23 @@
+{
+  "stage": "issue-3-fix-wave (loop 3, after verify r4)",
+  "round": 4,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 3 --comments",
+    "evidence/issues/3-snapshot-modal-first/r4-verifier/verdict.json, headless-diag.txt, regression.txt, regression.py, e2e.sh, www/headless.html",
+    "abx/abx/page.py (Tab.on_screen, Tab.box, format_snapshot), abx/abx/cli.py cmd_snapshot, abx/tests/test_snapshot.py, DECISIONS.md, skills/browser/SKILL.md"
+  ],
+  "checks": [
+    {"name": "V4-1 reproduced first: new unit test test_tab_on_screen_keeps_a_zero_area_modal_box fails before the fix (set() == {1})", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite (cd abx && uv run pytest -q): 293 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "integration t_abx.py: 70 PASS incl. 'open dialog listed first, survives --max 2000' and both drawermodal checks; the only 3 FAILs are lock-forced NOT EXERCISED", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt (com.apple.loginwindow); integration.txt FAIL lines say NOT EXERCISED: screen locked"},
+    {"name": "tests-untouched: this wave only adds one test (no removed or changed line); full diff vs tests commit 90aa81f shows only the 5 removed lines already ruled in DECISIONS.md by the r4 verifier", "result": "pass", "evidence": "tests-diff-this-wave.txt"},
+    {"name": "main-vs-branch regression run (r4 verifier's e2e.sh on the same 4 local pages, throwaway Chrome 9363, branch with fix vs r4's origin/main 7ef6733 run): headless.html Close modal now on line 3 at default and --max 2000 (main: line 163 / cut); dialog, drawermodal, longmodal rows identical to r4; main never better on the Close button", "result": "pass", "evidence": "regression.txt"},
+    {"name": "no new CDP method: only Accessibility.getFullAXTree and Page.getLayoutMetrics tokens in the branch's abx/abx diff, both allowlisted", "result": "pass", "evidence": "cdp-methods-added.txt"}
+  ],
+  "findings": [],
+  "summary": "V4-1 fixed with a one-line condition change in Tab.on_screen (abx/abx/page.py): a modal is left in page order only when its box has area and lies wholly outside the viewport; a zero-area box (Headless UI wrapper with position:fixed children) counts as on screen. Reproduced first with a new unit test (red.txt), then green: 293 unit tests, integration 70 PASS with only lock-forced focus checks not exercised. End to end on the verifier's headless.html in a throwaway Chrome, the Close button moves from cut (main and pre-fix branch) to line 3 at --max 2000; the closed off-screen drawer still stays in the page (unit test case 2, integration drawermodal checks, e2e drawermodal rows). Recorded in DECISIONS.md. The main-vs-branch main side reuses r4-verifier's e2e-main.txt (origin/main unchanged at 7ef6733); the www pages served were stealth-check/www plus r4-verifier/www (www-files.txt)."
+}

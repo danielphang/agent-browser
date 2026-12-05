@@ -1,0 +1,41 @@
+{
+  "stage": "issue-66-fix-wave",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/66-click-statictext/r1-verifier/verdict.json",
+    "evidence/issues/66-click-statictext/r1-verifier/edge/edge-branch.txt",
+    "evidence/issues/66-click-statictext/r1-verifier/edge/v66-edge.html",
+    "evidence/issues/66-click-statictext/r1-verifier/edge/repro_edge.py",
+    "abx/abx/page.py (STYLE_JS, SCROLLER_JS, COVER_JS)",
+    "stealth-check/t_abx.py (#66 checks, clicks_in, wait_for)",
+    "stealth-check/www/index.html, stealth-check/www/probe.js (click recording)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite with the fix (220 passed; includes the CDP allowlist test, no CDP method added)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py with the fix: 55 PASS; the new shadow-root text check passes (exit 0, trusted mousedown on shadowtext); the three existing #66 checks still pass; only FAILs are the 3 lock-forced 'NOT EXERCISED: screen locked' focus checks",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests untouched since the rf1 tests commit d4d54c6; that commit adds only lines (0 removed)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt and screen-state-red.txt: frontmost com.apple.loginwindow (screen locked); the fix does not touch launch or focus code"
+    }
+  ],
+  "findings": [],
+  "summary": "V1-1 confirmed and fixed. Reproduced with a probe-page case (red run on tests commit d4d54c6 with unfixed page.py, saved as red-integration.txt: the new check FAILs with exit=1 'not clickable (covered by #document-fragment)', no click; a reproduction, not a check). Fix in COVER_JS: compare the hit with the text node's parentNode (the parent element, or the ShadowRoot for text directly under a shadow root) instead of parentElement||host, which never matched because DOM.getNodeForLocation returns the ShadowRoot. One-line change, no added code paths, no new CDP method. Unit 220 passed; integration 55 PASS with the new check green; only lock-forced focus checks not exercised."
+}

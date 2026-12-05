@@ -1,0 +1,27 @@
+{
+  "stage": "issue-1-coder",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/1-settle-carousel/r1-verifier/settle_repro.py", "evidence/issues/1-settle-carousel/r1-verifier/settle_repro.txt",
+    "evidence/issues/1-settle-carousel/r1-verifier/pages/*.html", "abx/abx/page.py", "abx/tests/test_settle.py",
+    "DECISIONS.md", "DESIGN-abx.md", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "red: new unit tests fail on the r1 settle (V1 stream settles at 1.5 s; V2 markup carousel times out at 10.2 s)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after fix (122 passed, incl. test_allowlist)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "V1 real Chrome: stream.html waits for STREAM-COMPLETE (branch 9.0 s, marker present; base 5.98 s)", "result": "pass", "evidence": "settle_repro.txt"},
+    {"name": "V2 real Chrome: carousel-markup.html settles in 2.02 s, no settle: timeout (base 20.24 s timeout)", "result": "pass", "evidence": "settle_repro.txt"},
+    {"name": "issue carousel.html still fast (1.72 s), carousel-clone 1.11 s, slow.html still waits (3.53 s, Slow ready present)", "result": "pass", "evidence": "settle_repro.jsonl"},
+    {"name": "V4: repro re-run with pkill pattern fixed; no Chrome left on the scratch profiles", "result": "pass", "evidence": "leftover-chrome.txt"},
+    {"name": "integration: 42 PASS incl. carousel open 2.3 s / click 2.7 s, slow.html progressive, delayed render", "result": "pass", "evidence": "integration.txt"},
+    {"name": "no test file changed after the tests commit c354f6a", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration focus checks (3)", "result": "not-exercised", "evidence": "integration.txt: screen locked (frontmost=com.apple.loginwindow); unrelated to settle"},
+    {"name": "real site carousel settles fast", "result": "not-exercised", "evidence": "no real sites in this loop; needs an acceptance run"}
+  ],
+  "findings": [
+    {"id": "V3", "severity": "nit", "location": "abx/abx/page.py settle; DECISIONS.md #1 entry",
+     "claim": "Accepted trade-off, unchanged by round 2: dots.html ('Searching.' animated 4 s, then results) settles at 2.01 s without the results (base 5.08 s). Backstop is abx wait --text; documented in DECISIONS.md with this evidence.",
+     "evidence": "settle_repro.jsonl (url=dots.html)", "reproduced": true}
+  ],
+  "summary": "V1/V2 fixed with the verifier's high-water rule: the calm counter counts a poll only when, on the same href, neither innerText length nor element count rises above its highest value since the last URL change/navigation; else it resets. Streamed text now waits to the end; a markup-swapping carousel settles in ~2 s. Two fake-clock unit tests added first (red saved). DECISIONS.md, DESIGN-abx.md, SKILL.md updated. V3 kept as a documented trade-off; V4 fixed in the r2 copy of the repro script."
+}

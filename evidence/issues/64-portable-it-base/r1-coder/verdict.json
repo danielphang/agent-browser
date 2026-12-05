@@ -1,0 +1,24 @@
+{
+  "stage": "issue-64-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 64",
+    "stealth-check/t_abx.py",
+    "stealth-check/t_profiles.py",
+    "README.md",
+    "DESIGN-abx.md"
+  ],
+  "checks": [
+    {"name": "red run of the new tests before the fix (tests commit 9649cf9)", "result": "pass", "evidence": "red.txt"},
+    {"name": "full unit suite on the branch (193 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof: ABX_IT_BASE default resolves under tempfile.gettempdir() on the branch, to the session scratchpad on main; override still wins", "result": "pass", "evidence": "proof-default.txt"},
+    {"name": "both scripts import and parse args with ABX_IT_BASE unset (--help, exit 0)", "result": "pass", "evidence": "scripts-help.txt"},
+    {"name": "tests-untouched diff since tests commit: abx/tests unchanged; stealth-check/t_abx.py changes only its import list and SCRATCH default, which is the issue's subject (verifier to rule in DECISIONS.md)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration run stealth-check/t_abx.py", "result": "not-exercised", "evidence": "No browser behaviour changed (only the scratch base path); this agent is not lane A, so it may not take ports 9335/8771; screen is locked (screen-state.txt: com.apple.loginwindow)."}
+  ],
+  "findings": [],
+  "summary": "Both integration scripts now default ABX_IT_BASE to Path(tempfile.gettempdir()) / 'abx-it' instead of one session's scratchpad path; README.md and DESIGN-abx.md list t_profiles.py next to t_abx.py and document ABX_IT_BASE. New test abx/tests/test_it_scripts.py was red before and is green after. The t_abx.py edit appears in the tests diff and needs the verifier's ruling."
+}

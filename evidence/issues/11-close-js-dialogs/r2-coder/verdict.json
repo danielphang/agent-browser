@@ -1,0 +1,26 @@
+{
+  "stage": "issue-11-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/11-close-js-dialogs/INTENT.md",
+    "evidence/issues/11-close-js-dialogs/r1-verifier/e2e.sh", "evidence/issues/11-close-js-dialogs/r1-verifier/e2e-out.txt",
+    "evidence/issues/11-close-js-dialogs/r1-coder/verdict.json",
+    "abx/abx/cli.py", "abx/tests/test_dialog.py", "skills/browser/SKILL.md"
+  ],
+  "checks": [
+    {"name": "V2 reproduced before fix: three on_dialog calls (first, second, third) report newest first", "result": "pass", "evidence": "v2-repro-before.txt"},
+    {"name": "V2 fixed: on_dialog appends, report order is first, second, third", "result": "pass", "evidence": "v2-repro-after.txt"},
+    {"name": "V2 e2e (throwaway Chrome 9347, local chain.html): before fix prompt/confirm/alert; after fix alert, confirm, prompt, then url= line", "result": "pass", "evidence": "e2e-after.txt"},
+    {"name": "V8 reproduced: click on a target=_blank link whose page alerts on load exits 3 after ~17 s; next snapshot exits 3 (unchanged after fix, as expected; now documented)", "result": "pass", "evidence": "e2e-before.txt"},
+    {"name": "V8 doc: SKILL.md JS dialogs paragraph and exit-3 bullet say a new tab's load-time dialog is a hand-off", "result": "pass", "evidence": "fix-diff.txt"},
+    {"name": "unit suite green (cd abx && uv run pytest -q): 149 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed since tests commit 80a526b", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration (t_abx.py): 47 PASS incl. all dialog checks; same 3 focus checks as r1 not exercised", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus: no focus steal / frontmost restored (3 lsappinfo checks)", "result": "not-exercised", "evidence": "Screen locked (frontmost=com.apple.loginwindow) during the run; t_abx.py marks them NOT EXERCISED (integration.txt lines 4, 53, 55)."}
+  ],
+  "findings": [],
+  "summary": "V2: Run.on_dialog now appends its report line instead of inserting at 0, so several dialogs from one act print in the order they opened (dialogs are answered while the act runs, so they still precede the url= line). V8: confirmed as a pre-existing limitation, not changed in code; SKILL.md now says a dialog shown by a new tab while it loads is not closed and is a hand-off (exit 3). Unit 149 passed; integration unchanged from r1 (focus checks not exercised, screen locked)."
+}

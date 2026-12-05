@@ -1,0 +1,52 @@
+$ git rebase origin/main   (origin/main moved ecb0f2d -> f9f4d38, #118 site notes pointer, during this round; old HEAD c1e94a5)
+Rebasing (1/9)Rebasing (2/9)Rebasing (3/9)Rebasing (4/9)Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+error: could not apply 2b7dd2a... evidence #66: r1 verify (gate pass-with-fixes: shadow-root text still refused); rule rebase test renumbering
+hint: Resolve all conflicts manually, mark them as resolved with
+hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
+hint: You can instead skip this commit: run "git rebase --skip".
+hint: To abort and get back to the state before "git rebase", run "git rebase --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+Could not apply 2b7dd2a... # evidence #66: r1 verify (gate pass-with-fixes: shadow-root text still refused); rule rebase test renumbering
+Conflict: DECISIONS.md only (both appended sections at file end: #109 from main, #66 r1 ruling). Resolved by keeping both, main's first. No code/test conflict.
+
+$ git range-diff ecb0f2d..c1e94a5 origin/main..HEAD
+ 1:  837e85b =  1:  f7252e9 tests for #66: click StaticText refs (label text, covered text, opacity-0 text)
+ 2:  95418a2 =  2:  981a89e Click StaticText refs: treat a text node's parent as its hit, measure text via Range (#66)
+ 3:  3f862a2 =  3:  a5fc99a evidence #66: r1 code review (gate pass, 3 nits)
+ 4:  2b7dd2a !  4:  a03755d evidence #66: r1 verify (gate pass-with-fixes: shadow-root text still refused); rule rebase test renumbering
+    @@ Commit message
+     
+      ## DECISIONS.md ##
+     @@ DECISIONS.md: Each entry: decision · why · evidence. Newest last.
+    -   Evidence: `evidence/issues/107-snapshot-find/REPORT.md`. Undo: revert the squash commit.
+    - - No test line was removed or changed after the tests commit d595cc6 (the tests commit adds 87 lines, removes 0), so
+    -   no test-change ruling was needed.
+    +   The diff adds an output line in `Run.act` after `chrome.restore_front` but changes no launch or focus logic.
+    +   Evidence: `evidence/issues/109-site-notes-pointer/REPORT.md`. Undo: revert the squash commit.
+    + - No test line was removed or changed after the tests commit 52c8d25 (additions only), so no test-change ruling.
+     +
+     +## Click StaticText refs (2026-12-04, #66) — verifier r1 test-change ruling
+     +- Loop-3 rebase onto main 0fecf9a: `stealth-check/t_abx.py` conflicted with #12's two `caps:` checks, which took
+ 5:  7d59819 =  5:  55671fd tests for #66 V1-1: click text directly under a shadow root
+ 6:  b4c3648 =  6:  e551216 COVER_JS: accept a text node's parentNode as its hit, so shadow-root text clicks (#66, V1-1)
+ 7:  132829a =  7:  130e2e3 evidence #66: r2 verify (gate pass-with-fixes: V1-1 fixed; rebased onto 209e643, STYLE_JS conflict ruled; SKILL.md line from #113 now stale)
+ 8:  1517abf =  8:  71db8fe SKILL.md: drop the stale '(not an element) means StaticText' line (#66, R2V-1)
+ 9:  c1e94a5 =  9:  63918c8 evidence #66: rf2 coder (R2V-1 fixed; rebased onto ecb0f2d, DECISIONS.md conflict kept both sections; gate pass)
+
+$ git diff --stat ecb0f2d f9f4d38 (what #118 changed)
+ .../r1-verifier/e2e-branch.txt                     |  56 +++++++
+ .../r1-verifier/e2e-main.txt                       |  54 +++++++
+ .../109-site-notes-pointer/r1-verifier/e2e.sh      |  26 +++
+ .../r1-verifier/main-vs-branch.txt                 |   5 +
+ .../r1-verifier/newhost.html                       |   1 +
+ .../109-site-notes-pointer/r1-verifier/probe.jsonl |  42 +++++
+ .../r1-verifier/proof-tests.txt                    |  22 +++
+ .../r1-verifier/screen-state-e2e.txt               |   6 +
+ .../r1-verifier/screen-state.txt                   |   6 +
+ .../r1-verifier/tests-diff.txt                     |   6 +
+ .../109-site-notes-pointer/r1-verifier/unit.txt    |   7 +
+ .../r1-verifier/verdict.json                       |  20 +++
+ .../109-site-notes-pointer/rebased-tests.txt       |  10 ++
+ skills/browser/SKILL.md                            |   9 +-
+ 38 files changed, 931 insertions(+), 4 deletions(-)

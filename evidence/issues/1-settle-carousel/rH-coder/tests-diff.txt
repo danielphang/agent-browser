@@ -1,0 +1,5 @@
+$ git diff 735c901 -- abx/tests stealth-check/t_abx.py stealth-check/www   (working tree vs tests commit)
+[exit 0] (empty diff = tests untouched since the tests commit)
+
+$ git diff origin/main -- abx/tests stealth-check | grep '^-[^-]' (removed/changed test lines vs main)
+[grep exit 1] (1 = no removed lines)

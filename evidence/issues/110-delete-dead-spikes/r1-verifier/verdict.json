@@ -1,0 +1,33 @@
+{
+  "stage": "issue-110-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 110 (body, no comments)",
+    "gh pr view 121",
+    "evidence/issues/110-delete-dead-spikes/INTENT.md",
+    "evidence/issues/110-delete-dead-spikes/r1-coder/*",
+    "git diff origin/main...HEAD (ACCEPTANCE.md, README.md, REPORT.md, DECISIONS.md)",
+    "origin/main:stealth-check/{t_patchright,t_pr2,t_zendriver,rt_enable}.py",
+    "TESTS.md",
+    "TELLS.md (B1)",
+    "stealth-check/t_abx.py (probe controls, B1 check)",
+    "gh issue list --state all --limit 200"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch (cd abx && uv run pytest -q): 241 passed", "result": "pass", "evidence": "unit-branch.txt"},
+    {"name": "main-vs-branch regression: unit suite on origin/main 2ce2794 (git archive) also 241 passed; same reproduction (refs grep + file presence) on both refs: main has the 5 files and 3 PLAN.md mentions, branch has none outside DECISIONS.md", "result": "pass", "evidence": "unit-main.txt"},
+    {"name": "issue proof (Done-when parts 1+2): the 5 files are absent on HEAD; git grep for their names outside evidence/ returns only the new DECISIONS.md entry; README.md and ACCEPTANCE.md PLAN.md mentions removed", "result": "pass", "evidence": "refs-main-vs-branch.txt"},
+    {"name": "issue claim re-checked: main's t_patchright/t_pr2/t_zendriver fail to import in the project env (ModuleNotFoundError patchright/zendriver); rt_enable imports fine (runnable)", "result": "pass", "evidence": "runnable-main.txt"},
+    {"name": "tests untouched and no abx/skill/probe code changed vs origin/main", "result": "pass", "evidence": "tests-and-code-untouched.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run per brief (lane A owns ports 9335/probe); diff touches no abx, probe or t_abx.py code (tests-and-code-untouched.txt). Screen locked: screen-state.txt = com.apple.loginwindow."}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "should-fix", "lens": "fit", "location": "stealth-check/rt_enable.py (deleted); TESTS.md:19; DECISIONS.md:229-231", "claim": "rt_enable.py is not dead: it is the positive control behind TESTS.md:19 ('Raw websocket sends Runtime.enable for 4 s (positive control) ... probe works'), the only evidence the B1 cdpNow probe can fire. t_abx.py has controls for A11 and B3 only; its B1 check (t_abx.py:710) is negative-only, so after this PR the repo has no runnable way to show 'probe: no cdpNow/cdpEver' is not passing because the probe is blind. DECISIONS.md calls it 'unreferenced'; it is referenced by function, not by filename. Not blocking: no tell, no behaviour change, recoverable from history.", "evidence": "f1-rt_enable-is-b1-positive-control.txt", "reproduced": true, "fix": "Either restore rt_enable.py and name it in TESTS.md:19 (7 lines back), or keep the deletion, correct the DECISIONS.md wording ('the TESTS.md:19 B1 positive control; recoverable from git history') and have the gatekeeper file the proposed new issue for a B1 control page in t_abx.py check_probe_controls (like a11ctl/b3ctl)."},
+    {"id": "V2", "severity": "nit", "lens": "fit", "location": "PR #121 body 'Decisions made without you'; DECISIONS.md:234-235", "claim": "Part 3 of #110 is already tracked by open issue #111 ('Decide: stop committing raw evidence trees'), but the PR says 'Proposed as its own issue' and DECISIONS.md says 'left on the issue for the operator' (wrong once Closes #110 merges). Neither cites #111, so a cold reader can't find where part 3 lives.", "evidence": "f2-part3-tracker.txt", "reproduced": true, "fix": "Cite #111 in DECISIONS.md and the PR body instead of proposing a new issue."}
+  ],
+  "summary": "Parts 1 and 2 of #110 are done and proven: the 5 files are gone, no name references remain outside evidence/ except the new DECISIONS.md entry, README/ACCEPTANCE/REPORT mentions are fixed (#21 is the open warm-up issue), the three patchright/zendriver scripts really cannot import in the project env, and the unit suite is 241 passed on both branch and main. No abx code, test or probe file changed, so no new tell and no test-change ruling is needed. One should-fix: rt_enable.py was the TESTS.md B1 positive control, not an unreferenced one-off. One nit: cite #111 for part 3. Integration not exercised (lane A owns its ports; screen locked)."
+}

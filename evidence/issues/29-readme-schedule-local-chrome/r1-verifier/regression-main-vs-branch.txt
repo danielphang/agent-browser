@@ -1,0 +1,6 @@
+$ git diff --stat origin/main...HEAD -- "*.py" abx stealth-check skills/browser/sites
+exit=0 (empty = no code, test, probe or site-note file differs between main and branch)
+$ git diff origin/main...HEAD -- abx/tests/test_allowlist.py TELLS.md
+exit=0 (empty = no CDP allowlist or tells change)
+
+Regression reasoning: abx code on HEAD is byte-identical to origin/main, so rebased-tests.txt (241 passed on HEAD) is also main's result; the only behavioural reproduction for this issue is the doc grep in issue-proof-main-vs-branch.txt, where main recommends /schedule (README:93) and the branch mentions it only as a warning.

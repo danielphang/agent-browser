@@ -1,0 +1,26 @@
+{
+  "stage": "issue-3-verify (burn-down loop 3, re-check after review fix wave 1: RV-1, RV-2)",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 3 --comments",
+    "git show b774b49 (abx/abx/page.py, abx/tests/test_snapshot.py)", "abx/abx/cli.py (modal_ids / on_screen call site)",
+    "evidence/issues/3-snapshot-modal-first/REPORT.md", "evidence/issues/3-snapshot-modal-first/r1-review2/report-stale.txt",
+    "evidence/issues/3-snapshot-modal-first/r5-verifier/{e2e.sh,regression.py,regression.txt,www/headlessclosed.html}",
+    "evidence/issues/3-snapshot-modal-first/rvf1-coder/{verdict.json,e2e.sh,regression.txt,refused-commands.txt,integration.txt,pytest.txt}",
+    "stealth-check/www/headlessmodal.html"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 57c4528 (cd abx && uv run pytest -q): 295 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "integration t_abx.py at HEAD: 71 PASS incl. 'open dialog listed first, survives --max 2000' (issue proof), both drawermodal caps and 'Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first'; the only 3 FAILs are lock-forced NOT EXERCISED", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: screen-state-integration.txt (com.apple.loginwindow); integration.txt lines 4, 77, 80 'NOT EXERCISED: screen locked'"},
+    {"name": "RV-2 / V5-1: main-vs-branch regression, both run here on throwaway Chromes (branch 9383, origin/main 7ef6733 export 9384), 8 local pages x 2 caps: headlessclosed.html now has no note and the drawer in page order with 80/30 page buttons, same as main (r5 had note + 27); headlessmodal.html lists the open modal first with the closed drawer left in page order; ariadrawer/hiddendrawer stay in page order with no note as on main; every other row identical to r5-verifier/regression.txt", "result": "pass", "evidence": "regression.txt"},
+    {"name": "RV-2 tests are real guards: both new unit tests fail with the pre-fix page.py (64cec25) under HEAD's tests", "result": "pass", "evidence": "red-recheck.txt"},
+    {"name": "RV-1: REPORT.md prose and proof table describe the on-screen design (no '_cap', '121 passed', R3-1 'left open', 799358d or DOM.getBoxModel; 'half-cap' only as 'is gone'/historical ruling); every cited evidence file exists; spot-checked claims (295 passed, integration lines 52-55, headlessclosed regression rows) match the raw files; page.py has no half-cap code", "result": "pass", "evidence": "report-check.txt"},
+    {"name": "tests-untouched: fix wave (64cec25..HEAD) removes or changes 0 test lines; 0 test lines removed vs origin/main", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no new CDP method: no method token on added abx/abx lines in the fix wave; cdp.py, test_allowlist.py, TELLS.md unchanged vs origin/main", "result": "pass", "evidence": "no-new-cdp.txt"}
+  ],
+  "findings": [],
+  "summary": "RV-1 fixed: REPORT.md now describes the rebased on-screen design and cites rvf1-coder evidence that exists and matches (report-check.txt). RV-2 / V5-1 fixed: Tab.on_screen judges a zero-area modal by its first descendant box with area, so the closed Headless drawer stays in page order with no note, same as main in a fresh main-vs-branch run (regression.txt); the open Headless modal (V4-1) is still listed first; new tests are red on the old code. Unit 295 passed, integration 71 PASS with only lock-forced focus FAILs (not-exercised). Process note for the orchestrator, not a code finding: the rebased branch (HEAD) is not on origin; PR 37 still points at fca13d0 because the coder's force-with-lease push was refused (rvf1-coder/refused-commands.txt)."
+}

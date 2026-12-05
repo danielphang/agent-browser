@@ -1,0 +1,5 @@
+$ diff <(e2e-main.txt without "#"/state/ref lines) <(e2e-branch.txt same, plus site notes lines removed)
+diff-exit=0
+$ grep -c "^site notes:" e2e-main.txt e2e-branch.txt
+e2e-main.txt:0
+e2e-branch.txt:2

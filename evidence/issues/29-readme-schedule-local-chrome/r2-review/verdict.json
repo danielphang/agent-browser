@@ -1,0 +1,58 @@
+{
+  "stage": "issue-29-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 29 (json; no comments)",
+    "gh pr view 87 (json)",
+    "git diff origin/main -- README.md skills DECISIONS.md (final diff at 0490f15)",
+    "evidence/issues/29-readme-schedule-local-chrome/INTENT.md",
+    "evidence/issues/29-readme-schedule-local-chrome/review2/verdict.json",
+    "evidence/issues/29-readme-schedule-local-chrome/rvf1-coder/headless-allowedtools.txt",
+    "evidence/issues/29-readme-schedule-local-chrome/rvf1-verifier/verdict.json, cron-replay.txt, recipe-claims.txt"
+  ],
+  "checks": [
+    {"name": "branch already rebased: merge-base(HEAD 0490f15, origin/main) = origin/main f9f4d38, no rebase needed", "result": "pass", "evidence": "base.txt"},
+    {"name": "unit suite on branch: cd abx && uv run pytest -q -> 241 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests/code untouched: git diff origin/main...HEAD --stat -- abx stealth-check TELLS.md is empty (no test change, no CDP method, no tell)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done-when): main README.md:93 recommends /schedule; branch README.md:97 and SKILL.md:180 mention it only as 'Not/Never /schedule' with the cloud-agent reason; /loop and local cron/launchd + claude -p named; claude --help has -p/--print and --allowedTools; cited #18 evidence exists on main; recipe replayed headlessly by rvf1-verifier (cron-replay.txt: usage: abx with rule, BLOCKED without)", "result": "pass", "evidence": "issue-proof.txt"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "Docs-only diff (test-diff.txt empty for abx/stealth-check); nothing executable to regress. Unit suite on branch covers main's code unchanged."},
+    {"name": "integration test (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Brief forbids it in this lane (lane A owns ports); docs-only, no browser behaviour changed."}
+  ],
+  "findings": [
+    {
+      "id": "R2-N1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "README.md:93",
+      "claim": "Still open from R1-N1/RV2-N1: the lead-in 'Across conversations: a `/loop` left running in an open Claude Code session keeps going' contradicts itself (a /loop lives in one conversation, as the issue body says).",
+      "evidence": "issue-proof.txt (sed -n 88,98p README.md); issue #29 body",
+      "reproduced": true,
+      "fix": "'Beyond one conversation: leave a `/loop` running in an open session, or for checks that must outlive it, …'"
+    },
+    {
+      "id": "R2-N2",
+      "severity": "nit",
+      "lens": "correctness/docs",
+      "location": "README.md:95; skills/browser/SKILL.md:22,191",
+      "claim": "Carries RVF1-N1: the single allow rule `Bash(uv run --project abx abx *)` covers only the repo-relative invocation. SKILL.md:22 lists the absolute-path form first and SKILL.md:191 tells agents to prefix ABX_AGENT=<name>; a scheduled agent choosing either is denied headlessly and the scheduled check silently does nothing. The ABX_AGENT-prefixed form being BLOCKED under the plain rule is in the coder's evidence; the absolute-path denial is not reproduced.",
+      "evidence": "../rvf1-coder/headless-allowedtools.txt (ABX_AGENT=cron ... -> BLOCKED with plain rule); ../rvf1-verifier/recipe-claims.txt",
+      "reproduced": false,
+      "fix": "Follow-up: tell the scheduled prompt to use the relative form with the default agent, or document a second exact rule for the absolute form."
+    },
+    {
+      "id": "R2-N3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DECISIONS.md:209-216; PR #87 body",
+      "claim": "The DECISIONS.md #29 entry and the PR body still describe only round 1 (cite r1-coder, '191 passed'); the fix wave's recommendation to pre-allow abx with --allowedTools for headless runs is not recorded, and REPORT.md does not exist yet (merge rule 4).",
+      "evidence": "issue-proof.txt (ls REPORT.md: No such file); gh pr view 87 body; git diff origin/main -- DECISIONS.md",
+      "reproduced": true,
+      "fix": "Gatekeeper: add one line to the DECISIONS.md entry citing rvf1-coder/headless-allowedtools.txt and rvf1-verifier/cron-replay.txt; generate REPORT.md with scripts/report.py and replace the PR body."
+    }
+  ],
+  "summary": "Final diff of PR #87 (README.md:93-97, skills/browser/SKILL.md:180-181, DECISIONS.md entry) is on current origin/main f9f4d38 and meets #29's Done-when: /schedule appears only as a reasoned warning, the replacement cron/launchd recipe is runnable (replayed headlessly by rvf1-verifier, control BLOCKED), unit suite 241 green, no test/code/CDP/TELLS change. RV2-S1 is fixed. No blocking or should-fix findings; three nits: the self-contradictory 'Across conversations' lead-in (carried), the allow rule not covering SKILL.md's absolute/ABX_AGENT forms (carried, follow-up), and stale DECISIONS/PR body plus missing REPORT.md for the gatekeeper."
+}

@@ -1,0 +1,17 @@
+$ python3 counts.py e2e.txt
+ariadrawer.html max=default: chars=10862 page_buttons=80 category_links=99 note=line 105 moved_block_chars=5982 first_after_url='- dialog "Menu drawer" [e328]' block_truncated=True
+ariadrawer.html max=2000: chars=2017 page_buttons=14 category_links=15 note=line 21 moved_block_chars=942 first_after_url='- dialog "Menu drawer" [e956]' block_truncated=True
+hiddendrawer.html max=default: chars=5001 page_buttons=80 category_links=0 note=none moved_block_chars=0 first_after_url='- heading "Drawer closed (visibility hidden)" [e12' block_truncated=False
+hiddendrawer.html max=2000: chars=2020 page_buttons=30 category_links=0 note=none moved_block_chars=0 first_after_url='- heading "Drawer closed (visibility hidden)" [e15' block_truncated=False
+dialog.html max=default: chars=5896 page_buttons=80 category_links=0 note=line 7 moved_block_chars=165 first_after_url='- dialog "Sign up for offers" [e1923]' block_truncated=False
+dialog.html max=2000: chars=2016 page_buttons=24 category_links=0 note=line 7 moved_block_chars=165 first_after_url='- dialog "Sign up for offers" [e2260]' block_truncated=False
+native.html max=default: chars=210 page_buttons=0 category_links=0 note=line 6 moved_block_chars=88 first_after_url='- dialog "" [e2921]' block_truncated=False
+native.html max=2000: chars=210 page_buttons=0 category_links=0 note=line 6 moved_block_chars=88 first_after_url='- dialog "" [e3253]' block_truncated=False
+two.html max=default: chars=5204 page_buttons=80 category_links=0 note=line 7 moved_block_chars=129 first_after_url='- dialog "Outer" [e3583]' block_truncated=False
+two.html max=2000: chars=2027 page_buttons=28 category_links=0 note=line 7 moved_block_chars=129 first_after_url='- dialog "Outer" [e3918]' block_truncated=False
+[exit 0]
+
+baseline before the fix (r2-review/counts.txt, HEAD 96cea0e, same ariadrawer.html):
+$ awk split e2e.txt per page; count page buttons, drawer links, note line
+ariadrawer.html: page buttons listed=46 of 80, drawer links listed before page=150, behind-note=1
+hiddendrawer.html: page buttons listed=80 of 80, drawer links listed before page=0, behind-note=0

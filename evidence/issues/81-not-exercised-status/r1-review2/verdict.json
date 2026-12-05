@@ -1,0 +1,46 @@
+{
+  "stage": "issue-81-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 81 (body + comments)",
+    "gh pr view 84",
+    "git diff origin/main..HEAD (faf52e6, rebased on 95cf648): stealth-check/t_abx.py, abx/tests/test_it_status.py, README.md, DECISIONS.md",
+    "stealth-check/t_abx.py:245-282 (main(), exit paths)",
+    "evidence/issues/81-not-exercised-status/r1-verifier/ (verdict.json, integration.txt, main-integration.txt, real-fail-integration.txt, real-fail-mutation.diff, main-red-unit.txt, rebased-tests.txt, screen-state.txt, results.json x2)",
+    "evidence/issues/81-not-exercised-status/r1-review/verdict.json",
+    "evidence/issues/81-not-exercised-status/REPORT.md"
+  ],
+  "checks": [
+    {"name": "unit suite on rebased branch head faf52e6 (cd abx && uv run pytest -q): 344 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff since tests commit ab2a195: abx/tests 0 removed lines; the 7 removed t_abx.py lines are ruled accepted in DECISIONS.md:614", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof + main-vs-branch regression (from the verifier's raw runs, re-derived not re-run): 169 identical check names; only the 3 lock-forced focus checks differ FAIL->NOT-EXERCISED; branch exit 0, main exit 1, forced real FAIL on branch exit 1", "result": "pass", "evidence": "proof-recheck.txt"},
+    {"name": "issue proof: unlocked run unchanged (end to end)", "result": "not-exercised", "evidence": "../r1-verifier/screen-state.txt: com.apple.loginwindow before every run; unit tests test_unlocked_* only"},
+    {"name": "integration re-run by reviewer", "result": "not-exercised", "evidence": "Not re-run: the r1 verifier's three lane-A runs on this exact code (ab2a195..8eb25fc unchanged since) are opened and re-derived in proof-recheck.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV2-1",
+      "severity": "nit",
+      "lens": "docs/evidence",
+      "location": "evidence/issues/81-not-exercised-status/REPORT.md:3, :20-24, :27-36",
+      "claim": "REPORT.md still says 'Outcome: left open (draft)', 'No verifier round exists' and 'Main-vs-branch regression run: not exercised'; the r1 verifier (faf52e6) now covers those. It is also pasted in the PR body. Merge rule (4) needs a REPORT whose table proves the Done-when, so the gatekeeper must regenerate it (report.py) before merging.",
+      "evidence": "REPORT.md line 3 '**Outcome: left open (draft).**'; line 20 'No verifier round exists.'; r1-verifier/verdict.json exists with gate pass",
+      "reproduced": true,
+      "fix": "Gatekeeper: python3 dev-skills/devel-workflow/scripts/report.py evidence/issues/81-not-exercised-status, rewrite the prose, refresh the PR body; drop POSTMORTEM.md or mark it superseded."
+    },
+    {
+      "id": "RV2-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "README.md:149",
+      "claim": "The example SUMMARY line ('49 PASS, 0 FAIL, 3 not exercised, 35 INFO') is from an older harness; the current run prints '74 PASS, 0 FAIL, 3 not exercised, 92 INFO'. Labelled 'e.g.', so harmless, but it will keep drifting.",
+      "evidence": "README.md:149 vs r1-verifier/integration.txt last lines (proof-recheck.txt)",
+      "reproduced": true,
+      "fix": "Use a shape instead of numbers: `SUMMARY: <n> PASS, <n> FAIL, <n> not exercised, <n> INFO; exit <rc>`."
+    }
+  ],
+  "summary": "Re-review of PR 84 after the loop-3 rebase onto 95cf648 and the r1 verifier round. The code change is small and correct: check() keeps the same lock predicate and returns False, a new NOT-EXERCISED status replaces FAIL for lock-forced gating focus checks only; exit_code() is the same FAIL-only rule moved into a function; summary() adds the not-exercised count; setup-error exit 2 is unaffected (summary prints 'exit 2'). No abx/abx change, no CDP method, no new tell. No other code consumes the FAIL/INFO strings or results.json. Tests (test_it_status.py) assert the interface (status, return value, exit code, exact summary) and were red on main (r1-verifier/main-red-unit.txt). The prior blocking item (unruled t_abx.py change) is resolved by DECISIONS.md:614, which I checked against the 7 removed lines. Verifier raw files prove the Done-when: same 169 checks on main and branch, only the 3 lock-forced checks differ, branch exit 0, forced real FAIL exit 1. Unlocked end-to-end run remains not-exercised (screen locked). Open nits: RV2-1 (stale REPORT.md, gatekeeper step), RV2-2 (README example numbers); R1/V81-1 (stale devel-workflow SKILL.md sentence, skill-change path) still open, not repeated. Note for gatekeeper: the local branch (rebased + verifier commit faf52e6) diverges from origin and needs push --force-with-lease."
+}

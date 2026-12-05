@@ -1,0 +1,24 @@
+main(origin/main as-is) PASS=49 FAIL=3
+branch PASS=47 FAIL=3
+branch-tests-on-main-abx PASS=47 FAIL=3
+
+checks PASS on main but not PASS on branch (regressions):
+   probe control: main frame tampered -> A11 disagreement reported -> branch: absent
+   probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported -> branch: absent
+   probe: no headless traits (A4): GPU WebGL renderer, screen != 800x600, outer > inner, notifications consistent -> branch: absent
+   probe: iframe and worker agree with the main frame (A11) -> branch: absent
+   probe: no foreign stack frames in hooked DOM APIs (B3) -> branch: absent
+
+checks only on main (main's later commits, not on branch):
+   PASS probe control: main frame tampered -> A11 disagreement reported
+   PASS probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported
+   PASS probe: no headless traits (A4): GPU WebGL renderer, screen != 800x600, outer > inner, notifications consistent
+   PASS probe: iframe and worker agree with the main frame (A11)
+   PASS probe: no foreign stack frames in hooked DOM APIs (B3)
+
+checks only on branch:
+   PASS nav headers: open sends the typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer)
+   PASS nav headers: link click sends the link profile (same-origin, User ?1, Referer = page clicked on)
+   PASS nav headers: open and link click send the same header names in the same order, apart from Referer
+
+branch vs branch-tests-on-main-abx differences:

@@ -1,0 +1,26 @@
+{
+  "stage": "issue-108-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 108", "abx/abx/page.py", "abx/abx/pace.py",
+    "abx/abx/cli.py", "abx/tests/test_pace.py", "abx/tests/test_status.py", "abx/tests/CONTRACT.md", "DECISIONS.md",
+    "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "red run: 3 new tests fail on main code for the right reason (call does not raise; click goes on to Page.getLayoutMetrics; b.com hold replaced by a 1.8 s gap)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after implementation (225 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed after the tests commit 97ee195 (empty diff)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof: test_page.py (Tab.call raises on exceptionDetails; click_node refuses with no mouse event) and test_pace.py::test_landing_on_a_held_domain_keeps_its_hold pass", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the brief reserves t_abx.py for lane A; this coder ran unit tests only. No CDP method added. Real-Chrome proof that STYLE_JS throws on a text node is left to the verifier."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "correctness", "location": "abx/abx/pace.py Pacer.after (paced domain)",
+     "claim": "The paced domain's own slot is still overwritten with now+gap, so a 429/503 hold that a concurrent agent sets on that domain while this act runs is shortened. Left as is: a max() with before()'s own reservation would skew the D1 gap distribution; a fix could keep max() only while the domain has a backoff streak. Proposed as a follow-up issue.",
+     "evidence": "DECISIONS.md #108 bullet; abx/abx/pace.py after()", "reproduced": false,
+     "fix": "in after(), use max() for the paced domain too when st['backoff'].get(domain) is set"},
+    {"id": "C2", "severity": "nit", "lens": "usability", "location": "abx/abx/cli.py click_ref",
+     "claim": "Clicking a StaticText ref now ends in `error: CDPError: TypeError: this.getBoundingClientRect is not a function` (exit 1, nothing clicked) instead of the misleading `not clickable (covered by label)`. Fail-closed as the issue asks; the clean fix (text refs clickable) is #66 / PR #89, which rewrites STYLE_JS.",
+     "evidence": "impl-diff.txt; abx/tests/test_page.py", "reproduced": false}
+  ],
+  "summary": "Tab.call and Tab.eval now share _value(), which raises CDPError on exceptionDetails (with the JS exception's description), so click_node refuses when STYLE_JS throws instead of clicking. Pacer.after keeps the later of the existing slot and now+gap on the landed domain, so a 429/503 hold there survives a cross-site act. CONTRACT.md row and DECISIONS.md updated; no CDP method added; 225 unit tests green; tests-untouched diff empty."
+}

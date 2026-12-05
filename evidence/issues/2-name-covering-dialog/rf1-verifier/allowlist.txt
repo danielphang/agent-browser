@@ -1,0 +1,4 @@
+$ git diff c0a39d4 HEAD -- abx/tests/test_allowlist.py
+[exit 0]
+$ git diff 67e8f7c HEAD -- abx/abx | grep -E "send\(|\"[A-Z][a-zA-Z]+\.[a-z][A-Za-z]+\""
+[exit 1 (1 = no CDP method in the fix-wave diff)]

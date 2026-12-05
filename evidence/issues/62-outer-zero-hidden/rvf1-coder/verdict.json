@@ -1,0 +1,30 @@
+{
+  "stage": "07-review-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 62",
+    "gh pr view 97",
+    "gh issue list --state all --limit 200 (dedup: no existing tracker for the unlocked-occlusion question)",
+    "evidence/issues/62-outer-zero-hidden/r1-review/verdict.json",
+    "evidence/issues/62-outer-zero-hidden/r1-review/claims-crosscheck.txt",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/verdict.json",
+    "evidence/issues/62-outer-zero-hidden/INTENT.md",
+    "evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt",
+    "TELLS.md (A4, A10, A12, coverage table)",
+    "DECISIONS.md (#62 entry)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q): 191 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched (git diff origin/main -- abx/tests stealth-check/t_abx.py empty)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof 1+2: TELLS A12 row, now split into (a) hidden-at-creation and (b) transient-while-visible, each citing its raw file", "result": "pass", "evidence": "docs-diff.txt"},
+    {"name": "issue proof 3: occluded, unminimised window on an UNLOCKED screen", "result": "not-exercised", "evidence": "screen-state.txt is com.apple.loginwindow (screen locked); deferred to needs-user tracker #98 (followup-issue-98.json)"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "docs-only change: diff-scope.txt lists no abx/, stealth-check/ or skills/ file"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "no code change to regress (diff-scope.txt)"}
+  ],
+  "findings": [],
+  "summary": "R1 fixed: TELLS A12 now names two forms: (a) a document created while hidden reports [0,0] for its life (locked-screen research); (b) a visible page briefly reports [0,0] and then recovers (outer-integration-stale.txt lines 1-2, same pid dc9ig9iq). 'before its window is shown' is dropped, and DECISIONS says the visible-window mitigation covers (a) only. Also fixed nit R3 in the same sentence: 'until the next document' became 'for the rest of its life', and recovery of a later visible document is marked untested. R2 fixed: filed needs-user tracker #98 (Follow-up to #62) after a dedup search. It is cited in TELLS A12, DECISIONS, REPORT.md (Deferred) and the PR body. REPORT.md written. Nits R4/R5 (research script cleanup and document ids) were not changed: the script is evidence from a past run, and #98 reruns it. Unit suite 191 passed; tests untouched."
+}

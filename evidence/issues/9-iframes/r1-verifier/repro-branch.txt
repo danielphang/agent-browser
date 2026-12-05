@@ -1,0 +1,42 @@
+OK  proof.snapshot_lists_frames — exit=0 refs={('same', 'button'): 'f1e11', ('same', 'textbox'): 'f1e4', ('cross', 'button'): 'f2e3', ('cross', 'textbox'): 'f2e1'}
+OK  proof.click_same — exit=0 observed=yes
+OK  proof.type_same — exit=0 observed=yes
+OK  proof.click_cross — exit=0 observed=yes
+OK  proof.type_cross — exit=0 observed=yes
+OK  proof.top_ref_still_clicks — ref=e9 exit=0
+OK  proof.captcha_exit3 — exit=3
+OK  cover.same_refused — ref=f1e54 exit=1 out=error: not clickable (covered (by something outside its frame))
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-2147 clicked_in_frame=False
+OK  cover.cross_refused — ref=f2e40 exit=1 out=error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9/bra clicked_in_frame=False
+OK  fold.same_click — exit=0 observed=same clicked main trusted=true moves_before=6
+OK  fold.same_type — exit=0
+OK  fold.cross_click — exit=0 observed=cross clicked main trusted=true moves_before=20
+OK  fold.cross_type — exit=0
+OK  long.same_click_after_wheel_in_frame — exit=0 out=ok
+url=http://127.0.0.1:8772/v-long.html title=VLong observed=same clicked main trusted=true moves_before=49
+OK  long.cross_click_after_wheel_in_frame — exit=0 out=ok
+url=http://127.0.0.1:8772/v-long.html title=VLong observed=cross clicked main trusted=true moves_before=47
+OK  nested.deep_click — ref=f2e144 exit=0 out=ok
+url=http://127.0.0.1:8772/v-nested.html title=VNested observed=deep clicked main trusted=true moves_before=18
+OK  nested.mid_click — ref=f1e98 exit=0 out=ok
+url=http://127.0.0.1:8772/v-nested.html title=VNested observed=mid clicked main trusted=true moves_before=31
+OK  nested.deep_type — ref=f2e139 exit=0
+OK  scaled.same_no_wrong_element — exit=0 out=ok
+url=http://127.0.0.1:8772/v-scaled.html title=VScaled observed=same clicked main trusted=true
+BAD scaled.cross_no_wrong_element — exit=0 out=ok
+url=http://127.0.0.1:8772/v-scaled.html title=VScaled observed=cross clicked other trusted=true
+OK  hidden.same_not_clicked — listed=f1e202 exit=1 out=error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9/branch/home
+OK  hidden.cross_not_clicked — listed=f2e137 exit=1 out=error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9/branch/home
+OK  nav.cross2_old_ref_stale — old=f2e153 exit=1 out=error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9/branch/hom new_frame_clicked=False
+OK  nav.moved_old_ref_stale — old=f2e185 exit=1 out=error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9/branch/hom new_frame_clicked=False
+OK  nav.same2_old_ref_stale — old=f1e313 exit=1 out=error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9/branch/hom new_frame_clicked=False
+OK  nav.reopen_same_url_old_ref_stale — old=f2e234 exit=1 out=error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9/branch/hom
+OK  tells.frame_stats_after_5_snapshots — ["mid stats maxgap=8 events=pageshow", "deep stats maxgap=8 events=pageshow"]
+exit=0

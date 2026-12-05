@@ -1,0 +1,28 @@
+{
+  "stage": "issue-110-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 110 --json title,body,comments,state (no comments)",
+    "gh pr view 121 --json title,body,files,headRefOid,isDraft (head ca0961b)",
+    "git diff origin/main...HEAD (all non-evidence files: ACCEPTANCE.md, DECISIONS.md, PLAN.md, README.md, REPORT.md, TESTS.md, 3 deleted stealth-check scripts)",
+    "stealth-check/rt_enable.py, TESTS.md:14-60, DECISIONS.md:13-90,226-240",
+    "evidence/issues/110-delete-dead-spikes/INTENT.md, r1-coder/deps-check.txt, r1-verifier/verdict.json, r1-verifier/f2-part3-tracker.txt, r2-verifier/{verdict.json,v2-still-open.txt,b1-control-branch.txt,b1-control-branch-probe.jsonl,refs-main-vs-branch.txt,tests-and-code-untouched.txt,unit-branch.txt}, rf1-coder/refs-after.txt",
+    "gh issue view 21; gh issue list --state all --limit 200 (dedup)"
+  ],
+  "checks": [
+    {"name": "unit suite on PR head ca0961b (cd abx && uv run pytest -q): 241 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests and abx/skill/probe/t_abx.py code untouched vs origin/main; test_allowlist.py unchanged (no CDP method added)", "result": "pass", "evidence": "tests-and-code-untouched.txt"},
+    {"name": "issue proof parts 1+2 (as amended by V1): t_patchright/t_pr2/t_zendriver/PLAN.md absent; their names only in the DECISIONS.md entry; rt_enable.py present, byte-identical to main, named in TESTS.md:19; REPORT.md:59 now points at open issue #21", "result": "pass", "evidence": "issue-proof.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run per brief (lane A owns the ports); diff touches no abx, probe, server or t_abx.py code (tests-and-code-untouched.txt), so no browser behaviour changed."}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "should-fix", "lens": "correctness", "location": "DECISIONS.md:232-233; PR #121 body 'Decisions made without you' bullet 1", "claim": "Part 3 of #110 is recorded as 'left on the issue for the operator', but the PR says 'Closes #110', so on merge the issue that holds part 3 is closed and the only durable record points at a closed issue. Part 3 is actually tracked by open #111, which neither DECISIONS.md nor the PR body cites (the PR says 'Proposed as its own issue'). Same as verifier V2, still open at head ca0961b; raised to should-fix because the decision log is the cold reader's pointer and becomes wrong the moment the PR merges. One-line fix.", "evidence": "f1-part3-pointer.txt", "reproduced": true, "fix": "DECISIONS.md:233: replace 'left on the issue for the operator' with 'tracked by #111 (needs the operator's yes)'; PR body: replace 'Proposed as its own issue so closing #110 does not lose it' with 'Tracked by #111'."},
+    {"id": "R2", "severity": "nit", "lens": "fit", "location": "DECISIONS.md:234-235", "claim": "t_b5.py and t_focus2.py are kept and 'proposed as a follow-up', but no follow-up issue exists yet (dedup over 120 issues: none mentions t_b5/t_focus2/patchright scripts). They import patchright, which abx/pyproject.toml does not declare, so they are as unrunnable as the deleted spikes; they stay only because DECISIONS.md:34, TESTS.md:46 and t_abx.py:82,132 cite them. Without the issue the 'proposed as a follow-up' sentence points nowhere.", "evidence": "f2-t_b5-t_focus2-followup.txt", "reproduced": true, "fix": "Gatekeeper files the proposed issue in new_issues and DECISIONS.md:235 cites its number."},
+    {"id": "R3", "severity": "nit", "lens": "readability", "location": "evidence/issues/110-delete-dead-spikes/r1-coder/doc-diff.txt (201 lines)", "claim": "The coder's doc-diff.txt is a verbatim copy of the PR's own git diff, including the whole deleted PLAN.md body (125 '-' lines). It proves nothing the commit does not already show and adds to the evidence bloat that #110 part 3 / #111 is about (PR is +768 lines for a +19/-110 change).", "evidence": "f3-doc-diff-duplicate.txt", "reproduced": true, "fix": "Optional: drop r1-coder/doc-diff.txt and rf1-coder/doc-diff.txt (the commits are the diff); not required for merge."}
+  ],
+  "summary": "Diff is a clean subtraction: 3 unrunnable patchright/zendriver spikes and PLAN.md deleted, the 3 PLAN.md mentions fixed (README layout, ACCEPTANCE.md:12, REPORT.md:59 -> #21, which is the open warm-up issue), rt_enable.py correctly kept as the B1 positive control and now named in TESTS.md:19, DECISIONS.md entry added. No abx code, tests, probe or allowlist touched (no CDP method, no tell); unit suite 241 passed at head ca0961b. Remaining TESTS.md driver-table rows keep the historical patchright/zendriver results without a script, which is fine (history + DECISIONS.md). Evidence verified: r2-verifier/b1-control-branch.txt shows cdpNow false->true->false from the kept rt_enable.py on a local page. One should-fix (R1: cite #111 for part 3 in DECISIONS.md and the PR body, since Closes #110 closes the issue it currently points at) and two nits (R2: t_b5/t_focus2 follow-up not filed yet; R3: duplicated diff in evidence). Integration not exercised (lane A ports; no browser behaviour changed)."
+}

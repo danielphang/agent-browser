@@ -1,0 +1,13 @@
+$ env -i /bin/sh -c "PATH=/usr/bin:/bin; command -v claude; command -v uv; echo done"   (macOS cron default PATH)
+claude-not-found
+uv-not-found
+$ ls -l .claude/skills/browser ~/.claude/skills/browser
+lrwxr-xr-x@ 1 dphang  staff  20 Dec  4 09:41 .claude/skills/browser -> ../../skills/browser
+ls: /Users/dphang/.claude/skills/browser: No such file or directory
+$ sed -n 20,23p skills/browser/SKILL.md
+
+- If `command -v abx` finds it, use `abx …`.
+- Otherwise run it through uv: `uv run --project /Users/dphang/dev/agent-browser/abx abx …`
+  (from the repo root: `uv run --project abx abx …`). The examples below write just `abx`.
+$ sed -n 191p skills/browser/SKILL.md
+Each agent needs its own window: set `ABX_AGENT=<name>` on every command (e.g. `ABX_AGENT=golf abx snapshot`).

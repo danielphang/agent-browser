@@ -1,0 +1,20 @@
+{
+  "stage": "issue-73-coder-fix-wave",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/73-screenshot-css-px/r1-verifier-loop3/verdict.json",
+    "evidence/issues/73-screenshot-css-px/r1-verifier-loop3/integration.txt",
+    "evidence/issues/73-screenshot-css-px/r1-verifier-loop3/mutant-integration.txt",
+    "stealth-check/t_abx.py", "stealth-check/www/shot.html", "TELLS.md"],
+  "checks": [
+    {"name": "unit suite on the fix commit (branch already rebased on origin/main aac9ab1): 474 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration run 1: 102 PASS, 1 FAIL (#34 wait-popup timing, unrelated to this diff, known flake issue #149), both C14 checks PASS (png=(1200,1459) inner=[1200,1459]; click (380,210) -> probe shottarget x=380 y=210 buttons=1)", "result": "fail", "evidence": "integration.txt"},
+    {"name": "integration rerun: 103 PASS, 0 FAIL, exit 0, both C14 checks PASS, #34 PASS", "result": "pass", "evidence": "integration-rerun.txt"},
+    {"name": "integration focus checks (3)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-rerun.txt = com.apple.loginwindow; integration-rerun.txt lines 4,112,115"},
+    {"name": "tests-untouched: this fix wave removes/changes lines in stealth-check/t_abx.py (png_bbox deleted, click point taken from CSS); needs a verifier ruling in DECISIONS.md, the coder cannot rule", "result": "not-exercised", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [],
+  "summary": "V3-1 reproduced (integration.txt line 68 of r1-verifier-loop3: decoder box == shot.html CSS geometry) and fixed by deletion: png_bbox, zlib import and the try/except gone (t_abx.py -38 net lines); click goes to the fixed CSS centre (380,210) with the probe assertion kept; comment states the trade-off (a clip-origin shift that keeps the size right is no longer caught). shot.html comment and TELLS C14 updated; TELLS no longer claims the click check fails under the device-px mutant (only the size check does). Unit 474 passed. Integration: run 1 had one FAIL in the #34 wait-popup check (timing flake, already tracked as #149, not touched by this diff); rerun 103 PASS exit 0. Screen locked: focus checks not-exercised. Test-change rule: the verifier must rule the removed t_abx.py lines in DECISIONS.md."
+}

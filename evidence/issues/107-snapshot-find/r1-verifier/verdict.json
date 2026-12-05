@@ -1,0 +1,33 @@
+{
+  "stage": "issue-107-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 107 --json title,body,comments",
+    "evidence/issues/107-snapshot-find/INTENT.md", "evidence/issues/107-snapshot-find/r1-coder/*",
+    "abx/abx/page.py", "abx/abx/cli.py", "abx/abx/chrome.py", "abx/tests/test_snapshot.py (diff origin/main...d595cc6)",
+    "skills/browser/SKILL.md", "README.md", "skills/browser/sites/baylandsgolflinks.com.md", "DESIGN-abx.md",
+    "stealth-check/t_abx.py", "stealth-check/server.py", "stealth-check/www/index.html"],
+  "checks": [
+    {"name": "unit suite on branch cb79f23 re-run by verifier: 234 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after tests commit d595cc6 (git diff d595cc6 HEAD -- abx/tests stealth-check/t_abx.py is empty); tests commit only adds lines, so no DECISIONS.md ruling needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof, end to end in a real throwaway Chrome on the local probe page: `snapshot --max 300` truncates before Far button; `snapshot --max 300 --find far` prints header + `button \"Far button\" [e36]`; `click e36` then `text` shows `far clicked` (ref from --find valid); case-insensitive name (`FAR BUTTON`) and role (`BUTTON`) matching; no-match note; --all combination", "result": "pass", "evidence": "transcript-branch.txt"},
+    {"name": "issue proof: ancestor lines kept and indentation unchanged — 42000 fuzzed AX trees vs brute-force oracle, 0 mismatches (plus unit tests)", "result": "pass", "evidence": "fuzz.txt"},
+    {"name": "issue proof: ancestor lines in a real-Chrome outline", "result": "not-exercised", "evidence": "The only local pages (stealth-check/www/) produce a flat outline (no nested kept nodes), and adding a page is outside a verifier's evidence-only commit; covered by unit tests and fuzz.txt instead."},
+    {"name": "main-vs-branch regression run of the same reproduction: non-find output identical (snapshot, --all, --max 300, click, text); only diffs are the new flag (exit 2 on main) and a probe.js-rebuilt text node ref", "result": "pass", "evidence": "regression-diff.txt"},
+    {"name": "no new automation tell: probe rows webdriver/cdpEver/cdpNow/untrustedInput/legacyEver all false on both main and branch; diff adds no CDP call", "result": "pass", "evidence": "tells-summary.txt"},
+    {"name": "focus/frontmost checks", "result": "not-exercised", "evidence": "screen-state.txt: frontmost was com.apple.loginwindow (screen locked) before every run."},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "The brief reserves t_abx.py (fixed ports 9335/8771) for lane A; replaced here by e2e.sh on 9341/8791 (transcript-branch.txt)."}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "docs", "location": "DESIGN-abx.md:75",
+     "claim": "The design's command interface still reads `abx snapshot [--all] [--max N]`; --find is documented in SKILL.md and README.md but not in DESIGN-abx.md, so the design and the code disagree.",
+     "evidence": "grep -n snapshot DESIGN-abx.md -> 75:- `abx snapshot [--all] [--max N]`", "reproduced": true,
+     "fix": "Add `[--find TEXT]` and one sentence (matches role/name, any case, keeps ancestors, cap applies after filtering) at DESIGN-abx.md:75-79."},
+    {"id": "V2", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py:78 (find.casefold())",
+     "claim": "`snapshot --find \"\"` (e.g. an agent passing an empty variable) silently prints the whole outline, because the empty string is in every role; harmless but not a filter.",
+     "evidence": "transcript-branch.txt: `$ abx snapshot --find ` prints all 16 lines, exit=0", "reproduced": true,
+     "fix": "Optional: treat an empty --find as a usage error (exit 2) in cli.py, or leave as is."}
+  ],
+  "summary": "Re-ran the unit suite (234 passed) and confirmed the tests are untouched after d595cc6 and the tests commit only adds lines. End to end on a throwaway Chrome (9341) against stealth-check/www/index.html: --find reaches an element past a small --max cap, its ref works for click, matching is case-insensitive on role and name, no-match prints a note, and the probe sees no tells. The same reproduction on origin/main gives identical output for every non-find command. A 42000-case fuzz against a brute-force oracle confirms the ancestor/indentation logic. Not exercised: t_abx.py (lane A's ports), focus checks (screen locked), ancestors on a real-Chrome page (no nested local page). Two nits, nothing blocking or should-fix."
+}

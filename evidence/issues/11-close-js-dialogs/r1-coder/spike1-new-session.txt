@@ -1,0 +1,38 @@
+   event: Target.attachedToTarget {"sessionId": "5141EE12E8BB490B72F4AF1DBBAAAB12", "targetInfo": {"targetId": "6ECDE79488DADAD439162E566252915B", "type": "service_worker", "title": "Service Worker chrome-extension://nkeimhogjdpnpccoo
+
+=== alert: session A clicks the button (no Page.enable) ===
+   event: Target.attachedToTarget {"sessionId": "2927C6F26A8FF7030DE300784F755D6B", "targetInfo": {"targetId": "A2ADB9F80976868B5E7578E3C7C32B39", "type": "page", "title": "Dialogs", "url": "http://127.0.0.1:8781/dialog.html?tag=spike
+   dispatchMouseEvent mouseMoved: TIMEOUT
+   dispatchMouseEvent mousePressed: {}
+   dispatchMouseEvent mouseReleased: TIMEOUT
+   Runtime.evaluate while open: TIMEOUT
+=== session B (new connection) ===
+   event: Target.attachedToTarget {"sessionId": "1C7BAD5655CDB4540F0AC4AE894E354E", "targetInfo": {"targetId": "A2ADB9F80976868B5E7578E3C7C32B39", "type": "page", "title": "Dialogs", "url": "http://127.0.0.1:8781/dialog.html?tag=spike
+   handleJavaScriptDialog WITHOUT Page.enable: {'code': -32602, 'message': 'No dialog is showing'}
+   Page.enable: TIMEOUT
+   handleJavaScriptDialog AFTER Page.enable ({'accept': True}): {'code': -32602, 'message': 'No dialog is showing'}
+   result value: TIMEOUT
+   Page.disable: TIMEOUT
+
+=== confirm: session A clicks the button (no Page.enable) ===
+   event: Target.attachedToTarget {"sessionId": "80B0EF0A2B4F4FA9D89968E2FAEFB5DA", "targetInfo": {"targetId": "A2ADB9F80976868B5E7578E3C7C32B39", "type": "page", "title": "Dialogs", "url": "http://127.0.0.1:8781/dialog.html?tag=spike
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/spike11/spike.py", line 81, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/spike11/spike.py", line 63, in main
+    x, y = await center(a, sa, kind + "btn")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/spike11/spike.py", line 52, in center
+    return r["result"]["value"]
+           ~^^^^^^^^^^
+TypeError: string indices must be integers, not 'str'

@@ -1,0 +1,17 @@
+$ (origin/main 95cf64822cc30cff72b394f72d89609ff45f2d22 + branch abx/tests/test_it_status.py) uv run pytest -q tests/test_it_status.py
+             ^^^^^^^^^^^
+E       AttributeError: module 't_abx_under_test' has no attribute 'exit_code'
+
+tests/test_it_status.py:83: AttributeError
+----------------------------- Captured stdout call -----------------------------
+PASS focus: no focus steal during commands (lsappinfo) — 
+=========================== short test summary info ============================
+FAILED tests/test_it_status.py::test_locked_focus_check_is_not_exercised[True-focus: no focus steal during commands (lsappinfo)]
+FAILED tests/test_it_status.py::test_locked_focus_check_is_not_exercised[True-launch: frontmost app restored after launch]
+FAILED tests/test_it_status.py::test_locked_focus_check_is_not_exercised[False-focus: no focus steal during commands (lsappinfo)]
+FAILED tests/test_it_status.py::test_locked_focus_check_is_not_exercised[False-launch: frontmost app restored after launch]
+FAILED tests/test_it_status.py::test_not_exercised_alone_exits_0_and_is_counted
+FAILED tests/test_it_status.py::test_real_fail_still_exits_1_alongside_not_exercised
+FAILED tests/test_it_status.py::test_unlocked_summary_reports_zero_not_exercised
+7 failed, 4 passed in 0.07s
+exit=1

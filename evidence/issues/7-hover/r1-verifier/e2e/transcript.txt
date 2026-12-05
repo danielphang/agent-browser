@@ -1,0 +1,1202 @@
+$ abx open http://127.0.0.1:8781/vhover.html?tag=v
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vhover.html?tag=v title=Verifier hover edge cases
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/vhover.html?tag=v · Verifier hover edge cases
+- heading "Verifier hover" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e6]
+- StaticText "log:" [e8]
+- button "Delayed" [e9]
+- button "Ghost" [e11]
+- button "Under shield" [e13]
+- button "Far menu" [e15]
+- button "Far other" [e17]
+
+(refs) {"Delayed": "e9", "Ghost": "e11", "Under shield": "e13", "Far menu": "e15"}
+$ abx hover e9
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vhover.html?tag=v title=Verifier hover edge cases
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/vhover.html?tag=v · Verifier hover edge cases
+- heading "Verifier hover" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e33]
+- StaticText "log: pointerover:intent-top mouseover:intent-top mouseenter:intent mouseenter:intent-top" [e34]
+- button "Delayed" [e9]
+- menuitem "Late item" [e23]
+- button "Under shield" [e13]
+- button "Far menu" [e15]
+- button "Far other" [e17]
+
+$ abx text
+[exit 0]
+ok
+Verifier hover
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+
+log: pointerover:intent-top mouseover:intent-top mouseenter:intent mouseenter:intent-top
+
+Delayed
+Late item
+  Under shield
+Far menuFar other
+
+### PASS hover: delayed (700ms intent) menu item in snapshot after hover -- hover exit=0 late_in_snapshot=True
+
+### PASS hover: no mousedown/mouseup/click/contextmenu during hover; enter/over events trusted -- log: pointerover:intent-top mouseover:intent-top mouseenter:intent mouseenter:intent-top
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/vhover.html?tag=v · Verifier hover edge cases
+- heading "Verifier hover" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e33]
+- StaticText "log: pointerover:intent-top mouseover:intent-top mouseenter:intent mouseenter:intent-top" [e34]
+- button "Delayed" [e9]
+- menuitem "Late item" [e23]
+- button "Under shield" [e13]
+- button "Far menu" [e15]
+- button "Far other" [e17]
+
+$ abx hover e11
+[exit 1]
+error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v7/home/runs/2026-12-04/025826-hover.png
+
+### PASS hover: element made visibility:hidden after its ref was taken is refused (not clickable (hidden)) -- ref=e11 absent_from_new_snapshot=True exit=1 out='error: not clickable (hidden)\nscreenshot: /private/tmp/claude-501/-Users-dphang-'
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/vhover.html?tag=v · Verifier hover edge cases
+- heading "Verifier hover" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e35]
+- StaticText "log: pointerover:intent-top mouseover:intent-top mouseenter:intent mouseenter:intent-top" [e34]
+- button "Delayed" [e9]
+- menuitem "Late item" [e23]
+- button "Under shield" [e13]
+- button "Far menu" [e15]
+- button "Far other" [e17]
+
+$ abx hover e13
+[exit 1]
+error: not clickable (covered by span)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v7/home/runs/2026-12-04/025826-hover.png
+
+### PASS hover: covered element refused (not clickable (covered by ...)) -- ref=e13 exit=1 out='error: not clickable (covered by span)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc'
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/vhover.html?tag=v · Verifier hover edge cases
+- heading "Verifier hover" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e36]
+- StaticText "log: pointerover:intent-top mouseover:intent-top mouseenter:intent mouseenter:intent-top" [e34]
+- button "Delayed" [e9]
+- menuitem "Late item" [e23]
+- button "Under shield" [e13]
+- button "Far menu" [e15]
+- button "Far other" [e17]
+
+$ abx hover e15
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vhover.html?tag=v title=Verifier hover edge cases
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/vhover.html?tag=v · Verifier hover edge cases
+- heading "Verifier hover" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e37]
+- StaticText "log: pointerover:intent-top mouseover:intent-top mouseenter:intent mouseenter:intent-top pointerover:far-top mouseover:far-top mouseenter:far mouseenter:farmenu mouseenter:far-top" [e38]
+- button "Delayed" [e9]
+- button "Under shield" [e13]
+- button "Far menu" [e15]
+- menuitem "Far item" [e29]
+- button "Far other" [e17]
+
+$ abx hover e17
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vhover.html?tag=v title=Verifier hover edge cases
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/vhover.html?tag=v · Verifier hover edge cases
+- heading "Verifier hover" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e39]
+- StaticText "log: pointerover:intent-top mouseover:intent-top mouseenter:intent mouseenter:intent-top pointerover:far-top mouseover:far-top mouseenter:far mouseenter:farmenu mouseenter:far-top pointerover:far mouseover:far pointerover:far-other mouseover:far-other mouseenter:far-other" [e40]
+- button "Delayed" [e9]
+- button "Under shield" [e13]
+- button "Far menu" [e15]
+- button "Far other" [e17]
+
+$ abx hover e29
+[exit 1]
+error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v7/home/runs/2026-12-04/025832-hover.png
+
+### PASS hover: item of a menu that has closed (display:none) refused (not clickable (hidden)) -- item=e29 other exit=0 closed=True exit=1 out='error: not clickable (hidden)\nscreenshot: /private/tmp/claude-501/-Users-dphang-'
+
+$ abx hover e15
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vhover.html?tag=v title=Verifier hover edge cases
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/vhover.html?tag=v · Verifier hover edge cases
+- heading "Verifier hover" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e41]
+- StaticText "log: pointerover:intent-top mouseover:intent-top mouseenter:intent mouseenter:intent-top pointerover:far-top mouseover:far-top mouseenter:far mouseenter:farmenu mouseenter:far-top pointerover:far mouseover:far pointerover:far-other mouseover:far-other mouseenter:far-other pointerover:far mouseover:far pointerover:far-top mouseover:far-top mouseenter:farmenu mouseenter:far-top" [e42]
+- button "Delayed" [e9]
+- button "Under shield" [e13]
+- button "Far menu" [e15]
+- menuitem "Far item" [e29]
+- button "Far other" [e17]
+
+$ abx click e29
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vhover.html?tag=v title=Verifier hover edge cases
+
+$ abx text
+[exit 0]
+ok
+Verifier hover
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+
+log: pointerover:intent-top mouseover:intent-top mouseenter:intent mouseenter:intent-top pointerover:far-top mouseover:far-top mouseenter:far mouseenter:farmenu mouseenter:far-top pointerover:far mouseover:far pointerover:far-other mouseover:far-other mouseenter:far-other pointerover:far mouseover:far pointerover:far-top mouseover:far-top mouseenter:farmenu mouseenter:far-top pointerover:far-a mouseover:far-a mouseenter:farsub mouseenter:far-a pointerdown:far-a mousedown:far-a pointerup:far-a mouseup:far-a click:far-a CHOSEN=far-a
+
+Delayed  Under shield
+Far menu
+Far item
+Far other
+
+### PASS hover: far menu wheel-scrolled into view (no script scroll), item listed, click lands; page sees no automation -- hover exit=0/0 item=e29 click exit=0 chosen=True wheels=21 scrollNoWheel=0 noWheelLog=[] zeroMoves=0 untrusted=False cdpEver=False webdriver=False clicks=[{'el': 'far-a', 'moves': 178, 'movesEv': 178, 'buttons': 1, 'button': 0, 'x': 145, 'y': 1054, 'dx': 0.211, 'dy': 0.137, 't': 11912, 'wall': 1796381914783, 'hold': 111, 'upButtons': 0, 'clicked': 'far-a', 'vis': 'visible', 'focus': True}]
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=stale
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=stale title=Hover menus
+
+$ abx hover e15
+[exit 1]
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v7/home/runs/2026-12-04/025839-hover.png
+
+### PASS hover: stale ref after navigation refused -- exit=1 out='error: stale ref, run snapshot\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/c'
+
+$ abx hover
+[exit 2]
+stderr: usage: abx hover [-h] ref
+abx hover: error: the following arguments are required: ref
+
+### PASS hover usage error: abx hover -> exit 2 -- exit=2 err='usage: abx hover [-h] ref\nabx hover: error: the following arguments are required: ref'
+
+$ abx hover 300,200
+[exit 2]
+stderr: usage: abx hover [-h] ref
+abx hover: error: argument ref: expected a ref like e12, got '300,200'
+
+### PASS hover usage error: abx hover 300,200 -> exit 2 -- exit=2 err="usage: abx hover [-h] ref\nabx hover: error: argument ref: expected a ref like e12, got '300,200'"
+
+$ abx hover foo
+[exit 2]
+stderr: usage: abx hover [-h] ref
+abx hover: error: argument ref: expected a ref like e12 or a point like 300,200, got 'foo'
+
+### PASS hover usage error: abx hover foo -> exit 2 -- exit=2 err="usage: abx hover [-h] ref\nabx hover: error: argument ref: expected a ref like e12 or a point like 300,200, got 'foo'"
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial0
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial0 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial0 · Hover menus
+- heading "Hover menus" [e56]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e58]
+- button "Products" [e59]
+- button "Account" [e61]
+- StaticText "chosen: none" [e64]
+
+$ abx hover e59
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial0 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial0 · Hover menus
+- heading "Hover menus" [e56]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e80]
+- button "Products" [e59]
+- menuitem "Laptops" [e67]
+- menuitem "Phones" [e68]
+- button "Account" [e61]
+- StaticText "chosen: none" [e64]
+
+$ abx click e67
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial0 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-laptops
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial1
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial1 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial1 · Hover menus
+- heading "Hover menus" [e83]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e85]
+- button "Products" [e86]
+- button "Account" [e88]
+- StaticText "chosen: none" [e91]
+
+$ abx hover e86
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial1 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial1 · Hover menus
+- heading "Hover menus" [e83]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e107]
+- button "Products" [e86]
+- menuitem "Laptops" [e94]
+- menuitem "Phones" [e95]
+- button "Account" [e88]
+- StaticText "chosen: none" [e91]
+
+$ abx click e95
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial1 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-phones
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial2
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial2 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial2 · Hover menus
+- heading "Hover menus" [e110]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e112]
+- button "Products" [e113]
+- button "Account" [e115]
+- StaticText "chosen: none" [e118]
+
+$ abx hover e113
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial2 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial2 · Hover menus
+- heading "Hover menus" [e110]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e134]
+- button "Products" [e113]
+- menuitem "Laptops" [e121]
+- menuitem "Phones" [e122]
+- button "Account" [e115]
+- StaticText "chosen: none" [e118]
+
+$ abx click e121
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial2 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-laptops
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial3
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial3 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial3 · Hover menus
+- heading "Hover menus" [e137]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e139]
+- button "Products" [e140]
+- button "Account" [e142]
+- StaticText "chosen: none" [e145]
+
+$ abx hover e140
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial3 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial3 · Hover menus
+- heading "Hover menus" [e137]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e161]
+- button "Products" [e140]
+- menuitem "Laptops" [e148]
+- menuitem "Phones" [e149]
+- button "Account" [e142]
+- StaticText "chosen: none" [e145]
+
+$ abx click e149
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial3 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-phones
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial4
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial4 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial4 · Hover menus
+- heading "Hover menus" [e164]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e166]
+- button "Products" [e167]
+- button "Account" [e169]
+- StaticText "chosen: none" [e172]
+
+$ abx hover e167
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial4 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial4 · Hover menus
+- heading "Hover menus" [e164]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e188]
+- button "Products" [e167]
+- menuitem "Laptops" [e175]
+- menuitem "Phones" [e176]
+- button "Account" [e169]
+- StaticText "chosen: none" [e172]
+
+$ abx click e175
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial4 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-laptops
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial5
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial5 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial5 · Hover menus
+- heading "Hover menus" [e191]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e193]
+- button "Products" [e194]
+- button "Account" [e196]
+- StaticText "chosen: none" [e199]
+
+$ abx hover e194
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial5 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial5 · Hover menus
+- heading "Hover menus" [e191]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e215]
+- button "Products" [e194]
+- menuitem "Laptops" [e202]
+- menuitem "Phones" [e203]
+- button "Account" [e196]
+- StaticText "chosen: none" [e199]
+
+$ abx click e203
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial5 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-phones
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial6
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial6 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial6 · Hover menus
+- heading "Hover menus" [e218]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e220]
+- button "Products" [e221]
+- button "Account" [e223]
+- StaticText "chosen: none" [e226]
+
+$ abx hover e221
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial6 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial6 · Hover menus
+- heading "Hover menus" [e218]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e242]
+- button "Products" [e221]
+- menuitem "Laptops" [e229]
+- menuitem "Phones" [e230]
+- button "Account" [e223]
+- StaticText "chosen: none" [e226]
+
+$ abx click e229
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial6 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-laptops
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial7
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial7 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial7 · Hover menus
+- heading "Hover menus" [e245]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e247]
+- button "Products" [e248]
+- button "Account" [e250]
+- StaticText "chosen: none" [e253]
+
+$ abx hover e248
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial7 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial7 · Hover menus
+- heading "Hover menus" [e245]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e269]
+- button "Products" [e248]
+- menuitem "Laptops" [e256]
+- menuitem "Phones" [e257]
+- button "Account" [e250]
+- StaticText "chosen: none" [e253]
+
+$ abx click e257
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial7 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-phones
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial8
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial8 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial8 · Hover menus
+- heading "Hover menus" [e272]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e274]
+- button "Products" [e275]
+- button "Account" [e277]
+- StaticText "chosen: none" [e280]
+
+$ abx hover e275
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial8 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial8 · Hover menus
+- heading "Hover menus" [e272]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e296]
+- button "Products" [e275]
+- menuitem "Laptops" [e283]
+- menuitem "Phones" [e284]
+- button "Account" [e277]
+- StaticText "chosen: none" [e280]
+
+$ abx click e283
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial8 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-laptops
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial9
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial9 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial9 · Hover menus
+- heading "Hover menus" [e299]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e301]
+- button "Products" [e302]
+- button "Account" [e304]
+- StaticText "chosen: none" [e307]
+
+$ abx hover e302
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial9 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial9 · Hover menus
+- heading "Hover menus" [e299]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e323]
+- button "Products" [e302]
+- menuitem "Laptops" [e310]
+- menuitem "Phones" [e311]
+- button "Account" [e304]
+- StaticText "chosen: none" [e307]
+
+$ abx click e311
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial9 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-phones
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial10
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial10 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial10 · Hover menus
+- heading "Hover menus" [e326]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e328]
+- button "Products" [e329]
+- button "Account" [e331]
+- StaticText "chosen: none" [e334]
+
+$ abx hover e329
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial10 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial10 · Hover menus
+- heading "Hover menus" [e326]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e350]
+- button "Products" [e329]
+- menuitem "Laptops" [e337]
+- menuitem "Phones" [e338]
+- button "Account" [e331]
+- StaticText "chosen: none" [e334]
+
+$ abx click e337
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial10 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-laptops
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial11
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial11 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial11 · Hover menus
+- heading "Hover menus" [e353]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e355]
+- button "Products" [e356]
+- button "Account" [e358]
+- StaticText "chosen: none" [e361]
+
+$ abx hover e356
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial11 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial11 · Hover menus
+- heading "Hover menus" [e353]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e377]
+- button "Products" [e356]
+- menuitem "Laptops" [e364]
+- menuitem "Phones" [e365]
+- button "Account" [e358]
+- StaticText "chosen: none" [e361]
+
+$ abx click e365
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial11 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-phones
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial12
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial12 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial12 · Hover menus
+- heading "Hover menus" [e380]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e382]
+- button "Products" [e383]
+- button "Account" [e385]
+- StaticText "chosen: none" [e388]
+
+$ abx hover e383
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial12 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial12 · Hover menus
+- heading "Hover menus" [e380]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e404]
+- button "Products" [e383]
+- menuitem "Laptops" [e391]
+- menuitem "Phones" [e392]
+- button "Account" [e385]
+- StaticText "chosen: none" [e388]
+
+$ abx click e391
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial12 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-laptops
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial13
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial13 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial13 · Hover menus
+- heading "Hover menus" [e407]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e409]
+- button "Products" [e410]
+- button "Account" [e412]
+- StaticText "chosen: none" [e415]
+
+$ abx hover e410
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial13 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial13 · Hover menus
+- heading "Hover menus" [e407]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e431]
+- button "Products" [e410]
+- menuitem "Laptops" [e418]
+- menuitem "Phones" [e419]
+- button "Account" [e412]
+- StaticText "chosen: none" [e415]
+
+$ abx click e419
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial13 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-phones
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial14
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial14 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial14 · Hover menus
+- heading "Hover menus" [e434]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e436]
+- button "Products" [e437]
+- button "Account" [e439]
+- StaticText "chosen: none" [e442]
+
+$ abx hover e437
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial14 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial14 · Hover menus
+- heading "Hover menus" [e434]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e458]
+- button "Products" [e437]
+- menuitem "Laptops" [e445]
+- menuitem "Phones" [e446]
+- button "Account" [e439]
+- StaticText "chosen: none" [e442]
+
+$ abx click e445
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial14 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-laptops
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial15
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial15 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial15 · Hover menus
+- heading "Hover menus" [e461]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e463]
+- button "Products" [e464]
+- button "Account" [e466]
+- StaticText "chosen: none" [e469]
+
+$ abx hover e464
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial15 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial15 · Hover menus
+- heading "Hover menus" [e461]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e485]
+- button "Products" [e464]
+- menuitem "Laptops" [e472]
+- menuitem "Phones" [e473]
+- button "Account" [e466]
+- StaticText "chosen: none" [e469]
+
+$ abx click e473
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial15 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-phones
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial16
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial16 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial16 · Hover menus
+- heading "Hover menus" [e488]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e490]
+- button "Products" [e491]
+- button "Account" [e493]
+- StaticText "chosen: none" [e496]
+
+$ abx hover e491
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial16 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial16 · Hover menus
+- heading "Hover menus" [e488]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e512]
+- button "Products" [e491]
+- menuitem "Laptops" [e499]
+- menuitem "Phones" [e500]
+- button "Account" [e493]
+- StaticText "chosen: none" [e496]
+
+$ abx click e499
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial16 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-laptops
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial17
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial17 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial17 · Hover menus
+- heading "Hover menus" [e515]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e517]
+- button "Products" [e518]
+- button "Account" [e520]
+- StaticText "chosen: none" [e523]
+
+$ abx hover e518
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial17 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial17 · Hover menus
+- heading "Hover menus" [e515]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e539]
+- button "Products" [e518]
+- menuitem "Laptops" [e526]
+- menuitem "Phones" [e527]
+- button "Account" [e520]
+- StaticText "chosen: none" [e523]
+
+$ abx click e527
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial17 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-phones
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial18
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial18 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial18 · Hover menus
+- heading "Hover menus" [e542]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e544]
+- button "Products" [e545]
+- button "Account" [e547]
+- StaticText "chosen: none" [e550]
+
+$ abx hover e545
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial18 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial18 · Hover menus
+- heading "Hover menus" [e542]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e566]
+- button "Products" [e545]
+- menuitem "Laptops" [e553]
+- menuitem "Phones" [e554]
+- button "Account" [e547]
+- StaticText "chosen: none" [e550]
+
+$ abx click e553
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial18 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-laptops
+
+$ abx open http://127.0.0.1:8781/hover.html?tag=trial19
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial19 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial19 · Hover menus
+- heading "Hover menus" [e569]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e571]
+- button "Products" [e572]
+- button "Account" [e574]
+- StaticText "chosen: none" [e577]
+
+$ abx hover e572
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial19 title=Hover menus
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/hover.html?tag=trial19 · Hover menus
+- heading "Hover menus" [e569]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e593]
+- button "Products" [e572]
+- menuitem "Laptops" [e580]
+- menuitem "Phones" [e581]
+- button "Account" [e574]
+- StaticText "chosen: none" [e577]
+
+$ abx click e581
+[exit 0]
+ok
+url=http://127.0.0.1:8781/hover.html?tag=trial19 title=Hover menus
+
+$ abx text
+[exit 0]
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Products
+Laptops
+Phones
+Account
+
+chosen: css-phones
+
+### PASS hover: CSS menu hover->snapshot->click item, 20 trials -- 20/20 ok; fails=[]
+

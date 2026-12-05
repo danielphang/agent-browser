@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>native</title>
+<!-- Native <dialog> opened with showModal() 1.5 s after load (snapshot first, then click under it). -->
+<style>body{margin:16px;font-family:sans-serif}</style>
+<body><p><a id=t href="#hit" style="font-size:24px">Target link</a></p>
+<dialog id=d aria-labelledby=h><h2 id=h>Members Offer</h2><button id=x onclick="d.close()">Close</button></dialog>
+<script>setTimeout(() => document.getElementById('d').showModal(), 1500)</script>
+</body>

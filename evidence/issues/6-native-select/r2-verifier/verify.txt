@@ -1,0 +1,295 @@
+$ evidence/issues/6-native-select/r2-verifier/verify.sh /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2
+frontmost:     bundleID="com.apple.loginwindow"
+$ abx open http://127.0.0.1:8798/edge2.html?tag=e2
+ok
+[exit 0]
+- combobox "State" [e3]
+- combobox "Zone" [e4]
+- combobox "Planet" [e5]
+- combobox "Fruit" [e6]
+- combobox "Price" [e7]
+- combobox "Cell" [e8]
+- combobox "Town" [e9]
+- combobox "Year" [e10]
+- combobox "Day" [e11]
+- combobox "Mon" [e12]
+=== case: State -> 'New York'
+$ abx select e3 New York
+ok
+selected: "New York"
+[exit 0]
+AX combobox State expanded= False value= New York
+=== case: State -> 'New Jersey'
+$ abx select e3 New Jersey
+ok
+selected: "New Jersey"
+[exit 0]
+AX combobox State expanded= False value= New Jersey
+=== case: Zone -> '(GMT-05:00) Indiana (East)'
+$ abx select e4 (GMT-05:00) Indiana (East)
+ok
+selected: "(GMT-05:00) Indiana (East)"
+[exit 0]
+AX combobox Zone expanded= False value= (GMT-05:00) Indiana (East)
+=== case: Zone -> '(GMT-05:00) Eastern Time (US & Canada)'
+$ abx select e4 (GMT-05:00) Eastern Time (US & Canada)
+ok
+selected: "(GMT-05:00) Eastern Time (US & Canada)"
+[exit 0]
+AX combobox Zone expanded= False value= (GMT-05:00) Eastern Time (US & Canada)
+=== case: Price -> '$100'
+$ abx select e7 $100
+ok
+selected: "$100"
+[exit 0]
+AX combobox Price expanded= False value= $100
+=== case: Price -> '$10'
+$ abx select e7 $10
+ok
+selected: "$10"
+[exit 0]
+AX combobox Price expanded= False value= $10
+=== case: Cell -> 'AA Battery'
+$ abx select e8 AA Battery
+ok
+selected: "AA Battery"
+[exit 0]
+AX combobox Cell expanded= False value= AA Battery
+=== case: Cell -> 'A Battery'
+$ abx select e8 A Battery
+ok
+selected: "A Battery"
+[exit 0]
+AX combobox Cell expanded= False value= A Battery
+=== case: Cell -> 'AAA Battery'
+$ abx select e8 AAA Battery
+ok
+selected: "AAA Battery"
+[exit 0]
+AX combobox Cell expanded= False value= AAA Battery
+=== case: Town -> 'Zug'
+$ abx select e9 Zug
+ok
+selected: "Zug"
+[exit 0]
+AX combobox Town expanded= False value= Zug
+=== case: Town -> 'Zug 2'
+$ abx select e9 Zug 2
+ok
+selected: "Zug 2"
+[exit 0]
+AX combobox Town expanded= False value= Zug 2
+=== case: Year -> '2030'
+$ abx select e10 2030
+ok
+selected: "2030"
+[exit 0]
+AX combobox Year expanded= False value= 2030
+=== case: Year -> '2034'
+$ abx select e10 2034
+ok
+selected: "2034"
+[exit 0]
+AX combobox Year expanded= False value= 2034
+=== case: Year -> '2031'
+$ abx select e10 2031
+ok
+selected: "2031"
+[exit 0]
+AX combobox Year expanded= False value= 2031
+=== case: Day -> '11'
+$ abx select e11 11
+ok
+selected: "11"
+[exit 0]
+AX combobox Day expanded= False value= 11
+=== case: Day -> '29'
+$ abx select e11 29
+ok
+selected: "29"
+[exit 0]
+AX combobox Day expanded= False value= 29
+=== case: Day -> '2'
+$ abx select e11 2
+ok
+selected: "2"
+[exit 0]
+AX combobox Day expanded= False value= 2
+=== case: Day -> '22'
+$ abx select e11 22
+ok
+selected: "22"
+[exit 0]
+AX combobox Day expanded= False value= 22
+=== case: Day -> '3'
+$ abx select e11 3
+ok
+selected: "3"
+[exit 0]
+AX combobox Day expanded= False value= 3
+=== case: Mon -> 'Jun'
+$ abx select e12 Jun
+ok
+selected: "Jun"
+[exit 0]
+AX combobox Mon expanded= False value= Jun
+=== case: Mon -> 'Jul'
+$ abx select e12 Jul
+ok
+selected: "Jul"
+[exit 0]
+AX combobox Mon expanded= False value= Jul
+=== case: Mon -> 'Jan'
+$ abx select e12 Jan
+ok
+selected: "Jan"
+[exit 0]
+AX combobox Mon expanded= False value= Jan
+=== case: Fruit -> 'Coconut'
+$ abx select e6 Coconut
+ok
+selected: "Coconut"
+[exit 0]
+AX combobox Fruit expanded= False value= Coconut
+=== case: Fruit -> 'Cherry'
+$ abx select e6 Cherry
+ok
+selected: "Cherry"
+[exit 0]
+AX combobox Fruit expanded= False value= Cherry
+=== case: Planet -> 'Mars'
+$ abx select e5 Mars
+error: could not select 'Mars' by typing (selected: 'Mercury')
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/home/runs/2026-12-04/035933-select.png
+[exit 1]
+AX combobox Planet expanded= False value= Mercury
+=== case: Planet -> 'Venus'
+$ abx select e5 Venus
+ok
+selected: "Venus"
+[exit 0]
+AX combobox Planet expanded= False value= Venus
+--- probe tag=e2 (latest line)
+fields {'state': 'New Jersey', 'tz': '(GMT-05:00) Eastern Time (US & Canada)', 'planet': 'Venus', 'fruit': 'Cherry', 'price': '$10', 'cell': 'AAA Battery', 'town': 'Zug 2', 'year': '2031', 'day': '3', 'mon': 'Jan'}
+change input state 'New Hampshire' trusted 1796385444383
+change change state 'New Hampshire' trusted 1796385444384
+change input state 'New York' trusted 1796385445291
+change change state 'New York' trusted 1796385445291
+change input state 'North Dakota' trusted 1796385449272
+change change state 'North Dakota' trusted 1796385449273
+change input state 'New Hampshire' trusted 1796385449564
+change change state 'New Hampshire' trusted 1796385449564
+change input state 'New Jersey' trusted 1796385450603
+change change state 'New Jersey' trusted 1796385450603
+change input tz '(GMT-08:00) Pacific Time' trusted 1796385454670
+change change tz '(GMT-08:00) Pacific Time' trusted 1796385454670
+change input tz '(GMT-05:00) Eastern Time (US & Canada)' trusted 1796385456485
+change change tz '(GMT-05:00) Eastern Time (US & Canada)' trusted 1796385456485
+change input tz '(GMT-05:00) Indiana (East)' trusted 1796385458554
+change change tz '(GMT-05:00) Indiana (East)' trusted 1796385458554
+change input tz '(GMT+01:00) Paris' trusted 1796385462479
+change change tz '(GMT+01:00) Paris' trusted 1796385462479
+change input tz '(GMT-08:00) Pacific Time' trusted 1796385463817
+change change tz '(GMT-08:00) Pacific Time' trusted 1796385463817
+change input tz '(GMT-05:00) Eastern Time (US & Canada)' trusted 1796385464439
+change change tz '(GMT-05:00) Eastern Time (US & Canada)' trusted 1796385464440
+change input price '$10' trusted 1796385468596
+change change price '$10' trusted 1796385468596
+change input price '$100' trusted 1796385469490
+change change price '$100' trusted 1796385469490
+change input price '$1000' trusted 1796385473406
+change change price '$1000' trusted 1796385473407
+change input price '$10' trusted 1796385475885
+change change price '$10' trusted 1796385475886
+change input cell 'A Battery' trusted 1796385479910
+change change cell 'A Battery' trusted 1796385479910
+change input cell 'AA Battery' trusted 1796385480430
+change change cell 'AA Battery' trusted 1796385480430
+change input cell 'AAA Battery' trusted 1796385484455
+change change cell 'AAA Battery' trusted 1796385484456
+change input cell 'A Battery' trusted 1796385484704
+change change cell 'A Battery' trusted 1796385484704
+change input cell 'AA Battery' trusted 1796385488612
+change change cell 'AA Battery' trusted 1796385488613
+change input cell 'AAA Battery' trusted 1796385488877
+change change cell 'AAA Battery' trusted 1796385488877
+change input town 'Zug 2' trusted 1796385492835
+change change town 'Zug 2' trusted 1796385492835
+change input town 'Zug' trusted 1796385495494
+change change town 'Zug' trusted 1796385495495
+change input town 'Zug 2' trusted 1796385499380
+change change town 'Zug 2' trusted 1796385499380
+change input year '2025' trusted 1796385503696
+change change year '2025' trusted 1796385503697
+change input year '2030' trusted 1796385504250
+change change year '2030' trusted 1796385504250
+change input year '2031' trusted 1796385508549
+change change year '2031' trusted 1796385508549
+change input year '2034' trusted 1796385509436
+change change year '2034' trusted 1796385509436
+change input year '2035' trusted 1796385513747
+change change year '2035' trusted 1796385513748
+change input year '2031' trusted 1796385515108
+change change year '2031' trusted 1796385515108
+change input day '1' trusted 1796385519377
+change change day '1' trusted 1796385519377
+change input day '10' trusted 1796385519653
+change change day '10' trusted 1796385519654
+change input day '11' trusted 1796385521238
+change change day '11' trusted 1796385521238
+change input day '20' trusted 1796385525639
+change change day '20' trusted 1796385525640
+change input day '29' trusted 1796385525895
+change change day '29' trusted 1796385525895
+change input day '2' trusted 1796385530303
+change change day '2' trusted 1796385530303
+change input day '20' trusted 1796385534673
+change change day '20' trusted 1796385534673
+change input day '21' trusted 1796385534940
+change change day '21' trusted 1796385534940
+change input day '22' trusted 1796385536852
+change change day '22' trusted 1796385536853
+change input day '30' trusted 1796385541065
+change change day '30' trusted 1796385541065
+change input day '31' trusted 1796385542809
+change change day '31' trusted 1796385542810
+change input day '3' trusted 1796385543059
+change change day '3' trusted 1796385543059
+change input mon 'Jun' trusted 1796385547546
+change change mon 'Jun' trusted 1796385547547
+change input mon 'Jul' trusted 1796385551996
+change change mon 'Jul' trusted 1796385551996
+change input mon 'Jan' trusted 1796385556445
+change change mon 'Jan' trusted 1796385556445
+change input fruit 'Cherry' trusted 1796385561022
+change change fruit 'Cherry' trusted 1796385561022
+change input fruit 'Coconut' trusted 1796385561295
+change change fruit 'Coconut' trusted 1796385561295
+change input fruit 'Cherry' trusted 1796385565727
+change change fruit 'Cherry' trusted 1796385565727
+change input planet 'Mercury' trusted 1796385570214
+change change planet 'Mercury' trusted 1796385570214
+change input planet 'Venus' trusted 1796385576108
+change change planet 'Venus' trusted 1796385576108
+keydowns [('Shift', 'state', 1796385444346), ('N', 'state', 1796385444381), ('e', 'state', 1796385444657), ('w', 'state', 1796385444830), (' ', 'state', 1796385445051), ('Shift', 'state', 1796385445254), ('Y', 'state', 1796385445290), ('Shift', 'state', 1796385449232), ('N', 'state', 1796385449272), ('e', 'state', 1796385449563), ('w', 'state', 1796385449883), (' ', 'state', 1796385450177), ('Shift', 'state', 1796385450576), ('J', 'state', 1796385450602), ('Shift', 'tz', 1796385454624), ('(', 'tz', 1796385454669), ('Shift', 'tz', 1796385454865), ('G', 'tz', 1796385454897), ('Shift', 'tz', 1796385455260), ('M', 'tz', 1796385455323), ('Shift', 'tz', 1796385455633), ('T', 'tz', 1796385455671), ('-', 'tz', 1796385455918), ('0', 'tz', 1796385456198), ('5', 'tz', 1796385456485), ('Shift', 'tz', 1796385456793), (':', 'tz', 1796385456838), ('0', 'tz', 1796385457209), ('0', 'tz', 1796385457423), ('Shift', 'tz', 1796385457856), (')', 'tz', 1796385457910), (' ', 'tz', 1796385458162), ('Shift', 'tz', 1796385458531), ('I', 'tz', 1796385458554), ('Shift', 'tz', 1796385462434), ('(', 'tz', 1796385462478), ('Shift', 'tz', 1796385462692), ('G', 'tz', 1796385462736), ('Shift', 'tz', 1796385463035), ('M', 'tz', 1796385463081), ('Shift', 'tz', 1796385463558), ('T', 'tz', 1796385463601), ('-', 'tz', 1796385463816), ('0', 'tz', 1796385464048), ('5', 'tz', 1796385464439), ('Shift', 'price', 1796385468551), ('$', 'price', 1796385468596), ('1', 'price', 1796385468953), ('0', 'price', 1796385469204), ('0', 'price', 1796385469489), ('Shift', 'price', 1796385473358), ('$', 'price', 1796385473405), ('1', 'price', 1796385473732), ('0', 'price', 1796385474035), ('Shift', 'price', 1796385475854), ('$', 'price', 1796385475884), ('Shift', 'cell', 1796385479864), ('A', 'cell', 1796385479910), ('Shift', 'cell', 1796385480403), ('A', 'cell', 1796385480430), ('Shift', 'cell', 1796385484406), ('A', 'cell', 1796385484455), (' ', 'cell', 1796385484703), ('Shift', 'cell', 1796385488573), ('A', 'cell', 1796385488612), ('Shift', 'cell', 1796385488855), ('A', 'cell', 1796385488876), ('Shift', 'town', 1796385492787), ('Z', 'town', 1796385492835), ('u', 'town', 1796385493120), ('g', 'town', 1796385493454), ('Shift', 'town', 1796385495453), ('Z', 'town', 1796385495494), ('Shift', 'town', 1796385499344), ('Z', 'town', 1796385499380), ('2', 'year', 1796385503696), ('0', 'year', 1796385504020), ('3', 'year', 1796385504250), ('2', 'year', 1796385508549), ('0', 'year', 1796385508817), ('3', 'year', 1796385509130), ('4', 'year', 1796385509436), ('2', 'year', 1796385513747), ('0', 'year', 1796385514070), ('3', 'year', 1796385514377), ('1', 'year', 1796385515107), ('1', 'day', 1796385519376), ('1', 'day', 1796385519653), ('1', 'day', 1796385521237), ('2', 'day', 1796385525639), ('9', 'day', 1796385525895), ('2', 'day', 1796385530303), ('2', 'day', 1796385534672), ('2', 'day', 1796385534940), ('2', 'day', 1796385536852), ('3', 'day', 1796385541065), ('3', 'day', 1796385542809), ('3', 'day', 1796385543059), ('Shift', 'mon', 1796385547514), ('J', 'mon', 1796385547546), ('Shift', 'mon', 1796385551955), ('J', 'mon', 1796385551995), ('Shift', 'mon', 1796385556402), ('J', 'mon', 1796385556444), ('Shift', 'fruit', 1796385560985), ('C', 'fruit', 1796385561022), ('o', 'fruit', 1796385561294), ('Shift', 'fruit', 1796385565687), ('C', 'fruit', 1796385565726), ('Shift', 'planet', 1796385570181), ('M', 'planet', 1796385570214), ('a', 'planet', 1796385570491), ('r', 'planet', 1796385570911), ('s', 'planet', 1796385571111), ('Shift', 'planet', 1796385572722), ('M', 'planet', 1796385572756), ('Shift', 'planet', 1796385573084), ('M', 'planet', 1796385573113), ('Shift', 'planet', 1796385576082), ('V', 'planet', 1796385576108)]
+max gap between consecutive keydowns (ms) per select: {'fruit': 4393, 'year': 4311, 'state': 3942, 'town': 3850, 'day': 4408, 'cell': 3976, 'tz': 3880, 'planet': 2969, 'mon': 4409, 'price': 3869}
+untrustedInput False cdpEver False webdriver False progFocus 0 []
+=== jump menu: onchange navigates on the first change
+$ abx open http://127.0.0.1:8798/jump.html?tag=jump
+ok
+[exit 0]
+- combobox "Go" [e311]
+$ abx select e311 United States
+error: CDPError: DOM.resolveNode: Node with given id does not belong to the document
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/home/runs/2026-12-04/035941-select.png
+[exit 1]
+$ abx snapshot
+ok
+http://127.0.0.1:8798/jump.html?tag=jumped&v=gb · Jump menu
+evidence/issues/6-native-select/r2-verifier/verify.sh: line 9: echo: write error: Broken pipe
+--- probe lines for jump/jumped
+jump /jump.html fields {'go': ''} changes [] untrusted False
+jump /jump.html fields {'go': 'gb'} changes [('input', 'gb'), ('change', 'gb')] untrusted False
+jumped /jump.html fields {'go': ''} changes [] untrusted False
+evidence/issues/6-native-select/r2-verifier/verify.sh: line 40: 15934 Terminated: 15          python3 stealth-check/server.py $SP/www $SP/probe.jsonl 8798
+[exit 0]

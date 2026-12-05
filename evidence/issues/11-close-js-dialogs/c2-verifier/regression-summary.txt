@@ -1,0 +1,76 @@
+########## e2e-branch.txt (grep of === / $ abx / [exit / error: / Result lines)
+abx project: /Users/dphang/dev/agent-browser-wt/issue-11/abx  (c9b28623144a2d786838231c91a74b2db0aba933) dirty:        0
+=== E1: Done-when: alert, confirm (default dismiss), confirm --dialog accept, prompt --dialog accept
+$ abx open http://127.0.0.1:8810/dialog.html   [start 1796465051321]
+[exit 0] [end 1796465055747] [4426ms]
+$ abx click e9   [start 1796465055914]
+[exit 0] [end 1796465059979] [4065ms]
+- textbox "Result" = "alert closed" [e3]
+$ abx click e11   [start 1796465060144]
+[exit 0] [end 1796465064255] [4111ms]
+- textbox "Result" = "confirm false" [e3]
+$ abx click e11 --dialog accept   [start 1796465064420]
+[exit 0] [end 1796465068250] [3830ms]
+- textbox "Result" = "confirm true" [e3]
+$ abx click e13 --dialog accept   [start 1796465068419]
+[exit 0] [end 1796465072174] [3755ms]
+- textbox "Result" = "prompt "probe default"" [e3]
+=== E5: R1 regression: one click handler opens 4 long (100+ char) confirms synchronously, --dialog accept
+$ abx open http://127.0.0.1:8810/sync.html?tag=long   [start 1796465074404]
+[exit 0] [end 1796465078768] [4364ms]
+$ abx click e7 --dialog accept   [start 1796465078934]
+[exit 0] [end 1796465097448] [18514ms]
+--- page answers (probe log)
+$ abx snapshot   [start 1796465100509]
+- textbox "Result" = "chain true,true,true,true" [e3]
+[exit 0] [end 1796465100686] [177ms]
+=== E6: R5/RV1: a page that re-asks until OK (while(!confirm())) under default --dialog dismiss
+$ abx open http://127.0.0.1:8810/nag.html   [start 1796465102768]
+[exit 0] [end 1796465107118] [4350ms]
+$ abx click e7   [start 1796465107289]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2v" window, then continue
+[exit 3] [end 1796465139733] [32444ms]
+--- nag answers seen by the page: 21
+$ abx snapshot   [start 1796465139756]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2v" window, then continue
+[exit 3] [end 1796465154962] [15206ms]
+
+########## e2e-main.txt (grep of === / $ abx / [exit / error: / Result lines)
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2v-main-src/abx  () dirty:        0
+=== E1: Done-when: alert, confirm (default dismiss), confirm --dialog accept, prompt --dialog accept
+$ abx open http://127.0.0.1:8810/dialog.html   [start 1796465164804]
+[exit 0] [end 1796465169567] [4763ms]
+$ abx click e9   [start 1796465169763]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2v" window, then continue
+[exit 3] [end 1796465186094] [16331ms]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2v" window, then continue
+$ abx click   [start 1796465201311]
+[exit 2] [end 1796465201402] [91ms]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2v" window, then continue
+$ abx click --dialog accept   [start 1796465216613]
+[exit 2] [end 1796465216705] [92ms]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2v" window, then continue
+$ abx click --dialog accept   [start 1796465231913]
+[exit 2] [end 1796465232007] [94ms]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2v" window, then continue
+=== E5: R1 regression: one click handler opens 4 long (100+ char) confirms synchronously, --dialog accept
+$ abx open http://127.0.0.1:8810/sync.html?tag=long   [start 1796465249301]
+[exit 0] [end 1796465253682] [4381ms]
+$ abx click e7 --dialog accept   [start 1796465253850]
+[exit 2] [end 1796465253934] [84ms]
+--- page answers (probe log)
+$ abx snapshot   [start 1796465257005]
+- textbox "Result" [e3]
+[exit 0] [end 1796465257168] [163ms]
+=== E6: R5/RV1: a page that re-asks until OK (while(!confirm())) under default --dialog dismiss
+$ abx open http://127.0.0.1:8810/nag.html   [start 1796465259254]
+[exit 0] [end 1796465263559] [4305ms]
+$ abx click e7   [start 1796465263724]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2v" window, then continue
+[exit 3] [end 1796465280080] [16356ms]
+--- nag answers seen by the page: 0
+$ abx snapshot   [start 1796465280103]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "c2v" window, then continue
+[exit 3] [end 1796465295316] [15213ms]
+
+probe nag answers: branch=21 main=0

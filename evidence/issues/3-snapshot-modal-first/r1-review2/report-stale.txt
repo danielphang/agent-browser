@@ -1,0 +1,18 @@
+$ grep -n "half\|_cap\|121 passed\|DOM.getBoxModel\|Status:" REPORT.md
+5:**Status: left open as a draft, not merged.** The last review (r3-review) gate is `fail`. One should-fix finding
+6:(R3-1) is still open: the half-cap cuts a long real modal even when the whole snapshot fits the cap, which is a
+16:  A new `_cap` helper does the whole-line cut. No new CDP method.
+34:| Unit suite, 121 passed (HEAD 799358d) | pass | rf2-verifier/pytest.txt, r3-review/pytest.txt |
+37:| Long real modal on a short page that fits the 12000 cap: Close button kept | **fail**: the branch drops it with `… truncated` at 6442 chars; main shows it at 7171 | r3-review/half-cap-under-cap.txt |
+47:- **R3-1 (should-fix, open, blocks merge):** apply the half-cap only when the uncapped output exceeds `max_chars`.
+49:  (short page, modal longer than half the cap, total under the cap: no `truncat`, Close button present) and the
+60:- The moved block gets at most half the cap, because Chrome reports a closed drawer with a static `aria-modal=true` as
+65:  and add the closed-drawer and half-cap cases (DECISIONS.md, round 2 and fix wave 1). The coder recorded these rulings
+67:- No new CDP method was added (for example `DOM.getBoxModel`, to tell a closed drawer from an open one).
+
+$ grep -n "_cap\|max_chars // 2\|half" abx/abx/page.py   (current code)
+[exit 1]  (no match = half-cap and _cap are gone)
+
+$ git log -1 --format=%H%n%s -- evidence/issues/3-snapshot-modal-first/REPORT.md
+61e051df00ac68cc4e746fbeefd1e5d7ead02229
+Snapshot: move a modal to the top only when it is on screen; no half-cap (#3, #40)

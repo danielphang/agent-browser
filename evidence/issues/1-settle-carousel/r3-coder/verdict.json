@@ -1,0 +1,36 @@
+{
+  "stage": "issue-1-coder",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/1-settle-carousel/r2-verifier/settle_repro.py", "evidence/issues/1-settle-carousel/r2-verifier/settle_repro.txt",
+    "evidence/issues/1-settle-carousel/r2-verifier/fakeclock_repro.py", "evidence/issues/1-settle-carousel/r2-verifier/settle_trace.py",
+    "evidence/issues/1-settle-carousel/r2-verifier/pages/*.html", "evidence/05-acceptance-r1/commands.txt",
+    "abx/abx/page.py", "abx/abx/cli.py", "abx/tests/test_settle.py", "abx/tests/test_allowlist.py",
+    "DECISIONS.md", "DESIGN-abx.md", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "R2-1/R2-2/R2-3 reproduced on r2 code, fake clock (hidden-nodes timeout 20.1 s; stream-carousel settles 3.9 s; refilter 1.5 s)", "result": "pass", "evidence": "fakeclock_before.txt"},
+    {"name": "R2-1..R2-4 reproduced on r2 code, real Chrome (stream-carousel marker false; refilter marker false 2.15 s; hidden-nodes 20.47 s timeout; hidden-burst 6.83 s; dots marker false)", "result": "pass", "evidence": "settle_repro_before.txt"},
+    {"name": "red: 3 new unit tests fail on r2 code (committed first as 3b115ad)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after fix (125 passed, incl. test_allowlist)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "fake clock after fix: hidden-nodes 0.9 s, stream-carousel 5.7 s, refilter 4.5 s (all as wanted)", "result": "pass", "evidence": "fakeclock_after.txt"},
+    {"name": "R2-1 real Chrome: stream-carousel.html waits for STREAM-COMPLETE (9.92 s, marker present, no timeout; base 20.46 s timeout)", "result": "pass", "evidence": "settle_repro_after.jsonl"},
+    {"name": "R2-2 real Chrome: refilter.html click waits for NEWDONE (5.61 s, marker present; base 5.49 s)", "result": "pass", "evidence": "settle_repro_after.jsonl"},
+    {"name": "R2-3 real Chrome: hidden-nodes 1.11 s, hidden-burst 1.12 s (base 1.12/1.13 s)", "result": "pass", "evidence": "settle_repro_after.jsonl"},
+    {"name": "issue fix kept: carousel.html open 2.64 s / click 2.98 s, carousel-markup 1.68 s, carousel-clone 1.72 s, no timeouts; slow.html 3.57 s with Slow ready; stream.html marker present", "result": "pass", "evidence": "settle_repro_after.jsonl"},
+    {"name": "poll trace: stream.html settles only after STREAM-COMPLETE text holds 2 polls; refilter click trace", "result": "pass", "evidence": "settle_trace.txt"},
+    {"name": "integration: 42 PASS incl. carousel open 2.0 s / click 2.2 s, settle progressive page, delayed render", "result": "pass", "evidence": "integration.txt"},
+    {"name": "no test file changed after the tests commit 3b115ad", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration focus checks (3)", "result": "not-exercised", "evidence": "integration.txt: screen locked (frontmost=com.apple.loginwindow); unrelated to settle"},
+    {"name": "real site carousel (baylandsgolflinks.com) settles fast", "result": "not-exercised", "evidence": "no real sites in this loop; needs an acceptance run"}
+  ],
+  "findings": [
+    {"id": "R2-4", "severity": "nit", "location": "abx/abx/page.py settle; DECISIONS.md #1 entry",
+     "claim": "Documented trade-off, unchanged: dots.html ('Searching.' animated in place, results at 4 s) settles at 2.03 s without the results (base 5.02 s). Backstop: abx wait --text.",
+     "evidence": "settle_repro_after.jsonl (url=dots.html)", "reproduced": true},
+    {"id": "C3-1", "severity": "nit", "location": "abx/abx/page.py settle; DECISIONS.md #1 entry",
+     "claim": "carousel-spa.html (carousel + 8 results in one batch 2.5 s after the click) settles at 2.4 s without the results; the r2 code returned them at 2.97 s by luck of its 4-poll window. Same as a page without a carousel (a static page settles at 1.5 s after a click, before a 2.5 s batch). Documented as trade-off (2).",
+     "evidence": "settle_repro_after.jsonl (url=carousel-spa.html); settle_repro_before.jsonl", "reproduced": true}
+  ],
+  "summary": "Fresh approach: settle no longer compares lengths/counts against a high. It keeps the set of [href, text signature, readyState] seen during this settle (text signature = innerText length:hash, computed in the existing isolated-world poll) and is done when the document is complete and 2 polls in a row show nothing new. A carousel only repeats text it has shown; streaming, progressive and same-href re-renders keep showing new text; invisible nodes are ignored (element count dropped). This deletes the two-rule (same/calm high-water) logic: net -5 lines in page.py (git diff --stat). R2-1, R2-2, R2-3 fixed and proven in real Chrome; R2-4 unchanged trade-off. Docs (DECISIONS, DESIGN-abx, SKILL.md) updated. No new CDP method."
+}

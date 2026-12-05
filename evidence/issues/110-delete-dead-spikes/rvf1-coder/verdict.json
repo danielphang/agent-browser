@@ -1,0 +1,21 @@
+{
+  "stage": "06-fix-wave",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/110-delete-dead-spikes/r1-review/f1-part3-pointer.txt",
+    "DECISIONS.md",
+    "PR #121 body"
+  ],
+  "checks": [
+    {"name": "unit suite (241 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests unchanged vs origin/main (empty diff)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "R1: DECISIONS.md cites #111 for part 3", "result": "pass", "evidence": "r1-fix.txt"},
+    {"name": "R1: PR #121 body cites #111 in Closes line and Decisions section (live body read back)", "result": "pass", "evidence": "pr-body-live.md"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "docs-only change; lane A owns the ports; task forbids running it"}
+  ],
+  "findings": [],
+  "summary": "R1 fixed: DECISIONS.md:233 and the PR #121 body (Closes line, Decisions section) now point part 3 at open #111 instead of the closed #110. One-line doc change; unit suite green; tests untouched."
+}

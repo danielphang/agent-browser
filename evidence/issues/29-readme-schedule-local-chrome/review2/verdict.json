@@ -1,0 +1,60 @@
+{
+  "stage": "issue-29-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 29 (json)",
+    "gh pr view 87 (json), gh pr diff 87 --name-only",
+    "git diff origin/main...HEAD (README.md, skills/browser/SKILL.md, DECISIONS.md)",
+    "README.md:10-35, 88-95 (branch)",
+    "skills/browser/SKILL.md:170-188 (branch)",
+    "evidence/issues/29-readme-schedule-local-chrome/INTENT.md",
+    "evidence/issues/29-readme-schedule-local-chrome/r1-review/verdict.json",
+    "evidence/issues/29-readme-schedule-local-chrome/r1-verifier/verdict.json, headless-permissions.txt, cron-path.txt, issue-proof-main-vs-branch.txt, rebased-tests.txt, test-diff.txt",
+    "evidence/issues/29-readme-schedule-local-chrome/r1-coder/grep-schedule.txt",
+    "origin/main:evidence/issues/18-loop-jitter-guidance/r1-verifier/claude-code-skill-descriptions.txt"
+  ],
+  "checks": [
+    {"name": "unit suite on branch 8a5c087 (merge-base = origin/main f9f4d38, already rebased): cd abx && uv run pytest -q -> 241 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py empty; no change to abx/abx, test_allowlist.py or TELLS.md (no new CDP method/tell)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done-when): origin/main README.md:93 recommends /schedule; branch README.md:94 and SKILL.md:180 mention it only as 'Not/Never /schedule' with the cloud-agent reason; /loop and local cron/launchd + claude -p named; cited #18 evidence exists on main and says /schedule = cloud agent", "result": "pass", "evidence": "issue-proof.txt"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "Docs-only diff (test-diff.txt --stat: DECISIONS.md, README.md, SKILL.md); no code to regress. Verifier's r1-verifier/regression-main-vs-branch.txt covers the same HEAD content."},
+    {"name": "integration test (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Brief forbids it in this lane (lane A owns port 9335); docs-only diff, no browser behaviour changed."}
+  ],
+  "findings": [
+    {
+      "id": "RV2-S1",
+      "severity": "should-fix",
+      "lens": "correctness/docs",
+      "location": "README.md:93-94",
+      "claim": "The new recommended path for checks that outlive the session ('have a local scheduler (cron or launchd) start `claude -p \"…\"` on this Mac') does not work as written. (a) The browser skill is project-scoped: README.md:14-15 says Claude Code picks it up through `.claude/skills/browser` and README.md:35 says 'In Claude Code, from this directory'; there is no user-level ~/.claude/skills/browser, and cron/launchd start jobs in $HOME, so a scheduled `claude -p` does not load the skill or AGENTS.md. (b) `claude` is in ~/.local/bin, not on cron's default PATH (/usr/bin:/bin), so the literal command fails with not found. (c) Unreproduced: .claude/settings.json has no abx allow rule, so a headless run likely cannot approve its abx Bash calls. A user following the README gets a scheduled run that silently does nothing; this replaces the issue's wrong pointer with a different non-working one.",
+      "evidence": "cron-recipe-gaps.txt ((a) and (b) reproduced: no user-level skill, README.md:35, claude not on cron PATH, 0 abx rules); r1-verifier/cron-path.txt; r1-verifier/headless-permissions.txt",
+      "reproduced": true,
+      "fix": "One clause, no new section: e.g. 'have cron or launchd run `cd <this repo> && ~/.local/bin/claude -p \"…\" --allowedTools \"Bash(uv run --project abx abx *)\"`' — confirm the exact allow-rule syntax against `claude --help` / settings docs before writing it; or, smaller, keep the pointer but add '(from this directory, with the full path to `claude` and abx pre-allowed; it cannot answer permission prompts)'."
+    },
+    {
+      "id": "RV2-N1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "README.md:93",
+      "claim": "Carries R1-N1 (still open): 'Across conversations: a `/loop` left running in an open Claude Code session keeps going' — a /loop is one conversation, as the issue body itself says, so the lead-in contradicts its first example.",
+      "evidence": "issue-proof.txt (README.md:93 on HEAD); issue #29 body",
+      "reproduced": true,
+      "fix": "'Beyond one conversation: leave a `/loop` running in an open session, or …' (can be folded into the RV2-S1 edit)."
+    },
+    {
+      "id": "RV2-N2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #87 body",
+      "claim": "PR body is stale: cites only r1-coder evidence and '191 passed' (rebased branch has 241), and no REPORT.md exists in the evidence folder yet; merge rule (4) needs REPORT.md pasted into the PR.",
+      "evidence": "gh pr view 87 body vs unit.txt; ls evidence/issues/29-readme-schedule-local-chrome (no REPORT.md)",
+      "reproduced": true,
+      "fix": "Gatekeeper: generate REPORT.md with scripts/report.py and replace the PR body."
+    }
+  ],
+  "summary": "Docs-only PR #87 (README.md:93-95, skills/browser/SKILL.md:180-181, DECISIONS.md entry) is already on origin/main f9f4d38 and does what #29's Done-when names: /schedule is gone except as a reasoned warning, the SKILL.md scope extension is recorded with an undo, unit suite 241 green, no test/code/CDP/TELLS change. One should-fix: the replacement advice (cron/launchd running `claude -p`) does not work literally, because the browser skill is project-scoped (run must start in the repo), `claude` is off cron's PATH, and abx is not pre-allowed for a headless run (last part unreproduced). The r1 reviewer and verifier rated parts of this as nits; combined, the new pointer is a non-working path, so it should get one clause in a fix wave. Two nits: the self-contradictory 'Across conversations' lead-in, and the stale PR body / missing REPORT.md."
+}

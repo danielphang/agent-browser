@@ -19,7 +19,7 @@ function legacyProbe(){ let hit=false; const e=new Error(); Object.definePropert
 // ---- abx additions -----------------------------------------------------------------------------------------------
 const X = {mmEv:0, mmRaw:0, sinceUpEv:0, sinceUpRaw:0, firstMove:null, zeroMoves:0, clicks:[], keys:[], inputEv:[], wheels:0,
   scrolls:0, scrollNoWheel:0, noWheelLog:[], focusLog:[], hp:{link:0, input:0, inputKeys:0}, covered:0, progFocus:0,
-  progFocusLog:[], lastWheel:-1e9, lastDown:{t:-1e9, el:null}};
+  progFocusLog:[], changes:[], lastWheel:-1e9, lastDown:{t:-1e9, el:null}};
 const now = () => performance.now();
 const desc = el => !el ? null : (el.id || (el.closest && el.closest('[id]') && el.closest('[id]').id) || el.tagName.toLowerCase());
 addEventListener('mousemove', ev => {
@@ -75,6 +75,10 @@ document.addEventListener('focusin', ev => {
       X.progFocus++; if (X.progFocusLog.length < 20) X.progFocusLog.push(desc(el)); }
   }
   kick(); }, true);
+['input', 'change'].forEach(t => document.addEventListener(t, ev => {
+  if (!ev.isTrusted) sticky.untrusted = true;
+  if (X.changes.length < 100) X.changes.push({ty: t, el: desc(ev.target), value: ev.target.value, trusted: ev.isTrusted, wall: Date.now()});
+  kick(); }, true));
 const flog = ty => { if (X.focusLog.length < 300) X.focusLog.push({ty, wall: Date.now(), hf: document.hasFocus(), vis: document.visibilityState}); kick(); };
 addEventListener('focus', () => flog('focus'));
 addEventListener('blur', () => flog('blur'));
@@ -123,7 +127,7 @@ function hook(obj, name, getter){
 ['querySelector', 'querySelectorAll', 'getAttribute', 'getBoundingClientRect'].forEach(n => hook(Element.prototype, n));
 hook(HTMLElement.prototype, 'innerText', true); hook(Node.prototype, 'textContent', true); hook(window, 'getComputedStyle');
 
-function fields(){ const o = {}; document.querySelectorAll('input[id],textarea[id]').forEach(e => o[e.id] = e.value); return o; }
+function fields(){ const o = {}; document.querySelectorAll('input[id],textarea[id],select[id]').forEach(e => o[e.id] = e.value); return o; }
 function sdiv(){ const d = document.getElementById('sdiv'); return d ? d.scrollTop : null; }
 
 let last = '', lastPost = 0;

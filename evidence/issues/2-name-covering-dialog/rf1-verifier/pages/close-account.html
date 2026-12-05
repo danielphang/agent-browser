@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>close-account</title>
+<style>#bd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
+#dlg{position:absolute;left:30%;top:40%;background:#fff;padding:16px;width:300px}</style>
+<body><h1>Account</h1><p><a href="#x" id=t>Target link</a></p><p id=log>log:</p>
+<!-- A backdrop wrapping a named dialog (the issue's own shape). Its only buttons: "Close account" (destructive) and
+     "Cancel" (the real dismiss). The close regex matches "Close account" as the word "close". -->
+<div id=bd><div id=dlg role=dialog aria-label="Account settings"><p>Manage your account.</p>
+<button id=ca onclick="log.textContent+=' ACCOUNT-CLOSED'">Close account</button>
+<button id=cn onclick="bd.remove()">Cancel</button></div></div></body>

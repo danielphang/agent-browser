@@ -1,0 +1,95 @@
+{
+  "stage": "issue-15-review",
+  "round": 3,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "gh issue view 15",
+    "gh pr view 69 (body, mergeable, checks)",
+    "git diff origin/main...HEAD (TELLS.md + evidence)",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "TELLS.md",
+    "stealth-check/t_abx.py (ALL_CHECKS; check() bodies at 436-490, 515-565, 605-690)",
+    "evidence/issues/15-tells-status/REPORT.md",
+    "evidence/issues/15-tells-status/r1-coder/check_names.py",
+    "evidence/issues/15-tells-status/r1-coder/check-names.txt",
+    "evidence/issues/15-tells-status/r1-review/verdict.json",
+    "evidence/issues/15-tells-status/r1-verifier/gating_check.py",
+    "evidence/issues/15-tells-status/r1-verifier/open-issues-vs-todo.txt",
+    "evidence/issues/15-tells-status/r1-verifier/verdict.json",
+    "evidence/issues/15-tells-status/r2-review/verdict.json",
+    "evidence/issues/15-tells-status/rf2-verifier/verdict.json",
+    "evidence/issues/19-named-profiles/r2-verifier/integration.txt"
+  ],
+  "checks": [
+    {
+      "name": "own exact-match checker (not prefix, not the coder's or r1 verifier's script): 27 of 29 quoted names in TESTED rows equal an ALL_CHECKS entry, are emitted by a gating check() and have a PASS line in the cited run; the 2 misses (A4, C15) are unique-prefix abbreviations of real gating PASS checks in rows this PR does not change (see nits.txt)",
+      "result": "pass",
+      "evidence": "exact-names.txt"
+    },
+    {
+      "name": "check bodies behind the newly TESTED rows (C2, C4, C6, C7, C10, C11, C12, D7, D9) assert the tell the row names; gaps (D7 reload count, D9 robots Disallow, C2 linearity) are disclosed in the row",
+      "result": "pass",
+      "evidence": "check-bodies.txt"
+    },
+    {
+      "name": "unit suite on HEAD f6304aa: 191 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "docs-only scope: only TELLS.md outside evidence/; no change to abx/, stealth-check/, skills/, DECISIONS.md, README.md (no CDP method added); merge-base == origin/main 6bbe0b7; PR MERGEABLE",
+      "result": "pass",
+      "evidence": "scope-and-pr.txt"
+    },
+    {
+      "name": "live PR body equals REPORT.md (only 'Closes #15' vs H1 and the attribution footer differ) and discloses the cited run's exit 1 (R2-1 stays fixed)",
+      "result": "pass",
+      "evidence": "scope-and-pr.txt"
+    },
+    {
+      "name": "fresh t_abx.py integration run on this branch",
+      "result": "not-exercised",
+      "evidence": "Reviewer is not lane A; docs-only change (scope-and-pr.txt). Cited run evidence/issues/19-named-profiles/r2-verifier/integration.txt was opened and its PASS lines matched by exact-names.txt."
+    },
+    {
+      "name": "CI 'unit' check on PR #69",
+      "result": "not-exercised",
+      "evidence": "pending at review time (gh pr checks 69: unit pending); local unit run is unit.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "TELLS.md:4 (legend, edited by this PR) vs TELLS.md:41, 46, 50 (C3, C9, C13)",
+      "claim": "The legend this PR edits still defines TODO as '(no test yet)', while the rows it relabels say 'TODO (harness logs, does not gate)' / 'TODO (unit only)' and name unit tests. A reader of the legend alone would think C9/C13 are untested. The PR changed the meaning of TODO to 'no gating t_abx.py check' without saying so in the legend.",
+      "evidence": "nits.txt (legend line and the three TODO rows)",
+      "reproduced": true,
+      "fix": "Legend: '**TODO** (no gating check in t_abx.py yet; unit tests or INFO lines may exist)'."
+    },
+    {
+      "id": "R3-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "TELLS.md:13 (A4), TELLS.md:52 (C15)",
+      "claim": "The PR's stated rule is that a TESTED row quotes the exact check name, and it corrected A11/B3 short forms for that reason, but A4 quotes 'probe: no headless traits (A4)' (real name continues ': GPU WebGL renderer, ...', t_abx.py:289) with no ellipsis, and C15 quotes 'type: non-ASCII lands…' (t_abx.py:286). Both resolve by unique prefix and both PASS in the cited run, so nothing is false; it is only inconsistent with the rule the PR applies elsewhere. Rows not changed by this PR.",
+      "evidence": "exact-names.txt (BAD lines for L13, L52), nits.txt",
+      "reproduced": true,
+      "fix": "Add '…' to the A4 quote (or quote it in full) so every abbreviated name is marked the same way."
+    },
+    {
+      "id": "R3-3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "TELLS.md:10 (A1 Mitigation cell)",
+      "claim": "Carried from r1 R3 / r2 R2-2, still open and listed as open in REPORT.md: A1 says Chrome is 'launched by `bin/agent-chrome`'; there is no bin/ directory. The row now cites 'launch: exact Chrome flags', which checks abx's own launch.",
+      "evidence": "nits.txt (grep TELLS.md:10; ls bin -> No such file or directory)",
+      "reproduced": true,
+      "fix": "Replace '`bin/agent-chrome`' with 'abx (`chrome.py`, fixed flag set)'."
+    }
+  ],
+  "summary": "Docs-only PR (TELLS.md only; no code, test, CDP or skill change; base is current origin/main; unit suite 191 passed). An independent exact-match checker confirms every quoted check name in a TESTED row is a gating t_abx.py check with a PASS line in the cited run, apart from two unchanged rows (A4, C15) that use unique-prefix abbreviations of real gating checks. The check bodies behind the nine newly TESTED rows assert what the rows claim, and the uncovered parts are disclosed. The PR body equals REPORT.md and discloses that the cited run exits 1 on three screen-locked focus checks that TELLS.md does not cite. Only nits remain: the TODO legend no longer matches the 'unit only' rows, A4's abbreviated name has no ellipsis, and A1 still names bin/agent-chrome. The follow-up issues for the TODO rows that can be tested locally (C3, C9, C13, C14, B6, B9) were returned by r1-verifier (V2) and are still not filed (gh issue list); the orchestrator should file them."
+}

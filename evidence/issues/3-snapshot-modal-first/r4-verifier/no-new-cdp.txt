@@ -1,0 +1,6 @@
+$ git diff origin/main HEAD -- abx/abx | grep "^+" | grep -oE "(DOM|Page|Runtime|Input|Accessibility|Target|Emulation|Network|CSS|Overlay)\.[a-z][A-Za-z]+" | sort | uniq -c
+$ grep -n "DOM.getContentQuads\|Page.getLayoutMetrics" abx/tests/test_allowlist.py
+9:    "Accessibility.getFullAXTree", "DOM.getContentQuads", "DOM.getNodeForLocation", "DOM.resolveNode", "Page.createIsolatedWorld",
+11:    "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
+61:              "DOM.getContentQuads", "Page.captureScreenshot", "Page.navigate"]:
+$ git diff --stat origin/main HEAD -- abx/abx/cdp.py abx/tests/test_allowlist.py TELLS.md   (empty = untouched)

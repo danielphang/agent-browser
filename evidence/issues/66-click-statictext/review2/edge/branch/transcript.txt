@@ -1,0 +1,134 @@
+$ abx open http://127.0.0.1:8771/rv66-type.html
+[exit 0]
+--- stdout
+ok
+url=http://127.0.0.1:8771/rv66-type.html title=rv66 type
+--- stderr
+
+$ abx snapshot
+[exit 0]
+--- stdout
+ok
+http://127.0.0.1:8771/rv66-type.html · rv66 type
+- StaticText "Plain paragraph text" [e4]
+- button "Plain button" [e5]
+- StaticText "Pseudo covered text" [e7]
+- StaticText "log:" [e9]
+--- stderr
+
+$ abx text
+[exit 0]
+--- stdout
+ok
+Plain paragraph text
+
+Plain button
+Pseudo covered text
+
+log:
+--- stderr
+
+$ abx type e4 hi
+[exit 0]
+--- stdout
+ok
+url=http://127.0.0.1:8771/rv66-type.html title=rv66 type
+--- stderr
+
+$ abx text
+[exit 0]
+--- stdout
+ok
+Plain paragraph text
+
+Plain button
+Pseudo covered text
+
+log: click(para) key(BODY) key(BODY)
+--- stderr
+
+$ abx snapshot
+[exit 0]
+--- stdout
+ok
+http://127.0.0.1:8771/rv66-type.html · rv66 type
+- StaticText "Plain paragraph text" [e4]
+- button "Plain button" [e5]
+- StaticText "Pseudo covered text" [e7]
+- StaticText "log: click(para) key(BODY) key(BODY)" [e13]
+--- stderr
+
+$ abx text
+[exit 0]
+--- stdout
+ok
+Plain paragraph text
+
+Plain button
+Pseudo covered text
+
+log: click(para) key(BODY) key(BODY)
+--- stderr
+
+$ abx type e5 hi
+[exit 0]
+--- stdout
+ok
+url=http://127.0.0.1:8771/rv66-type.html title=rv66 type
+--- stderr
+
+$ abx text
+[exit 0]
+--- stdout
+ok
+Plain paragraph text
+
+Plain button
+Pseudo covered text
+
+log: click(para) key(BODY) key(BODY) click(btn) key(btn) key(btn)
+--- stderr
+
+$ abx snapshot
+[exit 0]
+--- stdout
+ok
+http://127.0.0.1:8771/rv66-type.html · rv66 type
+- StaticText "Plain paragraph text" [e4]
+- button "Plain button" [e5]
+- StaticText "Pseudo covered text" [e7]
+- StaticText "log: click(para) key(BODY) key(BODY) click(btn) key(btn) key(btn)" [e14]
+--- stderr
+
+$ abx text
+[exit 0]
+--- stdout
+ok
+Plain paragraph text
+
+Plain button
+Pseudo covered text
+
+log: click(para) key(BODY) key(BODY) click(btn) key(btn) key(btn)
+--- stderr
+
+$ abx click e7
+[exit 1]
+--- stdout
+error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+    at Text.<anonymous> (<anonymous>:4:37)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rv66-170039/home/runs/2026-12-04/170050-click.png
+--- stderr
+
+$ abx text
+[exit 0]
+--- stdout
+ok
+Plain paragraph text
+
+Plain button
+Pseudo covered text
+
+log: click(para) key(BODY) key(BODY) click(btn) key(btn) key(btn)
+--- stderr
+

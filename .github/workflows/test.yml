@@ -1,15 +1,22 @@
-# Unit tests on every PR and on main. The integration test (stealth-check/t_abx.py) needs a real
+# Unit tests on every PR and on main. Ubuntu, not macOS: the unit tests mock every macOS call, and hosted
+# macOS runners were often never acquired (job cancelled after ~15 min, reported as a failure; #79). The integration test (stealth-check/t_abx.py) needs a real
 # Chrome and an unlocked display, so it stays local; see README "Development".
 name: test
 on:
   pull_request:
+    paths-ignore: ['evidence/**', '**/*.md']
   push:
     branches: [main]
+    paths-ignore: ['evidence/**', '**/*.md']
+concurrency:  # a new push to the same PR cancels the superseded run (#79)
+  group: test-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   unit:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3

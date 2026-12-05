@@ -1,0 +1,1923 @@
+$ [branch] abx open http://127.0.0.1:8772/frames.html?v=proof
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/frames.html?v=proof title=Frames
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/frames.html?v=proof · Frames
+- heading "Frames" [e6]
+- button "Top button" [e8]
+- iframe "Same-origin frame" -> http://127.0.0.1:8772/frame.html?name=same
+  - button "same frame button" [f1e10]
+  - textbox "same frame field" [f1e4]
+  - StaticText "not clicked" [f1e14]
+  - StaticText "nothing typed" [f1e16]
+- iframe "Cross-site frame" -> http://localhost:8772/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+--stderr--
+
+
+$ [branch] abx click f1e10
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/frames.html?v=proof title=Frames
+--stderr--
+
+
+$ [branch] abx click f2e3
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/frames.html?v=proof title=Frames
+--stderr--
+
+
+$ [branch] abx type f1e4 sameTyped
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/frames.html?v=proof title=Frames
+--stderr--
+
+
+$ [branch] abx type f2e1 crossTyped
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/frames.html?v=proof title=Frames
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/frames.html?v=proof · Frames
+- heading "Frames" [e6]
+- button "Top button" [e8]
+- iframe "Same-origin frame" -> http://127.0.0.1:8772/frame.html?name=same
+  - button "same frame button" [f1e10]
+  - textbox "same frame field" = "sameTyped" [f1e4]
+  - StaticText "same clicked trusted=true" [f1e24]
+  - StaticText "same typed sameTyped" [f1e25]
+- iframe "Cross-site frame" -> http://localhost:8772/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" = "crossTyped" (focused) [f2e1]
+  - StaticText "cross clicked trusted=true" [f2e13]
+  - StaticText "cross typed crossTyped" [f2e14]
+--stderr--
+
+
+$ [branch] abx click e8
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/frames.html?v=proof title=Frames
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/frames.html?v=cap&captcha=1
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/frames.html?v=cap&captcha=1 title=Frames
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=3
+--stdout--
+error: challenge
+challenge: captcha (google.com/recaptcha) — ask the user to solve it in the "vf" window, then continue
+http://127.0.0.1:8772/frames.html?v=cap&captcha=1 · Frames
+- heading "Frames" [e30]
+- button "Top button" [e32]
+- iframe "Same-origin frame" -> http://127.0.0.1:8772/frame.html?name=same
+  - button "same frame button" [f1e34]
+  - textbox "same frame field" [f1e28]
+  - StaticText "not clicked" [f1e38]
+  - StaticText "nothing typed" [f1e40]
+- iframe "Cross-site frame" -> http://localhost:8772/frame.html?name=cross&captcha=1
+  - button "cross frame button" [f2e19]
+  - textbox "cross frame field" [f2e15]
+  - StaticText "not clicked" [f2e23]
+  - StaticText "nothing typed" [f2e25]
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/012856-snapshot.png
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-cover.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-cover.html title=VCover
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-cover.html · VCover
+- heading "Cover" [e53]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e55]
+  - button "same other" [f1e57]
+  - textbox "same field" [f1e50]
+  - StaticText "not clicked" [f1e61]
+  - StaticText "nothing typed" [f1e63]
+  - StaticText "same stats maxgap=1169 events=pageshow|visibilitychange|vis:hidden" [f1e76]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e40]
+  - button "cross other" [f2e42]
+  - textbox "cross field" [f2e38]
+  - StaticText "not clicked" [f2e46]
+  - StaticText "nothing typed" [f2e48]
+  - StaticText "cross stats maxgap=1172 events=pageshow|visibilitychange|vis:hidden" [f2e54]
+--stderr--
+
+
+$ [branch] abx click f1e55
+exit=1
+--stdout--
+error: not clickable (covered (by something outside its frame))
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/012859-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-cover.html · VCover
+- heading "Cover" [e53]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e55]
+  - button "same other" [f1e57]
+  - textbox "same field" [f1e50]
+  - StaticText "not clicked" [f1e61]
+  - StaticText "nothing typed" [f1e63]
+  - StaticText "same stats maxgap=1169 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e77]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e40]
+  - button "cross other" [f2e42]
+  - textbox "cross field" [f2e38]
+  - StaticText "not clicked" [f2e46]
+  - StaticText "nothing typed" [f2e48]
+  - StaticText "cross stats maxgap=1172 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e55]
+--stderr--
+
+
+$ [branch] abx click f2e40
+exit=1
+--stdout--
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/012900-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-cover.html · VCover
+- heading "Cover" [e53]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e55]
+  - button "same other" [f1e57]
+  - textbox "same field" [f1e50]
+  - StaticText "not clicked" [f1e61]
+  - StaticText "nothing typed" [f1e63]
+  - StaticText "same stats maxgap=1169 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden" [f1e78]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e40]
+  - button "cross other" [f2e42]
+  - textbox "cross field" [f2e38]
+  - StaticText "not clicked" [f2e46]
+  - StaticText "nothing typed" [f2e48]
+  - StaticText "cross stats maxgap=1172 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden" [f2e56]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-fold.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-fold.html title=VFold
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-fold.html · VFold
+- heading "Fold" [e85]
+- StaticText "spacer" [e87]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e88]
+  - button "same other" [f1e90]
+  - textbox "same field" [f1e82]
+  - StaticText "not clicked" [f1e94]
+  - StaticText "nothing typed" [f1e96]
+  - StaticText "same stats maxgap=615 events=pageshow|visibilitychange|vis:hidden" [f1e108]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e59]
+  - button "cross other" [f2e61]
+  - textbox "cross field" [f2e57]
+  - StaticText "not clicked" [f2e65]
+  - StaticText "nothing typed" [f2e67]
+  - StaticText "cross stats maxgap=914 events=pageshow|visibilitychange|vis:hidden" [f2e73]
+- StaticText "after" [e101]
+--stderr--
+
+
+$ [branch] abx click f1e88
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-fold.html title=VFold
+--stderr--
+
+
+$ [branch] abx type f1e82 sameTyped
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-fold.html title=VFold
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-fold.html · VFold
+- heading "Fold" [e85]
+- StaticText "spacer" [e87]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e88]
+  - button "same other" [f1e90]
+  - textbox "same field" = "sameTyped" (focused) [f1e82]
+  - StaticText "same clicked main trusted=true moves_before=5 downs=1" [f1e110]
+  - StaticText "same typed sameTyped" [f1e111]
+  - StaticText "same stats maxgap=700 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus|visibilitychange|vis:hidden|visibilitychange|vis:visible|blur|focus" [f1e112]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e59]
+  - button "cross other" [f2e61]
+  - textbox "cross field" [f2e57]
+  - StaticText "not clicked" [f2e65]
+  - StaticText "nothing typed" [f2e67]
+  - StaticText "cross stats maxgap=1195 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e74]
+- StaticText "after" [e101]
+--stderr--
+
+
+$ [branch] abx click f2e59
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-fold.html title=VFold
+--stderr--
+
+
+$ [branch] abx type f2e57 crossTyped
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-fold.html title=VFold
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-fold.html · VFold
+- heading "Fold" [e85]
+- StaticText "spacer" [e87]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e88]
+  - button "same other" [f1e90]
+  - textbox "same field" = "sameTyped" [f1e82]
+  - StaticText "same clicked main trusted=true moves_before=5 downs=1" [f1e110]
+  - StaticText "same typed sameTyped" [f1e111]
+  - StaticText "same stats maxgap=700 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus|visibilitychange|vis:hidden|visibilitychange|vis:visible|blur|focus|visibilitychange|vis:hidden|visibilitychange|vis:visible|blur|blur|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e113]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e59]
+  - button "cross other" [f2e61]
+  - textbox "cross field" = "crossTyped" (focused) [f2e57]
+  - StaticText "cross clicked main trusted=true moves_before=23 downs=1" [f2e76]
+  - StaticText "cross typed crossTyped" [f2e77]
+  - StaticText "cross stats maxgap=1195 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus|visibilitychange|vis:hidden|visibilitychange|vis:visible|blur|focus" [f2e78]
+- StaticText "after" [e101]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-long.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-long.html title=VLong
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-long.html · VLong
+- heading "Long" [e120]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&sp=900
+  - button "same button" [f1e122]
+  - button "same other" [f1e124]
+  - textbox "same field" [f1e117]
+  - StaticText "not clicked" [f1e128]
+  - StaticText "nothing typed" [f1e130]
+  - StaticText "same stats maxgap=269 events=pageshow|visibilitychange|vis:hidden" [f1e139]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&sp=900
+  - button "cross button" [f2e81]
+  - button "cross other" [f2e83]
+  - textbox "cross field" [f2e79]
+  - StaticText "not clicked" [f2e87]
+  - StaticText "nothing typed" [f2e89]
+  - StaticText "cross stats maxgap=266 events=pageshow|visibilitychange|vis:hidden" [f2e95]
+--stderr--
+
+
+$ [branch] abx click f1e122
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-long.html title=VLong
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-long.html · VLong
+- heading "Long" [e120]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&sp=900
+  - button "same button" (focused) [f1e122]
+  - button "same other" [f1e124]
+  - textbox "same field" [f1e117]
+  - StaticText "same clicked main trusted=true moves_before=49 downs=1" [f1e140]
+  - StaticText "nothing typed" [f1e130]
+  - StaticText "same stats maxgap=676 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus" [f1e141]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&sp=900
+  - button "cross button" [f2e81]
+  - button "cross other" [f2e83]
+  - textbox "cross field" [f2e79]
+  - StaticText "not clicked" [f2e87]
+  - StaticText "nothing typed" [f2e89]
+  - StaticText "cross stats maxgap=789 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e96]
+--stderr--
+
+
+$ [branch] abx click f2e81
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-long.html title=VLong
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-long.html · VLong
+- heading "Long" [e120]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&sp=900
+  - button "same button" [f1e122]
+  - button "same other" [f1e124]
+  - textbox "same field" [f1e117]
+  - StaticText "same clicked main trusted=true moves_before=49 downs=1" [f1e140]
+  - StaticText "nothing typed" [f1e130]
+  - StaticText "same stats maxgap=676 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus|visibilitychange|vis:hidden|visibilitychange|vis:visible|blur|blur|visibilitychange|vis:hidden" [f1e142]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&sp=900
+  - button "cross button" (focused) [f2e81]
+  - button "cross other" [f2e83]
+  - textbox "cross field" [f2e79]
+  - StaticText "cross clicked main trusted=true moves_before=60 downs=1" [f2e97]
+  - StaticText "nothing typed" [f2e89]
+  - StaticText "cross stats maxgap=789 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus|visibilitychange|vis:hidden" [f2e98]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-nested.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nested.html title=VNested
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nested.html · VNested
+- heading "Nested" [e147]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep
+  - button "mid button" [f1e102]
+  - button "mid other" [f1e104]
+  - textbox "mid field" [f1e99]
+  - StaticText "not clicked" [f1e108]
+  - StaticText "nothing typed" [f1e110]
+  - StaticText "mid stats maxgap=892 events=pageshow|visibilitychange|vis:hidden" [f1e117]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep
+    - button "deep button" [f2e150]
+    - button "deep other" [f2e152]
+    - textbox "deep field" [f2e145]
+    - StaticText "not clicked" [f2e156]
+    - StaticText "nothing typed" [f2e158]
+    - StaticText "deep stats maxgap=893 events=pageshow|visibilitychange|vis:hidden" [f2e166]
+--stderr--
+
+
+$ [branch] abx click f2e150
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nested.html title=VNested
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nested.html · VNested
+- heading "Nested" [e147]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep
+  - button "mid button" [f1e102]
+  - button "mid other" [f1e104]
+  - textbox "mid field" [f1e99]
+  - StaticText "not clicked" [f1e108]
+  - StaticText "nothing typed" [f1e110]
+  - StaticText "mid stats maxgap=892 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e118]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep
+    - button "deep button" (focused) [f2e150]
+    - button "deep other" [f2e152]
+    - textbox "deep field" [f2e145]
+    - StaticText "deep clicked main trusted=true moves_before=32 downs=1" [f2e167]
+    - StaticText "nothing typed" [f2e158]
+    - StaticText "deep stats maxgap=893 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus|visibilitychange|vis:hidden" [f2e168]
+--stderr--
+
+
+$ [branch] abx click f1e102
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nested.html title=VNested
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nested.html · VNested
+- heading "Nested" [e147]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep
+  - button "mid button" (focused) [f1e102]
+  - button "mid other" [f1e104]
+  - textbox "mid field" [f1e99]
+  - StaticText "mid clicked main trusted=true moves_before=34 downs=1" [f1e119]
+  - StaticText "nothing typed" [f1e110]
+  - StaticText "mid stats maxgap=892 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus" [f1e120]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep
+    - button "deep button" [f2e150]
+    - button "deep other" [f2e152]
+    - textbox "deep field" [f2e145]
+    - StaticText "deep clicked main trusted=true moves_before=32 downs=1" [f2e167]
+    - StaticText "nothing typed" [f2e158]
+    - StaticText "deep stats maxgap=893 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus|visibilitychange|vis:hidden|visibilitychange|vis:visible|blur|blur" [f2e169]
+--stderr--
+
+
+$ [branch] abx type f2e145 deepTyped
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nested.html title=VNested
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nested.html · VNested
+- heading "Nested" [e147]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep
+  - button "mid button" [f1e102]
+  - button "mid other" [f1e104]
+  - textbox "mid field" [f1e99]
+  - StaticText "mid clicked main trusted=true moves_before=34 downs=1" [f1e119]
+  - StaticText "nothing typed" [f1e110]
+  - StaticText "mid stats maxgap=892 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus|visibilitychange|vis:hidden|visibilitychange|vis:visible|blur|blur" [f1e121]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep
+    - button "deep button" [f2e150]
+    - button "deep other" [f2e152]
+    - textbox "deep field" = "deepTyped" (focused) [f2e145]
+    - StaticText "deep clicked main trusted=true moves_before=32 downs=1" [f2e167]
+    - StaticText "deep typed deepTyped" [f2e171]
+    - StaticText "deep stats maxgap=893 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus|visibilitychange|vis:hidden|visibilitychange|vis:visible|blur|blur|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus" [f2e172]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-hidden.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-hidden.html title=VHidden
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-hidden.html · VHidden
+- heading "Hidden" [e179]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e181]
+  - button "same other" [f1e183]
+  - textbox "same field" [f1e176]
+  - StaticText "not clicked" [f1e187]
+  - StaticText "nothing typed" [f1e189]
+  - StaticText "same stats maxgap=822 events=pageshow|visibilitychange|vis:hidden" [f1e198]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e124]
+  - button "cross other" [f2e126]
+  - textbox "cross field" [f2e122]
+  - StaticText "not clicked" [f2e130]
+  - StaticText "nothing typed" [f2e132]
+  - StaticText "cross stats maxgap=826 events=pageshow|visibilitychange|vis:hidden" [f2e138]
+--stderr--
+
+
+$ [branch] abx click f1e181
+exit=1
+--stdout--
+error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/012942-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-hidden.html · VHidden
+- heading "Hidden" [e179]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e181]
+  - button "same other" [f1e183]
+  - textbox "same field" [f1e176]
+  - StaticText "not clicked" [f1e187]
+  - StaticText "nothing typed" [f1e189]
+  - StaticText "same stats maxgap=822 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e199]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e124]
+  - button "cross other" [f2e126]
+  - textbox "cross field" [f2e122]
+  - StaticText "not clicked" [f2e130]
+  - StaticText "nothing typed" [f2e132]
+  - StaticText "cross stats maxgap=826 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e139]
+--stderr--
+
+
+$ [branch] abx click f2e124
+exit=1
+--stdout--
+error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/012942-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-hidden.html · VHidden
+- heading "Hidden" [e179]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e181]
+  - button "same other" [f1e183]
+  - textbox "same field" [f1e176]
+  - StaticText "not clicked" [f1e187]
+  - StaticText "nothing typed" [f1e189]
+  - StaticText "same stats maxgap=822 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e200]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e124]
+  - button "cross other" [f2e126]
+  - textbox "cross field" [f2e122]
+  - StaticText "not clicked" [f2e130]
+  - StaticText "nothing typed" [f2e132]
+  - StaticText "cross stats maxgap=826 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e140]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-nav.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nav.html title=VNav
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nav.html · VNav
+- heading "Nav" [e207]
+- button "renavigate cross same site" [e209]
+- button "move cross to page site" [e211]
+- button "move same to other site" [e213]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e215]
+  - button "same other" [f1e217]
+  - textbox "same field" [f1e204]
+  - StaticText "not clicked" [f1e221]
+  - StaticText "nothing typed" [f1e223]
+  - StaticText "same stats maxgap=932 events=pageshow|visibilitychange|vis:hidden" [f1e232]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e143]
+  - button "cross other" [f2e145]
+  - textbox "cross field" [f2e141]
+  - StaticText "not clicked" [f2e149]
+  - StaticText "nothing typed" [f2e151]
+  - StaticText "cross stats maxgap=938 events=pageshow|visibilitychange|vis:hidden" [f2e157]
+--stderr--
+
+
+$ [branch] abx click e209
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nav.html title=VNav
+--stderr--
+
+
+$ [branch] abx click f2e143
+exit=1
+--stdout--
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/012949-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nav.html · VNav
+- heading "Nav" [e207]
+- button "renavigate cross same site" (focused) [e209]
+- button "move cross to page site" [e211]
+- button "move same to other site" [e213]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e215]
+  - button "same other" [f1e217]
+  - textbox "same field" [f1e204]
+  - StaticText "not clicked" [f1e221]
+  - StaticText "nothing typed" [f1e223]
+  - StaticText "same stats maxgap=932 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e233]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross2
+  - button "cross2 button" [f2e161]
+  - button "cross2 other" [f2e162]
+  - textbox "cross2 field" [f2e158]
+  - StaticText "not clicked" [f2e171]
+  - StaticText "nothing typed" [f2e172]
+  - StaticText "cross2 stats maxgap=819 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e173]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-nav.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nav.html title=VNav
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nav.html · VNav
+- heading "Nav" [e239]
+- button "renavigate cross same site" [e241]
+- button "move cross to page site" [e243]
+- button "move same to other site" [e245]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e247]
+  - button "same other" [f1e249]
+  - textbox "same field" [f1e234]
+  - StaticText "not clicked" [f1e253]
+  - StaticText "nothing typed" [f1e255]
+  - StaticText "same stats maxgap=1065 events=pageshow|visibilitychange|vis:hidden" [f1e264]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e176]
+  - button "cross other" [f2e178]
+  - textbox "cross field" [f2e174]
+  - StaticText "not clicked" [f2e182]
+  - StaticText "nothing typed" [f2e184]
+  - StaticText "cross stats maxgap=1100 events=pageshow|visibilitychange|vis:hidden" [f2e190]
+--stderr--
+
+
+$ [branch] abx click e243
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nav.html title=VNav
+--stderr--
+
+
+$ [branch] abx click f2e176
+exit=1
+--stdout--
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/012956-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nav.html · VNav
+- heading "Nav" [e239]
+- button "renavigate cross same site" [e241]
+- button "move cross to page site" (focused) [e243]
+- button "move same to other site" [e245]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e247]
+  - button "same other" [f1e249]
+  - textbox "same field" [f1e234]
+  - StaticText "not clicked" [f1e253]
+  - StaticText "nothing typed" [f1e255]
+  - StaticText "same stats maxgap=1065 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e267]
+- iframe "Cross frame" -> http://127.0.0.1:8772/v-frame.html?name=moved
+  - button "moved button" [f2e269]
+  - button "moved other" [f2e270]
+  - textbox "moved field" [f2e265]
+  - StaticText "not clicked" [f2e279]
+  - StaticText "nothing typed" [f2e280]
+  - StaticText "moved stats maxgap=969 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e281]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-nav.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nav.html title=VNav
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nav.html · VNav
+- heading "Nav" [e288]
+- button "renavigate cross same site" [e290]
+- button "move cross to page site" [e292]
+- button "move same to other site" [e294]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e296]
+  - button "same other" [f1e298]
+  - textbox "same field" [f1e285]
+  - StaticText "not clicked" [f1e302]
+  - StaticText "nothing typed" [f1e304]
+  - StaticText "same stats maxgap=979 events=pageshow|visibilitychange|vis:hidden" [f1e313]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e193]
+  - button "cross other" [f2e195]
+  - textbox "cross field" [f2e191]
+  - StaticText "not clicked" [f2e199]
+  - StaticText "nothing typed" [f2e201]
+  - StaticText "cross stats maxgap=971 events=pageshow|visibilitychange|vis:hidden" [f2e207]
+--stderr--
+
+
+$ [branch] abx click e294
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nav.html title=VNav
+--stderr--
+
+
+$ [branch] abx click f1e296
+exit=1
+--stdout--
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013003-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nav.html · VNav
+- heading "Nav" [e288]
+- button "renavigate cross same site" [e290]
+- button "move cross to page site" [e292]
+- button "move same to other site" (focused) [e294]
+- iframe "Same frame" -> http://localhost:8772/v-frame.html?name=same2
+  - button "same2 button" [f1e211]
+  - button "same2 other" [f1e212]
+  - textbox "same2 field" [f1e208]
+  - StaticText "not clicked" [f1e221]
+  - StaticText "nothing typed" [f1e222]
+  - StaticText "same2 stats maxgap=884 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e223]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e193]
+  - button "cross other" [f2e195]
+  - textbox "cross field" [f2e191]
+  - StaticText "not clicked" [f2e199]
+  - StaticText "nothing typed" [f2e201]
+  - StaticText "cross stats maxgap=971 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e224]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-nav.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nav.html title=VNav
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nav.html · VNav
+- heading "Nav" [e319]
+- button "renavigate cross same site" [e321]
+- button "move cross to page site" [e323]
+- button "move same to other site" [e325]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e327]
+  - button "same other" [f1e329]
+  - textbox "same field" [f1e316]
+  - StaticText "not clicked" [f1e333]
+  - StaticText "nothing typed" [f1e335]
+  - StaticText "same stats maxgap=991 events=pageshow|visibilitychange|vis:hidden" [f1e344]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e227]
+  - button "cross other" [f2e229]
+  - textbox "cross field" [f2e225]
+  - StaticText "not clicked" [f2e233]
+  - StaticText "nothing typed" [f2e235]
+  - StaticText "cross stats maxgap=1098 events=pageshow|visibilitychange|vis:hidden" [f2e241]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-nav.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nav.html title=VNav
+--stderr--
+
+
+$ [branch] abx click f2e227
+exit=1
+--stdout--
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013009-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nav.html · VNav
+- heading "Nav" [e351]
+- button "renavigate cross same site" [e353]
+- button "move cross to page site" [e355]
+- button "move same to other site" [e357]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same
+  - button "same button" [f1e359]
+  - button "same other" [f1e361]
+  - textbox "same field" [f1e348]
+  - StaticText "not clicked" [f1e365]
+  - StaticText "nothing typed" [f1e367]
+  - StaticText "same stats maxgap=915 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e376]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross
+  - button "cross button" [f2e244]
+  - button "cross other" [f2e246]
+  - textbox "cross field" [f2e242]
+  - StaticText "not clicked" [f2e250]
+  - StaticText "nothing typed" [f2e252]
+  - StaticText "cross stats maxgap=1080 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e258]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-nested.html?v=tells
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nested.html?v=tells title=VNested
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nested.html?v=tells · VNested
+- heading "Nested" [e381]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep
+  - button "mid button" [f1e262]
+  - button "mid other" [f1e264]
+  - textbox "mid field" [f1e259]
+  - StaticText "not clicked" [f1e268]
+  - StaticText "nothing typed" [f1e270]
+  - StaticText "mid stats maxgap=983 events=pageshow|visibilitychange|vis:hidden" [f1e277]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep
+    - button "deep button" [f2e384]
+    - button "deep other" [f2e386]
+    - textbox "deep field" [f2e379]
+    - StaticText "not clicked" [f2e390]
+    - StaticText "nothing typed" [f2e392]
+    - StaticText "deep stats maxgap=1103 events=pageshow|visibilitychange|vis:hidden" [f2e400]
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nested.html?v=tells · VNested
+- heading "Nested" [e381]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep
+  - button "mid button" [f1e262]
+  - button "mid other" [f1e264]
+  - textbox "mid field" [f1e259]
+  - StaticText "not clicked" [f1e268]
+  - StaticText "nothing typed" [f1e270]
+  - StaticText "mid stats maxgap=983 events=pageshow|visibilitychange|vis:hidden" [f1e277]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep
+    - button "deep button" [f2e384]
+    - button "deep other" [f2e386]
+    - textbox "deep field" [f2e379]
+    - StaticText "not clicked" [f2e390]
+    - StaticText "nothing typed" [f2e392]
+    - StaticText "deep stats maxgap=1103 events=pageshow|visibilitychange|vis:hidden" [f2e400]
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nested.html?v=tells · VNested
+- heading "Nested" [e381]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep
+  - button "mid button" [f1e262]
+  - button "mid other" [f1e264]
+  - textbox "mid field" [f1e259]
+  - StaticText "not clicked" [f1e268]
+  - StaticText "nothing typed" [f1e270]
+  - StaticText "mid stats maxgap=983 events=pageshow|visibilitychange|vis:hidden" [f1e277]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep
+    - button "deep button" [f2e384]
+    - button "deep other" [f2e386]
+    - textbox "deep field" [f2e379]
+    - StaticText "not clicked" [f2e390]
+    - StaticText "nothing typed" [f2e392]
+    - StaticText "deep stats maxgap=1103 events=pageshow|visibilitychange|vis:hidden" [f2e400]
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nested.html?v=tells · VNested
+- heading "Nested" [e381]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep
+  - button "mid button" [f1e262]
+  - button "mid other" [f1e264]
+  - textbox "mid field" [f1e259]
+  - StaticText "not clicked" [f1e268]
+  - StaticText "nothing typed" [f1e270]
+  - StaticText "mid stats maxgap=983 events=pageshow|visibilitychange|vis:hidden" [f1e277]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep
+    - button "deep button" [f2e384]
+    - button "deep other" [f2e386]
+    - textbox "deep field" [f2e379]
+    - StaticText "not clicked" [f2e390]
+    - StaticText "nothing typed" [f2e392]
+    - StaticText "deep stats maxgap=1103 events=pageshow|visibilitychange|vis:hidden" [f2e400]
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nested.html?v=tells · VNested
+- heading "Nested" [e381]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep
+  - button "mid button" [f1e262]
+  - button "mid other" [f1e264]
+  - textbox "mid field" [f1e259]
+  - StaticText "not clicked" [f1e268]
+  - StaticText "nothing typed" [f1e270]
+  - StaticText "mid stats maxgap=983 events=pageshow|visibilitychange|vis:hidden" [f1e277]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep
+    - button "deep button" [f2e384]
+    - button "deep other" [f2e386]
+    - textbox "deep field" [f2e379]
+    - StaticText "not clicked" [f2e390]
+    - StaticText "nothing typed" [f2e392]
+    - StaticText "deep stats maxgap=1103 events=pageshow|visibilitychange|vis:hidden" [f2e400]
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nested.html?v=tells · VNested
+- heading "Nested" [e381]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep
+  - button "mid button" [f1e262]
+  - button "mid other" [f1e264]
+  - textbox "mid field" [f1e259]
+  - StaticText "not clicked" [f1e268]
+  - StaticText "nothing typed" [f1e270]
+  - StaticText "mid stats maxgap=1028 events=pageshow|visibilitychange|vis:hidden" [f1e278]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep
+    - button "deep button" [f2e384]
+    - button "deep other" [f2e386]
+    - textbox "deep field" [f2e379]
+    - StaticText "not clicked" [f2e390]
+    - StaticText "nothing typed" [f2e392]
+    - StaticText "deep stats maxgap=1103 events=pageshow|visibilitychange|vis:hidden" [f2e400]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-scaled.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-scaled.html title=VScaled
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-scaled.html · VScaled
+- heading "Scaled" [e406]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e408]
+  - button "same other" [f1e410]
+  - textbox "same field" [f1e403]
+  - StaticText "not clicked" [f1e414]
+  - StaticText "nothing typed" [f1e416]
+  - StaticText "same stats maxgap=635 events=pageshow|visibilitychange|vis:hidden" [f1e425]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e281]
+  - button "cross other" [f2e283]
+  - textbox "cross field" [f2e279]
+  - StaticText "not clicked" [f2e287]
+  - StaticText "nothing typed" [f2e289]
+  - StaticText "cross stats maxgap=650 events=pageshow|visibilitychange|vis:hidden" [f2e295]
+--stderr--
+
+
+$ [branch] abx click f1e408
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013021-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-scaled.html · VScaled
+- heading "Scaled" [e406]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e408]
+  - button "same other" [f1e410]
+  - textbox "same field" [f1e403]
+  - StaticText "not clicked" [f1e414]
+  - StaticText "nothing typed" [f1e416]
+  - StaticText "same stats maxgap=715 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden" [f1e426]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e281]
+  - button "cross other" [f2e283]
+  - textbox "cross field" [f2e279]
+  - StaticText "not clicked" [f2e287]
+  - StaticText "nothing typed" [f2e289]
+  - StaticText "cross stats maxgap=650 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden" [f2e296]
+--stderr--
+
+
+$ [branch] abx click f2e281
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013021-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-scaled.html · VScaled
+- heading "Scaled" [e406]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e408]
+  - button "same other" [f1e410]
+  - textbox "same field" [f1e403]
+  - StaticText "not clicked" [f1e414]
+  - StaticText "nothing typed" [f1e416]
+  - StaticText "same stats maxgap=715 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e427]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e281]
+  - button "cross other" [f2e283]
+  - textbox "cross field" [f2e279]
+  - StaticText "not clicked" [f2e287]
+  - StaticText "nothing typed" [f2e289]
+  - StaticText "cross stats maxgap=650 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e297]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-rotated.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-rotated.html title=VRotated
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-rotated.html · VRotated
+- heading "Rotated" [e433]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e435]
+  - button "same other" [f1e437]
+  - textbox "same field" [f1e428]
+  - StaticText "not clicked" [f1e441]
+  - StaticText "nothing typed" [f1e443]
+  - StaticText "same stats maxgap=954 events=pageshow|visibilitychange|vis:hidden" [f1e452]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e300]
+  - button "cross other" [f2e302]
+  - textbox "cross field" [f2e298]
+  - StaticText "not clicked" [f2e306]
+  - StaticText "nothing typed" [f2e308]
+  - StaticText "cross stats maxgap=775 events=pageshow|visibilitychange|vis:hidden" [f2e314]
+--stderr--
+
+
+$ [branch] abx click f1e435
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013024-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-rotated.html · VRotated
+- heading "Rotated" [e433]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e435]
+  - button "same other" [f1e437]
+  - textbox "same field" [f1e428]
+  - StaticText "not clicked" [f1e441]
+  - StaticText "nothing typed" [f1e443]
+  - StaticText "same stats maxgap=954 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e453]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e300]
+  - button "cross other" [f2e302]
+  - textbox "cross field" [f2e298]
+  - StaticText "not clicked" [f2e306]
+  - StaticText "nothing typed" [f2e308]
+  - StaticText "cross stats maxgap=775 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e315]
+--stderr--
+
+
+$ [branch] abx click f2e300
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013025-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-rotated.html · VRotated
+- heading "Rotated" [e433]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e435]
+  - button "same other" [f1e437]
+  - textbox "same field" [f1e428]
+  - StaticText "not clicked" [f1e441]
+  - StaticText "nothing typed" [f1e443]
+  - StaticText "same stats maxgap=954 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden" [f1e454]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e300]
+  - button "cross other" [f2e302]
+  - textbox "cross field" [f2e298]
+  - StaticText "not clicked" [f2e306]
+  - StaticText "nothing typed" [f2e308]
+  - StaticText "cross stats maxgap=775 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden" [f2e316]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-translated.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-translated.html title=VTranslated
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-translated.html · VTranslated
+- heading "Translated" [e460]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e462]
+  - button "same other" [f1e464]
+  - textbox "same field" [f1e455]
+  - StaticText "not clicked" [f1e468]
+  - StaticText "nothing typed" [f1e470]
+  - StaticText "same stats maxgap=677 events=pageshow|visibilitychange|vis:hidden" [f1e480]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e319]
+  - button "cross other" [f2e321]
+  - textbox "cross field" [f2e317]
+  - StaticText "not clicked" [f2e325]
+  - StaticText "nothing typed" [f2e327]
+  - StaticText "cross stats maxgap=675 events=pageshow|visibilitychange|vis:hidden" [f2e333]
+--stderr--
+
+
+$ [branch] abx click f1e462
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-translated.html title=VTranslated
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-translated.html · VTranslated
+- heading "Translated" [e460]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" (focused) [f1e462]
+  - button "same other" [f1e464]
+  - textbox "same field" [f1e455]
+  - StaticText "same clicked main trusted=true moves_before=35 downs=1" [f1e481]
+  - StaticText "nothing typed" [f1e470]
+  - StaticText "same stats maxgap=677 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus" [f1e482]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e319]
+  - button "cross other" [f2e321]
+  - textbox "cross field" [f2e317]
+  - StaticText "not clicked" [f2e325]
+  - StaticText "nothing typed" [f2e327]
+  - StaticText "cross stats maxgap=675 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e334]
+--stderr--
+
+
+$ [branch] abx click f2e319
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-translated.html title=VTranslated
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-translated.html · VTranslated
+- heading "Translated" [e460]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e462]
+  - button "same other" [f1e464]
+  - textbox "same field" [f1e455]
+  - StaticText "same clicked main trusted=true moves_before=35 downs=1" [f1e481]
+  - StaticText "nothing typed" [f1e470]
+  - StaticText "same stats maxgap=677 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus|visibilitychange|vis:hidden|visibilitychange|vis:visible|blur|blur" [f1e483]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" (focused) [f2e319]
+  - button "cross other" [f2e321]
+  - textbox "cross field" [f2e317]
+  - StaticText "cross clicked main trusted=true moves_before=17 downs=1" [f2e335]
+  - StaticText "nothing typed" [f2e327]
+  - StaticText "cross stats maxgap=675 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus" [f2e336]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-zoom.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-zoom.html title=VZoom
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-zoom.html · VZoom
+- heading "Zoom on iframe" [e490]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e492]
+  - button "same other" [f1e494]
+  - textbox "same field" [f1e487]
+  - StaticText "not clicked" [f1e498]
+  - StaticText "nothing typed" [f1e500]
+  - StaticText "same stats maxgap=931 events=pageshow|visibilitychange|vis:hidden" [f1e509]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e339]
+  - button "cross other" [f2e341]
+  - textbox "cross field" [f2e337]
+  - StaticText "not clicked" [f2e345]
+  - StaticText "nothing typed" [f2e347]
+  - StaticText "cross stats maxgap=924 events=pageshow|visibilitychange|vis:hidden" [f2e353]
+--stderr--
+
+
+$ [branch] abx click f1e492
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013036-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-zoom.html · VZoom
+- heading "Zoom on iframe" [e490]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e492]
+  - button "same other" [f1e494]
+  - textbox "same field" [f1e487]
+  - StaticText "not clicked" [f1e498]
+  - StaticText "nothing typed" [f1e500]
+  - StaticText "same stats maxgap=931 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e510]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e339]
+  - button "cross other" [f2e341]
+  - textbox "cross field" [f2e337]
+  - StaticText "not clicked" [f2e345]
+  - StaticText "nothing typed" [f2e347]
+  - StaticText "cross stats maxgap=924 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e354]
+--stderr--
+
+
+$ [branch] abx click f2e339
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013036-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-zoom.html · VZoom
+- heading "Zoom on iframe" [e490]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e492]
+  - button "same other" [f1e494]
+  - textbox "same field" [f1e487]
+  - StaticText "not clicked" [f1e498]
+  - StaticText "nothing typed" [f1e500]
+  - StaticText "same stats maxgap=931 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e511]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e339]
+  - button "cross other" [f2e341]
+  - textbox "cross field" [f2e337]
+  - StaticText "not clicked" [f2e345]
+  - StaticText "nothing typed" [f2e347]
+  - StaticText "cross stats maxgap=924 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e355]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-zoomwrap.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-zoomwrap.html title=VZoomWrap
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-zoomwrap.html · VZoomWrap
+- heading "Zoom on wrapper" [e518]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e520]
+  - button "same other" [f1e522]
+  - textbox "same field" [f1e515]
+  - StaticText "not clicked" [f1e526]
+  - StaticText "nothing typed" [f1e528]
+  - StaticText "same stats maxgap=412 events=pageshow|visibilitychange|vis:hidden" [f1e538]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e358]
+  - button "cross other" [f2e360]
+  - textbox "cross field" [f2e356]
+  - StaticText "not clicked" [f2e364]
+  - StaticText "nothing typed" [f2e366]
+  - StaticText "cross stats maxgap=389 events=pageshow|visibilitychange|vis:hidden" [f2e372]
+--stderr--
+
+
+$ [branch] abx click f1e520
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013039-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-zoomwrap.html · VZoomWrap
+- heading "Zoom on wrapper" [e518]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e520]
+  - button "same other" [f1e522]
+  - textbox "same field" [f1e515]
+  - StaticText "not clicked" [f1e526]
+  - StaticText "nothing typed" [f1e528]
+  - StaticText "same stats maxgap=889 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e539]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e358]
+  - button "cross other" [f2e360]
+  - textbox "cross field" [f2e356]
+  - StaticText "not clicked" [f2e364]
+  - StaticText "nothing typed" [f2e366]
+  - StaticText "cross stats maxgap=891 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e373]
+--stderr--
+
+
+$ [branch] abx click f2e358
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013039-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-zoomwrap.html · VZoomWrap
+- heading "Zoom on wrapper" [e518]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e520]
+  - button "same other" [f1e522]
+  - textbox "same field" [f1e515]
+  - StaticText "not clicked" [f1e526]
+  - StaticText "nothing typed" [f1e528]
+  - StaticText "same stats maxgap=889 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e540]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e358]
+  - button "cross other" [f2e360]
+  - textbox "cross field" [f2e356]
+  - StaticText "not clicked" [f2e364]
+  - StaticText "nothing typed" [f2e366]
+  - StaticText "cross stats maxgap=891 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e374]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-persp.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-persp.html title=VPersp
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-persp.html · VPersp
+- heading "Perspective" [e546]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e548]
+  - button "same other" [f1e550]
+  - textbox "same field" [f1e541]
+  - StaticText "not clicked" [f1e554]
+  - StaticText "nothing typed" [f1e556]
+  - StaticText "same stats maxgap=829 events=pageshow|visibilitychange|vis:hidden" [f1e566]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e377]
+  - button "cross other" [f2e379]
+  - textbox "cross field" [f2e375]
+  - StaticText "not clicked" [f2e383]
+  - StaticText "nothing typed" [f2e385]
+  - StaticText "cross stats maxgap=876 events=pageshow|visibilitychange|vis:hidden" [f2e391]
+--stderr--
+
+
+$ [branch] abx click f1e548
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013043-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-persp.html · VPersp
+- heading "Perspective" [e546]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e548]
+  - button "same other" [f1e550]
+  - textbox "same field" [f1e541]
+  - StaticText "not clicked" [f1e554]
+  - StaticText "nothing typed" [f1e556]
+  - StaticText "same stats maxgap=829 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e567]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e377]
+  - button "cross other" [f2e379]
+  - textbox "cross field" [f2e375]
+  - StaticText "not clicked" [f2e383]
+  - StaticText "nothing typed" [f2e385]
+  - StaticText "cross stats maxgap=876 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e392]
+--stderr--
+
+
+$ [branch] abx click f2e377
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013043-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-persp.html · VPersp
+- heading "Perspective" [e546]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e548]
+  - button "same other" [f1e550]
+  - textbox "same field" [f1e541]
+  - StaticText "not clicked" [f1e554]
+  - StaticText "nothing typed" [f1e556]
+  - StaticText "same stats maxgap=829 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e568]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e377]
+  - button "cross other" [f2e379]
+  - textbox "cross field" [f2e375]
+  - StaticText "not clicked" [f2e383]
+  - StaticText "nothing typed" [f2e385]
+  - StaticText "cross stats maxgap=876 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e393]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-scaleprop.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-scaleprop.html title=VScaleProp
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-scaleprop.html · VScaleProp
+- heading "scale property" [e575]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e577]
+  - button "same other" [f1e579]
+  - textbox "same field" [f1e572]
+  - StaticText "not clicked" [f1e583]
+  - StaticText "nothing typed" [f1e585]
+  - StaticText "same stats maxgap=921 events=pageshow|visibilitychange|vis:hidden" [f1e594]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e396]
+  - button "cross other" [f2e398]
+  - textbox "cross field" [f2e394]
+  - StaticText "not clicked" [f2e402]
+  - StaticText "nothing typed" [f2e404]
+  - StaticText "cross stats maxgap=926 events=pageshow|visibilitychange|vis:hidden" [f2e410]
+--stderr--
+
+
+$ [branch] abx click f1e577
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013046-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-scaleprop.html · VScaleProp
+- heading "scale property" [e575]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e577]
+  - button "same other" [f1e579]
+  - textbox "same field" [f1e572]
+  - StaticText "not clicked" [f1e583]
+  - StaticText "nothing typed" [f1e585]
+  - StaticText "same stats maxgap=921 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e595]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e396]
+  - button "cross other" [f2e398]
+  - textbox "cross field" [f2e394]
+  - StaticText "not clicked" [f2e402]
+  - StaticText "nothing typed" [f2e404]
+  - StaticText "cross stats maxgap=926 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e411]
+--stderr--
+
+
+$ [branch] abx click f2e396
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013047-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-scaleprop.html · VScaleProp
+- heading "scale property" [e575]
+- iframe "Same frame" -> http://127.0.0.1:8772/v-frame.html?name=same&layout=far
+  - button "same button" [f1e577]
+  - button "same other" [f1e579]
+  - textbox "same field" [f1e572]
+  - StaticText "not clicked" [f1e583]
+  - StaticText "nothing typed" [f1e585]
+  - StaticText "same stats maxgap=921 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e596]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=cross&layout=far
+  - button "cross button" [f2e396]
+  - button "cross other" [f2e398]
+  - textbox "cross field" [f2e394]
+  - StaticText "not clicked" [f2e402]
+  - StaticText "nothing typed" [f2e404]
+  - StaticText "cross stats maxgap=926 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e412]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-nestscale-outer.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nestscale-outer.html title=VNestScaleOuter
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nestscale-outer.html · VNestScaleOuter
+- heading "Nested, outer scaled" [e602]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep%26layout%3Dfar
+  - button "mid button" [f1e416]
+  - button "mid other" [f1e418]
+  - textbox "mid field" [f1e413]
+  - StaticText "not clicked" [f1e422]
+  - StaticText "nothing typed" [f1e424]
+  - StaticText "mid stats maxgap=857 events=pageshow|visibilitychange|vis:hidden" [f1e431]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep&layout=far
+    - button "deep button" [f2e605]
+    - button "deep other" [f2e607]
+    - textbox "deep field" [f2e599]
+    - StaticText "not clicked" [f2e611]
+    - StaticText "nothing typed" [f2e613]
+    - StaticText "deep stats maxgap=829 events=pageshow|visibilitychange|vis:hidden" [f2e620]
+--stderr--
+
+
+$ [branch] abx click f1e416
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013050-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nestscale-outer.html · VNestScaleOuter
+- heading "Nested, outer scaled" [e602]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep%26layout%3Dfar
+  - button "mid button" [f1e416]
+  - button "mid other" [f1e418]
+  - textbox "mid field" [f1e413]
+  - StaticText "not clicked" [f1e422]
+  - StaticText "nothing typed" [f1e424]
+  - StaticText "mid stats maxgap=857 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e432]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep&layout=far
+    - button "deep button" [f2e605]
+    - button "deep other" [f2e607]
+    - textbox "deep field" [f2e599]
+    - StaticText "not clicked" [f2e611]
+    - StaticText "nothing typed" [f2e613]
+    - StaticText "deep stats maxgap=829 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e621]
+--stderr--
+
+
+$ [branch] abx click f2e605
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013050-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nestscale-outer.html · VNestScaleOuter
+- heading "Nested, outer scaled" [e602]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep%26layout%3Dfar
+  - button "mid button" [f1e416]
+  - button "mid other" [f1e418]
+  - textbox "mid field" [f1e413]
+  - StaticText "not clicked" [f1e422]
+  - StaticText "nothing typed" [f1e424]
+  - StaticText "mid stats maxgap=857 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f1e433]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep&layout=far
+    - button "deep button" [f2e605]
+    - button "deep other" [f2e607]
+    - textbox "deep field" [f2e599]
+    - StaticText "not clicked" [f2e611]
+    - StaticText "nothing typed" [f2e613]
+    - StaticText "deep stats maxgap=829 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e622]
+--stderr--
+
+
+$ [branch] abx open http://127.0.0.1:8772/v-nestscale-inner.html
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nestscale-inner.html title=VNestScaleInner
+--stderr--
+
+
+$ [branch] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nestscale-inner.html · VNestScaleInner
+- heading "Nested, inner scaled" [e627]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&cs=width%3A600px%3Bheight%3A300px%3Btransform%3Ascale(.5)%3Btransform-origin%3A0%200&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep%26layout%3Dfar
+  - button "mid button" [f1e437]
+  - button "mid other" [f1e439]
+  - textbox "mid field" [f1e434]
+  - StaticText "not clicked" [f1e443]
+  - StaticText "nothing typed" [f1e445]
+  - StaticText "mid stats maxgap=960 events=pageshow|visibilitychange|vis:hidden" [f1e452]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep&layout=far
+    - button "deep button" [f2e630]
+    - button "deep other" [f2e632]
+    - textbox "deep field" [f2e625]
+    - StaticText "not clicked" [f2e636]
+    - StaticText "nothing typed" [f2e638]
+    - StaticText "deep stats maxgap=1018 events=pageshow|visibilitychange|vis:hidden" [f2e646]
+--stderr--
+
+
+$ [branch] abx click f1e437
+exit=0
+--stdout--
+ok
+url=http://127.0.0.1:8772/v-nestscale-inner.html title=VNestScaleInner
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nestscale-inner.html · VNestScaleInner
+- heading "Nested, inner scaled" [e627]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&cs=width%3A600px%3Bheight%3A300px%3Btransform%3Ascale(.5)%3Btransform-origin%3A0%200&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep%26layout%3Dfar
+  - button "mid button" (focused) [f1e437]
+  - button "mid other" [f1e439]
+  - textbox "mid field" [f1e434]
+  - StaticText "mid clicked main trusted=true moves_before=35 downs=1" [f1e453]
+  - StaticText "nothing typed" [f1e445]
+  - StaticText "mid stats maxgap=960 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus" [f1e454]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep&layout=far
+    - button "deep button" [f2e630]
+    - button "deep other" [f2e632]
+    - textbox "deep field" [f2e625]
+    - StaticText "not clicked" [f2e636]
+    - StaticText "nothing typed" [f2e638]
+    - StaticText "deep stats maxgap=1018 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible" [f2e647]
+--stderr--
+
+
+$ [branch] abx click f2e630
+exit=1
+--stdout--
+error: not clickable (transformed iframe)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r4/branch/home/runs/2026-12-05/013056-click.png
+--stderr--
+
+
+$ [obs] abx snapshot
+exit=0
+--stdout--
+ok
+http://127.0.0.1:8772/v-nestscale-inner.html · VNestScaleInner
+- heading "Nested, inner scaled" [e627]
+- iframe "Cross frame" -> http://localhost:8772/v-frame.html?name=mid&cs=width%3A600px%3Bheight%3A300px%3Btransform%3Ascale(.5)%3Btransform-origin%3A0%200&child=http%3A%2F%2F127.0.0.1%3A8772%2Fv-frame.html%3Fname%3Ddeep%26layout%3Dfar
+  - button "mid button" (focused) [f1e437]
+  - button "mid other" [f1e439]
+  - textbox "mid field" [f1e434]
+  - StaticText "mid clicked main trusted=true moves_before=35 downs=1" [f1e453]
+  - StaticText "nothing typed" [f1e445]
+  - StaticText "mid stats maxgap=960 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|focus|focus|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden" [f1e455]
+  - iframe "deep" -> http://127.0.0.1:8772/v-frame.html?name=deep&layout=far
+    - button "deep button" [f2e630]
+    - button "deep other" [f2e632]
+    - textbox "deep field" [f2e625]
+    - StaticText "not clicked" [f2e636]
+    - StaticText "nothing typed" [f2e638]
+    - StaticText "deep stats maxgap=1018 events=pageshow|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden|visibilitychange|vis:visible|visibilitychange|vis:hidden" [f2e648]
+--stderr--
+
+

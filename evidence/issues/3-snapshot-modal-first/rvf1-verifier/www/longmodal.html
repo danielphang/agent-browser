@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><title>Long modal short page</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px}
+.modal{position:fixed;inset:5% 25%;background:#fff;border:2px solid #333;padding:16px;overflow:auto}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4)}</style>
+<body>
+<h1>Long modal short page</h1>
+<div id=rows></div>
+<div class=backdrop></div>
+<!-- r4-verifier, R3-1 in a real Chrome: short page, a real open modal with 150 options and its Close button last. -->
+<div class=modal id=m role=dialog aria-modal=true aria-labelledby=mt><h2 id=mt>Choose a store</h2></div>
+<script>
+const rows = document.getElementById('rows');
+for (let i = 1; i <= 10; i++) { const b = document.createElement('button'); b.textContent = 'Page button ' + i; rows.appendChild(b); }
+const m = document.getElementById('m');
+for (let i = 1; i <= 150; i++) {
+  const l = document.createElement('label'); const r = document.createElement('input'); r.type = 'radio'; r.name = 's';
+  l.appendChild(r); l.appendChild(document.createTextNode('Store location number ' + i)); m.appendChild(l);
+}
+const c = document.createElement('button'); c.setAttribute('aria-label', 'Close modal'); c.textContent = '×'; m.appendChild(c);
+</script>
+<script src=probe.js></script>
+</body>

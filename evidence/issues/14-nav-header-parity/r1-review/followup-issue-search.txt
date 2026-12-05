@@ -1,0 +1,12 @@
+$ gh issue list --state open --search "hand-typed OR typed by hand" --json number,title
+[{"number":14,"title":"Verify navigation-header parity: `abx open` vs a clicked link vs a typed URL (TELLS B8)"}]
+exit=0
+$ gh pr view 59 --json body -q .body | grep -n Closes
+1:Closes #14
+$ gh issue view 14 --json body -q .body
+`Page.navigate` may send different `Sec-Fetch-Site`/`Sec-Fetch-User`/`Referer`/`Upgrade-Insecure-Requests` than a
+person typing a URL or clicking a link. TELLS.md marks `hdr.fetch_meta.*` **open**.
+
+**Proof:** local server logs request headers for (a) `abx open`, (b) `abx click` on a link, (c) the same URL typed by
+hand in the agent window; diff saved. If (a) differs from (c) in a detectable way, file the fix (e.g. `open` via the
+omnibox is not possible with CDP — then document and prefer clicking links).

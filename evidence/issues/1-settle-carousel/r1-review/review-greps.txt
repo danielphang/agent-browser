@@ -1,0 +1,30 @@
+$ git diff origin/main...HEAD -- abx/abx | grep -E "^\+" | grep -oE "[A-Z][a-zA-Z]+\.[a-z][a-zA-Z]+"
+grep_exit=1 (1 = no CDP-method token added)
+
+$ git grep -n "settle: timeout" -- skills/
+skills/browser/SKILL.md:94:appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran), `settle: timeout` (the page kept changing for
+skills/browser/sites/baylandsgolflinks.com.md:6:- Rotating carousel causes `settle: timeout` on every act here; harmless.
+
+$ sed -n 384,387p DECISIONS.md
+  diff touches no launch/focus code. Evidence: `evidence/issues/105-snapshot-values/gates.txt`, `REPORT.md`. Undo:
+  revert the #105 squash commit.
+## Settle tolerates rotating text (2026-12-04, #1)
+- A settle poll is calm when either (1) `[href, innerText.length, readyState]` equals the previous poll — main's rule,
+
+$ head -8 evidence/issues/1-settle-carousel/REPORT.md
+# Issue #1: settle times out on carousel pages (REPORT)
+
+**Outcome: left open as a draft PR.** The final verifier gate (round 3) is `fail` and no reviewer ran. Three coder/verifier rounds used the full loop cap. No blocking finding survived. The remaining failure is a should-fix regression (V3-1), so the issue is not abandoned.
+
+## What changed
+- `abx/abx/page.py` `Tab.settle`: settle finishes once the document is complete and 2 polls in a row show no new `[href, visible-text length:hash, readyState]` key. Before, it waited for the same innerText length on 2 polls. The hash is computed in the existing isolated-world poll, so no CDP method was added.
+- `abx/tests/test_settle.py`: 120 added lines, nothing deleted. `stealth-check/www/carousel.html` and an integration check were added in `stealth-check/t_abx.py`.
+- `DECISIONS.md` (#1), `DESIGN-abx.md` and `skills/browser/SKILL.md` describe the new rule and its trade-offs.
+
+$ grep -n "^import\|^from" abx/tests/test_settle.py
+6:import asyncio
+7:import types
+9:from abx import page
+128:import random
+129:import zlib
+131:from abx import cli

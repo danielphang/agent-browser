@@ -1,0 +1,70 @@
+$ git diff origin/main...HEAD --numstat -- abx stealth-check/t_abx.py stealth-check/www
+30	0	stealth-check/t_abx.py
+11	0	stealth-check/www/shot.html
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]" (removed lines)
+0
+$ git diff origin/main...HEAD -- abx/abx (abx code change)
+(empty = none)
+$ git diff origin/main...HEAD -- stealth-check/t_abx.py
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 6b704c6..92411dd 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -25,6 +25,7 @@ import shutil
+ import signal
+ import socket
+ import statistics
++import struct
+ import subprocess
+ import sys
+ import tempfile
+@@ -286,6 +287,12 @@ def link_url(out, name):
+     return None
+ 
+ 
++# ---- PNG (issue #73, TELLS C14) --------------------------------------------------------------------------------------
++def png_size(path):
++    """(width, height) from the IHDR chunk."""
++    return struct.unpack(">II", Path(path).read_bytes()[16:24])
++
++
+ # ================================================================================================================
+ def main():
+     if port_open(CDP_PORT):
+@@ -391,6 +398,8 @@ ALL_CHECKS = [
+     "nav headers: open sends the typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer)",
+     "nav headers: link click sends the link profile (same-origin, User ?1, Referer = page clicked on)",
+     "nav headers: open and link click send the same header names in the same order, apart from Referer",
++    "screenshot: PNG size == innerWidth x innerHeight (CSS px, C14)",
++    "click x,y: point read off the screenshot lands on that button (C14)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -1052,6 +1061,27 @@ def run_checks():
+     check(ALL_CHECKS[74], r.code == 1 and r.line1.startswith("error:") and "Huge" in r.line1 and "Medium" in r.line1
+           and len(pl["x"].get("changes", [])) == n0 and pl["fields"].get("size") == "Small",
+           f"exit={r.code} line1={r.line1!r} changes {n0}->{len(pl['x'].get('changes', []))}", "#6")
++    # 10a screenshot in CSS px; a point read off it is a point for `click x,y` (#73, TELLS C14) -------------------------
++    o = abx("open", BASE + "/shot.html?tag=shot")
++    shot2 = RUN / "shot-c14.png"
++    t = abx("screenshot", str(shot2))
++    pl = wait_for(lambda: page_line("shot.html", "shot"))
++    inner = pl["inner"] if pl else None
++    size = png_size(shot2) if t.code == 0 and shot2.exists() else None
++    check(ALL_CHECKS[102], bool(size and inner) and abs(size[0] - inner[0]) <= 1 and abs(size[1] - inner[1]) <= 1,
++          f"open exit={o.code} screenshot exit={t.code} png={size} inner={inner}", "abx screenshot clip scale; C14")
++    # With PNG px == CSS px (checked above), a point in the screenshot is the same point on the page, so the click
++    # goes to the button's centre as shot.html fixes it (left 300, top 180, 160x60). This does not catch a clip-origin
++    # shift that keeps the size right.
++    pt = (380, 210) if size else None
++    r = abx("click", f"{pt[0]},{pt[1]}") if pt else None
++    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "shottarget"]) if r else []
++    c = cl[-1] if cl else {}
++    check(ALL_CHECKS[103], bool(r) and r.code == 0 and c.get("clicked") == "shottarget" and c.get("buttons") == 1
++          and abs(c.get("x", -99) - pt[0]) <= 2 and abs(c.get("y", -99) - pt[1]) <= 2,
++          f"point={pt} click exit={r.code if r else None} "
++          f"line1={r.line1 if r else None!r} probe={ {k: c.get(k) for k in ('el', 'clicked', 'x', 'y', 'buttons')} }",
++          "abx click x,y from a screenshot; C14")
+ 
+     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
+     check_probe_controls()

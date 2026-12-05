@@ -1,0 +1,19 @@
+$ env -u ABX_IT_BASE uv run --project abx python -c '<import both modules, print SCRATCH/RUN>'   (HEAD cb46ab6)
+t_abx SCRATCH = /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it RUN = /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261204-234025
+t_profiles SCRATCH = /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it RUN = /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261204-234025
+exit=0
+$ env -u ABX_IT_BASE TMPDIR=/tmp/r64-other/ uv run --project abx python -c '<import both modules, print SCRATCH/RUN>'   (HEAD cb46ab6)
+t_abx SCRATCH = /tmp/abx-it RUN = /tmp/abx-it/run-20261204-234025
+t_profiles SCRATCH = /tmp/abx-it RUN = /tmp/abx-it/profiles-20261204-234025
+exit=0
+$ env ABX_IT_BASE=/tmp/r64-custom uv run --project abx python -c '<import both modules, print SCRATCH/RUN>'   (HEAD cb46ab6)
+t_abx SCRATCH = /tmp/r64-custom RUN = /tmp/r64-custom/run-20261204-234025
+t_profiles SCRATCH = /tmp/r64-custom RUN = /tmp/r64-custom/profiles-20261204-234025
+exit=0
+--- program ---
+import importlib.util,sys
+sys.argv=["x"]
+for n in ("t_abx","t_profiles"):
+    s=importlib.util.spec_from_file_location(n,"stealth-check/%s.py"%n); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)
+    print(n,"SCRATCH =",m.SCRATCH,"RUN =",m.RUN)
+note: TMPDIR=/tmp/r64-other/ does not exist, so tempfile.gettempdir() falls back to /tmp (stdlib behaviour); the point is that no session/uid path appears. Importing creates RUN at module level; the reviewer removed the run dirs it created afterwards.

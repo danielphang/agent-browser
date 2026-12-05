@@ -1,0 +1,25 @@
+{
+  "stage": "issue-29-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "README.md",
+    "skills/browser/SKILL.md",
+    "DECISIONS.md",
+    "evidence/issues/18-loop-jitter-guidance/r1-verifier/claude-code-skill-descriptions.txt"
+  ],
+  "checks": [
+    {"name": "issue proof: README no longer recommends /schedule; README and SKILL.md mention it only as 'Not/Never /schedule' (grep)", "result": "pass", "evidence": "grep-schedule.txt"},
+    {"name": "doc diff: README.md, skills/browser/SKILL.md, DECISIONS.md only", "result": "pass", "evidence": "doc-diff.txt"},
+    {"name": "the suggested 'claude -p' exists in the local claude CLI (-p/--print)", "result": "pass", "evidence": "claude-help-print.txt"},
+    {"name": "unit suite green (cd abx && uv run pytest -q): 191 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed (abx/tests, stealth-check/t_abx.py) vs origin/main", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "tests-first red run", "result": "not-exercised", "evidence": "Docs-only issue: no code changed, no failing test is possible for prose (per brief, docs-only skips tests)."},
+    {"name": "integration test (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run per brief (lane A owns its ports); no browser behaviour changed. Screen was locked (screen-state.txt: com.apple.loginwindow)."}
+  ],
+  "findings": [],
+  "summary": "Docs-only fix: README 'Across conversations' line now names a /loop left running in an open session or a local cron/launchd starting `claude -p` on this Mac, and says /schedule starts a cloud agent that cannot reach the local agent Chrome. Same one-clause warning added to SKILL.md 'Recurring checks' (recorded in DECISIONS.md as a scope extension). No code or test changes."
+}

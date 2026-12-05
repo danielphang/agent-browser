@@ -1,0 +1,49 @@
+$ ls evidence/**/integration.txt (origin/main) by mtime/commit
+2026-12-04 06:11:38 -0800 9867a6b evidence/issues/13-retry-after-backoff/rf1-verifier/integration.txt
+2026-12-04 06:11:38 -0800 9867a6b evidence/issues/13-retry-after-backoff/rf2-verifier/integration.txt
+2026-12-04 07:26:26 -0800 7f5846a evidence/issues/16-local-probes/r1-coder/integration.txt
+2026-12-04 07:26:26 -0800 7f5846a evidence/issues/16-local-probes/r1-verifier/integration.txt
+2026-12-04 07:26:26 -0800 7f5846a evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt
+2026-12-04 07:47:05 -0800 6bbe0b7 evidence/issues/19-named-profiles/r1-verifier/integration-transcript.txt
+2026-12-04 07:47:05 -0800 6bbe0b7 evidence/issues/19-named-profiles/r1-verifier/integration.txt
+2026-12-04 07:47:05 -0800 6bbe0b7 evidence/issues/19-named-profiles/r2-verifier/integration.txt
+
+$ git log --format="%ci %h %s" origin/main -- stealth-check/t_abx.py stealth-check/www | head -3
+2026-12-04 07:26:26 -0800 7f5846a Probe A4 headless traits, A11 cross-context, B3 stack signatures locally (#16) (#61)
+2026-12-04 06:11:38 -0800 9867a6b Honour 429/503: back off per domain (#13) (#56)
+2026-12-04 04:37:43 -0800 6182310 Type non-ASCII text: accents, emoji, CJK (#10) (#51)
+
+$ grep -n '^FAIL\|^SUMMARY' evidence/issues/19-named-profiles/r2-verifier/integration.txt
+4:FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=20400  [Chrome lifecycle: re-activate recorded app]
+55:FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); samples=606 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+57:FAIL focus: frontmost app restored after new-tab click — NOT EXERCISED: screen locked (frontmost=loginwindow); frontmost pids 0.7-1.0 s after: [633, 633] chrome=20400  [DESIGN v2.2 focus restore]
+91:SUMMARY: 49 PASS, 3 FAIL, 35 INFO; exit 1
+
+$ gh pr view 69 --json body | grep -c "exit 1\|NOT EXERCISED\|screen locked"
+hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:
+    gh event listen --resource https://github.com/danielphang/agent-browser/pull/69 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1
+  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
+  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
+  - Events carry no details; read the pull request to see what changed.
+  - It misses changes made before it starts, so read the pull request once it is running.
+  - See `gh event listen --help` for other event types.
+  - Event subscriptions are in preview and may not be enabled for your account.
+0
+exit=1
+
+$ gh pr view 69 body: lines mentioning gate / C14 / review
+hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:
+    gh event listen --resource https://github.com/danielphang/agent-browser/pull/69 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1
+  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
+  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
+  - Events carry no details; read the pull request to see what changed.
+  - It misses changes made before it starts, so read the pull request once it is running.
+  - See `gh event listen --help` for other event types.
+  - Event subscriptions are in preview and may not be enabled for your account.
+32:| C14 | TODO (fix in coder r2) | TODO (no size check) | screenshot |
+42:- **C3, C13, C14 are not tested by t_abx.py**, although the issue says they are. C3 is printed as INFO with `gating=False` (t_abx.py:447). C13 has only a unit test (`test_focus.py::test_left_modifiers_carry_location_1`). C14's "screenshot" check only confirms that a PNG is written. All three stay TODO and are proposed as follow-up issues, along with C9 and B6.
+53:Gate: `pass` (`r1-coder/gate.txt`).
+
+$ ls evidence/issues/15-tells-status/REPORT.md
+ls: evidence/issues/15-tells-status/REPORT.md: No such file or directory
+exit=1

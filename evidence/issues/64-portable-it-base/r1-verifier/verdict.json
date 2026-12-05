@@ -1,0 +1,42 @@
+{
+  "stage": "issue-64-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 64 --comments",
+    "gh pr view 99",
+    "git diff origin/main HEAD (rebased branch)",
+    "stealth-check/t_abx.py",
+    "stealth-check/t_profiles.py",
+    "abx/tests/test_it_scripts.py",
+    "README.md",
+    "DESIGN-abx.md",
+    "DECISIONS.md",
+    "evidence/issues/64-portable-it-base/r1-coder/*",
+    "evidence/issues/64-portable-it-base/r1-review/verdict.json"
+  ],
+  "checks": [
+    {"name": "full unit suite on the branch rebased onto origin/main a1c5edc (346 passed, macOS)", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "tests-untouched diff since rebased tests commit 11c102b: abx/tests unchanged; stealth-check/t_abx.py changes (import tempfile, SCRATCH default) ruled Accepted in DECISIONS.md by this verifier", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof: each script's real SCRATCH statement with ABX_IT_BASE unset resolves to <gettempdir>/abx-it on the branch (this TMPDIR and a simulated other user's TMPDIR) and to the session scratchpad on main; ABX_IT_BASE=/tmp/custom wins on both", "result": "pass", "evidence": "proof-default.txt"},
+    {"name": "issue proof end to end: t_profiles.py with ABX_IT_BASE unset on the branch launches both throwaway Chromes with --user-data-dir under $TMPDIR/abx-it and passes 16/16 (local pages, ports 9336/9337/8781)", "result": "pass", "evidence": "it-profiles-branch.txt"},
+    {"name": "main-vs-branch regression run: same t_profiles.py on origin/main a1c5edc (detached worktree) passes 16/16 with run dir under the session scratchpad; branch is no worse (16/16)", "result": "pass", "evidence": "it-profiles-main.txt"},
+    {"name": "no abx code, CDP allowlist, TELLS.md or skill change; no hard-coded session path left in stealth-check/abx", "result": "pass", "evidence": "scope.txt"},
+    {"name": "integration run stealth-check/t_abx.py", "result": "not-exercised", "evidence": "This verifier is not lane A (t_abx.py ports 9335/8771 are single-lane). The change to t_abx.py is only the SCRATCH default, proven by proof-default.txt; the same default was exercised end to end with real Chromes by t_profiles.py (it-profiles-branch.txt)."},
+    {"name": "focus / frontmost checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-before-it.txt show com.apple.loginwindow; t_profiles.py has no focus checks and this diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {"id": "V64-1", "severity": "nit", "lens": "claims", "location": "PR #99 body 'What changed'; r1-review/verdict.json summary",
+     "claim": "The PR body and the reviewer summary say README.md and DESIGN-abx.md both document ABX_IT_BASE; only README.md does (DESIGN-abx.md only lists t_profiles.py, which is all #64 asks). The claim overstates the docs change.",
+     "evidence": "scope.txt: grep -n ABX_IT_BASE DESIGN-abx.md README.md matches README.md:151 only", "reproduced": true,
+     "fix": "Reword the PR body to 'README.md documents ABX_IT_BASE', or add ABX_IT_BASE to DESIGN-abx.md 'Configuration (env)'."},
+    {"id": "RV2", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py:39, stealth-check/t_profiles.py:25",
+     "claim": "Confirmed again (pre-existing, same on main): ABX_IT_BASE set but empty resolves SCRATCH to '.', so run dirs land in the cwd.",
+     "evidence": "proof-default.txt: ABX_IT_BASE='' -> SCRATCH=. on branch and main", "reproduced": true,
+     "fix": "Path(os.environ.get(\"ABX_IT_BASE\") or Path(tempfile.gettempdir()) / \"abx-it\")"}
+  ],
+  "summary": "Rebased PR #99 onto origin/main a1c5edc (README.md conflict with #81's NOT-EXERCISED paragraph resolved by keeping main's text and appending the ABX_IT_BASE sentence). Done-when holds: both scripts' SCRATCH default resolves under tempfile.gettempdir() on the branch and to the session scratchpad on main, the override wins, and t_profiles.py run end to end with ABX_IT_BASE unset passes 16/16 with its Chromes under $TMPDIR/abx-it (main: 16/16 under the session scratchpad, so no regression). Unit suite 346 passed on the rebased branch. The t_abx.py lines changed after the tests commit are ruled Accepted in DECISIONS.md (closes reviewer RV1). No abx code, CDP method or tell changes. t_abx.py itself not run (not lane A); focus checks not-exercised (screen locked). Only nits."
+}

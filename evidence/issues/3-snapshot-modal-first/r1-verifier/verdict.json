@@ -1,0 +1,37 @@
+{
+  "stage": "issue-3-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 3",
+                  "git diff origin/main...HEAD (abx/abx/page.py, abx/tests/test_snapshot.py, stealth-check/t_abx.py, stealth-check/www/dialog.html, skills/browser/SKILL.md, DESIGN-abx.md)",
+                  "evidence/issues/3-snapshot-modal-first/r1-coder/verdict.json", "r1-coder/local_proof.sh",
+                  "stealth-check/server.py", "dev-skills/devel-workflow/scripts/gate.py"],
+  "checks": [
+    {"name": "unit suite re-run: 117 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched since tests commit 5908782 (empty name-only diff; tests commit is additions only)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no CDP method string added/removed in production diff", "result": "pass", "evidence": "no-new-cdp.txt"},
+    {"name": "integration t_abx.py: 42 PASS incl. new 'snapshot: open dialog listed first, survives --max 2000' (line2 = dialog, Close modal present, truncated last line)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "Screen locked: frontmost=loginwindow (integration.txt lines 4, 48, 50 report NOT EXERCISED); output-formatting change does not touch focus code."},
+    {"name": "issue proof, real throwaway Chrome (9347): dialog.html snapshot --max 2000 BEFORE (main 8491e01) has no modal / no Close modal; AFTER (8d35ab7) lists dialog + heading + Close modal right after header, then the note", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "native <dialog>.showModal() hoisted with its Close button (AX modal=true)", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "aria-hidden ancestor modal and visibility:hidden dialog NOT hoisted, no note", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "two open dialogs + nested alertdialog: each listed once, nested button not duplicated", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "hoisted Close modal ref is clickable (abx click exit 0); screenshot shows the modal over the page", "result": "pass", "evidence": "dialog-open.png"},
+    {"name": "probe: no automation tells on the verifier pages (12 rows: webdriver/cdpEver/untrustedInput all false)", "result": "pass", "evidence": "probe.jsonl"},
+    {"name": "Chrome AX 'modal' property distinguishes modal from non-modal/offscreen dialogs (showModal/aria-modal true; show()/offscreen drawer/cookie alertdialog false)", "result": "pass", "evidence": "ax-props.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/page.py format_snapshot (BEHIND_NOTE appended whenever any dialog is hoisted); skills/browser/SKILL.md snapshot bullet",
+     "claim": "The '--- (dialog open: the rest of the page is behind it) ---' line is printed for non-modal dialogs too: a non-modal <dialog>.show() chat box and a closed off-canvas drawer (role=dialog, transform:translateX(-110%)) both produce it, and SKILL.md then tells the agent to deal with that dialog before clicking things behind it. For the closed drawer this asserts a dialog is open when none is visible, steering the agent to an offscreen Close button. Chrome already reports AX modal=false for both, so this is distinguishable without any new CDP call.",
+     "evidence": "e2e.txt (nonmodal.html and offscreen.html AFTER blocks: note printed); ax-props.txt (modal=false for nonmodal/offscreen/cookie, true for dialog.html/native/Outer); pages in www/",
+     "reproduced": true,
+     "fix": "Print BEHIND_NOTE only when a hoisted node has AX modal=true (aria-modal or showModal); for non-modal dialogs either still hoist without the 'behind it' claim or use a neutral note. Adjust SKILL.md wording to match. Add a unit fixture with modal=false asserting no 'behind' line."},
+    {"id": "V2", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py walk(): hoist only when out is rest",
+     "claim": "A dialog nested inside an already-hoisted dialog loses its own role line (two.html: 'alertdialog \"Inner confirm\"' is not printed; its button 'Inner OK' appears directly under 'Outer'). Content is not lost, only the nested dialog's label.",
+     "evidence": "e2e.txt (two.html AFTER block); ax-props.txt (Inner confirm present in AX tree)",
+     "reproduced": true,
+     "fix": "Optional: keep dialog/alertdialog nodes (keep=True) when nested inside a hoisted dialog."}
+  ],
+  "summary": "Issue #3 is fixed as stated: on a real throwaway Chrome, dialog.html with --max 2000 showed no modal on main and shows dialog + Close modal right after the header on the branch; native showModal, multiple dialogs and hidden dialogs behave correctly; hoisted ref is clickable; no new CDP method, no probe tells, tests untouched, 117 unit + 42 integration PASS (3 focus checks not-exercised: screen locked). One should-fix: the 'rest of the page is behind it' note and SKILL.md guidance also fire for non-modal and closed offscreen role=dialog nodes, which Chrome marks modal=false."
+}

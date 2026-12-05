@@ -1,0 +1,113 @@
+$ r1-verifier/verify2.sh <scratch>  (after the fix; working tree on ae2fba7 + r2 diff)
+frontmost:     bundleID="com.apple.loginwindow"
+=== case: select Day '11' on a fresh page
+$ abx select e3 11
+ok
+selected: "11"
+[exit 0]
+AX combobox Day expanded= False value= 11
+AX combobox Month expanded= False value= Month
+=== case: select Day '22' on a fresh page
+$ abx select e117 22
+ok
+selected: "22"
+[exit 0]
+AX combobox Day expanded= False value= 22
+AX combobox Month expanded= False value= Month
+=== case: select Day '2' on a fresh page
+$ abx select e232 2
+ok
+selected: "2"
+[exit 0]
+AX combobox Day expanded= False value= 2
+AX combobox Month expanded= False value= Month
+=== case: select Day '1' on a fresh page
+$ abx select e347 1
+ok
+selected: "1"
+[exit 0]
+AX combobox Day expanded= False value= 1
+AX combobox Month expanded= False value= Month
+=== case: select Day '12' on a fresh page
+$ abx select e461 12
+ok
+selected: "12"
+[exit 0]
+AX combobox Day expanded= False value= 12
+AX combobox Month expanded= False value= Month
+=== case: select Month '11' on a fresh page
+$ abx select e576 11
+ok
+selected: "11"
+[exit 0]
+AX combobox Day expanded= False value= Day
+AX combobox Month expanded= False value= 11
+=== case: select Month '12' on a fresh page
+$ abx select e692 12
+ok
+selected: "12"
+[exit 0]
+AX combobox Day expanded= False value= Day
+AX combobox Month expanded= False value= 12
+=== case: Day '2' 2 s after a failed Day '11' (same page)
+$ abx select e807 11
+ok
+selected: "11"
+[exit 0]
+AX combobox Day expanded= False value= 11
+AX combobox Month expanded= False value= Month
+$ abx select e807 2
+ok
+selected: "2"
+[exit 0]
+AX combobox Day expanded= False value= 2
+AX combobox Month expanded= False value= Month
+=== case: Day '2' 0 s after Day '31' (same page, back to back)
+$ abx select e807 31
+ok
+selected: "31"
+[exit 0]
+$ abx select e807 2
+ok
+selected: "2"
+[exit 0]
+AX combobox Day expanded= False value= 2
+AX combobox Month expanded= False value= Month
+--- probe tag=seq keydowns/changes
+keydowns [('1', 1796385112077), ('1', 1796385112250), ('1', 1796385113865), ('2', 1796385118282), ('2', 1796385119809), ('2', 1796385120110), ('2', 1796385120312), ('2', 1796385120539), ('2', 1796385120812), ('2', 1796385121012), ('2', 1796385121325), ('2', 1796385121544), ('2', 1796385121809), ('2', 1796385122468), ('3', 1796385124773), ('1', 1796385125021), ('2', 1796385127717)]
+change {'ty': 'input', 'el': 'day', 'value': '1', 'trusted': True, 'wall': 1796385112077}
+change {'ty': 'change', 'el': 'day', 'value': '1', 'trusted': True, 'wall': 1796385112078}
+change {'ty': 'input', 'el': 'day', 'value': '10', 'trusted': True, 'wall': 1796385112251}
+change {'ty': 'change', 'el': 'day', 'value': '10', 'trusted': True, 'wall': 1796385112251}
+change {'ty': 'input', 'el': 'day', 'value': '11', 'trusted': True, 'wall': 1796385113866}
+change {'ty': 'change', 'el': 'day', 'value': '11', 'trusted': True, 'wall': 1796385113867}
+change {'ty': 'input', 'el': 'day', 'value': '20', 'trusted': True, 'wall': 1796385118282}
+change {'ty': 'change', 'el': 'day', 'value': '20', 'trusted': True, 'wall': 1796385118283}
+change {'ty': 'input', 'el': 'day', 'value': '21', 'trusted': True, 'wall': 1796385119809}
+change {'ty': 'change', 'el': 'day', 'value': '21', 'trusted': True, 'wall': 1796385119809}
+change {'ty': 'input', 'el': 'day', 'value': '22', 'trusted': True, 'wall': 1796385120110}
+change {'ty': 'change', 'el': 'day', 'value': '22', 'trusted': True, 'wall': 1796385120110}
+change {'ty': 'input', 'el': 'day', 'value': '23', 'trusted': True, 'wall': 1796385120313}
+change {'ty': 'change', 'el': 'day', 'value': '23', 'trusted': True, 'wall': 1796385120313}
+change {'ty': 'input', 'el': 'day', 'value': '24', 'trusted': True, 'wall': 1796385120539}
+change {'ty': 'change', 'el': 'day', 'value': '24', 'trusted': True, 'wall': 1796385120539}
+change {'ty': 'input', 'el': 'day', 'value': '25', 'trusted': True, 'wall': 1796385120813}
+change {'ty': 'change', 'el': 'day', 'value': '25', 'trusted': True, 'wall': 1796385120813}
+change {'ty': 'input', 'el': 'day', 'value': '26', 'trusted': True, 'wall': 1796385121012}
+change {'ty': 'change', 'el': 'day', 'value': '26', 'trusted': True, 'wall': 1796385121013}
+change {'ty': 'input', 'el': 'day', 'value': '27', 'trusted': True, 'wall': 1796385121325}
+change {'ty': 'change', 'el': 'day', 'value': '27', 'trusted': True, 'wall': 1796385121325}
+change {'ty': 'input', 'el': 'day', 'value': '28', 'trusted': True, 'wall': 1796385121544}
+change {'ty': 'change', 'el': 'day', 'value': '28', 'trusted': True, 'wall': 1796385121544}
+change {'ty': 'input', 'el': 'day', 'value': '29', 'trusted': True, 'wall': 1796385121809}
+change {'ty': 'change', 'el': 'day', 'value': '29', 'trusted': True, 'wall': 1796385121809}
+change {'ty': 'input', 'el': 'day', 'value': '2', 'trusted': True, 'wall': 1796385122468}
+change {'ty': 'change', 'el': 'day', 'value': '2', 'trusted': True, 'wall': 1796385122468}
+change {'ty': 'input', 'el': 'day', 'value': '3', 'trusted': True, 'wall': 1796385124773}
+change {'ty': 'change', 'el': 'day', 'value': '3', 'trusted': True, 'wall': 1796385124773}
+change {'ty': 'input', 'el': 'day', 'value': '31', 'trusted': True, 'wall': 1796385125022}
+change {'ty': 'change', 'el': 'day', 'value': '31', 'trusted': True, 'wall': 1796385125022}
+change {'ty': 'input', 'el': 'day', 'value': '2', 'trusted': True, 'wall': 1796385127718}
+change {'ty': 'change', 'el': 'day', 'value': '2', 'trusted': True, 'wall': 1796385127718}
+untrustedInput False progFocus 0
+[exit 0]

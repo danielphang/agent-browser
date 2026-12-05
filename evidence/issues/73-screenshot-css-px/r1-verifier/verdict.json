@@ -1,0 +1,33 @@
+{
+  "stage": "issue-73-verifier",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 73 (json)",
+    "evidence/issues/73-screenshot-css-px/INTENT.md", "evidence/issues/73-screenshot-css-px/r1-coder/verdict.json",
+    "evidence/issues/73-screenshot-css-px/r1-coder/integration.txt", "evidence/issues/73-screenshot-css-px/r1-coder/red.txt",
+    "evidence/issues/73-screenshot-css-px/r1-coder/red-mutant.diff", "git diff origin/main (TELLS.md, stealth-check/t_abx.py, stealth-check/www/shot.html)",
+    "stealth-check/t_abx.py", "stealth-check/www/probe.js", "abx/abx/page.py"],
+  "checks": [
+    {"name": "unit suite green on branch HEAD ccb5ab6 (191 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit 2d140c2; branch adds test lines only (no removed/changed line vs main, so no DECISIONS.md ruling needed); no abx code or allowlist change", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration on branch: 51 PASS incl. both C14 checks (png=(1200,1459) inner=[1200,1459]; box=(300,180,459,239) point=(380,210) probe clicked=shottarget x=380 y=210 buttons=1); only FAILs are the 3 lock-forced focus checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt = com.apple.loginwindow; integration.txt FAIL lines say NOT EXERCISED. C14 checks do not depend on focus."},
+    {"name": "issue proof: independent device-px mutant (clip scale 1) makes both C14 checks FAIL on this 2x display (png 2400x2918 vs inner 1200x1459; click at (760,420) -> abx 'ok', no click on the button)", "result": "pass", "evidence": "mutant-integration.txt"},
+    {"name": "issue proof: t_abx.py png_size/png_bbox agree with Pillow on the branch, mutant and scrolled screenshots", "result": "pass", "evidence": "decoder-xcheck.txt"},
+    {"name": "issue proof: TELLS.md C14 marked TESTED with evidence paths that exist", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "main-vs-branch regression: no check PASS on main (origin/main 1ec5375) is not PASS on branch; branch adds 2 PASS checks; same 3 lock-forced FAILs on both", "result": "pass", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py:667 (C14 size check)",
+     "claim": "The size check's oracle is innerWidth x innerHeight, but abx's PNG is the visual viewport's client area (Page.getLayoutMetrics cssVisualViewport.clientWidth), which excludes a classic scrollbar. On a scrolled/overflowing variant of shot.html the PNG is 1185x1459 vs inner 1200x1459, so the size check FAILs while the point click from the same screenshot still lands (abx is right, the check is wrong). It holds today only because shot.html never overflows. A later edit that makes shot.html taller would give a false red.",
+     "evidence": "scrolled-integration.txt, scrolled-variant.diff, scrolled-probe-line.txt (scrollY=1000), png-sizes.txt",
+     "reproduced": true,
+     "fix": "Compare with documentElement.clientWidth/clientHeight (log it in probe.js), or state in shot.html's comment that the page must not overflow."},
+    {"id": "V2", "severity": "nit", "lens": "readability", "location": "stealth-check/t_abx.py:667,677",
+     "claim": "ALL_CHECKS[-2] / ALL_CHECKS[-1] are positional from the end; the next check appended to ALL_CHECKS silently renames both C14 results. Other checks use fixed indices.",
+     "reproduced": false,
+     "fix": "Use fixed indices (ALL_CHECKS[51], [52] of 53) like the rest, or look up by name."}
+  ],
+  "summary": "Verified #73 independently. Unit suite 191 passed; tests only added lines (no ruling needed); no abx code/CDP change, so no new tell. My own integration run on the branch passes both C14 checks; my own device-px mutant fails both; t_abx.py's PNG decoder matches Pillow on all three screenshots; main-vs-branch shows no regression. Screen locked: the 3 focus checks are not-exercised (they do not bear on C14). Hunting a missed path (scrolled viewport): the point click still lands at scrollY=1000, but the size check false-fails there because the PNG excludes the 15 px scrollbar while innerWidth includes it (V1, nit: shot.html does not overflow). V2 nit: positional ALL_CHECKS[-1]/[-2]. Coder's nit C1 (checks only discriminate on DPR != 1) confirmed, not duplicated."
+}

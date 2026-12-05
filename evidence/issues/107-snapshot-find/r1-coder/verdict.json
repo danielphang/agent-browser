@@ -1,0 +1,22 @@
+{
+  "stage": "issue-107-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 107", "abx/abx/page.py", "abx/abx/cli.py",
+    "abx/tests/test_snapshot.py", "abx/tests/test_focus.py", "skills/browser/SKILL.md", "README.md",
+    "skills/browser/sites/baylandsgolflinks.com.md"],
+  "checks": [
+    {"name": "red run: 9 new tests fail before implementation (format_snapshot has no find=; argparse rejects --find)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after implementation (234 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed after the tests commit d595cc6 (empty diff)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof: --find on a 74949-char outline returns the one match (67 chars) with its ref; ancestors kept; no-match note; help text", "result": "pass", "evidence": "proof.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the brief reserves t_abx.py for lane A. The change is output formatting only: no CDP call added or changed, cmd_snapshot still calls Accessibility.getFullAXTree and saves the snapshot state before formatting (covered by test_cli_snapshot_find_filters_and_saves_snapshot_state)."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "issue #107 body (text <eN>)",
+     "claim": "The optional `text <eN>` (subtree text) idea from the issue was left out to keep this a pure formatting change; proposed as a separate issue.",
+     "evidence": "evidence/issues/107-snapshot-find/INTENT.md", "reproduced": true}
+  ],
+  "summary": "abx snapshot --find TEXT keeps only outline lines whose role or name contains TEXT (casefolded), plus their kept ancestors and the header; refs, urls and indentation are unchanged and the snapshot state is still saved. No match prints `(nothing matches \"TEXT\")`. The --max cap still applies after filtering. SKILL.md, README.md and the baylands site note now point to --find instead of --max 60000. No CDP change."
+}

@@ -1,0 +1,15 @@
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www | grep "^-" | grep -v "^---"
+[grep exit 1 ; 1 = no removed/changed test lines]
+
+$ git log --format="%h %s" 90aa81f..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+b774b49 Snapshot: judge a zero-area modal by its first descendant box (#3, RV-2/V5-1); rewrite REPORT.md (RV-1)
+a04216b Snapshot: a zero-area modal box counts as on screen (#3, V4-1)
+61e051d Snapshot: move a modal to the top only when it is on screen; no half-cap (#3, #40)
+
+$ git diff 90aa81f HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www | grep "^-" | grep -v "^---"
+-def test_alertdialog_and_aria_modal_also_hoisted():
+-    for role, modal in [("alertdialog", False), ("dialog", False), ("generic", True)]:
+-        out = page.format_snapshot(dialog_fixture(role=role, modal=modal), URL, "Big", max_chars=2000)
+-        assert len(find(out, "button", "Close modal")) == 1, (role, modal)
+-        assert any(BEHIND in ln for ln in lines(out)), (role, modal)
+[grep exit 0]

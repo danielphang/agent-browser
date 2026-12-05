@@ -1,0 +1,12 @@
+$ uv run pytest -q tests/test_nav_headers.py  # as committed
+.                                                                        [100%]
+1 passed in 0.02s
+exit=0
+# mutant: transitionType typed -> link
+ DECISIONS.md   | 12 ++++++++++++
+ abx/abx/cli.py |  2 +-
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+FAILED tests/test_nav_headers.py::test_open_navigates_as_a_typed_url - Assert...
+1 failed in 0.03s
+# reverted:
+459:            r = await self.tab.send("Page.navigate", {"url": self.args.url, "transitionType": "typed"}, timeout=30)

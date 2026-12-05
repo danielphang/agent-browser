@@ -1,0 +1,22 @@
+# report.py re-run by the verifier over the 8 loop-3 folders (symlinked into a scratch dir so loop-2 folders are excluded); every non-empty regenerated line checked for an exact line match in REPORT.md
+regenerated non-empty lines: 91
+missing from REPORT.md:
+end
+
+loop-2 verdict sections in REPORT.md tables (### r1-coder|r1-verifier|r2-|r3-):
+  none
+
+## Proof of the Done-when
+| check | result | evidence file |
+|---|---|---|
+| `abx click <link under modal>` exits 1 with `covered by dialog "2027 Links Card" (close: e65)`; the link gets 0 mousedowns | pass | `rf1-verifier/integration.txt` line 74 |
+| `abx click e65` exits 0 and the dialog is gone from the snapshot | pass | `rf1-verifier/integration.txt` line 75 |
+| the original link click then exits 0 and the probe logs the click | pass | `rf1-verifier/integration.txt` line 76 |
+| same for an aria-modal dialog beside a backdrop (`Spring sale`) | pass | `rf1-verifier/integration.txt` lines 77-79 |
+| the existing honeypot `covered by div` checks still pass | pass | `rf1-verifier/integration.txt` lines 23, 25 |
+| unit suite: 473 passed (re-run in this wave on the same code) | pass | `rvf1-coder/unit.txt` (also `rf1-verifier/unit.txt`, `r1-review/unit.txt`) |
+| tests only added to since the tests commit 34151b0; allowlist test unchanged | pass | `rvf1-coder/test-diff.txt` |
+| main (c0a39d4) vs branch over 40 local pages: no page where main is better | pass | `rf1-verifier/matrix-compare.txt` |
+| integration focus checks (launch restore, no focus steal, new-tab restore) | not-exercised | screen locked: `rf1-verifier/screen-state.txt` (`com.apple.loginwindow`) |
+
+## Open findings (none blocking)

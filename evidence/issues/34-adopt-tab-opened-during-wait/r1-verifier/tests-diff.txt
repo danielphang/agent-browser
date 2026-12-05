@@ -1,0 +1,5 @@
+$ git diff 7149758 HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (no output above = tests untouched since the tests commit 7149758)
+
+$ git diff origin/main 7149758 -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"   (lines the tests commit removed/changed vs main)
+-    stolen = [" ".join(c.argv) for c in CMDS[1:] if c is not newtab_cmd and c.t0 > launch_end + 1.0 and steal(c)]

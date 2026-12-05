@@ -1,0 +1,34 @@
+{
+  "stage": "issue-11-verify",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 11",
+    "evidence/issues/11-close-js-dialogs/INTENT.md",
+    "evidence/issues/11-close-js-dialogs/r1-coder/verdict.json", "r1-verifier/verdict.json", "r2-coder/verdict.json",
+    "r2-verifier/verdict.json, e2e.sh, www/*", "r3-coder/verdict.json, e2e-v3.sh, e2e-v3-after.txt",
+    "git show 05facac (abx/abx/cli.py, abx/tests/test_dialog.py, skills/browser/SKILL.md)",
+    "git diff origin/main...HEAD -- abx/abx (cdp.py, cli.py, human.py)",
+    "stealth-check/www/dialog.html", "stealth-check/t_abx.py (--out option)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q): 150 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests since tests commit 80a526b: additions only (0 removed lines in abx/tests, stealth-check/t_abx.py); the one addition is r3's test_close_does_not_answer_a_late_dialog", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "r3's new unit test is red without the fix (copy of abx/ with `self.cdp.handlers.clear()` removed: 1 failed, Page.handleJavaScriptDialog posted)", "result": "pass", "evidence": "red-without-fix.txt"},
+    {"name": "integration t_abx.py: 47 PASS incl. 5 dialog checks (alert/confirm dismiss/confirm accept/prompt default; page-measured open ms [1791,1534,1603,1221]); probe webdriver false, cdpNow/cdpEver hits=0, B5 ok on /dialog.html; only the 3 focus checks FAIL as NOT EXERCISED", "result": "pass", "evidence": "integration.txt"},
+    {"name": "e2e E1 (throwaway Chrome 9371, local dialog.html): alert/confirm/confirm --dialog accept/prompt --dialog accept each closed and reported with text; page recorded 'alert closed', 'confirm false', 'confirm true', 'prompt \"probe default\"', open 1591-1750 ms", "result": "pass", "evidence": "e2e-probe-summary.txt"},
+    {"name": "e2e E2-accept (r2 V3 re-check): output lists loop 1-4 accepted; probe log has no unreported answer; state file still saves seen; next command gets the documented exit-3 hand-off", "result": "pass", "evidence": "e2e-out.txt"},
+    {"name": "e2e E2-dismiss: every answer the page logged (loop 1-5) appears in abx output; loop 6 closed by Chrome with vis=hidden after detach (locked screen), not by abx", "result": "pass", "evidence": "e2e-out.txt"},
+    {"name": "e2e E3 (r2 V4 re-check): `back` with Leave-site dismissed prints the same url= (leave.html), exit 0; `back --dialog accept` goes to more.html — matches the corrected SKILL.md sentence", "result": "pass", "evidence": "e2e-out.txt"},
+    {"name": "e2e E4: one click handler opening 4 short confirms synchronously -> all 4 reported and accepted, page 'chain true,true,true,true'", "result": "pass", "evidence": "e2e-out.txt"},
+    {"name": "e2e E5: one click handler opening 4 long (100+ char) confirms synchronously -> closed and reported without exit 3", "result": "fail", "evidence": "e2e-out.txt"},
+    {"name": "e2e probe: 75 probe.js lines on dialog/late/more/leave/sync pages, 0 hits for webdriver/cdpNow/cdpEver/untrustedInput/inputHidden/inputUnfocused", "result": "pass", "evidence": "e2e-probe-summary.txt"},
+    {"name": "focus: no focus steal while a dialog is open/answered (lsappinfo)", "result": "not-exercised", "evidence": "Screen locked (frontmost=com.apple.loginwindow, screen-state.txt); t_abx.py marks its 3 focus checks NOT EXERCISED (integration.txt lines 4, 53, 55)."}
+  ],
+  "findings": [
+    {"id": "V5", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/cdp.py CDP.send (handler awaited inside `async with asyncio.timeout(timeout or self.timeout)`)", "claim": "The human pause of every dialog answered during one CDP call counts against that call's 15 s timeout. A handler that opens dialogs back to back (here 4 confirms with 100+ char messages, ~4 s pause each) blows the timeout while the mouse-release call is still waiting: the click exits 3 with 'page not responding (JS dialog open...)' after accepting 3 dialogs, the 4th is left open and every later command exits 3 — the issue's own symptom. Needs >=4 long or ~11 short dialogs from one synchronous handler, so rare on real sites, but reproduced 1/1.", "evidence": "e2e-out.txt (=== E5: click exit 3 after 15974 ms with 3 dialog lines; probe answers long 1-3 only; next snapshot exit 3); www/sync.html", "reproduced": true, "fix": "Do not charge handler time to the waiting call: e.g. keep the asyncio.timeout context as `t` and `t.reschedule(t.when() + elapsed)` after the handler, or measure the deadline only while waiting on ws.recv()."},
+    {"id": "V6", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py Run.act (url= line appended before check_challenge) / Run.on_dialog (append)", "claim": "A dialog answered during check_challenge (after the url= line is appended) is printed after url=, contradicting r2-coder's statement that dialog lines precede the url= line. It is still reported, so harmless unless an agent assumes the url= line is last.", "evidence": "e2e-out.txt (=== E2-dismiss: 'loop 5' dialog line after the url= line; probe shows loop 5 answered 59 ms before the command ended)", "reproduced": true, "fix": "Optional: append the url= line after check_challenge, or leave as is."}
+  ],
+  "summary": "Re-verified #11 round 3 independently. Unit 150 passed; tests only added since 80a526b and r3's new test is red without the one-line fix. Integration: all 5 dialog checks and the probe clean (focus not exercised, screen locked). End-to-end on a throwaway Chrome (9371) with local pages: alert/confirm/prompt closed and reported with text, default dismiss and --dialog accept honoured as the page recorded, human open times; r2 V3 fixed (a confirm opening after the act is no longer accepted unseen; it is left for the exit-3 hand-off) and V4 doc matches behaviour; probe shows 0 tells. New defect V5 (should-fix, reproduced): dialog pauses count against the CDP call's 15 s timeout, so 4 long synchronous confirms from one click still end in exit 3 with a dialog left open. Nit V6: a dialog answered during the challenge check prints after url=."
+}

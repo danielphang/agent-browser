@@ -1,0 +1,17 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier (rf2, after review fix wave 2)",
+  "inputs_read": ["evidence/issues/15-tells-status/r2-review/verdict.json", "evidence/issues/15-tells-status/r2-review/cited-run-and-pr-body.txt", "evidence/issues/15-tells-status/REPORT.md", "evidence/issues/15-tells-status/rf2-coder/", "gh pr view 69 (live body)", "evidence/issues/19-named-profiles/r2-verifier/integration.txt", "TELLS.md"],
+  "checks": [
+    {"name": "R2-1: REPORT.md exists and states the cited run exits 1 (49 PASS, 3 FAIL), the FAILs are screen-locked NOT EXERCISED focus checks, and there is no fully passing run", "result": "pass", "evidence": "r2-1-check.txt"},
+    {"name": "R2-1: the 3 FAIL check names in the cited run are quoted nowhere in TELLS.md (the 'none cited' claim holds)", "result": "pass", "evidence": "r2-1-check.txt"},
+    {"name": "R2-1: live PR #69 body equals REPORT.md (only the H1 title and one trailing blank line differ), has the exit-1 sentence and the review-rounds table, and no longer has the stale 'Gate: pass (r1-coder/gate.txt)'", "result": "pass", "evidence": "r2-1-check.txt"},
+    {"name": "R2-1: every round in the rounds table matches its gate.txt (r1 review fail, r2 review fail, others pass) and the R1 fix commit 9c1bf54 exists; every evidence path cited in REPORT.md exists", "result": "pass", "evidence": "r2-1-check.txt"},
+    {"name": "regression: fix wave 2 changed no non-evidence file; branch vs origin/main changes TELLS.md only", "result": "pass", "evidence": "diff-scope.txt"},
+    {"name": "regression: unit tests (cd abx && uv run pytest -q) 191 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "regression: integration (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "No browser behaviour changed (diff-scope.txt: only TELLS.md and evidence); integration is lane A only."}
+  ],
+  "findings": [],
+  "summary": "R2-1 is fixed. REPORT.md and the live PR #69 body both say the cited integration run exits 1 because of 3 screen-locked focus checks that TELLS.md does not cite, and both list every review and fix round with gates that match the gate files. Regression: unit tests pass (191) and fix wave 2 changed no code. Integration was not exercised because no browser behaviour changed."
+}

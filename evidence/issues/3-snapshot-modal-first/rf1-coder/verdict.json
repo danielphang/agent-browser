@@ -1,0 +1,27 @@
+{
+  "stage": "issue-3-review-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json",
+                  "evidence/issues/3-snapshot-modal-first/r1-review/verdict.json", "r1-review/drawer-budget.txt", "r1-review/drawer_budget.py",
+                  "r2-coder/verdict.json", "r2-coder/e2e.sh", "r2-coder/www/offscreen.html", "r2-coder/www/nonmodal.html",
+                  "abx/abx/page.py", "abx/tests/test_snapshot.py", "DECISIONS.md", "DESIGN-abx.md", "skills/browser/SKILL.md", "stealth-check/t_abx.py (10b check)"],
+  "checks": [
+    {"name": "new/changed tests red against bce0ea0 page.py (2 failed: non-modal stays in page order; closed drawer does not spend the cap -> 0 == 160)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green with the fix: 120 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "R1 repro (reviewer's drawer_budget.py) after the fix: line1 is a page button, 160 of 160 page buttons shown at the default cap, no note", "result": "pass", "evidence": "drawer-budget.txt"},
+    {"name": "real throwaway Chrome (CDP 9350, local r2-coder/www pages on 8790): dialog/native/two still moved to the top with the note (nested alertdialog line kept); nonmodal (show()) and offscreen (closed drawer) start with page content, no note; inert not listed", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "no CDP method token added or removed in abx/abx", "result": "pass", "evidence": "no-new-cdp.txt"},
+    {"name": "test diff vs bce0ea0: two tests that asserted hoisting of modal=false dialogs replaced by tests asserting DOM order/no note; one test added", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "This coder was not assigned lane A (only lane A runs integration). Its issue-#3 check uses an aria-modal dialog, the path this fix keeps; covered instead by the real-Chrome e2e.txt."}
+  ],
+  "findings": [
+    {"id": "C5", "severity": "nit", "lens": "process", "location": "abx/tests/test_snapshot.py; DECISIONS.md 'Snapshot lists only modal dialogs first'",
+     "claim": "R1 fix as briefed contradicts two tests that asserted modal=false dialogs are moved to the top (test_alertdialog_and_aria_modal_also_hoisted, test_non_modal_dialog_hoisted_without_behind_note). They were replaced by tests asserting the opposite behaviour (DOM order, role line, no note) plus a cap-budget test; nothing weaker. It also narrows the issue's literal 'dialog/alertdialog' wording. Orchestrator to confirm.",
+     "evidence": "tests-diff.txt; red.txt", "reproduced": true},
+    {"id": "C6", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py format_snapshot",
+     "claim": "A visually modal popup marked only role=dialog (no aria-modal), last in a long DOM, can still be cut off by the cap, as on main. Accepted in DECISIONS.md.",
+     "evidence": "../r1-verifier/ax-props.txt (plain role=dialog reports modal=false)", "reproduced": false}
+  ],
+  "summary": "R1 fixed by deletion: only AX modal=true nodes are moved to the top; non-modal dialog/alertdialog nodes (show(), closed drawers) keep their DOM place and role line; the note prints whenever something was moved (R2 nit folded in: no separate scan). _open_dialog removed. Drawer repro now shows 160 of 160 page buttons. 120 unit tests pass; real throwaway Chrome confirms. Docs updated (DESIGN-abx.md, SKILL.md, DECISIONS.md). Integration not run (not lane A)."
+}
