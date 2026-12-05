@@ -1,0 +1,8 @@
+$ git log --merges --oneline origin/main..HEAD
+$ git log -p --first-parent --no-merges 4a9ec69..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (empty above = no test line changed after tests commit 4a9ec69; the one changed CONTRACT.md line in 4a9ec69 is ruled in DECISIONS.md by the r1 verifier)
+$ git diff origin/main...HEAD --stat -- abx/abx abx/tests/test_allowlist.py
+ abx/abx/pace.py | 17 ++++++++++-------
+ 1 file changed, 10 insertions(+), 7 deletions(-)
+$ git diff origin/main...HEAD -- abx/abx | grep -E '[A-Z][a-zA-Z]+\.[a-z][a-zA-Z]+"' (CDP method names added)
+exit=1 (1 = no CDP method string added)
