@@ -859,3 +859,13 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   which main's caps/StaticText/back checks now use). Four `check(ALL_CHECKS[..])` lines change index only, assertions
   unchanged — awaiting the rebased round's verifier ruling. Evidence:
   `evidence/issues/9-iframes/r3-verifier/tests-commit-resolution.txt`, `rf3-coder/tests-diff.txt`.
+- Test-change ruling (r4 verifier, rebased round, #9): ACCEPTED. Against the pushed tests commit 6e65194 the rebased
+  tests commit c8b6623 changes exactly four `stealth-check/t_abx.py` lines, `check(ALL_CHECKS[51..54], …)` ->
+  `ALL_CHECKS[83..86]`, index only, assertion expressions byte-identical; and against main it changes one comment line
+  (`# 11c popup during wait` -> `# 11d …`, renumbered because `# 11c iframes` now sits before it; the check and its
+  "last page check" rule are unchanged). Why it is right: main's ALL_CHECKS has 83 entries, so 51..54 would have
+  reported the frames results under main's caps/back/hover names; 83..86 are exactly the four new "frames: …" names
+  (ALL_CHECKS length 87), and `check_wait_popup()` stays the last page check. No test was weakened, skipped or
+  removed; nothing changed after c8b6623 except 144 added lines in `abx/tests/test_frames.py`. Evidence:
+  `evidence/issues/9-iframes/r4-verifier/tests-commit-interdiff.txt`, `r4-verifier/tests-diff.txt`,
+  `r4-verifier/integration.txt` (frames checks reported under their own names). Undo: revert the PR.
