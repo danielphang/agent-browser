@@ -455,6 +455,7 @@ class Run:
     # ---- act ----------------------------------------------------------------------------------------------------
     async def cmd_open(self):
         async def go():
+            # transitionType=typed is load-bearing: link/address_bar drop Sec-Fetch-User (TELLS B8, t_abx "nav headers")
             r = await self.tab.send("Page.navigate", {"url": self.args.url, "transitionType": "typed"}, timeout=30)
             # ERR_HTTP_RESPONSE_CODE_FAILURE: an error status with an empty body, shown as Chrome's own error page;
             # it loaded, and the act's status check reports it (and backs off on 429/503)

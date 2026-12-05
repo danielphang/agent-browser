@@ -1,0 +1,87 @@
+$ python3 nav_diff.py integration/headers.jsonl
+== open (first, launch): GET /index.html?tag=it
+   Host: 127.0.0.1:8771
+   Connection: keep-alive
+   sec-ch-ua: "Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"
+   sec-ch-ua-mobile: ?0
+   sec-ch-ua-platform: "macOS"
+   Upgrade-Insecure-Requests: 1
+   User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
+   Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+   Sec-Fetch-Site: none
+   Sec-Fetch-Mode: navigate
+   Sec-Fetch-User: ?1
+   Sec-Fetch-Dest: document
+   Accept-Encoding: gzip, deflate, br, zstd
+   Accept-Language: en-US,en;q=0.9
+== open (from page2, history): GET /index.html?tag=stale
+   Host: 127.0.0.1:8771
+   Connection: keep-alive
+   sec-ch-ua: "Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"
+   sec-ch-ua-mobile: ?0
+   sec-ch-ua-platform: "macOS"
+   Upgrade-Insecure-Requests: 1
+   User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
+   Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+   Sec-Fetch-Site: none
+   Sec-Fetch-Mode: navigate
+   Sec-Fetch-User: ?1
+   Sec-Fetch-Dest: document
+   Accept-Encoding: gzip, deflate, br, zstd
+   Accept-Language: en-US,en;q=0.9
+   DIFF vs first open: {}
+   same name order apart from Referer: True
+== open (from index): GET /slow.html?tag=slow
+   Host: 127.0.0.1:8771
+   Connection: keep-alive
+   sec-ch-ua: "Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"
+   sec-ch-ua-mobile: ?0
+   sec-ch-ua-platform: "macOS"
+   Upgrade-Insecure-Requests: 1
+   User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
+   Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+   Sec-Fetch-Site: none
+   Sec-Fetch-Mode: navigate
+   Sec-Fetch-User: ?1
+   Sec-Fetch-Dest: document
+   Accept-Encoding: gzip, deflate, br, zstd
+   Accept-Language: en-US,en;q=0.9
+   DIFF vs first open: {}
+   same name order apart from Referer: True
+== click target=_blank link: GET /page2.html?tag=p2
+   Host: 127.0.0.1:8771
+   Connection: keep-alive
+   sec-ch-ua: "Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"
+   sec-ch-ua-mobile: ?0
+   sec-ch-ua-platform: "macOS"
+   Upgrade-Insecure-Requests: 1
+   User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
+   Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+   Sec-Fetch-Site: same-origin
+   Sec-Fetch-Mode: navigate
+   Sec-Fetch-User: ?1
+   Sec-Fetch-Dest: document
+   Referer: http://127.0.0.1:8771/index.html?tag=it
+   Accept-Encoding: gzip, deflate, br, zstd
+   Accept-Language: en-US,en;q=0.9
+   DIFF vs first open: {'Referer': (None, 'http://127.0.0.1:8771/index.html?tag=it'), 'Sec-Fetch-Site': ('none', 'same-origin')}
+   same name order apart from Referer: True
+== click same-tab link: GET /index.html?tag=p2link
+   Host: 127.0.0.1:8771
+   Connection: keep-alive
+   sec-ch-ua: "Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"
+   sec-ch-ua-mobile: ?0
+   sec-ch-ua-platform: "macOS"
+   Upgrade-Insecure-Requests: 1
+   User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
+   Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+   Sec-Fetch-Site: same-origin
+   Sec-Fetch-Mode: navigate
+   Sec-Fetch-User: ?1
+   Sec-Fetch-Dest: document
+   Referer: http://127.0.0.1:8771/page2.html?tag=p2
+   Accept-Encoding: gzip, deflate, br, zstd
+   Accept-Language: en-US,en;q=0.9
+   DIFF vs first open: {'Referer': (None, 'http://127.0.0.1:8771/page2.html?tag=p2'), 'Sec-Fetch-Site': ('none', 'same-origin')}
+   same name order apart from Referer: True
+[exit 0]

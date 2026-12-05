@@ -1,0 +1,14 @@
+$ grep -n "doc_request(\"/index.html?tag=it\")\|ALL_CHECKS\[46\]" stealth-check/t_abx.py
+238:    opened = doc_request("/index.html?tag=it")
+239:    check(ALL_CHECKS[46], opened is not None and nav_profile(opened) == typed,
+$ grep -c . r1-verifier/integration/headers.jsonl; paths:
+/index.html
+/index.html?tag=it
+/probe.js
+/favicon.ico
+/page2.html?tag=p2
+/probe.js
+/index.html?tag=stale
+/index.html?tag=p2link
+/slow.html?tag=slow
+/challenge.html?tag=chal

@@ -75,7 +75,15 @@ Each entry: decision · why · evidence. Newest last.
 - **Honeypot guard (D9):** abx refuses to act on elements that aren't visible or aren't the hit-test target — the doc's
   honeypot rule is a hard override to block.
 - **Pacing gains multi-window caps and `Retry-After`** (D1, D12), and gap jitter must have CV ≥ 0.3 (the doc flags < 0.05).
-- Open, needs a test: whether `Page.navigate` sends different `Sec-Fetch-*`/`Referer` than a typed URL (B8).
+- **`open` sends typed-URL navigation headers (B8).** Tested (#14, 2026-12-04, Chrome 158): `abx open`
+  (`Page.navigate`, transitionType=typed) sends `Sec-Fetch-Site: none`, `Sec-Fetch-User: ?1`,
+  `Upgrade-Insecure-Requests: 1` and no `Referer` — the Fetch Metadata profile of a user-typed URL — with the same
+  header names and order as a link click (which adds `Referer` and `same-origin`). No code change; `open` keeps
+  `Page.navigate`. Guarded by the gating "nav headers" checks in `stealth-check/t_abx.py`
+  [evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt]. A capture of the URL typed by hand is out of scope:
+  #60 was closed by triage, since it needs a person at an unlocked screen and cannot change abx. The SKILL rule "Click
+  links, don't `open` them … `open` only a URL the user gave you" (or a list page `back` could not return to) still applies because a run of `open`s looks like a
+  run of typed URLs.
 
 ## Skill packaging (2026-12-03)
 - Skill lives at `skills/browser/SKILL.md` (harness-neutral); `.claude/skills/browser` is a relative symlink to it.
@@ -981,3 +989,28 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   change in `cli.py` passes `key=` to frame Tabs), so this PR is not marked as touching focus on the end-of-run
   `needs-user` list.
 - Evidence: `evidence/issues/2-name-covering-dialog/gates.txt`, `REPORT.md`. Undo: revert the #2 squash commit.
+
+### #14 test-change ruling on the c2 rebase (2026-12-05, r4 verifier, burn-down loop 3)
+
+- **Ruled: accepted.** The c2 rebase onto main 9260b74 changed lines of the #14 tests commit (original ac6d5e2,
+  rebased 4d36987) in `stealth-check/t_abx.py`: (1) `ALL_CHECKS[46/47/48]` → `[99/100/101]` in
+  `nav_headers_checks()`, because main now uses 46-48 for its A4/A11 probe checks and the three nav-header names are
+  appended at the end of `ALL_CHECKS`; the assertions are unchanged. (2) One added `abx("back")` after section 9b, so
+  main's #106 section 9a still starts on page2.html, the adopted tab's first page; 9a's assertion (`back` with no
+  earlier page closes the adopted tab) is unchanged and passes. No main test line is removed. Since 4d36987 the test
+  diff is the added `abx/tests/test_nav_headers.py` only (additions). Evidence:
+  `evidence/issues/14-nav-header-parity/r4-verifier/loop3/tests-diff.txt`, `loop3/integration-branch.txt`
+  (101 PASS, 0 FAIL). Undo: restore those lines from ac6d5e2 and renumber.
+
+### #14 gatekeeper (2026-12-05, burn-down loop 3)
+
+- **Test-change ruling: accepted.** The tests commit (ac6d5e2, rebased 4d36987) changed one existing main line of
+  `stealth-check/t_abx.py`: the probe server's `subprocess.Popen([...])` call gains a 6th argument `str(HDRLOG)` so
+  the server also logs request headers. Harness wiring only; no assertion is removed or changed, and every main check
+  still runs (`r4-verifier/loop3/integration-branch.txt`, 101 PASS, 0 FAIL). Evidence:
+  `evidence/issues/14-nav-header-parity/review3/diff-checks.txt`. Undo: drop the argument (the server's 4th argument
+  is optional).
+- **Deferred to #153** (nits, not a cap deferral): RV2-2 unchecked "Probe home" click result in t_abx.py 9b, RV2-3
+  typed-profile gate asserts only the launch `open`, RVF1-N1 SKILL.md line length. Integration focus checks were not
+  exercised (screen locked); the diff does not touch launch or focus code. Evidence:
+  `evidence/issues/14-nav-header-parity/review3/verdict.json`, `REPORT.md`. Undo: reopen as findings on #14.

@@ -1,0 +1,53 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer (burn-down loop 3, round 1; folder review2 because r1-review exists from loop 1)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 14 --comments", "gh issue view 60 --comments", "gh pr view 59",
+    "git diff origin/main...HEAD (9260b74...7802156) -- DECISIONS.md TELLS.md abx skills stealth-check",
+    "skills/browser/SKILL.md", "stealth-check/t_abx.py:873-885",
+    "evidence/issues/14-nav-header-parity/r4-verifier/loop3/integration-branch.txt",
+    "evidence/issues/14-nav-header-parity/r4-verifier/loop3/regression-compare.txt",
+    "evidence/issues/14-nav-header-parity/r4-verifier/loop3/screen-state.txt",
+    "evidence/issues/14-nav-header-parity/r4-verifier/loop3/unit-test-mutation.txt",
+    "evidence/issues/14-nav-header-parity/r4-verifier/loop3/issue-60.json",
+    "evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt"
+  ],
+  "checks": [
+    {"name": "unit suite on branch 7802156 (macOS): 474 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched since tests commit 4d36987 except added test_nav_headers.py (no removed lines); earlier rebase changes ruled in DECISIONS.md '#14 test-change ruling on the c2 rebase'", "result": "pass", "evidence": "diff-checks.txt"},
+    {"name": "no CDP method added or removed; test_allowlist.py unchanged", "result": "pass", "evidence": "diff-checks.txt"},
+    {"name": "issue proof legs (a) open and (b) link click: headers logged, diffed, typed/link profiles and same order (branch integration 101 PASS 0 FAIL)", "result": "pass", "evidence": "../r4-verifier/loop3/integration-branch.txt"},
+    {"name": "issue proof leg (c) URL typed by hand", "result": "not-exercised", "evidence": "Out of scope by triage: #60 closed NOT_PLANNED (../r4-verifier/loop3/issue-60.json); needs a person at an unlocked screen; screen locked (../r4-verifier/loop3/screen-state.txt)"},
+    {"name": "main-vs-branch regression run: no shared check worse on branch", "result": "pass", "evidence": "../r4-verifier/loop3/regression-compare.txt"},
+    {"name": "integration focus checks", "result": "not-exercised", "evidence": "screen locked (com.apple.loginwindow) during the loop-3 integration run: ../r4-verifier/loop3/screen-state.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV2-1", "severity": "should-fix", "lens": "docs",
+      "location": "skills/browser/SKILL.md:190 vs skills/browser/SKILL.md:33 and :215",
+      "claim": "The PR narrows `open` to 'only for the start URL the user gave you' (line 33) and 'open only a URL the user gave you' (line 215), but line 190 (from main's #106, now on this rebased branch) still tells the agent to '`open` the list URL again only if that fails' after `back` - a URL the agent got from the page, not from the user. The shipped skill now contradicts itself; an agent following line 190 does exactly what line 215 forbids.",
+      "evidence": "spot-checks.txt (grep of lines 33/190/215; git blame shows 190 from main 1e7ef285)",
+      "reproduced": true,
+      "fix": "Reconcile in one place, e.g. line 215: '`open` only a URL the user gave you, or to return to a page you already visited when `back` fails', or reword line 190 to say the fallback is the one allowed exception."
+    },
+    {
+      "id": "RV2-2", "severity": "nit", "lens": "correctness",
+      "location": "stealth-check/t_abx.py:878",
+      "claim": "Carried R4: `r = abx(\"click\", ...)` result is never checked; a failed 'Probe home' click only shows as a header mismatch after wait_for times out. (`r` is then overwritten at :884.)",
+      "evidence": "spot-checks.txt",
+      "reproduced": true,
+      "fix": "Check r.code == 0 or drop the `r =`."
+    },
+    {
+      "id": "RV2-3", "severity": "nit", "lens": "test-coverage",
+      "location": "stealth-check/t_abx.py nav_headers_checks (ALL_CHECKS[99])",
+      "claim": "Carried R2/V2: the typed-profile gate asserts only the launch `open` (/index.html?tag=it); opens from a loaded page are correct in the raw log but not asserted.",
+      "evidence": "../r1-coder/nav-diff.txt (open from page2: Sec-Fetch-Site none, User ?1)",
+      "reproduced": true,
+      "fix": "Also assert one non-launch open path (e.g. tag=stale)."
+    }
+  ],
+  "summary": "Code is small and correct: server.py logs GET headers in order, t_abx.py gates open (typed profile) vs same-tab and _blank link clicks (link profile, same header order), a unit test pins transitionType=typed (link mutant fails), cli.py only gains a comment, no CDP change. Unit 474 passed; branch integration 101/0; no regression vs main; rebase test-line changes are ruled in DECISIONS.md. Leg (c) is out of scope via triage-closed #60, recorded in TELLS/DECISIONS/PR. One should-fix: SKILL.md:190 (fallback `open` of a list URL) now contradicts the new 'open only a URL the user gave you' rule at :33/:215. Two carried nits."
+}

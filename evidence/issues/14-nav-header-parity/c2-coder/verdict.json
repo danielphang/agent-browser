@@ -1,0 +1,42 @@
+{
+  "stage": "issue-14-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 14 --comments",
+    "gh issue view 60 --comments (closed by loop-3 triage)",
+    "evidence/issues/14-nav-header-parity/REPORT.md",
+    "evidence/issues/14-nav-header-parity/gates.txt",
+    "evidence/issues/14-nav-header-parity/r4-verifier/verdict.json",
+    "evidence/issues/14-nav-header-parity/r3-review/verdict.json",
+    "evidence/issues/14-nav-header-parity/rf4-coder/verdict.json",
+    "stealth-check/t_abx.py", "stealth-check/www/page2.html", "TELLS.md", "DECISIONS.md", "abx/abx/cli.py:455-465",
+    "abx/tests/test_dialog.py", "abx/tests/test_status.py"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch rebased onto origin/main 9260b74 (macOS): 474 passed", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "integration on the rebased branch: 101 PASS, 0 FAIL, exit 0; the 3 nav-header checks pass (open = typed profile, both link clicks = same-origin + Referer, same header order apart from Referer); main's #106 back checks still pass after the 9b placement", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof legs (a) open and (b) link click: raw request headers logged by the local server", "result": "pass", "evidence": "integration/headers.jsonl"},
+    {"name": "new unit test: open navigates with transitionType=typed; fails on a typed->link mutant (mutation reverted)", "result": "pass", "evidence": "unit-test-nav.txt"},
+    {"name": "tests untouched since the rebased tests commit 4d36987 (only an added unit test file this round)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "R1 re-scoped: TELLS.md:31, :89 and DECISIONS.md:83-84 state leg (c) is out of scope (#60 closed by triage); no 'pending' wording left", "result": "pass", "evidence": "rebase-and-r1.txt"},
+    {"name": "integration focus checks (launch restore, no steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: frontmost com.apple.loginwindow (screen-state.txt); t_abx reports them as not exercised"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "verifier's job this round; r4-verifier/regression-compare.txt is the last one (pre-rebase)"}
+  ],
+  "findings": [
+    {
+      "id": "C2-T1",
+      "severity": "nit",
+      "lens": "process",
+      "location": "stealth-check/t_abx.py:250,257,260,881 (rebased tests commit 4d36987)",
+      "claim": "Rebase conflict resolution changed test lines of the #14 tests commit: ALL_CHECKS indices 46-48 -> 99-101 (main now uses 46-48 for A4/A11 probes) and one added 'abx(\"back\")' after 9b so main's #106 9a still starts on page2.html. The verifier must rule these in DECISIONS.md (the coder does not).",
+      "evidence": "tests-diff.txt",
+      "reproduced": true,
+      "fix": "Verifier rules the changed lines in DECISIONS.md."
+    }
+  ],
+  "summary": "Rebased onto origin/main 9260b74; resolved t_abx.py (keep main's checks, append the 3 nav-header checks, run 9b before #106's 9a plus one back) and TELLS.md (keep main's B5/B6, branch's B8). R1 re-scoped to legs (a)/(b): TELLS and DECISIONS now say leg (c) is out of scope (#60 closed by triage) instead of pending; the struck-through question in DECISIONS (nit R3) was deleted. Added a unit test pinning transitionType=typed (mutation-checked). Unit 474 passed; integration 101 PASS, 0 FAIL, focus checks not exercised (screen locked). V4-1 (rebase) done. Nits R2/R4 left deferred."
+}
