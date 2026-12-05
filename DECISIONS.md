@@ -1439,3 +1439,21 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `abx/tests/test_frames.py:222-223` assert the hit test at `int(...)` of the press point; they now assert `round(...)`,
   the pixel Chrome presses. With `round` in `cover` and the old lines the test failed 4 of 5 runs.
 - **Undo.** Revert the fix commits. Clicks then accept any hit inside the element again.
+
+## Test-change ruling: abx/tests/test_frames.py:222-223 in #165 (2026-12-05, burn-down loop 4, r2 verifier)
+- **What.** Fix wave 22b9397 changes the two hit-test assertions of
+  `test_click_in_out_of_process_frame_translates_to_top_coords` from `int(...)` to `round(...)` of the press point, in
+  the out-of-process frame (`S-FB`, origin 17, 290.375) and in the top page (`S`). They are the only removed or changed
+  lines under `abx/tests` and `stealth-check/t_abx.py` since tests commit b289a91: 89680cf adds lines only and the
+  branch has no merge commits (`evidence/issues/165-nested-control-click/r2-verifier/tests-diff.txt`,
+  `tests-removed-lines.txt`).
+- **Ruling: accepted.** The test still asserts what it was written for: both frames hit-test at the press point, the
+  child in its own coordinates and the parent at its `<iframe>`. Only the conversion of the float point to the whole
+  pixel `DOM.getNodeForLocation` takes follows `cover()`, so no assertion is weakened and the unit suite is green
+  (585 passed, `r2-verifier/unit.txt`). The pixel itself is not settled. `round` matches where Chrome presses when an
+  edge lies on a whole pixel (`r2-verifier/edge-round.txt`: button top 203, a press at 202.49 hits the card and one at
+  202.51 hits the button). When an edge lies on a half pixel it does not (`edge-fractional.txt`, `edge-mini.txt`: button
+  top 180.5 or 316.5, a press at 180.1 or 316.1 hits the button while `round` tests 180 or 316, the card), which is
+  r2 finding F1. A fix for F1 will change these lines again, and that change needs its own ruling. The frame-local
+  rounding (`round(y - 290.375)`) was not measured in a real out-of-process frame.
+- **Undo.** Restore `int(...)` in both lines together with `int` in `Tab.cover`.
