@@ -610,3 +610,22 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
   `page changed`, exit 1) are deferred to #139. RV2-3 (stale REPORT.md) is fixed by the new report. The focus checks
   were not exercised (screen locked); the diff does not touch launch or focus code. Evidence:
   `evidence/issues/6-native-select/REPORT.md`, `gates.txt`, `rebased-tests.txt`. Undo: revert the squash commit.
+
+## Test-change ruling for #81: t_abx.py reports NOT-EXERCISED (2026-12-04, burn-down loop 3, verifier r1)
+
+Ruled by the r1 verifier (not the coder), against the rebased tests commit `ab2a195` (was `c05f23d`). The only
+removed or changed test lines since then are in the integration harness `stealth-check/t_abx.py` (commit `8eb25fc`,
+was `63215b3`); `abx/tests/` only gained `test_it_status.py` (`r1-verifier/tests-diff.txt`). **Accepted**, all seven:
+- `check()`: the comment and `ok, detail = False, f"NOT EXERCISED: …"` + `status = PASS/FAIL/INFO` became a
+  `NOT-EXERCISED` status with the same predicate (gating, frontmost=`com.apple.loginwindow`, name `focus:…` or
+  containing `frontmost`), still `ok=False`. This is the change #81 asks for, not a weakening: the check is never a
+  pass, non-focus checks and unlocked runs are unchanged, and a real FAIL still exits 1.
+- `run_checks()`'s `return 0 if all(st != "FAIL" …) else 1` became `return exit_code(RESULTS)`: the same rule, moved
+  into a function the tests can call.
+- The three SUMMARY lines in `__main__` became `print(summary(RESULTS, rc))`, which prints the same counts plus
+  `N not exercised`.
+Proof on local pages, screen locked: main `95cf648` ends `SUMMARY: 74 PASS, 3 FAIL, 92 INFO; exit 1`
+(`r1-verifier/main-integration.txt`), the branch ends `SUMMARY: 74 PASS, 0 FAIL, 3 not exercised, 92 INFO; exit 0`
+(`integration.txt`), with the same check names and the same three checks converted. The branch with one forced real
+failure ends `73 PASS, 1 FAIL, 3 not exercised; exit 1` (`real-fail-integration.txt`, `real-fail-mutation.diff`).
+Evidence: `evidence/issues/81-not-exercised-status/r1-verifier/`. Undo: revert `8eb25fc` and `ab2a195`.
