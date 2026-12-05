@@ -1,0 +1,50 @@
+$ uv run --project abx python /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c10sim.py
+(script:)
+# Simulate a C10 regression: pointer reset to (0,0) each command. page.py:198 dispatches mouse_path(...)[1:].
+# probe.js:29 counts a move only when clientX===0 && clientY===0. Does any dispatched point land exactly on (0,0)?
+import random
+from abx import human
+hits, first = 0, []
+for seed in range(1000):
+    rng = random.Random(seed)
+    pts = human.mouse_path((0, 0), (rng.uniform(50, 1200), rng.uniform(50, 800)), 80, rng)[1:]
+    hits += sum(1 for px, py, _ in pts if round(px) == 0 and round(py) == 0)
+    first.append((round(pts[0][0], 1), round(pts[0][1], 1)))
+print("paths=1000  dispatched points that are exactly (0,0) after rounding:", hits)
+print("first dispatched point, 5 samples:", first[:5])
+print("max distance of first point from corner:", max((x*x+y*y)**.5 for x, y in first))
+--- output
+paths=1000  dispatched points that are exactly (0,0) after rounding: 321
+first dispatched point, 5 samples: [(1.2, 1.9), (-0.1, 0.3), (1.0, 0.0), (0.2, 0.4), (0.7, -0.1)]
+max distance of first point from corner: 2.8600699292150185
+exit=0
+
+$ sed -n 27,30p stealth-check/www/probe.js
+  X.mmEv++; X.mmRaw += raw; X.sinceUpEv++; X.sinceUpRaw += raw;
+  if (!X.firstMove) X.firstMove = [ev.clientX, ev.clientY];
+  if (ev.clientX === 0 && ev.clientY === 0) X.zeroMoves++;
+  kick(); }, true);
+$ sed -n 194,200p abx/abx/page.py
+    async def move_to(self, x, y, target_width=40):
+        if self.mouse is None:
+            self.mouse = human.initial_pointer(*(await self.viewport())[:2], self.rng)
+        t0 = time.monotonic()
+        for px, py, t in human.mouse_path(self.mouse, (x, y), target_width, self.rng)[1:]:
+            await asyncio.sleep(max(0.0, t0 + t / 1000 - time.monotonic()))
+            await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
+
+$ uv run --project abx python /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c10b.py
+# Per-command chance that a reset-to-(0,0) path sends >=1 move whose clientX/Y is exactly 0,0 (Chrome truncation or rounding).
+import math, random
+from abx import human
+for name, f in (("round", round), ("trunc", math.trunc)):
+    cmds = 0
+    for seed in range(1000):
+        rng = random.Random(seed)
+        pts = human.mouse_path((0, 0), (rng.uniform(50, 1200), rng.uniform(50, 800)), 80, rng)[1:]
+        cmds += any(f(px) == 0 and f(py) == 0 for px, py, _ in pts)
+    print(f"{name}: commands with >=1 zero move = {cmds}/1000; P(all of 10 commands miss) = {(1 - cmds/1000)**10:.2e}")
+--- output
+round: commands with >=1 zero move = 321/1000; P(all of 10 commands miss) = 2.08e-02
+trunc: commands with >=1 zero move = 800/1000; P(all of 10 commands miss) = 1.02e-07
+exit=0

@@ -1,0 +1,21 @@
+# mutation: C6 name made bogus, C3 status flipped to TESTED (copy at scratchpad TELLS.mut.md)
+41c41
+< | C3 | Click at exact element centre | random point inside inner 60% of box | log offset from centre; t_abx.py prints "click: offset from centre (C3)" as INFO
+---
+> | C3 | Click at exact element centre | random point inside inner 60% of box | log offset from centre; t_abx.py prints "click: offset from centre (C3)" as INFO
+44c44
+< | C6 | Uniform keystroke timing — both flight (between keys) and dwell (down→up); rule fires at sd < 5 ms (`beh.key.uniform`). Playwright `keyboard.type` send
+---
+> | C6 | Uniform keystroke timing — both flight (between keys) and dwell (down→up); rule fires at sd < 5 ms (`beh.key.uniform`). Playwright `keyboard.type` send
+$ coder check_names.py on mutant
+BAD C3   'click: offset from centre (C3)'  ALL_CHECKS=0 PASS-in-run=0
+BAD C6   'type: key timing sd > 9 ms'  ALL_CHECKS=0 PASS-in-run=0
+30 names, 2 not found
+exit=
+$ verifier gating_check.py on mutant
+BAD C3    TESTED                       'click: offset from centre (C3)' -> L447 INFO  [TESTED row cites INFO-only check]
+BAD C6    TESTED                       'type: key timing sd > 9 ms' ->   [no check() emits it]
+2 bad
+exit=
+coder check_names.py on mutant exit=1
+verifier gating_check.py on mutant exit=1

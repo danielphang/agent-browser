@@ -1,0 +1,16 @@
+{
+  "stage": "06-coder-review-fix",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["evidence/issues/15-tells-status/r2-review/verdict.json", "evidence/issues/15-tells-status/r2-review/cited-run-and-pr-body.txt", "evidence/issues/15-tells-status/r1-verifier/verdict.json", "gh pr view 69 (body)", "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "TELLS.md"],
+  "checks": [
+    {"name": "R2-1: REPORT.md exists and says the cited run exits 1 (49 PASS, 3 FAIL, NOT EXERCISED focus checks, screen locked, none cited)", "result": "pass", "evidence": "../REPORT.md"},
+    {"name": "R2-1: REPORT.md lists the review and fix rounds with their gates (r1 review R1, 9c1bf54, rf1 verifier pass, r2 review R2-1)", "result": "pass", "evidence": "../REPORT.md"},
+    {"name": "R2-1: PR #69 body regenerated from REPORT.md and contains the exit-1 sentence and review-rounds table (diff vs source: one trailing blank line)", "result": "pass", "evidence": "pr-body-check.txt"},
+    {"name": "no code or test changed; TELLS.md is the only non-evidence change on the branch", "result": "pass", "evidence": "diff-scope.txt"},
+    {"name": "unit tests (cd abx && uv run pytest -q): 191 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "Report-only change; coder lane is not lane A and does not run integration."}
+  ],
+  "findings": [],
+  "summary": "Fixed R2-1: wrote evidence/issues/15-tells-status/REPORT.md (based on the old PR body, adding one sentence that the cited run exits 1 on three uncited, screen-locked NOT EXERCISED focus checks, plus a review-rounds and gates table) and regenerated the PR #69 body from it. R2-2 (A1 bin/agent-chrome nit) was not assigned and is left open, as the report says."
+}

@@ -1,0 +1,29 @@
+# C10: does "probe: never a mousemove at (0,0) (C10)" catch a path that starts at the origin?
+$ sed -n 24,30p stealth-check/www/probe.js
+const desc = el => !el ? null : (el.id || (el.closest && el.closest('[id]') && el.closest('[id]').id) || el.tagName.toLowerCase());
+addEventListener('mousemove', ev => {
+  const raw = (ev.getCoalescedEvents && ev.getCoalescedEvents().length) || 1;   // count coalesced moves too
+  X.mmEv++; X.mmRaw += raw; X.sinceUpEv++; X.sinceUpRaw += raw;
+  if (!X.firstMove) X.firstMove = [ev.clientX, ev.clientY];
+  if (ev.clientX === 0 && ev.clientY === 0) X.zeroMoves++;
+  kick(); }, true);
+
+$ sed -n 194,200p abx/abx/page.py   (path start point is skipped: [1:])
+    async def move_to(self, x, y, target_width=40):
+        if self.mouse is None:
+            self.mouse = human.initial_pointer(*(await self.viewport())[:2], self.rng)
+        t0 = time.monotonic()
+        for px, py, t in human.mouse_path(self.mouse, (x, y), target_width, self.rng)[1:]:
+            await asyncio.sleep(max(0.0, t0 + t / 1000 - time.monotonic()))
+            await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
+
+$ grep -n firstMove stealth-check/t_abx.py
+669:          f"first moves={[l['x']['firstMove'] for l in P]}", "C10")
+grep exit=0
+
+$ sed -n 666,670p stealth-check/t_abx.py
+          f"clicks={len(allc)} min moves={min((c['moves'] for c in allc), default=None)} "
+          f"moves(events, excl. coalesced)={[c['movesEv'] for c in allc]}", "C2; Integration")
+    check(ALL_CHECKS[41], bool(P) and all(l["x"]["zeroMoves"] == 0 for l in P),
+          f"first moves={[l['x']['firstMove'] for l in P]}", "C10")
+

@@ -1,0 +1,86 @@
+{
+  "stage": "issue-15-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "gh issue view 15",
+    "gh pr view 69 (body, merge state, checks)",
+    "gh pr diff 69 / git diff origin/main...HEAD",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "TELLS.md",
+    "stealth-check/t_abx.py (ALL_CHECKS, every check() call)",
+    "stealth-check/www/probe.js",
+    "abx/abx/page.py",
+    "abx/abx/human.py",
+    "abx/tests/test_pace.py",
+    "evidence/issues/15-tells-status/r1-coder/row-map.txt",
+    "evidence/issues/15-tells-status/r1-review/verdict.json",
+    "evidence/issues/15-tells-status/r1-verifier/verdict.json",
+    "evidence/issues/15-tells-status/r1-verifier/info-lines-and-cited-run.txt",
+    "evidence/issues/15-tells-status/r1-verifier/gating-check.txt",
+    "evidence/issues/15-tells-status/rf1-verifier/verdict.json",
+    "evidence/issues/19-named-profiles/r2-verifier/integration.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the branch (191 passed, exit 0)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "re-ran r1 verifier's AST gating checker on HEAD 4dab2a5 (after the R1 fix): every name quoted in a TESTED row is a gating check() in t_abx.py; INFO-only names only in TODO rows; 0 bad, exit 0",
+      "result": "pass",
+      "evidence": "gating-and-scope.txt"
+    },
+    {
+      "name": "docs-only: only TELLS.md changes outside evidence/; branch base == origin/main 6bbe0b7 (no drift); no CDP method, code or test touched",
+      "result": "pass",
+      "evidence": "gating-and-scope.txt"
+    },
+    {
+      "name": "cited run is the latest full integration run and t_abx.py/www are unchanged since 7f5846a; every cited name PASSes there, but the run as a whole is exit 1 (3 uncited focus checks NOT EXERCISED, screen locked)",
+      "result": "pass",
+      "evidence": "cited-run-and-pr-body.txt"
+    },
+    {
+      "name": "PR body discloses the cited run's exit 1 and reflects the review fix round (issue #15 asks for 'a passing run')",
+      "result": "fail",
+      "evidence": "cited-run-and-pr-body.txt"
+    },
+    {
+      "name": "r1 nit R2 (C10 check too weak) re-examined offline: a reset-to-(0,0) regression puts a dispatched move exactly at (0,0) in 32% (round) / 80% (trunc) of commands, so the gating check would catch it within a run; R2 withdrawn, C10 TESTED stands",
+      "result": "pass",
+      "evidence": "c10-regression-sim.txt"
+    },
+    {
+      "name": "fresh t_abx.py integration run on this branch",
+      "result": "not-exercised",
+      "evidence": "Reviewer is not lane A; the change is docs-only (gating-and-scope.txt) and t_abx.py/www are byte-identical to the cited run's (cited-run-and-pr-body.txt)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "should-fix",
+      "lens": "fit",
+      "location": "PR #69 body, 'Changed rows (proof)' paragraph and 'Gate: pass (r1-coder/gate.txt)'; evidence/issues/15-tells-status/REPORT.md (absent)",
+      "claim": "Issue #15's proof is 'a table ... and a passing run'. The body calls evidence/issues/19-named-profiles/r2-verifier/integration.txt 'the latest full integration run' without saying it ends 'SUMMARY: 49 PASS, 3 FAIL, 35 INFO; exit 1' (the 3 FAILs are focus checks NOT EXERCISED with the screen locked, none cited by TELLS.md). The body is also stale: it reports the r1-coder gate only, its C14 row/diff section predates the R1 fix (9c1bf54), and no REPORT.md exists. A reader of the PR would take the run as fully green. V1 from r1-verifier raised the same gap as a nit; still unaddressed.",
+      "evidence": "cited-run-and-pr-body.txt (grep of the run: lines 4, 55, 57, 91; PR body grep for 'exit 1|NOT EXERCISED|locked' = 0; REPORT.md: No such file)",
+      "reproduced": true,
+      "fix": "Write REPORT.md and regenerate the PR body from it: add one sentence that the cited run exits 1 only on three uncited, screen-locked focus checks (NOT EXERCISED), list the review round (R1 fixed in 9c1bf54, rf1-verifier gate pass) and the final gates. Optionally replace the cited run with a lane-A run with the screen unlocked."
+    },
+    {
+      "id": "R2-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "TELLS.md:10 (A1 row, edited by this PR)",
+      "claim": "Carried from r1 R3, still present: the A1 Mitigation cell says Chrome is 'launched by `bin/agent-chrome`'; there is no bin/ directory in the repo (abx launches Chrome from chrome.py). The row now cites 'launch: exact Chrome flags', which checks abx's own launch, so the cell contradicts the check it cites.",
+      "evidence": "gating-and-scope.txt (tail: `ls bin` -> No such file or directory; TELLS.md:10 names bin/agent-chrome; chrome.py launches Chrome)",
+      "reproduced": true,
+      "fix": "Replace '`bin/agent-chrome`' with 'abx (`chrome.py`, fixed flag set)'."
+    }
+  ],
+  "summary": "Docs-only PR, base equals origin/main, unit suite green, and every quoted check name in a TESTED row is still a gating t_abx.py check that PASSes in the cited run (checker re-run after the R1 fix). The R1 C14 fix is correct. The r1 nit about C10's check being weak is withdrawn: an offline simulation shows a pointer-reset regression would hit (0,0) in a third or more of commands. One should-fix: the PR body/REPORT does not say the cited 'passing run' exits 1 (three uncited screen-locked focus checks) and is stale after the review round; no REPORT.md yet. One nit: A1 still names a non-existent bin/agent-chrome."
+}
