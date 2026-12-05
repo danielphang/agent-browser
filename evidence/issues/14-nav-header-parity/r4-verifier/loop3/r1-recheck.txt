@@ -1,0 +1,10 @@
+$ grep -n "#60\|hand-typed\|typed by hand\|typed-by-hand\|pending" TELLS.md DECISIONS.md (B8 lines)
+TELLS.md:31:| B8 | Navigation metadata from CDP `Page.navigate` (abx `open`) may differ from a typed URL or a clicked link: `Sec-Fetch-Site/-User`, `Referer`, `Upgrade-Insecure-Requests` (`hdr.fetch_meta.impossible`, `beh.nav.referer_broken`) | prefer clicking the site's own links; `open` only for the entry URL | `t_abx.py` "nav headers" checks: server logs every GET's headers (order kept); `open` vs same-tab and target=_blank link clicks | TESTED (#14, Chrome 158): `open` sends the typed-URL profile (`Sec-Fetch-Site: none`, `-Mode: navigate`, `-Dest: document`, `-User: ?1`, `Upgrade-Insecure-Requests: 1`, no `Referer`), the same from a launch or from an open page; link clicks send `same-origin` + `Referer`; header names and order identical apart from `Referer`. A URL typed by hand was not captured; that leg is out of scope (#60, closed by triage: it needs a person at an unlocked screen and cannot change abx or the SKILL rule) — the reference is the Fetch Metadata spec's user-typed profile. Remaining signal is behavioural: many `open`s = many typed URLs with no Referer (`beh.nav.referer_broken`), hence the SKILL rule to click links |
+TELLS.md:89:| `hdr.fetch_meta.*`, `hdr.origin.foreign` | B8, B10 | B8 TESTED (#14): `open` = typed-URL metadata, clicks = link metadata; typed-by-hand capture out of scope (#60 closed) |
+DECISIONS.md:83:  [evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt]. A capture of the URL typed by hand is out of scope:
+DECISIONS.md:84:  #60 was closed by triage, since it needs a person at an unlocked screen and cannot change abx. The SKILL rule "Click
+
+$ grep -n "B8" TELLS.md DECISIONS.md | grep -i pending
+exit=1 (1 = no pending wording on B8 lines)
+
+$ gh issue view 60 --json state,stateReason,closedAt (captured separately below)

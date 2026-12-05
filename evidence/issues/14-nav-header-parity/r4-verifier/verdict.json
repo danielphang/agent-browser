@@ -1,5 +1,5 @@
 {
-  "stage": "issue-14-review-fix-recheck",
+  "stage": "issue-14-verify-c2",
   "round": 4,
   "role": "verifier",
   "inputs_read": [
@@ -7,50 +7,36 @@
     "dev-skills/devel-workflow/references/roles.md",
     "dev-skills/devel-workflow/references/verdict.schema.json",
     "gh issue view 14 --comments",
-    "gh issue view 60",
+    "gh issue view 60 (closed not-planned by loop-3 triage)",
     "gh pr view 59",
-    "evidence/issues/14-nav-header-parity/r3-review/verdict.json",
-    "evidence/issues/14-nav-header-parity/rf2-verifier/verdict.json",
-    "evidence/issues/14-nav-header-parity/r2-verifier/verdict.json",
-    "evidence/issues/14-nav-header-parity/gates.txt",
-    "TELLS.md:31,84",
-    "DECISIONS.md:79-85",
-    "stealth-check/t_abx.py:1-16"
+    "evidence/issues/14-nav-header-parity/r4-verifier/verdict-loop2.json (previous loop's r4 verdict, renamed from verdict.json)",
+    "evidence/issues/14-nav-header-parity/rf4-coder/verdict.json",
+    "evidence/issues/14-nav-header-parity/c2-coder/ (verdict.json, rebase-and-r1.txt, tests-diff.txt, unit-test-nav.txt, integration.txt)",
+    "git diff origin/main..HEAD -- . ':!evidence' (cli.py, test_nav_headers.py, t_abx.py, server.py, page2.html, SKILL.md, TELLS.md, DECISIONS.md)",
+    "stealth-check/t_abx.py:860-900 (9 / 9b / 9a sections)",
+    "evidence/issues/14-nav-header-parity/r1-verifier/mutation/results.json"
   ],
   "checks": [
-    {"name": "R1a: follow-up issue for leg (c) exists: #60 open, labels needs-user/unproven/stealth, body names the capture steps", "result": "pass", "evidence": "issue-60.json"},
-    {"name": "R1b: PR #59 body cites #60 (Unproven section 'Tracked in **#60**' and Decisions section)", "result": "pass", "evidence": "pr-59.json"},
-    {"name": "R1c: TELLS.md:31, TELLS.md:84 and DECISIONS.md:83 cite #60. grep '#60' TELLS.md DECISIONS.md finds nothing (exit 1); TELLS:84 still 'hand-typed capture pending' with no number", "result": "fail", "evidence": "r1-recheck.txt"},
-    {"name": "fix-wave diff: no commit since the gatekeeper (7cec735); non-evidence diff dcddab5..HEAD is empty, so no fix wave was applied", "result": "fail", "evidence": "r1-recheck.txt"},
-    {"name": "tests untouched since tests commit ac6d5e2 (abx/tests, stealth-check/t_abx.py): 0 diff lines; no test line to rule in DECISIONS.md", "result": "pass", "evidence": "r1-recheck.txt"},
-    {"name": "unit suite on branch HEAD 7cec735: 160 passed", "result": "pass", "evidence": "pytest.txt"},
-    {"name": "integration on branch: 47 PASS incl. the 3 gating nav-header checks (open = typed profile, click = link profile, same header order); only FAILs are the 3 lock-forced NOT EXERCISED focus checks", "result": "pass", "evidence": "integration-branch.txt"},
-    {"name": "issue proof (open vs link click headers, local probe): raw headers for open and both link clicks", "result": "pass", "evidence": "integration-branch/headers.jsonl"},
-    {"name": "regression main vs branch: same nav-header reproduction (branch t_abx/server) run on origin/main's abx/abx gives identical PASS/FAIL set to the branch; origin/main's own t_abx: every check it shares with the branch passes on both; 5 checks exist only on main (later main commits), 3 nav-header checks only on branch", "result": "pass", "evidence": "regression-compare.txt"},
-    {"name": "integration focus checks (launch restore, no steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: frontmost com.apple.loginwindow (screen-state.txt); t_abx marks them NOT EXERCISED"},
-    {"name": "issue proof leg (c): same URL typed by hand", "result": "not-exercised", "evidence": "needs a person at an unlocked screen (screen-state.txt); tracked in #60 (issue-60.json)"}
+    {"name": "unit suite on branch HEAD 3d1069d (rebased on origin/main 9260b74, macOS): 474 passed", "result": "pass", "evidence": "loop3/pytest.txt"},
+    {"name": "integration on branch: 101 PASS, 0 FAIL, exit 0; 3 focus checks NOT-EXERCISED (screen locked)", "result": "pass", "evidence": "loop3/integration-branch.txt"},
+    {"name": "issue proof legs (a) open and (b) link click: open = typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer); same-tab and target=_blank clicks = same-origin + Referer of the page clicked on; same header names/order apart from Referer; raw headers logged by the local server", "result": "pass", "evidence": "loop3/integration-branch/headers.jsonl"},
+    {"name": "issue proof leg (c) typed by hand: re-scoped out by triage (#60 closed not-planned, owner comment records the reason); TELLS.md:31, :89 and DECISIONS.md:83-84 say so, no 'pending' wording left", "result": "pass", "evidence": "loop3/r1-recheck.txt"},
+    {"name": "regression main vs branch: same reproduction (branch stealth-check/) on origin/main's abx gives 101 PASS 0 FAIL, identical to the branch; origin/main's own t_abx shares 101 checks with the branch, the only difference is #34 wait-popup FAIL on main / PASS on branch (known flake #149, wait code untouched by the branch) — main never does better", "result": "pass", "evidence": "loop3/regression-compare.txt"},
+    {"name": "tests untouched since rebased tests commit 4d36987 except the added abx/tests/test_nav_headers.py (additions only); changed lines vs original ac6d5e2 (ALL_CHECKS 46-48 -> 99-101, one added abx('back')) ruled accepted in DECISIONS.md", "result": "pass", "evidence": "loop3/tests-diff.txt"},
+    {"name": "fix-wave unit test discriminates: test_nav_headers passes as committed, fails on a transitionType=link mutant (reverted)", "result": "pass", "evidence": "loop3/unit-test-mutation.txt"},
+    {"name": "integration focus checks (launch restore, no steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: frontmost com.apple.loginwindow (loop3/screen-state.txt); t_abx reports them NOT-EXERCISED. Diff touches no launch/focus code (cli.py change is a comment)."}
   ],
   "findings": [
     {
-      "id": "R1",
-      "severity": "should-fix",
-      "lens": "fit",
-      "location": "TELLS.md:31, TELLS.md:84, DECISIONS.md:83",
-      "claim": "Partly fixed. #60 now exists and the PR body cites it, but no fix wave ran: the three in-repo 'hand-typed capture pending / not yet compared' lines still cite no tracker. Merging with 'Closes #14' leaves those lines pointing at a closed issue only.",
-      "evidence": "r1-recheck.txt",
-      "reproduced": true,
-      "fix": "Coder: TELLS.md:31 append '(tracked in #60)' after 'A hand-typed URL was not captured (screen locked)'; TELLS.md:84 'hand-typed capture pending (#60)'; DECISIONS.md:83 'Not yet compared with a URL typed by hand (#60; needs an unlocked screen)'. Do it in the rebase commit below."
-    },
-    {
-      "id": "V4-1",
+      "id": "V4L3-1",
       "severity": "nit",
-      "lens": "process",
-      "location": "stealth-check/t_abx.py (merge with origin/main be98596)",
-      "claim": "New, non-blocking (narrowed round): the branch is 4 commits behind main and does not merge cleanly; stealth-check/t_abx.py conflicts (main added probe A4/A11/B3 checks, branch added nav-header checks). Merge rule (3) needs a rebased branch; the conflict resolution touches a test file, so the next verifier must rule any changed test line in DECISIONS.md, and the rebased integration must keep both main's 5 probe checks and the branch's 3 nav-header checks.",
-      "evidence": "rebase-check.txt",
+      "lens": "docs",
+      "location": "evidence/issues/14-nav-header-parity/REPORT.md / PR #59 body, Proof table row 'Unit suite: 160 passed (latest run)'",
+      "claim": "Stale row: the latest unit run is 474 passed on the rebased branch (c2-coder/rebased-tests.txt, r4-verifier/loop3/pytest.txt). A separate row already shows 474, so nothing is misstated about the final state, only the 'latest run' label.",
+      "evidence": "loop3/pytest.txt",
       "reproduced": true,
-      "fix": "Rebase on origin/main keeping both sides of t_abx.py; re-run unit suite (rebased-tests.txt) and integration; expect 52 PASS + 3 lock-forced NOT EXERCISED."
+      "fix": "Gatekeeper: drop the 160 row or relabel it 'pre-rebase' when regenerating REPORT.md."
     }
   ],
-  "summary": "Round 4 narrowed re-check. No fix wave was applied: HEAD is still the gatekeeper's 7cec735 and the non-evidence diff since r2-verifier is empty. R1 is half fixed by the gatekeeper: #60 exists and the PR body cites it, but TELLS.md:31, :84 and DECISIONS.md:83 still cite nothing, so R1 stays should-fix and the round fails on that check. Regression: unit suite 160 passed; integration on the branch and the same reproduction on main's abx give identical results (47 PASS, nav-header checks pass, only lock-forced focus checks NOT EXERCISED); main's own suite shares every common check. Tests untouched, nothing to rule. New nit: the branch conflicts with main in stealth-check/t_abx.py and needs a rebase before the merge rule can hold."
+  "summary": "Narrowed round on the c2 fix wave. R1 is closed: leg (c) was re-scoped out after triage closed #60 not-planned, and TELLS/DECISIONS/PR body now say out of scope with the #60 citation. V4-1 is closed: the branch is rebased on origin/main 9260b74 (mergeable). C2-T1 is ruled accepted in DECISIONS.md (index renumbering and one added abx back; assertions unchanged). Unit suite 474 passed; branch integration 101 PASS 0 FAIL with the 3 nav-header checks passing and raw headers saved; the new unit test fails on a typed->link mutant. Regression: main's abx under the branch harness gives the identical result; main's own suite differs only by the known-flaky #34 check (#149) failing on main. Focus checks not exercised (screen locked). One nit: a stale '160 passed' row in REPORT.md. No new issues (the #34 flake is already #149)."
 }

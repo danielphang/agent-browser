@@ -989,3 +989,15 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   change in `cli.py` passes `key=` to frame Tabs), so this PR is not marked as touching focus on the end-of-run
   `needs-user` list.
 - Evidence: `evidence/issues/2-name-covering-dialog/gates.txt`, `REPORT.md`. Undo: revert the #2 squash commit.
+
+### #14 test-change ruling on the c2 rebase (2026-12-05, r4 verifier, burn-down loop 3)
+
+- **Ruled: accepted.** The c2 rebase onto main 9260b74 changed lines of the #14 tests commit (original ac6d5e2,
+  rebased 4d36987) in `stealth-check/t_abx.py`: (1) `ALL_CHECKS[46/47/48]` → `[99/100/101]` in
+  `nav_headers_checks()`, because main now uses 46-48 for its A4/A11 probe checks and the three nav-header names are
+  appended at the end of `ALL_CHECKS`; the assertions are unchanged. (2) One added `abx("back")` after section 9b, so
+  main's #106 section 9a still starts on page2.html, the adopted tab's first page; 9a's assertion (`back` with no
+  earlier page closes the adopted tab) is unchanged and passes. No main test line is removed. Since 4d36987 the test
+  diff is the added `abx/tests/test_nav_headers.py` only (additions). Evidence:
+  `evidence/issues/14-nav-header-parity/r4-verifier/loop3/tests-diff.txt`, `loop3/integration-branch.txt`
+  (101 PASS, 0 FAIL). Undo: restore those lines from ac6d5e2 and renumber.
