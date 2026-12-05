@@ -1,0 +1,12 @@
+$ git diff 4d36987 HEAD --stat -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_nav_headers.py | 30 ++++++++++++++++++++++++++++++
+ 1 file changed, 30 insertions(+)
+exit=0
+$ git diff 4d36987 HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"
+removed-lines-grep-exit=1
+$ git rev-parse HEAD origin/main
+7802156fa285b6274fd2023e0db29a6beaa15394
+9260b74a8cf3d86d713d04686b6b68bdec337836
+$ git diff origin/main...HEAD -- abx/abx | grep -E "send\(\"[A-Z]"
+$ git diff origin/main...HEAD -- abx/tests/test_allowlist.py | wc -l
+       0

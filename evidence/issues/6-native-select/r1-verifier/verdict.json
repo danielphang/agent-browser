@@ -1,0 +1,94 @@
+{
+  "stage": "issue-6-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 6",
+    "git diff origin/main HEAD (abx/abx/cli.py, abx/abx/page.py, DECISIONS.md, TELLS.md, DESIGN-abx.md, README.md, skills/browser/SKILL.md, stealth-check/www/probe.js, stealth-check/www/select.html, stealth-check/t_abx.py)",
+    "abx/tests/test_select.py",
+    "stealth-check/server.py",
+    "evidence/issues/6-native-select/r1-coder/verdict.json",
+    "evidence/issues/6-native-select/r1-coder/proof.sh",
+    "evidence/issues/6-native-select/r1-coder/proof.txt",
+    "evidence/issues/6-native-select/r1-coder/spike.sh",
+    "evidence/issues/6-native-select/r1-coder/spike.txt",
+    "evidence/issues/6-native-select/r1-coder/integration-not-run.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite re-run: 128 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests untouched since tests commit 3850532 (abx/tests, stealth-check/t_abx.py): empty diff",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py: 44 PASS incl. the 3 select: checks (trusted keys on the select, trusted input+change, value fr/us, unknown option refused with no change); 0 real FAIL",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration focus checks (3) with the screen unlocked",
+      "result": "not-exercised",
+      "evidence": "integration.txt: FAIL lines read 'NOT EXERCISED: screen locked (frontmost=loginwindow)'"
+    },
+    {
+      "name": "issue proof on select.html (throwaway Chrome 9351): United States, Canada, UNITED KINGDOM, Medium, Medium-again chosen; probe: only trusted input/change, keydowns targeted at the select, untrustedInput False, cdpEver False, webdriver False, progFocus 0; Huge refused exit 1 listing options",
+      "result": "pass",
+      "evidence": "verify.txt"
+    },
+    {
+      "name": "edge page: day 31, prefix-label 'Can' before 'Canada', label attribute 'Bravo', optgroup 'Sri Lanka', 'Aaron'/'Aab' chosen; menu expanded False after every command",
+      "result": "pass",
+      "evidence": "verify.txt"
+    },
+    {
+      "name": "fresh-page single-option cases: day 2, 1, 12 and month 12 chosen; expanded False after",
+      "result": "pass",
+      "evidence": "verify2.txt"
+    },
+    {
+      "name": "edge page: repeated-character option ('11', '22' in a 1..31 day select, '11' in a 1..12 month select) selected -> error: could not select '11' by typing (selected: '10'); '22' -> '20'; month '11' -> '10'",
+      "result": "fail",
+      "evidence": "verify2.txt"
+    },
+    {
+      "name": "edge page: single-character option '2' when the current selection is after it ('10') (case 'Day 2 2 s after a failed Day 11': error, selected '20')",
+      "result": "fail",
+      "evidence": "verify2.txt"
+    },
+    {
+      "name": "real macOS NSMenu visible (screen unlocked): typing reaches the open menu, second click closes it, no focus steal",
+      "result": "not-exercised",
+      "evidence": "screen locked: verify.txt line 'frontmost: bundleID=com.apple.loginwindow'"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py cmd_select (type_text(label, until=selected)); skills/browser/SKILL.md select bullet",
+      "claim": "Typing the option's label is not enough under Chrome's type-ahead: (a) when the same character repeats ('11', '22', 'Aa\u2026') Chrome cycles to the next option starting with that character instead of matching the prefix, and (b) a single character searches from the option after the current one. So day '11'/'22', month '11' (card expiry, birth date forms) and '2' when '10' is selected cannot be chosen. The command fails with exit 1, but only after leaving the select on a wrong option ('10'/'20') with trusted change events fired. SKILL.md says only options starting with a non-ASCII character are unreachable, which is wrong.",
+      "evidence": "verify2.txt (cases Day 11, Day 22, Month 11, Day 2 after Day 11; probe change log 1 -> 10 -> 20)",
+      "reproduced": true,
+      "fix": "When the typed prefix did not reach the option, wait > 1 s (type-ahead reset) and press the label's first character repeatedly (Chrome cycles through options starting with it), at most once per option, until selected; add a unit test with a FakeTab that models cycling on a repeated character and a search start after the current selection; correct the SKILL.md note."
+    },
+    {
+      "id": "V2",
+      "severity": "nit",
+      "lens": "stealth",
+      "location": "TELLS.md C16(b)",
+      "claim": "Pass-through changes can hit the placeholder: Canada from United States types 'C', which lands on 'Choose\u2026' (value '') first, firing a trusted change with an empty value before 'Ca' reaches Canada. Covered in kind by C16(b); worth naming since a page may clear dependent fields on an empty value.",
+      "evidence": "verify.txt probe tag=v1: change value '' then 'ca'",
+      "reproduced": true
+    }
+  ],
+  "summary": "The basic issue is proven: abx select picks options on a local native <select> with trusted keydowns on the select, trusted input+change, no script value setting, no programmatic focus, no new CDP method; unit suite and integration green (focus checks not exercised, screen locked); tests untouched. Hunting found a real gap: Chrome type-ahead's repeated-character cycling and search-from-current make '11', '22' (day/month selects) and some single-character options unreachable, leaving a wrong option selected before failing (should-fix V1). Visible NSMenu behaviour not exercised (screen locked)."
+}

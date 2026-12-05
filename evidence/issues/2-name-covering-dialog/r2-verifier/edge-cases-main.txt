@@ -1,0 +1,95 @@
+# baseline: origin/main 8491e01 abx/ extracted with git archive into /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/main
+$ PAGES='chatwidget indialog indialog2 iframedialog zerobox' evidence/issues/2-name-covering-dialog/r2-verifier/edge-cases.sh /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/main/abx main
+# main: abx project=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/main/abx worktree HEAD=87793db dirty-abx-files=0
+
+=== chatwidget
+$ abx open http://127.0.0.1:8773/chatwidget.html
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/main/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/main/abx
+Installed 7 packages in 5ms
+ok
+url=http://127.0.0.1:8773/chatwidget.html title=chatwidget
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/chatwidget.html · chatwidget
+- link "Target link" [e4] -> http://127.0.0.1:8773/chatwidget.html#hit
+- StaticText "Need help?" [e9]
+- button "Close" [e10]
+[exit 0]
+$ abx click e4
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/run-main-022320/home/runs/2026-12-04/022325-click.png
+[exit 1]
+
+=== indialog
+$ abx open http://127.0.0.1:8773/indialog.html
+ok
+url=http://127.0.0.1:8773/indialog.html title=indialog
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/indialog.html · indialog
+- heading "Page" [e15]
+- link "Target link" [e19] -> http://127.0.0.1:8773/indialog.html#hit
+- button "Close" [e21]
+[exit 0]
+$ abx click e19
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/run-main-022320/home/runs/2026-12-04/022327-click.png
+[exit 1]
+
+=== indialog2
+$ abx open http://127.0.0.1:8773/indialog2.html
+ok
+url=http://127.0.0.1:8773/indialog2.html title=indialog2
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/indialog2.html · indialog2
+- heading "Page" [e28]
+- link "Target link" [e32] -> http://127.0.0.1:8773/indialog2.html#hit
+- textbox "Player name" [e26]
+- button "Close" [e36]
+[exit 0]
+$ abx click e32
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/run-main-022320/home/runs/2026-12-04/022328-click.png
+[exit 1]
+
+=== iframedialog
+$ abx open http://127.0.0.1:8773/iframedialog.html
+ok
+url=http://127.0.0.1:8773/iframedialog.html title=iframedialog
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/iframedialog.html · iframedialog
+- link "Target link" [e44] -> http://127.0.0.1:8773/iframedialog.html#hit
+[exit 0]
+$ abx click e44
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/run-main-022320/home/runs/2026-12-04/022330-click.png
+[exit 1]
+
+=== zerobox
+$ abx open http://127.0.0.1:8773/zerobox.html
+ok
+url=http://127.0.0.1:8773/zerobox.html title=zerobox
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/zerobox.html · zerobox
+- link "Target link" [e57] -> http://127.0.0.1:8773/zerobox.html#hit
+- StaticText "Join now" [e63]
+- button "Close" [e64]
+[exit 0]
+$ abx click e57
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/run-main-022320/home/runs/2026-12-04/022331-click.png
+[exit 1]
+evidence/issues/2-name-covering-dialog/r2-verifier/edge-cases.sh: line 26: 73652 Terminated: 15          python3 -m http.server 8773 --bind 127.0.0.1 --directory $E/pages > /dev/null 2>&1
+done
+[script exit 0]

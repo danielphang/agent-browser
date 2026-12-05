@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>Frames</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} iframe{width:420px;height:190px;border:1px solid #888;display:block;margin:8px 0}</style>
+<body>
+<h1>Frames</h1>
+<button id=top>Top button</button>
+<iframe id=same title="Same-origin frame"></iframe>
+<iframe id=cross title="Cross-site frame"></iframe>
+<script>
+// #9. Same-origin child: this server. Cross-site child: the same server under the other loopback host name, so Chrome
+// runs it in its own process (out-of-process iframe). ?captcha=1 makes the cross-site frame embed a fake captcha frame.
+const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+const captcha = new URLSearchParams(location.search).get("captcha") ? "&captcha=1" : "";
+document.getElementById("same").src = "frame.html?name=same";
+document.getElementById("cross").src = `${location.protocol}//${other}:${location.port}/frame.html?name=cross${captcha}`;
+</script>
+</body>

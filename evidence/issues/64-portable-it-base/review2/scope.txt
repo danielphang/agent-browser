@@ -1,0 +1,19 @@
+$ git diff origin/main HEAD --stat -- . ":!evidence"
+ DECISIONS.md                 | 16 ++++++++++++++++
+ DESIGN-abx.md                |  1 +
+ README.md                    |  3 +++
+ abx/tests/test_it_scripts.py | 31 +++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py       |  5 ++---
+ stealth-check/t_profiles.py  |  5 ++---
+ 6 files changed, 55 insertions(+), 6 deletions(-)
+$ git diff origin/main HEAD -- abx/abx abx/tests/test_allowlist.py TELLS.md skills
+exit=0 (empty = no abx code/allowlist/tells/skill change)
+$ git grep -n "claude-501\|scratchpad" -- stealth-check abx
+abx/tests/test_it_scripts.py:24:        assert "claude-" not in script.read_text() and "scratchpad" not in script.read_text(), script.name
+exit=0
+$ awk module-map widths DESIGN-abx.md:42-46
+28: skills/browser/SKILL.md    the operating manual
+24: .claude/skills/browser ->  ../../skills/browser   (relative symlink) [TESTED works in Claude Code]
+28: AGENTS.md                  generic pointer for other harnesses
+28: stealth-check/t_abx.py     integration test: abx against the probe page on a throwaway Chrome
+29: stealth-check/t_profiles.py integration test: two named profiles (#19) on throwaway Chromes

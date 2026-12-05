@@ -1,0 +1,111 @@
+{
+  "stage": "issue-2-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 2",
+    "git diff origin/main...HEAD (abx/abx/page.py, abx/tests/test_cover.py, stealth-check/t_abx.py, stealth-check/www/modal.html, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, skills/browser/sites/baylandsgolflinks.com.md)",
+    "evidence/issues/2-name-covering-dialog/r1-coder/verdict.json",
+    "evidence/issues/2-name-covering-dialog/r1-coder/integration.txt",
+    "evidence/issues/2-name-covering-dialog/r1-coder/test-diff.txt",
+    "evidence/issues/2-name-covering-dialog/r1-coder/unit.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite re-run: 137 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "no test file (abx/tests, stealth-check/t_abx.py) changed after tests commit bdd2014",
+      "result": "pass",
+      "evidence": "test-diff.txt"
+    },
+    {
+      "name": "integration re-run: cover checks #2 pass (dialog named with close ref e95; close ref closes modal; link click lands after) and old 'covered by div' honeypot unchanged",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration focus checks (3)",
+      "result": "not-exercised",
+      "evidence": "integration.txt: screen locked (frontmost=com.apple.loginwindow); harness marks them FAIL/NOT EXERCISED"
+    },
+    {
+      "name": "no new CDP method: only Accessibility.getFullAXTree (already used by snapshot, cli.py:208) added on the error path; allowlist test passes",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "named cookie banner without close control -> covered by region \"Cookie consent\" (correct)",
+      "result": "pass",
+      "evidence": "edge-cases.txt"
+    },
+    {
+      "name": "unnamed fixed bar over link + invisible pre-rendered dialog elsewhere -> must not name the invisible dialog",
+      "result": "fail",
+      "evidence": "edge-cases.txt"
+    },
+    {
+      "name": "visible dialog with sibling backdrop + earlier invisible dialog -> must name the visible one; following the given close ref must clear the cover",
+      "result": "fail",
+      "evidence": "edge-cases.txt"
+    },
+    {
+      "name": "unnamed overlay inside a named form that also contains the target -> must not name the target's own container",
+      "result": "fail",
+      "evidence": "edge-cases.txt"
+    },
+    {
+      "name": "baseline origin/main on the same pages reports 'covered by div' (so the misattributions are regressions of this change)",
+      "result": "pass",
+      "evidence": "baseline-vs-branch.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:110 (describe_cover: `... or first(nodes, DIALOGS)`)",
+      "claim": "The page-wide fallback names any non-ignored dialog in the AX tree, including ones that are invisible (opacity 0 / off-screen pre-rendered promo or newsletter modals, which stay in the AX tree). When the real cover is an unnamed bar, the error becomes `covered by dialog \"Newsletter signup\" (close: e8)` — a dialog that is not on screen (sticky-click.png shows only the grey bar). origin/main honestly said `covered by div`. Its close ref is not clickable, so an agent following the error is sent the wrong way.",
+      "evidence": "edge-cases.txt (=== sticky), baseline-vs-branch.txt (main: covered by div; branch: covered by dialog \"Newsletter signup\"), sticky-click.png, pages/sticky.html",
+      "reproduced": true,
+      "fix": "Only accept a page-wide dialog that is actually rendered and visible (e.g. non-empty DOM.getContentQuads in the viewport and STYLE_JS clean), preferring the topmost/last; otherwise fall back to <tag>. Add a unit/integration case with an invisible dialog present."
+    },
+    {
+      "id": "V2",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:110 (first(nodes, DIALOGS) takes the first dialog in DOM order)",
+      "claim": "With a backdrop beside the visible dialog (the case test_backdrop_beside_dialog exists for) and an earlier invisible dialog in the DOM, the error names the invisible `Old promo` (close: e50) instead of the visible `Spring sale`. Following the ref gives `not clickable (hidden)` and the retry gives the same error again: the agent is stuck in a loop the old `covered by div` + screenshot would not cause.",
+      "evidence": "edge-cases.txt (=== twodialogs: click e47 -> Old promo close e50; click e50 -> hidden; click e47 -> same error), twodialogs-click.png (only the Spring sale dialog is visible), pages/twodialogs.html",
+      "reproduced": true,
+      "fix": "Same as V1: restrict the fallback to visible dialogs and prefer the topmost; prove with pages/twodialogs.html that the given close ref clears the cover and the retry lands."
+    },
+    {
+      "id": "V3",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:110 (`first(chain)` nearest named ancestor of the hit node)",
+      "claim": "The nearest named ancestor can be a container that also holds the target, so the cover is named as the target's own parent: an unnamed overlay inside `<form aria-label=\"Booking search\">` yields `covered by form \"Booking search\"`, which tells the agent nothing true about what is on top (main said `covered by div`).",
+      "evidence": "edge-cases.txt (=== form), baseline-vs-branch.txt, pages/form.html",
+      "reproduced": true,
+      "fix": "Stop the ancestor walk below the first ancestor that also contains the target (pass the target's backend id to describe_cover), falling back to <tag>."
+    },
+    {
+      "id": "V4",
+      "severity": "nit",
+      "lens": "test-coverage",
+      "location": "abx/tests/test_cover.py:47 (test_backdrop_beside_dialog), test_ignored_dialog_not_named",
+      "claim": "Unit fixtures model hidden dialogs only as AX-ignored; real invisible-but-rendered dialogs (opacity 0, off-screen) are not ignored in the AX tree, so the tests pass while V1/V2 ship. Integration covers only the single happy-path modal.",
+      "evidence": "edge-cases.txt",
+      "reproduced": true,
+      "fix": "Add the verifier pages (sticky/twodialogs/form) as integration or fixture cases (test-writer, not coder)."
+    }
+  ],
+  "summary": "Happy path proven independently: on modal.html the error names dialog \"2027 Links Card\" with its close ref, the ref closes it and the retry lands (integration.txt); unit 137 passed, tests untouched, no new CDP method. But the cover-naming heuristic regresses honest errors into wrong ones on common layouts: an invisible pre-rendered dialog is named when an unnamed bar covers the target (V1), the first DOM dialog rather than the visible one is named, sending the agent into a hidden-close-button loop (V2), and the target's own named container is named as the cover (V3). Each reproduced on local pages against a throwaway Chrome and compared with origin/main (covered by div). Pre-existing, out of scope: a native showModal() dialog does not block abx click at all (click reports ok, nothing happens) -> new issue."
+}

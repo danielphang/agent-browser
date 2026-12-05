@@ -1,0 +1,23 @@
+{
+  "stage": "issue-14-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/references/roles.md", "r1-verifier/skill-vs-decisions.txt", "r1-verifier/open-check-scope.txt",
+    "skills/browser/SKILL.md", "DECISIONS.md:75-86", "TELLS.md B8", "stealth-check/t_abx.py:225-250", "abx/abx/cli.py:cmd_open"],
+  "checks": [
+    {"name": "V1 reproduced: SKILL step 1 and the 'Don't guess URLs' rule invited open on URLs seen on a page; the DECISIONS quote did not exist in SKILL", "result": "pass", "evidence": "../r1-verifier/skill-vs-decisions.txt"},
+    {"name": "V1 fixed: SKILL step 1 and rule now say click links, open only the URL the user gave; DECISIONS quotes it verbatim", "result": "pass", "evidence": "skill-vs-decisions.txt"},
+    {"name": "V3: comment at the cmd_open Page.navigate call says transitionType=typed is load-bearing", "result": "pass", "evidence": "skill-vs-decisions.txt"},
+    {"name": "unit suite", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "integration: all gating checks apart from focus (incl. 3 nav-header checks)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: 3 focus checks", "result": "not-exercised", "evidence": "screen locked: frontmost=com.apple.loginwindow (integration.txt line 2); harness marks them FAIL 'NOT EXERCISED'"},
+    {"name": "tests unchanged in r2", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {"id": "V2", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py:238",
+     "claim": "Not fixed by the coder: the coder role may not edit tests. The typed-profile check still covers only the open that launches Chrome. The verifier confirmed by hand that opens from a loaded page are correct today.",
+     "evidence": "../r1-verifier/open-check-scope.txt",
+     "fix": "Test author: also assert nav_profile == typed for /index.html?tag=stale and /slow.html?tag=slow (opens from a loaded page)."}
+  ],
+  "summary": "V1 fixed in docs only: SKILL now tells agents to click links rather than open their URLs, and to open only the URL the user gave them (step 1 and rules). DECISIONS quotes that rule word for word. V3: one-line comment at the call site. V2 left to the test author because the coder may not edit tests. 160 unit tests pass; integration has 47 PASS, and the 3 focus checks are not exercised (screen locked)."
+}

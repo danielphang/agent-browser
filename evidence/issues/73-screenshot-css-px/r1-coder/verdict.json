@@ -1,0 +1,28 @@
+{
+  "stage": "issue-73-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 73", "abx/abx/page.py",
+    "abx/abx/cli.py", "stealth-check/t_abx.py", "stealth-check/www/probe.js", "stealth-check/www/slow.html",
+    "TELLS.md", "DECISIONS.md", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "PNG decoder self-check: synthetic RGB and RGBA PNGs, filters 0-4, split IDAT -> exact size and magenta bbox", "result": "pass", "evidence": "png-decoder-selfcheck.txt"},
+    {"name": "red: with a device-px mutant (clip scale 1, red-mutant.diff) both new C14 checks FAIL on this 2x display (png 2400x2918 vs inner 1200x1459; point (760,420) clicked, abx said ok, probe logged no click on the button); every other FAIL is lock-forced NOT EXERCISED", "result": "pass", "evidence": "red.txt"},
+    {"name": "integration (unmodified abx): 'screenshot: PNG size == innerWidth x innerHeight (CSS px, C14)' PASS png=(1200,1459) inner=[1200,1459]", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration (unmodified abx): 'click x,y: point read off the screenshot lands on that button (C14)' PASS box=(300,180,459,239) point=(380,210) probe el=clicked=shottarget x=380 y=210 buttons=1", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: all other non-focus checks pass (51 PASS, only FAILs are the 3 lock-forced focus checks)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt FAIL lines say NOT EXERCISED. The C14 checks do not depend on focus."},
+    {"name": "unit suite green (191 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed after the tests commit 2d140c2", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "stealth-check/t_abx.py C14 checks",
+     "claim": "The C14 checks only discriminate on a display with devicePixelRatio != 1. On a 1x display a device-px regression would pass both. This machine's display is 2x (7680x3240 backing, 3840x1620 UI), and the PNG/inner sizes are printed in the detail so a reader can see which case ran.",
+     "reproduced": true},
+    {"id": "C2", "severity": "nit", "lens": "correctness", "location": "stealth-check/www/shot.html; t_abx.py colour match",
+     "claim": "Chrome on this P3 display renders #f0f as (227,62,249), so an exact-colour match finds nothing (first red attempt, red-attempt0-colour-threshold.txt, bbox-attempt0.txt). The test matches 'red and blue both > green + 120'. Fixed in the tests commit before push (amended 9c514b8 -> 2d140c2); no test line changed after the baseline.",
+     "evidence": "red-attempt0-README.txt", "reproduced": true}
+  ],
+  "summary": "Test-only change for TELLS C14: t_abx.py now opens a local page with one solid-magenta button (www/shot.html), checks the abx screenshot PNG's IHDR size equals the page's innerWidth x innerHeight (+-1), decodes the PNG (stdlib zlib + struct), takes the button's pixel-box centre and clicks it with `abx click X,Y`, and checks the probe logged the click on that button at that client point (+-2). Both pass on unmodified abx; both fail on a device-px mutant on this 2x display. TELLS.md C14 -> TESTED. No abx code, no CDP method, no SKILL.md change (behaviour unchanged)."
+}

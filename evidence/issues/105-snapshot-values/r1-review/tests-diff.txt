@@ -1,0 +1,9 @@
+$ git diff 830edd5 HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+exit=0 (empty diff above = untouched since tests commit)
+
+$ git diff origin/main...HEAD -- abx/tests stealth-check | grep "^-[^-]"   (removed/changed test lines; ruled in DECISIONS.md #105 entry)
+-| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node, which would repeat its name). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated` |
+-REF = re.compile(r'^\s*- (\S+) "(.*)" \[(e\d+)\](?: -> (\S+))?\s*$')
+
+$ git diff origin/main...HEAD -- abx/tests/test_allowlist.py TELLS.md
+exit=0 (empty = allowlist and TELLS untouched)

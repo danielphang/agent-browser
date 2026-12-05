@@ -1,0 +1,28 @@
+$ git diff --name-only 80a526b HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0]
+$ git show --stat 80a526b
+commit 80a526b65cdf1523ed23a2b7052c653a0e0ba1f9
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 4 04:44:36 2026 -0800
+
+    tests for #11
+    
+    Failing unit tests (abx/tests/test_dialog.py), allowlist entries for Page.enable and
+    Page.handleJavaScriptDialog, a local dialog page and integration checks in t_abx.py.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+ abx/tests/CONTRACT.md         |   1 +
+ abx/tests/test_allowlist.py   |   2 +
+ abx/tests/test_dialog.py      | 187 ++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py        |  33 ++++++++
+ stealth-check/www/dialog.html |  18 ++++
+ 5 files changed, 241 insertions(+)
+$ git diff --stat origin/main 80a526b
+ abx/tests/CONTRACT.md         |   1 +
+ abx/tests/test_allowlist.py   |   2 +
+ abx/tests/test_dialog.py      | 187 ++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py        |  33 ++++++++
+ stealth-check/www/dialog.html |  18 ++++
+ 5 files changed, 241 insertions(+)

@@ -1,0 +1,41 @@
+{
+  "stage": "issue-64-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh api repos/danielphang/agent-browser/issues/64 (+comments)",
+    "gh pr diff 99",
+    "stealth-check/t_abx.py",
+    "stealth-check/t_profiles.py",
+    "abx/tests/test_it_scripts.py",
+    "README.md",
+    "DESIGN-abx.md",
+    "DECISIONS.md",
+    "evidence/issues/64-portable-it-base/INTENT.md",
+    "evidence/issues/64-portable-it-base/r1-coder/*"
+  ],
+  "checks": [
+    {"name": "full unit suite on the branch, re-run by reviewer (193 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof, re-run independently: ABX_IT_BASE unset resolves to <gettempdir>/abx-it on the branch and to the session scratchpad on origin/main; ABX_IT_BASE override still wins", "result": "pass", "evidence": "proof-default.txt"},
+    {"name": "abx/tests unchanged since tests commit 9649cf9 (only stealth-check scripts changed after it)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration run stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Reviewer is not lane A; change touches only the scratch base path, no browser behaviour; coder's screen-state.txt shows com.apple.loginwindow."}
+  ],
+  "findings": [
+    {"id": "RV1", "severity": "nit", "lens": "process", "location": "stealth-check/t_abx.py:37 (changed after tests commit 9649cf9); DECISIONS.md",
+     "claim": "t_abx.py is under the test-change rule and has a changed line after the tests commit; DECISIONS.md has no #64 ruling yet. The change is the issue's subject and is fine, but the verifier must record the ruling or it becomes blocking at the gatekeeper (rule e).",
+     "evidence": "tests-diff.txt (diff shows -SCRATCH/+SCRATCH in t_abx.py; grep '#64' DECISIONS.md exit=1)", "reproduced": true,
+     "fix": "Verifier records a one-line ruling in DECISIONS.md (SCRATCH default change accepted: issue #64's subject, no assertion changed)."},
+    {"id": "RV2", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py:37, stealth-check/t_profiles.py:25",
+     "claim": "ABX_IT_BASE set but empty resolves SCRATCH to '.', so run dirs land in the cwd (the repo). Pre-existing semantics, not introduced here.",
+     "evidence": "proof-default.txt: ABX_IT_BASE='' -> SCRATCH=. (absolute=False)", "reproduced": true,
+     "fix": "Path(os.environ.get(\"ABX_IT_BASE\") or Path(tempfile.gettempdir()) / \"abx-it\")"},
+    {"id": "RV3", "severity": "nit", "lens": "readability", "location": "DESIGN-abx.md:46",
+     "claim": "The new module-map row 'stealth-check/t_profiles.py integration test...' is one column wider than the other rows, so the description column no longer aligns.",
+     "evidence": "gh pr diff 99, DESIGN-abx.md hunk @@ -43,6 +43,7", "reproduced": true,
+     "fix": "Widen the column or accept the misalignment."}
+  ],
+  "summary": "PR #99 does exactly what #64 asks: both integration scripts default ABX_IT_BASE to Path(tempfile.gettempdir())/'abx-it' (one line each, net deletion of the session path), README and DESIGN-abx.md list t_profiles.py and document ABX_IT_BASE, and a new unit test pins it (red before per r1-coder/red.txt, green after). Independent re-run of the unit suite and of the default/override resolution on branch vs origin/main confirms the Done-when. No abx code, no CDP method, no new tell. Only nits; RV1 (DECISIONS.md ruling for the t_abx.py line changed after the tests commit) must be recorded by the verifier before merge."
+}

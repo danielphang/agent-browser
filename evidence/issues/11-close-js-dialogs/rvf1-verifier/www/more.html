@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>More</title><body style="height:4000px"><h1>More dialogs</h1>
+<p><input id=result aria-label="Result" readonly></p>
+<button id=emptyprompt onclick="document.getElementById('result').value='empty '+JSON.stringify(prompt('No default?'))">Empty prompt</button>
+<p><a href="leave.html">Go to leave page</a></p>
+<script>
+function post(o){ fetch('/log', {method:'POST', body: JSON.stringify(Object.assign({page:'more', t: Date.now()}, o))}); }
+let scrolled = false;
+addEventListener('scroll', () => { if (!scrolled) { scrolled = true; alert('You scrolled'); post({ev:'scroll-alert-closed'}); document.getElementById('result').value='scroll alert closed'; } });
+</script>
+<script src=probe.js></script></body>

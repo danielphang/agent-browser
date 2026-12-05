@@ -1,0 +1,22 @@
+{
+  "stage": "issue-7-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 7",
+    "abx/abx/cli.py", "abx/abx/page.py", "abx/abx/human.py", "abx/tests/test_allowlist.py", "abx/tests/test_focus.py",
+    "stealth-check/t_abx.py", "stealth-check/www/probe.js", "stealth-check/www/index.html", "README.md",
+    "skills/browser/SKILL.md", "DESIGN-abx.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "red: new unit tests fail before implementation (no hover command / no Tab.hover_node)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green (116 passed, incl. CDP allowlist)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests unchanged since tests commit 699715e", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration: menu items absent before hover", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: hover sends no press; CSS :hover menu items in snapshot after hover", "result": "pass", "evidence": "hover-transcript.txt"},
+    {"name": "integration: click on CSS menu item lands (probe: clicked css-laptops, 58 moves, buttons 1)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: JS mouseenter menu listed after hover; click on Sign out lands", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: all other pre-existing gating checks", "result": "pass", "evidence": "integration/results.json"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab)", "result": "not-exercised", "evidence": "screen locked during run (frontmost=com.apple.loginwindow, see head of integration.txt); t_abx.py reports them as NOT EXERCISED"}
+  ],
+  "findings": [],
+  "summary": "Added `abx hover <eN>`: Tab.hover_node = click_node(press=False) (same guards, wheel-scroll, Bezier path; pointer left on the element), cmd_hover = check_ref + act + settle. No new CDP method. Proved on local stealth-check/www/hover.html (CSS :hover and JS mouseenter menus): items appear in snapshot only after hover, hover sends no mousedown, clicks on menu items land. Docs: SKILL.md, README.md, DESIGN-abx.md, DECISIONS.md. Focus checks not exercised (screen locked)."
+}

@@ -1,0 +1,54 @@
+{
+  "stage": "issue-6-fix-wave",
+  "round": 4,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 6 --comments",
+    "evidence/issues/6-native-select/r4-verifier/verdict.json",
+    "evidence/issues/6-native-select/r4-verifier/verify-branch.txt",
+    "evidence/issues/6-native-select/r4-verifier/verify.sh",
+    "evidence/issues/6-native-select/r4-verifier/edge4.html",
+    "abx/abx/cli.py cmd_select, act",
+    "abx/abx/page.py SELECTED_JS, type_ahead_target",
+    "abx/tests/test_select.py",
+    "skills/browser/SKILL.md abx select",
+    "DECISIONS.md #6 section"
+  ],
+  "checks": [
+    {
+      "name": "unit suite after the fix: 331 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "integration t_abx.py: 74 PASS incl. the 3 select: checks; the only FAILs are the 3 focus checks marked NOT EXERCISED: screen locked",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration focus/front-app checks (3)",
+      "result": "not-exercised",
+      "evidence": "screen-state-integration.txt: frontmost com.apple.loginwindow (screen locked); integration.txt FAIL lines say NOT EXERCISED"
+    },
+    {
+      "name": "issue proof (select.html, throwaway Chrome 9361): Country -> United States exit 0 'selected: \"United States\"', value us, trusted input+change (repro-after.txt, === issue proof)",
+      "result": "pass",
+      "evidence": "repro-after.txt"
+    },
+    {
+      "name": "tests diff since a3d2261: one added test plus one changed assert line in test_select_jump_menu_whose_wanted_option_navigates_reports_selected ('selected: \"Canada\"' -> the 'not read back:' line); proposed in DECISIONS.md, ruling is the r5 verifier's, not the coder's",
+      "result": "not-exercised",
+      "evidence": "tests-diff.txt; ruling pending (coder may not rule on its own test change)"
+    },
+    {
+      "name": "no new CDP method: only the reported line changes; allowlist test passes",
+      "result": "pass",
+      "evidence": "allowlist.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "V12 reproduced before the fix (repro-before.txt: Hot -> Canada printed 'selected: \"Canada\"' exit 0, probe changes [], landed hotwas value=\"\"). Fix (abx/abx/cli.py cmd_select): when the read after a key fails because the page went and type_ahead_target says those keys can select only the wanted option, abx now prints 'not read back: the page changed after typing \"C\", which can select only \"Canada\" here; snapshot to check' (exit 0, new page's url=) instead of 'selected:'; 'selected:' is printed only after a successful read (or when already selected). After the fix (repro-after.txt): Hot -> Canada and the jump menu Go -> Canada (2/2) both give the 'not read back:' line, the V4 guard still errors, the issue proof still says selected. Tests: new test_select_unreadable_after_navigation_never_claims_selected (red in red.txt); the V8 test's assertion had to change because its fake (first read raises) is exactly V12's shape, so the old assertion asserted the defect; recorded in DECISIONS.md for the r5 verifier to rule. SKILL.md updated. C2-1 assumption dropped. Visible NSMenu and focus checks not exercised (screen locked)."
+}

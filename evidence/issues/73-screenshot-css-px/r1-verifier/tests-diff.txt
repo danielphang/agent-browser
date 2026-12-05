@@ -1,0 +1,8 @@
+$ git diff 2d140c2 -- abx/tests stealth-check/t_abx.py
+exit=0 (empty diff = tests untouched since the tests commit)
+$ git diff origin/main --stat -- abx/
+exit=0 (empty = no abx code/test change on the branch)
+$ git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep "^-" | grep -v "^---"   # removed/changed test lines anywhere on the branch
+exit=1 (1 = no removed/changed lines; only additions -> no DECISIONS.md ruling needed)
+$ git diff origin/main HEAD --stat -- abx/ abx/tests/test_allowlist.py DECISIONS.md
+exit=0 (empty = no abx code, allowlist or DECISIONS change)

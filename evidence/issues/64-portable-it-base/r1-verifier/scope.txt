@@ -1,0 +1,14 @@
+$ git diff --stat origin/main HEAD -- abx/abx skills TELLS.md abx/tests/test_allowlist.py   (no abx code, CDP allowlist or skill change)
+exit=0
+$ git diff --stat origin/main HEAD -- . ":(exclude)evidence"
+ DESIGN-abx.md                |  1 +
+ README.md                    |  3 +++
+ abx/tests/test_it_scripts.py | 31 +++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py       |  5 ++---
+ stealth-check/t_profiles.py  |  5 ++---
+ 5 files changed, 39 insertions(+), 6 deletions(-)
+$ grep -n ABX_IT_BASE DESIGN-abx.md README.md
+README.md:151:Both scripts keep their throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
+exit=0
+$ grep -rn -e claude-501 -e "scratchpad/abx-it" stealth-check abx/abx abx/tests
+exit=1 (1 = no hard-coded session path left)

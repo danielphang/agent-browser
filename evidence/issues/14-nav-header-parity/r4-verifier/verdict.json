@@ -1,0 +1,42 @@
+{
+  "stage": "issue-14-verify-c2",
+  "round": 4,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 14 --comments",
+    "gh issue view 60 (closed not-planned by loop-3 triage)",
+    "gh pr view 59",
+    "evidence/issues/14-nav-header-parity/r4-verifier/verdict-loop2.json (previous loop's r4 verdict, renamed from verdict.json)",
+    "evidence/issues/14-nav-header-parity/rf4-coder/verdict.json",
+    "evidence/issues/14-nav-header-parity/c2-coder/ (verdict.json, rebase-and-r1.txt, tests-diff.txt, unit-test-nav.txt, integration.txt)",
+    "git diff origin/main..HEAD -- . ':!evidence' (cli.py, test_nav_headers.py, t_abx.py, server.py, page2.html, SKILL.md, TELLS.md, DECISIONS.md)",
+    "stealth-check/t_abx.py:860-900 (9 / 9b / 9a sections)",
+    "evidence/issues/14-nav-header-parity/r1-verifier/mutation/results.json"
+  ],
+  "checks": [
+    {"name": "unit suite on branch HEAD 3d1069d (rebased on origin/main 9260b74, macOS): 474 passed", "result": "pass", "evidence": "loop3/pytest.txt"},
+    {"name": "integration on branch: 101 PASS, 0 FAIL, exit 0; 3 focus checks NOT-EXERCISED (screen locked)", "result": "pass", "evidence": "loop3/integration-branch.txt"},
+    {"name": "issue proof legs (a) open and (b) link click: open = typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer); same-tab and target=_blank clicks = same-origin + Referer of the page clicked on; same header names/order apart from Referer; raw headers logged by the local server", "result": "pass", "evidence": "loop3/integration-branch/headers.jsonl"},
+    {"name": "issue proof leg (c) typed by hand: re-scoped out by triage (#60 closed not-planned, owner comment records the reason); TELLS.md:31, :89 and DECISIONS.md:83-84 say so, no 'pending' wording left", "result": "pass", "evidence": "loop3/r1-recheck.txt"},
+    {"name": "regression main vs branch: same reproduction (branch stealth-check/) on origin/main's abx gives 101 PASS 0 FAIL, identical to the branch; origin/main's own t_abx shares 101 checks with the branch, the only difference is #34 wait-popup FAIL on main / PASS on branch (known flake #149, wait code untouched by the branch) — main never does better", "result": "pass", "evidence": "loop3/regression-compare.txt"},
+    {"name": "tests untouched since rebased tests commit 4d36987 except the added abx/tests/test_nav_headers.py (additions only); changed lines vs original ac6d5e2 (ALL_CHECKS 46-48 -> 99-101, one added abx('back')) ruled accepted in DECISIONS.md", "result": "pass", "evidence": "loop3/tests-diff.txt"},
+    {"name": "fix-wave unit test discriminates: test_nav_headers passes as committed, fails on a transitionType=link mutant (reverted)", "result": "pass", "evidence": "loop3/unit-test-mutation.txt"},
+    {"name": "integration focus checks (launch restore, no steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: frontmost com.apple.loginwindow (loop3/screen-state.txt); t_abx reports them NOT-EXERCISED. Diff touches no launch/focus code (cli.py change is a comment)."}
+  ],
+  "findings": [
+    {
+      "id": "V4L3-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/14-nav-header-parity/REPORT.md / PR #59 body, Proof table row 'Unit suite: 160 passed (latest run)'",
+      "claim": "Stale row: the latest unit run is 474 passed on the rebased branch (c2-coder/rebased-tests.txt, r4-verifier/loop3/pytest.txt). A separate row already shows 474, so nothing is misstated about the final state, only the 'latest run' label.",
+      "evidence": "loop3/pytest.txt",
+      "reproduced": true,
+      "fix": "Gatekeeper: drop the 160 row or relabel it 'pre-rebase' when regenerating REPORT.md."
+    }
+  ],
+  "summary": "Narrowed round on the c2 fix wave. R1 is closed: leg (c) was re-scoped out after triage closed #60 not-planned, and TELLS/DECISIONS/PR body now say out of scope with the #60 citation. V4-1 is closed: the branch is rebased on origin/main 9260b74 (mergeable). C2-T1 is ruled accepted in DECISIONS.md (index renumbering and one added abx back; assertions unchanged). Unit suite 474 passed; branch integration 101 PASS 0 FAIL with the 3 nav-header checks passing and raw headers saved; the new unit test fails on a typed->link mutant. Regression: main's abx under the branch harness gives the identical result; main's own suite differs only by the known-flaky #34 check (#149) failing on main. Focus checks not exercised (screen locked). One nit: a stale '160 passed' row in REPORT.md. No new issues (the #34 flake is already #149)."
+}

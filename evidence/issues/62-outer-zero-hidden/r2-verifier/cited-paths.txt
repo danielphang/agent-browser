@@ -1,0 +1,16 @@
+exists evidence/issues/62-outer-zero-hidden/r1-verifier/outer-zero-scan.txt
+exists evidence/issues/62-outer-zero-hidden/rf1-coder/repro-timing.txt
+exists evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt
+exists evidence/issues/62-outer-zero-hidden/r1-coder/research.txt
+exists evidence/issues/16-local-probes/r1-verifier/outer-repro.txt
+exists evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py
+$ grep -n "OBSERVED once\|how often" TELLS.md DECISIONS.md evidence/issues/62-outer-zero-hidden/REPORT.md
+[grep exit 1]
+$ grep -n "latest_per_page" stealth-check/t_abx.py
+186:def latest_per_page():
+202:    return [dict(c, page=l["page"]) for l in latest_per_page() for c in in_window(l["x"]["clicks"], r)]
+207:    for l in latest_per_page():
+222:    ls = [l for l in latest_per_page() if l.get("page", "").endswith(page_name) and (tag is None or l["tag"] == tag)]
+760:    iev = [e for l in latest_per_page() for e in in_window(l["x"].get("inputEv", []), r)
+1155:        hits = [c for l in latest_per_page() if l["page"].endswith(page_name) for c in l["x"]["clicks"]
+1225:    P = latest_per_page()

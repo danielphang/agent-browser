@@ -1,0 +1,361 @@
+$ abx open http://127.0.0.1:8771/index.html?tag=it
+[exit 0] [3.97s] [t0=1796382537.026]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.08s] [t0=1796382542.086]
+--- stdout
+ok
+http://127.0.0.1:8771/index.html?tag=it · probe
+- heading "Probe page" [e6]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e47]
+- button "Click me" [e9]
+- textbox "type here" [e3]
+- StaticText "Name field" [e14]
+- textbox "Name field" [e4]
+- link "Open page two" [e17] -> http://127.0.0.1:8771/page2.html?tag=p2
+- link "Special offers" [e20] -> http://127.0.0.1:8771/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e23]
+- StaticText "overlay" [e25]
+- button "Load more" [e27]
+- StaticText "Scrollable box" [e32]
+- button "Inner button" [e33]
+- button "Far button" [e35]
+--- stderr
+
+$ abx click e9
+[exit 0] [2.55s] [t0=1796382542.208]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e4 'Hello World 42!'
+[exit 0] [4.85s] [t0=1796382544.799]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e4 Abc --clear
+[exit 0] [1.64s] [t0=1796382549.691]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx press Enter
+[exit 0] [1.90s] [t0=1796382551.369]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e20
+[exit 1] [0.22s] [t0=1796382553.313]
+--- stdout
+error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-030856/home/runs/2026-12-04/030913-click.png
+--- stderr
+
+$ abx type e5 x@y.z
+[exit 1] [0.95s] [t0=1796382554.795]
+--- stdout
+error: not clickable (off-screen)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-030856/home/runs/2026-12-04/030915-type.png
+--- stderr
+
+$ abx click e23
+[exit 1] [0.20s] [t0=1796382557.003]
+--- stdout
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-030856/home/runs/2026-12-04/030917-click.png
+--- stderr
+
+$ abx click e33
+[exit 0] [6.04s] [t0=1796382558.462]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e35
+[exit 0] [5.29s] [t0=1796382565.760]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx scroll up 400
+[exit 0] [1.69s] [t0=1796382572.297]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e27
+[exit 0] [4.30s] [t0=1796382575.543]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx wait --text 'Delayed content ready' --timeout 10
+[exit 0] [2.20s] [t0=1796382579.890]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.09s] [t0=1796382582.134]
+--- stdout
+ok
+http://127.0.0.1:8771/index.html?tag=it · probe
+- heading "Probe page" [e6]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":44,"clicks":6,"keys":52}" [e52]
+- button "Click me" [e9]
+- textbox "type here" [e3]
+- StaticText "Name field" [e14]
+- textbox "Name field" [e4]
+- link "Open page two" [e17] -> http://127.0.0.1:8771/page2.html?tag=p2
+- link "Special offers" [e20] -> http://127.0.0.1:8771/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e23]
+- StaticText "overlay" [e25]
+- button "Load more" [e27]
+- StaticText "Delayed content ready" [e55]
+- button "Delayed button" [e51]
+- StaticText "Scrollable box" [e32]
+- button "Inner button (clicked)" [e33]
+- button "Far button" [e35]
+- StaticText "far clicked" [e58]
+--- stderr
+
+$ abx wait --text 'this text never appears 7Q' --timeout 2
+[exit 1] [2.24s] [t0=1796382582.265]
+--- stdout
+error: timeout: text 'this text never appears 7Q' not on the page after 2 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-030856/home/runs/2026-12-04/030944-wait.png
+--- stderr
+
+$ abx click e17
+[exit 0] [3.09s] [t0=1796382584.546]
+--- stdout
+ok
+new tab: http://127.0.0.1:8771/page2.html?tag=p2
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.09s] [t0=1796382587.676]
+--- stdout
+ok
+http://127.0.0.1:8771/page2.html?tag=p2 · Page two
+- heading "Page two" [e3]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e12]
+- StaticText "Opened from the probe page with target=_blank rel=noopener." [e7]
+- button "Page two button" [e8]
+--- stderr
+
+$ abx click e8
+[exit 0] [2.04s] [t0=1796382587.808]
+--- stdout
+ok
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx open http://127.0.0.1:8771/index.html?tag=stale
+[exit 0] [1.10s] [t0=1796382589.899]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=stale title=probe
+--- stderr
+
+$ abx click e8
+[exit 1] [0.13s] [t0=1796382591.040]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-030856/home/runs/2026-12-04/030951-click.png
+--- stderr
+
+$ abx back
+[exit 0] [1.38s] [t0=1796382591.207]
+--- stdout
+ok
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx open http://127.0.0.1:8771/slow.html?tag=slow
+[exit 0] [3.50s] [t0=1796382592.636]
+--- stdout
+ok
+url=http://127.0.0.1:8771/slow.html?tag=slow title=Slow page
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.09s] [t0=1796382596.177]
+--- stdout
+ok
+http://127.0.0.1:8771/slow.html?tag=slow · Slow page
+- heading "Slow page" [e53]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e68]
+- StaticText "Row 1 of tee times loading" [e57]
+- StaticText "Row 2 of tee times loading" [e59]
+- StaticText "Row 3 of tee times loading" [e61]
+- StaticText "Row 4 of tee times loading" [e63]
+- StaticText "Row 5 of tee times loading" [e70]
+- StaticText "Row 6 of tee times loading" [e72]
+- StaticText "Row 7 of tee times loading" [e74]
+- StaticText "Row 8 of tee times loading" [e76]
+- StaticText "Row 9 of tee times loading" [e78]
+- StaticText "Row 10 of tee times loading" [e80]
+- button "Slow ready" [e66]
+--- stderr
+
+$ abx text
+[exit 0] [0.08s] [t0=1796382596.309]
+--- stdout
+ok
+Slow page
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+
+Row 1 of tee times loading
+
+Row 2 of tee times loading
+
+Row 3 of tee times loading
+
+Row 4 of tee times loading
+
+Row 5 of tee times loading
+
+Row 6 of tee times loading
+
+Row 7 of tee times loading
+
+Row 8 of tee times loading
+
+Row 9 of tee times loading
+
+Row 10 of tee times loading
+
+Slow ready
+--- stderr
+
+$ abx screenshot /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-030856/shot.png
+[exit 0] [0.12s] [t0=1796382596.433]
+--- stdout
+ok
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-030856/shot.png
+--- stderr
+
+$ abx click
+[exit 2] [0.07s] [t0=1796382596.593]
+--- stdout
+--- stderr
+usage: abx click [-h] target
+abx click: error: the following arguments are required: target
+
+$ abx open http://127.0.0.1:8771/hover.html?tag=hover
+[exit 0] [1.08s] [t0=1796382596.706]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.08s] [t0=1796382597.832]
+--- stdout
+ok
+http://127.0.0.1:8771/hover.html?tag=hover · Hover menus
+- heading "Hover menus" [e84]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e86]
+- button "Products" [e87]
+- button "Account" [e89]
+- StaticText "chosen: none" [e92]
+--- stderr
+
+$ abx hover e87
+[exit 0] [1.36s] [t0=1796382597.954]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.08s] [t0=1796382599.353]
+--- stdout
+ok
+http://127.0.0.1:8771/hover.html?tag=hover · Hover menus
+- heading "Hover menus" [e84]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e108]
+- button "Products" [e87]
+- menuitem "Laptops" [e95]
+- menuitem "Phones" [e96]
+- button "Account" [e89]
+- StaticText "chosen: none" [e92]
+--- stderr
+
+$ abx click e95
+[exit 0] [2.09s] [t0=1796382599.489]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx hover e89
+[exit 0] [1.54s] [t0=1796382601.630]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.08s] [t0=1796382603.211]
+--- stdout
+ok
+http://127.0.0.1:8771/hover.html?tag=hover · Hover menus
+- heading "Hover menus" [e84]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e109]
+- button "Products" [e87]
+- button "Account" [e89]
+- menuitem "Settings" [e99]
+- menuitem "Sign out" [e100]
+- StaticText "chosen: css-laptops" [e110]
+--- stderr
+
+$ abx click e100
+[exit 0] [2.16s] [t0=1796382603.340]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx text
+[exit 0] [0.08s] [t0=1796382605.543]
+--- stdout
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":6,"clicks":2,"keys":0}
+Products
+Account
+Settings
+Sign out
+
+chosen: js-signout
+--- stderr
+
+$ abx open http://127.0.0.1:8771/challenge.html?tag=chal
+[exit 3] [1.13s] [t0=1796382605.669]
+--- stdout
+error: challenge
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+url=http://127.0.0.1:8771/challenge.html?tag=chal title=Just a moment...
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-030856/home/runs/2026-12-04/031006-open.png
+--- stderr
+

@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><title>Drawer and modal page</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px}
+.drawer{position:fixed;top:0;left:0;width:300px;height:100%;background:#eee;overflow:auto;transform:translateX(-110%)}
+.drawer a{display:block}
+.modal{position:fixed;inset:20% 25%;background:#fff;border:2px solid #333;padding:16px}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4)}</style>
+<body>
+<!-- Closed header drawer, first in the DOM: hidden only by a transform and still role=dialog aria-modal=true (#40). -->
+<div class=drawer id=drawer role=dialog aria-modal=true aria-label="Menu drawer"><button>Close menu</button></div>
+<h1>Drawer and modal page</h1>
+<div id=rows></div>
+<div class=backdrop></div>
+<!-- The open modal, last in the DOM (issue #3). -->
+<div class=modal role=dialog aria-modal=true aria-labelledby=mt>
+  <h2 id=mt>Sign up for offers</h2>
+  <button id=closemodal aria-label="Close modal">×</button>
+</div>
+<script>
+const d = document.getElementById('drawer');
+for (let i = 1; i <= 150; i++) {
+  const a = document.createElement('a'); a.href = '/c/' + i; a.textContent = 'Category ' + i; d.appendChild(a);
+}
+const rows = document.getElementById('rows');
+for (let i = 1; i <= 80; i++) {
+  const p = document.createElement('p'); p.textContent = 'Row ' + i + ' ';
+  const b = document.createElement('button'); b.textContent = 'Book row ' + i; p.appendChild(b); rows.appendChild(p);
+}
+</script>
+<script src=probe.js></script>
+</body>

@@ -1,0 +1,185 @@
+$ git diff 4d36987 -- abx/tests stealth-check/t_abx.py  (tests commit after rebase = 4d36987; changed lines are rebase conflict resolution against main)
+exit=0
+$ git diff origin/main 4d36987 -- stealth-check/t_abx.py   # the rebased tests commit vs main: every test line #14 adds, after conflict resolution
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 526e153..6b704c6 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -5,7 +5,8 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
+ 
+     uv run --project abx python stealth-check/t_abx.py [--out DIR]
+ 
+-- Starts stealth-check/server.py on 127.0.0.1:8771 (the page POSTs its own measurements to the probe log).
++- Starts stealth-check/server.py on 127.0.0.1:8771 (the page POSTs its own measurements to the probe log; the server
++  logs every GET's request headers to headers.jsonl, for the B8 navigation-header checks).
+ - Starts NO Chrome itself: the first `abx open` must launch one (ABX_PORT=9335, ABX_PROFILE/ABX_HOME in a scratch dir,
+   ABX_PACE=0, ABX_AGENT=it). Never touches 9222/9333/9334 or any real profile.
+ - Every abx command is `uv run --project abx abx ...`; its argv, exit code, stdout, stderr go to transcript.txt.
+@@ -51,10 +52,12 @@ RUN = SCRATCH / time.strftime("run-%Y%m%d-%H%M%S")
+ PROFILE = RUN / "profile"
+ HOME = RUN / "home"
+ LOG = RUN / "probe.jsonl"
++HDRLOG = RUN / "headers.jsonl"
+ TRANSCRIPT = RUN / "transcript.txt"
+ for d in (PROFILE, HOME):
+     d.mkdir(parents=True, exist_ok=True)
+ LOG.touch()
++HDRLOG.touch()
+ assert CDP_PORT not in FORBIDDEN_PORTS
+ 
+ ENV = dict(os.environ, ABX_PORT=str(CDP_PORT), ABX_PROFILE=str(PROFILE), ABX_HOME=str(HOME), ABX_PACE="0",
+@@ -219,6 +222,47 @@ def page_line(page_name, tag=None):
+     return max(ls, key=lambda l: l["wall"]) if ls else None
+ 
+ 
++# ---- request headers (B8) ---------------------------------------------------------------------------------------
++def doc_request(path):
++    """Header list [[name, value], ...] (order as sent) of the first GET for `path`, or None."""
++    for ln in HDRLOG.read_text().splitlines():
++        with suppress(ValueError):
++            rec = json.loads(ln)
++            if rec.get("path") == path:
++                return rec["headers"]
++    return None
++
++
++def hget(headers, name):
++    return next((v for k, v in headers or [] if k.lower() == name.lower()), None)
++
++
++def nav_profile(headers):
++    return {k: hget(headers, k) for k in ("Sec-Fetch-Site", "Sec-Fetch-Mode", "Sec-Fetch-Dest", "Sec-Fetch-User",
++                                          "Upgrade-Insecure-Requests", "Referer")}
++
++
++def nav_headers_checks():
++    """B8: `abx open` must look like a typed URL; `abx click` on a link like a person's link click."""
++    typed = {"Sec-Fetch-Site": "none", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document",
++             "Sec-Fetch-User": "?1", "Upgrade-Insecure-Requests": "1", "Referer": None}
++    opened = doc_request("/index.html?tag=it")
++    check(ALL_CHECKS[99], opened is not None and nav_profile(opened) == typed,
++          f"open={nav_profile(opened) if opened else None} want={typed}", "B8 hdr.fetch_meta (Fetch Metadata: user-typed)")
++    clicks = {"/page2.html?tag=p2": BASE + "/index.html?tag=it",       # target=_blank link (new tab)
++              "/index.html?tag=p2link": BASE + "/page2.html?tag=p2"}   # same-tab link
++    got = {p: doc_request(p) for p in clicks}
++    bad = {p: nav_profile(h) if h else None for p, h in got.items()
++           if not h or nav_profile(h) != dict(typed, **{"Sec-Fetch-Site": "same-origin", "Referer": clicks[p]})}
++    check(ALL_CHECKS[100], not bad, f"mismatched={bad}", "B8 beh.nav.referer_broken")
++    names = lambda h: [k.lower() for k, _ in h or [] if k.lower() != "referer"]
++    same = opened is not None and all(h and names(h) == names(opened) for h in got.values())
++    check(ALL_CHECKS[101], same, f"open={names(opened)} clicks={[names(h) for h in got.values()]}",
++          "B8 hdr.fetch_meta: same network stack for open and click")
++    for label, h in [("open", opened)] + list(got.items()):
++        check(f"nav headers (raw): {label}", True, json.dumps(h), "B8 evidence", gating=False)
++
++
+ # ---- snapshot parsing ----------------------------------------------------------------------------------------------
+ # #105: a line may carry a value and states between name and ref: `- textbox "Date" = "12/07/2026" (focused) [e17]`
+ REF = re.compile(r'^\s*- (\S+) "(.*?)"(?: = ".*?")?(?: \([a-z, ]+\))? \[(e\d+)\](?: -> (\S+))?\s*$')
+@@ -250,7 +294,7 @@ def main():
+     if port_open(WEB_PORT):
+         print(f"SETUP ERROR: web port {WEB_PORT} already in use", flush=True)
+         return 2
+-    srv = subprocess.Popen([sys.executable, str(SC / "server.py"), str(SC / "www"), str(LOG), str(WEB_PORT)])
++    srv = subprocess.Popen([sys.executable, str(SC / "server.py"), str(SC / "www"), str(LOG), str(WEB_PORT), str(HDRLOG)])
+     try:
+         for _ in range(50):
+             try:
+@@ -272,6 +316,7 @@ def main():
+             o.mkdir(parents=True, exist_ok=True)
+             shutil.copy(TRANSCRIPT if TRANSCRIPT.exists() else LOG, o / "transcript.txt")
+             shutil.copy(LOG, o / "probe-abx.jsonl")
++            shutil.copy(HDRLOG, o / "headers.jsonl")
+             (o / "focus-samples.json").write_text(json.dumps(SAMPLES))
+             (o / "results.json").write_text(json.dumps(RESULTS, indent=1))
+         print(f"run dir: {RUN}")
+@@ -343,6 +388,9 @@ ALL_CHECKS = [
+     "cover: aria-modal dialog beside a backdrop named with its close ref (#2)",
+     "cover: aria-modal close ref closes it (#2)", "cover: link clickable once the aria-modal dialog is closed (#2)",
+     "cover: pointer-events:none link keeps main's `covered by div`, the open modal is not named (#2 F1)",
++    "nav headers: open sends the typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer)",
++    "nav headers: link click sends the link profile (same-origin, User ?1, Referer = page clicked on)",
++    "nav headers: open and link click send the same header names in the same order, apart from Referer",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -825,6 +873,13 @@ def run_checks():
+     check(ALL_CHECKS[26], r.code == 0 and r.line1 == "ok" and "page2.html" in r.out,
+           f"exit={r.code} out={r.out.strip()[-160:]!r}", "abx back")
+ 
++    # 9b navigation headers (B8): a same-tab link click, then compare open vs clicks --------------------------------
++    s5 = abx("snapshot")
++    r = abx("click", ref(s5.out, "link", "Probe home") or "e0")
++    wait_for(lambda: doc_request("/index.html?tag=p2link"))
++    nav_headers_checks()
++    abx("back")  # back to page2.html, the adopted tab's first page, as 9a expects
++
+     # 9a back with no previous page in the adopted tab: closes it, continues in its opener (#106) ------------------------
+     r = abx("back")
+     left = [t.get("url", "") for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+
+$ git range-diff ac6d5e2~1..ac6d5e2 4d36987~1..4d36987  # original tests commit vs rebased one
+1:  ac6d5e2 ! 1:  4d36987 tests for #14: navigation-header parity checks (open vs link click, B8)
+    @@ stealth-check/t_abx.py: def page_line(page_name, tag=None):
+     +    typed = {"Sec-Fetch-Site": "none", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document",
+     +             "Sec-Fetch-User": "?1", "Upgrade-Insecure-Requests": "1", "Referer": None}
+     +    opened = doc_request("/index.html?tag=it")
+    -+    check(ALL_CHECKS[46], opened is not None and nav_profile(opened) == typed,
+    ++    check(ALL_CHECKS[99], opened is not None and nav_profile(opened) == typed,
+     +          f"open={nav_profile(opened) if opened else None} want={typed}", "B8 hdr.fetch_meta (Fetch Metadata: user-typed)")
+     +    clicks = {"/page2.html?tag=p2": BASE + "/index.html?tag=it",       # target=_blank link (new tab)
+     +              "/index.html?tag=p2link": BASE + "/page2.html?tag=p2"}   # same-tab link
+     +    got = {p: doc_request(p) for p in clicks}
+     +    bad = {p: nav_profile(h) if h else None for p, h in got.items()
+     +           if not h or nav_profile(h) != dict(typed, **{"Sec-Fetch-Site": "same-origin", "Referer": clicks[p]})}
+    -+    check(ALL_CHECKS[47], not bad, f"mismatched={bad}", "B8 beh.nav.referer_broken")
+    ++    check(ALL_CHECKS[100], not bad, f"mismatched={bad}", "B8 beh.nav.referer_broken")
+     +    names = lambda h: [k.lower() for k, _ in h or [] if k.lower() != "referer"]
+     +    same = opened is not None and all(h and names(h) == names(opened) for h in got.values())
+    -+    check(ALL_CHECKS[48], same, f"open={names(opened)} clicks={[names(h) for h in got.values()]}",
+    ++    check(ALL_CHECKS[101], same, f"open={names(opened)} clicks={[names(h) for h in got.values()]}",
+     +          "B8 hdr.fetch_meta: same network stack for open and click")
+     +    for label, h in [("open", opened)] + list(got.items()):
+     +        check(f"nav headers (raw): {label}", True, json.dumps(h), "B8 evidence", gating=False)
+     +
+     +
+      # ---- snapshot parsing ----------------------------------------------------------------------------------------------
+    - REF = re.compile(r'^\s*- (\S+) "(.*)" \[(e\d+)\](?: -> (\S+))?\s*$')
+    - 
+    + # #105: a line may carry a value and states between name and ref: `- textbox "Date" = "12/07/2026" (focused) [e17]`
+    + REF = re.compile(r'^\s*- (\S+) "(.*?)"(?: = ".*?")?(?: \([a-z, ]+\))? \[(e\d+)\](?: -> (\S+))?\s*$')
+     @@ stealth-check/t_abx.py: def main():
+          if port_open(WEB_PORT):
+              print(f"SETUP ERROR: web port {WEB_PORT} already in use", flush=True)
+    @@ stealth-check/t_abx.py: def main():
+                  (o / "results.json").write_text(json.dumps(RESULTS, indent=1))
+              print(f"run dir: {RUN}")
+     @@ stealth-check/t_abx.py: ALL_CHECKS = [
+    -     "type: non-ASCII lands; one trusted keydown per char; insertText, no composition",
+    -     "429: open reports backoff, logs status 429, holds the domain >= 120 s",
+    -     "429: next act on that domain waits (announced), no early retry reaches the server",
+    +     "cover: aria-modal dialog beside a backdrop named with its close ref (#2)",
+    +     "cover: aria-modal close ref closes it (#2)", "cover: link clickable once the aria-modal dialog is closed (#2)",
+    +     "cover: pointer-events:none link keeps main's `covered by div`, the open modal is not named (#2 F1)",
+     +    "nav headers: open sends the typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer)",
+     +    "nav headers: link click sends the link profile (same-origin, User ?1, Referer = page clicked on)",
+     +    "nav headers: open and link click send the same header names in the same order, apart from Referer",
+      ]
+    - 
+    + CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+      
+     @@ stealth-check/t_abx.py: def run_checks():
+          check(ALL_CHECKS[26], r.code == 0 and r.line1 == "ok" and "page2.html" in r.out,
+    @@ stealth-check/t_abx.py: def run_checks():
+     +    r = abx("click", ref(s5.out, "link", "Probe home") or "e0")
+     +    wait_for(lambda: doc_request("/index.html?tag=p2link"))
+     +    nav_headers_checks()
+    ++    abx("back")  # back to page2.html, the adopted tab's first page, as 9a expects
+     +
+    -     # 10 settle ------------------------------------------------------------------------------------------------------------
+    -     o = abx("open", BASE + "/slow.html?tag=slow")
+    -     s4 = abx("snapshot")
+    +     # 9a back with no previous page in the adopted tab: closes it, continues in its opener (#106) ------------------------
+    +     r = abx("back")
+    +     left = [t.get("url", "") for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+exit=0

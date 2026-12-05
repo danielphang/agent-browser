@@ -1,0 +1,26 @@
+$ env -u ABX_IT_BASE TMPDIR=/tmp/u2/ python3 resolve.py (branch)
+t_abx.py: ABX_IT_BASE=None -> SCRATCH=/tmp/abx-it (absolute=True)
+t_profiles.py: ABX_IT_BASE=None -> SCRATCH=/tmp/abx-it (absolute=True)
+exit=0
+$ ABX_IT_BASE='/tmp/custom' python3 resolve.py (branch)
+t_abx.py: ABX_IT_BASE='/tmp/custom' -> SCRATCH=/tmp/custom (absolute=True)
+t_profiles.py: ABX_IT_BASE='/tmp/custom' -> SCRATCH=/tmp/custom (absolute=True)
+exit=0
+$ ABX_IT_BASE='' python3 resolve.py (branch)
+t_abx.py: ABX_IT_BASE='' -> SCRATCH=. (absolute=False)
+t_profiles.py: ABX_IT_BASE='' -> SCRATCH=. (absolute=False)
+exit=0
+$ env -u ABX_IT_BASE TMPDIR=/tmp/u2/ python3 resolve.py (origin/main scripts)
+main_t_abx.py: ABX_IT_BASE=None -> SCRATCH=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it (absolute=True)
+main_t_profiles.py: ABX_IT_BASE=None -> SCRATCH=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it (absolute=True)
+exit=0
+$ git rev-parse origin/main
+1ec5375be2dfc2e4b4b85f1ace3812d4ad188f59
+import ast, os, sys, tempfile
+from pathlib import Path
+for f in sys.argv[1:]:
+    tree = ast.parse(Path(f).read_text())
+    stmt = next(n for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "SCRATCH")
+    ns = {"os": os, "Path": Path, "tempfile": tempfile}
+    exec(compile(ast.Module([stmt], []), f, "exec"), ns)
+    print(f"{Path(f).name}: ABX_IT_BASE={os.environ.get('ABX_IT_BASE')!r} -> SCRATCH={ns['SCRATCH']!s} (absolute={ns['SCRATCH'].is_absolute()})")

@@ -1,0 +1,25 @@
+{
+  "stage": "issue-9-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 9", "abx/abx/page.py", "abx/abx/cli.py", "abx/abx/cdp.py", "abx/abx/chrome.py", "abx/tests/test_allowlist.py",
+    "abx/tests/test_snapshot.py", "abx/tests/test_status.py", "abx/tests/test_focus.py", "abx/tests/CONTRACT.md",
+    "stealth-check/t_abx.py", "stealth-check/server.py", "stealth-check/www/challenge.html", "stealth-check/www/page2.html",
+    "skills/browser/SKILL.md", "README.md", "DESIGN-abx.md", "TELLS.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "red: 12 new tests in abx/tests/test_frames.py fail before the implementation (no cli.Ref, no frame refs, no frame discovery)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green (204 passed), incl. CDP allowlist with DOM.describeNode added", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after the tests commit: only added lines (one added test, test_action_log_row_names_the_ref, with its own red run)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (integration): frames.html with a same-origin iframe and a cross-site out-of-process iframe; snapshot lists inner button+field of both with fKeN refs; click lands in both (isTrusted=true); type lands in both; nested fake-captcha frame -> exit 3 and not listed", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration regression: full stealth-check/t_abx.py on the final code, 56 PASS 0 FAIL incl. focus checks (screen unlocked)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "verifier's job per the workflow; the branch's own full integration suite passes (integration.txt), earlier runs explained in integration-runs.txt"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "stealth-check/www/frame.html", "claim": "Frames carry no probe.js, so moves-before-click, B5 focus/visibility and B1 inside an iframe are not measured; the click is only shown trusted. The pointer path is planned in the top page, so a frame sees only the moves after the pointer enters it (TELLS B13 residual).", "reproduced": false},
+    {"id": "C2", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py FRAME_BOX_JS / Tab.box", "claim": "Coordinate translation for out-of-process frames ignores CSS transforms and zoom on the <iframe> element (content-box origin + local quad). A scaled iframe would get clicks at the wrong point, though the hit test then refuses rather than clicking something else unless the wrong point lands on another element inside the same frame.", "reproduced": false},
+    {"id": "C3", "severity": "nit", "lens": "fit", "location": "abx/abx/cli.py Run.act / check_challenge", "claim": "Challenge checks inside frames run on snapshot only; acts (click/type/open) still check the page's own iframes and title, as before. A captcha that appears inside a widget iframe after a click is caught at the next snapshot.", "reproduced": false},
+    {"id": "C4", "severity": "nit", "lens": "fit", "location": "integration-runs.txt", "claim": "Runs 2 and 4 each had one FAIL caused by a person clicking in the throwaway test window (extra mousedowns abx never sends); runs 3 and 5 were clean. Re-run on a quiet machine if in doubt.", "evidence": "integration-runs.txt", "reproduced": true}
+  ],
+  "summary": "abx snapshot now lists iframe content (in-process same-site frames via Accessibility.getFullAXTree{frameId}; out-of-process cross-site frames by attaching to their iframe target, no setAutoAttach) under `- iframe \"name\" -> url` lines with refs fKeN; click/type on those refs translate coordinates through each out-of-process <iframe>'s content box, treat the frame as a clip rect for wheel scrolling, hit-test in the frame and in every parent, and dispatch trusted input on the page session. Captcha/vendor frames are never listed or attached to and give exit 3. One new CDP method, DOM.describeNode (TELLS B13, DECISIONS). Unit 204 green; integration 56/56 on local pages."
+}

@@ -1,0 +1,113 @@
+$ cd abx && uv run pytest -q tests/test_dialog.py (before fix)
+...................F.                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_slow_handlers_do_not_use_up_the_waiting_calls_timeout __________
+
+params = {'url': 'http://127.0.0.1/dialog.html', 'frameId': 'F', 'message': 'Delete the probe item?', 'type': 'confirm', ...}
+session_id = 'S1'
+
+    async def on_dialog(params, session_id):
+>       await asyncio.sleep(0.6)  # a human pause longer than half the call's timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_dialog.py:252: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+delay = 0.6, result = None
+
+    async def sleep(delay, result=None):
+        """Coroutine that completes after a given time (in seconds)."""
+        if delay <= 0:
+            await __sleep0()
+            return result
+    
+        if math.isnan(delay):
+            raise ValueError("Invalid delay: NaN (not a number)")
+    
+        loop = events.get_running_loop()
+        future = loop.create_future()
+        h = loop.call_later(delay,
+                            futures._set_result_unless_cancelled,
+                            future, result)
+        try:
+>           return await future
+                   ^^^^^^^^^^^^
+E           asyncio.exceptions.CancelledError
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/tasks.py:718: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+    def test_slow_handlers_do_not_use_up_the_waiting_calls_timeout():
+        async def main():
+            fake = BurstChrome(2)
+            async with serve(fake.handler, "127.0.0.1", 0) as server:
+                port = server.sockets[0].getsockname()[1]
+                c = await cdp.CDP.connect(f"ws://127.0.0.1:{port}/devtools/browser/fake", timeout=1)
+                answered = []
+    
+                async def on_dialog(params, session_id):
+                    await asyncio.sleep(0.6)  # a human pause longer than half the call's timeout
+                    await c.post("Page.handleJavaScriptDialog", {"accept": False}, session_id=session_id)
+                    answered.append(session_id)
+    
+                c.handlers["Page.javascriptDialogOpening"] = on_dialog
+                try:
+                    r = await c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1")
+                    return r, answered
+                finally:
+                    await c.close()
+    
+>       r, answered = asyncio.run(main())
+                      ^^^^^^^^^^^^^^^^^^^
+
+tests/test_dialog.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_dialog.py:258: in main
+    r = await c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/cdp.py:32: in send
+    async with asyncio.timeout(timeout or self.timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x10b7119c0>
+
+    async def __aexit__(
+        self,
+        exc_type: Optional[Type[BaseException]],
+        exc_val: Optional[BaseException],
+        exc_tb: Optional[TracebackType],
+    ) -> Optional[bool]:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/timeouts.py:116: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/test_dialog.py::test_slow_handlers_do_not_use_up_the_waiting_calls_timeout
+1 failed, 20 passed in 2.12s
+exit=1

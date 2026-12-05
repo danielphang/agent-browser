@@ -1,0 +1,559 @@
+$ evidence/issues/3-snapshot-modal-first/r2-verifier/e2e.sh $WT /Users/dphang/dev/agent-browser evidence/issues/3-snapshot-modal-first/r2-verifier/www $RUN   (RUN=scratch dir, throwaway profile)
+main=8491e01 worktree=41f9f9f dirty=       0
+########## 1. issue proof: dialog.html --max 2000, BEFORE vs AFTER
+$ A open http://127.0.0.1:8789/dialog.html?tag=r2v
+ok
+url=http://127.0.0.1:8789/dialog.html?tag=r2v title=Dialog page
+[exit 0]
+
+=== BEFORE (main)
+$ uv run --project /Users/dphang/dev/agent-browser/abx abx snapshot --max 2000
+ok
+http://127.0.0.1:8789/dialog.html?tag=r2v · Dialog page
+- heading "Dialog page" [e4]
+- StaticText "Tee time row 1" [e7]
+- button "Book row 1" [e8]
+- StaticText "Tee time row 2" [e11]
+- button "Book row 2" [e12]
+- StaticText "Tee time row 3" [e15]
+- button "Book row 3" [e16]
+- StaticText "Tee time row 4" [e19]
+- button "Book row 4" [e20]
+- StaticText "Tee time row 5" [e23]
+- button "Book row 5" [e24]
+- StaticText "Tee time row 6" [e27]
+- button "Book row 6" [e28]
+- StaticText "Tee time row 7" [e31]
+- button "Book row 7" [e32]
+- StaticText "Tee time row 8" [e35]
+- button "Book row 8" [e36]
+- StaticText "Tee time row 9" [e39]
+- button "Book row 9" [e40]
+- StaticText "Tee time row 10" [e43]
+- button "Book row 10" [e44]
+- StaticText "Tee time row 11" [e47]
+- button "Book row 11" [e48]
+- StaticText "Tee time row 12" [e51]
+- button "Book row 12" [e52]
+- StaticText "Tee time row 13" [e55]
+- button "Book row 13" [e56]
+- StaticText "Tee time row 14" [e59]
+- button "Book row 14" [e60]
+- StaticText "Tee time row 15" [e63]
+- button "Book row 15" [e64]
+- StaticText "Tee time row 16" [e67]
+- button "Book row 16" [e68]
+- StaticText "Tee time row 17" [e71]
+- button "Book row 17" [e72]
+- StaticText "Tee time row 18" [e75]
+- button "Book row 18" [e76]
+- StaticText "Tee time row 19" [e79]
+- button "Book row 19" [e80]
+- StaticText "Tee time row 20" [e83]
+- button "Book row 20" [e84]
+- StaticText "Tee time row 21" [e87]
+- button "Book row 21" [e88]
+- StaticText "Tee time row 22" [e91]
+- button "Book row 22" [e92]
+- StaticText "Tee time row 23" [e95]
+- button "Book row 23" [e96]
+- StaticText "Tee time row 24" [e99]
+- button "Book row 24" [e100]
+- StaticText "Tee time row 25" [e103]
+- button "Book row 25" [e104]
+- StaticText "Tee time row 26" [e107]
+- button "Book row 26" [e108]
+- StaticText "Tee time row 27" [e111]
+- button "Book row 27" [e112]
+- StaticText "Tee time row 28" [e115]
+- button "Book row 28" [e116]
+- StaticText "Tee time row 29" [e119]
+- button "Book row 29" [e120]
+… truncated (105 more lines; use --max)
+[exit 0]
+
+=== AFTER (branch)
+$ A snapshot --max 2000
+ok
+http://127.0.0.1:8789/dialog.html?tag=r2v · Dialog page
+- dialog "Sign up for offers" [e3]
+  - heading "Sign up for offers" [e327]
+  - StaticText "Get tee time deals by email." [e330]
+  - button "Close modal" [e331]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Dialog page" [e4]
+- StaticText "Tee time row 1" [e7]
+- button "Book row 1" [e8]
+- StaticText "Tee time row 2" [e11]
+- button "Book row 2" [e12]
+- StaticText "Tee time row 3" [e15]
+- button "Book row 3" [e16]
+- StaticText "Tee time row 4" [e19]
+- button "Book row 4" [e20]
+- StaticText "Tee time row 5" [e23]
+- button "Book row 5" [e24]
+- StaticText "Tee time row 6" [e27]
+- button "Book row 6" [e28]
+- StaticText "Tee time row 7" [e31]
+- button "Book row 7" [e32]
+- StaticText "Tee time row 8" [e35]
+- button "Book row 8" [e36]
+- StaticText "Tee time row 9" [e39]
+- button "Book row 9" [e40]
+- StaticText "Tee time row 10" [e43]
+- button "Book row 10" [e44]
+- StaticText "Tee time row 11" [e47]
+- button "Book row 11" [e48]
+- StaticText "Tee time row 12" [e51]
+- button "Book row 12" [e52]
+- StaticText "Tee time row 13" [e55]
+- button "Book row 13" [e56]
+- StaticText "Tee time row 14" [e59]
+- button "Book row 14" [e60]
+- StaticText "Tee time row 15" [e63]
+- button "Book row 15" [e64]
+- StaticText "Tee time row 16" [e67]
+- button "Book row 16" [e68]
+- StaticText "Tee time row 17" [e71]
+- button "Book row 17" [e72]
+- StaticText "Tee time row 18" [e75]
+- button "Book row 18" [e76]
+- StaticText "Tee time row 19" [e79]
+- button "Book row 19" [e80]
+- StaticText "Tee time row 20" [e83]
+- button "Book row 20" [e84]
+- StaticText "Tee time row 21" [e87]
+- button "Book row 21" [e88]
+- StaticText "Tee time row 22" [e91]
+- button "Book row 22" [e92]
+- StaticText "Tee time row 23" [e95]
+- button "Book row 23" [e96]
+- StaticText "Tee time row 24" [e99]
+- button "Book row 24" [e100]
+- StaticText "Tee time row 25" [e103]
+- button "Book row 25" [e104]
+- StaticText "Tee time row 26" [e107]
+… truncated (109 more lines; use --max)
+[exit 0]
+
+########## 2. dialog.html --all --max 2000 (no duplicates expected)
+$ A snapshot --all --max 2000
+ok
+http://127.0.0.1:8789/dialog.html?tag=r2v · Dialog page
+- dialog "Sign up for offers" [e3]
+  - heading "Sign up for offers" [e327]
+  - StaticText "Get tee time deals by email." [e330]
+  - button "Close modal" [e331]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Dialog page" [e4]
+- StaticText "Tee time row 1" [e7]
+- button "Book row 1" [e8]
+- StaticText "Tee time row 2" [e11]
+- button "Book row 2" [e12]
+- StaticText "Tee time row 3" [e15]
+- button "Book row 3" [e16]
+- StaticText "Tee time row 4" [e19]
+- button "Book row 4" [e20]
+- StaticText "Tee time row 5" [e23]
+- button "Book row 5" [e24]
+- StaticText "Tee time row 6" [e27]
+- button "Book row 6" [e28]
+- StaticText "Tee time row 7" [e31]
+- button "Book row 7" [e32]
+- StaticText "Tee time row 8" [e35]
+- button "Book row 8" [e36]
+- StaticText "Tee time row 9" [e39]
+- button "Book row 9" [e40]
+- StaticText "Tee time row 10" [e43]
+- button "Book row 10" [e44]
+- StaticText "Tee time row 11" [e47]
+- button "Book row 11" [e48]
+- StaticText "Tee time row 12" [e51]
+- button "Book row 12" [e52]
+- StaticText "Tee time row 13" [e55]
+- button "Book row 13" [e56]
+- StaticText "Tee time row 14" [e59]
+- button "Book row 14" [e60]
+- StaticText "Tee time row 15" [e63]
+- button "Book row 15" [e64]
+- StaticText "Tee time row 16" [e67]
+- button "Book row 16" [e68]
+- StaticText "Tee time row 17" [e71]
+- button "Book row 17" [e72]
+- StaticText "Tee time row 18" [e75]
+- button "Book row 18" [e76]
+- StaticText "Tee time row 19" [e79]
+- button "Book row 19" [e80]
+- StaticText "Tee time row 20" [e83]
+- button "Book row 20" [e84]
+- StaticText "Tee time row 21" [e87]
+- button "Book row 21" [e88]
+- StaticText "Tee time row 22" [e91]
+- button "Book row 22" [e92]
+- StaticText "Tee time row 23" [e95]
+- button "Book row 23" [e96]
+- StaticText "Tee time row 24" [e99]
+- button "Book row 24" [e100]
+- StaticText "Tee time row 25" [e103]
+- button "Book row 25" [e104]
+- StaticText "Tee time row 26" [e107]
+… truncated (109 more lines; use --max)
+[exit 0]
+
+########## 3. pages
+########## mixed.html
+$ A open http://127.0.0.1:8789/mixed.html?tag=r2v
+ok
+url=http://127.0.0.1:8789/mixed.html?tag=r2v title=Chat plus modal
+[exit 0]
+
+$ A snapshot --max 1500
+ok
+http://127.0.0.1:8789/mixed.html?tag=r2v · Chat plus modal
+- dialog "" [e344]
+  - heading "Chat with us" [e345]
+  - button "Close chat" [e341]
+- dialog "Cookie consent" [e667]
+  - button "Accept all" [e668]
+  - button "Reject all" [e670]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Mixed" [e342]
+- StaticText "Row 1" [e349]
+- button "Book row 1" [e350]
+- StaticText "Row 2" [e353]
+- button "Book row 2" [e354]
+- StaticText "Row 3" [e357]
+- button "Book row 3" [e358]
+- StaticText "Row 4" [e361]
+- button "Book row 4" [e362]
+- StaticText "Row 5" [e365]
+- button "Book row 5" [e366]
+- StaticText "Row 6" [e369]
+- button "Book row 6" [e370]
+- StaticText "Row 7" [e373]
+- button "Book row 7" [e374]
+- StaticText "Row 8" [e377]
+- button "Book row 8" [e378]
+- StaticText "Row 9" [e381]
+- button "Book row 9" [e382]
+- StaticText "Row 10" [e385]
+- button "Book row 10" [e386]
+- StaticText "Row 11" [e389]
+- button "Book row 11" [e390]
+- StaticText "Row 12" [e393]
+- button "Book row 12" [e394]
+- StaticText "Row 13" [e397]
+- button "Book row 13" [e398]
+- StaticText "Row 14" [e401]
+- button "Book row 14" [e402]
+- StaticText "Row 15" [e405]
+- button "Book row 15" [e406]
+- StaticText "Row 16" [e409]
+- button "Book row 16" [e410]
+- StaticText "Row 17" [e413]
+- button "Book row 17" [e414]
+- StaticText "Row 18" [e416]
+- button "Book row 18" [e417]
+- StaticText "Row 19" [e420]
+- button "Book row 19" [e421]
+- StaticText "Row 20" [e424]
+- button "Book row 20" [e425]
+… truncated (120 more lines; use --max)
+[exit 0]
+
+########## opacity.html
+$ A open http://127.0.0.1:8789/opacity.html?tag=r2v
+ok
+url=http://127.0.0.1:8789/opacity.html?tag=r2v title=Faded closed modal
+[exit 0]
+
+$ A snapshot --max 1500
+ok
+http://127.0.0.1:8789/opacity.html?tag=r2v · Faded closed modal
+- dialog "Newsletter (closed)" [e998]
+  - button "Close newsletter" [e999]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Opacity" [e677]
+- StaticText "Row 1" [e680]
+- button "Book row 1" [e681]
+- StaticText "Row 2" [e684]
+- button "Book row 2" [e685]
+- StaticText "Row 3" [e688]
+- button "Book row 3" [e689]
+- StaticText "Row 4" [e692]
+- button "Book row 4" [e693]
+- StaticText "Row 5" [e696]
+- button "Book row 5" [e697]
+- StaticText "Row 6" [e700]
+- button "Book row 6" [e701]
+- StaticText "Row 7" [e704]
+- button "Book row 7" [e705]
+- StaticText "Row 8" [e708]
+- button "Book row 8" [e709]
+- StaticText "Row 9" [e712]
+- button "Book row 9" [e713]
+- StaticText "Row 10" [e716]
+- button "Book row 10" [e717]
+- StaticText "Row 11" [e720]
+- button "Book row 11" [e721]
+- StaticText "Row 12" [e724]
+- button "Book row 12" [e725]
+- StaticText "Row 13" [e728]
+- button "Book row 13" [e729]
+- StaticText "Row 14" [e732]
+- button "Book row 14" [e733]
+- StaticText "Row 15" [e736]
+- button "Book row 15" [e737]
+- StaticText "Row 16" [e740]
+- button "Book row 16" [e741]
+- StaticText "Row 17" [e744]
+- button "Book row 17" [e745]
+- StaticText "Row 18" [e747]
+- button "Book row 18" [e748]
+- StaticText "Row 19" [e751]
+- button "Book row 19" [e752]
+- StaticText "Row 20" [e755]
+- button "Book row 20" [e756]
+- StaticText "Row 21" [e759]
+- button "Book row 21" [e760]
+- StaticText "Row 22" [e763]
+… truncated (117 more lines; use --max)
+[exit 0]
+
+########## bootstrap.html
+$ A open http://127.0.0.1:8789/bootstrap.html?tag=r2v
+ok
+url=http://127.0.0.1:8789/bootstrap.html?tag=r2v title=Bootstrap closed modal
+[exit 0]
+
+$ A snapshot --max 1500
+ok
+http://127.0.0.1:8789/bootstrap.html?tag=r2v · Bootstrap closed modal
+- heading "Bootstrap" [e1006]
+- StaticText "Row 1" [e1009]
+- button "Book row 1" [e1010]
+- StaticText "Row 2" [e1013]
+- button "Book row 2" [e1014]
+- StaticText "Row 3" [e1017]
+- button "Book row 3" [e1018]
+- StaticText "Row 4" [e1021]
+- button "Book row 4" [e1022]
+- StaticText "Row 5" [e1025]
+- button "Book row 5" [e1026]
+- StaticText "Row 6" [e1029]
+- button "Book row 6" [e1030]
+- StaticText "Row 7" [e1033]
+- button "Book row 7" [e1034]
+- StaticText "Row 8" [e1037]
+- button "Book row 8" [e1038]
+- StaticText "Row 9" [e1041]
+- button "Book row 9" [e1042]
+- StaticText "Row 10" [e1045]
+- button "Book row 10" [e1046]
+- StaticText "Row 11" [e1049]
+- button "Book row 11" [e1050]
+- StaticText "Row 12" [e1053]
+- button "Book row 12" [e1054]
+- StaticText "Row 13" [e1057]
+- button "Book row 13" [e1058]
+- StaticText "Row 14" [e1061]
+- button "Book row 14" [e1062]
+- StaticText "Row 15" [e1065]
+- button "Book row 15" [e1066]
+- StaticText "Row 16" [e1069]
+- button "Book row 16" [e1070]
+- StaticText "Row 17" [e1073]
+- button "Book row 17" [e1074]
+- StaticText "Row 18" [e1076]
+- button "Book row 18" [e1077]
+- StaticText "Row 19" [e1080]
+- button "Book row 19" [e1081]
+- StaticText "Row 20" [e1084]
+- button "Book row 20" [e1085]
+- StaticText "Row 21" [e1088]
+- button "Book row 21" [e1089]
+- StaticText "Row 22" [e1092]
+- button "Book row 22" [e1093]
+- StaticText "Row 23" [e1096]
+- button "Book row 23" [e1097]
+… truncated (114 more lines; use --max)
+[exit 0]
+
+########## shadow.html
+$ A open http://127.0.0.1:8789/shadow.html?tag=r2v
+ok
+url=http://127.0.0.1:8789/shadow.html?tag=r2v title=Shadow modal
+[exit 0]
+
+$ A snapshot --max 1500
+ok
+http://127.0.0.1:8789/shadow.html?tag=r2v · Shadow modal
+- dialog "Shadow modal" [e1659]
+  - button "Close shadow" [e1660]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Shadow" [e1338]
+- StaticText "Row 1" [e1341]
+- button "Book row 1" [e1342]
+- StaticText "Row 2" [e1345]
+- button "Book row 2" [e1346]
+- StaticText "Row 3" [e1349]
+- button "Book row 3" [e1350]
+- StaticText "Row 4" [e1353]
+- button "Book row 4" [e1354]
+- StaticText "Row 5" [e1357]
+- button "Book row 5" [e1358]
+- StaticText "Row 6" [e1361]
+- button "Book row 6" [e1362]
+- StaticText "Row 7" [e1365]
+- button "Book row 7" [e1366]
+- StaticText "Row 8" [e1369]
+- button "Book row 8" [e1370]
+- StaticText "Row 9" [e1373]
+- button "Book row 9" [e1374]
+- StaticText "Row 10" [e1377]
+- button "Book row 10" [e1378]
+- StaticText "Row 11" [e1381]
+- button "Book row 11" [e1382]
+- StaticText "Row 12" [e1385]
+- button "Book row 12" [e1386]
+- StaticText "Row 13" [e1389]
+- button "Book row 13" [e1390]
+- StaticText "Row 14" [e1393]
+- button "Book row 14" [e1394]
+- StaticText "Row 15" [e1397]
+- button "Book row 15" [e1398]
+- StaticText "Row 16" [e1401]
+- button "Book row 16" [e1402]
+- StaticText "Row 17" [e1405]
+- button "Book row 17" [e1406]
+- StaticText "Row 18" [e1408]
+- button "Book row 18" [e1409]
+- StaticText "Row 19" [e1412]
+- button "Book row 19" [e1413]
+- StaticText "Row 20" [e1416]
+- button "Book row 20" [e1417]
+- StaticText "Row 21" [e1420]
+- button "Book row 21" [e1421]
+- StaticText "Row 22" [e1424]
+… truncated (117 more lines; use --max)
+[exit 0]
+
+########## 4. dynamic.html: no dialog -> click Open -> dialog first -> click hoisted Close -> no dialog
+$ A open http://127.0.0.1:8789/dynamic.html?tag=r2v
+ok
+url=http://127.0.0.1:8789/dynamic.html?tag=r2v title=Dynamic modal
+[exit 0]
+
+ok
+http://127.0.0.1:8789/dynamic.html?tag=r2v · Dynamic modal
+- heading "Dynamic" [e1668]
+- button "Open offers" [e1670]
+- StaticText "Row 1" [e1673]
+note present: 0
+open ref=e1670
+$ A click e1670
+ok
+url=http://127.0.0.1:8789/dynamic.html?tag=r2v title=Dynamic modal
+[exit 0]
+
+$ A snapshot --max 1500
+ok
+http://127.0.0.1:8789/dynamic.html?tag=r2v · Dynamic modal
+- dialog "Offers" [e1994]
+  - heading "Offers" [e1995]
+  - button "Close offers" [e1997]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Dynamic" [e1668]
+- button "Open offers" [e1670]
+- StaticText "Row 1" [e1673]
+- button "Book row 1" [e1674]
+- StaticText "Row 2" [e1677]
+- button "Book row 2" [e1678]
+- StaticText "Row 3" [e1681]
+- button "Book row 3" [e1682]
+- StaticText "Row 4" [e1685]
+- button "Book row 4" [e1686]
+- StaticText "Row 5" [e1689]
+- button "Book row 5" [e1690]
+- StaticText "Row 6" [e1693]
+- button "Book row 6" [e1694]
+- StaticText "Row 7" [e1697]
+- button "Book row 7" [e1698]
+- StaticText "Row 8" [e1701]
+- button "Book row 8" [e1702]
+- StaticText "Row 9" [e1705]
+- button "Book row 9" [e1706]
+- StaticText "Row 10" [e1709]
+- button "Book row 10" [e1710]
+- StaticText "Row 11" [e1713]
+- button "Book row 11" [e1714]
+- StaticText "Row 12" [e1717]
+- button "Book row 12" [e1718]
+- StaticText "Row 13" [e1721]
+- button "Book row 13" [e1722]
+- StaticText "Row 14" [e1725]
+- button "Book row 14" [e1726]
+- StaticText "Row 15" [e1729]
+- button "Book row 15" [e1730]
+- StaticText "Row 16" [e1733]
+- button "Book row 16" [e1734]
+- StaticText "Row 17" [e1736]
+- button "Book row 17" [e1737]
+- StaticText "Row 18" [e1740]
+- button "Book row 18" [e1741]
+- StaticText "Row 19" [e1744]
+- button "Book row 19" [e1745]
+- StaticText "Row 20" [e1748]
+- button "Book row 20" [e1749]
+- StaticText "Row 21" [e1752]
+… truncated (119 more lines; use --max)
+[exit 0]
+
+close ref=e1997
+$ A screenshot /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/dynamic-open.png
+ok
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/dynamic-open.png
+[exit 0]
+
+$ A click e1997
+ok
+url=http://127.0.0.1:8789/dynamic.html?tag=r2v title=Dynamic modal
+[exit 0]
+
+$ A snapshot --max 600
+ok
+http://127.0.0.1:8789/dynamic.html?tag=r2v · Dynamic modal
+- heading "Dynamic" [e1668]
+- button "Open offers" [e1670]
+- StaticText "Row 1" [e1673]
+- button "Book row 1" [e1674]
+- StaticText "Row 2" [e1677]
+- button "Book row 2" [e1678]
+- StaticText "Row 3" [e1681]
+- button "Book row 3" [e1682]
+- StaticText "Row 4" [e1685]
+- button "Book row 4" [e1686]
+- StaticText "Row 5" [e1689]
+- button "Book row 5" [e1690]
+- StaticText "Row 6" [e1693]
+- button "Book row 6" [e1694]
+- StaticText "Row 7" [e1697]
+- button "Book row 7" [e1698]
+- StaticText "Row 8" [e1701]
+- button "Book row 8" [e1702]
+… truncated (144 more lines; use --max)
+[exit 0]
+
+########## 5. opacity.html screenshot (the modal is invisible)
+$ A open http://127.0.0.1:8789/opacity.html?tag=r2v-shot
+ok
+url=http://127.0.0.1:8789/opacity.html?tag=r2v-shot title=Faded closed modal
+[exit 0]
+
+$ A screenshot /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/opacity.png
+ok
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v/opacity.png
+[exit 0]
+
+evidence/issues/3-snapshot-modal-first/r2-verifier/e2e.sh: line 40: 52767 Terminated: 15          python3 "$WT/stealth-check/server.py" "$WWW" "$RUN/probe.jsonl" 8789
+[script exit 0]

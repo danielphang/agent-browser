@@ -1,0 +1,81 @@
+{
+  "stage": "issue-6-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 6 (body + comments)",
+    "gh pr view 48 (head c16f4f8, matches the worktree HEAD)",
+    "git diff origin/main...HEAD (code + docs): abx/abx/cli.py, abx/abx/page.py, abx/tests/test_select.py, stealth-check/t_abx.py, stealth-check/www/probe.js, stealth-check/www/select.html, skills/browser/SKILL.md, README.md, DESIGN-abx.md, TELLS.md, DECISIONS.md",
+    "evidence/issues/6-native-select/INTENT.md, gates.txt, REPORT.md",
+    "evidence/issues/6-native-select/r1-review/verdict.json, repro_test.py, repro.txt",
+    "evidence/issues/6-native-select/rvf1-coder/verdict.json",
+    "evidence/issues/6-native-select/rvf1-verifier/verdict.json, integration.txt, screen-state.txt",
+    "evidence/issues/6-native-select/r5-verifier/verdict.json, verify-branch.txt (issue proof), regression-compare.txt",
+    "evidence/issues/6-native-select/rf4-coder/verdict.json"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD c16f4f8 (merge-base == origin/main 6551031, no rebase needed): 333 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests-untouched: since tests commit 3648171 the only removed test lines are the two ruled 'accepted' in DECISIONS.md (verifier r4 ruling); the rf4 changed line is ruled in 'Verifier r5 ruling'", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no CDP method off the allowlist: the only CDP method string added in abx/abx is Accessibility.getFullAXTree (already allowlisted, used by snapshot); allowlist test passes", "result": "pass", "evidence": "allowlist.txt"},
+    {"name": "issue proof (local select.html, throwaway Chrome): rvf1-verifier integration.txt line 56 'PASS select: option chosen by trusted keys, trusted input+change' (value fr, trusted input+change on #country, keys on the select, progFocus 0); r5-verifier verify-branch.txt lines 138-147 (United States, exit 0, trusted changes). Code identical since rvf1 run", "result": "pass", "evidence": "../rvf1-verifier/integration.txt"},
+    {"name": "integration run on the final code (74 PASS, only 3 lock-forced FAILs): taken from rvf1-verifier at 6387f30; abx/stealth-check/skills/docs are byte-identical between 6387f30 and HEAD", "result": "pass", "evidence": "code-since-rvf1.txt"},
+    {"name": "main-vs-branch regression run (r5-verifier: main 71 PASS, branch 74 PASS, no check main passes fails on the branch)", "result": "pass", "evidence": "../r5-verifier/regression-compare.txt"},
+    {"name": "focus/frontmost integration checks and the visible macOS NSMenu", "result": "not-exercised", "evidence": "screen locked (com.apple.loginwindow) in ../rvf1-verifier/screen-state.txt; this reviewer ran no integration (reviewer reads the diff; one integration lane at a time)"}
+  ],
+  "findings": [
+    {
+      "id": "RV2-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:432",
+      "claim": "Carried from r1 R2, still present: `info['options'][await self.tab.call(ref, SELECTED_JS)]` indexes with selectedIndex -1 when nothing is selected, so the error names the last option as selected ('could not select 'Medium' by typing (selected: 'Large')'). Exit 1, so no false success, only a wrong message. SELECTED_JS without its `want` argument returns null for a detached select, which would raise TypeError instead of the clean Fail (not reproduced).",
+      "evidence": "repro.txt (repro_test.py::test_nothing_selected_names_last_option: selectedIndex -1 set by a framework, keydown swallowed)",
+      "reproduced": true,
+      "fix": "Map an index that is not a valid option index (None or < 0) to 'nothing' before indexing."
+    },
+    {
+      "id": "RV2-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_select.py:355-356",
+      "claim": "Carried from r5 V13 / r1 R3, still present: test name '..._reports_selected' and docstring 'that is the option chosen' describe the pre-rf4 behaviour; the test now asserts the 'not read back:' line.",
+      "evidence": "abx/tests/test_select.py:355-356 at HEAD c16f4f8",
+      "reproduced": true,
+      "fix": "Rename to ..._reports_not_read_back and reword the docstring (a changed test line: the next verifier rules it)."
+    },
+    {
+      "id": "RV2-3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/6-native-select/REPORT.md:3-5",
+      "claim": "Carried from r1 R4, still present: REPORT.md is the round-3 gatekeeper report ('left open as a draft', 'No reviewer ran', V7/V8 open). It does not reflect loop 3, rf4, the review fix wave or this review, so merge rule 4 is not yet met at HEAD.",
+      "evidence": "REPORT.md lines 3-5 vs rvf1-verifier/verdict.json and this verdict",
+      "reproduced": true,
+      "fix": "Gatekeeper regenerates REPORT.md with report.py at the final HEAD before merging."
+    },
+    {
+      "id": "RV2-4",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DESIGN-abx.md:132-136",
+      "claim": "The design line for `abx select` lists refusals of non-select, list boxes and disabled only, and the plain type-until-selected flow; it omits what the code now does: refuse hidden/CSS-hidden options and labels with no US-keyboard start before any input, the wait-and-press-the-first-character-again fallback, the 'page replaced the dropdown' / 'page changed' errors and the exit-0 'not read back:' outcome. SKILL.md (the shipped doc) does describe all of these, so agents are not misled.",
+      "evidence": "DESIGN-abx.md:132-136 vs abx/abx/cli.py:389-433 and skills/browser/SKILL.md:149-164",
+      "reproduced": true,
+      "fix": "Add one sentence to the DESIGN-abx.md entry naming the extra refusals, the fallback and the three page-change outcomes."
+    },
+    {
+      "id": "RV2-5",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py:392-433",
+      "claim": "Carried from r1 R5: cmd_select's go() is ~40 lines with a nested closure mutating three nonlocals and two try layers; the fallback count (line 423) and jump-menu inference (lines 403-411) would read better as helpers beside type_ahead_target in page.py. `typed[:keys]` in the 'not read back' message (line 409) names only the label prefix once the fallback pass has sent extra first-character presses (keys counts both passes).",
+      "evidence": "abx/abx/cli.py:396-424",
+      "reproduced": false,
+      "fix": "Optional: move the fallback count into page.py and track the actual keys sent for the message."
+    }
+  ],
+  "summary": "Round-2 review of the whole PR 48 diff for #6 at HEAD c16f4f8 (based on current origin/main 6551031). The approach meets the issue: a trusted click, type-ahead with trusted keys, and a second click only when the AX tree says the menu is open. No script sets the value, no new CDP method is added, and 'selected:' is printed only after a read-back. Untypeable, unknown, disabled and hidden options, and list boxes, are refused before any input (R1 is fixed and confirmed at cli.py:388-390). SKILL.md, README, TELLS C16/C17 and DECISIONS match the behaviour; the test changes are ruled. Checks: unit 333 passed; the tests diff is ruled; the allowlist is clean; the issue proof and integration (74 PASS) come from rvf1-verifier on byte-identical code; main vs branch shows no regression. The focus checks and the visible NSMenu are not exercised because the screen was locked. No blocking or should-fix findings. There are 5 nits: the selectedIndex -1 message (reproduced at HEAD), the stale test name, the stale REPORT.md (which the gatekeeper must regenerate for merge rule 4), the DESIGN-abx.md entry lagging the code, and cmd_select readability."
+}

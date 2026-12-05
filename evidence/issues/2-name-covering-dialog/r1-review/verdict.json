@@ -1,0 +1,47 @@
+{
+  "stage": "issue-2-review (burn-down loop 3, round 1: code review of PR 41 at 99fc427, code head bd25251)",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 2 --comments (and --json body)",
+    "gh pr view 41 (draft state, body)",
+    "evidence/issues/2-name-covering-dialog/design.md",
+    "git diff origin/main...HEAD (all non-evidence files: DECISIONS.md, DESIGN-abx.md, abx/abx/cli.py, abx/abx/page.py, abx/tests/test_cover.py, abx/tests/test_hover.py, skills/browser/SKILL.md, skills/browser/sites/baylandsgolflinks.com.md, stealth-check/t_abx.py, stealth-check/www/{modal,ariamodal,cover-penone}.html)",
+    "abx/abx/page.py (helpers _name, _rendered, _value, format_snapshot, Tab.box/origin/root/call/on_screen/cover)",
+    "abx/abx/cli.py Ref.__str__",
+    "abx/tests/test_allowlist.py",
+    "evidence/issues/2-name-covering-dialog/gates.txt, REPORT.md",
+    "evidence/issues/2-name-covering-dialog/rf1-verifier/{verdict.json, head.txt, integration.txt, matrix-compare.txt, screen-state.txt, matrix.sh, chrome.sh}",
+    "evidence/issues/2-name-covering-dialog/design-pages/frame-modal.html"
+  ],
+  "checks": [
+    {"name": "unit suite on branch HEAD 99fc427 (code = bd25251): 473 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff since tests commit 34151b0: 0 removed/changed lines (test_cover.py +21, test_hover.py +2, additions only, recorded in DECISIONS.md); test_allowlist.py unchanged vs main; branch 0 commits behind origin/main", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done-when), spot-checked in the verifier's raw run at bd25251: modal.html error 'covered by dialog \"2027 Links Card\" (close: e65)', that ref closes it, the link is then clicked; aria-modal page same; cover-penone keeps 'covered by div' (lines 74-80)", "result": "pass", "evidence": "../rf1-verifier/integration.txt"},
+    {"name": "main (c0a39d4) vs branch regression over 40 local pages, read row by row: no row where main is better; all branch-only names hold the hit point or are the one shown aria-modal dialog", "result": "pass", "evidence": "../rf1-verifier/matrix-compare.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked in the verifier's run: ../rf1-verifier/screen-state.txt (com.apple.loginwindow); reviewer ran no integration (lane A only)"}
+  ],
+  "findings": [
+    {"id": "RV1", "severity": "should-fix", "lens": "fit", "location": "evidence/issues/2-name-covering-dialog/REPORT.md:3 (and PR 41 body)",
+     "claim": "REPORT.md and the PR body are the abandoned loop-2 report: 'Outcome: abandoned', code head f47186e, the old describe_cover(nodes, hit) signature, F1 listed as a failing blocking row. None of it describes the loop-3 code (R0-R6, describe_cover(nodes, hit, target, *, spans, shown), name_cover, SEEN_JS/SPANS_JS) or its proof. Merge rule (4) needs a REPORT.md whose table proves the Done-when; shipped as is, the PR tells the user the change was abandoned.",
+     "evidence": "REPORT.md lines 3 and 8-9 ('Outcome: abandoned', 'code head f47186e', 'describe_cover(nodes, hit)'); gh pr view 41 body begins with the same text",
+     "reproduced": true,
+     "fix": "Regenerate with scripts/report.py over the loop-3 folders (l3-*, rH-*, rf1-*, r1-review), rewrite the prose for the loop-3 design, move the old report under a 'Loop 2 (abandoned)' heading or drop it, and update the PR body; mark the PR ready."},
+    {"id": "RV2", "severity": "nit", "lens": "readability", "location": "abx/abx/page.py:600",
+     "claim": "The ref format is now written a third time: page.py:600 ('f%d' % self.key ... e{close}) repeats page.py:253 (format_snapshot) and cli.py:57 (Ref.__str__). The error's ref must equal the one snapshot printed; three copies can drift.",
+     "reproduced": true,
+     "fix": "One tiny helper in page.py, e.g. def ref(key, backend_id): return f'{f\"f{key}\" if key else \"\"}e{backend_id}', used by format_snapshot and name_cover."},
+    {"id": "RV3", "severity": "nit", "lens": "readability", "location": "abx/abx/page.py:153",
+     "claim": "modal_ids(nodes, pick=_modal) now also returns named non-modal dialogs (page.py:594 passes _named_dialog), so its name says 'modal' for something that is not. A reader of name_cover has to open modal_ids to see the dialogs are not modal-only.",
+     "reproduced": true,
+     "fix": "Rename to e.g. dialog_ids / with_descendants, or leave modal_ids alone and inline the dict comprehension at the one new call site."},
+    {"id": "RV4", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py:594",
+     "claim": "Design section 1 says shown is computed only for the R3/R5 candidates (dialogs inside the hit node, and modal dialogs not holding the target). name_cover measures every rendered named dialog on the page (getContentQuads per dialog, descendants for zero-area wrappers, SEEN_JS each). Result is the same (describe_cover filters again); cost is extra CDP round trips on the error path for pages with many pre-rendered named dialogs. Cost not measured.",
+     "reproduced": false,
+     "fix": "Optional: pass a pick that keeps only _named_dialog nodes under the hit node or with _modal, or accept and amend the design note."}
+  ],
+  "summary": "Code review of PR 41 (whole diff vs origin/main). The code follows the approved loop-3 design: describe_cover implements R0-R6 as a small pure function, name_cover runs only on the error path and falls back to main's exact message on any CDPError or None; no new CDP method (allowlist unchanged); docs updated (SKILL.md, DESIGN-abx.md, DECISIONS.md, site note); test changes are additions only. Unit suite re-run: 473 passed. I read the verifier's raw integration and 40-page main-vs-branch run: the Done-when holds and main is never better. I also checked one path no earlier round covered: frame-modal in a cross-site (out-of-process) iframe at left:0 and at left:700. Both name 'dialog \"Frame offer\" (close: f1eN)', and following the ref closes the dialog (oopif-branch.txt; I suspected on_screen mixed frame-local viewport and page coordinates there, but it does not reproduce, so it is not a finding). Open: RV1 should-fix (REPORT.md/PR body are the stale abandoned-loop report), RV2-RV4 nits. Verifier's V2 (veil-wraps-chat) and V5 (decorated close names) remain as recorded by rf1-verifier, not duplicated here. Gate: pass-with-fixes."
+}

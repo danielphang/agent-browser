@@ -1,0 +1,44 @@
+{
+  "stage": "issue-11-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 11 --comments", "gh pr view 54 (body, files)",
+    "r1-review/pr-code-diff.txt (git diff origin/main...HEAD minus evidence/; same code as PR 54)",
+    "abx/abx/cdp.py", "abx/abx/cli.py:90-210", "abx/abx/human.py:56-63", "abx/abx/page.py:99",
+    "evidence/issues/11-close-js-dialogs/INTENT.md", "evidence/issues/11-close-js-dialogs/gates.txt",
+    "evidence/issues/11-close-js-dialogs/r3-verifier/integration.txt:30-45",
+    "evidence/issues/11-close-js-dialogs/r3-verifier/e2e-out.txt (=== E5)",
+    "evidence/issues/11-close-js-dialogs/r5-verifier/verdict.json"
+  ],
+  "checks": [
+    {"name": "unit suite on branch HEAD (cd abx && uv run pytest -q): 150 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests since tests commit 80a526b: no removed or changed lines in abx/tests or stealth-check/t_abx.py", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done-when) re-run by reviewer", "result": "not-exercised", "evidence": "Reviewer role, no browser run; raw proof read instead: ../r3-verifier/integration.txt lines 37-41 (alert/confirm dismiss/confirm accept/prompt accept PASS, open ms 1791/1534/1603/1221) and ../r5-verifier/e2e-branch.txt (E1 pass on unchanged code)."},
+    {"name": "focus: no focus steal while a dialog is open", "result": "not-exercised", "evidence": "No integration run by reviewer; every earlier round recorded it not-exercised with a locked screen (../r3-verifier/screen-state.txt, ../r5-verifier/screen-state.txt)."}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/cdp.py:32-36",
+     "claim": "Confirms open V5 in the code: the dialog handler (human pause 0.7-4.3 s each, cli.py:175) is awaited inside `async with asyncio.timeout(timeout or self.timeout)` of whichever call is waiting, so the pauses of several dialogs opened by one act add up against that call's 15 s budget. About 4 long confirms (or about 11 short ones) from one click give exit 3 with the last dialog still open, which is the symptom #11 removes. Not a regression (main hangs on the first dialog), so should-fix, not blocking.",
+     "evidence": "../r3-verifier/e2e-out.txt (=== E5: [exit 3] [15974ms], 3 dialog lines, next snapshot exit 3); ../r5-verifier/e2e-branch.txt (=== E5, same on unchanged code)",
+     "reproduced": true,
+     "fix": "Apply the deadline to ws.recv() only and push it back by the handler's time, e.g. `deadline = loop.time() + t` before the loop; `async with asyncio.timeout_at(deadline): r = json.loads(await self.ws.recv())`; after `await handler(...)` add the elapsed time to `deadline`. Add a unit test in test_dialog.py: two handler calls each sleeping more than half the timeout during one send still return the result."},
+    {"id": "R2", "severity": "nit", "lens": "readability", "location": "abx/abx/cli.py:175",
+     "claim": "on_dialog builds a fresh `random.Random()` for each dialog while every other human timing uses the tab's `self.tab.rng` (abx/abx/page.py:99). Using `self.tab.rng` removes the new `import random` in cli.py and keeps one seedable RNG per tab.",
+     "evidence": "cli.py:8 `import random` (added) and cli.py:175 `random.Random()`; page.py:99 `self.rng = random.Random()`",
+     "reproduced": true,
+     "fix": "`human.dialog_ms(len(d['message']), self.tab.rng)` and drop `import random`."},
+    {"id": "R3", "severity": "nit", "lens": "readability", "location": "abx/abx/cli.py:177-178",
+     "claim": "The params expression spreads a conditional dict across two lines; a plain `params = {'accept': accept}` plus `if accept and d['type'] == 'prompt': params['promptText'] = d.get('defaultPrompt', '')` reads more easily.",
+     "evidence": "cli.py:177-178",
+     "reproduced": true,
+     "fix": "Replace the spread with an if statement."},
+    {"id": "R4", "severity": "nit", "lens": "docs", "location": "skills/browser/SKILL.md:85; README.md:83-84",
+     "claim": "SKILL.md documents the line as `dialog: <type> \"<text>\" -> dismissed|accepted`, but a dismissed confirm/prompt/beforeunload also gets the suffix ` (to answer OK instead, rerun with --dialog accept)` (cli.py:180). README.md's hand-off sentence names only dialogs opened between commands, not a new tab's load-time dialog that SKILL.md (Exit 3 rule) also lists, and its rewrap leaves a short line 84.",
+     "evidence": "cli.py:180 hint string; r3-verifier/integration.txt confirm line shows the suffix; SKILL.md:85; README.md:83-84",
+     "reproduced": true,
+     "fix": "Add `[ (to answer OK instead, rerun with --dialog accept)]` to the SKILL.md format; add 'or a new tab showed one while loading' to README and rewrap."}
+  ],
+  "summary": "Reviewer round 1 on PR 54 (#11), code identical to 05facac. The change is small and readable: cdp.py runs event handlers while a call waits plus a post() without a reply, cli.py adds --dialog with a human pause and report line, two allowlisted CDP methods recorded in DECISIONS.md and TELLS.md B11, docs updated in SKILL.md/README/DESIGN/CONTRACT. No unrecorded CDP method, no test lines removed. Unit 150 passed. The Done-when proof is in raw files (r3-verifier/integration.txt 37-41). One should-fix, R1 (= V5): handler time counts against the waiting call's timeout, so a burst of dialogs from one act still ends in exit 3. Fix: put the deadline around recv only. Three readability/doc nits. V6 (nit) stays as the verifiers recorded it. No new issues proposed."
+}

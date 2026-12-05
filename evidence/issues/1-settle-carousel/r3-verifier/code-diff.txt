@@ -1,0 +1,43 @@
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index 53ac361..aef514f 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -17,6 +17,9 @@ VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptc
+                      r"captcha-delivery\.com|px-cdn|perimeterx")
+ FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
+              " return {src: f.src, width: r.width, height: r.height}; })")
++# "<length>:<32-bit hash>" of the page's visible text: settle compares it, so the whole text is not sent every poll.
++TEXT_SIG_JS = ("(t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;"
++               " return t.length + ':' + h; })(document.body ? document.body.innerText : '')")
+ 
+ # Run on the element. Returns '' when it may be clicked, else why not.
+ STYLE_JS = """function () {
+@@ -158,18 +161,21 @@ class Tab:
+         return v["clientWidth"], v["clientHeight"], v["pageX"], v["pageY"]
+ 
+     async def settle(self, max_s=10.0, nav_s=0.0):
+-        """True once href and innerText length are unchanged for 2 polls and the document is complete.
++        """True once the document is complete and 2 polls in a row show nothing new: no [href, visible text,
++        readyState] that this settle has not seen already. A page still loading or streaming keeps showing new text;
++        a carousel only cycles through text it has shown before (#1).
+         With nav_s, not before nav_s seconds unless the URL has changed (catches JS-delayed navigations)."""
+-        prev, same, first, start = None, 0, None, time.monotonic()
++        seen, calm, first, start = set(), 0, None, time.monotonic()
+         while time.monotonic() < start + max_s:
+             await asyncio.sleep(0.3)
+-            cur = await self.read("[location.href, document.body ? document.body.innerText.length : -1,"
+-                                  " document.readyState]", None, 0)
++            cur = await self.read(f"[location.href, {TEXT_SIG_JS}, document.readyState]", None, 0)
+             if cur is None:  # mid-navigation
+-                prev, same = None, 0
++                seen, calm = set(), 0
+                 continue
+-            same, prev, first = (same + 1 if cur == prev else 0), cur, first or cur[0]
+-            if same >= 2 and cur[2] == "complete" and (cur[0] != first or time.monotonic() - start >= nav_s):
++            key = tuple(cur[:3])
++            calm, first = (calm + 1 if key in seen else 0), first or cur[0]
++            seen.add(key)
++            if calm >= 2 and cur[2] == "complete" and (cur[0] != first or time.monotonic() - start >= nav_s):
+                 return True
+         return False
+ 

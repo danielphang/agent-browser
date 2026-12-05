@@ -1,0 +1,33 @@
+$ python3 cmp.py regression.jsonl  (pairs branch vs main rows of the same case; b-m = branch secs minus main secs)
+row   page                         cmd   branch s  main s    b-m  branch settle  main settle  mk_b  mk_m  note
+1     carousel.html                open      2.11   20.33 -18.22  cycling        timeout      None  None  
+1     carousel.html                click     2.62   10.85  -8.23  cycling        timeout      None  None  
+2     carousel-markup.html         open      2.09   20.30 -18.21  cycling        timeout      None  None  
+2     carousel-clone.html          open      1.50    1.48   0.02  -              -            None  None  
+2     two-carousels.html           open      5.44   20.32 -14.88  cycling        timeout      None  None  
+2     two-carousels.html           click     3.95   10.96  -7.01  cycling        timeout      None  None  
+3     stream.html                  open      6.04    6.06  -0.02  -              -            True  True  
+4     stream-carousel.html         open      6.66    4.53   2.13  cycling        -            True  False BRANCH SLOWER >1s
+4b    stream-carousel-stall.html   open      8.17   20.31 -12.14  cycling        timeout      True  True  
+5     refilter.html                click     5.63    5.72  -0.09  -              -            True  True  
+6     hidden-nodes.html            open      1.50    1.51  -0.01  -              -            None  None  
+6     hidden-burst.html            open      1.49    1.49   0.00  -              -            None  None  
+7     clock-tenths.html            open      1.50    1.51  -0.01  -              -            True  True  
+7     viewers.html                 open      1.50    1.50   0.00  -              -            True  True  
+7     clock-sec.html               open      1.51    1.50   0.01  -              -            True  True  
+7     ticker.html                  open      1.50    1.50   0.00  -              -            True  True  
+7     clock-heavy.html             open      1.52    1.50   0.02  -              -            None  None  
+8a    dots.html                    open      2.14    5.13  -2.99  cycling        -            False True  content lost on branch (flagged cycling)
+8b    blink-loading.html           open      1.81    5.12  -3.31  cycling        -            False True  content lost on branch (flagged cycling)
+8c    carousel-spa.html            click     2.82   10.76  -7.94  cycling        timeout      False True  content lost on branch (flagged cycling)
+9     carousel-clock.html          open     20.31   20.31   0.00  timeout        timeout      None  None  
+-     slow.html                    open      3.62    3.63  -0.01  -              -            True  True  
+-     big-static.html              open      1.66    1.53   0.13  -              -            False False 
+hunt  carousel-rows.html           open      4.84   20.29 -15.45  cycling        timeout      True  True  
+hunt  progress-dots.html           open      6.97    6.97   0.00  -              -            True  True  
+hunt  typewriter.html              open      3.31   20.31 -17.00  cycling        timeout      True  True  
+hunt  carousel-nav.html            click     2.90    2.78   0.12  -              -            True  True  
+hunt  carousel-nav.html            click     2.62    4.46  -1.84  cycling        -            False True  content lost on branch (flagged cycling)
+hunt  plain-nav.html               click     2.22    2.21   0.01  -              -            False False 
+hunt  hash-cost.html               open      1.61    1.63  -0.02  -              -            True  True  
+exit=0

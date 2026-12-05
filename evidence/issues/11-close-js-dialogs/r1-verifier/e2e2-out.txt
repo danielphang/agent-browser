@@ -1,0 +1,43 @@
+branch HEAD: 2540cd3  main HEAD: 6182310 (main)
+=== V7b late alert (3 s after click), wait 5 s, then snapshot (branch)
+$ [/Users/dphang/dev/agent-browser-wt/issue-11] abx open http://127.0.0.1:8792/chain.html?tag=v7b
+ok
+url=http://127.0.0.1:8792/chain.html?tag=v7b title=Chain
+[exit 0] [3.97s]
+$ [/Users/dphang/dev/agent-browser-wt/issue-11] abx click e8
+ok
+url=http://127.0.0.1:8792/chain.html?tag=v7b title=Chain
+[exit 0] [2.56s]
+$ [/Users/dphang/dev/agent-browser-wt/issue-11] abx snapshot
+ok
+http://127.0.0.1:8792/chain.html?tag=v7b · Chain
+- heading "Chain" [e15]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e30]
+- button "Chain" [e7]
+- button "Late" [e8]
+- button "Long" [e9]
+- textbox "Result" [e5]
+- textbox "Field" [e6]
+- textbox "Enter field" [e4]
+- link "New tab with alert" [e24] -> http://127.0.0.1:8792/onload.html?tag=newtab
+- link "Plain link" [e26] -> http://127.0.0.1:8792/leave-target.html
+[exit 0] [0.12s]
+$ [/Users/dphang/dev/agent-browser-wt/issue-11] abx click e7
+ok
+dialog: prompt "Name?" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Supprimer « élément » ? 😀" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: alert "first" -> dismissed
+url=http://127.0.0.1:8792/chain.html?tag=v7b title=Chain
+[exit 0] [6.41s]
+=== V8-main: link opens new tab whose page alerts on load, with main's abx (baseline)
+$ [/Users/dphang/dev/agent-browser] abx open http://127.0.0.1:8792/chain.html?tag=v8m
+ok
+url=http://127.0.0.1:8792/chain.html?tag=v8m title=Chain
+[exit 0] [3.97s]
+$ [/Users/dphang/dev/agent-browser] abx click e24
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "verify" window, then continue
+[exit 3] [17.37s]
+=== V1-main: open a page that alerts on load, with main's abx (baseline)
+$ [/Users/dphang/dev/agent-browser] abx open http://127.0.0.1:8792/onload.html?tag=v1m
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "verify" window, then continue
+[exit 3] [18.33s]

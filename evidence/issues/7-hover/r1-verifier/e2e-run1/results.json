@@ -1,0 +1,57 @@
+[
+ {
+  "name": "hover: delayed (700ms intent) menu item in snapshot after hover",
+  "ok": true,
+  "detail": "hover exit=0 late_in_snapshot=True"
+ },
+ {
+  "name": "hover: no mousedown/mouseup/click/contextmenu during hover; enter/over events trusted",
+  "ok": true,
+  "detail": "log: pointerover:intent-top mouseover:intent-top mouseenter:intent mouseenter:intent-top"
+ },
+ {
+  "name": "hover: visibility:hidden element refused (exit 1, not clickable (hidden))",
+  "ok": false,
+  "detail": "ref=None exit=1 out='error: stale ref, run snapshot\\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-89' err=''"
+ },
+ {
+  "name": "hover: covered element refused (not clickable (covered by ...))",
+  "ok": true,
+  "detail": "ref=e12 exit=1 out='error: not clickable (covered by span)\\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc'"
+ },
+ {
+  "name": "hover: display:none menu item (from snapshot --all) refused, or not listed",
+  "ok": true,
+  "detail": "ref=None exit=1 out='error: stale ref, run snapshot\\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-89'"
+ },
+ {
+  "name": "hover: far menu wheel-scrolled into view (no script scroll), item listed, click lands",
+  "ok": false,
+  "detail": "hover exit=0 item=e26 click exit=0 chosen=True wheels=22 scrollNoWheel=1 zeroMoves=0 untrusted=False cdpEver=False webdriver=False"
+ },
+ {
+  "name": "hover: stale ref after navigation refused",
+  "ok": true,
+  "detail": "exit=1 out='error: stale ref, run snapshot\\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/c'"
+ },
+ {
+  "name": "hover usage error: abx hover -> exit 2",
+  "ok": true,
+  "detail": "exit=2 err='usage: abx hover [-h] ref\\nabx hover: error: the following arguments are required: ref'"
+ },
+ {
+  "name": "hover usage error: abx hover 300,200 -> exit 2",
+  "ok": true,
+  "detail": "exit=2 err=\"usage: abx hover [-h] ref\\nabx hover: error: argument ref: expected a ref like e12, got '300,200'\""
+ },
+ {
+  "name": "hover usage error: abx hover foo -> exit 2",
+  "ok": true,
+  "detail": "exit=2 err=\"usage: abx hover [-h] ref\\nabx hover: error: argument ref: expected a ref like e12 or a point like 300,200, got 'foo'\""
+ },
+ {
+  "name": "hover: CSS menu hover->snapshot->click item, 12 trials",
+  "ok": true,
+  "detail": "12/12 ok; fails=[]"
+ }
+]

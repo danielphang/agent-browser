@@ -1,0 +1,7 @@
+$ git diff origin/main HEAD -- abx/abx | grep -oE "\"[A-Z][a-zA-Z]+\.[a-zA-Z]+\"" | sort -u
+"Accessibility.getFullAXTree"
+$ forbidden patterns in added abx lines (Runtime.enable|insertText|scrollIntoView|bringToFront|activateTarget|.value *=|selectedIndex *=|dispatchEvent):
+none
+$ uv run pytest -q tests/test_allowlist.py
+....                                                                     [100%]
+4 passed in 0.01s

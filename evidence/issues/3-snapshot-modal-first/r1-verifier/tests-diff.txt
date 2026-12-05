@@ -1,0 +1,12 @@
+$ git log --oneline origin/main..HEAD
+8d35ab7 Snapshot: list open dialogs first so the cap can't cut them off (#3)
+5908782 tests for #3: open dialog listed first in snapshot
+$ git show --stat 5908782
+5908782d121a77343d3a98b99644c22ad6153336 tests for #3: open dialog listed first in snapshot
+
+ abx/tests/test_snapshot.py    | 62 +++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py        | 12 +++++++++
+ stealth-check/www/dialog.html | 26 ++++++++++++++++++
+ 3 files changed, 100 insertions(+)
+$ git diff --name-only 5908782 HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty list = tests untouched since tests commit)

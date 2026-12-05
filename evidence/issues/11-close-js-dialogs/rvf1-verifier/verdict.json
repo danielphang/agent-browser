@@ -1,0 +1,33 @@
+{
+  "stage": "issue-11-review-fix-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "DECISIONS.md (#11 section)",
+    "git show be3549d (abx/abx/cdp.py, abx/tests/test_dialog.py)", "abx/abx/cli.py:95-200",
+    "evidence/issues/11-close-js-dialogs/rvf1-coder/verdict.json", "evidence/issues/11-close-js-dialogs/rvf1-coder/e2e.sh",
+    "evidence/issues/11-close-js-dialogs/rvf1-coder/www/sync.html"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at be3549d: 152 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: git diff 80a526b -- abx/tests stealth-check/t_abx.py has 0 removed/changed lines (94 added in test_dialog.py)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration t_abx.py: 47 PASS, the 3 FAILs are all lock-forced NOT EXERCISED; all 5 Issue #11 dialog rows PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus checks (frontmost restored after launch / new-tab click, no focus steal)", "result": "not-exercised", "evidence": "Screen locked: screen-state.txt = com.apple.loginwindow; integration.txt FAIL lines say NOT EXERCISED: screen locked"},
+    {"name": "issue proof + R1 re-check: E1 alert/confirm dismiss/confirm accept/prompt accept all exit 0 with dialog lines; E5 one click opening 4 long confirms with --dialog accept exits 0 in 18248 ms, 4 of 4 dialog lines, probe log 4 answers r=true, next snapshot exit 0 (was exit 3 after ~15.9 s with 3 of 4). R1 is fixed.", "result": "pass", "evidence": "e2e-branch.txt"},
+    {"name": "main-vs-branch regression run on the fix wave's diff (E6 nag page, while(!confirm()), default dismiss): main exits 3 after 16224 ms with the hand-off message; branch never returns (killed by timeout 120 -> exit 124, no output, 71 dialogs dismissed)", "result": "fail", "evidence": "regression-E6.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/cdp.py:32-41 (CDP.send, `deadline += loop.time() - start`)",
+      "claim": "The R1 fix removed the only upper bound on a CDP call that keeps receiving dialog events. Every handler run pushes the deadline back by its own duration, and a page that re-opens a dialog as soon as one is answered (e.g. `while (!confirm('Please confirm'))`, a common nag pattern, under the default --dialog dismiss) delivers the next Page.javascriptDialogOpening within milliseconds, so the recv wait never reaches the deadline. `abx click` then runs forever with no output: no exit 3 hand-off, the agent blocks indefinitely and the user's window keeps flashing dialogs. main (exit 3 after 16 s with 'page not responding … ask the user') and the pre-fix-wave branch 0580f7b (exit 3 after 16 s, 9 dialog lines) both do better on the same reproduction: severity rule (a).",
+      "evidence": "e2e-branch.txt === E6: `$ abx click e6` -> `[exit 124] [120046ms]`, nag answers seen by the page: 71; e2e-main.txt === E6: `[exit 3] [16224ms]`; e2e-prefix.txt === E6: `[exit 3] [16369ms]`; page: www/nag.html; script: e2e.sh",
+      "reproduced": true,
+      "fix": "Keep R1's recv-only deadline but bound the total: e.g. extend the deadline for handler time only up to a cap (such as a fixed number of dialogs per call, or a total wall budget like 4x the timeout), after which the call times out as before and the command exits 3 with the dialog lines collected so far. Add a unit test with a fake Chrome that re-opens a dialog after every answer and assert send() raises TimeoutError within the cap."
+    }
+  ],
+  "summary": "R1 (= V5) is fixed: one click opening four long confirms with --dialog accept now exits 0 with all 4 answered (E5), unit 152 passed, tests only added, integration green apart from lock-forced not-exercised focus rows. But the fix wave introduced a blocking regression: because each handler's time is added to the deadline with no cap, a page that keeps re-opening a confirm (while(!confirm()), default dismiss) makes `abx click` hang forever (killed at 120 s, 71 dialogs dismissed, no output), where main and the pre-fix-wave branch both exit 3 with the hand-off after ~16 s. Needs a total cap on the deadline extension."
+}

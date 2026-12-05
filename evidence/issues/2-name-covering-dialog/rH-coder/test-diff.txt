@@ -1,0 +1,15 @@
+$ git diff 34151b0 -- abx/tests stealth-check/t_abx.py   (34151b0 = tests commit)
+diff --git a/abx/tests/test_hover.py b/abx/tests/test_hover.py
+index 2ec11ce..14dab20 100644
+--- a/abx/tests/test_hover.py
++++ b/abx/tests/test_hover.py
+@@ -30,6 +30,8 @@ class FakeCDP:
+             return {"backendNodeId": 7, "frameId": "T"}
+         if method == "Input.dispatchMouseEvent":
+             return {}
++        if method == "Accessibility.getFullAXTree":  # #2: a covered-click error reads the AX tree to name the cover
++            return {"nodes": []}
+         raise AssertionError(f"unexpected {method}")
+ 
+ 
+[removed/changed test lines: 0]

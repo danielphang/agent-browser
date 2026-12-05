@@ -1,0 +1,109 @@
+{
+  "stage": "issue-11-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 11",
+    "git diff origin/main...HEAD (abx/abx/cdp.py, cli.py, human.py, DECISIONS.md, TELLS.md, test_allowlist.py, skills/browser/SKILL.md)",
+    "abx/abx/cli.py (Run.main, close, act, cmd_*; module main())",
+    "abx/abx/page.py (read, location, settle)",
+    "stealth-check/server.py",
+    "stealth-check/www/dialog.html",
+    "evidence/issues/11-close-js-dialogs/r1-coder/verdict.json",
+    "evidence/issues/11-close-js-dialogs/r1-verifier/verdict.json, e2e.sh, www/chain.html",
+    "evidence/issues/11-close-js-dialogs/r2-coder/verdict.json, fix-diff.txt, gate.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite (cd abx && uv run pytest -q): 149 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched since tests commit 80a526b (abx/tests, stealth-check/t_abx.py): empty diff",
+      "result": "pass",
+      "evidence": "test-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py: 5 dialog checks PASS (alert reported; confirm default dismiss; confirm --dialog accept; prompt accept -> default text; page-measured open ms [1528,1705,1734,1227] >= 500); 47 PASS, only the 3 focus checks fail as NOT EXERCISED",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration probe: webdriver false, cdpNow/cdpEver hits=0, no untrusted input, B5 ok incl. /dialog.html",
+      "result": "pass",
+      "evidence": "integration/probe.jsonl"
+    },
+    {
+      "name": "r1 V2 fix re-checked: 4 chained confirms from one click reported in the order they opened (loop 1..4), before the url= line",
+      "result": "pass",
+      "evidence": "e2e-out.txt"
+    },
+    {
+      "name": "e2e R2: `scroll down` whose scroll handler alert()s -> exit 0, `dialog: alert \"You scrolled\" -> dismissed`, page result 'scroll alert closed'",
+      "result": "pass",
+      "evidence": "e2e-probe-summary.txt"
+    },
+    {
+      "name": "e2e R3: prompt with no default text, --dialog accept -> page gets \"\" (probe fields result 'empty \"\"')",
+      "result": "pass",
+      "evidence": "e2e-probe-summary.txt"
+    },
+    {
+      "name": "e2e R4: `back` from a page with beforeunload (after real typing) -> default dismiss stays on leave.html and reports `dialog: beforeunload \"\" -> dismissed`; `back --dialog accept` goes back to more.html",
+      "result": "pass",
+      "evidence": "e2e-out.txt"
+    },
+    {
+      "name": "e2e R1/R1b: dialogs answered inside the act wait a human time (page openms 1009-1417 ms short msg, 3979-4266 ms for 100+ char msg) and long-message pauses complete within the act",
+      "result": "pass",
+      "evidence": "e2e-probe-summary.txt"
+    },
+    {
+      "name": "e2e probe on all verifier pages (late, more, leave): webdriver/cdpNow/cdpEver/untrustedInput false, inputHidden=inputUnfocused=0 on every line (0 tell hits)",
+      "result": "pass",
+      "evidence": "e2e-probe-summary.txt"
+    },
+    {
+      "name": "e2e R1: a dialog that opens just as the act ends is answered without being reported (3/3 runs with --dialog accept: loop 5 r=true answered ~40 ms before the click ended, output lists loop 1-4 only; also with default dismiss in e2e-out.txt R1)",
+      "result": "fail",
+      "evidence": "e2e-r1accept-out.txt"
+    },
+    {
+      "name": "focus: no focus steal while a dialog is open/answered (lsappinfo)",
+      "result": "not-exercised",
+      "evidence": "Screen locked during all runs (frontmost=com.apple.loginwindow, screen-state.txt); t_abx.py marks its 3 focus checks NOT EXERCISED (integration.txt)."
+    },
+    {
+      "name": "between-commands dialog still hands off with exit 3 (unchanged behaviour)",
+      "result": "not-exercised",
+      "evidence": "With the screen locked the page is hidden once abx detaches and Chrome closes the dialog itself (loop 6: openms 0-1, vis hidden, r=false in e2e-probe-summary.txt / e2e-r1accept-out.txt), so the hand-off path cannot be reached."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V3",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py Run.close() (Target.getTargets timeout=3 while cdp.handlers still holds on_dialog) and module main() (out built from run.lines before close runs)",
+      "claim": "The dialog handler stays registered while close() calls Target.getTargets. A Page.javascriptDialogOpening event that arrives after the act's last call (a page opening a confirm right as the act ends) is answered during close(), but `out` was already built from self.lines in Run.main, so the `dialog:` line is never printed. With --dialog accept this accepts a confirm the agent never saw (3/3 runs), contrary to SKILL.md 'Read the dialog text first: OK ... is a commit'. With a long message (pause > 3 s) the sleep is cancelled by the 3 s timeout instead (the coder's C2) and state['seen'] is not saved.",
+      "evidence": "e2e-r1accept-out.txt (each run: output lists loop 1-4 accepted; probe shows loop 5 r=true answered 30-40 ms before the click command ended); e2e-out.txt R1 (default dismiss, same)",
+      "reproduced": true,
+      "fix": "Drop the handler before close's calls (e.g. `self.cdp.handlers.clear()` at the top of close()), so a dialog opening after the act is left to the existing hand-off path like any between-commands dialog; or print run.lines after close. Prefer the one-line clear."
+    },
+    {
+      "id": "V4",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md JS dialogs paragraph: 'a \"Leave site?\" keeps you on the page, so `open`/`back` fail with `net::ERR_ABORTED`'",
+      "claim": "`back` does not fail: with the beforeunload dismissed it prints ok, the dialog line, and url= of the same page, exit 0 (only `open` gets net::ERR_ABORTED). An agent reading the doc expects an error from back.",
+      "evidence": "e2e-out.txt (=== R4: `abx back` -> ok / dialog: beforeunload \"\" -> dismissed / url=.../leave.html, exit 0)",
+      "reproduced": true,
+      "fix": "Say `open` fails with net::ERR_ABORTED and `back` stays on the page (its url= line is unchanged)."
+    }
+  ],
+  "summary": "Re-verified #11 independently. Unit 149 passed; tests untouched since 80a526b; integration all 5 dialog checks and probe clean (focus not exercised, screen locked). r1 fixes hold: chained dialogs now print in opening order. New e2e on a throwaway Chrome (9351/9352) and local pages: scroll-triggered alert, empty-default prompt accept, beforeunload on back (dismiss stays, accept goes back) all handled and reported with human-time pauses; probe shows no tells. Defect V3 (should-fix, reproduced 4/4): a dialog that opens as the act ends is answered inside close() and never reported, so with --dialog accept an unseen confirm is accepted; fix is to clear the handler in close(). Nit V4: SKILL.md says back fails with ERR_ABORTED on a dismissed Leave-site dialog; it returns ok on the same page."
+}

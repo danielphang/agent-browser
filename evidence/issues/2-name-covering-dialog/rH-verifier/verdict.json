@@ -1,0 +1,100 @@
+{
+  "stage": "issue-2-verify (burn-down loop 3, verifier on the fresh coder's work)",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 2 --comments",
+    "evidence/issues/2-name-covering-dialog/design.md",
+    "evidence/issues/2-name-covering-dialog/l3-design-review/verdict.json",
+    "evidence/issues/2-name-covering-dialog/POSTMORTEM.md",
+    "evidence/issues/2-name-covering-dialog/gates.txt",
+    "evidence/issues/2-name-covering-dialog/r3-verifier/verdict.json",
+    "evidence/issues/2-name-covering-dialog/rH-coder/verdict.json",
+    "evidence/issues/2-name-covering-dialog/rH-coder/matrix-compare.txt",
+    "evidence/issues/2-name-covering-dialog/rH-coder/matrix.sh",
+    "git diff c0a39d4 67e8f7c (abx/abx/page.py, abx/abx/cli.py, DESIGN-abx.md, skills/browser/SKILL.md, DECISIONS.md)",
+    "abx/tests/test_cover.py",
+    "stealth-check/t_abx.py (checks 92-98)",
+    "stealth-check/www/modal.html, ariamodal.html, cover-penone.html"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on branch 67e8f7c: 463 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, re-run alone: 98 PASS, 0 FAIL, 3 focus checks not exercised. (First run, concurrent with the headless matrix: 97 PASS + 1 FAIL on the #34 wait-popup check, a known main flake tracked in #149 and seen on #11's c2-verifier run; untouched by this diff)",
+      "result": "pass",
+      "evidence": "integration-2.txt"
+    },
+    {
+      "name": "tests-untouched diff since tests commit 34151b0: 0 removed/changed lines (test_hover.py +2 added lines only); vs main c0a39d4 also additions only, so no DECISIONS.md ruling needed; allowlist file unchanged, every CDP method used is already on it",
+      "result": "pass",
+      "evidence": "test-diff.txt"
+    },
+    {
+      "name": "allowlist unchanged vs main; every CDP method the diff sends is already allowlisted (no new tell)",
+      "result": "pass",
+      "evidence": "allowlist.txt"
+    },
+    {
+      "name": "issue proof (Done-when): local modal page error names 'dialog \"2027 Links Card\" (close: e65)', that ref closes it, the link is then clicked (checks 92-94); aria-modal 95-97; penone negative 98",
+      "result": "pass",
+      "evidence": "integration-2.txt"
+    },
+    {
+      "name": "main-vs-branch regression over the 26 design/coder matrix pages: every row matches the design column; only modal, cookie, ariamodal, ariamodal-scrollbar, frame-modal (+ accepted residual veil-wraps-chat) differ from main",
+      "result": "pass",
+      "evidence": "matrix-compare.txt"
+    },
+    {
+      "name": "integration focus checks (launch restore, no focus steal, new-tab restore)",
+      "result": "not-exercised",
+      "evidence": "screen-state-2.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py CLOSE regex (describe_cover close control)",
+      "claim": "Severity (a): `\\b(close|dismiss)\\b` matches any button whose name merely contains the word, e.g. \"Close account\", \"Close without saving\", \"Dismiss and delete\". On a backdrop-wrapped dialog whose first such button is \"Close account\" (real dismiss: \"Cancel\"), the branch says `covered by dialog \"Account settings\" (close: e119)`; e119 is button \"Close account\". Following that ref fired the destructive handler (page log: ACCOUNT-CLOSED) and the retry is still covered. Main says `covered by div` and points at nothing. This is the design's own definition of worse (a close ref that would discard the agent's work). test_not_close_names has no such case.",
+      "evidence": "matrix-compare.txt (close-account row), matrix-branch.txt (=== close-account, 'log: ACCOUNT-CLOSED'), matrix-main.txt (=== close-account), pages/close-account.html",
+      "reproduced": true,
+      "fix": "Only accept a name that is the dismiss action itself: e.g. ^(close|dismiss)( (this|the))?( (dialog|modal|popup|pop-up|window|banner|overlay|panel|message|notice|ad))?$ or the existing exact marks/phrases (case-insensitive, after whitespace collapse); add 'Close account', 'Close without saving', 'Dismiss and delete' to test_not_close_names. Optionally prefer a 'Close'-exact control over a looser match."
+    },
+    {
+      "id": "V2",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py describe_cover R3 (design review S3, coder C1)",
+      "claim": "Reproduced the design-accepted residual risk: a full-viewport veil that contains one shown non-modal chat dialog is named `dialog \"Chat with us\" (close: e422)`; closing it leaves the veil and the retry says `covered by div`. Main says `covered by div`. Structurally the same as the issue's proof page, accepted at design review S3 and recorded in DECISIONS.md; the same failure mode (F2) was ruled nit in r3. Cost is one harmless extra click. Kept as should-fix for the follow-up list, not blocking, because the approved design explicitly accepts it.",
+      "evidence": "matrix-compare.txt (veil-wraps-chat row), matrix-branch.txt (=== veil-wraps-chat)",
+      "reproduced": true
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/page.py describe_cover label",
+      "claim": "Quotes in the cover's name are not escaped: `covered by dialog \"Subscribe to our \"Weekly\" newsletter … perce…\"`. Still usable (the close ref is separate), but the label is ambiguous to parse; snapshot has the same convention.",
+      "evidence": "matrix-branch.txt (=== long-name)",
+      "reproduced": true
+    },
+    {
+      "id": "V4",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/page.py Tab.cover (frame branch)",
+      "claim": "A target inside an iframe under a top-page backdrop+dialog still gets `covered (by something outside its frame)` on both main and branch; the dialog is not named. Out of scope per design section 4, same as main; candidate follow-up.",
+      "evidence": "matrix-compare.txt (iframe-under-modal row)",
+      "reproduced": true
+    }
+  ],
+  "summary": "Re-ran everything myself on 67e8f7c. Unit 463 passed; integration 98 PASS on a solo re-run (first run had only the known #149 flake), focus checks not exercised (screen locked). Issue proof holds end to end (checks 92-98). Main-vs-branch over 34 local pages (26 design/coder + 8 new): all 26 design rows match the design; new positives work (shadow-DOM modal, quirks mode with scrollbar, scrolled target, type and hover paths, chat-launcher button named). No new CDP method or tell; tests diff additions only, no ruling needed. One blocking finding: the close regex offers destructive buttons such as \"Close account\" as the close ref, and following it ran the destructive action, where main pointed at nothing (V1, small regex fix). Should-fix V2 is the design-accepted veil-wraps-chat residual. Nits V3, V4."
+}

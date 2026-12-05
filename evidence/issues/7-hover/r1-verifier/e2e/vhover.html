@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8><title>Verifier hover edge cases</title>
+<style>
+ body{font-family:-apple-system,sans-serif;margin:16px}
+ #out{height:40px;overflow:hidden;font-size:11px;background:#f4f4f4}
+ .menu{position:relative;width:180px;display:inline-block;vertical-align:top;margin-right:40px}
+ .menu > button{width:100%;font-size:20px;padding:8px}
+ .sub{display:none;position:absolute;top:100%;left:0;width:100%;background:#fff;border:1px solid #888;z-index:2}
+ .sub button{display:block;width:100%;font-size:18px;padding:8px}
+ #wrap{position:relative;display:inline-block}
+ #shield{position:absolute;inset:0;background:rgba(0,0,0,.1)}
+ #far{margin-top:2600px}
+</style>
+<body>
+<h1>Verifier hover</h1>
+<pre id=out>running</pre>
+<p id=log style="height:120px;overflow:hidden;font-size:10px">log:</p>
+<div class=menu id=intent><button id=intent-top>Delayed</button>
+ <div class=sub id=intentsub><button role=menuitem id=intent-a>Late item</button></div></div>
+<button id=ghost>Ghost</button>
+<span id=wrap><button id=under>Under shield</button><span id=shield></span></span>
+<div id=far><div class=menu id=farmenu><button id=far-top>Far menu</button>
+ <div class=sub id=farsub><button role=menuitem id=far-a>Far item</button></div></div><button id=far-other>Far other</button></div>
+<p style="height:400px"></p>
+<script>
+const L = s => { document.getElementById('log').textContent += ' ' + s; };
+// hover-intent menu: opens 700 ms after mouseenter, closes on mouseleave
+const im = document.getElementById('intent'), is = document.getElementById('intentsub'); let it = null;
+im.addEventListener('mouseenter', () => { it = setTimeout(() => { is.style.display = 'block'; }, 700); });
+im.addEventListener('mouseleave', () => { clearTimeout(it); is.style.display = ''; });
+// the ghost hides itself on the first trusted entry into the Delayed menu (so a ref taken before is now hidden)
+im.addEventListener('mouseenter', () => { document.getElementById('ghost').style.visibility = 'hidden'; }, {once: true});
+const fm = document.getElementById('farmenu'), fs = document.getElementById('farsub');
+fm.addEventListener('mouseenter', () => { fs.style.display = 'block'; });
+fm.addEventListener('mouseleave', () => { fs.style.display = ''; });
+// every pointer event that is not a move, plus trust, on the page
+['mouseover','mouseenter','pointerover','mousedown','mouseup','click','pointerdown','pointerup','contextmenu','dblclick'].forEach(t =>
+  document.addEventListener(t, ev => { if (t === 'mouseenter' || t === 'mouseover' || t === 'pointerover') { if (!ev.target.id) return; }
+    L(t + ':' + (ev.target.id || ev.target.tagName) + (ev.isTrusted ? '' : '!')); }, true));
+document.querySelectorAll('.sub button, #under').forEach(b => b.addEventListener('click', () => L('CHOSEN=' + b.id)));
+</script>
+<script src=probe.js></script>
+</body>

@@ -1,0 +1,37 @@
+$ cd abx && uv run pytest -q tests/test_settle.py   # before fix
+........FF                                                               [100%]
+=================================== FAILURES ===================================
+____________ test_streamed_text_in_one_element_waits_until_it_stops ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109364e60>
+
+    def test_streamed_text_in_one_element_waits_until_it_stops(monkeypatch):
+        """V1: an answer streamed into one existing element (element count fixed) for 5 s must not settle mid-stream."""
+        def stream(t):
+            return ["http://x/", 100 + 3 * min(int(t / 0.15), 33), "complete", 40]
+        ok, secs = run_settle(monkeypatch, stream)
+>       assert ok and secs >= 5.0, (ok, secs)
+E       AssertionError: (True, 1.5)
+E       assert (True and 1.5 >= 5.0)
+
+tests/test_settle.py:88: AssertionError
+_______________ test_carousel_swapping_markup_settles_within_2s ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109445710>
+
+    def test_carousel_swapping_markup_settles_within_2s(monkeypatch):
+        """V2: slides with 0, 1 or 2 child elements: element count goes up and down forever but never past its high."""
+        def markup(t):
+            k = int(t / 0.25) % 3
+            return ["http://x/", 1000 + 37 * k, "complete", 400 + k]
+        ok, secs = run_settle(monkeypatch, markup)
+>       assert ok and secs <= 2.0, (ok, secs)
+E       AssertionError: (False, 10.200000000000003)
+E       assert (False)
+
+tests/test_settle.py:97: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_settle.py::test_streamed_text_in_one_element_waits_until_it_stops
+FAILED tests/test_settle.py::test_carousel_swapping_markup_settles_within_2s
+2 failed, 8 passed in 0.03s
+[exit 1]

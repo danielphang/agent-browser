@@ -1,0 +1,33 @@
+$ L=$(grep -n "^## All verdicts" REPORT.md | cut -d: -f1); head -n $L REPORT.md | grep -n "half\|_cap\|121 passed\|DOM.getBoxModel\|R3-1\|left open\|799358d"
+prose ends at line 63
+7:7ef6733 (the earlier half-cap design is gone).
+60:- Test rulings: the removed `test_alertdialog_and_aria_modal_also_hoisted` and the replaced half-cap test were ruled
+[exit 0]  (1 = no stale term in the prose and proof table)
+
+$ every evidence path cited in the Proof table exists
+ok r1-review2/no-new-cdp.txt
+ok r1-review2/tests-removed-lines-vs-main.txt
+ok r5-verifier/red-recheck.txt
+ok r5-verifier/regression.txt
+ok rvf1-coder/integration.txt
+ok rvf1-coder/no-new-cdp.txt
+ok rvf1-coder/pytest.txt
+ok rvf1-coder/red.txt
+ok rvf1-coder/regression.txt
+ok rvf1-coder/tests-diff.txt
+ok gates.txt
+
+$ claim spot-checks against raw files
+rvf1-coder/pytest.txt: 295 passed in 1.32s
+rvf1-coder/integration.txt line 52-55:
+PASS snapshot: open dialog listed first, survives --max 2000 — open exit=0 snapshot exit=0 line2='- dialog "Sign up for offers" [e240]' clos
+PASS snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40) --max 12000 — open exit=0 snapshot e
+PASS snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40) --max 4000 — open exit=0 snapshot ex
+PASS snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1) — open exit=0 snapshot
+rvf1-coder/integration.txt SUMMARY: SUMMARY: 71 PASS, 3 FAIL, 86 INFO; exit 1
+rvf1-coder/regression.txt headlessclosed rows:
+headlessclosed.html max=default branch: close_line=163 note_line=None page_buttons=80 lines=165 main: close_line=162 note_line=None page_buttons=80 lines=164
+headlessclosed.html max=2000    branch: close_line=None note_line=None page_buttons=30 lines=64 main: close_line=None note_line=None page_buttons=30 lines=64
+
+$ grep -n "_cap\|max_chars // 2\|half" ../../../abx/abx/page.py
+[exit 1]

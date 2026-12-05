@@ -1,0 +1,40 @@
+# per document (probe pid) in r1-coder/research/probe-log.jsonl: tag, vis, outer of each post
+9lqt6g2a fresh 43 visible [1200, 1546]
+9lqt6g2a fresh 187 visible [1200, 1546]
+9lqt6g2a fresh 1805 hidden [1200, 1546]
+rpdosel8 fresh 13 hidden [0, 0]
+rpdosel8 fresh 807 hidden [0, 0]
+nqy9tn9l fresh 23 hidden [0, 0]
+nqy9tn9l fresh 787 hidden [0, 0]
+nqy9tn9l fresh 2019 hidden [0, 0]
+xlmusd1p nav2 14 hidden [0, 0]
+xlmusd1p nav2 785 hidden [0, 0]
+xlmusd1p nav2 4048 hidden [0, 0]
+y8lnarfz bgnav 17 hidden [0, 0]
+y8lnarfz bgnav 746 hidden [0, 0]
+y8lnarfz bgnav 2734 hidden [0, 0]
+y8lnarfz bgnav 5588 hidden [0, 0]
+y8lnarfz bgnav 7606 hidden [0, 0]
+zcf4vbke minnav 18 hidden [0, 0]
+zcf4vbke minnav 1026 hidden [0, 0]
+zcf4vbke minnav 7145 hidden [0, 0]
+zcf4vbke minnav 9622 hidden [0, 0]
+ctxjidgr occnav 19 hidden [0, 0]
+ctxjidgr occnav 515 hidden [0, 0]
+99v00ejc occnav 23 hidden [0, 0]
+99v00ejc occnav 492 hidden [0, 0]
+sxalahcr occnav 20 hidden [0, 0]
+sxalahcr occnav 495 hidden [0, 0]
+[exit 0]
+
+# research.txt: rows whose outer != [0,0]
+8:{"cond": "1 fresh load", "after_s": 0.05, "outer": [1200, 1546], "inner": [1200, 1459], "vis": "visible", "focus": false, "url": "?tag=fresh"}
+9:{"cond": "1 fresh load", "after_s": 0.5, "outer": [1200, 1546], "inner": [1200, 1459], "vis": "visible", "focus": false, "url": "?tag=fresh"}
+10:{"cond": "1 fresh load", "after_s": 2.0, "outer": [1200, 1546], "inner": [1200, 1459], "vis": "hidden", "focus": false, "url": "?tag=fresh"}
+
+$ cat evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt   (cited by issue #62 and by TELLS A12)
+dc9ig9iq 1796397598726 None [0, 0] [1200, 1459] visible False
+dc9ig9iq 1796397598886 None [1200, 1546] [1200, 1459] visible True
+dc9ig9iq 1796397600340 None [1200, 1546] [1200, 1459] visible True
+# columns: probe pid, wall ms, ctx, outer, inner, vis, focus. Same pid on all 3 lines = same document:
+# outer [0,0] while vis=visible, then [1200,1546] 160 ms later in the SAME document.

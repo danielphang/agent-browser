@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>Ticker page</title>
+<body><h1>Flash deal</h1><p>Ends in <span id=c>04:59.9</span></p><p>Static text. DEAL-READY</p>
+<script>
+// Issue #1 (V3-1): a tenths countdown, new text every 100 ms but always the same length and never repeating. main's
+// settle stops on it in ~1 s (length holds); settle must still do so, with no `settle:` line.
+let d = 2999;
+setInterval(() => { d--; const s = Math.floor(d / 10); document.getElementById('c').textContent =
+  String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + '.' + (d % 10); }, 100);
+</script>
+<script src=probe.js></script>
+</body>

@@ -1,0 +1,57 @@
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index 571e7e1..7b62154 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -115,6 +115,8 @@ class Run:
+         if self.tab and self.tab.mouse:
+             self.state["mouse"] = list(self.tab.mouse)
+         with suppress(Exception):
++            # the act is over: a dialog opening now is left open (next command hands off) rather than answered unseen
++            self.cdp.handlers.clear()
+             infos = (await self.cdp.send("Target.getTargets", timeout=3))["targetInfos"]
+             self.state["seen"] = [t["targetId"] for t in infos if t["type"] == "page"]
+         with suppress(Exception):
+diff --git a/abx/tests/test_dialog.py b/abx/tests/test_dialog.py
+index bcd10aa..fd4c215 100644
+--- a/abx/tests/test_dialog.py
++++ b/abx/tests/test_dialog.py
+@@ -185,3 +185,26 @@ def test_dialog_pause_human_and_grows_with_text():
+     assert all(500 <= v <= 5000 for v in short + long)
+     assert min(long) > max(short) - 1000 and sum(long) / 200 > sum(short) / 200 + 1000
+     assert len({round(v) for v in short}) > 100  # jittered, not a constant
++
++
++# ---- r2 verifier V3: a dialog opening after the act (during close) is not answered unseen ----------------------------
++def test_close_does_not_answer_a_late_dialog(tmp_path):
++    class LateDialogCDP(RecCDP):
++        def __init__(self):
++            super().__init__()
++            self.handlers = {}
++
++        async def send(self, method, params=None, *, session_id=None, timeout=None):
++            if handler := self.handlers.get("Page.javascriptDialogOpening"):  # the event arrives while close() waits
++                await handler(DIALOG, "S1")
++            return {"targetInfos": []}
++
++        async def close(self):
++            pass
++
++    r = cli.Run(cli.parser().parse_args(["click", "e5", "--dialog", "accept"]), {"ABX_HOME": str(tmp_path)})
++    r.state_path.parent.mkdir(parents=True)
++    r.cdp = LateDialogCDP()
++    r.cdp.handlers["Page.javascriptDialogOpening"] = r.on_dialog
++    asyncio.run(r.close())
++    assert r.cdp.posted == [] and r.lines == []
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index b76cd0e..037684e 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -126,7 +126,7 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ 
+ **JS dialogs** (alert / confirm / prompt / "Leave site?"): when an act opens one, abx closes it after a short pause
+ and prints `dialog: confirm "Delete this item?" -> dismissed`. By default it answers **Cancel** (an alert just closes;
+-a prompt returns nothing; a "Leave site?" keeps you on the page, so `open`/`back` fail with `net::ERR_ABORTED`).
++a prompt returns nothing; a "Leave site?" keeps you on the page: `open` fails with `net::ERR_ABORTED`, `back` prints the same `url=`).
+ To answer **OK** instead, repeat the same act with `--dialog accept` (any act command takes it; a prompt gets its
+ pre-filled text). Read the dialog text first: OK on "Delete …?", "Confirm purchase?" and the like is a commit —
+ ask the user (Rules, Autonomy).

@@ -1,0 +1,24 @@
+$ uv run --project <branch f096577 abx + prototype settle (prototype.diff)> python matrix_replay.py proto
+# impl=proto (proto)
+row  1  carousel.html          open   settled+HINT at  1.86 s
+row  1  carousel.html          click  settled+HINT at  1.86 s
+row  2  carousel-markup.html   open   settled+HINT at  1.55 s
+row  2  carousel-clone.html    open   settled at  0.93 s
+row  2  two-carousels.html     open   settled+HINT at  4.03 s
+row  3  stream.html            open   settled at  5.58 s  STREAM-COMPLETE present
+row  4  stream-carousel.html   open   settled+HINT at  6.82 s  STREAM-COMPLETE present
+row  5  refilter.html          click  settled at  4.65 s  NEWDONE present
+row  6  hidden-nodes.html      open   settled at  0.93 s  NODES-PAGE present
+row  6  hidden-burst.html      open   settled at  0.93 s  BURST-PAGE present
+row  7  clock-tenths.html      open   settled at  0.93 s  DEAL-READY present
+row  7  viewers.html           open   settled at  0.93 s  ROOM-READY present
+row  7  clock-sec.html         open   settled at  0.93 s  SALE-READY present
+row  8  dots.html              open   settled+HINT at  1.86 s  RESULT-READY 9 ABSENT
+row  8  blink-loading.html     open   settled+HINT at  1.24 s  RESULT-READY 9 ABSENT
+row  8  carousel-spa.html      click  settled+HINT at  1.55 s  TEE-READY 7 ABSENT
+row  9  carousel-clock.html    open   TIMEOUT at 20.15 s
+row  -  slow.html              open   settled at  3.41 s  Slow ready present
+row  -  static page            open   settled at  0.93 s
+differential vs main's rule, 5000 random sequences: later=0 earlier=3476 same=1524
+'cycling' returned exactly when settling earlier than main's rule: mismatches=0
+[exit 0]

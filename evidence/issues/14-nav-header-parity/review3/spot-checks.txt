@@ -1,0 +1,21 @@
+/index.html?tag=it {'sec-fetch-site': 'none', 'sec-fetch-user': '?1', 'referer': None}
+/page2.html?tag=p2 {'sec-fetch-site': 'same-origin', 'sec-fetch-user': '?1', 'referer': 'http://127.0.0.1:8771/index.html?tag=it'}
+/index.html?tag=p2link {'sec-fetch-site': 'same-origin', 'sec-fetch-user': '?1', 'referer': 'http://127.0.0.1:8771/page2.html?tag=p2'}
+          f"exit={r.code} out={r.out.strip()[-160:]!r}", "abx back")
+
+    # 9b navigation headers (B8): a same-tab link click, then compare open vs clicks --------------------------------
+    s5 = abx("snapshot")
+    r = abx("click", ref(s5.out, "link", "Probe home") or "e0")
+    wait_for(lambda: doc_request("/index.html?tag=p2link"))
+    nav_headers_checks()
+    abx("back")  # back to page2.html, the adopted tab's first page, as 9a expects
+
+
+$ grep -n "user gave" REPORT.md DECISIONS.md(83-86) vs SKILL.md:216-217
+23:- `skills/browser/SKILL.md`: "Click links, don't `open` them". `open` is only for a URL the user gave you.
+60:  (`beh.nav.referer_broken`). The SKILL rule "Click links, don't `open` them" mitigates this; nothing measures it.
+- `skills/browser/SKILL.md`: "Click links, don't `open` them". `open` is only for a URL the user gave you.
+skills/browser/SKILL.md:216:- **Click links, don't `open` them.** Navigate by clicking what the page shows; `open` only a URL the user gave you, or a
+DECISIONS.md:85:  links, don't `open` them … `open` only a URL the user gave you" still applies because a run of `open`s looks like a
+$ gh pr view 59 --json body | grep "open\` is only"
+23:- `skills/browser/SKILL.md`: "Click links, don't `open` them". `open` is only for a URL the user gave you.

@@ -1,0 +1,21 @@
+{
+  "stage": "issue-7-coder",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/7-hover/r1-verifier/verdict.json", "evidence/issues/7-hover/r1-verifier/fold.txt",
+    "evidence/issues/7-hover/r1-verifier/fold/fold.py", "evidence/issues/7-hover/r1-verifier/fold/vfold.html",
+    "evidence/issues/7-hover/r1-verifier/fold-workaround/fold2.py", "abx/abx/page.py", "abx/abx/cli.py",
+    "abx/tests/test_hover.py", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "V1 reproduced before fix: hover menu opening below the fold, click on last item refused 'not clickable (hidden)' 3/3, nothing clicked", "result": "pass", "evidence": "fold-repro.txt"},
+    {"name": "V1 fix (SKILL.md recipe): scroll down, hover, snapshot, click on the same item lands 2/2 (chosen: fold-c)", "result": "pass", "evidence": "fold-workaround.txt"},
+    {"name": "V2 fixed: `abx hover foo` / `abx type foo x` / `abx hover 300,200` say 'expected a ref like e12'; `abx click foo` keeps the ref-or-point message", "result": "pass", "evidence": "v2-messages.txt"},
+    {"name": "unit suite green (116 passed)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests unchanged since tests commit 699715e", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration: hover checks and all other gating checks (45 PASS, same as r1)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab)", "result": "not-exercised", "evidence": "screen locked during run (frontmost=com.apple.loginwindow, see head of integration.txt); t_abx.py marks them NOT EXERCISED"}
+  ],
+  "findings": [],
+  "summary": "V1: reproduced (3/3 refused 'hidden'). Fixed in docs as the verifier proposed: SKILL.md hover-menu pattern now says that a 'not clickable (hidden)' on a menu item means the menu opened past the bottom of the screen and closed when the click wheel-scrolled; scroll the menu to mid-screen, then hover and click again (recipe proven 2/2). No code change for V1: the click wheels with the pointer parked where hover left it, so the page moves out from under the pointer; keeping the pointer on the menu while scrolling is a larger design change. V2: ref_arg now matches the ref itself instead of reusing target_arg, so hover and type report 'expected a ref like e12'. Net code: 2 lines changed in cli.py."
+}

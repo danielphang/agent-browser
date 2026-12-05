@@ -1,0 +1,47 @@
+$ cd abx && uv run pytest -q tests/test_cover.py   (new tests, before the fix)
+.........................FFF                                             [100%]
+=================================== FAILURES ===================================
+_________________ test_dialog_not_rendered_on_screen_not_named _________________
+
+    def test_dialog_not_rendered_on_screen_not_named():
+        """r1-verifier V1: an unnamed bar covers the link; a pre-rendered dialog (opacity 0 / off-screen) is in the AX tree
+        but not ignored. The caller passes it in `hidden`; it must not be named, nor its close ref offered."""
+        nodes = tree(n(30, "generic", "", 30, [], ignored=True), n(21, "dialog", "Newsletter signup", 21, [25]),
+                     extra=[n(25, "button", "Close", 25, [], parent=21)])
+>       assert page.describe_cover(nodes, 30, hidden={21}) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: describe_cover() got an unexpected keyword argument 'hidden'
+
+tests/test_cover.py:107: TypeError
+___________ test_backdrop_beside_dialog_skips_earlier_hidden_dialog ____________
+
+    def test_backdrop_beside_dialog_skips_earlier_hidden_dialog():
+        """r1-verifier V2: an invisible 'Old promo' comes first in DOM order; the cover is the shown 'Spring sale'."""
+        nodes = tree(n(21, "dialog", "Old promo", 21, [25]), n(30, "generic", "", 30, [], ignored=True),
+                     n(31, "dialog", "Spring sale", 31, [35]),
+                     extra=[n(25, "button", "Close", 25, [], parent=21), n(35, "button", "Close", 35, [], parent=31)])
+>       assert page.describe_cover(nodes, 30, hidden={21}) == 'dialog "Spring sale" (close: e35)'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: describe_cover() got an unexpected keyword argument 'hidden'
+
+tests/test_cover.py:115: TypeError
+________________ test_container_of_the_target_is_not_the_cover _________________
+
+    def test_container_of_the_target_is_not_the_cover():
+        """r1-verifier V3: an unnamed overlay inside <form aria-label="Booking search"> covers a link in the same form;
+        the form holds the target, so it is not what covers it."""
+        nodes = [n(1, "RootWebArea", "Page", 1, [2]),
+                 n(2, "form", "Booking search", 2, [3, 4], parent=1),
+                 n(3, "link", "Target link", 3, [], parent=2),
+                 n(4, "generic", "", 4, [], ignored=True, parent=2)]
+>       assert page.describe_cover(nodes, 4, target=3) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: describe_cover() got an unexpected keyword argument 'target'
+
+tests/test_cover.py:125: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_cover.py::test_dialog_not_rendered_on_screen_not_named - Ty...
+FAILED tests/test_cover.py::test_backdrop_beside_dialog_skips_earlier_hidden_dialog
+FAILED tests/test_cover.py::test_container_of_the_target_is_not_the_cover - T...
+3 failed, 25 passed in 0.04s
+[exit 1]

@@ -1,0 +1,217 @@
+[
+ {
+  "scenario": "proof.snapshot_lists_frames",
+  "ok": true,
+  "detail": "exit=0 refs={('same', 'button'): 'f1e10', ('same', 'textbox'): 'f1e4', ('cross', 'button'): 'f2e3', ('cross', 'textbox'): 'f2e1'}"
+ },
+ {
+  "scenario": "proof.click_same",
+  "ok": true,
+  "detail": "exit=0 observed=yes"
+ },
+ {
+  "scenario": "proof.type_same",
+  "ok": true,
+  "detail": "exit=0 observed=yes"
+ },
+ {
+  "scenario": "proof.click_cross",
+  "ok": true,
+  "detail": "exit=0 observed=yes"
+ },
+ {
+  "scenario": "proof.type_cross",
+  "ok": true,
+  "detail": "exit=0 observed=yes"
+ },
+ {
+  "scenario": "proof.top_ref_still_clicks",
+  "ok": true,
+  "detail": "ref=e8 exit=0"
+ },
+ {
+  "scenario": "proof.captcha_exit3",
+  "ok": true,
+  "detail": "exit=3"
+ },
+ {
+  "scenario": "cover.same_refused",
+  "ok": true,
+  "detail": "ref=f1e55 exit=1 out=error: not clickable (covered (by something outside its frame))\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-2147 clicked_in_frame=False"
+ },
+ {
+  "scenario": "cover.cross_refused",
+  "ok": true,
+  "detail": "ref=f2e40 exit=1 out=error: not clickable (covered by div)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r2/b clicked_in_frame=False"
+ },
+ {
+  "scenario": "fold.same_click",
+  "ok": true,
+  "detail": "exit=0 observed=same clicked main trusted=true moves_before=5"
+ },
+ {
+  "scenario": "fold.same_type",
+  "ok": true,
+  "detail": "exit=0"
+ },
+ {
+  "scenario": "fold.cross_click",
+  "ok": true,
+  "detail": "exit=0 observed=cross clicked main trusted=true moves_before=18"
+ },
+ {
+  "scenario": "fold.cross_type",
+  "ok": true,
+  "detail": "exit=0"
+ },
+ {
+  "scenario": "long.same_click_after_wheel_in_frame",
+  "ok": true,
+  "detail": "exit=0 out=ok\nurl=http://127.0.0.1:8772/v-long.html title=VLong observed=same clicked main trusted=true moves_before=53"
+ },
+ {
+  "scenario": "long.cross_click_after_wheel_in_frame",
+  "ok": true,
+  "detail": "exit=0 out=ok\nurl=http://127.0.0.1:8772/v-long.html title=VLong observed=cross clicked main trusted=true moves_before=61"
+ },
+ {
+  "scenario": "nested.deep_click",
+  "ok": true,
+  "detail": "ref=f2e147 exit=0 out=ok\nurl=http://127.0.0.1:8772/v-nested.html title=VNested observed=deep clicked main trusted=true moves_before=24"
+ },
+ {
+  "scenario": "nested.mid_click",
+  "ok": true,
+  "detail": "ref=f1e98 exit=0 out=ok\nurl=http://127.0.0.1:8772/v-nested.html title=VNested observed=mid clicked main trusted=true moves_before=34"
+ },
+ {
+  "scenario": "nested.deep_type",
+  "ok": true,
+  "detail": "ref=f2e141 exit=0"
+ },
+ {
+  "scenario": "hidden.same_not_clicked",
+  "ok": true,
+  "detail": "listed=f1e176 exit=1 out=error: not clickable (hidden)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r2/branch/ho"
+ },
+ {
+  "scenario": "hidden.cross_not_clicked",
+  "ok": true,
+  "detail": "listed=f2e118 exit=1 out=error: not clickable (hidden)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r2/branch/ho"
+ },
+ {
+  "scenario": "nav.cross2_old_ref_stale",
+  "ok": true,
+  "detail": "old=f2e134 exit=1 out=error: stale ref, run snapshot\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r2/branch/h new_frame_clicked=False"
+ },
+ {
+  "scenario": "nav.moved_old_ref_stale",
+  "ok": true,
+  "detail": "old=f2e166 exit=1 out=error: stale ref, run snapshot\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r2/branch/h new_frame_clicked=False"
+ },
+ {
+  "scenario": "nav.same2_old_ref_stale",
+  "ok": true,
+  "detail": "old=f1e287 exit=1 out=error: stale ref, run snapshot\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r2/branch/h new_frame_clicked=False"
+ },
+ {
+  "scenario": "nav.reopen_same_url_old_ref_stale",
+  "ok": true,
+  "detail": "old=f2e214 exit=1 out=error: stale ref, run snapshot\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9r2/branch/h"
+ },
+ {
+  "scenario": "tells.frame_stats_after_5_snapshots",
+  "ok": true,
+  "detail": "[\"mid stats maxgap=6 events=pageshow\", \"deep stats maxgap=7 events=pageshow\"]"
+ },
+ {
+  "scenario": "scaled.same_no_wrong_element",
+  "ok": true,
+  "detail": "exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "scaled.cross_no_wrong_element",
+  "ok": true,
+  "detail": "exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "rotated.same_refused_or_right",
+  "ok": true,
+  "detail": "exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "rotated.cross_refused_or_right",
+  "ok": true,
+  "detail": "exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "translated.same_click",
+  "ok": true,
+  "detail": "exit=0 out=ok\nurl=http://127.0.0.1:8772/v-translated.html title=VTranslated observed=same clicked main trusted=true"
+ },
+ {
+  "scenario": "translated.cross_click",
+  "ok": true,
+  "detail": "exit=0 out=ok\nurl=http://127.0.0.1:8772/v-translated.html title=VTranslated observed=cross clicked main trusted=true"
+ },
+ {
+  "scenario": "v-zoom.same",
+  "ok": true,
+  "detail": "ref=f1e474 exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "v-zoom.cross",
+  "ok": true,
+  "detail": "ref=f2e314 exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "v-zoomwrap.same",
+  "ok": true,
+  "detail": "ref=f1e499 exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "v-zoomwrap.cross",
+  "ok": true,
+  "detail": "ref=f2e330 exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "v-persp.same",
+  "ok": true,
+  "detail": "ref=f1e524 exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "v-persp.cross",
+  "ok": true,
+  "detail": "ref=f2e346 exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "v-scaleprop.same",
+  "ok": true,
+  "detail": "ref=f1e551 exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "v-scaleprop.cross",
+  "ok": true,
+  "detail": "ref=f2e362 exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "v-nestscale-outer.mid",
+  "ok": true,
+  "detail": "ref=f1e378 exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "v-nestscale-outer.deep",
+  "ok": true,
+  "detail": "ref=f2e576 exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ },
+ {
+  "scenario": "v-nestscale-inner.mid",
+  "ok": true,
+  "detail": "ref=f1e396 exit=0 out=ok\nurl=http://127.0.0.1:8772/v-nestscale-inner.html title=VNestScaleInner observed=mid clicked main trusted=true"
+ },
+ {
+  "scenario": "v-nestscale-inner.deep",
+  "ok": true,
+  "detail": "ref=f2e600 exit=1 out=error: not clickable (transformed iframe)\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v9 observed=None"
+ }
+]

@@ -1,0 +1,105 @@
+{
+  "stage": "issue-6-verify",
+  "round": 4,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 6 --comments",
+    "evidence/issues/6-native-select/INTENT.md",
+    "evidence/issues/6-native-select/gates.txt",
+    "evidence/issues/6-native-select/r3-verifier/verdict.json",
+    "evidence/issues/6-native-select/r3-verifier/jump-repeat.sh",
+    "evidence/issues/6-native-select/r3-verifier/edge3.html",
+    "evidence/issues/6-native-select/r3-verifier/jump.html",
+    "evidence/issues/6-native-select/c2-coder/verdict.json",
+    "evidence/issues/6-native-select/c2-coder/repro.sh",
+    "git diff 6105edf 42508cc (fix wave: abx/abx/cli.py, abx/abx/page.py, abx/tests/test_select.py, DECISIONS.md, skills/browser/SKILL.md)",
+    "git diff 3648171 HEAD -- abx/tests stealth-check/t_abx.py",
+    "abx/abx/cli.py cmd_select",
+    "abx/abx/page.py type_text/expanded",
+    "stealth-check/www/select.html",
+    "DECISIONS.md #6 entries"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 42508cc: 330 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "integration t_abx.py on the branch: 74 PASS incl. the 3 select: checks; the only FAILs are the 3 focus checks marked NOT EXERCISED: screen locked",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration focus/front-app checks (3)",
+      "result": "not-exercised",
+      "evidence": "screen-state-integration.txt: frontmost com.apple.loginwindow (screen locked); integration.txt FAIL lines say NOT EXERCISED"
+    },
+    {
+      "name": "main-vs-branch regression: t_abx.py on an archive of origin/main 6551031 gives 71 PASS; every check main passes also passes on the branch (none missing); the branch adds the 3 select: checks (compares integration-main.txt with integration.txt)",
+      "result": "pass",
+      "evidence": "regression-compare.txt"
+    },
+    {
+      "name": "main-vs-branch, same select reproduction: main has no select command (argparse exit 2 on every case); branch results in verify-branch.txt (branch side: verify-branch.txt)",
+      "result": "pass",
+      "evidence": "verify-main.txt"
+    },
+    {
+      "name": "tests diff since tests commit 3648171: 2 removed/changed lines (no_sleep patch made model-aware; V5 typed=='Z' relaxed), ruled accepted by this verifier in DECISIONS.md; the loop-3 tests commit 55daadf only adds lines and 42508cc touches no test (ruling: DECISIONS.md 'Verifier r4 ruling')",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "no new CDP method or script value setting in the fix wave's abx lines; allowlist + select unit tests pass",
+      "result": "pass",
+      "evidence": "allowlist.txt"
+    },
+    {
+      "name": "issue proof (select.html, throwaway Chrome 9357): Country -> United States exit 0 'selected: \"United States\"', value us, trusted input+change, keydowns on the select, progFocus 0, snapshot afterwards shows the combobox = United States (not expanded) [verify-branch.txt (=== issue proof)]",
+      "result": "pass",
+      "evidence": "verify-branch.txt"
+    },
+    {
+      "name": "V8 re-check: jump menu Go -> Canada 3/3 exit 0 'selected: \"Canada\"', url=...v=ca, trusted input+change on the select [verify-branch.txt (=== V8 run 1-3)]",
+      "result": "pass",
+      "evidence": "verify-branch.txt"
+    },
+    {
+      "name": "V4 guard still holds: Go -> United States (United Kingdom passed on the way navigates) -> 'the page changed while selecting (now ...v=gb)', exit 1 [verify-branch.txt (=== V4 guard)]",
+      "result": "pass",
+      "evidence": "verify-branch.txt"
+    },
+    {
+      "name": "V7 re-check: Rerender -> United States 2/2 'the page replaced the dropdown while selecting', keydowns only Shift+U on the select (no stray keys to body); Rerender -> Canada (wanted option re-renders) exit 0; async 300 ms re-render (new edge4 #later) also stopped with no key on body [verify-branch.txt (=== V7 run 1-2, V7 reached, Later -> United States)]",
+      "result": "pass",
+      "evidence": "verify-branch.txt"
+    },
+    {
+      "name": "V9/V10 re-check: Cobalt (display:none) refused before input; Lock (fieldset disabled) -> 'cannot select (disabled)'; Shirt -> Medium, Color -> Cyan, Grouped -> Spain still selected with trusted changes [verify-branch.txt (=== V9, V10, regression)]",
+      "result": "pass",
+      "evidence": "verify-branch.txt"
+    },
+    {
+      "name": "real macOS NSMenu visible (screen unlocked)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: com.apple.loginwindow (screen locked) at every run"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V12",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py cmd_select selected() except CDPError -> return True (lines 400-405)",
+      "claim": "Severity (b): abx reports success for something that did not happen. The V8 fix treats ANY failed read after the first key as 'the wanted option's change handler navigated' when type_ahead_target says the keys can select only that option; it never sees a change. On a select whose keydown handler swallows the key (preventDefault) and navigates, nothing is selected (value '' 50 ms after the C keydown, no input/change event) yet abx prints 'selected: \"Canada\"' and exits 0. The page is contrived (the coder declared this assumption, C2-1, in DECISIONS.md), but the same path claims success for any navigation that lands between the first key and the read (timer redirect, keyboard-shortcut handler that prevents the default). A DECISIONS.md assumption does not change the severity rule.",
+      "evidence": "verify-branch.txt (=== new (C2-1 assumption): Hot -> Canada: 'selected: \"Canada\"' [exit 0]; probe hot: keydowns Shift, C on the select, changes []; landed: hotwas 'value=\"\"'); edge4.html (#hot)",
+      "reproduced": true,
+      "fix": "Do not print the 'selected:' claim when the selection could not be read back. E.g. exit 0 with an honest line such as 'navigated: typing \"C\" selects only \"Canada\" here and the page then went to <url> (not read back)', and say so in SKILL.md; or keep the inference only when the select was read as moved before the navigation. Add a unit case: CDPError on the first read with no observed change must not produce 'selected:'."
+    }
+  ],
+  "summary": "Narrowed round 4 for #6 (fix wave 55daadf + 42508cc). The r3 findings are fixed as claimed and re-proved on local pages in a throwaway Chrome (9357): V7 (re-render) stops after the key with 'the page replaced the dropdown', no stray keys to body, also with a 300 ms async re-render; V8 (jump menu, wanted option navigates) 3/3 'selected: \"Canada\"' exit 0; V4 guard still errors; V9/V10 fixed. Unit 330 passed; integration 74 PASS, 3 focus checks not exercised (screen locked); main 71 PASS with none missing on the branch; issue proof on select.html passes. I accepted the two changed test lines (V5) in DECISIONS.md. One new blocking finding in the fix wave's own diff: the V8 inference claims 'selected:' after any failed read. A select whose keydown is swallowed and navigates gets 'selected: \"Canada\"' exit 0 with nothing selected (V12, severity (b), contrived page). Non-blocking discoveries are listed as new issues: Go -> United Kingdom is chosen and navigates but is reported as an error, which SKILL.md contradicts; and SELECTED_JS is called without the wanted index. Visible NSMenu not exercised."
+}

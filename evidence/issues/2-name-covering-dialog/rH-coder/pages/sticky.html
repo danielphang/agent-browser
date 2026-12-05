@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>sticky</title>
+<!-- An unnamed fixed bar covers the link; an unrelated role=dialog is pre-rendered but invisible (opacity 0, off-screen),
+     as many sites keep promo/newsletter modals in the DOM. The cover is the bar, not the dialog. -->
+<style>body{margin:16px;font-family:sans-serif} #bar{position:fixed;top:0;left:0;right:0;height:120px;background:#ccc;z-index:5}
+#nl{position:fixed;left:-9999px;top:0;opacity:0}</style>
+<body><p style="margin-top:60px"><a id=t href="#hit">Target link</a></p>
+<div id=bar></div>
+<div id=nl role=dialog aria-label="Newsletter signup"><button aria-label="Close">×</button></div>
+</body>

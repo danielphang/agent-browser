@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><title>Frame</title>
+<style>body{font-family:-apple-system,sans-serif;margin:8px} p{margin:4px 0} iframe{width:320px;height:60px}</style>
+<body>
+<button id=b></button> <input id=f>
+<p id=clicked>not clicked</p>
+<p id=typed>nothing typed</p>
+<script>
+// #9 iframe target. Reports a click (and whether it was trusted) and the field's value in its own text.
+const q = new URLSearchParams(location.search), NAME = q.get("name") || "frame";
+const b = document.getElementById("b"), f = document.getElementById("f");
+b.textContent = NAME + " frame button";
+f.setAttribute("aria-label", NAME + " frame field");
+b.addEventListener("click", e => { document.getElementById("clicked").textContent = `${NAME} clicked trusted=${e.isTrusted}`; });
+f.addEventListener("input", () => { document.getElementById("typed").textContent = `${NAME} typed ${f.value}`; });
+// fake captcha: the URL carries a challenge-vendor pattern (page.VENDORS); nothing contacts any vendor
+if (q.get("captcha")) document.body.insertAdjacentHTML("beforeend",
+  '<iframe title="captcha" src="frame.html?name=captcha&vendor=google.com/recaptcha/anchor"></iframe>');
+</script>
+</body>

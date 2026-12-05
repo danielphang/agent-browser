@@ -255,6 +255,219 @@ def test_cli_snapshot_find_filters_and_saves_snapshot_state(tmp_path):
     assert cli.parser().parse_args(["snapshot"]).find is None
 
 
+# ---- open dialogs first (issue #3) -----------------------------------------
+BEHIND = "rest of the page is behind"
+
+
+def modal_prop():
+    return [{"name": "modal", "value": {"type": "boolean", "value": True}}]
+
+
+def dialog_fixture(k=2000, role="dialog", modal=True, ignored=False):
+    """Long page, then a dialog last in the tree (as on Baylands: its close button was cut off by the cap)."""
+    nodes = big_fixture(k)
+    nodes[1]["childIds"].append("9000")
+    d = n(9000, role, "Sign up for offers", 9000, [9001, 9003], ignored=ignored, parent=2)
+    if modal:
+        d["properties"] = modal_prop()
+    nodes += [d,
+              n(9001, "heading", "Sign up for offers", 9001, [9002], ignored=ignored, parent=9000),
+              n(9002, "StaticText", "Sign up for offers", 9002, [], ignored=ignored, parent=9001),
+              n(9003, "button", "Close modal", 9003, [], ignored=ignored, parent=9000)]
+    return nodes
+
+
+def test_open_dialog_listed_right_after_header_and_survives_cap():
+    out = page.format_snapshot(dialog_fixture(), URL, "Big", max_chars=2000)
+    ls = lines(out)
+    assert ls[0] == f"{URL} · Big"
+    assert LINE.match(ls[1]).group(2, 3, 4) == ("dialog", "Sign up for offers", "9000"), out[:400]
+    assert len(find(out, "button", "Close modal")) == 1, out[:400]
+    assert find(out, "button", "Close modal")[0].group(1) == "  ", "dialog contents indented under the dialog"
+    i = next(i for i, ln in enumerate(ls) if BEHIND in ln)
+    assert i > ls.index(find(out, "button", "Close modal")[0].group(0)), "note comes after the dialog block"
+    assert "truncat" in ls[-1].lower() and len("\n".join(ls[:-1])) <= 2000
+
+
+def test_dialog_contents_not_listed_twice():
+    out = page.format_snapshot(dialog_fixture(k=5), URL, "Big")
+    assert len(find(out, "button", "Close modal")) == 1
+    assert len(find(out, "heading", "Sign up for offers")) == 1
+    assert len(find(out, "button", "Button number 10")) == 1
+    ls = lines(out)
+    assert ls.index(find(out, "button", "Button number 10")[0].group(0)) > next(
+        i for i, ln in enumerate(ls) if BEHIND in ln), "the rest of the page follows the note"
+
+
+def test_aria_modal_hoisted_whatever_its_role():
+    out = page.format_snapshot(dialog_fixture(role="generic", modal=True), URL, "Big", max_chars=2000)
+    assert LINE.match(lines(out)[1]).group(2, 3) == ("generic", "Sign up for offers"), out[:400]
+    assert len(find(out, "button", "Close modal")) == 1
+    assert any(BEHIND in ln for ln in lines(out))
+
+
+def test_non_modal_dialog_stays_in_page_order():
+    """show() dialogs, closed off-canvas drawers and plain role=dialog/alertdialog are AX modal=false: nothing is behind
+    them, so they keep their DOM place (with their role line) and get no note (r1-verifier V1, r1-review R1)."""
+    for role in ["dialog", "alertdialog"]:
+        out = page.format_snapshot(dialog_fixture(k=5, role=role, modal=False), URL, "Big")
+        ls = lines(out)
+        assert LINE.match(ls[1]).group(2) == "button", (role, out[:400])
+        d = find(out, role, "Sign up for offers")
+        assert len(d) == 1 and ls.index(d[0].group(0)) > ls.index(find(out, "button", "Button number 14")[0].group(0))
+        assert len(find(out, "button", "Close modal")) == 1, role
+        assert BEHIND not in out, role
+
+
+def test_closed_drawer_does_not_spend_the_cap():
+    """A closed off-canvas drawer (role=dialog, modal=false) with many links, last in the DOM, must not push the page's
+    own content out of the default cap (r1-review R1, drawer-budget.txt)."""
+    nodes = big_fixture(160)
+    nodes[1]["childIds"].append("5000")
+    nodes.append(n(5000, "dialog", "Menu drawer", 5000, list(range(5001, 5300)), parent=2))
+    nodes += [n(i, "link", f"Category {i}", i, [], url=f"https://shop.example/c/{i}", parent=5000)
+              for i in range(5001, 5300)]
+    out = page.format_snapshot(nodes, URL, "Shop")
+    assert sum('button "Button number' in ln for ln in lines(out)) == 160, out[:400]
+    assert BEHIND not in out
+
+
+def modal_drawer(nid=5000, links=299):
+    """A closed drawer that keeps aria-modal=true (AX modal=true) with many links (r2-review R3)."""
+    drawer = n(nid, "dialog", "Menu drawer", nid, list(range(nid + 1, nid + 1 + links)), parent=2)
+    drawer["properties"] = modal_prop()
+    return [drawer] + [n(i, "link", f"Category {i}", i, [], url=f"https://shop.example/c/{i}", parent=nid)
+                       for i in range(nid + 1, nid + 1 + links)]
+
+
+def test_off_screen_modal_stays_in_page_order():
+    """A closed drawer that keeps aria-modal=true sits off screen: it is not moved up, gets no note and does not spend
+    the cap ahead of the page (r2-review R3, without the half-cap of fix wave 2)."""
+    nodes = big_fixture(100)
+    nodes[1]["childIds"].append("5000")
+    nodes += modal_drawer()
+    out = page.format_snapshot(nodes, URL, "Shop", on_screen=set())
+    ls = lines(out)
+    assert LINE.match(ls[1]).group(2) == "button", out[:400]
+    assert BEHIND not in out
+    assert sum('button "Button number' in ln for ln in ls) == 100, out[-400:]
+    assert len(find(out, "dialog", "Menu drawer")) == 1, "still listed, in its DOM place"
+
+
+def test_long_modal_on_short_page_is_not_cut():
+    """A real modal longer than half the cap on a page that fits the cap is listed whole (r3-review R3-1)."""
+    nodes = big_fixture(5)
+    nodes[1]["childIds"].append("9000")
+    opts = list(range(9010, 9160))
+    nodes += [dict(n(9000, "dialog", "Store picker", 9000, opts + [9003], parent=2), properties=modal_prop())]
+    nodes += [n(i, "button", f"Store number {i} on the long high street", i, [], parent=9000) for i in opts]
+    nodes += [n(9003, "button", "Close modal", 9003, [], parent=9000)]
+    out = page.format_snapshot(nodes, URL, "Big", on_screen={9000})
+    assert 12000 // 2 < len(out) <= 12000, len(out)
+    assert "truncat" not in out.lower()
+    assert len(find(out, "button", "Close modal")) == 1
+    assert LINE.match(lines(out)[1]).group(2, 3) == ("dialog", "Store picker")
+
+
+def test_open_modal_first_when_closed_modal_drawer_comes_earlier():
+    """#40: a closed aria-modal drawer early in the DOM (off screen) does not crowd out the open modal after it."""
+    nodes = dialog_fixture(k=150)
+    nodes[1]["childIds"].insert(0, "5000")
+    nodes += modal_drawer()
+    for cap in (12000, 4000):
+        out = page.format_snapshot(nodes, URL, "Big", max_chars=cap, on_screen={9000})
+        ls = lines(out)
+        assert LINE.match(ls[1]).group(2, 3) == ("dialog", "Sign up for offers"), (cap, out[:400])
+        assert len(find(out, "button", "Close modal")) == 1, cap
+        assert BEHIND in ls[4], (cap, ls[:6])
+        assert "Menu drawer" not in "\n".join(ls[:4]), cap
+
+
+def test_find_keeps_the_moved_block_and_note():
+    out = page.format_snapshot(dialog_fixture(k=5), URL, "Big", find="close modal")
+    assert lines(out)[1:] == [find(out, "dialog", "Sign up for offers")[0].group(0),
+                              find(out, "button", "Close modal")[0].group(0), page.BEHIND_NOTE], out
+    out = page.format_snapshot(dialog_fixture(k=5), URL, "Big", find="Button number 12")
+    assert BEHIND not in out and len(find(out, "button", "Button number 12")) == 1, out
+
+
+def test_tab_on_screen_keeps_boxes_that_overlap_the_viewport():
+    import asyncio
+    quads = {1: [0, 0, 300, 0, 300, 200, 0, 200],            # open modal at the top left
+             2: [-420, 0, -20, 0, -20, 900, -420, 900],      # drawer moved off to the left (translateX(-110%))
+             3: [100, 900, 300, 900, 300, 1000, 100, 1000],  # below the fold
+             4: None}                                        # no box
+
+    class FakeCDP:
+        async def send(self, method, params=None, session_id=None, **kw):
+            if method == "Page.getLayoutMetrics":
+                return {"cssVisualViewport": {"clientWidth": 800, "clientHeight": 600, "pageX": 0, "pageY": 0}}
+            assert method == "DOM.getContentQuads", method
+            q = quads[params["backendNodeId"]]
+            return {"quads": [q] if q else []}
+
+    assert asyncio.run(page.Tab(FakeCDP(), "T", "S").on_screen([1, 2, 3, 4])) == {1}
+
+
+def test_cli_snapshot_moves_only_modals_on_screen(tmp_path):
+    import asyncio
+    from abx import cli
+
+    nodes = dialog_fixture(k=5)
+    nodes[1]["childIds"].insert(0, "5000")
+    nodes += modal_drawer(links=3)
+    asked = []
+
+    class FakeTab:
+        target_id = "T1"
+
+        async def send(self, method, params=None, **kw):
+            assert method == "Accessibility.getFullAXTree"
+            return {"nodes": nodes}
+
+        async def on_screen(self, ids):
+            asked.append(sorted(ids))
+            return {9000}
+
+        async def location(self):
+            return URL, "Big"
+
+        async def challenge(self):
+            return None
+
+    run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
+    run.tab = FakeTab()
+    asyncio.run(run.cmd_snapshot())
+    ls = lines("\n".join(run.lines))
+    assert asked == [[5000, 9000]]
+    assert LINE.match(ls[1]).group(2, 3) == ("dialog", "Sign up for offers") and BEHIND in ls[4], ls[:6]
+    drawer = find("\n".join(ls), "dialog", "Menu drawer")
+    assert len(drawer) == 1 and ls.index(drawer[0].group(0)) > 4, "the off-screen drawer stays in the page"
+
+
+def test_nested_dialog_keeps_its_role_line():
+    """A dialog inside a hoisted dialog is listed under it, with its own line (r1-verifier V2)."""
+    nodes = dialog_fixture(k=5)
+    nodes[-4]["childIds"].append("9010")  # the outer dialog (9000)
+    nodes += [n(9010, "alertdialog", "Inner confirm", 9010, [9011], parent=9000),
+              n(9011, "button", "Inner OK", 9011, [], parent=9010)]
+    out = page.format_snapshot(nodes, URL, "Big")
+    inner = find(out, "alertdialog", "Inner confirm")
+    assert len(inner) == 1 and inner[0].group(1) == "  ", out[:400]
+    assert find(out, "button", "Inner OK")[0].group(1) == "    ", out[:400]
+
+
+def test_hidden_dialog_not_hoisted():
+    out = page.format_snapshot(dialog_fixture(ignored=True), URL, "Big", max_chars=2000)
+    assert "Close modal" not in out
+    assert BEHIND not in out
+
+
+def test_no_dialog_no_note():
+    assert BEHIND not in page.format_snapshot(fixture(), URL, TITLE)
+    assert BEHIND not in page.format_snapshot(big_fixture(), URL, "Big")
+
+
 # ---- challenge detection ----------------------------------------------------
 def test_block_page_titles():
     for t in ["Just a moment...", "Attention Required! | Cloudflare", "Access denied", "Pardon Our Interruption"]:
@@ -277,3 +490,152 @@ def test_invisible_cloudflare_jsd_iframe_does_not_trigger():
               {"src": "https://www.google.com/recaptcha/api2/anchor?k=x&size=invisible", "width": 0, "height": 0},
               {"src": "https://www.youtube.com/embed/abc", "width": 560, "height": 315}]
     assert page.detect_challenge("Tee Times", frames) is None
+
+
+# ---- issue #105: field values and states ------------------------------------------------------------------------
+# ax_fields.json: Accessibility.getFullAXTree of stealth-check/www/fields.html, captured from real Chrome (headless,
+# throwaway profile; evidence/issues/105-snapshot-values/r1-coder/ax-capture.json).
+def fields():
+    import json
+    from pathlib import Path
+    return json.loads((Path(__file__).parent / "ax_fields.json").read_text())
+
+
+def line_for(out, role, name):
+    """The one snapshot line for `role "name"`, without its indentation."""
+    hits = [ln.strip() for ln in lines(out)[1:] if ln.strip().startswith(f'- {role} "{name}"')]
+    assert len(hits) == 1, (role, name, hits)
+    return hits[0]
+
+
+def backend(nodes, role, name):
+    ids = [x["backendDOMNodeId"] for x in nodes if x.get("role", {}).get("value") == role
+           and x.get("name", {}).get("value") == name and not x.get("ignored")]
+    assert len(ids) == 1, (role, name, ids)
+    return ids[0]
+
+
+def test_values_and_states_from_real_chrome_tree():
+    nodes = fields()
+    out = page.format_snapshot(nodes, URL, "fields")
+    want = {
+        ("textbox", "Date"): '= "12/07/2026"',
+        ("textbox", "Empty box"): None,
+        ("textbox", "Notes"): '= "line one line two"',  # whitespace runs collapsed, like names
+        ("textbox", "Focus box"): '= "typed" (focused)',
+        ("checkbox", "Twilight"): "(checked)",
+        ("checkbox", "Early bird"): None,  # unchecked: nothing appended
+        ("checkbox", "Some options"): "(mixed)",
+        ("radio", "2 players"): "(checked)",
+        ("radio", "4 players"): None,
+        ("combobox", "Course"): '= "South"',
+        ("button", "Menu"): "(expanded)",
+        ("button", "More"): None,  # collapsed: nothing appended
+        ("button", "Book now"): "(disabled)",
+        ("button", "Search"): None,
+        ("button", "Mute"): "(pressed)",
+        ("slider", "Volume"): '= "3"',
+        ("option", "7:10 AM"): "(selected)",
+        ("option", "7:00 AM"): None,
+        ("option", "South"): "(selected)",
+        ("option", "North"): None,
+    }
+    for (role, name), extra in want.items():
+        ref = f"[e{backend(nodes, role, name)}]"
+        assert line_for(out, role, name) == " ".join(p for p in (f'- {role} "{name}"', extra, ref) if p), (role, name)
+    link = line_for(out, "link", "Page two")
+    assert link == f'- link "Page two" [e{backend(nodes, "link", "Page two")}] -> http://127.0.0.1:8761/page2.html'
+
+
+def test_password_value_stays_masked():
+    out = page.format_snapshot(fields(), URL, "fields")
+    assert "hunter2" not in out
+    assert line_for(out, "textbox", "Password").startswith('- textbox "Password" = "•••••••" [')
+
+
+def prop(name, typ, value):
+    return {"name": name, "value": {"type": typ, "value": value}}
+
+
+def test_states_combine_in_fixed_order():
+    node = n(2, "checkbox", "Agree", 9, parent=1)
+    node["properties"] = [prop("focused", "booleanOrUndefined", True), prop("disabled", "boolean", True),
+                          prop("checked", "tristate", "true"), prop("focusable", "booleanOrUndefined", True),
+                          prop("invalid", "token", "false")]
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+    assert lines(out)[1] == '- checkbox "Agree" (checked, disabled, focused) [e9]'
+
+
+def test_false_states_print_nothing():
+    node = n(2, "button", "Go", 9, parent=1)
+    node["properties"] = [prop("disabled", "boolean", False), prop("expanded", "booleanOrUndefined", False),
+                          prop("focused", "booleanOrUndefined", False), prop("pressed", "tristate", "false"),
+                          prop("selected", "booleanOrUndefined", False), prop("checked", "tristate", "false")]
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+    assert lines(out)[1] == '- button "Go" [e9]'
+
+
+def test_long_value_is_cut():
+    node = n(2, "textbox", "Comment", 9, parent=1)
+    node["value"] = {"type": "string", "value": "word " * 100}
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+    ln = lines(out)[1]
+    assert ln.startswith('- textbox "Comment" = "word word') and ln.endswith('…" [e9]')
+    assert len(ln) < 160
+
+
+def test_find_keeps_value_and_state():
+    out = page.format_snapshot(fields(), URL, "fields", find="Twilight")
+    assert any(ln.startswith('- checkbox "Twilight" (checked) [e') for ln in lines(out)[1:])
+
+
+def test_existing_fixture_lines_unchanged():
+    """The fixture tree carries no value or state: every line keeps the old shape."""
+    for ln in lines(page.format_snapshot(fixture(), URL, TITLE, all_nodes=True))[1:]:
+        assert LINE.match(ln), ln
+
+
+def test_tab_on_screen_keeps_a_zero_area_modal_box():
+    """Headless UI shape (V4-1): the aria-modal element is a relative wrapper whose children are position:fixed, so
+    its own box has zero height and sits at the end of a long page. Its content is on screen; only a box with area
+    lying wholly outside the viewport (a drawer moved off) is left in page order."""
+    import asyncio
+    quads = {1: [16, 3080, 1169, 3080, 1169, 3080, 16, 3080],  # zero height, far below the fold
+             2: [-420, 0, -20, 0, -20, 900, -420, 900]}        # drawer moved off to the left
+
+    class FakeCDP:
+        async def send(self, method, params=None, session_id=None, **kw):
+            if method == "Page.getLayoutMetrics":
+                return {"cssVisualViewport": {"clientWidth": 800, "clientHeight": 600, "pageX": 0, "pageY": 0}}
+            assert method == "DOM.getContentQuads", method
+            return {"quads": [quads[params["backendNodeId"]]]}
+
+    assert asyncio.run(page.Tab(FakeCDP(), "T", "S").on_screen([1, 2])) == {1}
+
+
+def test_modal_ids_lists_each_modals_descendants_in_dom_order():
+    nodes = dialog_fixture(k=3)
+    nodes[-4]["childIds"].insert(0, "9100")  # an ignored wrapper (no AX role) holding the heading
+    nodes += [n(9100, "generic", None, 9100, [], ignored=True, parent=9000)]
+    assert page.modal_ids(nodes) == {9000: [9100, 9001, 9002, 9003]}
+
+
+def test_tab_on_screen_judges_a_zero_area_modal_by_its_first_descendant_box():
+    """V5-1 / RV-2: a closed drawer in the Headless UI shape (zero-area aria-modal wrapper whose position:fixed panel is
+    moved off screen) stays in page order; the open Headless modal (fixed panel on screen) is still shown."""
+    import asyncio
+    zero = [16, 3080, 1169, 3080, 1169, 3080, 16, 3080]  # zero height, far below the fold
+    quads = {1: zero, 11: [-380, 0, -20, 0, -20, 600, -380, 600], 12: [10, 10, 40, 10, 40, 40, 10, 40],  # closed
+             2: zero, 21: None, 22: zero, 23: [250, 150, 550, 150, 550, 450, 250, 450],              # open
+             3: zero, 31: None}                                                                  # nothing measurable
+
+    class FakeCDP:
+        async def send(self, method, params=None, session_id=None, **kw):
+            if method == "Page.getLayoutMetrics":
+                return {"cssVisualViewport": {"clientWidth": 800, "clientHeight": 600, "pageX": 0, "pageY": 0}}
+            assert method == "DOM.getContentQuads", method
+            q = quads[params["backendNodeId"]]
+            return {"quads": [q] if q else []}
+
+    modals = {1: [11, 12], 2: [21, 22, 23], 3: [31]}
+    assert asyncio.run(page.Tab(FakeCDP(), "T", "S").on_screen(modals)) == {2, 3}

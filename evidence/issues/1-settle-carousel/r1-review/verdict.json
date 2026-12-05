@@ -1,0 +1,43 @@
+{
+  "stage": "issue-1-review",
+  "round": 1,
+  "role": "code reviewer (fresh, burn-down loop 3; reads the whole PR #35 diff at HEAD aa4653a vs origin/main c7fe6a6)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/gate.py",
+    "gh issue view 1 (body + comments)",
+    "evidence/issues/1-settle-carousel/design.md", "evidence/issues/1-settle-carousel/r4-design-review/verdict.json",
+    "git diff origin/main...HEAD (DECISIONS.md, DESIGN-abx.md, abx/abx/cli.py, abx/abx/page.py, abx/tests/test_settle.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/carousel.html, stealth-check/www/ticker.html)",
+    "evidence/issues/1-settle-carousel/{rH-coder,rH-verifier,rf1-coder,rH2-verifier}/verdict.json + gate.txt",
+    "evidence/issues/1-settle-carousel/rH2-verifier/{integration.txt,regression_table.txt,screen-state.txt}",
+    "evidence/issues/1-settle-carousel/r1-coder/integration-red.txt", "evidence/issues/1-settle-carousel/REPORT.md",
+    "skills/browser/sites/baylandsgolflinks.com.md"
+  ],
+  "checks": [
+    {"name": "unit suite on HEAD aa4653a (merge-base origin/main c7fe6a6): 278 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched since loop-3 tests commit 735c901 (empty diff over abx/tests, t_abx.py, stealth-check/www); no test line removed vs origin/main; test_allowlist.py and TELLS.md unchanged", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no CDP-method token added in the abx/abx diff (settle still uses the existing isolated-world Runtime.evaluate via Tab.read)", "result": "pass", "evidence": "review-greps.txt"},
+    {"name": "issue proof (Done-when), verifier rH2 real-Chrome run, raw opened by reviewer: carousel.html open 2.11 s / click 2.62 s (main 20.33 s / 10.85 s timeouts); slow.html 3.62 s vs main 3.63 s with marker", "result": "pass", "evidence": "../rH2-verifier/regression_table.txt"},
+    {"name": "integration t_abx.py, verifier rH2 run on HEAD^ 22f2944 (aa4653a adds evidence only), raw opened by reviewer: 70 PASS incl. slow.html progressive and delayed-render (SPA) checks, focus checks exercised (frontmost Chrome)", "result": "pass", "evidence": "../rH2-verifier/integration.txt"},
+    {"name": "integration run by the reviewer itself", "result": "not-exercised", "evidence": "reviewer role is read-only; t_abx.py is lane-A-only with fixed ports; the verifier's run on the same code is cited above"}
+  ],
+  "findings": [
+    {"id": "RV-1", "severity": "nit", "lens": "evidence/report", "location": "evidence/issues/1-settle-carousel/REPORT.md:1-40",
+     "claim": "REPORT.md is still loop 2's: it describes r3's replaced rule ('no new [href, length:hash, readyState] key'), lists V3-1 as an open fail and says 'left open as a draft'. Merge rule (4) needs a REPORT.md whose table proves the Done-when; merging with this one would paste a wrong description into the PR.",
+     "evidence": "review-greps.txt (head of REPORT.md)", "reproduced": true,
+     "fix": "Gatekeeper regenerates it with scripts/report.py and rewrites the prose for loop 3 (rH-verifier, rf1-coder, rH2-verifier, this review) before merge."},
+    {"id": "RV-2", "severity": "nit", "lens": "docs", "location": "skills/browser/sites/baylandsgolflinks.com.md:6",
+     "claim": "Site note still says the carousel causes `settle: timeout` on every act; after this change an agent would see the `settle: cycling` line there instead (unproven on the real site). Same as V-3/CH-4.",
+     "evidence": "review-greps.txt", "reproduced": false,
+     "fix": "Update to the cycling line after the next acceptance run on that site (follow-up issue)."},
+    {"id": "RV-3", "severity": "nit", "lens": "readability", "location": "abx/tests/test_settle.py:128-131",
+     "claim": "`import random`, `import zlib`, `from abx import cli` sit mid-module (loop-3 tests were appended under a section comment). Harmless, but not PEP 8; changing it now is a test-line change that needs a ruling, so not worth a fix wave.",
+     "evidence": "review-greps.txt (grep of import lines)", "reproduced": true,
+     "fix": "Leave, or hoist in a later test-touching change with a ruling."},
+    {"id": "RV-4", "severity": "nit", "lens": "docs", "location": "DECISIONS.md:386",
+     "claim": "The new '## Settle tolerates rotating text' heading has no blank line before it, unlike every other entry (e.g. DECISIONS.md:293, 327, 357). Renders as a heading anyway.",
+     "evidence": "review-greps.txt (sed -n 384,387p DECISIONS.md)", "reproduced": true,
+     "fix": "Insert one blank line before the heading."}
+  ],
+  "summary": "Code matches the approved design exactly: Tab.settle keeps main's `same` counter on cur[:3], adds `calm = same or poll seen`, finishes on calm>=2 with main's other conditions, returns True iff same>=2 else 'cycling', resets all state on a None poll; SETTLE_JS keeps -1 without a body (A2). cli.py is the only caller and handles all three returns; 'cycling' never also prints timeout. ~20 net lines in page.py, readable docstring. Docs updated (DESIGN-abx.md, DECISIONS.md incl. row-8/A1/V-1 trade-offs and the test-change ruling, SKILL.md). No CDP method added; allowlist/TELLS untouched. Tests: 278 pass locally; untouched since 735c901; the 2000-sequence differential against a copy of main's rule pins Properties 1-2. Evidence proves Done-when: carousel 2.1/2.6 s vs main 20.3/10.9 s timeouts, slow.html and delayed-render unchanged, integration 70 PASS with focus exercised. No blocking or should-fix; four nits (stale REPORT.md for the gatekeeper, stale site note, mid-file test imports, missing blank line)."
+}

@@ -1,0 +1,24 @@
+$ interdiff of the tests commit: original 6e65194 (pushed, base 1ec5375) vs rebased c8b6623 (base 0895963)
+$ diff <(git show 6e65194 -- abx/tests stealth-check/t_abx.py | grep '^[-+][^-+]') <(git show c8b6623 -- abx/tests stealth-check/t_abx.py | grep '^[-+][^-+]')
+234c234
+< +    check(ALL_CHECKS[51], o.code == 0 and s.code == 0 and framed and r["same", "button"][:2] != r["cross", "button"][:2]
+---
+> +    check(ALL_CHECKS[83], o.code == 0 and s.code == 0 and framed and r["same", "button"][:2] != r["cross", "button"][:2]
+240c240
+< +    check(ALL_CHECKS[52], all(x.code == 0 for x in c) and "same clicked trusted=true" in after.out
+---
+> +    check(ALL_CHECKS[84], all(x.code == 0 for x in c) and "same clicked trusted=true" in after.out
+244c244
+< +    check(ALL_CHECKS[53], all(x.code == 0 for x in t) and "same typed sameTyped" in after.out
+---
+> +    check(ALL_CHECKS[85], all(x.code == 0 for x in t) and "same typed sameTyped" in after.out
+254c254
+< +    check(ALL_CHECKS[54], cap.code == 3 and "challenge:" in cap.out and "captcha frame" not in cap.out,
+---
+> +    check(ALL_CHECKS[86], cap.code == 3 and "challenge:" in cap.out and "captcha frame" not in cap.out,
+255a256
+> -    # 11c popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+257a259
+> +    # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+diff exit=1
+main ALL_CHECKS len 83

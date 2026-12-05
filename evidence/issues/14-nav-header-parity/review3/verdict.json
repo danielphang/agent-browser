@@ -1,0 +1,61 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer (burn-down loop 3, round 2; folder review3 because r2-review (loop 1) and review2 (loop 3 round 1) exist)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 14 --comments", "gh pr view 59", "gh pr diff 59 (non-evidence part; evidence part by stat)",
+    "git diff origin/main...HEAD (9260b74...8c8a128) -- DECISIONS.md TELLS.md abx skills stealth-check",
+    "skills/browser/SKILL.md", "stealth-check/t_abx.py:874-882", "evidence/issues/14-nav-header-parity/REPORT.md",
+    "evidence/issues/14-nav-header-parity/review2/verdict.json",
+    "evidence/issues/14-nav-header-parity/rvf1-verifier/verdict.json",
+    "evidence/issues/14-nav-header-parity/r4-verifier/loop3/integration-branch.txt",
+    "evidence/issues/14-nav-header-parity/r4-verifier/loop3/integration-branch/headers.jsonl",
+    "evidence/issues/14-nav-header-parity/r4-verifier/loop3/regression-compare.txt",
+    "evidence/issues/14-nav-header-parity/r4-verifier/loop3/shas.txt"
+  ],
+  "checks": [
+    {"name": "unit suite on HEAD 8c8a128 (merge-base = origin/main 9260b74), macOS: 474 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched since tests commit 4d36987: only added abx/tests/test_nav_headers.py, 0 removed/changed lines (earlier rebase changes ruled in DECISIONS.md)", "result": "pass", "evidence": "diff-checks.txt"},
+    {"name": "no CDP method added or removed; test_allowlist.py unchanged", "result": "pass", "evidence": "diff-checks.txt"},
+    {"name": "issue proof legs (a) open and (b) link click: branch integration 101 PASS 0 FAIL on 3d1069d; code unchanged since (only DECISIONS.md + SKILL.md); raw headers.jsonl shows open=none/?1/no Referer, clicks=same-origin/?1/Referer of the page clicked on", "result": "pass", "evidence": "../r4-verifier/loop3/integration-branch.txt"},
+    {"name": "issue proof leg (c) URL typed by hand", "result": "not-exercised", "evidence": "Out of scope by triage: #60 closed (../r4-verifier/loop3/issue-60.json); needs a person at an unlocked screen"},
+    {"name": "main-vs-branch regression run: no shared check worse on branch (only diff: #34 wait check main=FAIL branch=PASS)", "result": "pass", "evidence": "../r4-verifier/loop3/regression-compare.txt"},
+    {"name": "integration focus checks", "result": "not-exercised", "evidence": "screen locked (com.apple.loginwindow) during the loop-3 integration run: ../r4-verifier/loop3/screen-state.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV3-1", "severity": "nit", "lens": "docs",
+      "location": "evidence/issues/14-nav-header-parity/REPORT.md:23 (same line in PR #59 body); DECISIONS.md:85",
+      "claim": "After the RV2-1 fix (c81e091) SKILL.md allows one exception (re-open a list page `back` could not return to), but REPORT.md:23 and the PR body still say '`open` is only for a URL the user gave you', and DECISIONS.md:85 quotes the rule ending at 'only a URL the user gave you'. REPORT's proof table also has no rows for review2/rvf1. Descriptive only; the shipped SKILL.md is consistent.",
+      "evidence": "spot-checks.txt",
+      "reproduced": true,
+      "fix": "Gatekeeper: regenerate REPORT.md/PR body with the exception wording and rvf1 rows; optionally append ', or a list page `back` could not return to' to the DECISIONS.md quote."
+    },
+    {
+      "id": "RV2-2", "severity": "nit", "lens": "correctness",
+      "location": "stealth-check/t_abx.py:878",
+      "claim": "Carried (R4/RV2-2): the 'Probe home' click result `r` is never checked; a failed click only shows as a header mismatch after wait_for times out.",
+      "evidence": "spot-checks.txt",
+      "reproduced": true,
+      "fix": "Check r.code == 0 or drop the `r =`."
+    },
+    {
+      "id": "RV2-3", "severity": "nit", "lens": "test-coverage",
+      "location": "stealth-check/t_abx.py nav_headers_checks (ALL_CHECKS[99])",
+      "claim": "Carried (R2/V2/RV2-3): the typed-profile gate asserts only the launch `open`; opens from a loaded page are correct in the raw log but not asserted.",
+      "evidence": "../r2-verifier/integration-opens.txt",
+      "reproduced": true,
+      "fix": "Also assert one non-launch open path."
+    },
+    {
+      "id": "RVF1-N1", "severity": "nit", "lens": "readability",
+      "location": "skills/browser/SKILL.md:193, :216",
+      "claim": "Carried from rvf1-verifier: rewrapped lines are 135/121 chars. main's SKILL.md already has 17 lines over 120, so this matches existing style; cosmetic.",
+      "evidence": "../rvf1-verifier/rv2-1-check.txt",
+      "reproduced": true,
+      "fix": "Rewrap to 120 columns if touched again."
+    }
+  ],
+  "summary": "Final diff reviewed. RV2-1 is fixed: SKILL.md :33, :191-192 and :216-217 state one rule (open only a user-given URL, or a list page back could not return to). Code is small and correct and unchanged since the passing loop-3 integration run (101/0, raw headers confirm typed vs link profiles); no CDP change; tests only added since the tests commit; unit 474 passed on a branch based on current origin/main. No blocking or should-fix; four nits (stale REPORT/PR-body wording of the open rule, two carried t_abx.py nits, line length) for the follow-up/gatekeeper."
+}

@@ -1,0 +1,83 @@
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 1aef43c..b5f3841 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -157,3 +157,11 @@ Each entry: decision · why · evidence. Newest last.
+   site, so Chrome isolates it in its own process — the case the issue's "two local ports" was after (ports alone are
+   same-site and would stay in process).
+ - Evidence: `evidence/issues/9-iframes/r1-coder/` (spike-1/2, unit.txt, integration.txt).
++- Transformed iframes (verifier r1 V1): a ref inside a frame whose `<iframe>`, or an element around it, is scaled,
++  rotated, skewed or zoomed is refused with `not clickable (transformed iframe)` instead of mapping coordinates
++  through the transform. Why: with `transform:scale(.5)` an out-of-process frame's click landed on a different
++  element and abx said ok; mapping scale correctly would touch every coordinate path (box, clips, scroll container,
++  hit test, nested frames) and rotations cannot be mapped by offset + scale at all, so refusal is the conservative
++  option. Translate-only transforms (incl. `translateZ(0)` wrappers) still click. Undo: return the scale from
++  `FRAME_BOX_JS` and multiply through `Tab.frame_box`/`box`/`clips`/`cover`. Evidence:
++  `evidence/issues/9-iframes/rf1-coder/` (repro-before.txt, repro-after.txt, repro-extra.txt, red-transformed.txt).
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 01d7a34..914e48d 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -92,8 +92,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` /
+   origin (isolated-world script on the owner); the frame's content box is a clip rect like a scroll container (wheel
+   over it); hit test in the frame's local root, then each `<iframe>` up the chain must be what its parent hits there;
+   a hidden `<iframe>` hides its content. Input (mouse and keys) always goes to the page's session; Chrome routes it,
+-  trusted, into the frame [TESTED: spike `evidence/issues/9-iframes/r1-coder/spike-2.txt`]. Not handled: CSS
+-  transforms/zoom on an `<iframe>`.
++  trusted, into the frame [TESTED: spike `evidence/issues/9-iframes/r1-coder/spike-2.txt`]. A click into a frame whose
++  `<iframe>` (or an element around it) is scaled, rotated, skewed or zoomed is refused, `not clickable (transformed
++  iframe)`, instead of landing somewhere else (r1-verifier V1); `click x,y` from a screenshot still works there.
+ - **Settle** (after open/click/press/back): poll every 300 ms, done when `location.href` and `body.innerText.length` are
+   unchanged for 2 consecutive polls and `readyState=="complete"`, max 10 s (then report `settle: timeout`). During
+   navigation, `createIsolatedWorld`/`resolveNode`/`callFunctionOn` fail (context destroyed / no frame): recreate the
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index b3bd06e..d8297c9 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -38,13 +38,19 @@ SCROLLER_JS = """function () {
+   }
+   return null;
+ }"""
+-# Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
+-# Run on an <iframe>: its content box (where the frame's viewport sits) in its own frame's viewport.
++# Run on an <iframe>: its content box (where the frame's viewport sits) in its own frame's viewport; null if it or an
++# element around it is scaled, rotated or skewed, since the frame's points would then not map by an offset alone.
+ FRAME_BOX_JS = """function () {
++  for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) {
++    const t = getComputedStyle(e), m = new DOMMatrix(t.transform === 'none' ? undefined : t.transform);
++    if (t.scale !== 'none' || t.rotate !== 'none' || m.a !== 1 || m.b || m.c || m.d !== 1) return null;
++  }
+   const s = getComputedStyle(this), r = this.getBoundingClientRect(), px = k => parseFloat(s['padding' + k]);
++  if (Math.abs(r.width - this.offsetWidth) > 1 || Math.abs(r.height - this.offsetHeight) > 1) return null;  // zoom
+   return [r.x + this.clientLeft + px('Left'), r.y + this.clientTop + px('Top'),
+           this.clientWidth - px('Left') - px('Right'), this.clientHeight - px('Top') - px('Bottom')];
+ }"""
++# Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
+ COVER_JS = """function (h) {
+   for (let e = h; e; e = e.parentNode || e.host) if (e === this) return '';
+   return 'covered by ' + h.nodeName.toLowerCase();
+@@ -241,7 +247,9 @@ class Tab:
+ 
+     async def frame_box(self):
+         """[x, y, w, h] of this frame's viewport (its <iframe>'s content box)."""
+-        x, y, w, h = await self.parent.call(self.owner, FRAME_BOX_JS)
++        if (box := await self.parent.call(self.owner, FRAME_BOX_JS)) is None:
++            raise NotClickable("transformed iframe")
++        x, y, w, h = box
+         ox, oy = await self.parent.origin()
+         return [x + ox, y + oy, w, h]
+ 
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 7c0763f..645316a 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -117,7 +117,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ - `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s).
+ - `abx click <eN>` — click an element from the latest snapshot. Scrolls it into view with the mouse wheel if needed
+   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
+-  Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`.
++  Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`;
++  `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead.
+   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
+   located from a screenshot. Points outside the visible page are refused.
+ - `abx type <eN> "<text>" [--clear]` — click the field, then type the text key by key. `--clear` first selects all

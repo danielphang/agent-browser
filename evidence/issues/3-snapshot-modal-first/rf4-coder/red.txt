@@ -1,0 +1,31 @@
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+________________ test_tab_on_screen_keeps_a_zero_area_modal_box ________________
+
+    def test_tab_on_screen_keeps_a_zero_area_modal_box():
+        """Headless UI shape (V4-1): the aria-modal element is a relative wrapper whose children are position:fixed, so
+        its own box has zero height and sits at the end of a long page. Its content is on screen; only a box with area
+        lying wholly outside the viewport (a drawer moved off) is left in page order."""
+        import asyncio
+        quads = {1: [16, 3080, 1169, 3080, 1169, 3080, 16, 3080],  # zero height, far below the fold
+                 2: [-420, 0, -20, 0, -20, 900, -420, 900]}        # drawer moved off to the left
+    
+        class FakeCDP:
+            async def send(self, method, params=None, session_id=None, **kw):
+                if method == "Page.getLayoutMetrics":
+                    return {"cssVisualViewport": {"clientWidth": 800, "clientHeight": 600, "pageX": 0, "pageY": 0}}
+                assert method == "DOM.getContentQuads", method
+                return {"quads": [quads[params["backendNodeId"]]]}
+    
+>       assert asyncio.run(page.Tab(FakeCDP(), "T", "S").on_screen([1, 2])) == {1}
+E       assert set() == {1}
+E         
+E         Extra items in the right set:
+E         1
+E         Use -v to get more diff
+
+tests/test_snapshot.py:613: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_tab_on_screen_keeps_a_zero_area_modal_box
+1 failed, 2 passed, 41 deselected in 0.07s
+[exit 1]

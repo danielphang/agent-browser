@@ -1,0 +1,26 @@
+$ page.py at HEAD 3f56dfe, new test; uv run pytest -q tests/test_snapshot.py
+...............F......                                                   [100%]
+=================================== FAILURES ===================================
+_______________ test_modal_block_leaves_half_the_cap_to_the_page _______________
+
+    def test_modal_block_leaves_half_the_cap_to_the_page():
+        """A closed drawer that keeps aria-modal=true (AX modal=true) is still moved up, with the note (accepted in
+        DECISIONS.md), but its block is cut at half the cap so the page keeps room (r2-review R3, counts.txt)."""
+        nodes = big_fixture(100)
+        nodes[1]["childIds"].append("5000")
+        drawer = n(5000, "dialog", "Menu drawer", 5000, list(range(5001, 5300)), parent=2)
+        drawer["properties"] = modal_prop()
+        nodes += [drawer] + [n(i, "link", f"Category {i}", i, [], url=f"https://shop.example/c/{i}", parent=5000)
+                             for i in range(5001, 5300)]
+        out = page.format_snapshot(nodes, URL, "Shop")
+        ls = lines(out)
+        assert LINE.match(ls[1]).group(2, 3) == ("dialog", "Menu drawer"), out[:400]
+>       note = next(i for i, ln in enumerate(ls) if BEHIND in ln)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/test_snapshot.py:260: StopIteration
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_modal_block_leaves_half_the_cap_to_the_page
+1 failed, 21 passed in 0.05s
+[exit 1]

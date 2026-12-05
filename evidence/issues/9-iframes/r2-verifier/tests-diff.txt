@@ -1,0 +1,45 @@
+$ git diff 6e65194 d99c4da -- abx/tests stealth-check/t_abx.py stealth-check/www
+diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
+index 651fac8..5a78a31 100644
+--- a/abx/tests/test_frames.py
++++ b/abx/tests/test_frames.py
+@@ -257,3 +257,35 @@ def test_ref_into_missing_frame_is_stale(tmp_path, ref, gone):
+     with pytest.raises(cli.Fail, match="stale ref, run snapshot"):
+         asyncio.run(run.click_ref(ref))
+     assert not pressed(fake)
++
++
++def test_action_log_row_names_the_ref(tmp_path):
++    """Integration run 1 (r1-coder/integration-run1-ref-not-json.txt): every act on a ref exited 1 after printing ok,
++    because the action log could not serialize the ref."""
++    run = cli.Run(cli.parser().parse_args(["click", "f2e5"]), {"ABX_HOME": str(tmp_path)})
++    cli.log_row(run, "ok", 0.0)
++    (row,) = [json.loads(ln) for ln in next(tmp_path.glob("runs/*/actions.jsonl")).read_text().splitlines()]
++    assert row["args"]["target"] == "f2e5"
++    run = cli.Run(cli.parser().parse_args(["type", "e12", "secret"]), {"ABX_HOME": str(tmp_path)})
++    cli.log_row(run, "ok", 0.0)
++    assert '"ref": "e12"' in next(tmp_path.glob("runs/*/actions.jsonl")).read_text()
++
++
++@pytest.mark.parametrize("ref", [(2, 3), (1, 9)])
++def test_click_in_transformed_frame_is_refused(tmp_path, ref):
++    """r1-verifier V1 (evidence/issues/9-iframes/r1-verifier/repro-branch/results.json): in an out-of-process frame
++    under transform:scale(.5) the click landed on another element and abx said ok. FRAME_BOX_JS returns null for a
++    scaled/rotated/skewed/zoomed <iframe>; the click must then be refused, never sent."""
++    fake = FakeChrome()
++    orig = fake.send
++
++    async def send(method, params=None, *, session_id=None, timeout=None):
++        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.FRAME_BOX_JS:
++            fake.sent.append((session_id, method, params))
++            return {"result": {"value": None}}
++        return await orig(method, params, session_id=session_id, timeout=timeout)
++    fake.send = send
++    run = run_with(tmp_path, ["click", "f1e1"], fake, json.loads(json.dumps(STATE)))
++    with pytest.raises(cli.Fail, match=re.escape("not clickable (transformed iframe)")):
++        asyncio.run(run.click_ref(cli.Ref(*ref)))
++    assert not pressed(fake)
+--- removed/changed lines (excluding --- headers):
+0
+--- fix-wave-only diff 54ca754..d99c4da tests:
+20	0	abx/tests/test_frames.py

@@ -1,0 +1,22 @@
+{
+  "stage": "issue-2-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 2",
+                  "abx/abx/page.py", "abx/abx/cli.py", "abx/tests/test_snapshot.py", "abx/tests/test_allowlist.py",
+                  "stealth-check/t_abx.py", "stealth-check/www/index.html", "stealth-check/www/probe.js",
+                  "skills/browser/SKILL.md", "DESIGN-abx.md", "DECISIONS.md", "skills/browser/sites/baylandsgolflinks.com.md"],
+  "checks": [
+    {"name": "red: new unit tests fail before the change (AttributeError: no page.describe_cover)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after the change (137 passed, incl. allowlist: no new CDP method)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test changed after the tests commit bdd2014", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration: click under modal -> covered by dialog \"2027 Links Card\" (close: e95), link got no mousedown", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: abx click <close ref> closes the modal", "result": "pass", "evidence": "integration/transcript.txt"},
+    {"name": "integration: original link click lands after closing (probe click el=booklink)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: existing unnamed overlay still reports covered by div", "result": "pass", "evidence": "integration.txt"},
+    {"name": "screenshot of the refused click shows the modal over the link", "result": "pass", "evidence": "modal-covered-click.png"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "integration.txt: screen locked (frontmost=com.apple.loginwindow); the harness marks these FAIL as NOT EXERCISED; unrelated to this change"}
+  ],
+  "findings": [],
+  "summary": "Covered-click errors now name the cover from the AX tree (role + name) and give a close/dismiss ref when present; proven on local modal.html (error, close via ref, retry lands). Unit 137 passed. Integration 44 PASS, 3 FAIL which are the focus checks not exercised because the screen was locked."
+}

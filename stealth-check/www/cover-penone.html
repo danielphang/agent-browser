@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><title>cover-penone</title>
+<style>
+ body{font-family:-apple-system,sans-serif;margin:0}
+ /* NEGATIVE (issue #2, r3 F1): nothing covers the link. It is pointer-events:none inside a full-height wrapper, so the
+    hit node is the link's own ancestor. An aria-modal cookie dialog is open at the bottom; it is not the cover, and
+    the error must stay main's `covered by div`. */
+ #app{min-height:100vh;padding:40px 16px;box-sizing:border-box}
+ #out{height:60px;overflow:hidden;font-size:11px;background:#f4f4f4}
+ #pelink{pointer-events:none;font-size:24px}
+ #ck{position:fixed;left:16px;bottom:16px;width:300px;padding:10px;background:#fff;border:1px solid #888}
+</style>
+<body>
+<div id=app><pre id=out>running</pre><a id=pelink href="#hit">Target link</a></div>
+<div id=ck role=dialog aria-modal=true aria-label="Cookie preferences"><p>We use cookies.</p>
+ <button aria-label="Close" onclick="this.parentNode.remove()">×</button></div>
+<script src=probe.js></script>
+</body>

@@ -1,0 +1,43 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_select_untypeable_label_fails_before_any_input[options0-0-\xc5land] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b824050>
+options = ['Choose', 'Åland', 'Austria'], selected = 0, option = 'Åland'
+
+    @pytest.mark.parametrize("options,selected,option", [(["Choose", "\u00c5land", "Austria"], 0, "\u00c5land"),
+                                                         (["", "Small", "Large"], 1, "")])
+    def test_select_untypeable_label_fails_before_any_input(monkeypatch, options, selected, option):
+        tab = FakeTab(options, selected=selected)  # no US-keyboard prefix to type: refuse like an unknown option
+        lines, err = run_select(monkeypatch, tab, option)
+        assert err is not None and err.code == 1
+>       assert clicks(tab) == [] and key_downs(tab) == []
+E       AssertionError: assert ([('click', 4), ('click', 4)] == []
+E         
+E         Left contains 2 more items, first extra item: ('click', 4)
+E         Use -v to get more diff)
+
+tests/test_select.py:196: AssertionError
+_______ test_select_untypeable_label_fails_before_any_input[options1-1-] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b824180>
+options = ['', 'Small', 'Large'], selected = 1, option = ''
+
+    @pytest.mark.parametrize("options,selected,option", [(["Choose", "\u00c5land", "Austria"], 0, "\u00c5land"),
+                                                         (["", "Small", "Large"], 1, "")])
+    def test_select_untypeable_label_fails_before_any_input(monkeypatch, options, selected, option):
+        tab = FakeTab(options, selected=selected)  # no US-keyboard prefix to type: refuse like an unknown option
+        lines, err = run_select(monkeypatch, tab, option)
+        assert err is not None and err.code == 1
+>       assert clicks(tab) == [] and key_downs(tab) == []
+E       AssertionError: assert ([('click', 4), ('click', 4)] == []
+E         
+E         Left contains 2 more items, first extra item: ('click', 4)
+E         Use -v to get more diff)
+
+tests/test_select.py:196: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_select.py::test_select_untypeable_label_fails_before_any_input[options0-0-\xc5land]
+FAILED tests/test_select.py::test_select_untypeable_label_fails_before_any_input[options1-1-]
+2 failed, 36 deselected in 0.06s
+[exit 1]

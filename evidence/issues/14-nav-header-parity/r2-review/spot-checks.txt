@@ -1,0 +1,28 @@
+$ grep -n "nav headers\|SUMMARY" r2-verifier/integration.txt
+33:PASS nav headers: open sends the typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer) — open={'Sec-Fetch-Site': 'none', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document', 'Sec-Fetc
+34:PASS nav headers: link click sends the link profile (same-origin, User ?1, Referer = page clicked on) — mismatched={}  [B8 beh.nav.referer_broken]
+35:PASS nav headers: open and link click send the same header names in the same order, apart from Referer — open=['host', 'connection', 'sec-ch-ua', 'sec-ch-ua-mobile', 'sec-ch-ua-platform', 'upgrade-
+92:SUMMARY: 47 PASS, 3 FAIL, 38 INFO; exit 1
+$ grep stale/slow/challenge opens in r2-verifier/integration/headers.jsonl
+/index.html None None None
+/index.html?tag=it none ?1 None
+/page2.html?tag=p2 same-origin ?1 http://127.0.0.1:8771/index.html?tag=it
+/index.html?tag=stale none ?1 None
+/index.html?tag=p2link same-origin ?1 http://127.0.0.1:8771/page2.html?tag=p2
+/slow.html?tag=slow none ?1 None
+/challenge.html?tag=chal none ?1 None
+$ sed -n 609,614p stealth-check/t_abx.py
+
+    # 9b navigation headers (B8): a same-tab link click, then compare open vs clicks --------------------------------
+    s5 = abx("snapshot")
+    r = abx("click", ref(s5.out, "link", "Probe home") or "e0")
+    wait_for(lambda: doc_request("/index.html?tag=p2link"))
+    nav_headers_checks()
+$ sed -n 236,240p stealth-check/t_abx.py
+    typed = {"Sec-Fetch-Site": "none", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document",
+             "Sec-Fetch-User": "?1", "Upgrade-Insecure-Requests": "1", "Referer": None}
+    opened = doc_request("/index.html?tag=it")
+    check(ALL_CHECKS[46], opened is not None and nav_profile(opened) == typed,
+          f"open={nav_profile(opened) if opened else None} want={typed}", "B8 hdr.fetch_meta (Fetch Metadata: user-typed)")
+$ sed -n 78p DECISIONS.md
+- ~~Open, needs a test: whether `Page.navigate` sends different `Sec-Fetch-*`/`Referer` than a typed URL (B8).~~

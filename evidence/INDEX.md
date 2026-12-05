@@ -58,3 +58,44 @@ context, given the skill, run results and evidence). Full review: session transc
 | X2 | (reviewer) Rule test changes in the round they happen, by the verifier | accept | #3, #6, #7 test changes left unruled; #12, #19 ruled inconsistently | SKILL.md Gates |
 | X3 | (reviewer) Make REPORT.md mechanical | accept | #7 and #12 have no REPORT.md (Write refused for subagents) yet #12 was judged merge-ready | scripts/report.py; REPORT.md required to merge |
 | X4 | Enforce squash-only merges in repo settings | proposed by reviewer | `gh api -X PATCH repos/...` refused by the permission classifier | not applied — user can switch off merge commits/rebase merges in GitHub settings |
+
+## Burn-down loop 3 (2026-12-05)
+Per-issue evidence: `evidence/issues/<N>-*/` (REPORT.md, gates.txt). Main after the loop: `ec71a42`, unit suite 474 passed.
+Screen locked: focus checks not-exercised in every merged PR → #158 (one unlocked `t_abx.py` run on main).
+| issue | PR | outcome | gatekeeper spot-check | next |
+|---|---|---|---|---|
+| #15 | #69 | merged (9f1bb39) | REPORT.md diffed vs live PR body; gate.py re-run on all 9 verdicts | #158 |
+| #17 | #44 | merge refused (push refused) | gate.py re-run on 3 verdicts, all pass; rebased tests 194 passed | rebase + push, then merge (loop 4) |
+| #12 | #57 | merged with follow-up (0fecf9a) | r3-review gate pass-with-fixes (R3-1 should-fix); rebased tests 220 passed | follow-up R3-1; #158 |
+| #66 | #89 | merged (cb442d8) | `type` on StaticText ref exits 1 on branch and main 2ce2794 | #158 |
+| #42 | #88 | merged with follow-up (a29aa5b) | case 1: branch refuses "covered by dialog", main hits #124 TypeError | follow-up; #158 |
+| #104 | #128 | abandoned (loop cap) | gap2-branch.txt: false "scrolled: 0px (at bottom)" at 2918/11470 (R3-V1 blocking) | closed shadow root case; redesign |
+| #34 | #129 | merged (1121ed6) | repro-branch.txt: `new tab:` surfaces on next snapshot after wait | — |
+| #105 | #133 | merged | it-branch transcript: typed date/checkbox/password values shown | #158 |
+| #1 | #35 | merged (7ef6733) | regression_table: carousel 2.11 s vs main 20.33 s timeout; main-better rows are flagged trade-offs | — |
+| #3 | #37 | merged with follow-up (6551031) | integration.txt 52-55: open dialog listed first, survives --max 2000 | #138; #158 |
+| #49 | — | blocked | — (needs unlocked screen + capture) | needs-user |
+| #6 | #48 | merged with follow-up | gate.py re-run on 14 verdicts; raw files match | follow-up; #158 |
+| #98 | — | blocked | — (needs unlocked screen) | needs-user |
+| #72 | #91 | merge refused (push refused) | integration.txt:80 PASS C13; red and mutation runs FAIL loc None | rebase + push, then merge (loop 4) |
+| #81 | #84 | merged (a1c5edc) | branch 74 PASS 0 FAIL 3 not exercised; main 3 FAIL exit 1 | #158 |
+| #64 | #99 | merged (62fcc99) | proof-default.txt: SCRATCH resolves to `<gettempdir>/abx-it`, override wins | #158 |
+| #106 | #144 | merged with follow-up (1e7ef28) | it-branch.txt 78 PASS 0 FAIL, four #106 PASS lines | #146; #158 (touches focus) |
+| #7 | #45 | merged (0895963) | e2e-head.txt Part O hover 4/4; Part N 3 landed 3 refused, 0 wrong | #158 |
+| #9 | #101 | merged with follow-up | integration.txt 73-76: 4 frames PASS; 86 PASS 0 FAIL | #148; #158 (touches focus) |
+| #11 | #54 | merged (c0a39d4) | e2e-branch.txt E1: alert/confirm/prompt exit 0 with dialog: lines | #150; #158 (touches focus) |
+| #2 | #41 | merged with follow-up | unit 473 passed; code unchanged since bd25251; mutant check read | #151; #158 |
+| #8 | #65 | left open (should-fix R2-1; push refused) | integration-upload 28/28 passed | fix R2-1, push (loop 4) |
+| #14 | #59 | merged (aac9ab1) | pytest 474 passed; tests untouched; screen-state loginwindow | #153; #158 |
+| #73 | #93 | merged with follow-up (6137f0d) | integration 67-68: png = inner 1200x1459; probe click PASS | follow-up; #158 |
+| #62 | #97 | merged | rv1-check: TELLS A4 row reads latest row only, cites A12 | #157; #158 |
+| #108 | #113 | merged (209e643) | transcript: `click` on StaticText ref exits 1 "not clickable" | #158 |
+| #107 | #115 | merged with follow-up | `snapshot --find far` finds e36; click lands | follow-up; #158 |
+| #109 | #118 | merged with follow-up | main 0 vs branch 2 "site notes:" lines; diff-exit=0 | follow-up; #158 (touches focus) |
+| #29 | #87 | merged (2ce2794) | cron-replay: README:95 recipe under `env -i` runs `abx --help` | #158 |
+| #110 | #121 | merged (a01f33e) | r1-check: DECISIONS.md:233 cites #111 (open), matches PR body | #158 |
+
+Refused commands (permission system; recorded, not routed around):
+- `git -C /Users/dphang/dev/agent-browser-wt/issue-17 push --force-with-lease origin issue/17-pacing-check` (#17 / PR #44)
+- `cd …/agent-browser-wt/issue-72 && git fetch origin && git rebase origin/main … && git push --force-with-lease origin issue/72-probe-key-location` (#72 / PR #91)
+- `git push --force-with-lease origin issue/8-file-upload` from `…/agent-browser-wt/issue-8`, chained after `git fetch -q origin && git rev-parse --short origin/issue/8-file-upload` (#8 / PR #65)

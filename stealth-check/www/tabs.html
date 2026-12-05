@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>Tabs</title>
+<body><h1>Tabs</h1>
+<p>#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran.</p>
+<p><a href="leaveguard.html" target=_blank>Open leave guard</a></p>
+<p id=ran></p>
+<script>
+const show = () => document.getElementById('ran').textContent = 'leave guard ran: ' + (localStorage.getItem('lg') || 'nothing');
+show(); addEventListener('storage', show);
+</script></body>

@@ -1,0 +1,33 @@
+{
+  "stage": "issue-11-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 11",
+    "git diff origin/main...HEAD (abx/abx/cdp.py, cli.py, human.py, test_allowlist.py, t_abx.py, dialog.html, DECISIONS.md, TELLS.md, DESIGN-abx.md, README.md, skills/browser/SKILL.md)",
+    "abx/abx/page.py (read/location/settle)", "abx/tests/test_dialog.py (head)", "stealth-check/server.py", "stealth-check/www/probe.js (head)",
+    "evidence/issues/11-close-js-dialogs/r1-coder/verdict.json, test-diff.txt, e2e.sh, e2e-out.txt, e2e-probe.txt"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q): 149 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit 80a526b (abx/tests, stealth-check/t_abx.py): empty diff; 80a526b only adds tests/allowlist/dialog page", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration t_abx.py: 5 dialog checks PASS (alert closed+reported; confirm default dismiss; confirm --dialog accept; prompt accept -> default text; page-measured open ms [1807,1393,1529,1098] >= 500)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: probe webdriver false, cdpNow/cdpEver hits=0, no untrusted input, B5 ok incl. /dialog.html; all 47 non-focus checks PASS (exit 1 only from the 3 focus checks NOT EXERCISED)", "result": "pass", "evidence": "integration/probe-abx.jsonl"},
+    {"name": "e2e V1: `open` of a page that alert()s during load -> exit 0, `dialog: alert \"Alert on load\" -> dismissed`, page saw it open 1618 ms; main's abx on the same page exits 3 after 18 s (fixed by this change)", "result": "pass", "evidence": "e2e-out.txt"},
+    {"name": "e2e V1 baseline on main (6182310): onload alert -> exit 3 hand-off; new-tab-onload alert -> exit 3", "result": "pass", "evidence": "e2e2-out.txt"},
+    {"name": "e2e V2/V3: one click opens alert, confirm (unicode/emoji text), prompt in sequence -> all three closed and reported, page results 'chain false null' (default) and 'chain true \"dflt\"' (--dialog accept)", "result": "pass", "evidence": "e2e-probe-summary.txt"},
+    {"name": "e2e V4: 400-char confirm message -> pause capped, command 6.4 s, exit 0, page 'long false'", "result": "pass", "evidence": "e2e-out.txt"},
+    {"name": "e2e V5/V6: `type` whose 2nd char alerts -> closed, all 3 chars typed ('abc'); `press Enter --dialog accept` on a form whose submit confirm()s -> 'submit true'", "result": "pass", "evidence": "e2e-probe-summary.txt"},
+    {"name": "e2e V9: confirm in a same-origin iframe and in a cross-site OOPIF (localhost vs 127.0.0.1) both reported and accepted; screenshot shows 'frame confirm true' twice", "result": "pass", "evidence": "v9-frames.png"},
+    {"name": "e2e probe: every page load cdpNow=false, cdpEver=false, webdriver=false, untrustedInput=false, inputHidden=0, inputUnfocused=0 (no new tell from Page.enable)", "result": "pass", "evidence": "e2e-probe-summary.txt"},
+    {"name": "e2e V8: link opens a new tab whose page alert()s on load -> NOT closed: exit 3 after 17.6 s and later commands exit 3 (same as main; dialog opened by the act but in the adopted tab, before its Page.enable)", "result": "pass", "evidence": "e2e-out.txt"},
+    {"name": "focus: no focus steal while a dialog is open/answered (lsappinfo)", "result": "not-exercised", "evidence": "Screen locked during all runs (frontmost=com.apple.loginwindow, screen-state.txt); t_abx.py marks its 3 focus checks NOT EXERCISED (integration.txt)."},
+    {"name": "between-commands dialog still hands off with exit 3 (unchanged behaviour)", "result": "not-exercised", "evidence": "V7/V7b (e2e2-out.txt, e2e2-probe-summary.txt): the late alert opened while the page was hidden (locked screen) and Chrome closed it by itself ('late closed' with no abx command running, vis=hidden), so the hand-off path could not be reached."}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "should-fix", "lens": "docs", "location": "skills/browser/SKILL.md 'JS dialogs' paragraph and the Exit-3 bullet ('abx closes only dialogs its own act opened')", "claim": "A dialog the act causes in a NEW tab (link target=_blank to a page that alert()s while loading) is not closed: adopt_new_tab sends Page.enable only after the dialog is already open, so the click exits 3 after ~17 s and every later command exits 3 until the user closes it. Not a regression (main behaves the same, e2e2-out.txt), but the shipped wording promises the act's own dialogs are closed, so an agent will be surprised by the exit 3 on such a click.", "evidence": "e2e-out.txt (=== V8), e2e2-out.txt (=== V8-main)", "reproduced": true, "fix": "One clause in SKILL.md: a dialog shown by a new tab while it loads is still a hand-off (exit 3). Handling it properly is a separate issue (needs auto-attach or similar; a new CDP decision)."},
+    {"id": "V2", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py Run.on_dialog (self.lines.insert(0, ...))", "claim": "Several dialogs from one act are reported newest first: the alert->confirm->prompt chain prints prompt, confirm, alert. An agent reading the output gets the order reversed.", "evidence": "e2e-out.txt (=== V2, V3)", "reproduced": true, "fix": "Keep dialog lines in arrival order (e.g. insert at a running index, or collect them and prepend once)."}
+  ],
+  "summary": "Issue #11 is fixed for dialogs opened by an act on the current tab: unit 149 passed, tests untouched since 80a526b, integration dialog checks and probe clean, and independent e2e on a throwaway Chrome (9347/9348) shows alert/confirm/prompt closed and reported with text (incl. unicode, 400-char message, chained dialogs, type/press triggers, onload alert during `open` which exits 3 on main, same-origin and cross-site iframes), default dismiss / --dialog accept honoured per page results, page-measured open time >= 1 s, no cdpNow/cdpEver/webdriver/untrusted tells. Gaps: a dialog shown by a new tab while loading still hands off (same as main; SKILL.md wording overpromises -> should-fix V1, new issue proposed); multi-dialog lines print in reverse order (nit V2). Focus and the between-commands hand-off are not-exercised (screen locked)."
+}

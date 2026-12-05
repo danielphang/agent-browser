@@ -1,0 +1,38 @@
+Real throwaway Chrome (9338), branch f6ccf4b vs origin/main c7fe6a6, same pages, same order. Source: settle_repro.jsonl
+row   page                         act   |  main s main settle        mark  | branch s branch settle      mark  | verdict
+1     carousel.html                open  |   20.55 settle: timeout    -     |     2.39 settle: cycling text -     | better
+1     carousel.html                click |   11.06 settle: timeout    -     |     2.44 settle: cycling text -     | better
+2     carousel-markup.html         open  |   20.50 settle: timeout    -     |     2.06 settle: cycling text -     | better
+2     carousel-clone.html          open  |    1.46 -                  -     |     1.46 -                  -     | same
+2     two-carousels.html           open  |   20.49 settle: timeout    -     |     3.27 settle: cycling text -     | better
+2     two-carousels.html           click |   10.93 settle: timeout    -     |     3.13 settle: cycling text -     | better
+3     stream.html                  open  |    5.99 -                  yes   |     9.02 -                  yes   | slower
+4     stream-carousel.html         open  |   20.52 settle: timeout    yes   |     8.76 settle: cycling text yes   | better
+4b    stream-carousel-stall.html   open  |   20.51 settle: timeout    yes   |     4.20 settle: cycling text NO    | WORSE: content missing (flagged cycling)
+5     refilter.html                click |    5.45 -                  yes   |     5.80 -                  yes   | same
+6     hidden-nodes.html            open  |    1.46 -                  -     |     1.46 -                  -     | same
+6     hidden-burst.html            open  |    1.45 -                  -     |     1.46 -                  -     | same
+7     clock-tenths.html            open  |    1.47 -                  yes   |     1.45 -                  yes   | same
+7     viewers.html                 open  |    1.45 -                  yes   |     1.47 -                  yes   | same
+7     clock-sec.html               open  |    1.46 -                  yes   |     1.46 -                  yes   | same
+7     ticker.html                  open  |    1.45 -                  yes   |     1.47 -                  yes   | same
+7     clock-heavy.html             open  |    1.46 -                  -     |     1.48 -                  -     | same
+8a    dots.html                    open  |    5.10 -                  yes   |     2.06 settle: cycling text NO    | WORSE: content missing (flagged cycling)
+8b    blink-loading.html           open  |    5.09 -                  yes   |     1.78 settle: cycling text NO    | WORSE: content missing (flagged cycling)
+8c    carousel-spa.html            click |   10.90 settle: timeout    yes   |     2.17 settle: cycling text NO    | WORSE: content missing (flagged cycling)
+9     carousel-clock.html          open  |   20.56 settle: timeout    -     |    20.53 settle: timeout    -     | same
+-     slow.html                    open  |    3.63 -                  yes   |     3.58 -                  yes   | same
+-     big-static.html              open  |    1.54 -                  NO    |     1.57 -                  NO    | same
+hunt  carousel-rows.html           open  |   20.52 settle: timeout    yes   |     4.79 settle: cycling text yes   | better
+hunt  progress-dots.html           open  |    6.92 -                  yes   |     6.91 -                  yes   | same
+hunt  typewriter.html              open  |   20.50 settle: timeout    yes   |     3.30 settle: cycling text yes   | better
+hunt  carousel-nav.html (1.0 s)    click |    2.94 -                  yes   |     2.86 -                  yes   | same
+hunt  carousel-nav.html (2.5 s)    click |    4.31 -                  yes   |     2.60 settle: cycling text NO    | WORSE: content missing (flagged cycling)
+hunt  plain-nav.html (2.5 s)       click |    2.13 -                  NO    |     2.17 -                  NO    | same
+hunt  hash-cost.html               open  |    1.52 -                  yes   |     1.53 -                  yes   | same
+
+Notes: 'mark' = the row's completion marker in `abx text` right after the act ('-' = no marker for this row).
+big-static.html marker NO on both: the script keeps only the first 400 chars of `abx text`; the marker is at the end.
+stream.html branch 9.02 s is a one-off: settle_rerun.txt re-runs it 4x per impl: branch 6.02-6.04 s, main 6.02-6.06 s.
+hash-cost (branch run, page-side timing of both polls, ms): HASHCOST len=3112909 main_ms=5.9,1.6,1.4,1.4,1.4 branch_ms=19.7,17.0,16.8,17.0,16.2
+hash-cost (base run, page-side timing of both polls, ms): HASHCOST len=3112909 main_ms=4.9,1.7,1.7,1.6,1.7 branch_ms=21.7,19.6,17.9,17.7,18.0

@@ -1,0 +1,20 @@
+{
+  "stage": "issue-3-review-fix",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json",
+                  "../r1-review/drawer_budget.py", "../r1-review/drawer-budget.txt", "../rf1-coder/verdict.json", "../rf1-coder/e2e.sh",
+                  "abx/abx/page.py (format_snapshot, _modal, constants)", "abx/tests/test_snapshot.py (diff bce0ea0..28cd104)",
+                  "DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md (diff bce0ea0..28cd104)", "../r2-verifier/integration.txt", "../r1-verifier/integration.txt"],
+  "checks": [
+    {"name": "R1 fixed: reviewer's own drawer_budget.py against HEAD 28cd104 -> line1 is a page button, 160 of 160 page buttons at the default cap, no note (was 0 of 160)", "result": "pass", "evidence": "drawer-budget.txt"},
+    {"name": "R1 in real throwaway Chrome (CDP 9350, local r2-coder/www on 8790): offscreen.html (closed drawer) and nonmodal.html (show()) start with page content and no note; dialog.html, native.html (showModal) and two.html (nested alertdialog kept) still listed first with the note; inert.html dialog not listed", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "R1 uncapped: closed drawer and show() dialog keep their role line in DOM order (line 164, after the last page button at 163), no note", "result": "pass", "evidence": "e2e-drawer-full.txt"},
+    {"name": "regression: unit suite 120 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "regression: integration t_abx.py 42 PASS incl. 'snapshot: open dialog listed first, survives --max 2000 [issue #3]' and all probe checks (no Runtime/input tells)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal via lsappinfo, restore after new-tab click)", "result": "not-exercised", "evidence": "integration.txt: the 3 FAIL lines all say 'NOT EXERCISED: screen locked (frontmost=loginwindow)'; identical in r1-verifier and r2-verifier; the fix touches only format_snapshot (pure formatting), not focus code"},
+    {"name": "no CDP method token added/removed in abx/abx vs origin/main or vs bce0ea0", "result": "pass", "evidence": "no-new-cdp.txt"}
+  ],
+  "findings": [],
+  "summary": "R1 is fixed. Only AX modal=true nodes are moved to the top now. The reviewer's repro shows 160 of 160 page buttons (it was 0). In a real throwaway Chrome, the closed drawer and show() pages start with page content, with the dialog line in DOM order and no note. Modal, showModal and nested pages are still listed first with the note. Regression: 120 unit tests pass and the integration run gives 42 PASS. The 3 focus checks were not exercised because the screen was locked, the same as in earlier rounds. No CDP change. The narrowing of the issue's literal 'dialog/alertdialog' wording is still for the orchestrator to rule on (coder C5)."
+}

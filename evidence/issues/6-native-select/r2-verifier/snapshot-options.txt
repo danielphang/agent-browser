@@ -1,0 +1,26 @@
+$ evidence/issues/6-native-select/r2-verifier/snapshot-options.sh /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v3
+$ abx open http://127.0.0.1:8798/edge2.html?tag=so
+ok
+url=http://127.0.0.1:8798/edge2.html?tag=so title=Select edges r2
+[exit 0]
+- combobox "Planet" [e5]
+  - option "Earth" [e76]
+  - option "Mars" [e79]
+  - option "Mercury" [e80]
+  - option "Venus" [e81]
+- StaticText "Fruit" [e27]
+- combobox "Fruit" [e6]
+  - option "Apple" [e84]
+  - option "Banana" [e85]
+  - option "Cherry" [e86]
+  - option "Coconut" [e87]
+- StaticText "Price" [e30]
+- combobox "Price" [e7]
+$ abx select e5 Mars
+error: could not select 'Mars' by typing (selected: 'Mercury')
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v3/home/runs/2026-12-04/040015-select.png
+[exit 1]
+fields.planet Mercury
+changes [('input', 'Mercury', True), ('change', 'Mercury', True)]
+evidence/issues/6-native-select/r2-verifier/snapshot-options.sh: line 16: 16661 Terminated: 15          python3 stealth-check/server.py $SP/www $SP/probe.jsonl 8798
+[exit 0]

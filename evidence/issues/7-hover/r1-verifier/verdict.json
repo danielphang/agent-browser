@@ -1,0 +1,39 @@
+{
+  "stage": "issue-7-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 7", "evidence/issues/7-hover/INTENT.md",
+    "evidence/issues/7-hover/r1-coder/verdict.json", "evidence/issues/7-hover/r1-coder/tests-diff.txt",
+    "git diff origin/main...HEAD (abx/abx/cli.py, abx/abx/page.py, abx/tests/test_hover.py, stealth-check/t_abx.py, stealth-check/www/hover.html, SKILL.md, README.md, DESIGN-abx.md, DECISIONS.md)",
+    "abx/abx/human.py", "stealth-check/www/probe.js", "stealth-check/server.py"],
+  "checks": [
+    {"name": "unit suite green, re-run by verifier (116 passed)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched since tests commit 699715e (abx/tests, t_abx.py, www fixtures); only new test file vs main is test_hover.py", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py re-run: 45 PASS incl. 4 hover checks (items absent before hover; hover sends no press and CSS menu listed after; click on CSS item lands with >=10 moves, buttons 1; JS mouseenter menu listed and Sign out click lands)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab)", "result": "not-exercised", "evidence": "screen locked during run (frontmost=com.apple.loginwindow, head of integration.txt); these 3 are the only FAIL lines and are reported NOT EXERCISED, cause of exit 1"},
+    {"name": "e2e: hover-intent menu (opens 700 ms after mouseenter) is in the snapshot after hover (settle waits)", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "e2e: hover emits only trusted pointerover/mouseover/mouseenter, no mousedown/mouseup/click/contextmenu", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "e2e: element hidden after its ref was taken -> exit 1 'not clickable (hidden)'; covered -> 'covered by span'; closed menu item -> 'hidden'; stale ref after navigation -> 'stale ref'", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "e2e: far (2600px down) JS menu: hover wheel-scrolls (21 wheels, scrollNoWheel=0), item listed, click lands; webdriver=false, cdpEver=false, untrustedInput=false, zeroMoves=0", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "e2e: usage errors exit 2 (no ref, a point 300,200, garbage)", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "e2e: CSS :hover menu hover -> snapshot -> click Laptops/Phones, 20/20 trials (pointer path stays inside the menu)", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "pointer continuity: saved pointer = hover end point; next command's first mousemove 1.0 px from it (no teleport)", "result": "pass", "evidence": "continuity.txt"},
+    {"name": "menu whose items open below the fold: hover ok, items listed, click on last item refused 'not clickable (hidden)' 3/3", "result": "fail", "evidence": "fold.txt"},
+    {"name": "workaround for below-fold menu: scroll down first, then hover + click lands 2/2", "result": "pass", "evidence": "fold-workaround.txt"},
+    {"name": "first e2e attempt (superseded): 2 checks failed from verifier fixture bugs (visibility:hidden button not in snapshot --all; growing log paragraph caused scroll anchoring), fixed in fixture and re-run in e2e.txt", "result": "pass", "evidence": "e2e-run1.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "should-fix", "lens": "correctness/docs",
+     "location": "abx/abx/page.py click_node (wheel while a hover menu is open) / skills/browser/SKILL.md hover bullet",
+     "claim": "When a hover menu's items open below the fold, snapshot lists them but `abx click <item>` wheel-scrolls with the pointer still at the hover point; the content moves under the pointer, the menu closes and the click is refused 'not clickable (hidden)' (3/3). It fails cleanly (no wrong click), but an agent following SKILL.md has no way to know the fix. `abx scroll down` first, then hover + click, works (2/2).",
+     "evidence": "fold.txt, fold-workaround.txt (fixture fold/vfold.html)", "reproduced": true,
+     "fix": "One line in SKILL.md's hover guidance: if a menu item click says `not clickable (hidden)`, scroll so the menu sits mid-screen (`abx scroll down …`), hover again, snapshot, click. (A code fix, e.g. hover wheeling the menu toward mid-viewport first, is a larger change for a new issue.)"},
+    {"id": "V2", "severity": "nit", "lens": "public-interface",
+     "location": "abx/abx/cli.py ref_arg/target_arg",
+     "claim": "`abx hover foo` says 'expected a ref like e12 or a point like 300,200' though hover takes refs only (ref_arg delegates to target_arg's message; pre-existing for `type` too). `abx hover 300,200` correctly says 'expected a ref like e12'.",
+     "evidence": "e2e.txt", "reproduced": true,
+     "fix": "In ref_arg, catch the ArgumentTypeError from target_arg and raise the ref-only message."}
+  ],
+  "summary": "Issue #7 proof holds: on local fixtures in a throwaway Chrome (:9335), `abx hover <ref>` opens CSS :hover, JS mouseenter and 700 ms hover-intent menus; the next snapshot lists their items and a click on one lands (20/20 CSS trials, JS and far wheel-scrolled menus too). Hover emits only trusted move/over/enter events, no press; no new CDP method, no script scroll, webdriver/CDP probes clean; pointer stays where hover left it. Guards (hidden, covered, closed-menu item, stale ref, usage) refuse correctly. Unit suite and integration re-run green except 3 focus checks not exercised (screen locked). Gap: menus whose items open below the fold cannot be clicked (clean 'hidden' refusal); scroll-first works — should-fix as a SKILL.md line."
+}

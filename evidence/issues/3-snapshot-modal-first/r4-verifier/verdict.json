@@ -1,0 +1,49 @@
+{
+  "stage": "issue-3-verify (loop 3 carry-over, narrowed)",
+  "round": 4,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 3 --comments; gh issue view 38, 39, 40",
+    "evidence/issues/3-snapshot-modal-first/gates.txt",
+    "evidence/issues/3-snapshot-modal-first/r3-review/verdict.json, candidate-fix.txt, half_cap_under_cap.py, two_modals.py",
+    "evidence/issues/3-snapshot-modal-first/c2-coder/verdict.json, half-cap-under-cap.txt, screen-state.txt, no-new-cdp.txt",
+    "git show 61e051d (fix wave: abx/abx/page.py, abx/abx/cli.py, abx/tests/test_snapshot.py, stealth-check/t_abx.py, stealth-check/www/drawermodal.html, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md)",
+    "git diff origin/main HEAD (code, tests, docs)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at 61e051d: 292 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "integration t_abx.py at 61e051d: 70 PASS incl. 'open dialog listed first, survives --max 2000' and the drawermodal check at --max 12000 and 4000; the only 3 FAILs are lock-forced NOT EXERCISED", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt (com.apple.loginwindow); integration.txt FAIL lines say NOT EXERCISED: screen locked"},
+    {"name": "tests-untouched diff: nothing removed vs origin/main; rebased tests commit 90aa81f = original 5908782 except the t_abx.py check name moved into ALL_CHECKS; removed/changed lines ruled in DECISIONS.md by this verifier", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof end to end (throwaway Chrome, local dialog.html, abx snapshot --max 2000): dialog on line 2, button \"Close modal\" on line 4, note on line 5, then the page, then '… truncated'", "result": "pass", "evidence": "e2e-branch.txt"},
+    {"name": "main-vs-branch regression run (same 4 local pages x default/2000 cap, origin/main 7ef6733 export vs branch): the Close button is listed by the branch in every case main lists it, and in 3 more (dialog 2000, drawermodal default and 2000); main is never better on the issue's button", "result": "pass", "evidence": "regression.txt"},
+    {"name": "R3-1 fixed: r3-review/half_cap_under_cap.py at HEAD: 7564 chars, Close modal listed, not truncated (was 6442/0/truncated); in real Chrome longmodal.html default cap: Close on line 153, note after it", "result": "pass", "evidence": "r3-findings.txt"},
+    {"name": "#40 / closed aria-modal drawer: drawermodal.html in real Chrome, open modal on line 2 with Close, note, then the off-screen drawer in page order, at default and --max 2000", "result": "pass", "evidence": "e2e-branch.txt"},
+    {"name": "R3-3: _modal(node) evaluated once per node (page.py:125)", "result": "pass", "evidence": "r3-findings.txt"},
+    {"name": "no new CDP method: no method token added in abx/abx; DOM.getContentQuads and Page.getLayoutMetrics already allowlisted; cdp.py, test_allowlist.py, TELLS.md untouched", "result": "pass", "evidence": "no-new-cdp.txt"}
+  ],
+  "findings": [
+    {
+      "id": "V4-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py Tab.on_screen (w > 0 and h > 0 and box overlaps the viewport)",
+      "claim": "The fix wave's on-screen filter skips an open modal whose role=dialog aria-modal element has a zero-height box: the Headless UI shape, a relative wrapper whose backdrop and panel are position:fixed children, portalled to the end of a long body. Its own box is (16, 3079.9, 1153, 0) against a 1185x1459 viewport, so on_screen() returns an empty set and the modal stays at the end of the DOM; at --max 2000 its Close button is cut off, the exact failure #3 is about. Not a regression against main (main drops it the same way), and the issue's own proof page passes, so not blocking; but the pre-fix-wave branch moved this modal up and the fix wave lost that.",
+      "evidence": "headless-diag.txt (box and on_screen); regression.txt rows headless.html (branch close_line=None at max 2000, same as main); page www/headless.html",
+      "reproduced": true,
+      "fix": "Only leave a modal in page order when its box has area and lies wholly outside the viewport (the off-screen drawer case); treat a zero-area box as on screen (move it). Alternatively measure the modal's first kept descendant. Add a Tab.on_screen unit case with a zero-height quad below the fold and a local page like www/headless.html in t_abx.py."
+    },
+    {
+      "id": "V4-2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py format_snapshot (moved block first, whole output capped)",
+      "claim": "With a long open modal and a small cap the moved block fills the cap and the page buttons behind it are not listed (longmodal.html --max 2000: branch 0 page buttons, main 10; neither lists Close). Intended trade-off after dropping the half-cap; noted so the orchestrator sees it was looked at.",
+      "evidence": "regression.txt row longmodal.html max=2000",
+      "reproduced": true
+    }
+  ],
+  "summary": "Narrowed round 4 on the rebased branch (61e051d on origin/main 7ef6733). The fix wave's targets hold: R3-1 (half-cap removed, a long modal on a short page is listed whole), #40 (an off-screen aria-modal drawer stays in the page and the open modal is first, in real Chrome at 12000/4000/2000), R3-3 (_modal once per node). 292 unit tests pass; integration 70 PASS with only the 3 lock-forced focus checks not exercised. The issue's proof holds end to end (dialog.html, --max 2000: Close modal on line 4). Main-vs-branch on four local pages: main is never better on the Close button. Test changes ruled in DECISIONS.md (all accepted). One should-fix in the fix wave's own diff: a modal whose own element has a zero-height box (Headless UI shape) is judged off screen and not moved up (same as main, so not blocking); proposed as a new issue too."
+}

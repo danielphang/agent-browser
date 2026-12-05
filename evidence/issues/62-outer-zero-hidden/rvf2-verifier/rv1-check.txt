@@ -1,0 +1,27 @@
+$ grep -n "^| A4 " TELLS.md
+13:| A4 | Headless fingerprint (SwiftShader WebGL, 800×600 screen, outer=inner size, Notification perms) | headful only | probe `hw` (unmasked WebGL renderer not SwiftShader/llvmpipe/software, screen ≠ 800×600, outer > inner, `Notification.permission` consistent with `permissions.query`); t_abx.py "probe: no headless traits (A4)"; the outer > inner check reads only each document's latest row, so a transient outer = 0 at document start is not caught (A12). No negative control (a software renderer needs launch flags) | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) |
+$ grep -c "A12" <(grep "^| A4 " TELLS.md)
+1
+$ grep -o "the outer > inner check reads only[^.]*" TELLS.md
+the outer > inner check reads only each document's latest row, so a transient outer = 0 at document start is not caught (A12)
+$ grep -n "PG =\|def latest_per_page" stealth-check/t_abx.py
+186:def latest_per_page():
+1244:    PG = [l for l in P if l.get("tag") not in CONTROL_TAGS]
+$ git diff origin/main...HEAD -- TELLS.md | grep "^[-+]| A4 "
+-| A4 | Headless fingerprint (SwiftShader WebGL, 800×600 screen, outer=inner size, Notification perms) | headful only | probe `hw` (unmasked WebGL renderer not SwiftShader/llvmpipe/software, screen ≠ 800×600, outer > inner, `Notification.permission` consistent with `permissions.query`); t_abx.py "probe: no headless traits (A4)". No negative control (a software renderer needs launch flags) | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) |
++| A4 | Headless fingerprint (SwiftShader WebGL, 800×600 screen, outer=inner size, Notification perms) | headful only | probe `hw` (unmasked WebGL renderer not SwiftShader/llvmpipe/software, screen ≠ 800×600, outer > inner, `Notification.permission` consistent with `permissions.query`); t_abx.py "probe: no headless traits (A4)"; the outer > inner check reads only each document's latest row, so a transient outer = 0 at document start is not caught (A12). No negative control (a software renderer needs launch flags) | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) |
+$ git show 8551c0c --stat
+8551c0cd1dde2c0493ed34e6c4ebc2db8e7091da
+TELLS A4: note the outer > inner check misses transient outer = 0, see A12 (#62, RV1)
+
+ TELLS.md                                           |   2 +-
+ .../62-outer-zero-hidden/rvf2-coder/diff-scope.txt | 103 +++++++++++++++++++++
+ .../62-outer-zero-hidden/rvf2-coder/docs-diff.txt  |  16 ++++
+ .../62-outer-zero-hidden/rvf2-coder/gate.txt       |   2 +
+ .../rvf2-coder/screen-state.txt                    |   6 ++
+ .../62-outer-zero-hidden/rvf2-coder/test-diff.txt  |   2 +
+ .../62-outer-zero-hidden/rvf2-coder/unit.txt       |   7 ++
+ .../62-outer-zero-hidden/rvf2-coder/verdict.json   |  20 ++++
+ 8 files changed, 157 insertions(+), 1 deletion(-)
+$ grep -n "P = latest_per_page\|^    P = " stealth-check/t_abx.py
+1225:    P = latest_per_page()

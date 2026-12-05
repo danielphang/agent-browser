@@ -1,0 +1,34 @@
+$ cd abx && uv run pytest -q tests/test_hover.py  (red: before the page.py fix)
+....FF                                                                   [100%]
+=================================== FAILURES ===================================
+________ test_click_and_hover_refuse_when_target_gone_after_move[True] _________
+
+press = True
+
+    @pytest.mark.parametrize("press", [True, False])
+    def test_click_and_hover_refuse_when_target_gone_after_move(press):
+        """R2V1: a nested hover menu can close on the way; never press (or report ok) on whatever is under the pointer."""
+        cdp = ClosingMenuCDP()
+>       with pytest.raises(NotClickable, match="covered by p"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NotClickable
+
+tests/test_hover.py:97: Failed
+________ test_click_and_hover_refuse_when_target_gone_after_move[False] ________
+
+press = False
+
+    @pytest.mark.parametrize("press", [True, False])
+    def test_click_and_hover_refuse_when_target_gone_after_move(press):
+        """R2V1: a nested hover menu can close on the way; never press (or report ok) on whatever is under the pointer."""
+        cdp = ClosingMenuCDP()
+>       with pytest.raises(NotClickable, match="covered by p"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NotClickable
+
+tests/test_hover.py:97: Failed
+=========================== short test summary info ============================
+FAILED tests/test_hover.py::test_click_and_hover_refuse_when_target_gone_after_move[True]
+FAILED tests/test_hover.py::test_click_and_hover_refuse_when_target_gone_after_move[False]
+2 failed, 4 passed in 2.05s
+[exit 1]

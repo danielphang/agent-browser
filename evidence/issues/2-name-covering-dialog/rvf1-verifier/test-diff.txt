@@ -1,0 +1,7 @@
+$ git diff 34151b0 HEAD -- abx/tests stealth-check/t_abx.py | grep "^-" | grep -v "^---"
+removed/changed lines above (none = additions only)
+$ git diff --numstat 34151b0 HEAD -- abx/tests stealth-check/t_abx.py
+21	0	abx/tests/test_cover.py
+2	0	abx/tests/test_hover.py
+$ git diff --stat origin/main HEAD -- abx/tests/test_allowlist.py
+(empty = unchanged)

@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>Late</title><body><h1>Late dialogs</h1>
+<!-- r2 verifier: after the click, the page keeps opening confirms 50 ms apart, so one is open when abx closes its
+     connection. Every answer is POSTed to the probe log with the time, so it can be compared with abx's output. -->
+<button id=loop onclick="start('loop', 6)">Loop</button>
+<button id=longloop onclick="start('L'.repeat(100)+' long', 3)">Long loop</button>
+<p><input id=result aria-label="Result" readonly></p>
+<script>
+function post(o){ fetch('/log', {method:'POST', body: JSON.stringify(Object.assign({page:'late', t: Date.now()}, o))}); }
+function start(msg, n){ let i = 0;
+  (function next(){ i++; const t0 = Date.now(); const r = confirm(msg + ' ' + i);
+    post({ev:'answer', msg: msg.slice(-12) + ' ' + i, r, openms: Date.now() - t0, vis: document.visibilityState});
+    if (i < n) setTimeout(next, 50); })(); }
+</script>
+<script src=probe.js></script></body>

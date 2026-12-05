@@ -75,7 +75,15 @@ Each entry: decision · why · evidence. Newest last.
 - **Honeypot guard (D9):** abx refuses to act on elements that aren't visible or aren't the hit-test target — the doc's
   honeypot rule is a hard override to block.
 - **Pacing gains multi-window caps and `Retry-After`** (D1, D12), and gap jitter must have CV ≥ 0.3 (the doc flags < 0.05).
-- Open, needs a test: whether `Page.navigate` sends different `Sec-Fetch-*`/`Referer` than a typed URL (B8).
+- **`open` sends typed-URL navigation headers (B8).** Tested (#14, 2026-12-04, Chrome 158): `abx open`
+  (`Page.navigate`, transitionType=typed) sends `Sec-Fetch-Site: none`, `Sec-Fetch-User: ?1`,
+  `Upgrade-Insecure-Requests: 1` and no `Referer` — the Fetch Metadata profile of a user-typed URL — with the same
+  header names and order as a link click (which adds `Referer` and `same-origin`). No code change; `open` keeps
+  `Page.navigate`. Guarded by the gating "nav headers" checks in `stealth-check/t_abx.py`
+  [evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt]. A capture of the URL typed by hand is out of scope:
+  #60 was closed by triage, since it needs a person at an unlocked screen and cannot change abx. The SKILL rule "Click
+  links, don't `open` them … `open` only a URL the user gave you" (or a list page `back` could not return to) still applies because a run of `open`s looks like a
+  run of typed URLs.
 
 ## Skill packaging (2026-12-03)
 - Skill lives at `skills/browser/SKILL.md` (harness-neutral); `.claude/skills/browser` is a relative symlink to it.
@@ -324,3 +332,735 @@ Each entry: decision · why · evidence. Newest last.
   rather than a fix wave; focus/frontmost checks not exercised (screen locked), diff does not touch launch/focus code.
   Evidence: `evidence/issues/42-modal-dialog-inert-click/` (gates.txt, rebased-tests.txt, REPORT.md). Undo: revert the
   #42 squash commit.
+
+## Tabs opened during a non-act command are adopted next (2026-12-04, #34)
+- `Run.close()` no longer lists the targets open at command end as `seen`; it records the page targets `attach()`
+  listed at command start plus the tab the command ends on. So a tab the page opens while `wait`, `snapshot`, `text` or
+  `screenshot` runs (or after an act's 2 s new-tab window) still looks new to the next command, whose `attach()` adopts
+  it if its `openerId` is our tab (same rule as before; orphans and other agents' tabs are never adopted). Why this and
+  not a new-tab check inside `cmd_wait` (the issue's other option): it covers every command in one place and removes a
+  `Target.getTargets` call from `close()`; no CDP method added. `wait --text` itself keeps polling the tab it started
+  on; it does not switch mid-wait. Undo: restore the `Target.getTargets` block in `close()`.
+- Focus is unchanged: abx moves the front only inside the command that caused it (#4). The local proof page opens its
+  tab 4 s after the click, which Chrome turns into a popup window and brings to the front during the `wait`; that is
+  measured as an INFO line ("focus: tab the page opened during `wait` activates Chrome? (#34)") and the `wait` command
+  is excluded from the gating "no focus steal" check, like the target=_blank click before it. This was decided in the
+  tests commit, before any implementation. Evidence: `evidence/issues/34-adopt-tab-opened-during-wait/r1-coder/`
+  (integration-red.txt: only the #34 check fails on main's code; integration-red-try2-popup-window.txt: the first
+  placement made later probe pages load in that popup window, A4 `outer == inner`, and counted the popup as a steal;
+  integration.txt: all gating checks pass on the branch).
+- Test-change ruling (r1 verifier, #34): the tests commit 7149758 changed one existing `stealth-check/t_abx.py` line, the
+  gating "no focus steal" list, to also exclude the `wait` command of the #34 check. Accepted: the same reproduction
+  on main's code shows Chrome coming to the front during that `wait` too (`repro-main.txt` S1, `front after=
+  com.google.Chrome`), so it is the page's late `window.open` (Chrome activates itself for the popup window), not abx;
+  the exclusion covers that one command object only, it stays measured as INFO, and the command that adopts the tab
+  does not bring Chrome forward (`repro-focus-branch.txt` S6: only the user's app frontmost during it). Leaving Chrome
+  frontmost after such a popup is tracked in #32. No test line changed after the tests commit (`tests-diff.txt`).
+  Evidence: `evidence/issues/34-adopt-tab-opened-during-wait/r1-verifier/`. Undo: restore the old `stolen = …` line.
+- Gatekeeper (#34): merged after one round with only nits open (verifier V1/V2, reviewer R1-R3, coder C1/C2; no
+  `blocking`, no `should-fix`, no failed check), rather than spending a fix wave on wording. Deferred to #132 (nits),
+  #130 (`wait --text` does not look in a tab opened during the wait, C2) and #131 (adopted popup windows: later `open`
+  loads inside the popup, A4 outer == inner, V2). Evidence: `evidence/issues/34-adopt-tab-opened-during-wait/gates.txt`,
+  `REPORT.md`. Undo: revert the #34 squash commit.
+
+## Snapshot lines carry field values and states (2026-12-04, #105)
+- `format_snapshot` appends ` = "<value>"` and ` (<states>)` between name and ref, read from the AX nodes
+  `Accessibility.getFullAXTree` already returns: no new CDP method, no new tell. Choices made without the user, each
+  the conservative one: only states that are set print (absence = unticked/collapsed/enabled, keeps long checkbox
+  lists short); `pressed` is shown too (same mechanism as `checked`, for toggle buttons; not in the issue's list);
+  values are cut at 100 chars (a textarea can hold an essay); `--find` still matches role and name only. Chrome itself
+  masks password values (`•••••••` for `hunter2`, captured in `ax-capture.json`). Undo: drop `_extra()` from page.py.
+- Test change (needs the r1 verifier's ruling): the tests commit changed one existing `stealth-check/t_abx.py` line,
+  the `REF` regex, so `ref()` still finds a line that now carries a suffix. Without it the showModal checks would break:
+  Chrome focuses the dialog's first button (`Inside button`), so its line becomes `- button "Inside button" (focused)
+  [eN]` (`r1-coder/ax-capture-modal.txt`, `real-tree-render.txt`). The new regex matches role, name and ref exactly as
+  before and only skips an optional ` = "…"` and ` (states)` between them. Evidence:
+  `evidence/issues/105-snapshot-values/r1-coder/`.
+- Test-change ruling (r1 verifier, #105): **accepted**, both changed test lines in tests commit 830edd5. (1)
+  `stealth-check/t_abx.py` `REF`: the name group went from greedy `"(.*)"` to lazy `"(.*?)"` plus optional
+  ` = ".*?"` and ` \([a-z, ]+\)` before the ref; the pattern stays anchored at `$`, so the ref is still the last
+  `[eN]` on the line even when a value contains `"`, `(x)` or `[e1]` (`ref-regex-quote-check.txt`), and every
+  pre-existing check passes with it (main-vs-branch: 67 gating checks, the only differences are the two new #105
+  checks, FAIL on main, PASS on branch). Without it `ref()` would miss `- button "Inside button" (focused) [eN]` in the
+  showModal checks. (2) `abx/tests/CONTRACT.md` `format_snapshot` row: the old text is kept verbatim and only extended
+  with the value/state clause, matching the new behaviour. Neither weakens a check. Evidence:
+  `evidence/issues/105-snapshot-values/r1-verifier/` (`tests-untouched.txt`, `main-vs-branch.txt`,
+  `integration-branch.txt`, `integration-main.txt`).
+- Gatekeeper (#105): merged after one round with only nits open (verifier V1 unescaped values, V2 date/time inputs
+  shown only as sub-spinbuttons; coder C1 resolved by the verifier's ruling) and no `blocking`, `should-fix` or failed
+  check, rather than a fix wave. Deferred to #134 (V2) and #135 (V1). Focus checks not exercised (screen locked); the
+  diff touches no launch/focus code. Evidence: `evidence/issues/105-snapshot-values/gates.txt`, `REPORT.md`. Undo:
+  revert the #105 squash commit.
+
+## Settle tolerates rotating text (2026-12-04, #1)
+- A settle poll is calm when either (1) `[href, innerText.length, readyState]` equals the previous poll — main's rule,
+  unchanged — or (2) the whole poll `[href, length, readyState, 32-bit hash of innerText]` was already seen in this
+  settle. Done after 2 calm polls in a row on a complete document (`nav_s`, `max_s`, mid-navigation reset as before).
+  Why: a carousel swaps text in place forever, so rule 1 never held and every act waited out the timeout (local
+  repro: open 20.5 s, click 10.9 s — `evidence/issues/1-settle-carousel/r1-coder/integration-red.txt`); it only
+  cycles through text it has shown, so rule 2 settles it in ~2 s.
+- Rule 2 is only added, never replacing rule 1, so no page settles later than on main (Property 1, by induction:
+  the calm count is ≥ main's count at every poll). `settle` returns `True` when rule 1 alone would stop on that poll
+  and `"cycling"` otherwise; the CLI then prints `settle: cycling text (carousel or loading animation); if content is
+  missing, abx wait --text "<expected>"`. Pinned by a 2000-sequence differential test against main's rule
+  (`abx/tests/test_settle.py`). Design and matrix: `evidence/issues/1-settle-carousel/design.md`, review
+  `design-review.md` (loop 3).
+- Rejected on the way (evidence in `evidence/issues/1-settle-carousel/`): r1 "element count unchanged" settled
+  mid-stream and timed out on markup carousels; r2 "text length and element count stay under their high" settled
+  mid-stream on carousel pages and mid-render on same-href re-renders, and never settled on pages that keep adding
+  invisible nodes (R2-1..R2-3); r3 "no poll not seen before" (rule 2 alone) timed out on same-length fast tickers that
+  main settled in ~1 s (V3-1). Each replaced main's rule and lost a page class it handled. Element count is not used:
+  invisible nodes are not content.
+- Decisions made without the user — trade-off (row 8 of the design matrix, accepted by the loop-3 design review): a
+  page whose only sign of loading is text animating in place ("Searching." → "Searching..", a blinking label), a
+  carousel page whose results arrive in one batch later (carousel-spa.html), a pause in loading on a page with a
+  carousel (a stalled stream, review A1), or a click on a carousel page whose script navigates more than 1.5 s
+  later (carousel-nav.html: the act returns at ~2.5 s with `url=` still the old page; main returned at 4.3 s on the
+  new page only because the carousel kept it unsettled, and without a carousel main misses it too — verifier V-1,
+  `evidence/issues/1-settle-carousel/rH-verifier/matrix_real_chrome.txt`, `rf1-coder/v1_repro.jsonl`) can settle
+  before the content or the new page arrives. Before it arrives these
+  look exactly like the issue's carousel in the polled text, so any rule that fixes the issue settles them early. They
+  are always reported with the `settle: cycling` line (never a plain success), and the agent's backstop is
+  `abx wait --text`. Undo: revert the #1 squash commit.
+- Still open, same as main: a carousel plus a ticking clock (carousel-clock.html) never repeats a full text and its
+  length swings, so it still times out (design row 9, review A3; follow-up #136). No new CDP
+  method; the poll is still one isolated-world `Runtime.evaluate`.
+- Test-change ruling (verifier, loop 3 round 1, #1): **accepted**. Rebasing the r1 tests commit (old 93c0a1a, now
+  610b133) onto origin/main c7fe6a6 changed two lines of its `stealth-check/t_abx.py` hunk: the section comment
+  `# 10b settle with a carousel` became `# 10a3 …`, and `check(ALL_CHECKS[43], …` became `check(ALL_CHECKS[66], …`,
+  because main's `ALL_CHECKS` list grew to 66 entries and the carousel entry is appended at its end. The assertion
+  (open < 4 s, click < 6 s, exit 0, no `settle: timeout`), its page (`stealth-check/www/carousel.html`, identical) and
+  its name are unchanged, and the check ran and passed under its own name. Every line of the old branch's
+  `abx/tests/test_settle.py` is still present; versus origin/main no test line is removed or changed; nothing in
+  `abx/tests`, `t_abx.py` or `stealth-check/www` changed after the loop-3 tests commit 735c901. Evidence:
+  `evidence/issues/1-settle-carousel/rH-verifier/tests-diff.txt`, `integration.txt`. Undo: revert the #1 squash commit.
+
+## Snapshot "behind it" note only for modal dialogs (2026-12-04, #3 round 2)
+- The note `--- (dialog open: the rest of the page is behind it) ---` is printed only when a hoisted dialog has AX
+  `modal` = true (aria-modal, `showModal()`). Non-modal ones (`<dialog>.show()` chat boxes, closed off-canvas
+  `role=dialog` drawers, cookie `alertdialog`s without aria-modal) are still listed first, without the note. Why: Chrome
+  reports modal=false for those (`evidence/issues/3-snapshot-modal-first/r1-verifier/ax-props.txt`), and claiming the
+  page is behind a closed drawer steers the agent to an off-screen button (r1-verifier V1). No new CDP method.
+- Test ruling: `test_alertdialog_and_aria_modal_also_hoisted` (tests commit 5908782) asserted the note for
+  modal=false fixtures, which encodes the defect. Its assertion changed from "note present" to "note present iff
+  modal" (hoisting still asserted for all three); nothing removed. Orchestrator to confirm or reject this ruling.
+- Cost accepted: a visually modal popup marked only `role=dialog` (no aria-modal) gets no note; it is still listed first.
+
+## Snapshot lists only modal dialogs first (2026-12-04, #3 review fix wave 1)
+- Only rendered nodes with AX `modal` = true (aria-modal, `showModal()`) are moved to the top; non-modal
+  `dialog`/`alertdialog` nodes stay in DOM order, keeping their role line. The note prints whenever something was moved.
+  Supersedes the round-2 entry above ("non-modal ones are still listed first"). Why: a closed off-canvas drawer is
+  `role=dialog`, modal=false; moved to the top, its links used up the default cap and cut off all 160 page buttons
+  (`evidence/issues/3-snapshot-modal-first/r1-review/drawer-budget.txt`; after the fix 160 of 160,
+  `rf1-coder/drawer-budget.txt`). No new CDP method.
+- This narrows the issue's literal "dialog/alertdialog" wording (review R1): the orchestrator rules.
+- Cost accepted: a visually modal popup marked only `role=dialog` (no aria-modal), last in a long DOM, can still be
+  cut off by the cap, as before #3. Tests: `test_alertdialog_and_aria_modal_also_hoisted` and
+  `test_non_modal_dialog_hoisted_without_behind_note` asserted hoisting of modal=false dialogs (the R1 defect); replaced
+  by `test_aria_modal_hoisted_whatever_its_role`, `test_non_modal_dialog_stays_in_page_order` (asserts DOM order, role
+  line, no note, for dialog and alertdialog) and the new `test_closed_drawer_does_not_spend_the_cap`.
+
+## Snapshot: the moved modal block gets at most half the cap (2026-12-04, #3 review fix wave 2)
+- The block of AX-modal nodes listed first is cut to whole lines within `max_chars // 2` (with its own `… truncated`
+  line before the note); the page gets the rest. Why: Chrome sets AX `modal` from a static `aria-modal=true`, so a
+  closed off-canvas drawer hidden only by a CSS transform is moved up too; its 150 links cut the page to 46 of 80
+  buttons at the default cap (`evidence/issues/3-snapshot-modal-first/r2-review/counts.txt`, review R3). After the fix:
+  80 of 80 (`rf2-coder/counts.txt`). No new CDP method; abx cannot tell such a drawer from an open modal without an
+  extra geometry call per modal node, which was not added.
+- Cost accepted: such a drawer still gets the false `--- (dialog open: the rest of the page is behind it) ---` note and
+  up to half the cap. SKILL.md tells the agent to check with `abx screenshot` when the note looks wrong. A real modal
+  longer than half the cap has its tail cut (its close button may need `--max`). Test:
+  `test_modal_block_leaves_half_the_cap_to_the_page`.
+
+## Snapshot: move a modal up only when it is on screen; no half-cap (2026-12-04, #3 loop 3, folds in #40)
+- Supersedes the fix-wave-2 entry above. `abx snapshot` measures each rendered AX-modal node with
+  `DOM.getContentQuads` (already on the allowlist, used by every click; called only when the page has a modal node) and
+  `Page.getLayoutMetrics`, and moves a modal to the top only when its box overlaps the viewport. The moved block is no
+  longer cut at half the cap; only the whole output is capped. Why: the half-cap cut a long real modal on a page that
+  fit the cap (Close button lost, `evidence/issues/3-snapshot-modal-first/r3-review/half-cap-under-cap.txt`, R3-1), and
+  a closed aria-modal drawer earlier in the DOM still crowded the real modal out of the moved block (#40,
+  `r3-review/two-modals.txt`). A closed drawer hidden by a transform sits off screen, so it now stays in the page with
+  no note and does not spend the cap ahead of it. No new CDP method; the measurement is browser-side geometry, nothing
+  runs in the page. Evidence: `evidence/issues/3-snapshot-modal-first/c2-coder/`.
+- Cost accepted: a closed modal hidden another way while staying on screen (only `opacity:0`, #39, closed as part of
+  the heuristic family) is still moved up with the note; SKILL.md no longer mentions the half-cap. A modal whose box
+  is off screen because the page is scrolled (an absolutely positioned modal) stays in DOM order, as before #3.
+- Fix wave rf4 (V4-1): a modal stays in page order only when its box has area and lies wholly outside the viewport;
+  a zero-area box counts as on screen. Why: Headless UI's aria-modal element is a relative wrapper whose children are
+  `position:fixed`, so its own box is (16, 3080, 1153, 0) at the end of a long page while its panel is on screen
+  (`r4-verifier/headless-diag.txt`); it was left at the end and its Close button cut at `--max 2000`. After the fix it
+  is listed on line 3 (`rf4-coder/regression.txt`). Undo: restore the `w > 0 and h > 0 and …` test in `Tab.on_screen`.
+- Review fix wave rvf1 (V5-1 / RV-2): rf4 counted every zero-area box as on screen, so a CLOSED drawer in the same
+  Headless shape (zero-area wrapper, fixed panel moved off screen) was moved up with a false "dialog open" note where
+  main kept it in page order (`r5-verifier/regression.txt`, headlessclosed rows). Now a zero-area modal is judged by
+  its first descendant (AX tree order, ignored nodes included) whose box has area; with no such descendant it still
+  counts as on screen. `modal_ids` returns `{modal id: descendant ids}` for this. Same CDP method
+  (`DOM.getContentQuads`), a few more calls only for a zero-area modal. Evidence: `rvf1-coder/regression.txt`
+  (headlessclosed now as main; the other pages unchanged), integration `ALL_CHECKS[71]` on
+  `stealth-check/www/headlessmodal.html`. Undo: drop the descendant loop in `Tab.on_screen`.
+- Rebase onto origin/main 7ef6733: main rewrote `format_snapshot` (#105 values/states, #107 `--find`), so the four
+  code commits of the old branch (fca13d0) were ported as one commit on top of the rebased tests commit instead of
+  replayed one by one. `--find` filters the moved block and the page together and keeps the note only when a moved
+  line survives the filter. The t_abx.py check became `ALL_CHECKS[69]` (main's indexed-name convention).
+- Test change, **verifier to rule**: `test_modal_block_leaves_half_the_cap_to_the_page` (fix wave 2, 799358d) asserted
+  the half-cap cut that this round removes; replaced by `test_off_screen_modal_stays_in_page_order` (same drawer, now
+  measured off screen: not moved, no note, 100 of 100 page buttons). Added: `test_long_modal_on_short_page_is_not_cut`
+  (R3-1), `test_open_modal_first_when_closed_modal_drawer_comes_earlier` (#40),
+  `test_find_keeps_the_moved_block_and_note`, `test_tab_on_screen_keeps_boxes_that_overlap_the_viewport`,
+  `test_cli_snapshot_moves_only_modals_on_screen`; integration `ALL_CHECKS[70]` on `stealth-check/www/drawermodal.html`.
+  Undo: revert the #3 squash commit.
+
+## Test-change rulings for #3 (2026-12-04, loop 3 round 4 verifier)
+Ruled by the round-4 verifier (not the coder), against the rebased tests commit 90aa81f. Versus origin/main no test
+line is removed or changed (`evidence/issues/3-snapshot-modal-first/r4-verifier/tests-diff.txt`).
+- `test_alertdialog_and_aria_modal_also_hoisted` (tests commit 5908782 / 90aa81f), removed in the port of review fix
+  wave 1: **accepted**. It asserted that modal=false `dialog`/`alertdialog` nodes are moved up with the note, which is
+  the r1-review R1 defect (a closed drawer used up the cap). Its modal=true case lives on in
+  `test_aria_modal_hoisted_whatever_its_role`; the modal=false cases are now asserted the other way round in
+  `test_non_modal_dialog_stays_in_page_order`.
+- `t_abx.py` check `"snapshot: open dialog listed first, survives --max 2000"`: the rebased tests commit moved the
+  literal name into `ALL_CHECKS` and calls `check(ALL_CHECKS[69], …)` (main's convention since the old branch was cut).
+  Same name, same assertion: **accepted** (patch-vs-patch diff in `r4-verifier/tests-diff.txt`).
+- `test_modal_block_leaves_half_the_cap_to_the_page` (old-branch fix wave 2, 799358d; never in the rebased branch):
+  **accepted** as replaced by `test_off_screen_modal_stays_in_page_order`. It asserted the half-cap cut that review
+  R3-1 showed loses a fitting modal's Close button; the same drawer fixture is now asserted not moved, no note, all 100
+  page buttons listed. R3-1 itself is covered by `test_long_modal_on_short_page_is_not_cut`.
+Undo: revert the #3 squash commit.
+
+## Gatekeeper for #3: merged at the loop cap with nits deferred to #138 (2026-12-04, burn-down loop 3)
+- The last verifier (`rvf1-verifier`) and the last reviewer (`r2-review2`, who read the final rebased diff) both gate
+  `pass`, with no blocking or should-fix finding and no failed check (`evidence/issues/3-snapshot-modal-first/gates.txt`).
+  The loop cap was reached, so the open nits RR2-1, RR2-2, RR2-3, RV-3 and RV-4 and the not-exercised integration
+  focus checks (screen locked, `rvf1-verifier/screen-state-integration.txt`) are deferred to the single follow-up
+  issue #138 instead of another fix wave. The diff does not touch chrome.py or the launch/focus code.
+- The PR also closes #40 (a closed aria-modal drawer earlier in the DOM crowded out the real modal). The loop-3
+  design folds it in (entry above), and integration `ALL_CHECKS[70]` on `stealth-check/www/drawermodal.html` proves
+  it at `--max 12000` and `4000` (`rvf1-verifier/integration.txt` lines 53-54).
+- The two issues proposed by the round-4 and round-5 verifiers (a zero-height Headless UI modal not listed first; a
+  closed zero-area drawer listed first) were not filed. Fix waves rf4 and rvf1 fixed both on this branch
+  (`rvf1-verifier/regression.txt`, `ALL_CHECKS[71]`).
+Undo: revert the #3 squash commit; reopen #40 if needed.
+
+## Native `<select>`: click, type-ahead, click (2026-12-04, #6)
+- `abx select <ref> "<option>"` picks an option like a keyboard user: click the select, type the option's text until
+  type-ahead selects it, click again to close the menu. No new CDP method (`Input.dispatchMouseEvent`,
+  `Input.dispatchKeyEvent`, `Runtime.callFunctionOn` reads, `Accessibility.getFullAXTree` for `expanded`); no script
+  sets the value (C16). Why [spike `evidence/issues/6-native-select/r1-coder/spike.txt`, screen locked]: on macOS a
+  click (also on the `<label>`) opens the native menu (`expanded: true`); CDP `Escape`/`Enter`/`ArrowDown` neither
+  close it nor move the selection, but typed letters select by type-ahead with trusted `input`+`change`, and a second
+  click closes it. Pure keyboard focus (Tab from a starting point) was rejected: no reliable starting point.
+- Not exercised with the screen unlocked (the real NSMenu visible): whether the menu shows over another app or brings
+  the agent Chrome forward, and whether the second click still closes it. Possible tells recorded as C17.
+- r2 (verifier r1 V1): Chrome's type-ahead (Blink `TypeAhead`) treats a lone character, or the same character typed
+  again, as "next option after the selected one starting with it", so typing the label `11` stops at `10`, and `2`
+  with `10` selected lands on `20`. When typing the label does not reach the option, `abx select` waits 1.2–1.6 s
+  (Chrome forgets typed text after 1 s) and presses the first character again, at most once per option starting with
+  it. Evidence: `evidence/issues/6-native-select/r2-coder/repro-before.txt`, `after.txt`; unit `ChromeTab` model.
+- Test change proposed by the r2 coder, for the orchestrator to rule on (verifier r2 V5):
+  `test_select_unreachable_by_typing_fails_and_closes_menu` asserted `typed == "Z"`. Its fake type-ahead never cycles, which real Chrome does (`Z` again moves Zug → Zürich, now covered by
+  `test_select_shared_ascii_prefix_reached_on_chrome_type_ahead`), so the fallback's extra `Z` presses are correct
+  behaviour. The assertion is now `set(typed) == {"Z"} and len(typed) <= 3` (r3 adds the bound: one `Z`, then one
+  more per option starting with it): still only the US-keyboard part of the label is typed.
+- r3 (verifier r2 V3, V6): an option counts as unavailable when it matches `:disabled` (`option.disabled` is false
+  inside `<optgroup disabled>`, so Mars was accepted, never reached, and a trusted change fired on the way) or is
+  `hidden` (choosing an option nobody sees is a honeypot risk, like the hidden links abx refuses); both are refused
+  before any input. (V4) A `CDPError` while typing means an option passed on the way ran a change handler that
+  navigated (jump menu) or replaced the select: reported as `the page changed while selecting (now <url>)`. The
+  navigation itself is the known cost of type-ahead (C17). Evidence: `evidence/issues/6-native-select/r3-coder/`.
+- Loop 3 (fresh coder, verifier r3 V7, V8; nits V9, V10): `SELECTED_JS` now takes the wanted index and answers null
+  for a select that is no longer in the document and did not reach it, so a change handler that re-renders the select
+  (V7) stops `abx select` before the next key (`error: the page replaced the dropdown while selecting`) instead of
+  typing the rest into `<body>`. A jump menu whose *wanted* option navigates (V8) is reported as `selected:` when
+  nothing else was seen selected before and the keys sent can select only that option (`page.type_ahead_target`:
+  the one option other than the starting one whose label starts with one of the keys). Conservative on purpose: once
+  a read shows another option selected, a later navigation may be that option's handler, so it stays an error.
+  Assumption: the navigation came from the select's change handler (a page that navigates on a keydown alone would
+  be reported as selected). Also refused before any input: options hidden by CSS (`display:none`, V9), and a select
+  in `<fieldset disabled>` now says `cannot select (disabled)` (V10). Evidence: `evidence/issues/6-native-select/c2-coder/`.
+- Loop 3 rebase onto main: main's TELLS.md used C15 for non-ASCII typing (#10), so this PR's select tells are now C16
+  (no script value setting) and C17 (side effects); the `select:` integration checks moved to `ALL_CHECKS[72..74]`.
+  `click_ref` passes main's `text=` flag through as a keyword so the select tests' fake tab is unchanged.
+- Verifier r4 ruling on the test changes (the only removed/changed test lines since the tests commit `3648171`,
+  per `git diff 3648171 HEAD -- abx/tests stealth-check/t_abx.py`, saved as
+  `evidence/issues/6-native-select/r4-verifier/tests-diff.txt`): (1) `run_select` patches `asyncio.sleep` with the
+  `ChromeTab` model's own clock for `ChromeTab` and keeps `no_sleep` for every other fake tab: **accepted**, the old
+  tabs behave exactly as before and the model needs time to forget typed text (Chrome's 1 s reset). (2) V5,
+  `test_select_unreachable_by_typing_fails_and_closes_menu`: `tab.typed == "Z"` became
+  `set(tab.typed) == {"Z"} and len(tab.typed) <= 3`: **accepted**, it still asserts that only the US-keyboard part of
+  the label is typed and bounds the fallback at one press per option starting with it (Zug, Zürich: 1 + 2); the
+  error, the closed menu and the two clicks are still asserted on the next line. Real Chrome cycles on a repeated
+  key, which the old exact assertion forbade. The loop-3 tests commit `55daadf` only adds lines (73), and the fix
+  commit `42508cc` touches no test. Undo: restore the two lines from `3648171`.
+- Fix wave rf4 (fresh coder, verifier r4 V12, blocking): the loop-3 V8 inference printed `selected: "<option>"` after
+  any read that failed once the page navigated, though it never saw a change; a select whose keydown handler swallows
+  the key and navigates got `selected: "Canada"` with nothing selected (`r4-verifier/verify-branch.txt`, edge4 #hot).
+  Now that case prints `not read back: the page changed after typing "<keys>", which can select only "<option>"
+  here; snapshot to check` (exit 0, with the new page's `url=`), so abx never claims a selection it did not read.
+  The C2-1 assumption is dropped. Test change for the r5 verifier to rule (coder may not rule): in
+  `test_select_jump_menu_whose_wanted_option_navigates_reports_selected` the assertion
+  `'selected: "Canada"' in lines` became `NOT_READ_BACK in lines`: the fake's jump menu (first read raises) is exactly
+  V12's shape at the unit level, so the old line asserts the defect. New test
+  `test_select_unreadable_after_navigation_never_claims_selected`. Undo: revert the rf4 commits. Evidence:
+  `evidence/issues/6-native-select/rf4-coder/` (`repro-before.txt`, `repro-after.txt`, `red.txt`, `pytest.txt`).
+- Verifier r5 ruling (#6, fix wave rf4 `6245256` + `a3c3d37`): the one changed test line,
+  `assert err is None and 'selected: "Canada"' in lines` -> `assert err is None and NOT_READ_BACK in lines` in
+  `test_select_jump_menu_whose_wanted_option_navigates_reports_selected`, is **accepted**. That line was added in the
+  loop-3 tests commit `55daadf` (not the `3648171` baseline) and asserted exactly the V12 defect: its fake's first read
+  raises, which abx cannot tell apart from a keydown that navigated with nothing selected (reproduced on a real page,
+  `r4-verifier/verify-branch.txt` edge4 #hot). The replacement is not weaker: it still asserts exit-success, the single
+  `C` key and the closed menu, and it now pins the honest `not read back:` line; the new test
+  `test_select_unreadable_after_navigation_never_claims_selected` forbids `selected:` on that path. Both are red on the
+  pre-fix `cli.py` (`r5-verifier/red-check.txt`). Since `3648171` the only other removed test lines are the two ruled
+  in the r4 ruling above (`r5-verifier/tests-diff.txt`). Undo: restore the line from `55daadf` and revert `a3c3d37`.
+- Gatekeeper (#6, burn-down loop 3): merged PR 48. The last verifier (rvf1) and last reviewer (r2) gate pass, with no
+  blocking finding, no should-fix and no failed check. The r2 reviewer nits (RV2-1, RV2-2, RV2-4, RV2-5) and the r4
+  verifier's follow-up defect (jump menu where the wanted option shares a first letter: chosen, but reported as
+  `page changed`, exit 1) are deferred to #139. RV2-3 (stale REPORT.md) is fixed by the new report. The focus checks
+  were not exercised (screen locked); the diff does not touch launch or focus code. Evidence:
+  `evidence/issues/6-native-select/REPORT.md`, `gates.txt`, `rebased-tests.txt`. Undo: revert the squash commit.
+
+## Test-change ruling for #81: t_abx.py reports NOT-EXERCISED (2026-12-04, burn-down loop 3, verifier r1)
+
+Ruled by the r1 verifier (not the coder), against the rebased tests commit `ab2a195` (was `c05f23d`). The only
+removed or changed test lines since then are in the integration harness `stealth-check/t_abx.py` (commit `8eb25fc`,
+was `63215b3`); `abx/tests/` only gained `test_it_status.py` (`r1-verifier/tests-diff.txt`). **Accepted**, all seven:
+- `check()`: the comment and `ok, detail = False, f"NOT EXERCISED: …"` + `status = PASS/FAIL/INFO` became a
+  `NOT-EXERCISED` status with the same predicate (gating, frontmost=`com.apple.loginwindow`, name `focus:…` or
+  containing `frontmost`), still `ok=False`. This is the change #81 asks for, not a weakening: the check is never a
+  pass, non-focus checks and unlocked runs are unchanged, and a real FAIL still exits 1.
+- `run_checks()`'s `return 0 if all(st != "FAIL" …) else 1` became `return exit_code(RESULTS)`: the same rule, moved
+  into a function the tests can call.
+- The three SUMMARY lines in `__main__` became `print(summary(RESULTS, rc))`, which prints the same counts plus
+  `N not exercised`.
+Proof on local pages, screen locked: main `95cf648` ends `SUMMARY: 74 PASS, 3 FAIL, 92 INFO; exit 1`
+(`r1-verifier/main-integration.txt`), the branch ends `SUMMARY: 74 PASS, 0 FAIL, 3 not exercised, 92 INFO; exit 0`
+(`integration.txt`), with the same check names and the same three checks converted. The branch with one forced real
+failure ends `73 PASS, 1 FAIL, 3 not exercised; exit 1` (`real-fail-integration.txt`, `real-fail-mutation.diff`).
+Evidence: `evidence/issues/81-not-exercised-status/r1-verifier/`. Undo: revert `8eb25fc` and `ab2a195`.
+
+## #81 merged with the focus checks not exercised; nits deferred to #142 (2026-12-04, burn-down loop 3, gatekeeper)
+
+PR #84 merged under the merge rule. Every verdict passes (`r1-gatekeeper2/gates.txt`), the test change is ruled
+above, and the rebased unit suite passes with 344 (`r1-gatekeeper2/rebased-tests.txt`). The screen was locked, so the
+3 focus checks and the unlocked end-to-end run are not-exercised. This diff touches only the harness (`t_abx.py`),
+not launch or focus code. The open nits (V81-1/R1, RV2-2, R2) are deferred to #142, and the pre-existing V81-2 is
+filed as #141. Evidence: `evidence/issues/81-not-exercised-status/REPORT.md`. Undo: revert the squash commit.
+
+## #64 test-change ruling: `t_abx.py` scratch-base default (2026-12-04, burn-down loop 3, r1 verifier)
+
+Ruled by the r1 verifier (not the coder), against the rebased tests commit `11c102b` (was `9649cf9`). `abx/tests/`
+is unchanged since then; the only removed or changed lines are in the integration harness `stealth-check/t_abx.py`
+(`r1-verifier/tests-diff.txt`). **Accepted**, both:
+- `import tempfile` added to the import list (an addition, needed by the next line).
+- The three-line `SCRATCH = Path(os.environ.get("ABX_IT_BASE", "/private/tmp/claude-501/<session>/scratchpad/abx-it"))`
+  became `SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))`. This is the change
+  #64 asks for, not a weakening: only where the throwaway profiles and transcripts live moves; no check, predicate,
+  port or exit rule changes, and `ABX_IT_BASE` still overrides it.
+Proof: both scripts' real `SCRATCH` statement resolves to `<gettempdir>/abx-it` on the branch and to the session
+scratchpad on main, and the override wins on both (`r1-verifier/proof-default.txt`); `t_profiles.py` run end to end
+with `ABX_IT_BASE` unset passes 16/16 with its Chromes under `$TMPDIR/abx-it` on the branch, and 16/16 under the
+session scratchpad on main (`it-profiles-branch.txt`, `it-profiles-main.txt`). Evidence:
+`evidence/issues/64-portable-it-base/r1-verifier/`. Undo: revert the #64 squash commit.
+
+## #64 gatekeeper: merged with nits deferred to #143 (2026-12-04, burn-down loop 3)
+
+PR #99 merged with only `nit` findings open (no `blocking`, no failed check; last verifier and last reviewer gates
+`pass`, `r2-gatekeeper/gates.txt`). Deferred to #143: RV2 (empty `ABX_IT_BASE` resolves to `.`, pre-existing) and RV3
+(DESIGN-abx.md column alignment). V64-1/RV4 (stale PR body and REPORT.md) fixed by the gatekeeper's rewrite of both.
+`stealth-check/t_abx.py` itself was not run on the final code (not lane A; screen locked, `r2-gatekeeper/screen-state.txt`);
+its only change is the `SCRATCH` default, proven by `r1-verifier/proof-default.txt` and `review2/proof-import.txt`, and
+the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profiles-branch.txt`). Evidence:
+`evidence/issues/64-portable-it-base/`. Undo: revert the #64 squash commit.
+
+## #106: `back` closes an adopted tab and returns to its opener; `Target.closeTarget` allowlisted (2026-12-04, burn-down loop 3, r1 coder)
+
+> Superseded in rf1: the close uses `Page.close` (runs `beforeunload`); `Target.closeTarget` is on the NEVER list. See "#106 rf1 coder" below.
+
+- **What.** `abx back` in a tab with no previous page, whose `openerId` (`Target.getTargets`) is still an open page,
+  closes that tab with `Target.closeTarget` (browser connection) and continues in the opener: `closed tab: <url>`,
+  then `url=`/`title=` of the opener. Anything else (history left → navigate back as before; the agent's own window,
+  which has no opener; an opener that is gone) is unchanged, and nothing is closed.
+- **Why `back` and not a new `abx close`.** The issue offered both. `back` already fails exactly where a person would
+  press Cmd+W, the agent already reaches for it to "go back to the results", and no new command or flag is needed.
+  Conservative choice taken without the user; an explicit `close` can be added later if a case needs closing a tab
+  that still has history.
+- **New CDP method (stealth decision).** `Target.closeTarget` is browser-side, enables no domain and runs nothing in
+  any page; the closed page sees what a person's close makes it see. Tell review: TELLS.md B11. Residuals: Chrome
+  chooses which tab to show after the close and abx cannot bring the opener forward without a forbidden method
+  (`Target.activateTarget`, `Page.bringToFront`). If Chrome shows another tab (one the opener opened earlier), the
+  next act goes to the opener under focus emulation while it is not the shown tab (the B6 class). A
+  `visibilityState` check was tried in r1 and dropped: it reports focus emulation and window occlusion, not the shown
+  tab, and failed the correct path on a locked screen (`r1-coder/spike-visibility-NOTE.md`). This changed the
+  committed test `test_opener_left_hidden_after_the_close_is_an_error_not_ok` into
+  `test_opener_reported_hidden_after_the_close_still_continues_there`: **needs the r1 verifier's ruling**.
+  `beforeunload` on the closed page is [UNTESTED].
+- **Not paced.** Closing a tab sends nothing to the site; the frontmost app is recorded and restored around the close.
+- Evidence: `evidence/issues/106-close-tab-opener/r1-coder/`. Undo: revert the #106 squash commit (removes the
+  method from `cli.py` and the allowlist together).
+
+### #106 r1 verifier ruling on the changed test (2026-12-05)
+
+- **Ruled: accepted.** `abx/tests/test_back_close.py`: `test_opener_left_hidden_after_the_close_is_an_error_not_ok`
+  (tests commit `007b520`) became `test_opener_reported_hidden_after_the_close_still_continues_there`, its
+  `line1.startswith("error:") and "hidden" in line1` assertion became `line1 == "ok"`, plus an added `url=` assertion
+  (`r1-verifier/tests-diff.txt`). The test it replaces pinned a check whose signal is unsound: the coder's spike
+  (`r1-coder/spike-visibility.txt`) shows the opener reads `visible` while focus emulation is attached and `hidden` from
+  a fresh connection on an occluded window, so the check failed the correct path twice
+  (`r1-coder/integration-try1-visibility-timeout.txt`, `integration-try2-visibility-5s.txt`). This is a design change,
+  not a weakened stealth claim: the residual it targeted (Chrome showing a tab other than the opener) stays recorded in
+  TELLS B11 as the B6 class. The guarantee the old test also held — state never left on the closed tab — is kept by
+  the new test's last assertion. Evidence: `evidence/issues/106-close-tab-opener/r1-verifier/`. Undo: restore the
+  old test from `007b520` (and the check it needs).
+
+### #106 rf1 coder: `Page.close` replaces `Target.closeTarget` (V106-1) (2026-12-05)
+
+- **What.** The r1 verifier showed `Target.closeTarget` closes a tab with `pagehide` but no `beforeunload`
+  (`r1-verifier/repro-branch.txt` S3), a sequence a person's close never makes, and that it silently discards a page
+  that asks "Leave site?". Reproduced again on `a62926b` (`rf1-coder/repro-before.txt`: `events=['lg-pagehide']` with
+  and without user activation, `back` exit 0 both times). `back` now sends `Page.close` on the tab's own session
+  (documented to run `beforeunload` hooks) and waits up to 2 s for the target to leave `Target.getTargets`. Gone → as
+  before. Still open (Chrome shows "Leave site?") → exit 3, `error: this tab asks before leaving ("Leave site?") — ask
+  the user …`, the agent stays on that tab, no error screenshot (the page cannot answer while the dialog is up; it
+  would cost 15 s per CDP timeout, `rf1-coder/repro-after.txt` 2.3 s vs 17.3 s before skipping it: `Fail(shot=False)`).
+- **Allowlist.** `Page.close` added; `Target.closeTarget` removed and added to the test's NEVER list, so the
+  beforeunload-skipping close cannot come back unnoticed. Tell review: TELLS B11 (rewritten).
+- **Why not switch to the opener on the dialog path.** The verifier's suggestion was not to; the page asked the user,
+  so the choice is theirs. Residual, recorded without the user: if they choose "Leave", the agent's tab is gone and its
+  next command opens a fresh agent window (existing `attach` behaviour) instead of returning to the opener; "Stay"
+  leaves the agent on the page it was on.
+- **Test changes needing the rf1 verifier's ruling.** `abx/tests/test_back_close.py`: `FakeCDP` now closes on
+  `Page.close` (by session) instead of `Target.closeTarget` (by params), with an added `guarded` set; four assertions
+  `cdp.sent("Target.closeTarget") …` became `cdp.sent("Page.close") …` (same meaning: the close was or was not sent,
+  now on the tab's session `S-B` instead of the browser connection). `abx/tests/test_allowlist.py`: the branch-added
+  `ALLOW` line `"Target.closeTarget"` became `"Page.close"`; `NEVER` gained `"Target.closeTarget"`. Added only: unit
+  `test_tab_kept_open_by_leave_site_is_handed_to_the_user_not_reported_closed`; t_abx.py checks 77/78
+  (`check_leave_guard`, own agent and ABX_HOME, run after the action-log check) and pages `stealth-check/www/tabs.html`,
+  `leaveguard.html` (results kept in localStorage, not POSTed: the probe-wide checks read every probe-log row as a probe
+  row, `rf1-coder/integration-try1-probe-log-rows.txt`). The new checks fail on the pre-fix `cli.py`
+  (`rf1-coder/integration-prefix.txt`) and pass on the fix (`rf1-coder/integration.txt`).
+- Evidence: `evidence/issues/106-close-tab-opener/rf1-coder/`. Undo: revert the rf1 commit (restores
+  `Target.closeTarget` and its finding).
+
+### #106 r2 verifier ruling on the rf1 test changes (2026-12-05)
+
+- **Ruled: accepted.** Fix-wave tests diff `a62926b..79b3835` (`r2-verifier/tests-diff-fixwave.txt`):
+  `abx/tests/test_back_close.py` `FakeCDP` closes a page on `Page.close` by session instead of on
+  `Target.closeTarget` by params (plus an added `guarded` set), and four assertions moved from
+  `cdp.sent("Target.closeTarget")` to `cdp.sent("Page.close")`. Same meaning (the close was, or was not, sent); the
+  positive ones are stricter, pinning the tab's own session `S-B`. The negative ones would be vacuous if left on the
+  old method, and a stray `Target.closeTarget` is now caught by `test_allowlist.py` NEVER, which gained it (the
+  `NEVER` line changed only to append it). The branch-added `ALLOW` line `Target.closeTarget` became `Page.close`:
+  the method swap V106-1 asked for. Chrome's own protocol describes `Page.close` as "Tries to close page, running its
+  beforeunload hooks, if any" and `Target.closeTarget` with no such clause (`r2-verifier/protocol-close-methods.txt`,
+  Chrome 158); the leave-guard reproduction shows `beforeunload` then `pagehide` on the branch
+  (`r2-verifier/repro-leaveguard-branch.txt`). No assertion was dropped or loosened. Evidence:
+  `evidence/issues/106-close-tab-opener/r2-verifier/`. Undo: restore the test lines from `a62926b` together with
+  `Target.closeTarget` in `cli.py`.
+
+### #106 gatekeeper: merge with nits deferred to #146 (2026-12-05)
+
+- **What.** Merged under the merge rule before the loop cap: last verifier (`r2-verifier`) and last reviewer
+  (`r1-review`) gates `pass`, no blocking finding or failed check, every changed test line ruled above
+  (`r2-gatekeeper/gates.txt`). The open non-blocking items were deferred, not fixed in a fix wave: the verifier's
+  "Leave" / slow-close hand-off gap and coder nit C106-rf1-1, reviewer nits R106-1 (history read before the pacer
+  wait) and R106-2 (leftover visibility scaffolding in `test_back_close.py`), all in #146. Nits do not require a fix
+  wave; the hand-off gap is an enhancement beyond the issue's Done-when. R106-3 (stale heading above) was fixed by
+  the gatekeeper with the pointer line, a doc-only change.
+- **Not exercised.** The focus/frontmost checks of `t_abx.py`: the screen was locked in every integration run
+  (`r2-verifier/screen-state-it.txt`, `r2-gatekeeper/screen-state.txt`). The diff adds a `frontmost()`/
+  `restore_front()` pair in `close_to_opener`, so this PR touches focus code and belongs on the end-of-run
+  `needs-user` list. Also filed: #145 (`back` in the agent window lands on about:blank, pre-existing).
+- Evidence: `evidence/issues/106-close-tab-opener/r2-gatekeeper/`. Undo: revert the #106 squash commit.
+
+## `abx hover <eN>` reuses the click path (2026-12-04, #7)
+- `hover` = `click_node` without the press: same guards (hidden / covered / off-screen refused), same wheel-scroll and
+  Bezier path, pointer left inside the element and saved. No new CDP method (only `mouseMoved`), so no new tell; the
+  probe log shows no mousedown during `hover` (`evidence/issues/7-hover/r1-coder/integration.txt`).
+- Refs only, no `hover x,y`: nothing needs it yet. Refusals keep the click wording (`not clickable (…)`) rather than a
+  second vocabulary. After the move, settle (as click) so a menu that renders late is in the next snapshot.
+
+## Test-change ruling for #7, r3 (2026-12-04, gatekeeper, loop 2)
+- `git diff 699715e HEAD -- abx/tests stealth-check/t_abx.py` has one removed line: the import in
+  `abx/tests/test_hover.py` went from `STYLE_JS, NotClickable, Tab` to `COVER_JS, STYLE_JS, NotClickable, Tab`
+  (`evidence/issues/7-hover/r3-verifier/tests-diff.txt`). **Accepted**: it only adds a name the new r3 test needs; no
+  assertion, test or fixture was removed or loosened. Undo: drop `COVER_JS` with the r3 test.
+- Not ruled here: the r3 test's `press=False` case expects `covered by p`. The R3V1 fix (hover keeps only the
+  "still rendered" check) would change that expectation. That change must be ruled by the verifier of the round that
+  makes it.
+- #7 left open as a draft at the loop cap; see `evidence/issues/7-hover/POSTMORTEM.md`.
+
+## #7 carry-over, burn-down loop 3, coder c2 (2026-12-05)
+- Rebase onto main 1e7ef28: main had rewritten the same click path (`on_ref`, `text=`, `BLOCKED_JS`) in several PRs,
+  so the eight post-tests commits were squashed into one (837e46a) and replayed after the rebased tests commit
+  (a35b797); the original SHAs (c8f5a9a..edaadaf) stay cited in the evidence. The four hover integration checks moved
+  to `ALL_CHECKS[79..82]`. Undo: the old branch head is edaadaf in the PR's force-push history.
+- R3V1 fix: after the pointer move, `click` re-runs the hit test (R2V1) but `hover` only re-checks that the element is
+  still rendered (`STYLE_JS`), because what a hover reveals may cover the element. No new CDP method.
+- Test change for the verifier to rule: the r3 test `test_click_and_hover_refuse_when_target_gone_after_move[press]`
+  (added in r3, after the tests commit) asserted `covered by p` for `press=False`, which is the R3V1 defect. It now
+  covers `click` only (`test_click_refuses_when_target_gone_after_move`); two hover tests were added
+  (`test_hover_ok_when_what_it_reveals_covers_the_element`, `test_hover_refuses_when_element_hidden_after_move`).
+  Diff: `evidence/issues/7-hover/c2-coder/tests-diff-vs-r3.txt`. Pending the c2 verifier's ruling.
+- **Ruling (r4 verifier, 2026-12-05): accepted.** The removed lines are the r3 parametrized test
+  `test_click_and_hover_refuse_when_target_gone_after_move[True/False]` (added in r3, after the tests commit a35b797).
+  Its `press=True` case survives unchanged in substance as `test_click_refuses_when_target_gone_after_move` (same
+  fixture, same `covered by p` assertion, same moves-only check). Its `press=False` case asserted the R3V1 defect
+  (hover failing when what it reveals covers the element; reproduced 4/4 in `r3-verifier/overlay-head.txt`), so
+  keeping it would have pinned a bug; the R2V1 intent for hover (a menu that closed on the way is an error) is kept
+  by the new `test_hover_refuses_when_element_hidden_after_move`, red before the fix (`c2-coder/red.txt`). No
+  assertion was weakened for `click`; the tests-commit tests are untouched apart from the import line already ruled.
+  Evidence: `evidence/issues/7-hover/r4-verifier/tests-diff.txt`, `r4-verifier/e2e-head.txt`. Undo: restore the
+  r3 test from 837e46a.
+
+## #7 gatekeeper, burn-down loop 3 (2026-12-05)
+- Merged under the merge rule: last verifier (r4) and reviewer (r1-review, read 486cb05; later commits add evidence
+  only) gates pass, no blocking finding or failed check, `rebased-tests.txt` 361 passed on macOS, `REPORT.md` proves
+  the Done-when. Loop cap not reached.
+- Reviewer nits R1-1 (ref_arg repeats the `e(\d+)` regex), R1-2 (two `press` branches in click_node) and R1-3 (thin
+  hover_node wrapper) were left as they are: nits, no behaviour change, and R1-3 is pinned by the tests commit. No
+  follow-up issue for them. Undo: apply the reviewer's suggested edits (`evidence/issues/7-hover/r1-review/verdict.json`).
+- R4V1 (nit, out of scope: click on a link covered by its own hover overlay is always refused) filed as #147.
+- `POSTMORTEM.md` from loop 2 is kept as history; its open item R3V1 was fixed in 783f1bf.
+- Focus checks not exercised (screen locked); #7 adds a caller of `act` but does not change `chrome.py` or
+  `restore_front`. Evidence: `evidence/issues/7-hover/gates.txt`, `rebased-tests.txt`.
+
+## Iframes: snapshot and act inside frames (2026-12-04, #9)
+- New CDP method `DOM.describeNode` (read-only: an `<iframe>` element's `frameId`; the AX `Iframe` node does not carry
+  it). Not page-visible; recorded as TELLS B13. Rejected: `Page.getFrameTree` + `DOM.getFrameOwner` (two methods, and
+  the frame tree omits out-of-process frames anyway); `Target.setAutoAttach` (the issue's suggestion) — not needed,
+  because `Target.getTargets` already lists out-of-process frames as `iframe` targets that `Target.attachToTarget`
+  (allowlisted) attaches to; auto-attach with `waitForDebuggerOnStart` would pause new frames, a timing tell
+  (spike `evidence/issues/9-iframes/r1-coder/spike-1.txt`).
+- Refs into frames are `fKeN` (K = frame index in the snapshot): an out-of-process frame's backend node ids are
+  numbered in its own renderer and collide with the main frame's. Main-frame refs stay `eN`, so nothing changes for
+  pages without iframes. The action log now records refs as strings (`"e12"`, `"f2e5"`) instead of bare numbers.
+- Captcha/vendor frames are skipped by URL before attaching (never read, never acted on); a visible vendor frame or a
+  block-page title inside any listed frame gives exit 3 on `snapshot`. Acts check only the page, as before.
+- Proof page: `frames.html` on 127.0.0.1 with the cross-site frame on `localhost` (same server and port): a different
+  site, so Chrome isolates it in its own process — the case the issue's "two local ports" was after (ports alone are
+  same-site and would stay in process).
+- Evidence: `evidence/issues/9-iframes/r1-coder/` (spike-1/2, unit.txt, integration.txt).
+- Transformed iframes (verifier r1 V1): a ref inside a frame whose `<iframe>`, or an element around it, is scaled,
+  rotated, skewed or zoomed is refused with `not clickable (transformed iframe)` instead of mapping coordinates
+  through the transform. Why: with `transform:scale(.5)` an out-of-process frame's click landed on a different
+  element and abx said ok; mapping scale correctly would touch every coordinate path (box, clips, scroll container,
+  hit test, nested frames) and rotations cannot be mapped by offset + scale at all, so refusal is the conservative
+  option. Translate-only transforms (incl. `translateZ(0)` wrappers) still click. Undo: return the scale from
+  `FRAME_BOX_JS` and multiply through `Tab.frame_box`/`box`/`clips`/`cover`. Evidence:
+  `evidence/issues/9-iframes/rf1-coder/` (repro-before.txt, repro-after.txt, repro-extra.txt, red-transformed.txt).
+- Rebase onto main 0895963 (loop 3, r3-verifier L3-V1/L3-V2; coder `rf3-coder`). Main had grown `hover`, `select`,
+  `type` on element refs only (#66), modal-first snapshots, `--find` and field values. Merged so that (a) every
+  command that takes a ref gets its Tab from `Run.ref_tab(ref)` (cached per command, so one attach per frame) and
+  passes the Tab a plain backend id (`Ref.node`), so an `f`-ref can never reach the page's session; `hover` and
+  `select` are supported in frames rather than refused, because both are `click_node` plus calls on that same
+  Tab (`select`'s menu-open check reads the frame's own AX tree: `Tab.ax_tree`). (b) One coordinate convention:
+  `Tab.click_node` works in the page's viewport, and `Tab.cover` converts to its local root's document coordinates
+  itself (the page: + scroll, as main's `px + sx` did), including main's re-check after the pointer moves. (c)
+  `BLOCKED_JS` (#42) also runs on each `<iframe>` up the chain, so a frame behind a parent's modal is refused like
+  any element there. (d) `Ref` subclasses `int` so main's `ref == 12` contracts hold for page refs, and compares
+  frame and node for frame refs; the snapshot state only gets `frames` when there are any (main's
+  `{targetId, url}` contract). (e) `format_snapshot` moves only the page's modals first (frame node ids are the
+  frame's own). Undo: revert the PR. Evidence: `evidence/issues/9-iframes/rf3-coder/` (unit.txt,
+  red-naive-merge.txt, integration.txt).
+- t_abx.py tests commit on the rebased branch (L3-V2, the r3-verifier's resolution): `check_frames()` runs before
+  `check_wait_popup()` (which must stay the last page check) and its checks are `ALL_CHECKS[83..86]` (were 51..54,
+  which main's caps/StaticText/back checks now use). Four `check(ALL_CHECKS[..])` lines change index only, assertions
+  unchanged — awaiting the rebased round's verifier ruling. Evidence:
+  `evidence/issues/9-iframes/r3-verifier/tests-commit-resolution.txt`, `rf3-coder/tests-diff.txt`.
+- Test-change ruling (r4 verifier, rebased round, #9): ACCEPTED. Against the pushed tests commit 6e65194 the rebased
+  tests commit c8b6623 changes exactly four `stealth-check/t_abx.py` lines, `check(ALL_CHECKS[51..54], …)` ->
+  `ALL_CHECKS[83..86]`, index only, assertion expressions byte-identical; and against main it changes one comment line
+  (`# 11c popup during wait` -> `# 11d …`, renumbered because `# 11c iframes` now sits before it; the check and its
+  "last page check" rule are unchanged). Why it is right: main's ALL_CHECKS has 83 entries, so 51..54 would have
+  reported the frames results under main's caps/back/hover names; 83..86 are exactly the four new "frames: …" names
+  (ALL_CHECKS length 87), and `check_wait_popup()` stays the last page check. No test was weakened, skipped or
+  removed; nothing changed after c8b6623 except 144 added lines in `abx/tests/test_frames.py`. Evidence:
+  `evidence/issues/9-iframes/r4-verifier/tests-commit-interdiff.txt`, `r4-verifier/tests-diff.txt`,
+  `r4-verifier/integration.txt` (frames checks reported under their own names). Undo: revert the PR.
+- Merge (gatekeeper, loop 3, #9): PR #101 squash-merged with two review `nit`s open (R1-N1 DESIGN vendor-frame
+  wording, R1-N2 private `_url` import) and the 3 `t_abx.py` focus/frontmost checks `not-exercised` (screen locked in
+  every round-4 run). Why: last verifier (r4) and last reviewer (r1-review) gates pass with no `blocking` finding and no
+  failed check; the reviewer read the final diff; the unit suite is green on the branch at origin/main 0895963
+  (`rebased-tests.txt`, 384 passed); `REPORT.md` proves the Done-when. The nits and the unexercised focus checks are
+  deferred to #148. Evidence: `evidence/issues/9-iframes/gates.txt`, `rebased-tests.txt`, `REPORT.md`.
+  Undo: revert the squash commit.
+
+## JS dialogs are answered by the act that opened them (2026-12-04, #11)
+- **New CDP: `Page.enable` + `Page.handleJavaScriptDialog`** (and the `Page.javascriptDialogOpening` event), on act
+  sessions only. Why [TESTED, Chrome 158, `evidence/issues/11-close-js-dialogs/r1-coder/spike*.txt`]:
+  `Page.handleJavaScriptDialog` without `Page.enable` → `No dialog is showing`; `Page.enable` sent after the dialog
+  opened times out (the renderer is blocked) and still cannot close it; a session that enabled Page *before* the
+  dialog gets the event (type, message, default prompt) and can close it with either answer; closing that session
+  unanswered leaves the dialog open. Possible tell: `Page.enable` itself (no page-visible effect known; probe
+  `cdpNow`/`cdpEver` stay false) and an instant answer (TELLS B12).
+- **Deviation from the issue text: no `abx dialog accept|dismiss` command.** abx connects per command, and a new
+  process cannot close a dialog it did not see open (above). Instead every act command takes `--dialog accept|dismiss`
+  (default `dismiss` = Cancel, the conservative answer: an OK may be a commit such as "Delete?"); the agent reads the
+  `dialog: <type> "<text>" -> dismissed` line and repeats the act with `--dialog accept` if OK was wanted.
+- abx waits `human.dialog_ms` (0.7–1.3 s + 30 ms/char of message, ≤ 4.3 s) before answering, since a page can time
+  how long its `confirm()` blocked. Accepting a prompt sends its default text (what OK returns; CDP's bare accept
+  returns ""). Custom prompt text is not supported.
+- Unchanged: a dialog opened while no act runs (between commands, or during snapshot/text/screenshot/wait) still
+  makes the next command time out → exit 3 hand-off.
+- Tests commit note: the allowlist scan matches event names too, so `Page.javascriptDialogOpening` is in `ALLOW`; it
+  was added by amending the (unpushed) tests commit after the first implementation run flagged it.
+- **Bounded dialog pauses (2026-12-05, review R5 = verifier RV1, c2 coder).** `CDP.send` keeps not counting handler
+  pauses against a call's timeout (R1), but never waits past twice the timeout (30 s for a default call). Why: with no
+  bound, a page that re-opens a confirm as soon as it is answered (`while (!confirm(…))`, default dismiss) made
+  `abx click` run forever (`r2-review/rv1-unit-repro.txt`, `rvf1-verifier/regression-E6.txt`). 2x is enough for the
+  R1 case (4 long confirms, ~18 s: `rvf1-verifier/e2e-branch.txt` E5) and ends a re-asking page in exit 3 with the
+  dialog lines collected. Cost: main hands off such a page after ~16 s, the branch after ~31 s (it answers and
+  reports the dialogs meanwhile). Unit test `test_dialog_pauses_extend_a_call_at_most_to_twice_its_timeout`
+  (red without the fix: `evidence/issues/11-close-js-dialogs/c2-coder/red.txt`). Undo: drop `hard` in `cdp.py`.
+- **Rebase onto main 2d5b140 (c2 coder), for the verifier to rule on the test lines it touched:**
+  (a) `stealth-check/www/dialog.html` now exists on main (#3, a modal page), so this issue's JS-dialog page is
+  `stealth-check/www/jsdialog.html` (same content) and t_abx.py opens `/jsdialog.html`; (b) main added checks
+  44–86, so this issue's five `dialog: …` checks are appended as `ALL_CHECKS[87..91]` (text unchanged); (c) main uses
+  TELLS B11 for #106, so this issue's tell is **B12** (comment in `test_allowlist.py` updated to match);
+  (d) `test_site_notes.py`'s FakeCDP (#109, from main) allowed only `Emulation.setFocusEmulationEnabled` before the
+  act's input; acts now also send `Page.enable` (this issue's design), so that one line accepts both — a changed test
+  line, not a removed check; (e) r3's `handlers.clear()` in `Run.close()` is dropped: main's `close()` (#34) no
+  longer sends any CDP call, so no event can be handled there (`test_close_does_not_answer_a_late_dialog` still
+  passes); `--dialog` also goes on main's new act commands `hover` and `select`.
+- Review nit R2 (use `self.tab.rng` in `on_dialog`) not applied: the unit tests call `on_dialog` on a `Run` with no
+  tab; changing them is not the coder's call.
+- **Verifier ruling on the rebase's test changes (2026-12-05, c2 verifier).** `git diff f6fd543 HEAD -- abx/tests
+  stealth-check/t_abx.py` removes/changes exactly two lines (`evidence/issues/11-close-js-dialogs/c2-verifier/test-diff.txt`):
+  (1) `test_allowlist.py` comment `TELLS.md B11` -> `B12`: comment only, accepted (main took B11 for #106);
+  (2) `test_site_notes.py` FakeCDP `== "Emulation.setFocusEmulationEnabled"` -> `in (…, "Page.enable")`: accepted —
+  it widens a fake's allowed setup calls by the one method this issue's design adds to every act; the assertion that
+  everything else is `Runtime.evaluate` and every check of the test stay. The rebased tests commit itself differs from
+  the original 80a526b only by `dialog.html` -> `jsdialog.html` and `ALL_CHECKS[44..48]` -> `[87..91]` (assertions
+  unchanged): accepted. Undo: revert these lines with the PR.
+- **#11 gatekeeper, burn-down loop 3 (2026-12-05).** Merged before any loop cap with only nits open: the last
+  verifier (c2) and reviewer (r3) gates are `pass`, both test-line changes are ruled above, unit suite 406 passed on
+  the rebased branch (`evidence/issues/11-close-js-dialogs/rebased-tests.txt`). Nits RV3-2, R2/V4-4, V4-3, V4-1, V6
+  and the unexercised focus checks are deferred to #150; the #34 wait-popup flake seen in the c2 integration run is
+  #149. RV3-1 (stale REPORT.md / PR body) is fixed by the rewritten REPORT.md. Not exercised: the 3 focus checks
+  (screen locked in every run, `c2-verifier/screen-state.txt`), although the diff adds `Page.enable` to the act flow
+  next to `chrome.frontmost()`/`restore_front`. Undo: revert the squash commit.
+
+## Covered-click errors name the cover (#2, burn-down loop 3, 2026-12-05)
+- `not clickable (covered by …)` names the cover as the snapshot would and gives its close control's ref:
+  `covered by dialog "2027 Links Card" (close: e95)`. Only what holds the hit point, or the one shown dialog the page
+  declared modal (AX `modal`: aria-modal / showModal) behind a viewport-spanning backdrop, is named; whenever unsure
+  the message stays main's `covered by <tag>` byte for byte. Rules R0–R6 and the 25-page negative-case matrix:
+  `evidence/issues/2-name-covering-dialog/design.md` (reviewed: `l3-design-review/verdict.json`).
+- No new CDP method, no new tell: `Accessibility.getFullAXTree`, `Runtime.callFunctionOn`, `DOM.getContentQuads`,
+  `Page.getLayoutMetrics` are already allowlisted, and are sent only on that error path. abx never clicks the close
+  control itself; closing stays the agent's visible, paced action.
+- Branch reset onto main c0a39d4 (design §0): PR 41's code did not rebase onto main's frames/modal helpers. Three of
+  PR 41's test expectations are deliberately reversed by the design, not by a coder test change: a backdrop beside a
+  **non-modal** dialog no longer names it (`test_backdrop_beside_dialog`, `…_skips_earlier_hidden_dialog`, the
+  `backdrop=True` arm of `test_dialog_elsewhere_is_not_the_cover_of_a_small_overlay`) — that is the r3 F2 shape
+  (loading veil + chat widget), which cannot be told apart. Those pages stay at main's message.
+- Residual risks accepted (design §2, review S3): (1) one shown aria-modal dialog plus an unrelated full-viewport
+  veil over the target → R5 names the modal (the page declared the rest blocked, so closing it is a person's next
+  step too); (2) a viewport-spanning veil that *contains* one shown non-modal dialog (e.g. a chat widget inside the
+  veil) → R3 names that dialog. Neither has been seen on a page so far; both are bounded to dialogs a person can see.
+- `abx/tests/test_hover.py` FakeCDP gained two added lines (answers `Accessibility.getFullAXTree` with no nodes): the
+  covered-click path in `test_click_refuses_when_target_gone_after_move` now reads the AX tree. Added lines only; the
+  test's assertions are unchanged. Undo: revert the PR.
+- Close control: the whole name must be the dismiss action (fix wave after rH-verifier V1). Design §1 kept PR 41's
+  `\b(close|dismiss)\b` search, which offered button "Close account" as the close ref; following it ran the
+  destructive handler (`rH-verifier/matrix-branch.txt`, === close-account). Now `CLOSE.fullmatch`: `close`/`dismiss`,
+  optionally `this`/`the`, optionally one of dialog/modal/popup/window/banner/overlay/panel/message/notice/
+  notification/alert/ad, or the exact marks/phrases as before. A dialog with no such control is still named, with no
+  close ref. Tests: additions only (`test_destructive_names_containing_close_are_not_close`, …). Evidence:
+  `rf1-coder/`. Undo: revert that commit.
+- rH-verifier V2 (veil-wraps-chat names the chat) is left as is: in the AX tree and in geometry it is the issue's own
+  proof page (`www/modal.html`: viewport-spanning node wrapping one shown, non-modal, named dialog with a Close
+  button), so any rule that drops it drops the Done-when; the cost is one harmless close click, then main's message.
+  Deferred to the follow-up issue.
+
+### #2 gatekeeper: merged at the loop cap with the open items deferred to #151 (2026-12-05, burn-down loop 3)
+
+- **What.** Squash-merged under the merge rule at the loop cap. The last verifier (`rvf1-verifier`) has gate `pass`
+  and the last reviewer (`r2-review`) has gate `pass-with-fixes`. Neither has a blocking finding or a failed check.
+  Since the tests commit 34151b0 the test diff is additions only, so no ruling was needed (`r2-review/test-diff.txt`).
+  The reviewer read the final code diff, and code head bd25251 has not changed since.
+- **Deferred to #151** (one follow-up issue, per the merge rule at the cap), not fixed in another fix wave:
+  RV2-1 (should-fix: the CDPError fallback to main's message has no test, `r2-review/mutant-cdperror-fallback.txt`),
+  V2 (should-fix, the design-accepted veil-wraps-chat residual above), V5, V3, V4, RV2-2, and the r1-review nits
+  RV2-RV4. The orchestrator also proposed a separate issue for V4 (iframe target under a top-page modal). It was not
+  filed separately because #151 already includes it.
+- **Not exercised.** The 3 integration focus checks: the screen was locked in every loop-3 integration run
+  (`rf1-verifier/screen-state.txt`). The diff does not touch launch or focus code (`chrome.py` is unchanged; the only
+  change in `cli.py` passes `key=` to frame Tabs), so this PR is not marked as touching focus on the end-of-run
+  `needs-user` list.
+- Evidence: `evidence/issues/2-name-covering-dialog/gates.txt`, `REPORT.md`. Undo: revert the #2 squash commit.
+
+### #14 test-change ruling on the c2 rebase (2026-12-05, r4 verifier, burn-down loop 3)
+
+- **Ruled: accepted.** The c2 rebase onto main 9260b74 changed lines of the #14 tests commit (original ac6d5e2,
+  rebased 4d36987) in `stealth-check/t_abx.py`: (1) `ALL_CHECKS[46/47/48]` → `[99/100/101]` in
+  `nav_headers_checks()`, because main now uses 46-48 for its A4/A11 probe checks and the three nav-header names are
+  appended at the end of `ALL_CHECKS`; the assertions are unchanged. (2) One added `abx("back")` after section 9b, so
+  main's #106 section 9a still starts on page2.html, the adopted tab's first page; 9a's assertion (`back` with no
+  earlier page closes the adopted tab) is unchanged and passes. No main test line is removed. Since 4d36987 the test
+  diff is the added `abx/tests/test_nav_headers.py` only (additions). Evidence:
+  `evidence/issues/14-nav-header-parity/r4-verifier/loop3/tests-diff.txt`, `loop3/integration-branch.txt`
+  (101 PASS, 0 FAIL). Undo: restore those lines from ac6d5e2 and renumber.
+
+### #14 gatekeeper (2026-12-05, burn-down loop 3)
+
+- **Test-change ruling: accepted.** The tests commit (ac6d5e2, rebased 4d36987) changed one existing main line of
+  `stealth-check/t_abx.py`: the probe server's `subprocess.Popen([...])` call gains a 6th argument `str(HDRLOG)` so
+  the server also logs request headers. Harness wiring only; no assertion is removed or changed, and every main check
+  still runs (`r4-verifier/loop3/integration-branch.txt`, 101 PASS, 0 FAIL). Evidence:
+  `evidence/issues/14-nav-header-parity/review3/diff-checks.txt`. Undo: drop the argument (the server's 4th argument
+  is optional).
+- **Deferred to #153** (nits, not a cap deferral): RV2-2 unchecked "Probe home" click result in t_abx.py 9b, RV2-3
+  typed-profile gate asserts only the launch `open`, RVF1-N1 SKILL.md line length. Integration focus checks were not
+  exercised (screen locked); the diff does not touch launch or focus code. Evidence:
+  `evidence/issues/14-nav-header-parity/review3/verdict.json`, `REPORT.md`. Undo: reopen as findings on #14.
+
+### #73 test-change ruling on fix wave e457b0b (2026-12-05, r2 verifier, burn-down loop 3)
+
+- **Ruled: accepted.** Fix wave e457b0b (finding V3-1, orchestrator triage "drop the hand-written PNG decoder")
+  removed and changed lines that the #73 tests commit b02fb1f added to `stealth-check/t_abx.py`: `import zlib`, the
+  35-line `png_bbox` decoder, and the try/except that found the magenta button's box in the PNG; the click point is
+  now shot.html's fixed CSS centre `(380, 210)`, and the check's detail drops `magenta box in png=…`. No main test
+  line is removed or changed (`git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py` has 0 removed lines),
+  the size assertion is unchanged, and the click assertion (trusted click on `shottarget` at the point ±2 px,
+  buttons=1) is unchanged. Why accepted: the size check alone fails under the device-px mutant (png 2400x2918 vs
+  inner 1200x1459), and an independent Pillow read of the branch PNG puts the magenta box at (300,180)-(459,239),
+  centre (379.5,209.5), so the clicked CSS centre is the point read off the screenshot. Cost, stated in the code
+  comment and TELLS C14: the click check no longer catches a clip-origin shift that keeps the PNG size right, and
+  it passes under the device-px mutant. Evidence: `evidence/issues/73-screenshot-css-px/r2-verifier/tests-diff.txt`,
+  `mutant-integration.txt`, `pixel-xcheck.txt`. Undo: restore `png_bbox` and its call from b02fb1f.
+
+### #73 test-change ruling on review fix wave bcf42dd (2026-12-05, rvf1 verifier, burn-down loop 3)
+
+- **Ruled: accepted.** Fix wave bcf42dd (finding R1-1) changed two lines that the #73 tests commit added to
+  `stealth-check/t_abx.py`: the C14 `check()` calls now use `ALL_CHECKS[102]` and `ALL_CHECKS[103]` instead of
+  `[-2]` and `[-1]`. No assertion, detail string or main test line changed (0 removed lines vs origin/main). Today
+  both forms resolve to the same names (`len(ALL_CHECKS) == 104`, `[-2] == [102]`, `[-1] == [103]`). The explicit
+  form stays correct if another branch appends to `ALL_CHECKS`, and it matches the other call sites. No negative
+  index is left in the file. The rvf1 integration run reports both C14 checks PASS under their own names (lines
+  67-68). Evidence: `evidence/issues/73-screenshot-css-px/rvf1-verifier/tests-diff.txt`, `integration.txt`.
+  Undo: revert bcf42dd's two `t_abx.py` lines.
+
+### #73 gatekeeper (2026-12-05, burn-down loop 3)
+
+- **Merged with nits deferred to #154.** Last verifier (rvf1-verifier) gate pass, last reviewer (r2-review)
+  pass-with-fixes: its only should-fix R2-1 (stale PR body) is closed by replacing the PR body with REPORT.md (no code
+  change); the open nits (R2-2/V2-1 check name, V3-2 TELLS mitigation text, V1 size-oracle scrollbar) and the
+  unexercised focus checks (screen locked; diff touches no launch/focus code) go to #154 rather than another fix
+  round. Test changes after tests commit b02fb1f (e457b0b, bcf42dd) are both ruled above. Evidence:
+  `evidence/issues/73-screenshot-css-px/gates.txt`, `REPORT.md`. Undo: reopen #73 and work #154 as findings.
+
+## outer size 0 on hidden pages (2026-12-04, #62)
+- New tell A12 in `TELLS.md`, two forms: (a) a document created while its page is hidden reports
+  `outerWidth/outerHeight = 0` (inner size correct) for its whole life, which reads as headless. Seen only with the
+  screen locked so far (`evidence/issues/62-outer-zero-hidden/r1-coder/research.txt`). (b) a visible page reads
+  `[0,0]` within 20 ms of document start, then its real size at its next read: 35 of 564 such early reads in 116 saved
+  `t_abx.py` probe logs, locked and unlocked screens (`evidence/issues/62-outer-zero-hidden/r1-verifier/outer-zero-scan.txt`,
+  `evidence/issues/62-outer-zero-hidden/rf1-coder/repro-timing.txt`). The A4 check in `t_abx.py` reads only the latest
+  row per page, so it does not catch (b).
+- No abx change: abx neither reads nor sets window size, and patching `outerWidth` in the page or sending
+  `Emulation.*`/`Browser.setWindowBounds` would be a worse tell (B4/B7) and a new CDP method. The operational
+  mitigation (keep the agent window visible while pages load) covers form (a) only; form (b) has no mitigation yet.
+- Open questions, deferred to `needs-user` #98: does an occluded but unminimised window on an unlocked screen report 0
+  (one run of `evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py` on an unlocked screen), and how long,
+  within its first ~150 ms, does form (b) last? Undo: delete the A12 row.

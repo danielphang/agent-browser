@@ -1,0 +1,50 @@
+--- a/abx/abx/page.py (branch f096577)
++++ b/abx/abx/page.py (design prototype, scratch only; NOT committed as code)
+@@ -17,9 +17,9 @@
+                      r"captcha-delivery\.com|px-cdn|perimeterx")
+ FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
+              " return {src: f.src, width: r.width, height: r.height}; })")
+-# "<length>:<32-bit hash>" of the page's visible text: settle compares it, so the whole text is not sent every poll.
+-TEXT_SIG_JS = ("(t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;"
+-               " return t.length + ':' + h; })(document.body ? document.body.innerText : '')")
++# settle's poll: [href, visible-text length, readyState, 32-bit hash of the visible text].
++SETTLE_JS = ("(t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;"
++             " return [location.href, t.length, document.readyState, h]; })(document.body ? document.body.innerText : '')")
+ 
+ # Run on the element. Returns '' when it may be clicked, else why not.
+ STYLE_JS = """function () {
+@@ -161,22 +161,23 @@
+         return v["clientWidth"], v["clientHeight"], v["pageX"], v["pageY"]
+ 
+     async def settle(self, max_s=10.0, nav_s=0.0):
+-        """True once the document is complete and 2 polls in a row show nothing new: no [href, visible text,
+-        readyState] that this settle has not seen already. A page still loading or streaming keeps showing new text;
+-        a carousel only cycles through text it has shown before (#1).
+-        With nav_s, not before nav_s seconds unless the URL has changed (catches JS-delayed navigations)."""
+-        seen, calm, first, start = set(), 0, None, time.monotonic()
++        """PROTOTYPE (design note #1). Main's rule, unchanged: `same` counts polls whose [href, text length, readyState]
++        equals the previous one. Added: `calm` counts polls that satisfy main's rule OR whose [href, length, readyState,
++        text hash] was already seen in this settle (a carousel cycles through text it has shown). Done when calm >= 2 on
++        a complete document (nav_s as before); returns True if main's rule alone would have stopped here, else "cycling"."""
++        prev, same, calm, seen, first, start = None, 0, 0, set(), None, time.monotonic()
+         while time.monotonic() < start + max_s:
+             await asyncio.sleep(0.3)
+-            cur = await self.read(f"[location.href, {TEXT_SIG_JS}, document.readyState]", None, 0)
++            cur = await self.read(SETTLE_JS, None, 0)
+             if cur is None:  # mid-navigation
+-                seen, calm = set(), 0
++                prev, same, calm, seen = None, 0, 0, set()
+                 continue
+-            key = tuple(cur[:3])
+-            calm, first = (calm + 1 if key in seen else 0), first or cur[0]
+-            seen.add(key)
++            same = same + 1 if cur[:3] == prev else 0
++            calm = calm + 1 if same or tuple(cur) in seen else 0
++            prev, first = cur[:3], first or cur[0]
++            seen.add(tuple(cur))
+             if calm >= 2 and cur[2] == "complete" and (cur[0] != first or time.monotonic() - start >= nav_s):
+-                return True
++                return True if same >= 2 else "cycling"
+         return False
+ 
+     async def screenshot(self, path):

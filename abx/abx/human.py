@@ -57,6 +57,11 @@ def hold_ms(rng):
     return rng.uniform(40, 140)
 
 
+def dialog_ms(chars, rng):
+    """Pause before answering a JS dialog: reaction time plus ~30 ms per character read (capped at 100)."""
+    return rng.uniform(700, 1300) + 30 * min(chars, 100)
+
+
 def key_for_char(ch):
     """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
     letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the

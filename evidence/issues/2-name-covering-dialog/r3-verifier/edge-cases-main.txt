@@ -1,0 +1,80 @@
+# main: abx project=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v3/main/abx worktree HEAD=f47186e dirty-abx-files=0
+# main = git archive origin/main (8491e01) abx, extracted to scratchpad/v3/main
+
+=== modal
+$ abx open http://127.0.0.1:8774/modal.html
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v3/main/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v3/main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v3/main/abx
+Installed 7 packages in 6ms
+ok
+url=http://127.0.0.1:8774/modal.html title=modal
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8774/modal.html · modal
+- heading "Modal page" [e3]
+- StaticText "running" [e5]
+- link "Book tee times" [e7] -> http://127.0.0.1:8774/modal.html#booked
+- heading "2027 Links Card" [e11]
+- StaticText "Save all year with the 2027 Links Card." [e14]
+- button "Close" [e15]
+[exit 0]
+$ abx click e7
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v3/run-main-023056/home/runs/2026-12-04/023101-click.png
+[exit 1]
+
+=== penone
+$ abx open http://127.0.0.1:8774/penone.html
+ok
+url=http://127.0.0.1:8774/penone.html title=penone
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8774/penone.html · penone
+- link "Target link" [e21] -> http://127.0.0.1:8774/penone.html#hit
+- StaticText "We use cookies." [e25]
+- button "Close" [e26]
+[exit 0]
+$ abx click e21
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v3/run-main-023056/home/runs/2026-12-04/023103-click.png
+[exit 1]
+
+=== loading
+$ abx open http://127.0.0.1:8774/loading.html
+ok
+url=http://127.0.0.1:8774/loading.html title=loading
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8774/loading.html · loading
+- link "Target link" [e33] -> http://127.0.0.1:8774/loading.html#hit
+- StaticText "Loading…" [e37]
+- StaticText "Need help?" [e40]
+- button "Close" [e41]
+[exit 0]
+$ abx click e33
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v3/run-main-023056/home/runs/2026-12-04/023104-click.png
+[exit 1]
+
+=== scrollbar
+$ abx open http://127.0.0.1:8774/scrollbar.html
+ok
+url=http://127.0.0.1:8774/scrollbar.html title=scrollbar
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8774/scrollbar.html · scrollbar
+- link "Target link" [e47] -> http://127.0.0.1:8774/scrollbar.html#hit
+- button "Close" [e51]
+[exit 0]
+$ abx click e47
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v3/run-main-023056/home/runs/2026-12-04/023106-click.png
+[exit 1]
+./edge-cases.sh: line 26: 77967 Terminated: 15          python3 -m http.server 8774 --bind 127.0.0.1 --directory $E/pages > /dev/null 2>&1
+done

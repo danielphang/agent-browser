@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><title>Headless-style drawer and modal page</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px}
+.fixed{position:fixed;inset:0}.backdrop{background:rgba(0,0,0,.4)}
+.wrap{display:flex;align-items:center;justify-content:center}
+.panel{background:#fff;border:2px solid #333;padding:16px;width:300px}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:300px;background:#eee;transform:translateX(-120%)}</style>
+<body>
+<h1>Headless-style drawer and modal page</h1>
+<!-- Both dialogs are in the Headless UI shape: the role=dialog aria-modal element is a position:relative wrapper whose
+     children are position:fixed, so the wrapper's own box has zero area (#3 V4-1, V5-1). -->
+<!-- Closed drawer, first in the DOM: its fixed panel is moved off screen by a transform. -->
+<div role=dialog aria-modal=true aria-label="Menu drawer" style="position:relative">
+  <div class=drawer><button aria-label="Close drawer">×</button><a href="#a">Drawer link A</a></div>
+</div>
+<div id=rows></div>
+<!-- Open modal, last in the DOM: its fixed panel is on screen. -->
+<div role=dialog aria-modal=true aria-labelledby=mt style="position:relative;z-index:50">
+  <div class="fixed backdrop"></div>
+  <div class="fixed wrap"><div class=panel>
+    <h2 id=mt>Sign up for offers</h2>
+    <button id=closemodal aria-label="Close modal">×</button>
+  </div></div>
+</div>
+<script>
+const rows = document.getElementById('rows');
+for (let i = 1; i <= 80; i++) {
+  const p = document.createElement('p'); p.textContent = 'Row ' + i + ' ';
+  const b = document.createElement('button'); b.textContent = 'Book row ' + i; p.appendChild(b); rows.appendChild(p);
+}
+</script>
+<script src=probe.js></script>
+</body>

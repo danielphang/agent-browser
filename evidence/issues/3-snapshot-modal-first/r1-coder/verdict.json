@@ -1,0 +1,22 @@
+{
+  "stage": "issue-3-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 3",
+                  "abx/abx/page.py", "abx/abx/cli.py", "abx/tests/test_snapshot.py", "stealth-check/t_abx.py",
+                  "stealth-check/server.py", "stealth-check/www/probe.js", "skills/browser/SKILL.md", "DESIGN-abx.md"],
+  "checks": [
+    {"name": "red: new snapshot dialog tests fail on main code (3 failed, 114 passed)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after implementation (117 passed)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests unchanged since tests commit 5908782", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no new CDP method in production diff", "result": "pass", "evidence": "no-new-cdp.txt"},
+    {"name": "real Chrome (throwaway, CDP 9345): snapshot --max 2000 of dialog.html — before: no modal; after: dialog + Close modal right after header, note line, closed <dialog> not listed", "result": "pass", "evidence": "local-proof.txt"},
+    {"name": "t_abx.py dialog check condition evaluated on the real before/after outputs (False/True)", "result": "pass", "evidence": "check-logic.txt"},
+    {"name": "full integration suite stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run by this coder: the brief reserves integration runs for lane A, one at a time; the change is output formatting only (no input/stealth behaviour). The new check was evaluated against real outputs instead (check-logic.txt)."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "location": "abx/abx/page.py _open_dialog", "claim": "Native <dialog> opened with showModal() is not exercised on the local page (only aria-modal div and a closed <dialog>). It should hoist via role 'dialog', and Chrome may mark the inert page behind it ignored; unproven.", "reproduced": false},
+    {"id": "C2", "severity": "nit", "location": "r1-coder/local-proof.txt last line", "claim": "'exit 1' at the end is the proof script's own cleanup (pkill -9 finding nothing left to kill), not an abx command; every abx command in the file shows [exit 0].", "reproduced": true}
+  ],
+  "summary": "Open dialogs (rendered dialog/alertdialog or AX modal) are listed right after the snapshot header, then a 'rest of the page is behind it' line, then the page; the cap applies after, so the modal survives --max 2000. Unit tests red->green, real-Chrome before/after proof on a local page; SKILL.md and DESIGN-abx.md updated; no new CDP method."
+}

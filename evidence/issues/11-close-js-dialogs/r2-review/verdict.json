@@ -1,0 +1,49 @@
+{
+  "stage": "issue-11-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 11 --comments", "gh pr view 54 (body, files)",
+    "r2-review/pr-code-diff.txt (git diff origin/main...HEAD minus evidence/, HEAD 11711fd)",
+    "abx/abx/cdp.py", "abx/abx/cli.py (diff hunks, 95-200)", "abx/tests/test_dialog.py (1-60, 214-281)",
+    "evidence/issues/11-close-js-dialogs/INTENT.md", "evidence/issues/11-close-js-dialogs/gates.txt",
+    "evidence/issues/11-close-js-dialogs/r1-review/verdict.json",
+    "evidence/issues/11-close-js-dialogs/rvf1-coder/verdict.json",
+    "evidence/issues/11-close-js-dialogs/rvf1-verifier/verdict.json",
+    "evidence/issues/11-close-js-dialogs/rvf1-verifier/regression-E6.txt",
+    "evidence/issues/11-close-js-dialogs/rvf1-verifier/e2e-branch.txt (=== E6)",
+    "evidence/issues/11-close-js-dialogs/rvf1-verifier/www/nag.html"
+  ],
+  "checks": [
+    {"name": "unit suite on branch HEAD 11711fd (cd abx && uv run pytest -q): 152 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests since tests commit 80a526b: 94 lines added to test_dialog.py, 0 removed or changed in abx/tests or stealth-check/t_abx.py", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done-when) re-run by reviewer", "result": "not-exercised", "evidence": "Reviewer role, no browser run. Raw proof read instead: ../rvf1-verifier/integration.txt (5 Issue #11 dialog rows PASS) and ../rvf1-verifier/e2e-branch.txt (E1 pass) at be3549d; code unchanged since (HEAD 11711fd adds evidence only)."},
+    {"name": "focus: no focus steal while a dialog is open", "result": "not-exercised", "evidence": "No integration run by reviewer; every round so far recorded it not-exercised with a locked screen (../rvf1-verifier/screen-state.txt)."}
+  ],
+  "findings": [
+    {"id": "R5", "severity": "blocking", "lens": "correctness",
+     "location": "abx/abx/cdp.py:33-40",
+     "claim": "Confirms RV1 (still open; no fix wave since rvf1-verifier). `deadline += loop.time() - start` pushes the deadline back by every handler's pause with no upper bound, so a call that keeps receiving Page.javascriptDialogOpening never times out. A page that re-asks until OK (`while(!confirm())`) under the default --dialog dismiss makes `abx click` run forever with no output, where main exits 3 with the hand-off after ~16 s (severity rule a). Reproduced at unit level on HEAD: with timeout=1 s and 0.3 s handlers, CDP.send is still running at the 8 s outer guard after 26 dialogs; the same script against pre-fix-wave cdp.py (0580f7b) raises TimeoutError at 1.00 s.",
+     "evidence": "rv1-unit-repro.txt (HEAD: 'TimeoutError after 8.00s, dialogs answered=26, raised_by=outer 8s guard'; 0580f7b: 'after 1.00s ... CDP.send own timeout'); repro_rv1.py; ../rvf1-verifier/e2e-branch.txt:69-71 (`abx click e6` -> [exit 124] [120046ms], 71 answers); ../rvf1-verifier/e2e-main.txt (=== E6, exit 3 after 16224 ms)",
+     "reproduced": true,
+     "fix": "Bound the total while keeping R1's recv-only deadline. Smallest option: cap the extension in cdp.py, e.g. `hard = loop.time() + 4 * t` before the loop and `deadline = min(deadline + loop.time() - start, hard)`. Alternative that keeps cdp.py generic: in Run.on_dialog stop answering after N dialogs in one command (e.g. 10) and return, leaving the dialog open so the call times out and the command exits 3 with the dialog lines collected; document the cap in SKILL.md (JS dialogs). Either way add a unit test with BurstChrome(10**9) asserting send() raises TimeoutError within the cap (repro_rv1.py is the shape)."},
+    {"id": "R2", "severity": "nit", "lens": "readability", "location": "abx/abx/cli.py:8, abx/abx/cli.py:175",
+     "claim": "Still open from r1: on_dialog builds a fresh `random.Random()` per dialog; every other human timing uses the tab's `self.tab.rng` (abx/abx/page.py:99). Using it drops the added `import random`.",
+     "evidence": "cli.py:8 `import random`; cli.py:175 `random.Random()`",
+     "reproduced": true,
+     "fix": "`human.dialog_ms(len(d['message']), self.tab.rng)`; remove `import random`."},
+    {"id": "R3", "severity": "nit", "lens": "readability", "location": "abx/abx/cli.py:177-178",
+     "claim": "Still open from r1: the params dict spreads a conditional dict over two lines; a plain dict plus an `if` reads more easily.",
+     "evidence": "cli.py:177-178",
+     "reproduced": true,
+     "fix": "`params = {'accept': accept}` then `if accept and d['type'] == 'prompt': params['promptText'] = d.get('defaultPrompt', '')`."},
+    {"id": "R4", "severity": "nit", "lens": "docs", "location": "skills/browser/SKILL.md:85; README.md:82-84",
+     "claim": "Still open from r1: SKILL.md's `dialog:` line format omits the ` (to answer OK instead, rerun with --dialog accept)` suffix that cli.py:180 prints on a dismissed confirm/prompt/beforeunload; README's hand-off sentence omits the new-tab load-time dialog that SKILL.md's Exit 3 rule lists, and its rewrap leaves a short line 83.",
+     "evidence": "cli.py:180 hint string; SKILL.md:85; README.md:82-84",
+     "reproduced": true,
+     "fix": "Add the optional suffix to the SKILL.md format; add 'or a new tab showed one while loading' to README and rewrap."}
+  ],
+  "summary": "Reviewer round 2 on PR 54 (#11), HEAD 11711fd (code = be3549d, the R1 fix wave). R1/V5 is fixed (four long confirms from one click now exit 0, per rvf1 evidence), unit 152 passed, tests only added, no unrecorded CDP method (Page.enable, Page.handleJavaScriptDialog and the event are on the allowlist and recorded in DECISIONS.md / TELLS B11), docs updated. But the fix wave's uncapped deadline extension (cdp.py:40) is a blocking regression, R5 = RV1, reproduced again here at unit level: a re-asking dialog makes CDP.send never time out, so `abx click` hangs forever where main hands off with exit 3. The fix is a cap on the extension (or a per-command dialog cap in on_dialog) plus a unit test. Nits R2-R4 from r1 remain. No new issues proposed."
+}

@@ -1,0 +1,181 @@
+$ abx open http://127.0.0.1:8773/fselmain.html
+exit=0
+ok
+url=http://127.0.0.1:8773/fselmain.html title=Frame select
+
+$ abx snapshot
+exit=0
+ok
+http://127.0.0.1:8773/fselmain.html · Frame select
+- heading "Frame select" [e6]
+- iframe "Same-origin frame" -> http://127.0.0.1:8773/fsel.html?name=same
+  - button "same menu button" [f1e8]
+  - combobox "same country" = "Choose" [f1e4]
+    - option "Choose" (selected) [f1e25]
+    - option "Canada" [f1e26]
+    - option "France" [f1e27]
+  - StaticText "nothing" [f1e12]
+- iframe "Cross-site frame" -> http://localhost:8773/fsel.html?name=cross
+  - button "cross menu button" [f2e3]
+  - combobox "cross country" = "Choose" [f2e1]
+    - option "Choose" (selected) [f2e16]
+    - option "Canada" [f2e17]
+    - option "France" [f2e18]
+  - StaticText "nothing" [f2e7]
+
+PASS same: refs are frame refs f1e8 f1e4
+
+$ abx snapshot
+exit=0
+ok
+http://127.0.0.1:8773/fselmain.html · Frame select
+- heading "Frame select" [e6]
+- iframe "Same-origin frame" -> http://127.0.0.1:8773/fsel.html?name=same
+  - button "same menu button" [f1e8]
+  - combobox "same country" = "Choose" [f1e4]
+    - option "Choose" (selected) [f1e25]
+    - option "Canada" [f1e26]
+    - option "France" [f1e27]
+  - StaticText "nothing" [f1e12]
+- iframe "Cross-site frame" -> http://localhost:8773/fsel.html?name=cross
+  - button "cross menu button" [f2e3]
+  - combobox "cross country" = "Choose" [f2e1]
+    - option "Choose" (selected) [f2e16]
+    - option "Canada" [f2e17]
+    - option "France" [f2e18]
+  - StaticText "nothing" [f2e7]
+
+$ abx hover f1e8
+exit=0
+ok
+url=http://127.0.0.1:8773/fselmain.html title=Frame select
+
+$ abx snapshot
+exit=0
+ok
+http://127.0.0.1:8773/fselmain.html · Frame select
+- heading "Frame select" [e6]
+- iframe "Same-origin frame" -> http://127.0.0.1:8773/fsel.html?name=same
+  - button "same menu button" [f1e8]
+  - button "same hidden item" [f1e22]
+  - combobox "same country" = "Choose" [f1e4]
+    - option "Choose" (selected) [f1e25]
+    - option "Canada" [f1e26]
+    - option "France" [f1e27]
+  - StaticText "nothing" [f1e12]
+- iframe "Cross-site frame" -> http://localhost:8773/fsel.html?name=cross
+  - button "cross menu button" [f2e3]
+  - combobox "cross country" = "Choose" [f2e1]
+    - option "Choose" (selected) [f2e16]
+    - option "Canada" [f2e17]
+    - option "France" [f2e18]
+  - StaticText "nothing" [f2e7]
+
+PASS same: hover exit 0, hidden item listed only after hover 
+
+$ abx select f1e4 France
+exit=1
+error: not clickable (covered by body)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf3/home/runs/2026-12-05/012119-select.png
+
+$ abx snapshot
+exit=0
+ok
+http://127.0.0.1:8773/fselmain.html · Frame select
+- heading "Frame select" [e6]
+- iframe "Same-origin frame" -> http://127.0.0.1:8773/fsel.html?name=same
+  - button "same menu button" [f1e8]
+  - combobox "same country" = "Choose" [f1e4]
+    - option "Choose" (selected) [f1e25]
+    - option "Canada" [f1e26]
+    - option "France" [f1e27]
+  - StaticText "nothing" [f1e12]
+- iframe "Cross-site frame" -> http://localhost:8773/fsel.html?name=cross
+  - button "cross menu button" [f2e3]
+  - combobox "cross country" = "Choose" [f2e1]
+    - option "Choose" (selected) [f2e16]
+    - option "Canada" [f2e17]
+    - option "France" [f2e18]
+  - StaticText "nothing" [f2e7]
+
+FAIL same: select exit 0, trusted change in that frame 
+
+PASS cross: refs are frame refs f2e3 f2e1
+
+$ abx snapshot
+exit=0
+ok
+http://127.0.0.1:8773/fselmain.html · Frame select
+- heading "Frame select" [e6]
+- iframe "Same-origin frame" -> http://127.0.0.1:8773/fsel.html?name=same
+  - button "same menu button" [f1e8]
+  - combobox "same country" = "Choose" [f1e4]
+    - option "Choose" (selected) [f1e25]
+    - option "Canada" [f1e26]
+    - option "France" [f1e27]
+  - StaticText "nothing" [f1e12]
+- iframe "Cross-site frame" -> http://localhost:8773/fsel.html?name=cross
+  - button "cross menu button" [f2e3]
+  - combobox "cross country" = "Choose" [f2e1]
+    - option "Choose" (selected) [f2e16]
+    - option "Canada" [f2e17]
+    - option "France" [f2e18]
+  - StaticText "nothing" [f2e7]
+
+$ abx hover f2e3
+exit=0
+ok
+url=http://127.0.0.1:8773/fselmain.html title=Frame select
+
+$ abx snapshot
+exit=0
+ok
+http://127.0.0.1:8773/fselmain.html · Frame select
+- heading "Frame select" [e6]
+- iframe "Same-origin frame" -> http://127.0.0.1:8773/fsel.html?name=same
+  - button "same menu button" [f1e8]
+  - combobox "same country" = "Choose" [f1e4]
+    - option "Choose" (selected) [f1e25]
+    - option "Canada" [f1e26]
+    - option "France" [f1e27]
+  - StaticText "nothing" [f1e12]
+- iframe "Cross-site frame" -> http://localhost:8773/fsel.html?name=cross
+  - button "cross menu button" [f2e3]
+  - button "cross hidden item" [f2e13]
+  - combobox "cross country" = "Choose" [f2e1]
+    - option "Choose" (selected) [f2e16]
+    - option "Canada" [f2e17]
+    - option "France" [f2e18]
+  - StaticText "nothing" [f2e7]
+
+PASS cross: hover exit 0, hidden item listed only after hover 
+
+$ abx select f2e1 France
+exit=1
+error: not clickable (covered by body)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf3/home/runs/2026-12-05/012122-select.png
+
+$ abx snapshot
+exit=0
+ok
+http://127.0.0.1:8773/fselmain.html · Frame select
+- heading "Frame select" [e6]
+- iframe "Same-origin frame" -> http://127.0.0.1:8773/fsel.html?name=same
+  - button "same menu button" [f1e8]
+  - combobox "same country" = "Choose" [f1e4]
+    - option "Choose" (selected) [f1e25]
+    - option "Canada" [f1e26]
+    - option "France" [f1e27]
+  - StaticText "nothing" [f1e12]
+- iframe "Cross-site frame" -> http://localhost:8773/fsel.html?name=cross
+  - button "cross menu button" [f2e3]
+  - combobox "cross country" = "Choose" [f2e1]
+    - option "Choose" (selected) [f2e16]
+    - option "Canada" [f2e17]
+    - option "France" [f2e18]
+  - StaticText "nothing" [f2e7]
+
+FAIL cross: select exit 0, trusted change in that frame 
+
+SUMMARY 4/6 PASS
+exit=1
