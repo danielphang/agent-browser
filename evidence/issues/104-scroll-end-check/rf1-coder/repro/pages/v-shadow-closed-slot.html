@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- rf1 coder: light-DOM rows slotted into a scroller inside a CLOSED shadow root (v-shadow-slot with mode closed).
+     The page itself cannot scroll. -->
+<style>html,body{margin:0;height:100%;overflow:hidden} scroll-box{display:block;height:100vh} .row{height:60px;margin:0;border-bottom:1px solid #ddd}</style>
+<scroll-box></scroll-box>
+<script>
+customElements.define('scroll-box', class extends HTMLElement { constructor() { super();
+  const r = this.attachShadow({mode: 'closed'});
+  r.innerHTML = '<div id=s style="height:100vh;overflow:auto"><slot></slot></div>';
+  const s = r.getElementById('s');
+  s.addEventListener('scroll', () => document.title = 'top=' + Math.round(s.scrollTop) + ' max=' + (s.scrollHeight - s.clientHeight), {passive: true});
+}});
+const b = document.querySelector('scroll-box');
+for (let i = 1; i <= 200; i++) { const p = document.createElement('p'); p.className = 'row'; p.textContent = 'Row ' + i; b.appendChild(p); }
+</script>
