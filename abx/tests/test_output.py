@@ -51,5 +51,6 @@ def test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row(fake_chrome, ca
     assert e.value.code == 0
     assert out[0] == "ok"
     assert out[1].startswith("Loved the noodles ")
+    assert out[1] == "Loved the noodles \\ud83d…"
     rows = [json.loads(ln) for f in fake_chrome.glob("runs/*/actions.jsonl") for ln in f.read_text().splitlines()]
     assert [(r["command"], r["result"]) for r in rows] == [("text", "ok")]
