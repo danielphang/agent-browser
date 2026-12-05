@@ -341,3 +341,11 @@ Each entry: decision · why · evidence. Newest last.
   (integration-red.txt: only the #34 check fails on main's code; integration-red-try2-popup-window.txt: the first
   placement made later probe pages load in that popup window, A4 `outer == inner`, and counted the popup as a steal;
   integration.txt: all gating checks pass on the branch).
+- Test-change ruling (r1 verifier, #34): the tests commit 7149758 changed one existing `stealth-check/t_abx.py` line, the
+  gating "no focus steal" list, to also exclude the `wait` command of the #34 check. Accepted: the same reproduction
+  on main's code shows Chrome coming to the front during that `wait` too (`repro-main.txt` S1, `front after=
+  com.google.Chrome`), so it is the page's late `window.open` (Chrome activates itself for the popup window), not abx;
+  the exclusion covers that one command object only, it stays measured as INFO, and the command that adopts the tab
+  does not bring Chrome forward (`repro-focus-branch.txt` S6: only the user's app frontmost during it). Leaving Chrome
+  frontmost after such a popup is tracked in #32. No test line changed after the tests commit (`tests-diff.txt`).
+  Evidence: `evidence/issues/34-adopt-tab-opened-during-wait/r1-verifier/`. Undo: restore the old `stolen = …` line.
