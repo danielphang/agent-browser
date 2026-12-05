@@ -308,6 +308,9 @@ ALL_CHECKS = [
     "scroll: rows slotted into an open shadow root's scroller -> reaches the end, (at bottom) measured (#104 V1)",
     "scroll: scroller in a closed shadow root -> reaches the end, no false (at bottom) (#104 V1)",
     "scroll: rows slotted into a closed shadow root's scroller -> reaches the end, no false (at bottom) (#104 V1)",
+    "scroll: closed-root slotted list on a page that scrolls too -> reaches the end, no false (at bottom) (#104 R2-V1)",
+    "scroll: closed shadow root on a plain <div> -> reaches the end, no false (at bottom) (#104 R2-V1)",
+    "scroll: long page of light-DOM custom elements -> (at bottom) measured; again -> 0px (at bottom) < 5 s (#104 R2-S1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -458,6 +461,21 @@ def check_scroll_end():
         check(ALL_CHECKS[i], o.code == 0 and r.code == 0 and end and ok,
               f"open exit={o.code}; exit={r.code} {r.secs:.1f}s said={s} pos={pos and pos.groups()} "
               f"out={r.out.strip()[-160:]!r}", "abx scroll; #104 V1")
+    # R2: a closed root the guard must not miss (slotted rows over a page that also scrolls; a plain <div> host), and
+    # the price of guessing: a page of light-DOM custom elements is measured and stops early.
+    for i, mode in ((69, "longdoc"), (70, "div"), (71, "ce")):
+        o = abx("open", f"{BASE}/shadowscroll2.html?tag=shadow2-{mode}&mode={mode}")
+        r = abx("scroll", "down", "20000")
+        s, pos = said(r), re.search(r"title=top=(\d+) max=(\d+)", r.out)
+        end = bool(pos) and int(pos[1]) >= int(pos[2]) > 0
+        again = abx("scroll", "down", "20000") if mode == "ce" else None  # at the bottom: stops early
+        ok = (s is not None and s[1] == "at bottom" and abs(s[0] - int(pos[2])) <= 2 and again.code == 0
+              and said(again) == (0, "at bottom") and again.secs < 5 if mode == "ce"
+              else "scrolled: ? " in r.out and s is None)
+        check(ALL_CHECKS[i], o.code == 0 and r.code == 0 and end and ok,
+              f"open exit={o.code}; exit={r.code} {r.secs:.1f}s said={s} pos={pos and pos.groups()} "
+              f"out={r.out.strip()[-160:]!r}" + (again and f"; again {again.secs:.1f}s said={said(again)}" or ""),
+              "abx scroll; #104 R2")
 
 
 def check_caps():

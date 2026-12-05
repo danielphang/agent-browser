@@ -110,9 +110,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle.
 - `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path), a screenful
   at a time; after each screenful one isolated-world read of how far the element under the pointer, its ancestors in
-  the composed tree (slots, shadow hosts) and the page scrolled (unmeasurable — never "at the end" — over a frame or a
-  possible closed shadow root); stops after two screenfuls that moved nothing and prints `scrolled: <N>px [(at bottom|at top)]`
-  (#104).
+  the composed tree (slots, shadow hosts) and the page scrolled (unmeasurable — never "at the end" — over a frame, or
+  when nothing it can see moved but the element under the pointer did, or no scroller in that chain is at its end in
+  the wheel's direction); stops after two screenfuls that moved nothing and prints
+  `scrolled: <N>px [(at bottom|at top)]` (#104).
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
 - `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle.
 - `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).

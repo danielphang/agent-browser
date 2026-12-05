@@ -93,7 +93,7 @@ def test_unmeasurable_scroll_never_stops_early(rest):
     (-800, True, -20000, "scrolled: 800px (at top)"),
     (600, False, 600, "scrolled: 600px"),
     (0, True, 20000, "scrolled: 0px (at bottom)"),
-    (None, False, 600, "scrolled: ? (a frame is under the pointer)"),
+    (None, False, 600, "scrolled: ? (could not measure the scroll under the pointer)"),
 ])
 def test_scrolled_line(moved, at_end, px, line):
     assert cli.scrolled_line(moved, at_end, px) == line

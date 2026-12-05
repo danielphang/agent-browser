@@ -139,8 +139,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
   bottom of a long page. Prints `scrolled: <N>px`; `(at bottom)` / `(at top)` after it means the page under the
   pointer stopped moving and abx stopped early (a lazy list may still add rows a moment later: `text`, then scroll
-  again). `scrolled: ? (a frame is under the pointer)` means it could not tell (a frame, or a list inside a web
-  component it cannot see into) and wheeled the whole amount: check with `text`. Not needed for targets a few
+  again). `scrolled: ? (could not measure the scroll under the pointer)` means it could not tell (a frame, or a
+  list inside a web component it cannot see into) and wheeled the whole amount: check with `text`. Not needed for targets a few
   screens away — `click` scrolls by itself.
 - `abx back` — previous page in this tab.
 

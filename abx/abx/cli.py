@@ -383,7 +383,7 @@ class Run:
 def scrolled_line(moved, at_end, px):
     """`scrolled: <N>px`, plus where it stopped when the page would not move further (#104)."""
     if moved is None:
-        return "scrolled: ? (a frame is under the pointer)"
+        return "scrolled: ? (could not measure the scroll under the pointer)"
     return f"scrolled: {abs(moved):.0f}px" + ((" (at bottom)" if px > 0 else " (at top)") if at_end else "")
 
 

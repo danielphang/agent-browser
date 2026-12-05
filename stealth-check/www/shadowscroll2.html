@@ -1,0 +1,36 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- Issue #104 (r2 verifier R2-V1, R2-S1): scrollers abx cannot see, next to ones it can.
+     ?mode=longdoc: rows slotted into a CLOSED shadow root's scroller, and the document below it can scroll too;
+     div: a plain <div> hosts a CLOSED shadow root holding the scroller (the page cannot scroll);
+     ce: a long ordinary page whose rows are light-DOM custom elements with no shadow root.
+     The title shows the list's top/max after each scroll event. `abx scroll down 20000` must reach the end, and say
+     "(at bottom)" only when it measured that (ce: it can, so it must stop early). -->
+<style>body{margin:0;font-family:-apple-system,sans-serif} scroll-box,#host{display:block;height:100vh}
+  .tail{height:3000px;background:#eef} list-row{display:block;height:60px;border-bottom:1px solid #ddd}
+  html.locked,html.locked body{height:100%;overflow:hidden}</style>
+<body>
+<script>
+const mode = new URLSearchParams(location.search).get('mode') || 'longdoc';
+const rows = tag => { let h = ''; for (let i = 1; i <= 200; i++) h += `<${tag} style="height:60px;margin:0;border-bottom:1px solid #ddd">Row ${i}</${tag}>`; return h; };
+const show = s => () => document.title = 'top=' + Math.round(s.scrollTop) + ' max=' + (s.scrollHeight - s.clientHeight);
+if (mode === 'longdoc') {
+  customElements.define('scroll-box', class extends HTMLElement { constructor() { super();
+    const r = this.attachShadow({mode: 'closed'});
+    r.innerHTML = '<div id=s style="height:100vh;overflow:auto"><slot></slot></div>';
+    const s = r.getElementById('s'); s.addEventListener('scroll', show(s), {passive: true});
+  }});
+  document.body.insertAdjacentHTML('beforeend', '<scroll-box>' + rows('p') + '</scroll-box><div class=tail>below the list</div>');
+} else if (mode === 'div') {
+  document.documentElement.className = 'locked';
+  document.body.insertAdjacentHTML('beforeend', '<div id=host></div>');
+  const r = document.getElementById('host').attachShadow({mode: 'closed'});
+  r.innerHTML = '<div id=s style="height:100vh;overflow:auto">' + rows('p') + '</div>';
+  const s = r.getElementById('s'); s.addEventListener('scroll', show(s), {passive: true});
+} else {
+  customElements.define('list-row', class extends HTMLElement {});
+  document.body.insertAdjacentHTML('beforeend', rows('list-row'));
+  addEventListener('scroll', show(document.scrollingElement), {passive: true});
+}
+</script>
+<script src=probe.js></script>
+</body>

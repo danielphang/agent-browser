@@ -58,28 +58,31 @@ SCROLLER_JS = """function () {
   }
   return null;
 }"""
-# Evaluated with the pointer's viewport point: px the scroll offsets moved since the last call, then remembers the
-# offsets of the element under the pointer, its ancestors in the composed tree (into the slot a node is shown in, out
-# of shadow roots) and the page, so a wheel over a scroll container counts. null on the first call, and whenever the
-# scroller may be out of sight: a frame under the pointer, a hit on a custom element with no open shadow root (it may
-# hold a closed one, which no page script can read), or no scrollable box in the chain while a custom element in it
-# may hide one (rows slotted into a closed root). The remembered list lives in the abx isolated world, which the page
-# cannot see.
-SCROLLED_JS = """(x, y) => {
+# Evaluated with the pointer's viewport point and the wheel's direction: px the scroll offsets moved since the last
+# call, then remembers the offsets of the element under the pointer, its ancestors in the composed tree (into the slot a
+# node is shown in, out of shadow roots) and the page, so a wheel over a scroll container counts. null on the first
+# call, over a frame, and whenever the wheel may have moved a scroller no page script can see (one in a closed shadow
+# root): when nothing measured moved, that is the end only if the element that was under the pointer stayed put (rows
+# slotted into a closed root's scroller move) and a scroller in the chain was or is at its end in the wheel's
+# direction. The remembered state lives in the abx isolated world, which the page cannot see.
+SCROLLED_JS = """(x, y, down) => {
   let hit = document.elementFromPoint(x, y);
   for (let h; hit && hit.shadowRoot && (h = hit.shadowRoot.elementFromPoint(x, y)) && h !== hit;) hit = h;
   const last = globalThis.abxScrolls;
   globalThis.abxScrolls = null;
+  if (hit && /^(iframe|frame|embed|object)$/.test(hit.localName)) return null;
   const set = new Set([document.scrollingElement]);
   for (let e = hit; e; e = e.assignedSlot || e.parentElement || e.getRootNode().host) set.add(e);
   const els = [...set].filter(Boolean);
-  const closed = e => e.localName.includes('-') && !e.shadowRoot;
-  const scrolls = e => e.scrollHeight > e.clientHeight
-    && (e === document.scrollingElement || /auto|scroll|overlay/.test(getComputedStyle(e).overflowY));
-  if (hit && (/^(iframe|frame|embed|object)$/.test(hit.localName) || closed(hit))) return null;
-  if (!els.some(scrolls) && els.some(closed)) return null;
-  globalThis.abxScrolls = els.map(e => [e, e.scrollTop]);
-  return last ? last.reduce((sum, [e, top]) => sum + e.scrollTop - top, 0) : null;
+  const atEnd = e => e.scrollHeight > e.clientHeight
+    && (e === document.scrollingElement || /auto|scroll|overlay/.test(getComputedStyle(e).overflowY))
+    && (down ? e.scrollTop + e.clientHeight >= e.scrollHeight - 1 : e.scrollTop < 1);
+  const now = {hit, top: hit && hit.getBoundingClientRect().top, end: els.some(atEnd), tops: els.map(e => [e, e.scrollTop])};
+  globalThis.abxScrolls = now;
+  if (!last) return null;
+  const moved = last.tops.reduce((sum, [e, top]) => sum + e.scrollTop - top, 0);
+  const shifted = last.hit && last.hit.isConnected && Math.abs(last.hit.getBoundingClientRect().top - last.top) >= 1;
+  return Math.abs(moved) >= 1 || (!shifted && (last.end || now.end)) ? moved : null;
 }"""
 # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
 # The hit is never a text node: for a text node (a StaticText ref) a hit on its parent (element or shadow root) counts.
@@ -266,24 +269,26 @@ class Tab:
 
     async def scroll(self, total_px):
         """Wheel `total_px` (signed) at the pointer a screenful at a time, until two screenfuls in a row moved nothing
-        (#104). Returns (px moved, None if a frame under the pointer hid it; whether it stopped at the end)."""
+        (#104). Returns (px moved, None if it could not be measured: a frame or a closed shadow root under the pointer;
+        whether it stopped at the end)."""
         screen = (await self.viewport())[1]
-        await self._scrolled()  # baseline
+        down = total_px > 0
+        await self._scrolled(down)  # baseline
         moved, still, left = 0.0, 0, abs(total_px)
         while left > 0 and still < 2:
             batch = min(screen, left)
             left -= batch
-            await self.wheel(batch if total_px > 0 else -batch)
-            d = await self._scrolled()
+            await self.wheel(batch if down else -batch)
+            d = await self._scrolled(down)
             moved = None if moved is None or d is None else moved + d
             still = still + 1 if d is not None and abs(d) < 1 else 0
         await asyncio.sleep(0.3)  # the last wheel steps' smooth scroll finishes
-        d = await self._scrolled()
+        d = await self._scrolled(down)
         return (None if moved is None or d is None else moved + d), still >= 2
 
-    async def _scrolled(self):
+    async def _scrolled(self, down):
         try:
-            return await self.eval(f"({SCROLLED_JS})({self.mouse[0]}, {self.mouse[1]})")
+            return await self.eval(f"({SCROLLED_JS})({self.mouse[0]}, {self.mouse[1]}, {str(down).lower()})")
         except CDPError:  # e.g. the page navigated: the world and its baseline are gone
             return None
 

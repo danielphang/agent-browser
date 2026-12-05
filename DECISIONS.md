@@ -353,3 +353,20 @@ Each entry: decision · why · evidence. Newest last.
   because test_scroll.py pins it; rewording it is a test change for a verifier to rule on (proposed as a follow-up).
   Evidence: `evidence/issues/104-scroll-end-check/rf1-coder/` (repro/before.txt vs repro/after.txt, integration.txt
   checks 66-68). Undo: revert the rf1 commit.
+- No name guess (fix wave after r2 verifier R2-V1/R2-S1, 2026-12-04): the custom-element test (`closed()`) is gone.
+  It missed a closed root on a plain `<div>` and rows slotted into a closed root on a page that also scrolls (false
+  `(at bottom)` at 27%), and it turned off the early stop on every page of light-DOM custom elements. Now a screenful
+  in which nothing measured moved counts as "still" only when (1) the element that was under the pointer did not move
+  on screen (rows slotted into a hidden scroller do) and (2) a scroller in the chain under the pointer was or is at
+  its end in the wheel's direction (`Tab.scroll` passes the direction). Anything else is unmeasurable: full amount,
+  `scrolled: ?`, reworded to `(could not measure the scroll under the pointer)` since it is no longer only frames
+  (the one changed line in `test_scroll.py`; for the verifier to rule on). "Was or is" keeps a lazy list that grew
+  between the last wheel step and the read from turning the whole command into `?`. Costs, conservative side: a page
+  that cannot scroll at all (shorter than the window, or scroll-locked) now wheels the whole amount and prints `?`,
+  as main did (`rf2-coder/repro/cost/`: 15.5 s vs main 15.3 s), because it looks the same as a closed root on a plain
+  `<div>`; content under the pointer that moves by itself (an animation) also reads as `?`. Known gap (reasoned, not
+  reproduced): a closed root on a plain `<div>` whose page is itself scrolled to the bottom still reads as the end. Not chosen: `DOM.getNodeForLocation` per screenful (allowlisted, pierces
+  closed roots, would measure the `<div>` case and short pages exactly), because it needs three more CDP calls per
+  screenful and changes integration check 67's expected `?`, a test change; proposed as a follow-up. Evidence:
+  `evidence/issues/104-scroll-end-check/rf2-coder/` (repro/before.txt vs repro/after.txt, integration.txt checks
+  69-71, new page `stealth-check/www/shadowscroll2.html`). Undo: revert the rf2 commit.
