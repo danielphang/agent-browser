@@ -1307,8 +1307,8 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 
 ## `abx type` refuses what takes no text (2026-12-05, #164, burn-down loop 4, r1 coder)
 - **What.** Before the act, `type` runs `NO_TEXT_JS` on the ref in its frame. A native control
-  (`input, textarea, select, button:not([role=combobox]), a[href]`; rvf1 added the `:not`) that does not match
-  `:read-write` is refused as
+  (`input, textarea, select, button, a[href]`) that does not match `:read-write` (nor, since rvf1,
+  `button[role=combobox]:enabled`) is refused as
   `cannot type into <ref> (<why>)`, with why one of `disabled <tag>`, `read-only <tag>`, `button`, `link`, `select`,
   or the input's type (`checkbox`, `radio`, `file`, `submit`...). Nothing is clicked. After the click and before the
   first key (`--clear`'s keys included), `FOCUS_JS` runs on the clicked node. It refuses as
@@ -1333,17 +1333,21 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `<button>` or `<a href>` search icon is refused before the click (rvf1, review RV2): the issue's Done-when requires a
   plain button to get no click, and nothing on the element says whether its click focuses a field. Where main clicked
   such an icon and typed into the field it focused, `type` now fails with `(button)` or `(link)` and clicks nothing.
-  SKILL.md tells the agent to `click` it, `snapshot`, then type into the textbox ref. Inferred, not run: `NO_TEXT_JS`
-  reads only the element (tag, `:read-write`, `:disabled`, `readOnly`, `role`), never its handlers, and t_abx refuses
-  the plain `<button>Click me</button>` with no click.
+  SKILL.md tells the agent to `click` it, `snapshot`, then type into the textbox ref. Measured on
+  `rvf1-coder/www/rvf1hunt.html`: main clicks a `<button>` and an `<a href>` icon and types `cats` into the field each
+  focuses; the branch exits 1 with `(button)` / `(link)`, no mousedown, no key (`rvf1-coder/hunt-main.txt`,
+  `hunt-branch.txt`).
 - **Why a `<button role=combobox>` is not refused before the click (rvf1, review RV1).** It is the usual trigger of a
   custom select, and the snapshot calls it `combobox`. Its type-ahead takes keys, and `abx select` refuses it
   (`not a <select>`), so refusing it as `(button)` left the agent no keyboard path and made the claim above ("combobox
-  with type-ahead ... still get the keys, as on main") false for it. `NO_TEXT_JS` now matches
-  `button:not([role=combobox])`, and `FOCUS_JS` reuses it, so the button is clicked and gets the keys whether focus
-  stays on it or moves to its list, as on main. Proof: the t_abx `<button role=combobox>` check, red at the test commit
+  with type-ahead ... still get the keys, as on main") false for it. `NO_TEXT_JS` now lets an enabled
+  `button[role=combobox]` through, and `FOCUS_JS` reuses it, so the button is clicked and gets the keys whether focus
+  stays on it or moves to its list, as on main. A disabled one is still refused before the click as
+  `(disabled button)`; without `:enabled` it was clicked and refused `focus is on body` 1.3 s later
+  (`rvf1-coder/hunt-branch-1850978.txt`). Proof: the t_abx `<button role=combobox>` check, red at the test commit
   and green with the fix (`evidence/issues/164-type-refuses-non-text/rvf1-coder/integration-red.txt`,
-  `integration.txt`). Undo: drop `:not([role=combobox])`.
+  `integration.txt`; main vs branch on both trigger kinds: `rvf1-coder/hunt-main.txt`, `hunt-branch.txt`). Undo: drop
+  `button[role=combobox]:enabled` from `NO_TEXT_JS`.
 - **Why the after-click check waits up to ~0.5 s (rf1, verifier finding V1).** Read once, a few ms after the click,
   it refused icons that focus their field from a timer: `setTimeout` 30 and 150 ms on a plain `div role=button`
   (`focus is on body`) and on a `tabindex=0` one (`focus is on button`), 3/3 each. Main typed part of the text into

@@ -161,8 +161,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   no press; the pointer position is saved as for a click. Then settle (a hover menu that renders late is in the page
   before the command returns). Refusals reuse the click wording (`not clickable (…)`).
 - `abx type <eN> "<text>" [--clear]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
-  input/textarea/select/button/link not matching `:read-write`, except a `<button role=combobox>` (a custom select's
-  trigger) → `cannot type into <ref> (<why>)`, #164); click the
+  input/textarea/select/button/link not matching `:read-write`, except an enabled `<button role=combobox>` (a custom
+  select's trigger) → `cannot type into <ref> (<why>)`, #164); click the
   field; then, before any key, read focus up to 10 times 50 ms apart (an icon may focus its field late) and refuse if
   it is still not in an editable element: focus in the ref's document on `<body>` (not contenteditable), on such a
   control, or on a non-editable element with a key-activated ARIA role (button, checkbox, link, menuitem*, radio,
