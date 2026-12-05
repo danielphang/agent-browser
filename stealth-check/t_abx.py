@@ -400,6 +400,8 @@ ALL_CHECKS = [
     "nav headers: open and link click send the same header names in the same order, apart from Referer",
     "screenshot: PNG size == innerWidth x innerHeight (CSS px, C14)",
     "click x,y: point read off the screenshot lands on that button (C14)",
+    "cut emoji in the page text: open, snapshot, text, click each print ok, exit 0, log one row; one click (#163)",
+    "cut emoji in document.title: open, snapshot, text, click each print ok, exit 0, log one row; one click (#163)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -600,6 +602,28 @@ def check_caps():
         st = json.loads(pacing.read_text())
         st.pop("caps", None)  # leave ::1 to the 429 check with default caps
         pacing.write_text(json.dumps(st))
+def check_cut_emoji():
+    """#163: cutemoji.html cuts a review between the two halves of an emoji (a lone surrogate), in the page text, then
+    in the title. Every command there must still print ok, exit 0 and log one row, and the click land once."""
+    def logged():
+        return sum(len(f.read_text().splitlines()) for f in (HOME / "runs").glob("*/actions.jsonl"))
+
+    for i, tag in ((104, "cutbody"), (105, "cuttitle")):
+        before = logged()
+        o = abx("open", f"{BASE}/cutemoji.html?tag={tag}")
+        s = abx("snapshot")
+        t = abx("text")
+        c = abx("click", ref(s.out, "button", "Send reply") or "e0")
+        rows = logged() - before
+        clicks = wait_for(lambda: [x for x in clicks_in(c) if x["el"] == "reply"])
+        rs = {"open": o, "snapshot": s, "text": t, "click": c}
+        check(ALL_CHECKS[i], all(r.code == 0 and r.line1 == "ok" for r in rs.values()) and rows == 4
+              and "Loved the noodles" in s.out and len(clicks) == 1,
+              f"{ {k: (r.code, r.line1) for k, r in rs.items()} } log rows={rows} clicks on reply={len(clicks)} "
+              f"cut line={next((ln.strip() for ln in s.out.splitlines() if 'noodles' in ln), None)!r} "
+              f"stderr tail={[r.err.strip()[-120:] for r in rs.values() if r.code]}", "#163 lone surrogate in output")
+
+
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
 
 
@@ -1179,6 +1203,8 @@ def run_checks():
           and r.line1 == "error: not clickable (covered by div)",
           f"open exit={o.code} snapshot exit={s.code} click exit={r.code} line1={r.line1!r}",
           "issue #2 design R0: the hit node holds the target")
+    # 10f half an emoji in the page text or title (#163) ----------------------------------------------------------------
+    check_cut_emoji()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
