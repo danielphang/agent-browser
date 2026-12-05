@@ -1,0 +1,35 @@
+Unpushed local history was redone once (no push had happened). The first tests commit 3bae051 dropped one space
+in an existing t_abx.py comment by accident; the tests were recommitted as b70ed0f (added lines only) and the fix as
+44b6762. Runs saved before that used 3bae051 (red.txt, red-integration.txt) and d33beaf (integration-first.txt);
+their trees differ from b70ed0f / 44b6762 only in that comment space:
+
+$ git diff 3bae051 b70ed0f
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index fed5a6f..71436a1 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -1206,7 +1206,7 @@ def run_checks():
+     # 10f half an emoji in the page text or title (#163) ----------------------------------------------------------------
+     check_cut_emoji()
+ 
+-    # 11 challenge (last: it bumps the multiplier)----------------------------------------------------------------------
++    # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")
+     check(ALL_CHECKS[31], r.code == 3 and "challenge:" in r.out and f'"{AGENT}" window' in r.out,
+           f"exit={r.code} out={r.out.strip()[:200]!r}", "Challenge / block detection")
+$ git diff d33beaf 44b6762
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index fed5a6f..71436a1 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -1206,7 +1206,7 @@ def run_checks():
+     # 10f half an emoji in the page text or title (#163) ----------------------------------------------------------------
+     check_cut_emoji()
+ 
+-    # 11 challenge (last: it bumps the multiplier)----------------------------------------------------------------------
++    # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")
+     check(ALL_CHECKS[31], r.code == 3 and "challenge:" in r.out and f'"{AGENT}" window' in r.out,
+           f"exit={r.code} out={r.out.strip()[:200]!r}", "Challenge / block detection")
+$ git diff 3bae051 b70ed0f -- abx/tests/test_output.py stealth-check/www/cutemoji.html abx/abx | wc -l
+       0

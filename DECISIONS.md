@@ -1242,3 +1242,14 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   (`r1-verifier/e2e-branch.txt`, "single" line). The landed-domain obligations (max with a later slot, recorded as a
   slot there) are all still stated.
 - **Undo.** Restore the old row; the code would then contradict it.
+
+## Half an emoji in page text prints as `\ud83d` (2026-12-05, #163, burn-down loop 4, r1 coder)
+- A page that cuts a string between the two halves of an emoji leaves a lone UTF-16 surrogate. CDP sends it as
+  `\ud83d` and `json.loads` keeps it, and `cli.main`'s print raised `UnicodeEncodeError` after the command had run.
+  `cli.main` now encodes its lines with `backslashreplace` before printing, so the half emoji prints as `\ud83d` and
+  the rest of the line stays. Chosen over `replace` (a `?` reads like real page text) and over cleaning strings where
+  CDP results enter (titles, AX names, innerText and dialog messages all come in separately; they leave through one
+  print). Evidence: `evidence/issues/163-surrogate-output/r1-coder/`.
+- Not taken from the issue's proposal: writing the log row before the print. Once the print cannot raise on
+  encoding, the order does not change this bug, and logging first would print nothing when the log write fails.
+  Other print failures (a closed pipe) stay out of scope. Undo: revert the `cli.main` print line.

@@ -1,0 +1,9 @@
+$ python3 transform_edges.py
+child exit=0 stdout encoding strict utf-8 pipe; stderr=''
+high surrogate (cut at end): in='Loved the noodles \ud83d…' out='Loved the noodles \\ud83d…'
+low surrogate (cut at start): in='\ude0b tasty' out='\\ude0b tasty'
+reversed pair: in='\ude0b\ud83d' out='\\ude0b\\ud83d'
+valid pair from JSON: in='😋' out='😋'
+dialog line (json.dumps ensure_ascii=False, cli.py:303): in='dialog: alert "cut \ud83d"' out='dialog: alert "cut \\ud83d"'
+page text that literally says \ud83d: in='literal \\ud83d' out='literal \\ud83d'
+exit=0

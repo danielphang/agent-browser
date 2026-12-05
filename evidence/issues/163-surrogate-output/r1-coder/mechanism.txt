@@ -1,0 +1,23 @@
+$ python3 -c (json.loads of a CDP string holding a lone surrogate, then print)
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-163/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-163/abx
+Installed 7 packages in 8ms
+'Great food \ud83d…'
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+    print("ok\n" + s)
+    ~~~~~^^^^^^^^^^^^
+UnicodeEncodeError: 'utf-8' codec can't encode character '\ud83d' in position 14: surrogates not allowed
+[exit 1]
+
+$ stdout encoding / errors
+utf-8 strict backslashreplace
+
+$ python3 -c "import sys; print(sys.stdout is None, file=sys.stderr)" >&-
+False
+[exit 0]
+$ abx/.venv/bin/python -c "import sys; print(sys.stdout, file=sys.stderr)" >&-   # stdout closed at start
+None
+[exit 0]

@@ -1,0 +1,50 @@
+# R1 mutation check: for each mode a fresh scratch copy of abx at HEAD 803ca5e5ba03d8bf4a0130f75c70e15039478db0 (git archive), PYTHONDONTWRITEBYTECODE=1,
+# cli.py's encode(errors=...) swapped, then tests/test_output.py. An earlier run that reused one copy showed errors=strict with the ignore result:
+# 'ignore' and 'strict' have the same length, so a same-second sed left the .pyc valid. Fresh copies rule that out.
+
+## errors=replace
+693:    print("\n".join(out).encode(errors="replace").decode())
+$ cd abx && PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_output.py
+>       assert out[1] == "Loved the noodles \\ud83d…"
+E       AssertionError: assert 'Loved the noodles ?…' == 'Loved the noodles \\ud83d…'
+E         
+E         - Loved the noodles \ud83d…
+E         ?                   ^^^^^^
+E         + Loved the noodles ?…
+E         ?                   ^
+tests/test_output.py:54: AssertionError
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+1 failed in 0.11s
+exit=1
+
+## errors=ignore
+693:    print("\n".join(out).encode(errors="ignore").decode())
+$ cd abx && PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_output.py
+>       assert out[1] == "Loved the noodles \\ud83d…"
+E       AssertionError: assert 'Loved the noodles …' == 'Loved the noodles \\ud83d…'
+E         
+E         - Loved the noodles \ud83d…
+E         ?                   ------
+E         + Loved the noodles …
+tests/test_output.py:54: AssertionError
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+1 failed in 0.12s
+exit=1
+
+## errors=strict
+693:    print("\n".join(out).encode(errors="strict").decode())
+$ cd abx && PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_output.py
+>           cli.main(["text"])
+tests/test_output.py:49: 
+>       print("\n".join(out).encode(errors="strict").decode())
+E       UnicodeEncodeError: 'utf-8' codec can't encode character '\ud83d' in position 21: surrogates not allowed
+abx/cli.py:693: UnicodeEncodeError
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+1 failed in 0.13s
+exit=1
+
+## errors=backslashreplace
+693:    print("\n".join(out).encode(errors="backslashreplace").decode())
+$ cd abx && PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_output.py
+1 passed in 0.09s
+exit=0

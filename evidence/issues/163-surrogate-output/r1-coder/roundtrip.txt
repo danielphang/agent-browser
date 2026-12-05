@@ -1,0 +1,7 @@
+$ property check: s.encode(errors='backslashreplace').decode() == s for text with no lone surrogate
+random strings (no surrogates): 20000; unchanged: 20000
+$ JSON text as CDP sends it -> json.loads -> printed form (all shown with ascii())
+'"lone high \\ud83d\\u2026"' -> 'lone high \ud83d\u2026' -> 'lone high \\ud83d\u2026'
+'"lone low \\ude0b end"' -> 'lone low \ude0b end' -> 'lone low \\ude0b end'
+'"whole emoji as an escaped pair \\ud83d\\ude0b"' -> 'whole emoji as an escaped pair \U0001f60b' -> 'whole emoji as an escaped pair \U0001f60b'
+'"whole emoji as raw UTF-8 \U0001f60b"' -> 'whole emoji as raw UTF-8 \U0001f60b' -> 'whole emoji as raw UTF-8 \U0001f60b'

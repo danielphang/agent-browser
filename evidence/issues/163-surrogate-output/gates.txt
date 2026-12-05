@@ -1,0 +1,29 @@
+# gatekeeper (burn-down loop 4): gate.py on every verdict.json, branch HEAD d6872c5
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-163-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}
+exit=0
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-163-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit=10
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-163-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r2-review/verdict.json
+{"gate": "pass", "stage": "issue-163-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=0
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rvf1-coder/verdict.json
+{"gate": "pass", "stage": "issue-163-coder", "round": 1, "role": "coder (review fix wave 1)", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-163-verify", "round": 2, "role": "verifier (re-check after review fix wave 1)", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+
+# spot checks
+- last verifier rvf1-verifier: mutation.txt shows errors=replace/ignore fail at test_output.py:54, strict fails with
+  UnicodeEncodeError at cli.py:693, backslashreplace passes (exit 0); unit.txt "495 passed", exit=0; tests-diff.txt
+  one added line (55ea6bf), count=0 removed. Matches the verdict.
+- last reviewer r2-review: lines.txt shows test_output.py:53-54 (startswith + whole-line assert, R4) and
+  t_abx.py:604-605 (no blank lines before check_cut_emoji, R2); merge-dryrun.txt shows only DECISIONS.md conflicts
+  with origin/main 8027dd3; cited r1-verifier/integration-2.txt has both #163 checks PASS (open/snapshot/text/click
+  exit 0, ok, 4 rows, 1 click). Matches the verdict.
+- test-change rule: b70ed0f..HEAD adds 1 test line and removes/changes 0 (rvf1-verifier/tests-diff.txt); no ruling needed.
