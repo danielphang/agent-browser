@@ -869,3 +869,10 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   removed; nothing changed after c8b6623 except 144 added lines in `abx/tests/test_frames.py`. Evidence:
   `evidence/issues/9-iframes/r4-verifier/tests-commit-interdiff.txt`, `r4-verifier/tests-diff.txt`,
   `r4-verifier/integration.txt` (frames checks reported under their own names). Undo: revert the PR.
+- Merge (gatekeeper, loop 3, #9): PR #101 squash-merged with two review `nit`s open (R1-N1 DESIGN vendor-frame
+  wording, R1-N2 private `_url` import) and the 3 `t_abx.py` focus/frontmost checks `not-exercised` (screen locked in
+  every round-4 run). Why: last verifier (r4) and last reviewer (r1-review) gates pass with no `blocking` finding and no
+  failed check; the reviewer read the final diff; the unit suite is green on the branch at origin/main 0895963
+  (`rebased-tests.txt`, 384 passed); `REPORT.md` proves the Done-when. The nits and the unexercised focus checks are
+  deferred to #148. Evidence: `evidence/issues/9-iframes/gates.txt`, `rebased-tests.txt`, `REPORT.md`.
+  Undo: revert the squash commit.
