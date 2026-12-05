@@ -303,3 +303,9 @@ Each entry: decision · why · evidence. Newest last.
   `BLOCKED_JS` call in `Tab.click_node`.
 - `inert` alone was already refused on main, but as `covered by body` (hit-testing skips inert nodes); now it says why.
 - Evidence: `evidence/issues/42-modal-dialog-inert-click/r1-coder/` (red-integration.txt, integration.txt).
+- Test-change ruling (r1 verifier, loop 3): rebasing onto origin/main cb442d8 conflicted in `stealth-check/t_abx.py`
+  `ALL_CHECKS` (#12 and #66 had taken `[51..57]`). Both lists kept; the three #42 check names moved to `[58..60]` and
+  their three `check(ALL_CHECKS[51|52|53], …)` call sites renumbered to match. No check name, condition or detail
+  changed and no line was removed; ruled acceptable. After the rebase the tests diff since the tests commit is empty
+  and the tests commit adds lines only vs main. Evidence: `evidence/issues/42-modal-dialog-inert-click/r1-verifier/`
+  (rebase.txt, test-diff.txt, integration.txt: `[58..60]` PASS).

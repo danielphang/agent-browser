@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><title>showModal</title>
+<!-- Issue #42. "Open dialog" opens a native <dialog> with showModal() (the rest of the page goes inert, but
+     DOM.getNodeForLocation still hits what is under ::backdrop) and marks #side inert. Snapshot before opening it:
+     the AX tree hides everything outside an open modal, so refs to "Behind link" and "Side link" come from then. -->
+<style>body{margin:16px;font-family:-apple-system,sans-serif} a,button{font-size:24px}</style>
+<body>
+<h1>showModal page</h1>
+<p><button id=open>Open dialog</button></p>
+<p><a id=behind href="#behind">Behind link</a></p>
+<section id=side><p><a href="#side">Side link</a></p></section>
+<dialog id=d aria-labelledby=dh>
+ <h2 id=dh>Cookie choices</h2>
+ <p><button id=inside onclick="location.hash = 'inside'">Inside button</button></p>
+ <p><button id=close onclick="d.close()">Close</button></p>
+</dialog>
+<script>
+document.getElementById('open').onclick = () => { side.inert = true; d.showModal(); };
+</script>
+</body>
