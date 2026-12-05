@@ -1,0 +1,176 @@
+$ evidence/issues/3-snapshot-modal-first/r2-verifier/e2e_r1pages.sh $WT evidence/issues/3-snapshot-modal-first/r1-verifier/www $RUN
+worktree=41f9f9f
+########## native.html
+$ A open http://127.0.0.1:8789/native.html?tag=r2v-r1pages
+ok
+url=http://127.0.0.1:8789/native.html?tag=r2v-r1pages title=Native showModal
+[exit 0]
+
+$ A snapshot --max 900
+ok
+http://127.0.0.1:8789/native.html?tag=r2v-r1pages · Native showModal
+- dialog "" [e327]
+  - heading "Native modal" [e328]
+  - button "Close native" [e3]
+--- (dialog open: the rest of the page is behind it) ---
+[exit 0]
+
+########## nonmodal.html
+$ A open http://127.0.0.1:8789/nonmodal.html?tag=r2v-r1pages
+ok
+url=http://127.0.0.1:8789/nonmodal.html?tag=r2v-r1pages title=Non-modal dialog
+[exit 0]
+
+$ A snapshot --max 900
+ok
+http://127.0.0.1:8789/nonmodal.html?tag=r2v-r1pages · Non-modal dialog
+- dialog "" [e658]
+  - heading "Chat with us" [e659]
+  - button "Close chat" [e335]
+- heading "Nonmodal" [e336]
+- StaticText "Row 1" [e339]
+- button "Book row 1" [e340]
+- StaticText "Row 2" [e343]
+- button "Book row 2" [e344]
+- StaticText "Row 3" [e347]
+- button "Book row 3" [e348]
+- StaticText "Row 4" [e351]
+- button "Book row 4" [e352]
+- StaticText "Row 5" [e355]
+- button "Book row 5" [e356]
+- StaticText "Row 6" [e359]
+- button "Book row 6" [e360]
+- StaticText "Row 7" [e363]
+- button "Book row 7" [e364]
+- StaticText "Row 8" [e367]
+- button "Book row 8" [e368]
+- StaticText "Row 9" [e371]
+- button "Book row 9" [e372]
+- StaticText "Row 10" [e375]
+- button "Book row 10" [e376]
+- StaticText "Row 11" [e379]
+- button "Book row 11" [e380]
+- StaticText "Row 12" [e383]
+- button "Book row 12" [e384]
+… truncated (136 more lines; use --max)
+[exit 0]
+
+########## offscreen.html
+$ A open http://127.0.0.1:8789/offscreen.html?tag=r2v-r1pages
+ok
+url=http://127.0.0.1:8789/offscreen.html?tag=r2v-r1pages title=Closed drawer
+[exit 0]
+
+$ A snapshot --max 900
+ok
+http://127.0.0.1:8789/offscreen.html?tag=r2v-r1pages · Closed drawer
+- dialog "Menu drawer" [e988]
+  - button "Close menu" [e989]
+  - link "Menu link" [e991] -> http://127.0.0.1:8789/x
+- heading "Drawer closed" [e666]
+- StaticText "Row 1" [e669]
+- button "Book row 1" [e670]
+- StaticText "Row 2" [e673]
+- button "Book row 2" [e674]
+- StaticText "Row 3" [e677]
+- button "Book row 3" [e678]
+- StaticText "Row 4" [e681]
+- button "Book row 4" [e682]
+- StaticText "Row 5" [e685]
+- button "Book row 5" [e686]
+- StaticText "Row 6" [e689]
+- button "Book row 6" [e690]
+- StaticText "Row 7" [e693]
+- button "Book row 7" [e694]
+- StaticText "Row 8" [e697]
+- button "Book row 8" [e698]
+- StaticText "Row 9" [e701]
+- button "Book row 9" [e702]
+- StaticText "Row 10" [e705]
+- button "Book row 10" [e706]
+- StaticText "Row 11" [e709]
+- button "Book row 11" [e710]
+- StaticText "Row 12" [e713]
+… truncated (137 more lines; use --max)
+[exit 0]
+
+########## two.html
+$ A open http://127.0.0.1:8789/two.html?tag=r2v-r1pages
+ok
+url=http://127.0.0.1:8789/two.html?tag=r2v-r1pages title=Two dialogs
+[exit 0]
+
+$ A snapshot --max 900
+ok
+http://127.0.0.1:8789/two.html?tag=r2v-r1pages · Two dialogs
+- dialog "Outer" [e1319]
+  - button "Outer close" [e1320]
+  - alertdialog "Inner confirm" [e1322]
+    - button "Inner OK" [e1323]
+- alertdialog "Cookie consent" [e1325]
+  - button "Accept cookies" [e1326]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Two" [e997]
+- StaticText "Row 1" [e1000]
+- button "Book row 1" [e1001]
+- StaticText "Row 2" [e1004]
+- button "Book row 2" [e1005]
+- StaticText "Row 3" [e1008]
+- button "Book row 3" [e1009]
+- StaticText "Row 4" [e1012]
+- button "Book row 4" [e1013]
+- StaticText "Row 5" [e1016]
+- button "Book row 5" [e1017]
+- StaticText "Row 6" [e1020]
+- button "Book row 6" [e1021]
+- StaticText "Row 7" [e1024]
+- button "Book row 7" [e1025]
+- StaticText "Row 8" [e1028]
+- button "Book row 8" [e1029]
+- StaticText "Row 9" [e1032]
+- button "Book row 9" [e1033]
+… truncated (142 more lines; use --max)
+[exit 0]
+
+########## inert.html
+$ A open http://127.0.0.1:8789/inert.html?tag=r2v-r1pages
+ok
+url=http://127.0.0.1:8789/inert.html?tag=r2v-r1pages title=aria-hidden modal
+[exit 0]
+
+$ A snapshot --max 900
+ok
+http://127.0.0.1:8789/inert.html?tag=r2v-r1pages · aria-hidden modal
+- heading "Hidden" [e1332]
+- StaticText "Row 1" [e1335]
+- button "Book row 1" [e1336]
+- StaticText "Row 2" [e1339]
+- button "Book row 2" [e1340]
+- StaticText "Row 3" [e1343]
+- button "Book row 3" [e1344]
+- StaticText "Row 4" [e1347]
+- button "Book row 4" [e1348]
+- StaticText "Row 5" [e1351]
+- button "Book row 5" [e1352]
+- StaticText "Row 6" [e1355]
+- button "Book row 6" [e1356]
+- StaticText "Row 7" [e1359]
+- button "Book row 7" [e1360]
+- StaticText "Row 8" [e1363]
+- button "Book row 8" [e1364]
+- StaticText "Row 9" [e1367]
+- button "Book row 9" [e1368]
+- StaticText "Row 10" [e1371]
+- button "Book row 10" [e1372]
+- StaticText "Row 11" [e1375]
+- button "Book row 11" [e1376]
+- StaticText "Row 12" [e1379]
+- button "Book row 12" [e1380]
+- StaticText "Row 13" [e1383]
+- button "Book row 13" [e1384]
+- StaticText "Row 14" [e1387]
+… truncated (133 more lines; use --max)
+[exit 0]
+
+evidence/issues/3-snapshot-modal-first/r2-verifier/e2e_r1pages.sh: line 14: 53038 Terminated: 15          python3 "$WT/stealth-check/server.py" "$WWW" "$RUN/probe.jsonl" 8789
+[script exit 0]

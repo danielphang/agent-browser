@@ -1,0 +1,26 @@
+--- candidate fix (scratch copy of abx/, not applied to the worktree) ---
+diff --git a/abx/abx/page.py b/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proto/abx/abx/page.py
+index 3106a0a..274e0ab 100644
+--- a/abx/abx/page.py
++++ b/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proto/abx/abx/page.py
+@@ -85,7 +85,9 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000):
+     if nodes:
+         walk(nodes[0]["nodeId"], 0, False, rest)
+     # The moved block gets at most half the cap: a closed drawer can keep aria-modal=true (r2-review R3).
+-    out = [f"{url} · {title}"] + _cap(dialogs, max_chars // 2) + [BEHIND_NOTE] * bool(dialogs) + rest
++    out = [f"{url} · {title}"] + dialogs + [BEHIND_NOTE] * bool(dialogs) + rest
++    if len("\n".join(out)) > max_chars:
++        out = [f"{url} · {title}"] + _cap(dialogs, max_chars // 2) + [BEHIND_NOTE] * bool(dialogs) + rest
+     return "\n".join(_cap(out, max_chars))
+ 
+ 
+$ uv run pytest -q   (scratch copy)
+121 passed in 0.61s
+$ half_cap_under_cap.py against the scratch copy
+branch: 7564 chars (cap 12000); 'Close modal' lines: 1; truncated: False
+branch line before note: []
+$ two_modals.py against scratch copy
+== max_chars=12000: 197 lines, 9720 chars
+line1: - dialog "Menu drawer" [e5000]
+'Close modal' lines: 0
+'Sign up for offers' dialog lines: 0

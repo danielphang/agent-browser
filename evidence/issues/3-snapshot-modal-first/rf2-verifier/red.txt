@@ -1,0 +1,17 @@
+$ pre-fix page.py (3f56dfe) + HEAD test_snapshot.py: uv run pytest -q tests/test_snapshot.py -k half_the_cap
+        drawer = n(5000, "dialog", "Menu drawer", 5000, list(range(5001, 5300)), parent=2)
+        drawer["properties"] = modal_prop()
+        nodes += [drawer] + [n(i, "link", f"Category {i}", i, [], url=f"https://shop.example/c/{i}", parent=5000)
+                             for i in range(5001, 5300)]
+        out = page.format_snapshot(nodes, URL, "Shop")
+        ls = lines(out)
+        assert LINE.match(ls[1]).group(2, 3) == ("dialog", "Menu drawer"), out[:400]
+>       note = next(i for i, ln in enumerate(ls) if BEHIND in ln)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/test_snapshot.py:260: StopIteration
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_modal_block_leaves_half_the_cap_to_the_page
+1 failed, 21 deselected in 0.10s
+[exit code not captured through the pipe; result line above: 1 failed]

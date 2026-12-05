@@ -1,0 +1,37 @@
+{
+  "stage": "issue-3-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 3", "gh pr view 37 (body)",
+                  "git diff origin/main...HEAD at 96cea0e (DECISIONS.md, DESIGN-abx.md, abx/abx/page.py, abx/tests/test_snapshot.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/dialog.html)",
+                  "git diff 5908782 HEAD -- abx/tests", "README.md (snapshot mentions)",
+                  "../r1-review/verdict.json", "../rf1-verifier/verdict.json", "../rf1-verifier/e2e.txt", "../rf1-verifier/integration.txt",
+                  "../r1-verifier/ax-props.txt", "../r2-coder/www/offscreen.html", "../r2-coder/www/native.html"],
+  "checks": [
+    {"name": "unit suite at 96cea0e: 120 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "no CDP method token added/removed in abx/abx diff vs origin/main (0 matches)", "result": "pass", "evidence": "no-new-cdp.txt"},
+    {"name": "issue proof: dialog.html --max 2000 lists dialog + Close modal on line 2 (t_abx.py check PASS in rf1-verifier integration; e2e dialog/native/two pages first, nonmodal/offscreen in DOM order)", "result": "pass", "evidence": "../rf1-verifier/integration.txt"},
+    {"name": "visibility:hidden closed drawer with static aria-modal=true (throwaway Chrome 9351, local page): not hoisted, 80 of 80 page buttons, no note", "result": "pass", "evidence": "counts.txt"},
+    {"name": "transform-only closed off-canvas drawer with static role=dialog aria-modal=true and 150 links, default cap 12000 (throwaway Chrome 9351, local page): hoisted with the 'behind it' note, only 46 of 80 page buttons listed", "result": "fail", "evidence": "counts.txt"}
+  ],
+  "findings": [
+    {"id": "R3", "severity": "should-fix", "lens": "correctness",
+     "location": "abx/abx/page.py:75-76 (hoist any rendered AX modal=true node) and :87 (hoisted block placed before the page, then capped)",
+     "claim": "R1's fix keys on AX modal, but Chrome reports modal=true from a static aria-modal attribute even when the dialog is a closed off-canvas drawer hidden only by transform (not ignored). Such a drawer is hoisted with the note 'the rest of the page is behind it' (false: the page is fully usable) and its links spend the cap before the page: in a real throwaway Chrome at the default 12000 cap only 46 of 80 page buttons are listed (on main the drawer sits last in DOM order). This is the R1 regression narrowed, not gone, and the false note steers the agent to an off-screen close button. A visibility:hidden drawer is correctly skipped.",
+     "evidence": "counts.txt; e2e.txt lines 11-12, 164, 259 (ariadrawer.html: dialog \"Menu drawer\" on line 1, note after 150 links, truncated); www/ariadrawer.html; www/hiddendrawer.html",
+     "reproduced": true,
+     "fix": "Bound the hoisted block so the page always keeps budget (e.g. only the first max_chars//2 chars of dialog lines go first; any remainder stays in place / is truncated with its own note), and add a unit test like test_closed_drawer_does_not_spend_the_cap with modal=True. Record in DECISIONS.md that a static-aria-modal closed drawer still gets the note (geometry would need extra CDP calls per snapshot); SKILL.md could add 'if the screenshot shows no dialog, ignore the note'."},
+    {"id": "R4", "severity": "nit", "lens": "docs",
+     "location": "PR #37 body (What changed / Evidence / Unproven)",
+     "claim": "The PR description is stale: it says rendered dialog/alertdialog nodes are moved first (now only AX-modal ones are), cites 117 passed (now 120), only r1-coder evidence, and lists showModal() as unproven although rf1-verifier/e2e.txt (native.html) proves it.",
+     "reproduced": true,
+     "fix": "Regenerate from REPORT.md when the orchestrator writes it."},
+    {"id": "R5", "severity": "nit", "lens": "readability",
+     "location": "abx/abx/page.py:75-78",
+     "claim": "_modal(node) is computed twice per node (hoist test and keep). A local `modal = rendered and _modal(node)` used in both reads more directly.",
+     "reproduced": false,
+     "fix": "modal = rendered and _modal(node); if modal and out is rest: ...; keep = bool(rendered and role not in NEVER_LISTED and (role in DIALOGS or modal or control or ...))"}
+  ],
+  "summary": "R1 from round 1 is fixed (only AX-modal nodes are hoisted; 120 unit tests pass; integration check for #3 passes; no new CDP method; SKILL.md, DESIGN-abx.md and DECISIONS.md match the behaviour; the tests-commit changes are recorded as rulings in DECISIONS.md). One should-fix, reproduced in a throwaway Chrome on a local page: a closed off-canvas drawer that keeps a static aria-modal=true (hidden only by transform) is still hoisted with a false 'behind it' note and spends the cap (46 of 80 page buttons at 12000). Bounding the hoisted block keeps the issue's proof and restores page budget. Two nits: stale PR body, duplicate _modal call."
+}

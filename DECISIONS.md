@@ -426,3 +426,109 @@ Each entry: decision · why · evidence. Newest last.
   `abx/tests/test_settle.py` is still present; versus origin/main no test line is removed or changed; nothing in
   `abx/tests`, `t_abx.py` or `stealth-check/www` changed after the loop-3 tests commit 735c901. Evidence:
   `evidence/issues/1-settle-carousel/rH-verifier/tests-diff.txt`, `integration.txt`. Undo: revert the #1 squash commit.
+
+## Snapshot "behind it" note only for modal dialogs (2026-12-04, #3 round 2)
+- The note `--- (dialog open: the rest of the page is behind it) ---` is printed only when a hoisted dialog has AX
+  `modal` = true (aria-modal, `showModal()`). Non-modal ones (`<dialog>.show()` chat boxes, closed off-canvas
+  `role=dialog` drawers, cookie `alertdialog`s without aria-modal) are still listed first, without the note. Why: Chrome
+  reports modal=false for those (`evidence/issues/3-snapshot-modal-first/r1-verifier/ax-props.txt`), and claiming the
+  page is behind a closed drawer steers the agent to an off-screen button (r1-verifier V1). No new CDP method.
+- Test ruling: `test_alertdialog_and_aria_modal_also_hoisted` (tests commit 5908782) asserted the note for
+  modal=false fixtures, which encodes the defect. Its assertion changed from "note present" to "note present iff
+  modal" (hoisting still asserted for all three); nothing removed. Orchestrator to confirm or reject this ruling.
+- Cost accepted: a visually modal popup marked only `role=dialog` (no aria-modal) gets no note; it is still listed first.
+
+## Snapshot lists only modal dialogs first (2026-12-04, #3 review fix wave 1)
+- Only rendered nodes with AX `modal` = true (aria-modal, `showModal()`) are moved to the top; non-modal
+  `dialog`/`alertdialog` nodes stay in DOM order, keeping their role line. The note prints whenever something was moved.
+  Supersedes the round-2 entry above ("non-modal ones are still listed first"). Why: a closed off-canvas drawer is
+  `role=dialog`, modal=false; moved to the top, its links used up the default cap and cut off all 160 page buttons
+  (`evidence/issues/3-snapshot-modal-first/r1-review/drawer-budget.txt`; after the fix 160 of 160,
+  `rf1-coder/drawer-budget.txt`). No new CDP method.
+- This narrows the issue's literal "dialog/alertdialog" wording (review R1): the orchestrator rules.
+- Cost accepted: a visually modal popup marked only `role=dialog` (no aria-modal), last in a long DOM, can still be
+  cut off by the cap, as before #3. Tests: `test_alertdialog_and_aria_modal_also_hoisted` and
+  `test_non_modal_dialog_hoisted_without_behind_note` asserted hoisting of modal=false dialogs (the R1 defect); replaced
+  by `test_aria_modal_hoisted_whatever_its_role`, `test_non_modal_dialog_stays_in_page_order` (asserts DOM order, role
+  line, no note, for dialog and alertdialog) and the new `test_closed_drawer_does_not_spend_the_cap`.
+
+## Snapshot: the moved modal block gets at most half the cap (2026-12-04, #3 review fix wave 2)
+- The block of AX-modal nodes listed first is cut to whole lines within `max_chars // 2` (with its own `… truncated`
+  line before the note); the page gets the rest. Why: Chrome sets AX `modal` from a static `aria-modal=true`, so a
+  closed off-canvas drawer hidden only by a CSS transform is moved up too; its 150 links cut the page to 46 of 80
+  buttons at the default cap (`evidence/issues/3-snapshot-modal-first/r2-review/counts.txt`, review R3). After the fix:
+  80 of 80 (`rf2-coder/counts.txt`). No new CDP method; abx cannot tell such a drawer from an open modal without an
+  extra geometry call per modal node, which was not added.
+- Cost accepted: such a drawer still gets the false `--- (dialog open: the rest of the page is behind it) ---` note and
+  up to half the cap. SKILL.md tells the agent to check with `abx screenshot` when the note looks wrong. A real modal
+  longer than half the cap has its tail cut (its close button may need `--max`). Test:
+  `test_modal_block_leaves_half_the_cap_to_the_page`.
+
+## Snapshot: move a modal up only when it is on screen; no half-cap (2026-12-04, #3 loop 3, folds in #40)
+- Supersedes the fix-wave-2 entry above. `abx snapshot` measures each rendered AX-modal node with
+  `DOM.getContentQuads` (already on the allowlist, used by every click; called only when the page has a modal node) and
+  `Page.getLayoutMetrics`, and moves a modal to the top only when its box overlaps the viewport. The moved block is no
+  longer cut at half the cap; only the whole output is capped. Why: the half-cap cut a long real modal on a page that
+  fit the cap (Close button lost, `evidence/issues/3-snapshot-modal-first/r3-review/half-cap-under-cap.txt`, R3-1), and
+  a closed aria-modal drawer earlier in the DOM still crowded the real modal out of the moved block (#40,
+  `r3-review/two-modals.txt`). A closed drawer hidden by a transform sits off screen, so it now stays in the page with
+  no note and does not spend the cap ahead of it. No new CDP method; the measurement is browser-side geometry, nothing
+  runs in the page. Evidence: `evidence/issues/3-snapshot-modal-first/c2-coder/`.
+- Cost accepted: a closed modal hidden another way while staying on screen (only `opacity:0`, #39, closed as part of
+  the heuristic family) is still moved up with the note; SKILL.md no longer mentions the half-cap. A modal whose box
+  is off screen because the page is scrolled (an absolutely positioned modal) stays in DOM order, as before #3.
+- Fix wave rf4 (V4-1): a modal stays in page order only when its box has area and lies wholly outside the viewport;
+  a zero-area box counts as on screen. Why: Headless UI's aria-modal element is a relative wrapper whose children are
+  `position:fixed`, so its own box is (16, 3080, 1153, 0) at the end of a long page while its panel is on screen
+  (`r4-verifier/headless-diag.txt`); it was left at the end and its Close button cut at `--max 2000`. After the fix it
+  is listed on line 3 (`rf4-coder/regression.txt`). Undo: restore the `w > 0 and h > 0 and …` test in `Tab.on_screen`.
+- Review fix wave rvf1 (V5-1 / RV-2): rf4 counted every zero-area box as on screen, so a CLOSED drawer in the same
+  Headless shape (zero-area wrapper, fixed panel moved off screen) was moved up with a false "dialog open" note where
+  main kept it in page order (`r5-verifier/regression.txt`, headlessclosed rows). Now a zero-area modal is judged by
+  its first descendant (AX tree order, ignored nodes included) whose box has area; with no such descendant it still
+  counts as on screen. `modal_ids` returns `{modal id: descendant ids}` for this. Same CDP method
+  (`DOM.getContentQuads`), a few more calls only for a zero-area modal. Evidence: `rvf1-coder/regression.txt`
+  (headlessclosed now as main; the other pages unchanged), integration `ALL_CHECKS[71]` on
+  `stealth-check/www/headlessmodal.html`. Undo: drop the descendant loop in `Tab.on_screen`.
+- Rebase onto origin/main 7ef6733: main rewrote `format_snapshot` (#105 values/states, #107 `--find`), so the four
+  code commits of the old branch (fca13d0) were ported as one commit on top of the rebased tests commit instead of
+  replayed one by one. `--find` filters the moved block and the page together and keeps the note only when a moved
+  line survives the filter. The t_abx.py check became `ALL_CHECKS[69]` (main's indexed-name convention).
+- Test change, **verifier to rule**: `test_modal_block_leaves_half_the_cap_to_the_page` (fix wave 2, 799358d) asserted
+  the half-cap cut that this round removes; replaced by `test_off_screen_modal_stays_in_page_order` (same drawer, now
+  measured off screen: not moved, no note, 100 of 100 page buttons). Added: `test_long_modal_on_short_page_is_not_cut`
+  (R3-1), `test_open_modal_first_when_closed_modal_drawer_comes_earlier` (#40),
+  `test_find_keeps_the_moved_block_and_note`, `test_tab_on_screen_keeps_boxes_that_overlap_the_viewport`,
+  `test_cli_snapshot_moves_only_modals_on_screen`; integration `ALL_CHECKS[70]` on `stealth-check/www/drawermodal.html`.
+  Undo: revert the #3 squash commit.
+
+## Test-change rulings for #3 (2026-12-04, loop 3 round 4 verifier)
+Ruled by the round-4 verifier (not the coder), against the rebased tests commit 90aa81f. Versus origin/main no test
+line is removed or changed (`evidence/issues/3-snapshot-modal-first/r4-verifier/tests-diff.txt`).
+- `test_alertdialog_and_aria_modal_also_hoisted` (tests commit 5908782 / 90aa81f), removed in the port of review fix
+  wave 1: **accepted**. It asserted that modal=false `dialog`/`alertdialog` nodes are moved up with the note, which is
+  the r1-review R1 defect (a closed drawer used up the cap). Its modal=true case lives on in
+  `test_aria_modal_hoisted_whatever_its_role`; the modal=false cases are now asserted the other way round in
+  `test_non_modal_dialog_stays_in_page_order`.
+- `t_abx.py` check `"snapshot: open dialog listed first, survives --max 2000"`: the rebased tests commit moved the
+  literal name into `ALL_CHECKS` and calls `check(ALL_CHECKS[69], …)` (main's convention since the old branch was cut).
+  Same name, same assertion: **accepted** (patch-vs-patch diff in `r4-verifier/tests-diff.txt`).
+- `test_modal_block_leaves_half_the_cap_to_the_page` (old-branch fix wave 2, 799358d; never in the rebased branch):
+  **accepted** as replaced by `test_off_screen_modal_stays_in_page_order`. It asserted the half-cap cut that review
+  R3-1 showed loses a fitting modal's Close button; the same drawer fixture is now asserted not moved, no note, all 100
+  page buttons listed. R3-1 itself is covered by `test_long_modal_on_short_page_is_not_cut`.
+Undo: revert the #3 squash commit.
+
+## Gatekeeper for #3: merged at the loop cap with nits deferred to #138 (2026-12-04, burn-down loop 3)
+- The last verifier (`rvf1-verifier`) and the last reviewer (`r2-review2`, who read the final rebased diff) both gate
+  `pass`, with no blocking or should-fix finding and no failed check (`evidence/issues/3-snapshot-modal-first/gates.txt`).
+  The loop cap was reached, so the open nits RR2-1, RR2-2, RR2-3, RV-3 and RV-4 and the not-exercised integration
+  focus checks (screen locked, `rvf1-verifier/screen-state-integration.txt`) are deferred to the single follow-up
+  issue #138 instead of another fix wave. The diff does not touch chrome.py or the launch/focus code.
+- The PR also closes #40 (a closed aria-modal drawer earlier in the DOM crowded out the real modal). The loop-3
+  design folds it in (entry above), and integration `ALL_CHECKS[70]` on `stealth-check/www/drawermodal.html` proves
+  it at `--max 12000` and `4000` (`rvf1-verifier/integration.txt` lines 53-54).
+- The two issues proposed by the round-4 and round-5 verifiers (a zero-height Headless UI modal not listed first; a
+  closed zero-area drawer listed first) were not filed. Fix waves rf4 and rvf1 fixed both on this branch
+  (`rvf1-verifier/regression.txt`, `ALL_CHECKS[71]`).
+Undo: revert the #3 squash commit; reopen #40 if needed.

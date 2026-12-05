@@ -116,6 +116,10 @@ Observe (never paced):
   Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option,
   listbox, switch, slider, spinbutton), headings and text. `--all` also shows named containers (navigation, regions,
   table cells…). Output is capped at 12000 chars (`--max` to change); a final `… truncated` line says so.
+  A modal dialog on screen is listed first, right after the `<url> · <title>` line, followed by a
+  `--- (dialog open: the rest of the page is behind it) ---` line and then the page: deal with the dialog (e.g. its
+  close button) before clicking things behind it, which are covered. A drawer marked modal but closed off-screen,
+  and non-modal dialogs (a chat box), stay where they are in the page.
   Elements hidden from people (display:none) are not listed. Only the main page is covered, not iframes.
   `--find "<text>"` prints only elements whose role or name contains the text (any case), each under its parent lines,
   with the same refs — use it on long pages instead of raising `--max` (e.g. `abx snapshot --find "close"`).

@@ -1,0 +1,70 @@
+{
+  "stage": "issue-3-review-fix",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "../r2-review/verdict.json",
+    "../r2-review/counts.txt",
+    "../rf1-verifier/verdict.json",
+    "../rf2-coder/counts.txt",
+    "../rf2-coder/e2e.sh",
+    "../rf2-coder/www/ariadrawer.html",
+    "git show 799358d (abx/abx/page.py, abx/tests/test_snapshot.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md)"
+  ],
+  "checks": [
+    {
+      "name": "R3 fixed in real throwaway Chrome (CDP 9353, local pages on 8793, HEAD 799358d, clean abx): ariadrawer.html (transform-hidden drawer with static aria-modal, same file as r2-review) at the default cap lists 80 of 80 page buttons (was 46 of 80 in r2-review); moved block 5982 chars <= 6000 with its own '… truncated' line before the note (raw snapshot: e2e.txt lines 2-276)",
+      "result": "pass",
+      "evidence": "counts.txt"
+    },
+    {
+      "name": "R3 at --max 2000: moved drawer block 942 chars <= 1000, page keeps the rest (14 page buttons listed)",
+      "result": "pass",
+      "evidence": "counts.txt"
+    },
+    {
+      "name": "issue #3 behaviour kept: dialog.html, native.html (showModal), two.html (nested) still list the dialog first with the note, untruncated, at default and --max 2000; hiddendrawer.html not moved, no note, 80 of 80",
+      "result": "pass",
+      "evidence": "counts.txt"
+    },
+    {
+      "name": "new unit test test_modal_block_leaves_half_the_cap_to_the_page (modal=True drawer) fails on pre-fix page.py (3f56dfe) and passes at HEAD",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "e2e raw output: committed abx snapshot on all five local pages, every command exit 0",
+      "result": "pass",
+      "evidence": "e2e.txt"
+    },
+    {
+      "name": "DECISIONS.md records that a static-aria-modal closed drawer still gets the false note and up to half the cap; DESIGN-abx.md and SKILL.md updated to match (note visible on ariadrawer.html: e2e.txt line 113)",
+      "result": "pass",
+      "evidence": "docs-diff.txt"
+    },
+    {
+      "name": "regression: unit suite 121 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "regression: integration t_abx.py 42 PASS incl. 'snapshot: open dialog listed first, survives --max 2000 [issue #3]' and probe checks",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration focus checks (launch restore, no focus steal via lsappinfo, restore after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "integration.txt lines 4, 48, 50: 'NOT EXERCISED: screen locked (frontmost=loginwindow)'; same as rf1-verifier; the fix touches only format_snapshot text, not focus code"
+    },
+    {
+      "name": "no CDP method token added/removed in abx/abx vs origin/main or vs 3f56dfe",
+      "result": "pass",
+      "evidence": "no-new-cdp.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "R3 is fixed. The moved modal block is cut at half the cap, with its own truncation line. In a real throwaway Chrome the reviewer's closed aria-modal drawer page now lists 80 of 80 page buttons at the default cap (it was 46 of 80), and the moved block stays within 6000 chars (942 of 1000 at --max 2000). Real modals (aria-modal, showModal, nested) are still listed first, uncut, with the note. The new unit test fails on the pre-fix code and passes now. DECISIONS.md records the false note that is still accepted. Regression: 121 unit tests pass and integration gives 42 PASS. The 3 focus checks were not exercised because the screen was locked, as in earlier rounds. No CDP change."
+}

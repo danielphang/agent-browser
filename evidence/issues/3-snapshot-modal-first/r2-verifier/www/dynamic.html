@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>Dynamic modal</title>
+<style>.m{position:fixed;inset:20% 25%;background:#fff;border:2px solid #333;padding:16px}</style><body><h1>Dynamic</h1>
+<button id=open>Open offers</button>
+<div id=rows></div><script>const r=document.getElementById("rows");for(let i=1;i<=80;i++){const p=document.createElement("p");p.textContent="Row "+i+" ";const b=document.createElement("button");b.textContent="Book row "+i;p.appendChild(b);r.appendChild(p);}</script>
+<script>
+document.getElementById('open').addEventListener('click', () => {
+  const m = document.createElement('div'); m.className='m'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
+  m.setAttribute('aria-label','Offers'); const h=document.createElement('h2'); h.textContent='Offers'; m.appendChild(h);
+  const x=document.createElement('button'); x.textContent='Close offers'; x.addEventListener('click', () => m.remove()); m.appendChild(x);
+  document.body.appendChild(m);
+});
+</script>
+<script src=probe.js></script></body>

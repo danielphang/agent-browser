@@ -12,6 +12,8 @@ from .cdp import CDPError
 INTERACTIVE = {"link", "button", "textbox", "searchbox", "combobox", "checkbox", "radio", "menuitem", "tab", "option",
                "listbox", "switch", "slider", "spinbutton"}
 NEVER_LISTED = {"InlineTextBox", "RootWebArea"}
+DIALOGS = {"dialog", "alertdialog"}
+BEHIND_NOTE = "--- (dialog open: the rest of the page is behind it) ---"
 BLOCK_TITLES = re.compile(r"Just a moment\.\.\.|Attention Required|Access denied|Pardon Our Interruption")
 VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptcha\.net|hcaptcha\.com|"
                      r"captcha-delivery\.com|px-cdn|perimeterx")
@@ -93,37 +95,69 @@ def _extra(node):
     return out + (f' ({", ".join(states)})' if states else "")
 
 
-def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None):
-    """The outline. With `find`, only lines whose role or name contains it (case-insensitive), plus their ancestors."""
-    by_id = {n["nodeId"]: n for n in nodes}
-    rows = []  # (depth, role, name, line)
+def _rendered(node):
+    return not node.get("ignored") and "backendDOMNodeId" in node
 
-    def walk(nid, depth, in_control):
+
+def _modal(node):
+    """AX `modal` property: true for aria-modal and showModal(), false for show(), drawers and plain role=dialog."""
+    return any(p["name"] == "modal" and p["value"].get("value") for p in node.get("properties", []))
+
+
+def modal_ids(nodes):
+    """{backendDOMNodeId: its descendants' backendDOMNodeIds, in DOM order} of the rendered AX-modal nodes: what
+    `Tab.on_screen` measures for `format_snapshot(on_screen=...)`."""
+    by_id = {n["nodeId"]: n for n in nodes}
+
+    def inside(node):
+        for c in node.get("childIds", []):
+            if (d := by_id.get(c)) is not None:
+                if "backendDOMNodeId" in d:
+                    yield d["backendDOMNodeId"]
+                yield from inside(d)
+    return {n["backendDOMNodeId"]: list(inside(n)) for n in nodes if _rendered(n) and _modal(n)}
+
+
+def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None):
+    """The outline. Modal dialogs (AX modal: aria-modal, showModal()) whose backend id is in `on_screen` (None: every
+    one) are listed first, then BEHIND_NOTE, then the page, so the cap cannot cut them off (#3). A modal off screen (a
+    closed drawer that keeps aria-modal) and non-modal dialogs keep their place in the page.
+    With `find`, only lines whose role or name contains it (case-insensitive), plus their ancestors."""
+    by_id = {n["nodeId"]: n for n in nodes}
+    moved, rows = [], []  # (depth, role, name, line)
+
+    def walk(nid, depth, in_control, out):
         node = by_id.get(nid)
         if node is None:
             return
         role, name = node.get("role", {}).get("value", ""), _name(node)
+        modal = _rendered(node) and _modal(node)
+        if modal and out is rows and (on_screen is None or node["backendDOMNodeId"] in on_screen):
+            out, depth = moved, 0
         control = role in INTERACTIVE or role == "heading"
-        keep = bool(not node.get("ignored") and "backendDOMNodeId" in node and role not in NEVER_LISTED and (
-            control or (name and (all_nodes or role == "StaticText") and not (role == "StaticText" and in_control))))
+        keep = bool(_rendered(node) and role not in NEVER_LISTED and (role in DIALOGS or modal or control or (
+            name and (all_nodes or role == "StaticText") and not (role == "StaticText" and in_control))))
         if keep:
             link = _url(node) if role == "link" else None
             line = (f'{"  " * depth}- {role} "{name}"{_extra(node)} [e{node["backendDOMNodeId"]}]'
                     + (f" -> {link}" if link else ""))
-            rows.append((depth, role, name, line))
+            out.append((depth, role, name, line))
         for c in node.get("childIds", []):
-            walk(c, depth + int(keep), in_control or (keep and control))
+            walk(c, depth + int(keep), in_control or (keep and control), out)
 
     if nodes:
-        walk(nodes[0]["nodeId"], 0, False)
+        walk(nodes[0]["nodeId"], 0, False, rows)
+    rows, k = moved + rows, len(moved)  # the first k rows are the moved ones
     if find is not None:
         needle, path, hits = find.casefold(), [], set()
         for i, (depth, role, name, _) in enumerate(rows):
             path[depth:] = [i]  # this row and its kept ancestors
             if needle in role.casefold() or needle in name.casefold():
                 hits.update(path)
+        k = sum(i < k for i in hits)
         rows = [r for i, r in enumerate(rows) if i in hits] or [(0, "", "", f'(nothing matches "{find}")')]
-    out = [f"{url} · {title}"] + [row[-1] for row in rows]
+    lines = [row[-1] for row in rows]
+    out = [f"{url} · {title}"] + lines[:k] + [BEHIND_NOTE] * bool(k) + lines[k:]
     text = "\n".join(out)
     if len(text) <= max_chars:
         return text
@@ -217,6 +251,29 @@ class Tab:
         """(width, height, scroll x, scroll y) of the visible page, CSS px."""
         v = (await self.send("Page.getLayoutMetrics"))["cssVisualViewport"]
         return v["clientWidth"], v["clientHeight"], v["pageX"], v["pageY"]
+
+    async def on_screen(self, modals):
+        """The modal ids (a list, or `modal_ids`' {id: descendant ids}) not provably off screen. A closed drawer can
+        keep aria-modal=true while its box sits wholly outside the viewport. A zero-area box (Headless UI: a wrapper
+        whose children are position:fixed) is judged by its first descendant box with area; with none, it is shown."""
+        vw, vh = (await self.viewport())[:2]
+        inside = modals if isinstance(modals, dict) else {}
+        shown = set()
+        for b in modals:
+            for m in [b, *inside.get(b, ())]:
+                try:
+                    x, y, w, h = await self.box(m)
+                except NotClickable:  # no box: the modal is not rendered; a descendant is skipped
+                    if m == b:
+                        break
+                    continue
+                if w and h:
+                    if x < vw and y < vh and x + w > 0 and y + h > 0:
+                        shown.add(b)
+                    break
+            else:
+                shown.add(b)
+        return shown
 
     async def settle(self, max_s=10.0, nav_s=0.0):
         """Wait until the page stops changing; with nav_s, not before nav_s seconds unless the URL has changed

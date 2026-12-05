@@ -1,0 +1,60 @@
+$ cd abx && uv run pytest -q
+........................................................................ [ 61%]
+.....................................FFF.....                            [100%]
+=================================== FAILURES ===================================
+_________ test_open_dialog_listed_right_after_header_and_survives_cap __________
+
+    def test_open_dialog_listed_right_after_header_and_survives_cap():
+        out = page.format_snapshot(dialog_fixture(), URL, "Big", max_chars=2000)
+        ls = lines(out)
+        assert ls[0] == f"{URL} · Big"
+>       assert LINE.match(ls[1]).group(2, 3, 4) == ("dialog", "Sign up for offers", "9000"), out[:400]
+E       AssertionError: https://example.com/tee · Big
+E         - button "Button number 10" [e1010]
+E         - button "Button number 11" [e1011]
+E         - button "Button number 12" [e1012]
+E         - button "Button number 13" [e1013]
+E         - button "Button number 14" [e1014]
+E         - button "Button number 15" [e1015]
+E         - button "Button number 16" [e1016]
+E         - button "Button number 17" [e1017]
+E         - button "Button number 18" [e1018]
+E         - button "Button number 19" [e1019]
+E         - button "
+E       assert ('button', 'B...r 10', '1010') == ('dialog', 'S...fers', '9000')
+E         
+E         At index 0 diff: 'button' != 'dialog'
+E         Use -v to get more diff
+
+tests/test_snapshot.py:197: AssertionError
+____________________ test_dialog_contents_not_listed_twice _____________________
+
+    def test_dialog_contents_not_listed_twice():
+        out = page.format_snapshot(dialog_fixture(k=5), URL, "Big")
+        assert len(find(out, "button", "Close modal")) == 1
+        assert len(find(out, "heading", "Sign up for offers")) == 1
+        assert len(find(out, "button", "Button number 10")) == 1
+        ls = lines(out)
+>       assert ls.index(find(out, "button", "Button number 10")[0].group(0)) > next(
+            i for i, ln in enumerate(ls) if BEHIND in ln), "the rest of the page follows the note"
+E       StopIteration
+
+tests/test_snapshot.py:211: StopIteration
+_________________ test_alertdialog_and_aria_modal_also_hoisted _________________
+
+    def test_alertdialog_and_aria_modal_also_hoisted():
+        for role, modal in [("alertdialog", False), ("dialog", False), ("generic", True)]:
+            out = page.format_snapshot(dialog_fixture(role=role, modal=modal), URL, "Big", max_chars=2000)
+>           assert len(find(out, "button", "Close modal")) == 1, (role, modal)
+E           AssertionError: ('alertdialog', False)
+E           assert 0 == 1
+E            +  where 0 = len([])
+E            +    where [] = find('https://example.com/tee · Big\n- button "Button number 10" [e1010]\n- button "Button number 11" [e1011]\n- button "Bu...1]\n- button "Button number 62" [e1062]\n- button "Button number 63" [e1063]\n… truncated (1948 more lines; use --max)', 'button', 'Close modal')
+
+tests/test_snapshot.py:218: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_open_dialog_listed_right_after_header_and_survives_cap
+FAILED tests/test_snapshot.py::test_dialog_contents_not_listed_twice - StopIt...
+FAILED tests/test_snapshot.py::test_alertdialog_and_aria_modal_also_hoisted
+3 failed, 114 passed in 0.60s
+[exit 1]
