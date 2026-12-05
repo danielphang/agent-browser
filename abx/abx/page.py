@@ -407,7 +407,9 @@ class Tab:
                     raise NotClickable(reason)
                 await self.move_to(px, py, w)
                 # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
-                if reason := await self.cover(backend_id, px + sx, py + sy):
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px + sx, py + sy) if press
+                              else await self.call(backend_id, STYLE_JS, {"value": text})):
                     raise NotClickable(reason)
                 return await self.press(px, py) if press else None
             if (x, y) == last:

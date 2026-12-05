@@ -117,7 +117,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   (`covered by dialog "<name>"`) — hit-testing does not report a modal's `::backdrop`
   as a cover (#42); with stacked modals only the ones not blocked by a higher modal count.
   The hit-test runs again after the pointer has moved and before the press: the path can leave a hover menu,
-  which closes; then the same error, and nothing is pressed (and at the end of `hover`) (#7).
+  which closes; then the same error, and nothing is pressed (#7). `hover` presses nothing, so after its move
+  it only re-checks that the element is still rendered (`hidden` when a menu closed): what the hover reveals
+  may cover the element, and that is the hover working.
   Point: random inside inner 60 % of box. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
   random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms between moves,
   duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. `mouseMoved` (buttons 0) … `mousePressed` (button left,

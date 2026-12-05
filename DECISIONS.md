@@ -780,3 +780,16 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   "still rendered" check) would change that expectation. That change must be ruled by the verifier of the round that
   makes it.
 - #7 left open as a draft at the loop cap; see `evidence/issues/7-hover/POSTMORTEM.md`.
+
+## #7 carry-over, burn-down loop 3, coder c2 (2026-12-05)
+- Rebase onto main 1e7ef28: main had rewritten the same click path (`on_ref`, `text=`, `BLOCKED_JS`) in several PRs,
+  so the eight post-tests commits were squashed into one (837e46a) and replayed after the rebased tests commit
+  (a35b797); the original SHAs (c8f5a9a..edaadaf) stay cited in the evidence. The four hover integration checks moved
+  to `ALL_CHECKS[79..82]`. Undo: the old branch head is edaadaf in the PR's force-push history.
+- R3V1 fix: after the pointer move, `click` re-runs the hit test (R2V1) but `hover` only re-checks that the element is
+  still rendered (`STYLE_JS`), because what a hover reveals may cover the element. No new CDP method.
+- Test change for the verifier to rule: the r3 test `test_click_and_hover_refuse_when_target_gone_after_move[press]`
+  (added in r3, after the tests commit) asserted `covered by p` for `press=False`, which is the R3V1 defect. It now
+  covers `click` only (`test_click_refuses_when_target_gone_after_move`); two hover tests were added
+  (`test_hover_ok_when_what_it_reveals_covers_the_element`, `test_hover_refuses_when_element_hidden_after_move`).
+  Diff: `evidence/issues/7-hover/c2-coder/tests-diff-vs-r3.txt`. Pending the c2 verifier's ruling.

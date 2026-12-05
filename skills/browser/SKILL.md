@@ -51,7 +51,8 @@ Common page patterns:
   If clicking an item says `not clickable (hidden)`, the menu opened below the bottom of the screen and closed
   when the click scrolled: `abx scroll down` until the menu sits mid-screen, then hover and click again.
   If it says `not clickable (covered by …)`, the menu closed while the pointer moved to the item (nothing was
-  clicked): hover the menu again (each level of a nested menu), `snapshot`, and click again.
+  clicked): hover the menu again (each level of a nested menu), `snapshot`, and click again. If `hover` on an item
+  of a nested menu says `not clickable (hidden)`, its parent menu closed on the way: hover the parent again first.
 - **Long or lazy-loaded lists:** `text` returns only what is rendered so far. `abx scroll down 20000`, run `text`
   again, and repeat until the number of results stops changing.
 
