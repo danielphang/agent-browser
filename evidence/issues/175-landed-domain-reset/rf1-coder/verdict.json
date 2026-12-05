@@ -1,0 +1,27 @@
+{
+  "stage": "issue-175-coder",
+  "round": 2,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 175 (json)", "gh pr view 193", "abx/abx/pace.py", "abx/abx/cli.py (act, check_status, cmd_open)",
+    "abx/abx/page.py (Tab.read, location, challenge)", "abx/tests/test_pace.py", "abx/tests/test_status.py",
+    "abx/tests/test_site_notes.py (Run.act harness)", "abx/tests/CONTRACT.md (Pacer.response row)",
+    "DESIGN-abx.md (Pacing, 429/503 bullet)", "DECISIONS.md (#175 entries)", "skills/browser/SKILL.md (backoff paragraph)",
+    "evidence/issues/175-landed-domain-reset/INTENT.md", "evidence/issues/175-landed-domain-reset/REPORT.md",
+    "evidence/issues/175-landed-domain-reset/r1-coder/verdict.json", "evidence/issues/175-landed-domain-reset/r1-coder/repro.py",
+    "evidence/issues/175-landed-domain-reset/r1-verifier/ (verdict.json, redirect-main.txt, redirect-branch.txt, redirect-growth.txt, redirect_growth.py)"],
+  "checks": [
+    {"name": "red run at e3c713c (before the fix): the new cli-level test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects] fails on the V1 state itself (backoff {'twitter.test': 1} left after the open's 200, expected {}); the new pace-level test fails on the missing kind argument; the paired [click-lands-elsewhere] case passes, pinning #175 at the cli level", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite at 3d9856d (503 passed, exit 0)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests diff since tests commit 093d37a: test_pace.py +11/-0 and test_status.py +36/-0, all in this wave's tests commit 0b7ce24 (added lines only); no merge commits; stealth-check/t_abx.py untouched", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "ruling for the one changed test line since 093d37a: the abx/tests/CONTRACT.md Pacer.response row (kind argument, open clause) in fix commit 3d9856d", "result": "not-exercised", "evidence": "The coder does not rule: this round's verifier rules it in DECISIONS.md (entry 'An `open` also ends the opened domain's backoff streak', which names the line). Diff in test-diff.txt."},
+    {"name": "issue proof: #175 Done-when still holds after the fix wave (fake-clock repro, b.com's second 429 after the back waits 276.4 s open path / 252.4 s click path, in 240-288 s); V1 tests green; 4 of 4 mutants of the fix killed (no open clause, kind not passed, always open, every act as open)", "result": "pass", "evidence": "proof-175.txt"},
+    {"name": "main-vs-branch regression run on V1's reproduction, fake clock, seed 0, seven open-redirect 429/200 cycles as `abx open` now calls Pacer.response: branch 140,130,132,139,134,142,138 s with backoff {} after, identical to main 8027dd3 in r1-verifier/redirect-growth.txt (before the fix wave the branch waited 140,260,529,1110,1972,2127,1901 s, repro-before.txt)", "result": "pass", "evidence": "repro-after-open.txt"},
+    {"name": "real-abx rerun of r1-verifier/e2e_redirect.py (open r.localhost redirecting to [::1], 429/200/429) on the branch", "result": "not-exercised", "evidence": "Not run: the kickoff limits this coder to unit tests. The cli-level test drives the real Run.act and check_status against a fake Chrome; the r2 verifier owns the real-abx rerun."},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the kickoff reserves t_abx.py for lane A (fixed ports); unit tests only. Pacing skips localhost/127.0.0.1, so the probe cannot reach Pacer.response; the diff adds no CDP call and touches no launch, focus or browser code, so no screen-state was recorded."}
+  ],
+  "findings": [],
+  "summary": "V1 reproduced at e3c713c (repro-before.txt: 140, 260, 529 ... 1901 s, {'twitter.com': 7}) and fixed. Root cause: Pacer.response could not tell whether the paced domain answered, and only `open` requests the paced domain's own URL. Run.act now passes its kind through check_status to Pacer.response, which on a normal status also pops `domain` when kind == 'open'. A click or back keeps the #175 rule. Code: pace.py +2, cli.py 3 lines changed, plus the docstring. Tests 0b7ce24 add lines only: a FakeTime test (open-redirect 429, 200, 429 waits 120-144 s) and a Run.act test for open (streak ends) and a click that lands elsewhere (streak goes on). Seven open-redirect cycles now wait exactly what main waits (repro-after-open.txt), the #175 proof still holds (276.4 / 252.4 s), unit suite 503 passed, and 4 of 4 mutants are killed. CONTRACT.md, DESIGN-abx.md and the DECISIONS.md residual are updated. The changed CONTRACT.md row needs this round's verifier's ruling. Remaining residual, logged in DECISIONS.md: a click whose request a.com answered with a cross-site redirect keeps a.com's streak until a.com next lands with a normal status (errs toward waiting longer). repro-after.txt reruns the verifier's script unchanged; it calls Pacer.response without kind (the click/back default), so it still shows growth by design. Process note: no-comments was applied as a lens, not via a spawned Comment Sicko, and /deslop was skipped, because this session has no agent-spawning tool and no cursor-team-kit; the diff adds no inline comment."
+}

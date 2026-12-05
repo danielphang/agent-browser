@@ -1,0 +1,14 @@
+$ python3 -I evidence/issues/175-landed-domain-reset/rf1-coder/mutants.py   # at 3d9856d
+M1 no open clause in Pacer.response: pytest exit 1 -> KILLED
+    FAILED tests/test_pace.py::test_a_normal_status_after_an_open_ends_the_opened_domains_streak
+    FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects]
+M2 act does not pass its kind to check_status: pytest exit 1 -> KILLED
+    FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects]
+M3 check_status always says open: pytest exit 1 -> KILLED
+    FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere]
+M4 every act counts as open (main's rule): pytest exit 1 -> KILLED
+    FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com]
+    FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com]
+    FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere]
+tree clean after restore: True
+exit=0
