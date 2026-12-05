@@ -223,3 +223,20 @@ Each entry: decision · why · evidence. Newest last.
   lane owned the ports); no launch/focus code touched. Evidence: `evidence/issues/29-readme-schedule-local-chrome/REPORT.md`.
   Undo: revert the squash commit.
 - No test line changed (test-diff.txt empty in every round), so no test-change ruling.
+
+## Dead spike scripts and PLAN.md deleted (2026-12-04, #110)
+- Deleted `stealth-check/t_patchright.py`, `t_pr2.py`, `t_zendriver.py` (spikes importing patchright/zendriver,
+  undeclared in `abx/pyproject.toml`; none referenced outside `evidence/`) and `PLAN.md` (v4 plan
+  "CLI on patchright", superseded by `DESIGN-abx.md` and the raw-CDP decision above). The plan's content survives in
+  git history and the decisions it fed are already in this file and `DESIGN-abx.md`. Undo: revert the squash commit.
+- Part 3 of the issue (moving raw evidence out of git) changes `WORKFLOW.md` and the issue itself says it needs the
+  operator's yes, so it was not done; it is tracked by #111 (open), which outlives this closed issue.
+- `stealth-check/t_b5.py` and `t_focus2.py` also import patchright but are cited as evidence (`DECISIONS.md` B5 result,
+  `TESTS.md` focus section, `t_abx.py` comments) and were not named by the issue: kept; follow-up #122.
+- `stealth-check/rt_enable.py` was deleted in round 1 as unreferenced and restored in fix wave 1 (verifier r1 V1):
+  it is the positive control in `TESTS.md` "Validation of the harness" (raw `Runtime.enable` for 4 s → probe
+  `cdpNow`=true), the only runnable proof that the B1 probe can fire; `t_abx.py` checks B1 negatively only. It is
+  now named in that `TESTS.md` row. Evidence: `evidence/issues/110-delete-dead-spikes/r1-verifier/f1-rt_enable-is-b1-positive-control.txt`.
+  A B1 positive control inside `t_abx.py` (so `rt_enable.py` can go) is #123.
+- Evidence: `evidence/issues/110-delete-dead-spikes/r1-coder/refs-before.txt` (before), `rf1-coder/refs-after.txt`
+  (final state), `REPORT.md`.

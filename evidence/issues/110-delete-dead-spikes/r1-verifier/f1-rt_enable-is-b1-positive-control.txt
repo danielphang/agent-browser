@@ -1,0 +1,33 @@
+$ git show origin/main:stealth-check/rt_enable.py
+import asyncio, json, sys, urllib.request, websockets
+async def main():
+    tabs=json.load(urllib.request.urlopen('http://127.0.0.1:9333/json'))
+    t=[x for x in tabs if 'tag=baseline' in x['url']][0]
+    async with websockets.connect(t['webSocketDebuggerUrl'], max_size=None) as ws:
+        await ws.send(json.dumps({'id':1,'method':'Runtime.enable'})); await asyncio.sleep(4)
+asyncio.run(main())
+
+$ grep -n 'Runtime.enable' TESTS.md   # harness validation row this script reproduces
+10:  set `Error.prepareStackTrace` in a fresh iframe, `console.debug(err)`; V8 only formats it while a CDP client has `Runtime.enable` on
+19:| Raw websocket sends `Runtime.enable` for 4 s (positive control) | CDP=**true** exactly during t≈6–8 s, false after disconnect ✅ probe works |
+44:- browser-harness empirically (source shows `Runtime.enable` in `daemon.py`; not run).
+
+$ grep -n -E 'CONTROL_TAGS|def check_probe_controls|probe control:|cdpNow' stealth-check/t_abx.py   # controls exist for A11 and B3 only; B1 (cdpNow) has only the negative check
+282:    "probe: no cdpNow/cdpEver", "probe: no untrusted input", "probe: no automation globals",
+291:    "probe control: main frame tampered -> A11 disagreement reported",
+293:    "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
+297:CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+369:def check_probe_controls():
+710:    check(ALL_CHECKS[35], bool(L) and not any(l.get("cdpNow") or l.get("cdpEver") for l in L),
+711:          f"hits={sum(1 for l in L if l.get('cdpNow') or l.get('cdpEver'))}", "B1")
+727:    PG = [l for l in P if l.get("tag") not in CONTROL_TAGS]
+
+$ git grep -n -i 'positive control' HEAD -- ':!evidence'
+HEAD:TESTS.md:19:| Raw websocket sends `Runtime.enable` for 4 s (positive control) | CDP=**true** exactly during t≈6–8 s, false after disconnect ✅ probe works |
+HEAD:TESTS.md:38:| + `--enable-automation` (positive control) | **true** |
+HEAD:TESTS.md:48:became frontmost. Detector validated by two positive controls. (First run discarded: PID parse bug made it blind.)
+exit=0
+
+$ grep -n 'B1' TELLS.md | head -3
+25:| B1 | `Runtime.enable` / `Console.enable` (prepareStackTrace console probe) | patchright; abx never enables Runtime/Console | probe `cdpNow`; t_abx.py "probe: no cdpNow/cdpEver" | TESTED (patchright 0/7, agent-browser 6/9) |
+88:| `env.automation.protocol` (console serialisation side effect) | B1 | TESTED (patchright 0 hits) |

@@ -1,0 +1,32 @@
+=== ref origin/main = 2ce27945b917c499199e07307cf5d20521cdadc9
+present stealth-check/t_patchright.py
+present stealth-check/t_pr2.py
+present stealth-check/t_zendriver.py
+present stealth-check/rt_enable.py
+present PLAN.md
+$ git grep -n -E 't_patchright|t_pr2|t_zendriver|PLAN\.md' origin/main -- ':!evidence'
+origin/main:ACCEPTANCE.md:12:write your own run directory, below), `DESIGN-abx.md`, `TELLS.md`, `DECISIONS.md` or `PLAN.md`. If SKILL.md doesn't tell
+origin/main:README.md:165:DESIGN-abx.md TELLS.md DECISIONS.md PLAN.md REPORT.md ACCEPTANCE.md WORKFLOW.md
+origin/main:REPORT.md:59:6. The new profile `~/.agent-chrome` is cold: no Google account or logins yet (the warm-up step from PLAN.md).
+exit=0
+$ git grep -n 'rt_enable' origin/main -- ':!evidence'
+exit=1
+=== ref HEAD = d70ec1dfb5d0f43cb16e619d174152b0e534d3ce
+absent  stealth-check/t_patchright.py
+absent  stealth-check/t_pr2.py
+absent  stealth-check/t_zendriver.py
+present stealth-check/rt_enable.py
+absent  PLAN.md
+$ git grep -n -E 't_patchright|t_pr2|t_zendriver|PLAN\.md' HEAD -- ':!evidence'
+HEAD:DECISIONS.md:227:## Dead spike scripts and PLAN.md deleted (2026-12-04, #110)
+HEAD:DECISIONS.md:228:- Deleted `stealth-check/t_patchright.py`, `t_pr2.py`, `t_zendriver.py` (spikes importing patchright/zendriver,
+HEAD:DECISIONS.md:229:  undeclared in `abx/pyproject.toml`; none referenced outside `evidence/`) and `PLAN.md` (v4 plan
+exit=0
+$ git grep -n 'rt_enable' HEAD -- ':!evidence'
+HEAD:DECISIONS.md:236:- `stealth-check/rt_enable.py` was deleted in round 1 as unreferenced and restored in fix wave 1 (verifier r1 V1):
+HEAD:DECISIONS.md:239:  now named in that `TESTS.md` row. Evidence: `evidence/issues/110-delete-dead-spikes/r1-verifier/f1-rt_enable-is-b1-positive-control.txt`.
+HEAD:TESTS.md:19:| Raw websocket sends `Runtime.enable` for 4 s (positive control, `stealth-check/rt_enable.py` against a `tag=baseline` tab on port 9333) | CDP=**true** exactly during t≈6–8 s, false after disconnect ✅ probe works |
+exit=0
+=== rt_enable.py byte-identity
+$ git diff --exit-code origin/main HEAD -- stealth-check/rt_enable.py
+exit=0

@@ -1,0 +1,16 @@
+$ git grep -n -E 't_b5|t_focus2' HEAD -- ':!evidence'
+HEAD:DECISIONS.md:34:  arrived while hidden/unfocused [TESTED, stealth-check/t_b5.py]. Cause: patchright sends `Emulation.setFocusEmulationEnabled`
+HEAD:DECISIONS.md:234:- `stealth-check/t_b5.py` and `t_focus2.py` also import patchright but are cited as evidence (`DECISIONS.md` B5 result,
+HEAD:TESTS.md:46:## Focus stealing (2026-12-02) — `stealth-check/t_focus2.py`, `t_launch.py`
+HEAD:stealth-check/t_abx.py:82:# ---- focus monitor (lsappinfo), as in t_focus2.py ---------------------------------------------------------------
+HEAD:stealth-check/t_abx.py:132:    """Harness precondition (as t_focus2.py): Chrome must not already be frontmost when a command starts,
+exit=0
+$ git grep -n -E '^(import|from)' HEAD -- stealth-check/t_b5.py stealth-check/t_focus2.py
+HEAD:stealth-check/t_b5.py:1:import asyncio
+HEAD:stealth-check/t_b5.py:2:from patchright.async_api import async_playwright
+HEAD:stealth-check/t_focus2.py:1:import asyncio, subprocess, threading, time, sys, re
+HEAD:stealth-check/t_focus2.py:2:from patchright.async_api import async_playwright
+$ grep dependencies abx/pyproject.toml
+6:dependencies = ["websockets>=13"]
+$ gh issue list --state all --limit 200 | grep -i -E 't_b5|t_focus2|patchright'
+(no match; dedup run in review session, 120 issues listed)
