@@ -58,6 +58,21 @@ SCROLLER_JS = """function () {
   }
   return null;
 }"""
+# Evaluated with the pointer's viewport point: px the scroll offsets moved since the last call (null on the first
+# call, or when a frame is under the pointer: its inside cannot be read), then remembers the offsets of the element
+# under the pointer, its ancestors (crossing shadow roots) and the page, so a wheel over a scroll container counts.
+# The remembered list lives in the abx isolated world, which the page cannot see.
+SCROLLED_JS = """(x, y) => {
+  let hit = document.elementFromPoint(x, y);
+  for (let h; hit && hit.shadowRoot && (h = hit.shadowRoot.elementFromPoint(x, y)) && h !== hit;) hit = h;
+  const last = globalThis.abxScrolls;
+  globalThis.abxScrolls = null;
+  if (hit && /^(iframe|frame|embed|object)$/.test(hit.localName)) return null;
+  const els = new Set([document.scrollingElement]);
+  for (let e = hit; e; e = e.parentElement || e.getRootNode().host) els.add(e);
+  globalThis.abxScrolls = [...els].filter(Boolean).map(e => [e, e.scrollTop]);
+  return last ? last.reduce((sum, [e, top]) => sum + e.scrollTop - top, 0) : null;
+}"""
 # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
 # The hit is never a text node: for a text node (a StaticText ref) a hit on its parent (element or shadow root) counts.
 COVER_JS = """function (h) {
@@ -240,6 +255,29 @@ class Tab:
         for d, ms in human.scroll_steps(total_px, self.rng):
             await self.mouse_event(type="mouseWheel", x=self.mouse[0], y=self.mouse[1], deltaX=0, deltaY=d)
             await asyncio.sleep(ms / 1000)
+
+    async def scroll(self, total_px):
+        """Wheel `total_px` (signed) at the pointer a screenful at a time, until two screenfuls in a row moved nothing
+        (#104). Returns (px moved, None if a frame under the pointer hid it; whether it stopped at the end)."""
+        screen = (await self.viewport())[1]
+        await self._scrolled()  # baseline
+        moved, still, left = 0.0, 0, abs(total_px)
+        while left > 0 and still < 2:
+            batch = min(screen, left)
+            left -= batch
+            await self.wheel(batch if total_px > 0 else -batch)
+            d = await self._scrolled()
+            moved = None if moved is None or d is None else moved + d
+            still = still + 1 if d is not None and abs(d) < 1 else 0
+        await asyncio.sleep(0.3)  # the last wheel steps' smooth scroll finishes
+        d = await self._scrolled()
+        return (None if moved is None or d is None else moved + d), still >= 2
+
+    async def _scrolled(self):
+        try:
+            return await self.eval(f"({SCROLLED_JS})({self.mouse[0]}, {self.mouse[1]})")
+        except CDPError:  # e.g. the page navigated: the world and its baseline are gone
+            return None
 
     async def click_at(self, x, y, target_width=40):
         await self.move_to(x, y, target_width)

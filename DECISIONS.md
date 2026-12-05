@@ -324,3 +324,20 @@ Each entry: decision · why · evidence. Newest last.
   rather than a fix wave; focus/frontmost checks not exercised (screen locked), diff does not touch launch/focus code.
   Evidence: `evidence/issues/42-modal-dialog-inert-click/` (gates.txt, rebased-tests.txt, REPORT.md). Undo: revert the
   #42 squash commit.
+
+## `abx scroll` stops at the end and says how far it went (2026-12-04, #104)
+
+- What: `Tab.scroll` wheels a screenful (viewport height) at a time with the unchanged step shape
+  (`human.scroll_steps`); after each screenful one isolated-world `Runtime.evaluate` (`SCROLLED_JS`, already
+  allowlisted) returns how far the scroll offsets of the element under the pointer, its ancestors (crossing shadow
+  roots) and `document.scrollingElement` moved. Two screenfuls in a row that moved < 1 px end the command; it prints
+  `scrolled: <N>px` plus `(at bottom)`/`(at top)` when it stopped that way.
+- Why two screenfuls (the issue's first judge) and not "~3 wheel steps" via `Page.getLayoutMetrics` (second judge):
+  a lazy list loads a moment after the reader reaches the bottom, and a scroll container under the pointer moves while
+  `pageY` does not; reading the chain under the pointer covers both. No new CDP method, so no new tell; the page sees
+  the same wheel events, only fewer when nothing moves. The read runs in the abx world, so page hooks on
+  `elementFromPoint` (probe B3) do not see it.
+- Conservative choices: a frame under the pointer (its inside is unreadable) or a failed read never counts as "did
+  not move", so abx wheels the full amount as before and prints `scrolled: ? (a frame is under the pointer)`.
+- Evidence: `evidence/issues/104-scroll-end-check/r1-coder/` (unit.txt, integration.txt checks 63-65, main-vs-branch.txt).
+  Undo: revert the #104 commit (cmd_scroll goes back to one `Tab.wheel` call).

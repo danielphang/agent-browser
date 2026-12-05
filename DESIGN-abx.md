@@ -108,7 +108,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Characters outside the table → error.
 - `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, ArrowUp/Down/Left/Right, PageDown/Up,
   Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle.
-- `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
+- `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path), a screenful
+  at a time; after each screenful one isolated-world read of how far the element under the pointer, its ancestors and
+  the page scrolled; stops after two screenfuls that moved nothing and prints `scrolled: <N>px [(at bottom|at top)]`
+  (#104).
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
 - `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle.
 - `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).

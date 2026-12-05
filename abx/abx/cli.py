@@ -365,9 +365,9 @@ class Run:
 
     async def cmd_scroll(self):
         async def go():
+            px = self.args.px if self.args.direction == "down" else -self.args.px
             await self.tab.move_to(*human.initial_pointer(*(await self.tab.viewport())[:2], self.tab.rng))
-            await self.tab.wheel(self.args.px if self.args.direction == "down" else -self.args.px)
-            await asyncio.sleep(0.3)
+            self.lines.append(scrolled_line(*await self.tab.scroll(px), px))
         await self.act("act", go)
 
     async def cmd_back(self):
@@ -378,6 +378,13 @@ class Run:
             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
             await self.settle()
         await self.act("act", go)
+
+
+def scrolled_line(moved, at_end, px):
+    """`scrolled: <N>px`, plus where it stopped when the page would not move further (#104)."""
+    if moved is None:
+        return "scrolled: ? (a frame is under the pointer)"
+    return f"scrolled: {abs(moved):.0f}px" + ((" (at bottom)" if px > 0 else " (at top)") if at_end else "")
 
 
 def log_row(run, line1, t0):
