@@ -477,6 +477,11 @@ Each entry: decision · why · evidence. Newest last.
 - Cost accepted: a closed modal hidden another way while staying on screen (only `opacity:0`, #39, closed as part of
   the heuristic family) is still moved up with the note; SKILL.md no longer mentions the half-cap. A modal whose box
   is off screen because the page is scrolled (an absolutely positioned modal) stays in DOM order, as before #3.
+- Fix wave rf4 (V4-1): a modal stays in page order only when its box has area and lies wholly outside the viewport;
+  a zero-area box counts as on screen. Why: Headless UI's aria-modal element is a relative wrapper whose children are
+  `position:fixed`, so its own box is (16, 3080, 1153, 0) at the end of a long page while its panel is on screen
+  (`r4-verifier/headless-diag.txt`); it was left at the end and its Close button cut at `--max 2000`. After the fix it
+  is listed on line 3 (`rf4-coder/regression.txt`). Undo: restore the `w > 0 and h > 0 and …` test in `Tab.on_screen`.
 - Rebase onto origin/main 7ef6733: main rewrote `format_snapshot` (#105 values/states, #107 `--find`), so the four
   code commits of the old branch (fca13d0) were ported as one commit on top of the rebased tests commit instead of
   replayed one by one. `--find` filters the moved block and the page together and keeps the note only when a moved

@@ -244,7 +244,8 @@ class Tab:
         return v["clientWidth"], v["clientHeight"], v["pageX"], v["pageY"]
 
     async def on_screen(self, backend_ids):
-        """The ids whose box overlaps the viewport. A closed drawer can keep aria-modal=true while it sits off-screen."""
+        """The ids not provably off screen. A closed drawer can keep aria-modal=true while its box sits wholly outside
+        the viewport; a zero-area box says nothing (Headless UI: a wrapper whose children are position:fixed)."""
         vw, vh = (await self.viewport())[:2]
         shown = set()
         for b in backend_ids:
@@ -252,7 +253,7 @@ class Tab:
                 x, y, w, h = await self.box(b)
             except NotClickable:  # no box: not rendered
                 continue
-            if w > 0 and h > 0 and x < vw and y < vh and x + w > 0 and y + h > 0:
+            if not (w and h) or (x < vw and y < vh and x + w > 0 and y + h > 0):
                 shown.add(b)
         return shown
 
