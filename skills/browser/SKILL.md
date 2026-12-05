@@ -94,7 +94,8 @@ Every act command (`open click type press scroll back`) ends with `url=<url> tit
 appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran), `settle: timeout` (the page kept changing for
 10 s, 20 s for `open` — normal for pages with tickers/clocks/ads; snapshot anyway and check), `settle: cycling text (…)` (abx stopped
 waiting because the page only repeated text it had already shown — a carousel, a loading animation, or a pause in
-loading on a page with a carousel; if what you expected is not in the snapshot, `abx wait --text "<expected>"`),
+loading on a page with a carousel; after a click whose script navigates late, the `url=` line can still show the
+page you clicked from; if the page or content you expected is not there, `abx wait --text "<expected>"` or snapshot again),
 `screenshot: <path>`
 (saved on errors; look at it), `site notes: <path>` (this repo has notes for the host you just landed on — read
 that file before going on; said once per host until abx opens a new window). `url=? (page still loading; run

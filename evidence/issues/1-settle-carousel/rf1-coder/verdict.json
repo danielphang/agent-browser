@@ -1,0 +1,27 @@
+{
+  "stage": "issue-1-fix-wave",
+  "round": 1,
+  "role": "coder (fresh, burn-down loop 3 fix wave after rH-verifier; folder rf1-coder)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 1 --comments",
+    "evidence/issues/1-settle-carousel/design.md", "evidence/issues/1-settle-carousel/rH-verifier/verdict.json",
+    "evidence/issues/1-settle-carousel/rH-verifier/matrix_real_chrome.txt", "evidence/issues/1-settle-carousel/rH-verifier/settle_repro.py",
+    "evidence/issues/1-settle-carousel/rH-verifier/pages/carousel-nav.html",
+    "DECISIONS.md (#1 section)", "skills/browser/SKILL.md (act output lines, step 5)", "DESIGN-abx.md (Settle bullet)"
+  ],
+  "checks": [
+    {"name": "unit suite on the fix wave: 278 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched since the loop-3 tests commit 735c901 (abx/tests, t_abx.py, stealth-check/www): empty diff; the fix wave changes only DECISIONS.md and skills/browser/SKILL.md", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py on the fix wave: 70 PASS, 0 FAIL, exit 0, incl. carousel open 2.1 s / click 3.0 s with the cycling line, ticker 1.5 s with no settle line, and the focus checks (screen unlocked this run, frontmost com.google.Chrome)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof re-seen in integration: carousel page settles fast on open and click, no settle: timeout", "result": "pass", "evidence": "integration.txt"}
+  ],
+  "findings": [
+    {"id": "V-1", "severity": "should-fix", "lens": "docs (recorded trade-off)", "location": "DECISIONS.md #1 trade-off bullet; skills/browser/SKILL.md settle: cycling explanation",
+     "claim": "Reproduced in real throwaway Chrome (9338), branch vs main c7fe6a6: carousel-nav.html 'Go late' (JS navigation 2.5 s after click): branch 2.38 s, settle: cycling, url= still carousel-nav.html, LANDED-PAGE absent; main 4.34 s on landed.html?from=late. Control plain-nav.html misses it on both (2.10 / 2.26 s); 'Go soon' (1.0 s) lands on both (3.18 / 3.07 s). Fixed docs-only as the finding proposed: DECISIONS #1 trade-off bullet now lists the late-navigation member with evidence, and the SKILL.md cycling line says the url= line can still show the page clicked from and to wait --text or snapshot again. No code change (the class is the accepted row-8 trade-off, already flagged by the cycling line).",
+     "evidence": "v1_repro.txt, v1_repro.jsonl (first attempt passed the wrong base project path so 'base' ran branch code; discarded, not committed)",
+     "reproduced": true,
+     "fix": "applied: DECISIONS.md and skills/browser/SKILL.md (docs only)"}
+  ],
+  "summary": "V-1 reproduced (branch returns on the old page at 2.38 s with the cycling line; main lands at 4.34 s only because the carousel kept it unsettled; no-carousel control misses on both). Fixed docs-only: the DECISIONS #1 trade-off and the SKILL.md cycling explanation now name a late script navigation and the url= line showing the previous page. Unit 278 pass, tests untouched since 735c901, integration 70 PASS 0 FAIL with focus checks exercised (screen unlocked)."
+}

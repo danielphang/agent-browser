@@ -404,8 +404,12 @@ Each entry: decision · why · evidence. Newest last.
   invisible nodes are not content.
 - Decisions made without the user — trade-off (row 8 of the design matrix, accepted by the loop-3 design review): a
   page whose only sign of loading is text animating in place ("Searching." → "Searching..", a blinking label), a
-  carousel page whose results arrive in one batch later (carousel-spa.html), or a pause in loading on a page with a
-  carousel (a stalled stream, review A1) can settle before the content arrives. Before the content arrives these
+  carousel page whose results arrive in one batch later (carousel-spa.html), a pause in loading on a page with a
+  carousel (a stalled stream, review A1), or a click on a carousel page whose script navigates more than 1.5 s
+  later (carousel-nav.html: the act returns at ~2.5 s with `url=` still the old page; main returned at 4.3 s on the
+  new page only because the carousel kept it unsettled, and without a carousel main misses it too — verifier V-1,
+  `evidence/issues/1-settle-carousel/rH-verifier/matrix_real_chrome.txt`, `rf1-coder/v1_repro.jsonl`) can settle
+  before the content or the new page arrives. Before it arrives these
   look exactly like the issue's carousel in the polled text, so any rule that fixes the issue settles them early. They
   are always reported with the `settle: cycling` line (never a plain success), and the agent's backstop is
   `abx wait --text`. Undo: revert the #1 squash commit.
