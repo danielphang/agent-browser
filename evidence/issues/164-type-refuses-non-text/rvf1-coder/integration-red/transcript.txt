@@ -1,0 +1,1991 @@
+$ abx open http://127.0.0.1:8771/index.html?tag=it
+[exit 0] [4.12s] [t0=1796499912.130]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796499917.360]
+--- stdout
+ok
+http://127.0.0.1:8771/index.html?tag=it · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e81]
+- button "Click me" [e15]
+- textbox "type here" [e3]
+- StaticText "Name field" [e20]
+- textbox "Name field" [e4]
+- link "Open page two" [e23] -> http://127.0.0.1:8771/page2.html?tag=p2
+- link "Special offers" [e26] -> http://127.0.0.1:8771/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e29]
+- StaticText "overlay" [e31]
+- checkbox "Agree" [e10]
+- StaticText "I agree to terms" [e33]
+- StaticText "Covered text" [e34]
+- StaticText "Free gift" [e35]
+- StaticText "Shadow root text" [e36]
+- textbox "Disabled field" (disabled) [e6]
+- textbox "Readonly field" = "fixed" (readonly) [e7]
+- button "Span button" [e72]
+- button "Div button" [e73]
+- button "Late icon" [e74]
+- textbox "Late field" [e8]
+- button "Late tab icon" [e75]
+- textbox "Late tab field" [e9]
+- combobox "Fruit picker" = "Fruit" [e47]
+- button "Load more" [e50]
+- StaticText "Scrollable box" [e55]
+- button "Inner button" [e56]
+- button "Far button" [e58]
+--- stderr
+
+$ abx click e15
+[exit 0] [2.57s] [t0=1796499917.546]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e4 'Hello World 42!'
+[exit 0] [4.97s] [t0=1796499920.151]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e4 Abc --clear
+[exit 0] [1.89s] [t0=1796499925.162]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e4 'José Ñoño 東京' --clear
+[exit 0] [4.69s] [t0=1796499927.094]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx press Enter
+[exit 0] [1.95s] [t0=1796499931.842]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e26
+[exit 1] [0.31s] [t0=1796499933.841]
+--- stdout
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114534-click.png
+--- stderr
+
+$ abx type e5 x@y.z
+[exit 1] [0.98s] [t0=1796499935.425]
+--- stdout
+error: not clickable (off-screen)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114536-type.png
+--- stderr
+
+$ abx click e29
+[exit 1] [0.29s] [t0=1796499937.665]
+--- stdout
+error: not clickable (covered by div)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114537-click.png
+--- stderr
+
+$ abx click e33
+[exit 0] [2.33s] [t0=1796499939.231]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e34
+[exit 1] [0.30s] [t0=1796499941.621]
+--- stdout
+error: not clickable (covered by div)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114541-click.png
+--- stderr
+
+$ abx click e35
+[exit 1] [0.30s] [t0=1796499943.176]
+--- stdout
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114543-click.png
+--- stderr
+
+$ abx click e36
+[exit 0] [2.13s] [t0=1796499944.759]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e33 hi
+[exit 1] [0.26s] [t0=1796499946.937]
+--- stdout
+error: not clickable (not an element)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114547-type.png
+--- stderr
+
+$ abx type e15 'hello '
+[exit 1] [0.21s] [t0=1796499948.467]
+--- stdout
+error: cannot type into e15 (button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114548-type.png
+--- stderr
+
+$ abx type e6 'hello '
+[exit 1] [0.20s] [t0=1796499949.954]
+--- stdout
+error: cannot type into e6 (disabled input)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114550-type.png
+--- stderr
+
+$ abx type e7 'hello '
+[exit 1] [0.19s] [t0=1796499951.468]
+--- stdout
+error: cannot type into e7 (read-only input)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114551-type.png
+--- stderr
+
+$ abx type e72 'hello '
+[exit 1] [1.46s] [t0=1796499952.977]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114554-type.png
+--- stderr
+
+$ abx type e73 'hello '
+[exit 1] [1.32s] [t0=1796499955.714]
+--- stdout
+error: nothing typed (focus is on button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114556-type.png
+--- stderr
+
+$ abx type e74 late
+[exit 0] [2.24s] [t0=1796499958.334]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e75 late
+[exit 0] [2.37s] [t0=1796499960.644]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e47 b
+[exit 1] [0.21s] [t0=1796499963.106]
+--- stdout
+error: cannot type into e47 (button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114603-type.png
+--- stderr
+
+$ abx click e56
+[exit 0] [6.52s] [t0=1796499968.481]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e58
+[exit 0] [5.59s] [t0=1796499976.311]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx scroll up 400
+[exit 0] [1.54s] [t0=1796499983.228]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e50
+[exit 0] [4.93s] [t0=1796499986.369]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx wait --text 'Delayed content ready' --timeout 10
+[exit 0] [2.59s] [t0=1796499991.343]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796499993.985]
+--- stdout
+ok
+http://127.0.0.1:8771/index.html?tag=it · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":91,"clicks":13,"keys":102}" [e94]
+- button "Click me" [e15]
+- textbox "type here" [e3]
+- StaticText "Name field" [e20]
+- textbox "Name field" = "José Ñoño 東京" [e4]
+- link "Open page two" [e23] -> http://127.0.0.1:8771/page2.html?tag=p2
+- link "Special offers" [e26] -> http://127.0.0.1:8771/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e29]
+- StaticText "overlay" [e31]
+- checkbox "Agree" (checked) [e10]
+- StaticText "I agree to terms" [e33]
+- StaticText "Covered text" [e34]
+- StaticText "Free gift" [e35]
+- StaticText "Shadow root text" [e36]
+- textbox "Disabled field" (disabled) [e6]
+- textbox "Readonly field" = "fixed" (readonly) [e7]
+- button "Span button" [e72]
+- button "Div button" [e73]
+- button "Late icon" [e74]
+- textbox "Late field" = "late" [e8]
+- button "Late tab icon" [e75]
+- textbox "Late tab field" = "late" [e9]
+- combobox "Fruit picker" = "Fruit" [e47]
+- button "Load more" (focused) [e50]
+- StaticText "Delayed content ready" [e98]
+- button "Delayed button" [e93]
+- StaticText "Scrollable box" [e55]
+- button "Inner button (clicked)" [e56]
+- button "Far button" [e58]
+- StaticText "far clicked" [e101]
+--- stderr
+
+$ abx wait --text 'this text never appears 7Q' --timeout 2
+[exit 1] [2.34s] [t0=1796499994.170]
+--- stdout
+error: timeout: text 'this text never appears 7Q' not on the page after 2 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114636-wait.png
+--- stderr
+
+$ abx click e23
+[exit 0] [3.35s] [t0=1796499996.570]
+--- stdout
+ok
+new tab: http://127.0.0.1:8771/page2.html?tag=p2
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796499999.962]
+--- stdout
+ok
+http://127.0.0.1:8771/page2.html?tag=p2 · Page two
+- heading "Page two" [e3]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e16]
+- StaticText "Opened from the probe page with target=_blank rel=noopener." [e7]
+- button "Page two button" [e8]
+- link "Probe home" [e11] -> http://127.0.0.1:8771/index.html?tag=p2link
+- StaticText "(same-tab link, for the B8 header check)" [e13]
+--- stderr
+
+$ abx click e8
+[exit 0] [2.18s] [t0=1796500000.146]
+--- stdout
+ok
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx open http://127.0.0.1:8771/index.html?tag=stale
+[exit 0] [1.46s] [t0=1796500002.398]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=stale title=probe
+--- stderr
+
+$ abx click e8
+[exit 1] [0.19s] [t0=1796500003.902]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114644-click.png
+--- stderr
+
+$ abx back
+[exit 0] [1.47s] [t0=1796500004.130]
+--- stdout
+ok
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500005.641]
+--- stdout
+ok
+http://127.0.0.1:8771/page2.html?tag=p2 · Page two
+- heading "Page two" [e3]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e77]
+- StaticText "Opened from the probe page with target=_blank rel=noopener." [e7]
+- button "Page two button" (focused) [e8]
+- link "Probe home" [e11] -> http://127.0.0.1:8771/index.html?tag=p2link
+- StaticText "(same-tab link, for the B8 header check)" [e13]
+--- stderr
+
+$ abx click e11
+[exit 0] [2.21s] [t0=1796500005.835]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=p2link title=probe
+--- stderr
+
+$ abx back
+[exit 0] [1.48s] [t0=1796500008.091]
+--- stdout
+ok
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx back
+[exit 0] [0.33s] [t0=1796500009.617]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8771/page2.html?tag=p2
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500009.998]
+--- stdout
+ok
+http://127.0.0.1:8771/index.html?tag=it · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":94,"clicks":14,"keys":102}" [e102]
+- button "Click me" [e15]
+- textbox "type here" [e3]
+- StaticText "Name field" [e20]
+- textbox "Name field" = "José Ñoño 東京" [e4]
+- link "Open page two" (focused) [e23] -> http://127.0.0.1:8771/page2.html?tag=p2
+- link "Special offers" [e26] -> http://127.0.0.1:8771/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e29]
+- StaticText "overlay" [e31]
+- checkbox "Agree" (checked) [e10]
+- StaticText "I agree to terms" [e33]
+- StaticText "Covered text" [e34]
+- StaticText "Free gift" [e35]
+- StaticText "Shadow root text" [e36]
+- textbox "Disabled field" (disabled) [e6]
+- textbox "Readonly field" = "fixed" (readonly) [e7]
+- button "Span button" [e72]
+- button "Div button" [e73]
+- button "Late icon" [e74]
+- textbox "Late field" = "late" [e8]
+- button "Late tab icon" [e75]
+- textbox "Late tab field" = "late" [e9]
+- combobox "Fruit picker" = "Fruit" [e47]
+- button "Load more" [e50]
+- StaticText "Delayed content ready" [e98]
+- button "Delayed button" [e93]
+- StaticText "Scrollable box" [e55]
+- button "Inner button (clicked)" [e56]
+- button "Far button" [e58]
+- StaticText "far clicked" [e101]
+--- stderr
+
+$ abx click e15
+[exit 0] [2.27s] [t0=1796500010.196]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx open http://127.0.0.1:8771/slow.html?tag=slow
+[exit 0] [3.61s] [t0=1796500012.541]
+--- stdout
+ok
+url=http://127.0.0.1:8771/slow.html?tag=slow title=Slow page
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.16s] [t0=1796500016.192]
+--- stdout
+ok
+http://127.0.0.1:8771/slow.html?tag=slow · Slow page
+- heading "Slow page" [e105]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e120]
+- StaticText "Row 1 of tee times loading" [e109]
+- StaticText "Row 2 of tee times loading" [e111]
+- StaticText "Row 3 of tee times loading" [e113]
+- StaticText "Row 4 of tee times loading" [e115]
+- StaticText "Row 5 of tee times loading" [e122]
+- StaticText "Row 6 of tee times loading" [e124]
+- StaticText "Row 7 of tee times loading" [e126]
+- StaticText "Row 8 of tee times loading" [e128]
+- StaticText "Row 9 of tee times loading" [e130]
+- StaticText "Row 10 of tee times loading" [e132]
+- button "Slow ready" [e118]
+--- stderr
+
+$ abx text
+[exit 0] [0.15s] [t0=1796500016.395]
+--- stdout
+ok
+Slow page
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+
+Row 1 of tee times loading
+
+Row 2 of tee times loading
+
+Row 3 of tee times loading
+
+Row 4 of tee times loading
+
+Row 5 of tee times loading
+
+Row 6 of tee times loading
+
+Row 7 of tee times loading
+
+Row 8 of tee times loading
+
+Row 9 of tee times loading
+
+Row 10 of tee times loading
+
+Slow ready
+--- stderr
+
+$ abx screenshot /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/shot.png
+[exit 0] [0.20s] [t0=1796500016.590]
+--- stdout
+ok
+/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/shot.png
+--- stderr
+
+$ abx click
+[exit 2] [0.07s] [t0=1796500016.838]
+--- stdout
+--- stderr
+usage: abx click [-h] [--dialog {accept,dismiss}] target
+abx click: error: the following arguments are required: target
+
+$ abx open http://127.0.0.1:8771/showmodal.html
+[exit 0] [1.47s] [t0=1796500016.947]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html title=showModal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500018.465]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html · showModal
+- heading "showModal page" [e135]
+- button "Open dialog" [e138]
+- link "Behind link" [e141] -> http://127.0.0.1:8771/showmodal.html#behind
+- link "Side link" [e145] -> http://127.0.0.1:8771/showmodal.html#side
+--- stderr
+
+$ abx click e138
+[exit 0] [2.16s] [t0=1796500018.661]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html title=showModal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.16s] [t0=1796500020.867]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html · showModal
+- dialog "Cookie choices" [e147]
+  - heading "Cookie choices" [e148]
+  - button "Inside button" (focused) [e149]
+  - button "Close" [e150]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx click e141
+[exit 1] [0.28s] [t0=1796500021.067]
+--- stdout
+error: not clickable (covered by dialog "Cookie choices")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114701-click.png
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500021.391]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html · showModal
+- dialog "Cookie choices" [e147]
+  - heading "Cookie choices" [e148]
+  - button "Inside button" (focused) [e149]
+  - button "Close" [e150]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx click e149
+[exit 0] [2.44s] [t0=1796500021.584]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html#inside title=showModal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500024.067]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html#inside · showModal
+- dialog "Cookie choices" [e147]
+  - heading "Cookie choices" [e148]
+  - button "Inside button" (focused) [e149]
+  - button "Close" [e150]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx click e150
+[exit 0] [2.25s] [t0=1796500024.258]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html#inside title=showModal
+--- stderr
+
+$ abx click e145
+[exit 1] [0.28s] [t0=1796500026.548]
+--- stdout
+error: not clickable (inert)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114706-click.png
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500026.870]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html#inside · showModal
+- heading "showModal page" [e135]
+- button "Open dialog" (focused) [e138]
+- link "Behind link" [e141] -> http://127.0.0.1:8771/showmodal.html#behind
+--- stderr
+
+$ abx open http://127.0.0.1:8771/stackedmodal.html
+[exit 0] [1.48s] [t0=1796500027.064]
+--- stdout
+ok
+url=http://127.0.0.1:8771/stackedmodal.html title=stacked modals
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500028.589]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html · stacked modals
+- button "Open settings" [e161]
+--- stderr
+
+$ abx click e161
+[exit 0] [2.40s] [t0=1796500028.782]
+--- stdout
+ok
+url=http://127.0.0.1:8771/stackedmodal.html title=stacked modals
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500031.225]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html · stacked modals
+- dialog "Settings" [e163]
+  - button "Settings button" (focused) [e168]
+  - button "Open confirm" [e171]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx click e171
+[exit 0] [2.18s] [t0=1796500031.419]
+--- stdout
+ok
+url=http://127.0.0.1:8771/stackedmodal.html title=stacked modals
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500033.642]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html · stacked modals
+- dialog "Confirm" [e164]
+  - button "Confirm button" (focused) [e174]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx click e174
+[exit 0] [2.47s] [t0=1796500033.839]
+--- stdout
+ok
+url=http://127.0.0.1:8771/stackedmodal.html#b title=stacked modals
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500036.357]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html#b · stacked modals
+- dialog "Confirm" [e164]
+  - button "Confirm button" (focused) [e174]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx click e168
+[exit 1] [0.28s] [t0=1796500036.551]
+--- stdout
+error: not clickable (covered by dialog "Confirm")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114716-click.png
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500036.869]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html#b · stacked modals
+- dialog "Confirm" [e164]
+  - button "Confirm button" (focused) [e174]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx open http://127.0.0.1:8771/fields.html
+[exit 0] [1.50s] [t0=1796500037.058]
+--- stdout
+ok
+url=http://127.0.0.1:8771/fields.html title=fields
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.17s] [t0=1796500038.600]
+--- stdout
+ok
+http://127.0.0.1:8771/fields.html · fields
+- heading "Fields page" [e191]
+- StaticText "Date" [e194]
+- textbox "Date" = "12/07/2026" [e178]
+- StaticText "Empty box" [e198]
+- textbox "Empty box" [e179]
+- StaticText "Password" [e201]
+- textbox "Password" = "•••••••" [e180]
+- StaticText "Notes" [e203]
+- textbox "Notes" = "line one line two" [e181]
+- checkbox "Twilight" (checked) [e185]
+- checkbox "Early bird" [e186]
+- checkbox "Some options" (mixed) [e210]
+- radio "2 players" (checked) [e187]
+- radio "4 players" [e188]
+- StaticText "Course" [e215]
+- combobox "Course" = "South" [e182]
+  - option "North" [e260]
+  - option "South" (selected) [e261]
+- listbox "Times" [e183]
+  - option "7:00 AM" [e262]
+  - option "7:10 AM" (selected) [e263]
+  - option "7:20 AM" [e264]
+- button "Menu" (expanded) [e222]
+- button "More" [e224]
+- button "Book now" (disabled) [e227]
+- button "Search" [e229]
+- button "Mute" (pressed) [e232]
+- slider "Volume" = "3" [e235]
+- link "Page two" [e237] -> http://127.0.0.1:8771/page2.html
+- textbox "Focus box" = "typed" (focused) [e184]
+--- stderr
+
+$ abx type e179 hello
+[exit 0] [2.35s] [t0=1796500038.813]
+--- stdout
+ok
+url=http://127.0.0.1:8771/fields.html title=fields
+--- stderr
+
+$ abx click e186
+[exit 0] [2.47s] [t0=1796500041.205]
+--- stdout
+ok
+url=http://127.0.0.1:8771/fields.html title=fields
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.16s] [t0=1796500043.725]
+--- stdout
+ok
+http://127.0.0.1:8771/fields.html · fields
+- heading "Fields page" [e191]
+- StaticText "Date" [e194]
+- textbox "Date" = "12/07/2026" [e178]
+- StaticText "Empty box" [e198]
+- textbox "Empty box" = "hello" [e179]
+- StaticText "Password" [e201]
+- textbox "Password" = "•••••••" [e180]
+- StaticText "Notes" [e203]
+- textbox "Notes" = "line one line two" [e181]
+- checkbox "Twilight" (checked) [e185]
+- checkbox "Early bird" (checked, focused) [e186]
+- checkbox "Some options" (mixed) [e210]
+- radio "2 players" (checked) [e187]
+- radio "4 players" [e188]
+- StaticText "Course" [e215]
+- combobox "Course" = "South" [e182]
+  - option "North" [e260]
+  - option "South" (selected) [e261]
+- listbox "Times" [e183]
+  - option "7:00 AM" [e262]
+  - option "7:10 AM" (selected) [e263]
+  - option "7:20 AM" [e264]
+- button "Menu" (expanded) [e222]
+- button "More" [e224]
+- button "Book now" (disabled) [e227]
+- button "Search" [e229]
+- button "Mute" (pressed) [e232]
+- slider "Volume" = "3" [e235]
+- link "Page two" [e237] -> http://127.0.0.1:8771/page2.html
+- textbox "Focus box" = "typed" [e184]
+--- stderr
+
+$ abx open http://127.0.0.1:8771/carousel.html?tag=car
+[exit 0] [2.41s] [t0=1796500043.926]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8771/carousel.html?tag=car title=Carousel page
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500046.377]
+--- stdout
+ok
+http://127.0.0.1:8771/carousel.html?tag=car · Carousel page
+- heading "Carousel page" [e268]
+- StaticText "Twilight rates after 3 pm every day" [e275]
+- button "Carousel button" [e272]
+--- stderr
+
+$ abx click e272
+[exit 0] [2.97s] [t0=1796500046.573]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8771/carousel.html?tag=car title=Carousel page
+--- stderr
+
+$ abx open http://127.0.0.1:8771/ticker.html?tag=tick
+[exit 0] [1.46s] [t0=1796500049.590]
+--- stdout
+ok
+url=http://127.0.0.1:8771/ticker.html?tag=tick title=Ticker page
+--- stderr
+
+$ abx open http://127.0.0.1:8771/dialog.html?tag=dialog
+[exit 0] [1.48s] [t0=1796500051.096]
+--- stdout
+ok
+url=http://127.0.0.1:8771/dialog.html?tag=dialog title=Dialog page
+--- stderr
+
+$ abx snapshot --max 2000
+[exit 0] [0.16s] [t0=1796500052.618]
+--- stdout
+ok
+http://127.0.0.1:8771/dialog.html?tag=dialog · Dialog page
+- dialog "Sign up for offers" [e286]
+  - heading "Sign up for offers" [e610]
+  - StaticText "Get tee time deals by email." [e613]
+  - button "Close modal" [e614]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Dialog page" [e287]
+- StaticText "Tee time row 1" [e290]
+- button "Book row 1" [e291]
+- StaticText "Tee time row 2" [e294]
+- button "Book row 2" [e295]
+- StaticText "Tee time row 3" [e298]
+- button "Book row 3" [e299]
+- StaticText "Tee time row 4" [e302]
+- button "Book row 4" [e303]
+- StaticText "Tee time row 5" [e306]
+- button "Book row 5" [e307]
+- StaticText "Tee time row 6" [e310]
+- button "Book row 6" [e311]
+- StaticText "Tee time row 7" [e314]
+- button "Book row 7" [e315]
+- StaticText "Tee time row 8" [e318]
+- button "Book row 8" [e319]
+- StaticText "Tee time row 9" [e322]
+- button "Book row 9" [e323]
+- StaticText "Tee time row 10" [e326]
+- button "Book row 10" [e327]
+- StaticText "Tee time row 11" [e330]
+- button "Book row 11" [e331]
+- StaticText "Tee time row 12" [e334]
+- button "Book row 12" [e335]
+- StaticText "Tee time row 13" [e338]
+- button "Book row 13" [e339]
+- StaticText "Tee time row 14" [e342]
+- button "Book row 14" [e343]
+- StaticText "Tee time row 15" [e346]
+- button "Book row 15" [e347]
+- StaticText "Tee time row 16" [e350]
+- button "Book row 16" [e351]
+- StaticText "Tee time row 17" [e354]
+- button "Book row 17" [e355]
+- StaticText "Tee time row 18" [e358]
+- button "Book row 18" [e359]
+- StaticText "Tee time row 19" [e362]
+- button "Book row 19" [e363]
+- StaticText "Tee time row 20" [e366]
+- button "Book row 20" [e367]
+- StaticText "Tee time row 21" [e370]
+- button "Book row 21" [e371]
+- StaticText "Tee time row 22" [e374]
+- button "Book row 22" [e375]
+- StaticText "Tee time row 23" [e378]
+- button "Book row 23" [e379]
+- StaticText "Tee time row 24" [e382]
+- button "Book row 24" [e383]
+- StaticText "Tee time row 25" [e386]
+- button "Book row 25" [e387]
+… truncated (110 more lines; use --max)
+--- stderr
+
+$ abx open http://127.0.0.1:8771/drawermodal.html?tag=drawermodal
+[exit 0] [1.48s] [t0=1796500052.818]
+--- stdout
+ok
+url=http://127.0.0.1:8771/drawermodal.html?tag=drawermodal title=Drawer and modal page
+--- stderr
+
+$ abx snapshot --max 12000
+[exit 0] [0.17s] [t0=1796500054.342]
+--- stdout
+ok
+http://127.0.0.1:8771/drawermodal.html?tag=drawermodal · Drawer and modal page
+- dialog "Sign up for offers" [e626]
+  - heading "Sign up for offers" [e1250]
+  - button "Close modal" [e1252]
+--- (dialog open: the rest of the page is behind it) ---
+- dialog "Menu drawer" [e627]
+  - button "Close menu" [e628]
+  - link "Category 1" [e630] -> http://127.0.0.1:8771/c/1
+  - link "Category 2" [e632] -> http://127.0.0.1:8771/c/2
+  - link "Category 3" [e634] -> http://127.0.0.1:8771/c/3
+  - link "Category 4" [e636] -> http://127.0.0.1:8771/c/4
+  - link "Category 5" [e638] -> http://127.0.0.1:8771/c/5
+  - link "Category 6" [e640] -> http://127.0.0.1:8771/c/6
+  - link "Category 7" [e642] -> http://127.0.0.1:8771/c/7
+  - link "Category 8" [e624] -> http://127.0.0.1:8771/c/8
+  - link "Category 9" [e645] -> http://127.0.0.1:8771/c/9
+  - link "Category 10" [e647] -> http://127.0.0.1:8771/c/10
+  - link "Category 11" [e649] -> http://127.0.0.1:8771/c/11
+  - link "Category 12" [e651] -> http://127.0.0.1:8771/c/12
+  - link "Category 13" [e653] -> http://127.0.0.1:8771/c/13
+  - link "Category 14" [e655] -> http://127.0.0.1:8771/c/14
+  - link "Category 15" [e625] -> http://127.0.0.1:8771/c/15
+  - link "Category 16" [e658] -> http://127.0.0.1:8771/c/16
+  - link "Category 17" [e660] -> http://127.0.0.1:8771/c/17
+  - link "Category 18" [e662] -> http://127.0.0.1:8771/c/18
+  - link "Category 19" [e664] -> http://127.0.0.1:8771/c/19
+  - link "Category 20" [e666] -> http://127.0.0.1:8771/c/20
+  - link "Category 21" [e668] -> http://127.0.0.1:8771/c/21
+  - link "Category 22" [e670] -> http://127.0.0.1:8771/c/22
+  - link "Category 23" [e672] -> http://127.0.0.1:8771/c/23
+  - link "Category 24" [e674] -> http://127.0.0.1:8771/c/24
+  - link "Category 25" [e676] -> http://127.0.0.1:8771/c/25
+  - link "Category 26" [e678] -> http://127.0.0.1:8771/c/26
+  - link "Category 27" [e680] -> http://127.0.0.1:8771/c/27
+  - link "Category 28" [e682] -> http://127.0.0.1:8771/c/28
+  - link "Category 29" [e684] -> http://127.0.0.1:8771/c/29
+  - link "Category 30" [e686] -> http://127.0.0.1:8771/c/30
+  - link "Category 31" [e688] -> http://127.0.0.1:8771/c/31
+  - link "Category 32" [e690] -> http://127.0.0.1:8771/c/32
+  - link "Category 33" [e692] -> http://127.0.0.1:8771/c/33
+  - link "Category 34" [e694] -> http://127.0.0.1:8771/c/34
+  - link "Category 35" [e696] -> http://127.0.0.1:8771/c/35
+  - link "Category 36" [e698] -> http://127.0.0.1:8771/c/36
+  - link "Category 37" [e700] -> http://127.0.0.1:8771/c/37
+  - link "Category 38" [e702] -> http://127.0.0.1:8771/c/38
+  - link "Category 39" [e704] -> http://127.0.0.1:8771/c/39
+  - link "Category 40" [e706] -> http://127.0.0.1:8771/c/40
+  - link "Category 41" [e708] -> http://127.0.0.1:8771/c/41
+  - link "Category 42" [e710] -> http://127.0.0.1:8771/c/42
+  - link "Category 43" [e712] -> http://127.0.0.1:8771/c/43
+  - link "Category 44" [e714] -> http://127.0.0.1:8771/c/44
+  - link "Category 45" [e716] -> http://127.0.0.1:8771/c/45
+  - link "Category 46" [e718] -> http://127.0.0.1:8771/c/46
+  - link "Category 47" [e720] -> http://127.0.0.1:8771/c/47
+  - link "Category 48" [e722] -> http://127.0.0.1:8771/c/48
+  - link "Category 49" [e724] -> http://127.0.0.1:8771/c/49
+  - link "Category 50" [e726] -> http://127.0.0.1:8771/c/50
+  - link "Category 51" [e728] -> http://127.0.0.1:8771/c/51
+  - link "Category 52" [e730] -> http://127.0.0.1:8771/c/52
+  - link "Category 53" [e732] -> http://127.0.0.1:8771/c/53
+  - link "Category 54" [e734] -> http://127.0.0.1:8771/c/54
+  - link "Category 55" [e736] -> http://127.0.0.1:8771/c/55
+  - link "Category 56" [e738] -> http://127.0.0.1:8771/c/56
+  - link "Category 57" [e740] -> http://127.0.0.1:8771/c/57
+  - link "Category 58" [e742] -> http://127.0.0.1:8771/c/58
+  - link "Category 59" [e744] -> http://127.0.0.1:8771/c/59
+  - link "Category 60" [e746] -> http://127.0.0.1:8771/c/60
+  - link "Category 61" [e748] -> http://127.0.0.1:8771/c/61
+  - link "Category 62" [e750] -> http://127.0.0.1:8771/c/62
+  - link "Category 63" [e752] -> http://127.0.0.1:8771/c/63
+  - link "Category 64" [e754] -> http://127.0.0.1:8771/c/64
+  - link "Category 65" [e756] -> http://127.0.0.1:8771/c/65
+  - link "Category 66" [e758] -> http://127.0.0.1:8771/c/66
+  - link "Category 67" [e760] -> http://127.0.0.1:8771/c/67
+  - link "Category 68" [e762] -> http://127.0.0.1:8771/c/68
+  - link "Category 69" [e764] -> http://127.0.0.1:8771/c/69
+  - link "Category 70" [e766] -> http://127.0.0.1:8771/c/70
+  - link "Category 71" [e768] -> http://127.0.0.1:8771/c/71
+  - link "Category 72" [e770] -> http://127.0.0.1:8771/c/72
+  - link "Category 73" [e772] -> http://127.0.0.1:8771/c/73
+  - link "Category 74" [e774] -> http://127.0.0.1:8771/c/74
+  - link "Category 75" [e776] -> http://127.0.0.1:8771/c/75
+  - link "Category 76" [e778] -> http://127.0.0.1:8771/c/76
+  - link "Category 77" [e780] -> http://127.0.0.1:8771/c/77
+  - link "Category 78" [e782] -> http://127.0.0.1:8771/c/78
+  - link "Category 79" [e784] -> http://127.0.0.1:8771/c/79
+  - link "Category 80" [e786] -> http://127.0.0.1:8771/c/80
+  - link "Category 81" [e788] -> http://127.0.0.1:8771/c/81
+  - link "Category 82" [e790] -> http://127.0.0.1:8771/c/82
+  - link "Category 83" [e792] -> http://127.0.0.1:8771/c/83
+  - link "Category 84" [e794] -> http://127.0.0.1:8771/c/84
+  - link "Category 85" [e796] -> http://127.0.0.1:8771/c/85
+  - link "Category 86" [e798] -> http://127.0.0.1:8771/c/86
+  - link "Category 87" [e800] -> http://127.0.0.1:8771/c/87
+  - link "Category 88" [e802] -> http://127.0.0.1:8771/c/88
+  - link "Category 89" [e804] -> http://127.0.0.1:8771/c/89
+  - link "Category 90" [e806] -> http://127.0.0.1:8771/c/90
+  - link "Category 91" [e808] -> http://127.0.0.1:8771/c/91
+  - link "Category 92" [e810] -> http://127.0.0.1:8771/c/92
+  - link "Category 93" [e812] -> http://127.0.0.1:8771/c/93
+  - link "Category 94" [e814] -> http://127.0.0.1:8771/c/94
+  - link "Category 95" [e816] -> http://127.0.0.1:8771/c/95
+  - link "Category 96" [e818] -> http://127.0.0.1:8771/c/96
+  - link "Category 97" [e820] -> http://127.0.0.1:8771/c/97
+  - link "Category 98" [e822] -> http://127.0.0.1:8771/c/98
+  - link "Category 99" [e824] -> http://127.0.0.1:8771/c/99
+  - link "Category 100" [e826] -> http://127.0.0.1:8771/c/100
+  - link "Category 101" [e828] -> http://127.0.0.1:8771/c/101
+  - link "Category 102" [e830] -> http://127.0.0.1:8771/c/102
+  - link "Category 103" [e832] -> http://127.0.0.1:8771/c/103
+  - link "Category 104" [e834] -> http://127.0.0.1:8771/c/104
+  - link "Category 105" [e836] -> http://127.0.0.1:8771/c/105
+  - link "Category 106" [e838] -> http://127.0.0.1:8771/c/106
+  - link "Category 107" [e840] -> http://127.0.0.1:8771/c/107
+  - link "Category 108" [e842] -> http://127.0.0.1:8771/c/108
+  - link "Category 109" [e844] -> http://127.0.0.1:8771/c/109
+  - link "Category 110" [e846] -> http://127.0.0.1:8771/c/110
+  - link "Category 111" [e848] -> http://127.0.0.1:8771/c/111
+  - link "Category 112" [e850] -> http://127.0.0.1:8771/c/112
+  - link "Category 113" [e852] -> http://127.0.0.1:8771/c/113
+  - link "Category 114" [e854] -> http://127.0.0.1:8771/c/114
+  - link "Category 115" [e856] -> http://127.0.0.1:8771/c/115
+  - link "Category 116" [e858] -> http://127.0.0.1:8771/c/116
+  - link "Category 117" [e860] -> http://127.0.0.1:8771/c/117
+  - link "Category 118" [e862] -> http://127.0.0.1:8771/c/118
+  - link "Category 119" [e864] -> http://127.0.0.1:8771/c/119
+  - link "Category 120" [e866] -> http://127.0.0.1:8771/c/120
+  - link "Category 121" [e868] -> http://127.0.0.1:8771/c/121
+  - link "Category 122" [e870] -> http://127.0.0.1:8771/c/122
+  - link "Category 123" [e872] -> http://127.0.0.1:8771/c/123
+  - link "Category 124" [e623] -> http://127.0.0.1:8771/c/124
+  - link "Category 125" [e875] -> http://127.0.0.1:8771/c/125
+  - link "Category 126" [e877] -> http://127.0.0.1:8771/c/126
+  - link "Category 127" [e879] -> http://127.0.0.1:8771/c/127
+  - link "Category 128" [e881] -> http://127.0.0.1:8771/c/128
+  - link "Category 129" [e883] -> http://127.0.0.1:8771/c/129
+  - link "Category 130" [e885] -> http://127.0.0.1:8771/c/130
+  - link "Category 131" [e887] -> http://127.0.0.1:8771/c/131
+  - link "Category 132" [e889] -> http://127.0.0.1:8771/c/132
+  - link "Category 133" [e891] -> http://127.0.0.1:8771/c/133
+  - link "Category 134" [e893] -> http://127.0.0.1:8771/c/134
+  - link "Category 135" [e895] -> http://127.0.0.1:8771/c/135
+  - link "Category 136" [e897] -> http://127.0.0.1:8771/c/136
+  - link "Category 137" [e899] -> http://127.0.0.1:8771/c/137
+  - link "Category 138" [e901] -> http://127.0.0.1:8771/c/138
+  - link "Category 139" [e903] -> http://127.0.0.1:8771/c/139
+  - link "Category 140" [e905] -> http://127.0.0.1:8771/c/140
+  - link "Category 141" [e907] -> http://127.0.0.1:8771/c/141
+  - link "Category 142" [e909] -> http://127.0.0.1:8771/c/142
+  - link "Category 143" [e911] -> http://127.0.0.1:8771/c/143
+  - link "Category 144" [e913] -> http://127.0.0.1:8771/c/144
+  - link "Category 145" [e915] -> http://127.0.0.1:8771/c/145
+  - link "Category 146" [e917] -> http://127.0.0.1:8771/c/146
+  - link "Category 147" [e919] -> http://127.0.0.1:8771/c/147
+  - link "Category 148" [e921] -> http://127.0.0.1:8771/c/148
+  - link "Category 149" [e923] -> http://127.0.0.1:8771/c/149
+  - link "Category 150" [e925] -> http://127.0.0.1:8771/c/150
+- heading "Drawer and modal page" [e927]
+- StaticText "Row 1" [e930]
+- button "Book row 1" [e931]
+- StaticText "Row 2" [e934]
+- button "Book row 2" [e935]
+- StaticText "Row 3" [e938]
+- button "Book row 3" [e939]
+- StaticText "Row 4" [e942]
+- button "Book row 4" [e943]
+- StaticText "Row 5" [e946]
+- button "Book row 5" [e947]
+- StaticText "Row 6" [e950]
+- button "Book row 6" [e951]
+- StaticText "Row 7" [e954]
+- button "Book row 7" [e955]
+- StaticText "Row 8" [e958]
+- button "Book row 8" [e959]
+- StaticText "Row 9" [e962]
+- button "Book row 9" [e963]
+- StaticText "Row 10" [e966]
+- button "Book row 10" [e967]
+- StaticText "Row 11" [e970]
+- button "Book row 11" [e971]
+- StaticText "Row 12" [e974]
+- button "Book row 12" [e975]
+- StaticText "Row 13" [e978]
+- button "Book row 13" [e979]
+- StaticText "Row 14" [e982]
+- button "Book row 14" [e983]
+- StaticText "Row 15" [e986]
+- button "Book row 15" [e987]
+- StaticText "Row 16" [e990]
+- button "Book row 16" [e991]
+- StaticText "Row 17" [e994]
+- button "Book row 17" [e995]
+- StaticText "Row 18" [e998]
+- button "Book row 18" [e999]
+- StaticText "Row 19" [e1002]
+- button "Book row 19" [e1003]
+- StaticText "Row 20" [e1006]
+- button "Book row 20" [e1007]
+- StaticText "Row 21" [e1010]
+- button "Book row 21" [e1011]
+- StaticText "Row 22" [e1014]
+- button "Book row 22" [e1015]
+- StaticText "Row 23" [e1018]
+- button "Book row 23" [e1019]
+- StaticText "Row 24" [e1022]
+- button "Book row 24" [e1023]
+- StaticText "Row 25" [e1026]
+- button "Book row 25" [e1027]
+- StaticText "Row 26" [e1030]
+- button "Book row 26" [e1031]
+- StaticText "Row 27" [e1034]
+- button "Book row 27" [e1035]
+- StaticText "Row 28" [e1038]
+- button "Book row 28" [e1039]
+- StaticText "Row 29" [e1042]
+- button "Book row 29" [e1043]
+- StaticText "Row 30" [e1046]
+- button "Book row 30" [e1047]
+- StaticText "Row 31" [e1050]
+- button "Book row 31" [e1051]
+- StaticText "Row 32" [e1054]
+- button "Book row 32" [e1055]
+- StaticText "Row 33" [e1058]
+- button "Book row 33" [e1059]
+- StaticText "Row 34" [e1062]
+- button "Book row 34" [e1063]
+- StaticText "Row 35" [e1066]
+- button "Book row 35" [e1067]
+- StaticText "Row 36" [e1070]
+- button "Book row 36" [e1071]
+- StaticText "Row 37" [e1074]
+- button "Book row 37" [e1075]
+- StaticText "Row 38" [e1078]
+- button "Book row 38" [e1079]
+- StaticText "Row 39" [e1082]
+- button "Book row 39" [e1083]
+- StaticText "Row 40" [e1086]
+- button "Book row 40" [e1087]
+- StaticText "Row 41" [e1090]
+- button "Book row 41" [e1091]
+- StaticText "Row 42" [e1094]
+- button "Book row 42" [e1095]
+- StaticText "Row 43" [e1098]
+… truncated (75 more lines; use --max)
+--- stderr
+
+$ abx snapshot --max 4000
+[exit 0] [0.17s] [t0=1796500054.550]
+--- stdout
+ok
+http://127.0.0.1:8771/drawermodal.html?tag=drawermodal · Drawer and modal page
+- dialog "Sign up for offers" [e626]
+  - heading "Sign up for offers" [e1250]
+  - button "Close modal" [e1252]
+--- (dialog open: the rest of the page is behind it) ---
+- dialog "Menu drawer" [e627]
+  - button "Close menu" [e628]
+  - link "Category 1" [e630] -> http://127.0.0.1:8771/c/1
+  - link "Category 2" [e632] -> http://127.0.0.1:8771/c/2
+  - link "Category 3" [e634] -> http://127.0.0.1:8771/c/3
+  - link "Category 4" [e636] -> http://127.0.0.1:8771/c/4
+  - link "Category 5" [e638] -> http://127.0.0.1:8771/c/5
+  - link "Category 6" [e640] -> http://127.0.0.1:8771/c/6
+  - link "Category 7" [e642] -> http://127.0.0.1:8771/c/7
+  - link "Category 8" [e624] -> http://127.0.0.1:8771/c/8
+  - link "Category 9" [e645] -> http://127.0.0.1:8771/c/9
+  - link "Category 10" [e647] -> http://127.0.0.1:8771/c/10
+  - link "Category 11" [e649] -> http://127.0.0.1:8771/c/11
+  - link "Category 12" [e651] -> http://127.0.0.1:8771/c/12
+  - link "Category 13" [e653] -> http://127.0.0.1:8771/c/13
+  - link "Category 14" [e655] -> http://127.0.0.1:8771/c/14
+  - link "Category 15" [e625] -> http://127.0.0.1:8771/c/15
+  - link "Category 16" [e658] -> http://127.0.0.1:8771/c/16
+  - link "Category 17" [e660] -> http://127.0.0.1:8771/c/17
+  - link "Category 18" [e662] -> http://127.0.0.1:8771/c/18
+  - link "Category 19" [e664] -> http://127.0.0.1:8771/c/19
+  - link "Category 20" [e666] -> http://127.0.0.1:8771/c/20
+  - link "Category 21" [e668] -> http://127.0.0.1:8771/c/21
+  - link "Category 22" [e670] -> http://127.0.0.1:8771/c/22
+  - link "Category 23" [e672] -> http://127.0.0.1:8771/c/23
+  - link "Category 24" [e674] -> http://127.0.0.1:8771/c/24
+  - link "Category 25" [e676] -> http://127.0.0.1:8771/c/25
+  - link "Category 26" [e678] -> http://127.0.0.1:8771/c/26
+  - link "Category 27" [e680] -> http://127.0.0.1:8771/c/27
+  - link "Category 28" [e682] -> http://127.0.0.1:8771/c/28
+  - link "Category 29" [e684] -> http://127.0.0.1:8771/c/29
+  - link "Category 30" [e686] -> http://127.0.0.1:8771/c/30
+  - link "Category 31" [e688] -> http://127.0.0.1:8771/c/31
+  - link "Category 32" [e690] -> http://127.0.0.1:8771/c/32
+  - link "Category 33" [e692] -> http://127.0.0.1:8771/c/33
+  - link "Category 34" [e694] -> http://127.0.0.1:8771/c/34
+  - link "Category 35" [e696] -> http://127.0.0.1:8771/c/35
+  - link "Category 36" [e698] -> http://127.0.0.1:8771/c/36
+  - link "Category 37" [e700] -> http://127.0.0.1:8771/c/37
+  - link "Category 38" [e702] -> http://127.0.0.1:8771/c/38
+  - link "Category 39" [e704] -> http://127.0.0.1:8771/c/39
+  - link "Category 40" [e706] -> http://127.0.0.1:8771/c/40
+  - link "Category 41" [e708] -> http://127.0.0.1:8771/c/41
+  - link "Category 42" [e710] -> http://127.0.0.1:8771/c/42
+  - link "Category 43" [e712] -> http://127.0.0.1:8771/c/43
+  - link "Category 44" [e714] -> http://127.0.0.1:8771/c/44
+  - link "Category 45" [e716] -> http://127.0.0.1:8771/c/45
+  - link "Category 46" [e718] -> http://127.0.0.1:8771/c/46
+  - link "Category 47" [e720] -> http://127.0.0.1:8771/c/47
+  - link "Category 48" [e722] -> http://127.0.0.1:8771/c/48
+  - link "Category 49" [e724] -> http://127.0.0.1:8771/c/49
+  - link "Category 50" [e726] -> http://127.0.0.1:8771/c/50
+  - link "Category 51" [e728] -> http://127.0.0.1:8771/c/51
+  - link "Category 52" [e730] -> http://127.0.0.1:8771/c/52
+  - link "Category 53" [e732] -> http://127.0.0.1:8771/c/53
+  - link "Category 54" [e734] -> http://127.0.0.1:8771/c/54
+  - link "Category 55" [e736] -> http://127.0.0.1:8771/c/55
+  - link "Category 56" [e738] -> http://127.0.0.1:8771/c/56
+  - link "Category 57" [e740] -> http://127.0.0.1:8771/c/57
+  - link "Category 58" [e742] -> http://127.0.0.1:8771/c/58
+  - link "Category 59" [e744] -> http://127.0.0.1:8771/c/59
+  - link "Category 60" [e746] -> http://127.0.0.1:8771/c/60
+  - link "Category 61" [e748] -> http://127.0.0.1:8771/c/61
+… truncated (250 more lines; use --max)
+--- stderr
+
+$ abx open http://127.0.0.1:8771/headlessmodal.html?tag=headlessmodal
+[exit 0] [1.50s] [t0=1796500054.755]
+--- stdout
+ok
+url=http://127.0.0.1:8771/headlessmodal.html?tag=headlessmodal title=Headless-style drawer and modal page
+--- stderr
+
+$ abx snapshot --max 2000
+[exit 0] [0.16s] [t0=1796500056.297]
+--- stdout
+ok
+http://127.0.0.1:8771/headlessmodal.html?tag=headlessmodal · Headless-style drawer and modal page
+- dialog "Sign up for offers" [e1587]
+  - heading "Sign up for offers" [e1258]
+  - button "Close modal" [e1591]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Headless-style drawer and modal page" [e1259]
+- dialog "Menu drawer" [e1261]
+  - button "Close drawer" [e1263]
+  - link "Drawer link A" [e1265] -> http://127.0.0.1:8771/headlessmodal.html?tag=headlessmodal#a
+- StaticText "Row 1" [e1268]
+- button "Book row 1" [e1269]
+- StaticText "Row 2" [e1272]
+- button "Book row 2" [e1273]
+- StaticText "Row 3" [e1276]
+- button "Book row 3" [e1277]
+- StaticText "Row 4" [e1280]
+- button "Book row 4" [e1281]
+- StaticText "Row 5" [e1284]
+- button "Book row 5" [e1285]
+- StaticText "Row 6" [e1288]
+- button "Book row 6" [e1289]
+- StaticText "Row 7" [e1292]
+- button "Book row 7" [e1293]
+- StaticText "Row 8" [e1296]
+- button "Book row 8" [e1297]
+- StaticText "Row 9" [e1300]
+- button "Book row 9" [e1301]
+- StaticText "Row 10" [e1304]
+- button "Book row 10" [e1305]
+- StaticText "Row 11" [e1308]
+- button "Book row 11" [e1309]
+- StaticText "Row 12" [e1312]
+- button "Book row 12" [e1313]
+- StaticText "Row 13" [e1316]
+- button "Book row 13" [e1317]
+- StaticText "Row 14" [e1320]
+- button "Book row 14" [e1321]
+- StaticText "Row 15" [e1324]
+- button "Book row 15" [e1325]
+- StaticText "Row 16" [e1328]
+- button "Book row 16" [e1329]
+- StaticText "Row 17" [e1332]
+- button "Book row 17" [e1333]
+- StaticText "Row 18" [e1336]
+- button "Book row 18" [e1337]
+- StaticText "Row 19" [e1340]
+- button "Book row 19" [e1341]
+- StaticText "Row 20" [e1344]
+- button "Book row 20" [e1345]
+- StaticText "Row 21" [e1348]
+- button "Book row 21" [e1349]
+- StaticText "Row 22" [e1352]
+- button "Book row 22" [e1353]
+- StaticText "Row 23" [e1356]
+- button "Book row 23" [e1357]
+- StaticText "Row 24" [e1360]
+- button "Book row 24" [e1361]
+- StaticText "Row 25" [e1364]
+- button "Book row 25" [e1365]
+… truncated (110 more lines; use --max)
+--- stderr
+
+$ abx open http://127.0.0.1:8771/select.html?tag=sel
+[exit 0] [1.48s] [t0=1796500056.502]
+--- stdout
+ok
+url=http://127.0.0.1:8771/select.html?tag=sel title=Select page
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796500058.020]
+--- stdout
+ok
+http://127.0.0.1:8771/select.html?tag=sel · Select page
+- heading "Select page" [e1601]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1603]
+- StaticText "Country" [e1605]
+- combobox "Country" = "Choose…" [e1597]
+  - option "Choose…" (selected) [e1617]
+  - option "Canada" [e1618]
+  - option "France" [e1619]
+  - option "United Kingdom" [e1620]
+  - option "United States" [e1621]
+  - option "Uruguay" [e1622]
+- StaticText "Size" [e1608]
+- combobox "Size" = "Small" [e1598]
+  - option "Small" (selected) [e1625]
+  - option "Medium" [e1626]
+  - option "Large" [e1627]
+--- stderr
+
+$ abx select e1597 France
+[exit 0] [2.46s] [t0=1796500058.204]
+--- stdout
+ok
+selected: "France"
+url=http://127.0.0.1:8771/select.html?tag=sel title=Select page
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500060.793]
+--- stdout
+ok
+http://127.0.0.1:8771/select.html?tag=sel · Select page
+- heading "Select page" [e1601]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":6,"clicks":1,"keys":4}" [e1630]
+- StaticText "Country" [e1605]
+- combobox "Country" = "France" (focused) [e1597]
+  - option "Choose…" [e1617]
+  - option "Canada" [e1618]
+  - option "France" (selected) [e1619]
+  - option "United Kingdom" [e1620]
+  - option "United States" [e1621]
+  - option "Uruguay" [e1622]
+- StaticText "Size" [e1608]
+- combobox "Size" = "Small" [e1598]
+  - option "Small" (selected) [e1625]
+  - option "Medium" [e1626]
+  - option "Large" [e1627]
+--- stderr
+
+$ abx select e1597 'United States'
+[exit 0] [4.31s] [t0=1796500060.978]
+--- stdout
+ok
+selected: "United States"
+url=http://127.0.0.1:8771/select.html?tag=sel title=Select page
+--- stderr
+
+$ abx select e1598 Huge
+[exit 1] [0.18s] [t0=1796500065.407]
+--- stdout
+error: no option 'Huge' (options: Small, Medium, Large)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114745-select.png
+--- stderr
+
+$ abx open http://127.0.0.1:8771/shot.html?tag=shot
+[exit 0] [1.48s] [t0=1796500066.693]
+--- stdout
+ok
+url=http://127.0.0.1:8771/shot.html?tag=shot title=Screenshot page
+--- stderr
+
+$ abx screenshot /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/shot-c14.png
+[exit 0] [0.18s] [t0=1796500068.214]
+--- stdout
+ok
+/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/shot-c14.png
+--- stderr
+
+$ abx click 380,210
+[exit 0] [2.40s] [t0=1796500068.470]
+--- stdout
+ok
+url=http://127.0.0.1:8771/shot.html?tag=shot title=Screenshot page
+--- stderr
+
+$ abx open http://127.0.0.1:8771/index.html?tag=a11ctl&tamper=1
+[exit 0] [1.47s] [t0=1796500070.947]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=a11ctl&tamper=1 title=probe
+--- stderr
+
+$ abx open http://127.0.0.1:8771/index.html?tag=b3ctl
+[exit 0] [1.48s] [t0=1796500072.489]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=b3ctl title=probe
+--- stderr
+
+$ (test, not abx) raw CDP Runtime.evaluate in the main world of tag=b3ctl
+--- response
+{'id': 1, 'result': {'result': {'type': 'string', 'value': 'Probe page'}}}
+$ abx open http://[::1]:8773/cap1
+[exit 0] [1.50s] [t0=1796500074.998]
+--- stdout
+ok
+url=http://[::1]:8773/cap1 title=ok
+--- stderr
+
+$ abx open http://[::1]:8773/cap2
+[exit 0] [10.22s] [t0=1796500076.547]
+--- stdout
+ok
+url=http://[::1]:8773/cap2 title=ok
+--- stderr
+paced: waiting 8.7s
+
+$ abx open http://[::1]:8773/cap3
+[exit 0] [19.69s] [t0=1796500086.803]
+--- stdout
+ok
+url=http://[::1]:8773/cap3 title=ok
+--- stderr
+paced: waiting 18.2s (cap 2 per 30s on ::1)
+
+$ abx open http://127.0.0.1:8771/hover.html?tag=hover
+[exit 0] [1.46s] [t0=1796500106.709]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796500108.212]
+--- stdout
+ok
+http://127.0.0.1:8771/hover.html?tag=hover · Hover menus
+- heading "Hover menus" [e3]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e5]
+- button "Products" [e6]
+- button "Account" [e8]
+- StaticText "chosen: none" [e11]
+--- stderr
+
+$ abx hover e6
+[exit 0] [1.52s] [t0=1796500108.394]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796500109.956]
+--- stdout
+ok
+http://127.0.0.1:8771/hover.html?tag=hover · Hover menus
+- heading "Hover menus" [e3]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e27]
+- button "Products" [e6]
+- menuitem "Laptops" [e14]
+- menuitem "Phones" [e15]
+- button "Account" [e8]
+- StaticText "chosen: none" [e11]
+--- stderr
+
+$ abx click e14
+[exit 0] [2.17s] [t0=1796500110.206]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx hover e8
+[exit 0] [1.59s] [t0=1796500112.448]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796500114.081]
+--- stdout
+ok
+http://127.0.0.1:8771/hover.html?tag=hover · Hover menus
+- heading "Hover menus" [e3]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e28]
+- button "Products" [e6]
+- button "Account" [e8]
+- menuitem "Settings" [e18]
+- menuitem "Sign out" [e19]
+- StaticText "chosen: css-laptops" [e29]
+--- stderr
+
+$ abx click e19
+[exit 0] [2.28s] [t0=1796500114.261]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx text
+[exit 0] [0.15s] [t0=1796500116.619]
+--- stdout
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":6,"clicks":2,"keys":0}
+Products
+Account
+Settings
+Sign out
+
+chosen: js-signout
+--- stderr
+
+$ abx open http://127.0.0.1:8771/jsdialog.html?tag=dlg
+[exit 0] [1.49s] [t0=1796500116.843]
+--- stdout
+ok
+url=http://127.0.0.1:8771/jsdialog.html?tag=dlg title=Dialogs
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796500118.376]
+--- stdout
+ok
+http://127.0.0.1:8771/jsdialog.html?tag=dlg · Dialogs
+- heading "Dialogs" [e34]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e50]
+- button "Alert" [e37]
+- button "Confirm" [e39]
+- button "Prompt" [e41]
+- StaticText "Result" [e44]
+- textbox "Result" (readonly) [e30]
+- StaticText "Open ms" [e46]
+- textbox "Open ms" (readonly) [e31]
+--- stderr
+
+$ abx click e37
+[exit 0] [4.00s] [t0=1796500118.554]
+--- stdout
+ok
+dialog: alert "Alert from the probe" -> dismissed
+url=http://127.0.0.1:8771/jsdialog.html?tag=dlg title=Dialogs
+--- stderr
+
+$ abx click e39
+[exit 0] [3.97s] [t0=1796500122.666]
+--- stdout
+ok
+dialog: confirm "Delete the probe item?" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8771/jsdialog.html?tag=dlg title=Dialogs
+--- stderr
+
+$ abx click e39 --dialog accept
+[exit 0] [3.82s] [t0=1796500126.748]
+--- stdout
+ok
+dialog: confirm "Delete the probe item?" -> accepted
+url=http://127.0.0.1:8771/jsdialog.html?tag=dlg title=Dialogs
+--- stderr
+
+$ abx click e41 --dialog accept
+[exit 0] [3.25s] [t0=1796500130.679]
+--- stdout
+ok
+dialog: prompt "Your name?" -> accepted
+url=http://127.0.0.1:8771/jsdialog.html?tag=dlg title=Dialogs
+--- stderr
+
+$ abx open http://127.0.0.1:8771/modal.html?tag=cover
+[exit 0] [1.45s] [t0=1796500134.031]
+--- stdout
+ok
+url=http://127.0.0.1:8771/modal.html?tag=cover title=modal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796500135.520]
+--- stdout
+ok
+http://127.0.0.1:8771/modal.html?tag=cover · modal
+- heading "Modal page" [e55]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e57]
+- link "Book tee times" [e59] -> http://127.0.0.1:8771/modal.html?tag=cover#booked
+- dialog "2027 Links Card" [e61]
+  - heading "2027 Links Card" [e62]
+  - StaticText "Save all year with the 2027 Links Card." [e65]
+  - button "Close" [e66]
+--- stderr
+
+$ abx click e59
+[exit 1] [0.28s] [t0=1796500135.696]
+--- stdout
+error: not clickable (covered by dialog "2027 Links Card" (close: e66))
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114855-click.png
+--- stderr
+
+$ abx click e66
+[exit 0] [2.68s] [t0=1796500137.295]
+--- stdout
+ok
+url=http://127.0.0.1:8771/modal.html?tag=cover title=modal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500140.013]
+--- stdout
+ok
+http://127.0.0.1:8771/modal.html?tag=cover · modal
+- heading "Modal page" [e55]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e72]
+- link "Book tee times" [e59] -> http://127.0.0.1:8771/modal.html?tag=cover#booked
+--- stderr
+
+$ abx click e59
+[exit 0] [2.56s] [t0=1796500140.239]
+--- stdout
+ok
+url=http://127.0.0.1:8771/modal.html?tag=cover#booked title=modal
+--- stderr
+
+$ abx open http://127.0.0.1:8771/ariamodal.html?tag=cover
+[exit 0] [1.45s] [t0=1796500142.872]
+--- stdout
+ok
+url=http://127.0.0.1:8771/ariamodal.html?tag=cover title=ariamodal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500144.362]
+--- stdout
+ok
+http://127.0.0.1:8771/ariamodal.html?tag=cover · ariamodal
+- dialog "Spring sale" [e75]
+  - StaticText "20% off this week." [e84]
+  - button "Close" [e85]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Aria-modal page" [e76]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e90]
+- link "Target link" [e80] -> http://127.0.0.1:8771/ariamodal.html?tag=cover#sale
+--- stderr
+
+$ abx click e80
+[exit 1] [0.30s] [t0=1796500144.549]
+--- stdout
+error: not clickable (covered by dialog "Spring sale" (close: e85))
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114904-click.png
+--- stderr
+
+$ abx click e85
+[exit 0] [2.83s] [t0=1796500146.150]
+--- stdout
+ok
+url=http://127.0.0.1:8771/ariamodal.html?tag=cover title=ariamodal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796500149.017]
+--- stdout
+ok
+http://127.0.0.1:8771/ariamodal.html?tag=cover · ariamodal
+- heading "Aria-modal page" [e76]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e91]
+- link "Target link" [e80] -> http://127.0.0.1:8771/ariamodal.html?tag=cover#sale
+--- stderr
+
+$ abx click e80
+[exit 0] [2.35s] [t0=1796500149.228]
+--- stdout
+ok
+url=http://127.0.0.1:8771/ariamodal.html?tag=cover#sale title=ariamodal
+--- stderr
+
+$ abx open http://127.0.0.1:8771/cover-penone.html?tag=cover
+[exit 0] [1.48s] [t0=1796500151.653]
+--- stdout
+ok
+url=http://127.0.0.1:8771/cover-penone.html?tag=cover title=cover-penone
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796500153.173]
+--- stdout
+ok
+http://127.0.0.1:8771/cover-penone.html?tag=cover · cover-penone
+- dialog "Cookie preferences" [e98]
+  - StaticText "We use cookies." [e100]
+  - button "Close" [e101]
+--- (dialog open: the rest of the page is behind it) ---
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e95]
+- link "Target link" [e96] -> http://127.0.0.1:8771/cover-penone.html?tag=cover#hit
+--- stderr
+
+$ abx click e96
+[exit 1] [0.27s] [t0=1796500153.355]
+--- stdout
+error: not clickable (covered by div)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114913-click.png
+--- stderr
+
+$ abx open http://127.0.0.1:8771/cutemoji.html?tag=cutbody
+[exit 0] [1.48s] [t0=1796500153.663]
+--- stdout
+ok
+url=http://127.0.0.1:8771/cutemoji.html?tag=cutbody title=Cut review
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796500155.184]
+--- stdout
+ok
+http://127.0.0.1:8771/cutemoji.html?tag=cutbody · Cut review
+- StaticText "Loved the noodles \ud83d…" [e110]
+- button "Send reply" [e111]
+--- stderr
+
+$ abx text
+[exit 0] [0.15s] [t0=1796500155.364]
+--- stdout
+ok
+Loved the noodles \ud83d…
+
+Send reply
+--- stderr
+
+$ abx click e111
+[exit 0] [2.38s] [t0=1796500155.548]
+--- stdout
+ok
+url=http://127.0.0.1:8771/cutemoji.html?tag=cutbody title=Cut review
+--- stderr
+
+$ abx open http://127.0.0.1:8771/cutemoji.html?tag=cuttitle
+[exit 0] [1.49s] [t0=1796500157.999]
+--- stdout
+ok
+url=http://127.0.0.1:8771/cutemoji.html?tag=cuttitle title=Loved the noodles \ud83d…
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796500159.528]
+--- stdout
+ok
+http://127.0.0.1:8771/cutemoji.html?tag=cuttitle · Loved the noodles \ud83d…
+- StaticText "No review yet" [e117]
+- button "Send reply" [e118]
+--- stderr
+
+$ abx text
+[exit 0] [0.14s] [t0=1796500159.707]
+--- stdout
+ok
+No review yet
+
+Send reply
+--- stderr
+
+$ abx click e118
+[exit 0] [2.20s] [t0=1796500159.883]
+--- stdout
+ok
+url=http://127.0.0.1:8771/cutemoji.html?tag=cuttitle title=Loved the noodles \ud83d…
+--- stderr
+
+$ abx open http://127.0.0.1:8771/challenge.html?tag=chal
+[exit 3] [1.52s] [t0=1796500162.161]
+--- stdout
+error: challenge
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+url=http://127.0.0.1:8771/challenge.html?tag=chal title=Just a moment...
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114923-open.png
+--- stderr
+
+$ abx open http://[::1]:8772/first
+[exit 0] [1.47s] [t0=1796500163.761]
+--- stdout
+ok
+url=http://[::1]:8772/first title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 125s
+--- stderr
+
+$ abx open http://[::1]:8772/second   (pacing on; killed after 6 s)
+[running at 6 s: True] [t0=1796500165.229]
+--- stdout
+--- stderr
+paced: waiting 124.5s
+
+--- busy server hits
+[(1796500163.914325, '/first')]
+$ abx open http://127.0.0.1:8771/frames.html?tag=frames
+[exit 0] [1.48s] [t0=1796500171.489]
+--- stdout
+ok
+url=http://127.0.0.1:8771/frames.html?tag=frames title=Frames
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500173.008]
+--- stdout
+ok
+http://127.0.0.1:8771/frames.html?tag=frames · Frames
+- heading "Frames" [e7]
+- button "Top button" [e9]
+- iframe "Same-origin frame" -> http://127.0.0.1:8771/frame.html?name=same
+  - button "same frame button" [f1e11]
+  - textbox "same frame field" [f1e4]
+  - StaticText "not clicked" [f1e15]
+  - StaticText "nothing typed" [f1e17]
+- iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+--- stderr
+
+$ abx click f1e11
+[exit 0] [2.27s] [t0=1796500173.201]
+--- stdout
+ok
+url=http://127.0.0.1:8771/frames.html?tag=frames title=Frames
+--- stderr
+
+$ abx click f2e3
+[exit 0] [2.38s] [t0=1796500175.511]
+--- stdout
+ok
+url=http://127.0.0.1:8771/frames.html?tag=frames title=Frames
+--- stderr
+
+$ abx type f1e4 sameTyped
+[exit 0] [3.00s] [t0=1796500177.932]
+--- stdout
+ok
+url=http://127.0.0.1:8771/frames.html?tag=frames title=Frames
+--- stderr
+
+$ abx type f2e1 crossTyped
+[exit 0] [3.75s] [t0=1796500180.971]
+--- stdout
+ok
+url=http://127.0.0.1:8771/frames.html?tag=frames title=Frames
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500184.767]
+--- stdout
+ok
+http://127.0.0.1:8771/frames.html?tag=frames · Frames
+- heading "Frames" [e7]
+- button "Top button" [e9]
+- iframe "Same-origin frame" -> http://127.0.0.1:8771/frame.html?name=same
+  - button "same frame button" [f1e11]
+  - textbox "same frame field" = "sameTyped" [f1e4]
+  - StaticText "same clicked trusted=true" [f1e24]
+  - StaticText "same typed sameTyped" [f1e25]
+- iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" = "crossTyped" (focused) [f2e1]
+  - StaticText "cross clicked trusted=true" [f2e13]
+  - StaticText "cross typed crossTyped" [f2e14]
+--- stderr
+
+$ abx open http://127.0.0.1:8771/frames.html?tag=framecap&captcha=1
+[exit 0] [1.47s] [t0=1796500184.952]
+--- stdout
+ok
+url=http://127.0.0.1:8771/frames.html?tag=framecap&captcha=1 title=Frames
+--- stderr
+
+$ abx snapshot
+[exit 3] [0.21s] [t0=1796500186.460]
+--- stdout
+error: challenge
+challenge: captcha (google.com/recaptcha) — ask the user to solve it in the "it" window, then continue
+http://127.0.0.1:8771/frames.html?tag=framecap&captcha=1 · Frames
+- heading "Frames" [e32]
+- button "Top button" [e34]
+- iframe "Same-origin frame" -> http://127.0.0.1:8771/frame.html?name=same
+  - button "same frame button" [f1e36]
+  - textbox "same frame field" [f1e29]
+  - StaticText "not clicked" [f1e40]
+  - StaticText "nothing typed" [f1e42]
+- iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=cross&captcha=1
+  - button "cross frame button" [f2e20]
+  - textbox "cross frame field" [f2e15]
+  - StaticText "not clicked" [f2e24]
+  - StaticText "nothing typed" [f2e26]
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-114511/home/runs/2026-12-05/114946-snapshot.png
+--- stderr
+
+$ abx open http://127.0.0.1:8771/waitpopup.html
+[exit 0] [1.44s] [t0=1796500186.714]
+--- stdout
+ok
+url=http://127.0.0.1:8771/waitpopup.html title=Popup during wait
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796500188.191]
+--- stdout
+ok
+http://127.0.0.1:8771/waitpopup.html · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e50]
+- button "Open during wait" [e51]
+- StaticText "waiting" [e54]
+--- stderr
+
+$ abx click e51
+[exit 0] [2.32s] [t0=1796500188.367]
+--- stdout
+ok
+url=http://127.0.0.1:8771/waitpopup.html title=Popup during wait
+--- stderr
+
+$ abx wait --text 'Opener done' --timeout 15
+[exit 0] [5.00s] [t0=1796500190.730]
+--- stdout
+ok
+url=http://127.0.0.1:8771/waitpopup.html title=Popup during wait
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500195.789]
+--- stdout
+ok
+new tab: http://127.0.0.1:8771/waitpopup.html?popup=1
+http://127.0.0.1:8771/waitpopup.html?popup=1 · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e59]
+- button "Open during wait" [e60]
+- StaticText "waiting" [e63]
+--- stderr
+
+$ abx open http://127.0.0.1:8771/tabs.html
+[exit 0] [1.61s] [t0=1796500195.980]
+--- stdout
+ok
+url=http://127.0.0.1:8771/tabs.html title=Tabs
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500197.629]
+--- stdout
+ok
+http://127.0.0.1:8771/tabs.html · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8771/leaveguard.html
+- StaticText "leave guard ran: nothing" [e11]
+--- stderr
+
+$ abx click e8
+[exit 0] [3.52s] [t0=1796500197.819]
+--- stdout
+ok
+new tab: http://127.0.0.1:8771/leaveguard.html
+url=http://127.0.0.1:8771/leaveguard.html title=Leave guard
+--- stderr
+
+$ abx back
+[exit 0] [0.34s] [t0=1796500201.376]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8771/leaveguard.html
+url=http://127.0.0.1:8771/tabs.html title=Tabs
+--- stderr
+
+$ abx text
+[exit 0] [0.15s] [t0=1796500201.762]
+--- stdout
+ok
+Tabs
+
+#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran.
+
+Open leave guard
+
+leave guard ran: beforeunload pagehide
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500201.964]
+--- stdout
+ok
+http://127.0.0.1:8771/tabs.html · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e6]
+- link "Open leave guard" (focused) [e8] -> http://127.0.0.1:8771/leaveguard.html
+- StaticText "leave guard ran: beforeunload pagehide" [e14]
+--- stderr
+
+$ abx click e8
+[exit 0] [3.15s] [t0=1796500202.157]
+--- stdout
+ok
+new tab: http://127.0.0.1:8771/leaveguard.html
+url=http://127.0.0.1:8771/leaveguard.html title=Leave guard
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796500205.349]
+--- stdout
+ok
+http://127.0.0.1:8771/leaveguard.html · Leave guard
+- heading "Leave guard" [e3]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e6]
+- textbox "Draft" [e1]
+- button "Arm" [e9]
+--- stderr
+
+$ abx click e9
+[exit 0] [2.32s] [t0=1796500205.536]
+--- stdout
+ok
+url=http://127.0.0.1:8771/leaveguard.html title=Leave guard
+--- stderr
+
+$ abx back
+[exit 3] [2.29s] [t0=1796500207.901]
+--- stdout
+error: this tab asks before leaving ("Leave site?") — ask the user to choose in the "lg" window, then continue
+--- stderr
+

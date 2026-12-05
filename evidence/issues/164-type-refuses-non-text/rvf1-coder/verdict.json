@@ -1,0 +1,66 @@
+{
+  "stage": "issue-164-coder",
+  "round": 3,
+  "role": "coder (review fix wave rvf1 after review r1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 164 (body; no comments)",
+    "gh pr view 194 (title, body)",
+    "evidence/issues/164-type-refuses-non-text/r1-review/verdict.json, button-combobox.txt, contract-states.txt",
+    "evidence/issues/164-type-refuses-non-text/r1-verifier/hunt164.py, v164hunt.html, hunt-branch.txt",
+    "evidence/issues/164-type-refuses-non-text/REPORT.md, rf1-coder/integration.txt, rf1-coder/timings.txt",
+    "abx/abx/page.py:95-160 (SELECT_JS, NO_TEXT_JS, FOCUS_JS, STATES)",
+    "abx/abx/cli.py:480-560 (cmd_type, cmd_select)",
+    "abx/tests/test_type.py, abx/tests/CONTRACT.md:43 (branch and origin/main 8d4086f)",
+    "stealth-check/t_abx.py:195-290,400-415,850-890; stealth-check/www/index.html:30-60; stealth-check/www/probe.js:24-60,130",
+    "skills/browser/SKILL.md:160-195; DECISIONS.md #164 section; DESIGN-abx.md:160-170"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD b01adf6 (origin/main 8d4086f merged in e61116e; origin/main still 8d4086f at the end of the round): 520 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD b01adf6: 114 PASS, 0 FAIL, 3 not exercised (screen lock only); new check 114 (`<button role=combobox>` clicked once, its type-ahead gets the keys, fruitpick=Banana, exit 0) passes. The same check failed at the test commit f799839 with `cannot type into e47 (button)`, clicks=0, keys=[] (integration-red.txt: 113 PASS, 1 FAIL)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue Done-when at HEAD b01adf6 (t_abx checks 106-109): button, disabled and read-only field exit 1 with `cannot type into eN (button, disabled input or read-only input)`, clicks=[] keys=[] rofield='fixed'; snapshot prints `(readonly)`",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main vs branch: t_abx at b01adf6 has 0 FAIL, so no t_abx check passes on main and fails on the branch. Hunt page (rvf1hunt.html), main 8d4086f vs branch b01adf6: both `<button role=combobox>` kinds pick the same option as main (Banana, Leek); a disabled one is refused before the click (`disabled button`) where main sent the key to <body> and printed ok; a native <button> or <a href> search icon is refused with no click where main clicked it and typed `cats` into the field it focused, the trade the issue's Done-when requires (finding RV2-M)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched diff since the tests commit 078441f at HEAD b01adf6: stealth-check/t_abx.py gains lines only (f799839); one changed line, abx/tests/CONTRACT.md:43 (1850978, RV3: the word `readonly,` added to the states list), awaits this round's verifier ruling in DECISIONS.md; the merge e61116e touched no test file (remerge-diff empty)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus checks (launch restore, no focus steal, restore after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before integration-red, integration-1850978, both hunts and the final integration run; integration.txt lists the three as NOT-EXERCISED. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV2-M",
+      "severity": "nit",
+      "lens": "severity (a) reading for the gatekeeper",
+      "location": "abx/abx/page.py:128-134 (NO_TEXT_JS); DECISIONS.md #164 'Why ARIA-role controls are not refused before the click'",
+      "claim": "RV2 is now measured, not inferred: on a native `<button>` or `<a href>` search icon whose click focuses a field, main clicks it and types `cats` into that field (exit 0); the branch exits 1 with `cannot type into eN (button)` / `(link)`, no mousedown, no key. Read literally, that is main doing better on one reproduction. It is the behaviour the issue's Done-when requires (a plain button gets no click), and nothing on the element says whether its click focuses a field, so the two cannot both hold. Recorded in DECISIONS.md; SKILL.md gives the next step (`click`, `snapshot`, type into the textbox ref). Raised so the verifier or gatekeeper rules on it explicitly rather than finding it later.",
+      "evidence": "hunt-main.txt (CASE RV2 native <button>: exit 0, LOG down(sbtn) click(sbtn) key(q1:c)...; Query one = \"cats\"), hunt-branch.txt (exit 1 `cannot type into e7 (button)`, LOG empty, Query one empty); same for <a href>",
+      "reproduced": true,
+      "fix": "None proposed: the issue's Done-when decides it. If the user prefers main's behaviour for icons, the change is to drop `button, a[href]` from NO_TEXT_JS's pre-click selector and rely on the after-click check, which would fail the Done-when's no-click requirement for a plain button."
+    }
+  ],
+  "summary": "Fix wave rvf1 for review r1 findings RV1-RV3 on #164. First merged origin/main 8d4086f (e61116e), because main's #200 rewrote abx/tests/CONTRACT.md:43, the line RV3 edits; DECISIONS.md conflict resolved by keeping both appended sections; no test file in the merge resolution. RV1 (fixed in code): NO_TEXT_JS now treats an enabled `button[role=combobox]` as taking text (`this.matches(':read-write, button[role=combobox]:enabled')`), so a custom select trigger is clicked and its type-ahead gets the keys as on main, and FOCUS_JS, which reuses NO_TEXT_JS, lets keys go to such a trigger when focus stays on it. A disabled trigger stays refused before the click: the first cut (`button:not([role=combobox])`, 1850978) clicked it and refused 1.3 s later as `focus is on body` (hunt-branch-1850978.txt), so b01adf6 narrowed it to `:enabled`. Test first: t_abx check 114 + an index.html fixture (added lines only, f799839) red at f799839, green at 1850978 and b01adf6. RV2 (docs): DECISIONS.md records that native <button>/<a href> search icons are refused before the click as the Done-when requires, now measured on a hunt page (finding RV2-M), and SKILL.md tells the agent to click it, snapshot, then type into the textbox ref. RV3 (docs): CONTRACT.md:43 lists `readonly` between disabled and focused; this is a changed line under abx/tests that this round's verifier must rule in DECISIONS.md (the coder does not rule). DESIGN-abx.md and REPORT.md prose updated. Unit 520 passed and t_abx 114 PASS / 0 FAIL at b01adf6; focus checks not exercised (screen locked). Pre-existing on main, one line: `abx select` refuses a custom combobox (`not a <select>`), and SKILL.md gives no path for it beyond `type`."
+}
