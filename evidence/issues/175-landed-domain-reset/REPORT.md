@@ -1,7 +1,10 @@
 # #175 A normal status ends a 429'd site's backoff streak only when that site may have answered
 
-Status: coder round 1, verifier round 1 (V1 blocking), fix wave rf1, verifier round 2 (V2 blocking), fix wave rf2
-done; re-verify and reviewer rounds pending.
+Status: coder round 1, verifier round 1 (V1 blocking), fix wave rf1, verifier round 2 (V2 blocking), fix wave rf2,
+verifier round 3 (pass, no findings), reviewer round 1 (pass-with-fixes: RV1, this report and the PR body were stale)
+and fix wave rvf1 (RV1) done. The code is unchanged since the r3-verified head 6df3e51
+(`rvf1-coder/tests-untouched.txt`). Pending: the re-check of RV1 and the merge step (merging origin/main b4c1679
+conflicts only in DECISIONS.md, where both sides append; `r1-review/merge-dryrun.txt`).
 
 ## What changed
 
@@ -16,36 +19,43 @@ done; re-verify and reviewer rounds pending.
   kind, through `check_status` to `Pacer.response`. No new CDP call.
 - `DESIGN-abx.md` (429/503 bullet) and `abx/tests/CONTRACT.md` (`Pacer.response` row) describe the method as it
   behaves. `DECISIONS.md` records the rule, both fix waves and why the `open` clause stays.
-- Tests: 093d37a and 0b7ce24 (added lines only); 09e6919 adds a FakeTime case for V2 and gives the `Run.act` test a
-  start-status column. Its `click-lands-elsewhere` case now expects the streak to end, and two cases cover an act from
-  the paced domain's own 429 page. These changed lines need the next verifier's ruling.
+- Tests: 093d37a adds the Done-when cases to `test_pace.py` and changes the `Pacer.response` row of
+  `abx/tests/CONTRACT.md`. 0b7ce24 adds lines only. Fix commit 3d9856d and tests commit 09e6919 change that row again
+  (`kind`, then `start_status`). 09e6919 also gives the `Run.act` test in `test_status.py` a start-status column, adds
+  two cases for an act from the paced domain's own 429 page, and flips its `click-lands-elsewhere` case to expect the
+  streak to end (the old expectation pinned V2). The r1, r2 and r3 verifiers ruled each changed line accepted
+  (DECISIONS.md, the three "Ruling" entries for #175).
 
 ## Proof
 
-| claim | main (b4c1679) | branch | evidence |
+Real abx runs drive a throwaway Chrome against local sites (a.localhost, x.localhost, r.localhost and `[::1]` as the
+429 site) with pacing on, at 6df3e51 against origin/main b4c1679. Fake-clock and unit runs are at d3a19d4; the code is
+the same.
+
+| claim | main (b4c1679) | branch (code at d0a573a) | evidence |
 |---|---|---|---|
-| Done-when: 429 on b.com, `back` to a.com (200), next 429 on b.com waits 240-288 s (open and click paths) | 138 s / 130 s (fail) | 276.4 s / 252.4 s | `rf2-coder/flows.txt`, `rf2-coder/proof-175.txt` |
-| same, real abx on a throwaway Chrome, local sites (at ba193f1; not rerun at rf2) | 138 s / 132 s (fail) | 275 s / 259 s | `r2-verifier/e2e-main.txt`, `r2-verifier/e2e-branch.txt` |
-| V1: seven `open` cycles redirecting to another site (429, then 200), fake clock | 140, 130, 132, 139, 134, 142, 138 s | identical | `rf2-coder/flows.txt` |
-| V2: seven new-tab result cycles from a list page (429, then 200), fake clock | 140, 130, 132, 139, 134, 142, 138 s | identical (before rf2: 140 ... 1901 s) | `rf2-coder/flows.txt`, `rf2-coder/repro-before.txt` |
-| V2 at the cli: a click from a 200 page ends the paced domain's streak; an act from its 429 page keeps it; an `open` ends it from either | | pass (click case red before the fix) | `rf2-coder/red.txt`, `rf2-coder/unit.txt` |
-| mutants of the rf2 fix (rf1's rule, no `open` clause, 0 as normal, 429 as normal, main's rule, status not passed x2) | | 7 of 7 killed | `rf2-coder/mutants.txt` |
-| full unit suite | | 506 passed | `rf2-coder/unit.txt` |
+| Done-when, real abx: 429 on b, `back` to a (200), b's next 429 waits 240-288 s (click / open paths) | 139 s / 143 s, streak `{}` after the back (fail) | 272 s / 269 s, `{'::1': 1}` kept | `r3-verifier/e2e-main.txt`, `r3-verifier/e2e-branch.txt` |
+| Done-when, unit: FakeTime Done-when cases, landed-domain, open and click resets, same-domain reset, the four `Run.act` cases | | 10 passed | `rvf1-coder/donewhen-tests.txt` |
+| Done-when, fake clock (click / open paths) | 130 s / 138 s (fail) | 252 s / 276 s | `rvf1-coder/flows.txt` |
+| V1, real abx: `open` of a site that redirects to the 429 site, 429 then 200 then 429; the third waits 120-144 s | 131 s | 128 s | `r3-verifier/redirect-main.txt`, `r3-verifier/redirect-branch.txt` |
+| V2, real abx: a results list that opens each result in a new tab, 429 then 200 then 429; the list site's streak ends at the 200 and the third waits 120-144 s | 139 s | 137 s (252 s and `{'x.localhost': 2}` before rf2) | `r3-verifier/newtab-main.txt`, `r3-verifier/newtab-branch.txt`, `r2-verifier/newtab-branch.txt` |
+| V1 and V2, fake clock: seven 429/200 cycles each | 140, 130, 132, 139, 134, 142, 138 s | identical | `rvf1-coder/flows.txt` |
+| mutants of the rule (rf1's rule, no `open` clause, 0 as normal, 429 as normal, main's rule, status not passed x2) | | 7 of 7 killed | `r3-verifier/mutants.txt` |
+| full unit suite at d3a19d4 | | 506 passed | `rvf1-coder/unit.txt` |
 
 ## Unproven / not-exercised
 
-- The real-abx runs (`r2-verifier/e2e_newtab.py`, `r1-verifier/e2e.py`, `e2e_redirect.py`) have not been rerun on
-  the rf2 fix; the next verifier owns them. The `Run.act` test drives the real `Run.act` and `check_status` against a
-  fake Chrome.
 - `stealth-check/t_abx.py` was not run: lane A owns its ports. Pacing and backoff skip localhost and 127.0.0.1, so
-  the local probe cannot reach this code. The diff adds no CDP call and touches no launch or focus code.
-- Needs a ruling (the coder does not rule): rf2 changes lines of `abx/tests/test_status.py` and the `Pacer.response`
-  row of `abx/tests/CONTRACT.md` (`rf2-coder/test-diff.txt`).
+  the local probe cannot reach this code. The diff adds no CDP call and touches no launch or focus code. The screen
+  was locked during the verifier runs (`r3-verifier/screen-state.txt`), so no focus check was exercised.
+- Review nits RV2 (DESIGN-abx.md wording) and RV3 (DECISIONS.md: the first #175 heading states the superseded rule,
+  and the r3 ruling credits the CONTRACT.md row change to d0a573a, which 09e6919 made) are open. This wave fixed RV1
+  only (`r1-review/verdict.json`).
 
 ## Decisions made without you
 
 - The `open` clause stays, although the r2 verifier suggested dropping it. With the start page's status alone, an
-  `open` that leaves the landing site's 429 page brings V1's growth back (`rf2-coder/mutants.txt`, M2).
+  `open` that leaves the landing site's 429 page brings V1's growth back (`r3-verifier/mutants.txt`, M2).
 - A `back` or click from a page with no HTTP status (Chrome's page for a load with no response, or an unreadable
   timing entry) keeps the paced domain's streak, as from a 429 page. That errs toward waiting longer, the direction
   TELLS D12 accepts (DECISIONS.md, "A normal status ends the act's own domain's streak unless the act left that
@@ -124,3 +134,45 @@ gate: `{"gate": "pass", "stage": "issue-175-coder", "round": 3, "role": "coder",
 | main-vs-branch regression run, fake clock, seed 0, calling Pacer.response as Run.act now does (kind and the start page's status): #175 open/click main 138/130 s (FAIL) vs fix 276/252 s; V1 seven open-redirect cycles identical to main (140,130,132,139,134,142,138 s); V2 seven new-tab result cycles identical to main (140,130,...,138 s, list.com streak ended) where d818c39 waited 140,260,529,1110,1972,2127,1901 s | pass | `rf2-coder/flows.txt` |
 | real-abx rerun of r2-verifier/e2e_newtab.py, r1-verifier/e2e.py and e2e_redirect.py on the fix | not-exercised | Not run: the kickoff limits this coder to unit tests. test_status.py drives the real Run.act and check_status against a fake Chrome for a click from a 200 page and from a 429 page; the next verifier owns the real-abx reruns. |
 | integration stealth-check/t_abx.py | not-exercised | Not run: the kickoff reserves t_abx.py for lane A (fixed ports); unit tests only. The fix adds no CDP call (it keeps the second element of the existing DOC_JS read) and touches no launch, focus or browser code, so no screen-state was recorded. |
+
+### r3-verifier — verifier round 3
+
+gate: `{"gate": "pass", "stage": "issue-175-verify", "round": 3, "role": "verifier", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 6df3e51, re-run by the verifier (506 passed, exit 0) | pass | `r3-verifier/unit.txt` |
+| tests-untouched since tests commit 093d37a: no merge commits; t_abx.py untouched; this wave's changed lines (test_status.py parametrize, click-lands-elsewhere expectation, ActCDP start status, docstring; CONTRACT.md Pacer.response row) ruled accepted in DECISIONS.md ('Ruling: the #175 V2 fix wave's test lines'); net against 093d37a only the CONTRACT.md row is removed | pass | `r3-verifier/tests-untouched.txt` |
+| issue proof at 6df3e51, real abx on a throwaway Chrome (CDP 9371), local a.localhost and [::1], pacing on: b's second 429 after back waits 272 s (click) and 269 s (open), both in 240-288 s, streak {'::1': 1} kept across the back; Done-when FakeTime tests and the reset-on-same-domain test pass (donewhen-tests.txt) | pass | `r3-verifier/e2e-branch.txt` |
+| V2 re-check, real abx (r2-verifier/e2e_newtab.py, CDP 9375/9376): branch third click's 429 waits 137 s with the list site's streak {} after the 200, main 139 s with the same streaks; was 252 s with {'x.localhost': 2} at ba193f1. Fake clock (rf2-coder/flows.py re-run on both copies): seven new-tab cycles 140,130,132,139,134,142,138 s on main and branch | pass | `r3-verifier/newtab-branch.txt` |
+| main-vs-branch regression run, same scripts on origin/main b4c1679 (git-archive copy): issue repro main 139 s / 143 s (FAIL) vs branch 272 s / 269 s; V1 redirect main 131 s vs branch 128 s (both PASS); V2 new tab main 139 s vs branch 137 s (both PASS); fake-clock flows identical on V1 and V2, branch better only on the #175 case; main does better on none | pass | `r3-verifier/e2e-main.txt` |
+| mutants of the fix wave's rule, coder's mutants.py re-run on a git-archive copy of 6df3e51: 7 of 7 killed, tree clean after restore | pass | `r3-verifier/mutants.txt` |
+| integration stealth-check/t_abx.py | not-exercised | Not run: the kickoff reserves t_abx.py for lane A (fixed ports). The fix wave touches pace.py and keeps the second element of an existing DOC_JS read in cli.py: no CDP method, launch or focus code. Screen locked (screen-state.txt: com.apple.loginwindow), so no focus check could have been exercised. |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-175-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at PR head c072d48 (code at d0a573a), re-run by the reviewer: 506 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-untouched since tests commit 093d37a: no merge commits; t_abx.py untouched; net against the base only the CONTRACT.md Pacer.response row is removed, and every changed test line has a ruling in DECISIONS.md (1263, 1296, 1343) | pass | `r1-review/tests-untouched.txt` |
+| issue's Done-when proof: the FakeTime Done-when tests and test_normal_response_resets_backoff pass at 6df3e51 (r3-verifier/donewhen-tests.txt, 10 passed); real abx b's second 429 after back waits 269 s on the branch vs 143 s on main (r3-verifier/e2e-branch.txt vs e2e-main.txt), opened and confirmed by the reviewer | pass | `r1-review/../r3-verifier/e2e-branch.txt` |
+| no CDP method added or removed by the diff; test_allowlist.py and TELLS.md untouched | pass | `r1-review/cdp-methods.txt` |
+| integration stealth-check/t_abx.py | not-exercised | Not run: the kickoff reserves t_abx.py for lane A (fixed ports) and limits this role to unit tests. Pacing skips localhost/127.0.0.1, so the probe cannot reach Pacer.response; the diff adds no CDP call and touches no launch or focus code. |
+
+Findings:
+- **RV1** (should-fix) REPORT.md and the PR body describe the state before verifier round 3. REPORT.md says 're-verify and reviewer rounds pending', marks the real-abx row 'not rerun at rf2', lists the real-abx reruns as unproven ('the next verifier owns them') and the test lines as 'Needs a ruling', and has no r3-verifier gate section, although r3-verifier reran them (269 s/272 s vs main 143 s/139 s; V2 137 s vs main 139 s) and ruled the lines (DECISIONS.md:1343). The PR body repeats the same stale 'Not exercised' and 'Needs a ruling' lines and says 093d37a has added lines only, but it changes the CONTRACT.md Pacer.response row. A user reading the PR or REPORT.md would think the rf2 fix is unproven end to end. — stale-report.txt (grep of REPORT.md at c072d48 and of the PR body)
+
+### rvf1-coder — coder round 4
+
+gate: `{"gate": "pass", "stage": "issue-175-coder", "round": 4, "role": "coder", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at d3a19d4 (506 passed, exit 0) | pass | `rvf1-coder/unit.txt` |
+| tests-untouched: no line under abx/tests or t_abx.py changed since the r3-verified head 6df3e51, and nothing outside evidence/ but the r3 ruling in DECISIONS.md; no merge commits; the three commits that touched tests since tests commit 093d37a (0b7ce24, 3d9856d, 09e6919) are ruled in DECISIONS.md 1263, 1296, 1343 | pass | `rvf1-coder/tests-untouched.txt` |
+| issue proof at d3a19d4: the #175 unit tests pass (10 passed: FakeTime Done-when cases, landed-domain, open and click resets, same-domain reset, the four Run.act cases); real abx proof is r3-verifier/e2e-branch.txt at 6df3e51, the same code (tests-untouched.txt) | pass | `rvf1-coder/donewhen-tests.txt` |
+| main-vs-branch regression run, fake clock (rf2-coder/flows.py) on origin/main b4c1679 and d3a19d4: #175 click/open main 130/138 s (FAIL) vs branch 252/276 s; V1 and V2 seven cycles identical to main (140, 130, 132, 139, 134, 142, 138 s) | pass | `rvf1-coder/flows.txt` |
+| RV1: REPORT.md and the PR #193 body carry none of the stale lines from r1-review/stale-report.txt; the proof rows cite r3-verifier and rvf1-coder files; REPORT.md's Gates section has the r3-verifier and r1-review tables (report.py) | pass | `rvf1-coder/stale-check.txt` |
+| integration stealth-check/t_abx.py | not-exercised | Not run: the kickoff reserves t_abx.py for lane A (fixed ports) and limits this coder to unit tests. This wave changes only REPORT.md and the PR body; the code is unchanged since 6df3e51 (tests-untouched.txt), which adds no CDP call and touches no launch or focus code. |
