@@ -1,0 +1,284 @@
+$ cd abx && uv run pytest -q tests/test_type.py tests/test_snapshot.py   (tree = tests commit 078441f: main's abx code + the #164 tests; exported copy)
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/red-078441f/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/red-078441f/abx
+Installed 7 packages in 5ms
+FFFFFFFFFFFFFFFF.........................................F......         [100%]
+=================================== FAILURES ===================================
+_ test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-button] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106bbb230>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_control_that_takes_no_tex0')
+why = 'button', clear = []
+
+    @pytest.mark.parametrize("why", ["button", "disabled input", "read-only input", "checkbox", "link"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_control_that_takes_no_text_is_refused_before_any_press_or_key(monkeypatch, tmp_path, why, clear):
+        cdp = FakeCDP(refuse=why)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:79: Failed
+_ test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-disabled input] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106bbb100>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_control_that_takes_no_tex1')
+why = 'disabled input', clear = []
+
+    @pytest.mark.parametrize("why", ["button", "disabled input", "read-only input", "checkbox", "link"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_control_that_takes_no_text_is_refused_before_any_press_or_key(monkeypatch, tmp_path, why, clear):
+        cdp = FakeCDP(refuse=why)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:79: Failed
+_ test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-read-only input] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106f771d0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_control_that_takes_no_tex2')
+why = 'read-only input', clear = []
+
+    @pytest.mark.parametrize("why", ["button", "disabled input", "read-only input", "checkbox", "link"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_control_that_takes_no_text_is_refused_before_any_press_or_key(monkeypatch, tmp_path, why, clear):
+        cdp = FakeCDP(refuse=why)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:79: Failed
+_ test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-checkbox] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107002030>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_control_that_takes_no_tex3')
+why = 'checkbox', clear = []
+
+    @pytest.mark.parametrize("why", ["button", "disabled input", "read-only input", "checkbox", "link"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_control_that_takes_no_text_is_refused_before_any_press_or_key(monkeypatch, tmp_path, why, clear):
+        cdp = FakeCDP(refuse=why)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:79: Failed
+_ test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-link] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107002be0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_control_that_takes_no_tex4')
+why = 'link', clear = []
+
+    @pytest.mark.parametrize("why", ["button", "disabled input", "read-only input", "checkbox", "link"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_control_that_takes_no_text_is_refused_before_any_press_or_key(monkeypatch, tmp_path, why, clear):
+        cdp = FakeCDP(refuse=why)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:79: Failed
+_ test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-button] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1076d4c50>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_control_that_takes_no_tex5')
+why = 'button', clear = ['--clear']
+
+    @pytest.mark.parametrize("why", ["button", "disabled input", "read-only input", "checkbox", "link"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_control_that_takes_no_text_is_refused_before_any_press_or_key(monkeypatch, tmp_path, why, clear):
+        cdp = FakeCDP(refuse=why)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:79: Failed
+_ test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-disabled input] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1076d4f50>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_control_that_takes_no_tex6')
+why = 'disabled input', clear = ['--clear']
+
+    @pytest.mark.parametrize("why", ["button", "disabled input", "read-only input", "checkbox", "link"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_control_that_takes_no_text_is_refused_before_any_press_or_key(monkeypatch, tmp_path, why, clear):
+        cdp = FakeCDP(refuse=why)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:79: Failed
+_ test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-read-only input] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106f7c410>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_control_that_takes_no_tex7')
+why = 'read-only input', clear = ['--clear']
+
+    @pytest.mark.parametrize("why", ["button", "disabled input", "read-only input", "checkbox", "link"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_control_that_takes_no_text_is_refused_before_any_press_or_key(monkeypatch, tmp_path, why, clear):
+        cdp = FakeCDP(refuse=why)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:79: Failed
+_ test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-checkbox] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106f7cb90>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_control_that_takes_no_tex8')
+why = 'checkbox', clear = ['--clear']
+
+    @pytest.mark.parametrize("why", ["button", "disabled input", "read-only input", "checkbox", "link"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_control_that_takes_no_text_is_refused_before_any_press_or_key(monkeypatch, tmp_path, why, clear):
+        cdp = FakeCDP(refuse=why)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:79: Failed
+_ test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-link] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107610910>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_control_that_takes_no_tex9')
+why = 'link', clear = ['--clear']
+
+    @pytest.mark.parametrize("why", ["button", "disabled input", "read-only input", "checkbox", "link"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_control_that_takes_no_text_is_refused_before_any_press_or_key(monkeypatch, tmp_path, why, clear):
+        cdp = FakeCDP(refuse=why)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:79: Failed
+__ test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear0-body] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1076112b0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_no_key_when_the_click_lea0')
+where = 'body', clear = []
+
+    @pytest.mark.parametrize("where", ["body", "checkbox", "read-only input"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_no_key_when_the_click_leaves_focus_where_text_cannot_go(monkeypatch, tmp_path, where, clear):
+        cdp = FakeCDP(focus=where)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:89: Failed
+_ test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear0-checkbox] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107401f30>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_no_key_when_the_click_lea1')
+where = 'checkbox', clear = []
+
+    @pytest.mark.parametrize("where", ["body", "checkbox", "read-only input"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_no_key_when_the_click_leaves_focus_where_text_cannot_go(monkeypatch, tmp_path, where, clear):
+        cdp = FakeCDP(focus=where)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:89: Failed
+_ test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear0-read-only input] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106f7b890>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_no_key_when_the_click_lea2')
+where = 'read-only input', clear = []
+
+    @pytest.mark.parametrize("where", ["body", "checkbox", "read-only input"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_no_key_when_the_click_leaves_focus_where_text_cannot_go(monkeypatch, tmp_path, where, clear):
+        cdp = FakeCDP(focus=where)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:89: Failed
+__ test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear1-body] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106f7b290>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_no_key_when_the_click_lea3')
+where = 'body', clear = ['--clear']
+
+    @pytest.mark.parametrize("where", ["body", "checkbox", "read-only input"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_no_key_when_the_click_leaves_focus_where_text_cannot_go(monkeypatch, tmp_path, where, clear):
+        cdp = FakeCDP(focus=where)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:89: Failed
+_ test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear1-checkbox] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106fd7c20>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_no_key_when_the_click_lea4')
+where = 'checkbox', clear = ['--clear']
+
+    @pytest.mark.parametrize("where", ["body", "checkbox", "read-only input"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_no_key_when_the_click_leaves_focus_where_text_cannot_go(monkeypatch, tmp_path, where, clear):
+        cdp = FakeCDP(focus=where)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:89: Failed
+_ test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear1-read-only input] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106fd6410>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-786/test_no_key_when_the_click_lea5')
+where = 'read-only input', clear = ['--clear']
+
+    @pytest.mark.parametrize("where", ["body", "checkbox", "read-only input"])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_no_key_when_the_click_leaves_focus_where_text_cannot_go(monkeypatch, tmp_path, where, clear):
+        cdp = FakeCDP(focus=where)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:89: Failed
+________________________ test_read_only_field_is_marked ________________________
+
+    def test_read_only_field_is_marked():
+        """#164: `type` refuses a read-only field; the snapshot says so first (Chrome's AX `readonly` property)."""
+        node = n(2, "textbox", "Readonly field", 3, parent=1)
+        node["value"] = {"type": "string", "value": "fixed"}
+        node["properties"] = [prop("readonly", "boolean", True), prop("editable", "token", "plaintext")]
+        out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+>       assert lines(out)[1] == '- textbox "Readonly field" = "fixed" (readonly) [e3]'
+E       assert '- textbox "R... "fixed" [e3]' == '- textbox "R...eadonly) [e3]'
+E         
+E         - - textbox "Readonly field" = "fixed" (readonly) [e3]
+E         ?                                      -----------
+E         + - textbox "Readonly field" = "fixed" [e3]
+
+tests/test_snapshot.py:584: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-button]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-disabled input]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-read-only input]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-checkbox]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-link]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-button]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-disabled input]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-read-only input]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-checkbox]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-link]
+FAILED tests/test_type.py::test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear0-body]
+FAILED tests/test_type.py::test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear0-checkbox]
+FAILED tests/test_type.py::test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear0-read-only input]
+FAILED tests/test_type.py::test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear1-body]
+FAILED tests/test_type.py::test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear1-checkbox]
+FAILED tests/test_type.py::test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear1-read-only input]
+FAILED tests/test_snapshot.py::test_read_only_field_is_marked - assert '- tex...
+17 failed, 47 passed in 0.23s
+[exit 1]
