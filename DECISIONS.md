@@ -1308,7 +1308,10 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 ## A pacing wait over `ABX_MAX_WAIT` is refused, not slept (2026-12-05, #189, burn-down loop 4, r1 coder)
 - **What.** `Pacer.before` computes the slot as before, then, if `slot - now` is over `max_wait`, raises
   `pace.TooLong` inside the locked block before anything is written. `pacing.json` stays byte-identical, nothing is
-  reserved and nothing goes into `hist`. `cli.Run` passes `max_wait=float(ABX_MAX_WAIT or 540)` and turns `TooLong` into
+  reserved and nothing goes into `hist`. `cli.Run` passes `max_wait` from `ABX_MAX_WAIT` (default 540; since rf1,
+  anything but a number of seconds >= 0, such as `10m`, `nan` or `-1`, is a usage error, `error: ABX_MAX_WAIT must
+  be …`, exit 2, before Chrome is touched, like a bad profile setting; V1 in `r1-verifier/verdict.json`, proof in
+  `evidence/issues/189-paced-wait-limit/rf1-coder/repro-after.txt`) and turns `TooLong` into
   `error: paced: next act on <domain> allowed in Ns (<cap N per W | backoff after HTTP 429/503>); not waiting` with
   exit 1 and no error screenshot (nothing reached the page). The `paced: waiting` line now names a backoff the way it
   already named a cap.
