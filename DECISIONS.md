@@ -629,3 +629,11 @@ Proof on local pages, screen locked: main `95cf648` ends `SUMMARY: 74 PASS, 3 FA
 (`integration.txt`), with the same check names and the same three checks converted. The branch with one forced real
 failure ends `73 PASS, 1 FAIL, 3 not exercised; exit 1` (`real-fail-integration.txt`, `real-fail-mutation.diff`).
 Evidence: `evidence/issues/81-not-exercised-status/r1-verifier/`. Undo: revert `8eb25fc` and `ab2a195`.
+
+## #81 merged with the focus checks not exercised; nits deferred to #142 (2026-12-04, burn-down loop 3, gatekeeper)
+
+PR #84 merged under the merge rule. Every verdict passes (`r1-gatekeeper2/gates.txt`), the test change is ruled
+above, and the rebased unit suite passes with 344 (`r1-gatekeeper2/rebased-tests.txt`). The screen was locked, so the
+3 focus checks and the unlocked end-to-end run are not-exercised. This diff touches only the harness (`t_abx.py`),
+not launch or focus code. The open nits (V81-1/R1, RV2-2, R2) are deferred to #142, and the pre-existing V81-2 is
+filed as #141. Evidence: `evidence/issues/81-not-exercised-status/REPORT.md`. Undo: revert the squash commit.

@@ -1,3 +1,5 @@
+**Superseded (burn-down loop 3):** the r1 verifier ran and ruled the t_abx.py change in DECISIONS.md; PR #84 merged. See REPORT.md.
+
 # Postmortem — issue #81 (PR #84), burn-down loop 2
 
 **Result:** left open as a draft at the loop cap; not abandoned (the code looks correct; the missing piece is process).
