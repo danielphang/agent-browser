@@ -1,0 +1,19 @@
+$ git diff --name-only origin/main...HEAD | grep -v ^evidence/
+DECISIONS.md
+TELLS.md
+$ git diff --stat 7599bc4 0342b9d   (fix wave rf1 for V1)
+ DECISIONS.md                                       | 12 ++--
+ TELLS.md                                           |  4 +-
+ evidence/issues/62-outer-zero-hidden/REPORT.md     | 70 ++++++++++++++++++++-
+ .../62-outer-zero-hidden/rf1-coder/diff-scope.txt  |  5 ++
+ .../62-outer-zero-hidden/rf1-coder/docs-diff.txt   | 73 ++++++++++++++++++++++
+ .../issues/62-outer-zero-hidden/rf1-coder/gate.txt |  2 +
+ .../rf1-coder/issue-98-body-after.md               | 16 +++++
+ .../rf1-coder/issue-98-body-before.md              | 16 +++++
+ .../62-outer-zero-hidden/rf1-coder/repro-scan.txt  | 38 +++++++++++
+ .../rf1-coder/repro-timing.txt                     |  6 ++
+ .../62-outer-zero-hidden/rf1-coder/scan_timing.py  | 37 +++++++++++
+ .../62-outer-zero-hidden/rf1-coder/test-diff.txt   |  2 +
+ .../issues/62-outer-zero-hidden/rf1-coder/unit.txt |  5 ++
+ .../62-outer-zero-hidden/rf1-coder/verdict.json    | 29 +++++++++
+ 14 files changed, 305 insertions(+), 10 deletions(-)
