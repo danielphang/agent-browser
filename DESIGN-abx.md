@@ -94,7 +94,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   container (or page centre) and wheel toward it (steps of
   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
   and `elementFromPoint(point)` is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
-  until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden)` (D9).
+  until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden)` (D9). Also refused
+  before any pointer input: an element in an `inert` subtree (`inert`) or outside an open `:modal` element
+  (`covered by dialog "<name>"`) — hit-testing does not report a modal's `::backdrop`
+  as a cover (#42); with stacked modals only the ones not blocked by a higher modal count.
   Point: random inside inner 60 % of box. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
   random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms between moves,
   duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. `mouseMoved` (buttons 0) … `mousePressed` (button left,

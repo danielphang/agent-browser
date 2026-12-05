@@ -1,0 +1,37 @@
+$ git diff fcf57c5 -- abx/tests stealth-check/t_abx.py   (tests commit = fcf57c5; working tree)
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 5578d2d..f23bc2e 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -300,6 +300,8 @@ ALL_CHECKS = [
+     "click: refused behind a showModal() dialog, nothing clicked (#42)",
+     "click: button inside the showModal() dialog still clicked (#42)",
+     "click: element in an inert subtree refused, nothing clicked (#42)",
++    "click: button in the topmost of two stacked modal dialogs still clicked (#42)",
++    "click: button in the modal dialog under the topmost one refused, nothing clicked (#42)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -723,6 +725,20 @@ def run_checks():
+     check(ALL_CHECKS[60], c.code == 0 and r.code == 1 and r.line1 == "error: not clickable (inert)"
+           and u.endswith("/showmodal.html#inside"), f"close exit={c.code}; exit={r.code} line1={r.line1!r} url after={u!r}",
+           "abx click guard: inert; #42")
++    o = abx("open", BASE + "/stackedmodal.html")  # sibling modals: the top one must stay usable, the lower one blocked
++    op1 = abx("click", ref(abx("snapshot").out, "button", "Open settings") or "e0")
++    sa = abx("snapshot")
++    op2 = abx("click", ref(sa.out, "button", "Open confirm") or "e0")
++    r = abx("click", ref(abx("snapshot").out, "button", "Confirm button") or "e0")
++    check(ALL_CHECKS[61], o.code == 0 and op1.code == 0 and op2.code == 0 and r.code == 0 and "#b" in r.out,
++          f"open exits={op1.code},{op2.code}; exit={r.code} line1={r.line1!r} out={r.out.strip()[-160:]!r}",
++          "abx click guard: stacked modals; #42 r1 V1")
++    abx("snapshot")  # URL gained #b: the stale-ref check needs a new snapshot
++    r = abx("click", ref(sa.out, "button", "Settings button") or "e0")
++    u = url_now()
++    check(ALL_CHECKS[62], r.code == 1 and r.line1 == 'error: not clickable (covered by dialog "Confirm")'
++          and u.endswith("/stackedmodal.html#b"), f"exit={r.code} line1={r.line1!r} url after={u!r}",
++          "abx click guard: stacked modals; #42 r1 V1")
+ 
+     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
+     check_probe_controls()
+--- removed/changed lines (excluding diff headers):
+[count removed: 0]

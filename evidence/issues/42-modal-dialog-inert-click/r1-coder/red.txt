@@ -1,0 +1,34 @@
+$ cd abx && uv run pytest -q
+.............FF......................................................... [ 37%]
+........................................................................ [ 74%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+_ test_blocked_element_is_refused_before_any_pointer_input[covered by dialog "Cookie choices"] _
+
+reason = 'covered by dialog "Cookie choices"'
+
+    @pytest.mark.parametrize("reason", ['covered by dialog "Cookie choices"', "inert"])
+    def test_blocked_element_is_refused_before_any_pointer_input(reason):
+        cdp = FakeCDP(reason)
+>       with pytest.raises(NotClickable) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NotClickable
+
+tests/test_click_guard.py:53: Failed
+_______ test_blocked_element_is_refused_before_any_pointer_input[inert] ________
+
+reason = 'inert'
+
+    @pytest.mark.parametrize("reason", ['covered by dialog "Cookie choices"', "inert"])
+    def test_blocked_element_is_refused_before_any_pointer_input(reason):
+        cdp = FakeCDP(reason)
+>       with pytest.raises(NotClickable) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NotClickable
+
+tests/test_click_guard.py:53: Failed
+=========================== short test summary info ============================
+FAILED tests/test_click_guard.py::test_blocked_element_is_refused_before_any_pointer_input[covered by dialog "Cookie choices"]
+FAILED tests/test_click_guard.py::test_blocked_element_is_refused_before_any_pointer_input[inert]
+2 failed, 192 passed in 0.74s
+exit=1

@@ -1,0 +1,38 @@
+{
+  "stage": "issue-42-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 42", "gh pr diff 88",
+    "abx/abx/page.py", "abx/abx/cli.py (click_ref, check_ref, cmd_type)", "abx/tests/test_click_guard.py",
+    "stealth-check/t_abx.py (ref helper, 10a block)", "stealth-check/www/showmodal.html", "DECISIONS.md", "DESIGN-abx.md",
+    "skills/browser/SKILL.md", "evidence/issues/42-modal-dialog-inert-click/INTENT.md",
+    "r1-coder/verdict.json", "r1-coder/integration.txt", "r1-coder/red-integration.txt", "r1-coder/red.txt",
+    "r1-coder/unit.txt", "r1-coder/test-diff.txt", "r1-coder/screen-state.txt", "r1-coder/integration/transcript.txt"],
+  "checks": [
+    {"name": "unit suite on the branch, rerun by the reviewer (194 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit dcdc1a5 (abx/tests, stealth-check/t_abx.py): empty diff", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue's proof (coder's raw run, spot-checked): behind-dialog click refused with 'covered by dialog \"Cookie choices\"', URL unchanged; inside button clicked; inert link refused as 'inert'", "result": "pass", "evidence": "coder-evidence-spotcheck.txt"},
+    {"name": "main-vs-branch (coder's red-integration vs integration, spot-checked): only the two #42 checks change FAIL->PASS; every other check name/result identical; branch FAILs are only the 3 lock-forced NOT EXERCISED focus lines", "result": "pass", "evidence": "coder-evidence-spotcheck.txt"},
+    {"name": "integration run by the reviewer", "result": "not-exercised", "evidence": "reviewer role does not run t_abx.py (lane A only, fixed ports); coder's run read instead"},
+    {"name": "focus/frontmost integration checks", "result": "not-exercised", "evidence": "screen locked during coder's run (r1-coder/screen-state.txt: com.apple.loginwindow); t_abx.py printed NOT EXERCISED for them"}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py:37",
+     "claim": "Dialog name lookup: document.getElementById(m.getAttribute('aria-labelledby')) passes null when the attribute is absent, which getElementById stringifies to \"null\" (an element with id=\"null\" would be used as the name), and a multi-id aria-labelledby (\"a b\") resolves to nothing and falls back to the heading. Only the name text in the error is affected; the refusal itself is correct.",
+     "evidence": "abx/abx/page.py:37: document.getElementById(m.getAttribute('aria-labelledby'))?.textContent",
+     "reproduced": false,
+     "fix": "(m.getAttribute('aria-labelledby') || '').split(/\\s+/).map(i => document.getElementById(i)?.textContent).filter(Boolean).join(' ')"},
+    {"id": "R2", "severity": "nit", "lens": "readability/deletions", "location": "abx/abx/page.py:32, abx/abx/page.py:238",
+     "claim": "BLOCKED_JS is a second function run on the same element right after STYLE_JS, costing another DOM.resolveNode + Runtime.callFunctionOn per click. Folding the inert/:modal check into STYLE_JS (return the reason after the hidden test) would make one guard function, one round trip, and drop the `or` chain at :238. Not required; the current split is readable.",
+     "evidence": "abx/abx/page.py:238: if reason := await self.call(backend_id, STYLE_JS) or await self.call(backend_id, BLOCKED_JS):",
+     "reproduced": true,
+     "fix": "Optional: merge into STYLE_JS; the unit fake would then key on STYLE_JS instead of ':modal' in fn."},
+    {"id": "R3", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py:35",
+     "claim": "`:modal` also matches an element in fullscreen (requestFullscreen), so with e.g. a fullscreen video every other element is refused as 'covered by video'. That is accurate for a fullscreen element (nothing else is reachable) but undocumented in DECISIONS.md/SKILL.md, which only mention dialogs.",
+     "evidence": "abx/abx/page.py:35: document.querySelectorAll(':modal'); DECISIONS.md #42 entry names only showModal() dialogs",
+     "reproduced": false,
+     "fix": "One clause in the DECISIONS.md #42 entry: ':modal' includes a fullscreen element; refusal there is intended."}
+  ],
+  "summary": "Diff is small and correct for the issue: one isolated-world function (Runtime.callFunctionOn, already allowlisted, no new CDP method or tell) refuses, before any pointer input, an element in an inert subtree or outside every open :modal, and click_ref maps it to 'not clickable (...)' for both click and type (cli.py:279, :343). Shadow-root ancestry is walked via .host; stacked-modal and shadow-modal limits are recorded in DECISIONS.md. Docs updated (SKILL.md, DESIGN-abx.md, DECISIONS.md). Tests first (red.txt fails for the right reason), tests untouched since dcdc1a5, unit suite green on rerun. Coder's raw integration runs confirm the Done-when: on main the behind-dialog click returned exit 0 'ok', on the branch exit 1 'covered by dialog \"Cookie choices\"' with the URL unchanged; refs in t_abx.py are backend ids (transcript e86/e89/e93) so reusing s5 refs after s6 is sound. Only nits; focus checks not-exercised (screen locked)."
+}

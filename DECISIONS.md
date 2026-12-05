@@ -290,3 +290,37 @@ Each entry: decision · why · evidence. Newest last.
   `evidence/issues/66-click-statictext/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the #66 squash
   commit.
 - Focus/frontmost checks were not exercised in any round (screen locked); the diff does not touch launch or focus code.
+
+## Click guard: modal dialogs and inert (2026-12-04, #42)
+- `abx click`/`type` refuse, before any pointer input, an element outside an open `:modal` element
+  (`not clickable (covered by dialog "<name>")`) or inside an `inert` subtree (`not clickable (inert)`).
+  `DOM.getNodeForLocation` does not see a `showModal()` dialog's `::backdrop` as a cover: on old main 1ec5375 it
+  returned the element underneath and abx reported `ok` for a click that did nothing (`r1-coder/red-integration.txt`);
+  on the rebased base cb442d8 (after #66) the backdrop hit is a pseudo-element and the click fails closed with the raw
+  `CDPError: TypeError: … toLowerCase` of #124 (`rf1-coder/repro-main.txt` cases 1, 9, 10). So on the current base this
+  change turns that TypeError into a reason the agent can act on. The check is one more isolated-world function
+  (`Runtime.callFunctionOn`, already allowlisted): no new CDP method, no new tell.
+- Stacked modals (r1 verifier V1): the first version required the element to be inside every open modal, which refused
+  every element of the topmost of two sibling modals (main clicks it). Now only modals that are not themselves blocked
+  count: `document.elementFromPoint` at a modal's centre lands inside it only when no modal above covers it (a higher
+  modal's `::backdrop` hit-tests as that dialog, and blocked content is skipped). An element under a lower modal while
+  a higher one is open is refused as `covered by dialog "<top>"`. Evidence: `rf1-coder/repro-after-branch.txt` vs
+  `rf1-coder/repro-main.txt` (cases 4-7), `rf1-coder/integration.txt` (stacked-modal checks). Edge left as is: a top
+  modal whose centre is covered by something above it in the top layer (e.g. a popover) does not count, so the guard
+  falls back to hit-testing for it, as on main.
+- Modals inside shadow roots are not seen by `BLOCKED_JS` (`querySelectorAll(':modal')` does not cross them); a click
+  behind one currently fails closed via the backdrop hit (#124 TypeError), as on main (`rf1-coder/repro-main.txt`
+  case 8). Undo: drop the `BLOCKED_JS` call in `Tab.click_node`.
+- `inert` alone was already refused on main, but as `covered by body` (hit-testing skips inert nodes); now it says why.
+- Evidence: `evidence/issues/42-modal-dialog-inert-click/r1-coder/` (red-integration.txt, integration.txt), `rf1-coder/`.
+- Test-change ruling (r1 verifier, loop 3): rebasing onto origin/main cb442d8 conflicted in `stealth-check/t_abx.py`
+  `ALL_CHECKS` (#12 and #66 had taken `[51..57]`). Both lists kept; the three #42 check names moved to `[58..60]` and
+  their three `check(ALL_CHECKS[51|52|53], …)` call sites renumbered to match. No check name, condition or detail
+  changed and no line was removed; ruled acceptable. After the rebase the tests diff since the tests commit is empty
+  and the tests commit adds lines only vs main. Evidence: `evidence/issues/42-modal-dialog-inert-click/r1-verifier/`
+  (rebase.txt, test-diff.txt, integration.txt: `[58..60]` PASS).
+- Gatekeeper (loop 3): merge rule holds (r2-verifier and review2 pass, no blocking or failed check; reviewer read the
+  final code diff; `rebased-tests.txt` 244 passed; `REPORT.md`). Four open nits (RV2-1..4, V4) deferred to #127
+  rather than a fix wave; focus/frontmost checks not exercised (screen locked), diff does not touch launch/focus code.
+  Evidence: `evidence/issues/42-modal-dialog-inert-click/` (gates.txt, rebased-tests.txt, REPORT.md). Undo: revert the
+  #42 squash commit.

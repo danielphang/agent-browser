@@ -1,0 +1,50 @@
+$ git rev-parse HEAD -> 598b07580de554b91c86ba1e2619875b2c5b127f (tests commit, main's code)
+$ uv run --project abx python stealth-check/t_abx.py --out evidence/issues/42-modal-dialog-inert-click/r1-coder/red-integration
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+PASS launch: abx open launches Chrome and loads the probe page — exit=0 line1='ok' stderr_tail=''  [Chrome lifecycle; abx open]
+FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=62115  [Chrome lifecycle: re-activate recorded app]
+INFO launch: flicker (test Chrome frontmost during launch) — 0 samples, 0.00s span  [DECISIONS launch flicker]
+PASS launch: exact Chrome flags — flags=['--no-default-browser-check', '--no-first-run', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=9335', '--user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-101620/profile']  [Chrome lifecycle: exact flags (A1, A6)]
+PASS snapshot: header + refs + link urls — exit=0 header='http://127.0.0.1:8771/index.html?tag=it · probe' missing=[] p2url='http://127.0.0.1:8771/page2.html?tag=p2'  [abx snapshot]
+PASS snapshot: display:none honeypot not listed — display:none link absent  [snapshot; D9]
+PASS click: >=10 mousemoves before the click — exit=0 click={'el': 'btn', 'moves': 45, 'movesEv': 45, 'buttons': 1, 'button': 0, 'x': 81, 'y': 179, 'dx': -0.157, 'dy': -0.225, 't': 3297, 'wall': 1796408187044, 'hold': 123, 'upButtons': 0, 'clicked': 'btn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}  [Integration; C2]
+PASS click: mousedown buttons==1, mouseup buttons==0, hold>=30ms — buttons=1 up=0 hold=123ms  [abx click; C4]
+PASS click: act output ends with url=/title= — last line='url=http://127.0.0.1:8771/index.html?tag=it title=probe'  [Commands: act ends with url=… title=…]
+INFO click: offset from centre (C3) — dx=-0.157 dy=-0.225  [C3]
+PASS type: value and keydowns == chars typed — exit=0 value='Hello World 42!' char keydowns=15 want=15  [Integration: keydowns == chars typed; C5]
+PASS type: key code/keyCode set — bad=[]  [Integration: code/keyCode]
+PASS type: Shift around capitals and shifted symbols — shiftKey per char ok=True; Shift keydowns=3 want=3  [Integration: Shift around capitals]
+PASS type: key timing sd > 5 ms (dwell, flight) — dwell sd=19.6 flight sd=139.2 n=15/14  [abx type; C6 beh.key.uniform]
+PASS type: field clicked before typing (no programmatic focus) — field clicks=1 progFocus=0 log=[]  [abx type: click the field; C12]
+PASS type --clear empties the field — exit=0 value='Abc'  [Integration: --clear empties the field]
+PASS type: non-ASCII lands; one trusted keydown per char; insertText, no composition — exit=0 value='José Ñoño 東京' keys=[('J', 'KeyJ', 74), ('o', 'KeyO', 79), ('s', 'KeyS', 83), ('é', 'KeyE', 69), (' ', 'Space', 32), ('Ñ', 'KeyN', 78), ('o', 'KeyO', 79), ('ñ', 'KeyN', 78), ('o', 'KeyO', 79), (' ', 'Space', 32), ('東', '', 0), ('京', '', 0)] input data=['J', 'o', 's', 'é', ' ', 'Ñ', 'o', 'ñ', 'o', ' ', '東', '京'] types=[('beforeinput', 'insertText', True), ('input', 'insertText', True)]  [Issue #10: non-ASCII typing]
+PASS press Enter fields — exit=0 enter=[{'ty': 'd', 'key': 'Enter', 'code': 'Enter', 'kc': 13, 'sh': False, 'meta': False, 'rep': False, 't': 18100.2, 'wall': 1796408201848, 'el': 'typebox'}]  [abx press]
+PASS honeypot: opacity-0 link refused — exit=1 line1='error: not clickable (hidden)' hp={'link': 0, 'input': 0, 'inputKeys': 0}  [abx click guard; D9]
+PASS honeypot: off-screen input refused — exit=1 line1='error: not clickable (off-screen)' hp={'link': 0, 'input': 0, 'inputKeys': 0}  [abx click guard; D9]
+PASS honeypot: covered button refused — exit=1 line1='error: not clickable (covered by div)' covered=0  [abx click guard: covered by <tag>; D9]
+PASS scroll container: inner button clicked via wheel — exit=0 line1='ok' clicks=[{'el': 'innerbtn', 'moves': 60, 'movesEv': 60, 'buttons': 1, 'button': 0, 'x': 79, 'y': 439, 'dx': -0.018, 'dy': 0.064, 't': 30185, 'wall': 1796408213933, 'hold': 141, 'upButtons': 0, 'clicked': 'innerbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] sdivTop=3858.5 wheels=48 scrollNoWheel=0  [Integration: target inside a scrollable div; C7/C11]
+PASS far target: page wheel-scrolled then clicked — exit=0 line1='ok' scrollY=2299 noWheel=0 log=[]  [abx click: wheel toward target; C7/C11]
+PASS scroll command: wheel steps — exit=0 scrolled up 400px wheels 81->86  [abx scroll; C7]
+PASS delayed render: wait --text — click exit=0 wait exit=0 2.3s; Delayed button in snapshot=True  [abx wait --text; settle]
+PASS delayed render: wait --text timeout -> exit 1 — exit=1 line1="error: timeout: text 'this text never appears 7Q' not on the page after 2 s" 2.3s  [abx wait timeout]
+PASS new tab: target=_blank rel=noopener adopted — exit=0 out='ok\nnew tab: http://127.0.0.1:8771/page2.html?tag=p2\nurl=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two'  [Chrome lifecycle: new tabs; Integration]
+PASS new tab: act on adopted tab — snapshot header='http://127.0.0.1:8771/page2.html?tag=p2 · Page two' click exit=0 probe={'el': 'p2btn', 'moves': 33, 'movesEv': 33, 'buttons': 1, 'button': 0, 'x': 151, 'y': 198, 'dx': 0.213, 'dy': -0.272, 't': 3295, 'wall': 1796408240777, 'hold': 61, 'upButtons': 0, 'clicked': 'p2btn', 'vis': 'visible', 'focus': True, 'page': '/page2.html'}  [new tab adoption; B5]
+PASS stale ref refused after navigation — open exit=0; click exit=1 line1='error: stale ref, run snapshot'  [Commands: stale ref]
+PASS back — exit=0 out='ok\nurl=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two'  [abx back]
+PASS settle: progressive page complete before snapshot — open exit=0 3.6s; Slow ready in snapshot=e66  [Settle (innerText stable x2, readyState complete)]
+PASS text — exit=0  [abx text]
+PASS screenshot — exit=0 png=True  [abx screenshot]
+PASS usage error exit 2 — exit=2  [Exit codes: 2 usage]
+FAIL click: button inside the showModal() dialog still clicked (#42) — open dialog exit=0; exit=0 line1='ok' url after='http://127.0.0.1:8771/showmodal.html#behind'  [abx click guard: modal dialog; #42]
+FAIL click: element in an inert subtree refused, nothing clicked (#42) — exit=1 line1='error: stale ref, run snapshot' out='/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-101620/home/runs/2026-12-04/101736-click.png'  [abx click guard: modal dialog; #42]
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-101620
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser-wt/issue-42/stealth-check/t_abx.py", line 754, in <module>
+    rc = main()
+  File "/Users/dphang/dev/agent-browser-wt/issue-42/stealth-check/t_abx.py", line 251, in main
+    return run_checks()
+  File "/Users/dphang/dev/agent-browser-wt/issue-42/stealth-check/t_abx.py", line 639, in run_checks
+    check(ALL_CHECKS[54], c.code == 0 and r.code == 1 and r.line1 == "error: not clickable (inert)"
+          ~~~~~~~~~~^^^^
+IndexError: list index out of range
+exit=1

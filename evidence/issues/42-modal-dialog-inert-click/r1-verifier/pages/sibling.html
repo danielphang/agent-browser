@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>sibling modals</title>
+<!-- r1-verifier: two SIBLING <dialog>s; "Open A" -> A.showModal(); inside A, "Open B" -> B.showModal(). B is the
+     topmost modal: its buttons work, A's buttons are inert. -->
+<style>body{margin:16px;font-family:-apple-system,sans-serif} a,button{font-size:24px}</style>
+<body>
+<p><button id=oa onclick="A.showModal()">Open A</button></p>
+<dialog id=A aria-label="Settings">
+ <p><button onclick="location.hash='a'">A button</button></p>
+ <p><button onclick="B.showModal()">Open B</button></p>
+</dialog>
+<dialog id=B aria-label="Confirm">
+ <p><button onclick="location.hash='b'">B button</button></p>
+</dialog>
+</body>
