@@ -123,11 +123,12 @@ class Pacer:
                     self._record(st, d, now)  # the act loaded a page there too
         return gap
 
-    def response(self, domain, status, landed_domain=None):
-        """A new document came with HTTP `status` after an act paced on `domain` that landed on `landed_domain` (they
-        differ after a redirect, a cross-site click or `back`). 429/503: hold both (never shortening a later slot) and
-        return the longest wait; anything else ends the backoff streak of the domain that answered, the landed one, and
-        returns 0 (#175)."""
+    def response(self, domain, status, landed_domain=None, kind="act"):
+        """A new document came with HTTP `status` after an act of `kind` paced on `domain` that landed on
+        `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: hold both (never
+        shortening a later slot) and return the longest wait; anything else ends the backoff streak of each domain that
+        answered and returns 0: the landed one, and `domain` too when the act was an `open` of it, which answered with
+        the page or a redirect (#175)."""
         domains = [d for d in dict.fromkeys((domain, landed_domain)) if d and not pace_skipped(d, self.env)]
         if not domains:
             return 0
@@ -136,6 +137,8 @@ class Pacer:
             streak = st.setdefault("backoff", {})
             if status not in BACKOFF_STATUS:
                 streak.pop(landed_domain or domain, None)
+                if kind == "open":
+                    streak.pop(domain, None)
                 return 0
             for d in domains:
                 streak[d] = n = streak.get(d, 0) + 1

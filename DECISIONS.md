@@ -1252,9 +1252,9 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   nothing, yet its streak was cleared and its next 429 waited 2 min again instead of 4 (TELLS D12: repeated early
   retries escalate the penalty). Repro on main: 140 s then 138 s (open/back/open) and 130 s (click/back/click); on the
   branch 276 s and 252 s (`evidence/issues/175-landed-domain-reset/r1-coder/repro-main.txt`, `repro-branch.txt`).
-- **Residual, toward waiting longer.** An `open a.com` that redirects to b.com with 200 no longer ends a.com's
-  streak, although a.com did answer (with the redirect, whose status abx cannot read). a.com's next 429 then waits
-  the doubled time. This errs toward waiting too long, the direction D12 accepts; PR #83 (closed) made the same call.
+- **Residual (closed by the fix wave below).** As first written, an `open a.com` that redirected to b.com with 200 no
+  longer ended a.com's streak. This entry called that a doubled next wait; the r1 verifier showed it compounds to the
+  30-min cap and never resets (V1).
 - **Test lines for the r1 verifier to rule (the coder does not rule).** Tests commit 093d37a changes one line of
   `abx/tests/CONTRACT.md`, the `Pacer.response` row: it adds the `landed_domain` argument the code has had since #13
   R2-1 and states the #175 reset rule. `test_pace.py` only adds lines (`r1-coder/tests-commit.txt`).
@@ -1273,3 +1273,22 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `r1-verifier/redirect-main.txt` vs `redirect-branch.txt`) means a fix wave will likely change that clause again;
   that round's verifier rules the change.
 - **Undo.** Restore the old row; it would then contradict code that has been on main since #13 R2-1.
+
+## An `open` also ends the opened domain's backoff streak (2026-12-05, #175 V1, burn-down loop 4, rf1 coder)
+- **What.** On a status other than 429/503, `Pacer.response(domain, status, landed_domain, kind)` also pops `domain`'s
+  streak when `kind == "open"`; `Run.act` passes its kind through `check_status`. A click, `back` and the other acts
+  keep the r1 rule (the landed domain only).
+- **Why.** r1 verifier finding V1: `open twitter.com` redirecting to x.com is paced on twitter.com, which answered with
+  the redirect. With only x.com reset, twitter.com's streak never ended while every open redirected: seven 429/200
+  cycles waited 140, 260, 529, 1110, 1972, 2127, 1901 s (`evidence/issues/175-landed-domain-reset/r1-verifier/
+  redirect-growth.txt`; real abx 275 s against main's 139 s, `redirect-branch.txt` vs `redirect-main.txt`). After the
+  fix the same cycles, called as `open` now calls them, wait 140, 130, 132, 139, 134, 142, 138 s, as on main
+  (`rf1-coder/repro-after-open.txt`), and the #175 proof still waits 276 s and 252 s (`rf1-coder/proof-175.txt`).
+- **Residual, toward waiting longer.** A click whose request went to the paced domain and was redirected to another
+  site keeps the paced domain's streak, although that domain answered: without the Network domain abx cannot tell that
+  hop from a cross-site link. The streak ends at that domain's next landed normal status.
+- **Test lines for the rf1 verifier to rule (the coder does not rule).** The fix commit changes the `Pacer.response`
+  row of `abx/tests/CONTRACT.md` again: it adds the `kind` argument and the `open` clause. Tests commit 0b7ce24 only
+  adds lines (`test_pace.py`, `test_status.py`; `rf1-coder/test-diff.txt`).
+- **Undo.** Revert the fix commit; `test_a_normal_status_after_an_open_ends_the_opened_domains_streak` and
+  `test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects]` then fail.

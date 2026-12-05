@@ -207,8 +207,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - HTTP 429/503 (D12, #13): after an act, if it loaded a new document (`performance.timeOrigin` changed), read its
   `responseStatus` from the navigation timing entry in the isolated world. 429/503 → `Pacer.response` holds the landed
   domain and the act's own domain, each 120 s × 2^(n−1) (n-th in a row on that domain; cap 30 min; +0–20 % jitter),
-  never shortening a later slot, and the act prints `backoff: …` with the longer wait; any other status resets n only
-  for the landed domain, the one that answered: `back` or a click from a 429 error page is paced on the 429 site, which
+  never shortening a later slot, and the act prints `backoff: …` with the longer wait; any other status resets n for
+  each domain that answered: the landed one, and for `open` the opened one too (it answered with the page or a
+  redirect), but not the page a `back` or a click started on: from a 429 error page that is the 429 site, which
   answered nothing (#175) (≥ 400 prints `HTTP <status>`). Retry-After is not readable without the
   Network domain. The status is logged as `status` in the action log. An error status with an empty body is Chrome's
   own error page (`chrome-error://chromewebdata/`; `Page.navigate` reports `net::ERR_HTTP_RESPONSE_CODE_FAILURE`,
