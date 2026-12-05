@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>card</title>
+<style>
+ body{font-family:-apple-system,sans-serif;margin:0;padding:16px}
+ /* #165: cards that open on click (role=link), each holding its own button, as product cards, tee-time cards and
+    table rows do. A click on a button logs `cart`/`buy` and stops propagation, so the card never hears it.
+    #card: the button fills the bottom half, so half the points a click may draw are on it.
+    #full: the button fills everything below the title line, so every point a click may draw (inner 60 %) is on it.
+    #menu: a menu item that only wraps its link (the same thing to a person): a click on the item follows the link. */
+ #out{height:60px;overflow:hidden;font-size:11px;background:#f4f4f4}
+ .card{position:relative;width:320px;height:200px;margin:16px 0;border:1px solid #888;box-sizing:border-box}
+ .card p{margin:6px 12px}
+ .card button{position:absolute;left:0;right:0;bottom:0;height:50%;font-size:18px}
+ #full button{height:85%}
+ #menu{list-style:none;margin:0;padding:0;width:200px}
+ #menu li{padding:4px}
+ #menu a{display:block;padding:8px 12px}
+</style>
+<body>
+<pre id=out>running</pre>
+<div id=card class=card role=link aria-label="Red shoe" onclick="hit('card')"><p>Red shoe, size 9</p>
+ <button id=cart onclick="event.stopPropagation(); hit('cart')">Add to cart</button></div>
+<div id=full class=card role=link aria-label="Blue shoe" onclick="hit('full')"><p>Blue shoe, size 10</p>
+ <button id=buy onclick="event.stopPropagation(); hit('buy')">Buy now</button></div>
+<ul id=menu role=menu><li id=item role=menuitem><a id=itemlink href="#products">Products</a></li></ul>
+<p id=hits>hits:</p>
+<script>function hit(w) { document.getElementById('hits').textContent += ' ' + w; }</script>
+<script src=probe.js></script>
+</body>

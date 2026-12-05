@@ -411,6 +411,10 @@ ALL_CHECKS = [
     "type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1)",
     "type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)",
     "type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)",
+    "click: 8 clicks on a card ref never press the card's own button; each lands on the card (#165)",
+    "click: a card whose own button fills every point a click draws is refused naming that button, nothing pressed (#165)",
+    "click: the card's own button clicked by its own ref is pressed (#165)",
+    "click: a menu item that only wraps its link follows the link (#165)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -631,6 +635,43 @@ def check_cut_emoji():
               f"{ {k: (r.code, r.line1) for k, r in rs.items()} } log rows={rows} clicks on reply={len(clicks)} "
               f"cut line={next((ln.strip() for ln in s.out.splitlines() if 'noodles' in ln), None)!r} "
               f"stderr tail={[r.err.strip()[-120:] for r in rs.values() if r.code]}", "#163 lone surrogate in output")
+
+
+def check_card():
+    """#165: card.html. A click on a card ref must never press a control inside the card (its own button), so every
+    press lands on the card itself, or abx refuses naming that button; the button by its own ref still works; and a
+    menu item whose only content is its link is not a card: clicking it follows the link, as on main."""
+    def downs():
+        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
+
+    o = abx("open", BASE + "/card.html?tag=card")
+    s = abx("snapshot")
+    card, full, cart, item = (ref(s.out, "link", "Red shoe"), ref(s.out, "link", "Blue shoe"),
+                              ref(s.out, "button", "Add to cart"), ref(s.out, "menuitem", "Products"))
+    own = 'error: not clickable (covered by its own button "Add to cart")'
+    rs = [abx("click", card or "e0") for _ in range(8)]
+    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
+    got = wait_for(lambda: (lambda d: d if len(d) >= ok else None)(downs())) or downs()
+    check(ALL_CHECKS[115], o.code == 0 and s.code == 0 and bool(card) and ok >= 1 and got == ["card"] * ok
+          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
+          f"card={card} printed={[(r.code, r.line1) for r in rs]} mousedowns={got}", "#165 nested control")
+    before = len(downs())
+    r = abx("click", full or "e0")
+    time.sleep(1.2)
+    check(ALL_CHECKS[116], bool(full) and r.code == 1
+          and r.line1 == 'error: not clickable (covered by its own button "Buy now")' and downs()[before:] == [],
+          f"full={full} exit={r.code} line1={r.line1!r} new mousedowns={downs()[before:]}", "#165 nested control")
+    before = len(downs())
+    r = abx("click", cart or "e0")
+    cl = wait_for(lambda: downs()[before:])
+    check(ALL_CHECKS[117], bool(cart) and r.code == 0 and r.line1 == "ok" and cl == ["cart"],
+          f"cart={cart} exit={r.code} line1={r.line1!r} new mousedowns={cl}", "#165 nested control")
+    before = len(downs())
+    r = abx("click", item or "e0")
+    cl = wait_for(lambda: downs()[before:])
+    check(ALL_CHECKS[118], bool(item) and r.code == 0 and r.line1 == "ok" and cl == ["itemlink"] and "#products" in r.out,
+          f"item={item} exit={r.code} line1={r.line1!r} new mousedowns={cl} url line="
+          f"{next((ln for ln in r.out.splitlines() if ln.startswith('url=')), None)!r}", "#165 wrapper is not a card")
 
 
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
@@ -1255,6 +1296,8 @@ def run_checks():
           "issue #2 design R0: the hit node holds the target")
     # 10f half an emoji in the page text or title (#163) ----------------------------------------------------------------
     check_cut_emoji()
+    # 10g a click on a card never presses the card's own button (#165) -----------------------------------------------
+    check_card()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
