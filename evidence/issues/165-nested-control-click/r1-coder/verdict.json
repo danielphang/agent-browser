@@ -1,0 +1,68 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 165",
+    "abx/abx/page.py",
+    "abx/abx/cli.py",
+    "abx/abx/human.py",
+    "abx/tests/test_cover.py",
+    "abx/tests/test_click_guard.py",
+    "abx/tests/test_type.py",
+    "abx/tests/test_allowlist.py",
+    "stealth-check/t_abx.py",
+    "stealth-check/www/probe.js",
+    "stealth-check/www/cover-penone.html",
+    "skills/browser/SKILL.md",
+    "DESIGN-abx.md",
+    "DECISIONS.md"
+  ],
+  "checks": [
+    {
+      "name": "unit suite (cd abx && uv run pytest -q) at ba33122: 583 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py on the branch: 118 PASS, 0 FAIL",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "t_abx.py focus/frontmost checks (3)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow before every run; integration.txt marks the 3 checks NOT-EXERCISED"
+    },
+    {
+      "name": "integration t_upload.py on the branch (file-input paths through COVER_JS): 0 FAIL",
+      "result": "pass",
+      "evidence": "integration-upload.txt"
+    },
+    {
+      "name": "issue proof: t_abx #165 checks 115-118 (card never presses its button, filled card refused by name, inner button by its own ref, menu item wrapping its link)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests untouched since the tests commit: git diff b289a91 -- abx/tests stealth-check/t_abx.py is empty",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: same t_abx.py on main 8495ad2 and the branch, no check passes on main and fails on the branch",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "main-vs-branch reproduction on card.html: main pressed the card's own button 2/8 and the filled card's, branch 0/8 and refused",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "COVER_JS now treats a hit inside another control within the clicked element (a[href], button, input, select, textarea, or an INTERACTIVE ARIA role) as that control's: `covered by its own <role> \"<name>\"`, unless the control holds all the element's text (a wrapper such as a menu item around its link); user-agent and closed shadow trees count as their host (measured on Chrome 158: file and date inputs hit-test into UA nodes, ua-shadow-hits.txt). click_node draws another point for that answer, 10 points at most, then refuses; cover returns it without the AX rename. Main vs branch on the same page: main pressed the card's button 2/8 (repro-main.txt) and 4/8 (it-main/), branch 0/8 in both. The one other main-side FAIL (t_abx check 113, #164 V1) is a harness window overlap on main: its key window caught the previous command's last keyup; it passes on the branch and is proposed as a new issue. Focus checks not exercised (screen locked). No new CDP method, no new tell. Tests first: the new unit tests failed at the tests commit b289a91 before the fix (red.txt: 40 failed)."
+}

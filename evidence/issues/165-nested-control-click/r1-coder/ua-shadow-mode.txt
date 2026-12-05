@@ -1,0 +1,11 @@
+$ uv run --project abx python ua-shadow-mode.py abx   # page ua-shadow-hits.html, throwaway Chrome on 9341
+open author root (div#host): function () { return this.host.shadowRoot === this ? 'exposed' : 'hidden'; } -> 'exposed'
+open author root (div#host): function () { return this.mode; } -> 'open'
+hit at 0.02: HTMLInputElement input#file-upload-button
+hit at 0.05: HTMLInputElement input#file-upload-button
+hit at 0.1: HTMLInputElement input#file-upload-button
+hit at 0.2: HTMLInputElement input#file-upload-button
+no hit returned the user-agent ShadowRoot itself; reading it via a hit element's parentNode
+user-agent root of input#file: function () { return this.host.shadowRoot === this ? 'exposed' : 'hidden'; } -> 'hidden'
+user-agent root of input#file: function () { return this.mode; } -> TimeoutError: no answer within 3 s
+[exit ]

@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><title>ua</title>
+<style>body{margin:0;padding:8px} .x{display:block;margin:6px 0;width:300px;height:40px} video{width:300px;height:150px;display:block}
+ #bs, #bs::picker(select){appearance:base-select}</style>
+<body>
+<input id=file type=file class=x>
+<input id=date type=date class=x>
+<input id=number type=number class=x value=3>
+<input id=range type=range class=x>
+<input id=color type=color class=x>
+<input id=search type=search class=x value=hello>
+<input id=submit type=submit class=x value=Go>
+<textarea id=ta class=x>abc</textarea>
+<select id=sel class=x><option>One</option><option>Two</option></select>
+<select id=bs class=x><button id=bsbtn><selectedcontent></selectedcontent></button><option>One</option><option>Two</option></select>
+<details id=det class=x><summary id=sum>More</summary>hidden</details>
+<video id=vid controls src="data:video/mp4;base64,"></video>
+<div id=host class=x></div>
+<script>const r = document.getElementById('host').attachShadow({mode:'open'}); r.innerHTML = '<button style="width:100%;height:100%">Shadow btn</button>';</script>
+</body>

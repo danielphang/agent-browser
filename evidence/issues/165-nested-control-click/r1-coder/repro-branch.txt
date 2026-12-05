@@ -1,0 +1,171 @@
+branch = issue/165 working tree (b289a91 + implementation)
+abx project: /Users/dphang/dev/agent-browser-wt/issue-165/abx  git: b289a91
+$ abx open http://127.0.0.1:8791/card.html?tag=repro
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/card.html?tag=repro · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e4]
+- link "Red shoe" [e20]
+  - button "Add to cart" [e7]
+- link "Blue shoe" [e21]
+  - button "Buy now" [e11]
+- menuitem "Products" [e14]
+  - link "Products" [e15] -> http://127.0.0.1:8791/card.html?tag=repro#products
+- StaticText "hits:" [e18]
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+
+RESULT card ref e20 x8: printed=['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok']
+RESULT mousedowns on the page: ['card', 'card', 'card', 'card', 'card', 'card', 'card', 'card']
+RESULT presses on the card's own button: 0 of 8
+$ abx text
+[exit 0]
+ok
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":24,"clicks":8,"keys":0}
+
+Red shoe, size 9
+
+Add to cart
+
+Blue shoe, size 10
+
+Buy now
+Products
+
+hits: card card card card card card card card
+RESULT page hits line: hits: card card card card card card card card
+$ abx click e21
+[exit 1]
+error: not clickable (covered by its own button "Buy now")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/repro165-xh3z4fq4/home/runs/2026-12-05/124625-click.png
+RESULT filled card e21: line1=['error: not clickable (covered by its own button "Buy now")'] exit=1 new mousedowns=[]
+$ abx click e7
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+RESULT inner button by its own ref e7: line1=['ok'] exit=0 new mousedowns=['cart']
+$ abx click e14
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro#products title=card
+RESULT menu item wrapping its link e14: line1=['ok'] exit=0 new mousedowns=['itemlink'] url=['url=http://127.0.0.1:8791/card.html?tag=repro#products title=card']
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/repro165-xh3z4fq4
+abx project: /Users/dphang/dev/agent-browser-wt/issue-165/abx  git: b289a91
+$ abx open http://127.0.0.1:8791/card.html?tag=repro
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/card.html?tag=repro · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e4]
+- link "Red shoe" [e20]
+  - button "Add to cart" [e7]
+- link "Blue shoe" [e21]
+  - button "Buy now" [e11]
+- menuitem "Products" [e14]
+  - link "Products" [e15] -> http://127.0.0.1:8791/card.html?tag=repro#products
+- StaticText "hits:" [e18]
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+
+RESULT card ref e20 x8: printed=['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok']
+RESULT mousedowns on the page: ['card', 'card', 'card', 'card', 'card', 'card', 'card', 'card']
+RESULT presses on the card's own button: 0 of 8
+$ abx text
+[exit 0]
+ok
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":24,"clicks":8,"keys":0}
+
+Red shoe, size 9
+
+Add to cart
+
+Blue shoe, size 10
+
+Buy now
+Products
+
+hits: card card card card card card card card
+RESULT page hits line: hits: card card card card card card card card
+$ abx click e21
+[exit 1]
+error: not clickable (covered by its own button "Buy now")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/repro165-xh3z4fq4/home/runs/2026-12-05/124625-click.png
+RESULT filled card e21: line1=['error: not clickable (covered by its own button "Buy now")'] exit=1 new mousedowns=[]
+$ abx click e7
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+RESULT inner button by its own ref e7: line1=['ok'] exit=0 new mousedowns=['cart']
+$ abx click e14
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro#products title=card
+RESULT menu item wrapping its link e14: line1=['ok'] exit=0 new mousedowns=['itemlink'] url=['url=http://127.0.0.1:8791/card.html?tag=repro#products title=card']
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/repro165-xh3z4fq4
