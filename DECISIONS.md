@@ -916,3 +916,11 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   passes); `--dialog` also goes on main's new act commands `hover` and `select`.
 - Review nit R2 (use `self.tab.rng` in `on_dialog`) not applied: the unit tests call `on_dialog` on a `Run` with no
   tab; changing them is not the coder's call.
+- **Verifier ruling on the rebase's test changes (2026-12-05, c2 verifier).** `git diff f6fd543 HEAD -- abx/tests
+  stealth-check/t_abx.py` removes/changes exactly two lines (`evidence/issues/11-close-js-dialogs/c2-verifier/test-diff.txt`):
+  (1) `test_allowlist.py` comment `TELLS.md B11` -> `B12`: comment only, accepted (main took B11 for #106);
+  (2) `test_site_notes.py` FakeCDP `== "Emulation.setFocusEmulationEnabled"` -> `in (…, "Page.enable")`: accepted —
+  it widens a fake's allowed setup calls by the one method this issue's design adds to every act; the assertion that
+  everything else is `Runtime.evaluate` and every check of the test stay. The rebased tests commit itself differs from
+  the original 80a526b only by `dialog.html` -> `jsdialog.html` and `ALL_CHECKS[44..48]` -> `[87..91]` (assertions
+  unchanged): accepted. Undo: revert these lines with the PR.
