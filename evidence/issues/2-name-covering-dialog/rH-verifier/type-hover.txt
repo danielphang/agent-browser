@@ -1,0 +1,36 @@
+##### main
+ok
+http://127.0.0.1:8793/type-covered.html · type-covered
+- heading "Type" [e4]
+- StaticText "Search" [e7]
+- textbox "Search" [e2]
+- link "Target link" [e10] -> http://127.0.0.1:8793/type-covered.html#x
+- dialog "Type offer" [e13]
+  - StaticText "Offer" [e15]
+  - button "Close" [e16]
+$ abx type e2 hello
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/h2/runs/2026-12-05/025241-type.png
+[exit 1]
+$ abx hover e10
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/h2/runs/2026-12-05/025241-hover.png
+[exit 1]
+##### branch
+ok
+http://127.0.0.1:8793/type-covered.html · type-covered
+- heading "Type" [e23]
+- StaticText "Search" [e26]
+- textbox "Search" [e21]
+- link "Target link" [e29] -> http://127.0.0.1:8793/type-covered.html#x
+- dialog "Type offer" [e32]
+  - StaticText "Offer" [e34]
+  - button "Close" [e35]
+$ abx type e21 hello
+error: not clickable (covered by dialog "Type offer" (close: e35))
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/h2/runs/2026-12-05/025243-type.png
+[exit 1]
+$ abx hover e29
+error: not clickable (covered by dialog "Type offer" (close: e35))
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/h2/runs/2026-12-05/025243-hover.png
+[exit 1]
