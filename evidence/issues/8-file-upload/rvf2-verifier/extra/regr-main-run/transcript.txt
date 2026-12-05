@@ -1,0 +1,491 @@
+$ abx open http://127.0.0.1:8796/upload4.html?tag=k
+[exit 0] [4.40s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/upload4.html?tag=k title=Upload probe 4
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8796/upload4.html?tag=k · Upload probe 4
+- heading "Upload probe 4" [e4]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e6]
+- button "Upload photo" [e8]
+- button "Photo overlay" = "No file chosen" [e10]
+- button "Faint upload" [e15]
+- button "Faint overlay" = "No file chosen" [e17]
+- StaticText "Lone" [e22]
+- button "Lone invisible" = "No file chosen" [e23]
+- StaticText "Ghost" [e28]
+- button "Ghost section" = "No file chosen" [e29]
+- button "Target visible" = "No file chosen" [e34]
+- button "Decoy" = "No file chosen" [e38]
+- button "Half covered" [e43]
+- button "Half overlay" = "No file chosen" [e45]
+--- stderr
+
+CASE K0 snapshot :: "ok\nhttp://127.0.0.1:8796/upload4.html?tag=k \u00b7 Upload probe 4\n- heading \"Upload probe 4\" [e4]\n- StaticText \"{\"webdriver\":false,\"cdpEver\":false,\"untrustedInput\":false,\"inputs\":0,\"clicks\":0,\"keys\":0}\" [e6]\n- button \"Upload photo\" [e8]\n- button \"Photo overlay\" = \"No file chosen\" [e10]\n- button \"Faint upload\" [e15]\n- button \"Faint overlay\" = \"No file chosen\" [e17]\n- StaticText \"Lone\" [e22]\n- button \"Lone invisible\" = \"No file chosen\" [e23]\n- StaticText \"Ghost\" [e28]\n- button \"Ghost section\" = \"No file chosen\" [e29]\n- button \"Target visible\" = \"No file chosen\" [e34]\n- button \"Decoy\" = \"No file chosen\" [e38]\n- button \"Half covered\" [e43]\n- button \"Half overlay\" = \"No file chosen\" [e45]\n"
+
+$ abx click e8
+[exit 1] [0.29s]
+--- stdout
+error: not clickable (covered by span)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/home/runs/2026-12-05/070709-click.png
+--- stderr
+
+CASE K1 click overlay button (main: refused covered) :: [1, ["error: not clickable (covered by span)", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/home/runs/2026-12-05/070709-click.png"], ""]
+
+$ abx click e10
+[exit 1] [0.28s]
+--- stdout
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/home/runs/2026-12-05/070709-click.png
+--- stderr
+
+CASE K2 click overlay input (main: refused hidden) :: [1, ["error: not clickable (hidden)", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/home/runs/2026-12-05/070709-click.png"], ""]
+
+$ abx click e29
+[exit 1] [0.28s]
+--- stdout
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/home/runs/2026-12-05/070709-click.png
+--- stderr
+
+CASE K3 click Ghost section input (main: refused hidden) :: [1, ["error: not clickable (hidden)", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/home/runs/2026-12-05/070709-click.png"], ""]
+
+$ abx click e34
+[exit 1] [0.27s]
+--- stdout
+error: not clickable (covered by span)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/home/runs/2026-12-05/070710-click.png
+--- stderr
+
+CASE K4 click Target visible under decoy (main: refused covered) :: [1, ["error: not clickable (covered by span)", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/home/runs/2026-12-05/070710-click.png"], ""]
+
+CASE K page events (expect none) :: {"up": [], "probe": {"webdriver": false, "cdpNow": false, "cdpEver": false, "untrustedInput": false, "globals": []}}
+
+$ abx open http://127.0.0.1:8796/frames.html?tag=fr
+[exit 0] [1.52s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/frames.html?tag=fr title=Frames
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8796/frames.html?tag=fr · Frames
+- heading "Frames" [e66]
+- button "Top button" [e68]
+- iframe "Same-origin frame" -> http://127.0.0.1:8796/frame.html?name=same
+  - button "same frame button" [f1e70]
+  - textbox "same frame field" [f1e64]
+  - StaticText "not clicked" [f1e74]
+  - StaticText "nothing typed" [f1e76]
+- iframe "Cross-site frame" -> http://localhost:8796/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+--- stderr
+
+$ abx click f1e70
+[exit 0] [2.41s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/frames.html?tag=fr title=Frames
+--- stderr
+
+$ abx click f2e3
+[exit 0] [2.32s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/frames.html?tag=fr title=Frames
+--- stderr
+
+CASE KF click same/cross iframe buttons :: [[0, ["ok", "url=http://127.0.0.1:8796/frames.html?tag=fr title=Frames"], ""], [0, ["ok", "url=http://127.0.0.1:8796/frames.html?tag=fr title=Frames"], ""]]
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8796/frames.html?tag=fr · Frames
+- heading "Frames" [e66]
+- button "Top button" [e68]
+- iframe "Same-origin frame" -> http://127.0.0.1:8796/frame.html?name=same
+  - button "same frame button" [f1e70]
+  - textbox "same frame field" [f1e64]
+  - StaticText "same clicked trusted=true" [f1e83]
+  - StaticText "nothing typed" [f1e76]
+- iframe "Cross-site frame" -> http://localhost:8796/frame.html?name=cross
+  - button "cross frame button" (focused) [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "cross clicked trusted=true" [f2e12]
+  - StaticText "nothing typed" [f2e9]
+--- stderr
+
+CASE KF after (expect `same clicked trusted=true` and `cross clicked trusted=true`) :: [true, true]
+
+$ abx open http://127.0.0.1:8796/upload4.html?tag=e
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/upload4.html?tag=e title=Upload probe 4
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8796/upload4.html?tag=e · Upload probe 4
+- heading "Upload probe 4" [e86]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e88]
+- button "Upload photo" [e90]
+- button "Photo overlay" = "No file chosen" [e92]
+- button "Faint upload" [e97]
+- button "Faint overlay" = "No file chosen" [e99]
+- StaticText "Lone" [e104]
+- button "Lone invisible" = "No file chosen" [e105]
+- StaticText "Ghost" [e110]
+- button "Ghost section" = "No file chosen" [e111]
+- button "Target visible" = "No file chosen" [e116]
+- button "Decoy" = "No file chosen" [e120]
+- button "Half covered" [e125]
+- button "Half overlay" = "No file chosen" [e127]
+--- stderr
+
+$ abx upload e116 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/files/a.txt
+[exit 2] [0.06s]
+--- stdout
+--- stderr
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)
+
+CASE E upload Target visible under #decoy (V3-1) :: [2, [], "ver,type,select,press,scroll,back,wait} ...\nabx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)"]
+
+CASE E page events (expect none) :: {"up": [], "probe": {"webdriver": false, "cdpNow": false, "cdpEver": false, "untrustedInput": false, "globals": []}}
+
+$ abx open http://127.0.0.1:8796/upload4.html?tag=d
+[exit 0] [1.54s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/upload4.html?tag=d title=Upload probe 4
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8796/upload4.html?tag=d · Upload probe 4
+- heading "Upload probe 4" [e142]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e144]
+- button "Upload photo" [e146]
+- button "Photo overlay" = "No file chosen" [e148]
+- button "Faint upload" [e153]
+- button "Faint overlay" = "No file chosen" [e155]
+- StaticText "Lone" [e160]
+- button "Lone invisible" = "No file chosen" [e161]
+- StaticText "Ghost" [e166]
+- button "Ghost section" = "No file chosen" [e167]
+- button "Target visible" = "No file chosen" [e172]
+- button "Decoy" = "No file chosen" [e176]
+- button "Half covered" [e181]
+- button "Half overlay" = "No file chosen" [e183]
+--- stderr
+
+$ abx upload e167 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/files/a.txt
+[exit 2] [0.06s]
+--- stdout
+--- stderr
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)
+
+CASE D upload Ghost section (V3-2) :: [2, [], "ver,type,select,press,scroll,back,wait} ...\nabx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)"]
+
+CASE D page events (expect none) :: {"up": [], "probe": {"webdriver": false, "cdpNow": false, "cdpEver": false, "untrustedInput": false, "globals": []}}
+
+$ abx open http://127.0.0.1:8796/upload4.html?tag=a
+[exit 0] [1.54s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/upload4.html?tag=a title=Upload probe 4
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8796/upload4.html?tag=a · Upload probe 4
+- heading "Upload probe 4" [e198]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e200]
+- button "Upload photo" [e202]
+- button "Photo overlay" = "No file chosen" [e204]
+- button "Faint upload" [e209]
+- button "Faint overlay" = "No file chosen" [e211]
+- StaticText "Lone" [e216]
+- button "Lone invisible" = "No file chosen" [e217]
+- StaticText "Ghost" [e222]
+- button "Ghost section" = "No file chosen" [e223]
+- button "Target visible" = "No file chosen" [e228]
+- button "Decoy" = "No file chosen" [e232]
+- button "Half covered" [e237]
+- button "Half overlay" = "No file chosen" [e239]
+--- stderr
+
+$ abx upload e202 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/files/a.txt
+[exit 2] [0.06s]
+--- stdout
+--- stderr
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)
+
+CASE A upload via Upload photo button (R1 widget) :: [2, [], "ver,type,select,press,scroll,back,wait} ...\nabx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)"]
+
+CASE A page events (expect click/input/change on overlay with a.txt) :: {"up": [], "probe": {"webdriver": false, "cdpNow": false, "cdpEver": false, "untrustedInput": false, "globals": []}}
+
+$ abx open http://127.0.0.1:8796/upload4.html?tag=a2
+[exit 0] [1.54s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/upload4.html?tag=a2 title=Upload probe 4
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8796/upload4.html?tag=a2 · Upload probe 4
+- heading "Upload probe 4" [e254]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e256]
+- button "Upload photo" [e258]
+- button "Photo overlay" = "No file chosen" [e260]
+- button "Faint upload" [e265]
+- button "Faint overlay" = "No file chosen" [e267]
+- StaticText "Lone" [e272]
+- button "Lone invisible" = "No file chosen" [e273]
+- StaticText "Ghost" [e278]
+- button "Ghost section" = "No file chosen" [e279]
+- button "Target visible" = "No file chosen" [e284]
+- button "Decoy" = "No file chosen" [e288]
+- button "Half covered" [e293]
+- button "Half overlay" = "No file chosen" [e295]
+--- stderr
+
+$ abx upload e260 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/files/a.txt
+[exit 2] [0.06s]
+--- stdout
+--- stderr
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)
+
+CASE A2 upload via Photo overlay input ref :: [2, [], "ver,type,select,press,scroll,back,wait} ...\nabx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)"]
+
+CASE A2 page events :: {"up": [], "probe": {"webdriver": false, "cdpNow": false, "cdpEver": false, "untrustedInput": false, "globals": []}}
+
+$ abx open http://127.0.0.1:8796/upload4.html?tag=dc
+[exit 0] [1.54s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/upload4.html?tag=dc title=Upload probe 4
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8796/upload4.html?tag=dc · Upload probe 4
+- heading "Upload probe 4" [e310]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e312]
+- button "Upload photo" [e314]
+- button "Photo overlay" = "No file chosen" [e316]
+- button "Faint upload" [e321]
+- button "Faint overlay" = "No file chosen" [e323]
+- StaticText "Lone" [e328]
+- button "Lone invisible" = "No file chosen" [e329]
+- StaticText "Ghost" [e334]
+- button "Ghost section" = "No file chosen" [e335]
+- button "Target visible" = "No file chosen" [e340]
+- button "Decoy" = "No file chosen" [e344]
+- button "Half covered" [e349]
+- button "Half overlay" = "No file chosen" [e351]
+--- stderr
+
+$ abx upload e344 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/files/a.txt
+[exit 2] [0.06s]
+--- stdout
+--- stderr
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)
+
+CASE DC upload the Decoy itself (top transparent input) :: [2, [], "ver,type,select,press,scroll,back,wait} ...\nabx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)"]
+
+CASE DC page events (expect decoy) :: {"up": [], "probe": {"webdriver": false, "cdpNow": false, "cdpEver": false, "untrustedInput": false, "globals": []}}
+
+$ abx open http://127.0.0.1:8796/upload5.html?tag=l
+[exit 0] [1.52s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/upload5.html?tag=l title=Upload probe 5
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8796/upload5.html?tag=l · Upload probe 5
+- heading "Upload probe 5" [e366]
+- StaticText "Own label text" [e369]
+- button "Own input" = "No file chosen" [e370]
+- button "Decoy two" = "No file chosen" [e374]
+--- stderr
+
+CASE L0 snapshot :: "ok\nhttp://127.0.0.1:8796/upload5.html?tag=l \u00b7 Upload probe 5\n- heading \"Upload probe 5\" [e366]\n- StaticText \"Own label text\" [e369]\n- button \"Own input\" = \"No file chosen\" [e370]\n- button \"Decoy two\" = \"No file chosen\" [e374]\n"
+
+$ abx upload e370 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/files/a.txt
+[exit 2] [0.06s]
+--- stdout
+--- stderr
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)
+
+CASE L upload via Own input ref (label under decoy2) :: [2, [], "ver,type,select,press,scroll,back,wait} ...\nabx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)"]
+
+CASE L page events :: {"up": [], "probe": {"webdriver": false, "cdpNow": false, "cdpEver": false, "untrustedInput": false, "globals": []}}
+
+$ abx open http://127.0.0.1:8796/upload5.html?tag=l2
+[exit 0] [1.54s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/upload5.html?tag=l2 title=Upload probe 5
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8796/upload5.html?tag=l2 · Upload probe 5
+- heading "Upload probe 5" [e383]
+- StaticText "Own label text" [e386]
+- button "Own input" = "No file chosen" [e387]
+- button "Decoy two" = "No file chosen" [e391]
+--- stderr
+
+$ abx upload e386 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/files/a.txt
+[exit 2] [0.07s]
+--- stdout
+--- stderr
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)
+
+CASE L2 upload via the label text ref :: [2, [], "ver,type,select,press,scroll,back,wait} ...\nabx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)"]
+
+CASE L2 page events :: {"up": [], "probe": {"webdriver": false, "cdpNow": false, "cdpEver": false, "untrustedInput": false, "globals": []}}
+
+$ abx open http://127.0.0.1:8796/upframes.html?tag=uf
+[exit 0] [1.55s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/upframes.html?tag=uf title=Upload frames
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8796/upframes.html?tag=uf · Upload frames
+- heading "Upload frames" [e401]
+- iframe "Same-origin upload frame" -> http://127.0.0.1:8796/upframe.html?name=same
+  - StaticText "same frame file" [f1e403]
+  - button "same frame file" = "No file chosen" [f1e404]
+  - StaticText "nothing received" [f1e409]
+- iframe "Cross-site upload frame" -> http://localhost:8796/upframe.html?name=cross
+  - StaticText "cross frame file" [f2e2]
+  - button "cross frame file" = "No file chosen" [f2e3]
+  - StaticText "nothing received" [f2e8]
+--- stderr
+
+CASE UF0 snapshot :: "ok\nhttp://127.0.0.1:8796/upframes.html?tag=uf \u00b7 Upload frames\n- heading \"Upload frames\" [e401]\n- iframe \"Same-origin upload frame\" -> http://127.0.0.1:8796/upframe.html?name=same\n  - StaticText \"same frame file\" [f1e403]\n  - button \"same frame file\" = \"No file chosen\" [f1e404]\n  - StaticText \"nothing received\" [f1e409]\n- iframe \"Cross-site upload frame\" -> http://localhost:8796/upframe.html?name=cross\n  - StaticText \"cross frame file\" [f2e2]\n  - button \"cross frame file\" = \"No file chosen\" [f2e3]\n  - StaticText \"nothing received\" [f2e8]\n"
+
+$ abx upload f1e404 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/files/a.txt
+[exit 2] [0.06s]
+--- stdout
+--- stderr
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)
+
+CASE UF1 upload into same-origin iframe input :: [2, [], "ver,type,select,press,scroll,back,wait} ...\nabx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)"]
+
+$ abx upload f2e3 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v8c2-070704/files/a.txt
+[exit 2] [0.06s]
+--- stdout
+--- stderr
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)
+
+CASE UF2 upload into cross-site iframe input (expect refusal before any click) :: [2, [], "ver,type,select,press,scroll,back,wait} ...\nabx: error: argument command: invalid choice: 'upload' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, back, wait)"]
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8796/upframes.html?tag=uf · Upload frames
+- heading "Upload frames" [e401]
+- iframe "Same-origin upload frame" -> http://127.0.0.1:8796/upframe.html?name=same
+  - StaticText "same frame file" [f1e403]
+  - button "same frame file" = "No file chosen" [f1e404]
+  - StaticText "nothing received" [f1e409]
+- iframe "Cross-site upload frame" -> http://localhost:8796/upframe.html?name=cross
+  - StaticText "cross frame file" [f2e2]
+  - button "cross frame file" = "No file chosen" [f2e3]
+  - StaticText "nothing received" [f2e8]
+--- stderr
+
+CASE UF after :: ["  - StaticText \"nothing received\" [f1e409]", "  - StaticText \"nothing received\" [f2e8]"]
+
+$ abx open http://127.0.0.1:8796/upload4.html?tag=snap
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8796/upload4.html?tag=snap title=Upload probe 4
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8796/upload4.html?tag=snap · Upload probe 4
+- heading "Upload probe 4" [e420]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e422]
+- button "Upload photo" [e424]
+- button "Photo overlay" = "No file chosen" [e426]
+- button "Faint upload" [e431]
+- button "Faint overlay" = "No file chosen" [e433]
+- StaticText "Lone" [e438]
+- button "Lone invisible" = "No file chosen" [e439]
+- StaticText "Ghost" [e444]
+- button "Ghost section" = "No file chosen" [e445]
+- button "Target visible" = "No file chosen" [e450]
+- button "Decoy" = "No file chosen" [e454]
+- button "Half covered" [e459]
+- button "Half overlay" = "No file chosen" [e461]
+--- stderr
+
+$ abx screenshot /Users/dphang/dev/agent-browser-wt/issue-8/evidence/issues/8-file-upload/rvf2-verifier/extra/regr-main-run/upload4.png
+[exit 0] [0.19s]
+--- stdout
+ok
+/Users/dphang/dev/agent-browser-wt/issue-8/evidence/issues/8-file-upload/rvf2-verifier/extra/regr-main-run/upload4.png
+--- stderr
+

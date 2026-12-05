@@ -1192,3 +1192,13 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
     branch's `"Page.enable"` entry because main's #11 line already lists it; `ALLOW` is a set, so its members are the
     same. Its comment changes from "(needs Page.enable for the event)" to "(Page.enable delivers the event)". The tagged
     rebase made the same resolution. This wave's own test diff only adds lines (one unit test).
+- **Test-line ruling (rvf2-verifier, burn-down loop 4, 2026-12-05): accepted.** Merge ebe3997's resolution of
+  `abx/tests/test_allowlist.py` removes two lines, both the branch's own (from tests commit 552fead), never main's: the
+  duplicate `"Page.enable"` entry, which main's #11 line still lists, and the comment wording. `ALLOW` at HEAD and at
+  tag `loop3-rebased-8` parse to the same 26 members, `Page.enable` in and `Page.disable` out. The tagged rebase's
+  tests commit 5937e99 made this exact resolution: its +/- lines differ from 552fead's only in these two lines. The
+  c2 and rvf1 test patches are the ones already ruled (same patch-id as 8a168f6 and 9c94bab). End state:
+  `git diff origin/main HEAD` on the test files removes or changes 0 lines of main's tests, and the fix wave's own
+  commits (055fef1, 46e1579) remove 0. No assertion was removed or loosened. Evidence:
+  `evidence/issues/8-file-upload/rvf2-verifier/test-diff.txt`. Undo: restore the two lines; the set is unchanged
+  either way.

@@ -1,0 +1,33 @@
+== red: test-only commit 055fef1 (before the fix 46e1579)
+$ cd abx && uv run pytest -q tests/test_upload.py::test_upload_in_a_frame_nested_in_a_cross_site_iframe_is_refused_before_any_click
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_upload_in_a_frame_nested_in_a_cross_site_iframe_is_refused_before_any_click _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-691/test_upload_in_a_frame_nested_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10784e8b0>
+two_files = (PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-691/test_upload_in_a_fram...olders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-691/test_upload_in_a_frame_nested_0/photo one.png'))
+
+    def test_upload_in_a_frame_nested_in_a_cross_site_iframe_is_refused_before_any_click(tmp_path, monkeypatch,
+                                                                                          two_files):
+        """A same-site frame inside an out-of-process one shares that frame's session, where Page is not enabled (R2-1)."""
+        run, clicked = make_run(tmp_path, monkeypatch, two_files[:1], None, ref="f2e5")
+        run.frame_tabs[1] = Tab(run.cdp, "F1", "S-OOPIF", parent=run.tab, owner=3, oopif=True, key=1)
+        run.frame_tabs[2] = Tab(run.cdp, "F2", "S-OOPIF", parent=run.frame_tabs[1], owner=4, key=2)
+        with pytest.raises(cli.Fail) as e:
+            asyncio.run(run.cmd_upload())
+>       assert "cross-site iframe" in str(e.value)
+E       AssertionError: assert 'cross-site iframe' in 'no file chooser opened; upload needs the file input, or the button/label that opens it'
+E        +  where 'no file chooser opened; upload needs the file input, or the button/label that opens it' = str(Fail('no file chooser opened; upload needs the file input, or the button/label that opens it'))
+E        +    where Fail('no file chooser opened; upload needs the file input, or the button/label that opens it') = <ExceptionInfo Fail('no file chooser opened; upload needs the file input, or the button/label that opens it') tblen=7>.value
+
+tests/test_upload.py:174: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_upload.py::test_upload_in_a_frame_nested_in_a_cross_site_iframe_is_refused_before_any_click
+1 failed in 0.10s
+exit=0
+
+== green: HEAD ef7fd01
+.                                                                        [100%]
+1 passed in 0.05s
+note: the exit=0 line above is the shell's pipestatus inside a subshell, not pytest's. Re-run on 055fef1, pytest exit code: 1
