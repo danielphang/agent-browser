@@ -1333,3 +1333,15 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `abx/tests/CONTRACT.md`: `Pacer` (adds `max_wait=math.inf`) and `Pacer.before` (adds the backoff label and the
   `TooLong` refusal). `test_pace.py` only adds lines, and `test_paced_refusal.py` is new.
 - **Undo.** Revert the fix commit. The seven #189 tests then fail again.
+
+## Ruling: the two `CONTRACT.md` rows changed by the #189 tests commit (2026-12-05, #189, r1 verifier)
+- **What.** Tests commit 9cc503a replaces the `Pacer` and `Pacer.before` rows of `abx/tests/CONTRACT.md`; no other
+  test line is removed or changed (`test_pace.py` adds lines only, `test_paced_refusal.py` is new), and nothing under
+  `abx/tests` or `stealth-check/t_abx.py` changed after 9cc503a
+  (`evidence/issues/189-paced-wait-limit/r1-verifier/test-diff.txt`).
+- **Ruling: accepted.** Both rows keep every earlier clause. `Pacer` gains the `max_wait=math.inf` keyword, whose
+  default keeps the old behaviour. `Pacer.before` gains the backoff label on the `paced: waiting` line and the
+  `TooLong` refusal over `max_wait`. Neither weakens a promise: with the default `max_wait` the row describes exactly
+  what it did before, and the full suite, including every pre-#189 pace test, passes unchanged at 6c82482
+  (`r1-verifier/unit.txt`).
+- **Undo.** Revert 9cc503a together with the fix commit.

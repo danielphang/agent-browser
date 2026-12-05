@@ -1,0 +1,10 @@
+$ uv run pytest -v tests/test_paced_refusal.py tests/test_pace.py -k 'refused or limit or backoff_wait or refusal or abx_max_wait'
+tests/test_paced_refusal.py::test_open_on_a_site_held_for_an_hour_is_refused_at_once PASSED [ 14%]
+tests/test_paced_refusal.py::test_abx_max_wait_sets_the_limit PASSED     [ 28%]
+tests/test_pace.py::test_cap_wait_over_the_limit_is_refused_and_writes_nothing PASSED [ 42%]
+tests/test_pace.py::test_backoff_wait_over_the_limit_is_refused_and_names_the_backoff PASSED [ 57%]
+tests/test_pace.py::test_wait_at_the_limit_still_sleeps PASSED           [ 71%]
+tests/test_pace.py::test_backoff_wait_is_announced_with_its_reason PASSED [ 85%]
+tests/test_pace.py::test_refused_retries_do_not_push_the_act_back PASSED [100%]
+======================= 7 passed, 73 deselected in 0.08s =======================
+exit=0

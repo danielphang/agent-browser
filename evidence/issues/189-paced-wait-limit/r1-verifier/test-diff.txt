@@ -1,0 +1,13 @@
+$ git log -p --first-parent --no-merges 9cc503a..HEAD -- abx/tests stealth-check/t_abx.py   (HEAD 6c82482; merge commits on the branch since origin/main: 0)
+exit=0
+
+$ git show 9cc503a --stat
+9cc503a0983c60d212dbd168de7896d18e4e1821 tests for #189
+
+ abx/tests/CONTRACT.md           |  4 +-
+ abx/tests/test_pace.py          | 72 +++++++++++++++++++++++++++++++++
+ abx/tests/test_paced_refusal.py | 89 +++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 163 insertions(+), 2 deletions(-)
+$ removed/changed lines in the tests commit (git show 9cc503a -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'):
+-| `Pacer` | `(state_path, *, clock=time.time, sleep=time.sleep, rng=None, env=None)` | state persisted in `state_path` (JSON, `fcntl` lock); every instance on the same path sees the same state |
+-| `Pacer.before` | `(domain: str) -> float` | sleeps (via `sleep`) until `next_allowed(domain)` and until every window in `caps(domain)` holds fewer than its cap of recorded slots newer than `slot − window`; records the slot; prints `paced: waiting {s:.1f}s` to stderr first (plus ` (cap {n} per {w} on {domain})` when a cap set it; `Pacer.cap` = `"{n}/{w}"`, else None); returns seconds waited; 0 and no sleep call when `pace_skipped` |
