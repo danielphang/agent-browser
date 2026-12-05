@@ -558,4 +558,17 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
   `hidden` (choosing an option nobody sees is a honeypot risk, like the hidden links abx refuses); both are refused
   before any input. (V4) A `CDPError` while typing means an option passed on the way ran a change handler that
   navigated (jump menu) or replaced the select: reported as `the page changed while selecting (now <url>)`. The
-  navigation itself is the known cost of type-ahead (C16). Evidence: `evidence/issues/6-native-select/r3-coder/`.
+  navigation itself is the known cost of type-ahead (C17). Evidence: `evidence/issues/6-native-select/r3-coder/`.
+- Loop 3 (fresh coder, verifier r3 V7, V8; nits V9, V10): `SELECTED_JS` now takes the wanted index and answers null
+  for a select that is no longer in the document and did not reach it, so a change handler that re-renders the select
+  (V7) stops `abx select` before the next key (`error: the page replaced the dropdown while selecting`) instead of
+  typing the rest into `<body>`. A jump menu whose *wanted* option navigates (V8) is reported as `selected:` when
+  nothing else was seen selected before and the keys sent can select only that option (`page.type_ahead_target`:
+  the one option other than the starting one whose label starts with one of the keys). Conservative on purpose: once
+  a read shows another option selected, a later navigation may be that option's handler, so it stays an error.
+  Assumption: the navigation came from the select's change handler (a page that navigates on a keydown alone would
+  be reported as selected). Also refused before any input: options hidden by CSS (`display:none`, V9), and a select
+  in `<fieldset disabled>` now says `cannot select (disabled)` (V10). Evidence: `evidence/issues/6-native-select/c2-coder/`.
+- Loop 3 rebase onto main: main's TELLS.md used C15 for non-ASCII typing (#10), so this PR's select tells are now C16
+  (no script value setting) and C17 (side effects); the `select:` integration checks moved to `ALL_CHECKS[72..74]`.
+  `click_ref` passes main's `text=` flag through as a keyword so the select tests' fake tab is unchanged.

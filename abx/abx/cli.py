@@ -13,7 +13,8 @@ from pathlib import Path
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import SELECT_JS, SELECTED_JS, NotClickable, Tab, format_snapshot, modal_ids, pick_option
+from .page import (SELECT_JS, SELECTED_JS, NotClickable, Tab, format_snapshot, modal_ids, pick_option,
+                   type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -304,8 +305,8 @@ class Run:
                 raise Fail("stale ref, run snapshot")
             raise
 
-    async def click_ref(self, ref, text=True):
-        await self.on_ref(self.tab.click_node(ref, text))
+    async def click_ref(self, ref, **kw):
+        await self.on_ref(self.tab.click_node(ref, **kw))
 
     # ---- observe ------------------------------------------------------------------------------------------------
     async def cmd_snapshot(self):
@@ -385,13 +386,28 @@ class Run:
             raise Fail(str(e))
         label = " ".join(info["options"][i][0].split())
 
-        async def selected():
-            return await self.tab.call(ref, SELECTED_JS) == i
-
         async def go():
             if info["selected"] != i:
                 await self.click_ref(ref)
                 typed = re.match(r"[ -~]*", label).group()  # type-ahead matches a prefix: the US-keyboard part will do
+                keys, moved = 0, False  # keys sent so far; whether one was seen to select another option
+
+                async def selected():  # runs after each key
+                    nonlocal keys, moved
+                    keys += 1
+                    try:
+                        now = await self.tab.call(ref, SELECTED_JS, {"value": i})
+                    except CDPError:
+                        # The select went with its document: this key's change handler navigated (a jump menu). If
+                        # nothing else was selected before and these keys can select only the wanted option, it was.
+                        if moved or type_ahead_target(info["options"], info["selected"], typed[:keys]) != i:
+                            raise
+                        return True
+                    if now is None:  # a change handler replaced the select; more keys would go to the page
+                        raise Fail("the page replaced the dropdown while selecting; run snapshot")
+                    moved = moved or now != info["selected"]
+                    return now == i
+
                 try:
                     reached = await self.tab.type_text(typed, until=selected)
                     if not reached and typed:
@@ -401,7 +417,7 @@ class Run:
                         n = sum(o.split()[0][0].lower() == typed[0].lower() for o, _ in info["options"] if o.split())
                         reached = await self.tab.type_text(typed[0] * n, until=selected)
                 except CDPError:
-                    # an option passed on the way ran a change handler that navigated (jump menu) or replaced the select
+                    # an option passed on the way ran a change handler that navigated (a jump menu)
                     raise Fail(f"the page changed while selecting (now {(await self.tab.location())[0]}); run snapshot")
                 finally:
                     if await self.tab.expanded(ref):

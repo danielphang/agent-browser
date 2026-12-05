@@ -78,11 +78,13 @@ COVER_JS = """function (h) {
 SELECT_JS = """function () {
   if (this.tagName !== 'SELECT') return 'not a <select>';
   if (this.multiple || this.size > 1) return 'a list box, not a dropdown: click the option instead';
-  if (this.disabled) return 'disabled';
-  const options = [...this.options].map(o => [o.label, o.matches(':disabled') || o.hidden]);
+  if (this.matches(':disabled')) return 'disabled';
+  const options = [...this.options].map(o => [o.label, o.matches(':disabled') || o.hidden
+    || getComputedStyle(o).display === 'none']);
   return {options, selected: this.selectedIndex};
 }"""
-SELECTED_JS = "function () { return this.selectedIndex; }"
+# The selected index, or null once a change handler has replaced the select (re-render) without choosing `want`.
+SELECTED_JS = "function (want) { return this.isConnected || this.selectedIndex === want ? this.selectedIndex : null; }"
 
 
 def _name(node):
@@ -190,6 +192,15 @@ def pick_option(options, text):
     if options[i][1]:
         raise ValueError(f"option {want!r} is disabled or hidden")
     return i
+
+
+def type_ahead_target(options, before, keys):
+    """The option type-ahead must have selected when typing `keys` moved the selection away from `before`, or None
+    when it could be more than one. It selects an option whose label starts with what was typed, or with one key of it
+    (a lone or repeated key), so its label starts with one of `keys`."""
+    starts = {k.lower() for k in keys}
+    hits = [n for n, (label, _) in enumerate(options) if n != before and label.strip()[:1].lower() in starts]
+    return hits[0] if len(hits) == 1 else None
 
 
 def detect_challenge(title, frames):

@@ -153,8 +153,11 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   again until the option is selected. Don't `click` the option lines (they are refused as hidden). On the way it passes
   through other options (those with the same first letters, sometimes an empty "Choose…" placeholder), and each one
   fires the page's change handler; if a page reacts to every change (e.g. clears or reloads), pick the option, then
-  `snapshot` to check; if one navigates, you get `error: the page changed while selecting (now <url>)`.
-  `error: no option '<x>' (options: …)` lists what is there; a disabled or hidden option is refused. An option whose
+  `snapshot` to check. If one navigates, you get `error: the page changed while selecting (now <url>)`; if one
+  re-draws the dropdown, `error: the page replaced the dropdown while selecting`: `snapshot`, then decide whether to
+  try again. When the option you asked for is the one that navigates (a jump menu), you get `selected: "<option>"`
+  and the `url=` of the new page. `error: no option '<x>' (options: …)` lists what is there; a disabled or hidden
+  option (also one hidden by CSS, or in a disabled fieldset) is refused. An option whose
   text starts with a non-ASCII character can't be reached (`error: could not select …`); say so in your report.
 - `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
   Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.
