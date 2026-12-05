@@ -1,3 +1,4 @@
+# gatekeeper, burn-down loop 4, 2026-12-05 07:23 PST, HEAD 397cd0c
 == c2-coder/verdict.json
 {"gate": "pass", "stage": "issue-8-code", "round": 5, "role": "coder (c2, fresh; burn-down loop 3 carry-over)", "failed_checks": [], "not_exercised": ["tests-untouched diff vs tests commit 5937e99: changed lines listed in DECISIONS.md D-8 c2 bullet, awaiting the verifier's ruling (coder does not rule)", "focus: frontmost app unchanged by upload / t_abx focus checks", "upload through a same-site / cross-site iframe on a real page"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}
 exit=0
@@ -24,6 +25,9 @@ exit=10
 exit=20
 == r3-coder/verdict.json
 {"gate": "pass", "stage": "issue-8-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["focus: frontmost app unchanged by upload", "full integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=0
+== r3-review/verdict.json
+{"gate": "pass", "stage": "issue-8-review", "round": 3, "role": "code reviewer (burn-down loop 4, review round 1 of this loop; written to r3-review/ because r1-review/ and r2-review/ hold loop-3 verdicts)", "failed_checks": [], "not_exercised": ["issue proof (t_upload.py) and main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 5, "rejected_deviations": 0}
 exit=0
 == r3-verifier/verdict.json
 {"gate": "fail", "stage": "issue-8-verify", "round": 3, "role": "verifier", "failed_checks": ["upload on a visible file input that has another transparent file input laid over it: file lands in the overlaying #decoy, not the ref, and abx says `uploaded: a.txt` with no hint [CASE E]"], "not_exercised": ["full integration stealth-check/t_abx.py (port 9335)", "focus: frontmost app unchanged by upload"], "blocking": 0, "should_fix": 1, "nit": 3, "rejected_deviations": 0}

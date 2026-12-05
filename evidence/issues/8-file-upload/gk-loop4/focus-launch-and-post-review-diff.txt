@@ -1,0 +1,9 @@
+$ git diff --stat origin/main...HEAD -- abx/abx/chrome.py
+(empty = chrome.py untouched)
+$ git diff origin/main...HEAD -- abx/abx/cli.py | grep -c "restore_front\|frontmost\|focus"
+0
+$ grep -n restore_front abx/abx/cli.py   (unchanged call sites; cmd_upload runs through self.act)
+253:            chrome.restore_front(front, self.port)
+276:            chrome.restore_front(front, self.port)
+640:            chrome.restore_front(front, self.port)
+$ git diff --stat 24b26ab HEAD -- . ":!evidence"   (code changes after the r3 reviewer read 24b26ab; empty = none)

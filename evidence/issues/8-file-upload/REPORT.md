@@ -1,11 +1,11 @@
 # #8 File upload (`abx upload <ref> <file>...`): report
 
-**Outcome so far: PR #65 is open (ready).** Burn-down loop 4, review fix wave 2 (`rvf2-coder/`, 2026-12-05). R2-1,
-the last open should-fix from `r2-review/`, is fixed in `46e1579` with a unit case, and shown red then green end to
-end on local pages. The branch carries main `b2feab3` by a merge (`ebe3997`). Nothing was rebased or force-pushed
-(`rvf2-coder/branch-state.txt`). Next: a narrowed re-verify of R2-1 plus a regression run, a ruling on the merge's
-`test_allowlist.py` resolution (DECISIONS.md D-8, rvf2 bullet), one reviewer round, then the merge rule. Gate output
-for every verdict: `gates.txt`.
+**Outcome: merged by the gatekeeper (burn-down loop 4, 2026-12-05) under the merge rule.** The last verifier
+(`rvf2-verifier/`) and the last reviewer (`r3-review/`) both gate `pass`, with no blocking or should-fix finding
+and no failed check. The reviewer read the whole diff at `24b26ab`, and everything after it is evidence only. The
+unit suite is green on the branch with `origin/main` (`b2feab3`) merged in (`rebased-tests.txt`, 494 passed). Every
+removed test line is ruled in DECISIONS.md D-8 (`gk-loop4/test-change-rule.txt`). Gate output for every verdict:
+`gates.txt`. Older verdicts that failed (r1–r4 verifier) were superseded by later fix waves and re-checks.
 
 ## What changed (branch `issue/8-file-upload`)
 - `abx/abx/cli.py`: new `upload` subcommand (`cmd_upload`). abx clicks the ref with a human click while
@@ -26,59 +26,59 @@ for every verdict: `gates.txt`.
   TELLS.md C18.
 - Docs: `skills/browser/SKILL.md`, README.md, DESIGN-abx.md.
 - Tests: `abx/tests/test_upload.py`, `test_cdp.py`, `test_allowlist.py`. Integration: `stealth-check/t_upload.py`
-  with `stealth-check/www/upload.html`. Since the code r2-review read (`1e02ad3` on the tag, `b31b148` here), the
-  only code change is R2-1's guard (`46e1579`).
+  with `stealth-check/www/upload.html`. The final reviewer (`r3-review/`) read the whole diff at `24b26ab`; later
+  commits add evidence only (`gk-loop4/focus-launch-and-post-review-diff.txt`).
+
 
 ## Proof (Done-when)
 | check | result | evidence file |
 |---|---|---|
-| issue proof, independent verifier: t_upload.py on a throwaway Chrome (9339): the page received resume.txt (name, size, contents) after a human click, with trusted click → input → change on the input and a clean probe; both overlay refs work; refusals deliver nothing; V3-1, V3-2 and R1-2 are refused; a dialog after the upload is answered | 28/28 PASS | `rvf1-verifier/integration-upload.txt` |
-| full t_abx.py regression (9335) | 98 PASS, 0 FAIL, 3 not exercised (screen locked) | `rvf1-verifier/integration-t_abx.txt` |
-| unit suite, macOS (verifier, then reviewer on 1e02ad3) | 492 passed | `rvf1-verifier/unit.txt`, `r2-review/unit.txt` |
-| R1-1 red → green: a dialog handler that outlasts `event()`'s timeout still runs to completion | red on pre-fix, then pass | `rvf1-verifier/R1-1-unit-red-green.txt` |
-| R1-2: pre-fix uploads into the foreign input with `uploaded:`; branch refuses | pass | `rvf1-verifier/prefix-recheck.txt` |
-| tests not weakened: the last wave only adds lines; earlier changes are ruled in DECISIONS.md D-8 | pass | `rvf1-verifier/test-diff.txt`, `c2-verifier/test-diff.txt` |
-| main vs branch on the same pages: main does better on no case | pass | `c2-verifier/regression-main-vs-branch.txt` |
-| R2-1 red → green (coder's run, re-check pending): a ref in a same-site frame inside a cross-site iframe. Pre-fix: trusted click and `cancel` on the input, then `no file chooser opened` after 3.9 s. Fixed: refused in 0.2 s, no page event | red, then pass | `rvf2-coder/red-R2-1-e2e.txt`, `rvf2-coder/green-R2-1-e2e.txt`, `rvf2-coder/red-R2-1-unit.txt` |
-| coder's regression on the branch after merging main `b2feab3`: units 494, t_upload 28/28, t_abx 103 PASS / 0 FAIL / 3 not exercised | pass | `rvf2-coder/unit.txt`, `rvf2-coder/integration-upload.txt`, `rvf2-coder/integration-t_abx.txt` |
-| merge `ebe3997`'s `test_allowlist.py` resolution (duplicate `"Page.enable"` dropped, comment reworded) | awaiting the verifier's ruling | `rvf2-coder/test-diff.txt` |
+| issue proof, independent verifier on final code: t_upload.py on a throwaway Chrome (9339). The page received resume.txt (name, size 22, contents) after a human click, with trusted click → input → change on the input (49 moves) and a clean probe. Both overlay refs work, refusals deliver nothing, V3-1, V3-2 and R1-2 are refused, and a dialog after the upload is answered | 28/28 PASS | `rvf2-verifier/integration-upload.txt`, `rvf2-verifier/t_upload-run/` |
+| full t_abx.py regression (9335) on final code | 103 PASS, 0 FAIL, 3 not exercised (screen locked) | `rvf2-verifier/integration-t_abx.txt` |
+| unit suite, macOS, after `git merge origin/main` (gatekeeper) | 494 passed | `rebased-tests.txt` |
+| main vs branch on the same pages (b2feab3 vs ef7fd01): click cases identical, same-site iframe upload works, cross-site refused before any click; main does better on no case | pass | `rvf2-verifier/regression-main-vs-branch.txt` |
+| R2-1: a ref in a same-site frame inside a cross-site iframe. Branch refuses in 0.2 s with no page event. The pre-fix commit clicks (trusted click + cancel), then says `no file chooser opened` | pass | `rvf2-verifier/R2-1-e2e-branch-prefix-main.txt`, `rvf2-verifier/R2-1-unit-red-green.txt` |
+| tests not weakened: main's tests unchanged; the branch's removed lines (9d5954d, 54c0171, merge ebe3997) are each ruled in D-8 | pass | `gk-loop4/test-change-rule.txt`, `rvf2-verifier/test-diff.txt` |
+| no new CDP method off the allowlist; the three new names are in D-8 and TELLS C18 | pass | `rebased-tests.txt` (test_allowlist), `r3-review/verdict.json` |
+
+Gatekeeper spot-check: `rvf2-verifier/integration-upload.txt` ends `28/28 passed … exit=0`,
+`integration-t_abx.txt` ends `103 PASS, 0 FAIL, 3 not exercised`, `R2-1-e2e-branch-prefix-main.txt` shows the
+branch refusal and the pre-fix click + cancel, and `r3-review/test-diff.txt` shows 0 lines of main's tests changed.
 
 ## Unproven / not-exercised
-- Focus (the frontmost app stays unchanged during an upload) and t_abx's focus checks. The screen was locked
-  (`rvf1-verifier/screen-state.txt`: `com.apple.loginwindow`), so these are not-exercised, not pass. The diff does not
-  touch `chrome.py` or the `restore_front` flow in `cli.py`; `upload` runs through the existing `act()`.
-- R2-1 is fixed (`46e1579`), but only the coder has shown it red then green. The independent re-check is next.
+- Focus: whether the frontmost app stays the same during an upload, and t_abx's 3 focus checks. The screen was
+  locked (`rvf2-verifier/screen-state*.txt`: `com.apple.loginwindow`), so these are not-exercised, not pass. The
+  diff does not touch `chrome.py` or the `restore_front` flow in `cli.py`. `upload` runs through the existing
+  `act()` (`gk-loop4/focus-launch-and-post-review-diff.txt`).
 - Residual tells (TELLS C18):
-  - No window blur/focus around the choice, while a real file sheet probably takes focus.
-  - A refused upload after the chooser opened leaves a trusted click with no `cancel` event.
-- A successful upload through a same-site iframe is covered by unit tests only. Only the nested cross-site refusal
-  ran on a real frame page (`rvf2-coder/green-R2-1-e2e.txt`).
+  - No window blur or focus around the choice, while a real file sheet probably takes focus.
+  - A refused upload after the chooser opened leaves a trusted click with no `cancel` (R3-3, #162).
+- Iframe uploads are proven end to end only by scripts under `evidence/` and are not in `t_upload.py` (#161).
 
-## Deferred (nits, not fixed here)
-- R2-3 (cover named `#document-fragment` when the cover is a file input): pre-existing on main, filed as #152.
-- R2-4: unbounded `CDP.events` (one process per command, so harmless today).
-- RVF1-V2: a ref inside a `<label>` with no associated control accepts any file input over it (the design's
-  "button under a see-through file input" case; not a defect).
-- R1-5: `hidden()` passes `fileOk` only when true, while `cover()` always passes it. This is kept so main's
-  call-argument tests stay unchanged.
-- From earlier rounds: a file that does not match the input's `accept=` is set with no warning; folder inputs are
-  refused rather than supported; the c2 verifier's nits (`c2-verifier/verdict.json`).
-- R2-2 (stale REPORT.md prose) is fixed by this report.
-- Dropped proposal: "a transparent file input over a `<label>` gets the label's file and abx says `uploaded:`" (c2
-  verifier CASE L2). R1-2 fixed it: the branch now refuses (`rvf1-verifier/prefix-recheck.txt`).
+## Deferred (follow-up issues)
+- **#161**: RVF2-V1, add the same-site iframe, cross-site iframe and nested-in-cross-site cases to `t_upload.py`.
+- **#162**: R3-4, `Page.fileChooserOpened.backendNodeId` is optional per the protocol
+  (`gk-loop4/R3-4-protocol-fileChooserOpened.txt`), so a chooser not opened by an input would give a generic
+  KeyError error. Also R3-3 (refuse before the click when the ref is the input), R3-1 (t_upload comment) and
+  R3-2 (D-8 "New CDP surface" bullet wording).
+- **#152**: R2-3, the cover is named `#document-fragment` when the cover is a file input (pre-existing on main).
+- Not filed, nits only: R2-4 (unbounded `CDP.events`; one process per command), R1-5 (`hidden()` passes `fileOk`
+  only when true), RVF1-V2 (a label with no control accepts any file input over it, by design), RVF2-V2 (cover
+  naming noise, same as #152). Earlier rounds: an `accept=` mismatch is set with no warning, and folder inputs are
+  refused rather than supported (#67 and #68, closed).
+- R3-5 (stale REPORT.md and PR body) is fixed by this report.
 
 ## Decisions made without the user
-- D-8: the upload flow is a click with the chooser intercepted, then `DOM.setFileInputFiles`. Setting the files with
-  no click was rejected.
+- D-8: the upload flow is a click with the chooser intercepted, then `DOM.setFileInputFiles`. Setting the files
+  with no click was rejected.
 - For `upload` only, a transparent file input counts as visible and clickable. A file input under another one, a
   label under a foreign file input, and an input in a transparent section are refused.
-- Folder inputs and refs inside cross-site iframes are refused.
-- R1-2 uses the stricter fix (refuse before any click) rather than naming the receiving input in the output.
-- Gatekeeper (loop 3): not merged, because R2-1 is a should-fix and the cap is not reached. The PR stays ready (no
-  blocking finding). Undo: merge it as is if you accept R2-1 as a follow-up.
-- Loop 4: a force-push is not allowed, so the branch was updated by merging main into the PR as pushed. The loop-3
-  commits were then cherry-picked from the unpushed rebase (tag `loop3-rebased-8`). The content equals that rebase
-  merged with main (`rvf2-coder/branch-state.txt`).
+- Folder inputs and refs in, or nested inside, cross-site iframes are refused.
+- R1-2 uses the stricter fix, which refuses before any click, rather than naming the receiving input.
+- Loop 4: force-push is not allowed, so the branch was updated by merging main into the pushed PR, and the loop-3
+  commits were cherry-picked from the unpushed rebase (tag `loop3-rebased-8`; `rvf2-coder/branch-state.txt`).
+- Gatekeeper loop 4: merged with 7 nits open (filed as #161 and #162, or listed above) and the focus checks
+  not-exercised. Undo: revert the squash commit on main.
 
 ## Verdict tables (generated by report.py)
 
@@ -305,3 +305,28 @@ gate: `{"gate": "pass", "stage": "issue-8-review-fix", "round": 2, "role": "code
 | tests-untouched diff (first-parent commits since 552fead + remerge-diff of merge ebe3997) | not-exercised | awaiting the verifier's ruling (the coder does not rule): merge ebe3997 changes 3 test_allowlist.py lines (duplicate "Page.enable" dropped, comment reworded; same ALLOW members), listed in DECISIONS.md D-8 rvf2 bullet; this wave's own test diff adds lines only. Raw: test-diff.txt |
 | focus: frontmost app unchanged / t_abx focus checks | not-exercised | screen locked: screen-state.txt, screen-state-t_abx.txt (com.apple.loginwindow); t_abx reports its 3 focus checks NOT EXERCISED |
 | main-vs-branch regression run | not-exercised | the verifier's run; this wave changes only cmd_upload's frame guard, a command main does not have (c2-verifier/regression-main-vs-branch.txt is the last one) |
+
+### rvf2-verifier — verifier (narrowed re-check after review fix wave 2, burn-down loop 4; kickoff calls it round 4 / r4-verifier, written to rvf2-verifier/ because r4-verifier/ holds the loop-2 round-4 verdict that DECISIONS.md D-8 cites) round 2
+
+gate: `{"gate": "pass", "stage": "issue-8-review-fix-verify", "round": 2, "role": "verifier (narrowed re-check after review fix wave 2, burn-down loop 4; kickoff calls it round 4 / r4-verifier, written to rvf2-verifier/ because r4-verifier/ holds the loop-2 round-4 verdict that DECISIONS.md D-8 cites)", "failed_checks": [], "not_exercised": ["focus: frontmost app unchanged by upload / t_abx focus checks"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on branch HEAD ef7fd01 (macOS, after merge of origin/main b2feab3): 494 passed, exit 0 | pass | `rvf2-verifier/unit.txt` |
+| R2-1 unit case red on the test-only commit 055fef1 (`no file chooser opened`, pytest exit 1), green on HEAD | pass | `rvf2-verifier/R2-1-unit-red-green.txt` |
+| issue proof: stealth-check/t_upload.py on a throwaway Chrome (9339), local pages: 28/28 PASS, exit 0 (resume.txt name/size/contents received; trusted click -> input -> change; >=10 moves; clean probe; refusals) | pass | `rvf2-verifier/integration-upload.txt` |
+| R2-1 end to end (local nest-top -> cross-site nest-mid -> same-site nest-in): branch refuses `upload inside a cross-site iframe is not supported` in 0.2 s with no page event; pre-fix 055fef1 clicks, page gets trusted click+cancel, `no file chooser opened` after 4.0 s; main has no upload (exit 2) | pass | `rvf2-verifier/R2-1-e2e-branch-prefix-main.txt` |
+| main-vs-branch regression run (c2-verifier's verify8c2.py, same pages, b2feab3 vs ef7fd01): click cases K1-K4/KF identical in outcome (refused / trusted iframe clicks); same-site iframe upload UF1 still uploads; cross-site UF2 refused before any click; main does better on no case | pass | `rvf2-verifier/regression-main-vs-branch.txt` |
+| full integration stealth-check/t_abx.py (9335) on HEAD: 103 PASS, 0 FAIL, 3 not exercised (screen locked), exit 0 | pass | `rvf2-verifier/integration-t_abx.txt` |
+| tests-untouched diff: fix wave adds lines only (0 removed); merge ebe3997 drops the branch's own duplicate "Page.enable" and rewords a comment (same 26 ALLOW members as the tag); 0 lines of main's tests removed or changed at HEAD; ruled in DECISIONS.md D-8 (rvf2-verifier bullet) | pass | `rvf2-verifier/test-diff.txt` |
+| focus: frontmost app unchanged by upload / t_abx focus checks | not-exercised | screen locked: screen-state.txt, screen-state-upload.txt, screen-state-t_abx.txt show com.apple.loginwindow; t_abx lists its 3 focus checks NOT-EXERCISED, t_upload its focus INFO as NOT EXERCISED |
+
+### r3-review — code reviewer (burn-down loop 4, review round 1 of this loop; written to r3-review/ because r1-review/ and r2-review/ hold loop-3 verdicts) round 3
+
+gate: `{"gate": "pass", "stage": "issue-8-review", "round": 3, "role": "code reviewer (burn-down loop 4, review round 1 of this loop; written to r3-review/ because r1-review/ and r2-review/ hold loop-3 verdicts)", "failed_checks": [], "not_exercised": ["issue proof (t_upload.py) and main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 5, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on branch HEAD 24b26ab (macOS, origin/main merged): 494 passed, exit 0 | pass | `r3-review/unit.txt` |
+| tests-untouched diff: 0 lines of main's tests removed or changed at HEAD; the branch's own removed test lines (9d5954d: 6, 54c0171: 18, merge ebe3997 resolution) each have a Test-line ruling in DECISIONS.md D-8; the fix-wave commits remove 0 | pass | `r3-review/test-diff.txt` |
+| issue proof (t_upload.py) and main-vs-branch regression run | not-exercised | reviewer did not run integration (one lane at a time; the verifier owns it). Spot-checked rvf2-verifier/t_upload-run/probe.jsonl: tag up1 shows trusted click -> input -> change on 'plain' with resume.txt (size 22, contents) and webdriver/cdpEver/untrustedInput false; transcript.txt shows `uploaded: resume.txt` exit 0. That matches rvf2-verifier/integration-upload.txt 28/28. |
