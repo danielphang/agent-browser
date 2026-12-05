@@ -32,12 +32,15 @@ STYLE_JS = """function (text) {
   return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
 }"""
 # Run on the element: '' unless the page made it unreachable — inside an `inert` subtree, or outside an open modal
-# (showModal() dialog, :modal). Hit-testing cannot see a modal: DOM.getNodeForLocation still returns what is under its
-# ::backdrop (#42). With several modals open, an element must be inside all of them (stacking order is not readable).
+# (showModal() dialog, :modal). Hit-testing cannot see a modal: DOM.getNodeForLocation does not report its ::backdrop
+# as a cover (#42, #124). A modal under another is blocked too: elementFromPoint at its centre lands on the top modal
+# (or its ::backdrop), so only modals whose centre hits themselves count, and the element must be inside each of those.
 BLOCKED_JS = """function () {
-  const inside = m => { for (let e = this; e; e = e.parentNode || e.host) if (e === m) return true; return false; };
+  const inside = (n, m) => { for (let e = n; e; e = e.parentNode || e.host) if (e === m) return true; return false; };
+  const live = m => { const r = m.getBoundingClientRect();
+                      return inside(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2), m); };
   for (let e = this; e; e = e.parentNode || e.host) if (e.inert) return 'inert';
-  const m = [...document.querySelectorAll(':modal')].find(m => !inside(m));
+  const m = [...document.querySelectorAll(':modal')].find(m => !inside(this, m) && live(m));
   if (!m) return '';
   const name = (m.getAttribute('aria-label') || document.getElementById(m.getAttribute('aria-labelledby'))?.textContent
                 || m.querySelector('h1,h2,h3,h4,h5,h6')?.textContent || '').split(/\\s+/).join(' ').trim();

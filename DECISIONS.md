@@ -294,15 +294,25 @@ Each entry: decision · why · evidence. Newest last.
 ## Click guard: modal dialogs and inert (2026-12-04, #42)
 - `abx click`/`type` refuse, before any pointer input, an element outside an open `:modal` element
   (`not clickable (covered by dialog "<name>")`) or inside an `inert` subtree (`not clickable (inert)`).
-  `DOM.getNodeForLocation` still returns the element under a `showModal()` dialog's `::backdrop`, so the hit-test guard
-  passed and abx reported `ok` for a click that did nothing. The check is one more isolated-world function
+  `DOM.getNodeForLocation` does not see a `showModal()` dialog's `::backdrop` as a cover: on old main 1ec5375 it
+  returned the element underneath and abx reported `ok` for a click that did nothing (`r1-coder/red-integration.txt`);
+  on the rebased base cb442d8 (after #66) the backdrop hit is a pseudo-element and the click fails closed with the raw
+  `CDPError: TypeError: … toLowerCase` of #124 (`rf1-coder/repro-main.txt` cases 1, 9, 10). So on the current base this
+  change turns that TypeError into a reason the agent can act on. The check is one more isolated-world function
   (`Runtime.callFunctionOn`, already allowlisted): no new CDP method, no new tell.
-- Conservative, without the user: with several modals open the element must be inside all of them (top-layer order is
-  not readable from the DOM), so an element in a lower, sibling modal is refused rather than clicked into nothing.
-  Modals inside shadow roots are not seen (`querySelectorAll(':modal')` does not cross them). Undo: drop the
-  `BLOCKED_JS` call in `Tab.click_node`.
+- Stacked modals (r1 verifier V1): the first version required the element to be inside every open modal, which refused
+  every element of the topmost of two sibling modals (main clicks it). Now only modals that are not themselves blocked
+  count: `document.elementFromPoint` at a modal's centre lands inside it only when no modal above covers it (a higher
+  modal's `::backdrop` hit-tests as that dialog, and blocked content is skipped). An element under a lower modal while
+  a higher one is open is refused as `covered by dialog "<top>"`. Evidence: `rf1-coder/repro-after-branch.txt` vs
+  `rf1-coder/repro-main.txt` (cases 4-7), `rf1-coder/integration.txt` (stacked-modal checks). Edge left as is: a top
+  modal whose centre is covered by something above it in the top layer (e.g. a popover) does not count, so the guard
+  falls back to hit-testing for it, as on main.
+- Modals inside shadow roots are not seen by `BLOCKED_JS` (`querySelectorAll(':modal')` does not cross them); a click
+  behind one currently fails closed via the backdrop hit (#124 TypeError), as on main (`rf1-coder/repro-main.txt`
+  case 8). Undo: drop the `BLOCKED_JS` call in `Tab.click_node`.
 - `inert` alone was already refused on main, but as `covered by body` (hit-testing skips inert nodes); now it says why.
-- Evidence: `evidence/issues/42-modal-dialog-inert-click/r1-coder/` (red-integration.txt, integration.txt).
+- Evidence: `evidence/issues/42-modal-dialog-inert-click/r1-coder/` (red-integration.txt, integration.txt), `rf1-coder/`.
 - Test-change ruling (r1 verifier, loop 3): rebasing onto origin/main cb442d8 conflicted in `stealth-check/t_abx.py`
   `ALL_CHECKS` (#12 and #66 had taken `[51..57]`). Both lists kept; the three #42 check names moved to `[58..60]` and
   their three `check(ALL_CHECKS[51|52|53], …)` call sites renumbered to match. No check name, condition or detail
