@@ -1,0 +1,687 @@
+$ abx open http://127.0.0.1:8771/index.html?tag=it
+[exit 0] [4.30s] [t0=1796443140.863]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.17s] [t0=1796443146.271]
+--- stdout
+ok
+http://127.0.0.1:8771/index.html?tag=it · probe
+- heading "Probe page" [e8]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e59]
+- button "Click me" [e11]
+- textbox "type here" [e3]
+- StaticText "Name field" [e16]
+- textbox "Name field" [e4]
+- link "Open page two" [e19] -> http://127.0.0.1:8771/page2.html?tag=p2
+- link "Special offers" [e22] -> http://127.0.0.1:8771/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e25]
+- StaticText "overlay" [e27]
+- checkbox "Agree" [e6]
+- StaticText "I agree to terms" [e29]
+- StaticText "Covered text" [e30]
+- StaticText "Free gift" [e31]
+- StaticText "Shadow root text" [e32]
+- button "Load more" [e34]
+- StaticText "Scrollable box" [e39]
+- button "Inner button" [e40]
+- button "Far button" [e42]
+--- stderr
+
+$ abx click e11
+[exit 0] [2.48s] [t0=1796443146.474]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e4 'Hello World 42!'
+[exit 0] [6.20s] [t0=1796443148.991]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e4 Abc --clear
+[exit 0] [2.59s] [t0=1796443155.231]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e4 'José Ñoño 東京' --clear
+[exit 0] [4.82s] [t0=1796443157.863]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx press Enter
+[exit 0] [1.99s] [t0=1796443162.729]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e22
+[exit 1] [0.28s] [t0=1796443164.758]
+--- stdout
+error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/home/runs/2026-12-04/195924-click.png
+--- stderr
+
+$ abx type e5 x@y.z
+[exit 1] [1.05s] [t0=1796443166.309]
+--- stdout
+error: not clickable (off-screen)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/home/runs/2026-12-04/195927-type.png
+--- stderr
+
+$ abx click e25
+[exit 1] [0.29s] [t0=1796443168.637]
+--- stdout
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/home/runs/2026-12-04/195928-click.png
+--- stderr
+
+$ abx click e29
+[exit 0] [2.28s] [t0=1796443170.200]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e30
+[exit 1] [0.28s] [t0=1796443172.531]
+--- stdout
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/home/runs/2026-12-04/195932-click.png
+--- stderr
+
+$ abx click e31
+[exit 1] [0.31s] [t0=1796443174.093]
+--- stdout
+error: not clickable (hidden)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/home/runs/2026-12-04/195934-click.png
+--- stderr
+
+$ abx click e32
+[exit 0] [2.23s] [t0=1796443175.684]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e29 hi
+[exit 1] [0.29s] [t0=1796443177.966]
+--- stdout
+error: not clickable (not an element)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/home/runs/2026-12-04/195938-type.png
+--- stderr
+
+$ abx click e40
+[exit 0] [6.69s] [t0=1796443179.532]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e42
+[exit 0] [5.81s] [t0=1796443187.529]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx scroll up 400
+[exit 0] [1.84s] [t0=1796443194.620]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e34
+[exit 0] [4.52s] [t0=1796443198.049]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx wait --text 'Delayed content ready' --timeout 10
+[exit 0] [1.39s] [t0=1796443202.610]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.17s] [t0=1796443204.040]
+--- stdout
+ok
+http://127.0.0.1:8771/index.html?tag=it · probe
+- heading "Probe page" [e8]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":71,"clicks":9,"keys":86}" [e66]
+- button "Click me" [e11]
+- textbox "type here" [e3]
+- StaticText "Name field" [e16]
+- textbox "Name field" [e4]
+- link "Open page two" [e19] -> http://127.0.0.1:8771/page2.html?tag=p2
+- link "Special offers" [e22] -> http://127.0.0.1:8771/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e25]
+- StaticText "overlay" [e27]
+- checkbox "Agree" [e6]
+- StaticText "I agree to terms" [e29]
+- StaticText "Covered text" [e30]
+- StaticText "Free gift" [e31]
+- StaticText "Shadow root text" [e32]
+- button "Load more" [e34]
+- StaticText "Delayed content ready" [e68]
+- button "Delayed button" [e65]
+- StaticText "Scrollable box" [e39]
+- button "Inner button (clicked)" [e40]
+- button "Far button" [e42]
+- StaticText "far clicked" [e71]
+--- stderr
+
+$ abx wait --text 'this text never appears 7Q' --timeout 2
+[exit 1] [2.33s] [t0=1796443204.248]
+--- stdout
+error: timeout: text 'this text never appears 7Q' not on the page after 2 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/home/runs/2026-12-04/200006-wait.png
+--- stderr
+
+$ abx click e19
+[exit 0] [3.18s] [t0=1796443206.625]
+--- stdout
+ok
+new tab: http://127.0.0.1:8771/page2.html?tag=p2
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.16s] [t0=1796443209.847]
+--- stdout
+ok
+http://127.0.0.1:8771/page2.html?tag=p2 · Page two
+- heading "Page two" [e3]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e12]
+- StaticText "Opened from the probe page with target=_blank rel=noopener." [e7]
+- button "Page two button" [e8]
+--- stderr
+
+$ abx click e8
+[exit 0] [2.26s] [t0=1796443210.053]
+--- stdout
+ok
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx open http://127.0.0.1:8771/index.html?tag=stale
+[exit 0] [1.48s] [t0=1796443212.364]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=stale title=probe
+--- stderr
+
+$ abx click e8
+[exit 1] [0.19s] [t0=1796443213.885]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/home/runs/2026-12-04/200014-click.png
+--- stderr
+
+$ abx back
+[exit 0] [1.48s] [t0=1796443214.120]
+--- stdout
+ok
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx open http://127.0.0.1:8771/slow.html?tag=slow
+[exit 0] [3.58s] [t0=1796443215.646]
+--- stdout
+ok
+url=http://127.0.0.1:8771/slow.html?tag=slow title=Slow page
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796443219.266]
+--- stdout
+ok
+http://127.0.0.1:8771/slow.html?tag=slow · Slow page
+- heading "Slow page" [e59]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e74]
+- StaticText "Row 1 of tee times loading" [e63]
+- StaticText "Row 2 of tee times loading" [e65]
+- StaticText "Row 3 of tee times loading" [e67]
+- StaticText "Row 4 of tee times loading" [e69]
+- StaticText "Row 5 of tee times loading" [e76]
+- StaticText "Row 6 of tee times loading" [e78]
+- StaticText "Row 7 of tee times loading" [e80]
+- StaticText "Row 8 of tee times loading" [e82]
+- StaticText "Row 9 of tee times loading" [e84]
+- StaticText "Row 10 of tee times loading" [e86]
+- button "Slow ready" [e72]
+--- stderr
+
+$ abx text
+[exit 0] [0.14s] [t0=1796443219.458]
+--- stdout
+ok
+Slow page
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+
+Row 1 of tee times loading
+
+Row 2 of tee times loading
+
+Row 3 of tee times loading
+
+Row 4 of tee times loading
+
+Row 5 of tee times loading
+
+Row 6 of tee times loading
+
+Row 7 of tee times loading
+
+Row 8 of tee times loading
+
+Row 9 of tee times loading
+
+Row 10 of tee times loading
+
+Slow ready
+--- stderr
+
+$ abx screenshot /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/shot.png
+[exit 0] [0.19s] [t0=1796443219.643]
+--- stdout
+ok
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/shot.png
+--- stderr
+
+$ abx click
+[exit 2] [0.06s] [t0=1796443219.878]
+--- stdout
+--- stderr
+usage: abx click [-h] target
+abx click: error: the following arguments are required: target
+
+$ abx open http://127.0.0.1:8771/showmodal.html
+[exit 0] [1.47s] [t0=1796443219.984]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html title=showModal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796443221.491]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html · showModal
+- heading "showModal page" [e89]
+- button "Open dialog" [e92]
+- link "Behind link" [e95] -> http://127.0.0.1:8771/showmodal.html#behind
+- link "Side link" [e99] -> http://127.0.0.1:8771/showmodal.html#side
+--- stderr
+
+$ abx click e92
+[exit 0] [2.22s] [t0=1796443221.677]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html title=showModal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796443223.944]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html · showModal
+- heading "Cookie choices" [e102]
+- button "Inside button" [e103]
+- button "Close" [e104]
+--- stderr
+
+$ abx click e95
+[exit 1] [0.28s] [t0=1796443224.130]
+--- stdout
+error: not clickable (covered by dialog "Cookie choices")
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/home/runs/2026-12-04/200024-click.png
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796443224.447]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html · showModal
+- heading "Cookie choices" [e102]
+- button "Inside button" [e103]
+- button "Close" [e104]
+--- stderr
+
+$ abx click e103
+[exit 0] [2.46s] [t0=1796443224.642]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html#inside title=showModal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796443227.143]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html#inside · showModal
+- heading "Cookie choices" [e102]
+- button "Inside button" [e103]
+- button "Close" [e104]
+--- stderr
+
+$ abx click e104
+[exit 0] [2.27s] [t0=1796443227.325]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html#inside title=showModal
+--- stderr
+
+$ abx click e99
+[exit 1] [0.27s] [t0=1796443229.638]
+--- stdout
+error: not clickable (inert)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/home/runs/2026-12-04/200029-click.png
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796443229.956]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html#inside · showModal
+- heading "showModal page" [e89]
+- button "Open dialog" [e92]
+- link "Behind link" [e95] -> http://127.0.0.1:8771/showmodal.html#behind
+--- stderr
+
+$ abx open http://127.0.0.1:8771/stackedmodal.html
+[exit 0] [1.50s] [t0=1796443230.143]
+--- stdout
+ok
+url=http://127.0.0.1:8771/stackedmodal.html title=stacked modals
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796443231.684]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html · stacked modals
+- button "Open settings" [e115]
+--- stderr
+
+$ abx click e115
+[exit 0] [2.37s] [t0=1796443231.870]
+--- stdout
+ok
+url=http://127.0.0.1:8771/stackedmodal.html title=stacked modals
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796443234.283]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html · stacked modals
+- button "Settings button" [e122]
+- button "Open confirm" [e125]
+--- stderr
+
+$ abx click e125
+[exit 0] [2.17s] [t0=1796443234.467]
+--- stdout
+ok
+url=http://127.0.0.1:8771/stackedmodal.html title=stacked modals
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796443236.683]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html · stacked modals
+- button "Confirm button" [e128]
+--- stderr
+
+$ abx click e128
+[exit 0] [2.67s] [t0=1796443236.873]
+--- stdout
+ok
+url=http://127.0.0.1:8771/stackedmodal.html#b title=stacked modals
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796443239.590]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html#b · stacked modals
+- button "Confirm button" [e128]
+--- stderr
+
+$ abx click e122
+[exit 1] [0.28s] [t0=1796443239.785]
+--- stdout
+error: not clickable (covered by dialog "Confirm")
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/home/runs/2026-12-04/200040-click.png
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796443240.109]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html#b · stacked modals
+- button "Confirm button" [e128]
+--- stderr
+
+$ abx open http://127.0.0.1:8771/fields.html
+[exit 0] [1.47s] [t0=1796443240.292]
+--- stdout
+ok
+url=http://127.0.0.1:8771/fields.html title=fields
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796443241.803]
+--- stdout
+ok
+http://127.0.0.1:8771/fields.html · fields
+- heading "Fields page" [e145]
+- StaticText "Date" [e148]
+- textbox "Date" [e132]
+- StaticText "Empty box" [e152]
+- textbox "Empty box" [e133]
+- StaticText "Password" [e155]
+- textbox "Password" [e134]
+- StaticText "Notes" [e157]
+- textbox "Notes" [e135]
+- checkbox "Twilight" [e139]
+- checkbox "Early bird" [e140]
+- checkbox "Some options" [e164]
+- radio "2 players" [e141]
+- radio "4 players" [e142]
+- StaticText "Course" [e169]
+- combobox "Course" [e136]
+  - option "North" [e214]
+  - option "South" [e215]
+- listbox "Times" [e137]
+  - option "7:00 AM" [e216]
+  - option "7:10 AM" [e217]
+  - option "7:20 AM" [e218]
+- button "Menu" [e176]
+- button "More" [e178]
+- button "Book now" [e181]
+- button "Search" [e183]
+- button "Mute" [e186]
+- slider "Volume" [e189]
+- link "Page two" [e191] -> http://127.0.0.1:8771/page2.html
+- textbox "Focus box" [e138]
+--- stderr
+
+$ abx type e133 hello
+[exit 0] [2.65s] [t0=1796443241.996]
+--- stdout
+ok
+url=http://127.0.0.1:8771/fields.html title=fields
+--- stderr
+
+$ abx click e140
+[exit 0] [2.69s] [t0=1796443244.686]
+--- stdout
+ok
+url=http://127.0.0.1:8771/fields.html title=fields
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.16s] [t0=1796443247.424]
+--- stdout
+ok
+http://127.0.0.1:8771/fields.html · fields
+- heading "Fields page" [e145]
+- StaticText "Date" [e148]
+- textbox "Date" [e132]
+- StaticText "Empty box" [e152]
+- textbox "Empty box" [e133]
+- StaticText "Password" [e155]
+- textbox "Password" [e134]
+- StaticText "Notes" [e157]
+- textbox "Notes" [e135]
+- checkbox "Twilight" [e139]
+- checkbox "Early bird" [e140]
+- checkbox "Some options" [e164]
+- radio "2 players" [e141]
+- radio "4 players" [e142]
+- StaticText "Course" [e169]
+- combobox "Course" [e136]
+  - option "North" [e214]
+  - option "South" [e215]
+- listbox "Times" [e137]
+  - option "7:00 AM" [e216]
+  - option "7:10 AM" [e217]
+  - option "7:20 AM" [e218]
+- button "Menu" [e176]
+- button "More" [e178]
+- button "Book now" [e181]
+- button "Search" [e183]
+- button "Mute" [e186]
+- slider "Volume" [e189]
+- link "Page two" [e191] -> http://127.0.0.1:8771/page2.html
+- textbox "Focus box" [e138]
+--- stderr
+
+$ abx open http://127.0.0.1:8771/index.html?tag=a11ctl&tamper=1
+[exit 0] [1.47s] [t0=1796443247.628]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=a11ctl&tamper=1 title=probe
+--- stderr
+
+$ abx open http://127.0.0.1:8771/index.html?tag=b3ctl
+[exit 0] [1.44s] [t0=1796443249.161]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=b3ctl title=probe
+--- stderr
+
+$ (test, not abx) raw CDP Runtime.evaluate in the main world of tag=b3ctl
+--- response
+{'id': 1, 'result': {'result': {'type': 'string', 'value': 'Probe page'}}}
+$ abx open http://[::1]:8773/cap1
+[exit 0] [1.47s] [t0=1796443250.981]
+--- stdout
+ok
+url=http://[::1]:8773/cap1 title=ok
+--- stderr
+
+$ abx open http://[::1]:8773/cap2
+[exit 0] [6.08s] [t0=1796443252.496]
+--- stdout
+ok
+url=http://[::1]:8773/cap2 title=ok
+--- stderr
+paced: waiting 4.6s
+
+$ abx open http://[::1]:8773/cap3
+[exit 0] [23.88s] [t0=1796443258.614]
+--- stdout
+ok
+url=http://[::1]:8773/cap3 title=ok
+--- stderr
+paced: waiting 22.4s (cap 2 per 30s on ::1)
+
+$ abx open http://127.0.0.1:8771/challenge.html?tag=chal
+[exit 3] [1.50s] [t0=1796443282.716]
+--- stdout
+error: challenge
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+url=http://127.0.0.1:8771/challenge.html?tag=chal title=Just a moment...
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-195900/home/runs/2026-12-04/200124-open.png
+--- stderr
+
+$ abx open http://[::1]:8772/first
+[exit 0] [3.85s] [t0=1796443284.296]
+--- stdout
+ok
+url=http://[::1]:8772/first title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 132s
+--- stderr
+paced: waiting 2.3s
+
+$ abx open http://[::1]:8772/second   (pacing on; killed after 6 s)
+[running at 6 s: True] [t0=1796443288.145]
+--- stdout
+--- stderr
+paced: waiting 131.5s
+
+--- busy server hits
+[(1796443286.830163, '/first')]
+$ abx open http://127.0.0.1:8771/waitpopup.html
+[exit 0] [1.47s] [t0=1796443294.412]
+--- stdout
+ok
+url=http://127.0.0.1:8771/waitpopup.html title=Popup during wait
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.16s] [t0=1796443295.923]
+--- stdout
+ok
+http://127.0.0.1:8771/waitpopup.html · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e3]
+- button "Open during wait" [e4]
+- StaticText "waiting" [e7]
+--- stderr
+
+$ abx click e4
+[exit 0] [2.30s] [t0=1796443296.119]
+--- stdout
+ok
+url=http://127.0.0.1:8771/waitpopup.html title=Popup during wait
+--- stderr
+
+$ abx wait --text 'Opener done' --timeout 15
+[exit 0] [5.01s] [t0=1796443298.460]
+--- stdout
+ok
+url=http://127.0.0.1:8771/waitpopup.html title=Popup during wait
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796443303.517]
+--- stdout
+ok
+new tab: http://127.0.0.1:8771/waitpopup.html?popup=1
+http://127.0.0.1:8771/waitpopup.html?popup=1 · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e12]
+- button "Open during wait" [e13]
+- StaticText "waiting" [e16]
+--- stderr
+

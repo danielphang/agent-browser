@@ -1,0 +1,25 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue 105",
+                  "abx/abx/page.py", "abx/abx/cli.py", "abx/tests/test_snapshot.py", "abx/tests/CONTRACT.md",
+                  "stealth-check/t_abx.py", "stealth-check/www/index.html", "stealth-check/www/showmodal.html",
+                  "stealth-check/www/stackedmodal.html", "skills/browser/SKILL.md", "DESIGN-abx.md", "DECISIONS.md",
+                  "skills/browser/sites/baylandsbw.ezlinksgolf.com.md"],
+  "checks": [
+    {"name": "tests first: new tests red at the tests commit for the missing suffix (5 failed, 250 passed)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green on the branch (255 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after the tests commit (git diff <tests-commit> -- abx/tests stealth-check/t_abx.py is empty)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (unit level): format_snapshot on an AX tree captured from real Chrome shows value/state lines, password masked", "result": "pass", "evidence": "real-tree-render.txt"},
+    {"name": "integration run t_abx.py incl. new checks 64/65 on fields.html", "result": "not-exercised", "evidence": "Not run by the coder: this brief did not assign lane A (t_abx.py's fixed ports are lane A only) and the change is output formatting, not browser behaviour. The verifier owns this run."},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "Verifier's check; not a coder step."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "test-change", "location": "stealth-check/t_abx.py:213 (REF regex, changed in tests commit 830edd5)",
+     "claim": "The tests commit changes one existing test line: the REF regex now skips an optional ` = \"…\"` and ` (states)` between name and ref. Needed because Chrome focuses the showModal dialog's first button, so `ref(s6.out, \"button\", \"Inside button\")` would otherwise return None. Needs the r1 verifier's ruling in DECISIONS.md.",
+     "evidence": "tests-commit-changed-lines.txt; ax-capture-modal.txt (focused: button 'Inside button'); real-tree-render.txt", "reproduced": true,
+     "fix": "Verifier rules; role, name and ref groups are matched exactly as before."}
+  ],
+  "summary": "format_snapshot appends ' = \"<AX value>\"' and ' (<set states>)' (checked/mixed, selected, pressed, expanded, disabled, focused) between name and ref, from the AX nodes already fetched; no new CDP method. Tests (unit on a real-Chrome AX capture of new stealth-check/www/fields.html, plus integration checks 64/65) committed first and red; implementation is one 10-line helper in page.py. Docs: SKILL.md, DESIGN-abx.md, CONTRACT.md, DECISIONS.md. Integration not run here (lane A only)."
+}

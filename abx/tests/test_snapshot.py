@@ -277,3 +277,106 @@ def test_invisible_cloudflare_jsd_iframe_does_not_trigger():
               {"src": "https://www.google.com/recaptcha/api2/anchor?k=x&size=invisible", "width": 0, "height": 0},
               {"src": "https://www.youtube.com/embed/abc", "width": 560, "height": 315}]
     assert page.detect_challenge("Tee Times", frames) is None
+
+
+# ---- issue #105: field values and states ------------------------------------------------------------------------
+# ax_fields.json: Accessibility.getFullAXTree of stealth-check/www/fields.html, captured from real Chrome (headless,
+# throwaway profile; evidence/issues/105-snapshot-values/r1-coder/ax-capture.json).
+def fields():
+    import json
+    from pathlib import Path
+    return json.loads((Path(__file__).parent / "ax_fields.json").read_text())
+
+
+def line_for(out, role, name):
+    """The one snapshot line for `role "name"`, without its indentation."""
+    hits = [ln.strip() for ln in lines(out)[1:] if ln.strip().startswith(f'- {role} "{name}"')]
+    assert len(hits) == 1, (role, name, hits)
+    return hits[0]
+
+
+def backend(nodes, role, name):
+    ids = [x["backendDOMNodeId"] for x in nodes if x.get("role", {}).get("value") == role
+           and x.get("name", {}).get("value") == name and not x.get("ignored")]
+    assert len(ids) == 1, (role, name, ids)
+    return ids[0]
+
+
+def test_values_and_states_from_real_chrome_tree():
+    nodes = fields()
+    out = page.format_snapshot(nodes, URL, "fields")
+    want = {
+        ("textbox", "Date"): '= "12/07/2026"',
+        ("textbox", "Empty box"): None,
+        ("textbox", "Notes"): '= "line one line two"',  # whitespace runs collapsed, like names
+        ("textbox", "Focus box"): '= "typed" (focused)',
+        ("checkbox", "Twilight"): "(checked)",
+        ("checkbox", "Early bird"): None,  # unchecked: nothing appended
+        ("checkbox", "Some options"): "(mixed)",
+        ("radio", "2 players"): "(checked)",
+        ("radio", "4 players"): None,
+        ("combobox", "Course"): '= "South"',
+        ("button", "Menu"): "(expanded)",
+        ("button", "More"): None,  # collapsed: nothing appended
+        ("button", "Book now"): "(disabled)",
+        ("button", "Search"): None,
+        ("button", "Mute"): "(pressed)",
+        ("slider", "Volume"): '= "3"',
+        ("option", "7:10 AM"): "(selected)",
+        ("option", "7:00 AM"): None,
+        ("option", "South"): "(selected)",
+        ("option", "North"): None,
+    }
+    for (role, name), extra in want.items():
+        ref = f"[e{backend(nodes, role, name)}]"
+        assert line_for(out, role, name) == " ".join(p for p in (f'- {role} "{name}"', extra, ref) if p), (role, name)
+    link = line_for(out, "link", "Page two")
+    assert link == f'- link "Page two" [e{backend(nodes, "link", "Page two")}] -> http://127.0.0.1:8761/page2.html'
+
+
+def test_password_value_stays_masked():
+    out = page.format_snapshot(fields(), URL, "fields")
+    assert "hunter2" not in out
+    assert line_for(out, "textbox", "Password").startswith('- textbox "Password" = "•••••••" [')
+
+
+def prop(name, typ, value):
+    return {"name": name, "value": {"type": typ, "value": value}}
+
+
+def test_states_combine_in_fixed_order():
+    node = n(2, "checkbox", "Agree", 9, parent=1)
+    node["properties"] = [prop("focused", "booleanOrUndefined", True), prop("disabled", "boolean", True),
+                          prop("checked", "tristate", "true"), prop("focusable", "booleanOrUndefined", True),
+                          prop("invalid", "token", "false")]
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+    assert lines(out)[1] == '- checkbox "Agree" (checked, disabled, focused) [e9]'
+
+
+def test_false_states_print_nothing():
+    node = n(2, "button", "Go", 9, parent=1)
+    node["properties"] = [prop("disabled", "boolean", False), prop("expanded", "booleanOrUndefined", False),
+                          prop("focused", "booleanOrUndefined", False), prop("pressed", "tristate", "false"),
+                          prop("selected", "booleanOrUndefined", False), prop("checked", "tristate", "false")]
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+    assert lines(out)[1] == '- button "Go" [e9]'
+
+
+def test_long_value_is_cut():
+    node = n(2, "textbox", "Comment", 9, parent=1)
+    node["value"] = {"type": "string", "value": "word " * 100}
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+    ln = lines(out)[1]
+    assert ln.startswith('- textbox "Comment" = "word word') and ln.endswith('…" [e9]')
+    assert len(ln) < 160
+
+
+def test_find_keeps_value_and_state():
+    out = page.format_snapshot(fields(), URL, "fields", find="Twilight")
+    assert any(ln.startswith('- checkbox "Twilight" (checked) [e') for ln in lines(out)[1:])
+
+
+def test_existing_fixture_lines_unchanged():
+    """The fixture tree carries no value or state: every line keeps the old shape."""
+    for ln in lines(page.format_snapshot(fixture(), URL, TITLE, all_nodes=True))[1:]:
+        assert LINE.match(ln), ln
