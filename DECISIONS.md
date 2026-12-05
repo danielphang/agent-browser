@@ -1292,3 +1292,17 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   adds lines (`test_pace.py`, `test_status.py`; `rf1-coder/test-diff.txt`).
 - **Undo.** Revert the fix commit; `test_a_normal_status_after_an_open_ends_the_opened_domains_streak` and
   `test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects]` then fail.
+
+## Ruling: the `Pacer.response` row of abx/tests/CONTRACT.md, again (2026-12-05, #175 V1 fix wave, burn-down loop 4, r2 verifier)
+- **What.** Fix commit 3d9856d changes the same `abx/tests/CONTRACT.md` row a second time: it adds the
+  `kind: str = "act"` argument and the clause "and `domain` too when `kind == "open"`". Since tests commit 093d37a this
+  row is the only removed or changed line under `abx/tests` and `stealth-check/t_abx.py`; `test_pace.py` (+11) and
+  `test_status.py` (+36) only add lines, and the branch has no merge commits
+  (`evidence/issues/175-landed-domain-reset/r2-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The row states what `Pacer.response` at ba193f1 does (`abx/abx/pace.py` 126-147) and what the
+  added tests pin; it tightens the reset rule for `open` back to main's behaviour on V1's reproduction and loosens
+  nothing (real abx: third redirected open waits 142 s on the branch, 141 s on main, `r2-verifier/redirect-branch.txt`,
+  `redirect-main.txt`). The r2 verifier's finding V2 (a click from a results list that opens each result in a new tab
+  keeps the list site's streak, which then compounds to the 30-min cap) means a later fix wave will likely change the
+  "other status" clause again; that round's verifier rules the change.
+- **Undo.** Restore the 093d37a row; it would then contradict the `kind` argument the code takes.
