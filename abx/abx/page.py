@@ -123,9 +123,11 @@ SELECT_JS = """function () {
 SELECTED_JS = "function (want) { return this.isConnected || this.selectedIndex === want ? this.selectedIndex : null; }"
 
 # Run on a node `type` would click (#164): why a native control cannot take typed text (a disabled or read-only field,
-# a button, link, checkbox, select...), else ''. Any other node may be a widget that focuses a field when clicked.
+# a button, link, checkbox, select...), else ''. Any other node may be a widget that focuses a field when clicked; a
+# <button role=combobox> is a custom select's trigger, whose type-ahead takes keys.
 NO_TEXT_JS = """function () {
-  if (!this.matches?.('input, textarea, select, button, a[href]') || this.matches(':read-write')) return '';
+  if (!this.matches?.('input, textarea, select, button:not([role=combobox]), a[href]') || this.matches(':read-write'))
+    return '';
   if (this.matches(':disabled')) return 'disabled ' + this.localName;
   if (this.readOnly) return 'read-only ' + this.localName;
   return this.localName === 'a' ? 'link' : this.localName === 'input' ? this.type : this.localName;

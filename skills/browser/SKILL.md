@@ -164,10 +164,11 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   Any other pointer command (click elsewhere, scroll) moves the pointer away and the menu may close.
 - `abx type <eN> "<text>" [--clear]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
   A control that takes no text is refused before anything is clicked: `error: cannot type into e8 (button)`,
-  `(disabled input)`, `(read-only input)`, `(checkbox)`, `(link)`, `(select)` (use `abx select`). If the click
-  leaves focus where text cannot go, nothing is typed but the ref was clicked: `error: nothing typed (focus is on
-  body)` or `(focus is on button)` — the ref was not the field; `snapshot` (the click may have opened or changed
-  something) and type into the textbox ref. `--clear` first selects all
+  `(disabled input)`, `(read-only input)`, `(checkbox)`, `(link)`, `(select)` (use `abx select`). A `(button)` or
+  `(link)` that opens a field, such as a search icon: `click` it, `snapshot`, then type into the textbox ref.
+  If the click leaves focus where text cannot go, nothing is typed but the ref was clicked: `error: nothing typed
+  (focus is on body)` or `(focus is on button)` — the ref was not the field; `snapshot` (the click may have opened or
+  changed something) and type into the textbox ref. `--clear` first selects all
   and deletes the existing content. Printable text can be typed, including accents, CJK, single emoji and
   full-width/no-break spaces (`"José Ñoño 東京"`). A usage error (exit 2, nothing typed, the character is named):
   tabs, newlines and other control characters — use `abx press Tab`/`Enter` — and invisible format characters:
