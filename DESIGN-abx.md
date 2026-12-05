@@ -43,6 +43,7 @@ skills/browser/SKILL.md    the operating manual
 .claude/skills/browser ->  ../../skills/browser   (relative symlink) [TESTED works in Claude Code]
 AGENTS.md                  generic pointer for other harnesses
 stealth-check/t_abx.py     integration test: abx against the probe page on a throwaway Chrome
+stealth-check/t_profiles.py integration test: two named profiles (#19) on throwaway Chromes
 ```
 
 ## Configuration (env)

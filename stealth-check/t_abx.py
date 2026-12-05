@@ -26,6 +26,7 @@ import socket
 import statistics
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.request
@@ -35,9 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SC = ROOT / "stealth-check"
 ABX = ROOT / "abx"
-SCRATCH = Path(os.environ.get(
-    "ABX_IT_BASE",
-    "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it"))
+SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))
 CDP_PORT = 9335
 WEB_PORT = int(os.environ.get("ABX_IT_WEB_PORT", "8771"))
 BASE = f"http://127.0.0.1:{WEB_PORT}"

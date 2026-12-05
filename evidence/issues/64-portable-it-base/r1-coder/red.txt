@@ -1,0 +1,36 @@
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-64/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-64/abx
+Installed 7 packages in 5ms
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_________________ test_it_base_default_is_the_system_temp_dir __________________
+
+    def test_it_base_default_is_the_system_temp_dir():
+        for script in SCRIPTS:
+            default = _it_base_default(script)
+            src = ast.unparse(default)
+>           assert not isinstance(default, ast.Constant), f"{script.name}: hard-coded ABX_IT_BASE default {src}"
+E           AssertionError: t_abx.py: hard-coded ABX_IT_BASE default '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it'
+E           assert not True
+E            +  where True = isinstance(<ast.Constant object at 0x108bc6ed0>, <class 'ast.Constant'>)
+E            +    where <class 'ast.Constant'> = ast.Constant
+
+tests/test_it_scripts.py:22: AssertionError
+___________________ test_docs_list_both_integration_scripts ____________________
+
+    def test_docs_list_both_integration_scripts():
+        for doc in ("README.md", "DESIGN-abx.md"):
+            text = (ROOT / doc).read_text()
+            for script in SCRIPTS:
+>               assert f"stealth-check/{script.name}" in text, f"{doc} does not list {script.name}"
+E               AssertionError: README.md does not list t_profiles.py
+E               assert 'stealth-check/t_profiles.py' in '# agent-browser\n\nAn agent skill for browsing the web in a real, visible Chrome — the way a person does. You ask in ... round; INDEX.md is the ledger\nDESIGN-abx.md TELLS.md DECISIONS.md PLAN.md REPORT.md ACCEPTANCE.md WORKFLOW.md\n```\n'
+
+tests/test_it_scripts.py:31: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_it_scripts.py::test_it_base_default_is_the_system_temp_dir
+FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - As...
+2 failed in 0.02s
+exit=1

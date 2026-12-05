@@ -15,15 +15,14 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SC = ROOT / "stealth-check"
-SCRATCH = Path(os.environ.get(
-    "ABX_IT_BASE",
-    "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it"))
+SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))
 WEB = 8781
 BASE = f"http://127.0.0.1:{WEB}"
 PORTS = {"work": 9336, "play": 9337}
