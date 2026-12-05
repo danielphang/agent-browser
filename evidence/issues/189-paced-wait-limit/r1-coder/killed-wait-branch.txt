@@ -1,0 +1,14 @@
+$ git -C /Users/dphang/dev/agent-browser-wt/issue-189 rev-parse HEAD; git -C /Users/dphang/dev/agent-browser-wt/issue-189 status --short -- abx/abx
+cfd8f4bdb66a6a88bcead1cea46dc02b66506a05
+$ uv run python ../evidence/issues/189-paced-wait-limit/r1-coder/killed_wait.py /Users/dphang/dev/agent-browser-wt/issue-189/abx
+pace.py: /Users/dphang/dev/agent-browser-wt/issue-189/abx/abx/pace.py
+limit (pace.MAX_WAIT_S): 540.0
+t=+0s first act ran
+attempt 1 t=+0s: refused at once: paced: next act on example.com allowed in 3600s (cap 1 per 1h); not waiting; hist=[0]
+attempt 2 t=+600s: refused at once: paced: next act on example.com allowed in 3000s (cap 1 per 1h); not waiting; hist=[0]
+attempt 3 t=+1200s: refused at once: paced: next act on example.com allowed in 2400s (cap 1 per 1h); not waiting; hist=[0]
+attempt 4 t=+1800s: refused at once: paced: next act on example.com allowed in 1800s (cap 1 per 1h); not waiting; hist=[0]
+attempt 5 t=+2400s: refused at once: paced: next act on example.com allowed in 1200s (cap 1 per 1h); not waiting; hist=[0]
+attempt 6 t=+3000s: refused at once: paced: next act on example.com allowed in 600s (cap 1 per 1h); not waiting; hist=[0]
+attempt 7 t=+3600s: ACTED after waiting 0s; hist=[0, 3600]
+exit=0

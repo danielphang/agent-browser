@@ -1,0 +1,50 @@
+# #189 A pacing wait longer than the agent can wait out is refused, not slept
+
+Status: coder round 1 (gate `pass`). Verifier, reviewer and gatekeeper rounds follow; each adds its section below.
+
+## What changed
+
+- `abx/abx/pace.py`: `Pacer(max_wait=math.inf)`. `Pacer.before` computes the slot as before. If `slot - now` is over
+  `max_wait`, it raises `pace.TooLong` inside the locked block before anything is written, so `pacing.json` is
+  byte-identical: no slot reserved, nothing added to `hist`. The `paced: waiting` line now names a backoff
+  (`(backoff after HTTP 429/503 on <domain>)`) the way it already named a cap.
+- `abx/abx/cli.py`: `Run` passes `max_wait=float(ABX_MAX_WAIT or 540)`. `Run.main` prints
+  `error: paced: next act on <domain> allowed in Ns (<cap N per W | backoff after HTTP 429/503>); not waiting`,
+  exit 1, no error screenshot (nothing reached the page).
+- Docs: SKILL.md (run acts with a 10-minute timeout; what to do with the refusal; `ABX_MAX_WAIT`), README.md,
+  DESIGN-abx.md, DECISIONS.md (default 540 s and why, decided without the user).
+- Tests (9cc503a): five FakeTime tests in `abx/tests/test_pace.py` (added lines only), a new
+  `abx/tests/test_paced_refusal.py` driving `cli.main` against a fake Chrome, and two changed rows in
+  `abx/tests/CONTRACT.md` (`Pacer`, `Pacer.before`) for the r1 verifier to rule.
+
+## Proof
+
+| claim | main (8d4086f) | branch | evidence |
+|---|---|---|---|
+| the 7 #189 tests | 7 failed (no limit; cli.main sleeps 3600 s / 120 s) | pass | `r1-coder/red.txt`, `r1-coder/unit.txt` |
+| killed-wait reproduction: cap 1 per 1h, retry every 600 s, tool kill at 600 s | asks 3600, 6600, 9600 ... 24600 s; `hist` grows each attempt; never acts in 8 | refused at once with the time left; `hist` stays `[0]`; acts at +3600 s | `r1-coder/killed-wait-main.txt`, `r1-coder/killed-wait-branch.txt` |
+| full unit suite | | 507 passed | `r1-coder/unit.txt` |
+| no test line changed after the tests commit | | empty diff | `r1-coder/test-diff.txt` |
+
+## Unproven / not-exercised
+
+- `stealth-check/t_abx.py` was not run (lane A owns its ports). No browser behaviour changed: the refusal happens
+  before anything is sent to the page, and `test_paced_refusal.py` checks that through `cli.main` with a fake Chrome.
+- Seen on main and left alone: a non-numeric `ABX_PORT` (and now `ABX_MAX_WAIT`) ends in an uncaught `ValueError`
+  traceback, not an `error:` line (`r1-coder/bad-env-value.txt`). Open issue #172 already covers this for
+  `ABX_PORT`; its fix (catch parse errors from `Run()` in `cli.main`) covers `ABX_MAX_WAIT` too.
+
+## Gates
+
+### r1-coder — coder round 1
+
+gate: `{"gate": "pass", "stage": "issue-189-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| red run: the 7 new #189 tests fail on main's code (8d4086f) for the reason they target: the 5 FakeTime tests have no max_wait/TooLong to call; both cli.main tests show abx sleeping the hold (`error: AssertionError: abx slept 3600s` / `120s`) instead of refusing; the other 73 pace tests pass | pass | `r1-coder/red.txt` |
+| unit suite green at cfd8f4b (507 passed) | pass | `r1-coder/unit.txt` |
+| tests-untouched: nothing under abx/tests or stealth-check/t_abx.py changed after tests commit 9cc503a (empty diff); the tests commit itself changes two CONTRACT.md rows (Pacer, Pacer.before) for the r1 verifier to rule, and only adds lines to test_pace.py and the new test_paced_refusal.py (tests-commit.txt) | pass | `r1-coder/test-diff.txt` |
+| issue proof (Done when): a wait over the limit raises TooLong naming domain, seconds and reason (cap 1 per 1h / backoff after HTTP 429/503) with pacing.json byte-identical and no sleep; a wait at the limit sleeps as today; the killed-wait reproduction keeps hist at [t0] through 5 refused retries and acts at t0+3600; cli.main `open` on a held site prints the refusal on line 1, exit 1, no screenshot, no Page.navigate/Input/captureScreenshot sent, pacing.json unchanged; ABX_MAX_WAIT=60 refuses a 120 s hold | pass | `r1-coder/unit.txt` |
+| main-vs-branch regression run, killed_wait.py (cap 1 per 1h, a retry every 600 s, tool kill at 600 s): main asks 3600, 6600, 9600 ... 24600 s, hist grows by one slot per attempt and it never acts in 8 attempts (killed-wait-main.txt); the branch refuses at once with the remaining time, hist stays [0], and acts at +3600 s with hist [0, 3600] | pass | `r1-coder/killed-wait-branch.txt` |
+| integration stealth-check/t_abx.py | not-exercised | Not run: the brief reserves t_abx.py for lane A (fixed ports); unit tests only. The refusal happens before anything is sent to the page, and cli.main is driven end to end against a fake Chrome websocket in test_paced_refusal.py; no screen-state was recorded because no browser was launched. |
