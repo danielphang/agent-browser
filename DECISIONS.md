@@ -583,3 +583,14 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
   error, the closed menu and the two clicks are still asserted on the next line. Real Chrome cycles on a repeated
   key, which the old exact assertion forbade. The loop-3 tests commit `55daadf` only adds lines (73), and the fix
   commit `42508cc` touches no test. Undo: restore the two lines from `3648171`.
+- Fix wave rf4 (fresh coder, verifier r4 V12, blocking): the loop-3 V8 inference printed `selected: "<option>"` after
+  any read that failed once the page navigated, though it never saw a change; a select whose keydown handler swallows
+  the key and navigates got `selected: "Canada"` with nothing selected (`r4-verifier/verify-branch.txt`, edge4 #hot).
+  Now that case prints `not read back: the page changed after typing "<keys>", which can select only "<option>"
+  here; snapshot to check` (exit 0, with the new page's `url=`), so abx never claims a selection it did not read.
+  The C2-1 assumption is dropped. Test change for the r5 verifier to rule (coder may not rule): in
+  `test_select_jump_menu_whose_wanted_option_navigates_reports_selected` the assertion
+  `'selected: "Canada"' in lines` became `NOT_READ_BACK in lines`: the fake's jump menu (first read raises) is exactly
+  V12's shape at the unit level, so the old line asserts the defect. New test
+  `test_select_unreadable_after_navigation_never_claims_selected`. Undo: revert the rf4 commits. Evidence:
+  `evidence/issues/6-native-select/rf4-coder/` (`repro-before.txt`, `repro-after.txt`, `red.txt`, `pytest.txt`).

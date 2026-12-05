@@ -1,0 +1,57 @@
+rev: 6245256d50eb62d77812665745d74f836bb61ae3  dirty:  M abx/abx/cli.py 
+$ abx open http://127.0.0.1:8805/edge4.html?tag=hot
+ok
+url=http://127.0.0.1:8805/edge4.html?tag=hot title=Select edges r4
+[exit 0]
+=== V12: Hot -> Canada (keydown handler swallows the key and navigates; nothing selected)
+$ abx select e3 Canada
+ok
+not read back: the page changed after typing "C", which can select only "Canada" here; snapshot to check
+url=http://127.0.0.1:8805/edge4.html?tag=hotnav title=Select edges r4
+[exit 0]
+probe hot fields {'hot': ''} keydowns [('Shift', 'hot'), ('C', 'hot')] changes []
+landed fields {'hot': '', 'hotwas': 'value=""'}
+$ abx open http://127.0.0.1:8805/jump.html?tag=jc1
+ok
+url=http://127.0.0.1:8805/jump.html?tag=jc1 title=Jump menu
+[exit 0]
+=== V8 run 1: Go -> Canada (the wanted option navigates)
+$ abx select e73 Canada
+ok
+not read back: the page changed after typing "C", which can select only "Canada" here; snapshot to check
+url=http://127.0.0.1:8805/jump.html?tag=jumped&v=ca title=Jump menu
+[exit 0]
+probe jc1 fields {'go': 'ca'} keydowns [('Shift', 'go'), ('C', 'go')] changes [('input', 'go', 'ca', True), ('change', 'go', 'ca', True)]
+$ abx open http://127.0.0.1:8805/jump.html?tag=jc2
+ok
+url=http://127.0.0.1:8805/jump.html?tag=jc2 title=Jump menu
+[exit 0]
+=== V8 run 2: Go -> Canada (the wanted option navigates)
+$ abx select e112 Canada
+ok
+not read back: the page changed after typing "C", which can select only "Canada" here; snapshot to check
+url=http://127.0.0.1:8805/jump.html?tag=jumped&v=ca title=Jump menu
+[exit 0]
+probe jc2 fields {'go': 'ca'} keydowns [('Shift', 'go'), ('C', 'go')] changes [('input', 'go', 'ca', True), ('change', 'go', 'ca', True)]
+$ abx open http://127.0.0.1:8805/jump.html?tag=ju
+ok
+url=http://127.0.0.1:8805/jump.html?tag=ju title=Jump menu
+[exit 0]
+=== V4 guard: Go -> United States (United Kingdom, passed on the way, navigates)
+$ abx select e152 United States
+error: the page changed while selecting (now http://127.0.0.1:8805/jump.html?tag=jumped&v=gb); run snapshot
+[exit 1]
+probe ju fields {'go': 'gb'} keydowns [('Shift', 'go'), ('U', 'go')] changes [('input', 'go', 'gb', True), ('change', 'go', 'gb', True)]
+$ abx open http://127.0.0.1:8805/select.html?tag=base
+ok
+url=http://127.0.0.1:8805/select.html?tag=base title=Select page
+[exit 0]
+=== issue proof: Country -> United States on select.html
+$ abx select e192 United States
+ok
+selected: "United States"
+url=http://127.0.0.1:8805/select.html?tag=base title=Select page
+[exit 0]
+probe base fields {'country': 'us'} keydowns [('Shift', 'country'), ('U', 'country'), ('n', 'country'), ('i', 'country'), ('t', 'country'), ('e', 'country'), ('d', 'country'), (' ', 'country'), ('Shift', 'country'), ('S', 'country')] changes [('input', 'country', 'gb', True), ('change', 'country', 'gb', True), ('input', 'country', 'us', True), ('change', 'country', 'us', True)]
+./repro.sh: line 30: 62416 Terminated: 15          python3 $WT/stealth-check/server.py $SP/www $SP/probe.jsonl 8805
+exit=0

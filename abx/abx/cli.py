@@ -387,21 +387,25 @@ class Run:
         label = " ".join(info["options"][i][0].split())
 
         async def go():
+            done = f'selected: "{label}"'  # what to report
             if info["selected"] != i:
                 await self.click_ref(ref)
                 typed = re.match(r"[ -~]*", label).group()  # type-ahead matches a prefix: the US-keyboard part will do
                 keys, moved = 0, False  # keys sent so far; whether one was seen to select another option
 
                 async def selected():  # runs after each key
-                    nonlocal keys, moved
+                    nonlocal keys, moved, done
                     keys += 1
                     try:
                         now = await self.tab.call(ref, SELECTED_JS, {"value": i})
                     except CDPError:
-                        # The select went with its document: this key's change handler navigated (a jump menu). If
-                        # nothing else was selected before and these keys can select only the wanted option, it was.
+                        # The select went with its document. If nothing else was seen selected and these keys can
+                        # select only the wanted option, its change handler likely navigated (a jump menu); but a page
+                        # can also navigate on a key alone with nothing selected, so never claim it was.
                         if moved or type_ahead_target(info["options"], info["selected"], typed[:keys]) != i:
                             raise
+                        done = (f'not read back: the page changed after typing "{typed[:keys]}", which can select '
+                                f'only "{label}" here; snapshot to check')
                         return True
                     if now is None:  # a change handler replaced the select; more keys would go to the page
                         raise Fail("the page replaced the dropdown while selecting; run snapshot")
@@ -425,7 +429,7 @@ class Run:
                 if not reached:
                     now = info["options"][await self.tab.call(ref, SELECTED_JS)][0]
                     raise Fail(f"could not select {label!r} by typing (selected: {now!r})")
-            self.lines.append(f'selected: "{label}"')
+            self.lines.append(done)
             await self.settle(nav_s=1.5)
         await self.act("act", go)
 

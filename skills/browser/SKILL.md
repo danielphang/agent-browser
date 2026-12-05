@@ -155,8 +155,10 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   fires the page's change handler; if a page reacts to every change (e.g. clears or reloads), pick the option, then
   `snapshot` to check. If one navigates, you get `error: the page changed while selecting (now <url>)`; if one
   re-draws the dropdown, `error: the page replaced the dropdown while selecting`: `snapshot`, then decide whether to
-  try again. When the option you asked for is the one that navigates (a jump menu), you get `selected: "<option>"`
-  and the `url=` of the new page. `error: no option '<x>' (options: …)` lists what is there; a disabled or hidden
+  try again. When the page navigates on the first letters, which can select only the option you asked for (often a
+  jump menu choosing it), abx can't read the dropdown back: you get `not read back: the page changed after typing
+  "<keys>", which can select only "<option>" here` and the `url=` of the new page; `snapshot` to check it is the page
+  you wanted. `error: no option '<x>' (options: …)` lists what is there; a disabled or hidden
   option (also one hidden by CSS, or in a disabled fieldset) is refused. An option whose
   text starts with a non-ASCII character can't be reached (`error: could not select …`); say so in your report.
 - `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
