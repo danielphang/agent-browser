@@ -277,3 +277,16 @@ Each entry: decision · why · evidence. Newest last.
   `document.activeElement` after the click, which would still click. New t_abx.py check "StaticText: type on a text
   ref is refused" (added lines only). Evidence: `evidence/issues/66-click-statictext/rvf1-coder/` (integration-red.txt
   FAIL → integration.txt PASS, repro-type.txt). Undo: drop the `text` argument (STYLE_JS accepts text nodes for both).
+
+## Click StaticText refs (2026-12-04, #66) — gatekeeper merge ruling
+- Merged before the loop cap with two should-fix findings open, without a further fix wave. R3-S1 (PR head on GitHub
+  stale, no REPORT.md) is a process finding the gatekeeper closed itself: pushed the reviewed branch with
+  `--force-with-lease` and replaced the PR body with REPORT.md. R2-S1/R3-S2 (a CSS pseudo-element hit makes COVER_JS
+  throw a raw TypeError; fails closed) is pre-existing on main for element refs and outside #66's scope, so it went to
+  its own issue #124 instead of a fix wave; the verifier's ::before-overlay edge case (also clicks on main) is #125.
+  The five reviewer nits (R3-N1..N5) are deferred to #126. Why: the merge rule's conditions 1-4 hold (no blocking
+  finding or failed check in rvf1-verifier and r2-review; r2-review read the final code; 241 unit tests green on the
+  branch, which is current with origin/main 2ce2794; REPORT.md proves the Done-when). Evidence:
+  `evidence/issues/66-click-statictext/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the #66 squash
+  commit.
+- Focus/frontmost checks were not exercised in any round (screen locked); the diff does not touch launch or focus code.
