@@ -422,3 +422,57 @@ def test_landing_on_a_free_domain_still_sets_its_gap(tmp_path):
     gap = p.after("act", "a.com", landed_domain="b.com")
     assert p.next_allowed("b.com") == pytest.approx(ft.t + gap, abs=1e-6)
     assert p.next_allowed("a.com") == pytest.approx(ft.t + gap, abs=1e-6)
+
+
+# ---- #114: agents on one domain take turns; after() keeps a slot another agent put there --------------------------
+def agents(path, ft, seed=0, n=2):
+    """n agents' Pacers on one pacing.json. Each agent sleeps in its own process, so a wait does not move the shared
+    clock: the test moves it, and an agent's slot is the time it called before() plus what before() returned."""
+    return [pace.Pacer(path, clock=ft.clock, sleep=lambda s: None, rng=random.Random(seed * n + i), env={})
+            for i in range(n)]
+
+
+def test_agents_on_one_domain_keep_a_sampled_gap_between_turns(tmp_path):
+    """A acts; B asks for its turn while A's act runs; A's next command must come after B's turn and the gap B drew
+    after it, never at the same moment as B."""
+    for seed in range(50):
+        ft = FakeTime()
+        a, b = agents(tmp_path / f"{seed}.json", ft, seed)
+        a.before("example.com")
+        ft.t += 0.1
+        slot_b = ft.t + b.before("example.com")
+        b_gap_end = b.next_allowed("example.com")
+        ft.t += 0.2
+        a.after("act", "example.com")
+        ft.t += 0.1
+        slot_a = ft.t + a.before("example.com")
+        assert slot_a >= b_gap_end - 1e-6, (seed, slot_a - slot_b, b_gap_end - slot_b)
+
+
+def test_hold_set_during_an_act_survives_its_after(tmp_path):
+    """Another agent's 429 on the domain while this act runs must not be cut to an act gap by after() (DECISIONS #13)."""
+    ft = FakeTime()
+    a, b = agents(tmp_path / "pacing.json", ft)
+    a.before("example.com")
+    ft.t += 0.3
+    held_until = ft.t + b.response("example.com", 429)
+    ft.t += 0.3
+    a.after("act", "example.com")
+    assert a.next_allowed("example.com") == pytest.approx(held_until, abs=1e-6)
+    assert a.before("example.com") == pytest.approx(held_until - ft.t, abs=1e-6)
+
+
+def test_single_agent_next_slot_is_the_gap_after_its_act(tmp_path):
+    """after() replaces the slot its own before() reserved: the next slot is the sampled gap after the act ends, not
+    the later of that and the reservation (which would skew D1's lognormal gaps upward)."""
+    reservation_was_later = 0
+    for seed in range(50):
+        ft = FakeTime()
+        p = mk(tmp_path / str(seed), ft, seed=seed)
+        p.before("example.com")
+        reserved = p.next_allowed("example.com")
+        ft.t += 0.3
+        gap = p.after("act", "example.com")
+        reservation_was_later += reserved > ft.t + gap
+        assert p.next_allowed("example.com") == pytest.approx(ft.t + gap, abs=1e-6), seed
+    assert reservation_was_later > 0
