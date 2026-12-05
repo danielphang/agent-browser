@@ -54,7 +54,11 @@ Run the Workflow tool with `scriptPath: ${CLAUDE_SKILL_DIR}/scripts/burn-down.js
   "laneB": [{"n": 78, "kind": "new"}] }
 ```
 
-Optional `repo` and `worktrees` override the paths. The script runs: ready merges → both lanes in parallel (coder →
+Optional `repo` and `worktrees` override the paths. Optional `pstack` (the plugin folder, e.g.
+`~/.claude/plugins/cache/cursor-plugins/pstack/<version>`) runs every role as `pstack:poteto-agent` with its
+principles (see `/devel-workflow` "Agents (pstack)"). Optional `scan` (`[{unit, files, lane}]`) turns on
+self-repair: two scanners per unit (Opus, Fable) → one filer dedups and files `self-repair` issues → the lanes fix them
+→ rescan main, up to `scanRounds` (default 4), until a round files nothing new or the cap is reached. The script runs: ready merges → both lanes in parallel (coder →
 verifier loop → reviewer loop → gatekeeper per issue, the cap shared across lanes; `blocked` and `merge-refused`
 don't count) → a wrap-up agent that files leftover issues, files one `needs-user` issue for PRs merged without
 exercised focus checks, and appends the loop's rows to `evidence/INDEX.md` through a PR.

@@ -225,3 +225,15 @@ decisions" table of `evidence/INDEX.md` (the progress board) so the user can rev
 
 The outcome; what was built and where (PR links); what was proven, each with its evidence file; what is unproven or
 `not-exercised`; issues filed; decisions you made without them; wall-clock time of the run.
+
+## Agents (pstack)
+
+When the pstack plugin is installed, every role runs as `pstack:poteto-agent`: its kickoff starts with
+`Read <pstack>/skills/poteto-mode/worker.md before anything else.`, names the principle leaves for its role
+(coder: laziness protocol, subtract before you add, fix root causes, test behaviour not implementation, plus the
+matching poteto-mode playbook; reviewer: minimize reader load, test behaviour not implementation, no-comments;
+verifier: prove it works, explain the number), and states where this workflow overrides worker.md: the review rounds
+and gates here are the bar, a blocking finding turns the PR back to draft, and evidence stays under `evidence/`.
+`/devel-loop-workflow` does this when launched with `args.pstack` (see its step 3). Without pstack, roles run as
+plain agents with the same briefs.
+
