@@ -1,0 +1,15 @@
+$ git log --merges --oneline eb74eca..HEAD   # merge commits on the branch (none -> no remerge-diff needed)
+$ git log -p --first-parent --no-merges 4a9ec69..HEAD -- abx/tests stealth-check/t_abx.py   # after the tests commit
+exit 0 (empty above = untouched)
+
+$ git diff --numstat eb74eca 4a9ec69 -- abx/tests stealth-check/t_abx.py   # the tests commit vs main
+1	1	abx/tests/CONTRACT.md
+54	0	abx/tests/test_pace.py
+$ git diff eb74eca 4a9ec69 -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'   # every removed/changed test line
+-| `Pacer.after` | `(kind: str, domain: str, landed_domain: str \| None = None) -> float` | samples gap × `multiplier()`, sets `next_allowed = clock() + gap` for `domain` and, if different, `landed_domain` without shortening a later slot already there, e.g. a 429/503 hold (also recorded as a slot there); returns gap |
+
+$ grep -n 'not an element' stealth-check/t_abx.py   # V3 at HEAD
+363:    "StaticText: type on a text ref is refused (not an element), no click or keys",
+820:    check(ALL_CHECKS[57], r.code == 1 and r.line1 == "error: not clickable (not an element)" and not cl and not ks,
+$ grep -n 'contains that text' skills/browser/SKILL.md   # R2 at HEAD
+exit 1 (1 = absent)

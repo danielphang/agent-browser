@@ -1,0 +1,12 @@
+# branch HEAD 55d0d15; real processes, real clock, real flock
+$ uv run --project abx python evidence/issues/114-pacer-turns/r1-verifier/e2e_pace.py 30
+pace.py: /Users/dphang/dev/agent-browser-wt/issue-114/abx/abx/pace.py
+python: /Users/dphang/dev/agent-browser-wt/issue-114/abx/.venv/bin/python3  trials per scenario: 30  state dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx114-__sd706m
+turns: per trial A.slot2-B.slot (s) = +3.884 +3.013 +4.900 +1.163 +3.579 +3.485 +3.961 +2.752 +2.961 +2.809 +1.662 +2.276 +4.308 +1.801 +4.309 +2.927 +2.552 +1.101 +2.110 +2.707 +1.142 +3.129 +3.697 +2.288 +2.933 +5.108 +2.829 +1.360 +1.461 +2.357
+turns: A acted before B 0/30; within 1.0 s of B 0/30; inside B's reserved gap (>20 ms early) 0/30; closest 1101 ms; median A.slot2-B.slot +2.819 s
+three: A acted before C 0/30; A acted before B 0/30; A within 1.0 s of B or C 0/30
+hold: per trial next_allowed - hold end (s) = -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0
+hold: shortened by more than 50 ms 0/30; worst -0.0 s; hold length median 127.9 s
+redir: landed-domain turn shortened 0/30
+single: |next_allowed - (act end + gap)| max 0.4 ms over 30 (the end stamp is taken just after after() returns); gap median 2.481 s
+exit 0

@@ -1,0 +1,22 @@
+{
+  "stage": "issue-114-coder",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/gate.py",
+    "gh issue view 114 --comments", "abx/abx/pace.py", "abx/abx/cli.py (act, check_status)", "abx/abx/page.py (STYLE_JS, click_node, _value)",
+    "abx/tests/test_pace.py", "abx/tests/CONTRACT.md", "stealth-check/t_abx.py (StaticText checks 53-57)",
+    "DECISIONS.md (#13, #108)", "DESIGN-abx.md", "TELLS.md (D1)", "skills/browser/SKILL.md", "README.md",
+    "evidence/issues/108-fail-closed/r1-coder/verdict.json", "evidence/issues/108-fail-closed/INTENT.md"],
+  "checks": [
+    {"name": "red run: the two #114 tests fail on main's pace.py for the right reason (seed 0: A's next slot 0.51 s after B's slot, inside B's 3.19 s gap; a 120 s hold cut to 2.8 s); the single-agent guard test passes on main as expected", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green at cef8c7c (497 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: no line under abx/tests or t_abx.py changed after tests commit 4a9ec69 (empty diff); the tests commit itself changes one CONTRACT.md row for the r1 verifier to rule (tests-commit.txt)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof: two Pacers on one file keep a sampled gap between A/B/A turns (50 seeds), a hold set mid-act survives after(), single-agent next slot = act end + gap; the existing D1 tests in test_pace.py pass unchanged", "result": "pass", "evidence": "unit.txt"},
+    {"name": "main-vs-branch regression run, fake-clock sim 2000 seeds (turns_sim.py): branch 0/2000 before B's turn and 0/2000 inside B's gap at 0.3/1/3 s acts (main 815, 462, 62 before B's turn), 0/2000 holds shortened (main 2000/2000, worst 143 s), single-agent gap median 2.499 s CV 0.433 on both; main's run is sim-main.txt", "result": "pass", "evidence": "sim-branch.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the brief reserves t_abx.py for lane A (fixed ports); unit tests only. pace.py has no CDP calls and the diff touches no launch, focus or browser code, so no screen-state was recorded."}
+  ],
+  "findings": [],
+  "summary": "Pacer.before remembers the next_allowed value it reserved, and Pacer.after replaces only that value with now + gap; any other value (another agent's turn reserved during the act, a 429/503 hold set meanwhile, the landed domain's slot) keeps max(next, now + gap). The #108 landed-domain branch folds into the same loop; a lone agent's gap is unchanged (no D1 skew). DESIGN-abx.md (R1: pacing turns and after() rule; `not an element` in the click error list), TELLS.md D1 and DECISIONS.md updated. V3 and R2 were already resolved on main by #89 (t_abx.py check 57; the SKILL.md sentence removed), see v3-r2-on-main.txt. For the r1 verifier to rule: tests commit 4a9ec69 changes one CONTRACT.md row (Pacer.after) to state the #114 rule; test_pace.py only adds lines. Process note: the no-comments step (Comment Sicko) was applied as a lens by the coder, not as a spawned agent, because this session has no agent-spawning tool; the diff removes one inline comment and adds one docstring to after()."
+}
