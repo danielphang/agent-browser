@@ -1,0 +1,35 @@
+...............................FF...                                     [100%]
+=================================== FAILURES ===================================
+_____ test_select_jump_menu_whose_wanted_option_navigates_reports_selected _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106f4e900>
+
+    def test_select_jump_menu_whose_wanted_option_navigates_reports_selected(monkeypatch):
+        """V8: the first key can only select Canada, and its change handler navigates; that is the option chosen."""
+        tab = jump_tab(COUNTRIES, [])
+        lines, err = run_select(monkeypatch, tab, "Canada")
+>       assert err is None and NOT_READ_BACK in lines, (lines, err)
+E       AssertionError: (['selected: "Canada"'], None)
+E       assert (None is None and 'not read back: the page changed after typing "C", which can select only "Canada" here; snapshot to check' in ['selected: "Canada"'])
+
+tests/test_select.py:350: AssertionError
+________ test_select_unreadable_after_navigation_never_claims_selected _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106f4f7e0>
+
+    def test_select_unreadable_after_navigation_never_claims_selected(monkeypatch):
+        """V12: the read after the first key fails because the page navigated, and no read ever showed a change: a keydown
+        handler may have swallowed the key and navigated with nothing selected, so abx must not say `selected:`."""
+        tab = jump_tab(COUNTRIES, [])
+        lines, err = run_select(monkeypatch, tab, "Canada")
+>       assert err is None and not any(l.startswith("selected:") for l in lines), lines
+E       AssertionError: ['selected: "Canada"']
+E       assert (None is None and not True)
+E        +  where True = any(<generator object test_select_unreadable_after_navigation_never_claims_selected.<locals>.<genexpr> at 0x1073c82b0>)
+
+tests/test_select.py:362: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_select.py::test_select_jump_menu_whose_wanted_option_navigates_reports_selected
+FAILED tests/test_select.py::test_select_unreadable_after_navigation_never_claims_selected
+2 failed, 34 passed in 0.09s
+exit=1

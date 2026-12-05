@@ -347,8 +347,20 @@ def test_select_jump_menu_whose_wanted_option_navigates_reports_selected(monkeyp
     """V8: the first key can only select Canada, and its change handler navigates; that is the option chosen."""
     tab = jump_tab(COUNTRIES, [])
     lines, err = run_select(monkeypatch, tab, "Canada")
-    assert err is None and 'selected: "Canada"' in lines, (lines, err)
+    assert err is None and NOT_READ_BACK in lines, (lines, err)
     assert [k["key"] for k in key_downs(tab)] == ["C"] and not tab.open
+
+
+NOT_READ_BACK = 'not read back: the page changed after typing "C", which can select only "Canada" here; snapshot to check'
+
+
+def test_select_unreadable_after_navigation_never_claims_selected(monkeypatch):
+    """V12: the read after the first key fails because the page navigated, and no read ever showed a change: a keydown
+    handler may have swallowed the key and navigated with nothing selected, so abx must not say `selected:`."""
+    tab = jump_tab(COUNTRIES, [])
+    lines, err = run_select(monkeypatch, tab, "Canada")
+    assert err is None and not any(l.startswith("selected:") for l in lines), lines
+    assert any(l.startswith("not read back:") and '"Canada"' in l for l in lines), lines
 
 
 def test_select_navigation_after_a_seen_pass_through_change_is_not_called_success(monkeypatch):
