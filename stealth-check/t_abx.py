@@ -329,6 +329,8 @@ ALL_CHECKS = [
     "back: click in the opener after the close lands visible and focused (#106)",
     "back: closing an adopted tab runs its beforeunload first, as a person's close does (#106 V106-1)",
     "back: a tab kept open by \"Leave site?\" is handed to the user (exit 3), not reported closed (#106 V106-1)",
+    "hover: menu items absent before hover", "hover: no press, CSS :hover menu listed after hover",
+    "hover: click on CSS menu item lands", "hover: JS mouseenter menu listed after hover and item click lands",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -947,6 +949,31 @@ def run_checks():
     check_probe_controls()
     # 10c per-window caps (#12), before the challenge doubles the gaps ---------------------------------------------------
     check_caps()
+    # 10d hover menus (#7) --------------------------------------------------------------------------------------------
+    o = abx("open", BASE + "/hover.html?tag=hover")
+    h0 = abx("snapshot")
+    check(ALL_CHECKS[79], o.code == 0 and h0.code == 0 and ref(h0.out, "button", "Products")
+          and not any(n in h0.out for n in ("Laptops", "Settings")), f"open exit={o.code} snapshot exit={h0.code}",
+          "#7 fixture: display:none menus")
+    r = abx("hover", ref(h0.out, "button", "Products") or "e0")
+    h1 = abx("snapshot")
+    check(ALL_CHECKS[80], r.code == 0 and r.line1 == "ok" and not clicks_in(r) and ref(h1.out, "menuitem", "Laptops"),
+          f"hover exit={r.code} line1={r.line1!r} presses={clicks_in(r)} Laptops={ref(h1.out, 'menuitem', 'Laptops')}",
+          "#7 abx hover")
+    r = abx("click", ref(h1.out, "menuitem", "Laptops") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "css-laptops" and c["clicked"] == "css-laptops"])
+    c = cl[-1] if cl else {}
+    check(ALL_CHECKS[81], r.code == 0 and c.get("moves", 0) >= 10 and c.get("buttons") == 1,
+          f"click exit={r.code} line1={r.line1!r} probe={c}", "#7 proof: click on a hover-menu item")
+    r = abx("hover", ref(h1.out, "button", "Account") or "e0")
+    h2 = abx("snapshot")
+    r2 = abx("click", ref(h2.out, "menuitem", "Sign out") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r2) if c["el"] == "js-signout" and c["clicked"] == "js-signout"])
+    t = abx("text")
+    check(ALL_CHECKS[82], r.code == 0 and not clicks_in(r) and ref(h2.out, "menuitem", "Sign out") and r2.code == 0
+          and bool(cl) and "chosen: js-signout" in t.out,
+          f"hover exit={r.code} click exit={r2.code} line1={r2.line1!r} probe={cl[-1:] if cl else None} "
+          f"chosen={'chosen: js-signout' in t.out}", "#7 proof: JS menu")
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

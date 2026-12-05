@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>Nested hover menu</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px}
+.menu{position:relative;width:180px;margin-top:20px}.menu>button{width:100%;font-size:20px;padding:8px}
+.sub{display:none;position:absolute;top:100%;left:0;width:100%;background:#fff;border:1px solid #888;z-index:2}
+.sub button,.sub .more>button{display:block;width:100%;font-size:18px;padding:8px}
+.more{position:relative}.fly{display:none;position:absolute;left:100%;top:0;width:180px;background:#fff;border:1px solid #888}
+.fly button{display:block;width:100%;font-size:18px;padding:8px}
+#nmenu:hover>.sub{display:block}.more:hover>.fly{display:block}</style>
+<body><h1>Nested hover menu</h1><p id=chosen>chosen: none</p>
+<div class=menu id=nmenu><button id=n-top>Catalog</button>
+<div class=sub><button role=menuitem id=n-a>Alpha</button><button role=menuitem id=n-b>Beta</button>
+<div class=more><button role=menuitem id=n-more>More options</button>
+<div class=fly><button role=menuitem id=n-deep1>Deep one</button><button role=menuitem id=n-deep2>Deep two</button></div></div></div></div>
+<p style="height:1500px"></p>
+<script>document.querySelectorAll('.sub button').forEach(b => b.addEventListener('click', () => { document.getElementById('chosen').textContent = 'chosen: ' + b.id; }));</script>
+<script src=probe.js></script></body>

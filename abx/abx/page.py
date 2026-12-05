@@ -367,6 +367,9 @@ class Tab:
 
     async def click_at(self, x, y, target_width=40):
         await self.move_to(x, y, target_width)
+        await self.press(x, y)
+
+    async def press(self, x, y):
         await self.mouse_event(type="mousePressed", x=x, y=y, button="left", buttons=1, clickCount=1)
         await asyncio.sleep(human.hold_ms(self.rng) / 1000)
         await self.mouse_event(type="mouseReleased", x=x, y=y, button="left", buttons=0, clickCount=1)
@@ -381,7 +384,11 @@ class Tab:
         xs, ys = q[0][0::2], q[0][1::2]
         return min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
 
-    async def click_node(self, backend_id, text=True):
+    async def hover_node(self, backend_id):
+        """click_node's guarded path to the element, then leave the pointer there (no press)."""
+        await self.click_node(backend_id, press=False)
+
+    async def click_node(self, backend_id, text=True, press=True):
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
         until the point is hittable."""
         if reason := await self.call(backend_id, STYLE_JS, {"value": text}) or await self.call(backend_id, BLOCKED_JS):
@@ -398,7 +405,13 @@ class Tab:
             if in_view and not clipped:
                 if reason := await self.cover(backend_id, px + sx, py + sy):
                     raise NotClickable(reason)
-                return await self.click_at(px, py, w)
+                await self.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px + sx, py + sy) if press
+                              else await self.call(backend_id, STYLE_JS, {"value": text})):
+                    raise NotClickable(reason)
+                return await self.press(px, py) if press else None
             if (x, y) == last:
                 raise NotClickable("off-screen")
             last = (x, y)

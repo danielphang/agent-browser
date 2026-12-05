@@ -1,0 +1,47 @@
+$ python3 (extract last probe report per r2nest trial from e2e/probe.jsonl: where the click landed)
+r2nest0 scrollY= 0 inner= [1200, 1459] clicks= [{'el': 'n-deep2', 'clicked': 'n-deep2', 'x': 289, 'y': 317, 'moves': 105, 'buttons': 1}]
+r2nest1 scrollY= 0 inner= [1200, 1459] clicks= [{'el': 'p', 'clicked': 'p', 'x': 246, 'y': 295, 'moves': 90, 'buttons': 1}]
+r2nest2 scrollY= 0 inner= [1200, 1459] clicks= [{'el': 'n-deep2', 'clicked': 'n-deep2', 'x': 319, 'y': 306, 'moves': 86, 'buttons': 1}]
+r2nest3 scrollY= 0 inner= [1200, 1459] clicks= [{'el': 'p', 'clicked': 'p', 'x': 250, 'y': 312, 'moves': 97, 'buttons': 1}]
+r2nest4 scrollY= 0 inner= [1200, 1459] clicks= [{'el': 'p', 'clicked': 'p', 'x': 269, 'y': 313, 'moves': 104, 'buttons': 1}]
+[exit 0]
+
+$ grep -n "abx click\|^\[exit\|^ok\|chosen" e2e/transcript.txt (nested trials, abx click lines and their exit/first line)
+$ abx click e72
+[exit 0]
+ok
+--
+$ abx click e96
+[exit 0]
+ok
+--
+$ abx click e120
+[exit 0]
+ok
+--
+$ abx click e144
+[exit 0]
+ok
+--
+$ abx click e168
+[exit 0]
+ok
+
+$ sed -n 222,240p abx/abx/page.py (cover() runs before the move; nothing re-checks the hit after it)
+        """Guarded click: refuse hidden/covered elements; wheel (never script-scroll) until the point is hittable."""
+        if reason := await self.call(backend_id, STYLE_JS):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        last = None
+        for _ in range(30):
+            vw, vh, sx, sy = await self.viewport()
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            sc = await self.call(backend_id, SCROLLER_JS)
+            in_view = 0 <= px < vw and 0 <= py < vh
+            clipped = sc and not (sc[0] <= px < sc[0] + sc[2] and sc[1] <= py < sc[1] + sc[3])
+            if in_view and not clipped:
+                if reason := await self.cover(backend_id, px + sx, py + sy):
+                    raise NotClickable(reason)
+                return await (self.click_at if press else self.move_to)(px, py, w)
+            if (x, y) == last:

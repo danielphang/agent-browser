@@ -40,8 +40,8 @@ def target_arg(s):
 
 
 def ref_arg(s):
-    if isinstance(v := target_arg(s), int):
-        return v
+    if m := re.fullmatch(r"e(\d+)", s):
+        return int(m.group(1))
     raise argparse.ArgumentTypeError(f"expected a ref like e12, got {s!r}")
 
 
@@ -69,6 +69,8 @@ def parser():
     sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
     sub.add_parser("open", help="navigate to a URL").add_argument("url")
     sub.add_parser("click", help="click a ref (e12) or a point (300,200)").add_argument("target", type=target_arg)
+    sub.add_parser("hover", help="move the pointer onto a ref and leave it there (opens hover menus)").add_argument(
+        "ref", type=ref_arg)
     s = sub.add_parser("type", help="click a field and type text")
     s.add_argument("ref", type=ref_arg)
     s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
@@ -363,6 +365,14 @@ class Run:
         async def go():
             await (self.tab.click_at(*t) if isinstance(t, tuple) else self.click_ref(t))
             await self.settle(nav_s=1.5)
+        await self.act("act", go)
+
+    async def cmd_hover(self):
+        await self.check_ref()
+
+        async def go():
+            await self.on_ref(self.tab.hover_node(self.args.ref))
+            await self.settle()  # a menu that opens on hover (maybe after a delay) is in the page before we return
         await self.act("act", go)
 
     async def cmd_type(self):

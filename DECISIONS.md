@@ -763,3 +763,55 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `restore_front()` pair in `close_to_opener`, so this PR touches focus code and belongs on the end-of-run
   `needs-user` list. Also filed: #145 (`back` in the agent window lands on about:blank, pre-existing).
 - Evidence: `evidence/issues/106-close-tab-opener/r2-gatekeeper/`. Undo: revert the #106 squash commit.
+
+## `abx hover <eN>` reuses the click path (2026-12-04, #7)
+- `hover` = `click_node` without the press: same guards (hidden / covered / off-screen refused), same wheel-scroll and
+  Bezier path, pointer left inside the element and saved. No new CDP method (only `mouseMoved`), so no new tell; the
+  probe log shows no mousedown during `hover` (`evidence/issues/7-hover/r1-coder/integration.txt`).
+- Refs only, no `hover x,y`: nothing needs it yet. Refusals keep the click wording (`not clickable (…)`) rather than a
+  second vocabulary. After the move, settle (as click) so a menu that renders late is in the next snapshot.
+
+## Test-change ruling for #7, r3 (2026-12-04, gatekeeper, loop 2)
+- `git diff 699715e HEAD -- abx/tests stealth-check/t_abx.py` has one removed line: the import in
+  `abx/tests/test_hover.py` went from `STYLE_JS, NotClickable, Tab` to `COVER_JS, STYLE_JS, NotClickable, Tab`
+  (`evidence/issues/7-hover/r3-verifier/tests-diff.txt`). **Accepted**: it only adds a name the new r3 test needs; no
+  assertion, test or fixture was removed or loosened. Undo: drop `COVER_JS` with the r3 test.
+- Not ruled here: the r3 test's `press=False` case expects `covered by p`. The R3V1 fix (hover keeps only the
+  "still rendered" check) would change that expectation. That change must be ruled by the verifier of the round that
+  makes it.
+- #7 left open as a draft at the loop cap; see `evidence/issues/7-hover/POSTMORTEM.md`.
+
+## #7 carry-over, burn-down loop 3, coder c2 (2026-12-05)
+- Rebase onto main 1e7ef28: main had rewritten the same click path (`on_ref`, `text=`, `BLOCKED_JS`) in several PRs,
+  so the eight post-tests commits were squashed into one (837e46a) and replayed after the rebased tests commit
+  (a35b797); the original SHAs (c8f5a9a..edaadaf) stay cited in the evidence. The four hover integration checks moved
+  to `ALL_CHECKS[79..82]`. Undo: the old branch head is edaadaf in the PR's force-push history.
+- R3V1 fix: after the pointer move, `click` re-runs the hit test (R2V1) but `hover` only re-checks that the element is
+  still rendered (`STYLE_JS`), because what a hover reveals may cover the element. No new CDP method.
+- Test change for the verifier to rule: the r3 test `test_click_and_hover_refuse_when_target_gone_after_move[press]`
+  (added in r3, after the tests commit) asserted `covered by p` for `press=False`, which is the R3V1 defect. It now
+  covers `click` only (`test_click_refuses_when_target_gone_after_move`); two hover tests were added
+  (`test_hover_ok_when_what_it_reveals_covers_the_element`, `test_hover_refuses_when_element_hidden_after_move`).
+  Diff: `evidence/issues/7-hover/c2-coder/tests-diff-vs-r3.txt`. Pending the c2 verifier's ruling.
+- **Ruling (r4 verifier, 2026-12-05): accepted.** The removed lines are the r3 parametrized test
+  `test_click_and_hover_refuse_when_target_gone_after_move[True/False]` (added in r3, after the tests commit a35b797).
+  Its `press=True` case survives unchanged in substance as `test_click_refuses_when_target_gone_after_move` (same
+  fixture, same `covered by p` assertion, same moves-only check). Its `press=False` case asserted the R3V1 defect
+  (hover failing when what it reveals covers the element; reproduced 4/4 in `r3-verifier/overlay-head.txt`), so
+  keeping it would have pinned a bug; the R2V1 intent for hover (a menu that closed on the way is an error) is kept
+  by the new `test_hover_refuses_when_element_hidden_after_move`, red before the fix (`c2-coder/red.txt`). No
+  assertion was weakened for `click`; the tests-commit tests are untouched apart from the import line already ruled.
+  Evidence: `evidence/issues/7-hover/r4-verifier/tests-diff.txt`, `r4-verifier/e2e-head.txt`. Undo: restore the
+  r3 test from 837e46a.
+
+## #7 gatekeeper, burn-down loop 3 (2026-12-05)
+- Merged under the merge rule: last verifier (r4) and reviewer (r1-review, read 486cb05; later commits add evidence
+  only) gates pass, no blocking finding or failed check, `rebased-tests.txt` 361 passed on macOS, `REPORT.md` proves
+  the Done-when. Loop cap not reached.
+- Reviewer nits R1-1 (ref_arg repeats the `e(\d+)` regex), R1-2 (two `press` branches in click_node) and R1-3 (thin
+  hover_node wrapper) were left as they are: nits, no behaviour change, and R1-3 is pinned by the tests commit. No
+  follow-up issue for them. Undo: apply the reviewer's suggested edits (`evidence/issues/7-hover/r1-review/verdict.json`).
+- R4V1 (nit, out of scope: click on a link covered by its own hover overlay is always refused) filed as #147.
+- `POSTMORTEM.md` from loop 2 is kept as history; its open item R3V1 was fixed in 783f1bf.
+- Focus checks not exercised (screen locked); #7 adds a caller of `act` but does not change `chrome.py` or
+  `restore_front`. Evidence: `evidence/issues/7-hover/gates.txt`, `rebased-tests.txt`.

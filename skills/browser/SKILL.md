@@ -46,6 +46,13 @@ Common page patterns:
   `not clickable (covered by …)`.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
   `abx press Enter` — before opening a calendar widget.
+- **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
+  `abx hover <menu ref>`, `abx snapshot`, then `abx click <item ref>`.
+  If clicking an item says `not clickable (hidden)`, the menu opened below the bottom of the screen and closed
+  when the click scrolled: `abx scroll down` until the menu sits mid-screen, then hover and click again.
+  If it says `not clickable (covered by …)`, the menu closed while the pointer moved to the item (nothing was
+  clicked): hover the menu again (each level of a nested menu), `snapshot`, and click again. If `hover` on an item
+  of a nested menu says `not clickable (hidden)`, its parent menu closed on the way: hover the parent again first.
 - **Long or lazy-loaded lists:** `text` returns only what is rendered so far. `abx scroll down 20000`, run `text`
   again, and repeat until the number of results stops changing.
 
@@ -89,7 +96,7 @@ the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error 
 | 2 | usage error (bad arguments, unknown key, text that can't be typed) | fix the command |
 | 3 | challenge / block page (captcha, "Just a moment...", "Access denied"), or `error: page not responding (JS dialog open, or page hung)` | **stop and ask the user** (below) |
 
-Every act command (`open click type press scroll back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
+Every act command (`open click hover type press scroll back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
 `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
 appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran), `settle: timeout` (the page kept changing for
 10 s, 20 s for `open` — normal for pages with tickers/clocks/ads; snapshot anyway and check), `settle: cycling text (…)` (abx stopped
@@ -139,6 +146,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`.
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
   located from a screenshot. Points outside the visible page are refused.
+- `abx hover <eN>` — move the pointer onto an element (same path and checks as `click`) and leave it there, no
+  click. For menus that open on mouseover: `hover` the menu, `snapshot` again to see its items, then `click` one.
+  Any other pointer command (click elsewhere, scroll) moves the pointer away and the menu may close.
 - `abx type <eN> "<text>" [--clear]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key. `--clear` first selects all
   and deletes the existing content. Printable text can be typed, including accents, CJK, single emoji and
   full-width/no-break spaces (`"José Ñoño 東京"`). A usage error (exit 2, nothing typed, the character is named):

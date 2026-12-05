@@ -1,0 +1,119 @@
+$ git diff a35b797 HEAD --stat -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_hover.py | 52 ++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 51 insertions(+), 1 deletion(-)
+$ git diff a35b797 HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_hover.py b/abx/tests/test_hover.py
+index dda32ca..2ec11ce 100644
+--- a/abx/tests/test_hover.py
++++ b/abx/tests/test_hover.py
+@@ -4,7 +4,7 @@ import asyncio
+ import pytest
+ 
+ from abx import cli
+-from abx.page import STYLE_JS, NotClickable, Tab
++from abx.page import COVER_JS, STYLE_JS, NotClickable, Tab
+ 
+ BOX = (100.0, 200.0, 80.0, 30.0)  # x, y, w, h of the element, CSS px, in view
+ 
+@@ -74,3 +74,53 @@ def test_cmd_hover_refuses_stale_ref(tmp_path):
+     run.tab, run.state = FakeTab(), {"snapshot": {"targetId": "T", "url": "http://x/a.html"}}
+     with pytest.raises(cli.Fail, match="stale ref"):
+         asyncio.run(run.cmd_hover())
++
++
++class ClosingMenuCDP(FakeCDP):
++    """The element is hit before the pointer moves; once the pointer has moved, a hover menu closed and <p> is hit."""
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        moved = any(m == "Input.dispatchMouseEvent" for m, _ in self.sent)
++        if method == "DOM.getNodeForLocation" and moved:
++            self.sent.append((method, params or {}))
++            return {"backendNodeId": 9, "frameId": "T"}
++        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == COVER_JS:
++            self.sent.append((method, params))
++            return {"result": {"value": "covered by p"}}
++        return await super().send(method, params, session_id, **kw)
++
++
++def test_click_refuses_when_target_gone_after_move():
++    """R2V1: a nested hover menu can close on the way; never press whatever is under the pointer."""
++    cdp = ClosingMenuCDP()
++    with pytest.raises(NotClickable, match="covered by p"):
++        asyncio.run(Tab(cdp, "T", "S", mouse=(500.0, 600.0)).click_node(7))
++    ev = mouse_events(cdp)
++    assert ev and all(e["type"] == "mouseMoved" for e in ev)
++
++
++def test_hover_ok_when_what_it_reveals_covers_the_element():
++    """R3V1: a product card's hover overlay ('Quick view') covers the hovered link; that is the hover working."""
++    cdp = ClosingMenuCDP()  # after the move another node is hit, as when the overlay appears
++    tab = Tab(cdp, "T", "S", mouse=(500.0, 600.0))
++    asyncio.run(tab.hover_node(7))
++    ev = mouse_events(cdp)
++    assert ev and all(e["type"] == "mouseMoved" for e in ev)
++    assert tab.mouse == (ev[-1]["x"], ev[-1]["y"])
++
++
++class HiddenAfterMoveCDP(FakeCDP):
++    """Shown before the pointer moves; once it has moved, the menu holding the element closed (display:none)."""
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        self.style = "hidden" if any(m == "Input.dispatchMouseEvent" for m, _ in self.sent) else ""
++        return await super().send(method, params, session_id, **kw)
++
++
++def test_hover_refuses_when_element_hidden_after_move():
++    """R3V1 fix keeps R2V1 for hover: a nested menu that closed on the way is an error, not ok."""
++    cdp = HiddenAfterMoveCDP()
++    with pytest.raises(NotClickable, match="hidden"):
++        asyncio.run(Tab(cdp, "T", "S", mouse=(500.0, 600.0)).hover_node(7))
++    ev = mouse_events(cdp)
++    assert ev and all(e["type"] == "mouseMoved" for e in ev)
+
+$ git diff 837e46a 783f1bf -- abx/tests  # fix wave's own test diff
+diff --git a/abx/tests/test_hover.py b/abx/tests/test_hover.py
+index 0413e4f..2ec11ce 100644
+--- a/abx/tests/test_hover.py
++++ b/abx/tests/test_hover.py
+@@ -90,11 +90,37 @@ class ClosingMenuCDP(FakeCDP):
+         return await super().send(method, params, session_id, **kw)
+ 
+ 
+-@pytest.mark.parametrize("press", [True, False])
+-def test_click_and_hover_refuse_when_target_gone_after_move(press):
+-    """R2V1: a nested hover menu can close on the way; never press (or report ok) on whatever is under the pointer."""
++def test_click_refuses_when_target_gone_after_move():
++    """R2V1: a nested hover menu can close on the way; never press whatever is under the pointer."""
+     cdp = ClosingMenuCDP()
+     with pytest.raises(NotClickable, match="covered by p"):
+-        asyncio.run(Tab(cdp, "T", "S", mouse=(500.0, 600.0)).click_node(7, press=press))
++        asyncio.run(Tab(cdp, "T", "S", mouse=(500.0, 600.0)).click_node(7))
++    ev = mouse_events(cdp)
++    assert ev and all(e["type"] == "mouseMoved" for e in ev)
++
++
++def test_hover_ok_when_what_it_reveals_covers_the_element():
++    """R3V1: a product card's hover overlay ('Quick view') covers the hovered link; that is the hover working."""
++    cdp = ClosingMenuCDP()  # after the move another node is hit, as when the overlay appears
++    tab = Tab(cdp, "T", "S", mouse=(500.0, 600.0))
++    asyncio.run(tab.hover_node(7))
++    ev = mouse_events(cdp)
++    assert ev and all(e["type"] == "mouseMoved" for e in ev)
++    assert tab.mouse == (ev[-1]["x"], ev[-1]["y"])
++
++
++class HiddenAfterMoveCDP(FakeCDP):
++    """Shown before the pointer moves; once it has moved, the menu holding the element closed (display:none)."""
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        self.style = "hidden" if any(m == "Input.dispatchMouseEvent" for m, _ in self.sent) else ""
++        return await super().send(method, params, session_id, **kw)
++
++
++def test_hover_refuses_when_element_hidden_after_move():
++    """R3V1 fix keeps R2V1 for hover: a nested menu that closed on the way is an error, not ok."""
++    cdp = HiddenAfterMoveCDP()
++    with pytest.raises(NotClickable, match="hidden"):
++        asyncio.run(Tab(cdp, "T", "S", mouse=(500.0, 600.0)).hover_node(7))
+     ev = mouse_events(cdp)
+     assert ev and all(e["type"] == "mouseMoved" for e in ev)
