@@ -1,0 +1,16 @@
+{
+  "stage": "issue-14-review-fix-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json", "evidence/issues/14-nav-header-parity/review2/spot-checks.txt", "evidence/issues/14-nav-header-parity/rvf1-coder/verdict.json", "git show c81e091", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "RV2-1 fixed: SKILL.md :33, :191-192 and :216-217 now state one rule (open only a user-given URL, or the list page back could not return to); no other open-rule statement contradicts it", "result": "pass", "evidence": "rv2-1-check.txt"},
+    {"name": "unit suite on HEAD c81e091 (contains origin/main 9260b74): 474 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests and code untouched by fix wave (empty diff b805915..c81e091 for abx/tests, stealth-check/t_abx.py, abx/abx)", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration run", "result": "not-exercised", "evidence": "Fix wave is docs-only (fix-wave-diff-stat.txt: skills/browser/SKILL.md plus evidence), no browser behaviour changed, so no integration run was required; screen also locked (screen-state.txt: com.apple.loginwindow). Last integration/regression runs: r4-verifier."}
+  ],
+  "findings": [
+    {"id": "RVF1-N1", "severity": "nit", "lens": "readability", "location": "skills/browser/SKILL.md:193", "claim": "The rewrap left line 193 at 135 chars (and :216 at 121), while the surrounding paragraph is wrapped at about 120. Cosmetic only.", "evidence": "rv2-1-check.txt (awk length>120 output)", "fix": "Rewrap the `abx back` paragraph and the Click-links bullet to 120 columns."}
+  ],
+  "summary": "RV2-1 is fixed. The step-1 loop line (:33), the `abx back` paragraph (:191-192) and the Rules bullet (:216-217) all now name the same single exception: reopening a list page `back` could not return to. The skill no longer contradicts itself. The fix wave changed only SKILL.md and evidence. Unit suite: 474 passed. Integration not-exercised: the change is docs-only and the screen was locked. One cosmetic nit (line length)."
+}
