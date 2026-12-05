@@ -803,3 +803,15 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   assertion was weakened for `click`; the tests-commit tests are untouched apart from the import line already ruled.
   Evidence: `evidence/issues/7-hover/r4-verifier/tests-diff.txt`, `r4-verifier/e2e-head.txt`. Undo: restore the
   r3 test from 837e46a.
+
+## #7 gatekeeper, burn-down loop 3 (2026-12-05)
+- Merged under the merge rule: last verifier (r4) and reviewer (r1-review, read 486cb05; later commits add evidence
+  only) gates pass, no blocking finding or failed check, `rebased-tests.txt` 361 passed on macOS, `REPORT.md` proves
+  the Done-when. Loop cap not reached.
+- Reviewer nits R1-1 (ref_arg repeats the `e(\d+)` regex), R1-2 (two `press` branches in click_node) and R1-3 (thin
+  hover_node wrapper) were left as they are: nits, no behaviour change, and R1-3 is pinned by the tests commit. No
+  follow-up issue for them. Undo: apply the reviewer's suggested edits (`evidence/issues/7-hover/r1-review/verdict.json`).
+- R4V1 (nit, out of scope: click on a link covered by its own hover overlay is always refused) filed as #147.
+- `POSTMORTEM.md` from loop 2 is kept as history; its open item R3V1 was fixed in 783f1bf.
+- Focus checks not exercised (screen locked); #7 adds a caller of `act` but does not change `chrome.py` or
+  `restore_front`. Evidence: `evidence/issues/7-hover/gates.txt`, `rebased-tests.txt`.

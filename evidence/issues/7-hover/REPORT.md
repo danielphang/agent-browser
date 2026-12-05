@@ -1,54 +1,69 @@
 Closes #7
 
-# `abx hover <eN>` (#7): left open as a draft
+# `abx hover <eN>` (#7): merged under the merge rule
 
-**Outcome: not merged; left open as a draft (burn-down loop 2 gatekeeper).** The merge rule does not hold: the last
-verifier verdict (round 3) has a failed check, and no reviewer has read the final diff. The 3-round loop cap is
-reached, and loop 2 hit its own cap before a carry-over round ran for #7, so nothing changed in the code since loop 1.
-No `blocking` finding is open, so this is not abandoned. The one open finding, R3V1 (should-fix), has a small,
-already-specified fix. See `POSTMORTEM.md`. Gate outputs for every verdict: `gates.txt`.
-All evidence paths are relative to `evidence/issues/7-hover/` on branch `issue/7-hover`.
+**Outcome: squash-merged (burn-down loop 3 gatekeeper).** The last verifier (r4) and the reviewer (r1-review) gates
+pass. No `blocking` finding or failed check is open. The unit suite is green on the branch rebased onto main 1e7ef28
+(`rebased-tests.txt`, 361 passed, macOS). Gate outputs for every verdict are in `gates.txt`. All evidence paths are
+relative to `evidence/issues/7-hover/`.
 
 ## What changed
-- `abx/abx/page.py`: `Tab.hover_node` = `click_node(..., press=False)`. `click_at` is split into `move_to` + `press`.
-  `click_node` re-runs the hit test (`cover()`) after the pointer move and before the press. If the target is gone it
-  raises `NotClickable` and presses nothing (r3 fix for R2V1, a silent misclick in nested flyouts).
-- `abx/abx/cli.py`: new `hover <eN>` subcommand (stale-ref check, guarded move, settle, inside the existing paced
-  `act`). `ref_arg` accepts only `eN` refs. The launch/focus code (`chrome.py`, `restore_front` in `act`) is untouched.
+- `abx/abx/page.py`: `Tab.hover_node` calls `click_node(..., press=False)`, and `click_at` is split into `move_to` +
+  `press`. After the pointer move, `click_node` checks again before it presses:
+  - **click/type/select** re-run the hit test (`cover()`). If something else is now under the pointer, they raise
+    `NotClickable` and press nothing. This fixes R2V1, a silent misclick in nested flyouts.
+  - **hover** only re-checks that the element is still rendered (`STYLE_JS`), because what a hover reveals may cover
+    the element. This fixes R3V1, where hovering a product card falsely failed with "covered by button".
+- `abx/abx/cli.py`: new `hover <eN>` subcommand. It checks for a stale ref, does the guarded move, then settles, all
+  inside the existing paced `act`. `ref_arg` accepts only `eN`. `chrome.py` and the `restore_front` flow are untouched.
 - Tests: `abx/tests/test_hover.py` (new), a hover section in `stealth-check/t_abx.py`, fixture `stealth-check/www/hover.html`.
 - Docs: `skills/browser/SKILL.md`, `README.md`, `DESIGN-abx.md`, `DECISIONS.md`.
-- No new CDP method: only `Input.dispatchMouseEvent mouseMoved` and the already-allowlisted `DOM.getNodeForLocation`.
+- No new CDP method: hover uses only `Input.dispatchMouseEvent mouseMoved` and the already-allowlisted
+  `DOM.getNodeForLocation` (`r1-review/cdp-literals-added.txt` is empty).
 
-## Proof (what holds)
-- Menu items are absent before hover and listed after `abx hover` (CSS and JS menus); clicks on them land
-  (`r3-verifier/integration.txt`, 45 PASS incl. 4 hover checks; `r1-coder/hover-transcript.txt`).
-- Hover sends no press; only trusted pointer events; stealth flags clean (`r1-verifier/e2e.txt`, `r3-verifier/probe-clicks.txt`).
-- R2V1 fixed: 10 nested-flyout trials, 0 silent misclicks (`r3-verifier/e2e-head.txt`).
-- Unit suite at r3 HEAD 729fa0b: 118 passed (`r3-verifier/pytest.txt`).
+## Proof (Done-when)
+- **Integration** (`r4-verifier/integration.txt`, 82 PASS / 0 FAIL, exit 0):
+  - Menu items are absent before hover.
+  - After `abx hover`, the CSS `:hover` menu is listed and no press was sent.
+  - The click on Laptops lands (buttons 1, at least 10 moves).
+  - The JS `mouseenter` menu is listed and the click on Sign out lands.
+- **Main vs branch:**
+  - The integration check sets differ only by the 4 new hover checks: main 78 PASS, branch 82 PASS
+    (`r4-verifier/integration-main-vs-branch.txt`).
+  - On the product-card reproduction, main reports `ok` but clicks Quick view 4 of 4 times, while the branch refuses
+    honestly (`r4-verifier/e2e-main.txt`, `e2e-head.txt`).
+- **R3V1 fixed:** hovering the product card exits `ok` 4 of 4 times, and the next snapshot lists Quick view
+  (`r4-verifier/e2e-head.txt`, part O).
+- **R2V1 still holds:** in 6 nested-flyout trials there were 0 silent misclicks; exit 0 happened only when the click
+  landed (`r4-verifier/e2e-head.txt`, part N).
+- **Unit suite:** 361 passed on the rebased branch (`rebased-tests.txt`), and the r4 verifier and the reviewer each
+  re-ran it with the same result.
 
-## Not proven / failing / not-exercised
-- **Failing (R3V1):** hovering a product card whose `:hover` overlay covers it exits 1 `not clickable (covered by
-  button)` 4 of 4, though the snapshot lists "Quick view" (`r3-verifier/overlay-head.txt`). Before r3 the same hover
-  returned `ok` 4 of 4 (`r3-verifier/overlay-base371.txt`), so the r3 fix caused it.
-- Integration focus checks (launch restore, no focus steal, restore after a new-tab click): **not-exercised** in every
-  round, screen locked (frontmost `com.apple.loginwindow`, head of each `integration.txt`).
-- No code review: the verifier gate never passed, so no reviewer ran.
-- No rebased unit run (`rebased-tests.txt`): not produced because the merge rule already fails.
-- No acceptance run on a real site (none planned).
+## Unproven / not-exercised
+- **Integration focus checks** (launch restore, no focus steal, restore after a new-tab click): **not exercised** in
+  every round because the screen was locked (`r4-verifier/screen-state.txt`, `com.apple.loginwindow`). The diff adds
+  a new caller of `act` but does not change launch or focus code. It belongs on the end-of-run `needs-user` list, to
+  be cleared with one unlocked `t_abx.py` run on main.
+- **Real sites:** no acceptance run was made on a real site; none was planned.
 
 ## Deferred
-- R3V1 stays in this PR (the next carry-over round): keep the post-move `cover()` only when pressing; for hover check
-  only that the target is still rendered. No follow-up issue: the PR is not merging, so nothing is deferred past it.
-- Below-fold hover menus (V1): SKILL.md workaround here, code fix filed as #46.
-- Nested flyout path leaves the menu (R3V2, nit): filed as #47.
+- R4V1 (nit, out of scope): a click on a link covered by its own hover overlay is always refused, and SKILL.md's
+  retry advice loops. Filed as #147.
+- Reviewer nits R1-1, R1-2 and R1-3 (duplicated ref regex, dense `press` branching, thin `hover_node` wrapper) were
+  left as they are, with no follow-up issue (`DECISIONS.md`).
+- Earlier follow-ups: #46 (below-fold hover menus) and #47 (nested flyout path), both closed.
 
 ## Decisions made without the user
-- `hover` reuses the click path and its refusal wording, refs only, settles after the move (`DECISIONS.md`).
-- r3 added a second hit test after the pointer move for click and hover; the hover half caused R3V1.
-- Below-fold menus and nested flyout paths handled with SKILL.md recipes plus #46/#47, not code in #7.
-- Gatekeeper (loop 2): ruled the one changed test line (an import widened by `COVER_JS`) as accepted (`DECISIONS.md`,
-  "Test-change ruling for #7, r3").
-- Gatekeeper (loop 2): left the PR as a draft with `POSTMORTEM.md` instead of merging, per the merge rule.
+- `hover` reuses the click path and its refusal wording, accepts refs only, and settles after the move (`DECISIONS.md`).
+- After the move, click re-runs the full hit test, but hover only checks that the element is still rendered (c2,
+  R3V1 fix).
+- Test-change rulings, both accepted in `DECISIONS.md`:
+  - The widened import (loop 2 gatekeeper).
+  - The r3 test whose `press=False` case asserted the R3V1 defect (r4 verifier).
+- The c2 coder squashed the eight post-tests commits into one (837e46a) to rebase onto main.
+- Gatekeeper (loop 3):
+  - Merged with the reviewer's nits left in place and R4V1 filed as #147.
+  - `POSTMORTEM.md` from loop 2 is kept as history.
 
 ---
 
@@ -160,6 +175,43 @@ gate: `{"gate": "fail", "stage": "issue-7-verify", "round": 3, "role": "verifier
 Findings:
 - **R3V1** (should-fix) The post-move hit test also runs for `hover`. When the thing the agent hovers reveals hover UI over itself (product card 'Quick view'/'Add to cart' overlay, a common shop pattern), the hit test finds the new overlay and `abx hover` exits 1 'not clickable (covered by button)' although the hover did exactly what it is for (snapshot lists Quick view, 4/4). Pre-fix abx returned ok 4/4. SKILL.md then tells the agent the menu closed and to hover again, which fails the same way every time. Nothing is pressed, so there is no safety reason for the re-check on hover. Compare overlay-base371.txt; transcript e2e/transcript-headO.txt shows hover exit 1 then snapshot listing button "Quick view". — overlay-head.txt
 
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
+### c2-coder — coder round 4
 
-https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+gate: `{"gate": "pass", "stage": "06-fix-wave", "round": 4, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on the rebased branch with the R3V1 fix (783f1bf): 361 passed | pass | `c2-coder/pytest.txt` |
+| integration t_abx.py at 783f1bf: 82 PASS, 0 FAIL, exit 0, incl. the 4 hover checks (now ALL_CHECKS[79..82]) | pass | `c2-coder/integration.txt` |
+| integration focus checks (launch restore, no focus steal, restore after new-tab click) | not-exercised | screen locked: screen-state.txt bundleID=com.apple.loginwindow; integration.txt reports 3 not exercised |
+| tests since the rebased tests commit a35b797: only additions to abx/tests/test_hover.py besides the import already ruled; t_abx.py unchanged | pass | `c2-coder/tests-diff.txt` |
+| issue proof + R3V1 re-check (r3 verifier's e2e harness, copied): overlay hover exit 0 'ok' 4/4 with Quick view listed 4/4; nested flyout 6 trials, 5 landed, 0 silent misclicks | pass | `c2-coder/r3v1-e2e.txt` |
+
+### r4-verifier — verifier round 4
+
+gate: `{"gate": "pass", "stage": "06-verify-fix-wave", "round": 4, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite re-run by verifier at eb1e320 (branch rebased on main 1e7ef28): 361 passed | pass | `r4-verifier/pytest.txt` |
+| integration t_abx.py on the branch: 82 PASS, 0 FAIL, exit 0, incl. the 4 hover checks (items absent before hover; hover no press + CSS menu listed; CSS item click lands buttons 1; JS menu item click lands) | pass | `r4-verifier/integration.txt` |
+| integration focus checks (launch restore, no focus steal, restore after new-tab click) | not-exercised | screen locked: screen-state.txt bundleID=com.apple.loginwindow before every run; integration.txt and integration-main.txt report 3 not exercised |
+| tests since tests commit a35b797: only abx/tests/test_hover.py changed; removed lines are the import (ruled in loop 2) and the r3 parametrized test, ruled accepted in DECISIONS.md by this verifier; t_abx.py unchanged | pass | `r4-verifier/tests-diff.txt` |
+| R3V1 re-check: product card hover (overlay covers the hovered link) exits 0 'ok' 4/4 and the next snapshot lists 'Quick view' 4/4 (r3 verifier saw exit 1 'covered by button' 4/4) | pass | `r4-verifier/e2e-head.txt` |
+| R2V1 kept after the fix: nested CSS flyout, 6 trials, both hovers exit 0 every time, click lands 3, refused 'covered by p' 3, 0 silent misclicks (exit 0 iff landed) | pass | `r4-verifier/e2e-head.txt` |
+| fix wave diff: only click_node's post-move check branches on press (cover for click, STYLE_JS for hover); no CDP method literal added or removed vs main; allowlist + hover tests 11 passed | pass | `r4-verifier/fix-diff.txt` |
+| main-vs-branch regression, same product-card reproduction (origin/main 1e7ef28 via git archive): main has no hover (exit 2) and a plain click on the 'Red shoe' link reports ok 4/4 but lands on 'Quick view' 4/4 (dishonest); branch refuses 'covered by button' 4/4, nothing clicked (0 dishonest). Main does not do better. | pass | `r4-verifier/e2e-main.txt` |
+| main-vs-branch integration: main 78 PASS / 0 FAIL, branch 82 PASS / 0 FAIL; check sets differ only by the 4 added hover checks | pass | `r4-verifier/integration-main-vs-branch.txt` |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite re-run by reviewer at 486cb05: 361 passed | pass | `r1-review/pytest.txt` |
+| tests-untouched diff since tests commit a35b797: the only removed test line is the import already ruled accepted in DECISIONS.md (loop 2); the r3 test change is ruled by the r4 verifier in DECISIONS.md | pass | `r1-review/tests-removed-lines.txt` |
+| issue proof (opened raw file): hover lists the CSS :hover menu with no press, click on Laptops lands (buttons 1, 46 moves), JS mouseenter menu Sign out click lands with chosen=True; integration 82 PASS / 0 FAIL | pass | `r1-review/../r4-verifier/integration.txt` |
+| main-vs-branch regression (r4 verifier, opened raw file): main 78 PASS, branch 82 PASS, sets differ only by the 4 hover checks; product-card repro main misclicks Quick view 4/4 while reporting ok, branch refuses honestly | pass | `r1-review/../r4-verifier/integration-main-vs-branch.txt` |
+| no CDP method literal added in abx/abx by the diff (hover uses only Input.dispatchMouseEvent mouseMoved, DOM.getNodeForLocation already allowlisted) | pass | `r1-review/cdp-literals-added.txt` |
+| integration focus checks (launch restore, no focus steal, restore after new-tab click) | not-exercised | screen locked during every integration run: ../r4-verifier/screen-state.txt bundleID=com.apple.loginwindow |
