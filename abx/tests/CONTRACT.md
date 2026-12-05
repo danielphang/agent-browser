@@ -34,7 +34,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
 | `window_s` | `(key: str) -> int` | `"10s"`/`"1m"`/`"24h"` → seconds (units s, m, h; positive integer); else `ValueError` mentioning `pacing.json caps` |
 | `Pacer.next_allowed` | `(domain: str) -> float` | epoch seconds, 0.0 if never set |
 | `Pacer.challenge` | `() -> float` | multiplier ×2 (cap 4), records the time; returns new multiplier |
-| `Pacer.response` | `(domain: str, status: int) -> float` | issue #13: HTTP status of a new document on `domain`. 429/503: n = consecutive count for the domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns wait. Other status: resets n, returns 0. 0 and nothing recorded when `pace_skipped` |
+| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issue #13: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n only for the domain that answered, `landed_domain or domain` (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
 | `Pacer.multiplier` | `() -> float` | current multiplier; 1.0 once 24 h have passed since the last challenge |
 
 ## abx/page.py

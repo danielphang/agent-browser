@@ -240,6 +240,25 @@ def test_normal_response_resets_backoff(tmp_path):
     assert 120 <= p.response("example.com", 429) <= 144
 
 
+@pytest.mark.parametrize("paced_on", ["b.com", "a.com"], ids=["open-b.com", "click-on-a.com-lands-on-b.com"])
+def test_a_normal_status_on_another_domain_keeps_the_streak(tmp_path, paced_on):
+    """#175: b.com answers 429, then `back` to a.com is paced on b.com (its error page) and lands on a.com with 200.
+    Only a.com answered, so b.com's streak goes on and its next 429 waits the doubled 240-288 s, not 120 s again."""
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response(paced_on, 429, "b.com")
+    assert p.response("b.com", 200, "a.com") == 0
+    assert 240 <= p.response(paced_on, 429, "b.com") <= 288
+
+
+def test_a_normal_status_ends_the_landed_domains_streak(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response("a.com", 429)
+    assert p.response("b.com", 200, "a.com") == 0
+    assert 120 <= p.response("a.com", 429) <= 144
+
+
 def test_backoff_is_per_domain_and_persisted(tmp_path):
     ft = FakeTime()
     p = mk(tmp_path, ft)
