@@ -163,6 +163,18 @@ def test_upload_in_a_cross_site_iframe_is_refused_before_any_click(tmp_path, mon
     assert clicked == [] and not order(run)
 
 
+def test_upload_in_a_frame_nested_in_a_cross_site_iframe_is_refused_before_any_click(tmp_path, monkeypatch,
+                                                                                      two_files):
+    """A same-site frame inside an out-of-process one shares that frame's session, where Page is not enabled (R2-1)."""
+    run, clicked = make_run(tmp_path, monkeypatch, two_files[:1], None, ref="f2e5")
+    run.frame_tabs[1] = Tab(run.cdp, "F1", "S-OOPIF", parent=run.tab, owner=3, oopif=True, key=1)
+    run.frame_tabs[2] = Tab(run.cdp, "F2", "S-OOPIF", parent=run.frame_tabs[1], owner=4, key=2)
+    with pytest.raises(cli.Fail) as e:
+        asyncio.run(run.cmd_upload())
+    assert "cross-site iframe" in str(e.value)
+    assert clicked == [] and not order(run)
+
+
 def test_upload_in_a_same_site_iframe_uses_the_frame_world(tmp_path, monkeypatch, two_files):
     """An in-process frame shares the page's session: intercept, wait and set there (#9)."""
     run, clicked = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "F1", "mode": "selectSingle",
