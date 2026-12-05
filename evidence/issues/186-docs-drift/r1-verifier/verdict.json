@@ -1,0 +1,30 @@
+{
+  "stage": "issue-186-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 186",
+    "git diff origin/main...HEAD (README.md, DESIGN-abx.md, TELLS.md, DECISIONS.md, abx/tests/CONTRACT.md)",
+    "evidence/issues/186-docs-drift/INTENT.md, REPORT.md, r1-coder/*", "abx/abx/pace.py", "abx/abx/chrome.py",
+    "abx/abx/cdp.py", "abx/abx/human.py", "abx/abx/cli.py", "abx/abx/page.py", ".github/workflows/test.yml",
+    "abx/tests/test_cdp.py", "abx/tests/test_pace.py", "abx/tests/test_status.py", "abx/tests/test_profiles.py",
+    "stealth-check/t_abx.py, t_profiles.py, t_upload.py (ABX_IT_BASE)", "skills/browser/SKILL.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "unit suite on the branch at 53e09ad: 500 passed, exit 0 (re-run by the verifier)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff vs origin/main (docs-only, no tests commit): no test .py or stealth-check line changed; abx/tests/CONTRACT.md has 3 changed doc rows, ruled accepted by this verifier in DECISIONS.md", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof 1: the issue's exact Done-when grep over README.md DESIGN-abx.md TELLS.md prints nothing on the branch (exit 1); 8 lines on origin/main", "result": "pass", "evidence": "done-when-grep.txt"},
+    {"name": "issue proof 2: every CONTRACT.md signature row (32) equals inspect.signature in names, kinds and defaults, and the 3 changed rows' behaviour reproduces (lone orphan -> None; response holds both domains, persists streaks, resets both, records nothing when both skipped); independent checker, origin/main fails 4", "result": "pass", "evidence": "contract-main-vs-branch.txt"},
+    {"name": "issue proof 3: each of the 17 bullets plus TELLS D4 checked line by line against code; runtime facts exercised on the real functions and the real abx CLI (key_for_char on 13 chars, abx type tab -> exit 2, scroll_steps, default port, CI runner, the one skipif, ABX_IT_BASE, hit test); pacing overlap reproduced over 5 seeds", "result": "pass", "evidence": "bullets-audit.txt"},
+    {"name": "main-vs-branch, same reproductions: unit suite 500 passed on both (code identical); grep 8 vs 0; CONTRACT check 4 vs 0 failures; main better on none", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run by instruction: lane A owns its ports, and this lane runs unit tests only. The PR changes no shipped code (tests-diff.txt: abx/abx, skills/ untouched), so no browser behaviour can differ from main."}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "test-coverage", "location": "abx/tests/test_cdp.py:223-228",
+     "claim": "The CONTRACT row this PR fixes now says pick_new_tab never adopts a lone orphan (it may be the user's tab), but no unit test pins that case: test_pick_none_when_ambiguous_or_foreign covers two orphans only. A regression back to the old contract (adopt exactly one orphan) would pass all 500 tests. Pre-existing on main; out of scope for a docs-only issue, proposed as a new issue.",
+     "evidence": "contract-main-vs-branch.txt (pick_new_tab lone orphan -> None, by running the code); test_cdp.py:226 asserts only the two-orphan case",
+     "reproduced": true,
+     "fix": "Add `assert chrome.pick_new_tab(before, before + [T(\"N1\")], \"A\") is None` to test_pick_none_when_ambiguous_or_foreign."}
+  ],
+  "summary": "Docs-only PR for #186 holds up. Re-ran the unit suite (500 passed). The issue's Done-when grep is empty on the branch and prints 8 lines on main. An independent checker (contract_vs_code.py, not the coder's) compares all 32 CONTRACT.md signature rows with inspect.signature including defaults and keyword-only kinds, and runs the three changed rows' behaviour: main fails 4, the branch 0. Each of the 17 bullets (plus D4, which the grep matches) was audited line by line; the runtime claims were exercised on the real code and the real abx CLI (accented letters on base keys, CJK/emoji/NBSP with code \"\" keyCode 0, tab/newline/ZWSP/soft hyphen rejected, `abx type e1 $'a\\tb'` exit 2; uniform scroll steps; default port 9222; Ubuntu CI with md/evidence paths-ignore and one skipif), and the B6/D4 overlap reproduced over 5 seeds. No shipped code or test .py changed; main-vs-branch shows main better on nothing. Ruled the three CONTRACT.md rows accepted in DECISIONS.md (test-change rule). No new automation tell possible (no code change). One nit: no unit test pins the lone-orphan case the fixed row now states (pre-existing, proposed as an issue). Integration not run by instruction."
+}

@@ -7,9 +7,9 @@ leave the agent window in front until you switch away).
 
 Two pieces:
 
-- **`abx`** — a small Python CLI (`abx/`, ~950 lines, one dependency) that drives Chrome over the DevTools
-  protocol directly. No Playwright/Puppeteer/patchright: it uses 19 CDP methods, enforced by a unit test, and none of
-  the ones bot detectors look for (`Runtime.enable`, request interception, programmatic scroll/focus, …).
+- **`abx`** — a small Python CLI (`abx/`, one dependency) that drives Chrome over the DevTools protocol directly. No
+  Playwright/Puppeteer/patchright: it uses a short CDP allowlist, enforced by a unit test, and none of the methods
+  bot detectors look for (`Runtime.enable`, request interception, programmatic scroll/focus, …).
 - **The `browser` skill** — `skills/browser/SKILL.md`, the instructions an agent follows: observe → act → verify,
   when to stop and hand off to you, and what it must never do. Harness-neutral; Claude Code picks it up through
   `.claude/skills/browser`, other agents through `AGENTS.md`.
@@ -149,11 +149,13 @@ The integration test drives a throwaway Chrome against a local page that records
 (`stealth-check/www/probe.js`). Its focus checks need an unlocked screen; on a locked screen they report
 `NOT-EXERCISED`, which never counts as a pass and does not by itself fail the run (exit 0 when nothing else fails).
 The last line counts each status, e.g. `SUMMARY: 49 PASS, 0 FAIL, 3 not exercised, 35 INFO; exit 0`.
-Both scripts keep their throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
+These scripts keep their throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
 temp dir).
 
-CI (`.github/workflows/test.yml`) runs only the unit tests, on every PR and push to main (macOS runner).
-The integration test needs a real Chrome and a display, so run it locally before merging browser changes.
+CI (`.github/workflows/test.yml`) runs only the unit tests, on Ubuntu, for every PR and push to main that changes
+more than Markdown or `evidence/`. It skips the one test that needs a Mac's everyday Chrome data dir
+(`test_profiles.py`), so run the unit tests locally too. The integration test needs a real Chrome and a display, so
+run it locally before merging browser changes.
 
 Changes go through the project's build workflow — `/devel-workflow` in Claude Code
 (`dev-skills/devel-workflow/SKILL.md`): intent restated, tests first, coder and an independent verifier, code

@@ -1,0 +1,47 @@
+# tests-untouched diff. Docs-only PR: no tests commit, so the base is origin/main; HEAD parent == origin/main.
+$ git rev-parse HEAD~1 origin/main
+14bb58a32f815c0cbebde08b7e57b5f7654cc0af
+14bb58a32f815c0cbebde08b7e57b5f7654cc0af
+$ git log --oneline origin/main..HEAD
+53e09ad docs: make README, DESIGN-abx.md, TELLS.md and tests/CONTRACT.md match the code (#186)
+
+$ git diff --stat origin/main HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/CONTRACT.md | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+$ git diff --numstat origin/main HEAD -- "abx/tests/*.py" stealth-check/   # test code and integration scripts
+(empty = no test code line changed)
+
+$ git diff --numstat origin/main HEAD -- abx/abx abx/pyproject.toml abx/uv.lock skills/   # shipped code and skill
+(empty = no shipped code changed)
+
+$ git diff --numstat origin/main HEAD   # whole PR
+16	0	DECISIONS.md
+17	10	DESIGN-abx.md
+8	6	README.md
+6	6	TELLS.md
+3	3	abx/tests/CONTRACT.md
+25	0	evidence/issues/186-docs-drift/INTENT.md
+42	0	evidence/issues/186-docs-drift/REPORT.md
+37	0	evidence/issues/186-docs-drift/r1-coder/branch-contract.txt
+2	0	evidence/issues/186-docs-drift/r1-coder/branch-grep.txt
+28	0	evidence/issues/186-docs-drift/r1-coder/bullets.md
+95	0	evidence/issues/186-docs-drift/r1-coder/check_contract.py
+58	0	evidence/issues/186-docs-drift/r1-coder/code-facts.txt
+3	0	evidence/issues/186-docs-drift/r1-coder/gate.txt
+42	0	evidence/issues/186-docs-drift/r1-coder/main-contract.txt
+10	0	evidence/issues/186-docs-drift/r1-coder/main-grep.txt
+26	0	evidence/issues/186-docs-drift/r1-coder/main-vs-branch.txt
+7	0	evidence/issues/186-docs-drift/r1-coder/pacing-overlap.txt
+37	0	evidence/issues/186-docs-drift/r1-coder/tests-diff.txt
+7	0	evidence/issues/186-docs-drift/r1-coder/unit.txt
+40	0	evidence/issues/186-docs-drift/r1-coder/verdict.json
+13	0	evidence/issues/186-docs-drift/r1-coder/wider-grep.txt
+
+# changed test lines (CONTRACT.md, the only file under abx/tests): 3 rows removed, 3 added
+-| `Pacer.response` | `(domain: str, status: int) -> float` | issue #13: HTTP status of a new document on `domain`. 429/503: n = consecutive
++| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issue #13: HTTP status of a new document af
+-| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000) -> str` | `nodes` = ra
++| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = No
+-| `pick_new_tab` | `(before: list[dict], after: list[dict], current_target_id: str) -> str \| None` | lists are `Target.getTargets` `target
++| `pick_new_tab` | `(before: list[dict], after: list[dict], current_target_id: str) -> str \| None` | lists are `Target.getTargets` `target

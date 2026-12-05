@@ -1,0 +1,13 @@
+# wider check: phrases the issue cites that its own grep misses (backtick between words, or not in its pattern)
+
+$ git grep -n "elementFromPoint\|Characters outside the table\|Both scripts\|`upload`, `tabs`\|per-window pacing caps (D1)\|UNTESTED: flicker" origin/main -- README.md DESIGN-abx.md TELLS.md
+origin/main:DESIGN-abx.md:66:  recorded app (`open -b <bundleid>`) [UNTESTED: flicker only]. Exact flags; nothing else (A1, A6).
+origin/main:DESIGN-abx.md:134:  and `elementFromPoint(point)` is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
+origin/main:DESIGN-abx.md:162:  keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Characters outside the table → error.
+origin/main:DESIGN-abx.md:255:1Password `--secret`, `batch`, `upload`, `tabs`, `js`, console/network
+origin/main:DESIGN-abx.md:256:reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2), per-window pacing caps (D1).
+origin/main:README.md:152:Both scripts keep their throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
+origin/main:TELLS.md:73:| D9 | Honeypots: hidden links/fields (`display:none`, off-screen, opacity 0, `email_confirm`-style inputs, robots-Disallow paths) — hard override ≥80 (`beh.nav.honeypot`). An a11y snapshot can li
+
+$ grep -n "elementFromPoint\|Characters outside the table\|Both scripts\|`upload`, `tabs`\|per-window pacing caps (D1)\|UNTESTED: flicker" README.md DESIGN-abx.md TELLS.md   # branch working tree
+exit=1

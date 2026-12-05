@@ -1,0 +1,10 @@
+$ grep -n "950 lines\|19 CDP\|macOS runner\|bin/agent-chrome\|elementFromPoint in isolated\|non-default port\|with easing\|one in-flight" README.md DESIGN-abx.md TELLS.md   # at origin/main 14bb58a
+README.md:10:- **`abx`** — a small Python CLI (`abx/`, ~950 lines, one dependency) that drives Chrome over the DevTools
+README.md:11:  protocol directly. No Playwright/Puppeteer/patchright: it uses 19 CDP methods, enforced by a unit test, and none of
+README.md:155:CI (`.github/workflows/test.yml`) runs only the unit tests, on every PR and push to main (macOS runner).
+TELLS.md:10:| A1 | `navigator.webdriver === true` (from `--enable-automation`) | Chrome launched by `bin/agent-chrome`, never by a framework | probe `webdriver`; t_abx.py "probe: webdriver false everywhere", "launch: exact Chrome flags" | TESTED |
+TELLS.md:16:| A7 | Debug port discoverable from the page (page probes `ws://127.0.0.1:9222`, a known port-scan technique) | bind 127.0.0.1; non-default port; rely on Chrome Local Network Access gating | public-origin page tries ws/fetch to the port | RESEARCH |
+TELLS.md:31:| B6 | Focus emulation side-effect: several tabs report `visible`+`hasFocus()` simultaneously (impossible for a human); detectable by a site comparing its own tabs (BroadcastChannel/localStorage) | never run 2 tabs of the same site at once (pacing: one in-flight per domain); one window per agent | cross-tab probe: two same-origin tabs report focus via BroadcastChannel | TODO (observed in harness: tab-bg & tab-front both focused; t_abx.py prints per-command focus/blur as INFO "B6 focus/blur during …", not gating) |
+TELLS.md:49:| C7 | Instant `scrollTo` jumps | mouse-wheel steps with easing | log wheel events vs scroll jumps; t_abx.py "scroll command: wheel steps", "probe: no scroll without wheel (C7/C11)" | TESTED |
+TELLS.md:68:| D4 | Parallel tabs hitting one domain | one in-flight action per domain | — | TODO |
+exit=0

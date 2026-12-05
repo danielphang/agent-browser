@@ -1273,3 +1273,34 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `send` raises `TimeoutError`. Driving `cli.main` checks what `abx` writes and exits with, whichever function does the
   redaction, and a page that does not answer exercises the real timeout instead of assuming its exception type.
   No production code changed. Undo: delete the test file.
+
+## Docs match the code: README, DESIGN-abx.md, TELLS.md, tests/CONTRACT.md (2026-12-05, #186, burn-down loop 4, r1 coder)
+- Each line #186 cites now says what its cited code does. README drops the line count and the CDP method count
+  instead of updating them (they drift; the allowlist test is the real limit). Evidence:
+  `evidence/issues/186-docs-drift/r1-coder/` (`bullets.md` maps every bullet to the code line it was checked against).
+- TELLS A7: "non-default port" is dropped, not made true. The default stays 9222, and the row now says so. Moving it
+  would change where every existing agent Chrome listens, which is a behaviour change outside a docs fix. Undo: restore
+  the A7 cell, or move the default in `cli.profile_settings` with its own DECISIONS entry.
+- TELLS B6 and D4 no longer claim "one in-flight per domain". Pacing reserves each act's start under the lock and
+  releases it before the act, so a second agent's act can start while the first is still running
+  (`r1-coder/pacing-overlap.txt`: B starts at 3.2 s during A's 10 s act). D4 was not in the issue's list, but its
+  Done-when grep matches it. Making acts truly one-at-a-time per domain is a code change, not taken here.
+- DESIGN-abx.md's click guard names `DOM.getNodeForLocation`, the hit test the code runs (`page.py:590`). The
+  `elementFromPoint` left in `page.py:45-50` is the stacked-modal check, which the guard text covers separately.
+- The changed CONTRACT.md rows sit under `abx/tests/`, so the r1 verifier rules them (test-change rule); this entry is
+  not that ruling. Undo for the whole change: revert the PR.
+
+## Test-change ruling: abx/tests/CONTRACT.md rows in #186 (2026-12-05, burn-down loop 4, r1 verifier)
+- Ruled: **accepted**, all three changed rows. Each row now states what the code already does at `origin/main` 14bb58a
+  (the PR changes no code and no test `.py`; `r1-verifier/tests-diff.txt`). No assertion was weakened: the old rows
+  described behaviour the code does not have, so a test written from them would have failed.
+  - `Pacer.response`: adds `landed_domain`; both domains held on 429/503, longest wait returned, streaks reset on other
+    statuses, nothing recorded when both are pace-skipped. Signature equals `inspect.signature`, behaviour reproduced
+    (`r1-verifier/contract-main-vs-branch.txt`); `test_status.py::test_429_after_a_redirect_holds_the_act_domain_and_the_landed_one` already pins it.
+  - `format_snapshot`: adds the `find`, `on_screen`, `frames` keyword-only parameters with their defaults; matches the
+    code's signature and docstring (same file). Tests in `test_snapshot.py`/`test_frames.py` already call them.
+  - `pick_new_tab`: the "exactly one new page with no `openerId` → adopt it" clause is removed. The code never adopts an
+    orphan (`chrome.py:105-109`), DESIGN-abx.md "never adopt orphans" forbids it, and adopting would take over a user's
+    tab. Reproduced: a lone orphan returns `None` (same file). No unit test pins the lone-orphan case
+    (`test_cdp.py:223-228` covers two orphans only); proposed as a follow-up issue, not changed here.
+- Undo: revert the three rows (they would again disagree with the code).
