@@ -159,8 +159,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   jump menu choosing it), abx can't read the dropdown back: you get `not read back: the page changed after typing
   "<keys>", which can select only "<option>" here` and the `url=` of the new page; `snapshot` to check it is the page
   you wanted. `error: no option '<x>' (options: …)` lists what is there; a disabled or hidden
-  option (also one hidden by CSS, or in a disabled fieldset) is refused. An option whose
-  text starts with a non-ASCII character can't be reached (`error: could not select …`); say so in your report.
+  option (also one hidden by CSS, or in a disabled fieldset) is refused. So is an option whose text is empty or
+  starts with a non-ASCII character (`error: cannot select … by typing`), before anything is clicked; an option
+  sharing its typeable start with others may still not be reached (`error: could not select …`). Say so in your report.
 - `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
   Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the

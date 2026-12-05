@@ -385,12 +385,14 @@ class Run:
         except ValueError as e:
             raise Fail(str(e))
         label = " ".join(info["options"][i][0].split())
+        typed = re.match(r"[ -~]*", label).group()  # type-ahead matches a prefix: the US-keyboard part will do
+        if info["selected"] != i and not typed:
+            raise Fail(f"cannot select {label!r} by typing: it does not start with a US-keyboard character")
 
         async def go():
             done = f'selected: "{label}"'  # what to report
             if info["selected"] != i:
                 await self.click_ref(ref)
-                typed = re.match(r"[ -~]*", label).group()  # type-ahead matches a prefix: the US-keyboard part will do
                 keys, moved = 0, False  # keys sent so far; whether one was seen to select another option
 
                 async def selected():  # runs after each key
@@ -414,7 +416,7 @@ class Run:
 
                 try:
                     reached = await self.tab.type_text(typed, until=selected)
-                    if not reached and typed:
+                    if not reached:
                         # A lone or repeated character jumps to the next option starting with it ("11" selects 1, then
                         # 10): once type-ahead forgets the text (1 s), press the first character again for each such option.
                         await asyncio.sleep(self.tab.rng.uniform(1.2, 1.6))
