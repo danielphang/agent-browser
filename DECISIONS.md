@@ -1166,3 +1166,9 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   - R1-4 (nit): SKILL.md's file-input example shows the `= "No file chosen"` value #105 prints. R1-5 (nit) left as is.
   - Test lines: only added (`rvf1-coder/test-diff.txt`: one `test_cdp.py` test with a fake `Page.reload` branch;
     `t_upload.py` case 8 and its `upload.html` section). Undo: revert the rvf1 commit.
+- **Gatekeeper, burn-down loop 3 (2026-12-05): left open, not merged.** rvf1-verifier passed; r2-review gave
+  pass-with-fixes with one should-fix (R2-1: the cross-site-iframe guard misses a same-process frame nested in an
+  OOPIF). The loop cap is not reached, so by the merge rule R2-1 goes to a fix wave first. No test line is unruled
+  (rvf1 added lines only). R2-3 (file-input cover named `#document-fragment`, pre-existing on main) filed as #152.
+  Evidence: `evidence/issues/8-file-upload/gates.txt`, `REPORT.md`, `r2-review/verdict.json`. Undo: merge PR #65 as
+  is and track R2-1 as a follow-up.
