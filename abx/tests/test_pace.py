@@ -399,3 +399,26 @@ def test_bad_cap_value_raises(tmp_path, bad):
     set_caps(p, {"*": {"1m": bad}})
     with pytest.raises(ValueError, match="pacing.json caps"):
         p.before("example.com")
+
+
+# ---- #108: an act landing on a held domain keeps the hold -------------------------------------------------------
+def test_landing_on_a_held_domain_keeps_its_hold(tmp_path):
+    """An act paced on a.com that lands on b.com, while b.com is under a 429 hold, must not replace the hold with a
+    plain act gap (the early retry DECISIONS.md #13 exists to prevent)."""
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    t0 = ft.t
+    hold = p.response("b.com", 429)
+    assert hold >= 120
+    p.before("a.com")
+    p.after("act", "a.com", landed_domain="b.com")
+    assert p.next_allowed("b.com") == pytest.approx(t0 + hold, abs=1e-6)
+    assert p.before("b.com") == pytest.approx(hold, abs=1e-6)
+
+
+def test_landing_on_a_free_domain_still_sets_its_gap(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    gap = p.after("act", "a.com", landed_domain="b.com")
+    assert p.next_allowed("b.com") == pytest.approx(ft.t + gap, abs=1e-6)
+    assert p.next_allowed("a.com") == pytest.approx(ft.t + gap, abs=1e-6)

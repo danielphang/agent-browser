@@ -126,6 +126,22 @@ Each entry: decision · why · evidence. Newest last.
   CONTRACT.md / DESIGN-abx.md still describe `Pacer.response` before the R2-1 fix. Both err toward waiting longer,
   never toward an early retry (the stealth direction D12 cares about). Follow-up issue proposed to the orchestrator (not yet filed); evidence
   `evidence/issues/13-retry-after-backoff/r3-review/` (click-holds-origin-repro.txt, doc-drift.txt).
+- #108 (2026-12-04): `Pacer.after` used to overwrite the landed domain's slot, so an act paced on site A that landed
+  on site B under a hold replaced B's 2-30 min hold with a ~2.5 s gap. It now keeps the later of the two. The paced
+  domain's own slot is still set to `now + gap`: `before()` has just waited out anything held there, and a max() with
+  `before()`'s reservation would skew the D1 gap distribution. Residual: a hold another agent sets on the paced
+  domain *during* this act is still overwritten (narrow race; follow-up #114). Same issue: `Tab.call` raises on a JS exception like
+  `Tab.eval`, so a click guard that throws refuses instead of passing. Evidence `evidence/issues/108-fail-closed/`.
+- #108 test-change ruling (r1 verifier): the tests commit 97ee195 changed one line of `abx/tests/CONTRACT.md` (the
+  `Pacer.after` row: the landed domain's slot is now set "without shortening a later slot already there"). Accepted:
+  it is the contract text for the new behaviour, no test assertion was removed or weakened (only added lines in
+  `test_pace.py` / `test_page.py`), and nothing under `abx/tests` changed after 97ee195. Evidence
+  `evidence/issues/108-fail-closed/r1-verifier/test-diff.txt`.
+- #108 deferral (gatekeeper): four nits were open at merge and are deferred to #114: the paced-domain hold race
+  (V2/C1), no test for the STYLE_JS non-element guard (V3), and two doc nits (R1 DESIGN-abx.md, R2 SKILL.md wording).
+  No `blocking` or `should-fix` finding was open. The merge rule does not hold a merge for nits; the gatekeeper
+  writes no code, so it filed them instead of starting a fix wave. Undo: fix them under #114. Evidence
+  `evidence/issues/108-fail-closed/REPORT.md`.
 
 ## Named profiles (2026-12-04, #19)
 - `$ABX_HOME/profiles.json` maps a name to `{"dir", "port"}`; `abx --profile NAME` (wins) or `ABX_PROFILE_NAME`.

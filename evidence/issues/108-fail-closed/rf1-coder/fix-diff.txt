@@ -1,0 +1,24 @@
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index b2153a6..f47f8e1 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -20,6 +20,7 @@ FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.ge
+ 
+ # Run on the element. Returns '' when it may be clicked, else why not.
+ STYLE_JS = """function () {
++  if (this.nodeType !== 1) return 'not an element';
+   const r = this.getBoundingClientRect(), s = getComputedStyle(this);
+   let o = 1;
+   for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 6197656..84cd5cb 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -119,6 +119,7 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ - `abx click <eN>` — click an element from the latest snapshot. Scrolls it into view with the mouse wheel if needed
+   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
+   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`.
++  `(not an element)` means the ref is a `StaticText`: click the link or button that contains that text instead.
+   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
+   located from a screenshot. Points outside the visible page are refused.
+ - `abx type <eN> "<text>" [--clear]` — click the field, then type the text key by key. `--clear` first selects all

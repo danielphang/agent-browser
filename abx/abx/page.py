@@ -20,6 +20,7 @@ FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.ge
 
 # Run on the element. Returns '' when it may be clicked, else why not.
 STYLE_JS = """function () {
+  if (this.nodeType !== 1) return 'not an element';
   const r = this.getBoundingClientRect(), s = getComputedStyle(this);
   let o = 1;
   for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
@@ -93,6 +94,14 @@ class NotClickable(Exception):
     pass
 
 
+def _value(r):
+    """A Runtime.evaluate/callFunctionOn result's value. A JS exception raises CDPError (fail closed: a guard that
+    throws must not read as "nothing to object to")."""
+    if d := r.get("exceptionDetails"):
+        raise CDPError(d.get("exception", {}).get("description") or d.get("text") or "evaluation failed")
+    return r["result"].get("value")
+
+
 class Tab:
     def __init__(self, cdp, target_id, session_id, mouse=None):
         self.cdp, self.target_id, self.sid, self.ctx = cdp, target_id, session_id, None
@@ -114,10 +123,7 @@ class Tab:
             raise
 
     async def eval(self, expr):
-        r = await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId")
-        if "exceptionDetails" in r:
-            raise CDPError(r["exceptionDetails"].get("text", "evaluation failed"))
-        return r["result"].get("value")
+        return _value(await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId"))
 
     async def _object(self, backend_id):
         obj = (await self._world("DOM.resolveNode", {"backendNodeId": backend_id}, "executionContextId"))["object"]
@@ -127,10 +133,9 @@ class Tab:
 
     async def call(self, backend_id, fn, *args):
         """Run `fn` with `this` = the node, in the abx world; args are CDP CallArguments."""
-        r = await self.send("Runtime.callFunctionOn", {"objectId": await self._object(backend_id),
-                                                       "functionDeclaration": fn, "arguments": list(args),
-                                                       "returnByValue": True})
-        return r["result"].get("value")
+        return _value(await self.send("Runtime.callFunctionOn", {"objectId": await self._object(backend_id),
+                                                                 "functionDeclaration": fn, "arguments": list(args),
+                                                                 "returnByValue": True}))
 
     async def read(self, expr, default, wait=5.0):
         """eval that rides out navigations (context destroyed / no frame): retries, then returns `default`.
