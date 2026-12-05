@@ -194,3 +194,14 @@ Each entry: decision · why · evidence. Newest last.
   Evidence: `evidence/issues/107-snapshot-find/REPORT.md`. Undo: revert the squash commit.
 - No test line was removed or changed after the tests commit d595cc6 (the tests commit adds 87 lines, removes 0), so
   no test-change ruling was needed.
+
+## site notes pointer (2026-12-04, #109)
+
+- After an act's `url=` line abx prints `site notes: <path>` once per agent+host when `skills/browser/sites/<host>.md`
+  exists; only acts print it (not snapshot/text/wait). The told-hosts list resets when abx opens a new window
+  (documented in SKILL.md). No CDP change.
+- Merged before any loop cap with only nits open (V1, V2/C1, RV1, RV2), deferred to #119. Not exercised: t_abx.py
+  (another lane owned the ports; replaced by a separate-port real-Chrome e2e run) and focus checks (screen locked).
+  The diff adds an output line in `Run.act` after `chrome.restore_front` but changes no launch or focus logic.
+  Evidence: `evidence/issues/109-site-notes-pointer/REPORT.md`. Undo: revert the squash commit.
+- No test line was removed or changed after the tests commit 52c8d25 (additions only), so no test-change ruling.

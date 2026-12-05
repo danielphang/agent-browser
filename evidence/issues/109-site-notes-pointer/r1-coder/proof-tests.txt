@@ -1,0 +1,18 @@
+$ cd abx && uv run pytest -v tests/test_site_notes.py
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dphang/dev/agent-browser-wt/issue-109/abx/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-109/abx
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/test_site_notes.py::test_points_at_the_notes_file_right_after_the_url_line PASSED [ 14%]
+tests/test_site_notes.py::test_host_is_named_without_www PASSED          [ 28%]
+tests/test_site_notes.py::test_said_once_per_agent_and_host PASSED       [ 42%]
+tests/test_site_notes.py::test_told_hosts_survive_in_the_agent_state_file PASSED [ 57%]
+tests/test_site_notes.py::test_no_line_when_the_host_has_no_notes PASSED [ 71%]
+tests/test_site_notes.py::test_no_line_when_the_url_is_unreadable PASSED [ 85%]
+tests/test_site_notes.py::test_default_sites_folder_is_the_shipped_skills_one PASSED [100%]
+
+============================== 7 passed in 0.04s ===============================
+exit=0

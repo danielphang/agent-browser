@@ -93,8 +93,10 @@ Every act command (`open click type press scroll back`) ends with `url=<url> tit
 `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
 appear at the start of any command when a page opened a tab late), `settle: timeout` (the page kept changing for
 10 s, 20 s for `open` — normal for pages with tickers/clocks/ads; snapshot anyway and check), `screenshot: <path>`
-(saved on errors; look at it). `url=? (page still loading; run snapshot)` replaces the url line when the page was
-mid-navigation for 5 s after the action — the action itself happened; don't repeat it, just snapshot.
+(saved on errors; look at it), `site notes: <path>` (this repo has notes for the host you just landed on — read
+that file before going on; said once per host until abx opens a new window). `url=? (page still loading; run
+snapshot)` replaces the url line when the page was mid-navigation for 5 s after the action — the action itself
+happened; don't repeat it, just snapshot.
 
 ## Commands
 
@@ -195,7 +197,8 @@ Commands for the same agent name are serialised automatically. Default name: `ma
 Notes live in `skills/browser/sites/<host>.md` in this repo (the `sites/` folder next to this file), one file per
 host, where `<host>` is the URL's host name without a leading `www.` — e.g. `https://www.baylandsgolflinks.com/x`
 → `sites/baylandsgolflinks.com.md`, `https://baylandsbw.ezlinksgolf.com/search` → `sites/baylandsbw.ezlinksgolf.com.md`.
-Before working on a site, read the file for each host you visit, if it exists (reading these is always allowed).
+Before working on a site, read the file for each host you visit, if it exists (reading these is always allowed);
+an act that lands on a host with a notes file prints `site notes: <path>` the first time, as a reminder.
 After the task, append to (or create) one file per host the task touched: where the useful links are, which widgets
 need `wait --text`, quirks, what failed. Keep it short and factual.
 
