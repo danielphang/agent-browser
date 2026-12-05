@@ -1,0 +1,19 @@
+# `abx type` wall-clock seconds per case and round, parsed from the "[exit N] [X.XXs]" line under each "$ abx type" in late-before.txt and late-after.txt (regex over the raw files; refusals are exit 1, the rest exit 0 per the tallies)
+## late-before.txt
+  focus in setTimeout 0                            type wall s: 2.30 2.75 2.44
+  focus in requestAnimationFrame                   type wall s: 1.94 1.54 2.04
+  focus in setTimeout 30                           type wall s: 0.79 0.75 0.71
+  focus in setTimeout 150                          type wall s: 0.67 0.77 0.69
+  focus on mouseup + setTimeout 0                  type wall s: 1.93 1.62 1.63
+  focusable icon, field focus in setTimeout 30     type wall s: 0.72 0.82 0.82
+  focusable icon, field focus in setTimeout 150    type wall s: 0.77 0.59 0.74
+  icon that focuses nothing                        type wall s: 0.71 0.77 0.79
+## late-after.txt
+  focus in setTimeout 0                            type wall s: 2.02 1.98 2.07
+  focus in requestAnimationFrame                   type wall s: 1.80 1.70 1.96
+  focus in setTimeout 30                           type wall s: 1.74 1.70 1.76
+  focus in setTimeout 150                          type wall s: 2.05 2.36 1.80
+  focus on mouseup + setTimeout 0                  type wall s: 1.67 2.13 2.22
+  focusable icon, field focus in setTimeout 30     type wall s: 2.41 2.91 2.00
+  focusable icon, field focus in setTimeout 150    type wall s: 2.34 2.31 1.79
+  icon that focuses nothing                        type wall s: 1.38 1.39 1.40

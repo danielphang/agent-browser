@@ -1,0 +1,37 @@
+{
+  "stage": "issue-164-coder",
+  "round": 2,
+  "role": "coder (fix wave rf1 after verify r1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 164", "evidence/issues/164-type-refuses-non-text/r1-verifier/verdict.json",
+    "evidence/issues/164-type-refuses-non-text/r1-verifier/late-focus-summary.txt",
+    "evidence/issues/164-type-refuses-non-text/r1-verifier/late-branch-1.txt",
+    "evidence/issues/164-type-refuses-non-text/r1-verifier/v164late.html",
+    "evidence/issues/164-type-refuses-non-text/r1-verifier/hunt164late.py",
+    "evidence/issues/164-type-refuses-non-text/r1-coder/verdict.json", "evidence/issues/164-type-refuses-non-text/REPORT.md",
+    "abx/abx/cli.py (act, adopt_new_tab, check_ref, ref_tab, on_ref, click_ref, cmd_type)", "abx/abx/page.py (NO_TEXT_JS, FOCUS_JS, Tab.call)",
+    "abx/tests/test_type.py", "stealth-check/t_abx.py (check, helpers, ALL_CHECKS, #164 checks)", "stealth-check/www/index.html",
+    "stealth-check/www/probe.js (key and field reporting)", "stealth-check/server.py", "DESIGN-abx.md (type)", "DECISIONS.md (#164)"],
+  "checks": [
+    {"name": "unit suite at HEAD b13abb1: 518 passed (516 + the two new LateFocusCDP cases)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at HEAD b13abb1: 113 PASS, 0 FAIL, 3 not exercised (screen lock only); the 6 r1 #164 checks and the 2 new V1 checks (112, 113: every key of `late` lands in the field an icon focuses 100 ms after the click, plain and tabindex=0 icon) pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "V1 fixed on the reproduction: late-focus.html (the verifier's 5 cases + 2 focusable-icon cases + an icon that focuses nothing), 3 rounds: before the fix setTimeout 30/150 refused 3/3 on both icon kinds; after it every late case types `cats` in full 3/3, the dead icon is still refused 3/3 (`nothing typed (focus is on body)`)", "result": "pass", "evidence": "late-after.txt"},
+    {"name": "new unit tests red before the fix for the right reason: test_type.py at 917b801 code + the rf1 tests, 2 failed (`nothing typed (focus is on body)` / `(focus is on button)`), 17 passed", "result": "pass", "evidence": "red.txt"},
+    {"name": "new t_abx checks red before the fix: exported tests-commit tree 7c23a1c (r1 code), checks 112 and 113 FAIL with `nothing typed (focus is on body)` / `(focus is on button)`, field empty, no key; the third FAIL there is the known #34 wait-popup flake (#149), which this diff does not touch", "result": "pass", "evidence": "integration-red.txt"},
+    {"name": "main vs branch on the same reproductions: late-focus page, branch >= main in all 8 cases (main types part of the text and prints ok in 5 of them; branch types in full in 4 of those and refuses the dead icon); t_abx at b13abb1 has 0 FAIL, so no check passes on main and fails on the branch", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests untouched after the rf1 tests commit 7c23a1c (empty diff to HEAD); 7c23a1c only adds lines (26 test_type.py, 10 t_abx.py, 0 removed); no merge commits, so no DECISIONS.md ruling is needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "unit suite on the tree git merge-tree builds from origin/main 14bb58a + b13abb1 (advisory, not the merge-rule run): 520 passed; the only conflict is DECISIONS.md (both append a section)", "result": "pass", "evidence": "merged-tree-unit.txt"},
+    {"name": "focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt, screen-state-repro.txt and screen-state-integration-red.txt show com.apple.loginwindow before every run; integration.txt lists the three as NOT-EXERCISED. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {"id": "RF1-1", "severity": "nit", "lens": "fit", "location": "abx/abx/cli.py cmd_type (after-click focus loop)",
+     "claim": "The fix covers more than V1 proposed. Polling only while FOCUS_JS answers 'body' would still refuse a focusable icon (tabindex=0) that hands focus to its field late: its click first focuses the icon, so the single read answered 'button' (late-before.txt, 3/3 at 30 and 150 ms). The loop re-reads on any non-editable answer. The cost is that a refusal after the click now arrives about 0.6 s later (0.71-0.79 s before, 1.38-1.40 s after, in timings.txt). Focus that is in place at once still breaks out on the first read, and no input is sent while waiting.",
+     "evidence": "late-before.txt, late-after.txt, timings.txt", "reproduced": true},
+    {"id": "RF1-2", "severity": "nit", "lens": "process", "location": "branch vs origin/main",
+     "claim": "The branch still conflicts with origin/main (now 14bb58a) in DECISIONS.md only, because both append a section. This round does not merge main. That is the merge-rule step, and its rebased-tests.txt is the run that counts. merged-tree-unit.txt shows that the merged code and tests pass.",
+     "evidence": "merge-check.txt, merged-tree-unit.txt", "reproduced": true}
+  ],
+  "summary": "V1 reproduced, plus one more path. At 917b801, `abx type` refused icons that focus their field 30 or 150 ms after the click: `focus is on body` for a plain div role=button and `focus is on button` for a tabindex=0 one, 3/3 each (late-before.txt). Main typed part of the text into <body> and printed ok (late-main.txt). Root cause: cmd_type read focus once, a few ms after mouseReleased, while focus can still be moving. Fix (abx/abx/cli.py cmd_type, +4 lines): read FOCUS_JS up to 10 times, 50 ms apart, until it answers editable, the same bounded-poll shape as adopt_new_tab. Refuse only if the last read still is not editable. No input is sent while waiting. The reads are the existing Runtime.callFunctionOn in the isolated world, so there is no new CDP method and no new tell. Every late case now types in full, the dead icon is still refused, and the r1 refusals (button, disabled, read-only, span, div button) still hold in integration (checks 106-111). Tests first: commit 7c23a1c adds a fake-CDP test where focus arrives on the fourth read (body and button variants) and t_abx checks 112-113 with two icons on index.html, red before the fix (red.txt, integration-red.txt). Docs: DESIGN-abx.md (type line), DECISIONS.md (#164, why the check waits). SKILL.md is unchanged: its wording still holds, and a late-focusing icon now just works. REPORT.md: the rf1 paragraph is added and the C2 'Unproven' line is corrected per verifier nit V2 (a click that navigates gives the worded `stale ref` error, hunt-branch.txt). V2's error rewording and V3 are not changed. Skipped in Claude Code: the no-comments Comment Sicko spawn and /deslop (no Agent tool in this session). The lens was applied by hand, and the one new code comment says why the loop exists."
+}
