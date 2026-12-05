@@ -40,6 +40,14 @@
  <div id=shadowtext></div>
 </section>
 <section>
+ <!-- issue #164: `type` refuses what takes no text (also the "Click me" button) before clicking it, and sends no key
+      when its click leaves focus on <body> (a span with role=button is not focusable) or on a custom button. -->
+ <input id=disfield aria-label="Disabled field" disabled>
+ <input id=rofield aria-label="Readonly field" value=fixed readonly>
+ <span id=spanbtn role=button>Span button</span>
+ <div id=divbtn role=button tabindex=0 style="display:inline-block">Div button</div>
+</section>
+<section>
  <button id=loadmore>Load more</button>
  <div id=delayed></div>
 </section>
