@@ -26,9 +26,9 @@ SITES = Path(__file__).resolve().parents[2] / "skills" / "browser" / "sites"
 
 
 class Fail(Exception):
-    def __init__(self, msg, code=1):
+    def __init__(self, msg, code=1, shot=True):
         super().__init__(msg)
-        self.code = code
+        self.code, self.shot = code, shot  # shot=False: the page cannot answer (a dialog is open), skip the screenshot
 
 
 def target_arg(s):
@@ -162,6 +162,8 @@ class Run:
             return ["ok"] + self.lines, 0
         except Fail as e:
             code, msg = e.code, str(e)
+            if not e.shot:
+                return [f"error: {msg}"] + self.lines, code
         except TimeoutError:  # e.g. Chrome stops answering for the page while a JS dialog (alert/confirm) is open
             return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
                     f'"{self.agent}" window, then continue'] + self.lines, 3
@@ -461,21 +463,36 @@ class Run:
 
     async def close_to_opener(self):
         """No previous page in this tab: if the tab that opened it is still open, close this one as a person would
-        (Cmd+W) and continue there (#106). abx only adopts tabs its own tab opened, so the opener is the agent's; the
-        agent's own window has no opener and is never closed. Not paced: closing sends nothing to the site."""
+        (Cmd+W: its beforeunload runs first) and continue there (#106). abx only adopts tabs its own tab opened, so the
+        opener is the agent's; the agent's own window has no opener and is never closed. If the page keeps the tab open
+        with "Leave site?", that is the user's call: exit 3, still on this tab. Not paced: closing sends nothing to the
+        site beyond what the page itself does on leaving."""
         infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
         opener = next((t.get("openerId") for t in infos if t["targetId"] == self.tab.target_id), None)
         if not any(t["targetId"] == opener and t["type"] == "page" for t in infos):
             raise Fail("no previous page in this tab")
         closed, front = (await self.tab.location())[0], chrome.frontmost()
         try:
-            await self.cdp.send("Target.closeTarget", {"targetId": self.tab.target_id})
+            # Page.close runs the page's beforeunload first, as Cmd+W does; a browser-side close skips it (V106-1)
+            await self.tab.send("Page.close")
+            gone = await self.target_gone(self.tab.target_id)
         finally:
             chrome.restore_front(front, self.port)
+        if not gone:  # the page asked to confirm leaving and Chrome shows "Leave site?": the user's call
+            self.url = closed
+            raise Fail(f'this tab asks before leaving ("Leave site?") — ask the user to choose in the "{self.agent}" '
+                       f'window, then continue', 3, shot=False)
         self.lines.append(f"closed tab: {closed}")
         await self.switch_to(opener, announce=False)
         self.url, title = await self.tab.location()
         self.lines.append(f"url={self.url} title={title}")
+
+    async def target_gone(self, tid, wait_s=2.0):
+        for _ in range(int(wait_s / 0.1)):
+            if all(t["targetId"] != tid for t in (await self.cdp.send("Target.getTargets"))["targetInfos"]):
+                return True
+            await asyncio.sleep(0.1)
+        return False
 
 
 def log_row(run, line1, t0):

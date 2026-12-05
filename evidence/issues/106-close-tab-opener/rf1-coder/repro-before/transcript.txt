@@ -1,0 +1,121 @@
+$ ABX_AGENT=lg1 abx open http://127.0.0.1:8772/tabs.html
+[exit 0] [4.14s]
+--- stdout
+ok
+url=http://127.0.0.1:8772/tabs.html title=Tabs
+--- stderr
+
+$ ABX_AGENT=lg1 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8772/tabs.html · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8772/leaveguard.html
+--- stderr
+
+$ ABX_AGENT=lg1 abx click e8
+[exit 0] [3.33s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8772/leaveguard.html
+url=http://127.0.0.1:8772/leaveguard.html title=Leave guard
+--- stderr
+
+$ ABX_AGENT=lg1 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8772/leaveguard.html · Leave guard
+- heading "Leave guard" [e3]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose." [e6]
+- textbox "Draft" [e1]
+- button "Arm" [e9]
+--- stderr
+
+$ ABX_AGENT=lg1 abx back
+[exit 0] [0.22s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8772/leaveguard.html
+url=http://127.0.0.1:8772/tabs.html title=Tabs
+--- stderr
+
+# /json/list pages: ['http://127.0.0.1:8772/tabs.html', 'chrome://newtab/']
+# LG1 armed=False back exit=0 (0.2s) out='ok\nclosed tab: http://127.0.0.1:8772/leaveguard.html\nurl=http://127.0.0.1:8772/tabs.html title=Tabs\n' tab still open=False events=['lg-pagehide']
+$ ABX_AGENT=lg1 abx snapshot
+[exit 0] [0.17s]
+--- stdout
+ok
+http://127.0.0.1:8772/tabs.html · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab." [e6]
+- link "Open leave guard" (focused) [e8] -> http://127.0.0.1:8772/leaveguard.html
+--- stderr
+
+# LG1 next snapshot exit=0 head=['ok', 'http://127.0.0.1:8772/tabs.html · Tabs']
+$ ABX_AGENT=lg2 abx open http://127.0.0.1:8772/tabs.html
+[exit 0] [1.59s]
+--- stdout
+ok
+url=http://127.0.0.1:8772/tabs.html title=Tabs
+--- stderr
+
+$ ABX_AGENT=lg2 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8772/tabs.html · Tabs
+- heading "Tabs" [e4]
+- StaticText "#106: opens a page that asks before it is left, in a new tab." [e7]
+- link "Open leave guard" [e3] -> http://127.0.0.1:8772/leaveguard.html
+--- stderr
+
+$ ABX_AGENT=lg2 abx click e3
+[exit 0] [3.59s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8772/leaveguard.html
+url=http://127.0.0.1:8772/leaveguard.html title=Leave guard
+--- stderr
+
+$ ABX_AGENT=lg2 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8772/leaveguard.html · Leave guard
+- heading "Leave guard" [e3]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose." [e6]
+- textbox "Draft" [e1]
+- button "Arm" [e9]
+--- stderr
+
+$ ABX_AGENT=lg2 abx click e9
+[exit 0] [2.29s]
+--- stdout
+ok
+url=http://127.0.0.1:8772/leaveguard.html title=Leave guard
+--- stderr
+
+$ ABX_AGENT=lg2 abx back
+[exit 0] [0.22s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8772/leaveguard.html
+url=http://127.0.0.1:8772/tabs.html title=Tabs
+--- stderr
+
+# /json/list pages: ['http://127.0.0.1:8772/tabs.html', 'http://127.0.0.1:8772/tabs.html', 'chrome://newtab/']
+# LG2 armed=True back exit=0 (0.2s) out='ok\nclosed tab: http://127.0.0.1:8772/leaveguard.html\nurl=http://127.0.0.1:8772/tabs.html title=Tabs\n' tab still open=False events=['lg-pagehide']
+$ ABX_AGENT=lg2 abx snapshot
+[exit 0] [0.18s]
+--- stdout
+ok
+http://127.0.0.1:8772/tabs.html · Tabs
+- heading "Tabs" [e4]
+- StaticText "#106: opens a page that asks before it is left, in a new tab." [e7]
+- link "Open leave guard" (focused) [e3] -> http://127.0.0.1:8772/leaveguard.html
+--- stderr
+
+# LG2 next snapshot exit=0 head=['ok', 'http://127.0.0.1:8772/tabs.html · Tabs']

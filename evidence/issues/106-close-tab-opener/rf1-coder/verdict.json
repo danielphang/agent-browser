@@ -1,0 +1,44 @@
+{
+ "stage": "06-code",
+ "round": 2,
+ "role": "coder",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "gh issue view 106",
+  "evidence/issues/106-close-tab-opener/r1-verifier/verdict.json",
+  "evidence/issues/106-close-tab-opener/r1-verifier/repro-branch.txt",
+  "evidence/issues/106-close-tab-opener/r1-verifier/repro.py",
+  "evidence/issues/106-close-tab-opener/r1-verifier/pages/v106-bu.html",
+  "abx/abx/cli.py",
+  "abx/abx/cdp.py",
+  "abx/abx/page.py (screenshot)",
+  "abx/tests/test_back_close.py",
+  "abx/tests/test_allowlist.py",
+  "stealth-check/t_abx.py",
+  "stealth-check/server.py",
+  "DECISIONS.md", "TELLS.md", "DESIGN-abx.md", "skills/browser/SKILL.md"
+ ],
+ "checks": [
+  {"name": "V106-1 reproduced on a62926b before the fix: leave-guard tab closed with pagehide only (no beforeunload), armed guard discarded, back exit 0 'closed tab:'", "result": "pass", "evidence": "repro-before.txt"},
+  {"name": "V106-1 after the fix (same repro): unarmed guard -> beforeunload then pagehide, tab closed, exit 0; armed guard -> beforeunload, tab stays open, exit 3 'Leave site?' in 2.3 s, no 'closed tab:'", "result": "pass", "evidence": "repro-after.txt"},
+  {"name": "unit suite (354 passed)", "result": "pass", "evidence": "unit.txt"},
+  {"name": "integration t_abx.py with the fix: 78 PASS, 0 FAIL, 3 not exercised (screen locked); new checks 77/78 PASS", "result": "pass", "evidence": "integration.txt"},
+  {"name": "new integration checks 77/78 go red on the pre-fix cli.py (a62926b): 'leave guard ran: pagehide', exit 0 'closed tab:' with the armed guard", "result": "pass", "evidence": "integration-prefix.txt"},
+  {"name": "focus/frontmost checks", "result": "not-exercised", "evidence": "screen locked: screen-state-it.txt = com.apple.loginwindow"},
+  {"name": "tests-untouched diff: changed lines in test_back_close.py / test_allowlist.py (Target.closeTarget -> Page.close) await the rf1 verifier's ruling in DECISIONS.md; t_abx.py additions only", "result": "not-exercised", "evidence": "ruling belongs to the rf1 verifier, not the coder; diff in tests-diff.txt (vs a62926b) and tests-diff-vs-tests-commit.txt (vs 007b520)"}
+ ],
+ "findings": [
+  {
+   "id": "C106-rf1-1",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/cli.py close_to_opener (Leave-site path)",
+   "claim": "After the user chooses 'Leave' in the dialog, the agent's state still names the closed tab, so its next command opens a fresh agent window (existing attach behaviour) instead of returning to the opener. Deliberate: the verifier asked not to switch on this path; recorded in DECISIONS.md #106 rf1.",
+   "evidence": "repro-after.txt (LG2 next snapshot exit 3 while the dialog is up); DECISIONS.md '#106 rf1 coder'",
+   "reproduced": false,
+   "fix": "If it matters: remember the opener in state and let attach() fall back to it when the current target is gone."
+  }
+ ],
+ "summary": "V106-1 reproduced, then fixed: back closes with Page.close on the tab's session (beforeunload runs, as a person's close), checks the target left Target.getTargets within 2 s, and on 'Leave site?' exits 3 on the same tab without a screenshot (Fail shot=False). Target.closeTarget removed from the allowlist and added to NEVER. V106-2 (unchecked close result) folded in. New local pages tabs.html/leaveguard.html and two integration checks that fail on the pre-fix code and pass now. Unit 354 passed; integration 78 PASS 0 FAIL (focus checks not exercised, locked). Changed unit-test lines need the rf1 verifier's ruling. Note: the integration run preceded a docstring-only edit in cli.py; unit suite reran after it."
+}

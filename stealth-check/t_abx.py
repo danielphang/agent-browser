@@ -327,6 +327,8 @@ ALL_CHECKS = [
     "select: unknown option refused, nothing changed",
     "back: no previous page in an adopted tab closes it, url= is its opener (#106)",
     "back: click in the opener after the close lands visible and focused (#106)",
+    "back: closing an adopted tab runs its beforeunload first, as a person's close does (#106 V106-1)",
+    "back: a tab kept open by \"Leave site?\" is handed to the user (exit 3), not reported closed (#106 V106-1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -419,6 +421,43 @@ def check_wait_popup():
           f"click exit={c.code} ({c.secs:.1f}s) new tab={'new tab:' in c.out}; wait exit={w.code} ({w.secs:.1f}s) "
           f"new tab={'new tab:' in w.out}; next snapshot exit={n.code} out={n.out.strip()[:160]!r}",
           "#34; Run.close() seen = targets at command start")
+
+
+def check_leave_guard():
+    """#106 V106-1: `back` closes an adopted tab the way a person's close does, running its beforeunload first. Without
+    user activation on the page Chrome closes it; after a click on it Chrome shows "Leave site?" and keeps it open, and
+    abx must hand that to the user instead of reporting the tab closed. Own agent (own window) and ABX_HOME, run after
+    the action-log check: the "it" agent's window and log stay untouched. The tab left behind the dialog is closed by
+    the harness afterwards."""
+    env = dict(ENV, ABX_AGENT="lg", ABX_HOME=str(RUN / "home-lg"))
+
+    def guard_tabs():
+        return [t for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+                if t.get("type") == "page" and "leaveguard.html" in t.get("url", "")]
+
+    abx("open", BASE + "/tabs.html", env=env)
+    s = abx("snapshot", env=env)
+    abx("click", ref(s.out, "link", "Open leave guard") or "e0", env=env)
+    r = abx("back", env=env)
+    ran = wait_for(lambda: "pagehide" in (t := abx("text", env=env).out) and t) or ""
+    ran = next((ln.strip() for ln in ran.splitlines() if "leave guard ran:" in ln), ran.strip()[-120:])
+    check(ALL_CHECKS[77], r.code == 0 and f"closed tab: {BASE}/leaveguard.html" in r.out and not guard_tabs()
+          and ran.endswith("leave guard ran: beforeunload pagehide"),
+          f"exit={r.code} out={r.out.strip()[-160:]!r} guard tabs left={len(guard_tabs())} tabs.html: {ran!r}",
+          "#106 V106-1; Page.close")
+
+    s = abx("snapshot", env=env)
+    abx("click", ref(s.out, "link", "Open leave guard") or "e0", env=env)
+    s = abx("snapshot", env=env)
+    abx("click", ref(s.out, "button", "Arm") or "e0", env=env)  # user activation: a close now shows "Leave site?"
+    r = abx("back", env=env)
+    time.sleep(1)
+    left = guard_tabs()
+    check(ALL_CHECKS[78], r.code == 3 and "Leave site?" in r.line1 and "closed tab:" not in r.out and len(left) == 1,
+          f"exit={r.code} out={r.out.strip()[-200:]!r} guard tabs left={len(left)}", "#106 V106-1")
+    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+        if t.get("type") == "page" and re.search(r"/(leaveguard|tabs)\.html", t.get("url", "")):  # test cleanup only
+            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
 def check_probe_controls():
@@ -942,6 +981,9 @@ def run_checks():
           and all(r_.get("agent") == AGENT for r_ in rows) and text not in raw and "x@y.z" not in raw,
           f"rows={len(rows)} cmds={n_cmds} bad={bad} missing keys={[sorted(keys - set(r_)) for r_ in rows if not keys <= set(r_)][:2]} "
           f"typed text present={text in raw or 'x@y.z' in raw}", "Exit codes and logging")
+
+    # 12b back closes a tab with a leave guard (#106 V106-1): own agent, after the action-log check ---------------------
+    check_leave_guard()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)

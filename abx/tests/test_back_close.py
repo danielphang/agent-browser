@@ -9,16 +9,15 @@ from abx import chrome, cli
 
 
 class FakeCDP:
-    def __init__(self, pages):
-        self.pages, self.calls = pages, []
+    def __init__(self, pages, guarded=()):
+        self.pages, self.calls, self.guarded = pages, [], guarded  # guarded: tabs whose beforeunload shows "Leave site?"
 
     async def send(self, method, params=None, *, session_id=None, **kw):
         self.calls.append((method, params, session_id))
         if method == "Target.getTargets":
             return {"targetInfos": list(self.pages)}
-        if method == "Target.closeTarget":
-            self.pages[:] = [p for p in self.pages if p["targetId"] != params["targetId"]]
-            return {"success": True}
+        if method == "Page.close":
+            self.pages[:] = [p for p in self.pages if session_id != "S-" + p["targetId"] or p["targetId"] in self.guarded]
         return {}
 
     async def attach(self, tid):
@@ -103,7 +102,7 @@ def test_back_with_no_history_closes_the_adopted_tab_and_continues_in_its_opener
     run, line1, cdp = back(home, "B", pages)
 
     assert line1 == "ok"
-    assert cdp.sent("Target.closeTarget") == [({"targetId": "B"}, None)]  # browser-level, not on the tab's session
+    assert cdp.sent("Page.close") == [(None, "S-B")]  # on the tab's session: runs beforeunload, as Cmd+W does (V106-1)
     assert not cdp.sent("Page.navigateToHistoryEntry")
     assert run.tab.target_id == "A"
     assert "closed tab: http://x/B" in run.lines
@@ -130,7 +129,7 @@ def test_back_with_history_navigates_in_the_tab_and_closes_nothing(home):
 
     assert line1 == "ok"
     assert cdp.sent("Page.navigateToHistoryEntry") == [({"entryId": 0}, "S-B")]
-    assert not cdp.sent("Target.closeTarget")
+    assert not cdp.sent("Page.close")
     assert run.tab.target_id == "B"
 
 
@@ -145,7 +144,7 @@ def test_back_with_no_history_and_no_open_opener_refuses_and_closes_nothing(home
     run, line1, cdp = back(home, current, pages)
 
     assert line1 == "error: no previous page in this tab"
-    assert not cdp.sent("Target.closeTarget")
+    assert not cdp.sent("Page.close")
     assert run.tab.target_id == current
     assert json.loads(run.state_path.read_text())["targetId"] == current
 
@@ -159,6 +158,36 @@ def test_opener_reported_hidden_after_the_close_still_continues_there(home):
     run, line1, cdp = back(home, "B", pages)
 
     assert line1 == "ok"
-    assert cdp.sent("Target.closeTarget") == [({"targetId": "B"}, None)]
+    assert cdp.sent("Page.close") == [(None, "S-B")]
     assert run.lines[-1] == "url=http://x/A title=title A"
     assert json.loads(run.state_path.read_text())["targetId"] == "A"  # never left pointing at the closed tab
+
+
+def test_tab_kept_open_by_leave_site_is_handed_to_the_user_not_reported_closed(home, monkeypatch):
+    """V106-1: a page whose beforeunload asks "Leave site?" stays open after Page.close. abx must not print
+    `closed tab:` or move to the opener: exit 3 (hand off), still on that tab, no screenshot of a page that can't answer."""
+    async def no_wait(s):
+        pass
+    monkeypatch.setattr(cli.asyncio, "sleep", no_wait)
+    pages = [page("A"), page("B", opener="A")]
+    FakeTab.history = {"A": 2, "B": 0}
+    (home / "agents" / "main.json").write_text(json.dumps({"targetId": "B", "seen": ["A", "B"]}))
+    run = cli.Run(cli.parser().parse_args(["back"]), {"ABX_HOME": str(home), "ABX_PACE": "0"})
+    run.state = json.loads(run.state_path.read_text())
+    run.cdp = cdp = FakeCDP(pages, guarded={"B"})
+
+    async def go():
+        await run.attach()
+        try:
+            with pytest.raises(cli.Fail) as e:
+                await run.cmd_back()
+            return e.value
+        finally:
+            await run.close()
+    err = asyncio.run(go())
+
+    assert err.code == 3 and not err.shot and "Leave site?" in str(err)
+    assert cdp.sent("Page.close") == [(None, "S-B")]
+    assert not any(l.startswith("closed tab:") for l in run.lines)
+    assert run.tab.target_id == "B"
+    assert json.loads(run.state_path.read_text())["targetId"] == "B"

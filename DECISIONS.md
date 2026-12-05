@@ -701,3 +701,32 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   TELLS B11 as the B6 class. The guarantee the old test also held — state never left on the closed tab — is kept by
   the new test's last assertion. Evidence: `evidence/issues/106-close-tab-opener/r1-verifier/`. Undo: restore the
   old test from `007b520` (and the check it needs).
+
+### #106 rf1 coder: `Page.close` replaces `Target.closeTarget` (V106-1) (2026-12-05)
+
+- **What.** The r1 verifier showed `Target.closeTarget` closes a tab with `pagehide` but no `beforeunload`
+  (`r1-verifier/repro-branch.txt` S3), a sequence a person's close never makes, and that it silently discards a page
+  that asks "Leave site?". Reproduced again on `a62926b` (`rf1-coder/repro-before.txt`: `events=['lg-pagehide']` with
+  and without user activation, `back` exit 0 both times). `back` now sends `Page.close` on the tab's own session
+  (documented to run `beforeunload` hooks) and waits up to 2 s for the target to leave `Target.getTargets`. Gone → as
+  before. Still open (Chrome shows "Leave site?") → exit 3, `error: this tab asks before leaving ("Leave site?") — ask
+  the user …`, the agent stays on that tab, no error screenshot (the page cannot answer while the dialog is up; it
+  would cost 15 s per CDP timeout, `rf1-coder/repro-after.txt` 2.3 s vs 17.3 s before skipping it: `Fail(shot=False)`).
+- **Allowlist.** `Page.close` added; `Target.closeTarget` removed and added to the test's NEVER list, so the
+  beforeunload-skipping close cannot come back unnoticed. Tell review: TELLS B11 (rewritten).
+- **Why not switch to the opener on the dialog path.** The verifier's suggestion was not to; the page asked the user,
+  so the choice is theirs. Residual, recorded without the user: if they choose "Leave", the agent's tab is gone and its
+  next command opens a fresh agent window (existing `attach` behaviour) instead of returning to the opener; "Stay"
+  leaves the agent on the page it was on.
+- **Test changes needing the rf1 verifier's ruling.** `abx/tests/test_back_close.py`: `FakeCDP` now closes on
+  `Page.close` (by session) instead of `Target.closeTarget` (by params), with an added `guarded` set; four assertions
+  `cdp.sent("Target.closeTarget") …` became `cdp.sent("Page.close") …` (same meaning: the close was or was not sent,
+  now on the tab's session `S-B` instead of the browser connection). `abx/tests/test_allowlist.py`: the branch-added
+  `ALLOW` line `"Target.closeTarget"` became `"Page.close"`; `NEVER` gained `"Target.closeTarget"`. Added only: unit
+  `test_tab_kept_open_by_leave_site_is_handed_to_the_user_not_reported_closed`; t_abx.py checks 77/78
+  (`check_leave_guard`, own agent and ABX_HOME, run after the action-log check) and pages `stealth-check/www/tabs.html`,
+  `leaveguard.html` (results kept in localStorage, not POSTed: the probe-wide checks read every probe-log row as a probe
+  row, `rf1-coder/integration-try1-probe-log-rows.txt`). The new checks fail on the pre-fix `cli.py`
+  (`rf1-coder/integration-prefix.txt`) and pass on the fix (`rf1-coder/integration.txt`).
+- Evidence: `evidence/issues/106-close-tab-opener/rf1-coder/`. Undo: revert the rf1 commit (restores
+  `Target.closeTarget` and its finding).
