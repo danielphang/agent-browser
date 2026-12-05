@@ -476,3 +476,75 @@ def test_single_agent_next_slot_is_the_gap_after_its_act(tmp_path):
         reservation_was_later += reserved > ft.t + gap
         assert p.next_allowed("example.com") == pytest.approx(ft.t + gap, abs=1e-6), seed
     assert reservation_was_later > 0
+
+
+# ---- #189: a wait longer than the agent can wait out is refused, not slept ---------------------------------------
+# The agent's tool kills a command after its timeout (at most 600 s in Claude Code), but a cap or a 429/503 hold can
+# ask for hours. Over `max_wait`, before() raises pace.TooLong and writes nothing, so no slot is held for an act that
+# never happens and a retry is not pushed a window later. At or under it, before() sleeps as before.
+def limited(tmp_path, ft, max_wait=540.0):
+    return pace.Pacer(tmp_path / "pacing.json", clock=ft.clock, sleep=ft.sleep, rng=random.Random(0), env={},
+                      max_wait=max_wait)
+
+
+def test_cap_wait_over_the_limit_is_refused_and_writes_nothing(tmp_path):
+    ft = FakeTime()
+    p = limited(tmp_path, ft)
+    set_caps(p, {"*": {"1h": 1}})
+    p.before("example.com")
+    ft.t += 10
+    state = (tmp_path / "pacing.json").read_bytes()
+    with pytest.raises(pace.TooLong) as e:
+        p.before("example.com")
+    assert str(e.value) == "paced: next act on example.com allowed in 3590s (cap 1 per 1h); not waiting"
+    assert (tmp_path / "pacing.json").read_bytes() == state
+    assert ft.slept == []
+
+
+def test_backoff_wait_over_the_limit_is_refused_and_names_the_backoff(tmp_path):
+    ft = FakeTime()
+    p = limited(tmp_path, ft)
+    for _ in range(4):
+        hold = p.response("example.com", 429)  # the 4th in a row: 960-1152 s
+    state = (tmp_path / "pacing.json").read_bytes()
+    with pytest.raises(pace.TooLong) as e:
+        p.before("example.com")
+    assert str(e.value) == f"paced: next act on example.com allowed in {hold:.0f}s (backoff after HTTP 429/503); not waiting"
+    assert (tmp_path / "pacing.json").read_bytes() == state
+    assert ft.slept == []
+
+
+def test_wait_at_the_limit_still_sleeps(tmp_path):
+    ft = FakeTime()
+    p = limited(tmp_path, ft, max_wait=60)
+    set_caps(p, {"*": {"1m": 1}})
+    t0 = ft.t
+    p.before("example.com")
+    assert p.before("example.com") == pytest.approx(60, abs=1e-6)
+    assert ft.t == pytest.approx(t0 + 60, abs=1e-6) and p.cap == "1/1m"
+
+
+def test_backoff_wait_is_announced_with_its_reason(tmp_path, capsys):
+    ft = FakeTime()
+    p = limited(tmp_path, ft)
+    wait = p.response("example.com", 429)
+    assert p.before("example.com") == pytest.approx(wait, abs=1e-6)
+    assert f"paced: waiting {wait:.1f}s (backoff after HTTP 429/503 on example.com)" in capsys.readouterr().err
+
+
+def test_refused_retries_do_not_push_the_act_back(tmp_path):
+    """The #189 reproduction: a user cap of 1 per hour, and the agent's tool kills each command after 600 s, so it
+    retries every 600 s. On main each killed wait kept its slot: waits of 3600, 6600, 9600 s and `hist` growing by one
+    slot per attempt. Refused waits write nothing, so the act runs as soon as the first slot leaves the window."""
+    ft = FakeTime()
+    p = limited(tmp_path, ft)
+    set_caps(p, {"*": {"1h": 1}})
+    t0 = ft.t
+    p.before("example.com")
+    for _ in range(5):
+        ft.t += 600
+        with pytest.raises(pace.TooLong):
+            p.before("example.com")
+    ft.t = t0 + 3600
+    assert p.before("example.com") == 0
+    assert json.loads((tmp_path / "pacing.json").read_text())["hist"]["example.com"] == [t0, t0 + 3600]
