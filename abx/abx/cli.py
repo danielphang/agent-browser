@@ -251,11 +251,12 @@ class Run:
         await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
         await self.settle()
 
-    async def switch_to(self, tid):
+    async def switch_to(self, tid, announce=True):
         self.tab = Tab(self.cdp, tid, await self.cdp.attach(tid), self.tab.mouse)
         self.state["targetId"] = tid
         self.state.pop("snapshot", None)
-        self.lines.append(f"new tab: {(await self.tab.location())[0]}")
+        if announce:
+            self.lines.append(f"new tab: {(await self.tab.location())[0]}")
 
     async def settle(self, max_s=10.0, nav_s=0.0):
         done = await self.tab.settle(max_s, nav_s)
@@ -449,13 +450,32 @@ class Run:
         await self.act("act", go)
 
     async def cmd_back(self):
+        h = await self.tab.send("Page.getNavigationHistory")
+        if h["currentIndex"] == 0:
+            return await self.close_to_opener()
+
         async def go():
-            h = await self.tab.send("Page.getNavigationHistory")
-            if h["currentIndex"] == 0:
-                raise Fail("no previous page in this tab")
             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
             await self.settle()
         await self.act("act", go)
+
+    async def close_to_opener(self):
+        """No previous page in this tab: if the tab that opened it is still open, close this one as a person would
+        (Cmd+W) and continue there (#106). abx only adopts tabs its own tab opened, so the opener is the agent's; the
+        agent's own window has no opener and is never closed. Not paced: closing sends nothing to the site."""
+        infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+        opener = next((t.get("openerId") for t in infos if t["targetId"] == self.tab.target_id), None)
+        if not any(t["targetId"] == opener and t["type"] == "page" for t in infos):
+            raise Fail("no previous page in this tab")
+        closed, front = (await self.tab.location())[0], chrome.frontmost()
+        try:
+            await self.cdp.send("Target.closeTarget", {"targetId": self.tab.target_id})
+        finally:
+            chrome.restore_front(front, self.port)
+        self.lines.append(f"closed tab: {closed}")
+        await self.switch_to(opener, announce=False)
+        self.url, title = await self.tab.location()
+        self.lines.append(f"url={self.url} title={title}")
 
 
 def log_row(run, line1, t0):

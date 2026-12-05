@@ -23,7 +23,8 @@ Consequences:
   `Accessibility.getFullAXTree`, `DOM.getContentQuads`, `DOM.getNodeForLocation` (hit test, v2.3), `DOM.resolveNode`, `Page.createIsolatedWorld`, `Page.navigate`,
   `Page.getNavigationHistory`, `Page.navigateToHistoryEntry`, `Page.captureScreenshot`, `Page.getLayoutMetrics`,
   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
-  `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`.
+  `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`, `Target.closeTarget` (only `back` in an adopted tab
+  with no previous page, #106).
   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
   `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`.
 - The main frame's `frameId` == its `targetId` [TESTED in spike]. Isolated world name is fixed (`abx`).
@@ -126,7 +127,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle.
 - `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
-- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle.
+- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle. With no previous page (#106): if
+  the tab's `openerId` (`Target.getTargets`) is an open page, `Target.closeTarget` it on the browser connection
+  (frontmost app restored), make the opener the current target, print `closed tab: <url>` and `url=`/`title=` of the
+  opener. No opener, or it is gone → `error: no previous page in this tab`, nothing closed. Not paced. No
+  visibility check on the opener: `visibilityState` follows focus emulation and window occlusion, not which tab
+  Chrome shows (`evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`; TELLS B11).
 - `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same). Focus/blur at command boundaries: measured and reported by the integration test, does not gate (B6, RESEARCH).

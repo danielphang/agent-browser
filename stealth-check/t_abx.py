@@ -325,6 +325,8 @@ ALL_CHECKS = [
     "snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1)",
     "select: option chosen by trusted keys, trusted input+change", "select: multi-word option via type-ahead",
     "select: unknown option refused, nothing changed",
+    "back: no previous page in an adopted tab closes it, url= is its opener (#106)",
+    "back: click in the opener after the close lands visible and focused (#106)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -728,6 +730,23 @@ def run_checks():
     r = abx("back")
     check(ALL_CHECKS[26], r.code == 0 and r.line1 == "ok" and "page2.html" in r.out,
           f"exit={r.code} out={r.out.strip()[-160:]!r}", "abx back")
+
+    # 9a back with no previous page in the adopted tab: closes it, continues in its opener (#106) ------------------------
+    r = abx("back")
+    left = [t.get("url", "") for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                                         timeout=5).read()) if t.get("type") == "page"]
+    last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
+    check(ALL_CHECKS[75], r.code == 0 and f"closed tab: {BASE}/page2.html" in r.out and last.startswith(f"url={U}")
+          and not any("page2.html" in u for u in left),
+          f"exit={r.code} out={r.out.strip()[-200:]!r} pages left={left}", "#106 back closes an adopted tab")
+    s9 = abx("snapshot")
+    hdr9 = s9.out.splitlines()[1] if len(s9.out.splitlines()) > 1 else ""
+    r = abx("click", ref(s9.out, "button", "Click me") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "btn" and c["page"].endswith("index.html")])
+    c = cl[-1] if cl else {}
+    check(ALL_CHECKS[76], s9.code == 0 and hdr9.startswith(U) and r.code == 0 and c.get("buttons") == 1
+          and c.get("moves", 0) >= 10 and c.get("vis") == "visible" and c.get("focus") is True,
+          f"snapshot header={hdr9!r} click exit={r.code} probe={c}", "#106; B5")
 
     # 10 settle ------------------------------------------------------------------------------------------------------------
     o = abx("open", BASE + "/slow.html?tag=slow")

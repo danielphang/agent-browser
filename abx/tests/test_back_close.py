@@ -150,13 +150,15 @@ def test_back_with_no_history_and_no_open_opener_refuses_and_closes_nothing(home
     assert json.loads(run.state_path.read_text())["targetId"] == current
 
 
-def test_opener_left_hidden_after_the_close_is_an_error_not_ok(home):
-    """Chrome may show another tab than the opener after the close; acting in a hidden tab is tell B5, so say so."""
+def test_opener_reported_hidden_after_the_close_still_continues_there(home):
+    """visibilityState is no signal for "Chrome shows another tab": an occluded window (locked screen, covered window)
+    reports hidden and focus emulation reports visible (r1-coder/spike-visibility-NOTE.md). So no check on it."""
     pages = [page("A"), page("B", opener="A"), page("C", opener="A")]
     FakeTab.history = {"A": 2, "B": 0}
     FakeTab.visible = {"A": "hidden"}
     run, line1, cdp = back(home, "B", pages)
 
-    assert line1.startswith("error:") and "hidden" in line1
+    assert line1 == "ok"
     assert cdp.sent("Target.closeTarget") == [({"targetId": "B"}, None)]
+    assert run.lines[-1] == "url=http://x/A title=title A"
     assert json.loads(run.state_path.read_text())["targetId"] == "A"  # never left pointing at the closed tab

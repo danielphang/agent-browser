@@ -36,3 +36,8 @@ earlier runs; switching between arbitrary tabs.
   `/json/list`, and a click on the opener lands visible + focused; the probe-wide tells checks still pass.
 
 **Tier.** high (new CDP method `Target.closeTarget`).
+
+**r1 change (coder).** The opener-visibility check above was dropped after the integration run and a spike showed
+`visibilityState` follows focus emulation and window occlusion, not which tab Chrome shows
+(`r1-coder/spike-visibility-NOTE.md`). The proof list's "opener hidden after the close → error" becomes "opener
+reported hidden still continues there"; that test change awaits the verifier's ruling.

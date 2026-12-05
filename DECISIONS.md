@@ -663,3 +663,27 @@ PR #99 merged with only `nit` findings open (no `blocking`, no failed check; las
 its only change is the `SCRATCH` default, proven by `r1-verifier/proof-default.txt` and `review2/proof-import.txt`, and
 the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profiles-branch.txt`). Evidence:
 `evidence/issues/64-portable-it-base/`. Undo: revert the #64 squash commit.
+
+## #106: `back` closes an adopted tab and returns to its opener; `Target.closeTarget` allowlisted (2026-12-04, burn-down loop 3, r1 coder)
+
+- **What.** `abx back` in a tab with no previous page, whose `openerId` (`Target.getTargets`) is still an open page,
+  closes that tab with `Target.closeTarget` (browser connection) and continues in the opener: `closed tab: <url>`,
+  then `url=`/`title=` of the opener. Anything else (history left → navigate back as before; the agent's own window,
+  which has no opener; an opener that is gone) is unchanged, and nothing is closed.
+- **Why `back` and not a new `abx close`.** The issue offered both. `back` already fails exactly where a person would
+  press Cmd+W, the agent already reaches for it to "go back to the results", and no new command or flag is needed.
+  Conservative choice taken without the user; an explicit `close` can be added later if a case needs closing a tab
+  that still has history.
+- **New CDP method (stealth decision).** `Target.closeTarget` is browser-side, enables no domain and runs nothing in
+  any page; the closed page sees what a person's close makes it see. Tell review: TELLS.md B11. Residuals: Chrome
+  chooses which tab to show after the close and abx cannot bring the opener forward without a forbidden method
+  (`Target.activateTarget`, `Page.bringToFront`). If Chrome shows another tab (one the opener opened earlier), the
+  next act goes to the opener under focus emulation while it is not the shown tab (the B6 class). A
+  `visibilityState` check was tried in r1 and dropped: it reports focus emulation and window occlusion, not the shown
+  tab, and failed the correct path on a locked screen (`r1-coder/spike-visibility-NOTE.md`). This changed the
+  committed test `test_opener_left_hidden_after_the_close_is_an_error_not_ok` into
+  `test_opener_reported_hidden_after_the_close_still_continues_there`: **needs the r1 verifier's ruling**.
+  `beforeunload` on the closed page is [UNTESTED].
+- **Not paced.** Closing a tab sends nothing to the site; the frontmost app is recorded and restored around the close.
+- Evidence: `evidence/issues/106-close-tab-opener/r1-coder/`. Undo: revert the #106 squash commit (removes the
+  method from `cli.py` and the allowlist together).
