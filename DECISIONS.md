@@ -341,3 +341,15 @@ Each entry: decision · why · evidence. Newest last.
   not move", so abx wheels the full amount as before and prints `scrolled: ? (a frame is under the pointer)`.
 - Evidence: `evidence/issues/104-scroll-end-check/r1-coder/` (unit.txt, integration.txt checks 63-65, main-vs-branch.txt).
   Undo: revert the #104 commit (cmd_scroll goes back to one `Tab.wheel` call).
+- Shadow trees (fix wave after r1 verifier V1, 2026-12-04): the chain under the pointer is walked in the composed tree
+  (`assignedSlot`, then `parentElement`, then the shadow host), so rows slotted into a scroller in an open shadow root
+  are measured. A closed shadow root cannot be read by any page script, isolated world included, so the read returns
+  null (unmeasurable, like a frame: full amount wheeled, `scrolled: ?`) when the hit is a custom element with no open
+  shadow root, or when nothing in the chain can scroll while a custom element in it has no open shadow root (rows
+  slotted into a closed root). Cost of the heuristic: on a page made of light-DOM custom elements (no shadow root) the
+  same conditions can fire and abx wheels the whole amount as main did, never stopping early on a guess. Not chosen:
+  `DOM.getNodeForLocation` (allowlisted; pierces closed roots) per screenful, three more CDP calls per screenful for
+  the closed-slot case it still would not solve. The `scrolled: ?` text still says "a frame is under the pointer"
+  because test_scroll.py pins it; rewording it is a test change for a verifier to rule on (proposed as a follow-up).
+  Evidence: `evidence/issues/104-scroll-end-check/rf1-coder/` (repro/before.txt vs repro/after.txt, integration.txt
+  checks 66-68). Undo: revert the rf1 commit.

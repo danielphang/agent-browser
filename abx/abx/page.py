@@ -58,19 +58,27 @@ SCROLLER_JS = """function () {
   }
   return null;
 }"""
-# Evaluated with the pointer's viewport point: px the scroll offsets moved since the last call (null on the first
-# call, or when a frame is under the pointer: its inside cannot be read), then remembers the offsets of the element
-# under the pointer, its ancestors (crossing shadow roots) and the page, so a wheel over a scroll container counts.
-# The remembered list lives in the abx isolated world, which the page cannot see.
+# Evaluated with the pointer's viewport point: px the scroll offsets moved since the last call, then remembers the
+# offsets of the element under the pointer, its ancestors in the composed tree (into the slot a node is shown in, out
+# of shadow roots) and the page, so a wheel over a scroll container counts. null on the first call, and whenever the
+# scroller may be out of sight: a frame under the pointer, a hit on a custom element with no open shadow root (it may
+# hold a closed one, which no page script can read), or no scrollable box in the chain while a custom element in it
+# may hide one (rows slotted into a closed root). The remembered list lives in the abx isolated world, which the page
+# cannot see.
 SCROLLED_JS = """(x, y) => {
   let hit = document.elementFromPoint(x, y);
   for (let h; hit && hit.shadowRoot && (h = hit.shadowRoot.elementFromPoint(x, y)) && h !== hit;) hit = h;
   const last = globalThis.abxScrolls;
   globalThis.abxScrolls = null;
-  if (hit && /^(iframe|frame|embed|object)$/.test(hit.localName)) return null;
-  const els = new Set([document.scrollingElement]);
-  for (let e = hit; e; e = e.parentElement || e.getRootNode().host) els.add(e);
-  globalThis.abxScrolls = [...els].filter(Boolean).map(e => [e, e.scrollTop]);
+  const set = new Set([document.scrollingElement]);
+  for (let e = hit; e; e = e.assignedSlot || e.parentElement || e.getRootNode().host) set.add(e);
+  const els = [...set].filter(Boolean);
+  const closed = e => e.localName.includes('-') && !e.shadowRoot;
+  const scrolls = e => e.scrollHeight > e.clientHeight
+    && (e === document.scrollingElement || /auto|scroll|overlay/.test(getComputedStyle(e).overflowY));
+  if (hit && (/^(iframe|frame|embed|object)$/.test(hit.localName) || closed(hit))) return null;
+  if (!els.some(scrolls) && els.some(closed)) return null;
+  globalThis.abxScrolls = els.map(e => [e, e.scrollTop]);
   return last ? last.reduce((sum, [e, top]) => sum + e.scrollTop - top, 0) : null;
 }"""
 # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
