@@ -618,3 +618,14 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
   code not in the C13 detail) and V72-1 (probe key-log cap). Deferred to #92 rather than a fix wave because both are
   diagnosability only. Focus checks not exercised (screen locked); the diff touches no focus code.
   Evidence `evidence/issues/72-probe-key-location/` (REPORT.md, r1-verifier/, r1-review/). Undo: revert the squash commit.
+
+## #72 test-line ruling after the loop-3 rebase (2026-12-04, verifier, without the user)
+- Rebasing PR #91 onto main 95cf648 conflicted in `stealth-check/t_abx.py` (main grew `ALL_CHECKS` from 51 to 75
+  entries). The C13 check string is appended after main's entries, and its one changed line is the index:
+  `check(ALL_CHECKS[51], ...)` -> `check(ALL_CHECKS[75], ...)`. Ruled: accepted. The check text, condition and the
+  `press Control+Alt+Meta+Shift+End` step are unchanged; `[51]` would now name main's `caps:` check. No main check
+  was changed. TELLS.md and DECISIONS.md conflicts kept main's text plus #72's C13 row and entry.
+- Correction to the entry above: PR #91 was not merged in loop 2 (the gatekeeper's push was refused), and #92 was
+  closed by triage, so V72-1/R72-1 are no longer tracked there.
+- Evidence: `evidence/issues/72-probe-key-location/loop3-r1-verifier/tests-diff.txt` (range-diff of the tests commit),
+  `integration.txt` (C13 PASS, 120 key events), `red-run.txt` and `mutation-run.txt` (C13 FAIL). Undo: revert the PR.
