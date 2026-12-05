@@ -637,3 +637,19 @@ above, and the rebased unit suite passes with 344 (`r1-gatekeeper2/rebased-tests
 3 focus checks and the unlocked end-to-end run are not-exercised. This diff touches only the harness (`t_abx.py`),
 not launch or focus code. The open nits (V81-1/R1, RV2-2, R2) are deferred to #142, and the pre-existing V81-2 is
 filed as #141. Evidence: `evidence/issues/81-not-exercised-status/REPORT.md`. Undo: revert the squash commit.
+
+## #64 test-change ruling: `t_abx.py` scratch-base default (2026-12-04, burn-down loop 3, r1 verifier)
+
+Ruled by the r1 verifier (not the coder), against the rebased tests commit `11c102b` (was `9649cf9`). `abx/tests/`
+is unchanged since then; the only removed or changed lines are in the integration harness `stealth-check/t_abx.py`
+(`r1-verifier/tests-diff.txt`). **Accepted**, both:
+- `import tempfile` added to the import list (an addition, needed by the next line).
+- The three-line `SCRATCH = Path(os.environ.get("ABX_IT_BASE", "/private/tmp/claude-501/<session>/scratchpad/abx-it"))`
+  became `SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))`. This is the change
+  #64 asks for, not a weakening: only where the throwaway profiles and transcripts live moves; no check, predicate,
+  port or exit rule changes, and `ABX_IT_BASE` still overrides it.
+Proof: both scripts' real `SCRATCH` statement resolves to `<gettempdir>/abx-it` on the branch and to the session
+scratchpad on main, and the override wins on both (`r1-verifier/proof-default.txt`); `t_profiles.py` run end to end
+with `ABX_IT_BASE` unset passes 16/16 with its Chromes under `$TMPDIR/abx-it` on the branch, and 16/16 under the
+session scratchpad on main (`it-profiles-branch.txt`, `it-profiles-main.txt`). Evidence:
+`evidence/issues/64-portable-it-base/r1-verifier/`. Undo: revert the #64 squash commit.
