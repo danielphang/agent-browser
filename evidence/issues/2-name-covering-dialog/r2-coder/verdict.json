@@ -1,0 +1,30 @@
+{
+  "stage": "issue-2-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 2", "abx/abx/page.py",
+                  "abx/tests/test_cover.py", "stealth-check/t_abx.py", "stealth-check/www/modal.html", "DESIGN-abx.md",
+                  "evidence/issues/2-name-covering-dialog/r1-verifier/edge-cases.txt",
+                  "evidence/issues/2-name-covering-dialog/r1-verifier/edge-cases.sh",
+                  "evidence/issues/2-name-covering-dialog/r1-verifier/baseline-vs-branch.txt",
+                  "evidence/issues/2-name-covering-dialog/r1-verifier/pages/*.html",
+                  "evidence/issues/2-name-covering-dialog/r1-coder/verdict.json"],
+  "checks": [
+    {"name": "V1/V2/V3 reproduced before the fix: sticky names invisible 'Newsletter signup'; form names 'Booking search'; twodialogs names 'Old promo' and its close ref fails (hidden) then loops; new offscreen page (opaque dialog at left:-9999px) names 'Old promo', close ref fails (off-screen)", "result": "pass", "evidence": "repro-before.txt"},
+    {"name": "red: 3 new unit tests (V1 hidden dialog, V2 earlier hidden dialog, V3 target's own container) fail before the fix", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after the fix (140 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "V1 fixed: sticky -> 'covered by div' (as main)", "result": "pass", "evidence": "edge-cases-after.txt"},
+    {"name": "V3 fixed: form -> 'covered by div' (as main)", "result": "pass", "evidence": "edge-cases-after.txt"},
+    {"name": "V2 fixed: twodialogs -> 'covered by dialog \"Spring sale\" (close: e41)'; close ref click ok; retry click ok (link visited in screenshot)", "result": "pass", "evidence": "edge-cases-after.txt"},
+    {"name": "off-screen variant: offscreen -> 'Spring sale' (close: e54); close ok; retry ok", "result": "pass", "evidence": "edge-cases-after.txt"},
+    {"name": "named non-dialog cover still named: cookie -> 'covered by region \"Cookie consent\"'", "result": "pass", "evidence": "edge-cases-after.txt"},
+    {"name": "screenshot after close + retry on twodialogs: overlay gone, link visited", "result": "pass", "evidence": "twodialogs-after.png"},
+    {"name": "integration: modal.html cover checks (#2) still pass; honeypot 'covered by div' unchanged; 44 PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests changed since tests commit bdd2014: only additions to abx/tests/test_cover.py (0 removed lines), t_abx.py untouched", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "no new CDP method (allowlist test in the unit suite; fix uses Runtime.callFunctionOn/DOM.resolveNode already used by the click guard)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "integration.txt: screen locked (frontmost=com.apple.loginwindow); harness marks them FAIL as NOT EXERCISED; unrelated to this change"}
+  ],
+  "findings": [],
+  "summary": "Fixed V1/V2 by checking, on the covered-click error path only, which role=dialog/alertdialog nodes are actually on screen (ON_SCREEN_JS = STYLE_JS's visibility rules + box meets the viewport, via the existing Runtime.callFunctionOn) and passing the others to describe_cover as `hidden`; fixed V3 by dropping ancestors of the refused target from the hit node's chain. V4 addressed by 3 added unit tests (hidden dialog, earlier hidden dialog, target's own container). All four r1-verifier pages plus a new off-screen page behave as expected; unit 140 passed; integration 44 PASS with the same 3 focus checks not exercised (screen locked). Deviation: the page-wide dialog fallback, and dialogs inside the hit node, now skip dialogs not on screen; DESIGN-abx.md updated."
+}

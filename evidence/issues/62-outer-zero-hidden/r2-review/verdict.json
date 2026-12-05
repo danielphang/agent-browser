@@ -1,0 +1,50 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 62 (json), gh issue view 98 (json)",
+    "gh pr view 97 (body, head, state), gh pr diff 97 --name-only",
+    "git diff origin/main...HEAD -- TELLS.md DECISIONS.md",
+    "TELLS.md:13,18,20,29,35,94",
+    "DECISIONS.md:143-155",
+    "evidence/issues/62-outer-zero-hidden/INTENT.md, REPORT.md",
+    "evidence/issues/62-outer-zero-hidden/r1-review/verdict.json, rvf1-coder/verdict.json, rvf1-verifier/verdict.json",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/research.txt, screen-state.txt",
+    "evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt, outer-repro.txt",
+    "abx/tests/test_allowlist.py (grep Browser/Emulation)"
+  ],
+  "checks": [
+    {"name": "unit suite on branch head 9a90f46 (cd abx && uv run pytest -q): 191 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched (git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py empty)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "diff scope: only TELLS.md and DECISIONS.md outside evidence/, so no abx code, no CDP method, no skill/README behaviour change to document", "result": "pass", "evidence": "diff-scope.txt"},
+    {"name": "issue proof (INTENT Done-when 1+2): A12 row exists, cross-referenced from A10 and env.headless.traits; form (a) and form (b) claims match research.txt, outer-integration-stale.txt lines 1-2 and outer-repro.txt", "result": "pass", "evidence": "claims-check.txt"},
+    {"name": "issue proof (INTENT Done-when 3): occluded, unminimised window on an UNLOCKED screen", "result": "not-exercised", "evidence": "screen-state.txt = com.apple.loginwindow (locked) here and in r1-coder; deferred to open needs-user tracker #98 (issue98.json), cited in REPORT.md, DECISIONS.md:153 and the PR body"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "docs-only PR (diff-scope.txt): no browser behaviour change; reviewer role does not run lane A"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "no code change to regress (diff-scope.txt)"}
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "TELLS.md:20 (A12 form a, mitigation column) and DECISIONS.md:151-152",
+      "claim": "Form (a) is stated causally ('a document created while its page is hidden reports [0,0]') and DECISIONS says keeping the window visible 'covers form (a)'. In every raw run the only document with a real size is the FIRST one; every later document is both hidden and not-first, so 'hidden at creation' and 'any document after the first' are confounded. The row's own caveat ('whether a later document loaded while visible recovers is untested') admits this, but DECISIONS states the mitigation as fact. Tracked by #98, so not blocking.",
+      "evidence": "claims-check.txt: research.txt lines 8-13 (first document real size, every later one hidden and [0,0], 0 rows with [0,0] while visible); outer-repro.txt load 0 real, loads 1+ [0,0]",
+      "reproduced": true,
+      "fix": "In DECISIONS.md:152 say the mitigation is 'expected to cover form (a), untested until #98' instead of 'covers form (a)'."
+    },
+    {
+      "id": "R2-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "TELLS.md:18 (A10 row, mitigation column)",
+      "claim": "The A12 cross-reference ('A hidden page also reports outerWidth/outerHeight = 0 on new documents (A12)') was appended to A10's mitigation column, but it is a consequence, not a mitigation.",
+      "fix": "Move the sentence to A10's tell column, e.g. '... timers/rAF throttled; new documents also report outer size 0 (A12)'."
+    }
+  ],
+  "summary": "Round 2 review of PR #97 (docs + evidence only). Both r1 should-fix items stay fixed: A12 names the transient visible form (b) with its raw file, and the unlocked-occlusion question has an open needs-user tracker #98 cited in REPORT.md, DECISIONS.md and the PR body. Every A12 claim I checked matches the raw files (claims-check.txt). No abx, test, skill or allowlist change, so no CDP method to record; unit suite 191 passed; tests untouched. Two nits only: the form (a) mitigation in DECISIONS is stated as fact although the raw runs confound hidden-at-creation with first-vs-later document (R2-1), and the A10 cross-reference sits in the mitigation column (R2-2). Unlocked occlusion, integration and main-vs-branch runs are not-exercised (locked screen, docs-only)."
+}

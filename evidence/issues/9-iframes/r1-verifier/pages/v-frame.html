@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><title>VFrame</title>
+<style>body{font-family:sans-serif;margin:8px} .sp{height:var(--sp,0px)}</style>
+<body>
+<div class=sp id=sp></div>
+<button id=b></button> <button id=b2></button> <input id=f>
+<p id=clicked>not clicked</p><p id=typed>nothing typed</p><p id=stats>stats</p>
+<script>
+// Instrumented frame: reports which button got the click, trusted, mouse moves seen before the click,
+// focus/blur/visibility events, and the longest main-thread gap (a debugger pause would show here).
+const q = new URLSearchParams(location.search), N = q.get("name") || "frame";
+document.getElementById("sp").style.height = (q.get("sp") || "0") + "px";
+const b = document.getElementById("b"), b2 = document.getElementById("b2"), f = document.getElementById("f");
+b.textContent = N + " button"; b2.textContent = N + " other"; f.setAttribute("aria-label", N + " field");
+let moves = 0, downs = 0, ev = [], last = performance.now(), maxgap = 0;
+addEventListener("mousemove", () => moves++, true);
+addEventListener("mousedown", () => downs++, true);
+for (const t of ["focus", "blur", "visibilitychange", "pagehide", "pageshow"]) addEventListener(t, () => ev.push(t), true);
+document.addEventListener("visibilitychange", () => ev.push("vis:" + document.visibilityState));
+const click = who => e => { document.getElementById("clicked").textContent =
+  `${N} clicked ${who} trusted=${e.isTrusted} moves_before=${moves} downs=${downs}`; };
+b.addEventListener("click", click("main")); b2.addEventListener("click", click("other"));
+f.addEventListener("input", () => { document.getElementById("typed").textContent = `${N} typed ${f.value}`; });
+setInterval(() => { const t = performance.now(); maxgap = Math.max(maxgap, t - last); last = t;
+  document.getElementById("stats").textContent = `${N} stats maxgap=${Math.round(maxgap)} events=${ev.join("|") || "none"}`; }, 5);
+// ?layout=far: main button at local (200,100); a big "other" button where a 2x-scaled miss would land.
+if (q.get("layout") === "far") { Object.assign(b.style, {position: "absolute", left: "200px", top: "100px", width: "100px", height: "40px"});
+  Object.assign(b2.style, {position: "absolute", left: "360px", top: "180px", width: "230px", height: "110px"}); }
+if (q.get("child")) document.body.insertAdjacentHTML("beforeend",
+  `<iframe title="deep" style="width:360px;height:220px" src="${q.get("child")}"></iframe>`);
+</script>
+</body>

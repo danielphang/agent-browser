@@ -1,0 +1,16 @@
+$ abx hover foo
+usage: abx hover [-h] ref
+abx hover: error: argument ref: expected a ref like e12, got 'foo'
+[exit 2]
+$ abx type foo x
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument ref: expected a ref like e12, got 'foo'
+[exit 2]
+$ abx hover 300,200
+usage: abx hover [-h] ref
+abx hover: error: argument ref: expected a ref like e12, got '300,200'
+[exit 2]
+$ abx click foo
+usage: abx click [-h] target
+abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'foo'
+[exit 2]

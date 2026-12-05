@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>offscreen</title>
+<!-- Backdrop beside dialogs: an earlier fully opaque dialog parked off-screen (left:-9999px), then the visible one.
+     The cover to name is "Spring sale", not the off-screen "Old promo". -->
+<style>body{margin:16px;font-family:sans-serif} #bd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
+#old{position:fixed;top:0;left:-9999px} #new{position:fixed;left:30%;top:50%;background:#fff;z-index:11;padding:10px}</style>
+<body><p><a id=t href="#hit">Target link</a></p>
+<div id=old role=dialog aria-label="Old promo"><button aria-label="Close">×</button></div>
+<div id=bd></div>
+<div id=new role=dialog aria-label="Spring sale"><button id=nx onclick="bd.remove();this.parentNode.remove()" aria-label="Close">×</button></div>
+</body>

@@ -1,0 +1,13 @@
+# copy of abx/ with the r3 line 'self.cdp.handlers.clear()' removed from cli.py (red check of the new test)
+119d118
+<             self.cdp.handlers.clear()
+$ cd <copy>/abx && uv run pytest -q tests/test_dialog.py::test_close_does_not_answer_a_late_dialog
+E         
+E         Left contains one more item: ('Page.handleJavaScriptDialog', {'accept': True}, 'S1')
+E         Use -v to get more diff)
+
+tests/test_dialog.py:210: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dialog.py::test_close_does_not_answer_a_late_dialog - Asser...
+1 failed in 1.64s
+[exit ]

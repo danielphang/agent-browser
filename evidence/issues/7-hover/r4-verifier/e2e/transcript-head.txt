@@ -1,0 +1,673 @@
+$ abx open http://127.0.0.1:8793/vnested.html?tag=headN0
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN0 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN0 · Nested hover menu
+- heading "Nested hover menu" [e4]
+- StaticText "chosen: none" [e7]
+- button "Catalog" [e8]
+
+$ abx hover e8
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN0 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN0 · Nested hover menu
+- heading "Nested hover menu" [e4]
+- StaticText "chosen: none" [e7]
+- button "Catalog" [e8]
+- menuitem "Alpha" [e11]
+- menuitem "Beta" [e12]
+- menuitem "More options" [e13]
+
+$ abx hover e13
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN0 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN0 · Nested hover menu
+- heading "Nested hover menu" [e4]
+- StaticText "chosen: none" [e7]
+- button "Catalog" [e8]
+- menuitem "Alpha" [e11]
+- menuitem "Beta" [e12]
+- menuitem "More options" [e13]
+- menuitem "Deep one" [e14]
+- menuitem "Deep two" [e15]
+
+$ abx click e15
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN0 title=Nested hover menu
+
+$ abx text
+[exit 0]
+ok
+Nested hover menu
+
+chosen: n-deep2
+
+Catalog
+Alpha
+Beta
+More options
+Deep one
+Deep two
+
+$ abx open http://127.0.0.1:8793/vnested.html?tag=headN1
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN1 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN1 · Nested hover menu
+- heading "Nested hover menu" [e28]
+- StaticText "chosen: none" [e31]
+- button "Catalog" [e32]
+
+$ abx hover e32
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN1 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN1 · Nested hover menu
+- heading "Nested hover menu" [e28]
+- StaticText "chosen: none" [e31]
+- button "Catalog" [e32]
+- menuitem "Alpha" [e35]
+- menuitem "Beta" [e36]
+- menuitem "More options" [e37]
+
+$ abx hover e37
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN1 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN1 · Nested hover menu
+- heading "Nested hover menu" [e28]
+- StaticText "chosen: none" [e31]
+- button "Catalog" [e32]
+- menuitem "Alpha" [e35]
+- menuitem "Beta" [e36]
+- menuitem "More options" [e37]
+- menuitem "Deep one" [e38]
+- menuitem "Deep two" [e39]
+
+$ abx click e39
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN1 title=Nested hover menu
+
+$ abx text
+[exit 0]
+ok
+Nested hover menu
+
+chosen: n-deep2
+
+Catalog
+Alpha
+Beta
+More options
+Deep one
+Deep two
+
+$ abx open http://127.0.0.1:8793/vnested.html?tag=headN2
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN2 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN2 · Nested hover menu
+- heading "Nested hover menu" [e52]
+- StaticText "chosen: none" [e55]
+- button "Catalog" [e56]
+
+$ abx hover e56
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN2 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN2 · Nested hover menu
+- heading "Nested hover menu" [e52]
+- StaticText "chosen: none" [e55]
+- button "Catalog" [e56]
+- menuitem "Alpha" [e59]
+- menuitem "Beta" [e60]
+- menuitem "More options" [e61]
+
+$ abx hover e61
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN2 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN2 · Nested hover menu
+- heading "Nested hover menu" [e52]
+- StaticText "chosen: none" [e55]
+- button "Catalog" [e56]
+- menuitem "Alpha" [e59]
+- menuitem "Beta" [e60]
+- menuitem "More options" [e61]
+- menuitem "Deep one" [e62]
+- menuitem "Deep two" [e63]
+
+$ abx click e63
+[exit 1]
+error: not clickable (covered by p)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4head/home/runs/2026-12-05/005743-click.png
+
+$ abx text
+[exit 0]
+ok
+Nested hover menu
+
+chosen: none
+
+Catalog
+
+$ abx open http://127.0.0.1:8793/vnested.html?tag=headN3
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN3 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN3 · Nested hover menu
+- heading "Nested hover menu" [e76]
+- StaticText "chosen: none" [e79]
+- button "Catalog" [e80]
+
+$ abx hover e80
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN3 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN3 · Nested hover menu
+- heading "Nested hover menu" [e76]
+- StaticText "chosen: none" [e79]
+- button "Catalog" [e80]
+- menuitem "Alpha" [e83]
+- menuitem "Beta" [e84]
+- menuitem "More options" [e85]
+
+$ abx hover e85
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN3 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN3 · Nested hover menu
+- heading "Nested hover menu" [e76]
+- StaticText "chosen: none" [e79]
+- button "Catalog" [e80]
+- menuitem "Alpha" [e83]
+- menuitem "Beta" [e84]
+- menuitem "More options" [e85]
+- menuitem "Deep one" [e86]
+- menuitem "Deep two" [e87]
+
+$ abx click e87
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN3 title=Nested hover menu
+
+$ abx text
+[exit 0]
+ok
+Nested hover menu
+
+chosen: n-deep2
+
+Catalog
+Alpha
+Beta
+More options
+Deep one
+Deep two
+
+$ abx open http://127.0.0.1:8793/vnested.html?tag=headN4
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN4 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN4 · Nested hover menu
+- heading "Nested hover menu" [e100]
+- StaticText "chosen: none" [e103]
+- button "Catalog" [e104]
+
+$ abx hover e104
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN4 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN4 · Nested hover menu
+- heading "Nested hover menu" [e100]
+- StaticText "chosen: none" [e103]
+- button "Catalog" [e104]
+- menuitem "Alpha" [e107]
+- menuitem "Beta" [e108]
+- menuitem "More options" [e109]
+
+$ abx hover e109
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN4 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN4 · Nested hover menu
+- heading "Nested hover menu" [e100]
+- StaticText "chosen: none" [e103]
+- button "Catalog" [e104]
+- menuitem "Alpha" [e107]
+- menuitem "Beta" [e108]
+- menuitem "More options" [e109]
+- menuitem "Deep one" [e110]
+- menuitem "Deep two" [e111]
+
+$ abx click e111
+[exit 1]
+error: not clickable (covered by p)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4head/home/runs/2026-12-05/005757-click.png
+
+$ abx text
+[exit 0]
+ok
+Nested hover menu
+
+chosen: none
+
+Catalog
+
+$ abx open http://127.0.0.1:8793/vnested.html?tag=headN5
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN5 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN5 · Nested hover menu
+- heading "Nested hover menu" [e124]
+- StaticText "chosen: none" [e127]
+- button "Catalog" [e128]
+
+$ abx hover e128
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN5 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN5 · Nested hover menu
+- heading "Nested hover menu" [e124]
+- StaticText "chosen: none" [e127]
+- button "Catalog" [e128]
+- menuitem "Alpha" [e131]
+- menuitem "Beta" [e132]
+- menuitem "More options" [e133]
+
+$ abx hover e133
+[exit 0]
+ok
+url=http://127.0.0.1:8793/vnested.html?tag=headN5 title=Nested hover menu
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/vnested.html?tag=headN5 · Nested hover menu
+- heading "Nested hover menu" [e124]
+- StaticText "chosen: none" [e127]
+- button "Catalog" [e128]
+- menuitem "Alpha" [e131]
+- menuitem "Beta" [e132]
+- menuitem "More options" [e133]
+- menuitem "Deep one" [e134]
+- menuitem "Deep two" [e135]
+
+$ abx click e135
+[exit 1]
+error: not clickable (covered by p)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4head/home/runs/2026-12-05/005803-click.png
+
+$ abx text
+[exit 0]
+ok
+Nested hover menu
+
+chosen: none
+
+Catalog
+
+$ abx open http://127.0.0.1:8793/voverlay.html?tag=headO0
+[exit 0]
+ok
+url=http://127.0.0.1:8793/voverlay.html?tag=headO0 title=Hover overlay card
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/voverlay.html?tag=headO0 · Hover overlay card
+- heading "Hover overlay card" [e149]
+- StaticText "chosen: none" [e152]
+- link "Red shoe" [e153] -> http://127.0.0.1:8793/voverlay.html?tag=headO0#shoe-page
+- link "Red shoe, size 9" [e155] -> http://127.0.0.1:8793/voverlay.html?tag=headO0#shoe-details
+
+$ abx hover e153
+[exit 0]
+ok
+url=http://127.0.0.1:8793/voverlay.html?tag=headO0 title=Hover overlay card
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/voverlay.html?tag=headO0 · Hover overlay card
+- heading "Hover overlay card" [e149]
+- StaticText "chosen: none" [e152]
+- link "Red shoe" [e153] -> http://127.0.0.1:8793/voverlay.html?tag=headO0#shoe-page
+- button "Quick view" [e158]
+- link "Red shoe, size 9" [e155] -> http://127.0.0.1:8793/voverlay.html?tag=headO0#shoe-details
+
+$ abx click e153
+[exit 1]
+error: not clickable (covered by button)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4head/home/runs/2026-12-05/005806-click.png
+
+$ abx text
+[exit 0]
+ok
+Hover overlay card
+
+chosen: none
+
+Quick view
+Red shoe, size 9
+
+$ abx open http://127.0.0.1:8793/voverlay.html?tag=headO1
+[exit 0]
+ok
+url=http://127.0.0.1:8793/voverlay.html?tag=headO1 title=Hover overlay card
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/voverlay.html?tag=headO1 · Hover overlay card
+- heading "Hover overlay card" [e165]
+- StaticText "chosen: none" [e168]
+- link "Red shoe" [e169] -> http://127.0.0.1:8793/voverlay.html?tag=headO1#shoe-page
+- link "Red shoe, size 9" [e171] -> http://127.0.0.1:8793/voverlay.html?tag=headO1#shoe-details
+
+$ abx hover e169
+[exit 0]
+ok
+url=http://127.0.0.1:8793/voverlay.html?tag=headO1 title=Hover overlay card
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/voverlay.html?tag=headO1 · Hover overlay card
+- heading "Hover overlay card" [e165]
+- StaticText "chosen: none" [e168]
+- link "Red shoe" [e169] -> http://127.0.0.1:8793/voverlay.html?tag=headO1#shoe-page
+- button "Quick view" [e174]
+- link "Red shoe, size 9" [e171] -> http://127.0.0.1:8793/voverlay.html?tag=headO1#shoe-details
+
+$ abx click e169
+[exit 1]
+error: not clickable (covered by button)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4head/home/runs/2026-12-05/005810-click.png
+
+$ abx text
+[exit 0]
+ok
+Hover overlay card
+
+chosen: none
+
+Quick view
+Red shoe, size 9
+
+$ abx open http://127.0.0.1:8793/voverlay.html?tag=headO2
+[exit 0]
+ok
+url=http://127.0.0.1:8793/voverlay.html?tag=headO2 title=Hover overlay card
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/voverlay.html?tag=headO2 · Hover overlay card
+- heading "Hover overlay card" [e181]
+- StaticText "chosen: none" [e184]
+- link "Red shoe" [e185] -> http://127.0.0.1:8793/voverlay.html?tag=headO2#shoe-page
+- link "Red shoe, size 9" [e187] -> http://127.0.0.1:8793/voverlay.html?tag=headO2#shoe-details
+
+$ abx hover e185
+[exit 0]
+ok
+url=http://127.0.0.1:8793/voverlay.html?tag=headO2 title=Hover overlay card
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/voverlay.html?tag=headO2 · Hover overlay card
+- heading "Hover overlay card" [e181]
+- StaticText "chosen: none" [e184]
+- link "Red shoe" [e185] -> http://127.0.0.1:8793/voverlay.html?tag=headO2#shoe-page
+- button "Quick view" [e190]
+- link "Red shoe, size 9" [e187] -> http://127.0.0.1:8793/voverlay.html?tag=headO2#shoe-details
+
+$ abx click e185
+[exit 1]
+error: not clickable (covered by button)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4head/home/runs/2026-12-05/005814-click.png
+
+$ abx text
+[exit 0]
+ok
+Hover overlay card
+
+chosen: none
+
+Quick view
+Red shoe, size 9
+
+$ abx open http://127.0.0.1:8793/voverlay.html?tag=headO3
+[exit 0]
+ok
+url=http://127.0.0.1:8793/voverlay.html?tag=headO3 title=Hover overlay card
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/voverlay.html?tag=headO3 · Hover overlay card
+- heading "Hover overlay card" [e197]
+- StaticText "chosen: none" [e200]
+- link "Red shoe" [e201] -> http://127.0.0.1:8793/voverlay.html?tag=headO3#shoe-page
+- link "Red shoe, size 9" [e203] -> http://127.0.0.1:8793/voverlay.html?tag=headO3#shoe-details
+
+$ abx hover e201
+[exit 0]
+ok
+url=http://127.0.0.1:8793/voverlay.html?tag=headO3 title=Hover overlay card
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/voverlay.html?tag=headO3 · Hover overlay card
+- heading "Hover overlay card" [e197]
+- StaticText "chosen: none" [e200]
+- link "Red shoe" [e201] -> http://127.0.0.1:8793/voverlay.html?tag=headO3#shoe-page
+- button "Quick view" [e206]
+- link "Red shoe, size 9" [e203] -> http://127.0.0.1:8793/voverlay.html?tag=headO3#shoe-details
+
+$ abx click e201
+[exit 1]
+error: not clickable (covered by button)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4head/home/runs/2026-12-05/005818-click.png
+
+$ abx text
+[exit 0]
+ok
+Hover overlay card
+
+chosen: none
+
+Quick view
+Red shoe, size 9
+
+$ abx open http://127.0.0.1:8793/voverlay.html?tag=headC0
+[exit 0]
+ok
+url=http://127.0.0.1:8793/voverlay.html?tag=headC0 title=Hover overlay card
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/voverlay.html?tag=headC0 · Hover overlay card
+- heading "Hover overlay card" [e213]
+- StaticText "chosen: none" [e216]
+- link "Red shoe" [e217] -> http://127.0.0.1:8793/voverlay.html?tag=headC0#shoe-page
+- link "Red shoe, size 9" [e219] -> http://127.0.0.1:8793/voverlay.html?tag=headC0#shoe-details
+
+$ abx click e217
+[exit 1]
+error: not clickable (covered by button)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4head/home/runs/2026-12-05/005820-click.png
+
+$ abx text
+[exit 0]
+ok
+Hover overlay card
+
+chosen: none
+
+Quick view
+Red shoe, size 9
+
+$ abx open http://127.0.0.1:8793/voverlay.html?tag=headC1
+[exit 0]
+ok
+url=http://127.0.0.1:8793/voverlay.html?tag=headC1 title=Hover overlay card
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/voverlay.html?tag=headC1 · Hover overlay card
+- heading "Hover overlay card" [e229]
+- StaticText "chosen: none" [e232]
+- link "Red shoe" [e233] -> http://127.0.0.1:8793/voverlay.html?tag=headC1#shoe-page
+- link "Red shoe, size 9" [e235] -> http://127.0.0.1:8793/voverlay.html?tag=headC1#shoe-details
+
+$ abx click e233
+[exit 1]
+error: not clickable (covered by button)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4head/home/runs/2026-12-05/005822-click.png
+
+$ abx text
+[exit 0]
+ok
+Hover overlay card
+
+chosen: none
+
+Quick view
+Red shoe, size 9
+
+$ abx open http://127.0.0.1:8793/voverlay.html?tag=headC2
+[exit 0]
+ok
+url=http://127.0.0.1:8793/voverlay.html?tag=headC2 title=Hover overlay card
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/voverlay.html?tag=headC2 · Hover overlay card
+- heading "Hover overlay card" [e246]
+- StaticText "chosen: none" [e249]
+- link "Red shoe" [e250] -> http://127.0.0.1:8793/voverlay.html?tag=headC2#shoe-page
+- link "Red shoe, size 9" [e244] -> http://127.0.0.1:8793/voverlay.html?tag=headC2#shoe-details
+
+$ abx click e250
+[exit 1]
+error: not clickable (covered by button)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4head/home/runs/2026-12-05/005825-click.png
+
+$ abx text
+[exit 0]
+ok
+Hover overlay card
+
+chosen: none
+
+Quick view
+Red shoe, size 9
+
+$ abx open http://127.0.0.1:8793/voverlay.html?tag=headC3
+[exit 0]
+ok
+url=http://127.0.0.1:8793/voverlay.html?tag=headC3 title=Hover overlay card
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/voverlay.html?tag=headC3 · Hover overlay card
+- heading "Hover overlay card" [e261]
+- StaticText "chosen: none" [e264]
+- link "Red shoe" [e265] -> http://127.0.0.1:8793/voverlay.html?tag=headC3#shoe-page
+- link "Red shoe, size 9" [e267] -> http://127.0.0.1:8793/voverlay.html?tag=headC3#shoe-details
+
+$ abx click e265
+[exit 1]
+error: not clickable (covered by button)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4head/home/runs/2026-12-05/005827-click.png
+
+$ abx text
+[exit 0]
+ok
+Hover overlay card
+
+chosen: none
+
+Quick view
+Red shoe, size 9
+

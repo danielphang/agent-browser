@@ -1,0 +1,20 @@
+{
+  "stage": "07-review-fix",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/62-outer-zero-hidden/review2/a4-crossref.txt",
+    "TELLS.md (A4, A12 rows)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q): 474 passed, branch 0 commits behind origin/main", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched (git diff origin/main -- abx/tests stealth-check/t_abx.py empty)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "RV1 fix: TELLS A4 test column now states the outer > inner check reads only each document's latest row and points to A12", "result": "pass", "evidence": "docs-diff.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "docs-only change (diff-scope.txt: only TELLS.md, DECISIONS.md and evidence files); screen also locked (screen-state.txt)"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "no code change to regress (diff-scope.txt)"}
+  ],
+  "findings": [],
+  "summary": "RV1 fixed with one clause in TELLS.md A4 (the reviewer's suggested wording): '; the outer > inner check reads only each document's latest row, so a transient outer = 0 at document start is not caught (A12)'. No other file changed. Evidence saved in rvf2-coder/ because rvf1-coder/ already holds an earlier fix wave's committed evidence. Unit suite 474 passed; tests untouched."
+}

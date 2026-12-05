@@ -5,11 +5,14 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
 
     uv run --project abx python stealth-check/t_abx.py [--out DIR]
 
-- Starts stealth-check/server.py on 127.0.0.1:8771 (the page POSTs its own measurements to the probe log).
+- Starts stealth-check/server.py on 127.0.0.1:8771 (the page POSTs its own measurements to the probe log; the server
+  logs every GET's request headers to headers.jsonl, for the B8 navigation-header checks).
 - Starts NO Chrome itself: the first `abx open` must launch one (ABX_PORT=9335, ABX_PROFILE/ABX_HOME in a scratch dir,
   ABX_PACE=0, ABX_AGENT=it). Never touches 9222/9333/9334 or any real profile.
 - Every abx command is `uv run --project abx abx ...`; its argv, exit code, stdout, stderr go to transcript.txt.
-- Prints one `PASS|FAIL|INFO <check> — detail` line per check; exit 1 if any gating check fails, 2 on setup error.
+- Prints one `PASS|FAIL|NOT-EXERCISED|INFO <check> — detail` line per check, then a SUMMARY line with the counts;
+  exit 1 if any gating check fails, 2 on setup error. NOT-EXERCISED (focus/front-app checks on a locked screen, where
+  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1.
 - B6 (focus/blur at command boundaries) is printed as INFO, never gating (DESIGN: "measured and reported").
 - Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
 """
@@ -22,8 +25,10 @@ import shutil
 import signal
 import socket
 import statistics
+import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.request
@@ -33,9 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SC = ROOT / "stealth-check"
 ABX = ROOT / "abx"
-SCRATCH = Path(os.environ.get(
-    "ABX_IT_BASE",
-    "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it"))
+SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))
 CDP_PORT = 9335
 WEB_PORT = int(os.environ.get("ABX_IT_WEB_PORT", "8771"))
 BASE = f"http://127.0.0.1:{WEB_PORT}"
@@ -50,10 +53,12 @@ RUN = SCRATCH / time.strftime("run-%Y%m%d-%H%M%S")
 PROFILE = RUN / "profile"
 HOME = RUN / "home"
 LOG = RUN / "probe.jsonl"
+HDRLOG = RUN / "headers.jsonl"
 TRANSCRIPT = RUN / "transcript.txt"
 for d in (PROFILE, HOME):
     d.mkdir(parents=True, exist_ok=True)
 LOG.touch()
+HDRLOG.touch()
 assert CDP_PORT not in FORBIDDEN_PORTS
 
 ENV = dict(os.environ, ABX_PORT=str(CDP_PORT), ABX_PROFILE=str(PROFILE), ABX_HOME=str(HOME), ABX_PACE="0",
@@ -64,13 +69,23 @@ RESULTS = []  # (status, name, detail, design)
 
 
 def check(name, ok, detail="", design="", gating=True):
-    # Orchestrator: focus checks pass vacuously while the screen is locked (Chrome can't come forward) -> fail them.
+    # Focus checks pass vacuously while the screen is locked (Chrome can't come forward): not exercised, never a pass.
     if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (name.startswith("focus:") or "frontmost" in name):
-        ok, detail = False, f"NOT EXERCISED: screen locked (frontmost=loginwindow); {detail}"
-    status = ("PASS" if ok else "FAIL") if gating else "INFO"
+        ok, status, detail = False, "NOT-EXERCISED", f"screen locked (frontmost=loginwindow); {detail}"
+    else:
+        status = ("PASS" if ok else "FAIL") if gating else "INFO"
     RESULTS.append((status, name, str(detail), design))
     print(f"{status} {name} — {detail}" + (f"  [{design}]" if design else ""), flush=True)
     return ok
+
+
+def exit_code(results):
+    return 1 if any(st == "FAIL" for st, *_ in results) else 0
+
+
+def summary(results, rc):
+    n = {k: sum(1 for st, *_ in results if st == k) for k in ("PASS", "FAIL", "NOT-EXERCISED", "INFO")}
+    return f"SUMMARY: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['NOT-EXERCISED']} not exercised, {n['INFO']} INFO; exit {rc}"
 
 
 def port_open(port):
@@ -208,6 +223,47 @@ def page_line(page_name, tag=None):
     return max(ls, key=lambda l: l["wall"]) if ls else None
 
 
+# ---- request headers (B8) ---------------------------------------------------------------------------------------
+def doc_request(path):
+    """Header list [[name, value], ...] (order as sent) of the first GET for `path`, or None."""
+    for ln in HDRLOG.read_text().splitlines():
+        with suppress(ValueError):
+            rec = json.loads(ln)
+            if rec.get("path") == path:
+                return rec["headers"]
+    return None
+
+
+def hget(headers, name):
+    return next((v for k, v in headers or [] if k.lower() == name.lower()), None)
+
+
+def nav_profile(headers):
+    return {k: hget(headers, k) for k in ("Sec-Fetch-Site", "Sec-Fetch-Mode", "Sec-Fetch-Dest", "Sec-Fetch-User",
+                                          "Upgrade-Insecure-Requests", "Referer")}
+
+
+def nav_headers_checks():
+    """B8: `abx open` must look like a typed URL; `abx click` on a link like a person's link click."""
+    typed = {"Sec-Fetch-Site": "none", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document",
+             "Sec-Fetch-User": "?1", "Upgrade-Insecure-Requests": "1", "Referer": None}
+    opened = doc_request("/index.html?tag=it")
+    check(ALL_CHECKS[99], opened is not None and nav_profile(opened) == typed,
+          f"open={nav_profile(opened) if opened else None} want={typed}", "B8 hdr.fetch_meta (Fetch Metadata: user-typed)")
+    clicks = {"/page2.html?tag=p2": BASE + "/index.html?tag=it",       # target=_blank link (new tab)
+              "/index.html?tag=p2link": BASE + "/page2.html?tag=p2"}   # same-tab link
+    got = {p: doc_request(p) for p in clicks}
+    bad = {p: nav_profile(h) if h else None for p, h in got.items()
+           if not h or nav_profile(h) != dict(typed, **{"Sec-Fetch-Site": "same-origin", "Referer": clicks[p]})}
+    check(ALL_CHECKS[100], not bad, f"mismatched={bad}", "B8 beh.nav.referer_broken")
+    names = lambda h: [k.lower() for k, _ in h or [] if k.lower() != "referer"]
+    same = opened is not None and all(h and names(h) == names(opened) for h in got.values())
+    check(ALL_CHECKS[101], same, f"open={names(opened)} clicks={[names(h) for h in got.values()]}",
+          "B8 hdr.fetch_meta: same network stack for open and click")
+    for label, h in [("open", opened)] + list(got.items()):
+        check(f"nav headers (raw): {label}", True, json.dumps(h), "B8 evidence", gating=False)
+
+
 # ---- snapshot parsing ----------------------------------------------------------------------------------------------
 # #105: a line may carry a value and states between name and ref: `- textbox "Date" = "12/07/2026" (focused) [e17]`
 REF = re.compile(r'^\s*- (\S+) "(.*?)"(?: = ".*?")?(?: \([a-z, ]+\))? \[(e\d+)\](?: -> (\S+))?\s*$')
@@ -231,6 +287,12 @@ def link_url(out, name):
     return None
 
 
+# ---- PNG (issue #73, TELLS C14) --------------------------------------------------------------------------------------
+def png_size(path):
+    """(width, height) from the IHDR chunk."""
+    return struct.unpack(">II", Path(path).read_bytes()[16:24])
+
+
 # ================================================================================================================
 def main():
     if port_open(CDP_PORT):
@@ -239,7 +301,7 @@ def main():
     if port_open(WEB_PORT):
         print(f"SETUP ERROR: web port {WEB_PORT} already in use", flush=True)
         return 2
-    srv = subprocess.Popen([sys.executable, str(SC / "server.py"), str(SC / "www"), str(LOG), str(WEB_PORT)])
+    srv = subprocess.Popen([sys.executable, str(SC / "server.py"), str(SC / "www"), str(LOG), str(WEB_PORT), str(HDRLOG)])
     try:
         for _ in range(50):
             try:
@@ -261,6 +323,7 @@ def main():
             o.mkdir(parents=True, exist_ok=True)
             shutil.copy(TRANSCRIPT if TRANSCRIPT.exists() else LOG, o / "transcript.txt")
             shutil.copy(LOG, o / "probe-abx.jsonl")
+            shutil.copy(HDRLOG, o / "headers.jsonl")
             (o / "focus-samples.json").write_text(json.dumps(SAMPLES))
             (o / "results.json").write_text(json.dumps(RESULTS, indent=1))
         print(f"run dir: {RUN}")
@@ -314,6 +377,29 @@ ALL_CHECKS = [
     "snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1)",
     "select: option chosen by trusted keys, trusted input+change", "select: multi-word option via type-ahead",
     "select: unknown option refused, nothing changed",
+    "back: no previous page in an adopted tab closes it, url= is its opener (#106)",
+    "back: click in the opener after the close lands visible and focused (#106)",
+    "back: closing an adopted tab runs its beforeunload first, as a person's close does (#106 V106-1)",
+    "back: a tab kept open by \"Leave site?\" is handed to the user (exit 3), not reported closed (#106 V106-1)",
+    "hover: menu items absent before hover", "hover: no press, CSS :hover menu listed after hover",
+    "hover: click on CSS menu item lands", "hover: JS mouseenter menu listed after hover and item click lands",
+    "frames: snapshot lists same-origin and cross-site (out-of-process) iframe content with frame refs",
+    "frames: click lands in both iframes (trusted)",
+    "frames: type lands in both iframes",
+    "frames: captcha frame inside an iframe -> exit 3, its content not listed",
+    "dialog: alert closed and reported", "dialog: confirm dismissed by default, text reported",
+    "dialog: confirm --dialog accept", "dialog: prompt --dialog accept returns its default text",
+    "dialog: open for a human-like time (page-measured >= 500 ms)",
+    "cover: error names the backdrop's dialog and its close ref (#2)", "cover: that close ref closes the modal (#2)",
+    "cover: link clickable once the modal is closed (#2)",
+    "cover: aria-modal dialog beside a backdrop named with its close ref (#2)",
+    "cover: aria-modal close ref closes it (#2)", "cover: link clickable once the aria-modal dialog is closed (#2)",
+    "cover: pointer-events:none link keeps main's `covered by div`, the open modal is not named (#2 F1)",
+    "nav headers: open sends the typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer)",
+    "nav headers: link click sends the link profile (same-origin, User ?1, Referer = page clicked on)",
+    "nav headers: open and link click send the same header names in the same order, apart from Referer",
+    "screenshot: PNG size == innerWidth x innerHeight (CSS px, C14)",
+    "click x,y: point read off the screenshot lands on that button (C14)",
     "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
@@ -409,6 +495,43 @@ def check_wait_popup():
           "#34; Run.close() seen = targets at command start")
 
 
+def check_leave_guard():
+    """#106 V106-1: `back` closes an adopted tab the way a person's close does, running its beforeunload first. Without
+    user activation on the page Chrome closes it; after a click on it Chrome shows "Leave site?" and keeps it open, and
+    abx must hand that to the user instead of reporting the tab closed. Own agent (own window) and ABX_HOME, run after
+    the action-log check: the "it" agent's window and log stay untouched. The tab left behind the dialog is closed by
+    the harness afterwards."""
+    env = dict(ENV, ABX_AGENT="lg", ABX_HOME=str(RUN / "home-lg"))
+
+    def guard_tabs():
+        return [t for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+                if t.get("type") == "page" and "leaveguard.html" in t.get("url", "")]
+
+    abx("open", BASE + "/tabs.html", env=env)
+    s = abx("snapshot", env=env)
+    abx("click", ref(s.out, "link", "Open leave guard") or "e0", env=env)
+    r = abx("back", env=env)
+    ran = wait_for(lambda: "pagehide" in (t := abx("text", env=env).out) and t) or ""
+    ran = next((ln.strip() for ln in ran.splitlines() if "leave guard ran:" in ln), ran.strip()[-120:])
+    check(ALL_CHECKS[77], r.code == 0 and f"closed tab: {BASE}/leaveguard.html" in r.out and not guard_tabs()
+          and ran.endswith("leave guard ran: beforeunload pagehide"),
+          f"exit={r.code} out={r.out.strip()[-160:]!r} guard tabs left={len(guard_tabs())} tabs.html: {ran!r}",
+          "#106 V106-1; Page.close")
+
+    s = abx("snapshot", env=env)
+    abx("click", ref(s.out, "link", "Open leave guard") or "e0", env=env)
+    s = abx("snapshot", env=env)
+    abx("click", ref(s.out, "button", "Arm") or "e0", env=env)  # user activation: a close now shows "Leave site?"
+    r = abx("back", env=env)
+    time.sleep(1)
+    left = guard_tabs()
+    check(ALL_CHECKS[78], r.code == 3 and "Leave site?" in r.line1 and "closed tab:" not in r.out and len(left) == 1,
+          f"exit={r.code} out={r.out.strip()[-200:]!r} guard tabs left={len(left)}", "#106 V106-1")
+    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+        if t.get("type") == "page" and re.search(r"/(leaveguard|tabs)\.html", t.get("url", "")):  # test cleanup only
+            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+
+
 def check_probe_controls():
     """The A11 and B3 probes must be able to fail: trip each on a page of its own (excluded from the gating checks)."""
     r = abx("open", BASE + "/index.html?tag=a11ctl&tamper=1")
@@ -478,6 +601,47 @@ def check_caps():
         st = json.loads(pacing.read_text())
         st.pop("caps", None)  # leave ::1 to the 429 check with default caps
         pacing.write_text(json.dumps(st))
+FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
+
+
+def fref(out, role, name):
+    return next((m[3] for m in map(FRAME_REF.match, out.splitlines()) if m and m[1] == role and m[2] == name), None)
+
+
+def check_frames():
+    """#9: frames.html has a same-origin iframe and a cross-site one (localhost vs 127.0.0.1: its own process)."""
+    o = abx("open", BASE + "/frames.html?tag=frames")
+    s = abx("snapshot")
+    for _ in range(10):  # the iframes load after the page
+        if s.code != 0 or all(fref(s.out, "button", f"{k} frame button") for k in ("same", "cross")):
+            break
+        time.sleep(0.5)
+        s = abx("snapshot")
+    r = {(k, role): fref(s.out, role, f"{k} frame {what}") for k in ("same", "cross")
+         for role, what in (("button", "button"), ("textbox", "field"))}
+    framed = all(r.values())
+    check(ALL_CHECKS[83], o.code == 0 and s.code == 0 and framed and r["same", "button"][:2] != r["cross", "button"][:2]
+          and 'iframe "Cross-site frame" -> http://localhost:' in s.out,
+          f"open exit={o.code} snapshot exit={s.code} refs={r} out={s.out[:600]!r}", "#9 snapshot inside iframes")
+    c = [abx("click", r[k, "button"] or "e0") for k in ("same", "cross")]
+    t = [abx("type", r[k, "textbox"] or "e0", f"{k}Typed") for k in ("same", "cross")]
+    after = abx("snapshot")
+    check(ALL_CHECKS[84], all(x.code == 0 for x in c) and "same clicked trusted=true" in after.out
+          and "cross clicked trusted=true" in after.out,
+          f"click exits={[x.code for x in c]} outs={[x.out[:120] for x in c]} after={after.out[:700]!r}",
+          "#9 click inside iframes")
+    check(ALL_CHECKS[85], all(x.code == 0 for x in t) and "same typed sameTyped" in after.out
+          and "cross typed crossTyped" in after.out,
+          f"type exits={[x.code for x in t]} outs={[x.out[:120] for x in t]}", "#9 type inside iframes")
+    abx("open", BASE + "/frames.html?tag=framecap&captcha=1")
+    cap = abx("snapshot")
+    for _ in range(10):
+        if cap.code != 0:
+            break
+        time.sleep(0.5)
+        cap = abx("snapshot")
+    check(ALL_CHECKS[86], cap.code == 3 and "challenge:" in cap.out and "captcha frame" not in cap.out,
+          f"exit={cap.code} out={cap.out[:600]!r}", "#9 captcha frames hand off, never acted on")
 
 
 def run_checks():
@@ -722,6 +886,30 @@ def run_checks():
     check(ALL_CHECKS[26], r.code == 0 and r.line1 == "ok" and "page2.html" in r.out,
           f"exit={r.code} out={r.out.strip()[-160:]!r}", "abx back")
 
+    # 9b navigation headers (B8): a same-tab link click, then compare open vs clicks --------------------------------
+    s5 = abx("snapshot")
+    r = abx("click", ref(s5.out, "link", "Probe home") or "e0")
+    wait_for(lambda: doc_request("/index.html?tag=p2link"))
+    nav_headers_checks()
+    abx("back")  # back to page2.html, the adopted tab's first page, as 9a expects
+
+    # 9a back with no previous page in the adopted tab: closes it, continues in its opener (#106) ------------------------
+    r = abx("back")
+    left = [t.get("url", "") for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                                         timeout=5).read()) if t.get("type") == "page"]
+    last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
+    check(ALL_CHECKS[75], r.code == 0 and f"closed tab: {BASE}/page2.html" in r.out and last.startswith(f"url={U}")
+          and not any("page2.html" in u for u in left),
+          f"exit={r.code} out={r.out.strip()[-200:]!r} pages left={left}", "#106 back closes an adopted tab")
+    s9 = abx("snapshot")
+    hdr9 = s9.out.splitlines()[1] if len(s9.out.splitlines()) > 1 else ""
+    r = abx("click", ref(s9.out, "button", "Click me") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "btn" and c["page"].endswith("index.html")])
+    c = cl[-1] if cl else {}
+    check(ALL_CHECKS[76], s9.code == 0 and hdr9.startswith(U) and r.code == 0 and c.get("buttons") == 1
+          and c.get("moves", 0) >= 10 and c.get("vis") == "visible" and c.get("focus") is True,
+          f"snapshot header={hdr9!r} click exit={r.code} probe={c}", "#106; B5")
+
     # 10 settle ------------------------------------------------------------------------------------------------------------
     o = abx("open", BASE + "/slow.html?tag=slow")
     s4 = abx("snapshot")
@@ -877,11 +1065,124 @@ def run_checks():
     check(ALL_CHECKS[74], r.code == 1 and r.line1.startswith("error:") and "Huge" in r.line1 and "Medium" in r.line1
           and len(pl["x"].get("changes", [])) == n0 and pl["fields"].get("size") == "Small",
           f"exit={r.code} line1={r.line1!r} changes {n0}->{len(pl['x'].get('changes', []))}", "#6")
+    # 10a screenshot in CSS px; a point read off it is a point for `click x,y` (#73, TELLS C14) -------------------------
+    o = abx("open", BASE + "/shot.html?tag=shot")
+    shot2 = RUN / "shot-c14.png"
+    t = abx("screenshot", str(shot2))
+    pl = wait_for(lambda: page_line("shot.html", "shot"))
+    inner = pl["inner"] if pl else None
+    size = png_size(shot2) if t.code == 0 and shot2.exists() else None
+    check(ALL_CHECKS[102], bool(size and inner) and abs(size[0] - inner[0]) <= 1 and abs(size[1] - inner[1]) <= 1,
+          f"open exit={o.code} screenshot exit={t.code} png={size} inner={inner}", "abx screenshot clip scale; C14")
+    # With PNG px == CSS px (checked above), a point in the screenshot is the same point on the page, so the click
+    # goes to the button's centre as shot.html fixes it (left 300, top 180, 160x60). This does not catch a clip-origin
+    # shift that keeps the size right.
+    pt = (380, 210) if size else None
+    r = abx("click", f"{pt[0]},{pt[1]}") if pt else None
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "shottarget"]) if r else []
+    c = cl[-1] if cl else {}
+    check(ALL_CHECKS[103], bool(r) and r.code == 0 and c.get("clicked") == "shottarget" and c.get("buttons") == 1
+          and abs(c.get("x", -99) - pt[0]) <= 2 and abs(c.get("y", -99) - pt[1]) <= 2,
+          f"point={pt} click exit={r.code if r else None} "
+          f"line1={r.line1 if r else None!r} probe={ {k: c.get(k) for k in ('el', 'clicked', 'x', 'y', 'buttons')} }",
+          "abx click x,y from a screenshot; C14")
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()
     # 10c per-window caps (#12), before the challenge doubles the gaps ---------------------------------------------------
     check_caps()
+    # 10d hover menus (#7) --------------------------------------------------------------------------------------------
+    o = abx("open", BASE + "/hover.html?tag=hover")
+    h0 = abx("snapshot")
+    check(ALL_CHECKS[79], o.code == 0 and h0.code == 0 and ref(h0.out, "button", "Products")
+          and not any(n in h0.out for n in ("Laptops", "Settings")), f"open exit={o.code} snapshot exit={h0.code}",
+          "#7 fixture: display:none menus")
+    r = abx("hover", ref(h0.out, "button", "Products") or "e0")
+    h1 = abx("snapshot")
+    check(ALL_CHECKS[80], r.code == 0 and r.line1 == "ok" and not clicks_in(r) and ref(h1.out, "menuitem", "Laptops"),
+          f"hover exit={r.code} line1={r.line1!r} presses={clicks_in(r)} Laptops={ref(h1.out, 'menuitem', 'Laptops')}",
+          "#7 abx hover")
+    r = abx("click", ref(h1.out, "menuitem", "Laptops") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "css-laptops" and c["clicked"] == "css-laptops"])
+    c = cl[-1] if cl else {}
+    check(ALL_CHECKS[81], r.code == 0 and c.get("moves", 0) >= 10 and c.get("buttons") == 1,
+          f"click exit={r.code} line1={r.line1!r} probe={c}", "#7 proof: click on a hover-menu item")
+    r = abx("hover", ref(h1.out, "button", "Account") or "e0")
+    h2 = abx("snapshot")
+    r2 = abx("click", ref(h2.out, "menuitem", "Sign out") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r2) if c["el"] == "js-signout" and c["clicked"] == "js-signout"])
+    t = abx("text")
+    check(ALL_CHECKS[82], r.code == 0 and not clicks_in(r) and ref(h2.out, "menuitem", "Sign out") and r2.code == 0
+          and bool(cl) and "chosen: js-signout" in t.out,
+          f"hover exit={r.code} click exit={r2.code} line1={r2.line1!r} probe={cl[-1:] if cl else None} "
+          f"chosen={'chosen: js-signout' in t.out}", "#7 proof: JS menu")
+    # issue #11: a JS dialog opened by an action is closed by abx (dismiss unless --dialog accept), reported with its text
+    o = abx("open", BASE + "/jsdialog.html?tag=dlg")
+    sd = abx("snapshot")
+    opened = []
+
+    def dlg(button, want, *flags):
+        r = abx("click", ref(sd.out, "button", button) or "e0", *flags)
+        pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("result") == want else None)(
+            page_line("jsdialog.html", "dlg")))
+        if pl:
+            opened.append(int(pl["fields"].get("openms") or 0))
+        return r, pl, f"exit={r.code} {r.secs:.1f}s out={r.out.strip()[:160]!r} result=" \
+                      f"{(page_line('jsdialog.html', 'dlg') or {}).get('fields', {}).get('result')!r}"
+
+    r, pl, d = dlg("Alert", "alert closed")
+    check(ALL_CHECKS[87], o.code == 0 and r.code == 0 and r.line1 == "ok" and pl is not None and r.secs < 12
+          and 'dialog: alert "Alert from the probe" -> dismissed' in r.out, d, "Issue #11")
+    r, pl, d = dlg("Confirm", "confirm false")
+    check(ALL_CHECKS[88], r.code == 0 and pl is not None and r.secs < 12
+          and 'dialog: confirm "Delete the probe item?" -> dismissed' in r.out and "--dialog accept" in r.out, d,
+          "Issue #11: default dismiss")
+    r, pl, d = dlg("Confirm", "confirm true", "--dialog", "accept")
+    check(ALL_CHECKS[89], r.code == 0 and pl is not None and r.secs < 12
+          and 'dialog: confirm "Delete the probe item?" -> accepted' in r.out, d, "Issue #11: --dialog accept")
+    r, pl, d = dlg("Prompt", 'prompt "probe default"', "--dialog", "accept")
+    check(ALL_CHECKS[90], r.code == 0 and pl is not None and r.secs < 12
+          and 'dialog: prompt "Your name?" -> accepted' in r.out, d, "Issue #11: prompt accept = OK")
+    check(ALL_CHECKS[91], len(opened) == 4 and min(opened) >= 500, f"open ms per dialog={opened}",
+          "Issue #11: no superhuman dialog answer")
+
+    # 10e covered-click errors name the cover and its close ref (#2) -------------------------------------------------
+    def covered(page_name, link_name, label, el_link, el_close, i):
+        """Click `link_name` under a cover: the error names `label` and a close ref; that ref closes it; then the link
+        is clicked. Checks ALL_CHECKS[i], [i+1], [i+2]."""
+        o = abx("open", BASE + f"/{page_name}?tag=cover")
+        s = abx("snapshot")
+        link = ref(s.out, "link", link_name)
+        r = abx("click", link or "e0")
+        m = re.search(re.escape(f"covered by {label} (close: ") + r"(e\d+)\)", r.line1)
+        time.sleep(1.2)
+        hits = [c for l in latest_per_page() if l["page"].endswith(page_name) for c in l["x"]["clicks"]
+                if c["el"] == el_link]
+        check(ALL_CHECKS[i], o.code == 0 and s.code == 0 and bool(link) and r.code == 1 and bool(m) and not hits,
+              f"open exit={o.code} link={link} click exit={r.code} line1={r.line1!r} link mousedowns={len(hits)}",
+              "issue #2: covered by <role> \"<name>\" (close: eN)")
+        c = abx("click", m.group(1) if m else "e0")
+        s2 = abx("snapshot")
+        name = label.split('"')[1]
+        check(ALL_CHECKS[i + 1], c.code == 0 and s2.code == 0 and name not in s2.out
+              and bool(wait_for(lambda: [x for x in clicks_in(c) if x["el"] == el_close])),
+              f"close exit={c.code} line1={c.line1!r}; {name!r} still in snapshot={name in s2.out}",
+              "issue #2: the close ref closes the cover")
+        r = abx("click", link or "e0")
+        cl = wait_for(lambda: [x for x in clicks_in(r) if x["el"] == el_link])
+        check(ALL_CHECKS[i + 2], r.code == 0 and bool(cl),
+              f"exit={r.code} line1={r.line1!r} clicks={cl[-1:] if cl else None} out_tail={r.out.strip()[-120:]!r}",
+              "issue #2: original click works after closing")
+
+    covered("modal.html", "Book tee times", 'dialog "2027 Links Card"', "booklink", "mclose", 92)
+    covered("ariamodal.html", "Target link", 'dialog "Spring sale"', "salelink", "sclose", 95)
+    o = abx("open", BASE + "/cover-penone.html?tag=cover")
+    s = abx("snapshot")
+    r = abx("click", ref(s.out, "link", "Target link") or "e0")
+    check(ALL_CHECKS[98], o.code == 0 and s.code == 0 and r.code == 1
+          and r.line1 == "error: not clickable (covered by div)",
+          f"open exit={o.code} snapshot exit={s.code} click exit={r.code} line1={r.line1!r}",
+          "issue #2 design R0: the hit node holds the target")
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
@@ -897,7 +1198,9 @@ def run_checks():
 
     # 11b HTTP 429 backoff (#13) ----------------------------------------------------------------------------------------
     check_429()
-    # 11c popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+    # 11c iframes (#9) ------------------------------------------------------------------------------------------------
+    check_frames()
+    # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
     # 12 action log ----------------------------------------------------------------------------------------------------------
@@ -916,6 +1219,9 @@ def run_checks():
           and all(r_.get("agent") == AGENT for r_ in rows) and text not in raw and "x@y.z" not in raw,
           f"rows={len(rows)} cmds={n_cmds} bad={bad} missing keys={[sorted(keys - set(r_)) for r_ in rows if not keys <= set(r_)][:2]} "
           f"typed text present={text in raw or 'x@y.z' in raw}", "Exit codes and logging")
+
+    # 12b back closes a tab with a leave guard (#106 V106-1): own agent, after the action-log check ---------------------
+    check_leave_guard()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)
@@ -961,7 +1267,7 @@ def run_checks():
     every = [k for l in PG for k in l["x"]["keys"]]
     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
-    check(ALL_CHECKS[75], {k for _, k, _ in seen} == mod_names and not bad_loc,
+    check(ALL_CHECKS[104], {k for _, k, _ in seen} == mod_names and not bad_loc,
           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
 
     # 14 focus steal ----------------------------------------------------------------------------------------------------------
@@ -999,12 +1305,10 @@ def run_checks():
               if c.t0 * 1000 - 100 <= e["wall"] <= c.t1 * 1000 + 300]
         check(f"B6 focus/blur during `abx {' '.join(c.argv)[:50]}`", True, ", ".join(ev) or "none", "B6 (non-gating)",
               gating=False)
-    return 0 if all(st != "FAIL" for st, *_ in RESULTS) else 1
+    return exit_code(RESULTS)
 
 
 if __name__ == "__main__":
     rc = main()
-    fails = sum(1 for st, *_ in RESULTS if st == "FAIL")
-    passes = sum(1 for st, *_ in RESULTS if st == "PASS")
-    print(f"SUMMARY: {passes} PASS, {fails} FAIL, {sum(1 for st, *_ in RESULTS if st == 'INFO')} INFO; exit {rc}")
+    print(summary(RESULTS, rc))
     sys.exit(rc)

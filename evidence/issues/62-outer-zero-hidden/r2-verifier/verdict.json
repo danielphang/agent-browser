@@ -1,0 +1,45 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 62 (json); gh issue view 98 (issue98.json)",
+    "evidence/issues/62-outer-zero-hidden/INTENT.md, REPORT.md",
+    "evidence/issues/62-outer-zero-hidden/r1-verifier/verdict.json (V1), scan_outer_zero.py, outer-zero-scan.txt, main-vs-branch.txt",
+    "evidence/issues/62-outer-zero-hidden/rf1-coder/verdict.json, scan_timing.py, repro-timing.txt",
+    "evidence/issues/62-outer-zero-hidden/r2-review/verdict.json, rvf1-verifier/verdict.json, rvf1-coder/verdict.json",
+    "git diff 7599bc4 0342b9d (fix wave rf1: TELLS.md, DECISIONS.md, REPORT.md, rf1-coder evidence)",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py",
+    "stealth-check/t_abx.py (latest_per_page uses, line 186, 1225)"
+  ],
+  "checks": [
+    {"name": "branch already based on origin/main tip 6137f0d (merge-base == origin/main), no rebase needed", "result": "pass", "evidence": "rebase-state.txt"},
+    {"name": "unit suite on branch HEAD 0342b9d (cd abx && uv run pytest -q): 474 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: git diff origin/main...HEAD and the fix wave 7599bc4..0342b9d -- abx/tests stealth-check/t_abx.py are both empty (no test line to rule in DECISIONS.md)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "fix wave scope: only DECISIONS.md, TELLS.md, REPORT.md and rf1-coder evidence; PR touches only DECISIONS.md and TELLS.md outside evidence/ (no abx/, stealth-check/, skills/, no CDP method)", "result": "pass", "evidence": "diff-scope.txt"},
+    {"name": "V1 fixed, counts re-run: both scan scripts on HEAD reproduce 116 logs, 878 documents, 35 zero documents in 31 logs, 35 zero of 564 reads at t<20 ms (t=5-19), 0 zero reads later", "result": "pass", "evidence": "v1-rescan.txt"},
+    {"name": "V1 fixed, independent check (own script): all 35 zero rows visible, all recover; next non-zero read 154-187 ms (n=19) or 998-1004 ms (n=16); no visible zero row after 20 ms; matches TELLS A12 (b), DECISIONS #62 entry, REPORT.md and #98 item 2 wording", "result": "pass", "evidence": "v1-independent.txt"},
+    {"name": "V1 fixed: 'OBSERVED once' and 'how often' gone from TELLS/DECISIONS/REPORT; every newly cited evidence path exists; A4 check reads latest_per_page as the new text says", "result": "pass", "evidence": "cited-paths.txt"},
+    {"name": "V1 fixed: #98 item 2 narrowed to the duration only, open, labels needs-user/stealth/unproven", "result": "pass", "evidence": "issue98.json"},
+    {"name": "issue proof (Done-when 2, form a) re-run end to end: research_outer.py on the branch (throwaway Chrome 9348, stealth-check/www on 8782): first document [1200,1546], every later reload/navigation [0,0] with inner [1200,1459], exit 0", "result": "pass", "evidence": "research-branch.txt"},
+    {"name": "main-vs-branch regression run: same research_outer.py on a git-archive snapshot of origin/main 6137f0d vs the branch: 49/49 rows identical (cond, after_s, outer, inner, vis), 44 zero rows each", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "docs-only PR: diff-scope.txt lists no abx/, stealth-check/ or skills/ file, so browser behaviour is unchanged; screen also locked (screen-state.txt = com.apple.loginwindow)"},
+    {"name": "issue proof 3: occluded, unminimised window on an UNLOCKED screen", "result": "not-exercised", "evidence": "screen-state.txt = com.apple.loginwindow (locked); deferred to open needs-user #98 (issue98.json)"}
+  ],
+  "findings": [
+    {
+      "id": "V2-1",
+      "severity": "nit",
+      "lens": "claims vs raw files",
+      "location": "TELLS.md A12 (b) 'locked and unlocked screens'; DECISIONS.md #62 entry; rf1-coder/repro-timing.txt",
+      "claim": "The 'unlocked' half of 'locked and unlocked screens' rests on 3 zero documents whose only screen record is one folder-level file, evidence/issues/34-adopt-tab-opened-during-wait/r1-coder/screen-state.txt (com.anthropic.claudefordesktop frontmost), shared by three runs in that folder and not taken per run. The claim is probably right but thinly sourced.",
+      "evidence": "v1-independent.txt (the three lines with screen=evidence/issues/34-adopt-tab-opened-during-wait/r1-coder/screen-state.txt)",
+      "reproduced": true,
+      "fix": "Optional: say 'locked screens and one unlocked session (#34 r1-coder)' or leave as is; #98's unlocked run will settle it."
+    }
+  ],
+  "summary": "Narrowed round 2 for PR #97 (docs + evidence only). Branch already on origin/main 6137f0d. V1, the only finding the last fix wave (rf1-coder) addressed, is fixed: TELLS A12 (b), DECISIONS, REPORT.md and #98 now say form (b) is observed repeatedly, and every number holds on a re-run of both scan scripts and on my own independent script (35 of 564 reads at t=5-19 ms, all visible, all recover in 154-187 ms or about 1 s, none later). The fix wave touched only docs and evidence; tests untouched; unit suite 474 passed. I re-ran research_outer.py end to end on the branch and on an origin/main snapshot: 49/49 rows identical, form (a) reproduced. Integration and unlocked occlusion not-exercised (docs-only, screen locked). One nit about the thin sourcing of 'unlocked'. Proposed issue: t_abx.py's A4 check cannot see A12 (b)."
+}

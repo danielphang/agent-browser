@@ -1,0 +1,39 @@
+{
+  "stage": "issue-2-verify (burn-down loop 3, round 2: narrowed re-verify of fix wave rf1 / bd25251)",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 2 --comments",
+    "evidence/issues/2-name-covering-dialog/rH-verifier/verdict.json",
+    "evidence/issues/2-name-covering-dialog/rf1-coder/verdict.json",
+    "evidence/issues/2-name-covering-dialog/rf1-coder/matrix.sh, matrix-compare.txt",
+    "evidence/issues/2-name-covering-dialog/rH-verifier/pages/close-account.html",
+    "evidence/issues/2-name-covering-dialog/gates.txt",
+    "git show bd25251 (abx/abx/page.py CLOSE, abx/tests/test_cover.py, DECISIONS.md, DESIGN-abx.md)"
+  ],
+  "checks": [
+    {"name": "unit suite on branch HEAD bd25251: 473 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on bd25251: 98 PASS, 0 FAIL, 3 not exercised (focus checks, screen locked); cover checks (issue #2) all PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests-untouched diff since tests commit 34151b0 (and vs main c0a39d4): 0 removed/changed test lines, additions only; no DECISIONS.md ruling needed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done-when): www/modal.html error names 'dialog \"2027 Links Card\" (close: e65)', that ref closes it, the link is then clicked (integration cover checks); also matrix rows modal/ariamodal/frame-modal", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main (c0a39d4) vs branch (bd25251) regression run, same driver as rH-verifier/rf1-coder, headless throwaway Chrome on 9361, 40 local pages (34 prior + 6 new for the fix-wave diff): every one of the 34 prior rows gives the same branch result as rf1-coder; on no page is main better than the branch; no destructive handler fired on either side (grep ACCOUNT-CLOSED|DRAFTS-DELETED|WORK-DISCARDED = 0)", "result": "pass", "evidence": "matrix-compare.txt"},
+    {"name": "allowlist unchanged vs main; fix-wave diff sends no CDP method", "result": "pass", "evidence": "allowlist.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt marks the 3 checks not exercised"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py CLOSE (fullmatch)",
+     "claim": "FIXED, re-checked in the real browser. close-account now says covered by dialog \"Account settings\" with no close ref; account-then-close offers the real \"Close\" (e16), not \"Close account\" (e14), and following it clears the cover with the page log empty; dismiss-delete offers \"Not now\"; close-without-saving offers nothing; \"Close this dialog\" (aria-label on ✕) and \"CLOSE   Modal\" are still close refs. Kept here as a closed item for the record (nit, no action).",
+     "evidence": "matrix-compare.txt rows close-account, account-then-close, dismiss-delete, close-without-saving, close-dialog-label, close-mixedcase; matrix-branch.txt", "reproduced": true},
+    {"id": "V2", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/page.py describe_cover R3 (design review S3)",
+     "claim": "Still open, unchanged by design: veil-wraps-chat names dialog \"Chat with us\" (close ref), closing it leaves the veil, retry says covered by div (main: covered by div). The coder's DECISIONS.md reasoning holds (same AX/geometry shape as the Done-when page www/modal.html); cost is one harmless extra click. For the follow-up issue at the cap, not a regression of the fix wave.",
+     "evidence": "matrix-compare.txt (veil-wraps-chat row), matrix-branch.txt (=== veil-wraps-chat)", "reproduced": true},
+    {"id": "V5", "severity": "nit", "lens": "fit", "location": "abx/abx/page.py CLOSE",
+     "claim": "New, non-blocking: fullmatch also drops harmless dismiss names with decorations, e.g. \"Close (Esc)\", \"Close dialog.\", \"Close ×\": the dialog is named with no close ref (main: covered by div, so not worse than main). Conservative side of V1; the agent can still read the snapshot.",
+     "evidence": "matrix-compare.txt (close-esc row)", "reproduced": true,
+     "fix": "Optionally strip a trailing parenthetical/punctuation/× before fullmatch; follow-up only."}
+  ],
+  "summary": "Narrowed round on fix wave bd25251. Re-ran everything myself: unit 473 passed; integration 98 PASS / 0 FAIL / 3 focus checks not exercised (screen locked); tests diff additions only (no ruling needed); allowlist unchanged, no CDP method in the diff. V1 (blocking) is fixed in the real browser: destructive close-ish names are never offered, a later real Close/Not now is, and the page log shows no destructive handler ran. Main-vs-branch over 40 local pages: the 34 prior rows give the same branch result as rf1-coder, main is never better, issue proof holds. Open: V2 should-fix (design-accepted veil-wraps-chat residual), new nit V5 (decorated close names get no ref). Evidence folder is rf1-verifier/ (not r2-verifier/, which holds an earlier loop's round-2 evidence and was left untouched)."
+}

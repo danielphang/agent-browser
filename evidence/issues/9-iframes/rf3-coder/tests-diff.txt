@@ -1,0 +1,78 @@
+$ git diff c8b6623 HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www  (tests commit = c8b6623)
+removed/changed lines since tests commit: 0
+
+$ git diff origin/main c8b6623 -- stealth-check/t_abx.py (tests commit vs main: renumbered ALL_CHECKS index lines, check_frames moved before check_wait_popup)
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index c7ea064..cc61747 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -331,6 +331,10 @@ ALL_CHECKS = [
+     "back: a tab kept open by \"Leave site?\" is handed to the user (exit 3), not reported closed (#106 V106-1)",
+     "hover: menu items absent before hover", "hover: no press, CSS :hover menu listed after hover",
+     "hover: click on CSS menu item lands", "hover: JS mouseenter menu listed after hover and item click lands",
++    "frames: snapshot lists same-origin and cross-site (out-of-process) iframe content with frame refs",
++    "frames: click lands in both iframes (trusted)",
++    "frames: type lands in both iframes",
++    "frames: captcha frame inside an iframe -> exit 3, its content not listed",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -531,6 +535,47 @@ def check_caps():
+         st = json.loads(pacing.read_text())
+         st.pop("caps", None)  # leave ::1 to the 429 check with default caps
+         pacing.write_text(json.dumps(st))
++FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
++
++
++def fref(out, role, name):
++    return next((m[3] for m in map(FRAME_REF.match, out.splitlines()) if m and m[1] == role and m[2] == name), None)
++
++
++def check_frames():
++    """#9: frames.html has a same-origin iframe and a cross-site one (localhost vs 127.0.0.1: its own process)."""
++    o = abx("open", BASE + "/frames.html?tag=frames")
++    s = abx("snapshot")
++    for _ in range(10):  # the iframes load after the page
++        if s.code != 0 or all(fref(s.out, "button", f"{k} frame button") for k in ("same", "cross")):
++            break
++        time.sleep(0.5)
++        s = abx("snapshot")
++    r = {(k, role): fref(s.out, role, f"{k} frame {what}") for k in ("same", "cross")
++         for role, what in (("button", "button"), ("textbox", "field"))}
++    framed = all(r.values())
++    check(ALL_CHECKS[83], o.code == 0 and s.code == 0 and framed and r["same", "button"][:2] != r["cross", "button"][:2]
++          and 'iframe "Cross-site frame" -> http://localhost:' in s.out,
++          f"open exit={o.code} snapshot exit={s.code} refs={r} out={s.out[:600]!r}", "#9 snapshot inside iframes")
++    c = [abx("click", r[k, "button"] or "e0") for k in ("same", "cross")]
++    t = [abx("type", r[k, "textbox"] or "e0", f"{k}Typed") for k in ("same", "cross")]
++    after = abx("snapshot")
++    check(ALL_CHECKS[84], all(x.code == 0 for x in c) and "same clicked trusted=true" in after.out
++          and "cross clicked trusted=true" in after.out,
++          f"click exits={[x.code for x in c]} outs={[x.out[:120] for x in c]} after={after.out[:700]!r}",
++          "#9 click inside iframes")
++    check(ALL_CHECKS[85], all(x.code == 0 for x in t) and "same typed sameTyped" in after.out
++          and "cross typed crossTyped" in after.out,
++          f"type exits={[x.code for x in t]} outs={[x.out[:120] for x in t]}", "#9 type inside iframes")
++    abx("open", BASE + "/frames.html?tag=framecap&captcha=1")
++    cap = abx("snapshot")
++    for _ in range(10):
++        if cap.code != 0:
++            break
++        time.sleep(0.5)
++        cap = abx("snapshot")
++    check(ALL_CHECKS[86], cap.code == 3 and "challenge:" in cap.out and "captcha frame" not in cap.out,
++          f"exit={cap.code} out={cap.out[:600]!r}", "#9 captcha frames hand off, never acted on")
+ 
+ 
+ def run_checks():
+@@ -989,7 +1034,9 @@ def run_checks():
+ 
+     # 11b HTTP 429 backoff (#13) ----------------------------------------------------------------------------------------
+     check_429()
+-    # 11c popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
++    # 11c iframes (#9) ------------------------------------------------------------------------------------------------
++    check_frames()
++    # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+     check_wait_popup()
+ 
+     # 12 action log ----------------------------------------------------------------------------------------------------------

@@ -1,0 +1,10 @@
+$ ls evidence/issues/62-outer-zero-hidden/REPORT.md
+-rw-r--r--@ 1 dphang  staff  7900 Dec  4 13:02 evidence/issues/62-outer-zero-hidden/REPORT.md
+[exit 0]
+$ grep -n "#98\|Deferred" evidence/issues/62-outer-zero-hidden/REPORT.md
+21:## Deferred
+22:- **#98** (`needs-user`, Follow-up to #62): the unlocked-occlusion question, with the one command to run (`uv run --project abx python evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py <outdir>`), plus form (b). Review nits R4 and R5 (cleanup and document ids in the research script) apply when that script is next run for #98.
+26:- The unlocked-screen question goes to the `needs-user` tracker #98, so this PR can close #62.
+69:| issue proof 3: occluded, unminimised window on an UNLOCKED screen | not-exercised | screen-state.txt is com.apple.loginwindow (screen locked); deferred to needs-user tracker #98 (followup-issue-98.json) |
+$ grep -n "#98" DECISIONS.md
+153:- Open questions, deferred to `needs-user` #98: does an occluded but unminimised window on an unlocked screen report 0

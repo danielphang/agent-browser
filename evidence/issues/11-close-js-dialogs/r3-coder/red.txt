@@ -1,0 +1,37 @@
+$ uv run pytest -q tests/test_dialog.py  (fix stashed: red)
+..................F                                                      [100%]
+=================================== FAILURES ===================================
+___________________ test_close_does_not_answer_a_late_dialog ___________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-192/test_close_does_not_answer_a_l0')
+
+    def test_close_does_not_answer_a_late_dialog(tmp_path):
+        class LateDialogCDP(RecCDP):
+            def __init__(self):
+                super().__init__()
+                self.handlers = {}
+    
+            async def send(self, method, params=None, *, session_id=None, timeout=None):
+                if handler := self.handlers.get("Page.javascriptDialogOpening"):  # the event arrives while close() waits
+                    await handler(DIALOG, "S1")
+                return {"targetInfos": []}
+    
+            async def close(self):
+                pass
+    
+        r = cli.Run(cli.parser().parse_args(["click", "e5", "--dialog", "accept"]), {"ABX_HOME": str(tmp_path)})
+        r.state_path.parent.mkdir(parents=True)
+        r.cdp = LateDialogCDP()
+        r.cdp.handlers["Page.javascriptDialogOpening"] = r.on_dialog
+        asyncio.run(r.close())
+>       assert r.cdp.posted == [] and r.lines == []
+E       AssertionError: assert ([('Page.handl... True}, 'S1')] == []
+E         
+E         Left contains one more item: ('Page.handleJavaScriptDialog', {'accept': True}, 'S1')
+E         Use -v to get more diff)
+
+tests/test_dialog.py:210: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dialog.py::test_close_does_not_answer_a_late_dialog - Asser...
+1 failed, 18 passed in 2.15s
+[exit 1]

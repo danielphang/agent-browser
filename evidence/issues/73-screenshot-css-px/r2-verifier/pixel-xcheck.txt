@@ -1,0 +1,13 @@
+$ uv run --with pillow python evidence/issues/73-screenshot-css-px/r2-verifier/pixel-xcheck.py evidence/issues/73-screenshot-css-px/r2-verifier/shot-c14-branch.png
+evidence/issues/73-screenshot-css-px/r2-verifier/shot-c14-branch.png: size=(1200, 1459) magenta_bbox=(300, 180, 459, 239) bbox_centre=(379.5, 209.5) pixel(380,210)=(227, 62, 249)
+exit=0
+
+$ sips -g pixelWidth -g pixelHeight shot-c14-branch.png
+/Users/dphang/dev/agent-browser-wt/issue-73/evidence/issues/73-screenshot-css-px/r2-verifier/shot-c14-branch.png
+  pixelWidth: 1200
+  pixelHeight: 1459
+$ file shot-c14-branch.png
+evidence/issues/73-screenshot-css-px/r2-verifier/shot-c14-branch.png: PNG image data, 1200 x 1459, 8-bit/color RGB, non-interlaced
+$ uv run --with pillow python evidence/issues/73-screenshot-css-px/r2-verifier/pixel-xcheck.py evidence/issues/73-screenshot-css-px/r2-verifier/shot-c14-mutant.png
+evidence/issues/73-screenshot-css-px/r2-verifier/shot-c14-mutant.png: size=(2400, 2918) magenta_bbox=(600, 360, 919, 479) bbox_centre=(759.5, 419.5) pixel(380,210)=(255, 255, 255)
+exit=0

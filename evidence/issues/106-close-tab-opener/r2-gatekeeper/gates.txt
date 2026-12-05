@@ -1,0 +1,15 @@
+== evidence/issues/106-close-tab-opener/r1-coder/verdict.json
+{"gate": "pass-with-fixes", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (no focus steal, incl. the closing back; frontmost restore)"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit=10
+== evidence/issues/106-close-tab-opener/r1-review/verdict.json
+{"gate": "pass", "stage": "07-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["focus/frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=0
+== evidence/issues/106-close-tab-opener/r1-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks incl. the closing back"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=20
+== evidence/issues/106-close-tab-opener/r2-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== evidence/issues/106-close-tab-opener/rf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["focus/frontmost checks", "tests-untouched diff: changed lines in test_back_close.py / test_allowlist.py (Target.closeTarget -> Page.close) await the rf1 verifier's ruling in DECISIONS.md; t_abx.py additions only"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0

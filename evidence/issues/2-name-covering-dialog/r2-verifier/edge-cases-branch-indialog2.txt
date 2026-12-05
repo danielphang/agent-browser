@@ -1,0 +1,38 @@
+$ PAGES=indialog2 evidence/issues/2-name-covering-dialog/r2-verifier/edge-cases.sh /Users/dphang/dev/agent-browser-wt/issue-2/abx branch2 shot
+# branch2: abx project=/Users/dphang/dev/agent-browser-wt/issue-2/abx worktree HEAD=87793db dirty-abx-files=0
+
+=== indialog2
+$ abx open http://127.0.0.1:8773/indialog2.html
+ok
+url=http://127.0.0.1:8773/indialog2.html title=indialog2
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/indialog2.html · indialog2
+- heading "Page" [e4]
+- link "Target link" [e8] -> http://127.0.0.1:8773/indialog2.html#hit
+- textbox "Player name" [e2]
+- button "Close" [e12]
+[exit 0]
+$ abx click e8
+error: not clickable (covered by dialog "Book a tee time" (close: e12))
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/run-branch2-022307/home/runs/2026-12-04/022312-click.png
+[exit 1]
+--- follow the close ref e12, then retry e8
+$ abx click e12
+ok
+url=http://127.0.0.1:8773/indialog2.html title=indialog2
+[exit 0]
+$ abx click e8
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v2/run-branch2-022307/home/runs/2026-12-04/022315-click.png
+[exit 1]
+--- after: does the target's own dialog still exist?
+$ abx snapshot
+ok
+http://127.0.0.1:8773/indialog2.html · indialog2
+- heading "Page" [e4]
+[exit 0]
+evidence/issues/2-name-covering-dialog/r2-verifier/edge-cases.sh: line 26: 73518 Terminated: 15          python3 -m http.server 8773 --bind 127.0.0.1 --directory $E/pages > /dev/null 2>&1
+done
+[script exit 0]

@@ -1,0 +1,165 @@
+diff --git a/abx/tests/test_allowlist.py b/abx/tests/test_allowlist.py
+index 6c91813..edb8e97 100644
+--- a/abx/tests/test_allowlist.py
++++ b/abx/tests/test_allowlist.py
+@@ -11,7 +11,7 @@ ALLOW = {
+     "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
+     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
+     "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
+-    "Page.enable", "Page.handleJavaScriptDialog",  # #11 JS dialogs (DECISIONS.md, TELLS.md B11)
++    "Page.enable", "Page.handleJavaScriptDialog",  # #11 JS dialogs (DECISIONS.md, TELLS.md B12)
+     "Page.javascriptDialogOpening",  # #11: an event abx listens for (the scan cannot tell events from methods)
+ }
+ ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
+diff --git a/abx/tests/test_dialog.py b/abx/tests/test_dialog.py
+index bcd10aa..2f5091f 100644
+--- a/abx/tests/test_dialog.py
++++ b/abx/tests/test_dialog.py
+@@ -7,6 +7,7 @@ and the policy (`--dialog accept|dismiss`, default dismiss) is chosen per comman
+ import asyncio
+ import json
+ import random
++import time
+ 
+ import pytest
+ from websockets.asyncio.server import serve
+@@ -185,3 +186,126 @@ def test_dialog_pause_human_and_grows_with_text():
+     assert all(500 <= v <= 5000 for v in short + long)
+     assert min(long) > max(short) - 1000 and sum(long) / 200 > sum(short) / 200 + 1000
+     assert len({round(v) for v in short}) > 100  # jittered, not a constant
++
++
++# ---- r2 verifier V3: a dialog opening after the act (during close) is not answered unseen ----------------------------
++def test_close_does_not_answer_a_late_dialog(tmp_path):
++    class LateDialogCDP(RecCDP):
++        def __init__(self):
++            super().__init__()
++            self.handlers = {}
++
++        async def send(self, method, params=None, *, session_id=None, timeout=None):
++            if handler := self.handlers.get("Page.javascriptDialogOpening"):  # the event arrives while close() waits
++                await handler(DIALOG, "S1")
++            return {"targetInfos": []}
++
++        async def close(self):
++            pass
++
++    r = cli.Run(cli.parser().parse_args(["click", "e5", "--dialog", "accept"]), {"ABX_HOME": str(tmp_path)})
++    r.state_path.parent.mkdir(parents=True)
++    r.cdp = LateDialogCDP()
++    r.cdp.handlers["Page.javascriptDialogOpening"] = r.on_dialog
++    asyncio.run(r.close())
++    assert r.cdp.posted == [] and r.lines == []
++
++
++# ---- review R1 (= verifier V5): handler time does not count against the waiting call's timeout ---------------------
++class BurstChrome(DialogChrome):
++    """One click opens `n` dialogs in a row (the next opens when the previous is answered), as a click handler with
++    several confirm() calls does; the click's answer comes only after the last one."""
++
++    def __init__(self, n):
++        super().__init__()
++        self.left = n
++
++    async def handler(self, ws):
++        async for raw in ws:
++            msg = json.loads(raw)
++            self.received.append(msg)
++            m, i, sid = msg["method"], msg["id"], msg.get("sessionId")
++            if m == "Page.handleJavaScriptDialog":
++                await ws.send(json.dumps({"id": i, "result": {}, "sessionId": sid}))
++            if m == "Input.dispatchMouseEvent":
++                self.pending = (i, sid)
++            if m in ("Input.dispatchMouseEvent", "Page.handleJavaScriptDialog"):
++                if self.left:
++                    self.left -= 1
++                    await ws.send(json.dumps({"method": "Page.javascriptDialogOpening", "params": DIALOG,
++                                              "sessionId": sid}))
++                else:
++                    pi, psid = self.pending
++                    await ws.send(json.dumps({"id": pi, "result": {}, "sessionId": psid}))
++            else:
++                await ws.send(json.dumps({"id": i, "result": {}, **({"sessionId": sid} if sid else {})}))
++
++
++def test_slow_handlers_do_not_use_up_the_waiting_calls_timeout():
++    async def main():
++        fake = BurstChrome(2)
++        async with serve(fake.handler, "127.0.0.1", 0) as server:
++            port = server.sockets[0].getsockname()[1]
++            c = await cdp.CDP.connect(f"ws://127.0.0.1:{port}/devtools/browser/fake", timeout=1)
++            answered = []
++
++            async def on_dialog(params, session_id):
++                await asyncio.sleep(0.6)  # a human pause longer than half the call's timeout
++                await c.post("Page.handleJavaScriptDialog", {"accept": False}, session_id=session_id)
++                answered.append(session_id)
++
++            c.handlers["Page.javascriptDialogOpening"] = on_dialog
++            try:
++                r = await c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1")
++                return r, answered
++            finally:
++                await c.close()
++
++    r, answered = asyncio.run(main())
++    assert r == {}
++    assert answered == ["S1", "S1"]
++
++
++def test_timeout_still_applies_while_waiting_for_chrome():
++    async def main():
++        fake = BurstChrome(1)
++        async with serve(fake.handler, "127.0.0.1", 0) as server:
++            port = server.sockets[0].getsockname()[1]
++            c = await cdp.CDP.connect(f"ws://127.0.0.1:{port}/devtools/browser/fake", timeout=0.5)
++            c.handlers["Page.javascriptDialogOpening"] = lambda p, s: asyncio.sleep(0.8)  # never answers the dialog
++            try:
++                with pytest.raises(TimeoutError):
++                    await c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1")
++            finally:
++                await c.close()
++
++    asyncio.run(main())
++
++
++# ---- review R5 (= verifier RV1): a page that re-asks forever still ends the call in a timeout ------------------------
++def test_dialog_pauses_extend_a_call_at_most_to_twice_its_timeout():
++    async def main():
++        fake = BurstChrome(10**9)  # while (!confirm(…)): a new dialog every time one is answered
++        async with serve(fake.handler, "127.0.0.1", 0) as server:
++            port = server.sockets[0].getsockname()[1]
++            c = await cdp.CDP.connect(f"ws://127.0.0.1:{port}/devtools/browser/fake", timeout=0.5)
++            answered = []
++
++            async def on_dialog(params, session_id):
++                await asyncio.sleep(0.2)
++                await c.post("Page.handleJavaScriptDialog", {"accept": False}, session_id=session_id)
++                answered.append(session_id)
++
++            c.handlers["Page.javascriptDialogOpening"] = on_dialog
++            t0 = time.monotonic()
++            try:  # the outer 5 s guard only stops an unbounded call; send's own timeout must come first
++                await asyncio.wait_for(c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1"), 5)
++            except TimeoutError:
++                return time.monotonic() - t0, answered
++            finally:
++                await c.close()
++            return None, answered
++
++    secs, answered = asyncio.run(main())
++    assert secs is not None and secs < 2 * 0.5 + 0.2 + 0.3, secs  # 2x the timeout, plus the last pause, plus slack
++    assert len(answered) >= 3  # the pauses did extend the wait past the plain 0.5 s timeout
+diff --git a/abx/tests/test_site_notes.py b/abx/tests/test_site_notes.py
+index 7cf4a80..14bdf41 100644
+--- a/abx/tests/test_site_notes.py
++++ b/abx/tests/test_site_notes.py
+@@ -19,7 +19,7 @@ class FakeCDP:
+             return {"executionContextId": 7}
+         if method == "Target.getTargets":
+             return {"targetInfos": [{"targetId": "T", "type": "page", "url": self.href}]}
+-        if method == "Emulation.setFocusEmulationEnabled":
++        if method in ("Emulation.setFocusEmulationEnabled", "Page.enable"):  # #11: acts enable Page for JS dialogs
+             return {}
+         assert method == "Runtime.evaluate", method
+         expr = params["expression"]

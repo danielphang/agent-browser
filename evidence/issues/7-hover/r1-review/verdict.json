@@ -1,0 +1,83 @@
+{
+ "stage": "07-review",
+ "round": 1,
+ "role": "code-reviewer",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 7 (body + comments)",
+  "git diff origin/main...HEAD at 486cb05 (code, docs, tests, fixture): r1-review/diff-reviewed.txt",
+  "gh pr diff 45 (GitHub head edaadaf, pre-rebase, stale): r1-review/gh-pr-diff-edaadaf.txt",
+  "abx/abx/cli.py (target_arg, ref_arg, on_ref, click_ref, cmd_hover)",
+  "abx/abx/page.py (click_at, press, hover_node, click_node)",
+  "evidence/issues/7-hover/r4-verifier/verdict.json, integration.txt, e2e-head.txt, screen-state.txt, pytest.txt, head.txt",
+  "evidence/issues/7-hover/c2-coder/verdict.json",
+  "evidence/issues/7-hover/r2-verifier/verdict.json (grounding of the SKILL.md 'hidden after scroll' advice)"
+ ],
+ "checks": [
+  {
+   "name": "unit suite re-run by reviewer at 486cb05: 361 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "tests-untouched diff since tests commit a35b797: the only removed test line is the import already ruled accepted in DECISIONS.md (loop 2); the r3 test change is ruled by the r4 verifier in DECISIONS.md",
+   "result": "pass",
+   "evidence": "tests-removed-lines.txt"
+  },
+  {
+   "name": "issue proof (opened raw file): hover lists the CSS :hover menu with no press, click on Laptops lands (buttons 1, 46 moves), JS mouseenter menu Sign out click lands with chosen=True; integration 82 PASS / 0 FAIL",
+   "result": "pass",
+   "evidence": "../r4-verifier/integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression (r4 verifier, opened raw file): main 78 PASS, branch 82 PASS, sets differ only by the 4 hover checks; product-card repro main misclicks Quick view 4/4 while reporting ok, branch refuses honestly",
+   "result": "pass",
+   "evidence": "../r4-verifier/integration-main-vs-branch.txt"
+  },
+  {
+   "name": "no CDP method literal added in abx/abx by the diff (hover uses only Input.dispatchMouseEvent mouseMoved, DOM.getNodeForLocation already allowlisted)",
+   "result": "pass",
+   "evidence": "cdp-literals-added.txt"
+  },
+  {
+   "name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked during every integration run: ../r4-verifier/screen-state.txt bundleID=com.apple.loginwindow"
+  }
+ ],
+ "findings": [
+  {
+   "id": "R1-1",
+   "severity": "nit",
+   "lens": "readability",
+   "location": "abx/abx/cli.py:42-45",
+   "claim": "ref_arg was rewritten to repeat target_arg's `e(\\d+)` regex; behaviour is identical to main's version (`if isinstance(v := target_arg(s), int): return v`), so the hunk only duplicates the ref syntax in two places.",
+   "evidence": "diff-reviewed.txt (cli.py hunk @@ -40,8 +40,8 @@)",
+   "reproduced": true,
+   "fix": "Drop the hunk; keep main's ref_arg. test_hover_parses_ref_only still holds (target_arg returns a tuple for 300,200, so ref_arg raises)."
+  },
+  {
+   "id": "R1-2",
+   "severity": "nit",
+   "lens": "readability",
+   "location": "abx/abx/page.py:408-414",
+   "claim": "The post-move guard is a conditional expression whose two arms are different awaited calls, followed by another `if press else None` return; two branches on `press` in four lines read harder than one if/else.",
+   "evidence": "diff-reviewed.txt (page.py hunk @@ -398,7 +405,13 @@)",
+   "reproduced": true,
+   "fix": "if press: reason = await self.cover(...) else: reason = await self.call(backend_id, STYLE_JS, {\"value\": text}); raise if reason; then `if press: await self.press(px, py)`."
+  },
+  {
+   "id": "R1-3",
+   "severity": "nit",
+   "lens": "deletions",
+   "location": "abx/abx/page.py:387-389",
+   "claim": "hover_node is a one-line pass-through to click_node(press=False); cmd_hover could call self.click_ref(self.args.ref, press=False). Kept as is is acceptable because test_hover.py (tests commit) calls Tab.hover_node.",
+   "evidence": "diff-reviewed.txt",
+   "reproduced": true,
+   "fix": "None required; mention only."
+  }
+ ],
+ "summary": "Reviewed the full branch diff at local HEAD 486cb05 (rebased on main 1e7ef28). Note: GitHub PR #45 still shows edaadaf because the c2 coder's force-push was refused; the reviewed diff is diff-reviewed.txt, not gh-pr-diff-edaadaf.txt. hover reuses click_node's guards, wheel scroll and Bezier path and ends without a press; click/type/select now re-run the hit test after the move and refuse instead of pressing whatever replaced the target (honest, and main misclicks on the same repro). README, SKILL.md and DESIGN-abx.md updated; DECISIONS.md records the no-new-CDP decision and both test-change rulings; no CDP literal added. Issue proof holds in the raw integration log. Unit suite 361 passed on re-run. Only nits (duplicated ref regex, dense press branching, thin hover_node wrapper); nothing blocking or should-fix. Focus checks not exercised (screen locked)."
+}

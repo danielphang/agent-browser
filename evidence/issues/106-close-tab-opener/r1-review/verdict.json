@@ -1,0 +1,60 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "correctness-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 106 (title, body; no comments)",
+    "gh pr diff 144 (code/doc part saved as code-diff.txt: DECISIONS.md, DESIGN-abx.md, README.md, TELLS.md, abx/abx/cli.py, abx/tests/test_allowlist.py, abx/tests/test_back_close.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/tabs.html, stealth-check/www/leaveguard.html)",
+    "abx/abx/cli.py (Run.main, close, error_shot, attach, act, adopt_new_tab, switch_to, cmd_back, close_to_opener, target_gone)",
+    "abx/abx/chrome.py (create_agent_target, pick_new_tab)",
+    "evidence/issues/106-close-tab-opener/r2-verifier/verdict.json",
+    "evidence/issues/106-close-tab-opener/r2-verifier/it-branch.txt",
+    "evidence/issues/106-close-tab-opener/r2-verifier/repro-proof-branch.txt",
+    "evidence/issues/106-close-tab-opener/r2-verifier/unit.txt",
+    "evidence/issues/106-close-tab-opener/r2-verifier/branch-sha.txt",
+    "evidence/issues/106-close-tab-opener/r2-verifier/screen-state-it.txt"
+  ],
+  "checks": [
+    {"name": "unit suite on PR head 416ce60: 354 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff 007b520..HEAD: every removed/changed test line (closeTarget->Page.close in FakeCDP and four assertions, allowlist ALLOW/NEVER lines, visibility test replaced) is covered by the r1 and r2 verifier rulings in DECISIONS.md", "result": "pass", "evidence": "tests-removed-lines.txt"},
+    {"name": "PR head differs from the verifier-tested SHA 79b3835 only in evidence/ and a DECISIONS.md ruling (no code change since verification)", "result": "pass", "evidence": "head-vs-verified-sha.txt"},
+    {"name": "integration t_abx.py on 79b3835 (verifier run, spot-checked raw file): 78 PASS 0 FAIL; checks 75-78 (#106) PASS with closed tab gone from /json/list, url= the opener, beforeunload before pagehide, exit 3 on Leave site?", "result": "pass", "evidence": "../r2-verifier/it-branch.txt"},
+    {"name": "issue proof (target=_blank click, back, opener current, probe-wide tell checks) spot-checked in the verifier's raw run", "result": "pass", "evidence": "../r2-verifier/repro-proof-branch.txt"},
+    {"name": "focus/frontmost checks", "result": "not-exercised", "evidence": "screen locked during the verifier's integration run: ../r2-verifier/screen-state-it.txt = com.apple.loginwindow; reviewer ran no integration"}
+  ],
+  "findings": [
+    {
+      "id": "R106-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:455-462",
+      "claim": "cmd_back now reads Page.getNavigationHistory before self.act(), i.e. before the pacer's wait (which can last seconds to minutes), and navigates to entries[currentIndex-1] of that earlier read. On main the read happened inside go(), after the wait. If the page adds history entries during the wait (SPA pushState), back goes to an older entry than 'previous page'. Not reproduced; ordering only, visible in the code.",
+      "evidence": "code-diff.txt (cmd_back hunk: `h = ...getNavigationHistory` moved out of go())",
+      "reproduced": false,
+      "fix": "Keep the early read only to decide close-vs-navigate, and re-read the history inside go() as before (one extra observe-only call), or accept and leave as is."
+    },
+    {
+      "id": "R106-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_back_close.py:35,48-49,73,157",
+      "claim": "FakeTab.visible, the visibilityState branch of FakeTab.read, the fixture's setattr of it and `FakeTab.visible = {\"A\": \"hidden\"}` are leftovers of the dropped visibility check: cli.py never reads visibilityState, so the test named 'opener reported hidden ... still continues there' asserts the same as the first test. Harmless, but a reader expects the code to consult visibility.",
+      "evidence": "code-diff.txt (test_back_close.py lines 314-331, 433-444); grep of cli.py has no visibilityState read in close_to_opener",
+      "reproduced": true,
+      "fix": "Leave as a regression guard against re-adding the check (its docstring says so), or remove the scaffolding with a verifier ruling in DECISIONS.md per the test-change rule."
+    },
+    {
+      "id": "R106-3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DECISIONS.md:667,682",
+      "claim": "The #106 section heading still says '`Target.closeTarget` allowlisted' and its body says beforeunload is [UNTESTED]; both were superseded by the rf1 subsection (Page.close, closeTarget on NEVER). A cold reader scanning headings gets the wrong method.",
+      "evidence": "code-diff.txt (DECISIONS.md hunk lines 12, 31 vs 50-61)",
+      "reproduced": true,
+      "fix": "Append '(superseded by rf1: Page.close)' to the heading, or add a one-line pointer under it."
+    }
+  ],
+  "summary": "Review of PR #144 (head 416ce60; code last changed at 79b3835). The change is small and correct for the issue: back with no history in a tab whose openerId is an open page closes it with Page.close on the tab's own session (beforeunload runs, as Cmd+W), waits for the target to leave Target.getTargets before reporting `closed tab:`, switches state to the opener, and hands a 'Leave site?' tab to the user with exit 3 and no screenshot. Agent windows are created by Target.createTarget and adopted tabs require openerId == current tab (chrome.pick_new_tab), so the opener is always the agent's own tab and the agent window is never closed. The new CDP method Page.close is on the allowlist and recorded in DECISIONS.md and TELLS B11; Target.closeTarget is on NEVER. README (19 methods, matches ALLOW size), SKILL.md and DESIGN-abx.md describe the new behaviour. Unit 354 passed (own run); all removed test lines are ruled in DECISIONS.md; the verifier's raw integration and proof files say what its verdict claims. Three nits, nothing blocking or should-fix. Already on the verifier's follow-up list, not duplicated here: a close slower than the 2 s target_gone wait is reported as 'Leave site?' and after 'Leave' the next command opens a fresh agent window instead of the opener."
+}

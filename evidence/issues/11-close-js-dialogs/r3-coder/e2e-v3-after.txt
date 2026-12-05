@@ -1,0 +1,42 @@
+$ abx open http://127.0.0.1:8795/late.html?tag=acc1   [start 1796389773410]
+ok
+url=http://127.0.0.1:8795/late.html?tag=acc1 title=Late
+[exit 0] [end 1796389777388]
+$ abx click e6 --dialog accept   [start 1796389777490]
+ok
+dialog: confirm "loop 1" -> accepted
+dialog: confirm "loop 2" -> accepted
+dialog: confirm "loop 3" -> accepted
+dialog: confirm "loop 4" -> accepted
+url=http://127.0.0.1:8795/late.html?tag=acc1 title=Late
+[exit 0] [end 1796389784646]
+$ abx snapshot   [start 1796389786677]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "coder3" window, then continue
+[exit 3] [end 1796389801790]
+$ abx open http://127.0.0.1:8795/late.html?tag=acc2   [start 1796389801810]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "coder3" window, then continue
+[exit 3] [end 1796389816925]
+$ abx click --dialog accept   [start 1796389832047]
+usage: abx click [-h] [--dialog {accept,dismiss}] target
+abx click: error: the following arguments are required: target
+[exit 2] [end 1796389832133]
+$ abx snapshot   [start 1796389834171]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "coder3" window, then continue
+[exit 3] [end 1796389849279]
+$ abx open http://127.0.0.1:8795/late.html?tag=acc3   [start 1796389849298]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "coder3" window, then continue
+[exit 3] [end 1796389864409]
+$ abx click --dialog accept   [start 1796389879523]
+usage: abx click [-h] [--dialog {accept,dismiss}] target
+abx click: error: the following arguments are required: target
+[exit 2] [end 1796389879607]
+$ abx snapshot   [start 1796389881641]
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "coder3" window, then continue
+[exit 3] [end 1796389896750]
+--- page answers (probe log)
+{"page":"late","t":1796389779710,"ev":"answer","msg":"loop 1","r":true,"openms":1171,"vis":"visible"}
+{"page":"late","t":1796389781306,"ev":"answer","msg":"loop 2","r":true,"openms":1382,"vis":"visible"}
+{"page":"late","t":1796389783003,"ev":"answer","msg":"loop 3","r":true,"openms":1458,"vis":"visible"}
+{"page":"late","t":1796389784517,"ev":"answer","msg":"loop 4","r":true,"openms":1463,"vis":"visible"}
+--- state file
+{"targetId": "835F876F78182F30C94394416779C9EF", "seen": ["835F876F78182F30C94394416779C9EF", "E9CE350F8B0F1DDF20F9DC912336301D"], "snapshot": {"targetId": "835F876F78182F30C94394416779C9EF", "url": "http://127.0.0.1:8795/late.html?tag=acc1"}, "mouse": [42.382383095562744, 84.2446273026909]}

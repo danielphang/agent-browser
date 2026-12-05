@@ -1,0 +1,19 @@
+$ grep ^FAIL r2-verifier/integration.txt
+FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=2455  [Chrome lifecycle: r
+FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); samples=573 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focu
+FAIL focus: frontmost app restored after new-tab click — NOT EXERCISED: screen locked (frontmost=loginwindow); frontmost pids 0.7-1.0 s after: [633, 633] chrome=2455  [DESIGN v2.2 focus restore]
+
+$ grep nav headers r2-verifier/integration.txt
+PASS nav headers: open sends the typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer) — open={'Sec-Fetch-Site': 
+PASS nav headers: link click sends the link profile (same-origin, User ?1, Referer = page clicked on) — mismatched={}  [
+PASS nav headers: open and link click send the same header names in the same order, apart from Referer — open=['host', '
+
+$ r1-verifier/mutation/headers.jsonl document requests (path site user referer)
+/page2.html?tag=abx-launch none ?1 None
+/page2.html?tag=abx-second none ?1 None
+/page2.html?tag=abx-crossorigin none ?1 None
+/page2.html?tag=v-typed none ?1 None
+/page2.html?tag=v-none none ?1 None
+/page2.html?tag=v-link none None None
+/page2.html?tag=v-addressbar none None None
+/page2.html?tag=v-referrer none ?1 http://127.0.0.1:8781/index.html

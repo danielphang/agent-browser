@@ -8,7 +8,7 @@ leave the agent window in front until you switch away).
 Two pieces:
 
 - **`abx`** — a small Python CLI (`abx/`, ~950 lines, one dependency) that drives Chrome over the DevTools
-  protocol directly. No Playwright/Puppeteer/patchright: it uses 18 CDP methods, enforced by a unit test, and none of
+  protocol directly. No Playwright/Puppeteer/patchright: it uses 19 CDP methods, enforced by a unit test, and none of
   the ones bot detectors look for (`Runtime.enable`, request interception, programmatic scroll/focus, …).
 - **The `browser` skill** — `skills/browser/SKILL.md`, the instructions an agent follows: observe → act → verify,
   when to stop and hand off to you, and what it must never do. Harness-neutral; Claude Code picks it up through
@@ -80,8 +80,8 @@ minute every hour and all-night polling look like a bot. The skill's "Recurring 
 no more often than every 15–30 minutes) apply either way.
 
 **Hand-offs to you**
-Captcha, "checking your browser", access-denied pages, or a JavaScript alert: abx exits with code 3 and the agent
-stops with *"Please solve the check in the 'main' Chrome window, then tell me to continue."* You solve it, say
+Captcha, "checking your browser", access-denied pages, or a JavaScript alert the page opened on its own between
+commands (or that a new tab showed while loading): abx exits with code 3 and the agent stops with *"Please solve the check in the 'main' Chrome window, then tell me to continue."* You solve it, say
 "continue", and it picks up where it was. It never tries to solve or bypass a challenge.
 
 ### Does it "hold the goal"?
@@ -120,7 +120,7 @@ and use a different `ABX_AGENT` per Chrome (window state is kept per agent name 
 
 ### Not supported yet
 
-File upload, hover menus, iframes, password-manager secrets. The agent
+File upload, password-manager secrets. The agent
 says so instead of working around it. Open work is tracked in
 [GitHub issues](https://github.com/danielphang/agent-browser/issues).
 
@@ -129,7 +129,7 @@ says so instead of working around it. Open work is tracked in
 | | |
 |---|---|
 | observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `wait --text "<s>" [--timeout S]` |
-| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` |
+| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener); each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
 | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
 | environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) |
 | per-site budgets | default 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h acts per site; a full window makes the next act wait (`paced: waiting …s (cap …)`). Override in `~/.abx/pacing.json`: `"caps": {"*": {"1h": 300}, "<site>": {"24h": 500}}`, `null` = off |
@@ -141,11 +141,15 @@ Full reference: `skills/browser/SKILL.md`. Per-site notes the agent keeps: `skil
 ```sh
 cd abx && uv run pytest -q                                  # unit tests (no Chrome)
 uv run --project abx python stealth-check/t_abx.py          # integration: throwaway Chrome on 9335 + local probe page
+uv run --project abx python stealth-check/t_profiles.py     # integration: two named profiles on throwaway Chromes (9336/9337)
 ```
 
 The integration test drives a throwaway Chrome against a local page that records what a site's bot script would see
 (`stealth-check/www/probe.js`). Its focus checks need an unlocked screen; on a locked screen they report
-`NOT EXERCISED` rather than passing.
+`NOT-EXERCISED`, which never counts as a pass and does not by itself fail the run (exit 0 when nothing else fails).
+The last line counts each status, e.g. `SUMMARY: 49 PASS, 0 FAIL, 3 not exercised, 35 INFO; exit 0`.
+Both scripts keep their throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
+temp dir).
 
 CI (`.github/workflows/test.yml`) runs only the unit tests, on every PR and push to main (macOS runner).
 The integration test needs a real Chrome and a display, so run it locally before merging browser changes.

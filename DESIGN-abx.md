@@ -23,9 +23,12 @@ Consequences:
   `Accessibility.getFullAXTree`, `DOM.getContentQuads`, `DOM.getNodeForLocation` (hit test, v2.3), `DOM.resolveNode`, `Page.createIsolatedWorld`, `Page.navigate`,
   `Page.getNavigationHistory`, `Page.navigateToHistoryEntry`, `Page.captureScreenshot`, `Page.getLayoutMetrics`,
   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
-  `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`.
+  `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`, `Page.close` (only `back` in an adopted tab with no
+  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9), `Page.enable` +
+  `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event).
   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
-  `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`.
+  `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`,
+  `Target.closeTarget` (closes without the page's `beforeunload`, unlike a person's close: #106 V106-1).
 - The main frame's `frameId` == its `targetId` [TESTED in spike]. Isolated world name is fixed (`abx`).
 
 ## Layout
@@ -43,6 +46,7 @@ skills/browser/SKILL.md    the operating manual
 .claude/skills/browser ->  ../../skills/browser   (relative symlink) [TESTED works in Claude Code]
 AGENTS.md                  generic pointer for other harnesses
 stealth-check/t_abx.py     integration test: abx against the probe page on a throwaway Chrome
+stealth-check/t_profiles.py integration test: two named profiles (#19) on throwaway Chromes
 ```
 
 ## Configuration (env)
@@ -75,8 +79,8 @@ listening Chrome's `--user-data-dir` with `ps`; a different dir adds a `warning:
 
 ## Commands (cli.py) — output: plain text; line 1 = `ok` or `error: <reason>`; then details
 Observe (never paced):
-- `abx snapshot [--all] [--max N]` → header `url · title`, then an indented outline of the main frame's AX tree (no iframe
-  walking): interactive roles (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option, listbox,
+- `abx snapshot [--all] [--max N]` → header `url · title`, then an indented outline of the main frame's AX tree (iframes:
+  see "Iframes (#9)" below): interactive roles (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option, listbox,
   switch, slider, spinbutton) plus headings and named static text, as `- <role> "<name>" [eN]`; links always add
   `-> <url>` (AX `url` property). Between name and ref: ` = "<AX value>"` when non-empty (whitespace collapsed, cut at
   100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/focused that are set
@@ -94,7 +98,25 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
 `site_notes` list does not have that host yet — #109):
 - Refs `eN` are refused with `error: stale ref, run snapshot` if the current target or its main-frame URL differs from the
-  last snapshot's (agent state stores `snapshot: {targetId, url}`).
+  last snapshot's (agent state stores `snapshot: {targetId, url, frames}`).
+- **Iframes (#9).** An AX `Iframe` node → `DOM.describeNode` gives its `frameId`. If `Target.getTargets` has an `iframe`
+  target with that id the frame is out of process: `Target.attachToTarget` it (no auto-attach) and read its AX tree on
+  that session; otherwise `Accessibility.getFullAXTree {frameId}` on the parent's session. Breadth first, nested
+  frames too; captcha/vendor frames (`VENDORS`, by target or document URL) are never read. Frame K's content is listed
+  under `- iframe "<name>" -> <url>` with refs `fKeN` (OOPIF backend ids collide with the main frame's); the snapshot
+  stores `frames: [{frame, owner, parent, oopif}]` (only when there are frames) and each act re-attaches. Frame
+  content's challenge check (`FRAMES_JS` + title) runs on snapshot. Only the page's own modals are moved first.
+  Every command that takes a ref (`click`, `type`, `hover`, `select`) sends it only to the Tab of its frame
+  (`Run.ref_tab`); the Tab is given the plain backend id. Points: everything in `Tab.click_node` is in the page's
+  (top-level) viewport; `Tab.cover` converts to its local root's document coordinates itself, and is re-run after
+  the pointer moves, as on the page. An OOPIF's quads are local to it, so add its `<iframe>` content-box
+  origin (isolated-world script on the owner); the frame's content box is a clip rect like a scroll container (wheel
+  over it); hit test in the frame's local root, then each `<iframe>` up the chain must be what its parent hits there;
+  a hidden `<iframe>`, or one that is inert or behind a modal in its parent, hides or blocks its content. Input
+  (mouse and keys) always goes to the page's session; Chrome routes it, trusted, into the frame [TESTED: spike
+  `evidence/issues/9-iframes/r1-coder/spike-2.txt`]. A click into a frame whose `<iframe>` (or an element around it)
+  is scaled, rotated, skewed or zoomed is refused, `not clickable (transformed iframe)`, instead of landing somewhere
+  else (r1-verifier V1); `click x,y` from a screenshot still works there.
 - **Settle** (after open/click/press/back): poll `[location.href, body.innerText.length, readyState, hash of
   innerText]` every 300 ms. A poll is calm when its first three fields equal the previous poll's (the original rule)
   or the whole poll was already seen during this settle (a carousel only repeats text it has shown — #1). Done after
@@ -109,14 +131,29 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   container (or page centre) and wheel toward it (steps of
   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
   and `elementFromPoint(point)` is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
-  until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden)` (D9). Also refused
+  until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden)` (D9). On that
+  error only (#2), `Tab.name_cover` reads this frame's AX tree and `describe_cover` may name the cover as
+  `<role> "<name>"` plus ` (close: <ref>)` (a button/link in it whose whole name is close/dismiss [this/the] [dialog/modal/…],
+  ×, no thanks, not now or maybe later — never "Close account"; the ref as `snapshot` prints it, `fKeN` in a frame). Only something that holds the hit point is named — a dialog or
+  named non-generic ancestor of the hit node that does not hold the target, or the one shown dialog inside a hit node
+  that spans the viewport (a backdrop) — or the one shown dialog the page declared modal (AX `modal`) when the hit
+  node is such a backdrop. Shown = box on screen (as `on_screen`) and not transparent/visibility:hidden. Anything
+  else, or the hit node holding the target (pointer-events:none), keeps `covered by <tag>`
+  (`evidence/issues/2-name-covering-dialog/design.md`, rules R0–R6). Also refused
   before any pointer input: an element in an `inert` subtree (`inert`) or outside an open `:modal` element
   (`covered by dialog "<name>"`) — hit-testing does not report a modal's `::backdrop`
   as a cover (#42); with stacked modals only the ones not blocked by a higher modal count.
+  The hit-test runs again after the pointer has moved and before the press: the path can leave a hover menu,
+  which closes; then the same error, and nothing is pressed (#7). `hover` presses nothing, so after its move
+  it only re-checks that the element is still rendered (`hidden` when a menu closed): what the hover reveals
+  may cover the element, and that is the hover working.
   Point: random inside inner 60 % of box. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
   random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms between moves,
   duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. `mouseMoved` (buttons 0) … `mousePressed` (button left,
   buttons 1, clickCount 1), hold 40–140 ms, `mouseReleased` (buttons 0, clickCount 1). Then settle.
+- `abx hover <eN>` (#7) → the `click` path and guards above, ending with the last `mouseMoved` inside the element and
+  no press; the pointer position is saved as for a click. Then settle (a hover menu that renders late is in the page
+  before the command returns). Refusals reuse the click wording (`not clickable (…)`).
 - `abx type <eN> "<text>" [--clear]` → click the field, optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
   windowsVirtualKeyCode:65, modifiers:4, commands:["selectAll"]}` with **no `text`**; keyUp; MetaLeft keyUp; Backspace), then per char using a US-layout table (`key`, `code`,
   `windowsVirtualKeyCode`; shifted chars wrapped in ShiftLeft down/up with modifiers 8): keyDown(text) · dwell 50–120 ms ·
@@ -125,10 +162,19 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle.
 - `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
-- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle.
+- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle. With no previous page (#106): if
+  the tab's `openerId` (`Target.getTargets`) is an open page, `Page.close` it on its own session (runs its
+  `beforeunload` first, as Cmd+W does; frontmost app restored) and wait up to 2 s for it to leave `Target.getTargets`.
+  Gone → make the opener the current target, print `closed tab: <url>` and `url=`/`title=` of the opener. Still open
+  (the page asked "Leave site?") → exit 3 `error: this tab asks before leaving ("Leave site?") …`, still on that tab,
+  no screenshot (the page cannot answer while the dialog is up). No opener, or it is gone → `error: no previous page in this tab`, nothing closed. Not paced. No
+  visibility check on the opener: `visibilityState` follows focus emulation and window occlusion, not which tab
+  Chrome shows (`evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`; TELLS B11).
 - `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
-  patchright doing the same). Focus/blur at command boundaries: measured and reported by the integration test, does not gate (B6, RESEARCH).
+  patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
+  answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =
+  its default text) and prints `dialog: <type> "<message>" -> accepted|dismissed`. Focus/blur at command boundaries: measured and reported by the integration test, does not gate (B6, RESEARCH).
 - `abx select <ref> "<option>"` (#6) → read the options in the isolated world (refuse non-`<select>`, list boxes,
   disabled), match the label (exact, else ignoring case), click the select (focus; on macOS it also opens the native
   menu, which CDP keys cannot drive), type the label's leading US-keyboard text key by key until `selectedIndex` is the
@@ -195,6 +241,6 @@ different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent p
   record result + any site notes in `sites/baylandsgolflinks.com.md`.
 
 ## Non-goals now
-1Password `--secret`, `batch`, `upload`, `hover`, `tabs`, `js`, iframes, console/network
+1Password `--secret`, `batch`, `upload`, `tabs`, `js`, console/network
 reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2), per-window pacing caps (D1).
 SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).

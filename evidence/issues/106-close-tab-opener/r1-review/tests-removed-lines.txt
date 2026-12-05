@@ -1,0 +1,16 @@
+$ git diff 007b520 HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"
+-    "Target.closeTarget",  # #106: `back` closes an adopted tab with no previous page (DECISIONS.md)
+-         "Page.addScriptToEvaluateOnNewDocument", "Runtime.addBinding", "Target.activateTarget", "Page.bringToFront"]
+-    def __init__(self, pages):
+-        self.pages, self.calls = pages, []
+-        if method == "Target.closeTarget":
+-            self.pages[:] = [p for p in self.pages if p["targetId"] != params["targetId"]]
+-            return {"success": True}
+-    assert cdp.sent("Target.closeTarget") == [({"targetId": "B"}, None)]  # browser-level, not on the tab's session
+-    assert not cdp.sent("Target.closeTarget")
+-    assert not cdp.sent("Target.closeTarget")
+-def test_opener_left_hidden_after_the_close_is_an_error_not_ok(home):
+-    """Chrome may show another tab than the opener after the close; acting in a hidden tab is tell B5, so say so."""
+-    assert line1.startswith("error:") and "hidden" in line1
+-    assert cdp.sent("Target.closeTarget") == [({"targetId": "B"}, None)]
+EXIT 0

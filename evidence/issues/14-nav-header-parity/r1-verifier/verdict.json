@@ -1,0 +1,37 @@
+{
+  "stage": "issue-14-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 14",
+    "git diff origin/main...HEAD (DECISIONS.md, TELLS.md, stealth-check/server.py, stealth-check/t_abx.py, stealth-check/www/page2.html)",
+    "evidence/issues/14-nav-header-parity/INTENT.md", "evidence/issues/14-nav-header-parity/r1-coder/verdict.json",
+    "evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt", "evidence/issues/14-nav-header-parity/r1-coder/red.txt",
+    "abx/abx/cli.py:262 (Page.navigate transitionType=typed)", "abx/abx/cdp.py", "abx/tests/test_allowlist.py",
+    "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "unit suite re-run (160 passed)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests unchanged since tests commit ac6d5e2; no abx/ code or test change on the branch (no new CDP method)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration re-run: 3 nav-header gating checks PASS (open=typed profile; same-tab and target=_blank clicks = same-origin + Referer; identical header names/order apart from Referer); 44 other non-focus checks PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "raw header log of the integration run (order as sent)", "result": "pass", "evidence": "integration/headers.jsonl"},
+    {"name": "abx open from a page and cross-origin (127.0.0.1 -> localhost) also send the typed profile (throwaway Chrome 9336, server 8781)", "result": "pass", "evidence": "mutation/results.json"},
+    {"name": "mutation: the gating profile check discriminates - Page.navigate transitionType=link or address_bar drops Sec-Fetch-User, a referrer param adds Referer; all three fail the typed profile, while typed/no-transitionType pass", "result": "pass", "evidence": "mutation/results.json"},
+    {"name": "(c) URL typed by hand in a throwaway Chrome, compared with abx open", "result": "not-exercised", "evidence": "screen locked: frontmost bundle com.apple.loginwindow (screen-locked.txt); needs a person or OS keystrokes at the window"},
+    {"name": "focus checks in integration (launch restore, no steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked: integration.txt line 2 frontmost=com.apple.loginwindow; harness marks them NOT EXERCISED"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "should-fix", "lens": "correctness", "location": "DECISIONS.md:84 and skills/browser/SKILL.md:33",
+     "claim": "DECISIONS cites a SKILL rule \"click links, `open` only URLs you were given or saw\" as the remaining mitigation for beh.nav.referer_broken, but SKILL.md has no 'click links' rule: step 1 says open a URL 'the user gave you or one you saw on a page', which invites exactly the many-opens-no-Referer pattern and contradicts TELLS B8's mitigation ('open only for the entry URL'). The coder's conclusion (no code change, rely on the skill rule) rests on a rule that does not exist as written.",
+     "evidence": "skill-vs-decisions.txt", "reproduced": true,
+     "fix": "One line in SKILL.md step 1: to follow a link on the page, click it (`abx click <ref>`) rather than `open` its URL; `open` is for the starting URL. Then quote the SKILL text accurately in DECISIONS.md."},
+    {"id": "V2", "severity": "nit", "lens": "test-coverage", "location": "stealth-check/t_abx.py:238",
+     "claim": "The gating typed-profile check covers only the launch open (/index.html?tag=it). The later opens from a loaded page (/index.html?tag=stale, /slow.html?tag=slow) are in headers.jsonl but not asserted, so a regression that changed metadata only for in-page opens would pass. Verified by hand today (mutation/results.json abx-second, abx-crossorigin).",
+     "evidence": "open-check-scope.txt", "reproduced": true,
+     "fix": "Assert the typed profile for /index.html?tag=stale too (one extra doc_request)."},
+    {"id": "V3", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py:262",
+     "claim": "transitionType=typed is load-bearing (link/address_bar drop Sec-Fetch-User, an off-profile combination), but nothing at the call site says so; only the integration check guards it.",
+     "evidence": "mutation/results.json (v-link, v-addressbar)", "reproduced": true,
+     "fix": "A short comment at cli.py:262 pointing to TELLS B8."}
+  ],
+  "summary": "Re-ran unit (160 pass) and integration: the 3 nav-header gating checks pass from raw headers.jsonl; tests untouched since ac6d5e2; no abx code change. Extra proof: abx open from a page and cross-origin also send the typed-URL profile, and a mutation run shows the check would catch transitionType=link/address_bar (Sec-Fetch-User missing) or a referrer. Unproven: hand-typed URL leg (c) and focus checks (screen locked). One should-fix: DECISIONS cites a SKILL 'click links' rule that SKILL.md does not contain; SKILL step 1 allows opening URLs seen on a page, contradicting B8's mitigation."
+}

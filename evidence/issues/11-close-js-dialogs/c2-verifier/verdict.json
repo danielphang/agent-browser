@@ -1,0 +1,104 @@
+{
+  "stage": "issue-11-verify",
+  "round": 4,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 11 --comments",
+    "evidence/issues/11-close-js-dialogs/r2-review/verdict.json",
+    "evidence/issues/11-close-js-dialogs/rvf1-verifier/verdict.json",
+    "evidence/issues/11-close-js-dialogs/c2-coder/verdict.json",
+    "evidence/issues/11-close-js-dialogs/c2-coder/e2e.sh",
+    "evidence/issues/11-close-js-dialogs/c2-coder/regression-E6.txt",
+    "evidence/issues/11-close-js-dialogs/r2-review/repro_rv1.py",
+    "git show a6e32e8 (fix wave: abx/abx/cdp.py, abx/abx/cli.py, abx/tests/test_dialog.py, abx/tests/test_site_notes.py, README.md, skills/browser/SKILL.md, DECISIONS.md)",
+    "abx/abx/cli.py (Run.close, on_dialog), abx/abx/cdp.py (send, close)",
+    "git diff f6fd543 HEAD -- abx/tests stealth-check/t_abx.py; git show 80a526b vs f6fd543"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on branch HEAD c9b2862 (cd abx && uv run pytest -q): 406 passed, exit 0 (includes the new test_dialog_pauses_extend_a_call_at_most_to_twice_its_timeout)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: since tests commit f6fd543 only 2 lines changed (allowlist comment B11->B12; test_site_notes FakeCDP also accepts Page.enable), 0 removed; rebased tests commit differs from original 80a526b only by page rename and ALL_CHECKS renumbering. All ruled accepted by this verifier in DECISIONS.md (#11, 'Verifier ruling on the rebase's test changes')",
+      "result": "pass",
+      "evidence": "test-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py on HEAD c9b2862: rerun 91 PASS, 0 FAIL, 3 lock-forced NOT-EXERCISED, exit 0; all 5 Issue #11 dialog rows PASS. First run had 1 FAIL in the #34 wait-popup check (unrelated to dialogs; passed in the rerun and in c2-coder/integration.txt), see finding V4-2",
+      "result": "pass",
+      "evidence": "integration-rerun.txt"
+    },
+    {
+      "name": "focus checks (frontmost restored after launch / new-tab click, no focus steal)",
+      "result": "not-exercised",
+      "evidence": "Screen locked: screen-state.txt = com.apple.loginwindow (both runs); integration.txt / integration-rerun.txt NOT-EXERCISED lines"
+    },
+    {
+      "name": "issue proof (Done-when) E1 on branch: alert, confirm (default dismiss), confirm --dialog accept, prompt --dialog accept all exit 0 with dialog lines; page Result = 'alert closed', 'confirm false', 'confirm true', 'prompt \"probe default\"'",
+      "result": "pass",
+      "evidence": "e2e-branch.txt"
+    },
+    {
+      "name": "R5/RV1 re-check (fix wave's blocking finding): E6 while(!confirm()) under default dismiss now ends: exit 3 hand-off after 32444 ms with 21 dialog lines (was exit 124 at 120 s); next snapshot exit 3 (hand-off). Unit repro repro_rv1.py on HEAD: CDP.send's own TimeoutError after 2.12 s at timeout=1 s (was: still running at the 8 s guard)",
+      "result": "pass",
+      "evidence": "e2e-branch.txt"
+    },
+    {
+      "name": "R1 (=V5) still fixed under the new cap: E5 one click opening 4 long confirms with --dialog accept: exit 0 in 18514 ms, 4 of 4 accepted, probe openms 3735-4173, Result 'chain true,true,true,true', next snapshot exit 0",
+      "result": "pass",
+      "evidence": "e2e-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same script and pages (main 2d5b140): E1 main click exits 3 after 16331 ms with the dialog left open (the issue's symptom), branch exits 0; E5 main has no --dialog (exit 2); E6 main exit 3 after 16356 ms with no dialog lines, branch exit 3 after 32444 ms with 21 dialog lines. Main does not do better on any reproduction (E6 trade-off: see nit V4-1)",
+      "result": "pass",
+      "evidence": "regression-summary.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V4-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cdp.py:32-42",
+      "claim": "(= C2-1) On a page that re-asks forever the branch hands off after ~32 s, main after ~16 s; both exit 3 with the same hand-off message, the branch also reports (and dismisses with the conservative Cancel) every dialog. Not 'main does better': main reports nothing and leaves the agent unaware of the dialog text. Cost recorded in DECISIONS.md and documented in SKILL.md (about 30 s of dialog: lines, then exit 3).",
+      "evidence": "regression-summary.txt (E6 branch [32444ms], main [16356ms])",
+      "reproduced": true,
+      "fix": "Optional: cap the total extension at timeout + a smaller budget if a faster hand-off is wanted."
+    },
+    {
+      "id": "V4-2",
+      "severity": "nit",
+      "lens": "test-reliability",
+      "location": "stealth-check/t_abx.py (#34 check 'tab the page opened during wait --text is adopted by the next command')",
+      "claim": "Failed once on HEAD (popup tab not seen: next snapshot showed waitpopup.html without ?popup=1, wait 5.6 s), passed on the immediate rerun (wait 5.0 s) and in the coder's run (4.7 s). Timing-dependent (popup 4 s after click, inside Chrome's ~5 s user-activation window); this PR does not touch tab adoption. Not exercised on main in this round, so unrelatedness rests on the 2/3 pass rate and the diff.",
+      "evidence": "integration.txt (FAIL wait: ... #34), integration-rerun.txt (PASS), ../c2-coder/integration.txt:82 (PASS)",
+      "reproduced": false,
+      "fix": "Separate issue: make the #34 check robust to slow waits (proposed in new_issues)."
+    },
+    {
+      "id": "V4-3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "README.md:82 (fix wave), skills/browser/SKILL.md dialog: format line",
+      "claim": "The R4 doc fix joined README's hand-off sentence into one line of ~200 characters and lengthened SKILL.md's line past the file's wrap width; content is correct.",
+      "evidence": "fix-wave-diff.txt (README.md and SKILL.md hunks)",
+      "reproduced": true,
+      "fix": "Rewrap to the files' usual width."
+    },
+    {
+      "id": "V4-4",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py on_dialog",
+      "claim": "(= R2 / C2-2) still open: on_dialog uses random.Random() instead of the tab's rng; coder reports the unit tests build Run without a tab. Not re-checked beyond reading the code (narrowed round).",
+      "evidence": "abx/abx/cli.py on_dialog `random.Random()`",
+      "reproduced": true,
+      "fix": "Defer to the follow-up issue."
+    }
+  ],
+  "summary": "Narrowed round 4 on PR 54 (#11), HEAD c9b2862 (rebased on main 2d5b140). The fix wave's blocking R5/RV1 is fixed: a while(!confirm()) page under default dismiss now ends in exit 3 with its dialog lines after 32.4 s (was hanging forever), and the reviewer's unit repro times out on CDP.send's own deadline at 2.12 s (timeout 1 s). R1 still holds under the 2x cap (4 long confirms accepted, exit 0, 18.5 s). Done-when E1 passes on the branch; main shows the issue's symptom (exit 3, dialog left open). Unit 406 passed; integration rerun 91 PASS / 0 FAIL (first run had one #34 wait-popup flake, unrelated, V4-2); focus checks not exercised (screen locked). The rebase's 2 changed test lines and the rebased tests commit were ruled accepted in DECISIONS.md. Removing r3's handlers.clear() is safe: Run.close() only closes the websocket (cdp.close = ws.close), so no event can be handled after the act. Only nits remain (V4-1 slower hand-off on re-asking pages, V4-2 flake, V4-3 line wrap, V4-4 = R2)."
+}

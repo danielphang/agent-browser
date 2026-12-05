@@ -30,7 +30,8 @@ output before the next one.
 
 ## The loop: observe → act → verify
 
-1. `abx open <url>` — start from a URL the user gave you or one you saw on a page. Never guess URLs.
+1. `abx open <url>` — only for the start URL the user gave you (or a list `back` could not return to).
+   Never guess URLs.
 2. `abx snapshot` — read the outline; pick the element's ref (`e123`).
 3. Act on that ref: `abx click e123`, `abx type e45 "text"`, `abx press Enter`.
 4. Verify: read the act's output (`url=… title=…`, `new tab: …`), then `abx snapshot` (or `abx text`) again.
@@ -43,9 +44,19 @@ output before the next one.
 
 Common page patterns:
 - **Popups, cookie bars:** close them with their visible close button first; clicks behind an overlay fail with
-  `not clickable (covered by …)`.
+  `not clickable (covered by …)`. When abx can tell what covers the element it names it, with its close button's
+  ref when it has one: `not clickable (covered by dialog "2027 Links Card" (close: e289))` — `abx click e289`,
+  then retry the original click. A bare `(covered by div)` means abx could not tell: take a `snapshot` or a
+  screenshot.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
   `abx press Enter` — before opening a calendar widget.
+- **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
+  `abx hover <menu ref>`, `abx snapshot`, then `abx click <item ref>`.
+  If clicking an item says `not clickable (hidden)`, the menu opened below the bottom of the screen and closed
+  when the click scrolled: `abx scroll down` until the menu sits mid-screen, then hover and click again.
+  If it says `not clickable (covered by …)`, the menu closed while the pointer moved to the item (nothing was
+  clicked): hover the menu again (each level of a nested menu), `snapshot`, and click again. If `hover` on an item
+  of a nested menu says `not clickable (hidden)`, its parent menu closed on the way: hover the parent again first.
 - **Long or lazy-loaded lists:** `text` returns only what is rendered so far. `abx scroll down 20000`, run `text`
   again, and repeat until the number of results stops changing.
 
@@ -89,7 +100,7 @@ the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error 
 | 2 | usage error (bad arguments, unknown key, text that can't be typed) | fix the command |
 | 3 | challenge / block page (captcha, "Just a moment...", "Access denied"), or `error: page not responding (JS dialog open, or page hung)` | **stop and ask the user** (below) |
 
-Every act command (`open click type press scroll back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
+Every act command (`open click hover type press scroll back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
 `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
 appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran), `settle: timeout` (the page kept changing for
 10 s, 20 s for `open` — normal for pages with tickers/clocks/ads; snapshot anyway and check), `settle: cycling text (…)` (abx stopped
@@ -97,7 +108,8 @@ waiting because the page only repeated text it had already shown — a carousel,
 loading on a page with a carousel; after a click whose script navigates late, the `url=` line can still show the
 page you clicked from; if the page or content you expected is not there, `abx wait --text "<expected>"` or snapshot again),
 `screenshot: <path>`
-(saved on errors; look at it), `site notes: <path>` (this repo has notes for the host you just landed on — read
+(saved on errors; look at it), `dialog: <alert|confirm|prompt|beforeunload> "<text>" -> dismissed|accepted`, on a dismissed
+confirm/prompt followed by ` (to answer OK instead, rerun with --dialog accept)` (see JS dialogs below), `site notes: <path>` (this repo has notes for the host you just landed on — read
 that file before going on; said once per host until abx opens a new window). `url=? (page still loading; run
 snapshot)` replaces the url line when the page was mid-navigation for 5 s after the action — the action itself
 happened; don't repeat it, just snapshot.
@@ -120,7 +132,10 @@ Observe (never paced):
   `--- (dialog open: the rest of the page is behind it) ---` line and then the page: deal with the dialog (e.g. its
   close button) before clicking things behind it, which are covered. A drawer marked modal but closed off-screen,
   and non-modal dialogs (a chat box), stay where they are in the page.
-  Elements hidden from people (display:none) are not listed. Only the main page is covered, not iframes.
+  Elements hidden from people (display:none) are not listed. Content inside iframes (embedded booking/payment
+  widgets) is listed under an `- iframe "<name>" -> <url>` line, one level deeper, with refs like `[f2e5]`; use them
+  exactly like `eN` refs (`abx click f2e5`, `abx type f2e7 "text"`, `hover`, `select`). Captcha frames are never
+  listed: they give the `challenge:` hand-off (exit 3).
   `--find "<text>"` prints only elements whose role or name contains the text (any case), each under its parent lines,
   with the same refs — use it on long pages instead of raising `--max` (e.g. `abx snapshot --find "close"`).
 - `abx text [--max N]` — the visible text of the page (default cap 20000 chars). Good for reading results/tables.
@@ -135,10 +150,15 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s).
 - `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
-  Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`,
-  `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`.
+  Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
+  `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
+  `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`;
+  `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead.
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
   located from a screenshot. Points outside the visible page are refused.
+- `abx hover <eN>` — move the pointer onto an element (same path and checks as `click`) and leave it there, no
+  click. For menus that open on mouseover: `hover` the menu, `snapshot` again to see its items, then `click` one.
+  Any other pointer command (click elsewhere, scroll) moves the pointer away and the menu may close.
 - `abx type <eN> "<text>" [--clear]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key. `--clear` first selects all
   and deletes the existing content. Printable text can be typed, including accents, CJK, single emoji and
   full-width/no-break spaces (`"José Ñoño 東京"`). A usage error (exit 2, nothing typed, the character is named):
@@ -166,10 +186,25 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
   bottom of a long page quickly. Not needed for targets a few screens away — `click` scrolls by itself.
-- `abx back` — previous page in this tab.
+- `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it
+  closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
+  `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
+  the list URL again — the one page you may `open` that the user did not give you. A page you typed into may ask
+  "Leave site?" instead: `back` then exits 3 and the tab stays open; hand it to the user (they choose, it is their data), do not retry.
+
+**JS dialogs** (alert / confirm / prompt / "Leave site?"): when an act opens one, abx closes it after a short pause
+and prints `dialog: confirm "Delete this item?" -> dismissed`. By default it answers **Cancel** (an alert just closes;
+a prompt returns nothing; a "Leave site?" keeps you on the page: `open` fails with `net::ERR_ABORTED`, `back` prints the same `url=`).
+To answer **OK** instead, repeat the same act with `--dialog accept` (any act command takes it; a prompt gets its
+pre-filled text). Read the dialog text first: OK on "Delete …?", "Confirm purchase?" and the like is a commit —
+ask the user (Rules, Autonomy).
+A dialog that a page in a **new tab** shows while it loads (e.g. a link that opens a tab which alerts at once) is not
+closed: you get `page not responding` (exit 3) — hand off as below. So does a page that asks again every time it is
+answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still open).
 
 Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
-`error: no previous page in this tab`, `error: navigation failed: net::ERR_…`.
+`error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
+these), `error: navigation failed: net::ERR_…`.
 
 ## Rules
 
@@ -178,8 +213,8 @@ Errors you will see: `error: stale ref, run snapshot` (the page changed since yo
   (password, email, settings). Never enter personal data or create accounts unless the user told you to.
 - **Only through abx.** Never use curl, WebFetch, `fetch()`, wget or any HTTP client against the site you are
   browsing — it looks like a bot and can get the user's real account blocked. Reading unrelated docs is fine.
-- **Don't guess URLs.** Navigate by clicking what the page shows, or open URLs that appeared in a snapshot
-  (`-> <url>`) or that the user gave you.
+- **Click links, don't `open` them.** Navigate by clicking what the page shows; `open` only a URL the user gave you, or a
+  list page `back` could not return to (each `open` looks like a typed URL with no `Referer`). Don't guess URLs.
 - **Don't repeat identical queries.** If a search or click didn't give what you wanted, change something
   (different words, different element) instead of re-running the same command.
 - **Never touch hidden elements.** If abx says `not clickable (hidden)` or `(off-screen)`, the page may just have
@@ -189,9 +224,10 @@ Errors you will see: `error: stale ref, run snapshot` (the page changed since yo
 - **Exit 3 = stop.** On a challenge (captcha, "checking your browser", access denied): stop, and tell the user
   exactly what the output says — e.g. `Please solve the check in the "main" Chrome window, then tell me to
   continue.` Wait for their reply, then `abx snapshot` and carry on. Never try to solve or bypass it yourself.
-  Same for `page not responding (JS dialog open, or page hung)`: usually the page showed an alert/confirm box,
-  which abx cannot close (every command times out until it is closed). Ask the user to close it in the agent window, then
-  `abx snapshot` — the click that opened it did happen; don't repeat it.
+  Same for `page not responding (JS dialog open, or page hung)`: usually the page showed an alert/confirm box on its
+  own, between commands, or a new tab showed one while loading — abx closes only dialogs its own act opened in the
+  current tab (every command times out until it is closed).
+  Ask the user to close it in the agent window, then `abx snapshot` — the click before it did happen; don't repeat it.
 - **When stuck:** retry the same step once (after a fresh `snapshot`). Then try at most 3 *different* strategies
   (e.g. a different element, `wait --text` then snapshot, `text` or `screenshot` to understand the page, keyboard:
   click the field then `press Tab`/`ArrowDown`/`Enter`). Still stuck → stop and report what you tried and what you

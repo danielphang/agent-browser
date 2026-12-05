@@ -1,0 +1,26 @@
+{
+  "stage": "issue-9-coder-fix",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "evidence/issues/9-iframes/r1-verifier/verify_frames.py",
+    "evidence/issues/9-iframes/r1-verifier/repro-branch/transcript.txt", "evidence/issues/9-iframes/r1-verifier/pages/v-scaled.html",
+    "evidence/issues/9-iframes/r1-verifier/pages/v-frame.html", "evidence/issues/9-iframes/r1-coder/verdict.json",
+    "abx/abx/page.py", "abx/abx/cli.py", "abx/tests/test_frames.py", "skills/browser/SKILL.md", "DESIGN-abx.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "V1 reproduced before the fix: scaled cross-site frame, click f2e118 'cross button' exit 0 but frame reports 'cross clicked other'", "result": "pass", "evidence": "repro-before.txt"},
+    {"name": "new unit test test_click_in_transformed_frame_is_refused (added lines only) is red without the page.py change", "result": "pass", "evidence": "red-transformed.txt"},
+    {"name": "unit suite green (206 passed) on the final code", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after the tests commit 6e65194: 0 removed/changed lines, 27 added (r1 test + this round's test)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "V1 fixed in real Chrome: scaled same and cross frames both refused 'not clickable (transformed iframe)', no click sent; full verifier scenario set (proof, cover, fold, long, nested, hidden, nav, tells) all OK", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "no over-refusal: translate(40px,20px) iframes under a translateZ(0) wrapper click the right element in both frames; rotate(180deg) (same bounding box size) is refused", "result": "pass", "evidence": "repro-extra.txt"},
+    {"name": "integration: stealth-check/t_abx.py 56 PASS 0 FAIL incl. focus checks (frontmost com.apple.ScreenSharing, not locked)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "verifier's job; this round's diff only adds a refusal path in Tab.frame_box, reached only for refs inside frames, which main does not support"}
+  ],
+  "findings": [
+    {"id": "RF1-C1", "severity": "nit", "lens": "fit", "location": "abx/abx/page.py FRAME_BOX_JS", "claim": "Refusal, not mapping: content in a scaled/rotated/zoomed iframe can no longer be clicked by ref (the same-origin scaled case clicked correctly on the r1 branch). The agent gets 'not clickable (transformed iframe)' and the skill tells it to click by point from a screenshot. Recorded in DECISIONS.md with the undo.", "evidence": "repro-extra.txt", "reproduced": true},
+    {"id": "RF1-C2", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py FRAME_BOX_JS", "claim": "Perspective/3D transforms other than scale/rotate/skew (e.g. rotateY on an ancestor) are not checked beyond the matrix's 2D a/b/c/d components and the bounding-box ratio; not reproduced.", "reproduced": false},
+    {"id": "RF1-C3", "severity": "nit", "lens": "readability", "location": "abx/abx/page.py:53", "claim": "The COVER_JS comment had been left above FRAME_BOX_JS in r1; moved back above COVER_JS (comment only, after the integration and real-Chrome runs; unit suite re-run after).", "evidence": "unit.txt", "reproduced": true}
+  ],
+  "summary": "V1 (blocking) reproduced and fixed by refusing instead of mis-clicking: FRAME_BOX_JS returns null when the <iframe> or any element around it has a non-translate transform, a scale/rotate property, or a bounding box that differs from its layout size (zoom); Tab.frame_box raises NotClickable('transformed iframe'), so click/type on such a ref exits 1 and sends no input. Translate-only transforms still click correctly. One added unit test (red before, green after), SKILL.md/DESIGN-abx.md/DECISIONS.md updated. Unit 206 green, integration 56/56, verifier scenario set all OK."
+}

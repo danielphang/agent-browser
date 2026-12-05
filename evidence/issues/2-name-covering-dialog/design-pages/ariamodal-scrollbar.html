@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><title>ariamodal-scrollbar</title>
+<!-- POSITIVE (F3): as ariamodal, on a long page with a styled (layout-width) scrollbar: backdrop.right = innerWidth - 15. -->
+<style>::-webkit-scrollbar{width:15px;height:15px} ::-webkit-scrollbar-thumb{background:#999} body{height:3000px} body{margin:16px;font-family:sans-serif} #bd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10} .dl{position:fixed;left:30%;top:50%;background:#fff;z-index:11;padding:10px}</style>
+<body><p><a id=t href="#hit">Target link</a></p><div id=bd></div>
+<div class=dl role=dialog aria-modal=true aria-label="Spring sale"><button aria-label="Close" onclick="bd.remove();this.parentNode.remove()">×</button></div></body>

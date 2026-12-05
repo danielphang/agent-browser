@@ -1,0 +1,105 @@
+$ cd abx && uv run pytest -q tests/test_cover.py   (tests added, code not yet changed)
+......................................................FFFFFF.......      [100%]
+=================================== FAILURES ===================================
+_____ test_destructive_names_containing_close_are_not_close[Close account] _____
+
+name = 'Close account'
+
+    @pytest.mark.parametrize("name", ["Close account", "Close without saving", "Dismiss and delete", "Close my account",
+                                      "Dismiss all notifications and delete them"])
+    def test_destructive_names_containing_close_are_not_close(name):
+        """close-account (rH-verifier V1): a name that merely contains "close"/"dismiss" may run a destructive action."""
+        nodes = page_of((link(),), dialog(21, "Promo", close=name))
+>       assert cover(nodes, 21) == ('dialog "Promo"', None)
+E       assert ('dialog "Promo"', 22) == ('dialog "Promo"', None)
+E         
+E         At index 1 diff: 22 != None
+E         Use -v to get more diff
+
+tests/test_cover.py:267: AssertionError
+_ test_destructive_names_containing_close_are_not_close[Close without saving] __
+
+name = 'Close without saving'
+
+    @pytest.mark.parametrize("name", ["Close account", "Close without saving", "Dismiss and delete", "Close my account",
+                                      "Dismiss all notifications and delete them"])
+    def test_destructive_names_containing_close_are_not_close(name):
+        """close-account (rH-verifier V1): a name that merely contains "close"/"dismiss" may run a destructive action."""
+        nodes = page_of((link(),), dialog(21, "Promo", close=name))
+>       assert cover(nodes, 21) == ('dialog "Promo"', None)
+E       assert ('dialog "Promo"', 22) == ('dialog "Promo"', None)
+E         
+E         At index 1 diff: 22 != None
+E         Use -v to get more diff
+
+tests/test_cover.py:267: AssertionError
+__ test_destructive_names_containing_close_are_not_close[Dismiss and delete] ___
+
+name = 'Dismiss and delete'
+
+    @pytest.mark.parametrize("name", ["Close account", "Close without saving", "Dismiss and delete", "Close my account",
+                                      "Dismiss all notifications and delete them"])
+    def test_destructive_names_containing_close_are_not_close(name):
+        """close-account (rH-verifier V1): a name that merely contains "close"/"dismiss" may run a destructive action."""
+        nodes = page_of((link(),), dialog(21, "Promo", close=name))
+>       assert cover(nodes, 21) == ('dialog "Promo"', None)
+E       assert ('dialog "Promo"', 22) == ('dialog "Promo"', None)
+E         
+E         At index 1 diff: 22 != None
+E         Use -v to get more diff
+
+tests/test_cover.py:267: AssertionError
+___ test_destructive_names_containing_close_are_not_close[Close my account] ____
+
+name = 'Close my account'
+
+    @pytest.mark.parametrize("name", ["Close account", "Close without saving", "Dismiss and delete", "Close my account",
+                                      "Dismiss all notifications and delete them"])
+    def test_destructive_names_containing_close_are_not_close(name):
+        """close-account (rH-verifier V1): a name that merely contains "close"/"dismiss" may run a destructive action."""
+        nodes = page_of((link(),), dialog(21, "Promo", close=name))
+>       assert cover(nodes, 21) == ('dialog "Promo"', None)
+E       assert ('dialog "Promo"', 22) == ('dialog "Promo"', None)
+E         
+E         At index 1 diff: 22 != None
+E         Use -v to get more diff
+
+tests/test_cover.py:267: AssertionError
+_ test_destructive_names_containing_close_are_not_close[Dismiss all notifications and delete them] _
+
+name = 'Dismiss all notifications and delete them'
+
+    @pytest.mark.parametrize("name", ["Close account", "Close without saving", "Dismiss and delete", "Close my account",
+                                      "Dismiss all notifications and delete them"])
+    def test_destructive_names_containing_close_are_not_close(name):
+        """close-account (rH-verifier V1): a name that merely contains "close"/"dismiss" may run a destructive action."""
+        nodes = page_of((link(),), dialog(21, "Promo", close=name))
+>       assert cover(nodes, 21) == ('dialog "Promo"', None)
+E       assert ('dialog "Promo"', 22) == ('dialog "Promo"', None)
+E         
+E         At index 1 diff: 22 != None
+E         Use -v to get more diff
+
+tests/test_cover.py:267: AssertionError
+________ test_destructive_close_named_button_skipped_for_the_real_close ________
+
+    def test_destructive_close_named_button_skipped_for_the_real_close():
+        """close-account (rH-verifier V1): "Close account" comes first; the dismiss control after it is the close ref."""
+        nodes = page_of((link(),), (n(21, "dialog", "Account settings", [25, 26]),
+                                    n(25, "button", "Close account", parent=21), n(26, "button", "Close", parent=21)))
+>       assert cover(nodes, 21) == ('dialog "Account settings"', 26)
+E       assert ('dialog "Acc...ettings"', 25) == ('dialog "Acc...ettings"', 26)
+E         
+E         At index 1 diff: 25 != 26
+E         Use -v to get more diff
+
+tests/test_cover.py:274: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cover.py::test_destructive_names_containing_close_are_not_close[Close account]
+FAILED tests/test_cover.py::test_destructive_names_containing_close_are_not_close[Close without saving]
+FAILED tests/test_cover.py::test_destructive_names_containing_close_are_not_close[Dismiss and delete]
+FAILED tests/test_cover.py::test_destructive_names_containing_close_are_not_close[Close my account]
+FAILED tests/test_cover.py::test_destructive_names_containing_close_are_not_close[Dismiss all notifications and delete them]
+FAILED tests/test_cover.py::test_destructive_close_named_button_skipped_for_the_real_close
+6 failed, 61 passed in 0.08s
+[exit 1]

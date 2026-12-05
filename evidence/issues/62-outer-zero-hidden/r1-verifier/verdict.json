@@ -1,0 +1,40 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 62; gh issue view 98",
+    "evidence/issues/62-outer-zero-hidden/INTENT.md, REPORT.md",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py, research.txt",
+    "git diff origin/main...HEAD -- TELLS.md DECISIONS.md (docs-diff-rebased.txt)",
+    "stealth-check/t_abx.py:1225-1255 (A4 check, latest_per_page)",
+    "stealth-check/www/probe.js:140-158",
+    "evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt",
+    "evidence/**/probe-abx.jsonl (116 saved t_abx.py probe logs, via scan_outer_zero.py)"
+  ],
+  "checks": [
+    {"name": "rebased onto origin/main 6137f0d (TELLS/DECISIONS conflicts resolved keeping main's text plus the branch's A10/A12 rows and #62 entry); branch diff still 46 files +881/-2, no abx/, stealth-check/ or skills/ file", "result": "pass", "evidence": "diff-scope.txt"},
+    {"name": "unit suite on the rebased branch (cd abx && uv run pytest -q): 474 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched (git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py empty)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof 1: TELLS A12 row (A4/A10 cross-referenced, coverage row updated) and DECISIONS entry present after rebase; every evidence path they cite exists", "result": "pass", "evidence": "cited-paths.txt"},
+    {"name": "issue proof 2: research_outer.py re-run by the verifier (throwaway Chrome 9348, local probe 8782): first document real size [1200,1546] and keeps it when hidden; every later reload/navigation [0,0] with inner [1200,1459] in foreground, background tab, minimised, covered, and after restore — same as the coder's research.txt", "result": "pass", "evidence": "research-branch.txt"},
+    {"name": "main-vs-branch regression run: same research script on a git-archive snapshot of origin/main vs the branch, rows (cond, delay, outer, inner, vis) identical, 47/47, 44 zero rows each", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "docs-only change: diff-scope.txt lists no abx/, stealth-check/ or skills/ file, so browser behaviour is unchanged; screen also locked (screen-state.txt = com.apple.loginwindow)"},
+    {"name": "issue proof 3: occluded but unminimised window on an UNLOCKED screen reports 0?", "result": "not-exercised", "evidence": "screen-state.txt = com.apple.loginwindow (locked) at 06:09; every page hidden by the lock; deferred to needs-user #98"}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "should-fix",
+      "lens": "claims vs raw files",
+      "location": "TELLS.md A12 row (form b, status 'OBSERVED once'); DECISIONS.md #62 entry; #98 item 2",
+      "claim": "A12 form (b) is described as seen once (one document, 160 ms) with frequency and duration left open for an unlocked-screen run in #98. The repo's own saved t_abx.py probe logs answer it now and contradict 'once': 35 documents in 31 of 116 integration probe logs report outer=[0,0] with visibilityState=visible, always the document's first post at t=5-19 ms after document start (35 of 564 posts made in the first 20 ms), and every one has the real size at its next post (154-187 ms later; the ~1000 ms cases are just the probe's 1 s post interval). It happens on locked-screen runs too (e.g. 81-not-exercised-status/r1-verifier, screen-state loginwindow), so it does not need an unlocked screen. A reader of the row would treat (b) as a rare oddity, when it is the form an abx-driven visible page hits about 6% of the time for scripts that read outer size at document start.",
+      "evidence": "outer-zero-scan.txt (scan_outer_zero.py output); stealth-check/www/probe.js:157-158 (first post at start, then every 1000 ms)",
+      "reproduced": true,
+      "fix": "Change A12 (b) to 'OBSERVED repeatedly: in 35 of 564 probe reads taken within 20 ms of document start across 116 saved t_abx.py runs (locked and unlocked), outer=[0,0] on a visible page, real size by the next read (<=187 ms)', cite r1-verifier/outer-zero-scan.txt, note that t_abx.py's A4 check does not see it (latest row per page), and narrow #98 item 2 to what remains open (exact duration below the 150 ms post granularity)."
+    }
+  ],
+  "summary": "Rebased PR 97 onto origin/main (docs conflicts only, resolved keeping both sides). Docs-only change: unit suite 474 passed, tests untouched, no abx/stealth-check/skills file changed. The issue's proof holds: the A12 row and DECISIONS entry exist with every cited path present, and the verifier's own re-run of research_outer.py reproduces form (a) exactly; the same run on an origin/main snapshot is identical (no regression possible from docs). Screen locked, so the unlocked-occlusion question stays not-exercised (#98) and integration was not run (no behaviour change). One should-fix V1: the saved integration logs show form (b) in 35 documents across 31 runs, not once, and on locked screens too; and t_abx.py's A4 check misses it because it reads only the latest probe row per page (proposed as a new issue)."
+}

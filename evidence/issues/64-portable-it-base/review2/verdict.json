@@ -1,0 +1,45 @@
+{
+  "stage": "issue-64-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 64 --comments (body + loop-2 gatekeeper comment)",
+    "gh pr view 99 (body, commits)",
+    "git diff origin/main HEAD (rebased branch, HEAD cb46ab6 on origin/main a1c5edc)",
+    "stealth-check/t_abx.py",
+    "stealth-check/t_profiles.py",
+    "abx/tests/test_it_scripts.py",
+    "README.md",
+    "DESIGN-abx.md",
+    "DECISIONS.md (#64 ruling)",
+    "evidence/issues/64-portable-it-base/r1-verifier/verdict.json",
+    "evidence/issues/64-portable-it-base/r1-verifier/proof-default.txt",
+    "evidence/issues/64-portable-it-base/r1-verifier/it-profiles-branch.txt",
+    "evidence/issues/64-portable-it-base/r1-verifier/rebased-tests.txt"
+  ],
+  "checks": [
+    {"name": "full unit suite on the rebased branch (HEAD cb46ab6 on origin/main a1c5edc), macOS: 346 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff since rebased tests commit 11c102b: abx/tests unchanged; stealth-check/t_abx.py changes only the import list and the SCRATCH default, ruled Accepted in DECISIONS.md by the r1 verifier", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof, independent method (import both real modules): ABX_IT_BASE unset -> <gettempdir>/abx-it for this TMPDIR and for a different TMPDIR; ABX_IT_BASE=/tmp/r64-custom wins; no session/uid path", "result": "pass", "evidence": "proof-import.txt"},
+    {"name": "scope: no abx code, CDP allowlist, TELLS.md or skill change; no hard-coded session path left in stealth-check/ or abx/", "result": "pass", "evidence": "scope.txt"},
+    {"name": "integration run stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Reviewer is not lane A (ports 9335/8771 single-lane); screen locked (screen-state.txt: com.apple.loginwindow). The t_abx.py change is only the SCRATCH default (proof-import.txt); the verifier ran t_profiles.py end to end with the same default, 16/16 (r1-verifier/it-profiles-branch.txt)."}
+  ],
+  "findings": [
+    {"id": "RV2", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py:39, stealth-check/t_profiles.py:25",
+     "claim": "Pre-existing (same on main): ABX_IT_BASE set but empty resolves SCRATCH to '.', so run dirs land in the cwd. The PR rewrites exactly this line, so the fix is free.",
+     "evidence": "r1-verifier/proof-default.txt: ABX_IT_BASE='' -> SCRATCH=. on branch and main", "reproduced": true,
+     "fix": "Path(os.environ.get(\"ABX_IT_BASE\") or Path(tempfile.gettempdir()) / \"abx-it\")"},
+    {"id": "RV3", "severity": "nit", "lens": "readability", "location": "DESIGN-abx.md:46",
+     "claim": "The new module-map row's description starts at column 29; every other row's starts at 28, so the table is misaligned.",
+     "evidence": "scope.txt (awk column check of DESIGN-abx.md:42-46)", "reproduced": true,
+     "fix": "Widen the path column of the whole block by one, or shorten the row to fit."},
+    {"id": "RV4", "severity": "nit", "lens": "docs", "location": "PR #99 body; evidence/issues/64-portable-it-base/REPORT.md, POSTMORTEM.md",
+     "claim": "PR body and REPORT.md still describe the loop-2 state ('draft, no verifier verdict, unruled t_abx.py change'), which the r1 verifier has since resolved; PR body also says DESIGN-abx.md documents ABX_IT_BASE, which only README.md does (verifier V64-1). A merged PR with this body would mislead a cold reader.",
+     "evidence": "gh pr view 99 body; git grep ABX_IT_BASE shows README.md:151 only (scope.txt / r1-verifier/scope.txt)", "reproduced": true,
+     "fix": "Gatekeeper regenerates REPORT.md with scripts/report.py after this round, marks POSTMORTEM.md superseded, and rewrites the PR body from it."}
+  ],
+  "summary": "The diff is small, correct and minimal: both integration scripts' ABX_IT_BASE default is now Path(tempfile.gettempdir()) / 'abx-it' (net 6 lines removed, 2 added in the scripts), README.md documents ABX_IT_BASE and lists t_profiles.py, DESIGN-abx.md lists t_profiles.py, and a 31-line unit test pins both. Done-when holds: re-proved independently by importing the real modules (proof-import.txt), and the verifier's t_profiles.py end-to-end run under $TMPDIR/abx-it passed 16/16 (opened). Unit suite 346 passed on the rebased branch. The t_abx.py test-change is ruled in DECISIONS.md (closes loop-2 RV1). No abx code, CDP method, tell or skill change. Only nits: empty ABX_IT_BASE (pre-existing), DESIGN-abx.md column alignment, stale PR body/REPORT.md. t_abx.py itself not run (not lane A, screen locked)."
+}

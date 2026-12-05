@@ -1,0 +1,30 @@
+$ gh issue list --state all --limit 5
+[{"createdAt":"2026-12-04T14:41:22Z","number":58,"title":"Pacing caps: clearer error for wrong-shaped pacing.json caps; prune history of domains not visited again"},{"createdAt":"2026-12-04T13:21:09Z","number":55,"title":"Close JS dialogs shown by a new tab while it loads (act that opens a tab)"},{"createdAt":"2026-12-04T12:38:09Z","number":53,"title":"abx type: type grapheme clusters (emoji + VS16, combining marks, non-BMP) as one keystroke"},{"createdAt":"2026-12-04T12:38:07Z","number":52,"title":"Consider IME composition for CJK typing (Input.imeSetComposition) — residual tell C15"},{"createdAt":"2026-12-04T12:14:07Z","number":50,"title":"abx select: compressed mousedown->mouseup on the click that opens the menu, and intermediate change events (TELLS C16)"}]
+exit=0
+$ gh search issues --repo danielphang/agent-browser "hand-typed"
+[{"number":14,"title":"Verify navigation-header parity: `abx open` vs a clicked link vs a typed URL (TELLS B8)"}]
+exit=0
+$ gh search issues --repo danielphang/agent-browser "typed by hand"
+[{"number":14,"title":"Verify navigation-header parity: `abx open` vs a clicked link vs a typed URL (TELLS B8)"}]
+exit=0
+$ gh search issues --repo danielphang/agent-browser "omnibox"
+[{"number":14,"title":"Verify navigation-header parity: `abx open` vs a clicked link vs a typed URL (TELLS B8)"}]
+exit=0
+$ gh search issues --repo danielphang/agent-browser "hand typed"
+[]
+exit=0
+$ gh pr view 59 body (follow-up line)
+hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:
+    gh event listen --resource https://github.com/danielphang/agent-browser/pull/59 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1
+  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
+  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
+  - Events carry no details; read the pull request to see what changed.
+  - It misses changes made before it starts, so read the pull request once it is running.
+  - See `gh event listen --help` for other event types.
+  - Event subscriptions are in preview and may not be enabled for your account.
+1:Closes #14
+26:- The reference for "typed URL" is the Fetch Metadata spec's user-typed profile until someone captures a URL typed by hand. A follow-up was proposed.
+$ grep -n "#[0-9]" TELLS.md:31,84 DECISIONS.md:79-85 (cited issue numbers)
+#14
+#14
+#14

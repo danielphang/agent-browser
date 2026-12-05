@@ -1,0 +1,9 @@
+$ grep -n "click links" skills/browser/SKILL.md
+[exit 1]
+$ sed -n 33p skills/browser/SKILL.md
+1. `abx open <url>` — start from a URL the user gave you or one you saw on a page. Never guess URLs.
+$ grep -n "SKILL rule" DECISIONS.md
+84:  unlocked screen); the SKILL rule "click links, `open` only URLs you were given or saw" still applies because a run
+85-  of `open`s looks like a run of typed URLs.
+$ grep -n "^| B8" TELLS.md | cut -c1-400
+31:| B8 | Navigation metadata from CDP `Page.navigate` (abx `open`) may differ from a typed URL or a clicked link: `Sec-Fetch-Site/-User`, `Referer`, `Upgrade-Insecure-Requests` (`hdr.fetch_meta.impossible`, `beh.nav.referer_broken`) | prefer clicking the site's own links; `open` only for the entry URL | `t_abx.py` "nav headers" checks: server logs every GET's headers (order kept); `open` vs same-

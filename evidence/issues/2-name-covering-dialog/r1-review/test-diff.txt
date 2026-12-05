@@ -1,0 +1,9 @@
+$ git diff 34151b0 HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" (removed/changed test lines since the tests commit)
+0
+$ git diff --numstat 34151b0 HEAD -- abx/tests stealth-check/t_abx.py
+21	0	abx/tests/test_cover.py
+2	0	abx/tests/test_hover.py
+$ git diff --stat origin/main...HEAD -- abx/tests/test_allowlist.py
+(empty = allowlist unchanged)
+$ git rev-list --count HEAD..origin/main
+0

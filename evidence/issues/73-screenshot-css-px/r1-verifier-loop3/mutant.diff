@@ -1,0 +1,11 @@
+--- /Users/dphang/dev/agent-browser-wt/issue-73/abx/abx/page.py	2026-12-05 05:02:57
++++ abx/abx/page.py	2026-12-05 05:13:57
+@@ -453,7 +453,7 @@
+     async def screenshot(self, path):
+         """Viewport PNG in CSS pixels, so a point in the image is a point for `click x,y`."""
+         w, h, x, y = await self.viewport()
+-        clip = {"x": x, "y": y, "width": w, "height": h, "scale": 1 / await self.eval("devicePixelRatio")}
++        clip = {"x": x, "y": y, "width": w, "height": h, "scale": 1}  # MUTANT: device px
+         data = (await self.send("Page.captureScreenshot", {"format": "png", "clip": clip}))["data"]
+         path.parent.mkdir(parents=True, exist_ok=True)
+         path.write_bytes(base64.b64decode(data))

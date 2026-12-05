@@ -1,0 +1,8 @@
+$ python3 -I evidence/issues/62-outer-zero-hidden/r1-verifier/scan_outer_zero.py | head -1
+probe logs scanned: 116; documents: 878; logs with an outer=[0,0] document: 31; documents with outer=[0,0]: 35
+$ python3 -I evidence/issues/62-outer-zero-hidden/rf1-coder/scan_timing.py
+logs: 116
+rows with t<20 ms: zero=35 nonzero=529
+zero rows: n=35, t min=5 max=19; documents with a zero row after t>20 ms: 0
+screen state of logs with a zero document: {'no screen-state.txt': 13, 'locked': 15, 'unlocked (other bundleid)': 3}
+[exit 0]
