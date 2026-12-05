@@ -383,6 +383,7 @@ Each entry: decision · why · evidence. Newest last.
   check, rather than a fix wave. Deferred to #134 (V2) and #135 (V1). Focus checks not exercised (screen locked); the
   diff touches no launch/focus code. Evidence: `evidence/issues/105-snapshot-values/gates.txt`, `REPORT.md`. Undo:
   revert the #105 squash commit.
+
 ## Settle tolerates rotating text (2026-12-04, #1)
 - A settle poll is calm when either (1) `[href, innerText.length, readyState]` equals the previous poll — main's rule,
   unchanged — or (2) the whole poll `[href, length, readyState, 32-bit hash of innerText]` was already seen in this
@@ -414,7 +415,7 @@ Each entry: decision · why · evidence. Newest last.
   are always reported with the `settle: cycling` line (never a plain success), and the agent's backstop is
   `abx wait --text`. Undo: revert the #1 squash commit.
 - Still open, same as main: a carousel plus a ticking clock (carousel-clock.html) never repeats a full text and its
-  length swings, so it still times out (design row 9; follow-up to be filed by the gatekeeper, review A3). No new CDP
+  length swings, so it still times out (design row 9, review A3; follow-up #136). No new CDP
   method; the poll is still one isolated-world `Runtime.evaluate`.
 - Test-change ruling (verifier, loop 3 round 1, #1): **accepted**. Rebasing the r1 tests commit (old 93c0a1a, now
   610b133) onto origin/main c7fe6a6 changed two lines of its `stealth-check/t_abx.py` hunk: the section comment

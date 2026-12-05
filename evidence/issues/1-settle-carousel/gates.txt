@@ -1,18 +1,39 @@
-== r1-coder/verdict.json
+== ./r1-coder/verdict.json
 {"gate": "pass", "stage": "issue-1-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (3)", "real site baylandsgolflinks.com settles fast"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
 exit=0
-== r1-verifier/verdict.json
+== ./r1-review/verdict.json
+{"gate": "pass", "stage": "issue-1-review", "round": 1, "role": "code reviewer (fresh, burn-down loop 3; reads the whole PR #35 diff at HEAD aa4653a vs origin/main c7fe6a6)", "failed_checks": [], "not_exercised": ["integration run by the reviewer itself"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}
+exit=0
+== ./r1-verifier/verdict.json
 {"gate": "fail", "stage": "issue-1-verify", "round": 1, "role": "verifier", "failed_checks": ["text streamed into one element (stream.html): branch returns at 1.70 s with partial text 'w1..w8'; base waited and had STREAM-COMPLETE", "carousel swapping slide markup (element count oscillates, carousel-markup.html) settles fast"], "not_exercised": ["integration focus checks (3)", "real site baylandsgolflinks.com"], "blocking": 0, "should_fix": 2, "nit": 2, "rejected_deviations": 0}
 exit=20
-== r2-coder/verdict.json
+== ./r2-coder/verdict.json
 {"gate": "pass", "stage": "issue-1-coder", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (3)", "real site carousel settles fast"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
 exit=0
-== r2-verifier/verdict.json
+== ./r2-verifier/verdict.json
 {"gate": "fail", "stage": "issue-1-verify", "round": 2, "role": "verifier", "failed_checks": ["carousel + answer streamed into one element (stream-carousel.html) waits for the answer \u2014 branch 2.94 s, marker absent; base 20.21 s timeout, marker present; settle_trace.txt (branch settles at 1.54 s with 'Answer: w1 .. w7')", "same-href SPA re-render with rows rendered one by one (refilter.html, click) waits for the rows \u2014 branch click 2.2 s, NEWDONE absent; base 5.46 s, present; settle_trace.txt (3 of 12 new rows)", "static text + invisible elements appended forever (hidden-nodes.html) settles fast as on base \u2014 branch 20.21 s settle: timeout; base 1.13 s; settle_trace.txt", "static text + invisible elements appended for 6 s (hidden-burst.html) settles as fast as base \u2014 branch 6.86 s; base 1.13 s", "fake-clock replay of the three regressions on branch vs base Tab.settle \u2014 branch: hidden-nodes timeout 20.1 s, stream-carousel settles 3.9 s mid-stream, refilter settles 1.5 s mid-render; base: 0.9 s, 5.7 s, 4.5 s"], "not_exercised": ["integration focus checks (3)", "real site carousel (baylandsgolflinks.com)"], "blocking": 2, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
 exit=20
-== r3-coder/verdict.json
+== ./r3-coder/verdict.json
 {"gate": "pass", "stage": "issue-1-coder", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (3)", "real site carousel (baylandsgolflinks.com) settles fast"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
 exit=0
-== r3-verifier/verdict.json
+== ./r3-verifier/verdict.json
 {"gate": "fail", "stage": "issue-1-verify", "round": 3, "role": "verifier", "failed_checks": ["same-length text that changes faster than every ~0.6 s settles as fast as on main: clock-tenths.html branch 20.21 s settle: timeout (main 1.12 s); viewers.html (random 3-digit counter / 500 ms) branch 20.43 s and 9.83 s (main 1.12 s)", "poll trace of the regression: every poll on clock-tenths shows a new length:hash -> timeout; viewers settles only when 3 polls by chance fall in one 500 ms value", "fake-clock replay (same text sequence to both impls): tenths countdown branch no settle in 20 s vs main 0.93 s; random counter branch 14.88 s vs main 0.93 s; 1 s countdown and static both 0.93 s"], "not_exercised": ["integration focus checks (3)", "real site carousel (baylandsgolflinks.com)"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
 exit=20
+== ./r4-design-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-1-design-review", "round": 4, "role": "design-reviewer", "failed_checks": [], "not_exercised": ["real throwaway Chrome run of the design"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit=10
+== ./r4-designer/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-1-design", "round": 4, "role": "designer", "failed_checks": [], "not_exercised": ["real throwaway Chrome run of the prototype (integration / settle_repro)"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit=10
+== ./rf1-coder/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-1-fix-wave", "round": 1, "role": "coder (fresh, burn-down loop 3 fix wave after rH-verifier; folder rf1-coder)", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit=10
+== ./rH-coder/verdict.json
+{"gate": "pass", "stage": "issue-1-coder", "round": 4, "role": "coder (fresh, loop 3, implementing the approved design)", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)", "real-Chrome per-row run of the matrix pages (main vs branch, settle_repro.py)"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}
+exit=0
+== ./rH-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-1-verifier", "round": 1, "role": "verifier (fresh, burn-down loop 3 round 1, tier high; folder rH-verifier pairs with rH-coder so loop 1's r1-verifier evidence is not overwritten)", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit=10
+== ./rH2-verifier/verdict.json
+{"gate": "pass", "stage": "issue-1-verifier", "round": 2, "role": "verifier (fresh, burn-down loop 3 round 2, narrowed re-verify after fix wave rf1-coder; folder rH2-verifier, not r2-verifier, so loop 1's committed r2-verifier evidence is not overwritten - same convention as rH-verifier)", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
