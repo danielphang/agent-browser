@@ -4,6 +4,9 @@ Fakes stand in for Chrome; the real-Chrome proof is r2-coder/e2e*.txt."""
 import asyncio
 import json
 
+import pytest
+
+from abx import chrome
 from abx import cli
 from abx.page import Tab
 
@@ -171,3 +174,36 @@ def test_status_0_on_a_normal_page_prints_nothing(tmp_path):
     run.url = "file:///tmp/x.html"
     asyncio.run(run.check_status(1.0))
     assert run.status == 0 and run.lines == []
+
+
+class ActCDP(FakeCDP):
+    """Enough of Chrome for Run.act on one tab at `href`, with no challenge on the page."""
+
+    async def send(self, method, params=None, **kw):
+        if method == "Target.getTargets":
+            return {"targetInfos": [{"targetId": "T", "type": "page", "url": self.href}]}
+        if method in ("Emulation.setFocusEmulationEnabled", "Page.enable"):
+            return {}
+        if method == "Runtime.evaluate" and params["expression"].startswith("[document.title"):
+            return {"result": {"value": ["Title", []]}}
+        return await super().send(method, params, **kw)
+
+
+@pytest.mark.parametrize("kind,domain,left", [("open", "twitter.test", {}), ("act", None, {"twitter.test": 1})],
+                         ids=["open-redirects", "click-lands-elsewhere"])
+def test_a_200_ends_the_streak_of_each_domain_that_answered(tmp_path, monkeypatch, kind, domain, left):
+    """#175 V1 (r1-verifier/redirect-main.txt vs redirect-branch.txt): `open http://twitter.test/` redirects to x.test,
+    which answers 200; twitter.test answered too, with the redirect, so its streak ends. A click on twitter.test's
+    page that lands on x.test got no answer from twitter.test, so its streak goes on."""
+    monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
+    monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
+    (tmp_path / "pacing.json").write_text(json.dumps({"backoff": {"twitter.test": 1, "x.test": 1}}))
+    cdp = ActCDP("http://twitter.test/")
+    run = run_in(tmp_path, ["snapshot"], cdp)
+    run.state = {}
+
+    async def go():
+        cdp.href, cdp.doc = "http://x.test/", (2.0, 200)
+    asyncio.run(run.act(kind, go, domain))
+    assert run.status == 200
+    assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == left

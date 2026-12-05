@@ -259,6 +259,17 @@ def test_a_normal_status_ends_the_landed_domains_streak(tmp_path):
     assert 120 <= p.response("a.com", 429) <= 144
 
 
+def test_a_normal_status_after_an_open_ends_the_opened_domains_streak(tmp_path):
+    """#175 V1 (r1-verifier/redirect-growth.txt): every `open twitter.com` redirects to x.com. twitter.com answered
+    too, with the redirect, so x.com's 200 ends both streaks and the next 429 waits 120-144 s again, not the doubled
+    time."""
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response("twitter.com", 429, "x.com", kind="open")
+    assert p.response("twitter.com", 200, "x.com", kind="open") == 0
+    assert 120 <= p.response("twitter.com", 429, "x.com", kind="open") <= 144
+
+
 def test_backoff_is_per_domain_and_persisted(tmp_path):
     ft = FakeTime()
     p = mk(tmp_path, ft)
