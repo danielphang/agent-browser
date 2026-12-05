@@ -30,8 +30,8 @@ Then continue without waiting. Only with `--gated` do you stop here for the user
 ## Proceed, assess after, record
 
 Hands-off is the default in every mode; `--gated` restores the step-0 question and the Build-mode design gate.
-Do without asking: code, tests, docs, branches, worktrees, commits, pushes to `issue/*` branches (including
-`--force-with-lease` on the PR's own branch after a rebase), PRs, squash-merges to `main` under the merge rule,
+Do without asking: code, tests, docs, branches, worktrees, commits, plain pushes to `issue/*` branches (never a
+force-push: bring a PR branch up to date with `git merge origin/main`, never a rebase), PRs, squash-merges to `main` under the merge rule,
 filing and commenting on issues. Where you would have asked, take the conservative option and record it at once in
 `DECISIONS.md` (what, why, evidence path, how to undo) and under "Decisions made without you" in the PR and the
 final report.
@@ -39,7 +39,7 @@ final report.
 Do not do, and do not wait for — label the issue `needs-user`, record the question, move on: a real website beyond
 the acceptance budget or any new external site or service; credentials, logins, personal data; anything touching
 the everyday Chrome or its profiles; deleting anything not re-derivable (unpushed work, evidence, the agent profile);
-force-push or history rewrite on `main` (undo with a revert commit); changes to this skill, `gate.py` or
+force-push or history rewrite on any pushed branch (on `main`, undo with a revert commit); changes to this skill, `gate.py` or
 `.claude/settings*.json` (proposed as a diff in the ledger, applied only after an independent reviewer accepts it —
 see "Learning").
 
@@ -127,11 +127,16 @@ unit suite, integration run, tests-untouched diff, the issue's proof, the main-v
 
 **Test changes are ruled in the round they happen.** A tests diff with only added lines needs no ruling. Any removed
 or changed test line is ruled by that round's verifier (never the coder) in `DECISIONS.md`. Still unruled at the
-gatekeeper means `blocking`.
+gatekeeper means `blocking`. Once `origin/main` has been merged into the branch, the tests-untouched diff is
+`git log -p --first-parent --no-merges <tests-commit>..HEAD -- abx/tests stealth-check/t_abx.py` (the branch's own
+commits) plus `git show --remerge-diff <merge-commit> -- abx/tests stealth-check/t_abx.py` for each merge (the conflict
+resolution). Test lines main changed are not this PR's changes; a removed or changed test line in a conflict
+resolution is ruled like any other.
 
 **Merge rule.** Squash-merge when all hold: (1) no open `blocking` finding and no failed check in the last verifier
 and last reviewer verdicts; (2) a reviewer has read the final diff — if the verify loop reached its cap with only
-`should-fix` open, run one reviewer round before deciding; (3) the full unit suite is green on the rebased branch,
+`should-fix` open, run one reviewer round before deciding; (3) the full unit suite is green on the branch after `git merge origin/main` (conflicts resolved keeping both
+intents; non-trivial conflict → left open),
 run locally on macOS, saved as `rebased-tests.txt` (CI on Ubuntu is advisory; one safety test only runs on macOS);
 (4) `REPORT.md` exists and its table proves the Done-when. Before a loop cap, `should-fix` goes to a fix wave. At
 the cap, open `should-fix`, `nit` and `not-exercised` items do not stop the merge: first file ONE follow-up issue
@@ -182,7 +187,7 @@ runs) → 9 outcome → 10 retro. Role briefs: `references/roles.md` (read its `
 
 1. `gh issue list --state open --limit 100 --json number,title,labels,body`. Skip `needs-user` and `blocked` issues
    (they need the user's screen, login, approval or an external site). Order: (0) open PRs that already pass —
-   rebase, local unit suite, merge; (1) open PRs from the last loop on their existing branch, cheapest first: one
+   merge `origin/main` into the branch, local unit suite, plain push, squash-merge; (1) open PRs from the last loop on their existing branch, cheapest first: one
    fresh-coder round on the open findings, the narrowed re-verify, one reviewer round, then the merge rule — at most
    2 more rounds, not a fresh 3; (2) issues whose last attempt failed on design (a `POSTMORTEM.md` or three rounds
    failing on different cases) only as tier *high* with a reviewed negative-case design note before code, otherwise

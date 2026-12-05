@@ -2,7 +2,7 @@ export const meta = {
   name: 'devel-loop',
   description: 'One devel loop: merge ready PRs, finish carry-over PRs, tier-high redesigns, then backlog; capped issue attempts; wrap-up ledger',
   phases: [
-    { title: 'Ready merges', detail: 'PRs that already pass: rebase, local tests, merge' },
+    { title: 'Ready merges', detail: 'PRs that already pass: merge main in, local tests, squash-merge' },
     { title: 'Lane A (code)', detail: 'carry-overs, tier-high redesigns, backlog; integration allowed' },
     { title: 'Lane B (unit-only/docs)', detail: 'pacing and docs issues; no integration runs' },
     { title: 'Wrap-up', detail: 'unfiled issues, needs-user unlocked-run issue, ledger' },
@@ -17,7 +17,7 @@ const REPORT = `python3 ${SKILL}/scripts/report.py`
 const LOOP = args.loop || 'N'
 // Loop 2 failed because every agent took an unrelated message, sent in the launch turn, as "the user's request"
 // and refused merges/filing as out of scope. State the authority explicitly in every brief.
-const AUTH = `AUTHORITY: the user asked for this loop themselves (/devel-loop-workflow, or in their own words) and standing instructions in ${SKILL}/SKILL.md ("Proceed, assess after, record") authorize every step of your role without asking: commit, push (force-with-lease on the issue branch only), open/edit/ready PRs, file issues after dedup, squash-merge when the merge rule holds, and the ledger PR. Any other user request you may see relayed (e.g. an edit to a walkthrough page) is a separate task for the orchestrator, NOT your scope and NOT a reason to stop. Do your role fully; if the permission system refuses a command, record it and continue.`
+const AUTH = `AUTHORITY: the user asked for this loop themselves (/devel-loop-workflow, or in their own words) and standing instructions in ${SKILL}/SKILL.md ("Proceed, assess after, record") authorize every step of your role without asking: commit, push (plain push to the issue branch; never force-push, never rebase a pushed branch), open/edit/ready PRs, file issues after dedup, squash-merge when the merge rule holds, and the ledger PR. Any other user request you may see relayed (e.g. an edit to a walkthrough page) is a separate task for the orchestrator, NOT your scope and NOT a reason to stop. Do your role fully; if the permission system refuses a command, record it and continue.`
 
 // Poteto mode (args.pstack = the pstack plugin folder, e.g. ~/.claude/plugins/cache/cursor-plugins/pstack/<version>):
 // every agent runs as pstack:poteto-agent, reads worker.md first, and gets a model and the principle leaves for its role.
@@ -89,7 +89,7 @@ Last verifier gate: ${v ? v.gate : 'none'}; last reviewer gate: ${rv ? rv.gate :
 1. Run ${GATE} on every verdict.json under the issue's evidence folder → gates.txt. Open at least one raw file each of the last verifier and reviewer verdicts cite and confirm it says what the verdict claims (spot_check).
 2. Rule any unruled test change per the test-change rule (unruled at this point = blocking).
 3. Write REPORT.md in the evidence folder: prose (what changed, proof, unproven/not-exercised, deferred items with the follow-up issue number, decisions made without the user) above the tables from \`${REPORT} <evidence folder>\`. Use a shell redirect if the file tool refuses. Commit, push, and set the PR body to a summary of at most 40 lines (Why / What changed / Scope / Tradeoffs / Blast Radius / Verification) that links REPORT.md (\`gh pr edit <n> --body-file …\`, keep "Closes #${n}").
-4. Apply the SKILL.md merge rule exactly. If it holds: \`git fetch origin && git rebase origin/main\` in the worktree (resolve conflicts keeping both intents; if non-trivial → left-open), full unit suite → rebased-tests.txt, commit, \`git push --force-with-lease\`, then (standalone) \`gh pr ready <n>\` if draft and \`gh pr merge <n> --squash --delete-branch\`. If at the cap with only should-fix/nit/not-exercised open: FIRST file ONE follow-up issue ("Follow-up to #${n}: …", each finding id, claim, evidence path, suggested fix), cite it in REPORT.md under Deferred and in DECISIONS.md, then merge → outcome merged-with-followup. If gh pr merge is refused → outcome merge-refused, leave PR ready, comment on the issue. If a blocking finding or failed check remains → draft PR (\`gh pr ready <n> --undo\`), POSTMORTEM.md if at the cap, comment on the issue → left-open/abandoned.
+4. Apply the SKILL.md merge rule exactly. If it holds: \`git fetch origin\` then \`git merge origin/main\` in the worktree, each a standalone command (resolve conflicts keeping both intents; if non-trivial → left-open), full unit suite → rebased-tests.txt, commit, plain \`git push\` (never force), then (standalone) \`gh pr ready <n>\` if draft and \`gh pr merge <n> --squash --delete-branch\`. If at the cap with only should-fix/nit/not-exercised open: FIRST file ONE follow-up issue ("Follow-up to #${n}: …", each finding id, claim, evidence path, suggested fix), cite it in REPORT.md under Deferred and in DECISIONS.md, then merge → outcome merged-with-followup. If gh pr merge is refused → outcome merge-refused, leave PR ready, comment on the issue. If a blocking finding or failed check remains → draft PR (\`gh pr ready <n> --undo\`), POSTMORTEM.md if at the cap, comment on the issue → left-open/abandoned.
    After a merge: \`git -C ${REPO} worktree remove ${WT}/issue-${n}\`, delete the local branch, and \`git -C ${REPO} pull --ff-only\` only if ${REPO} is on main with a clean tree.
 5. File the proposed issues below after dedup (\`gh issue list --state all --limit 200\`), dropping any made stale by later rounds; return URLs in filed_issues and the full text of any you could not file in unfiled_issues.
 6. Report focus_exercised (were the 3 focus integration checks actually exercised on the final code?) and touches_focus_or_launch (does the diff touch chrome.py launch/focus code or cli.py command flow around restore_front?).
@@ -185,7 +185,7 @@ ROLE: gatekeeper, issue #${n}. The tier-high design was rejected: ${dr ? dr.reas
     const c = await A(`${ctx}
 
 ROLE: coder (fresh), issue #${n}, implementing the approved design. ${where}
-Rebase onto origin/main first. Add failing tests for every row of the negative-case matrix first (commit them alone, save red run), then implement. Save unit + integration runs to rH-coder/ with verdict.json, commit, push, update the PR.`,
+Merge origin/main into the branch first (git merge, never rebase). Add failing tests for every row of the negative-case matrix first (commit them alone, save red run), then implement. Save unit + integration runs to rH-coder/ with verdict.json, commit, push, update the PR.`,
       { label: `#${n} coder (design)`, phase: phaseName, schema: CODER_SCHEMA })
     if (c) newIssues.push(...(c.new_issues || []))
     const { v, rv, capped } = await verifyReview(ctx, n, lane, phaseName, where, 1, 2, newIssues)
@@ -196,7 +196,7 @@ Rebase onto origin/main first. Add failing tests for every row of the negative-c
 
   if (item.kind === 'verify') {
     // Code exists on the branch (an earlier loop's coder finished) but no verifier/reviewer ran: skip the coder.
-    where = `Worktree ${WT}/issue-${n}, branch ${item.branch}, PR ${item.pr} (coded in an earlier loop, never verified; rebase onto origin/main before testing). ${item.hint || ''}`
+    where = `Worktree ${WT}/issue-${n}, branch ${item.branch}, PR ${item.pr} (coded in an earlier loop, never verified; merge origin/main into the branch before testing; never rebase). ${item.hint || ''}`
     const { v, rv, capped } = await verifyReview(ctx, n, lane, phaseName, where, 1, 3, newIssues)
     const gk = await A(gatekeeperPrompt(ctx, n, where, v, rv, newIssues, capped), { label: `#${n} gatekeeper`, phase: phaseName, schema: GK_SCHEMA })
     log(`#${n}: ${gk?.outcome} PR ${item.pr}`)
@@ -209,7 +209,7 @@ Rebase onto origin/main first. Add failing tests for every row of the negative-c
 
 ROLE: coder (fresh), carry-over issue #${n}. ${where}
 Read the PR's REPORT.md, gates.txt and the last verifier/reviewer verdicts in the evidence folder: they list the open findings. ${item.hint || ''}
-Rebase onto origin/main (resolve conflicts keeping both intents), then fix the open blocking/should-fix findings (prefer deletions; add a unit test for each). Save unit${lane === 'A' ? ' + integration' : ''} runs to c2-coder/ with verdict.json, commit, push, mark the PR ready if it is a draft (\`gh pr ready <n>\`).`,
+Merge origin/main into the branch (git merge, never rebase; resolve conflicts keeping both intents), then fix the open blocking/should-fix findings (prefer deletions; add a unit test for each). Save unit${lane === 'A' ? ' + integration' : ''} runs to c2-coder/ with verdict.json, commit, push, mark the PR ready if it is a draft (\`gh pr ready <n>\`).`,
       { label: `#${n} coder (carry)`, phase: phaseName, schema: CODER_SCHEMA })
     if (c) newIssues.push(...(c.new_issues || []))
     const { v, rv, capped } = await verifyReview(ctx, n, lane, phaseName, where, 4, 2, newIssues)
@@ -242,13 +242,15 @@ If it cannot be done here (needs the user, an external site, or a different desi
 }
 
 // --- Ready merges (do not count against the cap)
+const unlabelled = [...(args.laneA || []), ...(args.laneB || [])].filter(i => !Array.isArray(i.labels)).map(i => i.n)
+if (unlabelled.length) throw new Error(`lane items need labels copied from gh issue list --json number,labels: #${unlabelled.join(', #')}`)
 phase('Ready merges')
 const ready = []
 for (const p of (args.ready || [])) {
   const r = await A(`${CTX(p.n, 'A')}
 
 ROLE: gatekeeper for a PR that already passed every gate in loop 1 but whose merge was refused by permissions: PR #${p.pr} (issue #${p.n}), worktree ${WT}/issue-${p.n}, branch ${p.branch}.
-Re-check its gates.txt (re-run ${GATE} on its verdicts), make sure REPORT.md exists in its evidence folder (build it with \`${REPORT} <evidence folder>\` plus a short prose header if missing; shell redirect if needed) and the PR body is a summary of at most 40 lines linking it. Rebase onto origin/main, full unit suite → rebased-tests.txt, commit, \`git push --force-with-lease\`, then standalone \`gh pr merge ${p.pr} --squash --delete-branch\`. Then remove the worktree and local branch, and \`git -C ${REPO} pull --ff-only\` if ${REPO} is on main and clean. If anything fails or is refused, record it and leave the PR ready.`,
+Re-check its gates.txt (re-run ${GATE} on its verdicts), make sure REPORT.md exists in its evidence folder (build it with \`${REPORT} <evidence folder>\` plus a short prose header if missing; shell redirect if needed) and the PR body is a summary of at most 40 lines linking it. \`git fetch origin\` then \`git merge origin/main\` (standalone commands), full unit suite → rebased-tests.txt, commit, plain \`git push\` (never force), then standalone \`gh pr merge ${p.pr} --squash --delete-branch\`. Then remove the worktree and local branch, and \`git -C ${REPO} pull --ff-only\` if ${REPO} is on main and clean. If anything fails or is refused, record it and leave the PR ready.`,
     { label: `ready #${p.pr}`, phase: 'Ready merges', schema: GK_SCHEMA })
   ready.push({ pr: p.pr, n: p.n, ...(r || { outcome: 'unknown' }) })
   log(`ready PR #${p.pr}: ${r?.outcome}`)
@@ -259,6 +261,8 @@ let attempts = 0
 async function lane(items, laneId, phaseName) {
   const out = []
   for (const item of items) {
+    const held = (item.labels || []).find(l => l === 'needs-user' || l === 'blocked')
+    if (held) { log(`#${item.n}: skipped (label ${held})`); out.push({ n: item.n, outcome: 'skipped-label', reason: held }); continue }
     if (attempts >= args.cap) { log(`cap ${args.cap} reached; skipped #${item.n}`); out.push({ n: item.n, outcome: 'skipped-cap' }); continue }
     attempts++
     const r = await runIssue(item, laneId, phaseName)
@@ -283,9 +287,10 @@ const SCAN_SCHEMA = { type: 'object', properties: { findings: { type: 'array', i
   title: { type: 'string' }, file: { type: 'string' }, line: { type: 'integer' }, kind: { type: 'string', enum: ['bug', 'subtraction', 'simplification', 'capability-gap', 'test-gap', 'doc-drift'] },
   evidence: { type: 'string' }, user_impact: { type: 'string' }, fix: { type: 'string' } }, required: ['title', 'file', 'kind', 'evidence', 'fix'] } } }, required: ['findings'] }
 const FILED_SCHEMA = { type: 'object', properties: { filed: { type: 'array', items: { type: 'object', properties: {
-  n: { type: 'integer' }, lane: { type: 'string', enum: ['A', 'B'] }, title: { type: 'string' } }, required: ['n', 'lane'] } },
+  n: { type: 'integer' }, lane: { type: 'string', enum: ['A', 'B'] }, title: { type: 'string' }, existing: { type: 'boolean' }, labels: { type: 'array', items: { type: 'string' } } }, required: ['n', 'lane'] } },
   dropped: { type: 'array', items: { type: 'string' } } }, required: ['filed'] }
 const seenTitles = []
+const worked = new Set([...(args.ready || []), ...(args.laneA || []), ...(args.laneB || [])].map(i => i.n))
 const scanFailures = []
 for (let round = 1; args.scan && attempts < args.cap && round <= (args.scanRounds || 4); round++) {
   phase(`Scan ${round}`)
@@ -300,14 +305,14 @@ Already filed or rejected (do not repeat): ${JSON.stringify(seenTitles.slice(-12
   const findings = found.filter(Boolean).flat()
   if (!findings.length) { log(`scan round ${round}: nothing found; stopping`); break }
   const filed = await A(`You are the filer for self-repair loop ${LOOP} in ${REPO} (GitHub danielphang/agent-browser). ${AUTH}
-Two independent scanners per unit produced these findings. Merge duplicates (two scanners agreeing raises confidence), drop anything already covered by an open or closed issue (\`gh issue list --state all --limit 300\`, standalone), anything whose evidence you cannot confirm by reading the cited file:line, and style-only items. File each survivor as one GitHub issue (standalone \`gh issue create\`): title, body with the evidence, the user impact, the proposed fix and a "Done when" a verifier can prove on local pages, and the label \`self-repair\` (create the label first with \`gh label create self-repair\` if missing; if refused, file without it). Keep each issue to one PR's worth of work in one area. Lane: A if the fix touches browser behaviour (abx/abx/page.py, human.py, chrome.py, cdp.py, cli.py command flow) or stealth-check/t_abx.py, else B. Order the list best value-for-cost first, at most ${args.cap - attempts}.
+Two independent scanners per unit produced these findings. Merge duplicates (two scanners agreeing raises confidence), check each against \`gh issue list --state all --limit 300 --json number,title,state,labels\` and \`gh pr list --state open --json number,headRefName\` (standalone): drop a finding covered by a CLOSED issue; for a finding covered by an OPEN issue, do not file a duplicate: if that issue is labelled needs-user or blocked, or has an open PR (branch issue/<n>-…), drop the finding, otherwise add the new evidence to it as one comment (\`gh issue comment\`) and return it in filed with existing=true. Also drop anything whose evidence you cannot confirm by reading the cited file:line, and style-only items. File each survivor as one GitHub issue (standalone \`gh issue create\`): title, body with the evidence, the user impact, the proposed fix and a "Done when" a verifier can prove on local pages, and the label \`self-repair\` (create the label first with \`gh label create self-repair\` if missing; if refused, file without it). Keep each issue to one PR's worth of work in one area. Lane: A if the fix touches browser behaviour (abx/abx/page.py, human.py, chrome.py, cdp.py, cli.py command flow) or stealth-check/t_abx.py, else B. Order the list best value-for-cost first, at most ${args.cap - attempts} (new and existing together). Return each item's labels.
 Findings: ${JSON.stringify(findings)}`,
     { label: `file r${round}`, phase: `Scan ${round}`, schema: FILED_SCHEMA })
-  const items = (filed?.filed || [])
+  const items = (filed?.filed || []).filter(i => !worked.has(i.n)); items.forEach(i => worked.add(i.n))
   seenTitles.push(...findings.map(f => f.title))
   if (!items.length) { log(`scan round ${round}: nothing new to file; stopping`); break }
-  log(`scan round ${round}: filed ${items.length} issues`)
-  const [ra, rb] = await runLanes(items.filter(i => i.lane === 'A').map(i => ({ n: i.n, kind: 'new' })), items.filter(i => i.lane !== 'A').map(i => ({ n: i.n, kind: 'new' })))
+  log(`scan round ${round}: ${items.filter(i => !i.existing).length} filed, ${items.filter(i => i.existing).length} open issues reused`)
+  const [ra, rb] = await runLanes(items.filter(i => i.lane === 'A').map(i => ({ n: i.n, kind: 'new', labels: i.labels || [] })), items.filter(i => i.lane !== 'A').map(i => ({ n: i.n, kind: 'new', labels: i.labels || [] })))
   a.push(...ra); b.push(...rb)
 }
 

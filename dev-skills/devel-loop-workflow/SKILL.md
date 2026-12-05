@@ -49,16 +49,20 @@ Run the Workflow tool with `scriptPath: ${CLAUDE_SKILL_DIR}/scripts/burn-down.js
 ```json
 { "cap": 30, "loop": 3,
   "ready": [{"n": 17, "pr": 44, "branch": "issue/17-pacing-check"}],
-  "laneA": [{"n": 81, "kind": "new"},
-            {"n": 3, "kind": "carry", "pr": 37, "branch": "issue/3-snapshot-modal-first", "hint": "what is left"},
-            {"n": 1, "kind": "high", "pr": 35, "branch": "issue/1-settle-carousel", "related": [36]}],
-  "laneB": [{"n": 78, "kind": "new"}] }
+  "laneA": [{"n": 81, "kind": "new", "labels": ["bug"]},
+            {"n": 3, "kind": "carry", "pr": 37, "branch": "issue/3-snapshot-modal-first", "hint": "what is left", "labels": []},
+            {"n": 1, "kind": "high", "pr": 35, "branch": "issue/1-settle-carousel", "related": [36], "labels": []}],
+  "laneB": [{"n": 78, "kind": "new", "labels": []}] }
 ```
+
+Every lane item carries `labels`, copied from the step-2 `gh issue list` JSON, not typed from memory; the script
+refuses to start without them and skips `needs-user`/`blocked` items without spending an agent (outcome `skipped-label`).
 
 Optional `repo` and `worktrees` override the paths. Optional `pstack` (the plugin folder, e.g.
 `~/.claude/plugins/cache/cursor-plugins/pstack/<version>`) runs every role as `pstack:poteto-agent` with its
 principles (see `/devel-workflow` "Agents (pstack)"). Optional `scan` (`[{unit, files, lane}]`) turns on
-self-repair: two scanners per unit (Opus, Fable) → one filer dedups and files `self-repair` issues → the lanes fix them
+self-repair: two scanners per unit (Opus, Fable) → one filer dedups, files `self-repair` issues and returns already-open issues the scanners rediscovered (no
+duplicate; never ones labelled `needs-user`/`blocked`, with an open PR, or already attempted this run) → the lanes fix them
 → rescan main, up to `scanRounds` (default 4), until a round files nothing new or the cap is reached. The script runs: ready merges → both lanes in parallel (coder →
 verifier loop → reviewer loop → gatekeeper per issue, the cap shared across lanes; `blocked` and `merge-refused`
 don't count) → a wrap-up agent that files leftover issues, files one `needs-user` issue for PRs merged without
