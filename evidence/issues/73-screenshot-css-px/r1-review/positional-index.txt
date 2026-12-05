@@ -1,0 +1,13 @@
+# Open branches that append to ALL_CHECKS after main (positional [-2]/[-1] would shift if they land after #73)
+== git diff origin/main...origin/issue/104-scroll-end-check -- stealth-check/t_abx.py | grep -c added ALL_CHECKS names
+10
+== git diff origin/main...origin/issue/72-probe-key-location -- stealth-check/t_abx.py | grep -c added ALL_CHECKS names
+1
+== git diff origin/main...origin/issue/105-snapshot-values -- stealth-check/t_abx.py | grep -c added ALL_CHECKS names
+2
+== stealth-check/t_abx.py on HEAD: positional uses
+1071:    check(ALL_CHECKS[-2], bool(size and inner) and abs(size[0] - inner[0]) <= 1 and abs(size[1] - inner[1]) <= 1,
+1080:    check(ALL_CHECKS[-1], bool(r) and r.code == 0 and c.get("clicked") == "shottarget" and c.get("buttons") == 1
+== explicit-index uses: 97
+== len(ALL_CHECKS) on HEAD
+104 -> new checks are 102 103

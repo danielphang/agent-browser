@@ -1,0 +1,6 @@
+$ git diff --numstat origin/main HEAD -- abx/tests stealth-check/t_abx.py
+30	0	stealth-check/t_abx.py
+$ git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+$ git diff --stat origin/main HEAD -- abx/abx
+(empty = no production code change, no new CDP method)
