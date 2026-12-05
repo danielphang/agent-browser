@@ -1360,3 +1360,16 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   ref's own document, so a frame ref is checked in its frame. If the click removed the node and Chrome dropped it, the
   error is `stale ref, run snapshot` and nothing is typed.
 - **Undo.** Revert the fix commit: `type` clicks and types into anything again, and `(readonly)` is no longer printed.
+
+## Test-change ruling: abx/tests/CONTRACT.md:43 in #164 (2026-12-05, burn-down loop 4, rvf1 verifier)
+- **What.** Fix wave 1850978 (review RV3) adds the word `readonly,` to the `format_snapshot` row's states list, between
+  `disabled` and `focused`. It is the only removed or changed line under `abx/tests` and `stealth-check/t_abx.py`
+  since tests commit 078441f: 7c23a1c and f799839 add lines only, and the merge e61116e of origin/main 8d4086f has an
+  empty remerge-diff on those paths (`evidence/issues/164-type-refuses-non-text/rvf1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The row now states what the code does: `STATES` in `abx/abx/page.py` is checked, selected,
+  pressed, expanded, disabled, readonly, focused, the same order word for word
+  (`rvf1-verifier/rv3-contract.txt`). No assertion is weakened: the change adds a state the snapshot prints, which
+  `test_snapshot.py` (`(readonly)` line, added in 078441f) and the t_abx `(readonly)` check pin, and the hunt page
+  shows `textbox "Readonly query" = "fixed" (readonly)` on the branch where main prints no state
+  (`rvf1-verifier/hunt-branch.txt`, `hunt-main.txt`).
+- **Undo.** Restore main's line; the contract would then omit a state the code prints.
