@@ -1,0 +1,108 @@
+{
+  "stage": "issue-66-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 66 (body, no comments)",
+    "gh pr view 89 (body, commits)",
+    "git diff origin/main...HEAD (DECISIONS.md, TELLS.md, abx/abx/page.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/index.html)",
+    "abx/abx/page.py (STYLE_JS, SCROLLER_JS, COVER_JS, box, click_node, cover)",
+    "abx/abx/cli.py (click_ref, cmd_click, cmd_type)",
+    "evidence/issues/66-click-statictext/r1-review/verdict.json",
+    "evidence/issues/66-click-statictext/r3-verifier/verdict.json, integration-branch.txt, main-vs-branch.txt, heads.txt",
+    "evidence/issues/66-click-statictext/r2-verifier/edge/repro_edge.py, v66r2-edge.html, edge-branch.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite on branch HEAD b7ac94f, already rebased on origin/main f9f4d38 (241 passed, includes CDP allowlist test; no CDP method added)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched since the last tests commit 55671fd; tests vs main are additions only (t_abx.py 25/0, index.html 15/0)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof (Done-when): label StaticText click exit 0 + checkbox checked, covered/opacity-0 StaticText refused, shadow-root text clicked. Reviewer re-read the r3 verifier's raw run on 63918c8 (= HEAD minus one evidence-only commit) lines 24-27, not a new t_abx.py run",
+      "result": "pass",
+      "evidence": "../r3-verifier/integration-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run on t_abx.py (r3 verifier, same code): no check passes on main and fails on the branch. Note: the reviewer's own repro below finds a main-better case t_abx.py does not cover (R2-B1)",
+      "result": "pass",
+      "evidence": "../r3-verifier/main-vs-branch.txt"
+    },
+    {
+      "name": "focus/frontmost checks",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) at 17:00 PST; the diff does not touch launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-B1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:350-357 (cmd_type -> click_ref) with abx/abx/page.py:24 (STYLE_JS now admits text nodes)",
+      "claim": "Severity (a)+(b): `abx type <StaticText ref> \"hi\"` on plain paragraph text now exits 0 'ok' while the keys go to BODY (nothing typed); main f9f4d38 refuses the same command with 'error: not clickable (not an element)'. The PR widened STYLE_JS for clicks, but cmd_type reuses click_ref, so type inherits it. (Typing into a non-field element ref such as a button already reports ok on main - edge-main.txt case 2 - that general gap is pre-existing and out of scope; the StaticText case is new in this PR.)",
+      "evidence": "review2/edge/edge-branch.txt line 2 ('type StaticText \"Plain paragraph text\": exit=0 out=ok | page saw: click(para) key(BODY) key(BODY)') vs review2/edge/edge-main.txt line 2 ('exit=1 out=error: not clickable (not an element)'); full transcripts in edge/branch/transcript.txt, edge/main/transcript.txt; repro edge/repro_type.py on edge/rv66-type.html",
+      "reproduced": true,
+      "fix": "Keep main's behaviour for type: let only click accept a text-node ref, e.g. cmd_type refuses a text-node ref with 'error: not a field (StaticText): type into the textbox ref' (or check after the click that document.activeElement is editable, which would also cover the pre-existing button case). Add a t_abx.py check: `abx type` on a StaticText ref exits 1 and no key reaches the page."
+    },
+    {
+      "id": "R2-S1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:51 (COVER_JS)",
+      "claim": "When the hit-test returns a CSS pseudo-element (e.g. the text's parent has an ::after overlay), the resolved object has no nodeName, so COVER_JS throws and the user sees 'error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')' instead of 'not clickable (covered by …)'. Fails closed (exit 1, no click), so no honeypot is clicked. Pre-existing for element refs on main (a button covered by its own ::after is wrongly refused with the same TypeError), so this is out of scope for #66; proposed as a new issue.",
+      "evidence": "review2/edge/edge-branch.txt line 4 (StaticText 'Pseudo covered text' -> CDPError TypeError); review2/edge/edge-main-pseudo-button.txt (main: button 'Pseudo covered button' -> same TypeError). Page/script were extended with the pbtn case after the branch/main runs; the earlier cases are unchanged.",
+      "reproduced": true,
+      "fix": "Separate issue: in COVER_JS, treat a hit without nodeName (a pseudo-element) as its originating element (or report 'covered by pseudo-element'), so an element's own ::after counts as inside it and a parent's ::after over text gives a 'covered' message instead of a TypeError. Add a probe-page check for both."
+    },
+    {
+      "id": "R1-N1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/page.py:27-29",
+      "claim": "Carried from r1 review, still open: STYLE_JS builds a Range on every call, element refs included, though it is only read for text nodes.",
+      "evidence": "page.py:27 `const g = document.createRange();` 29 `const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect()`",
+      "reproduced": true,
+      "fix": "Build the Range only in the text-node branch."
+    },
+    {
+      "id": "R1-N2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "abx/abx/page.py:269",
+      "claim": "Carried from r1 review, still open: cover() docstring says '' only when the hit is the element or inside it; it now also returns '' when a text ref's hit is its parentNode.",
+      "evidence": "page.py:269 docstring vs page.py:49 `if (this.nodeType === 3 && h === this.parentNode) return '';`",
+      "reproduced": true,
+      "fix": "Append '(for a text node: its parent)'."
+    },
+    {
+      "id": "R1-N3",
+      "severity": "nit",
+      "lens": "process",
+      "location": "DECISIONS.md (no #66 aria-label entry)",
+      "claim": "Carried from r1 review, still open: the fixture's aria-label=Agree decision (Chrome folds a wrapping label's text into an unnamed checkbox's name, so no StaticText ref exists) is only in the PR body, not DECISIONS.md.",
+      "evidence": "grep 'aria-label|agree' DECISIONS.md: no match; PR #89 body 'Decisions made without you'",
+      "reproduced": true,
+      "fix": "One DECISIONS.md entry (what, why, r1-coder/red-try1-no-ref.txt, undo)."
+    },
+    {
+      "id": "R2-N4",
+      "severity": "nit",
+      "lens": "process",
+      "location": "PR #89 body",
+      "claim": "PR body is stale (cites r1 coder runs: 191 unit tests, 52 PASS) and there is no REPORT.md yet; merge rule (4) needs REPORT.md.",
+      "evidence": "gh pr view 89 body; ls evidence/issues/66-click-statictext (no REPORT.md)",
+      "reproduced": true,
+      "fix": "Gatekeeper writes REPORT.md (scripts/report.py) and refreshes the PR body."
+    }
+  ],
+  "summary": "Read the final diff, including the r2 verifier's STYLE_JS rebase resolution (closes R2V-2). The click fix is small and correct for the issue: COVER_JS counts a hit on a text ref's parentNode (element or shadow root), STYLE_JS measures text with a Range and reads style/opacity from the parent. Every other hit is still refused, and the r3 raw runs prove Done-when. Unit suite: 241 passed on HEAD b7ac94f, already rebased on f9f4d38. Tests untouched. One blocking finding (R2-B1): cmd_type reuses click_ref, so `abx type` on a StaticText ref now reports ok while the keys go to BODY; main refuses that ref (reproduced, edge/). The fix is to keep type refusing text-node refs, plus a t_abx check. R2-S1 (pseudo-element hit crashes COVER_JS with a raw TypeError) is pre-existing on main and fails closed, so it is proposed as a new issue. Three r1 nits are still open, plus a stale PR body and no REPORT.md."
+}
