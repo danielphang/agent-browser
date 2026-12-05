@@ -1,0 +1,15 @@
+# check-name comparison: origin/main integration-main.txt vs branch integration.txt (status + name before ' — ')
+main PASS: 71  branch PASS: 74
+## in main PASS, not in branch PASS (regressions):
+## in branch PASS, not in main:
+PASS select: multi-word option via type-ahead
+PASS select: option chosen by trusted keys, trusted input+change
+PASS select: unknown option refused, nothing changed
+## FAIL lines main:
+FAIL launch: frontmost app restored after launch
+FAIL focus: no focus steal during commands (lsappinfo)
+FAIL focus: frontmost app restored after new-tab click
+## FAIL lines branch:
+FAIL launch: frontmost app restored after launch
+FAIL focus: no focus steal during commands (lsappinfo)
+FAIL focus: frontmost app restored after new-tab click

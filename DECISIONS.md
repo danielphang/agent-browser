@@ -594,3 +594,13 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
   V12's shape at the unit level, so the old line asserts the defect. New test
   `test_select_unreadable_after_navigation_never_claims_selected`. Undo: revert the rf4 commits. Evidence:
   `evidence/issues/6-native-select/rf4-coder/` (`repro-before.txt`, `repro-after.txt`, `red.txt`, `pytest.txt`).
+- Verifier r5 ruling (#6, fix wave rf4 `6245256` + `a3c3d37`): the one changed test line,
+  `assert err is None and 'selected: "Canada"' in lines` -> `assert err is None and NOT_READ_BACK in lines` in
+  `test_select_jump_menu_whose_wanted_option_navigates_reports_selected`, is **accepted**. That line was added in the
+  loop-3 tests commit `55daadf` (not the `3648171` baseline) and asserted exactly the V12 defect: its fake's first read
+  raises, which abx cannot tell apart from a keydown that navigated with nothing selected (reproduced on a real page,
+  `r4-verifier/verify-branch.txt` edge4 #hot). The replacement is not weaker: it still asserts exit-success, the single
+  `C` key and the closed menu, and it now pins the honest `not read back:` line; the new test
+  `test_select_unreadable_after_navigation_never_claims_selected` forbids `selected:` on that path. Both are red on the
+  pre-fix `cli.py` (`r5-verifier/red-check.txt`). Since `3648171` the only other removed test lines are the two ruled
+  in the r4 ruling above (`r5-verifier/tests-diff.txt`). Undo: restore the line from `55daadf` and revert `a3c3d37`.
