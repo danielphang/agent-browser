@@ -310,3 +310,76 @@ def test_no_script_value_setting():
     src = "\n".join(p.read_text() for p in (Path(page.__file__).parent).glob("*.py"))
     assert not re.search(r"\.(value|selectedIndex|selected)\s*=(?!=)", src), "select must go through keys, not script"
     assert not re.search(r"dispatchEvent|new\s+Event\(", src), "no synthetic (untrusted) events"
+
+
+# ---- loop 3: a change handler that navigates or re-renders (verifier r3 V7, V8) --------------------------------------
+def test_type_ahead_target_is_the_only_other_option_a_typed_key_starts():
+    o = opts(*COUNTRIES)
+    assert page.type_ahead_target(o, 0, "C") == 1, "Choose… is the selection before: only Canada can be selected"
+    assert page.type_ahead_target(o, 1, "C") == 0
+    assert page.type_ahead_target(o, 0, "U") is None, "three options start with U"
+    assert page.type_ahead_target(o, 0, "Un") is None, "n matches nothing, U still three"
+    assert page.type_ahead_target(opts("Pick", "  spain", "Sweden"), 0, "S") is None
+    assert page.type_ahead_target(opts("Pick", "  spain", "Portugal"), 0, "s") == 1, "leading blanks, any case"
+
+
+def jump_tab(labels, reads, selected=0):
+    """A select whose change handler navigates: SELECTED_JS answers `reads` in turn (an exception is raised), then the
+    node is gone with the old document."""
+    tab = FakeTab(labels, selected)
+    answers = list(reads)
+
+    async def call(backend_id, fn, *args):
+        if fn == page.SELECT_JS:
+            return {"options": opts(*labels), "selected": selected}
+        a = answers.pop(0) if answers else cli.CDPError("DOM.resolveNode: Node with given id does not belong to the document")
+        if isinstance(a, Exception):
+            raise a
+        return a
+
+    async def location():
+        return (URL + "?v=next" if tab.typed else URL), "Select page"
+    tab.call, tab.location = call, location
+    return tab
+
+
+def test_select_jump_menu_whose_wanted_option_navigates_reports_selected(monkeypatch):
+    """V8: the first key can only select Canada, and its change handler navigates; that is the option chosen."""
+    tab = jump_tab(COUNTRIES, [])
+    lines, err = run_select(monkeypatch, tab, "Canada")
+    assert err is None and 'selected: "Canada"' in lines, (lines, err)
+    assert [k["key"] for k in key_downs(tab)] == ["C"] and not tab.open
+
+
+def test_select_navigation_after_a_seen_pass_through_change_is_not_called_success(monkeypatch):
+    """V8 guard: once a key is seen to move the selection to another option (United Kingdom), a navigation after a
+    later key may be that option's change handler: never claim the wanted one was chosen."""
+    tab = jump_tab(["Choose…", "United Kingdom", "United States"], [1])
+    lines, err = run_select(monkeypatch, tab, "United States")
+    assert err is not None and err.code == 1 and str(err).startswith("the page changed while selecting (now ")
+    assert not any(l.startswith("selected:") for l in lines)
+    assert len(key_downs(tab)) == 2
+
+
+def test_select_detached_by_a_re_render_stops_before_the_next_key(monkeypatch):
+    """V7: a change handler replaced the select in place (same URL); the old node still resolves, but reading it says
+    it is gone (SELECTED_JS answers null), so no further key goes to the page."""
+    tab = jump_tab(COUNTRIES, [None])
+    lines, err = run_select(monkeypatch, tab, "United States")
+    assert err is not None and err.code == 1 and "replaced" in str(err) and "run snapshot" in str(err)
+    assert len(key_downs(tab)) == 1 and not tab.open
+
+
+def test_selected_js_passes_the_wanted_index_so_a_detached_select_that_reached_it_still_counts(monkeypatch):
+    """V7: a re-render after the wanted option was chosen leaves the old node detached with that option selected."""
+    seen = []
+    tab = FakeTab(COUNTRIES)
+
+    async def call(backend_id, fn, *args):
+        if fn == page.SELECT_JS:
+            return {"options": opts(*COUNTRIES), "selected": 0}
+        seen.append(args)
+        return 2 if tab.typed else 0
+    tab.call = call
+    lines, err = run_select(monkeypatch, tab, "France")
+    assert err is None and seen and seen[0] == ({"value": 2},)
