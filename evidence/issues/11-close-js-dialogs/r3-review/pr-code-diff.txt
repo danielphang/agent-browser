@@ -1,0 +1,769 @@
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 429e7bb..3d722e6 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -876,3 +876,51 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
+   (`rebased-tests.txt`, 384 passed); `REPORT.md` proves the Done-when. The nits and the unexercised focus checks are
+   deferred to #148. Evidence: `evidence/issues/9-iframes/gates.txt`, `rebased-tests.txt`, `REPORT.md`.
+   Undo: revert the squash commit.
++
++## JS dialogs are answered by the act that opened them (2026-12-04, #11)
++- **New CDP: `Page.enable` + `Page.handleJavaScriptDialog`** (and the `Page.javascriptDialogOpening` event), on act
++  sessions only. Why [TESTED, Chrome 158, `evidence/issues/11-close-js-dialogs/r1-coder/spike*.txt`]:
++  `Page.handleJavaScriptDialog` without `Page.enable` → `No dialog is showing`; `Page.enable` sent after the dialog
++  opened times out (the renderer is blocked) and still cannot close it; a session that enabled Page *before* the
++  dialog gets the event (type, message, default prompt) and can close it with either answer; closing that session
++  unanswered leaves the dialog open. Possible tell: `Page.enable` itself (no page-visible effect known; probe
++  `cdpNow`/`cdpEver` stay false) and an instant answer (TELLS B12).
++- **Deviation from the issue text: no `abx dialog accept|dismiss` command.** abx connects per command, and a new
++  process cannot close a dialog it did not see open (above). Instead every act command takes `--dialog accept|dismiss`
++  (default `dismiss` = Cancel, the conservative answer: an OK may be a commit such as "Delete?"); the agent reads the
++  `dialog: <type> "<text>" -> dismissed` line and repeats the act with `--dialog accept` if OK was wanted.
++- abx waits `human.dialog_ms` (0.7–1.3 s + 30 ms/char of message, ≤ 4.3 s) before answering, since a page can time
++  how long its `confirm()` blocked. Accepting a prompt sends its default text (what OK returns; CDP's bare accept
++  returns ""). Custom prompt text is not supported.
++- Unchanged: a dialog opened while no act runs (between commands, or during snapshot/text/screenshot/wait) still
++  makes the next command time out → exit 3 hand-off.
++- Tests commit note: the allowlist scan matches event names too, so `Page.javascriptDialogOpening` is in `ALLOW`; it
++  was added by amending the (unpushed) tests commit after the first implementation run flagged it.
++- **Bounded dialog pauses (2026-12-05, review R5 = verifier RV1, c2 coder).** `CDP.send` keeps not counting handler
++  pauses against a call's timeout (R1), but never waits past twice the timeout (30 s for a default call). Why: with no
++  bound, a page that re-opens a confirm as soon as it is answered (`while (!confirm(…))`, default dismiss) made
++  `abx click` run forever (`r2-review/rv1-unit-repro.txt`, `rvf1-verifier/regression-E6.txt`). 2x is enough for the
++  R1 case (4 long confirms, ~18 s: `rvf1-verifier/e2e-branch.txt` E5) and ends a re-asking page in exit 3 with the
++  dialog lines collected. Cost: main hands off such a page after ~16 s, the branch after ~31 s (it answers and
++  reports the dialogs meanwhile). Unit test `test_dialog_pauses_extend_a_call_at_most_to_twice_its_timeout`
++  (red without the fix: `evidence/issues/11-close-js-dialogs/c2-coder/red.txt`). Undo: drop `hard` in `cdp.py`.
++- **Rebase onto main 2d5b140 (c2 coder), for the verifier to rule on the test lines it touched:**
++  (a) `stealth-check/www/dialog.html` now exists on main (#3, a modal page), so this issue's JS-dialog page is
++  `stealth-check/www/jsdialog.html` (same content) and t_abx.py opens `/jsdialog.html`; (b) main added checks
++  44–86, so this issue's five `dialog: …` checks are appended as `ALL_CHECKS[87..91]` (text unchanged); (c) main uses
++  TELLS B11 for #106, so this issue's tell is **B12** (comment in `test_allowlist.py` updated to match);
++  (d) `test_site_notes.py`'s FakeCDP (#109, from main) allowed only `Emulation.setFocusEmulationEnabled` before the
++  act's input; acts now also send `Page.enable` (this issue's design), so that one line accepts both — a changed test
++  line, not a removed check; (e) r3's `handlers.clear()` in `Run.close()` is dropped: main's `close()` (#34) no
++  longer sends any CDP call, so no event can be handled there (`test_close_does_not_answer_a_late_dialog` still
++  passes); `--dialog` also goes on main's new act commands `hover` and `select`.
++- Review nit R2 (use `self.tab.rng` in `on_dialog`) not applied: the unit tests call `on_dialog` on a `Run` with no
++  tab; changing them is not the coder's call.
++- **Verifier ruling on the rebase's test changes (2026-12-05, c2 verifier).** `git diff f6fd543 HEAD -- abx/tests
++  stealth-check/t_abx.py` removes/changes exactly two lines (`evidence/issues/11-close-js-dialogs/c2-verifier/test-diff.txt`):
++  (1) `test_allowlist.py` comment `TELLS.md B11` -> `B12`: comment only, accepted (main took B11 for #106);
++  (2) `test_site_notes.py` FakeCDP `== "Emulation.setFocusEmulationEnabled"` -> `in (…, "Page.enable")`: accepted —
++  it widens a fake's allowed setup calls by the one method this issue's design adds to every act; the assertion that
++  everything else is `Runtime.evaluate` and every check of the test stay. The rebased tests commit itself differs from
++  the original 80a526b only by `dialog.html` -> `jsdialog.html` and `ALL_CHECKS[44..48]` -> `[87..91]` (assertions
++  unchanged): accepted. Undo: revert these lines with the PR.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 0a6937a..a93ea21 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -24,7 +24,8 @@ Consequences:
+   `Page.getNavigationHistory`, `Page.navigateToHistoryEntry`, `Page.captureScreenshot`, `Page.getLayoutMetrics`,
+   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
+   `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`, `Page.close` (only `back` in an adopted tab with no
+-  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9).
++  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9), `Page.enable` +
++  `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event).
+   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
+   `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`,
+   `Target.closeTarget` (closes without the page's `beforeunload`, unlike a person's close: #106 V106-1).
+@@ -163,7 +164,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` /
+   Chrome shows (`evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`; TELLS B11).
+ - `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).
+ - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
+-  patchright doing the same). Focus/blur at command boundaries: measured and reported by the integration test, does not gate (B6, RESEARCH).
++  patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
++  answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =
++  its default text) and prints `dialog: <type> "<message>" -> accepted|dismissed`. Focus/blur at command boundaries: measured and reported by the integration test, does not gate (B6, RESEARCH).
+ - `abx select <ref> "<option>"` (#6) → read the options in the isolated world (refuse non-`<select>`, list boxes,
+   disabled), match the label (exact, else ignoring case), click the select (focus; on macOS it also opens the native
+   menu, which CDP keys cannot drive), type the label's leading US-keyboard text key by key until `selectedIndex` is the
+diff --git a/README.md b/README.md
+index 81cbc8e..abdb78f 100644
+--- a/README.md
++++ b/README.md
+@@ -80,8 +80,8 @@ minute every hour and all-night polling look like a bot. The skill's "Recurring
+ no more often than every 15–30 minutes) apply either way.
+ 
+ **Hand-offs to you**
+-Captcha, "checking your browser", access-denied pages, or a JavaScript alert: abx exits with code 3 and the agent
+-stops with *"Please solve the check in the 'main' Chrome window, then tell me to continue."* You solve it, say
++Captcha, "checking your browser", access-denied pages, or a JavaScript alert the page opened on its own between
++commands (or that a new tab showed while loading): abx exits with code 3 and the agent stops with *"Please solve the check in the 'main' Chrome window, then tell me to continue."* You solve it, say
+ "continue", and it picks up where it was. It never tries to solve or bypass a challenge.
+ 
+ ### Does it "hold the goal"?
+@@ -129,7 +129,7 @@ says so instead of working around it. Open work is tracked in
+ | | |
+ |---|---|
+ | observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `wait --text "<s>" [--timeout S]` |
+-| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener) |
++| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener); each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
+ | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
+ | environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) |
+ | per-site budgets | default 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h acts per site; a full window makes the next act wait (`paced: waiting …s (cap …)`). Override in `~/.abx/pacing.json`: `"caps": {"*": {"1h": 300}, "<site>": {"24h": 500}}`, `null` = off |
+diff --git a/TELLS.md b/TELLS.md
+index 8a25106..748e2d2 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -32,6 +32,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | B9 | Request interception / resource blocking (`page.route`, `Fetch.enable`) → no CSS/JS/images fetched, odd timing (`beh.nav.no_assets`) | never route or block anything | server counts asset requests per page load | TODO |
+ | B10 | Side-channel HTTP to the target site from outside the browser (agent uses curl/WebFetch/requests, or `fetch()` via evaluate): tool TLS + UA, no cookies, no page before API (`tls.known_tool`, `hdr.ua.tool` = hard override ≥80, `beh.nav.api_direct`) | SKILL forbids it; abx has no raw-fetch command; evaluate is read-only DOM | review SKILL + abx command list | TODO |
+ | B13 | Iframe access (#9): attaching a CDP session to an out-of-process iframe and reading frame AX trees / `DOM.describeNode`. None of these is page-visible (no domain enabled, no script injected, no `Target.setAutoAttach`/`waitForDebuggerOnStart`, which would pause new frames); input into frames is the page's own trusted mouse/keys routed by Chrome. Residual: the mouse path is planned in the top page, so a frame sees only the moves after the pointer enters it (a person's pointer also enters from the frame's edge) | attach per command only to frames a snapshot lists; never read captcha/vendor frames | t_abx.py "frames: …" (same-origin + cross-site OOPIF on local pages): click reported `isTrusted`; probe-wide checks unchanged. Frames carry no probe yet, so moves-before-click inside a frame is not measured | TESTED locally (`evidence/issues/9-iframes/r1-coder/integration.txt`); in-frame pointer metrics UNTESTED |
++| B12 | JS dialog answered by automation (#11): answered in a few ms (a page can time `confirm()`/`alert()` from call to return), and `Page.enable` on the acting session (puppeteer/playwright enable Page too; no page-visible effect known — unlike `Runtime.enable`, B1) | answer after a human pause (`human.dialog_ms`: 0.7–1.3 s reaction + 30 ms/char, ≤ 4.3 s); `Page.enable` only on act sessions, never `Runtime`/`Console` | t_abx.py "dialog: …" (page-measured open time ≥ 500 ms) + probe `cdpNow`/`cdpEver` on the dialog page | TESTED locally (`evidence/issues/11-close-js-dialogs/`) |
+ | B7 | Emulation overrides patchright may send (`setDeviceMetricsOverride` when a viewport is set, `setEmulatedMedia`) | connect with no viewport (`no_viewport`), never set media/locale/tz | probe inner/outer size, matchMedia vs OS settings | PROBE |
+ | B11 | Tab closed by `Page.close` on its own session (#106: `abx back` in an adopted tab with no previous page). Chrome runs the same path as a person's tab close: `beforeunload` first, then `pagehide`/`visibilitychange`/`unload`; nothing runs in any page and no domain is enabled. `Target.closeTarget` (r1) skipped `beforeunload` (pagehide only), a sequence a person's close never makes, and silently discarded leave-guarded pages (V106-1, `evidence/issues/106-close-tab-opener/r1-verifier/repro-branch.txt`); it is now on the never list. A page that cancels `beforeunload` after user activation gets Chrome's "Leave site?" and stays open: abx exits 3 and leaves the choice to the user. Residuals: (a) Chrome picks the tab it shows next by its own rules (the opener, or another tab the opener opened earlier); abx cannot show the opener without a forbidden method, and `visibilityState` cannot tell (it follows focus emulation and occlusion: `evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`), so in that case the next act goes to a tab that is not the shown one, under focus emulation (B6 class); (b) Chrome's own UI close paths were not driven side by side (no allowed way to send a browser Cmd+W); the match rests on `Page.close` being documented to run `beforeunload` hooks and on the observed sequence | only for tabs the agent's own tab opened; never the agent window; never `Target.activateTarget` / `Page.bringToFront` / `Target.closeTarget` | unit `test_back_close.py`, `test_allowlist.py` NEVER; t_abx.py "back: no previous page in an adopted tab closes it…", "back: click in the opener after the close lands visible and focused (#106)", "back: closing an adopted tab runs its beforeunload first…", "back: a tab kept open by "Leave site?" is handed to the user…"; probe-wide B5 check covers the opener after the close | PROBE (local) |
+ 
+diff --git a/abx/abx/cdp.py b/abx/abx/cdp.py
+index 9abb3b4..6fe2d5e 100644
+--- a/abx/abx/cdp.py
++++ b/abx/abx/cdp.py
+@@ -12,24 +12,38 @@ class CDPError(Exception):
+ class CDP:
+     def __init__(self, ws, timeout):
+         self.ws, self.timeout, self._id = ws, timeout, 0
++        self.handlers = {}  # event method -> async fn(params, session_id), run while a call waits for its answer
+ 
+     @classmethod
+     async def connect(cls, ws_url, *, timeout=15.0):
+         return cls(await connect(ws_url, max_size=None, open_timeout=timeout), timeout)
+ 
+-    async def send(self, method, params=None, *, session_id=None, timeout=None):
++    async def post(self, method, params=None, *, session_id=None):
++        """Send without waiting for the answer (safe inside an event handler; the answer is skipped)."""
+         self._id += 1
+         msg = {"id": self._id, "method": method, "params": params or {}}
+         if session_id:
+             msg["sessionId"] = session_id
+         await self.ws.send(json.dumps(msg))
+-        async with asyncio.timeout(timeout or self.timeout):
+-            while True:
++        return msg["id"]
++
++    async def send(self, method, params=None, *, session_id=None, timeout=None):
++        mid = await self.post(method, params, session_id=session_id)
++        loop, t = asyncio.get_running_loop(), timeout or self.timeout
++        # only waiting for Chrome counts, not our handlers' pauses, but never past twice the timeout: a page that
++        # re-opens a dialog as soon as it is answered (while (!confirm(…))) must still end in a timeout (#11 RV1)
++        deadline, hard = loop.time() + t, loop.time() + 2 * t
++        while True:
++            async with asyncio.timeout_at(deadline):
+                 r = json.loads(await self.ws.recv())
+-                if r.get("id") == msg["id"]:
+-                    if "error" in r:
+-                        raise CDPError(f"{method}: {r['error'].get('message')}")
+-                    return r["result"]
++            if handler := self.handlers.get(r.get("method")):
++                start = loop.time()
++                await handler(r.get("params", {}), r.get("sessionId"))
++                deadline = min(deadline + loop.time() - start, hard)
++            if r.get("id") == mid:
++                if "error" in r:
++                    raise CDPError(f"{method}: {r['error'].get('message')}")
++                return r["result"]
+ 
+     async def attach(self, target_id):
+         r = await self.send("Target.attachToTarget", {"targetId": target_id, "flatten": True})
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index 7ee3c09..309e6d6 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -5,6 +5,7 @@ import asyncio
+ import fcntl
+ import json
+ import os
++import random
+ import re
+ import sys
+ import time
+@@ -88,29 +89,32 @@ def parser():
+     p.add_argument("--profile", metavar="NAME", help="named profile from $ABX_HOME/profiles.json (default: "
+                                                       "$ABX_PROFILE_NAME); sets the Chrome profile dir, port and agent")
+     sub = p.add_subparsers(dest="command", required=True)
++    act = argparse.ArgumentParser(add_help=False)  # options of commands that act on the page
++    act.add_argument("--dialog", choices=["accept", "dismiss"], default="dismiss",
++                     help="answer to a JS alert/confirm/prompt this command opens (default dismiss = Cancel)")
+     s = sub.add_parser("snapshot", help="outline of the page with refs")
+     s.add_argument("--all", action="store_true", help="every named node, not just interactive ones")
+     s.add_argument("--max", type=int, default=12000)
+     s.add_argument("--find", metavar="TEXT", help="only elements whose role or name has TEXT, plus their ancestors")
+     sub.add_parser("text", help="visible text of the page").add_argument("--max", type=int, default=20000)
+     sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
+-    sub.add_parser("open", help="navigate to a URL").add_argument("url")
+-    sub.add_parser("click", help="click a ref (e12; f2e5 inside an iframe) or a point (300,200)").add_argument(
++    sub.add_parser("open", help="navigate to a URL", parents=[act]).add_argument("url")
++    sub.add_parser("click", help="click a ref (e12; f2e5 inside an iframe) or a point (300,200)", parents=[act]).add_argument(
+         "target", type=target_arg)
+-    sub.add_parser("hover", help="move the pointer onto a ref and leave it there (opens hover menus)").add_argument(
++    sub.add_parser("hover", help="move the pointer onto a ref and leave it there (opens hover menus)", parents=[act]).add_argument(
+         "ref", type=ref_arg)
+-    s = sub.add_parser("type", help="click a field and type text")
++    s = sub.add_parser("type", help="click a field and type text", parents=[act])
+     s.add_argument("ref", type=ref_arg)
+     s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
+     s.add_argument("--clear", action="store_true", help="select all and delete first")
+-    s = sub.add_parser("select", help="choose an option of a dropdown (<select>) by its text")
++    s = sub.add_parser("select", help="choose an option of a dropdown (<select>) by its text", parents=[act])
+     s.add_argument("ref", type=ref_arg)
+     s.add_argument("option")
+-    sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab").add_argument("key", type=checked(human.press_key_events))
+-    s = sub.add_parser("scroll", help="wheel-scroll the page")
++    sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab", parents=[act]).add_argument("key", type=checked(human.press_key_events))
++    s = sub.add_parser("scroll", help="wheel-scroll the page", parents=[act])
+     s.add_argument("direction", choices=["down", "up"])
+     s.add_argument("px", nargs="?", type=int, default=600)
+-    sub.add_parser("back", help="go back one page")
++    sub.add_parser("back", help="go back one page", parents=[act])
+     s = sub.add_parser("wait", help="wait until the page text contains a string")
+     s.add_argument("--text", required=True)
+     s.add_argument("--timeout", type=float, default=15)
+@@ -188,6 +192,7 @@ class Run:
+                 url = chrome.ensure(self.port, self.profile)
+             self.check_profile()
+             self.cdp = await CDP.connect(url)
++            self.cdp.handlers["Page.javascriptDialogOpening"] = self.on_dialog
+             await self.attach()
+             await getattr(self, "cmd_" + self.args.command)()
+             return ["ok"] + self.lines, 0
+@@ -195,7 +200,7 @@ class Run:
+             code, msg = e.code, str(e)
+             if not e.shot:
+                 return [f"error: {msg}"] + self.lines, code
+-        except TimeoutError:  # e.g. Chrome stops answering for the page while a JS dialog (alert/confirm) is open
++        except TimeoutError:  # e.g. a JS dialog opened while no action was running (abx only answers its own, #11)
+             return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
+                     f'"{self.agent}" window, then continue'] + self.lines, 3
+         except Exception as e:  # anything unexpected still gets an `error:` line, exit 1 and a log row
+@@ -250,7 +255,7 @@ class Run:
+         self.domain = domain or pace.domain_of((await self.tab.location())[0])
+         self.waited = self.pacer.before(self.domain)
+         doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
+-        await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
++        await self.ready_tab()
+         front = chrome.frontmost()
+         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+         try:
+@@ -271,6 +276,23 @@ class Run:
+             told.append(host)
+             self.lines.append(f"site notes: {path}")
+ 
++    async def ready_tab(self):
++        await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
++        # #11: Chrome reports a JS dialog only to a session that enabled Page before it opened (spike evidence)
++        await self.tab.send("Page.enable")
++
++    async def on_dialog(self, d, session_id):
++        """Answer a JS dialog after a human pause (the page can time it), per --dialog; report it."""
++        await asyncio.sleep(human.dialog_ms(len(d["message"]), random.Random()) / 1000)
++        accept = getattr(self.args, "dialog", "dismiss") == "accept"
++        params = {"accept": accept}
++        if accept and d["type"] == "prompt":
++            params["promptText"] = d.get("defaultPrompt", "")
++        await self.cdp.post("Page.handleJavaScriptDialog", params, session_id=session_id)
++        hint = "" if accept or d["type"] == "alert" else " (to answer OK instead, rerun with --dialog accept)"
++        self.lines.append(f"dialog: {d['type']} {json.dumps(d['message'], ensure_ascii=False)} -> "
++                          f"{'accepted' if accept else 'dismissed'}{hint}")
++
+     async def adopt_new_tab(self, before):
+         for _ in range(10):  # a new tab may sit at about:blank briefly before its first navigation/redirect
+             after = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+@@ -281,7 +303,7 @@ class Run:
+                 break
+             await asyncio.sleep(0.2)
+         await self.switch_to(tid)
+-        await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
++        await self.ready_tab()
+         await self.settle()
+ 
+     async def switch_to(self, tid, announce=True):
+diff --git a/abx/abx/human.py b/abx/abx/human.py
+index 9bd3a49..447ca79 100644
+--- a/abx/abx/human.py
++++ b/abx/abx/human.py
+@@ -57,6 +57,11 @@ def hold_ms(rng):
+     return rng.uniform(40, 140)
+ 
+ 
++def dialog_ms(chars, rng):
++    """Pause before answering a JS dialog: reaction time plus ~30 ms per character read (capped at 100)."""
++    return rng.uniform(700, 1300) + 30 * min(chars, 100)
++
++
+ def key_for_char(ch):
+     """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
+     letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index 8f898e0..2dce04e 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -17,6 +17,7 @@ Coordinates are CSS pixels, times in **milliseconds** in `human.py` and **second
+ | `clear_key_events` | `() -> list[dict]` | select-all + delete exactly as DESIGN `type --clear`: MetaLeft down; `a` keyDown with `modifiers:4, commands:["selectAll"]` and **no `text`**; `a` keyUp; MetaLeft up; Backspace down/up |
+ | `key_timings` | `(n: int, rng) -> list[tuple[float, float]]` | n × `(dwell_ms, flight_ms)`: dwell 50–120; flight log-normal median 140, σ 0.45, with occasional 300–900 pauses; flight = pause after this key's keyUp |
+ | `scroll_steps` | `(total_px: float, rng) -> list[tuple[float, float]]` | wheel steps `(delta_px, delay_ms)`: sign of `total_px` (positive = down), magnitude 80–120 except the last (may be smaller), sum == `total_px`, delay 30–90 |
++| `dialog_ms` | `(chars: int, rng) -> float` | issue #11: pause before abx answers a JS dialog of `chars` characters: jittered reaction time plus reading time that grows with the text (capped), always 500–5000 |
+ 
+ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown"` or `"rawKeyDown"` are both accepted.
+ 
+diff --git a/abx/tests/test_allowlist.py b/abx/tests/test_allowlist.py
+index d7365b8..edb8e97 100644
+--- a/abx/tests/test_allowlist.py
++++ b/abx/tests/test_allowlist.py
+@@ -11,6 +11,8 @@ ALLOW = {
+     "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
+     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
+     "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
++    "Page.enable", "Page.handleJavaScriptDialog",  # #11 JS dialogs (DECISIONS.md, TELLS.md B12)
++    "Page.javascriptDialogOpening",  # #11: an event abx listens for (the scan cannot tell events from methods)
+ }
+ ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
+ 
+diff --git a/abx/tests/test_dialog.py b/abx/tests/test_dialog.py
+new file mode 100644
+index 0000000..2f5091f
+--- /dev/null
++++ b/abx/tests/test_dialog.py
+@@ -0,0 +1,311 @@
++"""Issue #11: JS dialogs (alert/confirm/prompt) opened by an abx action are closed by abx and reported.
++
++Spike (evidence/issues/11-close-js-dialogs/r1-coder/spike*.txt, Chrome 158): a dialog can only be closed from a session
++that sent `Page.enable` before it opened; the call that caused it (e.g. the mouseReleased of a click) does not answer
++until the dialog is closed. So the CDP client must act on `Page.javascriptDialogOpening` while it waits for that call,
++and the policy (`--dialog accept|dismiss`, default dismiss) is chosen per command."""
++import asyncio
++import json
++import random
++import time
++
++import pytest
++from websockets.asyncio.server import serve
++
++from abx import cdp, cli, human
++
++DIALOG = {"url": "http://127.0.0.1/dialog.html", "frameId": "F", "message": "Delete the probe item?",
++          "type": "confirm", "hasBrowserHandler": True, "defaultPrompt": ""}
++
++
++class DialogChrome:
++    """Like Chrome while a click opens a dialog: the mouse event's answer waits until the dialog is handled."""
++
++    def __init__(self):
++        self.received = []
++
++    async def handler(self, ws):
++        async for raw in ws:
++            msg = json.loads(raw)
++            self.received.append(msg)
++            m, i, sid = msg["method"], msg["id"], msg.get("sessionId")
++            if m == "Input.dispatchMouseEvent":
++                await ws.send(json.dumps({"method": "Page.javascriptDialogOpening", "params": DIALOG, "sessionId": sid}))
++                self.pending = (i, sid)
++            elif m == "Page.handleJavaScriptDialog":
++                await ws.send(json.dumps({"id": i, "result": {}, "sessionId": sid}))
++                await ws.send(json.dumps({"method": "Page.javascriptDialogClosed", "sessionId": sid,
++                                          "params": {"frameId": "F", "result": msg["params"]["accept"],
++                                                     "userInput": msg["params"].get("promptText", "")}}))
++                pi, psid = self.pending
++                await ws.send(json.dumps({"id": pi, "result": {}, "sessionId": psid}))
++            else:
++                await ws.send(json.dumps({"id": i, "result": {}, **({"sessionId": sid} if sid else {})}))
++
++
++def run(coro_fn):
++    async def main():
++        fake = DialogChrome()
++        async with serve(fake.handler, "127.0.0.1", 0) as server:
++            port = server.sockets[0].getsockname()[1]
++            c = await cdp.CDP.connect(f"ws://127.0.0.1:{port}/devtools/browser/fake", timeout=3)
++            try:
++                return await coro_fn(c, fake)
++            finally:
++                await c.close()
++
++    return asyncio.run(main())
++
++
++# ---- cdp.py: event handlers run while a call waits; post() sends without waiting ------------------------------------
++def test_event_handler_closes_dialog_while_call_waits():
++    seen = []
++
++    async def body(c, fake):
++        async def on_dialog(params, session_id):
++            seen.append((params, session_id))
++            await c.post("Page.handleJavaScriptDialog", {"accept": False}, session_id=session_id)
++
++        c.handlers["Page.javascriptDialogOpening"] = on_dialog
++        r = await c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1")
++        after = await c.send("Target.getTargets")  # client still in step after the dialog
++        return r, after, fake.received
++
++    r, after, rec = run(body)
++    assert r == {} and after == {}
++    assert seen == [(DIALOG, "S1")]
++    handle = [m for m in rec if m["method"] == "Page.handleJavaScriptDialog"]
++    assert len(handle) == 1 and handle[0]["sessionId"] == "S1" and handle[0]["params"] == {"accept": False}
++    assert len({m["id"] for m in rec}) == len(rec), "post() must use a fresh id"
++
++
++def test_without_handler_the_call_hangs():
++    """The bug: nothing answers the dialog, so the call that opened it never returns."""
++    async def body(c, fake):
++        with pytest.raises(TimeoutError):
++            await c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1", timeout=0.5)
++
++    run(body)
++
++
++# ---- cli.Run: policy, human pause, report line ----------------------------------------------------------------------
++class RecCDP:
++    def __init__(self):
++        self.posted, self.sent = [], []
++
++    async def post(self, method, params=None, *, session_id=None):
++        self.posted.append((method, params, session_id))
++
++    async def send(self, method, params=None, *, session_id=None, timeout=None):
++        self.sent.append((method, params, session_id))
++        return {}
++
++
++def handle(monkeypatch, argv, dialog):
++    slept = []
++
++    async def fake_sleep(s):
++        slept.append(s)
++
++    monkeypatch.setattr(cli.asyncio, "sleep", fake_sleep)
++    run_ = cli.Run(cli.parser().parse_args(argv), {})
++    run_.cdp = RecCDP()
++    asyncio.run(run_.on_dialog(dialog, "S1"))
++    return run_, slept
++
++
++def test_default_dismisses_and_reports_text(monkeypatch):
++    r, slept = handle(monkeypatch, ["click", "e5"], DIALOG)
++    assert r.cdp.posted == [("Page.handleJavaScriptDialog", {"accept": False}, "S1")]
++    assert r.lines[0].startswith('dialog: confirm "Delete the probe item?" -> dismissed')
++    assert "--dialog accept" in r.lines[0]  # tells the agent how to answer OK instead
++    assert len(slept) == 1 and slept[0] >= 0.5  # never a superhuman instant answer
++
++
++def test_accept_confirm(monkeypatch):
++    r, _ = handle(monkeypatch, ["click", "e5", "--dialog", "accept"], DIALOG)
++    assert r.cdp.posted == [("Page.handleJavaScriptDialog", {"accept": True}, "S1")]
++    assert r.lines[0] == 'dialog: confirm "Delete the probe item?" -> accepted'
++
++
++def test_accept_prompt_uses_its_default_text(monkeypatch):
++    """Pressing OK on a prompt returns what is in its box (the default); CDP's accept alone would return ''."""
++    d = dict(DIALOG, type="prompt", message="Your name?", defaultPrompt="probe default")
++    r, _ = handle(monkeypatch, ["press", "Enter", "--dialog", "accept"], d)
++    assert r.cdp.posted == [("Page.handleJavaScriptDialog", {"accept": True, "promptText": "probe default"}, "S1")]
++    assert r.lines[0] == 'dialog: prompt "Your name?" -> accepted'
++
++
++def test_alert_has_one_button_so_no_hint(monkeypatch):
++    d = dict(DIALOG, type="alert", message="Saved")
++    r, _ = handle(monkeypatch, ["click", "e5"], d)
++    assert r.cdp.posted == [("Page.handleJavaScriptDialog", {"accept": False}, "S1")]
++    assert r.lines[0] == 'dialog: alert "Saved" -> dismissed'
++
++
++def test_multiline_message_stays_on_one_line(monkeypatch):
++    d = dict(DIALOG, message='Line one\nsaid "hi"')
++    r, _ = handle(monkeypatch, ["open", "http://x/"], d)
++    assert "\n" not in r.lines[0] and r.lines[0].startswith('dialog: confirm "Line one\\nsaid \\"hi\\"" -> dismissed')
++
++
++def test_observe_commands_dismiss(monkeypatch):
++    r, _ = handle(monkeypatch, ["snapshot"], DIALOG)
++    assert r.cdp.posted == [("Page.handleJavaScriptDialog", {"accept": False}, "S1")]
++
++
++def test_act_tab_enables_page_before_acting():
++    """Page.enable must be on the acting session before the input that may open a dialog (spike)."""
++    r = cli.Run(cli.parser().parse_args(["click", "e5"]), {})
++    r.cdp = RecCDP()
++    r.tab = cli.Tab(r.cdp, "T1", "S1")
++    asyncio.run(r.ready_tab())
++    assert [m for m, _, _ in r.cdp.sent] == ["Emulation.setFocusEmulationEnabled", "Page.enable"]
++    assert all(sid == "S1" for _, _, sid in r.cdp.sent)
++
++
++# ---- parser -----------------------------------------------------------------------------------------------------------
++@pytest.mark.parametrize("argv", [["click", "e5"], ["click", "10,20"], ["type", "e3", "hi"], ["press", "Enter"],
++                                  ["open", "http://x/"], ["back"], ["scroll", "down"]])
++def test_act_commands_take_dialog_flag(argv):
++    assert cli.parser().parse_args(argv).dialog == "dismiss"
++    assert cli.parser().parse_args(argv + ["--dialog", "accept"]).dialog == "accept"
++
++
++def test_bad_dialog_value_is_usage_error():
++    with pytest.raises(SystemExit) as e:
++        cli.parser().parse_args(["click", "e5", "--dialog", "maybe"])
++    assert e.value.code == 2
++
++
++# ---- human.dialog_ms ----------------------------------------------------------------------------------------------------
++def test_dialog_pause_human_and_grows_with_text():
++    rng = random.Random(7)
++    short = [human.dialog_ms(5, rng) for _ in range(200)]
++    long = [human.dialog_ms(300, rng) for _ in range(200)]
++    assert all(500 <= v <= 5000 for v in short + long)
++    assert min(long) > max(short) - 1000 and sum(long) / 200 > sum(short) / 200 + 1000
++    assert len({round(v) for v in short}) > 100  # jittered, not a constant
++
++
++# ---- r2 verifier V3: a dialog opening after the act (during close) is not answered unseen ----------------------------
++def test_close_does_not_answer_a_late_dialog(tmp_path):
++    class LateDialogCDP(RecCDP):
++        def __init__(self):
++            super().__init__()
++            self.handlers = {}
++
++        async def send(self, method, params=None, *, session_id=None, timeout=None):
++            if handler := self.handlers.get("Page.javascriptDialogOpening"):  # the event arrives while close() waits
++                await handler(DIALOG, "S1")
++            return {"targetInfos": []}
++
++        async def close(self):
++            pass
++
++    r = cli.Run(cli.parser().parse_args(["click", "e5", "--dialog", "accept"]), {"ABX_HOME": str(tmp_path)})
++    r.state_path.parent.mkdir(parents=True)
++    r.cdp = LateDialogCDP()
++    r.cdp.handlers["Page.javascriptDialogOpening"] = r.on_dialog
++    asyncio.run(r.close())
++    assert r.cdp.posted == [] and r.lines == []
++
++
++# ---- review R1 (= verifier V5): handler time does not count against the waiting call's timeout ---------------------
++class BurstChrome(DialogChrome):
++    """One click opens `n` dialogs in a row (the next opens when the previous is answered), as a click handler with
++    several confirm() calls does; the click's answer comes only after the last one."""
++
++    def __init__(self, n):
++        super().__init__()
++        self.left = n
++
++    async def handler(self, ws):
++        async for raw in ws:
++            msg = json.loads(raw)
++            self.received.append(msg)
++            m, i, sid = msg["method"], msg["id"], msg.get("sessionId")
++            if m == "Page.handleJavaScriptDialog":
++                await ws.send(json.dumps({"id": i, "result": {}, "sessionId": sid}))
++            if m == "Input.dispatchMouseEvent":
++                self.pending = (i, sid)
++            if m in ("Input.dispatchMouseEvent", "Page.handleJavaScriptDialog"):
++                if self.left:
++                    self.left -= 1
++                    await ws.send(json.dumps({"method": "Page.javascriptDialogOpening", "params": DIALOG,
++                                              "sessionId": sid}))
++                else:
++                    pi, psid = self.pending
++                    await ws.send(json.dumps({"id": pi, "result": {}, "sessionId": psid}))
++            else:
++                await ws.send(json.dumps({"id": i, "result": {}, **({"sessionId": sid} if sid else {})}))
++
++
++def test_slow_handlers_do_not_use_up_the_waiting_calls_timeout():
++    async def main():
++        fake = BurstChrome(2)
++        async with serve(fake.handler, "127.0.0.1", 0) as server:
++            port = server.sockets[0].getsockname()[1]
++            c = await cdp.CDP.connect(f"ws://127.0.0.1:{port}/devtools/browser/fake", timeout=1)
++            answered = []
++
++            async def on_dialog(params, session_id):
++                await asyncio.sleep(0.6)  # a human pause longer than half the call's timeout
++                await c.post("Page.handleJavaScriptDialog", {"accept": False}, session_id=session_id)
++                answered.append(session_id)
++
++            c.handlers["Page.javascriptDialogOpening"] = on_dialog
++            try:
++                r = await c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1")
++                return r, answered
++            finally:
++                await c.close()
++
++    r, answered = asyncio.run(main())
++    assert r == {}
++    assert answered == ["S1", "S1"]
++
++
++def test_timeout_still_applies_while_waiting_for_chrome():
++    async def main():
++        fake = BurstChrome(1)
++        async with serve(fake.handler, "127.0.0.1", 0) as server:
++            port = server.sockets[0].getsockname()[1]
++            c = await cdp.CDP.connect(f"ws://127.0.0.1:{port}/devtools/browser/fake", timeout=0.5)
++            c.handlers["Page.javascriptDialogOpening"] = lambda p, s: asyncio.sleep(0.8)  # never answers the dialog
++            try:
++                with pytest.raises(TimeoutError):
++                    await c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1")
++            finally:
++                await c.close()
++
++    asyncio.run(main())
++
++
++# ---- review R5 (= verifier RV1): a page that re-asks forever still ends the call in a timeout ------------------------
++def test_dialog_pauses_extend_a_call_at_most_to_twice_its_timeout():
++    async def main():
++        fake = BurstChrome(10**9)  # while (!confirm(…)): a new dialog every time one is answered
++        async with serve(fake.handler, "127.0.0.1", 0) as server:
++            port = server.sockets[0].getsockname()[1]
++            c = await cdp.CDP.connect(f"ws://127.0.0.1:{port}/devtools/browser/fake", timeout=0.5)
++            answered = []
++
++            async def on_dialog(params, session_id):
++                await asyncio.sleep(0.2)
++                await c.post("Page.handleJavaScriptDialog", {"accept": False}, session_id=session_id)
++                answered.append(session_id)
++
++            c.handlers["Page.javascriptDialogOpening"] = on_dialog
++            t0 = time.monotonic()
++            try:  # the outer 5 s guard only stops an unbounded call; send's own timeout must come first
++                await asyncio.wait_for(c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1"), 5)
++            except TimeoutError:
++                return time.monotonic() - t0, answered
++            finally:
++                await c.close()
++            return None, answered
++
++    secs, answered = asyncio.run(main())
++    assert secs is not None and secs < 2 * 0.5 + 0.2 + 0.3, secs  # 2x the timeout, plus the last pause, plus slack
++    assert len(answered) >= 3  # the pauses did extend the wait past the plain 0.5 s timeout
+diff --git a/abx/tests/test_site_notes.py b/abx/tests/test_site_notes.py
+index 7cf4a80..14bdf41 100644
+--- a/abx/tests/test_site_notes.py
++++ b/abx/tests/test_site_notes.py
+@@ -19,7 +19,7 @@ class FakeCDP:
+             return {"executionContextId": 7}
+         if method == "Target.getTargets":
+             return {"targetInfos": [{"targetId": "T", "type": "page", "url": self.href}]}
+-        if method == "Emulation.setFocusEmulationEnabled":
++        if method in ("Emulation.setFocusEmulationEnabled", "Page.enable"):  # #11: acts enable Page for JS dialogs
+             return {}
+         assert method == "Runtime.evaluate", method
+         expr = params["expression"]
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index d08ac46..5338072 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -104,7 +104,8 @@ waiting because the page only repeated text it had already shown — a carousel,
+ loading on a page with a carousel; after a click whose script navigates late, the `url=` line can still show the
+ page you clicked from; if the page or content you expected is not there, `abx wait --text "<expected>"` or snapshot again),
+ `screenshot: <path>`
+-(saved on errors; look at it), `site notes: <path>` (this repo has notes for the host you just landed on — read
++(saved on errors; look at it), `dialog: <alert|confirm|prompt|beforeunload> "<text>" -> dismissed|accepted`, on a dismissed
++confirm/prompt followed by ` (to answer OK instead, rerun with --dialog accept)` (see JS dialogs below), `site notes: <path>` (this repo has notes for the host you just landed on — read
+ that file before going on; said once per host until abx opens a new window). `url=? (page still loading; run
+ snapshot)` replaces the url line when the page was mid-navigation for 5 s after the action — the action itself
+ happened; don't repeat it, just snapshot.
+@@ -186,6 +187,16 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+   again only if that fails. A page you typed into may ask "Leave site?" instead: `back` then exits 3 and the tab
+   stays open; hand it to the user (they choose, it is their data), do not retry.
+ 
++**JS dialogs** (alert / confirm / prompt / "Leave site?"): when an act opens one, abx closes it after a short pause
++and prints `dialog: confirm "Delete this item?" -> dismissed`. By default it answers **Cancel** (an alert just closes;
++a prompt returns nothing; a "Leave site?" keeps you on the page: `open` fails with `net::ERR_ABORTED`, `back` prints the same `url=`).
++To answer **OK** instead, repeat the same act with `--dialog accept` (any act command takes it; a prompt gets its
++pre-filled text). Read the dialog text first: OK on "Delete …?", "Confirm purchase?" and the like is a commit —
++ask the user (Rules, Autonomy).
++A dialog that a page in a **new tab** shows while it loads (e.g. a link that opens a tab which alerts at once) is not
++closed: you get `page not responding` (exit 3) — hand off as below. So does a page that asks again every time it is
++answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still open).
++
+ Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
+ `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
+ these), `error: navigation failed: net::ERR_…`.
+@@ -208,9 +219,10 @@ these), `error: navigation failed: net::ERR_…`.
+ - **Exit 3 = stop.** On a challenge (captcha, "checking your browser", access denied): stop, and tell the user
+   exactly what the output says — e.g. `Please solve the check in the "main" Chrome window, then tell me to
+   continue.` Wait for their reply, then `abx snapshot` and carry on. Never try to solve or bypass it yourself.
+-  Same for `page not responding (JS dialog open, or page hung)`: usually the page showed an alert/confirm box,
+-  which abx cannot close (every command times out until it is closed). Ask the user to close it in the agent window, then
+-  `abx snapshot` — the click that opened it did happen; don't repeat it.
++  Same for `page not responding (JS dialog open, or page hung)`: usually the page showed an alert/confirm box on its
++  own, between commands, or a new tab showed one while loading — abx closes only dialogs its own act opened in the
++  current tab (every command times out until it is closed).
++  Ask the user to close it in the agent window, then `abx snapshot` — the click before it did happen; don't repeat it.
+ - **When stuck:** retry the same step once (after a fresh `snapshot`). Then try at most 3 *different* strategies
+   (e.g. a different element, `wait --text` then snapshot, `text` or `screenshot` to understand the page, keyboard:
+   click the field then `press Tab`/`ArrowDown`/`Enter`). Still stuck → stop and report what you tried and what you
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index cc61747..f99a8ca 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -335,6 +335,9 @@ ALL_CHECKS = [
+     "frames: click lands in both iframes (trusted)",
+     "frames: type lands in both iframes",
+     "frames: captcha frame inside an iframe -> exit 3, its content not listed",
++    "dialog: alert closed and reported", "dialog: confirm dismissed by default, text reported",
++    "dialog: confirm --dialog accept", "dialog: prompt --dialog accept returns its default text",
++    "dialog: open for a human-like time (page-measured >= 500 ms)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -1019,6 +1022,35 @@ def run_checks():
+           and bool(cl) and "chosen: js-signout" in t.out,
+           f"hover exit={r.code} click exit={r2.code} line1={r2.line1!r} probe={cl[-1:] if cl else None} "
+           f"chosen={'chosen: js-signout' in t.out}", "#7 proof: JS menu")
++    # issue #11: a JS dialog opened by an action is closed by abx (dismiss unless --dialog accept), reported with its text
++    o = abx("open", BASE + "/jsdialog.html?tag=dlg")
++    sd = abx("snapshot")
++    opened = []
++
++    def dlg(button, want, *flags):
++        r = abx("click", ref(sd.out, "button", button) or "e0", *flags)
++        pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("result") == want else None)(
++            page_line("jsdialog.html", "dlg")))
++        if pl:
++            opened.append(int(pl["fields"].get("openms") or 0))
++        return r, pl, f"exit={r.code} {r.secs:.1f}s out={r.out.strip()[:160]!r} result=" \
++                      f"{(page_line('jsdialog.html', 'dlg') or {}).get('fields', {}).get('result')!r}"
++
++    r, pl, d = dlg("Alert", "alert closed")
++    check(ALL_CHECKS[87], o.code == 0 and r.code == 0 and r.line1 == "ok" and pl is not None and r.secs < 12
++          and 'dialog: alert "Alert from the probe" -> dismissed' in r.out, d, "Issue #11")
++    r, pl, d = dlg("Confirm", "confirm false")
++    check(ALL_CHECKS[88], r.code == 0 and pl is not None and r.secs < 12
++          and 'dialog: confirm "Delete the probe item?" -> dismissed' in r.out and "--dialog accept" in r.out, d,
++          "Issue #11: default dismiss")
++    r, pl, d = dlg("Confirm", "confirm true", "--dialog", "accept")
++    check(ALL_CHECKS[89], r.code == 0 and pl is not None and r.secs < 12
++          and 'dialog: confirm "Delete the probe item?" -> accepted' in r.out, d, "Issue #11: --dialog accept")
++    r, pl, d = dlg("Prompt", 'prompt "probe default"', "--dialog", "accept")
++    check(ALL_CHECKS[90], r.code == 0 and pl is not None and r.secs < 12
++          and 'dialog: prompt "Your name?" -> accepted' in r.out, d, "Issue #11: prompt accept = OK")
++    check(ALL_CHECKS[91], len(opened) == 4 and min(opened) >= 500, f"open ms per dialog={opened}",
++          "Issue #11: no superhuman dialog answer")
+ 
+     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")
+diff --git a/stealth-check/www/jsdialog.html b/stealth-check/www/jsdialog.html
+new file mode 100644
+index 0000000..dbb8ca1
+--- /dev/null
++++ b/stealth-check/www/jsdialog.html
+@@ -0,0 +1,18 @@
++<!doctype html><meta charset=utf-8><title>Dialogs</title>
++<style>body{font-family:-apple-system,sans-serif;margin:16px} #out{height:60px;overflow:hidden;font-size:11px;background:#f4f4f4} button{font-size:24px;margin:8px}</style>
++<body>
++<h1>Dialogs</h1>
++<pre id=out>running</pre>
++<!-- issue #11: each button opens a JS dialog. The answer lands in #result and how long the dialog stayed open (ms, as a
++     page could measure it) in #openms; the probe logs both (input values). -->
++<button id=alertbtn onclick="ask(() => (alert('Alert from the probe'), 'alert closed'))">Alert</button>
++<button id=confirmbtn onclick="ask(() => 'confirm ' + confirm('Delete the probe item?'))">Confirm</button>
++<button id=promptbtn onclick="ask(() => 'prompt ' + JSON.stringify(prompt('Your name?', 'probe default')))">Prompt</button>
++<p><label>Result <input id=result readonly aria-label="Result"></label>
++   <label>Open ms <input id=openms readonly aria-label="Open ms"></label></p>
++<script>
++function ask(fn) { const t = performance.now(); const r = fn();
++  document.getElementById('openms').value = Math.round(performance.now() - t); document.getElementById('result').value = r; }
++</script>
++<script src=probe.js></script>
++</body>
