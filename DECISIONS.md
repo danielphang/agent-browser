@@ -653,3 +653,13 @@ scratchpad on main, and the override wins on both (`r1-verifier/proof-default.tx
 with `ABX_IT_BASE` unset passes 16/16 with its Chromes under `$TMPDIR/abx-it` on the branch, and 16/16 under the
 session scratchpad on main (`it-profiles-branch.txt`, `it-profiles-main.txt`). Evidence:
 `evidence/issues/64-portable-it-base/r1-verifier/`. Undo: revert the #64 squash commit.
+
+## #64 gatekeeper: merged with nits deferred to #143 (2026-12-04, burn-down loop 3)
+
+PR #99 merged with only `nit` findings open (no `blocking`, no failed check; last verifier and last reviewer gates
+`pass`, `r2-gatekeeper/gates.txt`). Deferred to #143: RV2 (empty `ABX_IT_BASE` resolves to `.`, pre-existing) and RV3
+(DESIGN-abx.md column alignment). V64-1/RV4 (stale PR body and REPORT.md) fixed by the gatekeeper's rewrite of both.
+`stealth-check/t_abx.py` itself was not run on the final code (not lane A; screen locked, `r2-gatekeeper/screen-state.txt`);
+its only change is the `SCRATCH` default, proven by `r1-verifier/proof-default.txt` and `review2/proof-import.txt`, and
+the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profiles-branch.txt`). Evidence:
+`evidence/issues/64-portable-it-base/`. Undo: revert the #64 squash commit.
