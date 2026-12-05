@@ -87,3 +87,15 @@ def test_abx_max_wait_sets_the_limit(held_site, tmp_path, monkeypatch, capsys):
                         r"\(backoff after HTTP 429/503\); not waiting", out[0]), out
     assert acted(sent) == []
     assert (tmp_path / "pacing.json").read_bytes() == state
+
+
+@pytest.mark.parametrize("value", ["10m", "abc", "nan", "-1"])
+def test_a_bad_abx_max_wait_is_a_usage_error_before_chrome(held_site, monkeypatch, capsys, value):
+    """Not a number of seconds >= 0: every command, observe ones too, ends with an `error:` line and exit 2 before
+    anything reaches Chrome, like a bad profile setting."""
+    set_hold, sent = held_site
+    monkeypatch.setenv("ABX_MAX_WAIT", value)
+    code, out = run_abx(["snapshot"], capsys)
+    assert code == 2
+    assert out[0].startswith("error: ABX_MAX_WAIT"), out
+    assert sent == []
