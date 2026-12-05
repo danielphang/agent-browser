@@ -610,3 +610,11 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
   `page changed`, exit 1) are deferred to #139. RV2-3 (stale REPORT.md) is fixed by the new report. The focus checks
   were not exercised (screen locked); the diff does not touch launch or focus code. Evidence:
   `evidence/issues/6-native-select/REPORT.md`, `gates.txt`, `rebased-tests.txt`. Undo: revert the squash commit.
+
+## Probe KeyboardEvent.location check (2026-12-04, #72)
+- The probe logs `KeyboardEvent.location` and `t_abx.py` gates C13 probe-wide (left modifiers 1, everything else 0);
+  `abx press Control+Alt+Meta+Shift+End` covers all four modifiers. No abx code or CDP change.
+- Merged by the burn-down gatekeeper (without the user) with two nits open, before the loop cap: R72-1 (press exit
+  code not in the C13 detail) and V72-1 (probe key-log cap). Deferred to #92 rather than a fix wave because both are
+  diagnosability only. Focus checks not exercised (screen locked); the diff touches no focus code.
+  Evidence `evidence/issues/72-probe-key-location/` (REPORT.md, r1-verifier/, r1-review/). Undo: revert the squash commit.
