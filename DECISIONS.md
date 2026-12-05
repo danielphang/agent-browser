@@ -1253,3 +1253,13 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 - Not taken from the issue's proposal: writing the log row before the print. Once the print cannot raise on
   encoding, the order does not change this bug, and logging first would print nothing when the log write fails.
   Other print failures (a closed pipe) stay out of scope. Undo: revert the `cli.main` print line.
+
+## SKILL.md finds the repo root with `realpath`, not "two levels above this file" (2026-12-05, #184, burn-down loop 4, r1 coder)
+- SKILL.md's setup named one checkout's absolute path. It now says `realpath <this skill's directory>/../..` prints
+  the repo root and writes the uv and install commands as `<root>/abx`. Evidence:
+  `evidence/issues/184-skill-portable-path/r1-coder/`.
+- Not taken from the issue's proposal: "two directories above SKILL.md". Claude Code reports this skill's base
+  directory as the `.claude/skills/browser` link (`skill-base-dir.txt`), and uv normalizes `..` without following the
+  link, so `<link>/../../abx` is `.claude/abx` and uv exits 2 (`main-repro.txt` §4). `realpath` follows the link.
+  Chosen over `git rev-parse --show-toplevel` (needs a git checkout) and over a launcher script (new shipped file).
+- Undo: revert the SKILL.md setup paragraph.

@@ -15,13 +15,14 @@ through `snapshot` (an outline with refs) and `text`, and act with `click`, `typ
 abx runs on macOS only. If it prints `error: abx supports macOS only`, stop and tell the user this machine
 can't use the browser skill; don't try to drive Chrome another way.
 
-The `abx` project lives in `abx/` at the root of this repository (the directory two levels above this file;
-this checkout: `/Users/dphang/dev/agent-browser`).
+The `abx` project lives in `abx/` at the root of this repository. `realpath <this skill's directory>/../..` prints
+that root; `<root>` below stands for it. Use `realpath`, not the bare `../..`: this skill is often loaded through the
+`.claude/skills/browser` link, and two levels above the link is `.claude/`.
 
 - If `command -v abx` finds it, use `abx …`.
-- Otherwise run it through uv: `uv run --project /Users/dphang/dev/agent-browser/abx abx …`
+- Otherwise run it through uv: `uv run --project <root>/abx abx …`
   (from the repo root: `uv run --project abx abx …`). The examples below write just `abx`.
-- To put it on PATH permanently (ask the user first): `uv tool install --editable /Users/dphang/dev/agent-browser/abx`.
+- To put it on PATH permanently (ask the user first): `uv tool install --editable <root>/abx`.
 
 Chrome: the first command starts the agent Chrome if it isn't running (profile `~/.agent-chrome`, port 9222) and
 gives focus back to whatever app the user was in. Don't start, quit or reconfigure Chrome yourself.
@@ -101,7 +102,7 @@ the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error 
 | 2 | usage error (bad arguments, unknown key, text that can't be typed) | fix the command |
 | 3 | challenge / block page (captcha, "Just a moment...", "Access denied"), or `error: page not responding (JS dialog open, or page hung)` | **stop and ask the user** (below) |
 
-Every act command (`open click hover type press scroll back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
+Every act command (`open click hover type select press scroll upload back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
 `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
 appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran), `settle: timeout` (the page kept changing for
 10 s, 20 s for `open` — normal for pages with tickers/clocks/ads; snapshot anyway and check), `settle: cycling text (…)` (abx stopped
