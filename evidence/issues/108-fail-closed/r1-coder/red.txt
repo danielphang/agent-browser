@@ -1,0 +1,86 @@
+F.F....................................................................F [ 98%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_call_raises_when_the_function_throws ___________________
+
+    def test_call_raises_when_the_function_throws():
+        tab = Tab(FakeCDP(THROWN), "T", "S")
+>       with pytest.raises(CDPError, match="getBoundingClientRect"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CDPError
+
+tests/test_page.py:33: Failed
+_____________ test_click_refuses_when_the_visibility_check_throws ______________
+
+    def test_click_refuses_when_the_visibility_check_throws():
+        """STYLE_JS throwing must not read as 'may be clicked': no pointer event is sent."""
+        cdp = FakeCDP(THROWN)
+        tab = Tab(cdp, "T", "S")
+        with pytest.raises(CDPError):
+>           asyncio.run(tab.click_node(5))
+
+tests/test_page.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:231: in click_node
+    vw, vh, sx, sy = await self.viewport()
+                     ^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:162: in viewport
+    v = (await self.send("Page.getLayoutMetrics"))["cssVisualViewport"]
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:102: in send
+    return await self.cdp.send(method, params, session_id=self.sid, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_page.FakeCDP object at 0x10b8af9d0>
+method = 'Page.getLayoutMetrics', params = None, kw = {'session_id': 'S'}
+
+    async def send(self, method, params=None, **kw):
+        self.sent.append(method)
+        if method == "Page.createIsolatedWorld":
+            return {"executionContextId": 7}
+        if method == "DOM.resolveNode":
+            return {"object": {"objectId": "O1"}}
+        if method == "Runtime.callFunctionOn":
+            return self.reply
+>       raise AssertionError(f"unexpected {method}")
+E       AssertionError: unexpected Page.getLayoutMetrics
+
+tests/test_page.py:28: AssertionError
+_________________ test_landing_on_a_held_domain_keeps_its_hold _________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-422/test_landing_on_a_held_domain_0')
+
+    def test_landing_on_a_held_domain_keeps_its_hold(tmp_path):
+        """An act paced on a.com that lands on b.com, while b.com is under a 429 hold, must not replace the hold with a
+        plain act gap (the early retry DECISIONS.md #13 exists to prevent)."""
+        ft = FakeTime()
+        p = mk(tmp_path, ft)
+        t0 = ft.t
+        hold = p.response("b.com", 429)
+        assert hold >= 120
+        p.before("a.com")
+        p.after("act", "a.com", landed_domain="b.com")
+>       assert p.next_allowed("b.com") == pytest.approx(t0 + hold, abs=1e-6)
+E       assert 1800000001.7820952 == 1800000140.2661245 ± 1.0e-06
+E         
+E         comparison failed
+E         Obtained: 1800000001.7820952
+E         Expected: 1800000140.2661245 ± 1.0e-06
+
+tests/test_pace.py:415: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_page.py::test_call_raises_when_the_function_throws - Failed...
+FAILED tests/test_page.py::test_click_refuses_when_the_visibility_check_throws
+FAILED tests/test_pace.py::test_landing_on_a_held_domain_keeps_its_hold - ass...
+3 failed, 70 passed in 0.42s
+exit=1
