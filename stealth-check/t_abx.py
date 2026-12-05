@@ -209,7 +209,8 @@ def page_line(page_name, tag=None):
 
 
 # ---- snapshot parsing ----------------------------------------------------------------------------------------------
-REF = re.compile(r'^\s*- (\S+) "(.*)" \[(e\d+)\](?: -> (\S+))?\s*$')
+# #105: a line may carry a value and states between name and ref: `- textbox "Date" = "12/07/2026" (focused) [e17]`
+REF = re.compile(r'^\s*- (\S+) "(.*?)"(?: = ".*?")?(?: \([a-z, ]+\))? \[(e\d+)\](?: -> (\S+))?\s*$')
 
 
 def refs(out):
@@ -303,6 +304,8 @@ ALL_CHECKS = [
     "click: button in the topmost of two stacked modal dialogs still clicked (#42)",
     "click: button in the modal dialog under the topmost one refused, nothing clicked (#42)",
     "wait: tab the page opened during `wait --text` is adopted by the next command (#34)",
+    "snapshot: field values and states shown (value, checked, mixed, expanded, disabled, focused), password masked (#105)",
+    "snapshot: after type and click, the next snapshot shows the typed value and the ticked checkbox (#105)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -761,6 +764,26 @@ def run_checks():
     check(ALL_CHECKS[62], r.code == 1 and r.line1 == 'error: not clickable (covered by dialog "Confirm")'
           and u.endswith("/stackedmodal.html#b"), f"exit={r.code} line1={r.line1!r} url after={u!r}",
           "abx click guard: stacked modals; #42 r1 V1")
+
+    # 10a2 snapshot values and states (#105): what `type` left in a field, whether a box is ticked -----------------------
+    o = abx("open", BASE + "/fields.html")
+    s7 = abx("snapshot")
+    want7 = ['- textbox "Date" = "12/07/2026" [', '- checkbox "Twilight" (checked) [', '- checkbox "Early bird" [',
+             '- checkbox "Some options" (mixed) [', '- combobox "Course" = "South" [', '- button "Menu" (expanded) [',
+             '- button "Book now" (disabled) [', '- textbox "Focus box" = "typed" (focused) [']
+    miss7 = [w for w in want7 if w not in s7.out]
+    check(ALL_CHECKS[64], o.code == 0 and s7.code == 0 and not miss7 and "hunter2" not in s7.out,
+          f"open exit={o.code} snapshot exit={s7.code} missing={miss7} password leaked={'hunter2' in s7.out}",
+          "abx snapshot: values and states; #105")
+    t = abx("type", ref(s7.out, "textbox", "Empty box") or "e0", "hello")
+    c = abx("click", ref(s7.out, "checkbox", "Early bird") or "e0")
+    s8 = abx("snapshot")
+    want8 = ['- textbox "Empty box" = "hello" [', '- checkbox "Early bird" (checked']
+    miss8 = [w for w in want8 if w not in s8.out]
+    check(ALL_CHECKS[65], t.code == 0 and c.code == 0 and s8.code == 0 and not miss8,
+          f"type exit={t.code} click exit={c.code} snapshot exit={s8.code} missing={miss8} "
+          f"lines={[l.strip() for l in s8.out.splitlines() if 'Empty box' in l or 'Early bird' in l]}",
+          "abx snapshot: verify step after type/click; #105")
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()
