@@ -1,0 +1,43 @@
+{
+  "stage": "issue-1-design",
+  "round": 4,
+  "role": "designer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 1 --comments",
+    "gh issue view 36 (closed NOT_PLANNED as duplicate of #1)",
+    "evidence/issues/1-settle-carousel/design-review.md",
+    "evidence/issues/1-settle-carousel/gates.txt",
+    "evidence/issues/1-settle-carousel/REPORT.md",
+    "evidence/issues/1-settle-carousel/INTENT.md",
+    "evidence/issues/1-settle-carousel/r2-verifier/fakeclock_repro.py, fakeclock_repro.txt",
+    "evidence/issues/1-settle-carousel/r3-verifier/fakeclock_repro.py, fakeclock_repro.txt",
+    "evidence/issues/1-settle-carousel/r{1,2,3}-verifier/pages/*.html, stealth-check/www/carousel.html, slow.html",
+    "origin/main:abx/abx/page.py Tab.settle, origin/main:abx/abx/cli.py settle, origin/main:stealth-check/t_abx.py",
+    "branch abx/abx/page.py, abx/tests/test_settle.py, DECISIONS.md #1, t_abx.py diff"
+  ],
+  "checks": [
+    {"name": "fake-clock matrix replay of every negative-case page on origin/main (baseline for the matrix's main column; differential self-check later=0 earlier=0)", "result": "pass", "evidence": "matrix_main.txt"},
+    {"name": "same replay on the r3 branch reproduces the known failures (V3-1: clock-tenths timeout, viewers 13.33 s; differential later=798)", "result": "pass", "evidence": "matrix_r3_branch.txt"},
+    {"name": "design prototype: every row at or under main's time; rows 3-7, slow, static identical to main with no hint; rows 1,2,4 better; row 9 equal (timeout); differential later=0 over 5000 sequences; 'cycling' exactly when earlier than main (mismatches=0)", "result": "pass", "evidence": "matrix_proto.txt"},
+    {"name": "branch unit suite (125, incl. all r1-r3 test_settle.py tests) passes against the prototype settle (scratch copy, not committed code)", "result": "pass", "evidence": "proto_pytest.txt"},
+    {"name": "real throwaway Chrome run of the prototype (integration / settle_repro)", "result": "not-exercised", "evidence": "designer writes no code; the prototype lives in a scratch copy. Real-Chrome rows are the r4 verifier's job (design.md, Verification plan)"}
+  ],
+  "findings": [
+    {"id": "D4-1", "severity": "should-fix", "lens": "fit", "location": "design.md, Negative-case matrix rows 8a-8c / 'Row 8'",
+     "claim": "The brief requires 'never worse than main on any row'. On row 8 (dots, blink-loading, carousel-spa) the design settles before the results arrive, where main waited for them (by accident). This is unavoidable for any rule that fixes the issue's carousel: before the results arrive the polled text is indistinguishable from row 1. The design makes it visible instead (returns 'cycling', CLI prints a settle: cycling line). The reviewer must accept this as the recorded trade-off or reject the design.",
+     "evidence": "r4-designer/matrix_proto.txt vs r4-designer/matrix_main.txt (row 8 lines)", "reproduced": true,
+     "fix": "Reviewer ruling recorded in DECISIONS.md #1; no code change possible without a new CDP domain or a loading-text heuristic"},
+    {"id": "D4-2", "severity": "nit", "lens": "fit", "location": "design.md, Row 9",
+     "claim": "carousel-clock (#36, closed as duplicate of #1) still times out exactly as on main; out of scope here. Gatekeeper should file a follow-up so the duplicate closure does not lose it.",
+     "evidence": "r4-designer/matrix_proto.txt row 9", "reproduced": true,
+     "fix": "Follow-up issue 'settle: carousel plus ticking clock still times out (was #36)'"},
+    {"id": "D4-3", "severity": "nit", "lens": "feasibility", "location": "design.md, Branch plan",
+     "claim": "Branch base 8491e01 is far behind main c7fe6a6; rebase will conflict in t_abx.py where the carousel check uses ALL_CHECKS[43] (main's list is longer). Re-indexing is a changed test line needing the r4 verifier's ruling in DECISIONS.md.",
+     "evidence": "git diff 8491e01 HEAD -- stealth-check/t_abx.py; origin/main t_abx.py uses ALL_CHECKS[49]", "reproduced": true,
+     "fix": "Append the entry to main's ALL_CHECKS and use its new index; verifier rules it"}
+  ],
+  "summary": "Design: keep main's settle rule unchanged and add one OR-branch (a poll whose full [href, length, readyState, text hash] was already seen in this settle is calm). Proven never later than main (induction + 5000-sequence differential, later=0); settles faster on every carousel row; identical to main on stream, re-render, hidden-node and ticker rows; returns 'cycling' (one CLI line) exactly when it settles earlier than main, which flags the one unavoidable trade-off class (row 8). Row 9 (carousel+clock) unchanged, out of scope. No new CDP method; stop rule stays in Tab.settle."
+}
