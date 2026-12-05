@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><title>v66 edge</title>
+<style>
+ body{font-family:-apple-system,sans-serif;margin:16px}
+ section{margin:10px 0}
+ #wrap{width:110px}
+ #sib{position:relative;display:inline-block}
+ #sibov{position:absolute;inset:-4px;background:rgba(255,200,200,.9)}
+ .pso{position:relative;display:inline-block}
+ .pso::before{content:'';position:absolute;inset:-4px;background:rgba(0,0,0,.95);z-index:2}
+ #clip{width:60px;height:22px;overflow:hidden;white-space:nowrap;border:1px solid #888}
+</style>
+<body>
+<pre id=log>log:</pre>
+<section><p id=wrap>Wrapped text that spans several lines in a narrow box</p></section>
+<section><p id=sib>Sibling covered text<span id=sibov></span></p></section>
+<section><a id=lnk href="#went">Plain link text</a> <span id=spanlink role=none>Span acting as link</span></section>
+<section><div id=host></div></section>
+<section><div id=pe><span id=pespan style="pointer-events:none">Pointer none text</span></div></section>
+<section><p id=pseudo class=pso>Pseudo covered text</p></section>
+<section><div id=clip>AAAAAAAAAAAAAAAA<span id=clipped>Clipped tail text</span></div></section>
+<section><label for=cb2 id=l2>Second label text</label> <input id=cb2 type=checkbox aria-label=Two></section>
+<script>
+const log = document.getElementById('log');
+document.getElementById('host').attachShadow({mode: 'open'}).append('Shadow root text');
+document.getElementById('spanlink').addEventListener('click', () => { log.append(' spanlink-handler'); });
+document.addEventListener('click', e => {
+  const t = e.composedPath()[0];
+  log.append(` click(target=${t.id || t.nodeName} trusted=${e.isTrusted})`);
+}, true);
+document.getElementById('cb2').addEventListener('change', e => log.append(` cb2=${e.target.checked}`));
+addEventListener('hashchange', () => log.append(` hash=${location.hash}`));
+</script>

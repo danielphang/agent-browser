@@ -240,3 +240,11 @@ Each entry: decision · why · evidence. Newest last.
   A B1 positive control inside `t_abx.py` (so `rt_enable.py` can go) is #123.
 - Evidence: `evidence/issues/110-delete-dead-spikes/r1-coder/refs-before.txt` (before), `rf1-coder/refs-after.txt`
   (final state), `REPORT.md`.
+## Click StaticText refs (2026-12-04, #66) — verifier r1 test-change ruling
+- Loop-3 rebase onto main 0fecf9a: `stealth-check/t_abx.py` conflicted with #12's two `caps:` checks, which took
+  `ALL_CHECKS[51]`/`[52]`. Both sets kept; the three #66 checks are appended after them and their `check(ALL_CHECKS[…])`
+  indexes changed 51/52/53 → 53/54/55. Ruled **accepted**: index renumbering only, no check text, condition or order
+  changed, and without it the #66 results would have been recorded under the `caps:` names. TELLS.md D9 kept main's
+  TESTED row and appended the two #66 honeypot checks. Evidence:
+  `evidence/issues/66-click-statictext/r1-verifier/rebase-range-diff.txt`, `tests-diff.txt` (only added lines vs main),
+  `integration-branch.txt` (checks 53–55 PASS under their own names). Undo: revert the tests commit.
