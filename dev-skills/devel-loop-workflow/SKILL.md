@@ -24,6 +24,7 @@ what will be skipped and why (`needs-user`, `blocked`), and the expected duratio
 
 Preflight, each a standalone command: `git -C <repo> status` (on `main`, clean, up to date), the unit suite green on
 main, `gh auth status`, and `.claude/settings.json` allowing the narrow `gh issue`/`gh pr` commands.
+With `pstack`: `test -f <pstack>/skills/poteto-mode/worker.md`; the wrap-up records the pstack folder (its version) in the ledger.
 
 ## 2. Plan the backlog
 

@@ -24,8 +24,8 @@ const AUTH = `AUTHORITY: the user asked for this loop themselves (/devel-loop-wo
 const PSTACK = args.pstack || null
 const ROLES = [ // [label pattern, model, effort, principle leaves]
   [/scan/, null, 'high', ['principle-subtract-before-you-add', 'principle-minimize-reader-load', 'principle-fix-root-causes']],
-  [/coder|design\b/, 'opus', 'xhigh', ['principle-laziness-protocol', 'principle-subtract-before-you-add', 'principle-fix-root-causes', 'principle-test-behavior-not-implementation']],
-  [/review/, 'opus', 'high', ['principle-minimize-reader-load', 'principle-test-behavior-not-implementation', 'no-comments']],
+  [/coder|design\b/, 'opus', 'xhigh', ['principle-laziness-protocol', 'principle-subtract-before-you-add', 'principle-fix-root-causes', 'principle-test-behavior-not-implementation', 'no-comments']],
+  [/review/, 'opus', 'high', ['principle-minimize-reader-load', 'principle-test-behavior-not-implementation']],
   [/verif/, 'opus', 'high', ['principle-prove-it-works', 'principle-explain-the-number']],
   [/.*/, 'opus', 'high', ['principle-prove-it-works']],
 ]
@@ -34,7 +34,7 @@ const POTETO = role => {
   const [, model, effort, leaves] = ROLES.find(([re]) => re.test(role))
   const pre = `Read ${PSTACK}/skills/poteto-mode/worker.md before anything else.
 poteto-mode skill: ${PSTACK}/skills/poteto-mode/SKILL.md. Principle leaves for your role (read each in full before applying it): ${leaves.map(l => `${PSTACK}/skills/${l}/SKILL.md`).join(', ')}.
-This kickoff overrides worker.md in so many words on three points: (1) the bar is ${SKILL}/SKILL.md (Severity, test-change rule, merge rule) and the verifier/reviewer/gatekeeper rounds in this loop ARE part of it; (2) a PR with a blocking finding left is turned back to draft by the gatekeeper; (3) evidence stays under evidence/issues/ as SKILL.md says. Everything else in worker.md applies: block only for a failing run at this head or a bug a user would hit, report problems main already has in one line, PR body at most 40 lines (Why / What changed / Scope / Tradeoffs / Blast Radius / Verification) linking REPORT.md, PR title type(scope): subject.
+This kickoff overrides worker.md in so many words on four points: (1) the bar is ${SKILL}/SKILL.md: its Severity definition decides what is blocking (including a new automation tell and an unruled test change, which are blocking even when no run fails), should-fix findings still get the fix waves this loop runs, and the verifier/reviewer/gatekeeper rounds ARE part of the bar; worker.md's "hold only for a failing run at this head or a bug a user would hit" applies only to anything that Severity definition does not classify; (2) a PR with a blocking finding left is turned back to draft by the gatekeeper; (3) evidence stays under evidence/issues/ as SKILL.md says; (4) if you are not a coder, apply the principle leaves as review lenses only: report in verdict.json, do not edit code and do not spawn agents. Everything else in worker.md applies: report problems main already has in one line, PR body at most 40 lines (Why / What changed / Scope / Tradeoffs / Blast Radius / Verification) linking REPORT.md in the evidence folder, PR title type(scope): subject.
 
 `
   const playbook = /coder|design\b/.test(role) ? `Before coding, open the poteto-mode playbook that matches the issue (${PSTACK}/skills/poteto-mode/playbooks/bug-fix.md, refactoring.md, feature.md or perf-issue.md) and follow its steps inside this role. Code that crosses a function boundary: read ${PSTACK}/skills/architect/SKILL.md first.\n` : ''
@@ -88,7 +88,7 @@ ROLE: gatekeeper (acting for the orchestrator), issue #${n}. ${where}
 Last verifier gate: ${v ? v.gate : 'none'}; last reviewer gate: ${rv ? rv.gate : 'not run'}; loop cap reached: ${capped}.
 1. Run ${GATE} on every verdict.json under the issue's evidence folder → gates.txt. Open at least one raw file each of the last verifier and reviewer verdicts cite and confirm it says what the verdict claims (spot_check).
 2. Rule any unruled test change per the test-change rule (unruled at this point = blocking).
-3. Write REPORT.md in the evidence folder: prose (what changed, proof, unproven/not-exercised, deferred items with the follow-up issue number, decisions made without the user) above the tables from \`${REPORT} <evidence folder>\`. Use a shell redirect if the file tool refuses. Commit, push, and make it the PR body (\`gh pr edit <n> --body-file …\`, keep "Closes #${n}").
+3. Write REPORT.md in the evidence folder: prose (what changed, proof, unproven/not-exercised, deferred items with the follow-up issue number, decisions made without the user) above the tables from \`${REPORT} <evidence folder>\`. Use a shell redirect if the file tool refuses. Commit, push, and set the PR body to a summary of at most 40 lines (Why / What changed / Scope / Tradeoffs / Blast Radius / Verification) that links REPORT.md (\`gh pr edit <n> --body-file …\`, keep "Closes #${n}").
 4. Apply the SKILL.md merge rule exactly. If it holds: \`git fetch origin && git rebase origin/main\` in the worktree (resolve conflicts keeping both intents; if non-trivial → left-open), full unit suite → rebased-tests.txt, commit, \`git push --force-with-lease\`, then (standalone) \`gh pr ready <n>\` if draft and \`gh pr merge <n> --squash --delete-branch\`. If at the cap with only should-fix/nit/not-exercised open: FIRST file ONE follow-up issue ("Follow-up to #${n}: …", each finding id, claim, evidence path, suggested fix), cite it in REPORT.md under Deferred and in DECISIONS.md, then merge → outcome merged-with-followup. If gh pr merge is refused → outcome merge-refused, leave PR ready, comment on the issue. If a blocking finding or failed check remains → draft PR (\`gh pr ready <n> --undo\`), POSTMORTEM.md if at the cap, comment on the issue → left-open/abandoned.
    After a merge: \`git -C ${REPO} worktree remove ${WT}/issue-${n}\`, delete the local branch, and \`git -C ${REPO} pull --ff-only\` only if ${REPO} is on main with a clean tree.
 5. File the proposed issues below after dedup (\`gh issue list --state all --limit 200\`), dropping any made stale by later rounds; return URLs in filed_issues and the full text of any you could not file in unfiled_issues.
@@ -248,7 +248,7 @@ for (const p of (args.ready || [])) {
   const r = await A(`${CTX(p.n, 'A')}
 
 ROLE: gatekeeper for a PR that already passed every gate in loop 1 but whose merge was refused by permissions: PR #${p.pr} (issue #${p.n}), worktree ${WT}/issue-${p.n}, branch ${p.branch}.
-Re-check its gates.txt (re-run ${GATE} on its verdicts), make sure REPORT.md exists in its evidence folder (build it with \`${REPORT} <evidence folder>\` plus a short prose header if missing; shell redirect if needed) and is the PR body. Rebase onto origin/main, full unit suite → rebased-tests.txt, commit, \`git push --force-with-lease\`, then standalone \`gh pr merge ${p.pr} --squash --delete-branch\`. Then remove the worktree and local branch, and \`git -C ${REPO} pull --ff-only\` if ${REPO} is on main and clean. If anything fails or is refused, record it and leave the PR ready.`,
+Re-check its gates.txt (re-run ${GATE} on its verdicts), make sure REPORT.md exists in its evidence folder (build it with \`${REPORT} <evidence folder>\` plus a short prose header if missing; shell redirect if needed) and the PR body is a summary of at most 40 lines linking it. Rebase onto origin/main, full unit suite → rebased-tests.txt, commit, \`git push --force-with-lease\`, then standalone \`gh pr merge ${p.pr} --squash --delete-branch\`. Then remove the worktree and local branch, and \`git -C ${REPO} pull --ff-only\` if ${REPO} is on main and clean. If anything fails or is refused, record it and leave the PR ready.`,
     { label: `ready #${p.pr}`, phase: 'Ready merges', schema: GK_SCHEMA })
   ready.push({ pr: p.pr, n: p.n, ...(r || { outcome: 'unknown' }) })
   log(`ready PR #${p.pr}: ${r?.outcome}`)
@@ -286,6 +286,7 @@ const FILED_SCHEMA = { type: 'object', properties: { filed: { type: 'array', ite
   n: { type: 'integer' }, lane: { type: 'string', enum: ['A', 'B'] }, title: { type: 'string' } }, required: ['n', 'lane'] } },
   dropped: { type: 'array', items: { type: 'string' } } }, required: ['filed'] }
 const seenTitles = []
+const scanFailures = []
 for (let round = 1; args.scan && attempts < args.cap && round <= (args.scanRounds || 4); round++) {
   phase(`Scan ${round}`)
   log(`scan round ${round}: ${args.scan.length} units, ${args.cap - attempts} attempts left`)
@@ -294,7 +295,8 @@ READ-ONLY: do not edit files, branches or GitHub. \`git -C ${REPO} pull --ff-onl
 Unit: ${u.unit}. Files: ${u.files.join(', ')} (read the callers and tests they touch too). Project rules: ${SKILL}/SKILL.md; abx design: DESIGN-abx.md, TELLS.md, DECISIONS.md; real usage: skills/browser/sites/*.md and ~/.abx/runs/*/actions.jsonl.
 Find what would make abx better for an agent driving a real site, each provable on local pages: bugs (with a reproduction path), code to delete, simplifications that remove layers, capability gaps the skill or site notes show agents hitting, missing tests for behaviour users rely on, docs that no longer match the code. Every finding cites file:line and evidence you read. No style nits, no speculative guards. At most 6 findings, best first; zero is a fine answer.
 Already filed or rejected (do not repeat): ${JSON.stringify(seenTitles.slice(-120))}`,
-    { label: `scan r${round} ${u.unit} (${model})`, phase: `Scan ${round}`, schema: SCAN_SCHEMA, model }).then(r => (r?.findings || []).map(f => ({ ...f, unit: u.unit, lane: u.lane }))))))
+    { label: `scan r${round} ${u.unit} (${model})`, phase: `Scan ${round}`, schema: SCAN_SCHEMA, model }).then(r => r ? r.findings.map(f => ({ ...f, unit: u.unit, lane: u.lane })) : (scanFailures.push(`r${round} ${u.unit} ${model}`), [])))))
+  if (scanFailures.length) log(`scanners that returned nothing so far: ${scanFailures.join(', ')}`)
   const findings = found.filter(Boolean).flat()
   if (!findings.length) { log(`scan round ${round}: nothing found; stopping`); break }
   const filed = await A(`You are the filer for self-repair loop ${LOOP} in ${REPO} (GitHub danielphang/agent-browser). ${AUTH}
@@ -321,8 +323,9 @@ ${AUTH}
 2. File these unfiled issues after dedup (\`gh issue list --state all --limit 200\`), standalone gh calls: ${JSON.stringify(unfiled)}
 3. If this list is non-empty, file ONE needs-user issue "Run t_abx.py unlocked on main <sha>" naming main's SHA and each PR merged without exercised focus checks, marking those that touch launch/focus code: ${JSON.stringify(noFocus)}
 4. Append a "Burn-down loop ${LOOP}" section to ${REPO}/evidence/INDEX.md (one row per issue: issue, PR, outcome, the gatekeeper's spot-check in a few words, next) from these results, plus a "Refused commands" block if any: ${JSON.stringify(all.map(x => ({ n: x.n, kind: x.kind, outcome: x.outcome, pr: x.pr_url || x.pr, spot: (x.spot_check || '').slice(0, 200), reason: (x.reason || '').slice(0, 300) })))} Refused: ${JSON.stringify(refused)}
+   Also record in that section: pstack folder ${PSTACK || 'none (plain agents)'}; scanners that returned nothing: ${JSON.stringify(scanFailures)}.
    Commit it on a branch \`ledger/loop${LOOP}\`, push, open a PR, and merge it (squash), all standalone gh calls.
 Return a short summary: unit count on main, issues filed (URLs), the ledger PR URL, anything refused.`,
   { label: 'wrap-up', phase: 'Wrap-up' })
 
-return { ready, laneA: a, laneB: b, attempts, wrap }
+return { ready, laneA: a, laneB: b, attempts, scanFailures, pstack: PSTACK, wrap }

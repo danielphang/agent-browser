@@ -105,8 +105,8 @@ evidence/
 ```
 
 `REPORT.md` is for the user and for you: what changed, then a `| check | result | evidence file |` table where
-every row links a raw file, then what is unproven or `not-exercised`. It is a committed evidence file and is pasted
-into the PR description. Generate the tables with `python3 ${CLAUDE_SKILL_DIR}/scripts/report.py
+every row links a raw file, then what is unproven or `not-exercised`. It is a committed evidence file; the PR description is a
+summary of at most 40 lines (Why / What changed / Scope / Tradeoffs / Blast Radius / Verification) that links it. Generate the tables with `python3 ${CLAUDE_SKILL_DIR}/scripts/report.py
 evidence/issues/<N>-<slug>` and write the prose above them; write it with a shell redirect if the file-writing tool
 refuses. No `REPORT.md`, no merge.
 
@@ -230,10 +230,11 @@ The outcome; what was built and where (PR links); what was proven, each with its
 
 When the pstack plugin is installed, every role runs as `pstack:poteto-agent`: its kickoff starts with
 `Read <pstack>/skills/poteto-mode/worker.md before anything else.`, names the principle leaves for its role
-(coder: laziness protocol, subtract before you add, fix root causes, test behaviour not implementation, plus the
-matching poteto-mode playbook; reviewer: minimize reader load, test behaviour not implementation, no-comments;
-verifier: prove it works, explain the number), and states where this workflow overrides worker.md: the review rounds
-and gates here are the bar, a blocking finding turns the PR back to draft, and evidence stays under `evidence/`.
+(coder: laziness protocol, subtract before you add, fix root causes, test behaviour not implementation, no-comments
+before review, plus the matching poteto-mode playbook; reviewer: minimize reader load, test behaviour not
+implementation, as lenses only, no edits or spawns; verifier: prove it works, explain the number), and states where this workflow overrides worker.md: the review rounds
+and gates here are the bar (Severity decides blocking, including tells and unruled test changes; should-fix still
+gets fix waves), a blocking finding turns the PR back to draft, and evidence stays under `evidence/`.
 `/devel-loop-workflow` does this when launched with `args.pstack` (see its step 3). Without pstack, roles run as
 plain agents with the same briefs.
 
