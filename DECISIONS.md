@@ -1172,3 +1172,23 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   (rvf1 added lines only). R2-3 (file-input cover named `#document-fragment`, pre-existing on main) filed as #152.
   Evidence: `evidence/issues/8-file-upload/gates.txt`, `REPORT.md`, `r2-review/verdict.json`. Undo: merge PR #65 as
   is and track R2-1 as a follow-up.
+- **Review fix wave 2 (rvf2-coder, burn-down loop 4, 2026-12-05), for R2-1 of `r2-review/`:**
+  - **Branch history.** The loop-3 rebase was never pushed (the force-push was refused), so this wave starts from the
+    PR as pushed (9a84c02). It merges origin/main b2feab3 as `ebe3997`, with no rebase. Each conflicted file is
+    resolved as the rebase resolved it, that is `git merge-tree f43bce2 origin/main`; DECISIONS.md and SKILL.md keep
+    both sides, main first. The 8 loop-3 commits are then cherry-picked from tag `loop3-rebased-8`. The tree equals
+    the tag merged with main. Only two DECISIONS.md sections are reordered, and SKILL.md keeps main's rewording of the
+    `back` bullet. The rulings above cite tag SHAs, and their test patches are unchanged (same patch-id): tests commit
+    5937e99 is 552fead here, c2 8a168f6 is 54c0171, rvf1 9c94bab is c1c447e. The full map is in
+    `evidence/issues/8-file-upload/rvf2-coder/branch-state.txt`. Undo: reset the local branch to the tag; pushing that
+    would need a force-push.
+  - **R2-1 fixed:** `cmd_upload` now checks the ref frame's local root (`el.root().oopif`), not only the frame
+    itself. A same-site frame nested in a cross-site one is refused before any click. Red: `rvf2-coder/red-R2-1-unit.txt`
+    and `red-R2-1-e2e.txt`. In the e2e red run the page got a trusted click and `cancel` on the nested input, then
+    `no file chooser opened` after 3.9 s. Green: `unit.txt` and `green-R2-1-e2e.txt` (refused in 0.2 s, no page
+    event). Undo: revert 46e1579.
+  - **Test lines for the next verifier to rule (the coder does not rule):** merge ebe3997 resolves
+    `abx/tests/test_allowlist.py` (`git show --remerge-diff ebe3997`, in `rvf2-coder/test-diff.txt`). It drops the
+    branch's `"Page.enable"` entry because main's #11 line already lists it; `ALLOW` is a set, so its members are the
+    same. Its comment changes from "(needs Page.enable for the event)" to "(Page.enable delivers the event)". The tagged
+    rebase made the same resolution. This wave's own test diff only adds lines (one unit test).

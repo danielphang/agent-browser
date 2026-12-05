@@ -1,18 +1,19 @@
 # #8 File upload (`abx upload <ref> <file>...`): report
 
-**Outcome: PR #65 is left open (ready, not merged).** Burn-down loop 3 gatekeeper (2026-12-05). The last verifier
-(`rvf1-verifier/`) passed, and the last reviewer (`r2-review/`) gave pass-with-fixes with no blocking finding and one
-should-fix, R2-1. The loop cap is not reached, so under the SKILL.md merge rule ("before a loop cap, should-fix goes
-to a fix wave") R2-1 goes to a fix wave before a merge. Next: a fresh coder applies the one-line R2-1 fix plus a unit
-case, then a narrowed re-verify and the merge rule. Gate output for every verdict: `gates.txt`.
+**Outcome so far: PR #65 is open (ready).** Burn-down loop 4, review fix wave 2 (`rvf2-coder/`, 2026-12-05). R2-1,
+the last open should-fix from `r2-review/`, is fixed in `46e1579` with a unit case, and shown red then green end to
+end on local pages. The branch carries main `b2feab3` by a merge (`ebe3997`). Nothing was rebased or force-pushed
+(`rvf2-coder/branch-state.txt`). Next: a narrowed re-verify of R2-1 plus a regression run, a ruling on the merge's
+`test_allowlist.py` resolution (DECISIONS.md D-8, rvf2 bullet), one reviewer round, then the merge rule. Gate output
+for every verdict: `gates.txt`.
 
 ## What changed (branch `issue/8-file-upload`)
 - `abx/abx/cli.py`: new `upload` subcommand (`cmd_upload`). abx clicks the ref with a human click while
   `Page.setInterceptFileChooserDialog` is on. When Chrome sends `Page.fileChooserOpened`, abx waits 1–3 s, then sets
   the files with `DOM.setFileInputFiles` on the input Chrome names, in the ref's frame. abx refuses when no chooser
   opens, when two or more files go into a single-file input, when the input is a folder (webkitdirectory) input, and
-  when the ref is inside a cross-site iframe. A missing file is a usage error (exit 2). Page stays enabled (#11), so a
-  dialog the page opens during or after the upload is answered.
+  when the ref is in a cross-site iframe or in any frame nested inside one (R2-1). A missing file is a usage error
+  (exit 2). Page stays enabled (#11), so a dialog the page opens during or after the upload is answered.
 - `abx/abx/cdp.py`: `CDP.event()` waits for an event (one already read, or the next one). `send()` and `event()`
   share one read loop (`_read_until`). In it, only time spent waiting for Chrome counts toward the timeout, so a
   dialog handler's human pause is never cut off (R1-1).
@@ -25,7 +26,8 @@ case, then a narrowed re-verify and the merge rule. Gate output for every verdic
   TELLS.md C18.
 - Docs: `skills/browser/SKILL.md`, README.md, DESIGN-abx.md.
 - Tests: `abx/tests/test_upload.py`, `test_cdp.py`, `test_allowlist.py`. Integration: `stealth-check/t_upload.py`
-  with `stealth-check/www/upload.html`. No code has changed since `1e02ad3`, the commit r2-review read.
+  with `stealth-check/www/upload.html`. Since the code r2-review read (`1e02ad3` on the tag, `b31b148` here), the
+  only code change is R2-1's guard (`46e1579`).
 
 ## Proof (Done-when)
 | check | result | evidence file |
@@ -37,19 +39,20 @@ case, then a narrowed re-verify and the merge rule. Gate output for every verdic
 | R1-2: pre-fix uploads into the foreign input with `uploaded:`; branch refuses | pass | `rvf1-verifier/prefix-recheck.txt` |
 | tests not weakened: the last wave only adds lines; earlier changes are ruled in DECISIONS.md D-8 | pass | `rvf1-verifier/test-diff.txt`, `c2-verifier/test-diff.txt` |
 | main vs branch on the same pages: main does better on no case | pass | `c2-verifier/regression-main-vs-branch.txt` |
+| R2-1 red → green (coder's run, re-check pending): a ref in a same-site frame inside a cross-site iframe. Pre-fix: trusted click and `cancel` on the input, then `no file chooser opened` after 3.9 s. Fixed: refused in 0.2 s, no page event | red, then pass | `rvf2-coder/red-R2-1-e2e.txt`, `rvf2-coder/green-R2-1-e2e.txt`, `rvf2-coder/red-R2-1-unit.txt` |
+| coder's regression on the branch after merging main `b2feab3`: units 494, t_upload 28/28, t_abx 103 PASS / 0 FAIL / 3 not exercised | pass | `rvf2-coder/unit.txt`, `rvf2-coder/integration-upload.txt`, `rvf2-coder/integration-t_abx.txt` |
+| merge `ebe3997`'s `test_allowlist.py` resolution (duplicate `"Page.enable"` dropped, comment reworded) | awaiting the verifier's ruling | `rvf2-coder/test-diff.txt` |
 
 ## Unproven / not-exercised
 - Focus (the frontmost app stays unchanged during an upload) and t_abx's focus checks. The screen was locked
   (`rvf1-verifier/screen-state.txt`: `com.apple.loginwindow`), so these are not-exercised, not pass. The diff does not
   touch `chrome.py` or the `restore_front` flow in `cli.py`; `upload` runs through the existing `act()`.
-- R2-1 (open, should-fix, for the next fix wave): a ref in a same-process iframe nested inside a cross-site iframe
-  passes the `el.oopif` guard but uses the OOPIF's session, where Page is not enabled. abx would click, then report
-  `no file chooser opened` after 3 s, instead of refusing before any click. Shown on a fake frame tree only
-  (`r2-review/nested-oopif-guard.txt`), not end to end. Suggested fix: `if el.root().oopif:` plus a unit case.
+- R2-1 is fixed (`46e1579`), but only the coder has shown it red then green. The independent re-check is next.
 - Residual tells (TELLS C18):
   - No window blur/focus around the choice, while a real file sheet probably takes focus.
   - A refused upload after the chooser opened leaves a trusted click with no `cancel` event.
-- Uploads through iframes are covered by unit tests only, not on a real frame page.
+- A successful upload through a same-site iframe is covered by unit tests only. Only the nested cross-site refusal
+  ran on a real frame page (`rvf2-coder/green-R2-1-e2e.txt`).
 
 ## Deferred (nits, not fixed here)
 - R2-3 (cover named `#document-fragment` when the cover is a file input): pre-existing on main, filed as #152.
@@ -73,6 +76,9 @@ case, then a narrowed re-verify and the merge rule. Gate output for every verdic
 - R1-2 uses the stricter fix (refuse before any click) rather than naming the receiving input in the output.
 - Gatekeeper (loop 3): not merged, because R2-1 is a should-fix and the cap is not reached. The PR stays ready (no
   blocking finding). Undo: merge it as is if you accept R2-1 as a follow-up.
+- Loop 4: a force-push is not allowed, so the branch was updated by merging main into the PR as pushed. The loop-3
+  commits were then cherry-picked from the unpushed rebase (tag `loop3-rebased-8`). The content equals that rebase
+  merged with main (`rvf2-coder/branch-state.txt`).
 
 ## Verdict tables (generated by report.py)
 
@@ -286,3 +292,16 @@ gate: `{"gate": "pass-with-fixes", "stage": "issue-8-review", "round": 2, "role"
 
 Findings:
 - **R2-1** (should-fix) The cross-site-iframe guard checks only the ref's own frame. A ref in a same-process iframe nested inside an out-of-process iframe has oopif=False but shares the OOPIF's session (frame_tab gives it parent.sid), where Page is not enabled (ready_tab enables it on the top session only). cmd_upload then intercepts on that session, clicks, and waits 3 s for an event the spike shows never comes without Page.enable (r1-coder/spike-intercept.txt B1: `fileChooserOpened events: []`). Outcome: a click on the page, then `no file chooser opened`, which contradicts SKILL.md:198/DESIGN-abx.md ('refused before any click'). Whether Chrome also shows a native file sheet in that state (left open in the agent window after abx exits) is unmeasured. — nested-oopif-guard.txt (nested_oopif_guard.py: frame Tab built as frame_tab builds it: nested.oopif False, nested.sid == the OOPIF's session, nested.root() is the OOPIF); r1-coder/spike-intercept.txt B1
+
+### rvf2-coder — coder (review fix wave 2, burn-down loop 4, fresh; folder rvf2-coder because c2-coder/ holds loop-3 evidence that DECISIONS.md D-8 cites) round 2
+
+gate: `{"gate": "pass", "stage": "issue-8-review-fix", "round": 2, "role": "coder (review fix wave 2, burn-down loop 4, fresh; folder rvf2-coder because c2-coder/ holds loop-3 evidence that DECISIONS.md D-8 cites)", "failed_checks": [], "not_exercised": ["tests-untouched diff (first-parent commits since 552fead + remerge-diff of merge ebe3997)", "focus: frontmost app unchanged / t_abx focus checks", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite, macOS, on the branch after git merge origin/main (b2feab3): 494 passed | pass | `rvf2-coder/unit.txt` |
+| issue proof: stealth-check/t_upload.py on a throwaway Chrome (9339), 28/28 | pass | `rvf2-coder/integration-upload.txt` |
+| integration stealth-check/t_abx.py (9335): 103 PASS, 0 FAIL, 3 not exercised (screen locked) | pass | `rvf2-coder/integration-t_abx.txt` |
+| tests-untouched diff (first-parent commits since 552fead + remerge-diff of merge ebe3997) | not-exercised | awaiting the verifier's ruling (the coder does not rule): merge ebe3997 changes 3 test_allowlist.py lines (duplicate "Page.enable" dropped, comment reworded; same ALLOW members), listed in DECISIONS.md D-8 rvf2 bullet; this wave's own test diff adds lines only. Raw: test-diff.txt |
+| focus: frontmost app unchanged / t_abx focus checks | not-exercised | screen locked: screen-state.txt, screen-state-t_abx.txt (com.apple.loginwindow); t_abx reports its 3 focus checks NOT EXERCISED |
+| main-vs-branch regression run | not-exercised | the verifier's run; this wave changes only cmd_upload's frame guard, a command main does not have (c2-verifier/regression-main-vs-branch.txt is the last one) |
