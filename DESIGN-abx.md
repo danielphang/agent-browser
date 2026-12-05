@@ -133,8 +133,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   and `elementFromPoint(point)` is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden)` (D9). On that
   error only (#2), `Tab.name_cover` reads this frame's AX tree and `describe_cover` may name the cover as
-  `<role> "<name>"` plus ` (close: <ref>)` (a button/link in it named close/dismiss/×/no thanks/not now/maybe later;
-  the ref as `snapshot` prints it, `fKeN` in a frame). Only something that holds the hit point is named — a dialog or
+  `<role> "<name>"` plus ` (close: <ref>)` (a button/link in it whose whole name is close/dismiss [this/the] [dialog/modal/…],
+  ×, no thanks, not now or maybe later — never "Close account"; the ref as `snapshot` prints it, `fKeN` in a frame). Only something that holds the hit point is named — a dialog or
   named non-generic ancestor of the hit node that does not hold the target, or the one shown dialog inside a hit node
   that spans the viewport (a backdrop) — or the one shown dialog the page declared modal (AX `modal`) when the hit
   node is such a backdrop. Shown = box on screen (as `on_screen`) and not transparent/visibility:hidden. Anything

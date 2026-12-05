@@ -253,6 +253,27 @@ def test_close_link_counts_and_ignored_close_skipped():
     assert cover(nodes, 21) == ('dialog "Promo"', 26)
 
 
+@pytest.mark.parametrize("name", ["Close modal", "Close this dialog", "Dismiss notification", "Close  the   pop-up"])
+def test_close_names_naming_what_they_close(name):
+    nodes = page_of((link(),), dialog(21, "Promo", close=name))
+    assert cover(nodes, 21) == ('dialog "Promo"', 22)
+
+
+@pytest.mark.parametrize("name", ["Close account", "Close without saving", "Dismiss and delete", "Close my account",
+                                  "Dismiss all notifications and delete them"])
+def test_destructive_names_containing_close_are_not_close(name):
+    """close-account (rH-verifier V1): a name that merely contains "close"/"dismiss" may run a destructive action."""
+    nodes = page_of((link(),), dialog(21, "Promo", close=name))
+    assert cover(nodes, 21) == ('dialog "Promo"', None)
+
+
+def test_destructive_close_named_button_skipped_for_the_real_close():
+    """close-account (rH-verifier V1): "Close account" comes first; the dismiss control after it is the close ref."""
+    nodes = page_of((link(),), (n(21, "dialog", "Account settings", [25, 26]),
+                                n(25, "button", "Close account", parent=21), n(26, "button", "Close", parent=21)))
+    assert cover(nodes, 21) == ('dialog "Account settings"', 26)
+
+
 def test_long_name_shortened_and_whitespace_collapsed():
     nodes = page_of((link(),), dialog(21, "Big\n  sale " + "x" * 200))
     label, close = cover(nodes, 21)

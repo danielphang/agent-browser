@@ -953,3 +953,14 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 - `abx/tests/test_hover.py` FakeCDP gained two added lines (answers `Accessibility.getFullAXTree` with no nodes): the
   covered-click path in `test_click_refuses_when_target_gone_after_move` now reads the AX tree. Added lines only; the
   test's assertions are unchanged. Undo: revert the PR.
+- Close control: the whole name must be the dismiss action (fix wave after rH-verifier V1). Design §1 kept PR 41's
+  `\b(close|dismiss)\b` search, which offered button "Close account" as the close ref; following it ran the
+  destructive handler (`rH-verifier/matrix-branch.txt`, === close-account). Now `CLOSE.fullmatch`: `close`/`dismiss`,
+  optionally `this`/`the`, optionally one of dialog/modal/popup/window/banner/overlay/panel/message/notice/
+  notification/alert/ad, or the exact marks/phrases as before. A dialog with no such control is still named, with no
+  close ref. Tests: additions only (`test_destructive_names_containing_close_are_not_close`, …). Evidence:
+  `rf1-coder/`. Undo: revert that commit.
+- rH-verifier V2 (veil-wraps-chat names the chat) is left as is: in the AX tree and in geometry it is the issue's own
+  proof page (`www/modal.html`: viewport-spanning node wrapping one shown, non-modal, named dialog with a Close
+  button), so any rule that drops it drops the Done-when; the cost is one harmless close click, then main's message.
+  Deferred to the follow-up issue.

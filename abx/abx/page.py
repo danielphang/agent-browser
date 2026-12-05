@@ -164,7 +164,9 @@ def modal_ids(nodes, pick=_modal):
     return {n["backendDOMNodeId"]: list(inside(n)) for n in nodes if _rendered(n) and pick(n)}
 
 
-CLOSE = re.compile(r"\b(close|dismiss)\b|^(no,? thanks|not now|maybe later|[×✕✖✗x])$", re.I)
+# The whole name must be the dismiss action: "Close account" or "Dismiss and delete" would run something else (#2 V1).
+CLOSE = re.compile(r"(close|dismiss)( this| the)?( dialog| modal| pop-?up| window| banner| overlay| panel| message"
+                   r"| notice| notification| alert| ad)?|no,? thanks|not now|maybe later|[×✕✖✗x]", re.I)
 
 
 def describe_cover(nodes, hit, target, *, spans=False, shown=frozenset()):
@@ -212,7 +214,7 @@ def describe_cover(nodes, hit, target, *, spans=False, shown=frozenset()):
     if not box:
         return None
     close = next((x["backendDOMNodeId"] for x in down(box)
-                  if _rendered(x) and role(x) in ("button", "link") and CLOSE.search(_name(x))), None)
+                  if _rendered(x) and role(x) in ("button", "link") and CLOSE.fullmatch(_name(x))), None)
     name = _name(box)
     return f'{role(box)} "{name if len(name) <= 60 else name[:59] + "…"}"', close
 
