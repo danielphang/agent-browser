@@ -589,7 +589,7 @@ class Run:
         await self.check_ref()
         ref, files = self.args.ref, self.args.files
         el = await self.ref_tab(ref)
-        if el.oopif:  # its own session, where Page is not enabled: the chooser event would never come
+        if el.root().oopif:  # an out-of-process frame's session, where Page is not enabled: no chooser event comes
             raise Fail("upload inside a cross-site iframe is not supported")
 
         async def go():
