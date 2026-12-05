@@ -1014,3 +1014,18 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   typed-profile gate asserts only the launch `open`, RVF1-N1 SKILL.md line length. Integration focus checks were not
   exercised (screen locked); the diff does not touch launch or focus code. Evidence:
   `evidence/issues/14-nav-header-parity/review3/verdict.json`, `REPORT.md`. Undo: reopen as findings on #14.
+
+### #73 test-change ruling on fix wave e457b0b (2026-12-05, r2 verifier, burn-down loop 3)
+
+- **Ruled: accepted.** Fix wave e457b0b (finding V3-1, orchestrator triage "drop the hand-written PNG decoder")
+  removed and changed lines that the #73 tests commit b02fb1f added to `stealth-check/t_abx.py`: `import zlib`, the
+  35-line `png_bbox` decoder, and the try/except that found the magenta button's box in the PNG; the click point is
+  now shot.html's fixed CSS centre `(380, 210)`, and the check's detail drops `magenta box in png=…`. No main test
+  line is removed or changed (`git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py` has 0 removed lines),
+  the size assertion is unchanged, and the click assertion (trusted click on `shottarget` at the point ±2 px,
+  buttons=1) is unchanged. Why accepted: the size check alone fails under the device-px mutant (png 2400x2918 vs
+  inner 1200x1459), and an independent Pillow read of the branch PNG puts the magenta box at (300,180)-(459,239),
+  centre (379.5,209.5), so the clicked CSS centre is the point read off the screenshot. Cost, stated in the code
+  comment and TELLS C14: the click check no longer catches a clip-origin shift that keeps the PNG size right, and
+  it passes under the device-px mutant. Evidence: `evidence/issues/73-screenshot-css-px/r2-verifier/tests-diff.txt`,
+  `mutant-integration.txt`, `pixel-xcheck.txt`. Undo: restore `png_bbox` and its call from b02fb1f.
