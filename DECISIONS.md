@@ -924,3 +924,10 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   everything else is `Runtime.evaluate` and every check of the test stay. The rebased tests commit itself differs from
   the original 80a526b only by `dialog.html` -> `jsdialog.html` and `ALL_CHECKS[44..48]` -> `[87..91]` (assertions
   unchanged): accepted. Undo: revert these lines with the PR.
+- **#11 gatekeeper, burn-down loop 3 (2026-12-05).** Merged before any loop cap with only nits open: the last
+  verifier (c2) and reviewer (r3) gates are `pass`, both test-line changes are ruled above, unit suite 406 passed on
+  the rebased branch (`evidence/issues/11-close-js-dialogs/rebased-tests.txt`). Nits RV3-2, R2/V4-4, V4-3, V4-1, V6
+  and the unexercised focus checks are deferred to #150; the #34 wait-popup flake seen in the c2 integration run is
+  #149. RV3-1 (stale REPORT.md / PR body) is fixed by the rewritten REPORT.md. Not exercised: the 3 focus checks
+  (screen locked in every run, `c2-verifier/screen-state.txt`), although the diff adds `Page.enable` to the act flow
+  next to `chrome.frontmost()`/`restore_front`. Undo: revert the squash commit.
