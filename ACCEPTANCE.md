@@ -9,7 +9,7 @@ need it.
 
 You are testing a browser skill as a first-time user would. You may read **only** two files:
 `skills/browser/SKILL.md` and this file. Do not open anything under `abx/`, `stealth-check/`, `evidence/` (except to
-write your own run directory, below), `DESIGN-abx.md`, `TELLS.md`, `DECISIONS.md` or `PLAN.md`. If SKILL.md doesn't tell
+write your own run directory, below), `DESIGN-abx.md`, `TELLS.md` or `DECISIONS.md`. If SKILL.md doesn't tell
 you how to do something, that is a finding — write it down; don't go looking in the code.
 
 ### Task

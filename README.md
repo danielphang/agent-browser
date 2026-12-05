@@ -162,5 +162,5 @@ skills/browser/      the shipped skill + per-site notes
 stealth-check/       integration test, probe page, local test server
 dev-skills/          project-only skills (devel-workflow)
 evidence/            raw evidence from the build, one folder per stage round; INDEX.md is the ledger
-DESIGN-abx.md TELLS.md DECISIONS.md PLAN.md REPORT.md ACCEPTANCE.md WORKFLOW.md
+DESIGN-abx.md TELLS.md DECISIONS.md REPORT.md ACCEPTANCE.md WORKFLOW.md
 ```
