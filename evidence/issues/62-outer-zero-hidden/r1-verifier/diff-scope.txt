@@ -1,0 +1,52 @@
+$ git rebase origin/main  (branch was c11e568, origin/main 6137f0d); conflicts in TELLS.md (A10/A11/A12 rows) and DECISIONS.md (append) resolved keeping main's text + the branch's rows
+HEAD=5b28dad
+$ git diff --stat origin/main...HEAD
+ DECISIONS.md                                       |  13 +++
+ TELLS.md                                           |   5 +-
+ evidence/issues/62-outer-zero-hidden/INTENT.md     |  22 +++++
+ evidence/issues/62-outer-zero-hidden/REPORT.md     |  71 ++++++++++++++
+ .../62-outer-zero-hidden/r1-coder/docs-diff.txt    |  43 ++++++++
+ .../issues/62-outer-zero-hidden/r1-coder/gate.txt  |   2 +
+ .../62-outer-zero-hidden/r1-coder/research.txt     |  56 +++++++++++
+ .../r1-coder/research/probe-log.jsonl              |  26 +++++
+ .../r1-coder/research_outer.py                     | 108 +++++++++++++++++++++
+ .../62-outer-zero-hidden/r1-coder/screen-state.txt |   6 ++
+ .../62-outer-zero-hidden/r1-coder/test-diff.txt    |   2 +
+ .../issues/62-outer-zero-hidden/r1-coder/unit.txt  |   6 ++
+ .../62-outer-zero-hidden/r1-coder/verdict.json     |  28 ++++++
+ .../r1-review/claims-crosscheck.txt                |  40 ++++++++
+ .../62-outer-zero-hidden/r1-review/diff-scope.txt  |  18 ++++
+ .../issues/62-outer-zero-hidden/r1-review/gate.txt |   2 +
+ .../r1-review/screen-state.txt                     |   6 ++
+ .../62-outer-zero-hidden/r1-review/test-diff.txt   |   2 +
+ .../issues/62-outer-zero-hidden/r1-review/unit.txt |   6 ++
+ .../62-outer-zero-hidden/r1-review/verdict.json    |  87 +++++++++++++++++
+ .../r2-review/claims-check.txt                     |  24 +++++
+ .../62-outer-zero-hidden/r2-review/diff-scope.txt  |   4 +
+ .../issues/62-outer-zero-hidden/r2-review/gate.txt |   2 +
+ .../62-outer-zero-hidden/r2-review/issue98.json    |   1 +
+ .../r2-review/screen-state.txt                     |   6 ++
+ .../62-outer-zero-hidden/r2-review/test-diff.txt   |   2 +
+ .../issues/62-outer-zero-hidden/r2-review/unit.txt |   6 ++
+ .../62-outer-zero-hidden/r2-review/verdict.json    |  50 ++++++++++
+ .../62-outer-zero-hidden/rvf1-coder/diff-scope.txt |  21 ++++
+ .../62-outer-zero-hidden/rvf1-coder/docs-diff.txt  |  51 ++++++++++
+ .../rvf1-coder/followup-issue-98.json              |   1 +
+ .../62-outer-zero-hidden/rvf1-coder/gate.txt       |   2 +
+ .../rvf1-coder/screen-state.txt                    |   6 ++
+ .../62-outer-zero-hidden/rvf1-coder/test-diff.txt  |   2 +
+ .../62-outer-zero-hidden/rvf1-coder/unit.txt       |   6 ++
+ .../62-outer-zero-hidden/rvf1-coder/verdict.json   |  30 ++++++
+ .../rvf1-verifier/diff-scope.txt                   |  16 +++
+ .../62-outer-zero-hidden/rvf1-verifier/gate.txt    |   3 +
+ .../rvf1-verifier/issue98.json                     |   1 +
+ .../rvf1-verifier/pr97-body.txt                    |  15 +++
+ .../rvf1-verifier/r1-check.txt                     |  30 ++++++
+ .../rvf1-verifier/r2-check-local.txt               |  10 ++
+ .../rvf1-verifier/screen-state.txt                 |   7 ++
+ .../rvf1-verifier/test-diff.txt                    |   2 +
+ .../62-outer-zero-hidden/rvf1-verifier/unit.txt    |   6 ++
+ .../rvf1-verifier/verdict.json                     |  30 ++++++
+ 46 files changed, 881 insertions(+), 2 deletions(-)
+$ git diff --name-only origin/main...HEAD -- abx stealth-check skills
+[exit 0] (empty = no code, probe or skill change)

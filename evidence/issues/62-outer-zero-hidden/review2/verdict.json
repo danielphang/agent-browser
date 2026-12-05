@@ -1,0 +1,66 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 62; gh issue view 98",
+    "git diff origin/main...HEAD -- DECISIONS.md TELLS.md (PR #97 non-evidence diff)",
+    "evidence/issues/62-outer-zero-hidden/INTENT.md",
+    "evidence/issues/62-outer-zero-hidden/REPORT.md",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/research.txt",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py (ports/URLs)",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/screen-state.txt",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/verdict.json",
+    "evidence/issues/62-outer-zero-hidden/r1-verifier/outer-zero-scan.txt",
+    "evidence/issues/62-outer-zero-hidden/r1-verifier/scan_outer_zero.py",
+    "evidence/issues/62-outer-zero-hidden/rf1-coder/repro-timing.txt",
+    "evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt",
+    "stealth-check/t_abx.py:186-192,1245-1255",
+    "TELLS.md:13,18,20,29,37,99"
+  ],
+  "checks": [
+    {"name": "branch is on origin/main (merge-base == origin/main 6137f0d, 0 commits behind); no rebase needed", "result": "pass", "evidence": "rebase-state.txt"},
+    {"name": "unit suite on the branch (cd abx && uv run pytest -q): 474 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched (git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py empty)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "diff scope: only DECISIONS.md and TELLS.md outside evidence/; no abx code, no CDP method, no allowlist or skill change", "result": "pass", "evidence": "diff-scope.txt"},
+    {"name": "issue proof (Done-when 1+2): A12 row present, every evidence path cited by TELLS/DECISIONS exists, and the form (b) counts (116 logs, 35 docs in 31 logs, 35/564 reads <20 ms at 5-19 ms) reproduce on the rebased branch; research.txt shows form (a) as stated", "result": "pass", "evidence": "rescan.txt"},
+    {"name": "issue proof (Done-when 3): occluded, unminimised window on an UNLOCKED screen", "result": "not-exercised", "evidence": "screen-state.txt = com.apple.loginwindow (locked); deferred to open needs-user tracker #98, cited in REPORT.md and DECISIONS.md:1064-1066"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "docs-only PR (diff-scope.txt): no browser behaviour change; reviewer is not lane A; screen locked (screen-state.txt)"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "no code change to regress (diff-scope.txt); r1-verifier/main-vs-branch.txt research run still applies"}
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "should-fix",
+      "lens": "correctness (docs)",
+      "location": "TELLS.md:13 (A4 row, unchanged)",
+      "claim": "The A4 row still lists 'outer > inner' as checked by t_abx.py 'probe: no headless traits (A4)' with status TESTED, and has no pointer to A12. A12 (TELLS.md:20) itself says that check reads only the latest row per document and so misses form (b), the transient [0,0] at document start seen in about 6% of early reads. A reader landing on A4 sees the outer-size trait as tested and covered. The issue asked for a row cross-referenced to A4/A10, and r1-coder/verdict.json:22 claims the A12 row is 'cross-referenced from A4/A10', but the diff touches only A10 (TELLS.md:18) and the coverage row (TELLS.md:99), not A4.",
+      "evidence": "a4-crossref.txt (A4 row unchanged in the diff, contains no 'A12'; t_abx.py latest_per_page/a4_bad; r1-coder verdict line 22)",
+      "reproduced": true,
+      "fix": "In the A4 row, append one clause to the test column, e.g. '; the outer > inner check reads only each document's latest row, so a transient outer = 0 at document start is not caught (A12)'. One-line docs edit; no other change."
+    },
+    {
+      "id": "RV2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "TELLS.md:20",
+      "claim": "The A12 row is a single 312-word table cell; the counts, timings and per-state list duplicate DECISIONS.md:1053-1066 and REPORT.md. Other rows are one or two sentences. Also it says the A4 check reads 'the latest row per page', but t_abx.py:186-187 latest_per_page() keys on pid (per document/page load).",
+      "evidence": "a4-crossref.txt (word count; latest_per_page docstring 'Latest snapshot per page load (pid)')",
+      "reproduced": true,
+      "fix": "Keep the two forms and the mitigation in the row, move counts/timings to the DECISIONS entry (already there) and cite it; say 'latest row per document (pid)'."
+    },
+    {
+      "id": "RV3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DECISIONS.md:1066",
+      "claim": "'Undo: delete the A12 row.' omits the two other edits the PR made: the A12 clause added to A10 (TELLS.md:18) and to the env.headless.traits coverage row (TELLS.md:99). Deleting only the A12 row leaves dangling references.",
+      "evidence": "a4-crossref.txt (DECISIONS.md:1066); git diff origin/main...HEAD -- TELLS.md shows A10 and coverage-row edits",
+      "reproduced": true,
+      "fix": "'Undo: revert the A12 row and the A12 mentions in A10 and the env.headless.traits row.'"
+    }
+  ],
+  "summary": "Docs-only PR (TELLS A12 + DECISIONS entry); branch already on origin/main 6137f0d. Unit suite 474 passed, tests untouched, no code/CDP change. Evidence holds up: research.txt shows form (a); re-running the verifier's scans on the rebased branch reproduces form (b)'s counts exactly; every cited path exists; #98 is open, needs-user, and carries the deferred questions. One should-fix: the A4 row is not cross-referenced to A12 and still reads as TESTED for outer > inner although A12(b) shows that check misses the transient zero (and r1-coder claimed an A4 cross-reference that the diff does not contain). Two nits: A12 row length/wording, DECISIONS undo line incomplete. Integration, main-vs-branch and the unlocked-occlusion proof are not-exercised (docs-only, screen locked, deferred to #98)."
+}

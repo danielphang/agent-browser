@@ -1,0 +1,43 @@
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 6d65451..f4ce311 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -140,3 +140,14 @@ Each entry: decision · why · evidence. Newest last.
+ - The everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, or a dir inside it) is refused
+   wherever it comes from (exit 2, Chrome untouched), on top of Chrome 136+ refusing the debugging port there.
+ - Evidence: `evidence/issues/19-named-profiles/r1-coder/` (unit.txt, live-profiles.txt: two profiles side by side).
++
++## outer size 0 on hidden pages (2026-12-04, #62)
++- New tell A12 in `TELLS.md`: a document created while its page is hidden reports `outerWidth/outerHeight = 0`
++  (inner size correct), which reads as headless. Seen only with the screen locked so far
++  (`evidence/issues/62-outer-zero-hidden/r1-coder/research.txt`).
++- No abx change: abx neither reads nor sets window size, and patching `outerWidth` in the page or sending
++  `Emulation.*`/`Browser.setWindowBounds` would be a worse tell (B4/B7) and a new CDP method. Mitigation is operational:
++  keep the agent window visible while pages load.
++- Open question (occluded but unminimised window, unlocked screen) needs one run of
++  `evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py` on an unlocked screen; proposed as a `needs-user`
++  follow-up. Undo: delete the A12 row.
+diff --git a/TELLS.md b/TELLS.md
+index caee576..037437b 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -15,8 +15,9 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | A6 | "Unsupported command-line flag" bar (`--disable-blink-features=…`) | don't pass the flag (not needed, A1) | screenshot | TODO |
+ | A7 | Debug port discoverable from the page (page probes `ws://127.0.0.1:9222`, a known port-scan technique) | bind 127.0.0.1; non-default port; rely on Chrome Local Network Access gating | public-origin page tries ws/fetch to the port | RESEARCH |
+ | A8 | Cold profile (no history/cookies, fresh install) | persistent `~/.agent-chrome`, human warm-up, real logins | n/a (operational) | — |
+-| A10 | Fully occluded window → page `hidden`, timers/rAF throttled (reliability + tell; `env.timing.coarse`, `beh.focus.never_visible`) | keep agent windows partially visible / on a separate Space?; rely on focus emulation | cover window fully, probe `vis` + input timing | RESEARCH |
++| A10 | Fully occluded window → page `hidden`, timers/rAF throttled (reliability + tell; `env.timing.coarse`, `beh.focus.never_visible`) | keep agent windows partially visible / on a separate Space?; rely on focus emulation. A hidden page also reports `outerWidth/outerHeight = 0` on new documents (A12) | cover window fully, probe `vis` + input timing | RESEARCH |
+ | A11 | Main frame vs iframe vs Web Worker disagree on core fields (`env.tamper.context`) — only happens if something is overridden in the page but not the worker | never emulate (B7); no injected scripts | probe `ctx`: UA, platform, languages, hardwareConcurrency, time zone in main frame vs fresh iframe vs dedicated worker; t_abx.py "probe: iframe and worker agree (A11)"; control `index.html?tamper=1` (main-frame override) is flagged | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) |
++| A12 | `outerWidth`/`outerHeight` = 0 on a headful page (reads as headless, A4: `outer > inner` fails) whenever the page's document was created while the page was hidden (A10). Observed with a throwaway Chrome and the screen locked: a fresh load in a visible window reports the real size and keeps it after the page goes hidden; every later reload or navigation reports `[0,0]` (inner size stays correct), in the foreground tab, a background tab, a minimised window and a covered window alike, and it stays 0 after the window is restored, until the next document. Integration runs also show `[0,0]` in the first probe post of a page before its window is shown | keep the agent window visible (not minimised, screen unlocked) while pages load; never emulate or patch window sizes (B7) | `evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py` (fresh load, reloads, background tab, minimised, covered by a second window, then each undone). Open: does an occluded but unminimised window on an **unlocked** screen report 0? Needs one run of that script on an unlocked screen | OBSERVED locally, screen locked (`evidence/issues/62-outer-zero-hidden/r1-coder/research.txt`; `evidence/issues/16-local-probes/r1-verifier/outer-repro.txt`); unlocked occlusion RESEARCH |
+ | A9 | Overridden UA / viewport / timezone / locale mismatching the OS | never emulate anything; no viewport override | probe inner vs outer size, `Intl` tz vs IP geo | PROBE (partial) |
+ 
+ ## B. Protocol (CDP) leaks
+@@ -90,7 +91,7 @@ Every rule in that doc, mapped to our tells. "Intrinsic" = passes because it's r
+ | `env.tamper.native` | B4 | PROBE (we inject nothing) |
+ | `env.tamper.context` | A11 | TESTED locally |
+ | `env.ua.header_mismatch`, `env.os/browser.mismatch`, `env.lang.header_mismatch`, `env.tz.geo`, `env.hardware/screen.implausible` | A9, B7 | intrinsic if no emulation |
+-| `env.headless.traits` | A3, A4 | TESTED (headful) |
++| `env.headless.traits` | A3, A4, A12 | TESTED (headful, visible); A12 `outer = 0` when a document loads hidden |
+ | `env.timing.coarse`, `beh.focus.never_visible` | A10 | RESEARCH |
+ | `env.probe.*`, `beh.nav.no_probe` | — | intrinsic (we never block scripts) |
+ | `env.device.shared` | — | intrinsic (one machine, one IP) |

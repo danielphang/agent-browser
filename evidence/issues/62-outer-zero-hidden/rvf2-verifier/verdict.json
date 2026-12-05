@@ -1,0 +1,25 @@
+{
+  "stage": "07-review-fix-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "TELLS.md (A4 row line 13, A10, A12)",
+    "stealth-check/t_abx.py:186-192, 1225, 1244-1255",
+    "evidence/issues/62-outer-zero-hidden/review2/a4-crossref.txt",
+    "evidence/issues/62-outer-zero-hidden/rvf1-verifier/verdict.json",
+    "git show 8551c0c"
+  ],
+  "checks": [
+    {"name": "RV1 fixed: TELLS.md A4 row (line 13) now says the outer > inner check reads only each document's latest row, so a transient outer = 0 at document start is not caught, and cites A12; the clause matches the code (P = latest_per_page() at t_abx.py:1225 feeds PG/a4_bad)", "result": "pass", "evidence": "rv1-check.txt"},
+    {"name": "fix wave scope: commit 8551c0c changes only TELLS.md (1 line) plus rvf2-coder evidence; whole PR non-evidence diff is DECISIONS.md and TELLS.md only", "result": "pass", "evidence": "diff-scope.txt"},
+    {"name": "unit suite on branch rebased on origin/main (cd abx && uv run pytest -q): 474 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched (git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py empty)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "docs-only fix wave: diff-scope.txt lists no abx/, stealth-check/ or skills/ file, so browser behaviour is unchanged; screen also locked (screen-state.txt = com.apple.loginwindow)"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "no code change to regress (diff-scope.txt)"}
+  ],
+  "findings": [],
+  "summary": "RV1 is fixed: the TELLS.md A4 row now states that the outer > inner check reads only each document's latest row and misses a transient outer = 0 at document start, pointing to A12; this matches t_abx.py (A4 check runs on latest_per_page()). The fix wave touched only TELLS.md. Branch already contains origin/main (6137f0d); unit suite 474 passed; tests untouched. Integration and main-vs-branch runs not exercised: docs-only change, and the screen is locked. Evidence saved under rvf2-verifier/ (not rvf1-verifier/ as briefed) because rvf1-verifier/ already holds the committed verdict for the earlier R1/R2 fix wave, and overwriting it would erase that record; rvf2 matches the rvf2-coder folder of this wave."
+}

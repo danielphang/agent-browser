@@ -1,0 +1,28 @@
+$ git diff origin/main...HEAD -- TELLS.md | grep -c "^[-+]| A4 "
+0
+$ grep -n "^| A4 " TELLS.md  (branch, unchanged from main; no mention of A12)
+13:| A4 | Headless fingerprint (SwiftShader WebGL, 800×600 screen, outer=inner size, Notification perms) | headful only | probe `hw` (unmasked WebGL renderer not SwiftShader/llvmpipe/software, screen ≠ 800×600, outer > inner, `Notification.permission` consistent with `permissions.query`); t_abx.py "probe: no headless traits (A4)". No negative control (a software renderer needs launch flags) | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) |
+$ grep -c A12 <(grep "^| A4 " TELLS.md)
+0
+$ sed -n 186,192p stealth-check/t_abx.py; sed -n 1245,1252p stealth-check/t_abx.py
+def latest_per_page():
+    """Latest snapshot per page load (pid). Fields in `x` are cumulative per load."""
+    best = {}
+    for l in lines():
+        if "pid" not in l:
+            continue
+        if l["pid"] not in best or l["wall"] >= best[l["pid"]]["wall"]:
+
+    def a4_bad(l):
+        h = l.get("hw") or {}
+        gl, (ow, oh), (iw, ih) = h.get("gl") or "", l["outer"], l["inner"]
+        return [k for k, bad in [("gl", not gl or re.search(r"swiftshader|llvmpipe|software", gl, re.I)),
+                                 ("screen", h.get("screen") in (None, [800, 600])), ("outer", ow < iw or oh <= ih),
+                                 ("notif", (h.get("notif"), h.get("notifQuery")) not in
+                                  {("default", "prompt"), ("granted", "granted"), ("denied", "denied")})] if bad]
+$ grep -n "A4/A10" evidence/issues/62-outer-zero-hidden/r1-coder/verdict.json
+22:    {"name": "issue proof 1: TELLS.md row for outer=0 on hidden pages (A12, cross-referenced from A4/A10 and the coverage table)", "result": "pass", "evidence": "docs-diff.txt"},
+$ awk NR==20 TELLS.md | wc -w  (A12 row word count)
+     312
+$ grep -n "Undo: delete the A12" DECISIONS.md
+1066:  within its first ~150 ms, does form (b) last? Undo: delete the A12 row.

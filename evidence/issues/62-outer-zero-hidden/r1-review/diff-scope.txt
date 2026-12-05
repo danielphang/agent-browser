@@ -1,0 +1,18 @@
+$ git log --oneline origin/main..HEAD
+514754b TELLS A12: outerWidth/outerHeight = 0 on pages loaded hidden; locked-screen research (#62)
+$ git diff --stat origin/main...HEAD
+ DECISIONS.md                                       |  11 +++
+ TELLS.md                                           |   5 +-
+ evidence/issues/62-outer-zero-hidden/INTENT.md     |  22 +++++
+ .../62-outer-zero-hidden/r1-coder/docs-diff.txt    |  43 ++++++++
+ .../issues/62-outer-zero-hidden/r1-coder/gate.txt  |   2 +
+ .../62-outer-zero-hidden/r1-coder/research.txt     |  56 +++++++++++
+ .../r1-coder/research/probe-log.jsonl              |  26 +++++
+ .../r1-coder/research_outer.py                     | 108 +++++++++++++++++++++
+ .../62-outer-zero-hidden/r1-coder/screen-state.txt |   6 ++
+ .../62-outer-zero-hidden/r1-coder/test-diff.txt    |   2 +
+ .../issues/62-outer-zero-hidden/r1-coder/unit.txt  |   6 ++
+ .../62-outer-zero-hidden/r1-coder/verdict.json     |  28 ++++++
+ 12 files changed, 313 insertions(+), 2 deletions(-)
+$ git diff origin/main...HEAD -- abx/ stealth-check/ skills/
+[exit 0] (empty = no abx/test/skill change, so no CDP method added)

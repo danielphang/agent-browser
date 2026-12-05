@@ -1,0 +1,30 @@
+{
+  "stage": "07-review-fix-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "TELLS.md (A10, A12, coverage row)",
+    "DECISIONS.md:142-153",
+    "evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt",
+    "evidence/issues/62-outer-zero-hidden/r1-review/claims-crosscheck.txt",
+    "evidence/issues/62-outer-zero-hidden/REPORT.md",
+    "gh pr view 97 body",
+    "gh issue view 98"
+  ],
+  "checks": [
+    {"name": "R1 fixed: A12 split into (a) hidden-at-creation and (b) transient [0,0] on a visible page, citing outer-integration-stale.txt lines 1-2; mitigation stated as covering (a) only in TELLS and DECISIONS; stale 'before its window is shown' wording gone from TELLS/DECISIONS", "result": "pass", "evidence": "r1-check.txt"},
+    {"name": "R2 fixed: REPORT.md exists with Deferred section citing #98; DECISIONS cites #98", "result": "pass", "evidence": "r2-check-local.txt"},
+    {"name": "R2 fixed: PR body opens 'Closes #62' and defers open questions to #98; #98 is open, needs-user, titled Follow-up to #62", "result": "pass", "evidence": "pr97-body.txt"},
+    {"name": "R2 tracker issue #98 state and labels", "result": "pass", "evidence": "issue98.json"},
+    {"name": "unit suite (cd abx && uv run pytest -q): 191 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched (git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py empty)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "fix wave scope: only TELLS.md, DECISIONS.md and evidence changed (no browser behaviour change)", "result": "pass", "evidence": "diff-scope.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "docs-only change, diff-scope.txt lists no abx/, stealth-check/ or skills/ file, so browser behaviour unchanged; screen also locked (screen-state.txt = com.apple.loginwindow)"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "no code change to regress (diff-scope.txt)"},
+    {"name": "issue proof 3: occluded, unminimised window on an UNLOCKED screen", "result": "not-exercised", "evidence": "screen-state.txt = com.apple.loginwindow (locked); deferred to needs-user #98 (issue98.json)"}
+  ],
+  "findings": [],
+  "summary": "Both review findings are fixed. R1: TELLS A12 and DECISIONS now describe form (b), the transient [0,0] on a visible page from outer-integration-stale.txt, and say the visible-window mitigation covers form (a) only. R2: REPORT.md exists, and REPORT.md, DECISIONS and the PR body cite open needs-user tracker #98. Unit suite green (191), tests untouched, fix wave is docs and evidence only. Integration and main-vs-branch runs not exercised because nothing in the diff changes browser behaviour."
+}
