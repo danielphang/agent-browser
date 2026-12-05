@@ -604,3 +604,9 @@ Undo: revert the #3 squash commit; reopen #40 if needed.
   `test_select_unreadable_after_navigation_never_claims_selected` forbids `selected:` on that path. Both are red on the
   pre-fix `cli.py` (`r5-verifier/red-check.txt`). Since `3648171` the only other removed test lines are the two ruled
   in the r4 ruling above (`r5-verifier/tests-diff.txt`). Undo: restore the line from `55daadf` and revert `a3c3d37`.
+- Gatekeeper (#6, burn-down loop 3): merged PR 48. The last verifier (rvf1) and last reviewer (r2) gate pass, with no
+  blocking finding, no should-fix and no failed check. The r2 reviewer nits (RV2-1, RV2-2, RV2-4, RV2-5) and the r4
+  verifier's follow-up defect (jump menu where the wanted option shares a first letter: chosen, but reported as
+  `page changed`, exit 1) are deferred to #139. RV2-3 (stale REPORT.md) is fixed by the new report. The focus checks
+  were not exercised (screen locked); the diff does not touch launch or focus code. Evidence:
+  `evidence/issues/6-native-select/REPORT.md`, `gates.txt`, `rebased-tests.txt`. Undo: revert the squash commit.
