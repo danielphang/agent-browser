@@ -1,0 +1,87 @@
+$ ONLY=v-r2-closed-slot-longdoc.html,v-r2-div-closed.html,v-r2-light-ce.html SCRATCH=$SCRATCHPAD python3 evidence/issues/104-scroll-end-check/r2-verifier/repro/run_repro.py abx before   # branch HEAD f13df96332e4620a83c78f1ce35098754e26bb74 (code = 117a6ba)
+# abx project: /Users/dphang/dev/agent-browser-wt/issue-104/abx (before); git: f13df96332e4620a83c78f1ce35098754e26bb74
+## v-r2-closed-slot-longdoc.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-r2-closed-slot-longdoc.html  [exit 0] [4.2s]
+ok
+url=http://127.0.0.1:8781/v-r2-closed-slot-longdoc.html title=start
+
+$ abx scroll down 20000  [exit 0] [3.4s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-r2-closed-slot-longdoc.html title=top=2918 max=10741 doc=0
+
+$ abx scroll down 20000  [exit 0] [3.6s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-r2-closed-slot-longdoc.html title=top=5836 max=10741 doc=0
+
+$ abx text --max 60  [exit 0] [0.1s]
+ok
+Row 1
+
+Row 2
+
+Row 3
+
+Row 4
+
+Row 5
+
+Row 6
+
+Row 7
+
+Row 8
+
+Row 
+… truncated (1646 more chars; use --max)
+
+## v-r2-div-closed.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-r2-div-closed.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-r2-div-closed.html title=start
+
+$ abx scroll down 20000  [exit 0] [3.1s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-r2-div-closed.html title=top=2918 max=10741
+
+$ abx scroll down 20000  [exit 0] [3.3s]
+ok
+scrolled: 0px (at bottom)
+url=http://127.0.0.1:8781/v-r2-div-closed.html title=top=5836 max=10741
+
+$ abx text --max 60  [exit 0] [0.1s]
+ok
+
+
+## v-r2-light-ce.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-r2-light-ce.html  [exit 0] [1.5s]
+ok
+url=http://127.0.0.1:8781/v-r2-light-ce.html title=start
+
+$ abx scroll down 20000  [exit 0] [15.3s]
+ok
+scrolled: ? (a frame is under the pointer)
+url=http://127.0.0.1:8781/v-r2-light-ce.html title=top=10741 max=10741
+
+$ abx scroll down 20000  [exit 0] [16.6s]
+ok
+scrolled: ? (a frame is under the pointer)
+url=http://127.0.0.1:8781/v-r2-light-ce.html title=top=10741 max=10741
+
+$ abx text --max 60  [exit 0] [0.1s]
+ok
+Row 1
+Row 2
+Row 3
+Row 4
+Row 5
+Row 6
+Row 7
+Row 8
+Row 9
+Row 10
+… truncated (1431 more chars; use --max)
+
+exit 0

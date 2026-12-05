@@ -1,0 +1,18 @@
+$ SCRATCH=$SCRATCHPAD python3 evidence/issues/104-scroll-end-check/rf2-coder/repro/cost/run_repro.py abx branch   # rf2 working tree on f13df96332e4620a83c78f1ce35098754e26bb74
+# abx project: /Users/dphang/dev/agent-browser-wt/issue-104/abx (branch); git: f13df96332e4620a83c78f1ce35098754e26bb74
+## v-rf2-short.html: title shows the scroller's top/max after the command
+$ abx open http://127.0.0.1:8781/v-rf2-short.html  [exit 0] [4.2s]
+ok
+url=http://127.0.0.1:8781/v-rf2-short.html title=scrollY=0
+
+$ abx scroll down 20000  [exit 0] [15.5s]
+ok
+scrolled: ? (could not measure the scroll under the pointer)
+url=http://127.0.0.1:8781/v-rf2-short.html title=scrollY=0
+
+$ abx scroll down 20000  [exit 0] [14.7s]
+ok
+scrolled: ? (could not measure the scroll under the pointer)
+url=http://127.0.0.1:8781/v-rf2-short.html title=scrollY=0
+
+exit 0
