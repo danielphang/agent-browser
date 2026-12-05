@@ -1259,7 +1259,7 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   the repo root and writes the uv and install commands as `"<root>/abx"`, quoted so a clone path with a space works.
   Evidence: `evidence/issues/184-skill-portable-path/r1-coder/`, `rvf1-coder/`.
 - Not taken from the issue's proposal: "two directories above SKILL.md". Claude Code reports this skill's base
-  directory as the `.claude/skills/browser` link (`skill-base-dir.txt`), and uv normalizes `..` without following the
-  link, so `<link>/../../abx` is `.claude/abx` and uv exits 2 (`main-repro.txt` §4). `realpath` follows the link.
+  directory as the `.claude/skills/browser` link (`r1-coder/skill-base-dir.txt`), and uv normalizes `..` without following the
+  link, so `<link>/../../abx` is `.claude/abx` and uv exits 2 (`r1-coder/main-repro.txt` §4). `realpath` follows the link.
   Chosen over `git rev-parse --show-toplevel` (needs a git checkout) and over a launcher script (new shipped file).
 - Undo: revert the SKILL.md setup paragraph.
