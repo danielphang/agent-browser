@@ -1,0 +1,13 @@
+# mutation: copy of abx at HEAD in a scratch dir; cli.py errors=backslashreplace -> errors=replace (half emoji prints as '?'), then the new unit test
+$ grep -n errors= abx/abx/cli.py
+693:    print("\n".join(out).encode(errors="replace").decode())
+$ cd abx && uv run pytest -q tests/test_output.py
+Installed 7 packages in 6ms
+.                                                                        [100%]
+1 passed in 0.09s
+exit=0
+# mutation 2: drop the lone surrogate entirely (errors=ignore)
+693:    print("\n".join(out).encode(errors="ignore").decode())
+.                                                                        [100%]
+1 passed in 0.07s
+exit=0
