@@ -1,0 +1,90 @@
+# main (origin/main 8d4086f, abx/ exported by git archive) vs branch HEAD 25ec4dc (code b13abb1), same reproductions, same harness, run one after the other on a throwaway Chrome (9335) and local pages only.
+# Decision rule written before running: Severity (a) blocking if any case is better on main (main types the text in full where the branch does not, or main's ok is true where the branch refuses). Noise floor: n=3 per case.
+
+$ for f in late-main.txt late-branch.txt edges-main.txt edges-branch.txt; do sed -n "/^# tally/,/^$/p" $f; done
+# tally MAIN 8d4086f (full = exit 0, field == 'cats'; partial = exit 0, field != 'cats'; refused = nothing typed)
+  focus in setTimeout 0                            n= 3  full=2  partial=1
+  focus in requestAnimationFrame                   n= 3  full=3
+  focus in setTimeout 30                           n= 3  partial=3
+  focus in setTimeout 150                          n= 3  partial=3
+  focus on mouseup + setTimeout 0                  n= 3  full=2  partial=1
+  focusable icon, field focus in setTimeout 30     n= 3  partial=3
+  focusable icon, field focus in setTimeout 150    n= 3  partial=3
+  icon that focuses nothing                        n= 3  partial=3
+
+# tally BRANCH 25ec4dc (code b13abb1) (full = exit 0, field == 'cats'; partial = exit 0, field != 'cats'; refused = nothing typed)
+  focus in setTimeout 0                            n= 3  full=3
+  focus in requestAnimationFrame                   n= 3  full=3
+  focus in setTimeout 30                           n= 3  full=3
+  focus in setTimeout 150                          n= 3  full=3
+  focus on mouseup + setTimeout 0                  n= 3  full=3
+  focusable icon, field focus in setTimeout 30     n= 3  full=3
+  focusable icon, field focus in setTimeout 150    n= 3  full=3
+  icon that focuses nothing                        n= 3  refused=3
+
+# tally MAIN 8d4086f (full = exit 0, field == 'cats'; ok-not-full = exit 0 and field != 'cats'; refused = exit != 0, its first line; keys = keydowns the page logged)
+  field focus in setTimeout 400                              n= 3  ok-not-full(keys=4)=3
+  field focus in setTimeout 800 (past the wait)              n= 3  ok-not-full(keys=4)=3
+  navigates 100 ms after the click                           n= 3  ok-not-full(keys=2)=1  ok-not-full(keys=3)=2
+  navigates 300 ms after the click                           n= 3  ok-not-full(keys=2)=2  ok-not-full(keys=3)=1
+  icon removes itself and focuses its field 100 ms after     n= 3  ok-not-full(keys=4)=3
+  focusable toggle button (focus stays on it)                n= 3  ok-not-full(keys=4)=3
+  focus in field, then moved to a button 100 ms after        n= 3  ok-not-full(keys=4)=3
+
+# tally BRANCH 25ec4dc (code b13abb1) (full = exit 0, field == 'cats'; ok-not-full = exit 0 and field != 'cats'; refused = exit != 0, its first line; keys = keydowns the page logged)
+  field focus in setTimeout 400                              n= 3  full=3
+  field focus in setTimeout 800 (past the wait)              n= 3  refused:error: nothing typed (focus is on body)(keys=0)=3
+  navigates 100 ms after the click                           n= 3  refused:error: stale ref, run snapshot(keys=0)=3
+  navigates 300 ms after the click                           n= 3  refused:error: stale ref, run snapshot(keys=0)=3
+  icon removes itself and focuses its field 100 ms after     n= 3  full=3
+  focusable toggle button (focus stays on it)                n= 3  refused:error: nothing typed (focus is on button)(keys=0)=3
+  focus in field, then moved to a button 100 ms after        n= 3  ok-not-full(keys=4)=3
+
+# hunt page (r1 verifier v164hunt.html, 20 cases, n=1): per case exit | first stdout line | page LOG
+## hunt-main.txt
+===== CASE: native button | [exit 0] [2.44s] | ok | page LOG: click(submitbtn) key(submitbtn:h) key(submitbtn:i) key(submitbtn: ) click(submitbtn)
+===== CASE: disabled input | [exit 0] [1.32s] | ok | page LOG: key(none:h) key(none:i) key(none: )
+===== CASE: readonly input --clear | [exit 0] [1.66s] | ok | page LOG: click(ro) key(ro:Meta) key(ro:a) key(ro:Backspace) key(ro:h) key(ro:i) key(ro: )
+===== CASE: normal input | [exit 0] [3.07s] | ok | page LOG: click(normal) key(normal:Shift) key(normal:H) key(normal:i) key(normal: ) key(normal:t) key(normal:h
+===== CASE: readonly textarea | [exit 0] [2.12s] | ok | page LOG: click(rota) key(rota:h) key(rota:i) key(rota: )
+===== CASE: input in disabled fieldset | [exit 0] [1.59s] | ok | page LOG: key(none:h) key(none:i) key(none: )
+===== CASE: checkbox | [exit 0] [1.81s] | ok | page LOG: click(cb) key(cb:h) key(cb:i) key(cb: ) click(cb)
+===== CASE: native select | [exit 0] [1.17s] | ok | page LOG: click(sel) key(sel:Shift) key(sel:L)
+===== CASE: link | [exit 0] [1.91s] | ok | page LOG: click(lnk) key(lnk:h) key(lnk:i) key(lnk: )
+===== CASE: number input | [exit 0] [1.37s] | ok | page LOG: click(num) key(num:4) key(num:2)
+===== CASE: role=button search icon focuses a field | [exit 0] [1.94s] | ok | page LOG: click(searchicon) key(q:c) key(q:a) key(q:t) key(q:s)
+===== CASE: role=button replaces itself with a focused input | [exit 0] [2.04s] | ok | page LOG: click(swapbtn) key(swapq:d) key(swapq:o) key(swapq:g) key(swapq:s)
+===== CASE: role=button navigates | [exit 0] [1.68s] | ok | page LOG line not found (page left?)
+===== CASE: field whose click moves focus to a button | [exit 0] [1.46s] | ok | page LOG: click(modalfield) key(mclose:h) key(mclose:i) key(mclose: ) click(mclose)
+===== CASE: field that refuses focus (mousedown preventDefault) | [exit 0] [1.57s] | ok | page LOG: click(nofocus) key(none:h) key(none:i) key(none: )
+===== CASE: field in open shadow root | [exit 0] [1.37s] | ok | page LOG: click(openin) key(openin:a) key(openin:b) key(openin:c)
+===== CASE: field in closed shadow root | [exit 0] [1.55s] | ok | page LOG: click(closedhost) key(closedhost:a) key(closedhost:b) key(closedhost:c)
+===== CASE: contenteditable role=textbox | [exit 0] [2.12s] | ok | page LOG: click(ce) key(ce:a) key(ce:b) key(ce:c)
+===== CASE: custom role=textbox tabindex=0 (keydown handler) | [exit 0] [1.78s] | ok | page LOG: click(customtb) key(customtb:a) key(customtb:b) key(customtb:c)
+===== CASE: button role=combobox opening a listbox with type-ahead | [exit 0] [1.41s] | ok | page LOG: click(combo) key(none:b)
+## hunt-branch.txt
+===== CASE: native button | [exit 1] [0.19s] | error: cannot type into e21 (button) | page LOG:
+===== CASE: disabled input | [exit 1] [0.19s] | error: cannot type into e94 (disabled input) | page LOG:
+===== CASE: readonly input --clear | [exit 1] [0.21s] | error: cannot type into e187 (read-only input) | page LOG:
+===== CASE: normal input | [exit 0] [3.41s] | ok | page LOG: click(normal) key(normal:Shift) key(normal:H) key(normal:i) key(normal: ) key(normal:t) key(normal:h
+===== CASE: readonly textarea | [exit 1] [0.21s] | error: cannot type into e375 (read-only textarea) | page LOG:
+===== CASE: input in disabled fieldset | [exit 1] [0.19s] | error: cannot type into e467 (disabled input) | page LOG:
+===== CASE: checkbox | [exit 1] [0.21s] | error: cannot type into e584 (checkbox) | page LOG:
+===== CASE: native select | [exit 1] [0.18s] | error: cannot type into e652 (select) | page LOG:
+===== CASE: link | [exit 1] [0.19s] | error: cannot type into e770 (link) | page LOG:
+===== CASE: number input | [exit 0] [1.32s] | ok | page LOG: click(num) key(num:4) key(num:2)
+===== CASE: role=button search icon focuses a field | [exit 0] [2.03s] | ok | page LOG: click(searchicon) key(q:c) key(q:a) key(q:t) key(q:s)
+===== CASE: role=button replaces itself with a focused input | [exit 0] [1.60s] | ok | page LOG: click(swapbtn) key(swapq:d) key(swapq:o) key(swapq:g) key(swapq:s)
+===== CASE: role=button navigates | [exit 1] [0.76s] | error: stale ref, run snapshot | page LOG line not found (page left?)
+===== CASE: field whose click moves focus to a button | [exit 1] [1.29s] | error: nothing typed (focus is on button) | page LOG: click(modalfield)
+===== CASE: field that refuses focus (mousedown preventDefault) | [exit 1] [1.33s] | error: nothing typed (focus is on body) | page LOG: click(nofocus)
+===== CASE: field in open shadow root | [exit 0] [1.75s] | ok | page LOG: click(openin) key(openin:a) key(openin:b) key(openin:c)
+===== CASE: field in closed shadow root | [exit 0] [1.64s] | ok | page LOG: click(closedhost) key(closedhost:a) key(closedhost:b) key(closedhost:c)
+===== CASE: contenteditable role=textbox | [exit 0] [1.71s] | ok | page LOG: click(ce) key(ce:a) key(ce:b) key(ce:c)
+===== CASE: custom role=textbox tabindex=0 (keydown handler) | [exit 0] [1.59s] | ok | page LOG: click(customtb) key(customtb:a) key(customtb:b) key(customtb:c)
+===== CASE: button role=combobox opening a listbox with type-ahead | [exit 1] [0.19s] | error: cannot type into e1838 (button) | page LOG:
+
+# reading: late page, branch full 3/3 in all 7 late-focus cases (main full 2/3, 3/3, 0/3, 0/3, 2/3, 0/3, 0/3) and refuses the dead icon 3/3 with 0 keys (main: ok, keys to <body>).
+# edges page: branch types in full at 400 ms (main 0/3) and when the icon removes itself (main 0/3); past the ~0.5 s wait (800 ms), on a delayed navigation and on a focus-keeping toggle it refuses with 0 keys where main prints ok with keys on <body>/page2/the toggle; the mid-type focus bounce is identical on both (ok, 'c' in the field, 'ats' on the button: pre-existing on main).
+# hunt page: the branch at 25ec4dc gives the same outcome as the r1 branch b8b8557 (../r1-verifier/hunt-branch.txt) in all 20 cases; vs main every difference is a refusal where main sent keys to a button, <body>, a read-only field, a checkbox or a link, except native select and <button role=combobox> (r1 V3, nit, unchanged by this fix wave).
+# result: no case where main does better than the branch, beyond the r1-ruled V3 select/combobox refusals.

@@ -575,6 +575,15 @@ def test_false_states_print_nothing():
     assert lines(out)[1] == '- button "Go" [e9]'
 
 
+def test_read_only_field_is_marked():
+    """#164: `type` refuses a read-only field; the snapshot says so first (Chrome's AX `readonly` property)."""
+    node = n(2, "textbox", "Readonly field", 3, parent=1)
+    node["value"] = {"type": "string", "value": "fixed"}
+    node["properties"] = [prop("readonly", "boolean", True), prop("editable", "token", "plaintext")]
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+    assert lines(out)[1] == '- textbox "Readonly field" = "fixed" (readonly) [e3]'
+
+
 def test_long_value_is_cut():
     node = n(2, "textbox", "Comment", 9, parent=1)
     node["value"] = {"type": "string", "value": "word " * 100}

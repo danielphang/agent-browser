@@ -1,0 +1,68 @@
+# BRANCH b8b8557 run 2: abx project /Users/dphang/dev/agent-browser-wt/issue-164/abx; page http://127.0.0.1:8779/v164late.html; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/hunt164-ny27acob
+
+===== CASE: focus in setTimeout 0
+snapshot line before: '- button "Icon timeout 0" [e25]'
+$ abx type e25 cats
+[exit 0] [2.19s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164late.html title=v164 late focus
+--- stderr
+
+page LOG: click(t0) key(q0:c) key(q0:a) key(q0:t) key(q0:s)
+page text head: ['ok', 'LOG: click(t0) key(q0:c) key(q0:a) key(q0:t) key(q0:s)']
+snapshot after [Field 0]: '- textbox "Field 0" = "cats" (focused) [e2]'
+
+===== CASE: focus in requestAnimationFrame
+snapshot line before: '- button "Icon raf" [e58]'
+$ abx type e58 cats
+[exit 0] [2.03s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164late.html title=v164 late focus
+--- stderr
+
+page LOG: click(traf) key(qraf:c) key(qraf:a) key(qraf:t) key(qraf:s)
+page text head: ['ok', 'LOG: click(traf) key(qraf:c) key(qraf:a) key(qraf:t) key(qraf:s)']
+snapshot after [Field raf]: '- textbox "Field raf" = "cats" (focused) [e35]'
+
+===== CASE: focus in setTimeout 30
+snapshot line before: '- button "Icon timeout 30" [e91]'
+$ abx type e91 cats
+[exit 1] [0.73s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/hunt164-ny27acob/home/runs/2026-12-05/104351-type.png
+--- stderr
+
+page LOG: click(t30)
+page text head: ['ok', 'LOG: click(t30)']
+snapshot after [Field 30]: '- textbox "Field 30" (focused) [e68]'
+
+===== CASE: focus in setTimeout 150
+snapshot line before: '- button "Icon timeout 150" [e123]'
+$ abx type e123 cats
+[exit 1] [0.71s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/hunt164-ny27acob/home/runs/2026-12-05/104355-type.png
+--- stderr
+
+page LOG: click(t150)
+page text head: ['ok', 'LOG: click(t150)']
+snapshot after [Field 150]: '- textbox "Field 150" (focused) [e100]'
+
+===== CASE: focus on mouseup + setTimeout 0
+snapshot line before: '- button "Icon mouseup" [e155]'
+$ abx type e155 cats
+[exit 0] [2.06s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164late.html title=v164 late focus
+--- stderr
+
+page LOG: click(tmd) key(qmd:c) key(qmd:a) key(qmd:t) key(qmd:s)
+page text head: ['ok', 'LOG: click(tmd) key(qmd:c) key(qmd:a) key(qmd:t) key(qmd:s)']
+snapshot after [Field mouseup]: '- textbox "Field mouseup" = "cats" (focused) [e132]'
+
+# done BRANCH b8b8557 run 2

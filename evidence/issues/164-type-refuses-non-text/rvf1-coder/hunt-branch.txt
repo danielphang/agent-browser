@@ -1,0 +1,69 @@
+# BRANCH b01adf6 abx (button[role=combobox]:enabled takes text): abx project /Users/dphang/dev/agent-browser-wt/issue-164/abx; page http://127.0.0.1:8779/rvf1hunt.html; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rvf1hunt-b6wf02z0
+
+===== CASE: RV2 native <button> search icon focuses a field
+snapshot line before: '- button "Search button" [e7]'
+$ abx type e7 cats
+[exit 1] [0.22s]
+--- stdout
+error: cannot type into e7 (button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rvf1hunt-b6wf02z0/home/runs/2026-12-05/115737-type.png
+--- stderr
+
+page LOG:
+page text head: ['ok', 'LOG:']
+snapshot after [Query one]: '- textbox "Query one" [e2]'
+
+===== CASE: RV2 <a href> search icon focuses a field
+snapshot line before: '- link "Search link" [e42] -> http://127.0.0.1:8779/rvf1hunt.html#'
+$ abx type e42 cats
+[exit 1] [0.20s]
+--- stdout
+error: cannot type into e42 (link)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rvf1hunt-b6wf02z0/home/runs/2026-12-05/115740-type.png
+--- stderr
+
+page LOG:
+page text head: ['ok', 'LOG:']
+snapshot after [Query two]: '- textbox "Query two" [e34]'
+
+===== CASE: RV1 <button role=combobox> moves focus to its listbox (type-ahead there)
+snapshot line before: '- combobox "Fruit list" = "Fruit" [e77]'
+$ abx type e77 b
+[exit 0] [1.42s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/rvf1hunt.html title=rvf1 hunt
+--- stderr
+
+page LOG: down(combo) click(combo) key(none:b)
+page text head: ['ok', 'LOG: down(combo) click(combo) key(none:b)']
+snapshot after [Fruit list]: '- combobox "Fruit list" = "Fruit" (expanded) [e77]'
+snapshot after [Banana]: '- option "Banana" (selected, focused) [e91]'
+
+===== CASE: RV1 <button role=combobox> keeps focus (type-ahead on the button)
+snapshot line before: '- combobox "Veg picker" = "Veg" [e112]'
+$ abx type e112 l
+[exit 0] [0.90s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/rvf1hunt.html title=rvf1 hunt
+--- stderr
+
+page LOG: down(veg) click(veg) key(veg:l)
+page text head: ['ok', 'LOG: down(veg) click(veg) key(veg:l)']
+snapshot after [Veg picker]: '- combobox "Veg picker" = "Leek" (expanded, focused) [e112]'
+
+===== CASE: RV1 disabled <button role=combobox>
+snapshot line before: '- combobox "Closed picker" = "Closed" (disabled) [e148]'
+$ abx type e148 x
+[exit 1] [0.20s]
+--- stdout
+error: cannot type into e148 (disabled button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rvf1hunt-b6wf02z0/home/runs/2026-12-05/115752-type.png
+--- stderr
+
+page LOG:
+page text head: ['ok', 'LOG:']
+snapshot after [Closed picker]: '- combobox "Closed picker" = "Closed" (disabled) [e148]'
+
+# done BRANCH b01adf6 abx (button[role=combobox]:enabled takes text)

@@ -88,7 +88,7 @@ Observe (never paced):
   see "Iframes (#9)" below): interactive roles (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option, listbox,
   switch, slider, spinbutton) plus headings and named static text, as `- <role> "<name>" [eN]`; links always add
   `-> <url>` (AX `url` property). Between name and ref: ` = "<AX value>"` when non-empty (whitespace collapsed, cut at
-  100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/focused that are set
+  100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/readonly/focused that are set
   (#105; tristate "mixed" prints as `mixed`). Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
   Modal dialogs on screen (rendered nodes with AX `modal` = aria-modal/showModal whose `DOM.getContentQuads` box
   overlaps the viewport; a zero-area box, as in Headless UI, is judged by its first descendant box with area, and with
@@ -160,7 +160,13 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - `abx hover <eN>` (#7) → the `click` path and guards above, ending with the last `mouseMoved` inside the element and
   no press; the pointer position is saved as for a click. Then settle (a hover menu that renders late is in the page
   before the command returns). Refusals reuse the click wording (`not clickable (…)`).
-- `abx type <eN> "<text>" [--clear]` → click the field, optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
+- `abx type <eN> "<text>" [--clear]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
+  input/textarea/select/button/link not matching `:read-write`, except an enabled `<button role=combobox>` (a custom
+  select's trigger) → `cannot type into <ref> (<why>)`, #164); click the
+  field; then, before any key, read focus up to 10 times 50 ms apart (an icon may focus its field late) and refuse if
+  it is still not in an editable element: focus in the ref's document on `<body>` (not contenteditable), on such a
+  control, or on a non-editable element with a key-activated ARIA role (button, checkbox, link, menuitem*, radio,
+  switch, tab) (`FOCUS_JS`, open shadow roots crossed → `nothing typed (focus is on <what>)`); optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
   windowsVirtualKeyCode:65, modifiers:4, commands:["selectAll"]}` with **no `text`**; keyUp; MetaLeft keyUp; Backspace), then per char using a US-layout table (`key`, `code`,
   `windowsVirtualKeyCode`; shifted chars wrapped in ShiftLeft down/up with modifiers 8): keyDown(text) · dwell 50–120 ms ·
   keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Other printable characters (#10,

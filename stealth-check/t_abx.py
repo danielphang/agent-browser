@@ -402,6 +402,15 @@ ALL_CHECKS = [
     "click x,y: point read off the screenshot lands on that button (C14)",
     "cut emoji in the page text: open, snapshot, text, click each print ok, exit 0, log one row; one click (#163)",
     "cut emoji in document.title: open, snapshot, text, click each print ok, exit 0, log one row; one click (#163)",
+    "type: on a button refused before any click (`cannot type into <ref> (button)`), no click, no key (#164)",
+    "type: into a disabled field refused, no click, no key reaches the page (#164)",
+    "type: into a read-only field refused, no click, no key, value unchanged (#164)",
+    "snapshot: a read-only field is marked (readonly) (#164)",
+    "type: a ref whose click leaves focus on <body> is clicked once, then `nothing typed`, no key (#164)",
+    "type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164)",
+    "type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1)",
+    "type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)",
+    "type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -843,6 +852,47 @@ def run_checks():
     cl, ks = [c for c in clicks_in(r) if c["el"] == "agreelbl"], keys_in(r)
     check(ALL_CHECKS[57], r.code == 1 and r.line1 == "error: not clickable (not an element)" and not cl and not ks,
           f"exit={r.code} line1={r.line1!r} clicks={cl} keys={ks[:3]}", "Issue #66 (review2 R2-B1)")
+
+    # issue #164: type refuses a control that takes no text before any click; after a click that leaves focus on
+    # <body> or a custom button it sends no key. The page must see no click on the refused ones and no key at all.
+    refused = [("button", "Click me", "button"), ("textbox", "Disabled field", "disabled input"),
+               ("textbox", "Readonly field", "read-only input")]
+    for i, (role, name, why) in enumerate(refused):
+        rf = ref(s.out, role, name)
+        r = abx("type", rf or "e0", "hello ")
+        time.sleep(1.2)
+        cl, ks = clicks_in(r), keys_in(r)
+        ro = (page_line("index.html", "it") or {"fields": {}})["fields"].get("rofield")
+        check(ALL_CHECKS[106 + i], bool(rf) and r.code == 1 and r.line1 == f"error: cannot type into {rf} ({why})"
+              and not cl and not ks and ro == "fixed",
+              f"ref={rf} exit={r.code} line1={r.line1!r} clicks={cl} keys={ks[:3]} rofield={ro!r}", "Issue #164")
+    ro_line = next((ln.strip() for ln in s.out.splitlines() if '"Readonly field"' in ln), None)
+    check(ALL_CHECKS[109], bool(ro_line) and ro_line.startswith('- textbox "Readonly field" = "fixed" (readonly'),
+          f"line={ro_line!r}", "Issue #164")
+    for i, (name, el, where) in enumerate([("Span button", "spanbtn", "body"), ("Div button", "divbtn", "button")]):
+        rf = ref(s.out, "button", name)
+        r = abx("type", rf or "e0", "hello ")
+        time.sleep(1.2)
+        cl, ks = [c for c in clicks_in(r) if c["el"] == el], keys_in(r)
+        check(ALL_CHECKS[110 + i], bool(rf) and r.code == 1 and len(cl) == 1 and not ks
+              and r.line1 == f"error: nothing typed (focus is on {where})",
+              f"ref={rf} exit={r.code} line1={r.line1!r} clicks={cl} keys={ks[:3]}", "Issue #164")
+    for i, (name, field) in enumerate([("Late icon", "latefield"), ("Late tab icon", "latefield2")]):
+        r = abx("type", ref(s.out, "button", name) or "e0", "late")
+        typed = wait_for(lambda: (page_line("index.html", "it") or {"fields": {}})["fields"].get(field) == "late")
+        ks = keys_in(r)
+        check(ALL_CHECKS[112 + i], r.code == 0 and typed and bool(ks) and all(k["el"] == field for k in ks),
+              f"exit={r.code} line1={r.line1!r} {field}="
+              f"{(page_line('index.html', 'it') or {'fields': {}})['fields'].get(field)!r} "
+              f"keys={[(k['ty'], k['key'], k['el']) for k in ks][:10]}", "Issue #164 V1")
+    r = abx("type", ref(s.out, "combobox", "Fruit picker") or "e0", "b")
+    picked = wait_for(lambda: (page_line("index.html", "it") or {"fields": {}})["fields"].get("fruitpick") == "Banana")
+    cl, ks = [c for c in clicks_in(r) if c["el"] == "fruitbtn"], keys_in(r)
+    check(ALL_CHECKS[114], r.code == 0 and picked and len(cl) == 1 and bool(ks)
+          and all(k["el"] == "fruitbtn" for k in ks),
+          f"exit={r.code} line1={r.line1!r} fruitpick="
+          f"{(page_line('index.html', 'it') or {'fields': {}})['fields'].get('fruitpick')!r} clicks={len(cl)} "
+          f"keys={[(k['ty'], k['key'], k['el']) for k in ks][:10]}", "Issue #164 RV1")
 
     # 6 scrolling ---------------------------------------------------------------------------------------------------
     r = abx("click", ref(s.out, "button", "Inner button") or "e0")

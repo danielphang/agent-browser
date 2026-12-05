@@ -1304,3 +1304,72 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
     tab. Reproduced: a lone orphan returns `None` (same file). No unit test pins the lone-orphan case
     (`test_cdp.py:223-228` covers two orphans only); proposed as a follow-up issue, not changed here.
 - Undo: revert the three rows (they would again disagree with the code).
+
+## `abx type` refuses what takes no text (2026-12-05, #164, burn-down loop 4, r1 coder)
+- **What.** Before the act, `type` runs `NO_TEXT_JS` on the ref in its frame. A native control
+  (`input, textarea, select, button, a[href]`) that does not match `:read-write` (nor, since rvf1,
+  `button[role=combobox]:enabled`) is refused as
+  `cannot type into <ref> (<why>)`, with why one of `disabled <tag>`, `read-only <tag>`, `button`, `link`, `select`,
+  or the input's type (`checkbox`, `radio`, `file`, `submit`...). Nothing is clicked. After the click and before the
+  first key (`--clear`'s keys included), `FOCUS_JS` runs on the clicked node. It refuses as
+  `nothing typed (focus is on <what>)` when its document's deep active element is `<body>` (and not contenteditable),
+  such a control, or a non-editable element whose explicit first ARIA role is one a key activates (`button`,
+  `checkbox`, `link`, `menuitem`, `menuitemcheckbox`, `menuitemradio`, `radio`, `switch`, `tab`). The snapshot prints
+  the AX `readonly` state. No new CDP method: both checks use `Runtime.callFunctionOn` in the isolated world, which
+  pages cannot see, so TELLS.md is unchanged.
+- **Why the post-click check refuses a list, not "anything not editable".** The issue proposed the strict check
+  (focus must match `:read-write`). It would refuse elements main types into: a focused custom widget that handles keys
+  itself (a `tabindex` listbox or combobox with type-ahead), a field in a closed shadow root (focus reads as its host),
+  an editor iframe's `<iframe>` element. Those still get the keys, as on main, so the branch is never worse than main.
+  Refused: `<body>` (keys reach page shortcuts), a native non-text control and a custom control a key activates (a
+  space presses a `div role=button tabindex=0`, which real sites use often). Real Chrome 158 spikes:
+  `evidence/issues/164-type-refuses-non-text/r1-coder/spike-read-write.txt` (`:read-write` holds for every text,
+  number and date/time input type, textarea and contenteditable; not for disabled, read-only or non-text controls),
+  `spike-focus.txt` (contenteditable and designMode `<body>` pass) and `spike-roles.txt` (role=button/switch/tab
+  refused; combobox, listbox, plain `tabindex` and contenteditable pass).
+- **Why ARIA-role controls are not refused before the click.** A `div role=button` may be a search icon that focuses a
+  field when clicked, which the issue wants to keep working. Only the after-click check covers it: if its click
+  leaves focus on `<body>` or on the custom button itself, nothing is typed, but it has been clicked. A native
+  `<button>` or `<a href>` search icon is refused before the click (rvf1, review RV2): the issue's Done-when requires a
+  plain button to get no click, and nothing on the element says whether its click focuses a field. Where main clicked
+  such an icon and typed into the field it focused, `type` now fails with `(button)` or `(link)` and clicks nothing.
+  SKILL.md tells the agent to `click` it, `snapshot`, then type into the textbox ref. Measured on
+  `rvf1-coder/www/rvf1hunt.html`: main clicks a `<button>` and an `<a href>` icon and types `cats` into the field each
+  focuses; the branch exits 1 with `(button)` / `(link)`, no mousedown, no key (`rvf1-coder/hunt-main.txt`,
+  `hunt-branch.txt`).
+- **Why a `<button role=combobox>` is not refused before the click (rvf1, review RV1).** It is the usual trigger of a
+  custom select, and the snapshot calls it `combobox`. Its type-ahead takes keys, and `abx select` refuses it
+  (`not a <select>`), so refusing it as `(button)` left the agent no keyboard path and made the claim above ("combobox
+  with type-ahead ... still get the keys, as on main") false for it. `NO_TEXT_JS` now lets an enabled
+  `button[role=combobox]` through, and `FOCUS_JS` reuses it, so the button is clicked and gets the keys whether focus
+  stays on it or moves to its list, as on main. A disabled one is still refused before the click as
+  `(disabled button)`; without `:enabled` it was clicked and refused `focus is on body` 1.3 s later
+  (`rvf1-coder/hunt-branch-1850978.txt`). Proof: the t_abx `<button role=combobox>` check, red at the test commit
+  and green with the fix (`evidence/issues/164-type-refuses-non-text/rvf1-coder/integration-red.txt`,
+  `integration.txt`; main vs branch on both trigger kinds: `rvf1-coder/hunt-main.txt`, `hunt-branch.txt`). Undo: drop
+  `button[role=combobox]:enabled` from `NO_TEXT_JS`.
+- **Why the after-click check waits up to ~0.5 s (rf1, verifier finding V1).** Read once, a few ms after the click,
+  it refused icons that focus their field from a timer: `setTimeout` 30 and 150 ms on a plain `div role=button`
+  (`focus is on body`) and on a `tabindex=0` one (`focus is on button`), 3/3 each. Main typed part of the text into
+  `<body>` and printed ok. Now focus is read up to 10 times, 50 ms apart, and any answer other than "editable" is
+  read again. No input is sent while waiting, and the reads stay in the isolated world, so there is no new tell. Every
+  late case types in full, and an icon that focuses nothing is still refused, about 0.5 s later:
+  `evidence/issues/164-type-refuses-non-text/rf1-coder/late-{before,main,after}.txt`. Undo: drop the loop in
+  `cmd_type`, which leaves one read.
+- **Why `callFunctionOn` on the node, not `Runtime.evaluate`.** It is the issue's design. It reads the focus in the
+  ref's own document, so a frame ref is checked in its frame. If the click removed the node and Chrome dropped it, the
+  error is `stale ref, run snapshot` and nothing is typed.
+- **Undo.** Revert the fix commit: `type` clicks and types into anything again, and `(readonly)` is no longer printed.
+
+## Test-change ruling: abx/tests/CONTRACT.md:43 in #164 (2026-12-05, burn-down loop 4, rvf1 verifier)
+- **What.** Fix wave 1850978 (review RV3) adds the word `readonly,` to the `format_snapshot` row's states list, between
+  `disabled` and `focused`. It is the only removed or changed line under `abx/tests` and `stealth-check/t_abx.py`
+  since tests commit 078441f: 7c23a1c and f799839 add lines only, and the merge e61116e of origin/main 8d4086f has an
+  empty remerge-diff on those paths (`evidence/issues/164-type-refuses-non-text/rvf1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The row now states what the code does: `STATES` in `abx/abx/page.py` is checked, selected,
+  pressed, expanded, disabled, readonly, focused, the same order word for word
+  (`rvf1-verifier/rv3-contract.txt`). No assertion is weakened: the change adds a state the snapshot prints, which
+  `test_snapshot.py` (`(readonly)` line, added in 078441f) and the t_abx `(readonly)` check pin, and the hunt page
+  shows `textbox "Readonly query" = "fixed" (readonly)` on the branch where main prints no state
+  (`rvf1-verifier/hunt-branch.txt`, `hunt-main.txt`).
+- **Undo.** Restore main's line; the contract would then omit a state the code prints.

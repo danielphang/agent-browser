@@ -1,0 +1,14 @@
+Gatekeeper spot check, #164, HEAD 9a34095 (code = b01adf6; c959c83..HEAD adds r2-review evidence only).
+Last verifier = rvf1-verifier (round 4, gate pass). Last reviewer = r2-review (round 2, gate pass).
+
+rvf1-verifier/integration-run2.txt: claimed "114 PASS, 0 FAIL, 3 not exercised", Done-when refused with no click/key, rofield='fixed', (readonly).
+  Found: line 290 "SUMMARY: 114 PASS, 0 FAIL, 3 not exercised, 169 INFO; exit 0"; #164 lines show
+  "error: cannot type into e15 (button)", "(disabled input)", "(read-only input)", each clicks=[] keys=[] rofield='fixed';
+  "- textbox \"Readonly field\" = \"fixed\" (readonly) [e7]"; check for <button role=combobox> exit 0, fruitpick='Banana'.
+  NOT-EXERCISED lines are the 3 focus checks, frontmost=loginwindow. Matches the verdict.
+rvf1-verifier/unit.txt: claimed 520 passed. Found "520 passed in 14.30s [exit 0]". Matches.
+rvf1-verifier/main-vs-branch.txt: claimed only main-better cases are the native <button>/<a href> icons. Found main typing
+  "cats" after clicking sbtn/slink (exit 0); combobox cases equal. Matches.
+r2-review/tests-diff.txt: claimed one changed test line (CONTRACT.md:43), ruled at DECISIONS.md:1364, remerge-diff empty.
+  Found exactly one "-" line (format_snapshot row), empty remerge-diff for e61116e, grep hit DECISIONS.md:1364. Matches.
+r2-review/unit.txt: claimed 520 passed. Found "520 passed in 13.87s [exit 0]". Matches.

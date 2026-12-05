@@ -50,7 +50,8 @@ Common page patterns:
   then retry the original click. A bare `(covered by div)` means abx could not tell: take a `snapshot` or a
   screenshot.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
-  `abx press Enter` — before opening a calendar widget.
+  `abx press Enter` — before opening a calendar widget. A field the snapshot marks `(readonly)` takes no typing
+  (`cannot type into … (read-only input)`): click it and pick the date in the calendar.
 - **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
   `abx hover <menu ref>`, `abx snapshot`, then `abx click <item ref>`.
   If clicking an item says `not clickable (hidden)`, the menu opened below the bottom of the screen and closed
@@ -124,7 +125,7 @@ Observe (never paced):
   `- <role> "<name>" [eN]`, links add `-> <url>`. Indentation = nesting (e.g. options inside a listbox).
   A field's current value and its states come between name and ref: `- textbox "Date" = "12/07/2026" [e17]`,
   `- checkbox "Twilight" (checked) [e31]`, `- button "Book now" (disabled) [e40]`. States: `checked`, `mixed`,
-  `selected`, `pressed`, `expanded`, `disabled`, `focused` — only those that are set (an unticked box shows none).
+  `selected`, `pressed`, `expanded`, `disabled`, `readonly`, `focused` — only those that are set (an unticked box shows none).
   Use this to verify what `type` left in a field or whether a click ticked a box. Passwords show as `•••`; values
   over 100 chars are cut with `…`.
   Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option,
@@ -161,7 +162,13 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx hover <eN>` — move the pointer onto an element (same path and checks as `click`) and leave it there, no
   click. For menus that open on mouseover: `hover` the menu, `snapshot` again to see its items, then `click` one.
   Any other pointer command (click elsewhere, scroll) moves the pointer away and the menu may close.
-- `abx type <eN> "<text>" [--clear]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key. `--clear` first selects all
+- `abx type <eN> "<text>" [--clear]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
+  A control that takes no text is refused before anything is clicked: `error: cannot type into e8 (button)`,
+  `(disabled input)`, `(read-only input)`, `(checkbox)`, `(link)`, `(select)` (use `abx select`). A `(button)` or
+  `(link)` that opens a field, such as a search icon: `click` it, `snapshot`, then type into the textbox ref.
+  If the click leaves focus where text cannot go, nothing is typed but the ref was clicked: `error: nothing typed
+  (focus is on body)` or `(focus is on button)` — the ref was not the field; `snapshot` (the click may have opened or
+  changed something) and type into the textbox ref. `--clear` first selects all
   and deletes the existing content. Printable text can be typed, including accents, CJK, single emoji and
   full-width/no-break spaces (`"José Ñoño 東京"`). A usage error (exit 2, nothing typed, the character is named):
   tabs, newlines and other control characters — use `abx press Tab`/`Enter` — and invisible format characters:

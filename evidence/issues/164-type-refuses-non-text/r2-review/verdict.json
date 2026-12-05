@@ -1,0 +1,67 @@
+{
+  "stage": "06-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "opus",
+  "inputs_read": [
+    "gh issue view 164",
+    "gh pr view 194 (body, 35 lines)",
+    "git diff origin/main...HEAD (whole PR diff at c959c83)",
+    "abx/abx/cli.py:361-400,262-325,498-560",
+    "abx/abx/page.py:122-158,395-405",
+    "abx/tests/test_type.py",
+    "abx/tests/test_snapshot.py (added test)",
+    "stealth-check/t_abx.py (#164 checks, ALL_CHECKS[106..114])",
+    "stealth-check/www/index.html (#164 section)",
+    "skills/browser/SKILL.md:50-55,125-131,160-180",
+    "DESIGN-abx.md (type row)",
+    "DECISIONS.md:1308-1375",
+    "../r1-review/verdict.json",
+    "../r2-verifier/verdict.json",
+    "../rvf1-verifier/verdict.json",
+    "../rvf1-verifier/integration-run2.txt",
+    "../rvf1-verifier/main-vs-branch.txt",
+    "../rvf1-verifier/hunt-branch.txt",
+    "../REPORT.md"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD c959c83 (code = b01adf6, origin/main 8d4086f merged, origin/main not ahead): 520 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff since tests commit 078441f: one changed line (abx/tests/CONTRACT.md:43, 1850978) ruled accepted in DECISIONS.md:1364; other test commits add lines only; merge e61116e remerge-diff empty on test paths", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue Done-when, read from the rvf1 verifier's raw run at 0b21dee (same code as HEAD): button / disabled / read-only refused exit 1 with the reason, clicks=[] keys=[] rofield='fixed'; snapshot prints (readonly); 114 PASS 0 FAIL", "result": "pass", "evidence": "../rvf1-verifier/integration-run2.txt"},
+    {"name": "main-vs-branch regression run, read from the rvf1 verifier (same code as HEAD): only main-better cases are the native <button>/<a href> icons the Done-when requires refusing (documented, RV2)", "result": "pass", "evidence": "../rvf1-verifier/main-vs-branch.txt"},
+    {"name": "integration run t_abx.py by the reviewer", "result": "not-exercised", "evidence": "reviewer reads the diff; lane A integration belongs to the verifier, and ../rvf1-verifier/integration-run2.txt ran it on identical code (git diff b01adf6 HEAD touches DECISIONS.md and evidence only, head.txt)"}
+  ],
+  "findings": [
+    {
+      "id": "RV2-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:167-168; abx/abx/page.py:132 (NO_TEXT_JS `if (this.readOnly) return 'read-only ' ...`)",
+      "claim": "A read-only <input> is refused before the click whatever it does when clicked. SKILL.md gives a next step for a `(button)`/`(link)` that opens a field (click, snapshot, type into the textbox) and for a read-only date field (pick in the calendar), but none for a read-only input that is a search or picker trigger (a fake search box whose click opens an overlay with the real input). Main clicked it and typed into the field it focused; the branch exits 1 with `(read-only input)` and the agent has to guess. The refusal itself is the issue's Done-when; only the guidance is missing.",
+      "evidence": "page.py:132 returns 'read-only input' before click_ref (cli.py:502-503); SKILL.md:167-168 names `(read-only input)` with no next step; ../rvf1-verifier/hunt-branch.txt:100 shows the refusal on a plain readonly input. The overlay-trigger case was not run.",
+      "reproduced": false,
+      "fix": "SKILL.md:167: 'A `(button)`, `(link)` or `(read-only input)` that opens a field, such as a search icon or a picker: `click` it, `snapshot`, then type into the textbox ref.'"
+    },
+    {
+      "id": "RV2-2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:271-273 (act: `await fn()` then `adopt_new_tab`); abx/abx/cli.py:512",
+      "claim": "`nothing typed` is raised inside go(), after the click, so act() skips adopt_new_tab. If the clicked ref (an ARIA role=link/button, which is not refused before the click) opened a new tab, abx reports `nothing typed (focus is on link)` without the `new tab: <url>` line and keeps state on the old tab, while a click that succeeds would have switched to it. SKILL.md:170 then tells the agent to `snapshot`, which reads the old tab. No false success, so not blocking. The same holds for any Fail raised after input (cmd_select), so it is a pattern, first reachable from `type` here.",
+      "evidence": "cli.py:271-273: `try: await fn(); await self.adopt_new_tab(before)` with no except; cli.py:511-512 raise Fail inside go(). Not run on a page.",
+      "reproduced": false,
+      "fix": "Follow-up issue, not this PR: adopt a new tab in act()'s finally (or before re-raising a Fail) so an error after a click still reports and switches to the tab it opened."
+    },
+    {
+      "id": "RV2-3",
+      "severity": "nit",
+      "lens": "test-behavior-not-implementation",
+      "location": "abx/tests/test_type.py:111-118",
+      "claim": "test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key asserts `len(focus_reads) > 3 and first_key > focus_reads[3]`, counting FOCUS_JS calls. The behavior (no key before focus reaches the field, every key after) is caught, but a change of internals that keeps it (one awaitPromise read that resolves on focusin, or a renamed constant) fails the test. Same family as RV4 from r1, on the rf1 test.",
+      "evidence": "test_type.py:111-118 and LateFocusCDP (test_type.py:95-108) keyed on `page.FOCUS_JS`.",
+      "reproduced": false,
+      "fix": "Leave as is (tests are not changed after the tests commit without cause); if test_type.py is touched again, assert that every key comes after the fake's focus flips to the field rather than a read count."
+    }
+  ],
+  "summary": "Round 2 review of PR #194 at c959c83 (code b01adf6, origin/main 8d4086f merged and not ahead). The fix wave closes r1's RV1-RV3: NO_TEXT_JS (page.py:128-134) lets an enabled <button role=combobox> through and still refuses a disabled one before the click; SKILL.md:167-170 gives the next step for button/link icons; CONTRACT.md:43 lists readonly, ruled accepted in DECISIONS.md:1364. The diff is small and reads in one pass: a pre-click NO_TEXT_JS, a polled FOCUS_JS after the click, `readonly` in STATES. No new CDP method (Tab.call = Runtime.callFunctionOn, allowlisted at test_allowlist.py:11), so TELLS.md rightly unchanged; DESIGN-abx.md, SKILL.md and DECISIONS.md match the code. The Done-when is proven by raw lines in ../rvf1-verifier/integration-run2.txt:29-37 (exit 1 with reason, clicks=[] keys=[], rofield='fixed', (readonly) line, 114 PASS 0 FAIL) on the same code. Unit 520 passed here (unit.txt); the only changed test line is ruled (tests-diff.txt). Nothing blocking, nothing should-fix. Three nits: RV2-1 SKILL.md gives no next step for a read-only input that is a search/picker trigger; RV2-2 a Fail after the click skips new-tab adoption (pattern in act(), follow-up); RV2-3 the late-focus unit test counts FOCUS_JS reads. Carried nits from earlier rounds, not repeated: R2-1 (wasted last 50 ms sleep), V2 (a navigating click reads as `stale ref`), V3, RV4. Already on main, one line: `abx select` refuses a custom combobox while SKILL.md:178 points at it (rvf1 verifier's proposed issue)."
+}

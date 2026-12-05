@@ -1,0 +1,108 @@
+# MAIN 8d4086f (git archive origin/main abx): abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v-main/abx; page http://127.0.0.1:8779/rvf1vhunt.html; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rvf1vhunt-3siqnjwa
+
+===== CASE: RV2 native <button> search icon focuses a field
+snapshot line before: '- button "Search button" [e9]'
+$ abx type e9 cats
+[exit 0] [2.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/rvf1vhunt.html title=rvf1 verifier hunt
+--- stderr
+
+page LOG: down(sbtn) click(sbtn) key(q1:c) key(q1:a) key(q1:t) key(q1:s)
+page text head: ['ok', 'LOG: down(sbtn) click(sbtn) key(q1:c) key(q1:a) key(q1:t) key(q1:s)']
+snapshot after [Query one]: '- textbox "Query one" = "cats" (focused) [e2]'
+
+===== CASE: RV2 <a href> search icon focuses a field
+snapshot line before: '- link "Search link" [e59] -> http://127.0.0.1:8779/rvf1vhunt.html#'
+$ abx type e59 cats
+[exit 0] [1.76s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/rvf1vhunt.html title=rvf1 verifier hunt
+--- stderr
+
+page LOG: down(slink) click(slink) key(q2:c) key(q2:a) key(q2:t) key(q2:s)
+page text head: ['ok', 'LOG: down(slink) click(slink) key(q2:c) key(q2:a) key(q2:t) key(q2:s)']
+snapshot after [Query two]: '- textbox "Query two" = "cats" (focused) [e49]'
+
+===== CASE: RV1 <button role=combobox> moves focus to its listbox (type-ahead there)
+snapshot line before: '- combobox "Fruit list" = "Fruit" [e109]'
+$ abx type e109 b
+[exit 0] [1.27s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/rvf1vhunt.html title=rvf1 verifier hunt
+--- stderr
+
+page LOG: down(combo) click(combo) key(none:b)
+page text head: ['ok', 'LOG: down(combo) click(combo) key(none:b)']
+snapshot after [Fruit list]: '- combobox "Fruit list" = "Fruit" (expanded) [e109]'
+snapshot after [Banana]: '- option "Banana" (selected, focused) [e133]'
+
+===== CASE: RV1 <button role=combobox> keeps focus (type-ahead on the button)
+snapshot line before: '- combobox "Veg picker" = "Veg" [e157]'
+$ abx type e157 l
+[exit 0] [1.05s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/rvf1vhunt.html title=rvf1 verifier hunt
+--- stderr
+
+page LOG: down(veg) click(veg) key(veg:l)
+page text head: ['ok', 'LOG: down(veg) click(veg) key(veg:l)']
+snapshot after [Veg picker]: '- combobox "Veg picker" = "Leek" (expanded, focused) [e157]'
+
+===== CASE: RV1 disabled <button role=combobox>
+snapshot line before: '- combobox "Closed picker" = "Closed" (disabled) [e206]'
+$ abx type e206 x
+[exit 0] [1.05s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/rvf1vhunt.html title=rvf1 verifier hunt
+--- stderr
+
+page LOG: key(none:x)
+page text head: ['ok', 'LOG: key(none:x)']
+snapshot after [Closed picker]: '- combobox "Closed picker" = "Closed" (disabled) [e206]'
+
+===== CASE: RV1 extra: <button role=combobox> whose click focuses a search input in its popup
+snapshot line before: '- combobox "City picker" = "City" [e254]'
+$ abx type e254 rome
+[exit 0] [1.95s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/rvf1vhunt.html title=rvf1 verifier hunt
+--- stderr
+
+page LOG: down(srch) click(srch) key(cityq:r) key(cityq:o) key(cityq:m) key(cityq:e)
+page text head: ['ok', 'LOG: down(srch) click(srch) key(cityq:r) key(cityq:o) key(cityq:m) key(cityq:e)']
+snapshot after [City search]: '- textbox "City search" = "rome" (focused) [e232]'
+
+===== CASE: RV1 extra: <button role=combobox> disabled by <fieldset disabled>
+snapshot line before: '- combobox "Fieldset picker" = "Fs" (disabled) [e303]'
+$ abx type e303 x
+[exit 0] [1.26s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/rvf1vhunt.html title=rvf1 verifier hunt
+--- stderr
+
+page LOG: key(none:x)
+page text head: ['ok', 'LOG: key(none:x)']
+snapshot after [Fieldset picker]: '- combobox "Fieldset picker" = "Fs" (disabled) [e303]'
+
+===== CASE: RV3 extra: readonly input prints (readonly) and is refused
+snapshot line before: '- textbox "Readonly query" = "fixed" [e324]'
+$ abx type e324 x --clear
+[exit 0] [1.15s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/rvf1vhunt.html title=rvf1 verifier hunt
+--- stderr
+
+page LOG: down(roq) click(roq) key(roq:Meta) key(roq:a) key(roq:Backspace) key(roq:x)
+page text head: ['ok', 'LOG: down(roq) click(roq) key(roq:Meta) key(roq:a) key(roq:Backspace) key(roq:x)']
+snapshot after [Readonly query]: '- textbox "Readonly query" = "fixed" (focused) [e324]'
+
+# done MAIN 8d4086f (git archive origin/main abx)

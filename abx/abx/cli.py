@@ -14,8 +14,8 @@ from pathlib import Path
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (SELECT_JS, SELECTED_JS, VENDORS, NotClickable, Tab, _url, format_snapshot, modal_ids, pick_option,
-                   type_ahead_target)
+from .page import (FOCUS_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, VENDORS, NotClickable, Tab, _url, format_snapshot,
+                   modal_ids, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -497,9 +497,19 @@ class Run:
 
     async def cmd_type(self):
         await self.check_ref()
+        ref = self.args.ref
+        el = await self.ref_tab(ref)
+        if why := await self.on_ref(el.call(ref.node, NO_TEXT_JS)):
+            raise Fail(f"cannot type into {ref} ({why})")
 
         async def go():
-            await self.click_ref(self.args.ref, text=False)  # keys need a focusable element, not its text
+            await self.click_ref(ref, text=False)  # keys need a focusable element, not its text
+            for _ in range(10):  # an icon may focus its field a moment after the click (a timer, an animation)
+                if not (where := await self.on_ref(el.call(ref.node, FOCUS_JS))):
+                    break
+                await asyncio.sleep(0.05)
+            if where:
+                raise Fail(f"nothing typed (focus is on {where})")
             if self.args.clear:
                 await self.tab.keys(human.clear_key_events())
             await self.tab.type_text(self.args.text)

@@ -1,0 +1,13 @@
+$ git log -p --first-parent --no-merges 7c23a1c..HEAD -- abx/tests stealth-check/t_abx.py   # fix commit(s) after the rf1 tests commit
+[exit 0] (empty = the fix touches no test file)
+
+$ git show 7c23a1c --numstat -- abx/tests stealth-check/t_abx.py   # the rf1 tests commit: added,removed per file
+26	0	abx/tests/test_type.py
+10	0	stealth-check/t_abx.py
+[exit 0]
+
+$ git show 7c23a1c -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]"   # removed or changed test lines
+[exit 1] (1 = none)
+
+$ git log --merges --oneline 078441f..HEAD   # merge commits on the branch
+[exit 0] (empty = none)
