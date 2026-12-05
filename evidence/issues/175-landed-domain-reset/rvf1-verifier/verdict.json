@@ -1,0 +1,53 @@
+{
+  "stage": "issue-175-verify",
+  "round": 4,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/175-landed-domain-reset/REPORT.md",
+    "evidence/issues/175-landed-domain-reset/r1-review/stale-report.txt",
+    "evidence/issues/175-landed-domain-reset/r1-review/verdict.json (via REPORT.md Gates)",
+    "evidence/issues/175-landed-domain-reset/r3-verifier/{e2e,redirect,newtab}-{main,branch}.txt, mutants.txt, head.txt",
+    "evidence/issues/175-landed-domain-reset/r2-verifier/newtab-branch.txt",
+    "evidence/issues/175-landed-domain-reset/rvf1-coder/{flows,donewhen-tests,unit,head}.txt",
+    "DECISIONS.md 1258-1352 (the three #175 Ruling entries)",
+    "PR #193 body (gh pr view 193 --json body), saved as pr-body.txt",
+    "git show --numstat 093d37a 0b7ce24 3d9856d 09e6919 d0a573a -- abx/tests"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at b60c755 (fix wave rvf1 head), re-run by the verifier: 506 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: no merge commits since tests commit 093d37a; no line under abx/tests or stealth-check/t_abx.py and nothing outside evidence/ changed since the r3-verifier commit c072d48; net against 093d37a only the CONTRACT.md Pacer.response row changes (1/1), ruled in DECISIONS.md's three #175 Ruling entries",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "RV1 re-check: REPORT.md's prose (above ## Gates) and the PR #193 body carry none of the stale phrases from r1-review/stale-report.txt; both now say 093d37a changes the CONTRACT.md Pacer.response row; the proof rows cite r3-verifier's real-abx files and every number in them matches the raw lines (proof-rows.txt); REPORT.md's Gates section is byte-identical to report.py's output and includes r3-verifier and r1-review (report-tables.txt); PR body is 40 lines with Why/What changed/Scope/Tradeoffs/Blast Radius/Verification in order and links REPORT.md",
+      "result": "pass",
+      "evidence": "stale-check.txt"
+    },
+    {
+      "name": "issue proof at b60c755: the #175 Done-when unit tests pass (10 passed: FakeTime Done-when cases, landed-domain, open and click resets, same-domain reset, four Run.act cases); real-abx proof is r3-verifier/e2e-branch.txt (272 s click / 269 s open) at 6df3e51, whose code is unchanged at this head (tests-untouched.txt)",
+      "result": "pass",
+      "evidence": "donewhen-tests.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, fake clock (rf2-coder/flows.py, deterministic seed) on a git-archive of origin/main b4c1679 and on b60c755: #175 open/click main 138/130 s (FAIL) vs branch 276/252 s (PASS); V1 and V2 seven 429/200 cycles identical to main (140,130,132,139,134,142,138 s); each side's printed Pacer.response signature confirms its own code ran",
+      "result": "pass",
+      "evidence": "flows.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Not run: the kickoff reserves t_abx.py for lane A (fixed ports) and limits this round to unit tests. This fix wave changes only REPORT.md, evidence files and the PR body; the code is unchanged since 6df3e51, which adds no CDP call and touches no launch or focus code. No integration run, so no screen-state was recorded."
+    }
+  ],
+  "findings": [],
+  "summary": "RV1 is fixed. REPORT.md's status, proof table, Tests bullet and Unproven list describe the branch after verifier round 3 and review round 1; the proof rows cite r3-verifier's real-abx runs (#175 272/269 s vs main 139/143 s; V1 128 vs 131 s; V2 137 vs 139 s) and each number matches its raw file. The Gates section is exactly report.py's output and has the r3-verifier, r1-review and rvf1-coder tables. The PR #193 body drops the stale 'Not exercised' and 'Needs a ruling' lines, says 093d37a changes the CONTRACT.md Pacer.response row, cites the r3-verifier files and stays at 40 lines. Stale phrases remain only inside the Gates section, where they are report.py's verbatim copies of earlier rounds' verdicts and RV1's own claim, which is correct history. Regression: 506 unit tests pass at b60c755, no test or code line changed since r3, the Done-when tests pass and the fake-clock main-vs-branch run matches r3. Open review nits RV2 and RV3 are outside this round's scope and remain listed in REPORT.md."
+}
