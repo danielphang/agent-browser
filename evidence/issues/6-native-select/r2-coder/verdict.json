@@ -1,0 +1,26 @@
+{
+  "stage": "issue-6-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "evidence/issues/6-native-select/r1-verifier/verify.sh",
+    "evidence/issues/6-native-select/r1-verifier/verify2.sh", "evidence/issues/6-native-select/r1-verifier/verify2.txt",
+    "evidence/issues/6-native-select/r1-verifier/edge.html", "evidence/issues/6-native-select/r1-coder/verdict.json",
+    "abx/abx/cli.py", "abx/abx/page.py", "abx/tests/test_select.py", "skills/browser/SKILL.md", "TELLS.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "V1 reproduced before the fix: Day 11, Day 22, Month 11 and Day 2 after 10 exit 1 on 10/20", "result": "pass", "evidence": "repro-before.txt"},
+    {"name": "red: new ChromeTab (Blink type-ahead model) tests fail before the fix (4 failed)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after the fix (140 passed); removing the 1.2-1.6 s pause fails test_select_waits_for_type_ahead_to_forget_before_cycling (checked by hand, not saved)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "V1 fixed on a throwaway Chrome: verifier's verify2.sh all cases exit 0 with the option selected, AX expanded False; probe shows >1 s gap before the repeated key and trusted input+change", "result": "pass", "evidence": "after.txt"},
+    {"name": "regression: verifier's verify.sh (select.html + edge.html) all selects succeed except the expected refusals (Huge, Zulu text); untrustedInput False, cdpEver False, progFocus 0", "result": "pass", "evidence": "regression.txt"},
+    {"name": "test change ruled wrong in DECISIONS.md (#6 r2): typed == 'Z' relaxed to set(typed) == {'Z'}; other test changes are additions", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "integration-not-run.txt: coder is not lane A"},
+    {"name": "visible macOS menu (screen unlocked)", "result": "not-exercised", "evidence": "integration-not-run.txt: frontmost is com.apple.loginwindow (screen locked)"}
+  ],
+  "findings": [
+    {"id": "F1", "severity": "nit", "lens": "stealth", "location": "abx/abx/cli.py cmd_select",
+     "claim": "V2 (placeholder change with empty value on the way, e.g. United States -> Canada) is inherent to type-ahead; documented in TELLS C16(b) and SKILL.md, not changed. The new fallback can walk many options (Day 2 from 10: 20..29, 2), one trusted change each; also in C16(b).",
+     "evidence": "regression.txt (country change '' then 'ca'; day 20..29 then 2)", "reproduced": true}
+  ],
+  "summary": "V1 fixed: when typing the label does not select the option, abx select waits 1.2-1.6 s (Chrome's type-ahead forgets after 1 s) and presses the first character again, at most once per option starting with it (Blink cycles a lone/repeated character from the option after the selected one). ChromeTab unit model + 4 tests; one over-strict assertion ruled wrong in DECISIONS.md. V2 nit documented (TELLS C16(b), SKILL.md). Integration not run (not lane A)."
+}

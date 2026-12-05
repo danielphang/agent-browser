@@ -1,0 +1,27 @@
+{
+  "stage": "issue-6-review-fix-wave",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 6 --comments",
+    "evidence/issues/6-native-select/r1-review/repro.txt",
+    "evidence/issues/6-native-select/r1-review/repro_test.py",
+    "abx/abx/cli.py cmd_select",
+    "abx/tests/test_select.py",
+    "skills/browser/SKILL.md abx select",
+    "DESIGN-abx.md abx select"
+  ],
+  "checks": [
+    {"name": "red first: new test_select_untypeable_label_fails_before_any_input (Åland, empty label) fails before the fix with 2 clicks", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite after the fix: 333 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "reviewer's R1 reproduction now passes: 'cannot select ... by typing' with 0 clicks, 0 keydowns", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "tests diff since f65872a: only added lines (one parametrized test), no ruling needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no new CDP method; allowlist test passes", "result": "pass", "evidence": "allowlist.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "not run by this coder: the fix only raises Fail before any CDP input (code-diff.txt) and the integration lane (fixed ports, one at a time) was not assigned to this agent; the r-verifier regression run covers it"}
+  ],
+  "findings": [],
+  "summary": "R1 fixed (abx/abx/cli.py cmd_select): the typed prefix is computed before go() and an option that is not already selected and has no US-keyboard prefix (empty, or starting non-ASCII like 'Åland') is refused with 'cannot select <label> by typing: it does not start with a US-keyboard character' before any click or key, like unknown/disabled/hidden options. The now-redundant 'and typed' guard on the retry is deleted. An already-selected empty/non-ASCII option still succeeds with no input. New parametrized unit test asserts zero clicks and zero keys (red.txt red, pytest.txt green). SKILL.md updated to describe the new error. Side effect: the reviewer's selectedIndex -1 repro (nit, names options[-1] in the error) no longer reproduces for that input because the refusal comes first; the underlying options[-1] read in the 'could not select' path is unchanged for typeable labels."
+}

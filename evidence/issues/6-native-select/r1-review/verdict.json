@@ -1,0 +1,94 @@
+{
+  "stage": "issue-6-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 6 (body + comments)",
+    "git diff origin/main HEAD (PR 48, code + docs): abx/abx/cli.py, abx/abx/page.py, abx/tests/test_select.py, stealth-check/t_abx.py, stealth-check/www/probe.js, stealth-check/www/select.html, skills/browser/SKILL.md, README.md, DESIGN-abx.md, TELLS.md, DECISIONS.md",
+    "evidence/issues/6-native-select/r5-verifier/verdict.json, integration.txt, screen-state*.txt, head.txt",
+    "evidence/issues/6-native-select/REPORT.md, gates.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on HEAD cd2e55f (merge-base == origin/main 6551031, no rebase needed): 331 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched: since tests commit 3648171 the only removed test lines are the two ruled in DECISIONS.md (r4 ruling); the rf4 changed line is ruled in 'Verifier r5 ruling'",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "no CDP method off the allowlist: the only CDP method string added in abx/abx is Accessibility.getFullAXTree (already used by snapshot); allowlist test passes",
+      "result": "pass",
+      "evidence": "allowlist.txt"
+    },
+    {
+      "name": "issue proof (probe shows trusted keys + change, option chosen): read r5-verifier/integration.txt line 56, ALL_CHECKS[72] PASS with trusted input+change on #country, keys on the select, progFocus 0",
+      "result": "pass",
+      "evidence": "../r5-verifier/integration.txt"
+    },
+    {
+      "name": "integration run / main-vs-branch regression re-run by this reviewer",
+      "result": "not-exercised",
+      "evidence": "reviewer role reads the diff; relies on r5-verifier integration.txt (74 PASS) and regression-compare.txt at a3c3d37; HEAD cd2e55f differs only by evidence/DECISIONS.md"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:392-393",
+      "claim": "An option whose label has no leading US-keyboard text (non-ASCII first character such as 'Åland', or an empty placeholder label '') can never be typed, but abx only finds out after clicking: it clicks the select (on macOS opening the native menu), types nothing, clicks again to close it, then fails. Two trusted clicks and an open/close of the menu on a real page for a command that was bound to fail; every other unreachable case (unknown, disabled, hidden, list box) is refused before any input.",
+      "evidence": "repro.txt (repro_test.py): 'could not select 'Åland' by typing (selected: 'Choose') | clicks: 2 | keydowns: 0'; same for label '' (clicks: 2)",
+      "reproduced": true,
+      "fix": "Compute `typed` before `go()` and raise Fail('cannot type the start of <label> on a US keyboard') when it is empty, before any click; add a unit test asserting no clicks. Update the SKILL.md line 163 wording if the message changes."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:430",
+      "claim": "When the select ends with selectedIndex -1 (a framework set it, nothing typed matched), `info['options'][-1]` names the last option as the selected one: 'could not select 'Åland' by typing (selected: 'Ödland')'. Exit 1, so not a false success, but the message is wrong. A null read (select replaced after the last key) would raise TypeError the same way (not reproduced).",
+      "evidence": "repro.txt (test_nothing_selected_error_names_last_option)",
+      "reproduced": true,
+      "fix": "Map an index < 0 or None to 'nothing' before indexing."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_select.py:346",
+      "claim": "Same as r5 V13: test name/docstring 'reports_selected' describe the pre-rf4 behaviour; it now asserts the 'not read back:' line.",
+      "evidence": "../r5-verifier/verdict.json V13",
+      "reproduced": true,
+      "fix": "Rename to ..._reports_not_read_back (a changed test line: the next verifier rules it)."
+    },
+    {
+      "id": "R4",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/6-native-select/REPORT.md:3",
+      "claim": "REPORT.md is still the round-3 gatekeeper report ('left open as a draft', 142 unit tests, 44 integration PASS, C15/C16 names); it does not cover loop 3, rf4 or r5, so it does not yet prove the Done-when at HEAD (merge rule 4).",
+      "evidence": "REPORT.md lines 1-40 vs r5-verifier/verdict.json (331 passed, 74 PASS)",
+      "reproduced": true,
+      "fix": "Gatekeeper regenerates REPORT.md with report.py at the final HEAD."
+    },
+    {
+      "id": "R5",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py:375-433",
+      "claim": "cmd_select is ~60 lines with a nested closure mutating three nonlocals (keys, moved, done) and two try layers; the jump-menu inference and the fallback count would read better as small helpers next to type_ahead_target in page.py. Also `typed[:keys]` in the 'not read back' message under-reports the keys once the fallback pass has run (keys counts both passes).",
+      "evidence": "abx/abx/cli.py:396-433",
+      "reproduced": false,
+      "fix": "Optional: extract the fallback count into page.py; track the actual keys sent for the message."
+    }
+  ],
+  "summary": "Reviewed the whole PR 48 diff for #6 at cd2e55f (up to date with origin/main 6551031). The design is sound: trusted click + type-ahead + click, no script value setting, no new CDP method, 'selected:' only after a successful read-back (V12 fix verified in code: the CDPError path prints 'not read back:'). Docs (SKILL.md, README, DESIGN-abx, TELLS C16/C17, DECISIONS) match the behaviour. Unit suite 331 passed; tests diff ruled; issue proof holds in r5-verifier/integration.txt. One should-fix (R1, reproduced): an untypeable label (non-ASCII first char or empty) clicks the select open and closed before failing instead of being refused before any input. Nits: wrong 'selected:' name when selectedIndex is -1 (R2), stale test name (R3), stale REPORT.md (R4), cmd_select readability (R5). No blocking finding."
+}

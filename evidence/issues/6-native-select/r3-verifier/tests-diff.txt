@@ -1,0 +1,9 @@
+$ git diff --stat 3850532 HEAD -- abx/tests stealth-check/t_abx.py; git diff 3850532 HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"
+ abx/tests/test_select.py | 92 ++++++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 90 insertions(+), 2 deletions(-)
+--- removed lines:
+-    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+-    assert tab.typed == "Z" and not tab.open and len(clicks(tab)) == 2
+--- test names at tests commit vs HEAD (removed names):
+--- skip/xfail markers in tests:
+abx/tests/test_select.py:233:    """option.disabled is false for an option inside <optgroup disabled> (nobody can choose it, and type-ahead skips

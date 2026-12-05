@@ -146,6 +146,22 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   zero-width joiners (joined emoji such as 👨‍👩‍👧 or 🏳️‍🌈), direction marks (U+200E/U+200F, often in text copied
   from right-to-left pages) and soft hyphens (U+00AD). Remove them from the text first.
   Typing does not submit: follow with `abx press Enter` or click the submit button.
+- `abx select <eN> "<option>"` — choose an option of a dropdown (a `combobox` in the snapshot, with its `option`
+  lines under it) by the option's text as the snapshot shows it (case doesn't matter). Prints `selected: "<option>"`.
+  Works like a keyboard user: clicks the dropdown, types the option's text until it is selected, clicks again to close
+  the menu; when typing lands on a look-alike (`11` stops at `10`), it waits a second and presses the first letter
+  again until the option is selected. Don't `click` the option lines (they are refused as hidden). On the way it passes
+  through other options (those with the same first letters, sometimes an empty "Choose…" placeholder), and each one
+  fires the page's change handler; if a page reacts to every change (e.g. clears or reloads), pick the option, then
+  `snapshot` to check. If one navigates, you get `error: the page changed while selecting (now <url>)`; if one
+  re-draws the dropdown, `error: the page replaced the dropdown while selecting`: `snapshot`, then decide whether to
+  try again. When the page navigates on the first letters, which can select only the option you asked for (often a
+  jump menu choosing it), abx can't read the dropdown back: you get `not read back: the page changed after typing
+  "<keys>", which can select only "<option>" here` and the `url=` of the new page; `snapshot` to check it is the page
+  you wanted. `error: no option '<x>' (options: …)` lists what is there; a disabled or hidden
+  option (also one hidden by CSS, or in a disabled fieldset) is refused. So is an option whose text is empty or
+  starts with a non-ASCII character (`error: cannot select … by typing`), before anything is clicked; an option
+  sharing its typeable start with others may still not be reached (`error: could not select …`). Say so in your report.
 - `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
   Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
@@ -180,7 +196,6 @@ Errors you will see: `error: stale ref, run snapshot` (the page changed since yo
   (e.g. a different element, `wait --text` then snapshot, `text` or `screenshot` to understand the page, keyboard:
   click the field then `press Tab`/`ArrowDown`/`Enter`). Still stuck → stop and report what you tried and what you
   saw (include the last screenshot path).
-- Native `<select>` dropdowns are not supported yet; if a task needs one, say so in your report.
 - If the user moves their own mouse over the agent window, the pointer may appear to jump. Harmless.
 
 ## Recurring checks (watching a site on a schedule)

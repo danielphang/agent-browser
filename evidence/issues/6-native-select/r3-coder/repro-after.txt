@@ -1,0 +1,42 @@
+git HEAD: 846fc7e dirty-files:  M abx/abx/cli.py  M abx/abx/page.py  M abx/tests/test_select.py 
+frontmost:     bundleID="com.apple.loginwindow"
+$ abx open http://127.0.0.1:8799/edge2.html?tag=r3
+ok
+url=http://127.0.0.1:8799/edge2.html?tag=r3 title=Select edges r2
+[exit 0]
+=== V3: Planet -> Mars (in <optgroup disabled>)
+$ abx select e5 Mars
+error: option 'Mars' is disabled or hidden
+[exit 1]
+=== V6: Fruit -> Cherry (<option hidden>)
+$ abx select e6 Cherry
+error: option 'Cherry' is disabled or hidden
+[exit 1]
+=== regression: Planet -> Venus, Fruit -> Coconut
+$ abx select e5 Venus
+ok
+selected: "Venus"
+url=http://127.0.0.1:8799/edge2.html?tag=r3 title=Select edges r2
+[exit 0]
+$ abx select e6 Coconut
+ok
+selected: "Coconut"
+url=http://127.0.0.1:8799/edge2.html?tag=r3 title=Select edges r2
+[exit 0]
+probe fields {'state': '', 'tz': '', 'planet': 'Venus', 'fruit': 'Coconut', 'price': '', 'cell': '', 'town': 'Bern', 'year': '', 'day': '', 'mon': 'Jan'}
+probe changes [('input', 'planet', 'Venus', True), ('change', 'planet', 'Venus', True), ('input', 'fruit', 'Cherry', True), ('change', 'fruit', 'Cherry', True), ('input', 'fruit', 'Coconut', True), ('change', 'fruit', 'Coconut', True)]
+untrustedInput False cdpEver False
+=== V4: jump menu (onchange navigates)
+$ abx open http://127.0.0.1:8799/jump.html?tag=jump
+ok
+url=http://127.0.0.1:8799/jump.html?tag=jump title=Jump menu
+[exit 0]
+$ abx select e176 United States
+error: the page changed while selecting (now http://127.0.0.1:8799/jump.html?tag=jumped&v=gb); run snapshot
+[exit 1]
+$ abx snapshot
+ok
+http://127.0.0.1:8799/jump.html?tag=jumped&v=gb · Jump menu
+./repro.sh: line 11: echo: write error: Broken pipe
+./repro.sh: line 29: 17340 Terminated: 15          python3 stealth-check/server.py $SP/www $SP/probe.jsonl 8799
+[exit 0]

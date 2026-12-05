@@ -1,0 +1,45 @@
+$ jump-repeat.sh /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v3b
+$ abx open http://127.0.0.1:8800/jump.html?tag=jr1
+ok
+url=http://127.0.0.1:8800/jump.html?tag=jr1 title=Jump menu
+[exit 0]
+=== run 1: Go -> Canada
+$ abx select e3 Canada
+error: the page changed while selecting (now http://127.0.0.1:8800/jump.html?tag=jumped&v=ca); run snapshot
+[exit 1]
+$ abx open http://127.0.0.1:8800/jump.html?tag=jr2
+ok
+url=http://127.0.0.1:8800/jump.html?tag=jr2 title=Jump menu
+[exit 0]
+=== run 2: Go -> Canada
+$ abx select e39 Canada
+error: the page changed while selecting (now http://127.0.0.1:8800/jump.html?tag=jumped&v=ca); run snapshot
+[exit 1]
+$ abx open http://127.0.0.1:8800/jump.html?tag=jr3
+ok
+url=http://127.0.0.1:8800/jump.html?tag=jr3 title=Jump menu
+[exit 0]
+=== run 3: Go -> Canada
+$ abx select e77 Canada
+error: the page changed while selecting (now http://127.0.0.1:8800/jump.html?tag=jumped&v=ca); run snapshot
+[exit 1]
+$ abx open http://127.0.0.1:8800/edge3.html?tag=rr1
+ok
+url=http://127.0.0.1:8800/edge3.html?tag=rr1 title=Select edges r3
+[exit 0]
+=== run 1: Rerender -> United States
+$ abx select e118 United States
+error: could not select 'United States' by typing (selected: 'United Kingdom')
+[exit 1]
+rer value gb keydowns by element [('Shift', 'rer'), ('U', 'rer'), ('n', 'body'), ('i', 'body'), ('t', 'body'), ('e', 'body'), ('d', 'body'), (' ', 'body'), ('Shift', 'body'), ('S', 'body'), ('t', 'body'), ('a', 'body'), ('t', 'body'), ('e', 'body'), ('s', 'body'), ('Shift', 'body'), ('U', 'body'), ('Shift', 'body'), ('U', 'body')]
+$ abx open http://127.0.0.1:8800/edge3.html?tag=rr2
+ok
+url=http://127.0.0.1:8800/edge3.html?tag=rr2 title=Select edges r3
+[exit 0]
+=== run 2: Rerender -> United States
+$ abx select e189 United States
+error: could not select 'United States' by typing (selected: 'United Kingdom')
+[exit 1]
+rer value gb keydowns by element [('Shift', 'rer'), ('U', 'rer'), ('n', 'body'), ('i', 'body'), ('t', 'body'), ('e', 'body'), ('d', 'body'), (' ', 'body'), ('Shift', 'body'), ('S', 'body'), ('t', 'body'), ('a', 'body'), ('t', 'body'), ('e', 'body'), ('s', 'body'), ('Shift', 'body'), ('U', 'body'), ('Shift', 'body'), ('U', 'body')]
+./jump-repeat.sh: line 23: 22863 Terminated: 15          python3 stealth-check/server.py $SP/www $SP/probe.jsonl 8800
+[exit 0]

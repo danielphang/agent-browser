@@ -532,3 +532,81 @@ Undo: revert the #3 squash commit.
   closed zero-area drawer listed first) were not filed. Fix waves rf4 and rvf1 fixed both on this branch
   (`rvf1-verifier/regression.txt`, `ALL_CHECKS[71]`).
 Undo: revert the #3 squash commit; reopen #40 if needed.
+
+## Native `<select>`: click, type-ahead, click (2026-12-04, #6)
+- `abx select <ref> "<option>"` picks an option like a keyboard user: click the select, type the option's text until
+  type-ahead selects it, click again to close the menu. No new CDP method (`Input.dispatchMouseEvent`,
+  `Input.dispatchKeyEvent`, `Runtime.callFunctionOn` reads, `Accessibility.getFullAXTree` for `expanded`); no script
+  sets the value (C16). Why [spike `evidence/issues/6-native-select/r1-coder/spike.txt`, screen locked]: on macOS a
+  click (also on the `<label>`) opens the native menu (`expanded: true`); CDP `Escape`/`Enter`/`ArrowDown` neither
+  close it nor move the selection, but typed letters select by type-ahead with trusted `input`+`change`, and a second
+  click closes it. Pure keyboard focus (Tab from a starting point) was rejected: no reliable starting point.
+- Not exercised with the screen unlocked (the real NSMenu visible): whether the menu shows over another app or brings
+  the agent Chrome forward, and whether the second click still closes it. Possible tells recorded as C17.
+- r2 (verifier r1 V1): Chrome's type-ahead (Blink `TypeAhead`) treats a lone character, or the same character typed
+  again, as "next option after the selected one starting with it", so typing the label `11` stops at `10`, and `2`
+  with `10` selected lands on `20`. When typing the label does not reach the option, `abx select` waits 1.2–1.6 s
+  (Chrome forgets typed text after 1 s) and presses the first character again, at most once per option starting with
+  it. Evidence: `evidence/issues/6-native-select/r2-coder/repro-before.txt`, `after.txt`; unit `ChromeTab` model.
+- Test change proposed by the r2 coder, for the orchestrator to rule on (verifier r2 V5):
+  `test_select_unreachable_by_typing_fails_and_closes_menu` asserted `typed == "Z"`. Its fake type-ahead never cycles, which real Chrome does (`Z` again moves Zug → Zürich, now covered by
+  `test_select_shared_ascii_prefix_reached_on_chrome_type_ahead`), so the fallback's extra `Z` presses are correct
+  behaviour. The assertion is now `set(typed) == {"Z"} and len(typed) <= 3` (r3 adds the bound: one `Z`, then one
+  more per option starting with it): still only the US-keyboard part of the label is typed.
+- r3 (verifier r2 V3, V6): an option counts as unavailable when it matches `:disabled` (`option.disabled` is false
+  inside `<optgroup disabled>`, so Mars was accepted, never reached, and a trusted change fired on the way) or is
+  `hidden` (choosing an option nobody sees is a honeypot risk, like the hidden links abx refuses); both are refused
+  before any input. (V4) A `CDPError` while typing means an option passed on the way ran a change handler that
+  navigated (jump menu) or replaced the select: reported as `the page changed while selecting (now <url>)`. The
+  navigation itself is the known cost of type-ahead (C17). Evidence: `evidence/issues/6-native-select/r3-coder/`.
+- Loop 3 (fresh coder, verifier r3 V7, V8; nits V9, V10): `SELECTED_JS` now takes the wanted index and answers null
+  for a select that is no longer in the document and did not reach it, so a change handler that re-renders the select
+  (V7) stops `abx select` before the next key (`error: the page replaced the dropdown while selecting`) instead of
+  typing the rest into `<body>`. A jump menu whose *wanted* option navigates (V8) is reported as `selected:` when
+  nothing else was seen selected before and the keys sent can select only that option (`page.type_ahead_target`:
+  the one option other than the starting one whose label starts with one of the keys). Conservative on purpose: once
+  a read shows another option selected, a later navigation may be that option's handler, so it stays an error.
+  Assumption: the navigation came from the select's change handler (a page that navigates on a keydown alone would
+  be reported as selected). Also refused before any input: options hidden by CSS (`display:none`, V9), and a select
+  in `<fieldset disabled>` now says `cannot select (disabled)` (V10). Evidence: `evidence/issues/6-native-select/c2-coder/`.
+- Loop 3 rebase onto main: main's TELLS.md used C15 for non-ASCII typing (#10), so this PR's select tells are now C16
+  (no script value setting) and C17 (side effects); the `select:` integration checks moved to `ALL_CHECKS[72..74]`.
+  `click_ref` passes main's `text=` flag through as a keyword so the select tests' fake tab is unchanged.
+- Verifier r4 ruling on the test changes (the only removed/changed test lines since the tests commit `3648171`,
+  per `git diff 3648171 HEAD -- abx/tests stealth-check/t_abx.py`, saved as
+  `evidence/issues/6-native-select/r4-verifier/tests-diff.txt`): (1) `run_select` patches `asyncio.sleep` with the
+  `ChromeTab` model's own clock for `ChromeTab` and keeps `no_sleep` for every other fake tab: **accepted**, the old
+  tabs behave exactly as before and the model needs time to forget typed text (Chrome's 1 s reset). (2) V5,
+  `test_select_unreachable_by_typing_fails_and_closes_menu`: `tab.typed == "Z"` became
+  `set(tab.typed) == {"Z"} and len(tab.typed) <= 3`: **accepted**, it still asserts that only the US-keyboard part of
+  the label is typed and bounds the fallback at one press per option starting with it (Zug, Zürich: 1 + 2); the
+  error, the closed menu and the two clicks are still asserted on the next line. Real Chrome cycles on a repeated
+  key, which the old exact assertion forbade. The loop-3 tests commit `55daadf` only adds lines (73), and the fix
+  commit `42508cc` touches no test. Undo: restore the two lines from `3648171`.
+- Fix wave rf4 (fresh coder, verifier r4 V12, blocking): the loop-3 V8 inference printed `selected: "<option>"` after
+  any read that failed once the page navigated, though it never saw a change; a select whose keydown handler swallows
+  the key and navigates got `selected: "Canada"` with nothing selected (`r4-verifier/verify-branch.txt`, edge4 #hot).
+  Now that case prints `not read back: the page changed after typing "<keys>", which can select only "<option>"
+  here; snapshot to check` (exit 0, with the new page's `url=`), so abx never claims a selection it did not read.
+  The C2-1 assumption is dropped. Test change for the r5 verifier to rule (coder may not rule): in
+  `test_select_jump_menu_whose_wanted_option_navigates_reports_selected` the assertion
+  `'selected: "Canada"' in lines` became `NOT_READ_BACK in lines`: the fake's jump menu (first read raises) is exactly
+  V12's shape at the unit level, so the old line asserts the defect. New test
+  `test_select_unreadable_after_navigation_never_claims_selected`. Undo: revert the rf4 commits. Evidence:
+  `evidence/issues/6-native-select/rf4-coder/` (`repro-before.txt`, `repro-after.txt`, `red.txt`, `pytest.txt`).
+- Verifier r5 ruling (#6, fix wave rf4 `6245256` + `a3c3d37`): the one changed test line,
+  `assert err is None and 'selected: "Canada"' in lines` -> `assert err is None and NOT_READ_BACK in lines` in
+  `test_select_jump_menu_whose_wanted_option_navigates_reports_selected`, is **accepted**. That line was added in the
+  loop-3 tests commit `55daadf` (not the `3648171` baseline) and asserted exactly the V12 defect: its fake's first read
+  raises, which abx cannot tell apart from a keydown that navigated with nothing selected (reproduced on a real page,
+  `r4-verifier/verify-branch.txt` edge4 #hot). The replacement is not weaker: it still asserts exit-success, the single
+  `C` key and the closed menu, and it now pins the honest `not read back:` line; the new test
+  `test_select_unreadable_after_navigation_never_claims_selected` forbids `selected:` on that path. Both are red on the
+  pre-fix `cli.py` (`r5-verifier/red-check.txt`). Since `3648171` the only other removed test lines are the two ruled
+  in the r4 ruling above (`r5-verifier/tests-diff.txt`). Undo: restore the line from `55daadf` and revert `a3c3d37`.
+- Gatekeeper (#6, burn-down loop 3): merged PR 48. The last verifier (rvf1) and last reviewer (r2) gate pass, with no
+  blocking finding, no should-fix and no failed check. The r2 reviewer nits (RV2-1, RV2-2, RV2-4, RV2-5) and the r4
+  verifier's follow-up defect (jump menu where the wanted option shares a first letter: chosen, but reported as
+  `page changed`, exit 1) are deferred to #139. RV2-3 (stale REPORT.md) is fixed by the new report. The focus checks
+  were not exercised (screen locked); the diff does not touch launch or focus code. Evidence:
+  `evidence/issues/6-native-select/REPORT.md`, `gates.txt`, `rebased-tests.txt`. Undo: revert the squash commit.

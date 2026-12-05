@@ -1,0 +1,18 @@
+# tree = a3c3d37 tests + a3d2261 (pre-fix) abx/abx/cli.py; expect the two V8/V12 tests red
+$ uv run pytest -q tests/test_select.py -k "jump_menu_whose_wanted or unreadable_after_navigation"
+    def test_select_unreadable_after_navigation_never_claims_selected(monkeypatch):
+        """V12: the read after the first key fails because the page navigated, and no read ever showed a change: a keydown
+        handler may have swallowed the key and navigated with nothing selected, so abx must not say `selected:`."""
+        tab = jump_tab(COUNTRIES, [])
+        lines, err = run_select(monkeypatch, tab, "Canada")
+>       assert err is None and not any(l.startswith("selected:") for l in lines), lines
+E       AssertionError: ['selected: "Canada"']
+E       assert (None is None and not True)
+E        +  where True = any(<generator object test_select_unreadable_after_navigation_never_claims_selected.<locals>.<genexpr> at 0x108e7c1e0>)
+
+tests/test_select.py:362: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_select.py::test_select_jump_menu_whose_wanted_option_navigates_reports_selected
+FAILED tests/test_select.py::test_select_unreadable_after_navigation_never_claims_selected
+2 failed, 34 deselected in 0.11s
+[exit 1]

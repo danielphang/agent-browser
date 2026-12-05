@@ -1,0 +1,7 @@
+$ git diff 3648171 HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"
+-    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+-    assert tab.typed == "Z" and not tab.open and len(clicks(tab)) == 2
+[removed lines above]
+$ git diff --stat 3648171 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_select.py | 186 ++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 184 insertions(+), 2 deletions(-)

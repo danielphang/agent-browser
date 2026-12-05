@@ -129,7 +129,11 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same). Focus/blur at command boundaries: measured and reported by the integration test, does not gate (B6, RESEARCH).
-- Native `<select>`: not supported unless the acceptance site needs it (then: click to focus, type-ahead option text).
+- `abx select <ref> "<option>"` (#6) → read the options in the isolated world (refuse non-`<select>`, list boxes,
+  disabled), match the label (exact, else ignoring case), click the select (focus; on macOS it also opens the native
+  menu, which CDP keys cannot drive), type the label's leading US-keyboard text key by key until `selectedIndex` is the
+  option (type-ahead; pauses capped at 600 ms, under Chrome's 1 s type-ahead reset), then click again if the AX tree
+  says `expanded`. Never sets the value from script. Then settle.
 
 ## Pacing (pace.py) — `$ABX_HOME/pacing.json`, `fcntl` lock
 - Per registrable-ish domain (host minus leading `www.`): `open` paces on the URL argument's domain, other acts on the
@@ -191,6 +195,6 @@ different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent p
   record result + any site notes in `sites/baylandsgolflinks.com.md`.
 
 ## Non-goals now
-1Password `--secret`, `batch`, `upload`, `hover`, `tabs`, `js`, native `<select>` (unless needed), iframes, console/network
+1Password `--secret`, `batch`, `upload`, `hover`, `tabs`, `js`, iframes, console/network
 reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2), per-window pacing caps (D1).
 SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).

@@ -1,0 +1,24 @@
+$ git diff f65872a -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_select.py b/abx/tests/test_select.py
+index b9cc8f3..3c52549 100644
+--- a/abx/tests/test_select.py
++++ b/abx/tests/test_select.py
+@@ -187,6 +187,15 @@ def test_select_unknown_option_fails_before_any_input(monkeypatch):
+     assert clicks(tab) == [] and key_downs(tab) == []
+ 
+ 
++@pytest.mark.parametrize("options,selected,option", [(["Choose", "\u00c5land", "Austria"], 0, "\u00c5land"),
++                                                     (["", "Small", "Large"], 1, "")])
++def test_select_untypeable_label_fails_before_any_input(monkeypatch, options, selected, option):
++    tab = FakeTab(options, selected=selected)  # no US-keyboard prefix to type: refuse like an unknown option
++    lines, err = run_select(monkeypatch, tab, option)
++    assert err is not None and err.code == 1
++    assert clicks(tab) == [] and key_downs(tab) == []
++
++
+ def test_select_unreachable_by_typing_fails_and_closes_menu(monkeypatch):
+     tab = FakeTab(["Zug", "Zürich"])  # only "Z" is typeable on a US keyboard, and it selects Zug
+     lines, err = run_select(monkeypatch, tab, "Zürich")
+[exit 0]
+--- removed/changed lines (excluding headers):
+[count: 0]

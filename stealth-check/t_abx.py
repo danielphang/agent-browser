@@ -312,6 +312,8 @@ ALL_CHECKS = [
     "snapshot: open dialog listed first, survives --max 2000",
     "snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)",
     "snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1)",
+    "select: option chosen by trusted keys, trusted input+change", "select: multi-word option via type-ahead",
+    "select: unknown option refused, nothing changed",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -840,6 +842,37 @@ def run_checks():
           and ref(d.out, "button", "Close modal") is not None and 2 < note < 6 and drawer > note,
           f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
           f"drawer at={drawer} last={dl[-1] if dl else None!r}", "issue #3 V4-1, V5-1")
+
+    # 10a5 native <select> (#6) ------------------------------------------------------------------------------------------
+    o = abx("open", BASE + "/select.html?tag=sel")
+    s5 = abx("snapshot")
+    cref = ref(s5.out, "combobox", "Country") or "e0"
+    r = abx("select", cref, "France")
+    pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("country") == "fr" else None)(page_line("select.html", "sel")))
+    pl = pl or page_line("select.html", "sel") or {"fields": {}, "x": {}}
+    ch = [c for c in pl["x"].get("changes", []) if c["el"] == "country"]
+    ks = [k for k in keys_in(r) if k["ty"] == "d"]
+    cl = [c for c in clicks_in(r) if c["el"] == "country"]
+    check(ALL_CHECKS[72], o.code == 0 and r.code == 0 and 'selected: "France"' in r.out
+          and pl["fields"].get("country") == "fr" and [c["ty"] for c in ch] == ["input", "change"]
+          and all(c["trusted"] for c in ch) and bool(ks) and all(k["el"] == "country" for k in ks)
+          and bool(cl) and all(c["moves"] >= 10 for c in cl) and pl["x"].get("progFocus") == 0,
+          f"exit={r.code} out={r.out.strip()[:160]!r} value={pl['fields'].get('country')!r} changes={ch} "
+          f"keys={[k['key'] for k in ks]} clicks={len(cl)} progFocus={pl['x'].get('progFocus')}", "#6; C1, C12")
+    s5 = abx("snapshot")
+    r = abx("select", ref(s5.out, "combobox", "Country") or "e0", "United States")
+    pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("country") == "us" else None)(page_line("select.html", "sel")))
+    pl = pl or page_line("select.html", "sel") or {"fields": {}, "x": {}}
+    ks = [k["key"] for k in keys_in(r) if k["ty"] == "d" and k["key"] != "Shift"]
+    check(ALL_CHECKS[73], r.code == 0 and pl["fields"].get("country") == "us" and "".join(ks).startswith("U"),
+          f"exit={r.code} value={pl['fields'].get('country')!r} keys={''.join(ks)!r}", "#6 type-ahead")
+    n0 = len(pl["x"].get("changes", []))
+    r = abx("select", ref(s5.out, "combobox", "Size") or "e0", "Huge")
+    time.sleep(1.0)
+    pl = page_line("select.html", "sel") or {"fields": {}, "x": {}}
+    check(ALL_CHECKS[74], r.code == 1 and r.line1.startswith("error:") and "Huge" in r.line1 and "Medium" in r.line1
+          and len(pl["x"].get("changes", [])) == n0 and pl["fields"].get("size") == "Small",
+          f"exit={r.code} line1={r.line1!r} changes {n0}->{len(pl['x'].get('changes', []))}", "#6")
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()

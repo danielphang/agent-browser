@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><title>Select edges r2</title>
+<body>
+<h1>Select edges r2</h1>
+<pre id=out>running</pre>
+<p><label>State <select id=state><option value="">Choose</option><option>New Hampshire</option><option>New Jersey</option><option>New Mexico</option><option>New York</option><option>North Dakota</option></select></label></p>
+<p><label>Zone <select id=tz><option value="">Choose</option><option>(GMT-08:00) Pacific Time</option><option>(GMT-05:00) Eastern Time (US &amp; Canada)</option><option>(GMT-05:00) Indiana (East)</option><option>(GMT+01:00) Paris</option></select></label></p>
+<p><label>Planet <select id=planet><option>Earth</option><optgroup label="Closed" disabled><option>Mars</option></optgroup><option>Mercury</option><option>Venus</option></select></label></p>
+<p><label>Fruit <select id=fruit><option>Apple</option><option>Banana</option><option hidden>Cherry</option><option>Coconut</option></select></label></p>
+<p><label>Price <select id=price><option value="">Any</option><option>$10</option><option>$100</option><option>$1000</option></select></label></p>
+<p><label>Cell <select id=cell><option value="">Any</option><option>A Battery</option><option>AA Battery</option><option>AAA Battery</option></select></label></p>
+<p><label>Town <select id=town><option>Bern</option><option>Zug 2</option><option>Zug</option></select></label></p>
+<p><label>Year <select id=year><option value="">Year</option></select></label></p>
+<p><label>Day <select id=day><option value="">Day</option></select></label></p>
+<p><label>Mon <select id=mon><option>Jan</option><option>Feb</option><option>Mar</option><option>Apr</option><option>May</option><option>Jun</option><option>Jul</option><option>Aug</option><option>Sep</option><option>Oct</option><option>Nov</option><option>Dec</option></select></label></p>
+<script>
+for (let y = 2025; y <= 2035; y++) document.getElementById('year').add(new Option(String(y)));
+for (let d = 1; d <= 31; d++) document.getElementById('day').add(new Option(String(d)));
+</script>
+<script src=probe.js></script>
+</body>

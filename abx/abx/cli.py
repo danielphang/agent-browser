@@ -13,7 +13,8 @@ from pathlib import Path
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import NotClickable, Tab, format_snapshot, modal_ids
+from .page import (SELECT_JS, SELECTED_JS, NotClickable, Tab, format_snapshot, modal_ids, pick_option,
+                   type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -72,6 +73,9 @@ def parser():
     s.add_argument("ref", type=ref_arg)
     s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
     s.add_argument("--clear", action="store_true", help="select all and delete first")
+    s = sub.add_parser("select", help="choose an option of a dropdown (<select>) by its text")
+    s.add_argument("ref", type=ref_arg)
+    s.add_argument("option")
     sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab").add_argument("key", type=checked(human.press_key_events))
     s = sub.add_parser("scroll", help="wheel-scroll the page")
     s.add_argument("direction", choices=["down", "up"])
@@ -290,15 +294,19 @@ class Run:
         if snap.get("targetId") != self.tab.target_id or snap.get("url") != (await self.tab.location())[0]:
             raise Fail("stale ref, run snapshot")
 
-    async def click_ref(self, ref, text=True):
+    async def on_ref(self, aw):
+        """Await `aw`, which acts on a snapshot ref; a node that is gone or can't be clicked becomes the agent's error."""
         try:
-            await self.tab.click_node(ref, text)
+            return await aw
         except NotClickable as e:
             raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
         except CDPError as e:
             if "resolveNode" in str(e):
                 raise Fail("stale ref, run snapshot")
             raise
+
+    async def click_ref(self, ref, **kw):
+        await self.on_ref(self.tab.click_node(ref, **kw))
 
     # ---- observe ------------------------------------------------------------------------------------------------
     async def cmd_snapshot(self):
@@ -362,6 +370,69 @@ class Run:
             if self.args.clear:
                 await self.tab.keys(human.clear_key_events())
             await self.tab.type_text(self.args.text)
+        await self.act("act", go)
+
+    async def cmd_select(self):
+        """Like a keyboard user: click the dropdown (focus; on macOS this opens its menu, which CDP keys can't drive),
+        type the option's text until type-ahead selects it, click again to close the menu. Never set from script."""
+        await self.check_ref()
+        ref = self.args.ref
+        info = await self.on_ref(self.tab.call(ref, SELECT_JS))
+        if isinstance(info, str):
+            raise Fail(f"cannot select ({info})")
+        try:
+            i = pick_option(info["options"], self.args.option)
+        except ValueError as e:
+            raise Fail(str(e))
+        label = " ".join(info["options"][i][0].split())
+        typed = re.match(r"[ -~]*", label).group()  # type-ahead matches a prefix: the US-keyboard part will do
+        if info["selected"] != i and not typed:
+            raise Fail(f"cannot select {label!r} by typing: it does not start with a US-keyboard character")
+
+        async def go():
+            done = f'selected: "{label}"'  # what to report
+            if info["selected"] != i:
+                await self.click_ref(ref)
+                keys, moved = 0, False  # keys sent so far; whether one was seen to select another option
+
+                async def selected():  # runs after each key
+                    nonlocal keys, moved, done
+                    keys += 1
+                    try:
+                        now = await self.tab.call(ref, SELECTED_JS, {"value": i})
+                    except CDPError:
+                        # The select went with its document. If nothing else was seen selected and these keys can
+                        # select only the wanted option, its change handler likely navigated (a jump menu); but a page
+                        # can also navigate on a key alone with nothing selected, so never claim it was.
+                        if moved or type_ahead_target(info["options"], info["selected"], typed[:keys]) != i:
+                            raise
+                        done = (f'not read back: the page changed after typing "{typed[:keys]}", which can select '
+                                f'only "{label}" here; snapshot to check')
+                        return True
+                    if now is None:  # a change handler replaced the select; more keys would go to the page
+                        raise Fail("the page replaced the dropdown while selecting; run snapshot")
+                    moved = moved or now != info["selected"]
+                    return now == i
+
+                try:
+                    reached = await self.tab.type_text(typed, until=selected)
+                    if not reached:
+                        # A lone or repeated character jumps to the next option starting with it ("11" selects 1, then
+                        # 10): once type-ahead forgets the text (1 s), press the first character again for each such option.
+                        await asyncio.sleep(self.tab.rng.uniform(1.2, 1.6))
+                        n = sum(o.split()[0][0].lower() == typed[0].lower() for o, _ in info["options"] if o.split())
+                        reached = await self.tab.type_text(typed[0] * n, until=selected)
+                except CDPError:
+                    # an option passed on the way ran a change handler that navigated (a jump menu)
+                    raise Fail(f"the page changed while selecting (now {(await self.tab.location())[0]}); run snapshot")
+                finally:
+                    if await self.tab.expanded(ref):
+                        await self.click_ref(ref)
+                if not reached:
+                    now = info["options"][await self.tab.call(ref, SELECTED_JS)][0]
+                    raise Fail(f"could not select {label!r} by typing (selected: {now!r})")
+            self.lines.append(done)
+            await self.settle(nav_s=1.5)
         await self.act("act", go)
 
     async def cmd_press(self):

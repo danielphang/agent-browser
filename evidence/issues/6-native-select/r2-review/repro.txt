@@ -1,0 +1,18 @@
+$ cd abx && uv run pytest -q -s -p no:cacheprovider ../evidence/issues/6-native-select/r2-review/repro_test.py --rootdir=.
+err: Fail("could not select 'Medium' by typing (selected: 'Large')")
+F
+=================================== FAILURES ===================================
+___________________ test_nothing_selected_names_last_option ____________________
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106cd7950>
+>       assert err is not None and "Large" not in str(err), "the error names the last option, which is not selected"
+E       AssertionError: the error names the last option, which is not selected
+E       assert (Fail("could not select 'Medium' by typing (selected: 'Large')") is not None and 'Large' not in "could not s...ed: 'Large')"
+E         
+E         'Large' is contained here:
+E           elected: 'Large')
+E         ?           +++++)
+../evidence/issues/6-native-select/r2-review/repro_test.py:20: AssertionError
+=========================== short test summary info ============================
+FAILED ::test_nothing_selected_names_last_option - AssertionError: the error ...
+1 failed in 0.03s
+[exit code not captured by the pipe; pytest reports 1 failed above]
