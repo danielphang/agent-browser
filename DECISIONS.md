@@ -1228,3 +1228,17 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `abx/tests/CONTRACT.md`, the `Pacer.after` row, so that it states the #114 rule. `test_pace.py` only adds lines.
   Nothing under `abx/tests` changed after 4a9ec69 (`r1-coder/tests-commit.txt`, `test-diff.txt`).
 - **Undo.** Revert the fix commit. The two #114 tests in 4a9ec69 then fail again.
+
+## Ruling: the `Pacer.after` row of abx/tests/CONTRACT.md (2026-12-05, #114, burn-down loop 4, r1 verifier)
+- **What.** Tests commit 4a9ec69 changes one existing test line: the `Pacer.after` row of `abx/tests/CONTRACT.md`. It
+  is the only removed or changed line under `abx/tests` and `stealth-check/t_abx.py` on the branch. `test_pace.py`
+  only adds lines, nothing changed after 4a9ec69, and the branch has no merge commits
+  (`evidence/issues/114-pacer-turns/r1-verifier/test-diff.txt`).
+- **Ruling: accepted.** The old row said `next_allowed = clock() + gap` for the paced domain unconditionally. The new
+  row extends the "never shorten a later slot" rule from the landed domain to the paced domain, and names the one
+  value `after()` may still shorten: the reservation this Pacer's own `before()` left. That change is the #114 fix the
+  issue asks for. Nothing was loosened for a lone agent. `test_single_agent_next_slot_is_the_gap_after_its_act`
+  (added) still pins `clock() + gap`, and a real-process run measured next = act end + gap within 0.4 ms in 30/30 trials
+  (`r1-verifier/e2e-branch.txt`, "single" line). The landed-domain obligations (max with a later slot, recorded as a
+  slot there) are all still stated.
+- **Undo.** Restore the old row; the code would then contradict it.
