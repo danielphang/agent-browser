@@ -15,14 +15,14 @@ through `snapshot` (an outline with refs) and `text`, and act with `click`, `typ
 abx runs on macOS only. If it prints `error: abx supports macOS only`, stop and tell the user this machine
 can't use the browser skill; don't try to drive Chrome another way.
 
-The `abx` project lives in `abx/` at the root of this repository. `realpath <this skill's directory>/../..` prints
+The `abx` project lives in `abx/` at the root of this repository. `realpath "<this skill's directory>/../.."` prints
 that root; `<root>` below stands for it. Use `realpath`, not the bare `../..`: this skill is often loaded through the
 `.claude/skills/browser` link, and two levels above the link is `.claude/`.
 
 - If `command -v abx` finds it, use `abx …`.
-- Otherwise run it through uv: `uv run --project <root>/abx abx …`
+- Otherwise run it through uv: `uv run --project "<root>/abx" abx …`
   (from the repo root: `uv run --project abx abx …`). The examples below write just `abx`.
-- To put it on PATH permanently (ask the user first): `uv tool install --editable <root>/abx`.
+- To put it on PATH permanently (ask the user first): `uv tool install --editable "<root>/abx"`.
 
 Chrome: the first command starts the agent Chrome if it isn't running (profile `~/.agent-chrome`, port 9222) and
 gives focus back to whatever app the user was in. Don't start, quit or reconfigure Chrome yourself.
