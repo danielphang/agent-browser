@@ -145,7 +145,8 @@ uv run --project abx python stealth-check/t_abx.py          # integration: throw
 
 The integration test drives a throwaway Chrome against a local page that records what a site's bot script would see
 (`stealth-check/www/probe.js`). Its focus checks need an unlocked screen; on a locked screen they report
-`NOT EXERCISED` rather than passing.
+`NOT-EXERCISED`, which never counts as a pass and does not by itself fail the run (exit 0 when nothing else fails).
+The last line counts each status, e.g. `SUMMARY: 49 PASS, 0 FAIL, 3 not exercised, 35 INFO; exit 0`.
 
 CI (`.github/workflows/test.yml`) runs only the unit tests, on every PR and push to main (macOS runner).
 The integration test needs a real Chrome and a display, so run it locally before merging browser changes.

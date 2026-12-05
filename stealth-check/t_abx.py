@@ -9,7 +9,9 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
 - Starts NO Chrome itself: the first `abx open` must launch one (ABX_PORT=9335, ABX_PROFILE/ABX_HOME in a scratch dir,
   ABX_PACE=0, ABX_AGENT=it). Never touches 9222/9333/9334 or any real profile.
 - Every abx command is `uv run --project abx abx ...`; its argv, exit code, stdout, stderr go to transcript.txt.
-- Prints one `PASS|FAIL|INFO <check> — detail` line per check; exit 1 if any gating check fails, 2 on setup error.
+- Prints one `PASS|FAIL|NOT-EXERCISED|INFO <check> — detail` line per check, then a SUMMARY line with the counts;
+  exit 1 if any gating check fails, 2 on setup error. NOT-EXERCISED (focus/front-app checks on a locked screen, where
+  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1.
 - B6 (focus/blur at command boundaries) is printed as INFO, never gating (DESIGN: "measured and reported").
 - Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
 """
@@ -64,13 +66,23 @@ RESULTS = []  # (status, name, detail, design)
 
 
 def check(name, ok, detail="", design="", gating=True):
-    # Orchestrator: focus checks pass vacuously while the screen is locked (Chrome can't come forward) -> fail them.
+    # Focus checks pass vacuously while the screen is locked (Chrome can't come forward): not exercised, never a pass.
     if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (name.startswith("focus:") or "frontmost" in name):
-        ok, detail = False, f"NOT EXERCISED: screen locked (frontmost=loginwindow); {detail}"
-    status = ("PASS" if ok else "FAIL") if gating else "INFO"
+        ok, status, detail = False, "NOT-EXERCISED", f"screen locked (frontmost=loginwindow); {detail}"
+    else:
+        status = ("PASS" if ok else "FAIL") if gating else "INFO"
     RESULTS.append((status, name, str(detail), design))
     print(f"{status} {name} — {detail}" + (f"  [{design}]" if design else ""), flush=True)
     return ok
+
+
+def exit_code(results):
+    return 1 if any(st == "FAIL" for st, *_ in results) else 0
+
+
+def summary(results, rc):
+    n = {k: sum(1 for st, *_ in results if st == k) for k in ("PASS", "FAIL", "NOT-EXERCISED", "INFO")}
+    return f"SUMMARY: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['NOT-EXERCISED']} not exercised, {n['INFO']} INFO; exit {rc}"
 
 
 def port_open(port):
@@ -989,12 +1001,10 @@ def run_checks():
               if c.t0 * 1000 - 100 <= e["wall"] <= c.t1 * 1000 + 300]
         check(f"B6 focus/blur during `abx {' '.join(c.argv)[:50]}`", True, ", ".join(ev) or "none", "B6 (non-gating)",
               gating=False)
-    return 0 if all(st != "FAIL" for st, *_ in RESULTS) else 1
+    return exit_code(RESULTS)
 
 
 if __name__ == "__main__":
     rc = main()
-    fails = sum(1 for st, *_ in RESULTS if st == "FAIL")
-    passes = sum(1 for st, *_ in RESULTS if st == "PASS")
-    print(f"SUMMARY: {passes} PASS, {fails} FAIL, {sum(1 for st, *_ in RESULTS if st == 'INFO')} INFO; exit {rc}")
+    print(summary(RESULTS, rc))
     sys.exit(rc)

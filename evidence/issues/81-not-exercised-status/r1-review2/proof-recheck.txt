@@ -1,0 +1,16 @@
+# reviewer re-derivation from the verifier raw files (not a re-run)
+$ python3: compare r1-verifier/main-integration/results.json vs r1-verifier/integration/results.json
+main checks: 169 branch checks: 169
+names identical in order: True
+differs: FAIL -> NOT-EXERCISED | launch: frontmost app restored after launch
+differs: FAIL -> NOT-EXERCISED | focus: no focus steal during commands (lsappinfo)
+differs: FAIL -> NOT-EXERCISED | focus: frontmost app restored after new-tab click
+$ tail -2 r1-verifier/main-integration.txt
+SUMMARY: 74 PASS, 3 FAIL, 92 INFO; exit 1
+exit=1
+$ tail -2 r1-verifier/integration.txt
+SUMMARY: 74 PASS, 0 FAIL, 3 not exercised, 92 INFO; exit 0
+exit=0
+$ tail -2 r1-verifier/real-fail-integration.txt
+SUMMARY: 73 PASS, 1 FAIL, 3 not exercised, 92 INFO; exit 1
+exit=1
