@@ -159,3 +159,10 @@ Each entry: decision · why · evidence. Newest last.
   two `caps:` checks (additive; no existing check changed), `test_bad_cap_value_raises` was added after implementation (a `0` cap crashed on empty history;
   now a clear error, as for a bad window key), and `abx/tests/CONTRACT.md` (the interface
   spec) documents `caps`, `window_s` and the new `before`/`after` behaviour.
+- Merged at the review loop cap (r3) with R3-1 (should-fix) and nits open, as the merge rule allows: deferred to #112
+  (R3-1, R3-2/R2-2/RF2V-1, RF2V-2, V3, C2) and #58 (V1/V2/V4). Undo: revert the squash commit, or fix via #112.
+- Loop-3 rebase: `stealth-check/t_abx.py` conflicted with #16's probe checks (`ALL_CHECKS[46..50]`); both kept, the
+  two `caps:` checks renumbered to `[51]`/`[52]` and run as step 10c after the 10b probe controls (still before the
+  challenge check); no check text or condition changed. Integration not re-run on the rebased tree (one integration
+  lane; gatekeeper runs the unit suite only), so it is not-exercised there. Evidence:
+  `evidence/issues/12-pacing-window-caps/rebased-tests.txt` (220 passed), `rebase-tests-diff-vs-main.txt`.
