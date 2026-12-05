@@ -1,0 +1,83 @@
+$ cd <branch 8249263 abx (pre-fix code)> && uv run pytest -q tests/test_nested_control_rf1.py
+# the rf1 test file (r1's tests + 2 added) run against the pre-fix code: the 2 added tests fail, r1's pass
+...............................................................FF        [100%]
+=================================== FAILURES ===================================
+______________ test_hover_on_the_cards_own_button_hovers_the_card ______________
+
+    def test_hover_on_the_cards_own_button_hovers_the_card():
+        """A hover presses nothing, and the pointer on the card's own button is on the card (V3): no refusal, no press,
+        the pointer rests inside the card."""
+        cdp = FakeCDP(button=CARD)
+>       click(cdp, 0, press=False)
+
+tests/test_nested_control_rf1.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control_rf1.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x108dc8100>, backend_id = 10, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point on a control of the element's own (COVER_JS: a card's "Add to cart",
+        #165) is drawn again, 10 points at most, then refused. `file_ok` (upload): see-through file inputs, see
+        STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, draws = self.top, None, 1
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if not (reason := await self.cover(backend_id, px, py, file_ok)):
+                    await top.move_to(px, py, w)
+                    # Again after the move: the path can leave a hover menu, which then closes; never press what
+                    # replaced it. A hover presses nothing and what it reveals may cover the element, so it only checks
+                    # it is still shown.
+                    if not (reason := (await self.cover(backend_id, px, py, file_ok) if press
+                                       else await self.hidden(backend_id, text))):
+                        return await top.press(px, py) if press else None
+                if not reason.startswith(OWN) or draws == 10:
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by its own button "Add to cart"
+
+abx/page.py:620: NotClickable
+__________ test_a_point_half_a_pixel_above_the_button_is_not_pressed ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108d34d70>
+
+    def test_a_point_half_a_pixel_above_the_button_is_not_pressed(monkeypatch):
+        """Chrome presses the nearest whole pixel (y 199.7 lands on y 200, the button's first row: rf1-coder/edge.txt), so
+        a point there counts as on the button and is drawn again; the press lands where the second point is."""
+        points = iter([(0.5, (199.7 - CARD[1]) / CARD[3]), (0.5, 0.3)])
+        monkeypatch.setattr(page.human, "click_point", lambda box, rng: next(points))
+        cdp = FakeCDP(button=BOTTOM_HALF)
+        click(cdp, 0)
+        (x, y), = presses(cdp)
+>       assert not inside(BOTTOM_HALF, round(x), round(y)) and (round(x), round(y)) == (260, 160)
+E       assert (not True)
+E        +  where True = inside((100.0, 200.0, 320.0, 100.0), 260, 200)
+E        +    where 260 = round(260.0)
+E        +    and   200 = round(199.7)
+
+tests/test_nested_control_rf1.py:161: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_nested_control_rf1.py::test_hover_on_the_cards_own_button_hovers_the_card
+FAILED tests/test_nested_control_rf1.py::test_a_point_half_a_pixel_above_the_button_is_not_pressed
+2 failed, 63 passed in 0.08s
+[exit 1]

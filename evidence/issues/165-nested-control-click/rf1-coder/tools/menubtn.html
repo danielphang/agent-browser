@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>menubtn</title>
+<style>body{font-family:-apple-system,sans-serif;margin:0;padding:16px} #out{height:40px;overflow:hidden;font-size:11px}
+ ul{list-style:none;margin:8px 0;padding:0;width:300px} #open{display:flex} #openbtn{flex:1;text-align:left;padding:8px 12px}
+ #openkey{padding:8px 4px;color:#888;font-size:11px}
+ #tabs{display:flex} #drafts{display:flex;align-items:center;border:1px solid #888;padding-left:10px;width:120px} #drclose{margin-left:auto;width:40px}</style>
+<body><pre id=out>running</pre>
+<ul role=menu><li id=open role=menuitem><button id=openbtn onclick="hit('open')">Open</button><span id=openkey>Ctrl+O</span></li></ul>
+<div id=tabs role=tablist><div id=drafts role=tab aria-selected=true onclick="hit('drafts')">Drafts<button id=drclose aria-label="Close Drafts" onclick="event.stopPropagation(); hit('close')">x</button></div></div>
+<p id=hits>hits:</p>
+<script>function hit(w) { document.getElementById('hits').textContent += ' ' + w; }</script>
+<script src=probe.js></script></body>

@@ -1401,7 +1401,7 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   20 of 20 (`rf1-coder/rate-017136e-menuitem.txt`, `rate-main-menuitem.txt`, page `tools/menubtn.html`). After the fix the same script on the same pages
   (`rf1-coder/repro-after.txt`, `main-vs-branch.txt`): the tab followed its link 10 of 10 (main pressed close 2 of
   10), the combobox took the text 3 of 3, the tile and the row's Delete span were never pressed (main 6 and 5 of 10).
-  The menu item followed its link 33 of 40 and pressed the hint 7 of 40, the same as main (33 and 7,
+  The menu item followed its link 32 of 40 and pressed the hint 8 of 40, as main did (33 and 7,
   `rf1-coder/menu-rate-*.txt`): the hint fills about a sixth of the area a click aims at, and main's 10 of 10 in r1 was
   chance. The t_abx checks 119-126 pin each shape on `card.html`. What is left, inferred from
   the rule and not run: a card with no `aria-label` whose only text is its button's (an image and "Add to cart") is
