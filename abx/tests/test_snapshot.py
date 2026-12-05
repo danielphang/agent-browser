@@ -611,3 +611,31 @@ def test_tab_on_screen_keeps_a_zero_area_modal_box():
             return {"quads": [quads[params["backendNodeId"]]]}
 
     assert asyncio.run(page.Tab(FakeCDP(), "T", "S").on_screen([1, 2])) == {1}
+
+
+def test_modal_ids_lists_each_modals_descendants_in_dom_order():
+    nodes = dialog_fixture(k=3)
+    nodes[-4]["childIds"].insert(0, "9100")  # an ignored wrapper (no AX role) holding the heading
+    nodes += [n(9100, "generic", None, 9100, [], ignored=True, parent=9000)]
+    assert page.modal_ids(nodes) == {9000: [9100, 9001, 9002, 9003]}
+
+
+def test_tab_on_screen_judges_a_zero_area_modal_by_its_first_descendant_box():
+    """V5-1 / RV-2: a closed drawer in the Headless UI shape (zero-area aria-modal wrapper whose position:fixed panel is
+    moved off screen) stays in page order; the open Headless modal (fixed panel on screen) is still shown."""
+    import asyncio
+    zero = [16, 3080, 1169, 3080, 1169, 3080, 16, 3080]  # zero height, far below the fold
+    quads = {1: zero, 11: [-380, 0, -20, 0, -20, 600, -380, 600], 12: [10, 10, 40, 10, 40, 40, 10, 40],  # closed
+             2: zero, 21: None, 22: zero, 23: [250, 150, 550, 150, 550, 450, 250, 450],              # open
+             3: zero, 31: None}                                                                  # nothing measurable
+
+    class FakeCDP:
+        async def send(self, method, params=None, session_id=None, **kw):
+            if method == "Page.getLayoutMetrics":
+                return {"cssVisualViewport": {"clientWidth": 800, "clientHeight": 600, "pageX": 0, "pageY": 0}}
+            assert method == "DOM.getContentQuads", method
+            q = quads[params["backendNodeId"]]
+            return {"quads": [q] if q else []}
+
+    modals = {1: [11, 12], 2: [21, 22, 23], 3: [31]}
+    assert asyncio.run(page.Tab(FakeCDP(), "T", "S").on_screen(modals)) == {2, 3}

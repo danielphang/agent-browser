@@ -311,6 +311,7 @@ ALL_CHECKS = [
     "settle: same-length tenths ticker opens in < 4 s with no `settle:` line (#1, V3-1)",
     "snapshot: open dialog listed first, survives --max 2000",
     "snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)",
+    "snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -828,6 +829,17 @@ def run_checks():
               and ref(d.out, "button", "Close modal") is not None and 2 < note < 6 and drawer > note,
               f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
               f"drawer at={drawer} book rows={books} last={dl[-1] if dl else None!r}", "issue #3, #40")
+
+    o = abx("open", BASE + "/headlessmodal.html?tag=headlessmodal")
+    d = abx("snapshot", "--max", "2000")
+    dl = d.out.splitlines()
+    note = next((i for i, ln in enumerate(dl) if "rest of the page is behind" in ln), -1)
+    drawer = next((i for i, ln in enumerate(dl) if '"Menu drawer"' in ln), -1)
+    check(ALL_CHECKS[71],
+          o.code == 0 and d.code == 0 and len(dl) > 2 and '- dialog "Sign up for offers"' in dl[2]
+          and ref(d.out, "button", "Close modal") is not None and 2 < note < 6 and drawer > note,
+          f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
+          f"drawer at={drawer} last={dl[-1] if dl else None!r}", "issue #3 V4-1, V5-1")
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()

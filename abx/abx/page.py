@@ -105,8 +105,17 @@ def _modal(node):
 
 
 def modal_ids(nodes):
-    """backendDOMNodeIds of the rendered AX-modal nodes: the ones to measure for `format_snapshot(on_screen=...)`."""
-    return [n["backendDOMNodeId"] for n in nodes if _rendered(n) and _modal(n)]
+    """{backendDOMNodeId: its descendants' backendDOMNodeIds, in DOM order} of the rendered AX-modal nodes: what
+    `Tab.on_screen` measures for `format_snapshot(on_screen=...)`."""
+    by_id = {n["nodeId"]: n for n in nodes}
+
+    def inside(node):
+        for c in node.get("childIds", []):
+            if (d := by_id.get(c)) is not None:
+                if "backendDOMNodeId" in d:
+                    yield d["backendDOMNodeId"]
+                yield from inside(d)
+    return {n["backendDOMNodeId"]: list(inside(n)) for n in nodes if _rendered(n) and _modal(n)}
 
 
 def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None):
@@ -243,17 +252,26 @@ class Tab:
         v = (await self.send("Page.getLayoutMetrics"))["cssVisualViewport"]
         return v["clientWidth"], v["clientHeight"], v["pageX"], v["pageY"]
 
-    async def on_screen(self, backend_ids):
-        """The ids not provably off screen. A closed drawer can keep aria-modal=true while its box sits wholly outside
-        the viewport; a zero-area box says nothing (Headless UI: a wrapper whose children are position:fixed)."""
+    async def on_screen(self, modals):
+        """The modal ids (a list, or `modal_ids`' {id: descendant ids}) not provably off screen. A closed drawer can
+        keep aria-modal=true while its box sits wholly outside the viewport. A zero-area box (Headless UI: a wrapper
+        whose children are position:fixed) is judged by its first descendant box with area; with none, it is shown."""
         vw, vh = (await self.viewport())[:2]
+        inside = modals if isinstance(modals, dict) else {}
         shown = set()
-        for b in backend_ids:
-            try:
-                x, y, w, h = await self.box(b)
-            except NotClickable:  # no box: not rendered
-                continue
-            if not (w and h) or (x < vw and y < vh and x + w > 0 and y + h > 0):
+        for b in modals:
+            for m in [b, *inside.get(b, ())]:
+                try:
+                    x, y, w, h = await self.box(m)
+                except NotClickable:  # no box: the modal is not rendered; a descendant is skipped
+                    if m == b:
+                        break
+                    continue
+                if w and h:
+                    if x < vw and y < vh and x + w > 0 and y + h > 0:
+                        shown.add(b)
+                    break
+            else:
                 shown.add(b)
         return shown
 

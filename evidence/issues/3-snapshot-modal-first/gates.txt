@@ -1,9 +1,15 @@
+== ./c2-coder/verdict.json
+{"gate": "pass", "stage": "issue-3-code (loop 3 carry-over)", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)", "main-vs-branch regression run on the local pages in real Chrome"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
 == ./r1-coder/verdict.json
 {"gate": "pass", "stage": "issue-3-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["full integration suite stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
 exit=0
 == ./r1-review/verdict.json
 {"gate": "fail", "stage": "issue-3-review", "round": 1, "role": "code-reviewer", "failed_checks": ["cap budget with a closed non-modal drawer (role=dialog, modal=false, 299 links, last in DOM), default cap: branch shows 0 of 160 page buttons, main shows 160 of 160"], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
 exit=20
+== ./r1-review2/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-3-review (burn-down loop 3, round 1 code review of the rebased branch)", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 2, "nit": 3, "rejected_deviations": 0}
+exit=10
 == ./r1-verifier/verdict.json
 {"gate": "pass-with-fixes", "stage": "issue-3-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
 exit=10
@@ -19,6 +25,12 @@ exit=0
 == ./r3-review/verdict.json
 {"gate": "fail", "stage": "07-review", "round": 3, "role": "correctness-reviewer", "failed_checks": ["moved modal block not truncated when the whole snapshot fits the cap (no regression vs origin/main)"], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
 exit=20
+== ./r4-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-3-verify (loop 3 carry-over, narrowed)", "round": 4, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== ./r5-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-3-verify (loop 3 carry-over, narrowed, after fix wave rf4)", "round": 5, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit=10
 == ./rf1-coder/verdict.json
 {"gate": "pass", "stage": "issue-3-review-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
 exit=0
@@ -30,4 +42,10 @@ exit=0
 exit=0
 == ./rf2-verifier/verdict.json
 {"gate": "pass", "stage": "issue-3-review-fix", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal via lsappinfo, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== ./rf4-coder/verdict.json
+{"gate": "pass", "stage": "issue-3-fix-wave (loop 3, after verify r4)", "round": 4, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== ./rvf1-coder/verdict.json
+{"gate": "pass", "stage": "issue-3-review-fix (burn-down loop 3, review fix wave 1: RV-1, RV-2)", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
 exit=0

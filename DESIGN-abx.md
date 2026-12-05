@@ -82,7 +82,8 @@ Observe (never paced):
   100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/focused that are set
   (#105; tristate "mixed" prints as `mixed`). Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
   Modal dialogs on screen (rendered nodes with AX `modal` = aria-modal/showModal whose `DOM.getContentQuads` box
-  overlaps the viewport) are listed first, right after the header, then a
+  overlaps the viewport; a zero-area box, as in Headless UI, is judged by its first descendant box with area, and with
+  none counts as on screen) are listed first, right after the header, then a
   `--- (dialog open: the rest of the page is behind it) ---` line and the page, so the cap never cuts them off (#3).
   An off-screen modal (a closed drawer that keeps aria-modal) and non-modal `dialog`/`alertdialog` nodes keep their
   place in the page.

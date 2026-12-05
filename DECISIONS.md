@@ -482,6 +482,14 @@ Each entry: decision · why · evidence. Newest last.
   `position:fixed`, so its own box is (16, 3080, 1153, 0) at the end of a long page while its panel is on screen
   (`r4-verifier/headless-diag.txt`); it was left at the end and its Close button cut at `--max 2000`. After the fix it
   is listed on line 3 (`rf4-coder/regression.txt`). Undo: restore the `w > 0 and h > 0 and …` test in `Tab.on_screen`.
+- Review fix wave rvf1 (V5-1 / RV-2): rf4 counted every zero-area box as on screen, so a CLOSED drawer in the same
+  Headless shape (zero-area wrapper, fixed panel moved off screen) was moved up with a false "dialog open" note where
+  main kept it in page order (`r5-verifier/regression.txt`, headlessclosed rows). Now a zero-area modal is judged by
+  its first descendant (AX tree order, ignored nodes included) whose box has area; with no such descendant it still
+  counts as on screen. `modal_ids` returns `{modal id: descendant ids}` for this. Same CDP method
+  (`DOM.getContentQuads`), a few more calls only for a zero-area modal. Evidence: `rvf1-coder/regression.txt`
+  (headlessclosed now as main; the other pages unchanged), integration `ALL_CHECKS[71]` on
+  `stealth-check/www/headlessmodal.html`. Undo: drop the descendant loop in `Tab.on_screen`.
 - Rebase onto origin/main 7ef6733: main rewrote `format_snapshot` (#105 values/states, #107 `--find`), so the four
   code commits of the old branch (fca13d0) were ported as one commit on top of the rebased tests commit instead of
   replayed one by one. `--find` filters the moved block and the page together and keeps the note only when a moved
