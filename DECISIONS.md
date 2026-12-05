@@ -1273,3 +1273,19 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `send` raises `TimeoutError`. Driving `cli.main` checks what `abx` writes and exits with, whichever function does the
   redaction, and a page that does not answer exercises the real timeout instead of assuming its exception type.
   No production code changed. Undo: delete the test file.
+
+## Docs match the code: README, DESIGN-abx.md, TELLS.md, tests/CONTRACT.md (2026-12-05, #186, burn-down loop 4, r1 coder)
+- Each line #186 cites now says what its cited code does. README drops the line count and the CDP method count
+  instead of updating them (they drift; the allowlist test is the real limit). Evidence:
+  `evidence/issues/186-docs-drift/r1-coder/` (`bullets.md` maps every bullet to the code line it was checked against).
+- TELLS A7: "non-default port" is dropped, not made true. The default stays 9222, and the row now says so. Moving it
+  would change where every existing agent Chrome listens, which is a behaviour change outside a docs fix. Undo: restore
+  the A7 cell, or move the default in `cli.profile_settings` with its own DECISIONS entry.
+- TELLS B6 and D4 no longer claim "one in-flight per domain". Pacing reserves each act's start under the lock and
+  releases it before the act, so a second agent's act can start while the first is still running
+  (`r1-coder/pacing-overlap.txt`: B starts at 3.2 s during A's 10 s act). D4 was not in the issue's list, but its
+  Done-when grep matches it. Making acts truly one-at-a-time per domain is a code change, not taken here.
+- DESIGN-abx.md's click guard names `DOM.getNodeForLocation`, the hit test the code runs (`page.py:590`). The
+  `elementFromPoint` left in `page.py:45-50` is the stacked-modal check, which the guard text covers separately.
+- The changed CONTRACT.md rows sit under `abx/tests/`, so the r1 verifier rules them (test-change rule); this entry is
+  not that ruling. Undo for the whole change: revert the PR.
