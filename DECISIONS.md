@@ -964,3 +964,20 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   proof page (`www/modal.html`: viewport-spanning node wrapping one shown, non-modal, named dialog with a Close
   button), so any rule that drops it drops the Done-when; the cost is one harmless close click, then main's message.
   Deferred to the follow-up issue.
+
+### #2 gatekeeper: merged at the loop cap with the open items deferred to #151 (2026-12-05, burn-down loop 3)
+
+- **What.** Squash-merged under the merge rule at the loop cap. The last verifier (`rvf1-verifier`) has gate `pass`
+  and the last reviewer (`r2-review`) has gate `pass-with-fixes`. Neither has a blocking finding or a failed check.
+  Since the tests commit 34151b0 the test diff is additions only, so no ruling was needed (`r2-review/test-diff.txt`).
+  The reviewer read the final code diff, and code head bd25251 has not changed since.
+- **Deferred to #151** (one follow-up issue, per the merge rule at the cap), not fixed in another fix wave:
+  RV2-1 (should-fix: the CDPError fallback to main's message has no test, `r2-review/mutant-cdperror-fallback.txt`),
+  V2 (should-fix, the design-accepted veil-wraps-chat residual above), V5, V3, V4, RV2-2, and the r1-review nits
+  RV2-RV4. The orchestrator also proposed a separate issue for V4 (iframe target under a top-page modal). It was not
+  filed separately because #151 already includes it.
+- **Not exercised.** The 3 integration focus checks: the screen was locked in every loop-3 integration run
+  (`rf1-verifier/screen-state.txt`). The diff does not touch launch or focus code (`chrome.py` is unchanged; the only
+  change in `cli.py` passes `key=` to frame Tabs), so this PR is not marked as touching focus on the end-of-run
+  `needs-user` list.
+- Evidence: `evidence/issues/2-name-covering-dialog/gates.txt`, `REPORT.md`. Undo: revert the #2 squash commit.
