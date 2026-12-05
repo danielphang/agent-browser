@@ -214,3 +214,12 @@ Each entry: decision · why · evidence. Newest last.
 - Also added one clause to `skills/browser/SKILL.md` "Recurring checks" (the issue named only README): an agent asked
   to set up a recurring check reads only SKILL.md, so the same wrong turn was open there. Undo: revert that line.
 - Evidence: `evidence/issues/29-readme-schedule-local-chrome/r1-coder/` (doc-diff.txt, grep-schedule.txt).
+- Review fix wave (RV2-S1): the cron/launchd recipe now `cd`s to the repo (the skill is project-level), puts
+  `claude`/`uv` on PATH, and pre-allows abx with `--allowedTools "Bash(uv run --project abx abx *)"` because a headless
+  run cannot approve tool calls. Evidence: `rvf1-coder/headless-allowedtools.txt`, `rvf1-verifier/cron-replay.txt`
+  (literal recipe under `env -i`: `usage: abx` with the rule, BLOCKED without).
+- Merged before any loop cap with only nits open (RVF1-N1/R2-N2 allow rule misses SKILL.md's absolute-path and
+  `ABX_AGENT=` forms; R2-N1 self-contradictory lead-in), deferred to #120. Not exercised: t_abx.py (docs-only; another
+  lane owned the ports); no launch/focus code touched. Evidence: `evidence/issues/29-readme-schedule-local-chrome/REPORT.md`.
+  Undo: revert the squash commit.
+- No test line changed (test-diff.txt empty in every round), so no test-change ruling.
