@@ -1,0 +1,39 @@
+$ cd abx && uv run pytest -q tests/test_dialog.py -k twice   (cdp.py WITHOUT the fix)
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_dialog_pauses_extend_a_call_at_most_to_twice_its_timeout _________
+
+    def test_dialog_pauses_extend_a_call_at_most_to_twice_its_timeout():
+        async def main():
+            fake = BurstChrome(10**9)  # while (!confirm(…)): a new dialog every time one is answered
+            async with serve(fake.handler, "127.0.0.1", 0) as server:
+                port = server.sockets[0].getsockname()[1]
+                c = await cdp.CDP.connect(f"ws://127.0.0.1:{port}/devtools/browser/fake", timeout=0.5)
+                answered = []
+    
+                async def on_dialog(params, session_id):
+                    await asyncio.sleep(0.2)
+                    await c.post("Page.handleJavaScriptDialog", {"accept": False}, session_id=session_id)
+                    answered.append(session_id)
+    
+                c.handlers["Page.javascriptDialogOpening"] = on_dialog
+                t0 = time.monotonic()
+                try:  # the outer 5 s guard only stops an unbounded call; send's own timeout must come first
+                    await asyncio.wait_for(c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1"), 5)
+                except TimeoutError:
+                    return time.monotonic() - t0, answered
+                finally:
+                    await c.close()
+                return None, answered
+    
+        secs, answered = asyncio.run(main())
+>       assert secs is not None and secs < 2 * 0.5 + 0.2 + 0.3, secs  # 2x the timeout, plus the last pause, plus slack
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: 5.001604875084013
+E       assert (5.001604875084013 is not None and 5.001604875084013 < (((2 * 0.5) + 0.2) + 0.3))
+
+tests/test_dialog.py:310: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dialog.py::test_dialog_pauses_extend_a_call_at_most_to_twice_its_timeout
+1 failed, 21 deselected in 5.07s
+[exit 1]

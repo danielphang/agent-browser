@@ -221,8 +221,6 @@ class Run:
                 self.state["mouse"] = list(self.tab.mouse)
             # not the tabs open now: one the page opened during this command must look new to the next one (#34)
             self.state["seen"] = list(dict.fromkeys([*self.known, self.tab.target_id]))
-        if self.cdp:  # the act is over: a dialog opening now is left open (next command hands off), not answered unseen
-            self.cdp.handlers.clear()
         with suppress(Exception):
             await self.cdp.close()
         tmp = self.state_path.with_suffix(".tmp")
@@ -287,8 +285,9 @@ class Run:
         """Answer a JS dialog after a human pause (the page can time it), per --dialog; report it."""
         await asyncio.sleep(human.dialog_ms(len(d["message"]), random.Random()) / 1000)
         accept = getattr(self.args, "dialog", "dismiss") == "accept"
-        params = {"accept": accept, **({"promptText": d.get("defaultPrompt", "")} if accept and d["type"] == "prompt"
-                                       else {})}
+        params = {"accept": accept}
+        if accept and d["type"] == "prompt":
+            params["promptText"] = d.get("defaultPrompt", "")
         await self.cdp.post("Page.handleJavaScriptDialog", params, session_id=session_id)
         hint = "" if accept or d["type"] == "alert" else " (to answer OK instead, rerun with --dialog accept)"
         self.lines.append(f"dialog: {d['type']} {json.dumps(d['message'], ensure_ascii=False)} -> "

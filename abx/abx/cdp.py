@@ -29,15 +29,17 @@ class CDP:
 
     async def send(self, method, params=None, *, session_id=None, timeout=None):
         mid = await self.post(method, params, session_id=session_id)
-        loop = asyncio.get_running_loop()
-        deadline = loop.time() + (timeout or self.timeout)
+        loop, t = asyncio.get_running_loop(), timeout or self.timeout
+        # only waiting for Chrome counts, not our handlers' pauses, but never past twice the timeout: a page that
+        # re-opens a dialog as soon as it is answered (while (!confirm(…))) must still end in a timeout (#11 RV1)
+        deadline, hard = loop.time() + t, loop.time() + 2 * t
         while True:
-            async with asyncio.timeout_at(deadline):  # only waiting for Chrome counts, not our handlers' pauses
+            async with asyncio.timeout_at(deadline):
                 r = json.loads(await self.ws.recv())
             if handler := self.handlers.get(r.get("method")):
                 start = loop.time()
                 await handler(r.get("params", {}), r.get("sessionId"))
-                deadline += loop.time() - start
+                deadline = min(deadline + loop.time() - start, hard)
             if r.get("id") == mid:
                 if "error" in r:
                     raise CDPError(f"{method}: {r['error'].get('message')}")

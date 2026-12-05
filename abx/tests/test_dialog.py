@@ -7,6 +7,7 @@ and the policy (`--dialog accept|dismiss`, default dismiss) is chosen per comman
 import asyncio
 import json
 import random
+import time
 
 import pytest
 from websockets.asyncio.server import serve
@@ -279,3 +280,32 @@ def test_timeout_still_applies_while_waiting_for_chrome():
                 await c.close()
 
     asyncio.run(main())
+
+
+# ---- review R5 (= verifier RV1): a page that re-asks forever still ends the call in a timeout ------------------------
+def test_dialog_pauses_extend_a_call_at_most_to_twice_its_timeout():
+    async def main():
+        fake = BurstChrome(10**9)  # while (!confirm(…)): a new dialog every time one is answered
+        async with serve(fake.handler, "127.0.0.1", 0) as server:
+            port = server.sockets[0].getsockname()[1]
+            c = await cdp.CDP.connect(f"ws://127.0.0.1:{port}/devtools/browser/fake", timeout=0.5)
+            answered = []
+
+            async def on_dialog(params, session_id):
+                await asyncio.sleep(0.2)
+                await c.post("Page.handleJavaScriptDialog", {"accept": False}, session_id=session_id)
+                answered.append(session_id)
+
+            c.handlers["Page.javascriptDialogOpening"] = on_dialog
+            t0 = time.monotonic()
+            try:  # the outer 5 s guard only stops an unbounded call; send's own timeout must come first
+                await asyncio.wait_for(c.send("Input.dispatchMouseEvent", {"type": "mouseReleased"}, session_id="S1"), 5)
+            except TimeoutError:
+                return time.monotonic() - t0, answered
+            finally:
+                await c.close()
+            return None, answered
+
+    secs, answered = asyncio.run(main())
+    assert secs is not None and secs < 2 * 0.5 + 0.2 + 0.3, secs  # 2x the timeout, plus the last pause, plus slack
+    assert len(answered) >= 3  # the pauses did extend the wait past the plain 0.5 s timeout

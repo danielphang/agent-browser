@@ -896,3 +896,23 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   makes the next command time out → exit 3 hand-off.
 - Tests commit note: the allowlist scan matches event names too, so `Page.javascriptDialogOpening` is in `ALLOW`; it
   was added by amending the (unpushed) tests commit after the first implementation run flagged it.
+- **Bounded dialog pauses (2026-12-05, review R5 = verifier RV1, c2 coder).** `CDP.send` keeps not counting handler
+  pauses against a call's timeout (R1), but never waits past twice the timeout (30 s for a default call). Why: with no
+  bound, a page that re-opens a confirm as soon as it is answered (`while (!confirm(…))`, default dismiss) made
+  `abx click` run forever (`r2-review/rv1-unit-repro.txt`, `rvf1-verifier/regression-E6.txt`). 2x is enough for the
+  R1 case (4 long confirms, ~18 s: `rvf1-verifier/e2e-branch.txt` E5) and ends a re-asking page in exit 3 with the
+  dialog lines collected. Cost: main hands off such a page after ~16 s, the branch after ~31 s (it answers and
+  reports the dialogs meanwhile). Unit test `test_dialog_pauses_extend_a_call_at_most_to_twice_its_timeout`
+  (red without the fix: `evidence/issues/11-close-js-dialogs/c2-coder/red.txt`). Undo: drop `hard` in `cdp.py`.
+- **Rebase onto main 2d5b140 (c2 coder), for the verifier to rule on the test lines it touched:**
+  (a) `stealth-check/www/dialog.html` now exists on main (#3, a modal page), so this issue's JS-dialog page is
+  `stealth-check/www/jsdialog.html` (same content) and t_abx.py opens `/jsdialog.html`; (b) main added checks
+  44–86, so this issue's five `dialog: …` checks are appended as `ALL_CHECKS[87..91]` (text unchanged); (c) main uses
+  TELLS B11 for #106, so this issue's tell is **B12** (comment in `test_allowlist.py` updated to match);
+  (d) `test_site_notes.py`'s FakeCDP (#109, from main) allowed only `Emulation.setFocusEmulationEnabled` before the
+  act's input; acts now also send `Page.enable` (this issue's design), so that one line accepts both — a changed test
+  line, not a removed check; (e) r3's `handlers.clear()` in `Run.close()` is dropped: main's `close()` (#34) no
+  longer sends any CDP call, so no event can be handled there (`test_close_does_not_answer_a_late_dialog` still
+  passes); `--dialog` also goes on main's new act commands `hover` and `select`.
+- Review nit R2 (use `self.tab.rng` in `on_dialog`) not applied: the unit tests call `on_dialog` on a `Run` with no
+  tab; changing them is not the coder's call.

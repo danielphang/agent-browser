@@ -104,8 +104,8 @@ waiting because the page only repeated text it had already shown — a carousel,
 loading on a page with a carousel; after a click whose script navigates late, the `url=` line can still show the
 page you clicked from; if the page or content you expected is not there, `abx wait --text "<expected>"` or snapshot again),
 `screenshot: <path>`
-(saved on errors; look at it), `dialog: <alert|confirm|prompt|beforeunload> "<text>" -> dismissed|accepted` (see
-JS dialogs below), `site notes: <path>` (this repo has notes for the host you just landed on — read
+(saved on errors; look at it), `dialog: <alert|confirm|prompt|beforeunload> "<text>" -> dismissed|accepted`, on a dismissed
+confirm/prompt followed by ` (to answer OK instead, rerun with --dialog accept)` (see JS dialogs below), `site notes: <path>` (this repo has notes for the host you just landed on — read
 that file before going on; said once per host until abx opens a new window). `url=? (page still loading; run
 snapshot)` replaces the url line when the page was mid-navigation for 5 s after the action — the action itself
 happened; don't repeat it, just snapshot.
@@ -194,7 +194,8 @@ To answer **OK** instead, repeat the same act with `--dialog accept` (any act co
 pre-filled text). Read the dialog text first: OK on "Delete …?", "Confirm purchase?" and the like is a commit —
 ask the user (Rules, Autonomy).
 A dialog that a page in a **new tab** shows while it loads (e.g. a link that opens a tab which alerts at once) is not
-closed: you get `page not responding` (exit 3) — hand off as below.
+closed: you get `page not responding` (exit 3) — hand off as below. So does a page that asks again every time it is
+answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still open).
 
 Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
 `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes

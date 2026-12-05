@@ -81,8 +81,7 @@ no more often than every 15–30 minutes) apply either way.
 
 **Hand-offs to you**
 Captcha, "checking your browser", access-denied pages, or a JavaScript alert the page opened on its own between
-commands: abx exits with code 3 and the agent
-stops with *"Please solve the check in the 'main' Chrome window, then tell me to continue."* You solve it, say
+commands (or that a new tab showed while loading): abx exits with code 3 and the agent stops with *"Please solve the check in the 'main' Chrome window, then tell me to continue."* You solve it, say
 "continue", and it picks up where it was. It never tries to solve or bypass a challenge.
 
 ### Does it "hold the goal"?
