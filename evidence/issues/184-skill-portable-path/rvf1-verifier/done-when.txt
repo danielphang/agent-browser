@@ -1,0 +1,23 @@
+$ grep -n /Users/ skills/browser/SKILL.md
+[exit 1]
+
+$ grep -n "act command" skills/browser/SKILL.md
+105:Every act command (`open click hover type select press scroll upload back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
+207:To answer **OK** instead, repeat the same act with `--dialog accept` (any act command takes it; a prompt gets its
+
+$ grep -n "parents=\[act\]" abx/abx/cli.py
+107:    sub.add_parser("open", help="navigate to a URL", parents=[act]).add_argument("url")
+108:    sub.add_parser("click", help="click a ref (e12; f2e5 inside an iframe) or a point (300,200)", parents=[act]).add_argument(
+110:    sub.add_parser("hover", help="move the pointer onto a ref and leave it there (opens hover menus)", parents=[act]).add_argument(
+112:    s = sub.add_parser("type", help="click a field and type text", parents=[act])
+116:    s = sub.add_parser("select", help="choose an option of a dropdown (<select>) by its text", parents=[act])
+119:    sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab", parents=[act]).add_argument("key", type=checked(human.press_key_events))
+120:    s = sub.add_parser("scroll", help="wheel-scroll the page", parents=[act])
+124:                                      "choose files in it", parents=[act])
+127:    sub.add_parser("back", help="go back one page", parents=[act])
+
+$ grep -nE "(realpath|--project|--editable) [^\"\`]*<" skills/browser/SKILL.md README.md AGENTS.md   (any placeholder still unquoted)
+[exit 1]
+
+$ uv tool list | grep -c abx   (user global uv tools untouched)
+0
