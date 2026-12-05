@@ -1040,3 +1040,12 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   index is left in the file. The rvf1 integration run reports both C14 checks PASS under their own names (lines
   67-68). Evidence: `evidence/issues/73-screenshot-css-px/rvf1-verifier/tests-diff.txt`, `integration.txt`.
   Undo: revert bcf42dd's two `t_abx.py` lines.
+
+### #73 gatekeeper (2026-12-05, burn-down loop 3)
+
+- **Merged with nits deferred to #154.** Last verifier (rvf1-verifier) gate pass, last reviewer (r2-review)
+  pass-with-fixes: its only should-fix R2-1 (stale PR body) is closed by replacing the PR body with REPORT.md (no code
+  change); the open nits (R2-2/V2-1 check name, V3-2 TELLS mitigation text, V1 size-oracle scrollbar) and the
+  unexercised focus checks (screen locked; diff touches no launch/focus code) go to #154 rather than another fix
+  round. Test changes after tests commit b02fb1f (e457b0b, bcf42dd) are both ruled above. Evidence:
+  `evidence/issues/73-screenshot-css-px/gates.txt`, `REPORT.md`. Undo: reopen #73 and work #154 as findings.
