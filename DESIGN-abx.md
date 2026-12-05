@@ -89,9 +89,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 `site_notes` list does not have that host yet — #109):
 - Refs `eN` are refused with `error: stale ref, run snapshot` if the current target or its main-frame URL differs from the
   last snapshot's (agent state stores `snapshot: {targetId, url}`).
-- **Settle** (after open/click/press/back): poll every 300 ms, done when `readyState=="complete"` and 2 polls in a row
-  show no `[location.href, body.innerText (as length:hash), readyState]` not already seen during this settle (a
-  carousel only repeats text it has shown; a loading or streaming page keeps showing new text — #1), max 10 s (then report `settle: timeout`). During
+- **Settle** (after open/click/press/back): poll `[location.href, body.innerText.length, readyState, hash of
+  innerText]` every 300 ms. A poll is calm when its first three fields equal the previous poll's (the original rule)
+  or the whole poll was already seen during this settle (a carousel only repeats text it has shown — #1). Done after
+  2 calm polls in a row with `readyState=="complete"`, max 10 s (then report `settle: timeout`). When only the
+  "seen before" rule let it stop, report `settle: cycling text (carousel or loading animation); if content is
+  missing, abx wait --text "<expected>"`: it stopped earlier than the original rule would have. During
   navigation, `createIsolatedWorld`/`resolveNode`/`callFunctionOn` fail (context destroyed / no frame): recreate the
   `abx` world and count that poll as "not settled" — never exit 1 for it.
 - `abx open <url>` → `Page.navigate {url, transitionType:"typed"}`, settle (max 20 s; every other settle max 10 s).

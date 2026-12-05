@@ -384,19 +384,31 @@ Each entry: decision · why · evidence. Newest last.
   diff touches no launch/focus code. Evidence: `evidence/issues/105-snapshot-values/gates.txt`, `REPORT.md`. Undo:
   revert the #105 squash commit.
 ## Settle tolerates rotating text (2026-12-04, #1)
-- Settle is done when the document is complete and 2 polls in a row show nothing new: no `[href, visible text,
-  readyState]` that this settle has not already seen (the text is compared as `length:hash`, computed in the existing
-  isolated-world poll). A carousel only cycles through text it has shown before, so it settles once every slide has
-  been seen (local: 1.7–3 s); a page still loading or streaming keeps showing text it never showed before, so it keeps
-  waiting. A page with constant text settles after 0.9 s as before. Why: every act used to wait out the timeout on a
-  carousel (local repro: open 20.5 s, click 10.9 s — `evidence/issues/1-settle-carousel/r1-coder/integration-red.txt`).
-- Rejected on the way (evidence in `evidence/issues/1-settle-carousel/`): "element count unchanged" settled
-  mid-stream and timed out on markup carousels (r1-verifier); "text length and element count stay under their high"
-  settled mid-stream on carousel pages and mid-render on same-href re-renders, and never settled on pages that keep
-  adding invisible nodes (r2-verifier R2-1..R2-3). Element count is not used: invisible nodes are not content.
-- Trade-offs: (1) a page whose only sign of loading is text animating in place ("Searching." → "Searching...")
-  settles once the animation has cycled (≈2 s) instead of waiting for the result (`r3-coder/settle_repro_after.jsonl`,
-  dots.html); (2) on a carousel page, results that arrive in one batch long after a click (carousel-spa.html, 2.5 s)
-  are missed, exactly as on a page without a carousel. The agent's backstop is unchanged: `abx wait --text`.
-  Text that changes faster than every 0.6 s and never repeats within the timeout still reports `settle: timeout`.
-  No new CDP method.
+- A settle poll is calm when either (1) `[href, innerText.length, readyState]` equals the previous poll — main's rule,
+  unchanged — or (2) the whole poll `[href, length, readyState, 32-bit hash of innerText]` was already seen in this
+  settle. Done after 2 calm polls in a row on a complete document (`nav_s`, `max_s`, mid-navigation reset as before).
+  Why: a carousel swaps text in place forever, so rule 1 never held and every act waited out the timeout (local
+  repro: open 20.5 s, click 10.9 s — `evidence/issues/1-settle-carousel/r1-coder/integration-red.txt`); it only
+  cycles through text it has shown, so rule 2 settles it in ~2 s.
+- Rule 2 is only added, never replacing rule 1, so no page settles later than on main (Property 1, by induction:
+  the calm count is ≥ main's count at every poll). `settle` returns `True` when rule 1 alone would stop on that poll
+  and `"cycling"` otherwise; the CLI then prints `settle: cycling text (carousel or loading animation); if content is
+  missing, abx wait --text "<expected>"`. Pinned by a 2000-sequence differential test against main's rule
+  (`abx/tests/test_settle.py`). Design and matrix: `evidence/issues/1-settle-carousel/design.md`, review
+  `design-review.md` (loop 3).
+- Rejected on the way (evidence in `evidence/issues/1-settle-carousel/`): r1 "element count unchanged" settled
+  mid-stream and timed out on markup carousels; r2 "text length and element count stay under their high" settled
+  mid-stream on carousel pages and mid-render on same-href re-renders, and never settled on pages that keep adding
+  invisible nodes (R2-1..R2-3); r3 "no poll not seen before" (rule 2 alone) timed out on same-length fast tickers that
+  main settled in ~1 s (V3-1). Each replaced main's rule and lost a page class it handled. Element count is not used:
+  invisible nodes are not content.
+- Decisions made without the user — trade-off (row 8 of the design matrix, accepted by the loop-3 design review): a
+  page whose only sign of loading is text animating in place ("Searching." → "Searching..", a blinking label), a
+  carousel page whose results arrive in one batch later (carousel-spa.html), or a pause in loading on a page with a
+  carousel (a stalled stream, review A1) can settle before the content arrives. Before the content arrives these
+  look exactly like the issue's carousel in the polled text, so any rule that fixes the issue settles them early. They
+  are always reported with the `settle: cycling` line (never a plain success), and the agent's backstop is
+  `abx wait --text`. Undo: revert the #1 squash commit.
+- Still open, same as main: a carousel plus a ticking clock (carousel-clock.html) never repeats a full text and its
+  length swings, so it still times out (design row 9; follow-up to be filed by the gatekeeper, review A3). No new CDP
+  method; the poll is still one isolated-world `Runtime.evaluate`.

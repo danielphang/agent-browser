@@ -1,0 +1,38 @@
+{
+  "stage": "issue-1-coder",
+  "round": 4,
+  "role": "coder (fresh, loop 3, implementing the approved design)",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 1 --comments",
+    "evidence/issues/1-settle-carousel/design.md", "evidence/issues/1-settle-carousel/design-review.md",
+    "evidence/issues/1-settle-carousel/r4-design-review/verdict.json", "evidence/issues/1-settle-carousel/r4-design-review/stall_replay.py",
+    "evidence/issues/1-settle-carousel/r4-designer/prototype.diff", "evidence/issues/1-settle-carousel/r4-designer/matrix_replay.py",
+    "evidence/issues/1-settle-carousel/r4-designer/matrix_proto.txt", "evidence/issues/1-settle-carousel/r3-verifier/pages/clock-tenths.html",
+    "abx/abx/page.py", "abx/abx/cli.py", "abx/tests/test_settle.py", "abx/tests/test_tabs.py", "stealth-check/t_abx.py",
+    "stealth-check/www/carousel.html", "DECISIONS.md", "DESIGN-abx.md", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "red: tests commit 735c901 (matrix rows 1-9 + 4b, differential property, cli line) - 7 fail on the r3 settle code, 271 pass", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green on the rebased branch + implementation (278 passed, incl. test_allowlist and the 2000-sequence differential)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched since the tests commit; no removed/changed test line vs origin/main", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration: 67 PASS; carousel open 2.1 s / click 2.3 s no timeout; carousel open prints the settle: cycling line; ticker.html 1.5 s with no settle: line; slow.html complete", "result": "pass", "evidence": "integration.txt"},
+    {"name": "designer's fake-clock matrix replayed on the branch: identical to matrix_proto.txt; differential later=0, mismatches=0", "result": "pass", "evidence": "matrix_branch.txt"},
+    {"name": "A2: SETTLE_JS gives length -1 without a body (as main), 3 for 'abc'", "result": "pass", "evidence": "settle-js-nobody.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); the 3 FAIL lines in integration.txt are the lock-forced NOT EXERCISED ones; diff touches no launch/focus code"},
+    {"name": "real-Chrome per-row run of the matrix pages (main vs branch, settle_repro.py)", "result": "not-exercised", "evidence": "the r4 verifier's job per design.md Verification plan; not run by the coder"}
+  ],
+  "findings": [
+    {"id": "CH-1", "severity": "nit", "lens": "test-change rule", "location": "stealth-check/t_abx.py carousel check (rebased tests commit 610b133)",
+     "claim": "Rebase conflict resolution: the r1 carousel check's ALL_CHECKS[43] became ALL_CHECKS[66] and its entry was appended to main's list, as design.md Branch plan foresaw. Versus origin/main every t_abx.py line is added, but versus the original r1 tests commit 93c0a1a one line changed; the round's verifier must rule on it in DECISIONS.md.",
+     "evidence": "tests-diff.txt; git show 610b133 -- stealth-check/t_abx.py", "reproduced": true},
+    {"id": "CH-2", "severity": "nit", "lens": "deviation", "location": "stealth-check/t_abx.py ALL_CHECKS[67]",
+     "claim": "design.md says 'the existing carousel check also asserts the settle: cycling line'. Implemented as a separate added check (67) instead of editing check 66, so the test diff stays added-lines-only. Same assertion.",
+     "evidence": "integration.txt (PASS settle: carousel open prints the `settle: cycling` line)", "reproduced": true},
+    {"id": "CH-3", "severity": "nit", "lens": "test coverage", "location": "abx/tests/test_settle.py ticker/row-7 tests",
+     "claim": "design.md test 1 says the V3-1 ticker tests 'both fail on the r3 branch'. With the design's 4-field poll shape they pass on r3 code (r3 keys on cur[:3] = length only, since its real poll was [href, 'len:hash', readyState]); r3's V3-1 failure is shown in r4-designer/matrix_r3_branch.txt (shape-aware replay), and on this branch the row-7 tests assert exact equality with main's rule. red-on-main.txt is shape-only noise and is annotated as such.",
+     "evidence": "red.txt; red-on-main.txt; ../r4-designer/matrix_r3_branch.txt", "reproduced": true},
+    {"id": "CH-4", "severity": "nit", "lens": "docs", "location": "skills/browser/sites/baylandsgolflinks.com.md:6",
+     "claim": "Site note still says the carousel causes `settle: timeout` on every act there. Not changed: the new behaviour is unproven on the real site (no real sites in this loop). An acceptance run should update it to the cycling line.",
+     "evidence": "git grep 'settle: timeout' skills/", "reproduced": false}
+  ],
+  "summary": "Rebased issue/1-settle-carousel onto origin/main c7fe6a6 (doc conflicts resolved to main's side in intermediate commits; t_abx.py carousel check appended as ALL_CHECKS[66]). Tests first (735c901, red.txt). Implemented design.md exactly: Tab.settle keeps main's same counter on [href, length, readyState] and adds calm = same OR full poll [.., hash] seen before; returns True when same>=2, 'cycling' otherwise, False on timeout; SETTLE_JS keeps main's -1 for no body (A2). cli prints the cycling line; docs (DESIGN-abx, DECISIONS #1 incl. row-8 + A1 stalled-stream trade-off under 'Decisions made without the user', SKILL.md) updated. No new CDP method. 278 unit pass; integration 67 PASS, 3 lock-forced not-exercised; designer matrix reproduces with later=0, mismatches=0."
+}
