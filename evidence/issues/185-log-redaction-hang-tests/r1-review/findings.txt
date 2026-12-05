@@ -1,0 +1,50 @@
+## R1 (nit): fixture duplicates test_output.py's fake_chrome
+$ diff <(sed -n 27,44p abx/tests/test_output.py) <(sed -n 18,39p abx/tests/test_hung_page.py)
+1c1,2
+< def fake_chrome(monkeypatch, tmp_path):
+---
+> @pytest.fixture
+> def hung_page(monkeypatch, tmp_path):
+5c6,7
+<             ws.send(json.dumps({"id": msg["id"], "result": answer(msg)}))
+---
+>             if "sessionId" not in msg:
+>                 ws.send(json.dumps({"id": msg["id"], "result": BROWSER.get(msg["method"], {})}))
+10a13
+>         monkeypatch.setattr(cli.CDP, "connect", functools.partial(cli.CDP.connect, timeout=0.2))
+12c15
+<         for name in ("ABX_PROFILE", "ABX_PROFILE_NAME", "ABX_AGENT"):
+---
+>         for name in ("ABX_PROFILE", "ABX_PROFILE_NAME"):
+15a19
+>         monkeypatch.setenv("ABX_AGENT", "shopper")
+17c21
+<         (tmp_path / "agents" / "main.json").write_text(json.dumps({"targetId": "T"}))
+---
+>         (tmp_path / "agents" / "shopper.json").write_text(json.dumps({"targetId": "T", "snapshot": {"targetId": "T"}}))
+diff exit=1
+
+## R2 (nit): REPORT.md and PR body say main-vs-branch was not exercised; r1-verifier ran it (pass)
+$ grep -n 'main-vs-branch' REPORT.md r1-verifier/verdict.json
+evidence/issues/185-log-redaction-hang-tests/REPORT.md:31:- Integration run and the main-vs-branch run: not exercised. No browser behaviour or production code changed, and
+evidence/issues/185-log-redaction-hang-tests/REPORT.md:40:gate: `{"gate": "pass", "stage": "issue-185-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+evidence/issues/185-log-redaction-hang-tests/REPORT.md:49:| main-vs-branch regression run | not-exercised | the branch changes no production code (tests-diff.txt numstat lists only abx/tests/test_hung_page.py), so main and the branch run the same abx |
+evidence/issues/185-log-redaction-hang-tests/r1-verifier/verdict.json:33:      "evidence": "main-vs-branch.txt"
+evidence/issues/185-log-redaction-hang-tests/r1-verifier/verdict.json:41:      "name": "main-vs-branch regression run: main 498 passed, branch 500 passed (498 + the 2 new tests); main code + the new test file also 500 passed",
+evidence/issues/185-log-redaction-hang-tests/r1-verifier/verdict.json:43:      "evidence": "main-vs-branch.txt"
+evidence/issues/185-log-redaction-hang-tests/r1-verifier/verdict.json:48:      "evidence": "kickoff restricts this lane to unit tests (lane A owns t_abx.py's ports); the branch changes no browser behaviour (tests-untouched.txt, main-vs-branch.txt diff -r exit 0); screen locked (screen-state.txt: com.apple.loginwindow)"
+$ grep -n 'main 498 passed' r1-verifier/main-vs-branch.txt -- (raw run)
+4:498 passed in 13.82s
+11:============================== 2 passed in 0.48s ===============================
+15:500 passed in 13.98s
+19:500 passed in 14.52s
+
+## R3 (nit): state file's snapshot entry exists only so 'type' reaches the hung page; nothing says so
+$ sed -n 38p abx/tests/test_hung_page.py; sed -n 361,364p abx/abx/cli.py
+        (tmp_path / "agents" / "shopper.json").write_text(json.dumps({"targetId": "T", "snapshot": {"targetId": "T"}}))
+    async def check_ref(self):
+        snap = self.state.get("snapshot") or {}
+        if snap.get("targetId") != self.tab.target_id or snap.get("url") != (await self.tab.location())[0]:
+            raise Fail("stale ref, run snapshot")
+exit=0
+(without snapshot.targetId == T, check_ref raises Fail('stale ref') before any page call; the row is still logged and redacted, so the entry only routes `type` into the hang path)

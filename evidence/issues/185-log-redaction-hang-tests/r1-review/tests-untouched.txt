@@ -1,0 +1,8 @@
+$ git log -p --first-parent --no-merges d183293..HEAD -- abx/tests stealth-check/t_abx.py   (empty = untouched)
+exit=0
+$ git diff --numstat origin/main HEAD -- abx/abx skills abx/tests/test_allowlist.py TELLS.md README.md DESIGN-abx.md   (empty = no production, allowlist, tell or doc change)
+exit=0
+$ git diff origin/main HEAD -- abx/tests | grep -c '^-[^-]'   (removed test lines)
+0
+$ git merge-base --is-ancestor origin/main HEAD (origin/main 8f0411c)
+exit=0
