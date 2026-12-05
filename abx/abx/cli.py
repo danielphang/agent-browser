@@ -61,6 +61,7 @@ def parser():
     s = sub.add_parser("snapshot", help="outline of the page with refs")
     s.add_argument("--all", action="store_true", help="every named node, not just interactive ones")
     s.add_argument("--max", type=int, default=12000)
+    s.add_argument("--find", metavar="TEXT", help="only elements whose role or name has TEXT, plus their ancestors")
     sub.add_parser("text", help="visible text of the page").add_argument("--max", type=int, default=20000)
     sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
     sub.add_parser("open", help="navigate to a URL").add_argument("url")
@@ -289,7 +290,8 @@ class Run:
         nodes = (await self.tab.send("Accessibility.getFullAXTree"))["nodes"]
         self.url, title = await self.tab.location()
         self.state["snapshot"] = {"targetId": self.tab.target_id, "url": self.url}
-        self.lines.append(format_snapshot(nodes, self.url, title, all_nodes=self.args.all, max_chars=self.args.max))
+        self.lines.append(format_snapshot(nodes, self.url, title, all_nodes=self.args.all, max_chars=self.args.max,
+                                         find=self.args.find))
         await self.check_challenge()
 
     async def cmd_text(self):

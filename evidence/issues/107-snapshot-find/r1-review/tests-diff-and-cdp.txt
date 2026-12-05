@@ -1,0 +1,10 @@
+$ git diff d595cc6 HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+
+$ git diff --numstat origin/main...d595cc6 -- abx/tests  (tests commit: added/removed lines)
+87	0	abx/tests/test_snapshot.py
+
+$ git diff origin/main...HEAD -- abx/abx | grep -nE "send\(|Runtime\.|Input\.|DOM\.|Page\.|Accessibility\."
+14:         nodes = (await self.tab.send("Accessibility.getFullAXTree"))["nodes"]
+exit=0 (1 = no CDP call added or changed in diff hunks)
+(line 14 above is an unchanged context line: ' ' prefix)

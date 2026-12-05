@@ -100,12 +100,14 @@ mid-navigation for 5 s after the action — the action itself happened; don't re
 
 Observe (never paced):
 
-- `abx snapshot [--all] [--max N]` — outline of the page. After `ok` (and any `new tab:` line) comes `<url> · <title>`, then one line per element:
+- `abx snapshot [--all] [--max N] [--find TEXT]` — outline of the page. After `ok` (and any `new tab:` line) comes `<url> · <title>`, then one line per element:
   `- <role> "<name>" [eN]`, links add `-> <url>`. Indentation = nesting (e.g. options inside a listbox).
   Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option,
   listbox, switch, slider, spinbutton), headings and text. `--all` also shows named containers (navigation, regions,
   table cells…). Output is capped at 12000 chars (`--max` to change); a final `… truncated` line says so.
   Elements hidden from people (display:none) are not listed. Only the main page is covered, not iframes.
+  `--find "<text>"` prints only elements whose role or name contains the text (any case), each under its parent lines,
+  with the same refs — use it on long pages instead of raising `--max` (e.g. `abx snapshot --find "close"`).
 - `abx text [--max N]` — the visible text of the page (default cap 20000 chars). Good for reading results/tables.
 - `abx screenshot [path]` — PNG of the viewport only (not the whole page); prints the path (default `~/.abx/shots/<time>.png`). Look at it
   with your image-reading tool when the outline is unclear. Image pixels = CSS pixels, so a point you read off the

@@ -168,6 +168,93 @@ def test_default_cap_is_12000():
     assert "truncat" not in page.format_snapshot(fixture(), URL, TITLE).lower()
 
 
+# ---- --find (#107) ------------------------------------------------------------
+def test_find_keeps_matches_with_ancestors_and_header():
+    full = page.format_snapshot(fixture(), URL, TITLE)
+    out = page.format_snapshot(fixture(), URL, TITLE, find="7:10")
+    assert lines(out) == [f"{URL} · {TITLE}"] + [ln for ln in lines(full) if '"Times"' in ln or '"7:10 AM"' in ln]
+    assert find(out, "option", "7:10 AM")[0].group(1) == find(full, "option", "7:10 AM")[0].group(1), "indent kept"
+    assert "7:00 AM" not in out and "Search" not in out
+
+
+def test_find_is_case_insensitive_on_name_and_role():
+    out = page.format_snapshot(fixture(), URL, TITLE, find="BOOK NOW")
+    h = find(out, "link", "Book Now")
+    assert len(h) == 1 and h[0].group(4) == "41" and h[0].group(5) == "https://example.com/book", "ref and url kept"
+    out = page.format_snapshot(fixture(), URL, TITLE, find="Option")
+    assert len(find(out, "option", "7:00 AM")) == 1 and len(find(out, "option", "7:10 AM")) == 1
+    assert len(find(out, "listbox", "Times")) == 1, "ancestor of the matches"
+    assert len(lines(out)) == 4
+
+
+def test_find_lines_are_identical_to_full_outline_lines():
+    full = lines(page.format_snapshot(fixture(), URL, TITLE, all_nodes=True))
+    for needle in ["a", "button", "e", "home", "date"]:
+        out = lines(page.format_snapshot(fixture(), URL, TITLE, all_nodes=True, find=needle))
+        assert len(out) > 1, needle
+        it = iter(full)
+        assert all(ln in it for ln in out), f"{needle}: lines are an in-order subset of the full outline"
+
+
+def test_find_does_not_match_refs_or_urls():
+    assert "Home" not in page.format_snapshot(fixture(), URL, TITLE, find="example.com/")
+    assert "Search" not in page.format_snapshot(fixture(), URL, TITLE, find="e44")
+
+
+def test_find_no_match_says_so():
+    out = page.format_snapshot(fixture(), URL, TITLE, find="Close modal")
+    ls = lines(out)
+    assert ls[0] == f"{URL} · {TITLE}"
+    assert len(ls) == 2 and "Close modal" in ls[1] and not LINE.match(ls[1])
+
+
+def test_find_respects_all_mode():
+    assert "navigation" not in page.format_snapshot(fixture(), URL, TITLE, find="main")
+    out = page.format_snapshot(fixture(), URL, TITLE, all_nodes=True, find="home")
+    assert len(find(out, "navigation", "Main")) == 1 and len(find(out, "link", "Home")) == 1
+
+
+def test_find_reaches_past_the_default_cap():
+    """The baylands case: the element sits near the end of a page whose full outline is far over 12000 chars."""
+    out = page.format_snapshot(big_fixture(), URL, "Big", find="button number 2009")
+    assert "truncat" not in out.lower()
+    assert len(find(out, "button", "Button number 2009")) == 1
+    assert find(out, "button", "Button number 2009")[0].group(4) == "3009"
+    assert len(lines(out)) == 2
+
+
+def test_find_output_still_capped():
+    out = page.format_snapshot(big_fixture(), URL, "Big", find="button", max_chars=500)
+    ls = lines(out)
+    assert "truncat" in ls[-1].lower() and len("\n".join(ls[:-1])) <= 500
+
+
+def test_cli_snapshot_find_filters_and_saves_snapshot_state(tmp_path):
+    import asyncio
+    from abx import cli
+
+    class FakeTab:
+        target_id = "T1"
+
+        async def send(self, method, params=None, **kw):
+            assert method == "Accessibility.getFullAXTree"
+            return {"nodes": fixture()}
+
+        async def location(self):
+            return URL, TITLE
+
+        async def challenge(self):
+            return None
+
+    run = cli.Run(cli.parser().parse_args(["snapshot", "--find", "search"]), {"ABX_HOME": str(tmp_path)})
+    run.tab = FakeTab()
+    asyncio.run(run.cmd_snapshot())
+    assert run.state["snapshot"] == {"targetId": "T1", "url": URL}, "refs printed by --find stay valid"
+    out = "\n".join(run.lines)
+    assert len(find(out, "button", "Search")) == 1 and "Book Now" not in out
+    assert cli.parser().parse_args(["snapshot"]).find is None
+
+
 # ---- challenge detection ----------------------------------------------------
 def test_block_page_titles():
     for t in ["Just a moment...", "Attention Required! | Cloudflare", "Access denied", "Pardon Our Interruption"]:

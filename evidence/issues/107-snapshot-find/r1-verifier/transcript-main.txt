@@ -1,0 +1,131 @@
+$ abx open http://127.0.0.1:8791/index.html
+ok
+url=http://127.0.0.1:8791/index.html title=probe
+exit=0
+
+$ abx snapshot
+ok
+http://127.0.0.1:8791/index.html · probe
+- heading "Probe page" [e7]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e9]
+- button "Click me" [e10]
+- textbox "type here" [e3]
+- StaticText "Name field" [e15]
+- textbox "Name field" [e4]
+- link "Open page two" [e18] -> http://127.0.0.1:8791/page2.html?tag=p2
+- link "Special offers" [e21] -> http://127.0.0.1:8791/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e24]
+- StaticText "overlay" [e26]
+- button "Load more" [e28]
+- StaticText "Scrollable box" [e33]
+- button "Inner button" [e34]
+- button "Far button" [e36]
+exit=0
+
+$ abx snapshot --all
+ok
+http://127.0.0.1:8791/index.html · probe
+- heading "Probe page" [e7]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e9]
+- button "Click me" [e10]
+- textbox "type here" [e3]
+- StaticText "Name field" [e15]
+- textbox "Name field" [e4]
+- link "Open page two" [e18] -> http://127.0.0.1:8791/page2.html?tag=p2
+- link "Special offers" [e21] -> http://127.0.0.1:8791/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e24]
+- StaticText "overlay" [e26]
+- button "Load more" [e28]
+- StaticText "Scrollable box" [e33]
+- button "Inner button" [e34]
+- button "Far button" [e36]
+exit=0
+
+$ abx snapshot --max 300
+ok
+http://127.0.0.1:8791/index.html · probe
+- heading "Probe page" [e7]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e9]
+- button "Click me" [e10]
+- textbox "type here" [e3]
+- StaticText "Name field" [e15]
+- textbox "Name field" [e4]
+… truncated (9 more lines; use --max)
+exit=0
+
+$ abx snapshot --max 300 --find far
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: unrecognized arguments: --find far
+exit=2
+
+# ref taken from the --find output: e36
+$ abx click e36
+ok
+url=http://127.0.0.1:8791/index.html title=probe
+exit=0
+
+$ abx text --max 20000
+ok
+Probe page
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}
+Click me
+Name field 
+Open page two
+Special offers 
+Covered button
+overlay
+Load more
+
+Scrollable box
+
+Inner button
+Far button
+
+far clicked
+exit=0
+
+$ abx snapshot --find FAR BUTTON
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: unrecognized arguments: --find FAR BUTTON
+exit=2
+
+$ abx snapshot --find BUTTON
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: unrecognized arguments: --find BUTTON
+exit=2
+
+$ abx snapshot --all --find probe page
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: unrecognized arguments: --find probe page
+exit=2
+
+$ abx snapshot --find nothing-matches-xyz
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: unrecognized arguments: --find nothing-matches-xyz
+exit=2
+
+$ abx snapshot --find 
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: unrecognized arguments: --find 
+exit=2
+
+$ abx snapshot --find Hidden deal
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: unrecognized arguments: --find Hidden deal
+exit=2
+
+$ abx snapshot --find far --max 20
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: unrecognized arguments: --find far
+exit=2
+

@@ -182,3 +182,15 @@ Each entry: decision · why · evidence. Newest last.
   challenge check); no check text or condition changed. Integration not re-run on the rebased tree (one integration
   lane; gatekeeper runs the unit suite only), so it is not-exercised there. Evidence:
   `evidence/issues/12-pacing-window-caps/rebased-tests.txt` (220 passed), `rebase-tests-diff-vs-main.txt`.
+
+## snapshot --find (2026-12-04, #107)
+
+- `abx snapshot --find TEXT` filters the formatted outline only (role or name, casefolded; ancestors and header kept;
+  refs unchanged; the snapshot state is still saved). No CDP change, no change to the default outline.
+- The issue's optional `text <eN>` (subtree text) was left out to keep the PR a pure formatting change; filed as #116.
+- Merged before any loop cap with only nits open (V1/R3, V2, R1, R2) and three not-exercised checks (focus checks:
+  screen locked; t_abx.py: reserved for another lane; ancestors on a real-Chrome page: no nested local page, covered by
+  unit tests and a 42000-case fuzz). Deferred to #117. The diff does not touch launch or focus code.
+  Evidence: `evidence/issues/107-snapshot-find/REPORT.md`. Undo: revert the squash commit.
+- No test line was removed or changed after the tests commit d595cc6 (the tests commit adds 87 lines, removes 0), so
+  no test-change ruling was needed.
