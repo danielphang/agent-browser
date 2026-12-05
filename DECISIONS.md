@@ -1373,3 +1373,41 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   shows `textbox "Readonly query" = "fixed" (readonly)` on the branch where main prints no state
   (`rvf1-verifier/hunt-branch.txt`, `hunt-main.txt`).
 - **Undo.** Restore main's line; the contract would then omit a state the code prints.
+
+## A click on a card never presses the card's own button (2026-12-05, #165, burn-down loop 4, r1 coder)
+- **What.** `COVER_JS` walks from the hit node up to the clicked element. If it crosses another control on the way
+  (`a[href]`, `button`, `input`, `select`, `textarea`, or an element whose first ARIA role is one the snapshot lists,
+  `INTERACTIVE`), the point is that control's, and the answer is `covered by its own <role> "<name>"`. `click_node`
+  then draws another point, 10 points at most, and refuses with that answer when none is free. `cover` returns the
+  answer as is: `name_cover` would read the AX tree and rename it `covered by button "Add to cart"`. `hover` and
+  `type` share the path. No new CDP method: the extra hit tests are `DOM.getNodeForLocation` and isolated-world
+  calls, which the page cannot see, so TELLS.md is unchanged. Proof, same fixture on main 8495ad2 and on the branch:
+  main pressed the card's "Add to cart" 2 of 8 times and "Buy now" on the filled card, all printing ok; the branch
+  pressed it 0 of 8 times and refused the filled card by name
+  (`evidence/issues/165-nested-control-click/r1-coder/repro-main.txt`, `repro-branch.txt`).
+- **Why a control that holds all the element's text is not "its own".** With the draw-again rule alone, a menu item
+  that only wraps its link (`<li role=menuitem><a href>`, the same for tabs and options) breaks. Every point a click
+  draws is on the link, so main's click, which follows the link, would be refused. With padding on the item, the only
+  free points are the padding, so the click would land where nothing happens and still print ok. Comparing text
+  (`innerText`, whitespace collapsed) tells the two apart: the card reads "Red shoe, size 9 Add to cart", its button
+  "Add to cart"; the menu item and its link both read "Products". The t_abx menu-item check pins this. What is left:
+  a card whose only text is its button's (an image and "Add to cart") counts as a wrapper and is pressed, as on main.
+  A tab holding its link and a close button has text outside each, so both are avoided and the click lands on the
+  tab's padding, which closes nothing (inferred from the rule, not run).
+- **Why user-agent and closed shadow trees count as their host.** Measured on Chrome 158: a hit on a file input can be
+  its user-agent `input[type=button]#file-upload-button`, or the user-agent ShadowRoot itself, and a hit on a date
+  input can be a user-agent `span[role=spinbutton]`
+  (`evidence/issues/165-nested-control-click/r1-coder/ua-shadow-hits.txt`, page `ua-shadow-hits.html`, script
+  `ua-shadow-hits.py`). Counting those would refuse clicks on file and date inputs. A user-agent root reads
+  `host.shadowRoot !== root` and an open author root reads `===`, so the walk drops a control found below a root that
+  reads `!==`. Closed author roots read the same way, so a control inside a closed shadow root is not seen, as on
+  main. Reading `.mode` on a user-agent root got no answer within 3 s, so no guard reads it
+  (`evidence/issues/165-nested-control-click/r1-coder/ua-shadow-mode.txt`).
+- **Why 10 points.** A button that fills half the area a click aims at (the inner 60 % of the box) is refused once in
+  2^10, about 1 in 1000 clicks. Each extra point costs one hit test and one isolated-world call, and no input.
+- **Why a foreign cover is still refused at the first point.** Out of scope, and main's behaviour stays. A banner over
+  part of a link has to be closed first, and the error names it (#2).
+- **Why `hover` uses the same rule.** Hovering a control inside the card hovers the card too, so for a hover the rule
+  is not needed. It is kept so the path has one rule. A hover is refused only when every drawn point is on the
+  card's own controls.
+- **Undo.** Revert the fix commit. Clicks then accept any hit inside the element again.
