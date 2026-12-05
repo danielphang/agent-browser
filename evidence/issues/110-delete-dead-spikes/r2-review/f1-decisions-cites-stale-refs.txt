@@ -1,0 +1,22 @@
+$ sed -n 240p DECISIONS.md
+- Evidence: `evidence/issues/110-delete-dead-spikes/r1-coder/` (refs-before.txt, refs-after.txt, unit.txt), `rf1-coder/`.
+
+$ head -12 evidence/issues/110-delete-dead-spikes/r1-coder/refs-after.txt   (round-1 state: rt_enable.py absent, DECISIONS.md excluded)
+$ git grep -n -E 't_patchright|t_pr2|t_zendriver|rt_enable|PLAN\.md' -- ':!evidence' ':!DECISIONS.md'
+exit=1
+
+$ ls PLAN.md stealth-check/{t_patchright,t_pr2,t_zendriver,rt_enable}.py
+ls: PLAN.md: No such file or directory
+ls: stealth-check/rt_enable.py: No such file or directory
+ls: stealth-check/t_patchright.py: No such file or directory
+ls: stealth-check/t_pr2.py: No such file or directory
+ls: stealth-check/t_zendriver.py: No such file or directory
+exit=1
+
+$ head -6 evidence/issues/110-delete-dead-spikes/rf1-coder/refs-after.txt   (final state: rt_enable.py present)
+stealth-check/t_patchright.py: absent
+stealth-check/t_pr2.py: absent
+stealth-check/t_zendriver.py: absent
+PLAN.md: absent
+stealth-check/rt_enable.py: present
+$ git grep -n -E "t_patchright|t_pr2|t_zendriver|PLAN\.md|rt_enable" -- ":!evidence"
