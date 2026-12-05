@@ -1,0 +1,38 @@
+{
+  "stage": "issue-73-verifier",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 73 (json)", "gh pr view 93 (json)",
+    "evidence/issues/73-screenshot-css-px/r1-verifier/verdict.json (earlier verifier, pre-rebase)",
+    "stealth-check/t_abx.py", "stealth-check/www/shot.html", "stealth-check/www/probe.js", "abx/abx/page.py",
+    "abx/abx/cli.py", "TELLS.md"],
+  "checks": [
+    {"name": "branch rebased onto origin/main aac9ab1; conflicts in t_abx.py and TELLS.md resolved by keeping main and adding the branch's lines; no abx code, CDP method or allowlist change (empty abx diff)", "result": "pass", "evidence": "rebase.txt"},
+    {"name": "unit suite green on the rebased branch (474 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit (b02fb1f after rebase); vs main the tests diff has only added lines, so no DECISIONS.md ruling is needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration on the rebased branch: 103 PASS, 0 FAIL, exit 0, incl. both C14 checks (png=(1200,1459) inner=[1200,1459]; magenta box (300,180,459,239) -> click (380,210) -> probe clicked=shottarget x=380 y=210 buttons=1)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt = com.apple.loginwindow; integration.txt lines 4,112,115 NOT-EXERCISED. The C14 checks do not depend on focus."},
+    {"name": "issue proof (Done-when): device-px mutant (clip scale 1) fails both C14 checks on this 2x display: png=(2400,2918) vs inner [1200,1459]; click at (760,420) -> abx 'ok', no click on the button", "result": "pass", "evidence": "mutant-integration.txt"},
+    {"name": "issue proof: PNG sizes read independently with sips/file match t_abx.py's IHDR reading (1200x1459 branch, 2400x2918 mutant)", "result": "pass", "evidence": "png-sizes.txt"},
+    {"name": "main-vs-branch regression (main = git archive origin/main aac9ab1): no check PASS on main is not PASS on the branch; branch adds the 2 C14 PASS; same 3 lock-forced NOT-EXERCISED on both", "result": "pass", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [
+    {"id": "V3-1", "severity": "should-fix", "lens": "readability", "location": "stealth-check/t_abx.py:297-330 (png_bbox) and 1109-1112",
+     "claim": "The click check carries a 33-line hand-written PNG decoder (png_bbox: IDAT concatenation, zlib, filters 1-4 incl. Paeth) plus a try/except, about 40 lines of test code that exists only to rediscover a box the page already fixes in CSS: the decoder's box (300,180,459,239) is exactly shot.html's left:300 top:180 160x60. Once the size check proves PNG px == CSS px (it alone fails under the device-px mutant), the CSS centre (380,210) is the screenshot point. The orchestrator's triage asks for this deletion. Cost of the deletion: the click check no longer catches a clip-origin bug that keeps the size right but shifts content; say so in the comment.",
+     "evidence": "integration.txt line 68 (box == shot.html geometry); mutant-integration.txt line 72 (size check fails alone under the mutant); stealth-check/www/shot.html",
+     "reproduced": true,
+     "fix": "Delete png_bbox and the zlib import/try-except; keep png_size (IHDR bytes 16:24). Click the button's centre taken from shot.html's fixed geometry (or the probe-logged rect), and keep the probe assertion that the trusted click landed on shottarget at that client point."},
+    {"id": "V3-2", "severity": "nit", "lens": "docs", "location": "TELLS.md C14 row (mitigation column)",
+     "claim": "The branch's C14 row replaced main's mitigation text \"`page.py` clip `scale: 1/devicePixelRatio`; `click x,y` takes CSS px, so a screenshot point is a click point\" with \"clip scale 1/devicePixelRatio; bounds-check click points\", dropping the file pointer and the CSS-px contract the new checks test. (The bounds check it names does exist: cli.py:471-472.)",
+     "evidence": "rebase.txt; git diff origin/main HEAD -- TELLS.md",
+     "reproduced": true,
+     "fix": "Keep main's mitigation text and change only the Test and Status columns."},
+    {"id": "V3-3", "severity": "nit", "lens": "claims", "location": "PR #93 body",
+     "claim": "PR body is stale after the rebase: it says unit suite 191 passed and cites only r1-coder files; the rebased branch runs 474 unit tests and 103 integration PASS. Carry-over nits from the earlier verifier (r1-verifier V1 scrollbar oracle, V2 positional ALL_CHECKS[-2]/[-1]) still apply; V2 held through this rebase only because the C14 names were appended last.",
+     "evidence": "unit.txt; integration.txt; ../r1-verifier/verdict.json",
+     "reproduced": true,
+     "fix": "Regenerate REPORT.md/PR body from the rebased evidence."}
+  ],
+  "summary": "Rebased PR 93 onto origin/main aac9ab1 (conflicts in t_abx.py ALL_CHECKS/run_checks and TELLS.md resolved by keeping main and adding the branch's lines; tests diff vs main is add-only, no ruling needed). abx code unchanged, so no new tell or CDP method. Unit 474 passed; integration on the branch 103 PASS 0 FAIL incl. both C14 checks; device-px mutant fails both C14 checks (2400x2918 vs 1200x1459); sips confirms PNG sizes; main-vs-branch shows no regression. Screen locked: 3 focus checks not-exercised. Should-fix V3-1 (triage): delete the 40-line PNG decoder, read only IHDR and click the CSS centre the page fixes. Evidence is in r1-verifier-loop3/ because r1-verifier/ already holds an earlier verifier's pre-rebase evidence."
+}
