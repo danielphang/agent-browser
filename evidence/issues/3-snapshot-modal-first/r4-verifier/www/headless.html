@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><title>Headless-style modal page</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px}
+.fixed{position:fixed;inset:0}.backdrop{background:rgba(0,0,0,.4)}
+.wrap{display:flex;align-items:center;justify-content:center}
+.panel{background:#fff;border:2px solid #333;padding:16px;width:300px}</style>
+<body>
+<h1>Headless-style modal page</h1>
+<div id=rows></div>
+<!-- r4-verifier: an open modal in the Headless UI shape. The role=dialog aria-modal element is a relative wrapper whose
+     children are all position:fixed, so its own box has zero height and sits at the end of the long document. -->
+<div role=dialog aria-modal=true aria-labelledby=mt style="position:relative;z-index:50">
+  <div class="fixed backdrop"></div>
+  <div class="fixed wrap"><div class=panel>
+    <h2 id=mt>Sign up for offers</h2>
+    <button id=closemodal aria-label="Close modal">×</button>
+  </div></div>
+</div>
+<script>
+const rows = document.getElementById('rows');
+for (let i = 1; i <= 80; i++) {
+  const p = document.createElement('p'); p.textContent = 'Row ' + i + ' ';
+  const b = document.createElement('button'); b.textContent = 'Book row ' + i; p.appendChild(b); rows.appendChild(p);
+}
+</script>
+<script src=probe.js></script>
+</body>

@@ -488,3 +488,20 @@ Each entry: decision · why · evidence. Newest last.
   `test_find_keeps_the_moved_block_and_note`, `test_tab_on_screen_keeps_boxes_that_overlap_the_viewport`,
   `test_cli_snapshot_moves_only_modals_on_screen`; integration `ALL_CHECKS[70]` on `stealth-check/www/drawermodal.html`.
   Undo: revert the #3 squash commit.
+
+## Test-change rulings for #3 (2026-12-04, loop 3 round 4 verifier)
+Ruled by the round-4 verifier (not the coder), against the rebased tests commit 90aa81f. Versus origin/main no test
+line is removed or changed (`evidence/issues/3-snapshot-modal-first/r4-verifier/tests-diff.txt`).
+- `test_alertdialog_and_aria_modal_also_hoisted` (tests commit 5908782 / 90aa81f), removed in the port of review fix
+  wave 1: **accepted**. It asserted that modal=false `dialog`/`alertdialog` nodes are moved up with the note, which is
+  the r1-review R1 defect (a closed drawer used up the cap). Its modal=true case lives on in
+  `test_aria_modal_hoisted_whatever_its_role`; the modal=false cases are now asserted the other way round in
+  `test_non_modal_dialog_stays_in_page_order`.
+- `t_abx.py` check `"snapshot: open dialog listed first, survives --max 2000"`: the rebased tests commit moved the
+  literal name into `ALL_CHECKS` and calls `check(ALL_CHECKS[69], …)` (main's convention since the old branch was cut).
+  Same name, same assertion: **accepted** (patch-vs-patch diff in `r4-verifier/tests-diff.txt`).
+- `test_modal_block_leaves_half_the_cap_to_the_page` (old-branch fix wave 2, 799358d; never in the rebased branch):
+  **accepted** as replaced by `test_off_screen_modal_stays_in_page_order`. It asserted the half-cap cut that review
+  R3-1 showed loses a fitting modal's Close button; the same drawer fixture is now asserted not moved, no note, all 100
+  page buttons listed. R3-1 itself is covered by `test_long_modal_on_short_page_is_not_cut`.
+Undo: revert the #3 squash commit.
