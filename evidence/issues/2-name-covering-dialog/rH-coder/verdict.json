@@ -1,0 +1,28 @@
+{
+  "stage": "issue-2-code (burn-down loop 3, fresh coder on the approved design)",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 2 --comments",
+                  "evidence/issues/2-name-covering-dialog/design.md", "evidence/issues/2-name-covering-dialog/l3-design-review/verdict.json",
+                  "evidence/issues/2-name-covering-dialog/l3-design-review/checks.txt", "evidence/issues/2-name-covering-dialog/l3-designer/*",
+                  "evidence/issues/2-name-covering-dialog/design-pages/*.html", "PR 41 diff (old head 9a7f79e)",
+                  "abx/abx/page.py", "abx/abx/cli.py", "abx/tests/test_snapshot.py", "abx/tests/test_click_guard.py",
+                  "abx/tests/test_hover.py", "abx/tests/test_frames.py", "abx/tests/test_allowlist.py", "stealth-check/t_abx.py",
+                  "skills/browser/SKILL.md", "DESIGN-abx.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "red before code: tests commit 34151b0 alone; 54 failures, all in test_cover.py, all missing interface (describe_cover, Tab(key=), on_screen(seen=))", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green on the branch (463 passed; allowlist test unchanged and green: no new CDP method)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff since tests commit 34151b0: 0 removed/changed lines; 2 added lines in test_hover.py FakeCDP (answers getFullAXTree), recorded in DECISIONS.md", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration t_abx.py: 98 PASS, 0 FAIL; cover checks 92-98 pass (modal names dialog + close ref, close works, retry clicks; aria-modal same; cover-penone keeps 'covered by div')", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (Done-when): modal page error names 'dialog \"2027 Links Card\" (close: eN)', that ref closes it, original click lands", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch regression matrix over the 25 design pages (+1 residual-risk page): every row matches the design column; only modal, cookie, ariamodal, ariamodal-scrollbar, frame-modal differ from main", "result": "pass", "evidence": "matrix-compare.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt marks the 3 checks NOT-EXERCISED"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/page.py describe_cover R3 (design review S3)",
+     "claim": "Design-accepted residual risk, now reproduced: a full-viewport veil that CONTAINS one shown non-modal dialog (pages/veil-wraps-chat.html) is named as the cover ('dialog \"Chat with us\" (close: e298)'); following that close ref leaves the veil and the retry still fails 'covered by div'. Main says 'covered by div'. Structurally identical to the issue's own proof page (backdrop wrapping a plain role=dialog), so the design cannot separate them. Recorded in DECISIONS.md; the verifier/orchestrator should rule whether Severity (a) applies to a synthetic page not seen on a real site.",
+     "evidence": "matrix-compare.txt (veil-wraps-chat row), matrix-branch.txt (=== veil-wraps-chat)", "reproduced": true}
+  ],
+  "summary": "Branch reset onto origin/main c0a39d4 with the evidence tree as one commit (design 0). Tests first (34151b0, red saved): one unit test per expressible matrix row plus Tab wiring, frame refs, on_screen(seen); t_abx checks 92-98 with www/modal.html, ariamodal.html, cover-penone.html. Implementation follows design R0-R6: page.describe_cover (pure), Tab.name_cover on the error path only (one AX read; SPANS_JS against clientWidth/Height in-frame per S1; shown = on_screen(seen=True) over all rendered named dialogs per S2), Tab.key set in Run.frame_tab for f<key>e<id> refs; modal_ids takes a predicate. No new CDP method. Docs: SKILL.md, DESIGN-abx.md, site note, DECISIONS.md. Unit 463 passed; integration 98 PASS, 3 focus checks not exercised (screen locked); regression matrix matches the design on all 25 rows. Deviations from design: none in behaviour; on_screen gained `seen` instead of a separate shown helper, and test_hover's fake gained 2 lines. One should-fix (C1): the S3 residual risk reproduces as designed."
+}

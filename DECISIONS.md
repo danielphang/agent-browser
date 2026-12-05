@@ -931,3 +931,25 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   #149. RV3-1 (stale REPORT.md / PR body) is fixed by the rewritten REPORT.md. Not exercised: the 3 focus checks
   (screen locked in every run, `c2-verifier/screen-state.txt`), although the diff adds `Page.enable` to the act flow
   next to `chrome.frontmost()`/`restore_front`. Undo: revert the squash commit.
+
+## Covered-click errors name the cover (#2, burn-down loop 3, 2026-12-05)
+- `not clickable (covered by …)` names the cover as the snapshot would and gives its close control's ref:
+  `covered by dialog "2027 Links Card" (close: e95)`. Only what holds the hit point, or the one shown dialog the page
+  declared modal (AX `modal`: aria-modal / showModal) behind a viewport-spanning backdrop, is named; whenever unsure
+  the message stays main's `covered by <tag>` byte for byte. Rules R0–R6 and the 25-page negative-case matrix:
+  `evidence/issues/2-name-covering-dialog/design.md` (reviewed: `l3-design-review/verdict.json`).
+- No new CDP method, no new tell: `Accessibility.getFullAXTree`, `Runtime.callFunctionOn`, `DOM.getContentQuads`,
+  `Page.getLayoutMetrics` are already allowlisted, and are sent only on that error path. abx never clicks the close
+  control itself; closing stays the agent's visible, paced action.
+- Branch reset onto main c0a39d4 (design §0): PR 41's code did not rebase onto main's frames/modal helpers. Three of
+  PR 41's test expectations are deliberately reversed by the design, not by a coder test change: a backdrop beside a
+  **non-modal** dialog no longer names it (`test_backdrop_beside_dialog`, `…_skips_earlier_hidden_dialog`, the
+  `backdrop=True` arm of `test_dialog_elsewhere_is_not_the_cover_of_a_small_overlay`) — that is the r3 F2 shape
+  (loading veil + chat widget), which cannot be told apart. Those pages stay at main's message.
+- Residual risks accepted (design §2, review S3): (1) one shown aria-modal dialog plus an unrelated full-viewport
+  veil over the target → R5 names the modal (the page declared the rest blocked, so closing it is a person's next
+  step too); (2) a viewport-spanning veil that *contains* one shown non-modal dialog (e.g. a chat widget inside the
+  veil) → R3 names that dialog. Neither has been seen on a page so far; both are bounded to dialogs a person can see.
+- `abx/tests/test_hover.py` FakeCDP gained two added lines (answers `Accessibility.getFullAXTree` with no nodes): the
+  covered-click path in `test_click_refuses_when_target_gone_after_move` now reads the AX tree. Added lines only; the
+  test's assertions are unchanged. Undo: revert the PR.

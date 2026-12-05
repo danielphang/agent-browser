@@ -43,7 +43,10 @@ output before the next one.
 
 Common page patterns:
 - **Popups, cookie bars:** close them with their visible close button first; clicks behind an overlay fail with
-  `not clickable (covered by …)`.
+  `not clickable (covered by …)`. When abx can tell what covers the element it names it, with its close button's
+  ref when it has one: `not clickable (covered by dialog "2027 Links Card" (close: e289))` — `abx click e289`,
+  then retry the original click. A bare `(covered by div)` means abx could not tell: take a `snapshot` or a
+  screenshot.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
   `abx press Enter` — before opening a calendar widget.
 - **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
@@ -146,7 +149,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s).
 - `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
-  Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`,
+  Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
+  `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`;
   `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead.
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),

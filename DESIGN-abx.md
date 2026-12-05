@@ -131,7 +131,15 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   container (or page centre) and wheel toward it (steps of
   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
   and `elementFromPoint(point)` is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
-  until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden)` (D9). Also refused
+  until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden)` (D9). On that
+  error only (#2), `Tab.name_cover` reads this frame's AX tree and `describe_cover` may name the cover as
+  `<role> "<name>"` plus ` (close: <ref>)` (a button/link in it named close/dismiss/×/no thanks/not now/maybe later;
+  the ref as `snapshot` prints it, `fKeN` in a frame). Only something that holds the hit point is named — a dialog or
+  named non-generic ancestor of the hit node that does not hold the target, or the one shown dialog inside a hit node
+  that spans the viewport (a backdrop) — or the one shown dialog the page declared modal (AX `modal`) when the hit
+  node is such a backdrop. Shown = box on screen (as `on_screen`) and not transparent/visibility:hidden. Anything
+  else, or the hit node holding the target (pointer-events:none), keeps `covered by <tag>`
+  (`evidence/issues/2-name-covering-dialog/design.md`, rules R0–R6). Also refused
   before any pointer input: an element in an `inert` subtree (`inert`) or outside an open `:modal` element
   (`covered by dialog "<name>"`) — hit-testing does not report a modal's `::backdrop`
   as a cover (#42); with stacked modals only the ones not blocked by a higher modal count.

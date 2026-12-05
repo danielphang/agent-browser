@@ -365,7 +365,8 @@ class Run:
             f = frames[key - 1]
             parent = await self.frame_tab(f["parent"])
             sid = await self.cdp.attach(f["frame"]) if f["oopif"] else parent.sid
-            self.frame_tabs[key] = Tab(self.cdp, f["frame"], sid, parent=parent, owner=f["owner"], oopif=f["oopif"])
+            self.frame_tabs[key] = Tab(self.cdp, f["frame"], sid, parent=parent, owner=f["owner"], oopif=f["oopif"],
+                                       key=key)
         return self.frame_tabs[key]
 
     async def ref_tab(self, ref):

@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>penone</title>
+<!-- No overlay at all: the target link is pointer-events:none (a "disabled" CTA) directly inside a full-height layout
+     wrapper #app, so the hit node is #app — the target's own ancestor, which spans the viewport. A visible NON-modal
+     cookie dialog sits at the bottom, nowhere near the link. Nothing covers the link; the cookie dialog is not the cover. -->
+<style>body{margin:0;font-family:sans-serif} #app{min-height:100vh;padding:40px 16px;box-sizing:border-box}
+#t{pointer-events:none;font-size:24px} #ck{position:fixed;left:16px;bottom:16px;width:300px;padding:10px;background:#fff;border:1px solid #888}</style>
+<body><div id=app><a id=t href="#hit">Target link</a></div>
+<div id=ck role=dialog aria-label="Cookie preferences"><p>We use cookies.</p><button aria-label="Close" onclick="this.parentNode.remove()">×</button></div>
+</body>

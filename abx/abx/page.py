@@ -4,7 +4,7 @@ import base64
 import random
 import re
 import time
-from itertools import accumulate
+from itertools import accumulate, takewhile
 
 from . import human
 from .cdp import CDPError
@@ -84,6 +84,22 @@ COVER_JS = """function (h) {
   for (let e = h; e; e = e.parentNode || e.host) if (e === this) return '';
   return 'covered by ' + h.nodeName.toLowerCase();
 }"""
+# Run on the node hit at a refused click point: true if its box covers this frame's whole viewport (a backdrop), the
+# scrollbar excluded (clientWidth, not innerWidth: r3 F3), with 1 px slack. In quirks mode scrollingElement is <body>.
+SPANS_JS = """function () {
+  if (!this.getBoundingClientRect) return false;
+  const r = this.getBoundingClientRect(), v = document.scrollingElement || document.documentElement;
+  return r.left <= 1 && r.top <= 1 && r.right >= v.clientWidth - 1 && r.bottom >= v.clientHeight - 1;
+}"""
+# Run on an element or text node: '' unless a person cannot see it (visibility hidden, or nearly transparent with its
+# ancestors). STYLE_JS without its size rule: a dialog's wrapper may be 0x0 by design.
+SEEN_JS = """function () {
+  const el = this.nodeType === 1 ? this : this.parentElement;
+  if (!el) return 'detached';
+  let o = 1;
+  for (let e = el; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+  return getComputedStyle(el).visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
+}"""
 
 # Run on a <select>: its options as [label, unavailable] and the selected index, or why it is not a dropdown.
 # Unavailable: :disabled (also inside <optgroup disabled>, where option.disabled is false) or hidden (a honeypot risk).
@@ -130,9 +146,13 @@ def _modal(node):
     return any(p["name"] == "modal" and p["value"].get("value") for p in node.get("properties", []))
 
 
-def modal_ids(nodes):
-    """{backendDOMNodeId: its descendants' backendDOMNodeIds, in DOM order} of the rendered AX-modal nodes: what
-    `Tab.on_screen` measures for `format_snapshot(on_screen=...)`."""
+def _named_dialog(node):
+    return node.get("role", {}).get("value") in DIALOGS and bool(_name(node))
+
+
+def modal_ids(nodes, pick=_modal):
+    """{backendDOMNodeId: its descendants' backendDOMNodeIds, in DOM order} of the rendered nodes `pick` keeps (AX-modal
+    ones by default): what `Tab.on_screen` measures for `format_snapshot(on_screen=...)` and `describe_cover`."""
     by_id = {n["nodeId"]: n for n in nodes}
 
     def inside(node):
@@ -141,7 +161,60 @@ def modal_ids(nodes):
                 if "backendDOMNodeId" in d:
                     yield d["backendDOMNodeId"]
                 yield from inside(d)
-    return {n["backendDOMNodeId"]: list(inside(n)) for n in nodes if _rendered(n) and _modal(n)}
+    return {n["backendDOMNodeId"]: list(inside(n)) for n in nodes if _rendered(n) and pick(n)}
+
+
+CLOSE = re.compile(r"\b(close|dismiss)\b|^(no,? thanks|not now|maybe later|[×✕✖✗x])$", re.I)
+
+
+def describe_cover(nodes, hit, target, *, spans=False, shown=frozenset()):
+    """What covers a refused click, as the snapshot names it: (`<role> "<name>"`, backend id of its close control or
+    None), or None to keep main's `covered by <tag>`. `hit` is the node hit-tested at the click point, `target` the
+    refused element (backend ids, this frame's AX `nodes`); `spans`: the hit node covers the viewport (a backdrop);
+    `shown`: backend ids of named dialogs a person can see. Only what holds the hit point, or the one dialog the page
+    declared modal, is named (design R0-R6: evidence/issues/2-name-covering-dialog/design.md):
+    R0 the hit node holds the target (pointer-events:none target) or either has no AX node -> None;
+    R1 its ancestors that do not hold the target, then the first of: R2 a dialog among them; R3 (spans) the one shown
+    dialog inside the hit node; R4 a named, non-generic one among them; R5 (spans) the one shown AX-modal dialog that
+    does not hold the target. R6 otherwise None."""
+    by_id = {x["nodeId"]: x for x in nodes}
+    by_backend = {x["backendDOMNodeId"]: x for x in nodes if "backendDOMNodeId" in x}
+    if (h := by_backend.get(hit)) is None or (t := by_backend.get(target)) is None:
+        return None
+
+    def up(x):
+        while x is not None:
+            yield x
+            x = by_id.get(x.get("parentId"))
+
+    def down(x):
+        yield x
+        for c in x.get("childIds", []):
+            if c in by_id:
+                yield from down(by_id[c])
+
+    def role(x):
+        return x.get("role", {}).get("value", "")
+
+    def one_shown_dialog(xs):
+        ds = [x for x in xs if _rendered(x) and _named_dialog(x) and x["backendDOMNodeId"] in shown]
+        return ds[0] if len(ds) == 1 else None
+
+    holds_target = {x["nodeId"] for x in up(t)}
+    if h["nodeId"] in holds_target:
+        return None
+    chain = list(takewhile(lambda x: x["nodeId"] not in holds_target, up(h)))
+    named = [x for x in chain if _rendered(x) and _name(x)]
+    box = (next((x for x in named if role(x) in DIALOGS), None)
+           or (spans and one_shown_dialog(down(h)))
+           or next((x for x in named if role(x) not in NEVER_LISTED | {"generic", "StaticText"}), None)
+           or (spans and one_shown_dialog(x for x in nodes if _modal(x) and x["nodeId"] not in holds_target)))
+    if not box:
+        return None
+    close = next((x["backendDOMNodeId"] for x in down(box)
+                  if _rendered(x) and role(x) in ("button", "link") and CLOSE.search(_name(x))), None)
+    name = _name(box)
+    return f'{role(box)} "{name if len(name) <= 60 else name[:59] + "…"}"', close
 
 
 def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None):
@@ -253,10 +326,10 @@ class Tab:
     id of its <iframe> element in `parent`, and `session_id` the frame's own session if it is out of process (`oopif`),
     else its parent's. Input always goes to the page (`top`); Chrome routes it into the frame."""
 
-    def __init__(self, cdp, target_id, session_id, mouse=None, *, parent=None, owner=None, oopif=False):
+    def __init__(self, cdp, target_id, session_id, mouse=None, *, parent=None, owner=None, oopif=False, key=0):
         self.cdp, self.target_id, self.sid, self.ctx = cdp, target_id, session_id, None
         self.mouse, self.rng = mouse, random.Random()
-        self.parent, self.owner, self.oopif = parent, owner, oopif
+        self.parent, self.owner, self.oopif, self.key = parent, owner, oopif, key
         self.top = parent.top if parent else self
 
     async def send(self, method, params=None, **kw):
@@ -324,10 +397,12 @@ class Tab:
         v = (await self.send("Page.getLayoutMetrics"))["cssVisualViewport"]
         return v["clientWidth"], v["clientHeight"], v["pageX"], v["pageY"]
 
-    async def on_screen(self, modals):
+    async def on_screen(self, modals, seen=False):
         """The modal ids (a list, or `modal_ids`' {id: descendant ids}) not provably off screen. A closed drawer can
         keep aria-modal=true while its box sits wholly outside the viewport. A zero-area box (Headless UI: a wrapper
-        whose children are position:fixed) is judged by its first descendant box with area; with none, it is shown."""
+        whose children are position:fixed) is judged by its first descendant box with area; with none, it is shown.
+        With `seen`, the element it was judged by must also be visible to a person (SEEN_JS: not visibility:hidden,
+        not nearly transparent)."""
         vw, vh = (await self.viewport())[:2]
         inside = modals if isinstance(modals, dict) else {}
         shown = set()
@@ -340,11 +415,12 @@ class Tab:
                         break
                     continue
                 if w and h:
-                    if x < vw and y < vh and x + w > 0 and y + h > 0:
+                    if x < vw and y < vh and x + w > 0 and y + h > 0 and not (seen and await self.call(m, SEEN_JS)):
                         shown.add(b)
                     break
             else:
-                shown.add(b)
+                if not (seen and await self.call(b, SEEN_JS)):
+                    shown.add(b)
         return shown
 
     async def settle(self, max_s=10.0, nav_s=0.0):
@@ -503,8 +579,23 @@ class Tab:
             return "covered by iframe" if self.parent is None else "covered (by something outside its frame)"
         if r["backendNodeId"] != backend_id and (
                 reason := await self.call(backend_id, COVER_JS, {"objectId": await self._object(r["backendNodeId"])})):
-            return reason
+            return await self.name_cover(r["backendNodeId"], backend_id) or reason
         return await root.parent.cover(root.owner, x, y) if root.parent else ""
+
+    async def name_cover(self, hit, target):
+        """`covered by <role> "<name>" (close: <ref>)` for what `describe_cover` names over `target` at hit node `hit`,
+        with the ref `snapshot` printed; '' when unsure. Only on the error path: one AX read, and when the hit node
+        spans the viewport, the named dialogs' boxes."""
+        try:
+            nodes = await self.ax_tree()
+            spans = bool(await self.call(hit, SPANS_JS))
+            shown = await self.on_screen(modal_ids(nodes, _named_dialog), seen=True) if spans else set()
+        except CDPError:  # a node gone meanwhile: keep main's message
+            return ""
+        if (found := describe_cover(nodes, hit, target, spans=spans, shown=shown)) is None:
+            return ""
+        label, close = found
+        return f"covered by {label}" + (f' (close: {"f%d" % self.key if self.key else ""}e{close})' if close else "")
 
     async def _wheel_toward(self, py, sc, vw, vh):
         """Wheel over the scroll container `sc` (if on screen) or the page centre, bringing `py` to its middle."""
