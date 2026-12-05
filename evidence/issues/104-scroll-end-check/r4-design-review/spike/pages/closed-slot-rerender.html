@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- #104 design review H3: rows slotted into a CLOSED shadow root's scroller, re-rendered by the page on every scroll
+     (a light-DOM virtualizer recreating its row nodes). The node under the pointer is replaced while the hidden
+     scroller moves. The page itself cannot scroll. Title: hidden scroller top/max. -->
+<style>html,body{margin:0;height:100%;overflow:hidden} scroll-box{display:block;height:100vh}
+  .r{height:60px;margin:0;border-bottom:1px solid #ddd}</style>
+<scroll-box></scroll-box>
+<script>
+const box = document.querySelector('scroll-box');
+const render = () => { let h = ''; for (let i = 1; i <= 200; i++) h += '<p class=r>Row ' + i + '</p>'; box.innerHTML = h; };
+customElements.define('scroll-box', class extends HTMLElement { constructor() { super();
+  const r = this.attachShadow({mode: 'closed'});
+  r.innerHTML = '<div id=s style="height:100vh;overflow:auto"><slot></slot></div>';
+  const s = r.getElementById('s');
+  s.addEventListener('scroll', () => { render(); document.title = 'top=' + Math.round(s.scrollTop) + ' max=' + (s.scrollHeight - s.clientHeight); }, {passive: true});
+}});
+render();
+</script>

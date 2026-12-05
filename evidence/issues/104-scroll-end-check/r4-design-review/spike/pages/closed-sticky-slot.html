@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- #104 design review H1: a CLOSED shadow root holds the scroller; inside it, a position:sticky wrapper holds a named
+     slot, and the rows go in the default slot. The light-DOM header (slotted into the sticky wrapper) stays put while
+     the hidden scroller moves the rows under it. The page itself cannot scroll. Title: hidden scroller top/max. -->
+<style>html,body{margin:0} scroll-box{display:block;height:100vh}
+  .head{height:70vh;margin:0;background:#fee} .r{height:60px;margin:0;border-bottom:1px solid #ddd}</style>
+<scroll-box><p slot=head class=head>header: light DOM, slotted into a sticky wrapper inside the closed root</p></scroll-box>
+<script>
+customElements.define('scroll-box', class extends HTMLElement { constructor() { super();
+  const r = this.attachShadow({mode: 'closed'});
+  r.innerHTML = '<div id=s style="height:100vh;overflow:auto"><div style="position:sticky;top:0"><slot name=head></slot></div><slot></slot></div>';
+  const s = r.getElementById('s');
+  s.addEventListener('scroll', () => document.title = 'top=' + Math.round(s.scrollTop) + ' max=' + (s.scrollHeight - s.clientHeight), {passive: true});
+}});
+let h = ''; for (let i = 1; i <= 200; i++) h += '<p class=r>Row ' + i + '</p>';
+document.querySelector('scroll-box').insertAdjacentHTML('beforeend', h);
+</script>

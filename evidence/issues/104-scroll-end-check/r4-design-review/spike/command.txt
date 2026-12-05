@@ -1,0 +1,8 @@
+$ SCRATCH=<session scratchpad>/rv uv run --project abx python evidence/issues/104-scroll-end-check/r4-design-review/spike/spike.py
+  (from the worktree root /Users/dphang/dev/agent-browser-wt/issue-104, branch HEAD 5f8e863, its abx package)
+exit 0; every line it printed is in spike-output.txt.
+Chrome: --headless=new on port 9353 with a throwaway profile in the scratchpad (not 9222, not ~/.agent-chrome).
+Pages: 127.0.0.1:8821 serves stealth-check/www (longlist.html, shadowscroll.html), 127.0.0.1:8822 serves spike/pages/.
+SCROLL_JS in spike.py is design.md section 2.1's sketch, verbatim. design_scroll() is section 2.2's loop: baseline read,
+one read right after each screenful (no settle, as on the branch), stop after two reads in a row whose end is true,
+a null read resets the count, a 0.3 s tail read. MAIN = one Tab.wheel(20000) + 0.3 s, which is main's cmd_scroll.

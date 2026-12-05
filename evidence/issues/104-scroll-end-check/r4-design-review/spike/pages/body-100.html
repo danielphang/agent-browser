@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- #104 design review H2: the common reset html,body{height:100%} with overflow left visible. The rows overflow
+     <body>; the document (html) scrolls them normally. Title: scrollY/max and body scrollHeight/clientHeight. -->
+<style>html,body{margin:0;height:100%} .r{height:60px;margin:0;border-bottom:1px solid #ddd}</style>
+<script>let h = ''; for (let i = 1; i <= 200; i++) h += '<p class=r>Row ' + i + '</p>'; document.write(h);
+const show = () => document.title = 'y=' + Math.round(scrollY) + ' max=' + (document.documentElement.scrollHeight - innerHeight)
+  + ' body=' + document.body.scrollHeight + '/' + document.body.clientHeight;
+show(); addEventListener('scroll', show, {passive: true});</script>

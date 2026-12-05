@@ -1,0 +1,150 @@
+{
+  "stage": "issue-104-design-review",
+  "round": 4,
+  "role": "design-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/gate.py",
+    "gh issue view 104 --comments (body and the loop-3 gatekeeper comment)",
+    "evidence/issues/104-scroll-end-check/design.md",
+    "INTENT.md",
+    "POSTMORTEM.md",
+    "gates.txt",
+    "r1-verifier/verdict.json",
+    "r2-verifier/verdict.json",
+    "r3-verifier/verdict.json",
+    "r1-coder/verdict.json",
+    "rf1-coder/verdict.json",
+    "rf2-coder/verdict.json",
+    "r4-designer/verdict.json",
+    "r4-designer/main-scroll-unchanged.txt",
+    "r4-designer/spike/spike.py",
+    "r4-designer/spike/summary.txt",
+    "r4-designer/spike/pages/*.html",
+    "r3-verifier/repro/pages/v-r3-docend-div-closed-half.html",
+    "git diff origin/main...HEAD -- abx/abx/page.py abx/abx/cli.py",
+    "origin/main abx/abx/page.py (Tab._world, Tab.call, Tab.viewport, Tab.wheel, Tab.scroll, Tab.cover)",
+    "origin/main abx/tests/test_allowlist.py",
+    "abx/abx/cli.py (Run tab construction)",
+    "skills/browser/SKILL.md (scroll lines)",
+    "stealth-check/www/shadowscroll.html, longlist.html"
+  ],
+  "checks": [
+    {
+      "name": "unit suite",
+      "result": "not-exercised",
+      "evidence": "design review: no code for the loop-4 design yet"
+    },
+    {
+      "name": "integration run (t_abx.py, lane A)",
+      "result": "not-exercised",
+      "evidence": "design review: no code yet; the review spike ran a separate headless Chrome on port 9353 (spike/command.txt), not t_abx.py"
+    },
+    {
+      "name": "tests untouched since the tests commit",
+      "result": "not-exercised",
+      "evidence": "design review: no loop-4 tests commit yet"
+    },
+    {
+      "name": "issue Done-when proof (longlist.html)",
+      "result": "not-exercised",
+      "evidence": "design review: no code yet (the spike's longlist row is a control for the harness, not the proof)"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "design review: no code yet; the spike compares the design's sketch with main's one wheel run per page, as finding evidence"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R4-D1",
+      "severity": "blocking",
+      "lens": "feasibility",
+      "location": "design.md 2.1 (S2 premise: 'A sticky hit is excluded above'; the sticky test runs on the walked path) and section 3 row 13",
+      "claim": "The sticky exclusion that S2 depends on cannot see shadow-side ancestors of content slotted into a closed root, because the walked path follows assignedSlot, which is null for closed roots, and so jumps from the light node to the host. A position:sticky wrapper around a slot inside a closed root's scroller keeps the slotted hit still while the hidden scroller moves; S0, S1 and S2 all hold, and the design's own sketch stops after two screenfuls with a false 'scrolled: 0px (at bottom)'. Severity (a) and (b) once coded, in the closed-root class that sank loops 1-3; S2 is an inferred fallback, which the POSTMORTEM rule forbids for structures a page-script read cannot see.",
+      "evidence": "spike/spike-output.txt, closed-sticky-slot.html pointer=(600, 400): read 1 [0, true], read 2 [0, true], DESIGN [1.4s] 'scrolled: 0px (at bottom)' top=1426 max=11986; MAIN [13.9s] top=11986 max=11986. Page: spike/pages/closed-sticky-slot.html; command: spike/command.txt",
+      "reproduced": true,
+      "fix": "Measure the slot. On a candidate end read only (S0-S2 hold; at most 2-3 per command), ask DOM.describeNode (allowlisted, accepts objectId, reports assignedSlot through closed roots) for each walked-path element that JS saw with no slot; when CDP names one, DOM.resolveNode the slot into the abx world, walk on from it, and re-test S1 and the sticky rule on the completed flat-tree path. About 2 calls per path element on those reads, no new CDP method. Conservative variant: a CDP-only slot makes the read unmeasurable (rows 5-6 lose the speedup, stay equal to main)."
+    },
+    {
+      "id": "R4-D2",
+      "severity": "should-fix",
+      "lens": "fit",
+      "location": "design.md 2.1 S1 ('document.scrollingElement and document.body always count as scroll containers, whatever their overflow-y')",
+      "claim": "With the common reset html,body{height:100%} and overflow left visible, the root scrolls the rows but body.scrollHeight exceeds body.clientHeight and body.scrollTop stays 0, so S1 never holds: no early stop, 15 s, and no end signal for the SKILL.md loop. No worse than main, but the issue's goal is lost on a common page class.",
+      "evidence": "spike/spike-output.txt, body-100.html: before 'body=12200/713'; DESIGN [15.4s] 'scrolled: 11487px' (no end claim) y=11487 max=11487; MAIN [14.6s]",
+      "reproduced": true,
+      "fix": "Count document.body only when its computed overflow-y is not 'visible'; the root keeps counting always. locked-root (root stuck at 0/11487) and locked-body (body overflow:hidden) stay locked; re-run both plus body-100."
+    },
+    {
+      "id": "R4-D3",
+      "severity": "should-fix",
+      "lens": "feasibility",
+      "location": "design.md 2.1 'moved' ('while the last hit (still connected) moved'); sketch line `Math.abs(tops) < 1 && was && shifted ? null : tops`",
+      "claim": "When the last hit was disconnected (a re-rendered or recycled row) and the visible offsets did not move, moved is a measured 0 instead of null. Over a hidden scroller with re-rendered slotted rows the design prints 'scrolled: 0px (at bottom)' after moving the list 11487 px: a false distance (end position equals main's). Row 20 only reasons about a visible scroller.",
+      "evidence": "spike/spike-output.txt, closed-slot-rerender.html: reads 1-17 [0, false] with a new hit node each read while top goes 713 -> 11487; reads 18-19 [0, true]; DESIGN [9.9s] 'scrolled: 0px (at bottom)' top=11487 max=11487; MAIN top=11487",
+      "reproduced": true,
+      "fix": "moved = null when Math.abs(tops) < 1 && shifted (shifted already includes a disconnected hit); drop '(still connected)' from the text."
+    },
+    {
+      "id": "R4-D4",
+      "severity": "should-fix",
+      "lens": "feasibility",
+      "location": "design.md section 3 row 23 and section 6 O1 ('accepting it as a documented residual')",
+      "claim": "Under latching, row 23 would print '(at bottom)' while a new gesture could still move the outer hidden scroller: a false end claim (Severity (b)), so a documented residual is not an acceptable outcome. R4-D1's measured walk puts the outer hidden scroller on the path, so S1 holds the stop off whether or not Chrome latches; O1 then only costs speed (main's behaviour). With R4-D1's conservative variant, the pause before the confirming read becomes mandatory if O1 shows latching.",
+      "evidence": "design.md row 23 text; r4-designer/spike/spike-output.txt latch lines (headless only, headed unmeasured)",
+      "reproduced": false,
+      "fix": "Resolve O1 by R4-D1's measured walk, or commit to the pause when latching is measured; remove the residual option."
+    },
+    {
+      "id": "R4-N1",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "design.md section 3 (no slow lazy-loader row)",
+      "claim": "A loader slower than two screenfuls gets '(at bottom)' before its rows arrive (r1-coder C1, the issue's accepted tradeoff). Without a row stating that the comparison with main is the SKILL.md loop, a verifier could rule a single-command comparison as Severity (a).",
+      "evidence": "r1-coder/verdict.json C1",
+      "fix": "Add the row and its page (e.g. rows 1.5 s after the bottom)."
+    },
+    {
+      "id": "R4-N2",
+      "severity": "nit",
+      "lens": "feasibility",
+      "location": "design.md 2.1 frame test ('SCROLL_JS is not called')",
+      "claim": "Skipping SCROLL_JS on a frame hit leaves the last baseline in place; sound because the null read resets the end count, but JS and Python state disagree.",
+      "evidence": "design.md 2.1",
+      "fix": "Say the frame path also resets the baseline."
+    },
+    {
+      "id": "R4-N3",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "design.md 2.2 stop rule",
+      "claim": "r1 V3 still open: a scroll of one screenful or less (default 600 px) can never print an end.",
+      "evidence": "r1-verifier/verdict.json V3",
+      "fix": "Document in SKILL.md, or keep on purpose and say so."
+    },
+    {
+      "id": "R4-N4",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "design.md section 4 unit case 'SCROLL_JS is never called'",
+      "claim": "Asserting that SCROLL_JS is not called pins the implementation.",
+      "evidence": "design.md section 4",
+      "fix": "Assert the observable: the whole amount wheeled and (None, False)."
+    },
+    {
+      "id": "R4-N5",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "design.md 2.3 step 5 (SKILL.md)",
+      "claim": "SKILL.md should say what 'scrolled: <N>px' with no end claim means (full amount, no end seen: a lock, or overscroll-behavior:contain, r1-coder C2, which the new S1 turns into no early stop).",
+      "evidence": "r1-coder/verdict.json C2",
+      "fix": "One sentence in SKILL.md."
+    }
+  ],
+  "summary": "Not accepted. The matrix covers every earlier blocking and should-fix failure (rows 1-12, R3-S1) and the design fits the module boundaries (Tab owns hit-test, isolated world and wheel; cli formats; human.py untouched; the Tab.scroll() rename has one def and one caller). But the design's own SCROLL_JS sketch, run with its 2.2 loop in a headless spike, prints a false 'scrolled: 0px (at bottom)' when a position:sticky wrapper around a slot sits inside a closed root's scroller (hidden list 1426/11986; main 11986/11986): the S2 sticky exclusion only sees the walked path, which skips a closed root's shadow-side ancestors (R4-D1, blocking, Severity (a)+(b) once coded). Fix: on candidate end reads, measure the flat-tree path with the allowlisted DOM.describeNode (assignedSlot through closed roots). Should-fix: <body> always counting kills the speedup under html,body{height:100%} (R4-D2), a replaced hit reports a false 0 px (R4-D3), and O1's 'documented residual' option must go (R4-D4; R4-D1's fix resolves it). Controls (rows 1 and 5) match the designer's claims under the design's own no-settle loop. Decision with reasons: design-review.md."
+}
