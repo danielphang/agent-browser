@@ -1,0 +1,5 @@
+$ SCRATCH=<scratchpad> python3 evidence/issues/66-click-statictext/review2/edge/repro_type.py <worktree, fix applied> rvf1-coder/repro-type
+type StaticText "Plain paragraph text": ref=e4 exit=1 out=error: not clickable (not an element) | page saw: nothing
+type button "Plain button": ref=e5 exit=0 out=ok | page saw: click(btn) key(btn) key(btn)
+click StaticText "Pseudo covered text": ref=e7 exit=1 out=error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase') | page saw: nothing
+[exit 0]

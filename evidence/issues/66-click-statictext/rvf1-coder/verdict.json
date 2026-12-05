@@ -1,0 +1,29 @@
+{
+  "stage": "issue-66-review-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 66",
+    "evidence/issues/66-click-statictext/review2/edge/edge-branch.txt",
+    "evidence/issues/66-click-statictext/review2/edge/edge-main.txt",
+    "evidence/issues/66-click-statictext/review2/edge/repro_type.py",
+    "abx/abx/cli.py click_ref/cmd_type",
+    "abx/abx/page.py STYLE_JS, COVER_JS, click_node, cover",
+    "abx/tests/test_page.py",
+    "stealth-check/t_abx.py #66 checks"
+  ],
+  "checks": [
+    {"name": "full unit suite on HEAD d8f5bae rebased onto origin/main 2ce2794: 241 passed", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "integration t_abx.py with the fix: 56 PASS incl. new 'StaticText: type on a text ref is refused' and the 4 earlier #66 checks; only FAILs are the 3 lock-forced NOT EXERCISED focus checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "new check is red before the fix (type on label text: exit 0 ok, label clicked, keys to the checkbox)", "result": "pass", "evidence": "integration-red.txt"},
+    {"name": "tests untouched since this wave's tests commit 0bb2906; vs origin/main no removed test lines", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "main-vs-branch on the reviewer's repro: type on StaticText now 'error: not clickable (not an element)', page saw nothing (same as main edge-main.txt line 2); button type unchanged", "result": "pass", "evidence": "repro-type.txt"},
+    {"name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); the diff does not touch launch or focus code"}
+  ],
+  "findings": [
+    {"id": "R2-S1", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/page.py COVER_JS (h.nodeName.toLowerCase())", "claim": "Pre-existing on main, out of scope for #66: when the hit-test returns a CSS pseudo-element, h.nodeName is undefined and abx prints 'error: CDPError: TypeError ... toLowerCase'. Fails closed (no click), but a button covered by its own ::after is wrongly refused. Not fixed here; proposed as a new issue (dedup search 'pseudo' found none).", "evidence": "repro-type.txt line 4 (still reproduces on this branch); ../review2/edge/edge-main-pseudo-button.txt (main)", "reproduced": true, "fix": "In Tab.cover, map a pseudo-element hit to its parent element (DOM.describeNode pseudoType / parentId, or treat a node with no nodeName as its host element) before COVER_JS; add a probe-page check with a button covered by its own ::after."}
+  ],
+  "summary": "Rebased onto origin/main 2ce2794 (DECISIONS.md conflict: kept both sections, rebase.txt). R2-B1 fixed: cmd_type calls click_ref(ref, text=False) and STYLE_JS(text) returns 'not an element' for a text node unless text is true, so abx type refuses StaticText refs like main while abx click still accepts them (net +1 line of code). Red first: the new t_abx.py check failed before the fix (integration-red.txt: label clicked, checkbox toggled, keys sent to it) and passes after (integration.txt). SKILL.md type line says StaticText refs are refused. DECISIONS.md records the choice. R2-S1 left open as a pre-existing, out-of-scope should-fix with a proposed issue."
+}
