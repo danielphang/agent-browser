@@ -1,0 +1,8 @@
+# Integration FAILs in this round outside #169's change.
+integration.txt (run 1, HEAD b136403, run while this verifier's two headless regression Chromes on 9367/9368 were busy):
+  123 PASS, 1 FAIL, 5 not exercised. The FAIL is t_abx "#164 RV1" (type into a <button role=combobox>) with the open #209
+  signature: the key list starts with the previous check's last keyup ('u','e','latefield2'); fruitbtn got its keys and
+  'Banana' was picked. The same line is in r1-verifier/integration.txt and in #166/#167 runs made before this change
+  (r1-verifier/flakes.txt). #169 changes press only; type's events are byte-identical on main and the branch
+  (r1-verifier/type-events-same.txt), and no abx code changed since r1 (head.txt).
+integration2.txt (run 2, same HEAD, nothing else of this verifier running): 124 PASS, 0 FAIL, 5 not exercised, exit 0.
