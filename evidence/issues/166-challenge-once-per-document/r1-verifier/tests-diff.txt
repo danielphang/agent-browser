@@ -1,0 +1,59 @@
+$ git log -p --first-parent --no-merges 3c1f1bc..HEAD -- abx/tests stealth-check/t_abx.py
+commit ef6221f905d64f244ff4f3f3c8bffdb6ffe98722
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 19:36:30 2026 -0800
+
+    fix(abx): count a challenge once per document, never where pacing is off (#166)
+    
+    check_challenge raised the global pacing multiplier on every look, so the
+    snapshot the skill prescribes after the hand-off counted a still-showing
+    check a second time: every site at 4x for 24 h. It now keeps the counted
+    document's performance.timeOrigin (DOC_JS, isolated world) in the agent
+    state and counts only a new one, or one it cannot read. A challenge on
+    localhost/127.0.0.1 or with ABX_PACE=0 no longer counts. The challenge
+    line and exit 3 stay on every look. No new CDP method.
+    
+    DESIGN-abx.md, TELLS.md D7 and DECISIONS.md updated; the multiplier stays
+    global (recorded as a decision made without the user).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_challenge_count.py b/abx/tests/test_challenge_count.py
+index fcb9d04..36c7ea1 100644
+--- a/abx/tests/test_challenge_count.py
++++ b/abx/tests/test_challenge_count.py
+@@ -7,6 +7,7 @@ import asyncio
+ import pytest
+ 
+ from abx import chrome, cli, pace, page
++from abx.cdp import CDPError
+ 
+ 
+ class FakeChrome:
+@@ -27,6 +28,8 @@ class FakeChrome:
+             return {"nodes": [{"nodeId": "1", "role": {"value": "RootWebArea"}, "name": {"value": self.title}}]}
+         if method != "Runtime.evaluate":
+             return {}
++        if params["expression"] == cli.DOC_JS and self.doc is None:
++            raise CDPError("Runtime.evaluate: Cannot find context with specified id")
+         values = {cli.DOC_JS: [self.doc, 200], "[location.href, document.title]": [self.href, self.title],
+                   f"[document.title, {page.FRAMES_JS}]": [self.title, []],
+                   page.SETTLE_JS: [self.href, 9, "complete", 0]}
+@@ -96,3 +99,9 @@ def test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone(tmp_path, t
+     assert handed_off(command(tmp_path, "open", href, **env))
+     assert handed_off(command(tmp_path, "snapshot", **env))
+     assert multiplier(tmp_path) == 1.0
++
++
++def test_a_challenge_whose_document_cannot_be_read_counts(tmp_path, tab):
++    tab.doc = None
++    assert handed_off(command(tmp_path, "open", tab.href))
++    assert multiplier(tmp_path) == 2.0
+[exit 0]
+
+$ git diff --numstat origin/main...HEAD -- abx/tests stealth-check/t_abx.py   (added removed path; whole branch vs merge-base)
+107	0	abx/tests/test_challenge_count.py
+44	0	stealth-check/t_abx.py
+$ git log --merges --oneline origin/main..HEAD
+(none above = no merge commits)

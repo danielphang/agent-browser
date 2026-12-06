@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>Shop</title>
+<body>
+<h1>Local fake shop (one document, no navigation)</h1>
+<p>Clicking Checkout shows a block-page title in this same document, the way a single-page app can show a check
+after an in-page request. After 4 s the title goes back, standing in for the user solving it.</p>
+<button id=c onclick="challenge()">Checkout</button>
+<script>
+function challenge() {
+  document.title = "Just a moment...";
+  setTimeout(() => { document.title = "Shop"; }, 4000);
+}
+</script>
+</body>
