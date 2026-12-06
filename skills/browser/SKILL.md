@@ -196,6 +196,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   sharing its typeable start with others may still not be reached (`error: could not select …`). Say so in your report.
 - `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
   Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.
+  Chords act as on a Mac: `Meta+ArrowUp`/`Meta+ArrowDown` go to the top/bottom of the page (of the text in a field),
+  `Meta+ArrowLeft`/`Meta+ArrowRight` to the start/end of the line, `Alt+ArrowLeft`/`Alt+ArrowRight` one word,
+  `Meta+Backspace` deletes to the line start; `Meta+Enter` is the usual "send" shortcut of chat and comment boxes.
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
   bottom of a long page quickly. Not needed for targets a few screens away — `click` scrolls by itself.
 - `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it

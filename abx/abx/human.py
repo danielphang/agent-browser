@@ -13,6 +13,42 @@ _NAMED = {"Enter": ("Enter", 13, "\r"), "Tab": ("Tab", 9, None), "Escape": ("Esc
           "End": ("End", 35, None), "Space": (" ", 32, " ")}
 _MODS = {"Alt": ("AltLeft", 18, 1), "Control": ("ControlLeft", 17, 2), "Meta": ("MetaLeft", 91, 4),
          "Shift": ("ShiftLeft", 16, 8)}
+# The editing commands Chrome on a Mac sends with a key's down: macOS's standard key bindings for the chord, as
+# Playwright's macEditingCommands lists them (modifiers in this order), insert* commands dropped as Chrome drops them.
+_MAC_ORDER = ("Shift", "Control", "Alt", "Meta")
+_MAC_COMMANDS = {
+    "Backspace": "deleteBackward", "ArrowUp": "moveUp", "ArrowDown": "moveDown", "ArrowLeft": "moveLeft",
+    "ArrowRight": "moveRight", "Home": "scrollToBeginningOfDocument", "End": "scrollToEndOfDocument",
+    "PageUp": "scrollPageUp", "PageDown": "scrollPageDown",
+    "Shift+Backspace": "deleteBackward", "Shift+ArrowUp": "moveUpAndModifySelection",
+    "Shift+ArrowDown": "moveDownAndModifySelection", "Shift+ArrowLeft": "moveLeftAndModifySelection",
+    "Shift+ArrowRight": "moveRightAndModifySelection", "Shift+Home": "moveToBeginningOfDocumentAndModifySelection",
+    "Shift+End": "moveToEndOfDocumentAndModifySelection", "Shift+PageUp": "pageUpAndModifySelection",
+    "Shift+PageDown": "pageDownAndModifySelection",
+    "Control+Backspace": "deleteBackwardByDecomposingPreviousCharacter", "Control+ArrowUp": "scrollPageUp",
+    "Control+ArrowDown": "scrollPageDown", "Control+ArrowLeft": "moveToLeftEndOfLine",
+    "Control+ArrowRight": "moveToRightEndOfLine",
+    "Shift+Control+Backspace": "deleteBackwardByDecomposingPreviousCharacter", "Shift+Control+ArrowUp": "scrollPageUp",
+    "Shift+Control+ArrowDown": "scrollPageDown", "Shift+Control+ArrowLeft": "moveToLeftEndOfLineAndModifySelection",
+    "Shift+Control+ArrowRight": "moveToRightEndOfLineAndModifySelection",
+    "Alt+Backspace": "deleteWordBackward", "Alt+ArrowUp": "moveBackward moveToBeginningOfParagraph",
+    "Alt+ArrowDown": "moveForward moveToEndOfParagraph", "Alt+ArrowLeft": "moveWordLeft",
+    "Alt+ArrowRight": "moveWordRight", "Alt+PageUp": "pageUp", "Alt+PageDown": "pageDown",
+    "Shift+Alt+Backspace": "deleteWordBackward", "Shift+Alt+ArrowUp": "moveParagraphBackwardAndModifySelection",
+    "Shift+Alt+ArrowDown": "moveParagraphForwardAndModifySelection",
+    "Shift+Alt+ArrowLeft": "moveWordLeftAndModifySelection", "Shift+Alt+ArrowRight": "moveWordRightAndModifySelection",
+    "Shift+Alt+PageUp": "pageUp", "Shift+Alt+PageDown": "pageDown",
+    "Control+Alt+Backspace": "deleteWordBackward", "Shift+Control+Alt+Backspace": "deleteWordBackward",
+    "Meta+Backspace": "deleteToBeginningOfLine", "Meta+ArrowUp": "moveToBeginningOfDocument",
+    "Meta+ArrowDown": "moveToEndOfDocument", "Meta+ArrowLeft": "moveToLeftEndOfLine",
+    "Meta+ArrowRight": "moveToRightEndOfLine",
+    "Shift+Meta+Backspace": "deleteToBeginningOfLine",
+    "Shift+Meta+ArrowUp": "moveToBeginningOfDocumentAndModifySelection",
+    "Shift+Meta+ArrowDown": "moveToEndOfDocumentAndModifySelection",
+    "Shift+Meta+ArrowLeft": "moveToLeftEndOfLineAndModifySelection",
+    "Shift+Meta+ArrowRight": "moveToRightEndOfLineAndModifySelection",
+    "Meta+KeyA": "selectAll",
+}
 
 _LEFT_MODIFIERS = {code for code, _, _ in _MODS.values()}
 
@@ -109,7 +145,11 @@ def press_key_events(spec):
         out.append(_ev("rawKeyDown", m, code, kc, bits))
     key, kc, text = _NAMED[name]
     main = (key, name, kc, bits)
-    out += [_ev("keyDown", *main, text=text) if text else _ev("rawKeyDown", *main), _ev("keyUp", *main)]
+    chord = "+".join(sorted(mods, key=_MAC_ORDER.index) + [name])
+    down = {"commands": _MAC_COMMANDS[chord].split()} if chord in _MAC_COMMANDS else {}
+    if text and set(mods) <= {"Shift"}:  # no keypress for a Cmd, Ctrl or Option chord (TELLS C19)
+        down["text"] = text
+    out += [_ev("keyDown" if "text" in down else "rawKeyDown", *main, **down), _ev("keyUp", *main)]
     for m in reversed(mods):
         code, kc, bit = _MODS[m]
         bits &= ~bit
@@ -119,7 +159,8 @@ def press_key_events(spec):
 
 def clear_key_events():
     """Cmd+A (as an editing command, no text) then Backspace."""
-    return [_ev("rawKeyDown", "Meta", "MetaLeft", 91, 4), _ev("rawKeyDown", "a", "KeyA", 65, 4, commands=["selectAll"]),
+    return [_ev("rawKeyDown", "Meta", "MetaLeft", 91, 4),
+            _ev("rawKeyDown", "a", "KeyA", 65, 4, commands=_MAC_COMMANDS["Meta+KeyA"].split()),
             _ev("keyUp", "a", "KeyA", 65, 4), _ev("keyUp", "Meta", "MetaLeft", 91),
             _ev("rawKeyDown", "Backspace", "Backspace", 8), _ev("keyUp", "Backspace", "Backspace", 8)]
 
