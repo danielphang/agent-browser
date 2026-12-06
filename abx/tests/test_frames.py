@@ -5,6 +5,7 @@ evidence/issues/9-iframes/r1-coder/spike-1.txt and spike-2.txt."""
 import asyncio
 import json
 import re
+import time
 
 import pytest
 
@@ -47,6 +48,7 @@ QUADS = {("S", 9): [25, 118.375, 152, 118.375, 152, 139.875, 25, 139.875],   # i
 class FakeChrome:
     def __init__(self, captcha=False, gone=()):
         self.captcha, self.gone, self.sent = captcha, set(gone), []
+        self.texts = {}  # #167: frame id -> the visible text the page reader finds in that document
         self.frames = {"S": {None: MAIN, "FA": SAME}, "S-FB": {None: CROSS}, "S-FC": {None: CAPTCHA}}
         self.urls = {"T": MAIN_URL, "FA": SAME_URL, "FB": CROSS_URL, "FC": CAPTCHA_URL}
 
@@ -84,6 +86,10 @@ class FakeChrome:
             if expr.startswith("[document.title"):
                 frames = [{"src": CAPTCHA_URL, "width": 300, "height": 80}] if self.captcha and fid == "FB" else []
                 return {"result": {"value": ["Frame", frames]}}
+            if "innerText" in expr:  # #167: the page reader; with `.includes("<text>")` only whether it is there
+                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")\)\s*$', expr)
+                text = self.texts.get(fid, "")
+                return {"result": {"value": json.loads(m.group(1)) in text if m else text}}
             if "scroll" in expr:
                 return {"result": {"value": [0, 0]}}
             return {"result": {"value": [self.urls[fid], "Frames"]}}
@@ -401,3 +407,98 @@ def test_page_ref_is_still_a_plain_node_id():
     ref = cli.ref_arg("e12")
     assert ref == 12 and 12 == ref and ref != cli.Ref(1, 12) and cli.Ref(1, 12) != 12
     assert str(ref) == "e12" and str(cli.Ref(1, 12)) == "f1e12" and json.dumps(cli.Ref(1, 12).node) == "12"
+
+
+# ---- text and wait --text see the frames snapshot lists (#167) -------------------------------------------------------
+TEXTS = {"T": "Frames\nTop button", "FA": "same frame text", "FB": "cross frame text"}
+TEXT_OUT = ["Frames", "Top button", f'- iframe "Same-origin frame" -> {SAME_URL}', "same frame text",
+            f'- iframe "Cross-site frame" -> {CROSS_URL}', "cross frame text"]
+
+
+def observe(tmp_path, argv, fake):
+    """Run an observe command as `abx` would: (exit code, output lines)."""
+    run = run_with(tmp_path, argv, fake)
+    try:
+        asyncio.run(getattr(run, "cmd_" + argv[0])())
+        code = 0
+    except cli.Fail as e:
+        code, run.lines = e.code, [f"error: {e}"] + run.lines
+    return code, "\n".join(run.lines).split("\n")
+
+
+def listings(fake):
+    """The page's own AX reads: each is one listing of its frames (a frame's read names the frame or its session)."""
+    return [p for s, m, p in fake.sent if m == "Accessibility.getFullAXTree" and s == "S" and not p]
+
+
+def test_text_prints_each_frames_text_under_its_iframe_line(tmp_path):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["text"], fake) == (0, TEXT_OUT)
+
+
+def test_text_gives_no_line_to_a_frame_with_no_text(tmp_path):
+    fake = FakeChrome()
+    fake.texts = {"T": "Frames", "FB": "cross frame text"}
+    assert observe(tmp_path, ["text"], fake) == (0, ["Frames", f'- iframe "Cross-site frame" -> {CROSS_URL}',
+                                                     "cross frame text"])
+
+
+def test_text_max_caps_the_frames_text_too(tmp_path):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    full = "\n".join(TEXT_OUT)
+    assert observe(tmp_path, ["text", "--max", "40"], fake) == (
+        0, (full[:40] + f"\n… truncated ({len(full) - 40} more chars; use --max)").split("\n"))
+
+
+def test_text_never_reads_a_captcha_frame(tmp_path):
+    fake = FakeChrome(captcha=True)
+    fake.texts = dict(TEXTS, FC="I'm not a robot")
+    code, out = observe(tmp_path, ["text"], fake)
+    assert code == 0 and out == TEXT_OUT
+    assert not any(s == "S-FC" for s, _, _ in fake.sent), "never attach to or read a captcha frame"
+
+
+@pytest.mark.parametrize("needle", ["same frame text", "cross frame text"])
+def test_wait_finds_text_only_in_a_frame(tmp_path, needle):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--text", needle, "--timeout", "3"], fake) == (
+        0, [f"url={MAIN_URL} title=Frames"])
+
+
+def test_wait_finds_a_frame_the_page_adds_late(tmp_path):
+    """A booking widget's iframe often comes after the page has loaded: the frames are listed again while waiting."""
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    with_frames = fake.frames["S"][None]
+    fake.frames["S"][None] = [n(1, "RootWebArea", "Frames", 2, [2], MAIN_URL), n(2, "button", "Top button", 7)]
+    orig = fake.send
+
+    async def send(method, params=None, *, session_id=None, timeout=None):
+        r = await orig(method, params, session_id=session_id, timeout=timeout)
+        if method == "Accessibility.getFullAXTree" and session_id == "S" and not params:
+            fake.frames["S"][None] = with_frames  # the iframes are in the page from the next listing on
+        return r
+    fake.send = send
+    t0 = time.monotonic()
+    assert observe(tmp_path, ["wait", "--text", "cross frame text", "--timeout", "5"], fake) == (
+        0, [f"url={MAIN_URL} title=Frames"])
+    assert time.monotonic() - t0 < 2.5 and len(listings(fake)) == 2
+
+
+def test_wait_lists_no_frames_when_the_page_has_the_text(tmp_path):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--text", "Top button"], fake) == (0, [f"url={MAIN_URL} title=Frames"])
+    assert not [m for _, m, _ in fake.sent if m in ("Accessibility.getFullAXTree", "DOM.describeNode",
+                                                    "Target.getTargets")]
+
+
+def test_wait_lists_frames_about_once_a_second_then_times_out(tmp_path):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake) == (
+        1, ["error: timeout: text 'nowhere' not on the page after 2.5 s"])
+    assert 2 <= len(listings(fake)) <= 4
