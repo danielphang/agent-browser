@@ -1,0 +1,10 @@
+# tree: git archive b6ffcbc abx (pre-fix code) + abx/tests/test_profiles.py from c470954 (the new test)
+$ cd <pre>/abx && uv run pytest -q tests/test_profiles.py -k folder_of_profiles_json
+E               AssertionError: assert PosixPath('<tmp>/test_relative_registry_dir_is_0/repoA/work-chrome') == (PosixPath('<tmp>/test_relative_registry_dir_is_0/home') / 'work-chrome')
+E                +  where PosixPath('<tmp>/test_relative_registry_dir_is_0/repoA/work-chrome') = <abx.cli.Run object at 0x109592a50>.profile
+E                +    where <abx.cli.Run object at 0x109592a50> = run_with(PosixPath('<tmp>/test_relative_registry_dir_is_0/home'), {'ABX_PROFILE_NAME': 'work'})
+1 failed, 43 deselected in 0.04s
+
+# same test, branch HEAD c98dada6c72a43fea170aff1eb74b47a406e54a6
+$ cd abx && uv run pytest -q tests/test_profiles.py -k folder_of_profiles_json
+1 passed, 43 deselected in 0.07s

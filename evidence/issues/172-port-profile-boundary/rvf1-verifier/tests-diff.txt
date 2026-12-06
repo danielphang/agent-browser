@@ -1,0 +1,19 @@
+$ git log --merges --oneline origin/main..HEAD   # none expected
+$ git merge-base origin/main HEAD
+826c34a347df6a2669830e5e80019d23347f3b00
+$ git log --oneline 6791b76..HEAD -- abx/tests stealth-check/t_abx.py
+c470954 test(abx): a relative profiles.json dir is taken from the folder of profiles.json (#172 RV1)
+facfe00 test(abx): an empty ABX_PROFILE or profiles.json dir is a usage error (#172 V1)
+$ git log -p --first-parent --no-merges 6791b76..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+][^-+]" | cut -c1 | sort | uniq -c
+  18 +
+$ git diff --numstat origin/main...HEAD -- abx/tests stealth-check/t_abx.py
+51	0	abx/tests/test_profiles.py
+$ git diff --numstat b6ffcbc..HEAD -- abx/tests stealth-check/t_abx.py   # this fix wave
+11	0	abx/tests/test_profiles.py
+$ git diff --stat b6ffcbc..HEAD -- . ":!evidence"
+ DECISIONS.md               |  9 +++++++++
+ DESIGN-abx.md              |  7 ++++---
+ README.md                  |  4 ++--
+ abx/abx/cli.py             |  2 ++
+ abx/tests/test_profiles.py | 11 +++++++++++
+ 5 files changed, 28 insertions(+), 5 deletions(-)
