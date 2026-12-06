@@ -604,7 +604,7 @@ def check_self_close():
     n = abx("snapshot", env=env)
     after = page_ids()
     check(ALL_CHECKS[132], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
-          and f"closed tab: {popup}" in n.out and header(n).startswith(opener) and "picked: 14C" in n.out
+          and n.out.splitlines()[1:3] == [f"closed tab: {popup}", f"{opener} · Seat"] and "picked: 14C" in n.out
           and after == before,
           f"click exit={c.code} ({c.secs:.1f}s) closed in click={'closed tab:' in c.out}; popup gone={gone}; next "
           f"snapshot exit={n.code} out={n.out.strip()[:200]!r}; added={sorted(after - before)}",

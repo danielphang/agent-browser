@@ -1695,3 +1695,12 @@ Undo: revert 313acb1.
   131/132 and `check_self_close`, pages `www/selfclose.html`, `selfclose-popup.html`); red run `r1-coder/red.txt`.
   TELLS B11 residual (a) now also names this path. This role has no subagent tool, so Comment Sicko
   (`no-comments`) did not run; the r1 reviewer reads the comments.
+- Test change needing the r1 verifier's ruling (test-change rule): `stealth-check/t_abx.py` check 132, one line
+  changed after the tests commit 3d15ce5. `header(n).startswith(opener)` read output line 1, which on that snapshot is
+  the `closed tab:` line `attach` prints before the `<url> · <title>` header (as it prints `new tab:`; SKILL.md "After
+  `ok` (and any `new tab:` line) comes `<url> · <title>`"). It became `n.out.splitlines()[1:3] == [f"closed tab:
+  {popup}", f"{opener} · Seat"]`, which asserts the same header and also the line order, replacing the looser
+  `closed tab:` anywhere in the output. Evidence: the full run failed only on that line, with every behaviour in the
+  raw transcript (`r1-coder/integration.txt`, `integration-run/transcript.txt`, the snapshot after `click e36`). The
+  corrected check passes on the fix (`r1-coder/self-close-only.txt`) and fails on main's code
+  (`r1-coder/self-close-only-main.txt`). Undo: restore that line from 3d15ce5.
