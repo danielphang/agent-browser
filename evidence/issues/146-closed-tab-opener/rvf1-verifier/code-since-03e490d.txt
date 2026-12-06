@@ -1,0 +1,69 @@
+$ git diff --stat 03e490d HEAD -- . ":(exclude)evidence"
+exit=0 (empty output = no code/test/doc change since 03e490d)
+
+$ git diff --stat ad69c4e HEAD -- . ":(exclude)evidence"
+exit=0 (empty = HEAD code identical to r2-verifier ad69c4e)
+
+$ git diff --stat ad69c4e HEAD
+ .../146-closed-tab-opener/r1-review/code-diff.txt  | 897 ++++++++++++++++++++
+ .../r1-review/done-when-excerpt.txt                |  26 +
+ .../146-closed-tab-opener/r1-review/gate.txt       |   2 +
+ .../146-closed-tab-opener/r1-review/head-sha.txt   |   1 +
+ .../146-closed-tab-opener/r1-review/pr-body.txt    |  37 +
+ .../146-closed-tab-opener/r1-review/tests-diff.txt |   4 +
+ .../146-closed-tab-opener/r1-review/unit.txt       |   5 +
+ .../146-closed-tab-opener/r1-review/verdict.json   |  61 ++
+ .../r2-verifier/fw-branch.txt                      |  11 +
+ .../r2-verifier/fw-branch/results.json             | 191 +++++
+ .../r2-verifier/fw-branch/transcript.txt           | 579 +++++++++++++
+ .../146-closed-tab-opener/r2-verifier/fw-main.txt  |  11 +
+ .../r2-verifier/fw-main/results.json               | 155 ++++
+ .../r2-verifier/fw-main/transcript.txt             | 507 ++++++++++++
+ .../146-closed-tab-opener/r2-verifier/gate.txt     |   2 +
+ .../146-closed-tab-opener/r2-verifier/head-sha.txt |   2 +
+ .../r2-verifier/integration-1.txt                  | 400 +++++++++
+ .../r2-verifier/integration-2.txt                  | 400 +++++++++
+ .../r2-verifier/integration-3.txt                  | 400 +++++++++
+ .../r2-verifier/integration-4.txt                  | 400 +++++++++
+ .../r2-verifier/main-vs-branch.txt                 |  87 ++
+ .../146-closed-tab-opener/r2-verifier/popup34.txt  |  19 +
+ .../r2-verifier/repro-branch.txt                   |  13 +
+ .../r2-verifier/repro-branch/results.json          | 225 +++++
+ .../r2-verifier/repro-branch/transcript.txt        | 917 +++++++++++++++++++++
+ .../r2-verifier/repro-main.txt                     |  13 +
+ .../r2-verifier/repro-main/results.json            | 214 +++++
+ .../r2-verifier/repro-main/transcript.txt          | 835 +++++++++++++++++++
+ .../146-closed-tab-opener/r2-verifier/repro_fw.py  |  54 ++
+ .../r2-verifier/s10-branch.txt                     |   3 +
+ .../r2-verifier/s10-branch/results.json            |  24 +
+ .../r2-verifier/s10-branch/transcript.txt          |  79 ++
+ .../146-closed-tab-opener/r2-verifier/s10-main.txt |   3 +
+ .../r2-verifier/s10-main/results.json              |  22 +
+ .../r2-verifier/s10-main/transcript.txt            |  68 ++
+ .../r2-verifier/screen-state-fw-branch.txt         |   6 +
+ .../r2-verifier/screen-state-fw-main.txt           |   6 +
+ .../r2-verifier/screen-state-integration-1.txt     |   6 +
+ .../r2-verifier/screen-state-integration-2.txt     |   6 +
+ .../r2-verifier/screen-state-integration-3.txt     |   6 +
+ .../r2-verifier/screen-state-integration-4.txt     |   6 +
+ .../r2-verifier/screen-state-repro-branch.txt      |   6 +
+ .../r2-verifier/screen-state-repro-main.txt        |   6 +
+ .../r2-verifier/screen-state-s10-branch.txt        |   6 +
+ .../r2-verifier/screen-state-s10-main.txt          |   6 +
+ .../r2-verifier/screen-state.txt                   |   6 +
+ .../r2-verifier/tests-diff.txt                     | 138 ++++
+ .../146-closed-tab-opener/r2-verifier/unit.txt     |  12 +
+ .../146-closed-tab-opener/r2-verifier/verdict.json |  37 +
+ .../r2-verifier/www-extra/fw-opener.html           |   6 +
+ .../r2-verifier/www-extra/fw-popup.html            |   7 +
+ .../rvf1-coder/code-since-03e490d.txt              |   1 +
+ .../146-closed-tab-opener/rvf1-coder/gate.txt      |   2 +
+ .../146-closed-tab-opener/rvf1-coder/head-sha.txt  |   1 +
+ .../rvf1-coder/pr-body-after.txt                   |  39 +
+ .../rvf1-coder/pr-body-before.txt                  |  37 +
+ .../rvf1-coder/pr-body-diff.txt                    |   5 +
+ .../146-closed-tab-opener/rvf1-coder/pr-body.txt   |  37 +
+ .../rvf1-coder/tests-diff.txt                      | 130 +++
+ .../146-closed-tab-opener/rvf1-coder/unit.txt      |  12 +
+ .../146-closed-tab-opener/rvf1-coder/verdict.json  |  32 +
+ 61 files changed, 7229 insertions(+)
