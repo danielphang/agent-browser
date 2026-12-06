@@ -1680,6 +1680,10 @@ Undo: revert 313acb1.
   a path relative to its config file is the common convention. That named case still passes because its cwd is
   `$ABX_HOME`; its name now describes only the `ABX_PROFILE` case, and it is left as is (a coder does not edit
   tests). Absolute and `~` dirs are unchanged (`rvf1-coder/`). Undo: revert the rvf1 fix commit.
-- Out of scope, proposed as a new issue: a port outside 1-65535 still reaches `ensure`, where `ws_url(99999)`
+- Out of scope, filed as #238: a port outside 1-65535 still reaches `ensure`, where `ws_url(99999)`
   raises an `OSError` and so launches Chrome (measured, `r1-coder/out-of-scope-edges.txt`; inferred, not run: that
   Chrome never answers on the port).
+- Deferred at the gatekeeper (merged with nits open, none blocking or should-fix): r2 review nits RV2-1 (the named
+  case of `test_relative_dir_is_taken_from_the_working_directory` passes only because its cwd is `$ABX_HOME`) and
+  RV2-2 (`profile` is a str or a Path by branch) go to #238, which edits the same function. A `~name` profile dir
+  crashing `expanduser` (on main too, `rvf1-coder/out-of-scope-tilde.txt`) is #239. Undo: reopen as part of #172.
