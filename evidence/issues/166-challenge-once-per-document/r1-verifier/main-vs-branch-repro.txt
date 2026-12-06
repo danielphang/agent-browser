@@ -1,0 +1,21 @@
+Same reproduction (repro.py, real abx on a throwaway Chrome, local pages from ./www), main's code vs the branch vs the V1 prototype.
+main = git archive origin/main 8495ad2 (repro-main.txt); branch = worktree HEAD 3ef0232 (repro-branch.txt); proto = HEAD + V1 one-line fix in scratch (fix-prototype.txt)
+
+== repro-main.txt
+  RESULT S1 mult=4.0 (Done-when wants 2.0)
+  RESULT S2 mult=4.0 (Done-when wants 1.0: None means pacing.json holds no mult)
+  RESULT S3 mult=4.0 (want 1.0/None)
+  RESULT S4 mult=4.0 (two documents: want 4.0)
+  RESULT S5 second challenge exit=3 mult=4.0 (main's rule 'challenge seen -> x2' gives 4.0)
+== repro-branch.txt
+  RESULT S1 mult=2.0 (Done-when wants 2.0)
+  RESULT S2 mult=None (Done-when wants 1.0: None means pacing.json holds no mult)
+  RESULT S3 mult=None (want 1.0/None)
+  RESULT S4 mult=4.0 (two documents: want 4.0)
+  RESULT S5 second challenge exit=3 mult=2.0 (main's rule 'challenge seen -> x2' gives 4.0)
+== fix-prototype.txt
+  RESULT S1 mult=2.0 (Done-when wants 2.0)
+  RESULT S2 mult=None (Done-when wants 1.0: None means pacing.json holds no mult)
+  RESULT S3 mult=None (want 1.0/None)
+  RESULT S4 mult=4.0 (two documents: want 4.0)
+  RESULT S5 second challenge exit=3 mult=4.0 (main's rule 'challenge seen -> x2' gives 4.0)

@@ -1,0 +1,38 @@
+{
+  "stage": "issue-166-coder-fix2",
+  "round": 3,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 166", "gh issue view 209", "gh pr view 213", "gh issue list --state all --limit 200 (dedup)",
+    "abx/abx/cli.py (act, switch_to, check_challenge, check_status, read_frames, frame_tab, cmd_snapshot, cmd_press)",
+    "abx/abx/page.py (Tab, read, _world, eval, ax_tree, challenge, detect_challenge, settle, keys, FRAMES_JS, VENDORS, _url)",
+    "abx/abx/pace.py", "abx/tests/test_challenge_count.py", "stealth-check/www/frames.html, waitpopup.html",
+    "stealth-check/t_abx.py (check_wait_popup)", "DESIGN-abx.md (Pacing)", "DECISIONS.md (#166 entry)", "TELLS.md D7",
+    "r2-verifier/{verdict.json,probe-frame.py,probe-frame-branch.txt,probe-frame-before-fixwave.txt,probe-frame-main.txt,repro-main.txt,integration-main.txt,main-vs-branch.txt,mutations.txt}",
+    "r1-verifier/{repro.py,compare.py}", "rf1-coder/{verdict.json,integration.txt}", "INTENT.md", "REPORT.md"],
+  "checks": [
+    {"name": "unit suite at HEAD 8273993: 527 passed (526 + the R2-1 test)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at HEAD 8273993, run 3: 116 PASS, 0 FAIL, 3 not exercised (screen lock only); the 4 challenge checks and the frames captcha check PASS in all three runs. Run 1 (integration.txt) failed only the #164 RV1 type check (key list starts with the previous command's keyup ('u','e','latefield2'), the #209 mechanism) and run 2 (integration-rerun.txt) only the #34 wait-popup check (open flake #149, same signature as 24 earlier failures in evidence/); each passes in the other two runs", "result": "pass", "evidence": "integration-run3.txt"},
+    {"name": "issue proof (unit, fake Chrome through Run.main + Run.close): open + 2 snapshots of one document 2.0; new document 4.0; 127.0.0.1 and ABX_PACE=0 1.0; unreadable document counts; V1 clears and returns 4.0; R2-1 a frame captcha counted by snapshot, an act that cannot see it, snapshot again 2.0: 7 passed. The R2-1 test is red at 42d8fb8 with round 1's code (4.0 != 2.0, red.txt); deleting the forgetting block fails only the V1 test, and round 1's unconditional pop fails only the R2-1 test (mutations.txt)", "result": "pass", "evidence": "proof-unit.txt"},
+    {"name": "issue proof (real Chrome on 9335, local pages, scratch ABX_HOME, r1-verifier/repro.py) at HEAD 8273993: S1 [::1] open + snapshot mult 2.0; S2 127.0.0.1 and S3 ABX_PACE=0 no mult; S4 a second document 4.0; S5 a check that clears and returns in one document 4.0", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "main vs branch: S6 frame probe (r2-verifier/probe-frame.py, real Chrome) main 4.0, round 1 branch 4.0, this branch 2.0; S1-S5 main 4.0 x5, branch 2.0/none/none/4.0/4.0; same t_abx.py (unchanged since 7a0beae) main 8495ad2 code vs run 3: nothing PASS on main and not PASS on the branch, 3 #166 checks FAIL -> PASS", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests untouched after tests commit 3c1f1bc: 60 added, 0 removed (test_challenge_count.py only; this round adds 42); no merge commits; origin/main 8495ad2 is still the merge-base; no ruling needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before the S6 probe and all three integration runs; integration*.txt list them NOT-EXERCISED. This round touches no launch or focus code."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "process", "location": "poteto-mode no-comments, /deslop",
+     "claim": "Skipped in Claude Code: the Comment Sicko spawn and /deslop (no Agent tool in this session, no cursor-team-kit). Lens applied by hand: no comment added; check_challenge's docstring now states when a showing ends, so it matches the code; the added test carries only a class docstring describing the fake.",
+     "reproduced": true},
+    {"id": "C2", "severity": "nit", "lens": "fit", "location": "abx/abx/cli.py Run.act -> check_challenge() with no frame tabs (main has the same)",
+     "claim": "Out of scope, proposed as a new issue: an act's challenge check looks only at the page, so after a click on a page whose captcha sits inside an iframe the act prints ok and exits 0 while the next snapshot exits 3. Main behaves the same (r2-verifier/probe-frame-main.txt: click exit 0 between two snapshots that exit 3). This round no longer lets that blind look change the count; the hand-off gap itself is untouched.",
+     "evidence": "r2-verifier/probe-frame-main.txt, rf2-coder/probe-frame-branch.txt (abx click e8 exit=0 between snapshots with exit=3)",
+     "reproduced": true},
+    {"id": "C3", "severity": "nit", "lens": "process", "location": "stealth-check/t_abx.py #164 RV1 check (custom select type-ahead)",
+     "claim": "The #209 flake (keys_in's 300 ms lead pad catches the previous command's last keyup) also hits check 114, the #164 RV1 check right after check 113 (round 1 already saw it fail on main, REPORT.md): integration.txt run 1 key list starts with ('u', 'e', 'latefield2'). Fold into #209 rather than a new issue.",
+     "evidence": "rf2-coder/integration.txt (FAIL type: a <button role=combobox> ... keys=[('u', 'e', 'latefield2'), ...])",
+     "reproduced": true}
+  ],
+  "summary": "R2-1 reproduced and fixed. Reproduced as a unit test first (red.txt: 4.0 != 2.0 at 42d8fb8 with round 1's code), and the verifier's real-Chrome S6 probe gave 4.0 on round 1's code. Root cause: round 1 forgot challenge_doc on any look that found no challenge, but an act's look reads only the page and not its frames, so it is blind to a captcha that snapshot found in a nested frame; that blind look ended the showing. Fix (abx/abx/cli.py check_challenge, the forgetting line becomes a 4-line block): while challenge_doc is set, a look with no challenge reads DOC_JS of each document it looked at and forgets challenge_doc only if one of them is the counted document. It uses the same isolated-world Runtime.evaluate, no new CDP method or tell, and the read runs only while a counted challenge is remembered. It also closes round 1's known limit: a look at another tab no longer drops it. A failed identity read keeps the memory, because it fails only while the document is being replaced or its frame is gone, and the next document has a new identity and counts anyway. After the fix: unit 527 passed, the challenge tests 7/7; mutations show each direction is pinned by a test; S6 on real Chrome 2.0 (main 4.0); S1-S5 unchanged (2.0/none/none/4.0/4.0); t_abx run 3 116/0/3 with lock only; runs 1 and 2 each failed one different known-flaky check (#209 mechanism, #149), and each of those passes in the other runs. Docs: DESIGN-abx.md Pacing line, DECISIONS.md #166 (known limit reworded, R2-1 amendment with undo). Principles: fix root causes (the fault was the forgetting rule treating a blind look as a sighting, fixed there rather than making acts look into frames), subtract before you add / laziness protocol (no helper, no new state key, no None special case; I wrote and then dropped a speculative 'unreadable read forgets' clause), test behaviour not implementation (whole commands through Run.main, multiplier read back from pacing.json; mutations show the test fails when the behaviour breaks)."
+}

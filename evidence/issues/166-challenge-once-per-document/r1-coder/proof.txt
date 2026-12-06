@@ -1,0 +1,49 @@
+Issue #166 Done-when, integration half: the challenge checks of t_abx.py (tests commit 3c1f1bc), main's code vs the branch.
+Commands, in order, agent 'it', scratch ABX_HOME: open 127.0.0.1 block page (ABX_PACE=0), snapshot it; then with pacing on: open [::1]:8774 block page, snapshot, snapshot.
+mult is pacing.json's "mult" (t_abx mult()) or Pacer.multiplier() (check 32), read after the steps named.
+
+=== integration-red.txt
+PASS challenge: block page -> exit 3 + handoff message — exit=3 out='error: challenge\nchallenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue\nurl=http://127.0.0.1:8771/challenge.html?tag=chal title=Just a moment...\nscreensh'  [Challenge / block detection]
+FAIL challenge: a block page where pacing is off (127.0.0.1, ABX_PACE=0), opened then snapshotted, hands off both times and leaves the multiplier at 1 (#166) — snapshot exit=3 out='error: challenge\nchallenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue\nh' mult=4.0  [Issue #166; TELLS D7]
+FAIL challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts once: pacing.json mult 2.0 (#166) — exits=[3, 3, 3] mult=4.0
+FAIL challenge: multiplier bumped + screenshot — multiplier=4.0 run-dir pngs=25  [Challenge: bump multiplier, screenshot to the run dir]
+
+=== integration.txt
+PASS challenge: block page -> exit 3 + handoff message — exit=3 out='error: challenge\nchallenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue\nurl=http://127.0.0.1:8771/challenge.html?tag=chal title=Just a moment...\nscreensh'  [Challenge / block detection]
+PASS challenge: a block page where pacing is off (127.0.0.1, ABX_PACE=0), opened then snapshotted, hands off both times and leaves the multiplier at 1 (#166) — snapshot exit=3 out='error: challenge\nchallenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue\nh' mult=1.0  [Issue #166; TELLS D7]
+PASS challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts once: pacing.json mult 2.0 (#166) — exits=[3, 3, 3] mult=2.0
+PASS challenge: multiplier bumped + screenshot — multiplier=2.0 run-dir pngs=24  [Challenge: bump multiplier, screenshot to the run dir]
+
+=== raw stdout of those five commands on the branch: integration/transcript.txt
+$ abx open http://127.0.0.1:8771/challenge.html?tag=chal
+[exit 3] [1.54s] [t0=1796528585.011]
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+$ abx snapshot
+[exit 3] [0.18s] [t0=1796528586.591]
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+$ abx open http://[::1]:8774/chal
+[exit 3] [1.50s] [t0=1796528586.810]
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+$ abx snapshot
+[exit 3] [0.18s] [t0=1796528588.351]
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+$ abx snapshot
+[exit 3] [0.17s] [t0=1796528588.566]
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+
+=== the same five commands on main's code: integration-red/transcript.txt
+$ abx open http://127.0.0.1:8771/challenge.html?tag=chal
+[exit 3] [1.51s] [t0=1796528212.381]
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+$ abx snapshot
+[exit 3] [0.20s] [t0=1796528213.936]
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+$ abx open http://[::1]:8774/chal
+[exit 3] [1.53s] [t0=1796528214.184]
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+$ abx snapshot
+[exit 3] [0.19s] [t0=1796528215.760]
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+$ abx snapshot
+[exit 3] [0.19s] [t0=1796528215.990]
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue

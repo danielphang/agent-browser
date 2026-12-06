@@ -1,0 +1,37 @@
+{
+  "stage": "issue-166-coder",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 166", "gh issue view 209", "abx/abx/cli.py", "abx/abx/pace.py", "abx/abx/page.py (Tab.read, Tab.challenge, settle, detect_challenge)",
+    "abx/abx/cdp.py", "abx/abx/chrome.py", "abx/tests/test_status.py", "abx/tests/test_site_notes.py", "abx/tests/test_back_close.py",
+    "abx/tests/test_pace.py (challenge tests)", "abx/tests/CONTRACT.md", "stealth-check/t_abx.py", "stealth-check/www/challenge.html",
+    "stealth-check/server.py", "DESIGN-abx.md (Pacing, Challenge)", "DECISIONS.md (Round 1, #13, #164 entries)", "TELLS.md (D1, D7)",
+    "skills/browser/SKILL.md (exit 3 hand-off)", "evidence/issues/164-type-refuses-non-text/ (INTENT, r1-coder verdict, REPORT)"],
+  "checks": [
+    {"name": "unit suite at HEAD ef6221f: 525 passed (520 on main + 5 in test_challenge_count.py)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at HEAD ef6221f: 116 PASS, 0 FAIL, 3 not exercised (screen lock only)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (unit, fake Chrome through Run.main + Run.close): red at tests commit 3c1f1bc with main's code (open + 2 snapshots of one document give 4.0, not 2.0; 127.0.0.1 and ABX_PACE=0 give 4.0, not 1.0), green at HEAD; a new document gives 4.0 on both; mutations.txt undoes each line of the fix in turn and a test fails each time", "result": "pass", "evidence": "red.txt"},
+    {"name": "issue proof (integration): 127.0.0.1 block page opened and snapshotted, exit 3 both times, mult 1.0 (main 4.0); [::1] block page (paced, scratch ABX_HOME) opened then snapshotted twice, exit 3 all three times, pacing.json mult 2.0 (main 4.0); existing 'multiplier bumped + screenshot' 2.0 (main 4.0)", "result": "pass", "evidence": "proof.txt"},
+    {"name": "main vs branch, same t_abx.py at 3c1f1bc: no check passes on main and fails on the branch; 4 go FAIL -> PASS (3 #166 checks, plus the #164 combobox check, a known flake: see C1)", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests untouched after the tests commit 3c1f1bc: added lines only (9 added, 0 removed in test_challenge_count.py); the tests commit itself adds lines only vs origin/main (98 + 44, 0 removed)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before both runs; integration.txt lists them as NOT-EXERCISED. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "stealth-check/t_abx.py check 114 (#164 RV1, <button role=combobox>)",
+     "claim": "Check 114 failed once on main's code in the red run: its key list began with ('u', 'e', 'latefield2'), the previous check's last keyup caught by the 300 ms lead pad. Same mechanism as open issue #209 (filed for check 113). It passed on the branch run. This diff does not touch typing. Suggest the gatekeeper add this occurrence to #209 (check 114 is affected too).",
+     "evidence": "integration-red.txt", "reproduced": true},
+    {"id": "C2", "severity": "nit", "lens": "fit", "location": "issue #166 Done-when, second sentence",
+     "claim": "The Done-when asks for a local block page where open + snapshot leave mult 2.0, and also for a pace-skipped domain to leave 1.0. Those conflict on 127.0.0.1, which is pace-skipped. The 2.0 proof therefore runs on a local block page served on [::1] (paced, as the 429 and caps checks already do), with t_abx's scratch ABX_HOME. The 127.0.0.1 page proves the 1.0 half.",
+     "evidence": "proof.txt", "reproduced": true},
+    {"id": "C3", "severity": "nit", "lens": "fit", "location": "stealth-check/t_abx.py ALL_CHECKS[32] 'challenge: multiplier bumped + screenshot'",
+     "claim": "No line of that check changed. Its 2.0 now comes from the [::1] block page, not the 127.0.0.1 one, because check_challenge_once() runs between check 31 and the multiplier read. Recorded in DECISIONS.md (#166, Integration).",
+     "evidence": "tests-diff.txt", "reproduced": true},
+    {"id": "C4", "severity": "nit", "lens": "process", "location": "poteto-mode no-comments, /deslop",
+     "claim": "Skipped in Claude Code: the no-comments Comment Sicko spawn and /deslop (no Agent tool in this session, no cursor-team-kit). Both lenses applied by hand: the one docstring added to check_challenge states the contract a reader needs (why a second look does not count, why an unreadable document counts).",
+     "reproduced": true}
+  ],
+  "summary": "Root cause: Run.check_challenge called Pacer.challenge() every time it saw a challenge, after every act and on every snapshot, with no memory of what it had counted. The snapshot SKILL.md prescribes after the hand-off therefore doubled the global multiplier a second time for the same page (every site at 4x for 24 h). It also ignored pace_skipped, so a local block-title page raised the multiplier real sites use. Fix (abx/abx/cli.py, check_challenge only): read the challenged document's performance.timeOrigin with the existing DOC_JS (isolated world, single try, no new CDP method) and call pacer.challenge() only when it differs from the agent state's challenge_doc (or cannot be read) and the page's domain is not pace-skipped. The challenge line and exit 3 stay on every look. pace.py and its contract are unchanged. Architect: two shapes were weighed. Shape A, gating in cli, was taken over shape B, Pacer.challenge(domain) doing the skip itself, because B changes the contract and 7 existing test_pace calls. Docs: DESIGN-abx.md (Pacing, Challenge), TELLS.md D7, DECISIONS.md (the multiplier stays global, recorded as a decision made without the user). SKILL.md/README unchanged: what the agent sees is the same. Principles: fix root causes (the fault is the missing per-document memory at the call site, not the multiplier math), laziness protocol and subtract-before-add (9 production lines, no new API), test behaviour not implementation (whole commands through Run.main/close; multiplier read back through Pacer; every new line of the fix pinned by a failing mutation)."
+}

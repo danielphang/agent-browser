@@ -1373,3 +1373,52 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   shows `textbox "Readonly query" = "fixed" (readonly)` on the branch where main prints no state
   (`rvf1-verifier/hunt-branch.txt`, `hunt-main.txt`).
 - **Undo.** Restore main's line; the contract would then omit a state the code prints.
+
+## A challenge counts once per document (2026-12-05, #166, burn-down loop 4, r1 coder)
+- **What.** `Run.check_challenge` still prints the `challenge:` line and exits 3 on every look, but raises the pacing
+  multiplier only for a document it has not counted. The agent state keeps the last challenged document's
+  `performance.timeOrigin` as `challenge_doc`, read with the existing `DOC_JS` in the isolated world (no new CDP
+  method, no new tell). A new document (reload, next page) counts again.
+- **Why.** The skill's `abx snapshot` after the user's hand-off was a second count when the check still showed, so
+  open + snapshot of one block page put every domain at 4x for 24 h. Red at tests commit 3c1f1bc: 4.0 where 2.0 was
+  expected (`evidence/issues/166-challenge-once-per-document/r1-coder/red.txt`).
+- **A document whose identity cannot be read counts.** The read is a single try (`wait=0`, as `act`'s own first
+  `DOC_JS` read). If it fails, the look counts rather than being taken as "already counted". That errs toward
+  slowing down (D7).
+- **Pacing off means no count.** A challenge on localhost/127.0.0.1 or with `ABX_PACE=0` leaves the multiplier alone.
+  Pacing and the 429/503 hold already skip these. Before, a local test page titled "Just a moment..." slowed every real
+  site. The domain is the page's URL (where the challenge is shown), not the domain the act paced.
+- **Decision made without you: the multiplier stays global.** Round 1 above says "Pacing: adaptive per-domain … 2–4×
+  slow-down after challenge/429". The 429/503 hold is per domain, but the code since 730a96a keeps one challenge
+  multiplier for every domain, and so does DESIGN-abx.md. Kept global: it is the conservative option (after a
+  challenge every site goes slower, never fewer), and a per-domain multiplier is a behaviour change beyond this fix.
+  Undo: key `mult`/`last_challenge` by domain in `pace.Pacer` and pass the page's domain from `check_challenge`.
+- **Integration.** No t_abx line changed (3c1f1bc adds lines only). The existing check "challenge: multiplier bumped
+  + screenshot" still expects 2.0. It now reads the multiplier after two more steps: a second look at the 127.0.0.1
+  page (no count, pacing off) and a block page on `[::1]` that is opened, then snapshotted twice (one count).
+- **Undo.** Revert the fix commit. Every look counts again, and so do pages where pacing is off.
+- **Amended in fix round 1 (V1): once per showing, not once per document.** Keyed on the document alone, a check
+  that cleared and came back in the same document (a single-page app's in-page captcha after a submit) never counted
+  again; main counted it (verifier S5: main 4.0, branch 2.0, `r1-verifier/main-vs-branch-repro.txt`). A look that
+  finds no challenge now drops `challenge_doc`, so the next challenge in that document counts. The still-showing case
+  the issue is about is unchanged: no look in between finds it gone. Red then green:
+  `rf1-coder/red.txt`, `rf1-coder/unit.txt`; real Chrome S1-S5: `rf1-coder/repro-before.txt`, `rf1-coder/repro-after.txt`.
+- **Known limit.** A check that clears and comes back between two looks that read its document (no look saw it gone)
+  is the same, to abx, as one that never cleared, and counts once. Telling them apart would need a signal abx does not
+  have. A captcha inside an iframe is seen only by `snapshot`, so with only acts in between this is the usual case.
+- **Amended in fix round 2 (R2-1): a look forgets only the document it read.** Round 1's "a look that finds no
+  challenge drops `challenge_doc`" also ran on an act's look, which checks only the page and not its frames. A captcha
+  in a nested cross-site frame, counted by `snapshot`, was then dropped by any act and counted again by the next
+  `snapshot` while it still showed (verifier S6: branch 4.0, before round 1's fix 2.0, main 4.0;
+  `r2-verifier/probe-frame-*.txt`). Now a look with no challenge reads each looked-at document's identity, only while
+  `challenge_doc` is set, and drops it only when one of them is the counted document. Same `DOC_JS` read in the
+  isolated world, no new CDP method. A look at another tab no longer drops it either, so going back to the first tab's
+  still-showing check does not count it again. A look whose identity read fails keeps `challenge_doc`: the read fails
+  when the document is being replaced or its frame is gone, and a later document has a new identity, so it counts. Red then green:
+  `rf2-coder/red.txt`, `rf2-coder/unit.txt`; real Chrome S6: `rf2-coder/probe-frame-*.txt`. Undo: restore round 1's
+  `self.state.pop("challenge_doc", None)`.
+- **Deferred at merge (gatekeeper): #214.** Four nits stay open: V3-1 (the frame-tab half of the forgetting loop has
+  no test; mutant M3 survives, `r3-verifier/mutations.txt`), V3-2 ("only while `challenge_doc` is set" above reads
+  rarer than it is: it stays set after the counted document is gone, until the next challenge), RV1-1 (two tab walks
+  and a leaked loop variable in `check_challenge`) and RV1-2 (its docstring repeats DESIGN-abx.md). None changes what
+  a user sees, and the last verifier and reviewer gates pass, so they did not hold the merge.
