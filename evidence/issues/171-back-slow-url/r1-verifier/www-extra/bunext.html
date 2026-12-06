@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><title>BU next</title>
+<body><h1>BU next</h1><p>#171 verifier: the page being left. Sets a cookie (so a no-store page before it is fetched again
+on back) and, with ?bu=N, a beforeunload that holds the main thread N ms, then posts a beacon.</p>
+<script>
+document.cookie = 'visit171bu=' + Date.now();
+const ms = +(new URLSearchParams(location.search).get('bu') || 0);
+addEventListener('beforeunload', () => {
+  const t0 = Date.now(); while (Date.now() - t0 < ms) {}
+  navigator.sendBeacon('/bu', JSON.stringify({bu: ms, held_ms: Date.now() - t0, url: location.href, at: Date.now()}));
+});
+</script>
+</body>

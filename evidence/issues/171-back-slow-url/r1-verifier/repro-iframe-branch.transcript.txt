@@ -1,0 +1,306 @@
+$ abx open http://127.0.0.1:8786/back.html?nostore&fr=0&vrun=1
+[exit 0] [6.40s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=0&vrun=1 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/bunextfr.html?bu=0&vrun=1
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=0&vrun=1 title=BU frame next
+--- stderr
+
+$ abx back
+[exit 0] [3.22s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=0&vrun=1 title=Back test
+--- stderr
+
+$ abx text
+[exit 0] [0.14s]
+--- stdout
+ok
+Back test
+
+#171: with ?nostore the server answers this page after 2 s with Cache-Control: no-store. "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back.
+
+Next page
+
+Next page, no cookie
+
+Same-page link
+
+Below
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&fr=1500&vrun=1
+[exit 0] [3.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=1500&vrun=1 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/bunextfr.html?bu=1500&vrun=1
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=1500&vrun=1 title=BU frame next
+--- stderr
+
+$ abx back
+[exit 0] [1.16s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=1500&vrun=1 title=BU frame next
+--- stderr
+
+$ abx text
+[exit 0] [0.53s]
+--- stdout
+ok
+BU frame next
+
+#171 verifier: the page being left. Sets a cookie and embeds a cross-site iframe (localhost vs 127.0.0.1) whose beforeunload holds that frame's main thread ?bu=N ms; this page's own thread stays free.
+- iframe "" -> http://localhost:8786/bufr.html?bu=1500
+frame
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&fr=3000&vrun=1
+[exit 0] [5.42s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=3000&vrun=1 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/bunextfr.html?bu=3000&vrun=1
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=3000&vrun=1 title=BU frame next
+--- stderr
+
+$ abx back
+[exit 0] [1.15s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=3000&vrun=1 title=BU frame next
+--- stderr
+
+$ abx text
+[exit 0] [2.03s]
+--- stdout
+ok
+BU frame next
+
+#171 verifier: the page being left. Sets a cookie and embeds a cross-site iframe (localhost vs 127.0.0.1) whose beforeunload holds that frame's main thread ?bu=N ms; this page's own thread stays free.
+- iframe "" -> http://localhost:8786/bufr.html?bu=3000
+frame
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&fr=0&vrun=2
+[exit 0] [5.39s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=0&vrun=2 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/bunextfr.html?bu=0&vrun=2
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=0&vrun=2 title=BU frame next
+--- stderr
+
+$ abx back
+[exit 0] [3.22s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=0&vrun=2 title=Back test
+--- stderr
+
+$ abx text
+[exit 0] [0.14s]
+--- stdout
+ok
+Back test
+
+#171: with ?nostore the server answers this page after 2 s with Cache-Control: no-store. "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back.
+
+Next page
+
+Next page, no cookie
+
+Same-page link
+
+Below
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&fr=1500&vrun=2
+[exit 0] [3.51s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=1500&vrun=2 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/bunextfr.html?bu=1500&vrun=2
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=1500&vrun=2 title=BU frame next
+--- stderr
+
+$ abx back
+[exit 0] [1.15s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=1500&vrun=2 title=BU frame next
+--- stderr
+
+$ abx text
+[exit 0] [0.53s]
+--- stdout
+ok
+BU frame next
+
+#171 verifier: the page being left. Sets a cookie and embeds a cross-site iframe (localhost vs 127.0.0.1) whose beforeunload holds that frame's main thread ?bu=N ms; this page's own thread stays free.
+- iframe "" -> http://localhost:8786/bufr.html?bu=1500
+frame
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&fr=3000&vrun=2
+[exit 0] [5.38s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=3000&vrun=2 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/bunextfr.html?bu=3000&vrun=2
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=3000&vrun=2 title=BU frame next
+--- stderr
+
+$ abx back
+[exit 0] [1.15s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=3000&vrun=2 title=BU frame next
+--- stderr
+
+$ abx text
+[exit 0] [2.03s]
+--- stdout
+ok
+BU frame next
+
+#171 verifier: the page being left. Sets a cookie and embeds a cross-site iframe (localhost vs 127.0.0.1) whose beforeunload holds that frame's main thread ?bu=N ms; this page's own thread stays free.
+- iframe "" -> http://localhost:8786/bufr.html?bu=3000
+frame
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&fr=0&vrun=3
+[exit 0] [5.39s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=0&vrun=3 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/bunextfr.html?bu=0&vrun=3
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=0&vrun=3 title=BU frame next
+--- stderr
+
+$ abx back
+[exit 0] [3.22s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=0&vrun=3 title=Back test
+--- stderr
+
+$ abx text
+[exit 0] [0.14s]
+--- stdout
+ok
+Back test
+
+#171: with ?nostore the server answers this page after 2 s with Cache-Control: no-store. "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back.
+
+Next page
+
+Next page, no cookie
+
+Same-page link
+
+Below
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&fr=1500&vrun=3
+[exit 0] [3.52s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=1500&vrun=3 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/bunextfr.html?bu=1500&vrun=3
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=1500&vrun=3 title=BU frame next
+--- stderr
+
+$ abx back
+[exit 0] [1.15s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=1500&vrun=3 title=BU frame next
+--- stderr
+
+$ abx text
+[exit 0] [0.52s]
+--- stdout
+ok
+BU frame next
+
+#171 verifier: the page being left. Sets a cookie and embeds a cross-site iframe (localhost vs 127.0.0.1) whose beforeunload holds that frame's main thread ?bu=N ms; this page's own thread stays free.
+- iframe "" -> http://localhost:8786/bufr.html?bu=1500
+frame
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&fr=3000&vrun=3
+[exit 0] [5.39s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=3000&vrun=3 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/bunextfr.html?bu=3000&vrun=3
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=3000&vrun=3 title=BU frame next
+--- stderr
+
+$ abx back
+[exit 0] [1.15s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=3000&vrun=3 title=BU frame next
+--- stderr
+
+$ abx text
+[exit 0] [2.04s]
+--- stdout
+ok
+BU frame next
+
+#171 verifier: the page being left. Sets a cookie and embeds a cross-site iframe (localhost vs 127.0.0.1) whose beforeunload holds that frame's main thread ?bu=N ms; this page's own thread stays free.
+- iframe "" -> http://localhost:8786/bufr.html?bu=3000
+frame
+--- stderr
+

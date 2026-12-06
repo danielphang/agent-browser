@@ -1675,3 +1675,9 @@ Undo: revert 313acb1.
   or page hung)": the held `Runtime.evaluate` reaches `CDP.send`'s 15 s timeout (`repro-main.jsonl`, 17 s row). This
   is out of scope (a different symptom, and the timeout is shared by every act), so it is proposed as a new issue.
 - Undo: revert the PR (a test check, a local page, a server route, evidence; no abx code).
+
+## Test-change ruling, #171 r1 verifier (2026-12-06, burn-down loop 4)
+- `git log -p --first-parent --no-merges f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py` is empty: no test line
+  was removed or changed after the tests commit. The one later change to a test fixture, `stealth-check/server.py` in
+  54f8966, moves the `nostore` route's inline comment to the usage line; the code is byte-for-byte the same
+  (`evidence/issues/171-back-slow-url/r1-verifier/tests-diff.txt`). Ruled: accepted, nothing weakened.
