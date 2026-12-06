@@ -1704,3 +1704,18 @@ Undo: revert 313acb1.
   raw transcript (`r1-coder/integration.txt`, `integration-run/transcript.txt`, the snapshot after `click e36`). The
   corrected check passes on the fix (`r1-coder/self-close-only.txt`) and fails on main's code
   (`r1-coder/self-close-only-main.txt`). Undo: restore that line from 3d15ce5.
+
+## #146 test-change ruling: `t_abx.py` check 132 reads the header after `closed tab:` (2026-12-06, burn-down loop 4, r1 verifier)
+
+Ruled by the r1 verifier (not the coder), against the tests commit `3d15ce5`. The tests commit adds lines only; after it,
+`abx/tests/` is untouched and one line of `stealth-check/t_abx.py` changed, in `3fc62ab`, no merges
+(`evidence/issues/146-closed-tab-opener/r1-verifier/tests-diff.txt`). **Accepted**:
+- `f"closed tab: {popup}" in n.out and header(n).startswith(opener)` became
+  `n.out.splitlines()[1:3] == [f"closed tab: {popup}", f"{opener} · Seat"]`. The new line implies both old conditions'
+  intent and more: `closed tab:` must be line 1 (not anywhere), and the header must equal `<opener> · Seat` (not only
+  start with the opener URL). The old pair could not both hold for any output where `attach` prints its line before the
+  snapshot, which is where `attach` already prints `new tab:` (SKILL.md: "After `ok` (and any `new tab:` line) comes
+  `<url> · <title>`"); it pinned an output order, not a behaviour. Not a weakening: the check still fails on main's code
+  (`r1-coder/self-close-only-main.txt`) and passes at the branch head in this round's own integration run
+  (`r1-verifier/integration.txt`).
+Undo: restore that line from `3d15ce5`.
