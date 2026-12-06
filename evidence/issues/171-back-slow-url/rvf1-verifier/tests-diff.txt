@@ -1,0 +1,254 @@
+# tests-untouched diff at HEAD 81afc76; tests commit f97a3a2
+$ git log --oneline --merges f97a3a2..HEAD
+(empty = no merge commits, so no remerge-diff to check)
+$ git log -p --first-parent --no-merges f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py
+commit 7b7c5e4801f985fe587a01ebb0e6432a25f7d46e
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 12:27:03 2026 -0800
+
+    test(#171): back gives up after 10 s when Chrome neither commits nor drops the back
+    
+    Review R1: removing the 10 s bound from cmd_back's wait loop kept every
+    test green, while a back Chrome holds forever would hang `abx back`.
+    The new test drives that case and expects the page it is still on after
+    10-12 s. The fake clock now fails a test that runs past 60 s, so losing
+    the bound fails in milliseconds instead of hanging the suite.
+    Additions only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_back_commit.py b/abx/tests/test_back_commit.py
+index 47cce5b..4cbd56d 100644
+--- a/abx/tests/test_back_commit.py
++++ b/abx/tests/test_back_commit.py
+@@ -86,6 +86,7 @@ def back(monkeypatch, tmp_path):
+ 
+     async def sleep(s):
+         now[0] += s
++        assert now[0] < 60, "abx back still waiting after 60 s"
+ 
+     clock = types.SimpleNamespace(monotonic=lambda: now[0], strftime=time.strftime, time=time.time)
+     for mod in (cli, page):
+@@ -134,3 +135,9 @@ def test_back_chrome_drops_prints_the_page_it_stayed_on_without_waiting_it_out(b
+     lines, secs = back(drop_s=0.5)
+     assert f"url={L} title=Page L" in lines
+     assert secs < 2.0
++
++
++def test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left(back):
++    lines, secs = back()
++    assert f"url={L} title=Page L" in lines
++    assert 10 <= secs < 12
+
+commit 9c7a99b68d5fe9fda0f18675c6748113d828e585
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 11:00:08 2026 -0800
+
+    tests for #171 V1: back from a page whose cross-site iframe has a slow beforeunload prints the page it went back to
+    
+    Chrome answers Page.navigateToHistoryEntry when it takes the back, then waits for every frame's beforeunload before it
+    starts the navigation. A cross-site iframe runs its handler in its own process, so the page being left keeps answering,
+    calm and complete, and settle stops on it (r1-verifier V1).
+    
+    - abx/tests/test_back_commit.py: real Run/cmd_back and Tab on a fake Chrome and clock. Red: a back that commits 1.5,
+      3 or 6 s late prints the page it left. Guards: a back/forward-cache back, a same-document back to an entry with the
+      same URL, and a back Chrome drops stay under 1.5-2 s.
+    - stealth-check/t_abx.py + www/backframe.html: the V1 case on real Chrome (red: rf1-coder/repro-red.jsonl, F rows).
+    
+    Additions only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_back_commit.py b/abx/tests/test_back_commit.py
+new file mode 100644
+index 0000000..47cce5b
+--- /dev/null
++++ b/abx/tests/test_back_commit.py
+@@ -0,0 +1,136 @@
++"""#171: `abx back` prints the page it went back to, not the page it left. Chrome answers Page.navigateToHistoryEntry
++when it takes the back, but the page being left stays live, calm and complete until the back commits: Chrome first waits
++for every frame's beforeunload (a cross-site iframe's can hold it for seconds while the page itself answers), then for
++the previous page's server (r1-verifier/repro-iframe-*.jsonl, rf1-coder/entry-probe.jsonl). Drives the real
++Run.attach()/cmd_back() and a real Tab on a fake Chrome and a fake clock; no Chrome needed."""
++import asyncio
++import json
++import time
++import types
++
++import pytest
++
++from abx import chrome, cli, page
++
++S, L = "http://x/s", "http://x/l"
++DOCS = {S: {"title": "Page S", "origin": 100.0}, L: {"title": "Page L", "origin": 200.0}}
++
++
++class Chrome:
++    """A tab on L with history [S, L]. Chrome takes the back at once (its history points at S from then on), then
++    commits it `commit_s` later or drops it `drop_s` later ("Leave site?" answered Cancel: its history points at L
++    again). Until either, L answers every read. `same_doc`: the back stays in L's document (an entry the page pushed
++    with the same URL); only the history entry the page shows changes. `opaque`: both documents have an opaque origin
++    (data: URLs), where navigation.currentEntry is null (rf1-coder/entry-probe-opaque.jsonl)."""
++
++    def __init__(self, now, commit_s=None, drop_s=None, same_doc=False, opaque=False):
++        self.now, self.commit_s, self.drop_s, self.same_doc, self.opaque = now, commit_s, drop_s, same_doc, opaque
++        self.index, self.taken, self.shown = 1, None, (L, "entry-l")
++
++    def tick(self):
++        self.now[0] += 0.001
++        if self.taken is None:
++            return
++        since = self.now[0] - self.taken
++        if self.commit_s is not None and since >= self.commit_s:
++            self.shown, self.taken = ((L, "entry-s") if self.same_doc else (S, "entry-s")), None
++        elif self.drop_s is not None and since >= self.drop_s:
++            self.index, self.taken = 1, None
++
++    def value(self, expr):
++        url, key = self.shown
++        href = L if self.same_doc else url
++        doc = DOCS[url]
++        if expr == cli.DOC_JS:
++            return [doc["origin"], 200]
++        if expr == page.SETTLE_JS:
++            return [href, 500, "complete", 7]
++        if expr == "[location.href, document.title]":
++            return [href, doc["title"]]
++        if expr.startswith("[document.title, "):
++            return [doc["title"], []]
++        entry = None if self.opaque else key
++        identity = [v for k, v in (("timeOrigin", doc["origin"]), ("location.href", href), ("currentEntry", entry))
++                    if k in expr]
++        assert identity, f"unexpected read: {expr[:80]}"
++        return identity
++
++    async def send(self, method, params=None, *, session_id=None, timeout=None):
++        self.tick()
++        if method == "Target.getTargets":
++            return {"targetInfos": [{"targetId": "T", "type": "page", "url": self.shown[0]}]}
++        if method == "Page.getNavigationHistory":
++            return {"currentIndex": self.index, "entries": [{"id": 1, "url": S}, {"id": 2, "url": L}]}
++        if method == "Page.navigateToHistoryEntry":
++            assert params == {"entryId": 1}
++            self.index, self.taken = 0, self.now[0]
++            self.tick()
++            return {}
++        if method == "Page.createIsolatedWorld":
++            return {"executionContextId": 1}
++        if method == "Runtime.evaluate":
++            return {"result": {"value": self.value(params["expression"])}}
++        return {}
++
++    async def attach(self, tid):
++        return "S1"
++
++    async def close(self):
++        pass
++
++
++@pytest.fixture
++def back(monkeypatch, tmp_path):
++    """Run `abx back` on a Chrome built by `Chrome(now, **kw)`; returns (output lines, seconds the command took)."""
++    now = [0.0]
++
++    async def sleep(s):
++        now[0] += s
++
++    clock = types.SimpleNamespace(monotonic=lambda: now[0], strftime=time.strftime, time=time.time)
++    for mod in (cli, page):
++        monkeypatch.setattr(mod, "time", clock)
++        monkeypatch.setattr(mod, "asyncio", types.SimpleNamespace(sleep=sleep))
++    monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
++    monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
++    (tmp_path / "agents").mkdir()
++    (tmp_path / "agents" / "main.json").write_text(json.dumps({"targetId": "T", "seen": ["T"]}))
++
++    def run(**kw):
++        r = cli.Run(cli.parser().parse_args(["back"]), {"ABX_HOME": str(tmp_path), "ABX_PACE": "0"})
++        r.state = json.loads(r.state_path.read_text())
++        r.cdp = Chrome(now, **kw)
++
++        async def go():
++            await r.attach()
++            await r.cmd_back()
++        asyncio.run(go())
++        return r.lines, now[0]
++    return run
++
++
++@pytest.mark.parametrize("commit_s, opaque", [(1.5, False), (3.0, False), (6.0, False), (3.0, True)],
++                         ids=["1.5s", "3s", "6s", "3s-opaque-origin"])
++def test_back_that_commits_late_prints_the_page_it_went_back_to(back, commit_s, opaque):
++    lines, secs = back(commit_s=commit_s, opaque=opaque)
++    assert f"url={S} title=Page S" in lines, lines
++    assert not any(line.startswith(f"url={L}") for line in lines)
++    assert commit_s <= secs < commit_s + 1.5
++
++
++def test_back_from_the_back_forward_cache_is_not_slowed(back):
++    lines, secs = back(commit_s=0)
++    assert f"url={S} title=Page S" in lines
++    assert secs < 1.5
++
++
++def test_back_to_an_entry_with_the_same_url_in_the_same_document_is_not_slowed(back):
++    lines, secs = back(commit_s=0, same_doc=True)
++    assert f"url={L} title=Page L" in lines
++    assert secs < 1.5
++
++
++def test_back_chrome_drops_prints_the_page_it_stayed_on_without_waiting_it_out(back):
++    lines, secs = back(drop_s=0.5)
++    assert f"url={L} title=Page L" in lines
++    assert secs < 2.0
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 9871220..b70c39b 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -429,6 +429,8 @@ ALL_CHECKS = [
+     "not before it (#170)",
+     "back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not the "
+     "page it left (#171)",
++    "back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) prints the "
++    "url= of the page it went back to, not the page it left (#171 V1)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -877,6 +879,20 @@ def check_back_refetched():
+           "abx back; #171")
+ 
+ 
++def check_back_slow_frame():
++    """#171 V1: backframe.html has a cross-site iframe whose beforeunload holds that frame 1.5 s. Chrome waits for it
++    before it starts the back, and the page itself answers, calm and complete, all that time. `back` prints the url= of
++    the no-store page it went back to (fetched again: the server sees it twice), not backframe.html's."""
++    path = "/back.html?nostore&tag=back171f"
++    o = abx("open", BASE + path)
++    f = abx("open", BASE + "/backframe.html")
++    b = abx("back")
++    fetched = sum(1 for ln in HDRLOG.read_text().splitlines() if json.loads(ln).get("path") == path)
++    check(ALL_CHECKS[132], o.code == 0 and f.code == 0 and b.code == 0
++          and f"url={BASE}{path} title=Back test" in b.out.splitlines() and fetched == 2,
++          f"back exit={b.code} ({b.secs:.1f}s) out={b.out.strip()[-160:]!r} server GETs={fetched}", "abx back; #171 V1")
++
++
+ def check_focus(launch_end):
+     # 14 focus steal ----------------------------------------------------------------------------------------------------------
+     # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.
+@@ -1518,6 +1534,7 @@ def run_checks():
+     check_mac_keys()
+     check_type_appends()
+     check_back_refetched()
++    check_back_slow_frame()
+     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+     check_wait_popup()
+ 
+
+## removed or changed test lines (lines starting with "-" other than "---"):
+count=0
+
+## this wave (c477cc5..HEAD) production/doc/integration diff:
+$ git diff --stat c477cc5..HEAD -- abx/abx stealth-check skills DESIGN-abx.md TELLS.md DECISIONS.md README.md
+(empty = no production, integration-test or doc change in this wave)
