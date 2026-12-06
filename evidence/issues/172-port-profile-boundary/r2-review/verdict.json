@@ -1,0 +1,37 @@
+{
+  "stage": "issue-172-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "gh issue view 172",
+    "gh pr diff 237 (whole diff; code/docs part via git diff 826c34a 8debdfc -- . ':!evidence')",
+    "abx/abx/cli.py:134-195,229-235",
+    "abx/tests/test_profiles.py (new tests)",
+    "README.md:108-121", "DESIGN-abx.md:57-70", "DECISIONS.md:1656-1685", "skills/browser/SKILL.md:295-302",
+    "../REPORT.md",
+    "../r1-review/verdict.json", "../r2-verifier/verdict.json", "../rvf1-coder/verdict.json", "../rvf1-verifier/verdict.json",
+    "../r1-coder/repro-branch-cli.txt", "../rvf1-verifier/real-cli-named.txt", "../r2-verifier/main-vs-branch.txt"
+  ],
+  "checks": [
+    {"name": "full unit suite at 8debdfc (cd abx && uv run pytest -q): 609 passed, exit 0", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests-untouched diff: origin/main 826c34a..HEAD touches only abx/tests/test_profiles.py, 51 added and 0 removed lines; 0 removed test lines in git log -p --first-parent --no-merges 6791b76..HEAD; no merge commits. No DECISIONS.md ruling needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof, real CLI at 8debdfc: ABX_PORT=92x2, '' and 9²22 abx snapshot print 'error: ABX_PORT=<v> is not a port number', exit 2; code unchanged since the rvf1 fix commit 6c2620b", "result": "pass", "evidence": "issue-proof-cli.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Reviewer round; no code change since 6c2620b (issue-proof-cli.txt, empty diff), where rvf1-verifier ran it: 130 PASS 0 FAIL (../rvf1-verifier/integration-rerun.txt). Screen locked (screen-state.txt)."},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "The verifier's check; done in ../r2-verifier/main-vs-branch.txt (28 cases) and for the rvf1 named cases in ../rvf1-verifier/named-cases.txt; re-read, not rerun."}
+  ],
+  "findings": [
+    {"id": "RV2-1", "severity": "nit", "lens": "test-behavior", "location": "abx/tests/test_profiles.py:137-142 (test_relative_dir_is_taken_from_the_working_directory[env1], {\"ABX_PROFILE_NAME\": \"work\"})",
+     "claim": "Confirms rvf1-coder C1: with the $ABX_HOME join removed this named case still passes (cwd == $ABX_HOME == tmp_path), and its name says the opposite of README.md:121 for a profiles.json dir. The behaviour is pinned by test_relative_registry_dir_is_taken_from_the_folder_of_profiles_json, which fails under the same mutation, so nothing is unguarded; only the name misleads.",
+     "evidence": "mutation-no-home-join.txt", "reproduced": true,
+     "fix": "Drop the env1 parameter (a removed test line, so a verifier ruling in DECISIONS.md), or leave it; defer to the follow-up issue."},
+    {"id": "RV2-2", "severity": "nit", "lens": "readability", "location": "abx/abx/cli.py:172-173,178-180",
+     "claim": "`profile` is a str in the no-name branch and in the named branch's empty case but a Path after the join, and `if not profile` only works because a Path is always truthy and only the raw '' skips the join. Correct, but the reader has to hold that invariant.",
+     "evidence": "abx/abx/cli.py:172 `if profile:` / :178 `if not profile:`", "reproduced": true,
+     "fix": "Optional: raise the empty-dir Fail in the named branch before the join, so the join is unconditional."},
+    {"id": "RV2-3", "severity": "nit", "lens": "evidence", "location": "evidence/issues/172-port-profile-boundary/REPORT.md (Checks by round)",
+     "claim": "REPORT.md stops at rvf1-coder; the rvf1-verifier round (gate pass, commit 8debdfc) is not in its checks table.",
+     "evidence": "grep -c rvf1-verifier REPORT.md -> 0", "reproduced": true,
+     "fix": "Gatekeeper regenerates with scripts/report.py before merge."}
+  ],
+  "summary": "Code review round 2 of PR 237 (#172) at 8debdfc. RV1 is fixed correctly: a non-empty profiles.json dir is joined to $ABX_HOME before the ABX_PROFILE contradiction check (cli.py:172-173), so the check, the everyday-Chrome guard, check_profile and --user-data-dir share one absolute dir; absolute and ~ dirs win the join unchanged. RV3 is fixed (DESIGN-abx.md --user-data-dir=<profile dir>). README, DESIGN-abx.md and the DECISIONS.md #172 entry match the code; skills/browser/SKILL.md needs no change. No CDP method, launch flag or tell added. Tests are additions only (51 lines, 0 removed), drive Run and cli.main, and the RV1 test fails when the join is removed. Done-when holds: the CLI prints the exact error line, exit 2, and the evidence files say what REPORT.md claims. Three nits, none blocking or should-fix: the misleading named case of the cwd test (already C1), the str/Path mix around the empty check, and REPORT.md missing the rvf1-verifier round. Port range and ~name dirs stay with the issues proposed in earlier rounds."
+}

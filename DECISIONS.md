@@ -1652,3 +1652,38 @@ Undo: revert 313acb1.
   along the way and filed, not caused by this PR: #227 (real-site combobox check, needs-user), #228 (chip
   contenteditable drops text with ok, main too), #229 (click-to-first-key gap), #230 (SKILL.md Meta+Arrow in rtl).
   Undo: reopen #170 and work #231 as a fix wave.
+
+## Profile settings are checked once: a non-numeric `ABX_PORT` is exit 2, the profile dir is absolute (2026-12-06, #172, burn-down loop 4, r1 coder)
+- `profile_settings` checks `ABX_PORT` with `str.isdecimal()` once, before the name branch, so both branches share
+  it. `isdecimal`, not the named branch's old `isdigit`: `isdigit` accepts superscript digits (`9²22`) that `int`
+  rejects, so a named profile with that port crashed too. A non-numeric `ABX_PORT` with a name now says `is not a
+  port number` instead of `contradicts profile`; both are exit 2. Undo: revert the fix commit.
+- `Path(profile).expanduser().absolute()`, not `resolve()`: every absolute dir reaches Chrome exactly as before
+  (`t_abx.py` and `t_profiles.py` argv checks, existing `Run.profile` tests), and only a relative one changes, to
+  abx's cwd, the dir the everyday-Chrome guard already checked. Main handed Chrome the relative path, and Chrome
+  (started by `open`) runs in `/`: from a scratch cwd, the default data dir spelled relative to `/` passed the guard
+  and named the everyday dir from Chrome's cwd (`evidence/issues/172-port-profile-boundary/r1-coder/repro-main-relative.txt`).
+- Deviation from the issue's proposed fix: `check_profile` keeps its `resolved()` calls. They also make a symlinked
+  or firmlinked dir equal to its target; without them `test_match_prints_nothing[symlink]` fails
+  (`r1-coder/deviation-check-profile.txt`).
+- An empty `ABX_PROFILE` or profiles.json `dir` is exit 2 (r1 verifier V1, fix wave rf1). `Path('')` is `.`, so
+  `absolute()` made abx's cwd the profile and a real Chrome wrote `Default/` there
+  (`r1-verifier/real-chrome-branch.txt`); main passed `.` to a Chrome running in `/`. Exit 2, like an empty
+  `ABX_PORT`, rather than falling back to `~/.agent-chrome`: an empty value is a mistake to report, not a request
+  for the default (`rf1-coder/repro-after-cli.txt`). Undo: revert the rf1 fix commit.
+- A relative profiles.json `dir` is joined to `$ABX_HOME`, the folder that holds profiles.json, not abx's cwd
+  (r1 review RV1, fix wave rvf1). A named profile is one set of logins: with the cwd rule, `--profile work` with
+  `{"dir": "work-chrome"}` was `<repoA>/work-chrome` from repoA and `<repoB>/work-chrome` from repoB
+  (`r1-review/named-relative.txt`). The join comes before the `ABX_PROFILE` contradiction check, so an
+  `ABX_PROFILE` of `$ABX_HOME/work-chrome` matches. Joined, not refused: refusing a relative `dir` would turn the
+  named case of `test_relative_dir_is_taken_from_the_working_directory` red (a changed test needs a ruling), and
+  a path relative to its config file is the common convention. That named case still passes because its cwd is
+  `$ABX_HOME`; its name now describes only the `ABX_PROFILE` case, and it is left as is (a coder does not edit
+  tests). Absolute and `~` dirs are unchanged (`rvf1-coder/`). Undo: revert the rvf1 fix commit.
+- Out of scope, filed as #238: a port outside 1-65535 still reaches `ensure`, where `ws_url(99999)`
+  raises an `OSError` and so launches Chrome (measured, `r1-coder/out-of-scope-edges.txt`; inferred, not run: that
+  Chrome never answers on the port).
+- Deferred at the gatekeeper (merged with nits open, none blocking or should-fix): r2 review nits RV2-1 (the named
+  case of `test_relative_dir_is_taken_from_the_working_directory` passes only because its cwd is `$ABX_HOME`) and
+  RV2-2 (`profile` is a str or a Path by branch) go to #238, which edits the same function. A `~name` profile dir
+  crashing `expanduser` (on main too, `rvf1-coder/out-of-scope-tilde.txt`) is #239. Undo: reopen as part of #172.

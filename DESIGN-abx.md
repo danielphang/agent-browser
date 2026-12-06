@@ -57,13 +57,16 @@ stealth-check/t_profiles.py integration test: two named profiles (#19) on throwa
 sleeping, for tests). Pacing is also skipped for 127.0.0.1/localhost.
 Named profiles (#19): `abx --profile NAME` or `ABX_PROFILE_NAME=NAME` reads `$ABX_HOME/profiles.json`
 (`{"NAME": {"dir": ..., "port": N}}`) for the profile dir and port; the agent name defaults to NAME. Unknown name,
-malformed entry, a contradicting `ABX_PORT`/`ABX_PROFILE`, or a dir equal to/inside the default Chrome data dir →
-exit 2 before Chrome is touched (`cli.profile_settings`). After `ensure`, `chrome.user_data_dir(port)` reads the
-listening Chrome's `--user-data-dir` with `ps`; a different dir adds a `warning:` line (`Run.check_profile`).
+malformed entry, a non-numeric or contradicting `ABX_PORT`, a contradicting `ABX_PROFILE`, an empty dir, or a dir
+equal to/inside the default Chrome data dir → exit 2 before Chrome is touched (`cli.profile_settings`). There a
+relative profiles.json dir is joined to `$ABX_HOME`, then the dir is made absolute against abx's cwd, so the
+`ABX_PROFILE` check, the guard and Chrome (which `open` starts in `/`) see one dir.
+After `ensure`, `chrome.user_data_dir(port)` reads the listening Chrome's `--user-data-dir` with `ps`; a different
+dir adds a `warning:` line (`Run.check_profile`).
 
 ## Chrome lifecycle (chrome.py)
 - Port answers `/json/version` → attach. Else launch: record the frontmost app's pid and bundle id (`lsappinfo front` →
-  `lsappinfo info -only pid -only bundleid`), run `open -na "Google Chrome" --args --user-data-dir=$ABX_PROFILE
+  `lsappinfo info -only pid -only bundleid`), run `open -na "Google Chrome" --args --user-data-dir=<profile dir>
   --remote-debugging-port=$ABX_PORT --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check`,
   poll the port ≤15 s, then for 2 s give the front back to the recorded app whenever our Chrome has taken it
   (`restore_front`: `open -b <bundleid>`, or by pid through JXA when that app is another Chrome) [TESTED #4: brief
