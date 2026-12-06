@@ -235,7 +235,11 @@ answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still 
 Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
 `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
 these), `error: navigation failed: net::ERR_…`, `error: this tab closed and no tab that opened it is open; …`
-(your next command starts in a new, blank agent window).
+(your next command starts in a new, blank agent window), `error: the tab closed before <command> finished: …` with
+`closed tab: <url>` (the tab closed while abx was still typing, moving the pointer or clicking — you are in the tab that
+opened it; part of the action may not have happened: snapshot and check before going on), `error: this tab closed; …`
+(it closed while abx was reading it, e.g. during `wait` or `snapshot`; your next command starts with
+`closed tab: <url>` in the tab that opened it).
 
 ## Rules
 

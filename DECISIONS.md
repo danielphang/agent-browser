@@ -1719,3 +1719,29 @@ Ruled by the r1 verifier (not the coder), against the tests commit `3d15ce5`. Th
   (`r1-coder/self-close-only-main.txt`) and passes at the branch head in this round's own integration run
   (`r1-verifier/integration.txt`).
 Undo: restore that line from `3d15ce5`.
+
+## #146 rf1: an act cut off by its tab closing is an error; a read command says the tab closed (2026-12-06, burn-down loop 4, rf1 coder)
+- What (V146-1, blocking): the line between "abx was still sending the action" and "the action was sent and its page
+  closed the tab" is the act's settle. `TabClosed` caught in `Run.settle` continues in the opener and the act ends `ok`
+  as in r1 (the picker case). `TabClosed` that escapes `fn` before its settle (`type` mid-text, a pointer move the user
+  cut short, a reply refused for the up event of a click or key) still switches to the opener and prints
+  `closed tab: <url>`, but the act ends exit 1 `error: the tab closed before <command> finished: it may have happened
+  in part or not at all; snapshot to check`. abx cannot know how much reached the page, so it never claims `ok`.
+- What (V146-2, should-fix): `TabClosed` that reaches `Run.main` (a read command such as `wait`, or an act's reads
+  before its action or after its settle) prints `error: this tab closed; the next command continues in the tab that
+  opened it (a new window if that is closed too)`, exit 1, no screenshot (the tab is gone), instead of
+  `error: TabClosed: Runtime.evaluate: Session with given id not found.` Both errors are in SKILL.md's error list.
+  This supersedes the r1 coder's "Out of scope" bullet above.
+- Why: before the fix, at 53a9696, `abx type <Code> hello` into a tab whose input handler closes it at two characters
+  printed `ok`, `closed tab:`, the opener's `url=`, and the page got `he`; `wait` printed the internal exception
+  (`evidence/issues/146-closed-tab-opener/rf1-coder/repro-before.txt` S7, S8). Red unit run on the tests commit:
+  `rf1-coder/red.txt`.
+- Rejected: (a) treating only a refused `Input.*` call as cut off: `type`'s focus reads sit between the click and the
+  first key, so a close there would end `ok` with nothing typed; (b) moving each command's settle out of its `fn` into
+  `act`: eight commands change (one, `scroll`, has no settle) to draw the same line.
+- Residuals, conservative (never a false `ok`): `type` and `scroll` have no settle, so a tab that closes after their
+  last input was acknowledged but before the act reads the url ends with `error: this tab closed; …` though the input
+  all arrived (before this round: `error: TabClosed: …`, same path). A page that closes its tab on mousedown or keydown,
+  so that the matching up event is refused, is reported as cut off.
+- Tests: commit a406ec4 adds lines only (`abx/tests/test_tab_closes.py`: `CodeField`, `ClosesWhileWaiting`, two
+  tests). Undo: revert the rf1 fix commit; the two tests then fail.

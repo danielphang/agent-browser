@@ -215,6 +215,9 @@ class Run:
         except TimeoutError:  # e.g. a JS dialog opened while no action was running (abx only answers its own, #11)
             return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
                     f'"{self.agent}" window, then continue'] + self.lines, 3
+        except TabClosed:
+            return ["error: this tab closed; the next command continues in the tab that opened it (a new window if "
+                    "that is closed too)"] + self.lines, 1
         except Exception as e:  # anything unexpected still gets an `error:` line, exit 1 and a log row
             code, msg = 1, f"{type(e).__name__}: {e}"
         await self.error_shot()
@@ -269,7 +272,8 @@ class Run:
     # ---- shared act machinery -------------------------------------------------------------------------------------
     async def act(self, kind, fn, domain=None):
         """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge or a
-        429/503."""
+        429/503. A tab that closes before `fn` reaches its settle closed while abx was still sending the action: abx
+        continues in the opener but cannot tell how much of the action reached the page, so it never reports `ok`."""
         self.domain = domain or pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
         doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
@@ -279,9 +283,11 @@ class Run:
         try:
             try:
                 await fn()
-                await self.adopt_new_tab(before)
             except TabClosed:
                 await self.to_opener()
+                raise Fail(f"the tab closed before {self.args.command} finished: it may have happened in part or not "
+                           f"at all; snapshot to check")
+            await self.adopt_new_tab(before)
             self.url, title = await self.tab.location()
         finally:
             chrome.restore_front(front, self.port)
@@ -350,7 +356,12 @@ class Run:
         await self.switch_to(self.state["opener"], announce=False)
 
     async def settle(self, max_s=10.0, nav_s=0.0):
-        done = await self.tab.settle(max_s, nav_s)
+        """Wait for the page to stop changing after an action. A tab that closes meanwhile was closed by what the action
+        sent, as a picker's window.close() does once you pick: continue in its opener (#146)."""
+        try:
+            done = await self.tab.settle(max_s, nav_s)
+        except TabClosed:
+            return await self.to_opener()
         if done == "cycling":
             self.lines.append('settle: cycling text (carousel or loading animation); '
                               'if content is missing, abx wait --text "<expected>"')
