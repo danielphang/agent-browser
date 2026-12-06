@@ -1647,3 +1647,8 @@ Undo: revert 313acb1.
   after: all 11 fields 3/3 (`rf1-coder/repro-after.txt`). No new CDP method or key class: the same chord #169 sends
   for `press Meta+ArrowLeft`. Tests: commit da9036c adds lines only (one t_abx.py check, two fields in
   `www/fields.html`). Undo: revert the fix commit, then da9036c.
+- Gatekeeper (merge): merged with the r1 reviewer's nits R1-R4 and the r1 verifier's nit V2 open. The loop cap was
+  not reached and no should-fix was open, so the merge rule held without another fix wave; the nits are #231. Found
+  along the way and filed, not caused by this PR: #227 (real-site combobox check, needs-user), #228 (chip
+  contenteditable drops text with ok, main too), #229 (click-to-first-key gap), #230 (SKILL.md Meta+Arrow in rtl).
+  Undo: reopen #170 and work #231 as a fix wave.

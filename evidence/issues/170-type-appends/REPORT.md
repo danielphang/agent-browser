@@ -34,22 +34,49 @@ combobox, rtl textarea; `rf1-coder/repro-after.txt`); main is 0/3 in all 11 (`rf
 69fb1c9: 130 PASS, 0 FAIL, the new check reads back `שלום עולם טוב מאוד ok` and `תל אביב יפו מרכז ok` in 3/3
 (`rf1-coder/integration.txt`). Unit suite 596 passed (`rf1-coder/pytest.txt`).
 
+**Proof, final code (r2 verifier and r1 reviewer, independent).** The r2 verifier re-ran everything at 0c22055, the
+last code commit: unit 596 passed (`r2-verifier/pytest.txt`); t_abx.py 130 PASS, 0 FAIL, 5 focus checks not exercised
+(`r2-verifier/integration.txt`); the Done-when on its own driver and page, `San Francisco golf courses` + ` near me`
+3/3, textarea 3/3, empty field unchanged, `--clear` KeyA/Backspace held 68.0-112.1 ms page-measured against main's
+18.1-31.3 ms (`r2-verifier/analysis.txt`); 11 rtl fields on its own page, branch 33/33, main 0/33
+(`r2-verifier/rtl-branch.txt`, `rtl-main.txt`); main-vs-branch on 15 edge fields, 0 regressions. The r1 reviewer
+read the whole diff at 8f3371d (the code is byte-identical at the merged head) and found 4 nits, nothing blocking or
+should-fix (`r1-review/verdict.json`). After `git merge origin/main` (already up to date; main is 93da2a6) the unit
+suite is 596 passed on macOS (`rebased-tests.txt`).
+
+**Gatekeeper.** Every verdict gates pass or pass-with-fixes (`gates.txt`; r1-verifier's one should-fix, V1 rtl, was
+fixed by rf1 and re-checked by r2). Spot checks: `r2-verifier/rtl-branch.txt` ends in 3/3 for all 11 fields, exit 0;
+`r2-verifier/integration.txt:381` reads `130 PASS, 0 FAIL, 5 not exercised`; `r1-review/code-lines.txt` matches
+`page.py:185-198` at the head. Test-change rule: no merge commits after c51947c, and the branch removes or changes 0
+lines under `abx/tests` or in `stealth-check/t_abx.py` (in c51947c, after it, and against main), so nothing needs a
+ruling.
+
 **Decisions made without you** (`DECISIONS.md`, #170 entry).
 - One-line fields and comboboxes get Cmd+ArrowRight, not the issue's Cmd+ArrowDown: on a page following the WAI-ARIA
   APG combobox pattern Cmd+ArrowDown replaced the value with a suggestion, and it steps a number input (57 -> 56);
-  Cmd+ArrowRight did neither (`r1-coder/stepcheck.txt`). Real sites' comboboxes are unmeasured.
+  Cmd+ArrowRight did neither (`r1-coder/stepcheck.txt`). Real sites' comboboxes are unmeasured (#227).
 - Date/time inputs keep main's behaviour (an arrow changes their value); SKILL.md says to use `--clear` there.
 - Contenteditable is included although the issue measured only an input; the same bug reproduced there on main.
 - Right-to-left is decided by computed CSS `direction`, not the verifier's suggested `:dir(rtl)`: computed direction
   matched where the caret went in all 11 measured fields; `:dir(rtl)` misses CSS-only `direction:rtl`
   (`rf1-coder/repro-before.txt` BEFORE rows).
+- Merged with the review nits open (gatekeeper): the loop cap was not reached and no should-fix was open, so the merge
+  rule held; the nits went to #231 instead of another fix wave.
 
 **Unproven / not exercised.**
-- Focus checks: not exercised, screen locked (`r1-coder/screen-state.txt`). The diff touches no launch or focus-restore code (`chrome.py`, `Run.act`).
-- Real-site comboboxes (a search box with suggestions) with either chord: needs a real site.
-- A textarea combobox with a multi-line value gets Cmd+ArrowRight, which ends only its current line.
-- Main-vs-branch regression run beyond the issue's scenarios: the verifier's check.
+- Focus checks (launch front restore, no focus steal, front restored after a new-tab click): not exercised in any
+  round, screen locked (`r2-verifier/screen-state.txt`, `com.apple.loginwindow`). The diff touches no launch or
+  focus-restore code (`chrome.py`, `Run.act`, `restore_front`).
+- Real-site comboboxes (a search box with suggestions) with either chord, and a textarea combobox holding several
+  lines, which Cmd+ArrowRight ends only on the current line: #227, needs a real site.
 - Right-to-left measured with Hebrew in headless Chrome only; Arabic text and real rtl sites are unmeasured.
+
+**Deferred.**
+- #231, follow-up to #170: R1 precedence in END_KEY_JS, R2 SKILL.md wrap, R3 `abx type --help` text, R4 text always
+  lands after a signature (not reproduced), V2 a select-on-focus field now gets the text appended.
+- Found along the way, not caused by this PR: #228 a contenteditable ending in a `contenteditable=false` chip can drop
+  the typed text and still print ok (main too); #229 the first key lands 1-7 ms after the click's mouseup; #230
+  SKILL.md's Meta+ArrowLeft/Right line is reversed in rtl fields (from #169).
 
 **Superseded.** A first design (Cmd+ArrowDown everywhere) was measured and replaced before the first push:
 `r1-coder/superseded-cmd-down/README.txt`.
@@ -100,3 +127,26 @@ gate: `{"gate": "pass", "stage": "issue-170-code (fix wave rf1)", "round": 2, "r
 | main-vs-branch regression run, same dirprobe.py on dir.html: main 93da2a6 (git archive) 0/3 in all 11 fields, branch 3/3 in all 11; t_abx.py's other #170 checks pass at 69fb1c9 | pass | `rf1-coder/repro-main.txt` |
 | tests-untouched diff: git log -p --first-parent --no-merges c51947c..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www shows only da9036c, 0 removed or changed lines, no merge commits; nothing to rule | pass | `rf1-coder/tests-diff.txt` |
 | focus checks (launch front restore, no focus steal, front restored after new-tab click) | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines. The diff touches no launch or focus code. |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "issue-170-verify (after fix wave rf1)", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, front restored after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 0c22055 (cd abx && uv run pytest -q): 596 passed, exit 0 | pass | `r2-verifier/pytest.txt` |
+| integration t_abx.py at 0c22055 (lane A, screen locked): 130 PASS, 0 FAIL, 5 not exercised (all lock-forced focus checks), exit 0; all six #170 checks pass, incl. the new rtl check (dir=rtl and CSS direction:rtl inputs, 3/3 each append ' ok') and the Done-when's `type` twice into one field on fields.html | pass | `r2-verifier/integration.txt` |
+| focus checks (launch front restore, no focus steal, front restored after new-tab click) | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines. The fix wave touches no launch or focus code. |
+| tests-untouched diff: no merge commits in c51947c..HEAD; git log -p --first-parent --no-merges c51947c..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www shows only da9036c, 17 added lines, 0 removed or changed; nothing to rule in DECISIONS.md | pass | `r2-verifier/tests-diff.txt` |
+| V1 proof on the verifier's own page (www/rtl2.html, rtlprobe.py, real CLI, throwaway headless Chrome 9351): rtl text ending in Latin, rtl search/email/url/tel/number inputs, rtl input in an open shadow root, rtl contenteditable role=combobox (the non-input combobox path the fix newly reaches), rtl contenteditable textbox, ltr-forced input on an rtl page, LTR control: branch 3/3 in all 11 fields (33/33), exit 0 every type; rtl number field read back 12345670, not stepped | pass | `r2-verifier/rtl-branch.txt` |
+| issue proof (Done-when) on the verifier's driver (verify.py, www/edges.html, real CLI): input `San Francisco golf courses` + ' near me' 3/3; textarea append 3/3; empty field `hello` then ` world` = `hello world` 3/3 with no key before the text; --clear KeyA/Backspace held 68.0-112.1 ms page-measured (main 18.1-31.3 ms); rtl field now gets Meta+ArrowLeft, ArrowLeft held 58.1-116.0 ms, appends 3/3 | pass | `r2-verifier/analysis.txt` |
+| main (93da2a6, git archive) vs branch (0c22055) regression runs, same commands: rtl2.html main 0/33 vs branch 33/33; edges.html 15 fields x 3 runs, branch reads back the expected value at least as often as main on every field (regressions: 0) | pass | `r2-verifier/analysis.txt` |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "issue-170-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 8f3371d (cd abx && uv run pytest -q): 596 passed, exit 0 | pass | `r1-review/pytest.txt` |
+| tests-untouched diff: no merge commits in c51947c..HEAD; only da9036c touches abx/tests or t_abx.py after the tests commit, 0 removed or changed lines; c51947c itself removes 0; nothing to rule in DECISIONS.md | pass | `r1-review/tests-diff.txt` |
