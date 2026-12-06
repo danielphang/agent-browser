@@ -1509,3 +1509,22 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   the tests commit 8c18cf0 (`r1-coder/tests-diff.txt`); `abx/tests` changed by additions only (`test_it_focus.py`).
 - Not exercised: an unlocked run where the operator's Chrome is frontmost and really comes back by PID (screen locked,
   `r1-coder/screen-state.txt`); left for #158 as the issue says. Undo for the whole change: revert the PR.
+
+## #168 test-change ruling: `t_abx.py` focus checks and front restore (2026-12-06, burn-down loop 4, r1 verifier)
+
+Ruled by the r1 verifier (not the coder), against the tests commit `8c18cf0`. `abx/tests/` gained
+`test_it_focus.py` only (additions); every removed or changed line is in the integration harness
+`stealth-check/t_abx.py`, commits `c06b6ee` and `ccc45c1`, no merges (`r1-verifier/tests-diff.txt`). **Accepted**, all:
+- `c06b6ee`: step 14 moved verbatim into `check_focus(launch_end)`; the only lines that are not a move are the `def`, the
+  call and two blank lines (`r1-verifier/move-verbatim.txt`).
+- `front_info()` deleted and its three callers use `chrome.frontmost()`: the same (pid, bundle) from one `lsappinfo info`
+  call, parsed by abx's unit-tested `chrome.parse_front`. The run prints the same `frontmost before launch` line.
+- `restore_front_if_chrome`: `open -b PRE_FRONT["bundle"]` became `chrome.activate_cmd(pid, bundle)`, still `open -b`
+  for any other app and by PID only for another Chrome (the issue's point 2); its guard moved from the bundle to the pid.
+- `newtab_cmd` (first new-tab click) became `newtabs` (every one): two more clicks leave the gating steal list, but each
+  is now held to its own gating "restored after new-tab click" line (one became three), which also fails when the
+  harness, not abx, put the front back within 1 s. No click without a new tab is exempted, and no new-tab click at all
+  still FAILs. Not a weakening: on 9 recorded unlocked runs main's and the branch's step 14 give the same statuses
+  (`r1-verifier/replay-unlocked-compare.txt`); on the same abx code the branch keeps every check main passes
+  (`r1-verifier/regression-compare.txt`).
+Evidence: `evidence/issues/168-newtab-focus-checks/r1-verifier/`. Undo: revert `ccc45c1` and `c06b6ee`.
