@@ -1528,3 +1528,17 @@ Ruled by the r1 verifier (not the coder), against the tests commit `8c18cf0`. `a
   (`r1-verifier/replay-unlocked-compare.txt`); on the same abx code the branch keeps every check main passes
   (`r1-verifier/regression-compare.txt`).
 Evidence: `evidence/issues/168-newtab-focus-checks/r1-verifier/`. Undo: revert `ccc45c1` and `c06b6ee`.
+
+## Harness focus checks fail on samples with no front pid (2026-12-06, #168, burn-down loop 4, rvf1 coder)
+- R168-1 (r1 review, should-fix): the focus monitor reads abx's `chrome.frontmost()`, the function abx uses to decide
+  whether to restore the front. If it loses the pid, abx stops restoring and every harness sample has front pid None,
+  and the no-steal and restored-after-new-tab checks passed on samples that saw no app
+  (`evidence/issues/168-newtab-focus-checks/rvf1-coder/repro-before.txt`: 0 gating FAILs).
+- `check_focus` now gates "no focus steal" on more than 10 samples that carry a front pid (was: more than 10 samples
+  taken) and prints that count, and each "restored after new-tab click" line needs at least one pid in its 0.7-1.0 s
+  window (`any(after)`, was `bool(after)`). The same blind samples now FAIL both (`repro-after.txt`). On 9 recorded
+  unlocked runs every sample carries a pid and the statuses are unchanged (`replay-unlocked-compare.txt`).
+- Left alone: the launch check (`fp != cp` after `abx open`) reads `chrome.frontmost()` once. A blind `frontmost()`
+  also blinds the monitor for the whole run, so the no-steal gate already fails that run.
+- Test change (needs this round's verifier's ruling): `stealth-check/t_abx.py` lines 784 and 799 changed in 313acb1;
+  `abx/tests/test_it_focus.py` gained one test, additions only (`rvf1-coder/tests-diff.txt`). Undo: revert 313acb1.

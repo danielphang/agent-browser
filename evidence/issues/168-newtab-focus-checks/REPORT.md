@@ -32,14 +32,26 @@ the wall clock that `check_focus` compares command end times with. Deleting the 
 `time.monotonic()`, now fails both cases (`rf1-coder/mutation-after.txt`). Four test lines were added and none removed
 (`rf1-coder/tests-diff.txt`). Unit: 550 passed. Integration (locked): 121 PASS, 0 FAIL, 5 not exercised.
 
+**Fix wave rvf1 (R168-1, should-fix).** The focus monitor now reads abx's own `chrome.frontmost()`. If that ever lost
+the pid, abx would stop restoring the front, and every harness sample would have front pid None. The no-steal and
+restored-after-new-tab checks then passed while the test Chrome sat in front (`rvf1-coder/repro-before.txt`: 0 gating
+FAILs). Now the no-steal gate counts samples that carry a front pid, not samples taken. Each restored line needs at
+least one pid in its window (`any(after)`, was `bool(after)`). The same samples now FAIL both
+(`rvf1-coder/repro-after.txt`). A new test feeds pid-less samples and expects FAIL. It was red before the fix
+(`rvf1-coder/red.txt`), and reverting either half of the fix fails it (`rvf1-coder/mutation.txt`). On 9 recorded
+unlocked runs, every sample carries a pid and the statuses are unchanged (`rvf1-coder/replay-unlocked-compare.txt`).
+Unit: 551 passed. Integration (locked) rerun: 121 PASS, 0 FAIL, 5 not exercised. The first run's only FAIL was flake
+#149 (`rvf1-coder/flake.txt`). The two changed `t_abx.py` lines need the next verifier's ruling.
+
 **Unproven / not exercised.** The screen was locked (`r1-coder/screen-state.txt`), so no run shows the operator's
 Chrome really coming back by PID, and the integration run's focus checks are NOT-EXERCISED. Left for #158, as the
 issue says.
 
-**Decisions made without you.** `DECISIONS.md` "Harness focus checks: every new-tab click gated, front restored by
-PID": the harness-restore record (not in the issue's proposal), one restored line per click, and the monitor now
-sharing abx's lsappinfo parsing. The r1 verifier ruled the changed `t_abx.py` lines accepted (`DECISIONS.md` "#168
-test-change ruling").
+**Decisions made without you.** `DECISIONS.md` "Harness focus checks: every new-tab click gated, front restored by PID":
+the harness-restore record (not in the issue's proposal), one restored line per click, and the monitor now sharing abx's
+lsappinfo parsing. The r1 verifier ruled the changed `t_abx.py` lines accepted (`DECISIONS.md` "#168 test-change
+ruling"). `DECISIONS.md` "Harness focus checks fail on samples with no front pid" (rvf1): the two changed gates, and the
+launch check left alone because a blind `frontmost()` already fails the no-steal gate.
 No Comment Sicko pass (no subagent tool in the coder role); comments were checked by hand.
 
 ## Checks
@@ -92,3 +104,46 @@ gate: `{"gate": "pass", "stage": "issue-168-fix", "round": 1, "role": "coder", "
 | tests-untouched diff for this fix wave (939014a..9140894): abx/tests/test_it_focus.py +4 lines, 0 removed or changed lines, no merge commits; no abx/abx, allowlist, pyproject or stealth-check change, so no ruling needed and no new tell possible | pass | `rf1-coder/tests-diff.txt` |
 | integration t_abx.py (lane A, screen locked) at 939014a, whose harness and abx code are byte-identical at 9140894 (tests-diff.txt): 121 PASS, 0 FAIL, 5 not exercised (lock only: launch restore, no-steal, 3 restored-after-new-tab lines), exit 0; INFO lines name click e23, click e8, click e8, harness restores within 1 s: 0 | pass | `rf1-coder/integration.txt` |
 | issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked); left for #158 as the issue says |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "issue-168-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD bbf2ce3 (cd abx && uv run pytest -q): 550 passed, exit 0 | pass | `r2-verifier/pytest.txt` |
+| V168-1 re-check (finding the fix wave addressed): on HEAD's exported tree, unmutated 9 passed (exit 0); deleting HARNESS_RESTORES.append, recording time.monotonic(), and recording twice each fail both cases of test_harness_gives_the_front_back_to_the_app_recorded_before_launch (2 failed, 7 passed, exit 1). At r1 the deletion left 9 passed. Closed | pass | `r2-verifier/mutation-v168-1.txt` |
+| tests-untouched diff: fix wave 939014a..HEAD adds 4 lines to abx/tests/test_it_focus.py, 0 removed or changed, no stealth-check or abx/abx change; whole branch since tests commit 8c18cf0 has no merge commits, its changed t_abx.py lines are already ruled in DECISIONS.md '#168 test-change ruling'; no new ruling needed this round | pass | `r2-verifier/tests-diff.txt` |
+| issue proof, synthetic data: HEAD's test_it_focus.py against main's step-14 logic (c06b6ee, moved verbatim) fails 8 of 9 for the issue's reasons (stolen during=['click e8','click e8']; one restored line not three; open -b instead of by-PID; no HARNESS_RESTORES on main), and passes 9/9 at HEAD | pass | `r2-verifier/red-main-logic.txt` |
+| issue proof, recorded run with the leave-guard clicks (#106 r2-verifier transcript, unchanged r1-coder/replay.py): main logic FAIL 'no focus steal' stolen during=['click e8','click e8']; branch PASS with 3 INFO and 3 restored lines (click e19, e8, e8); branch --left 0/1/2 FAILs exactly that click with 'harness restores within 1 s: 1' | pass | `r2-verifier/replay-branch.txt` |
+| integration t_abx.py at HEAD bbf2ce3 (lane A, screen locked): 121 PASS, 0 FAIL, 5 not exercised (lock only: launch restore, no-steal, 3 restored-after-new-tab lines), exit 0, 310 s; INFO lines name click e23, click e8, click e8 | pass | `r2-verifier/integration.txt` |
+| main-vs-branch regression run: origin/main 24b0d8d harness (git archive to scratch; abx/abx, pyproject, uv.lock identical to HEAD per main-abx-identical.txt), screen locked: main 121 PASS 0 FAIL 3 not exercised; branch keeps every check main passes, no FAIL, only 2 more NOT-EXERCISED restored lines (one per extra new-tab click) | pass | `r2-verifier/regression-compare.txt` |
+| issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised | not-exercised | screen-state.txt and screen-state-main.txt: frontmost com.apple.loginwindow (screen locked); the issue leaves this for #158 |
+
+### r1-review — correctness-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-168-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at PR head 86620db (cd abx && uv run pytest -q): 550 passed | pass | `r1-review/pytest.txt` |
+| tests-untouched diff 8c18cf0..HEAD: abx/tests additions only (test_it_focus.py +4 after the tests commit), no merge commits; the removed/changed lines are all in stealth-check/t_abx.py and ruled accepted by the r1 verifier in DECISIONS.md '#168 test-change ruling'; no abx/abx, allowlist, pyproject or TELLS.md change, so no new CDP method or tell | pass | `r1-review/tests-diff.txt` |
+| issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised | not-exercised | Every integration run in this PR was on a locked screen (r2-verifier/integration.txt:3 'bundle=com.apple.loginwindow'); the issue leaves this for #158 |
+
+Findings:
+- **R168-1** (should-fix) The harness's focus instrument is now the code under test. The monitor (:114), the launch check (:824) and restore_front_if_chrome all read abx's chrome.frontmost(), which abx itself uses to decide whether to restore. If frontmost() ever loses the pid (lsappinfo with `-only bundleid` gives none: test_focus.py GHOSTTY fixture), abx silently stops restoring the front AND every harness sample has front pid None, so on an unlocked run the no-steal check (:784, guard is only len(SAMPLES) > 10), the restored-after-new-tab checks (:799, `cpid not in [None, ...]`) and the launch-restore check (:826, `fp != cp`) all PASS while the test Chrome sits in front. Main's independent front_info() copy would have FAILed that run. Reproduced on the branch's check_focus with pid-less samples and the test Chrome never leaving the front: 0 gating FAILs. — r1-review/blind-samples.txt (script blind_samples.py): 'PASS focus: no focus steal ... stolen during=[]', 'PASS focus: frontmost app restored after new-tab click -- click e19: frontmost pids 0.7-1.0 s after: [None, None, None, None] chrome=222', 'gating FAILs: 0'
+
+### rvf1-coder — coder round 2
+
+gate: `{"gate": "pass", "stage": "issue-168-fix", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| tests first: test_samples_that_never_saw_a_front_pid_fail committed alone (76c1826) and red on the unfixed harness for the finding's reason: no-steal ['PASS'] and restored ['PASS', 'PASS', 'PASS'] on samples whose front pid is always None (1 failed, 9 passed) | pass | `rvf1-coder/red.txt` |
+| R168-1 closed: the reviewer's blind_samples.py on the fixed harness gives 'FAIL focus: no focus steal ... samples=200 with a front pid=0' and 'FAIL focus: frontmost app restored after new-tab click ... [None, None, None, None]', gating FAILs: 2 (before the fix: 0, repro-before.txt) | pass | `rvf1-coder/repro-after.txt` |
+| each half of the fix is pinned: reverting the no-steal gate to len(SAMPLES) > 10, or the restored gate to bool(after), each fails test_samples_that_never_saw_a_front_pid_fail (1 failed, 9 passed); unmutated 10 passed | pass | `rvf1-coder/mutation.txt` |
+| full unit suite at 313acb1 (cd abx && uv run pytest -q): 551 passed | pass | `rvf1-coder/pytest.txt` |
+| no false FAIL on real data: the r1 verifier's replay_unlocked.py over 9 recorded UNLOCKED runs gives identical statuses before (a2c720a) and after the fix, 9/9; every real sample carries a front pid (e.g. samples=751 with a front pid=751) and every restored window holds the operator's pid | pass | `rvf1-coder/replay-unlocked-compare.txt` |
+| tests-untouched diff for this wave (a2c720a..313acb1, no merge commits): abx/tests/test_it_focus.py +10/-0; stealth-check/t_abx.py +4/-2 (the no-steal gate and the restored gate in check_focus) - changed harness lines, recorded in DECISIONS.md 'Harness focus checks fail on samples with no front pid' and needing this round's verifier's ruling; no abx/abx, allowlist, pyproject or TELLS.md change, so no new CDP method or tell | pass | `rvf1-coder/tests-diff.txt` |
+| integration t_abx.py at 313acb1's harness (lane A, screen locked), run 2: 121 PASS, 0 FAIL, 5 not exercised (lock only: launch restore, no-steal 'samples=2335 with a front pid=2335', 3 restored lines click e23/e8/e8), exit 0; run 1 FAILed only on the #34 wait-popup check, known flake #149 (open), popup never requested (flake.txt: popup=1 in headers.jsonl 0 times) | pass | `rvf1-coder/integration-run2.txt` |
+| issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised | not-exercised | screen-state.txt and screen-state-run2.txt: frontmost com.apple.loginwindow (screen locked); left for #158 as the issue says |
