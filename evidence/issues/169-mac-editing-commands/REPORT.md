@@ -5,31 +5,46 @@ the top, `Meta+ArrowLeft` to the line start, and `Meta+Enter` shows the page no 
 
 **What changed.** `abx/abx/human.py` gained one table, `_MAC_COMMANDS`: Playwright's `macEditingCommands` rows for
 Backspace, the arrows, Home, End, PageUp and PageDown, `insert*` dropped (55 rows, checked against patchright 1.64.4's
-source by `r1-coder/table_check.py`). `press_key_events` puts the chord's commands on the main key's down, modifiers in
-any order; Enter and Space carry `text` only with no modifier but Shift, otherwise the down is a `rawKeyDown`.
-`clear_key_events` takes its `selectAll` from the table. Docs: `skills/browser/SKILL.md`, `DESIGN-abx.md`,
-`TELLS.md` C19, `DECISIONS.md`. Tests first in 4e2a186 (additions only): `abx/tests/test_human.py`, a
-`abx/tests/CONTRACT.md` paragraph, three `stealth-check/t_abx.py` checks on the new `stealth-check/www/keys.html`.
+source by `r1-coder/table_check.py`, and independently over all 845 chords by `r1-verifier/table-check-v.txt`).
+`press_key_events` puts the chord's commands on the main key's down, modifiers in any order; Enter and Space carry
+`text` only with no modifier but Shift, otherwise the down is a `rawKeyDown`. `clear_key_events` takes its `selectAll`
+from the table. Docs: `skills/browser/SKILL.md`, `DESIGN-abx.md`, `TELLS.md` C19, `DECISIONS.md`. Tests first in
+4e2a186 (additions only): `abx/tests/test_human.py`, a `abx/tests/CONTRACT.md` paragraph, three
+`stealth-check/t_abx.py` checks on the new `stealth-check/www/keys.html`. No new CDP method: `commands` is a parameter
+of the allowlisted `Input.dispatchKeyEvent`.
 
-**Proof.** On the real CLI and a local page, in both integration runs: `scroll down 2000` then `press Meta+ArrowUp`
+**Proof.** On the real CLI and a local page, in every integration run: `scroll down 2000` then `press Meta+ArrowUp`
 takes scrollY from 2000 to 0; after typing `hello world`, `press Meta+ArrowLeft` takes the caret from 11 to 0;
-`press Meta+Enter` shows keydown/keyup with metaKey and no keypress (`r1-coder/integration.txt`). The same page in a
-headless Chrome with main's `human.py` and then the branch's: the Meta and Control chords and the keypresses are the
-only differences in that repro (`r1-coder/repro-compare.txt`). Its plain keys missed one change, found by the r1
-verifier: in a focused field `Home` and `End` now scroll the page as on a Mac and move the caret only when nothing
-scrolls, and `Shift+Home`/`Shift+End` select to the start/end of the whole text. `press End` in a textarea with the
-caret at 3: main caret 3->10, branch caret 3 and scrollY 0->5324 (`r1-verifier/home-end-change.txt`,
-`rf1-coder/homeend-compare.txt`). Plain ArrowLeft, ArrowUp, ArrowDown, Backspace, PageUp and PageDown behave as
-before in the verifier's 80-row run (`r1-verifier/compare.txt`).
+`press Meta+Enter` shows keydown/keyup with metaKey and no keypress (`r2-verifier/integration2.txt:115-117`, 124 PASS,
+0 FAIL). Main on the same commands: scrollY stays 2000, the caret stays at 11, and Meta+Enter fires a keypress
+(`r2-verifier/compare.txt`, first row). The 80-row main-vs-branch run over local pages gives 46 same and 34 changed,
+every change intended: a Meta/Control/Alt chord now doing its macOS command, a keypress gone, or plain Home/End in a
+focused field (below). Unit suite 589 passed, also after `git merge origin/main` (`gatekeeper/rebased-tests.txt`).
+No test line changed after the tests commit (`gatekeeper/tests-diff.txt`).
 
-**Unproven / not exercised.** Focus checks (screen locked). On a real
-Mac keyboard: Option+Space (types a no-break space there; abx sends no text, as the issue asks) and whether a key
-released while Cmd is held shows a keyup. Integration FAILs outside this change: #34 (#149 signature) in run 1, #164
-V1/RV1 (#209 signature) in run 2 (`r1-coder/flakes.txt`).
+The r1 verifier found one change the coder's docs had missed (V1, should-fix): in a focused field `Home` and `End`
+now scroll the page as on a Mac and move the caret only when nothing scrolls, and `Shift+Home`/`Shift+End` select to
+the start/end of the whole text. The rf1 wave kept the Mac rows and corrected `DECISIONS.md` and `SKILL.md` (agents
+use the Meta chords for the caret in a field); the r2 verifier confirmed each new doc claim on both trees
+(`r2-verifier/claims-compare.txt`).
+
+**Unproven / not exercised.**
+- Focus checks (launch front restore, no focus steal, restored after new-tab click): not exercised, screen locked in
+  every run (`r2-verifier/screen-state-integration2.txt`). The diff does not touch `chrome.py` or `cli.py`
+  (`gatekeeper/tests-diff.txt`).
+- On a real Mac keyboard: Option+Space (types a no-break space there; abx sends no text, as the issue asks), Option+Enter,
+  and whether a key released while Cmd is held shows a keyup. Needs the user: #224.
+- Integration FAILs outside this change, in runs made beside other Chromes: #34 (#149 signature) and #164 V1/RV1 (#209
+  signature) (`r1-coder/flakes.txt`, `r2-verifier/flakes.txt`). The final-code run alone has 0 FAIL.
+
+**Deferred.** Nits R1 (one Backspace source in `clear_key_events`), R2 (tuple rows instead of space-joined strings),
+V2 (two-line integration caret check) and C3 (Escape/Tab rows left out): follow-up #225. C2/V3 (Option chord
+residuals): #224. No should-fix or blocking finding is open.
 
 **Decisions made without you.** Control rows included, Escape and Tab rows left out, Option chords send no text,
-Home/End keep their Mac rows (SKILL.md now points agents to the Meta chords for the caret in a field):
-`DECISIONS.md` "`press` sends Mac editing commands…" (2026-12-06, #169).
+Home/End keep their Mac rows (SKILL.md points agents to the Meta chords for the caret in a field):
+`DECISIONS.md` "`press` sends Mac editing commands…" (2026-12-06, #169). The gatekeeper filed the nits as #225 rather
+than holding the merge for them (the merge rule does not block on nits).
 
 ### r1-coder — coder round 1
 
@@ -77,3 +92,37 @@ gate: `{"gate": "pass", "stage": "issue-169-code", "round": 2, "role": "coder (f
 | issue proof on the local page via the real CLI (t_abx.py #169 checks at 7b9e964) | pass | `rf1-coder/integration.txt` |
 | focus checks (launch front restore, no focus steal, restored after new-tab click) | not-exercised | screen-state-integration.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines |
 | tests-untouched diff: no line under abx/tests or in stealth-check/t_abx.py changed after the tests commit 4e2a186; no merge commits; this wave changes DECISIONS.md, SKILL.md, REPORT.md and adds evidence only | pass | `rf1-coder/tests-diff.txt` |
+
+### r2-verifier — verifier (narrowed: the rf1 fix wave's finding V1, its diff, the main-vs-branch regression run) round 2
+
+gate: `{"gate": "pass", "stage": "issue-169-verify", "round": 2, "role": "verifier (narrowed: the rf1 fix wave's finding V1, its diff, the main-vs-branch regression run)", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, restored after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite on the branch at b136403 (cd abx && uv run pytest -q): 589 passed, exit 0 | pass | `r2-verifier/pytest.txt` |
+| integration t_abx.py at b136403 (lane A, screen locked): run 2, alone, 124 PASS, 0 FAIL, 5 not exercised, exit 0, the three #169 checks PASS. Run 1, made while this verifier's two headless regression Chromes were busy, had 123 PASS and 1 FAIL = #164 RV1 with the open #209 signature, the same line r1 and the #166/#167 runs had before this change (integration.txt, flakes.txt) | pass | `r2-verifier/integration2.txt` |
+| focus checks (launch front restore, no focus steal, restored after new-tab click) | not-exercised | screen-state-integration.txt and screen-state-integration2.txt: frontmost com.apple.loginwindow (screen locked); integration2.txt NOT-EXERCISED lines |
+| tests-untouched diff: no merge commits; no line under abx/tests or in stealth-check/t_abx.py changed after the tests commit 4e2a186, which adds lines only (0 removed). No DECISIONS.md ruling needed | pass | `r2-verifier/tests-diff.txt` |
+| issue proof, real CLI, local pages: after scroll down 2000, press Meta+ArrowUp -> scrollY 0; Meta+ArrowLeft in a textarea -> line start (11->0 one line in t_abx; 22->11 in a two-line textarea); Meta+Enter -> keydown/keyup with metaKey, no keypress. Main on the same commands: scrollY stays 2000, caret stays, a keypress | pass | `r2-verifier/proof.txt` |
+| main-vs-branch regression run, real CLI, same commands, same local pages (r1's cli_regress.py, main b095b8b vs branch b136403, 80 rows each, 0 timeouts): 46 same, 34 changed, the same changed set r1 classified as intended (r1's 35th, page Shift+Space, was a timeout there and is the same on both trees here); both trees reproduce r1's rows exactly, 80/80 (r1-vs-r2.txt). Plus the rf1 doc claims run on both trees (claims-compare.txt); r1 rows vs these: r1-vs-r2.txt | pass | `r2-verifier/compare.txt` |
+
+### r1-review — code reviewer (correctness, readability, docs, CDP allowlist, evidence; lenses: minimize reader load, test behavior not implementation) round 1
+
+gate: `{"gate": "pass", "stage": "issue-169-review", "round": 1, "role": "code reviewer (correctness, readability, docs, CDP allowlist, evidence; lenses: minimize reader load, test behavior not implementation)", "failed_checks": [], "not_exercised": ["integration run (t_abx.py) and main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite on the branch at a299e90 (cd abx && uv run pytest -q): 589 passed, exit 0 | pass | `r1-review/pytest.txt` |
+| tests-untouched diff: git log -p --first-parent --no-merges 4e2a186..HEAD -- abx/tests stealth-check/t_abx.py is empty, no merge commits, the tests commit 4e2a186 adds lines only (4/0, 48/0, 37/0). No DECISIONS.md ruling needed | pass | `r1-review/tests-diff.txt` |
+| integration run (t_abx.py) and main-vs-branch regression run | not-exercised | Reviewer role reads the diff; not re-run. Both ran at the same code (no abx/stealth-check change since 03a5f67): r2-verifier/integration2.txt 124 PASS 0 FAIL, r2-verifier/compare.txt 80 rows, raw lines spot-checked in rf1-coder/integration.txt:115-117 |
+
+### gatekeeper — gatekeeper round 1
+
+gate: `{"gate": "pass", "stage": "issue-169-gatekeeper", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite after git merge origin/main (already up to date; origin/main b095b8b is the branch's base), macOS, cd abx && uv run pytest -q: 589 passed | pass | `gatekeeper/rebased-tests.txt` |
+| tests-untouched diff at the final head 0e46f71: no merge commits; nothing under abx/tests or in stealth-check/t_abx.py changed after the tests commit 4e2a186, which adds lines only. No unruled test change | pass | `gatekeeper/tests-diff.txt` |
+| gate.py on every verdict: no failed check and no blocking finding in any round; last verifier (r2) pass, last reviewer (r1-review) pass | pass | `gatekeeper/gates.txt` |
+| spot-check: raw files cited by the last verifier and reviewer say what their verdicts claim | pass | `gatekeeper/spot-check.txt` |
