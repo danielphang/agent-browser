@@ -1745,3 +1745,15 @@ Undo: restore that line from `3d15ce5`.
   so that the matching up event is refused, is reported as cut off.
 - Tests: commit a406ec4 adds lines only (`abx/tests/test_tab_closes.py`: `CodeField`, `ClosesWhileWaiting`, two
   tests). Undo: revert the rf1 fix commit; the two tests then fail.
+
+## #146 gatekeeper: left open for one fix wave on R2-1 (2026-12-06, burn-down loop 4)
+- What: PR #232 is left open and ready (not draft, not merged). The merge rule's four conditions hold at `3400951`
+  (no blocking finding or failed check; the r2 reviewer read the final diff; 604 unit tests pass with nothing to merge
+  from `origin/main`; REPORT.md exists), but the r2 reviewer's R2-1 is a reproduced `should-fix` and the loop cap is
+  not reached, so by the merge rule it goes to a fix wave first. R2-1: after a self-closing tab, `act` reports the
+  opener's old HTTP status as its own (`evidence/issues/146-closed-tab-opener/r2-review/repro-status-branch.txt`).
+- Why: deferring a reproduced, user-visible should-fix is what the rule allows only at the cap; the gatekeeper writes
+  no code. Next: one coder round on R2-1 (nits R2-2, R2-3 if cheap), narrowed re-verify, one reviewer round.
+- No test-change ruling needed: the only changed test line (check 132) is ruled above; nothing new since.
+- Undo: merge PR #232 as it stands and file R2-1 as a follow-up. Evidence:
+  `evidence/issues/146-closed-tab-opener/REPORT.md`, `gates.txt`.
