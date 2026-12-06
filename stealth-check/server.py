@@ -6,7 +6,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(s):
         if HDRLOG:  # request headers in the order sent (TELLS B8: open vs link click vs typed URL)
             open(HDRLOG,'a').write(json.dumps({'wall':int(time.time()*1000),'path':s.path,'headers':list(s.headers.items())})+'\n')
-        if 'nostore' in s.path:  # #171: a page Chrome must fetch again on back (no back/forward cache, no HTTP cache)
+        if 'nostore' in s.path:
             time.sleep(2)
         super().do_GET()
     def end_headers(s):
@@ -17,5 +17,6 @@ class H(http.server.SimpleHTTPRequestHandler):
         open(LOG,'a').write(b.decode()+'\n'); s.send_response(204); s.end_headers()
     def log_message(s,*a): pass
 # usage: server.py <wwwdir> <logfile> [port] [headerlog]   (port defaults to 8765; headerlog: one JSON line per GET)
+# A URL holding `nostore` is answered after 2 s with Cache-Control: no-store (#171, www/back.html).
 PORT=int(sys.argv[3]) if len(sys.argv)>3 else 8765
 http.server.ThreadingHTTPServer(('127.0.0.1',PORT),H).serve_forever()

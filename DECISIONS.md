@@ -1652,3 +1652,26 @@ Undo: revert 313acb1.
   along the way and filed, not caused by this PR: #227 (real-site combobox check, needs-user), #228 (chip
   contenteditable drops text with ok, main too), #229 (click-to-first-key gap), #230 (SKILL.md Meta+Arrow in rtl).
   Undo: reopen #170 and work #231 as a fix wave.
+
+## `back` keeps its plain settle: the issue's wait-until-moved fix is not shipped (2026-12-06, #171, burn-down loop 4, r1 coder)
+- What: no abx change. `stealth-check/t_abx.py` gains a check that `back` to a page Chrome must fetch again prints
+  that page's `url=`; `server.py` answers a URL holding `nostore` after 2 s with `Cache-Control: no-store`, and
+  `www/back.html` is the page.
+- Why: the issue's mechanism was inferred from the code (the page being left stays readable, calm and `complete` until
+  the back commits, so settle stops on it after about 0.9 s), and Chrome 158 refutes it. While a cross-document
+  navigation is pending, Chrome holds protocol messages to the page: a `Runtime.evaluate` sent when
+  `Page.navigateToHistoryEntry` answered (5 ms) got its answer at 2.03 s, when the new page committed, and it was
+  "Cannot find context" (`evidence/issues/171-back-slow-url/r1-coder/pending-probe.jsonl`). Settle's first poll therefore waits for the
+  commit and never reads the old page. Main printed the previous page's `url=` in 3 of 3 same-site and 3 of 3
+  cross-site backs to a page Chrome fetched again (2 GETs each, back 3.2 s; `r1-coder/repro-main.jsonl`). A wait for
+  a state Chrome does not produce would be dead code behind a passing test. If a later Chrome lets the old page
+  answer, the t_abx check fails and the issue's fix applies.
+- The issue's route alone does not exercise the case on Chrome 158: Chrome keeps a `no-store` page in its
+  back/forward cache (1 GET, title "(restored)": the control rows of `repro-main.jsonl`; `r1-coder/probe-r0/`, where
+  an unload handler, a held Web Lock or a BroadcastChannel did not keep it out either). back.html's "Next page" sets
+  a cookie, and Chrome evicts a `no-store` page whose cookies changed, so `back` must fetch it again. The check counts
+  the server's GETs of the page (2) to prove it.
+- Found along the way: a previous page slower than 15 s makes `back` exit 3 with "page not responding (JS dialog open,
+  or page hung)": the held `Runtime.evaluate` reaches `CDP.send`'s 15 s timeout (`repro-main.jsonl`, 17 s row). This
+  is out of scope (a different symptom, and the timeout is shared by every act), so it is proposed as a new issue.
+- Undo: revert the PR (a test check, a local page, a server route, evidence; no abx code).
