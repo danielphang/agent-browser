@@ -1,0 +1,26 @@
+$ git rev-parse HEAD
+f3e3cfafdb662b774ca6223692a859b64e9ed7b2
+$ cd abx && uv run pytest -q --durations=12
+........................................................................ [ 13%]
+........................................................................ [ 26%]
+........................................................................ [ 39%]
+........................................................................ [ 53%]
+........................................................................ [ 66%]
+........................................................................ [ 79%]
+........................................................................ [ 93%]
+.....................................                                    [100%]
+============================= slowest 12 durations =============================
+4.23s call     tests/test_frames.py::test_wait_spends_at_most_about_a_tenth_of_its_time_on_slow_listings
+2.72s call     tests/test_frames.py::test_wait_reads_no_ax_tree_on_a_page_with_no_frame
+2.72s call     tests/test_frames.py::test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists
+2.72s call     tests/test_frames.py::test_wait_lists_frames_about_once_a_second_then_times_out
+2.63s call     tests/test_frames.py::test_wait_lists_frames_again_as_soon_as_the_page_shows_a_new_one
+1.68s call     tests/test_challenge_count.py::test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it
+1.21s call     tests/test_dialog.py::test_slow_handlers_do_not_use_up_the_waiting_calls_timeout
+1.21s call     tests/test_frames.py::test_wait_finds_a_frame_the_page_adds_late
+1.02s call     tests/test_dialog.py::test_dialog_pauses_extend_a_call_at_most_to_twice_its_timeout
+1.01s call     tests/test_frames.py::test_type_on_frame_ref_clicks_in_the_frame_then_keys_go_to_the_page
+1.01s call     tests/test_dialog.py::test_timeout_still_applies_while_waiting_for_chrome
+0.93s call     tests/test_challenge_count.py::test_looking_again_at_the_same_challenge_does_not_count_it_again
+541 passed in 37.71s
+[exit 0]

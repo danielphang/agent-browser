@@ -1,0 +1,72 @@
+#167 r2 verifier: r1-verifier's verify167.py unchanged, main's code (9a22d50 cli.py/page.py) vs branch HEAD 9ed4cf1,
+one run each, same machine, Chrome 158 throwaway profile on 9335, screen locked (../screen-state-repro.txt).
+Counts are CDP messages the command posted (cdp.jsonl kind=post). results.json cdp_counts count post+answer lines (2 per call).
+- launch
+    main:   exit=0 4.85s AX=0 attach=1 isoWorld=2 | 'url=http://127.0.0.1:8773/index.html?tag=v167 title=probe'
+    branch: exit=0 4.71s AX=0 attach=1 isoWorld=2 | 'url=http://127.0.0.1:8773/index.html?tag=v167 title=probe'
+- R0 wait top-only text
+    main:   exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'url=http://127.0.0.1:8773/frames.html?tag=v0 title=Frames'
+    branch: exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'url=http://127.0.0.1:8773/frames.html?tag=v0 title=Frames'
+- R0 text frames.html
+    main:   exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'Top button'
+    branch: exit=0 0.16s AX=3 attach=2 isoWorld=3 | 'nothing typed'
+- R1 wait late frame
+    main:   exit=1 10.33s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+    branch: exit=0 1.14s AX=7 attach=3 isoWorld=4 | 'url=http://127.0.0.1:8773/frames.html?tag=v1&late=1500 title=Frames'
+- R1 wait late same text
+    main:   exit=1 10.35s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+    branch: exit=0 0.17s AX=4 attach=3 isoWorld=4 | 'url=http://127.0.0.1:8773/frames.html?tag=v1&late=1500 title=Frames'
+- R1 text
+    main:   exit=0 0.16s AX=0 attach=1 isoWorld=1 | 'Top button'
+    branch: exit=0 0.15s AX=4 attach=3 isoWorld=4 | 'nothing typed'
+- R2 wait shadow
+    main:   exit=1 10.33s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+    branch: exit=0 1.11s AX=0 attach=1 isoWorld=1 | 'url=http://127.0.0.1:8773/shadow.html?tag=v2 title=Shadow'
+- R2 wait nested shadow
+    main:   exit=1 10.36s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+    branch: exit=0 0.16s AX=0 attach=1 isoWorld=1 | 'url=http://127.0.0.1:8773/shadow.html?tag=v2 title=Shadow'
+- R2 text
+    main:   exit=0 0.16s AX=0 attach=1 isoWorld=1 | 'Tee times'
+    branch: exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'Nested note ready'
+- R3 wait shadowed frame late text
+    main:   exit=1 10.3s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+    branch: exit=0 0.14s AX=2 attach=2 isoWorld=2 | 'url=http://127.0.0.1:8773/v-shadowframe.html?tag=v3 title=Shadow frame'
+- R3 text
+    main:   exit=0 0.16s AX=0 attach=1 isoWorld=1 | 'Shadow frame'
+    branch: exit=0 0.15s AX=2 attach=2 isoWorld=2 | 'shadowed tee times loaded'
+- R4 text slots
+    main:   exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'Light slotted titleLight default-slot body'
+    branch: exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'Shadow inline bold and italic words'
+- R4 wait slotted fallback
+    main:   exit=1 3.26s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+    branch: exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'url=http://127.0.0.1:8773/v-slot.html?tag=v4 title=Slots'
+- R5 wait through nav loop
+    main:   exit=1 4.53s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+    branch: exit=1 4.49s AX=12 attach=2 isoWorld=3 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+- R5 wait through nav loop, frame text
+    main:   exit=1 6.31s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+    branch: exit=0 0.17s AX=3 attach=2 isoWorld=3 | 'url=http://127.0.0.1:8773/v-navloop.html?n=60 title=Nav loop'
+- R6 wait across navigation, late frame
+    main:   exit=1 12.44s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+    branch: exit=0 0.15s AX=4 attach=3 isoWorld=4 | 'url=http://127.0.0.1:8773/frames.html?late=700 title=Frames'
+- R7 text 12 frames
+    main:   exit=0 0.18s AX=0 attach=1 isoWorld=1 | 'Many frames'
+    branch: exit=0 0.22s AX=13 attach=13 isoWorld=13 | 'nothing typed'
+- R7 wait last frame
+    main:   exit=1 10.32s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+    branch: exit=0 0.16s AX=13 attach=13 isoWorld=13 | 'url=http://127.0.0.1:8773/v-many.html?tag=v7 title=Many frames'
+- R7 wait never (5 s)
+    main:   exit=1 5.47s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+    branch: exit=1 5.32s AX=65 attach=13 isoWorld=13 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+- R8 text heavy (before)
+    main:   exit=0 0.2s AX=0 attach=1 isoWorld=1 | '… truncated (96636 more chars; use --max)'
+    branch: exit=0 0.21s AX=0 attach=1 isoWorld=1 | '… truncated (96634 more chars; use --max)'
+- R8 wait never (5 s)
+    main:   exit=1 5.31s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+    branch: exit=1 5.43s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
+- R8 text heavy (after wait)
+    main:   exit=0 0.17s AX=0 attach=1 isoWorld=1 | '… truncated (96636 more chars; use --max)'
+    branch: exit=0 0.17s AX=0 attach=1 isoWorld=1 | '… truncated (96634 more chars; use --max)'
+- R8 text heavy again
+    main:   exit=0 0.14s AX=0 attach=1 isoWorld=1 | '… truncated (96636 more chars; use --max)'
+    branch: exit=0 0.15s AX=0 attach=1 isoWorld=1 | '… truncated (96634 more chars; use --max)'

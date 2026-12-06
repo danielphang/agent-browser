@@ -1,0 +1,16 @@
+Integration FAILs outside #167, per run, and why they are the known flakes (not this diff).
+
+integration.txt: #164 RV1 FAIL; its key list starts with the previous command's key-up:
+37:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+  = the #209 mechanism (key window pads 300 ms back). Same FAIL on main's code in r1-coder/integration-red.txt; passes in integration-2.txt and integration-main.txt. The diff touches no type/key code.
+
+integration-2.txt: #34 FAIL; the popup page was never requested from the server (GETs of waitpopup* logged by server.py):
+  integration/headers.jsonl:
+     1796537558664 /waitpopup.html
+     1796537565784 /waitpopup.html?popup=1
+  integration-2/headers.jsonl:
+     1796538875422 /waitpopup.html
+  integration-main/headers.jsonl:
+     1796538558536 /waitpopup.html
+     1796538565679 /waitpopup.html?popup=1
+  = window.open 4 s after the click never ran or was refused (the page's ~5 s user-activation window), issue #149 (same signature: wait 5.6 s, no ?popup=1 tab). Passes in integration.txt and integration-main.txt.

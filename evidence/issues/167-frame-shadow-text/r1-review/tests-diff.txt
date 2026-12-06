@@ -1,0 +1,15 @@
+tests commit 694f6d7; HEAD f3e3cfa; merge-base with origin/main 9a22d50 = origin/main 9a22d50 (no merge of main into the branch)
+
+$ git log --oneline 694f6d7..HEAD -- abx/tests stealth-check/t_abx.py
+0c8a176 test(abx): text and wait --text skip the frame listing on a frameless page, bound it on a big one (#167 rf1)
+
+$ git diff 694f6d7 HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed/changed test lines after the tests commit)
+0
+
+$ git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed/changed test lines vs main, whole PR)
+0
+$ git diff --stat origin/main HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_frames.py | 183 +++++++++++++++++++++++++++++++++++++++++++++++
+ abx/tests/test_output.py |   1 +
+ stealth-check/t_abx.py   |  52 ++++++++++++++
+ 3 files changed, 236 insertions(+)

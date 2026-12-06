@@ -142,10 +142,13 @@ Observe (never paced):
   `--find "<text>"` prints only elements whose role or name contains the text (any case), each under its parent lines,
   with the same refs — use it on long pages instead of raising `--max` (e.g. `abx snapshot --find "close"`).
 - `abx text [--max N]` — the visible text of the page (default cap 20000 chars). Good for reading results/tables.
+  Text inside web components (open shadow roots) comes after the page's own text; each iframe the snapshot lists
+  follows under its `- iframe "<name>" -> <url>` line.
 - `abx screenshot [path]` — PNG of the viewport only (not the whole page); prints the path (default `~/.abx/shots/<time>.png`). Look at it
   with your image-reading tool when the outline is unclear. Image pixels = CSS pixels, so a point you read off the
   image can be used directly with `abx click <x>,<y>`.
 - `abx wait --text "<substring>" [--timeout S]` — wait until the page text contains the substring (default 15 s).
+  It looks inside web components and every iframe the snapshot would list, including one that loads late.
   `error: timeout …` (exit 1) if it never appears.
 
 Act (paced per site; the pointer moves like a hand, so each takes a moment):

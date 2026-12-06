@@ -415,6 +415,11 @@ ALL_CHECKS = [
     "and leaves the multiplier at 1 (#166)",
     "challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts once: "
     "pacing.json mult 2.0 (#166)",
+    "frames: wait --text finds each iframe's click result, which only that iframe shows (#167)",
+    "frames: wait --text finds an iframe the page adds 1.5 s after loading, and late text in another (#167)",
+    "frames: text prints each iframe's text under its `- iframe` line, not in the page's text (#167)",
+    "shadow: wait --text finds text an open shadow root renders 1.5 s after loading, a nested one's too (#167)",
+    "shadow: text prints the open shadow roots' text, not their <style> or the text they replaced (#167)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -683,6 +688,21 @@ def fref(out, role, name):
     return next((m[3] for m in map(FRAME_REF.match, out.splitlines()) if m and m[1] == role and m[2] == name), None)
 
 
+def text_sections(out):
+    """`abx text` output -> {its `- iframe` line ('' for the page): the text under it} (#167)."""
+    sections, head = {}, ""
+    for ln in out.splitlines()[1:]:
+        if ln.startswith('- iframe "'):
+            head = ln
+        else:
+            sections.setdefault(head, []).append(ln)
+    return {h: "\n".join(v) for h, v in sections.items()}
+
+
+def section(sections, prefix):
+    return next((v for h, v in sections.items() if h.startswith(prefix)), None)
+
+
 def check_frames():
     """#9: frames.html has a same-origin iframe and a cross-site one (localhost vs 127.0.0.1: its own process)."""
     o = abx("open", BASE + "/frames.html?tag=frames")
@@ -708,6 +728,24 @@ def check_frames():
     check(ALL_CHECKS[85], all(x.code == 0 for x in t) and "same typed sameTyped" in after.out
           and "cross typed crossTyped" in after.out,
           f"type exits={[x.code for x in t]} outs={[x.out[:120] for x in t]}", "#9 type inside iframes")
+    w = [abx("wait", "--text", f"{k} clicked trusted=true", "--timeout", "5") for k in ("same", "cross")]
+    check(ALL_CHECKS[117], all(x.code == 0 for x in w),
+          f"wait exits={[x.code for x in w]} {[round(x.secs, 1) for x in w]}s outs={[x.out[:120] for x in w]}",
+          "#167 wait --text inside iframes")
+    o = abx("open", BASE + "/frames.html?tag=framelate&late=1500")
+    w = [abx("wait", "--text", t_, "--timeout", "10") for t_ in ("late frame button", "same tee times loaded")]
+    tx = abx("text")
+    check(ALL_CHECKS[118], o.code == 0 and all(x.code == 0 for x in w) and w[0].secs < 6,
+          f"open exit={o.code} wait exits={[x.code for x in w]} {[round(x.secs, 1) for x in w]}s "
+          f"outs={[x.out[:120] for x in w]}", "#167 wait --text: frames listed again while waiting")
+    sec = text_sections(tx.out)
+    page, same = sec.get("", ""), section(sec, f'- iframe "Same-origin frame" -> {BASE}/frame.html?name=same')
+    cross = section(sec, '- iframe "Cross-site frame" -> http://localhost:')
+    late = section(sec, '- iframe "Late frame" -> http://localhost:')
+    check(ALL_CHECKS[119], tx.code == 0 and "Frames" in page and "frame button" not in page
+          and "same tee times loaded" in (same or "") and "cross frame button" in (cross or "")
+          and "late frame button" in (late or ""),
+          f"exit={tx.code} sections={ {h[:70]: v[:80] for h, v in sec.items()} }", "#167 text inside iframes")
     abx("open", BASE + "/frames.html?tag=framecap&captcha=1")
     cap = abx("snapshot")
     for _ in range(10):
@@ -717,6 +755,19 @@ def check_frames():
         cap = abx("snapshot")
     check(ALL_CHECKS[86], cap.code == 3 and "challenge:" in cap.out and "captcha frame" not in cap.out,
           f"exit={cap.code} out={cap.out[:600]!r}", "#9 captcha frames hand off, never acted on")
+
+
+def check_shadow_text():
+    """#167: shadow.html renders its results into an open shadow root 1.5 s after loading, with a nested component."""
+    o = abx("open", BASE + "/shadow.html?tag=shadow")
+    w = [abx("wait", "--text", t_, "--timeout", "10") for t_ in ("3 tee times found", "Nested note ready")]
+    tx = abx("text")
+    check(ALL_CHECKS[120], o.code == 0 and all(x.code == 0 for x in w) and w[0].secs < 6,
+          f"open exit={o.code} wait exits={[x.code for x in w]} {[round(x.secs, 1) for x in w]}s "
+          f"outs={[x.out[:120] for x in w]}", "#167 wait --text inside open shadow roots")
+    check(ALL_CHECKS[121], tx.code == 0 and "Tee times" in tx.out and "3 tee times found" in tx.out
+          and "Nested note ready" in tx.out and "darkgreen" not in tx.out and "Searching" not in tx.out,
+          f"exit={tx.code} out={tx.out[:300]!r}", "#167 text inside open shadow roots")
 
 
 def run_checks():
@@ -1316,6 +1367,7 @@ def run_checks():
     check_429()
     # 11c iframes (#9) ------------------------------------------------------------------------------------------------
     check_frames()
+    check_shadow_text()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 

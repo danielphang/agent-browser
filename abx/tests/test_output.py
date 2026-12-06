@@ -17,6 +17,7 @@ def answer(msg):
     return {
         "Target.getTargets": {"targetInfos": [{"targetId": "T", "type": "page", "url": URL}]},
         "Target.attachToTarget": {"sessionId": "S"},
+        "Accessibility.getFullAXTree": {"nodes": []},  # #167: `text` lists the page's frames (none here)
         "Page.createIsolatedWorld": {"executionContextId": 1},
         "Runtime.evaluate": {"result": {"value": [URL, TITLE] if "document.title" in params.get("expression", "")
                                         else TEXT}},
