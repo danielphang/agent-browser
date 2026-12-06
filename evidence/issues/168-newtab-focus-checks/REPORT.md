@@ -26,13 +26,20 @@ the #34 popup check (#149, the popup was never requested) in both, and #164 V1 (
 (`r1-coder/flakes.txt`). Main's harness on the same abx code: 121 PASS, 0 FAIL, 3 not exercised
 (`r1-coder/integration-main.txt`).
 
+**Fix wave rf1 (V168-1, should-fix).** The r1 verifier deleted the line that records a harness restore and all 9 tests
+stayed green (`rf1-coder/repro-mutation-before.txt`). The restore test now also asserts exactly one record, taken on
+the wall clock that `check_focus` compares command end times with. Deleting the record, or taking it on
+`time.monotonic()`, now fails both cases (`rf1-coder/mutation-after.txt`). Four test lines were added and none removed
+(`rf1-coder/tests-diff.txt`). Unit: 550 passed. Integration (locked): 121 PASS, 0 FAIL, 5 not exercised.
+
 **Unproven / not exercised.** The screen was locked (`r1-coder/screen-state.txt`), so no run shows the operator's
 Chrome really coming back by PID, and the integration run's focus checks are NOT-EXERCISED. Left for #158, as the
 issue says.
 
 **Decisions made without you.** `DECISIONS.md` "Harness focus checks: every new-tab click gated, front restored by
 PID": the harness-restore record (not in the issue's proposal), one restored line per click, and the monitor now
-sharing abx's lsappinfo parsing. The changed `t_abx.py` lines need the r1 verifier's ruling (test-change rule).
+sharing abx's lsappinfo parsing. The r1 verifier ruled the changed `t_abx.py` lines accepted (`DECISIONS.md` "#168
+test-change ruling").
 No Comment Sicko pass (no subagent tool in the coder role); comments were checked by hand.
 
 ## Checks
@@ -53,3 +60,35 @@ gate: `{"gate": "pass", "stage": "issue-168-code", "round": 1, "role": "coder", 
 | integration t_abx.py at ccc45c1 (lane A, screen locked), three runs: run 3 121 PASS, 0 FAIL, 5 not exercised (lock only; 3 restored lines, one per new-tab click), exit 0, INFO lines name click e23, click e8, click e8; runs 1-2 FAILed only on known flakes, #34 popup (#149, popup never requested) in both and #164 V1 (#209 keyup signature) in run 2; main's harness on the same abx code: 121 PASS, 0 FAIL, 3 not exercised | pass | `r1-coder/integration.txt` |
 | known flakes in runs 1-2 are #149 and #209, not this change: popup never requested (headers.jsonl), the same check FAILs on main's harness in recorded runs; main-harness baseline run | pass | `r1-coder/flakes.txt` |
 | main-vs-branch regression run | not-exercised | The verifier's check; the coder ran main's harness once only to see whether the flakes are the branch's (integration-main.txt) |
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-168-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 52b28cf (cd abx && uv run pytest -q): 550 passed | pass | `r1-verifier/pytest.txt` |
+| tests-untouched diff since tests commit 8c18cf0: abx/tests additions only (test_it_focus.py, 116/0); removed/changed lines only in stealth-check/t_abx.py (c06b6ee verbatim move, ccc45c1 fix), no merge commits; ruled in DECISIONS.md '#168 test-change ruling' by this verifier | pass | `r1-verifier/tests-diff.txt` |
+| issue proof, dry check on synthetic recorded-shape data: HEAD's test_it_focus.py against main's step-14 logic moved verbatim (c06b6ee tree) fails 7 of 9 for the issue's reasons (stolen during=['click e8', 'click e8']; one restored line not three; open -b com.google.Chrome instead of by-PID); the same tests pass at HEAD | pass | `r1-verifier/red-main-logic.txt` |
+| issue proof, dry check on a recorded run with the leave-guard clicks (#106 r2-verifier transcript, coder's replay.py rerun by the verifier): main logic FAIL stolen during=['click e8', 'click e8']; branch PASS, 3 INFO lines (click e19, e8, e8), 3 restored lines; --left 0/1/2 fails exactly that click on the branch while main's logic PASSes | pass | `r1-verifier/replay-coder-script-branch.txt` |
+| issue proof, harness restore by PID (unit, fake subprocess): operator's Chrome recorded before launch -> chrome.activate_cmd(pid) osascript JXA, never open -b com.google.Chrome; any other app -> open -b <bundle> | pass | `r1-verifier/pytest.txt` |
+| issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised | not-exercised | screen-state.txt and screen-state-main.txt: frontmost com.apple.loginwindow (screen locked); the issue leaves this for #158 |
+| no false FAIL on real data: 9 recorded UNLOCKED t_abx.py runs (#4, #9, #34; operator app Ghostty, Claude desktop or the operator's Chrome pid 1845) replayed through main's and the branch's check_focus with their measured samples: 9/9 identical statuses; after every real new-tab click the next command started 0.04-0.05 s later with the operator's app already in front, so the new harness-restore rule fired 0 times | pass | `r1-verifier/replay-unlocked-compare.txt` |
+| integration t_abx.py at HEAD (lane A, screen locked): 121 PASS, 0 FAIL, 5 not exercised (launch restore, no-steal, 3 restored-after-new-tab lines, lock only), exit 0; INFO lines name click e23, click e8, click e8 | pass | `r1-verifier/integration.txt` |
+| main-vs-branch regression run: origin/main 24b0d8d harness on identical abx code, screen locked: main 121 PASS 0 FAIL 3 not exercised; branch keeps every check main passes, no FAIL, differs only by 2 more NOT-EXERCISED restored lines (one per extra new-tab click) | pass | `r1-verifier/regression-compare.txt` |
+| no abx production code, CDP allowlist or dependency change (git diff origin/main HEAD -- abx/abx abx/tests/test_allowlist.py abx/pyproject.toml is empty): no new automation tell possible | pass | `r1-verifier/no-abx-change.txt` |
+
+Findings:
+- **V168-1** (should-fix) No test covers that restore_front_if_chrome records its restore. Deleting the HARNESS_RESTORES.append line leaves all 9 #168 tests green, and then the restored-after-new-tab check is again unfalsifiable on an unlocked run (the harness's own restore makes the 0.7-1.0 s samples look restored), which is the exact hole the coder added HARNESS_RESTORES to close. The tests only feed HARNESS_RESTORES by hand. — mutation-restore-record.txt
+
+### rf1-coder — coder round 1
+
+gate: `{"gate": "pass", "stage": "issue-168-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| V168-1 closed: with the fix (9140894), deleting HARNESS_RESTORES.append from restore_front_if_chrome fails both cases of test_harness_gives_the_front_back_to_the_app_recorded_before_launch (2 failed, 7 passed), and so does recording on time.monotonic() instead of the wall clock check_focus compares c.t1 with; unmutated harness 9 passed. Before the fix the deletion left 9 passed (repro-mutation-before.txt) | pass | `rf1-coder/mutation-after.txt` |
+| full unit suite at 9140894 (cd abx && uv run pytest -q): 550 passed | pass | `rf1-coder/pytest.txt` |
+| tests-untouched diff for this fix wave (939014a..9140894): abx/tests/test_it_focus.py +4 lines, 0 removed or changed lines, no merge commits; no abx/abx, allowlist, pyproject or stealth-check change, so no ruling needed and no new tell possible | pass | `rf1-coder/tests-diff.txt` |
+| integration t_abx.py (lane A, screen locked) at 939014a, whose harness and abx code are byte-identical at 9140894 (tests-diff.txt): 121 PASS, 0 FAIL, 5 not exercised (lock only: launch restore, no-steal, 3 restored-after-new-tab lines), exit 0; INFO lines name click e23, click e8, click e8, harness restores within 1 s: 0 | pass | `rf1-coder/integration.txt` |
+| issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked); left for #158 as the issue says |
