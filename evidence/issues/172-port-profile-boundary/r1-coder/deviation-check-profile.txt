@@ -1,0 +1,9 @@
+# Experiment: the issue's 'the resolved() calls in check_profile then go', applied on top of the fix, then reverted.
+# check_profile line tried: if actual and actual != self.profile:
+$ cd abx && uv run pytest -q tests/test_profiles.py
+E       AssertionError: assert ['warning: th...rofiles.json'] == []
+E         
+E         Left contains one more item: 'warning: the Chrome on port 9222 runs profile /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dpha...t-1183/test_match_prints_nothing_syml0/work; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json'
+E         Use -v to get more diff
+FAILED tests/test_profiles.py::test_match_prints_nothing[symlink] - Assertion...
+1 failed, 40 passed in 0.08s

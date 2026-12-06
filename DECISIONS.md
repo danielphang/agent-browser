@@ -1652,3 +1652,20 @@ Undo: revert 313acb1.
   along the way and filed, not caused by this PR: #227 (real-site combobox check, needs-user), #228 (chip
   contenteditable drops text with ok, main too), #229 (click-to-first-key gap), #230 (SKILL.md Meta+Arrow in rtl).
   Undo: reopen #170 and work #231 as a fix wave.
+
+## Profile settings are checked once: a non-numeric `ABX_PORT` is exit 2, the profile dir is absolute (2026-12-06, #172, burn-down loop 4, r1 coder)
+- `profile_settings` checks `ABX_PORT` with `str.isdecimal()` once, before the name branch, so both branches share
+  it. `isdecimal`, not the named branch's old `isdigit`: `isdigit` accepts superscript digits (`9²22`) that `int`
+  rejects, so a named profile with that port crashed too. A non-numeric `ABX_PORT` with a name now says `is not a
+  port number` instead of `contradicts profile`; both are exit 2. Undo: revert the fix commit.
+- `Path(profile).expanduser().absolute()`, not `resolve()`: every absolute dir reaches Chrome exactly as before
+  (`t_abx.py` and `t_profiles.py` argv checks, existing `Run.profile` tests), and only a relative one changes, to
+  abx's cwd, the dir the everyday-Chrome guard already checked. Main handed Chrome the relative path, and Chrome
+  (started by `open`) runs in `/`: from a scratch cwd, the default data dir spelled relative to `/` passed the guard
+  and named the everyday dir from Chrome's cwd (`evidence/issues/172-port-profile-boundary/r1-coder/repro-main-relative.txt`).
+- Deviation from the issue's proposed fix: `check_profile` keeps its `resolved()` calls. They also make a symlinked
+  or firmlinked dir equal to its target; without them `test_match_prints_nothing[symlink]` fails
+  (`r1-coder/deviation-check-profile.txt`).
+- Out of scope, proposed as a new issue: an empty `ABX_PROFILE` or `dir` is now abx's cwd (main passed `.`), and a
+  port outside 1-65535 still reaches `ensure`, where `ws_url(99999)` raises an `OSError` and so launches Chrome
+  (measured, `r1-coder/out-of-scope-edges.txt`; inferred, not run: that Chrome never answers on the port).
