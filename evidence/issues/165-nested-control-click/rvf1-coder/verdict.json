@@ -1,0 +1,32 @@
+{
+  "stage": "06-code-fix-wave",
+  "round": 1,
+  "role": "coder",
+  "model": "opus (pstack poteto-agent, coder: laziness protocol, subtract before you add, fix root causes, test behavior not implementation, no-comments lens; bug-fix playbook)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 165 (body; no comments)",
+    "evidence/issues/165-nested-control-click/r1-review/verdict.json, fold-edge-main-vs-branch.txt, edge-hit-past-viewport.txt, frames-int-restored.txt, tools/fold_click.py, tools/edge_hit.py",
+    "evidence/issues/165-nested-control-click/rf1-coder/edge.txt, r2-verifier/edge-round.txt, rf2-coder/edges-dpr2.txt, rf2-coder/commands.txt",
+    "evidence/issues/165-nested-control-click/REPORT.md",
+    "abx/abx/page.py (SCROLLER_JS, COVER_JS, clips, click_node, cover, _wheel_toward)",
+    "abx/tests/test_nested_control.py, abx/tests/test_frames.py:210-225",
+    "DECISIONS.md #165 sections, DESIGN-abx.md:130-152",
+    "stealth-check/t_abx.py (env, abx(), check_wait_popup, #164 typing checks), stealth-check/www/waitpopup.html",
+    "gh issue view 149 (the #34 flake)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at 5495a12: 593 passed (589 before plus the 4 new edge cases)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "R1 proof: the new edge test fails at 2fa13dd's code (CDPError at the viewport edge, 'covered by div' at a scroll container's edge), passes on main 8495ad2's code and at 5495a12", "result": "pass", "evidence": "red.txt"},
+    {"name": "main-vs-branch regression run in real Chrome: 14 points in the last pixel row or column of what shows the element (viewport, scrolled page with a full-precision fraction, right edge, scroll containers with half-pixel edges, borders and classic scrollbars), DPR 1 and 2, main 8495ad2 / branch before rvf1 / after. After rvf1 the branch presses the element wherever main presses it (and wherever a raw CDP press lands on it); before rvf1 it raised CDPError or refused in 6 of the 14 cases where main pressed the element. Only a point ON a container's scrollbar differs: main refuses 'covered by div' at once, the branch wheels and refuses 'off-screen'; neither presses", "result": "pass", "evidence": "edge-table.txt"},
+    {"name": "tests untouched: this round adds 40 test lines (test_nested_control.py) and restores main's two int(...) lines in test_frames.py (R2; a changed test line after tests commit b289a91, for the verifier to rule, noted in DECISIONS.md); the branch against main 8495ad2 removes or changes no test line; no merge commits", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py at 5495a12, 3 runs: all 15 #165 checks pass in every run; no FAIL is attributable to this change. Run 1: 128 PASS, 1 FAIL (check 63 #34, known flake #149). Runs 2-3: 127 PASS, 2 FAIL (check 63; check 37 #164 RV1, whose own pick worked, fruitpick='Banana' clicks=1, but a late key-up ('u','e','latefield2') from check 36's typing fell in its key window). Pre-fix control run (page.py stashed): check 36 failed on the same late key-up from check 35, as main 8495ad2 did in r1-coder/integration-main.txt. Screen locked: 3 focus checks not exercised", "result": "pass", "evidence": "integration.txt"},
+    {"name": "#34 (check 63) is not worse than main: its own command sequence alone, rotating versions, fresh profile each, passes 8/15 at this fix, 11/15 before it, 5/9 on main 8495ad2; every failing trial is the popup never opening (wait 5.6 s), on all three versions", "result": "pass", "evidence": "popup-rate-2.txt"},
+    {"name": "focus/frontmost checks", "result": "not-exercised", "evidence": "screen locked (com.apple.loginwindow frontmost before every run: screen-state.txt); this change does not touch launch or focus code"},
+    {"name": "an element in an iframe that runs under that frame's own classic scrollbar", "result": "not-exercised", "evidence": "not run: the frame's clip rect stays its content box (scrollbar included), so the pixel after a point just left of that scrollbar is still hit-tested there; inferred by analogy to the measured scroll-container case, no reproduction built"}
+  ],
+  "findings": [],
+  "summary": "R1 fixed at its root: rf2's cover() hit-tested the pixel after the point even when that pixel lies past what shows the element, where Chrome finds no node (raw CDPError) or a scrollbar or the page around a scroll container. click_node now passes cover() the edge of what shows the point (the viewport and every clip rect) and cover() drops the pixel after the point when it starts at or past it; the pixel before it (main's) is always tested. Measuring in real Chrome showed the scroll container's clip rect (SCROLLER_JS, the border box) itself was the second half of the fault: a point 0.3 px left of a classic scrollbar was still refused where main pressed the element at 2x. SCROLLER_JS now returns the client area, whole-pixel clientWidth/clientHeight cut to the box, which matches where Chrome lands a press in all 14 measured cases at 1x and 2x (two intermediate versions failed this and were dropped). Unit test added first (red at 2fa13dd, green on main and after). R2: test_frames.py restored to main's bytes. Decision made without the user (DECISIONS.md): a point on a container's scrollbar now wheels then refuses 'off-screen' instead of 'covered by div'. Two problems main already has: a press within a pixel of a classic scrollbar's left edge can land on the scrollbar while abx prints ok, at 1x (main and branch alike); and two t_abx flakes (#34/#149; a late key-up in the #164 typing checks), both proposed or tracked as issues. Comment Sicko was not spawned (no Agent tool in this session); its lens was applied by hand: the only comments added are the SCROLLER_JS and cover() why-notes the codebase keeps for Chrome behaviour."
+}
