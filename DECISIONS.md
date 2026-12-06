@@ -1373,3 +1373,27 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   shows `textbox "Readonly query" = "fixed" (readonly)` on the branch where main prints no state
   (`rvf1-verifier/hunt-branch.txt`, `hunt-main.txt`).
 - **Undo.** Restore main's line; the contract would then omit a state the code prints.
+
+## A challenge counts once per document (2026-12-05, #166, burn-down loop 4, r1 coder)
+- **What.** `Run.check_challenge` still prints the `challenge:` line and exits 3 on every look, but raises the pacing
+  multiplier only for a document it has not counted. The agent state keeps the last challenged document's
+  `performance.timeOrigin` as `challenge_doc`, read with the existing `DOC_JS` in the isolated world (no new CDP
+  method, no new tell). A new document (reload, next page) counts again.
+- **Why.** The skill's `abx snapshot` after the user's hand-off was a second count when the check still showed, so
+  open + snapshot of one block page put every domain at 4x for 24 h. Red at tests commit 3c1f1bc: 4.0 where 2.0 was
+  expected (`evidence/issues/166-challenge-once-per-document/r1-coder/red.txt`).
+- **A document whose identity cannot be read counts.** The read is a single try (`wait=0`, as `act`'s own first
+  `DOC_JS` read). If it fails, the look counts rather than being taken as "already counted". That errs toward
+  slowing down (D7).
+- **Pacing off means no count.** A challenge on localhost/127.0.0.1 or with `ABX_PACE=0` leaves the multiplier alone.
+  Pacing and the 429/503 hold already skip these. Before, a local test page titled "Just a moment..." slowed every real
+  site. The domain is the page's URL (where the challenge is shown), not the domain the act paced.
+- **Decision made without you: the multiplier stays global.** Round 1 above says "Pacing: adaptive per-domain … 2–4×
+  slow-down after challenge/429". The 429/503 hold is per domain, but the code since 730a96a keeps one challenge
+  multiplier for every domain, and so does DESIGN-abx.md. Kept global: it is the conservative option (after a
+  challenge every site goes slower, never fewer), and a per-domain multiplier is a behaviour change beyond this fix.
+  Undo: key `mult`/`last_challenge` by domain in `pace.Pacer` and pass the page's domain from `check_challenge`.
+- **Integration.** No t_abx line changed (3c1f1bc adds lines only). The existing check "challenge: multiplier bumped
+  + screenshot" still expects 2.0. It now reads the multiplier after two more steps: a second look at the 127.0.0.1
+  page (no count, pacing off) and a block page on `[::1]` that is opened, then snapshotted twice (one count).
+- **Undo.** Revert the fix commit. Every look counts again, and so do pages where pacing is off.

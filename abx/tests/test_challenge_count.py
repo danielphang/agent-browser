@@ -7,6 +7,7 @@ import asyncio
 import pytest
 
 from abx import chrome, cli, pace, page
+from abx.cdp import CDPError
 
 
 class FakeChrome:
@@ -27,6 +28,8 @@ class FakeChrome:
             return {"nodes": [{"nodeId": "1", "role": {"value": "RootWebArea"}, "name": {"value": self.title}}]}
         if method != "Runtime.evaluate":
             return {}
+        if params["expression"] == cli.DOC_JS and self.doc is None:
+            raise CDPError("Runtime.evaluate: Cannot find context with specified id")
         values = {cli.DOC_JS: [self.doc, 200], "[location.href, document.title]": [self.href, self.title],
                   f"[document.title, {page.FRAMES_JS}]": [self.title, []],
                   page.SETTLE_JS: [self.href, 9, "complete", 0]}
@@ -96,3 +99,9 @@ def test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone(tmp_path, t
     assert handed_off(command(tmp_path, "open", href, **env))
     assert handed_off(command(tmp_path, "snapshot", **env))
     assert multiplier(tmp_path) == 1.0
+
+
+def test_a_challenge_whose_document_cannot_be_read_counts(tmp_path, tab):
+    tab.doc = None
+    assert handed_off(command(tmp_path, "open", tab.href))
+    assert multiplier(tmp_path) == 2.0

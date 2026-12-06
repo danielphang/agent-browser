@@ -332,11 +332,18 @@ class Run:
             self.lines.append("settle: timeout")
 
     async def check_challenge(self, tabs=()):
+        """A challenge in the page or `tabs` is handed to the user (exit 3) on every look, but raises the pacing
+        multiplier once per document (#166: the snapshot after the hand-off sees the same one), and never where pacing
+        is off. A document whose identity cannot be read counts."""
         for tab in (self.tab, *tabs):
             if kind := await tab.challenge():
                 break
         if kind:
-            self.pacer.challenge()
+            doc = (await tab.read(DOC_JS, [None, 0], 0))[0]
+            new = doc is None or doc != self.state.get("challenge_doc")
+            if new and not pace.pace_skipped(pace.domain_of(self.url), self.env):
+                self.pacer.challenge()
+            self.state["challenge_doc"] = doc
             self.lines.insert(0, f'challenge: {kind} — ask the user to solve it in the "{self.agent}" window, '
                                  f'then continue')
             raise Fail("challenge", 3)

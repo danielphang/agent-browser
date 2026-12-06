@@ -227,14 +227,19 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   failed to load (current entry of `Page.getNavigationHistory`), so the hold lands on the real domain.
   No response at all (refused, DNS, bad port) is the same error page with status 0: the act prints
   `load failed: <net error code>` (its `.error-code` text) and the backoff streak is left alone.
-- Challenge seen → multiplier ×2 (max 4), persisted; decays back to 1 after 24 h without one.
+- Challenge seen → multiplier ×2 (max 4), persisted; decays back to 1 after 24 h without one. One multiplier for every
+  domain (kept on purpose: DECISIONS.md, #166). A challenge counts once per document (#166): the agent state keeps
+  the challenged document's `performance.timeOrigin` as `challenge_doc`, so the snapshot the skill prescribes after
+  the hand-off, or any other look at the same page, does not count it again; a new document (a reload, the next page)
+  does, and so does one whose identity cannot be read. A challenge where pacing is off (localhost/127.0.0.1,
+  `ABX_PACE=0`; judged on the page's URL) never counts.
 - Prints nothing to stdout; total wait included in the action log.
 
 ## Challenge / block detection (after every act, and on snapshot)
 Isolated-world check: iframes with src matching `challenges.cloudflare.com|google.com/recaptcha|recaptcha.net|hcaptcha.com|
 captcha-delivery.com|px-cdn|perimeterx` **and visible (≥ 30×30 px)** — Cloudflare's invisible `jsd` 1×1 iframe on EZLinks must
 not trigger it — or title `Just a moment...|Attention Required|Access denied|Pardon Our Interruption`. → print `challenge: <kind> — ask the user to solve it in the "<agent>" window, then continue`,
-exit 3, bump multiplier, screenshot to the run dir.
+exit 3 on every look, bump the multiplier (once per document, see Pacing), screenshot to the run dir.
 
 ## Exit codes and logging
 0 ok · 1 action/runtime error · 2 usage · 3 challenge/handoff. Every command appends one JSON line to
