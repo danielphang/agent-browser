@@ -1,0 +1,50 @@
+{
+  "stage": "06-verify-after-review-fix-wave",
+  "round": 1,
+  "role": "verifier",
+  "model": "opus (pstack poteto-agent, verifier lenses: prove it works, explain the number)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 165 (body; no comments)",
+    "evidence/issues/165-nested-control-click/r1-review/verdict.json, fold-edge-main-vs-branch.txt, tools/fold_click.py, tools/edge_hit.py",
+    "evidence/issues/165-nested-control-click/rvf1-coder/verdict.json, commands.txt, edge-table.txt, tools/edge_click.py",
+    "evidence/issues/165-nested-control-click/r3-verifier/tools/repro.py, run-all.sh, repro-branch.txt",
+    "git diff 2fa13dd..5495a12 -- abx stealth-check skills DECISIONS.md TELLS.md DESIGN-abx.md",
+    "abx/abx/page.py (SCROLLER_JS, Tab, root, frame_box, origin, scroll, clips, click_node, cover, _wheel_toward)",
+    "abx/tests/test_nested_control.py (EdgeCDP, test_a_point_in_the_last_visible_pixel_is_pressed)",
+    "DECISIONS.md #165 sections and the test_frames.py ruling"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at 2074dda: 593 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 2074dda: 129 PASS, 0 FAIL, 3 not exercised (screen locked); all 15 #165 checks PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "screen locked: com.apple.loginwindow frontmost before every run (screen-state.txt)"},
+    {"name": "tests untouched: against main 8495ad2 and against tests commit b289a91 the branch removes or changes 0 test lines; no merge commits; test_frames.py byte-identical to main (R2); the 5495a12 restore is ruled accepted in DECISIONS.md by this verifier", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue's proof at 2074dda vs main (r3 verifier's repro.py, unchanged, same www): card Red shoe clicked 20x -> page hits 20x card, 0 cart (main: 8 cart of 20); Blue shoe refused naming its own 'Buy now' (main pressed it 3x); inner Add to cart by its own ref pressed 3x; hunt shapes tile/row/tab 10/10 on the element (main 7/10, 5/10, 9/10)", "result": "pass", "evidence": "repro-HEAD.txt"},
+    {"name": "main-vs-branch regression run on R1's shapes: the r1 reviewer's fold_click.py (main 1 mousedown, 2fa13dd CDPError 0, HEAD 1) and the rvf1 coder's 14 edge points rerun at DPR 1 and 2 (28 cases): HEAD's mousedown equals main's in 28/28", "result": "pass", "evidence": "r1-edge-points-table.txt"}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "correctness (R1 not closed for iframes)",
+      "location": "abx/abx/page.py:597-598 (clips: a frame's clip is frame_box, its <iframe>'s content box, scrollbars included) with page.py:621 (edge) and page.py:654-656 (cover tests ceil when it starts before edge)",
+      "claim": "Severity (a), R1's own shape inside a frame. The edge passed to cover() is the frame's content box, which includes the frame document's classic scrollbars, so for a point within a pixel left of or above them cover() still hit-tests the pixel after the point on the scrollbar; Chrome answers the frame's <html> and abx refuses 'covered by html'. Same page, same forced point: main presses #t, and a raw press there lands on #t, in 1 of 3 near-scrollbar points at DPR 1 (0.7 px left of the vertical scrollbar) and 3 of 3 at DPR 2. Control point mid-frame: both press. (At DPR 1, 0.3 px from a scrollbar, the raw press lands on the scrollbar; main printed ok there and HEAD refuses, which is better.)",
+      "evidence": "frame-edge.txt (main dpr 2: 'ok; mousedown in frame on ['t']' x3; HEAD dpr 2: 'NotClickable: covered by html; mousedown in frame on []' x3, raw ['t']); script tools/frame_edge.py",
+      "reproduced": true,
+      "fix": "Clip a frame at its document's client area, as SCROLLER_JS now does for a scroll container: cut frame_box (or the clip/edge entry for the frame) to the frame's documentElement.clientWidth/clientHeight, scaled by the <iframe>'s drawn/layout ratio. Add a unit case to test_a_point_in_the_last_visible_pixel_is_pressed with a frame whose scrollbar sits past the point."
+    },
+    {
+      "id": "V2",
+      "severity": "blocking",
+      "lens": "correctness (new in the fix wave's SCROLLER_JS)",
+      "location": "abx/abx/page.py:68-69 (SCROLLER_JS returns clientLeft/clientTop/clientWidth/clientHeight, layout px, next to getBoundingClientRect, drawn px)",
+      "claim": "Severity (a). clientWidth/Height and clientLeft/Top are layout pixels, unscaled by CSS transform or zoom, while getBoundingClientRect is drawn pixels. In a scroll container drawn larger than its layout (its own transform: scale(1.5) or zoom: 1.5, or an ancestor's: body{zoom:1.25}, a wrapper with transform: scale(1.25)), the clip rect covers only 1/k of the drawn container, so a point in the rest is 'outside the clip': abx wheels, then refuses 'off-screen' and presses nothing, where main pressed the element and a raw press lands on it. 6 shapes x DPR 1 and 2 = 12 of 12 such cases regress; the controls (scale(0.5), direction: rtl x2, plain) match main in 8 of 8.",
+      "evidence": "clip-shapes.txt (e.g. 'an ancestor zoomed: body{zoom:1.25}': main 'ok; mousedown on ['t']', HEAD 'NotClickable: off-screen; mousedown on []', raw ['t']; clips main [[125, 125, 375, 250]] vs HEAD [[125, 125, 288, 188]] for a container drawn 375x250 with a 360x235 drawn client area; point (413, 242.5)); script tools/clip_shapes.py",
+      "reproduced": true,
+      "fix": "Scale the client metrics by the drawn/layout ratio before returning: kx = r.width / c.offsetWidth, ky = r.height / c.offsetHeight (guard 0); x = r.x + c.clientLeft*kx, y = r.y + c.clientTop*ky, w = min(c.clientWidth*kx, r.right - x), h = min(c.clientHeight*ky, r.bottom - y). Rerun tools/clip_shapes.py and rvf1-coder/tools/edge_click.py at DPR 1 and 2."
+    }
+  ],
+  "summary": "R2 is fixed: test_frames.py is byte-identical to main and the branch changes no test line (ruling added to DECISIONS.md). R1 is fixed for the viewport and scroll containers: the reviewer's own reproduction now presses #tall as main does (r1-fold-main-vs-branch.txt), the coder's 14 edge points rerun independently match main in 28/28 cases at DPR 1 and 2, and the new unit test fails on 2fa13dd's code (4 failed), passes on main's and HEAD's (r1-unit-red-green.txt). Unit 593 passed; integration 129 PASS 0 FAIL, all 15 #165 checks PASS; the issue's proof holds against main. Gate fail on two blocking regressions against main: V1, R1's shape survives inside an iframe with its own classic scrollbars (the case the coder left not-exercised): refused 'covered by html' where main presses the element, 4 of 6 near-scrollbar points across DPR 1 and 2. V2, the fix wave's SCROLLER_JS client area is in layout pixels, so under a scaled-up or zoomed container or ancestor (body{zoom:1.25}) clicks in the outer part of the container refuse 'off-screen' where main pressed, 12 of 12 cases. Problem main already has: abx prints ok when a press within a pixel of a classic scrollbar lands on the scrollbar (rvf1-coder edge 'sc' cases; frame-edge.txt dpr 1). Screen locked throughout: focus checks not exercised."
+}

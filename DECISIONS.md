@@ -1501,3 +1501,9 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   ceil, so main's lines pass at HEAD (`r1-review/frames-int-restored.txt`). The coder restored main 8495ad2's file
   (`git checkout 8495ad2 -- abx/tests/test_frames.py`), so the branch changes no line of it against main; the restore
   is itself a changed test line after tests commit b289a91. Unit suite green with it (`rvf1-coder/unit.txt`).
+- **rvf1 verifier's ruling on the restore (5495a12): accepted.** 5495a12 changes lines 222-223 back from `round(...)`
+  to main 8495ad2's `int(...)`. The file is now byte-identical to main, and the branch removes or changes no test line
+  against main or against tests commit b289a91 (net count 0, no merge commits:
+  `rvf1-verifier/tests-diff.txt`). `int` of these positive points is the floor, one of the pixels `cover()` tests, so
+  the assertions check what they checked on main. The unit suite is green at 2074dda (593 passed,
+  `rvf1-verifier/unit.txt`). The ruling above on `round` is moot. Undo: revert 5495a12's `test_frames.py` hunk.

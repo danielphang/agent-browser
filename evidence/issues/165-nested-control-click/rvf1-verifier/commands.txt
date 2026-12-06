@@ -1,0 +1,14 @@
+# #165 rvf1 verifier (re-check after review fix wave 1: R1 blocking, R2 should-fix), HEAD 2074dda, from the worktree root.
+# <main abx> = git archive 8495ad2 abx, <pre abx> = git archive 2fa13dd abx (branch before the fix), in the session scratchpad.
+# Headless throwaway Chromes on 9361 (fold_click), 9362 (edge_click), 9364 (clip_shapes), 9365 (frame_edge); repro.py on 9347; t_abx on 9335. Never 9222.
+lsappinfo info -only bundleid "$(lsappinfo front)"                         # screen-state.txt (locked, every run)
+cd abx && uv run pytest -q                                                  # unit.txt
+uv run --project abx python stealth-check/t_abx.py --out <this>/it          # integration.txt
+pytest -q tests/test_nested_control.py -k last_visible on pre / main / HEAD  # r1-unit-red-green.txt
+git diff / git log -p checks on abx/tests and t_abx.py                      # tests-diff.txt (R2, test-change rule)
+python -I ../r1-review/tools/fold_click.py <main|pre|HEAD abx>              # r1-fold-main-vs-branch.txt
+python -I ../rvf1-coder/tools/edge_click.py <main|HEAD abx> <1|2>           # r1-edge-points.txt, r1-edge-points-table.txt
+python -I tools/clip_shapes.py <main|HEAD abx> <1|2>                        # clip-shapes.txt (V2)
+python -I tools/frame_edge.py <main|HEAD abx> <1|2>                         # frame-edge.txt (V1)
+python3 ../r3-verifier/tools/repro.py <main|HEAD abx> <stealth-check/www + r1-verifier/hunt.html> repro-<side>.txt 20   # repro-main.txt, repro-HEAD.txt
+python3 dev-skills/devel-workflow/scripts/gate.py verdict.json              # gate.txt (fail, 2 blocking)
