@@ -234,8 +234,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   document (a reload, the next page) does, and so does one whose identity cannot be read. A look that reads the
   challenged document and finds no challenge forgets `challenge_doc`, so a check that clears and comes back in the same
   document (a single-page app) counts again. A look that does not read that document leaves `challenge_doc` alone: an
-  act's look, which does not see into frames, or a look at another tab. A challenge where pacing is off (localhost/127.0.0.1, `ABX_PACE=0`; judged on the page's URL) never
-  counts.
+  act's look, which does not see into frames, or a look at another tab. A challenge where pacing is off
+  (localhost/127.0.0.1, `ABX_PACE=0`; judged on the page's URL) never counts.
 - Prints nothing to stdout; total wait included in the action log.
 
 ## Challenge / block detection (after every act, and on snapshot)
