@@ -1439,8 +1439,9 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `innerText` of an element with no box is its `textContent`. Real Chrome 158:
   `evidence/issues/167-frame-shadow-text/r1-coder/spike/spike-shadow.txt` (main's `text` shows none of the shadow
   text; the reader keeps rendered, nested, `display:contents` and inline-mixed text, drops CSS, hidden hosts and
-  `visibility:hidden`; slotted light text appears once, in the page's text). Cost: ~2.8 ms a call against ~0.9 ms
-  for `body.innerText` on a 20 000-element page, so the 0.3 s poll stays cheap.
+  `visibility:hidden`; slotted light text appears once, in the page's text), and `spike/spike-shipped-reader.txt`
+  (the committed `TEXT_JS`, plus an `<svg>` icon, which has no `innerText`, beside text in a shadow root). Cost:
+  ~2.8 ms a call against ~0.9 ms for `body.innerText` on a 20 000-element page, so the 0.3 s poll stays cheap.
 - **Why frame and shadow text follow the page's text, not in place.** `innerText` gives no position for an iframe or
   a shadow host. Putting each frame under the snapshot's own `- iframe` line lets the agent match text to refs.
 - **Why `wait` lists frames only after the page's text misses.** On the usual page (text in the page itself) `wait`
@@ -1450,6 +1451,12 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   wait on a page with a cross-site frame attaches to it and creates its isolated world about once a second; neither is
   visible to the page, and the command's connection (and with it every session) closes when it returns. Reusing them
   across listings would need a cache keyed by frame id for a cost nobody has measured.
+- **Cost of `text` on a page with no frames.** `text` lists frames with the same AX read `snapshot` makes, so it pays
+  that read even when there is no iframe: 0.15 s -> 0.68 s for the whole command on a 20 000-element page (the read
+  alone: 60 503 AX nodes, ~0.49 s), no measurable change on the t_abx probe page (0.145 s both)
+  (`evidence/issues/167-frame-shadow-text/r1-coder/spike/cost-text.txt`). A page-script "any iframe?" check first
+  would skip it, but it would be a second way to find frames that can disagree with `snapshot` (an iframe in a closed
+  shadow root is in the AX tree, not in page script), so `text` keeps the one path.
 - **Why no guard on the listing's AX read.** `wait` rides out navigations (its text reads return "not yet" on a CDP
   error). The AX read did not fail once in 76 reads every 50 ms across a 2 s pending navigation and its commit
   (`evidence/issues/167-frame-shadow-text/r1-coder/spike/spike-nav-ax.txt`), so no guard was added.
