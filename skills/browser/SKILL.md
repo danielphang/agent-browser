@@ -124,7 +124,7 @@ happened; don't repeat it, just snapshot.
 
 Observe (never paced):
 
-- `abx snapshot [--all] [--max N] [--find TEXT]` — outline of the page. After `ok` (and any `new tab:` line) comes `<url> · <title>`, then one line per element:
+- `abx snapshot [--all] [--max N] [--find TEXT]` — outline of the page. After `ok` (and any `new tab:` or `closed tab:` line) comes `<url> · <title>`, then one line per element:
   `- <role> "<name>" [eN]`, links add `-> <url>`. Indentation = nesting (e.g. options inside a listbox).
   A field's current value and its states come between name and ref: `- textbox "Date" = "12/07/2026" [e17]`,
   `- checkbox "Twilight" (checked) [e31]`, `- button "Book now" (disabled) [e40]`. States: `checked`, `mixed`,
