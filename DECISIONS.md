@@ -1459,9 +1459,25 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   the point on the right and below, as main already saw it up to a pixel on the left and above, so a click just beside
   a banner's edge is refused a little more often; nothing it would have pressed is missed. Pressing at whole pixels
   instead would tell: a page's `pointerdown` carries the fraction (`rf1-coder/coords.txt`: clientX 120.37).
-  `abx/tests/test_frames.py:222-223` (`round`, ruled by the r2 verifier below) pass unchanged, since `round` is one of
-  the pixels tested, so rf2 changes no test line. The device pixel ratio 1 case was not measured; the rule does not
-  depend on it.
+  `abx/tests/test_frames.py:222-223` are main's `int(...)` again (rvf1, R2): `int` of these positive points is the
+  floor, one of the pixels tested. The device pixel ratio 1 case was not measured; the rule does not depend on it.
+- **Why the pixel after the point is not tested past the edge (rvf1, R1).** rf2 tested `ceil(x)`, `ceil(y)` for any
+  point in the viewport, so a point in the last visible row or column was hit-tested one pixel past it. There Chrome
+  finds no node (a raw `CDPError`, nothing pressed) or, past a scroll container, its scrollbar or the page around it
+  (`covered by div`, `covered by body`), where main pressed the element (`r1-review/fold-edge-main-vs-branch.txt`).
+  `click_node` now passes `cover` the edge of what shows the point, the nearest of the viewport and the clip rects,
+  and `cover` drops the pixel after the point when it starts there or past it; the pixel before it is always tested.
+  The scroll container's clip rect (`SCROLLER_JS`) is now its client area, inside its borders and scrollbars: with the
+  border box, a point just left of a classic scrollbar still hit-tested the scrollbar and was refused where main
+  pressed the element at 2x. The client area is `clientWidth`/`clientHeight` (whole pixels, as Chrome clips the
+  content: a press 0.3 px into a 2 px border lands on the content) cut to the box (a box ending at 300.5 shows nothing
+  at 300.7, where a press lands on the page). With 14 points on 8 local pages, at 1x and 2x, main, the branch before
+  rvf1 and after it, the branch after rvf1 presses where main presses in every case, as a raw press there does
+  (`rvf1-coder/edge-table.txt`, raw `edge-main-vs-branch.txt`, script `tools/edge_click.py`). The trade, a decision
+  made without the user: a point on a container's scrollbar is now outside its clip rect, so abx wheels and then
+  refuses `off-screen`, where main refused `covered by div` at once; neither presses. Not run: an element in an iframe
+  that runs under that frame's own classic scrollbar (the frame's clip rect is its content box, scrollbar included).
+  Undo: revert the rvf1 fix commit.
 - **Undo.** Revert the fix commits. Clicks then accept any hit inside the element again.
 
 ## Test-change ruling: abx/tests/test_frames.py:222-223 in #165 (2026-12-05, burn-down loop 4, r2 verifier)
@@ -1481,3 +1497,7 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   r2 finding F1. A fix for F1 will change these lines again, and that change needs its own ruling. The frame-local
   rounding (`round(y - 290.375)`) was not measured in a real out-of-process frame.
 - **Undo.** Restore `int(...)` in both lines together with `int` in `Tab.cover`.
+- **rvf1 coder's note, for the next verifier's ruling (not a ruling).** The r1 reviewer's R2: rf2 tests floor and
+  ceil, so main's lines pass at HEAD (`r1-review/frames-int-restored.txt`). The coder restored main 8495ad2's file
+  (`git checkout 8495ad2 -- abx/tests/test_frames.py`), so the branch changes no line of it against main; the restore
+  is itself a changed test line after tests commit b289a91. Unit suite green with it (`rvf1-coder/unit.txt`).

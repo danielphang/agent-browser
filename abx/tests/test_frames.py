@@ -219,8 +219,8 @@ def test_click_in_out_of_process_frame_translates_to_top_coords(tmp_path):
     assert sid == "S", "input goes to the top-level page; Chrome routes it into the frame"
     assert 17 + 8 <= p["x"] <= 17 + 134 and 290.375 + 8 <= p["y"] <= 290.375 + 29.5, p
     hits = [(s, q) for s, m, q in fake.sent if m == "DOM.getNodeForLocation"]
-    assert ("S-FB", round(p["x"] - 17), round(p["y"] - 290.375)) in [(s, q["x"], q["y"]) for s, q in hits], hits
-    assert ("S", round(p["x"]), round(p["y"])) in [(s, q["x"], q["y"]) for s, q in hits], \
+    assert ("S-FB", int(p["x"] - 17), int(p["y"] - 290.375)) in [(s, q["x"], q["y"]) for s, q in hits], hits
+    assert ("S", int(p["x"]), int(p["y"])) in [(s, q["x"], q["y"]) for s, q in hits], \
         "the parent must hit-test its <iframe> at the click point (nothing covers the frame)"
 
 

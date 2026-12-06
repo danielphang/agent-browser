@@ -135,11 +135,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   move the pointer (same Bezier path as clicks, from the saved position) over the target's nearest visible scroll
   container (or page centre) and wheel toward it (steps of
   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
-  and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
+  and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container's client area (F2; inside its borders and scrollbars), keep wheeling
   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
   (D9); a guard script that throws fails the command and nothing is pressed (#108). A press lands on whatever meets
   the device pixel that starts at the point, so the hit test runs at each whole pixel on both sides of the point (up to
-  four), and every one must pass. A hit inside another control within the element (`a[href]`, button, input, select,
+  four), and every one must pass; a pixel after the point that starts where what shows it ends (the viewport, that
+  client area, a frame) is not tested. A hit inside another control within the element (`a[href]`, button, input, select,
   textarea, summary, `[onclick]` except inside a native link, or an explicit role the snapshot lists: a card's own "Add
   to cart", #165) is not the element's, unless that control has the element's name (`aria-label`, else text), or the
   element is a menu item, tab or tree item and the control is its link or names itself first, or the element is a
