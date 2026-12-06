@@ -19,6 +19,9 @@ from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, 
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
+# Which document and which history entry the page shows: a back that commits changes the entry, even to one with the
+# same URL in the same document, or, where an opaque origin hides the entry (null), the document (#171).
+ENTRY_JS = "[performance.timeOrigin, navigation.currentEntry && navigation.currentEntry.key]"
 # On Chrome's own error page for a load that got no HTTP response (refused, DNS, unsafe port): its net error code.
 LOAD_ERROR_JS = ("location.protocol == 'chrome-error:' && "
                  "((document.querySelector('.error-code') || {}).textContent || 'unknown error').trim()")
@@ -666,12 +669,23 @@ class Run:
         await self.act("act", go)
 
     async def cmd_back(self):
+        """Chrome answers Page.navigateToHistoryEntry when it takes the back, but the page being left stays live, calm
+        and complete until the back commits: Chrome first runs every frame's beforeunload (a cross-site iframe's can
+        take seconds while this page answers), then waits for the server (#171). So settle only once the page no longer
+        answers as the entry it was (a read that fails: the document is gone), or Chrome has dropped the back ("Leave
+        site?" answered Cancel: its history points at the page being left again)."""
         h = await self.tab.send("Page.getNavigationHistory")
         if h["currentIndex"] == 0:
             return await self.close_to_opener()
+        back = h["currentIndex"] - 1
 
         async def go():
-            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
+            left = await self.tab.read(ENTRY_JS, None, 0)
+            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][back]["id"]})
+            end = time.monotonic() + 10
+            while (time.monotonic() < end and await self.tab.read(ENTRY_JS, None, 0) == left
+                   and (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == back):
+                await asyncio.sleep(0.2)
             await self.settle()
         await self.act("act", go)
 
