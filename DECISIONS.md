@@ -1542,3 +1542,17 @@ Evidence: `evidence/issues/168-newtab-focus-checks/r1-verifier/`. Undo: revert `
   also blinds the monitor for the whole run, so the no-steal gate already fails that run.
 - Test change (needs this round's verifier's ruling): `stealth-check/t_abx.py` lines 784 and 799 changed in 313acb1;
   `abx/tests/test_it_focus.py` gained one test, additions only (`rvf1-coder/tests-diff.txt`). Undo: revert 313acb1.
+
+## #168 test-change ruling: `t_abx.py` focus checks need a front pid (2026-12-06, burn-down loop 4, rvf1 verifier)
+
+Ruled by the rvf1 verifier (not the coder), for the fix wave `a2c720a..3ba5e23`, no merges
+(`evidence/issues/168-newtab-focus-checks/rvf1-verifier/tests-diff.txt`). `abx/tests/test_it_focus.py` gained one test,
+additions only. Two changed lines in the harness `stealth-check/t_abx.py` (313acb1). **Accepted**, both:
+- No-steal gate `len(SAMPLES) > 10` became `seen > 10`, where `seen` counts samples whose front pid is set. `seen` is at
+  most `len(SAMPLES)`, so the new condition implies the old one: the check can only fail more often, never less.
+- Restored-after-new-tab gate `bool(after)` became `any(after)`. `any(after)` implies `bool(after)`, so again only a
+  stricter condition. A window whose samples are all None now FAILs instead of passing.
+Not a weakening: pid-less samples give 2 gating FAILs where the old harness gave 0 (`rvf1-verifier/repro-blind.txt`);
+the new test is red on the old harness and on each one-line revert (`rvf1-verifier/test-pinned.txt`); on 9 recorded
+unlocked runs every sample carries a pid and all statuses are unchanged (`rvf1-verifier/replay-unlocked-compare.txt`).
+Undo: revert 313acb1.
