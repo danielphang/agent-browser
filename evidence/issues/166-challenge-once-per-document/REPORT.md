@@ -7,8 +7,8 @@ hand-off counted a still-showing check a second time. One block page plus that o
 (`challenge_doc`, read with the existing `DOC_JS` in the isolated world) and counts only:
 
 - a new document (a reload, the next page),
-- a check that cleared and came back in the same document (a single-page app): a look that finds no challenge
-  forgets `challenge_doc` (fix round 1, verifier finding V1),
+- a check that cleared and came back in the same document (a single-page app): a look that reads the counted
+  document and finds no challenge forgets `challenge_doc` (fix rounds 1 and 2, verifier findings V1 and R2-1),
 - or one whose identity cannot be read (errs toward slowing down, D7),
 - and never on localhost/127.0.0.1 or with `ABX_PACE=0`, where pacing and the 429/503 hold are already off.
 
@@ -36,9 +36,22 @@ same script as the verifier's: S5 2.0 before (`rf1-coder/repro-before.txt`), 4.0
 S1-S4 unchanged. Forgetting on every look instead fails the issue's own test (`rf1-coder/mutations.txt`). Known
 limit (DECISIONS.md): a check that clears and comes back between two looks is, to abx, one that never cleared.
 
-**Unproven / not exercised.** The focus checks (screen locked, `r1-coder/screen-state.txt`, `rf1-coder/screen-state.txt`); the diff touches no launch
+**Fix round 2 (R2-1).** Round 1 forgot `challenge_doc` on any look that found no challenge. An act's look reads only
+the page, not its frames, so after `snapshot` counted a captcha inside a nested cross-site frame, any act forgot it
+and the next `snapshot` of the same still-showing check counted it again (verifier S6: 4.0, main 4.0). Now a look with
+no challenge reads the identity of each document it looked at (only while `challenge_doc` is set) and forgets it only
+when one of them is the counted document. It uses the same `DOC_JS` read and no new CDP method. A look at another tab
+no longer forgets it either. Red then green: `rf2-coder/red.txt` (4.0 != 2.0), `rf2-coder/proof-unit.txt` (7 passed).
+Deleting the block fails only the V1 test. Round 1's unconditional forget fails only the R2-1 test
+(`rf2-coder/mutations.txt`). Real Chrome S6 now 2.0 (`rf2-coder/probe-frame-branch.txt`), S1-S5 unchanged
+(`rf2-coder/repro-branch.txt`), `t_abx.py` run 3 116/0/3 (`rf2-coder/integration-run3.txt`).
+
+**Unproven / not exercised.** The focus checks (screen locked, `r1-coder/screen-state.txt`, `rf1-coder/screen-state.txt`, `rf2-coder/screen-state.txt`); the diff touches no launch
 or focus code. Check 114 (#164 combobox) failed once on main's code from the 300 ms key-window flake of open issue #209;
-it passed on the branch.
+it passed on the branch. In fix round 2's runs, run 1 failed only that same check 114 (the same #209 key window) and run 2
+only the #34 wait-popup check (open flake #149). Each passed in the other runs, and run 3 had no FAIL
+(`rf2-coder/main-vs-branch.txt`). Out of scope and unchanged from main: an act on a page whose captcha sits inside an
+iframe prints `ok` (exit 0). Only `snapshot` hands it off (`rf2-coder/verdict.json` C2, proposed issue).
 
 ## Checks and findings
 
@@ -87,3 +100,36 @@ gate: `{"gate": "pass", "stage": "issue-166-coder-fix1", "round": 2, "role": "co
 | issue proof (real Chrome on 9335, local pages, scratch ABX_HOME, verifier's repro.py): S1 [::1] open + snapshot mult 2.0; S2 127.0.0.1 and S3 ABX_PACE=0 no mult; S4 a second document 4.0; S5 a check that clears and returns in one document 4.0 (2.0 before the fix: repro-before.txt) | pass | `rf1-coder/repro-after.txt` |
 | main vs branch: same t_abx.py, no check PASS on main and not PASS on branch (3 #166 checks FAIL -> PASS); same repro.py, branch better on S1-S3, equal on S4-S5 (S5 was V1: worse before this round) | pass | `rf1-coder/main-vs-branch.txt` |
 | focus checks (launch restore, no focus steal, restore after new-tab click) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow before both real-Chrome runs; integration.txt lists them as NOT-EXERCISED. The diff touches no launch or focus code. |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-166-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 7a0beae (clean tree): 526 passed | pass | `r2-verifier/unit.txt` |
+| issue proof (unit, fake Chrome through Run.main + Run.close): open + 2 snapshots of one document 2.0; new document 4.0; 127.0.0.1 and ABX_PACE=0 1.0; unreadable document counts; V1 test (clears and returns in one document) 4.0: 6 passed | pass | `r2-verifier/proof-unit.txt` |
+| V1 fixed and guarded: deleting the fix line fails only the V1 test; forgetting on every look instead fails the once-per-document test (scratch copy of HEAD) | pass | `r2-verifier/mutations.txt` |
+| issue proof (real Chrome on 9335, local pages, scratch ABX_HOME, r1-verifier/repro.py): S1 [::1] open + snapshot pacing.json mult 2.0; S2 127.0.0.1 and S3 ABX_PACE=0 no mult; S4 a second document 4.0; S5 (V1) a check that clears and returns in one document 4.0 | pass | `r2-verifier/repro-branch.txt` |
+| main vs branch, same repro.py on real Chrome: main 4.0/4.0/4.0/4.0/4.0, branch 2.0/none/none/4.0/4.0 (better on S1-S3, equal on S4-S5) | pass | `r2-verifier/main-vs-branch.txt` |
+| main vs branch, same t_abx.py (HEAD's) on main 8495ad2 code vs HEAD: no check PASS on main and not PASS on branch; the 3 #166 challenge checks FAIL -> PASS | pass | `r2-verifier/main-vs-branch.txt` |
+| integration t_abx.py at HEAD 7a0beae: run 2 116 PASS, 0 FAIL, 3 not exercised (lock only). Run 1 (integration.txt) was 115/1/3: the one FAIL is #164 V1's late-field check, the #209 flake (its key list starts with the previous command's keyup ('u','e','latefield')); main's run failed the same check the same way and it passed on rerun | pass | `r2-verifier/integration-rerun.txt` |
+| tests untouched after tests commit 3c1f1bc: 18 added, 0 removed (test_challenge_count.py only); no merge commits; origin/main 8495ad2 is the merge-base; no ruling needed | pass | `r2-verifier/tests-diff.txt` |
+| focus checks (launch restore, no focus steal, restore after new-tab click) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow before every real-Chrome run; integration*.txt list them NOT-EXERCISED. The fix wave touches no launch or focus code. |
+
+Findings:
+- **R2-1** (should-fix) The forgetting line runs on looks that cannot see the counted challenge. An act calls check_challenge() with no frame tabs, so it is blind to a captcha in a nested cross-site frame that snapshot found. Such an act finds 'no challenge', drops challenge_doc, and the next snapshot of the same still-showing check counts it again. S6 on real Chrome ([::1]/frames.html?captcha=1: snapshot exit 3, click 'Top button' exit 0, snapshot exit 3): before the fix wave (4485a77) 2.0, branch 4.0, main 4.0. So in this path the fix wave brings the issue's double count back, and DESIGN's 'any other look at the same page while the check still shows does not count it again' is false here. Not blocking: main is no better (4.0 both), and the Done-when case (a top-level check, snapshot after the hand-off) holds. — r2-verifier/probe-frame-branch.txt (S6 mult 4.0) vs r2-verifier/probe-frame-before-fixwave.txt (2.0) and r2-verifier/probe-frame-main.txt (4.0); script r2-verifier/probe-frame.py; summary in r2-verifier/main-vs-branch.txt section 2
+
+### rf2-coder — coder round 3
+
+gate: `{"gate": "pass", "stage": "issue-166-coder-fix2", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 8273993: 527 passed (526 + the R2-1 test) | pass | `rf2-coder/unit.txt` |
+| integration t_abx.py at HEAD 8273993, run 3: 116 PASS, 0 FAIL, 3 not exercised (screen lock only); the 4 challenge checks and the frames captcha check PASS in all three runs. Run 1 (integration.txt) failed only the #164 RV1 type check (key list starts with the previous command's keyup ('u','e','latefield2'), the #209 mechanism) and run 2 (integration-rerun.txt) only the #34 wait-popup check (open flake #149, same signature as 24 earlier failures in evidence/); each passes in the other two runs | pass | `rf2-coder/integration-run3.txt` |
+| issue proof (unit, fake Chrome through Run.main + Run.close): open + 2 snapshots of one document 2.0; new document 4.0; 127.0.0.1 and ABX_PACE=0 1.0; unreadable document counts; V1 clears and returns 4.0; R2-1 a frame captcha counted by snapshot, an act that cannot see it, snapshot again 2.0: 7 passed. The R2-1 test is red at 42d8fb8 with round 1's code (4.0 != 2.0, red.txt); deleting the forgetting block fails only the V1 test, and round 1's unconditional pop fails only the R2-1 test (mutations.txt) | pass | `rf2-coder/proof-unit.txt` |
+| issue proof (real Chrome on 9335, local pages, scratch ABX_HOME, r1-verifier/repro.py) at HEAD 8273993: S1 [::1] open + snapshot mult 2.0; S2 127.0.0.1 and S3 ABX_PACE=0 no mult; S4 a second document 4.0; S5 a check that clears and returns in one document 4.0 | pass | `rf2-coder/repro-branch.txt` |
+| main vs branch: S6 frame probe (r2-verifier/probe-frame.py, real Chrome) main 4.0, round 1 branch 4.0, this branch 2.0; S1-S5 main 4.0 x5, branch 2.0/none/none/4.0/4.0; same t_abx.py (unchanged since 7a0beae) main 8495ad2 code vs run 3: nothing PASS on main and not PASS on the branch, 3 #166 checks FAIL -> PASS | pass | `rf2-coder/main-vs-branch.txt` |
+| tests untouched after tests commit 3c1f1bc: 60 added, 0 removed (test_challenge_count.py only; this round adds 42); no merge commits; origin/main 8495ad2 is still the merge-base; no ruling needed | pass | `rf2-coder/tests-diff.txt` |
+| focus checks (launch restore, no focus steal, restore after new-tab click) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow before the S6 probe and all three integration runs; integration*.txt list them NOT-EXERCISED. This round touches no launch or focus code. |
