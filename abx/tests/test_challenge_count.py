@@ -105,3 +105,12 @@ def test_a_challenge_whose_document_cannot_be_read_counts(tmp_path, tab):
     tab.doc = None
     assert handed_off(command(tmp_path, "open", tab.href))
     assert multiplier(tmp_path) == 2.0
+
+
+def test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again(tmp_path, tab):
+    assert handed_off(command(tmp_path, "open", tab.href))
+    tab.title = "Shop"
+    assert command(tmp_path, "snapshot")[1] == 0
+    tab.title = "Just a moment..."
+    assert handed_off(command(tmp_path, "snapshot"))
+    assert multiplier(tmp_path) == 4.0
