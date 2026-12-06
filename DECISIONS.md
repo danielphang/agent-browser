@@ -1429,7 +1429,8 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   lists (the frames `snapshot` lists: captcha/vendor frames are still never attached or read) under the frame's
   `- iframe "<name>" -> <url>` line, built by the helper `format_snapshot` uses (`page.iframe_line`). A frame with no
   text gets no line; `--max` caps the whole output. `wait --text` matches `TEXT_JS` on the page every 0.3 s; once that
-  misses it also lists the frames and matches each one's text, listing them again about once a second.
+  misses it also lists the frames and matches each one's text, listing them again when the page's frames change and
+  otherwise after max(1 s, 9 x the last listing's time); a page with no rendered frame is never listed (rf1, below).
   No new CDP method: `Accessibility.getFullAXTree`, `DOM.describeNode`, `Target.attachToTarget`, `Runtime.evaluate`
   are what `snapshot` already sends for frames (TELLS B13, mitigation widened to `text`/`wait`).
 - **Why the shadow-root rules.** `innerText` does not enter shadow roots, and a shadow root has no `innerText`, so the
@@ -1446,17 +1447,7 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   a shadow host. Putting each frame under the snapshot's own `- iframe` line lets the agent match text to refs.
 - **Why `wait` lists frames only after the page's text misses.** On the usual page (text in the page itself) `wait`
   sends exactly what main sent: no AX read, no attach (unit test
-  `test_wait_lists_no_frames_when_the_page_has_the_text`). Listing again about once a second, rather than every poll,
-  bounds the AX reads while still finding an iframe a widget adds late. Each listing makes new frame Tabs, so a long
-  wait on a page with a cross-site frame attaches to it and creates its isolated world about once a second; neither is
-  visible to the page, and the command's connection (and with it every session) closes when it returns. Reusing them
-  across listings would need a cache keyed by frame id for a cost nobody has measured.
-- **Cost of `text` on a page with no frames.** `text` lists frames with the same AX read `snapshot` makes, so it pays
-  that read even when there is no iframe: 0.15 s -> 0.68 s for the whole command on a 20 000-element page (the read
-  alone: 60 503 AX nodes, ~0.49 s), no measurable change on the t_abx probe page (0.145 s both)
-  (`evidence/issues/167-frame-shadow-text/r1-coder/spike/cost-text.txt`). A page-script "any iframe?" check first
-  would skip it, but it would be a second way to find frames that can disagree with `snapshot` (an iframe in a closed
-  shadow root is in the AX tree, not in page script), so `text` keeps the one path.
+  `test_wait_lists_no_frames_when_the_page_has_the_text`). When it lists again: rf1, below.
 - **Why no guard on the listing's AX read.** `wait` rides out navigations (its text reads return "not yet" on a CDP
   error). The AX read did not fail once in 76 reads every 50 ms across a 2 s pending navigation and its commit
   (`evidence/issues/167-frame-shadow-text/r1-coder/spike/spike-nav-ax.txt`), so no guard was added.
@@ -1464,3 +1455,34 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
 - **Known limits.** Closed shadow roots stay unread (page script cannot reach them, isolated world included). Text in
   a frame nested in a captcha/vendor frame is never read, as in `snapshot`.
 - **Undo.** Revert the fix commit: `text` and `wait --text` read `document.body.innerText` of the page only again.
+- **rf1 coder: no listing on a page with no frame, and a bounded one elsewhere (r1-verifier V1 blocking, V2
+  should-fix).** Reproduced at c025383 on local pages (`evidence/issues/167-frame-shadow-text/rf1-coder/repro.txt`):
+  on a 16 000-element page with no iframe a 6 s `wait` froze it 4.7-5.0 s in ~1 s gaps (5 AX reads; main 0), `text`
+  took 1.21-1.28 s (main 0.17-0.18 s); with 12 cross-site iframes a 5 s `wait` attached 61 times. "About once a
+  second" bounded the rate of AX reads, not their share, once a read takes ~1 s. Now:
+  - `listed_frames` first runs `page.FRAMES_SEEN_JS` in the page's isolated world and lists nothing, with no AX read,
+    when it finds no rendered `<iframe>`/`<frame>` in the document or its open shadow roots. Hidden frames are left out
+    because AX lists none of them (display:none, visibility:hidden, a hidden parent: `rf1-coder/spike-frames.txt`),
+    and real pages carry hidden tracker iframes that would otherwise cost a listing for nothing.
+  - `wait` lists again as soon as `FRAMES_SEEN_JS` changes, else after max(1 s, 9 x the last listing's time). The
+    check gives one character per frame, `1` while its document is readable from the page and `0` once not, so a widget
+    iframe listed while still its initial about:blank (in process) is listed again when its cross-site page commits
+    and it moves out of process, instead of waiting out the slow periodic listing. The periodic listing stays for what
+    the check cannot see (a frame added inside a frame, an aria-hidden toggle), and keeps the r1 test that lists a
+    cheap page about once a second; 9x keeps the AX reads to about a tenth of a wait on a big page.
+  - `read_frames` keeps each frame's Tab across listings in one command, keyed by (frame id, out of process): one
+    attach and one isolated world per frame. A Tab whose AX read fails is dropped, so the next listing attaches anew.
+  - Measured, 5 alternating trials each, main / r1 / rf1 (`rf1-coder/bench/summary.txt`): no-frame page, 6 s wait:
+    page-logged stall (gaps > 250 ms) 0-337 ms / 4.57-5.11 s / 0-284 ms, median 0 / 4.66 s / 0, AX reads 0 / 5 / 0;
+    `text` 0.15-0.17 / 1.20-1.34 / 0.15-0.19 s. Same page plus one cross-site iframe, 6 s wait: stall 0 / 4.4-4.9 s / 0.79-0.94 s (the
+    one listing); `text` 0.16-0.17 / 1.21-1.54 / 1.24-1.30 s. 12 iframes, 5 s wait: attaches 1 / 61 / 13. Late widget
+    iframe on the big page: found 1.03-1.33 s after it is added (r1 1.25-1.60; main never); one that stays
+    about:blank 1.5 s first: 1.17-1.31 s after its src is set (r1 0.24-1.26; main never). Page text that arrives late
+    on the big page: returned at the first page-text poll after it in every main and rf1 trial, 0.10-0.35 / 0.13-0.37
+    s; the spread is poll phase (`rf1-coder/bench/latency-phase.txt`).
+  - Accepted cost: a page with a rendered iframe still pays one AX read per `text` and per `wait` listing (~0.9 s on
+    the 16 000-element page), as `snapshot` does; that is what reading the frames costs (TELLS B14).
+  - New known limit: an iframe inside a closed shadow root on a page with no other rendered frame is not read by
+    `text` or `wait` (page script cannot see it, nor `window.length`: `rf1-coder/spike-frames.txt`); `snapshot` still
+    lists it. An aria-hidden iframe costs a listing that finds nothing.
+  - Undo: revert 7e9bc3c (the fix) and 0c8a176 (its tests and `FRAMES_SEEN_JS`).
