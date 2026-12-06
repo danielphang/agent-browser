@@ -177,7 +177,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   `code ""` and keyCode 0. A character that is not printable (tab, newline, a control or format character) is a usage
   error (exit 2).
 - `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, ArrowUp/Down/Left/Right, PageDown/Up,
-  Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle.
+  Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle. As Chrome on a Mac sends a
+  chord (#169, TELLS C19): the main key's down carries `commands`, the editing commands macOS binds to it
+  (`human._MAC_COMMANDS`: Playwright's `macEditingCommands` rows for Backspace, the arrows, Home, End, PageUp,
+  PageDown, `insert*` dropped; `type --clear` takes its `selectAll` from there), without which Blink ignores a Cmd
+  chord; Enter and Space carry `text` only with no modifier but Shift, otherwise a `rawKeyDown` with no text (no
+  `keypress`).
 - `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
 - `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle. With no previous page (#106): if

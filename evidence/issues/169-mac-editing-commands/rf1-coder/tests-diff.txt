@@ -1,0 +1,18 @@
+$ git log -p --first-parent --no-merges 4e2a186..HEAD -- abx/tests stealth-check/t_abx.py   (HEAD 7b9e964)
+[exit 0] (empty output above = no test line changed after the tests commit)
+$ git log --merges --oneline 4e2a186..HEAD
+[exit 0] (empty = no merge commits)
+$ git diff --stat f48cf9a..HEAD   (this fix wave)
+ DECISIONS.md                                       |  13 +-
+ evidence/issues/169-mac-editing-commands/REPORT.md |  14 +-
+ .../rf1-coder/homeend-branch.jsonl                 |  15 +
+ .../rf1-coder/homeend-branch.transcript.txt        | 681 ++++++++++++++++++++
+ .../rf1-coder/homeend-compare.txt                  |  32 +
+ .../rf1-coder/homeend-main.jsonl                   |  15 +
+ .../rf1-coder/homeend-main.transcript.txt          | 686 +++++++++++++++++++++
+ .../rf1-coder/homeend-run.txt                      |  34 +
+ .../169-mac-editing-commands/rf1-coder/pytest.txt  |  12 +
+ .../rf1-coder/repro_home_end.py                    |  88 +++
+ .../rf1-coder/screen-state.txt                     |   6 +
+ skills/browser/SKILL.md                            |   2 +
+ 12 files changed, 1591 insertions(+), 7 deletions(-)

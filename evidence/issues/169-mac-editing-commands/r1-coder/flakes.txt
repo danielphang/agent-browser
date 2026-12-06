@@ -1,0 +1,20 @@
+Run 1 (integration.txt) FAIL: 'wait: tab the page opened during `wait --text` is adopted by the next command (#34)'
+Signature of known flake #149 (open): the page's 4 s timer never opened its popup, so the server never saw it.
+
+$ grep -c 'waitpopup.html?popup=1' evidence/issues/169-mac-editing-commands/r1-coder/integration/headers.jsonl
+0
+$ grep -o '"path": "/waitpopup[^"]*"' evidence/issues/169-mac-editing-commands/r1-coder/integration/headers.jsonl
+"path": "/waitpopup.html"
+
+This change touches only key events (human.py press/clear); the #34 check sends no key (click, wait, snapshot).
+
+Run 2 (integration-run2.txt) FAILs: #164 V1 'a focusable icon that focuses its field 100 ms after the click' and #164 RV1 '<button role=combobox>'.
+Signature of known flake #209 (open): the key list starts with the PREVIOUS command's last keyup, caught by keys_in's 300 ms lead pad:
+keys=[('u', 'e', 'latefield')
+keys=[('u', 'e', 'latefield2')
+Every key of those commands landed in the right field (latefield2='late', fruitpick='Banana'). Those commands send only 'type' char events
+(human.char_key_events, no --clear), which this change does not touch. Both checks PASS in run 1; the #34 check PASSes in run 2.
+
+run 1 integration.txt:      SUMMARY: 123 PASS, 1 FAIL, 5 not exercised, 199 INFO; exit 1  (FAIL = #34, #149)
+run 2 integration-run2.txt: SUMMARY: 122 PASS, 2 FAIL, 5 not exercised, 199 INFO; exit 1  (FAILs = #164 V1, RV1, #209)
+Not exercised in both: launch front restore + 4 focus checks, screen locked (screen-state.txt, screen-state-run2.txt).

@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>keys</title>
+<!-- Issue #169: what `abx press` with modifiers does on a Mac. The status line shows the page's scroll, the caret in
+     Notes and the key events of the last chord, one token per keydown/keypress/keyup: type:code plus the modifiers the
+     event reports. No probe.js: a key that scrolls the page has no wheel before it, which the probe counts as a
+     programmatic scroll (C7/C11). -->
+<style>body{margin:16px;font-family:-apple-system,sans-serif;min-height:6000px} textarea{font-size:20px;width:400px;height:100px}</style>
+<body>
+<h1>Keys page</h1>
+<p id=st></p>
+<p><label>Notes <textarea id=notes></textarea></label></p>
+<script>
+const notes = document.getElementById('notes'), st = document.getElementById('st'), held = new Set();
+let chord = [];
+const show = () => st.textContent =
+  `scrollY=${Math.round(scrollY)} caret=${notes.selectionStart}-${notes.selectionEnd} chord=${chord.join(',')}`;
+for (const t of ['keydown', 'keypress', 'keyup']) addEventListener(t, e => {
+  if (t === 'keydown' && !held.size) chord = [];
+  if (t === 'keydown') held.add(e.code); else if (t === 'keyup') held.delete(e.code);
+  chord.push(`${t}:${e.code}` + ['meta', 'ctrl', 'alt', 'shift'].filter(m => e[m + 'Key']).map(m => '+' + m).join(''));
+  show(); }, true);
+for (const t of ['scroll', 'selectionchange', 'input']) document.addEventListener(t, show, true);
+show();
+</script>
+</body>

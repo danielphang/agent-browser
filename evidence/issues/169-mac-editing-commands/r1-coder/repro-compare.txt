@@ -1,0 +1,45 @@
+# what the page saw (field caret/value/chord | page scrollY), main vs branch, per spec (from repro-main.txt, repro-branch.txt)
+# Meta+ArrowRight is 'same': the caret starts at the line end (11) and the page has nothing to its right.
+changed  Meta+ArrowUp
+   main:   caret=11-11 value='hello world' chord=keydown:MetaLeft+meta,keydown:ArrowUp+meta,keyup:ArrowUp+meta,keyup:MetaLeft | page scrollY 2000->2000
+   branch: caret=0-0 value='hello world' chord=keydown:MetaLeft+meta,keydown:ArrowUp+meta,keyup:ArrowUp+meta,keyup:MetaLeft | page scrollY 2000->0
+changed  Meta+ArrowDown
+   main:   caret=11-11 value='hello world' chord=keydown:MetaLeft+meta,keydown:ArrowDown+meta,keyup:ArrowDown+meta,keyup:MetaLeft | page scrollY 2000->2000
+   branch: caret=11-11 value='hello world' chord=keydown:MetaLeft+meta,keydown:ArrowDown+meta,keyup:ArrowDown+meta,keyup:MetaLeft | page scrollY 2000->5568
+changed  Meta+ArrowLeft
+   main:   caret=11-11 value='hello world' chord=keydown:MetaLeft+meta,keydown:ArrowLeft+meta,keyup:ArrowLeft+meta,keyup:MetaLeft | page scrollY 2000->2000
+   branch: caret=0-0 value='hello world' chord=keydown:MetaLeft+meta,keydown:ArrowLeft+meta,keyup:ArrowLeft+meta,keyup:MetaLeft | page scrollY 2000->2000
+same     Meta+ArrowRight
+changed  Meta+Backspace
+   main:   caret=11-11 value='hello world' chord=keydown:MetaLeft+meta,keydown:Backspace+meta,keyup:Backspace+meta,keyup:MetaLeft | page scrollY 2000->2000
+   branch: caret=0-0 value='' chord=keydown:MetaLeft+meta,keydown:Backspace+meta,keyup:Backspace+meta,keyup:MetaLeft | page scrollY 2000->2000
+changed  Shift+Meta+ArrowLeft
+   main:   caret=11-11 value='hello world' chord=keydown:ShiftLeft+shift,keydown:MetaLeft+meta+shift,keydown:ArrowLeft+meta+shift,keyup:ArrowLeft+meta+shift,keyup:MetaLeft+shift,keyup:ShiftLeft | page scrollY 2000->2000
+   branch: caret=0-11 value='hello world' chord=keydown:ShiftLeft+shift,keydown:MetaLeft+meta+shift,keydown:ArrowLeft+meta+shift,keyup:ArrowLeft+meta+shift,keyup:MetaLeft+shift,keyup:ShiftLeft | page scrollY 2000->2000
+same     Alt+ArrowLeft
+same     Alt+Backspace
+changed  Control+ArrowLeft
+   main:   caret=11-11 value='hello world' chord=keydown:ControlLeft+ctrl,keydown:ArrowLeft+ctrl,keyup:ArrowLeft+ctrl,keyup:ControlLeft | page scrollY 2000->2000
+   branch: caret=0-0 value='hello world' chord=keydown:ControlLeft+ctrl,keydown:ArrowLeft+ctrl,keyup:ArrowLeft+ctrl,keyup:ControlLeft | page scrollY 2000->2000
+same     ArrowLeft
+same     Backspace
+same     Home
+same     End
+same     PageDown
+same     Enter
+same     Shift+Enter
+changed  Meta+Enter
+   main:   caret=11-11 value='hello world' chord=keydown:MetaLeft+meta,keydown:Enter+meta,keypress:Enter+meta,keyup:Enter+meta,keyup:MetaLeft | page scrollY 2000->2000
+   branch: caret=11-11 value='hello world' chord=keydown:MetaLeft+meta,keydown:Enter+meta,keyup:Enter+meta,keyup:MetaLeft | page scrollY 2000->2000
+changed  Control+Enter
+   main:   caret=11-11 value='hello world' chord=keydown:ControlLeft+ctrl,keydown:Enter+ctrl,keypress:Enter+ctrl,keyup:Enter+ctrl,keyup:ControlLeft | page scrollY 2000->2000
+   branch: caret=11-11 value='hello world' chord=keydown:ControlLeft+ctrl,keydown:Enter+ctrl,keyup:Enter+ctrl,keyup:ControlLeft | page scrollY 2000->2000
+changed  Alt+Enter
+   main:   caret=11-11 value='hello world' chord=keydown:AltLeft+alt,keydown:Enter+alt,keypress:Enter+alt,keyup:Enter+alt,keyup:AltLeft | page scrollY 2000->2000
+   branch: caret=11-11 value='hello world' chord=keydown:AltLeft+alt,keydown:Enter+alt,keyup:Enter+alt,keyup:AltLeft | page scrollY 2000->2000
+same     Space
+changed  Meta+Space
+   main:   caret=11-11 value='hello world' chord=keydown:MetaLeft+meta,keydown:Space+meta,keypress:Space+meta,keyup:Space+meta,keyup:MetaLeft | page scrollY 2000->2000
+   branch: caret=11-11 value='hello world' chord=keydown:MetaLeft+meta,keydown:Space+meta,keyup:Space+meta,keyup:MetaLeft | page scrollY 2000->2000
+same     Escape
+same     Tab

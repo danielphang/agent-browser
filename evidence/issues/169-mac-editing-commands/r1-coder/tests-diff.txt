@@ -1,0 +1,12 @@
+$ git diff 4e2a186 -- abx/tests stealth-check/t_abx.py   (HEAD 03a5f67)
+[exit 0] (empty diff = no test line touched after the tests commit)
+
+$ git diff --stat b095b8b 4e2a186   (the tests commit itself: additions only)
+ abx/tests/CONTRACT.md       |  4 ++++
+ abx/tests/test_human.py     | 48 +++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py      | 37 ++++++++++++++++++++++++++++++++++
+ stealth-check/www/keys.html | 24 +++++++++++++++++++++++
+ 4 files changed, 113 insertions(+)
+
+$ git diff b095b8b 4e2a186 -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'  (removed or changed lines)
+0

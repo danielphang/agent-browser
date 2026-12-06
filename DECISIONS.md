@@ -1566,3 +1566,37 @@ Undo: revert 313acb1.
 - The three focus checks were NOT-EXERCISED on the final code (screen locked); left for #158 as the issue says.
   Evidence: `evidence/issues/168-newtab-focus-checks/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the
   squash commit of PR #221.
+
+## `press` sends Mac editing commands, and no text with Alt, Control or Meta held (2026-12-06, #169, burn-down loop 4, r1 coder)
+- What: the main key's down of `abx press` carries `commands` from `human._MAC_COMMANDS`, the editing commands macOS
+  binds to the chord as Playwright's `macEditingCommands` lists them, `insert*` dropped as Chrome drops them. Enter and
+  Space carry `text` only when no modifier but Shift is held; otherwise the down is a `rawKeyDown` with no text, so no
+  `keypress`. `type --clear` reads its `selectAll` from the same table. No new CDP method: `commands` is a parameter of
+  the allowlisted `Input.dispatchKeyEvent`, which `type --clear` already sent.
+- Why: without the commands Blink ignores Cmd chords (`Meta+ArrowUp` printed ok and moved nothing), and the text made
+  the page see a `keypress` with the Cmd/Ctrl/Option flag set (TELLS C19). Measured before/after on headless Chrome 158
+  with the same page: `evidence/issues/169-mac-editing-commands/r1-coder/repro-main.txt`, `repro-branch.txt`.
+- Rows: every Playwright row for the keys the issue lists (Backspace, the arrows, Home, End, PageUp, PageDown), Control
+  rows included: the issue's "plain/Shift/Alt/Meta" left them unnamed, but they are in the same table and Chrome on a Mac
+  sends them when the chord reaches it. Checked against patchright 1.64.4's source by `r1-coder/table_check.py` (55 rows,
+  MATCH). Left out: the Escape and Tab rows (`cancelOperation`, `complete`, `selectNext/PreviousKeyView`); the issue does
+  not list those keys, and whether Blink acts on those commands is unmeasured. Undo: add them to the table.
+- Option chords follow the issue and Playwright: `Alt+Enter` and `Alt+Space` send no text. On a Mac `Option+Space`
+  types a no-break space (a keypress with U+00A0); abx sends none. Unmeasured with a real keyboard; TELLS C19 residual.
+- Plain keys now carry commands too (`ArrowLeft` `moveLeft`, `Home` `scrollToBeginningOfDocument`, ...). Plain
+  ArrowLeft, ArrowUp, ArrowDown, Backspace, PageUp and PageDown do what they did before (`r1-verifier/compare.txt`).
+  Home and End do not, in a focused field (corrected in the rf1 fix wave; r1 said they were unchanged, but its repro
+  pressed End only with the caret already at the end): as on a Mac they scroll the page and move the caret only when
+  nothing scrolls, and `Shift+Home`/`Shift+End` select to the start/end of the whole text, not the line. `press End`
+  in a textarea with the caret at 3: main caret 3->10, branch caret stays 3 and scrollY 0->5324; `Shift+End` there:
+  main selects 3-10, branch 3-22 (`r1-verifier/home-end-change.txt`, `rf1-coder/homeend-compare.txt`). Kept, because
+  they are macOS's bindings as Playwright lists them and the issue lists the Home/End rows; SKILL.md sends agents to
+  the Meta chords for the caret in a field. Undo: drop the `Home`, `End`, `Shift+Home`, `Shift+End` rows and their
+  `test_human.py` rows.
+- Integration checks run on a new page, `stealth-check/www/keys.html`, without `probe.js`: a key that scrolls the page
+  has no wheel before it, which the probe's C7/C11 check counts as a programmatic scroll.
+- Tier high (input behaviour). The design note is `evidence/issues/169-mac-editing-commands/INTENT.md`; this role cannot
+  spawn a fresh design reviewer, so the r1 verifier and reviewer are its first independent readers.
+- Tests: commit 4e2a186 adds lines only (`abx/tests/test_human.py`, one `abx/tests/CONTRACT.md` paragraph,
+  `stealth-check/t_abx.py` three checks and `check_mac_keys`); nothing under `abx/tests` or in `t_abx.py` changed after
+  it (`r1-coder/tests-diff.txt`). Undo: revert the fix commit, then 4e2a186.

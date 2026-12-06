@@ -1,0 +1,91 @@
+{
+ "stage": "issue-169-verify",
+ "round": 1,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 169; gh issue view 209 (flake signature); gh pr view 223",
+  "git diff b095b8b..03a5f67 (DECISIONS.md, DESIGN-abx.md, TELLS.md, abx/abx/human.py, abx/tests/CONTRACT.md, abx/tests/test_human.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/keys.html)",
+  "abx/abx/human.py, abx/abx/cli.py (cmd_press, parser), abx/abx/page.py (keys, type_text), abx/abx/chrome.py (chrome_pid)",
+  "evidence/issues/169-mac-editing-commands/INTENT.md, REPORT.md, r1-coder/verdict.json, r1-coder/repro.py, r1-coder/repro-compare.txt, r1-coder/table_check.py",
+  "patchright 1.64.3 driver/package/lib/coreBundle.js (macEditingCommands, _commandsForCode, keydown, the text rule at :21342)",
+  "evidence/issues/167-frame-shadow-text/r1-verifier/integration.txt, evidence/issues/166-challenge-once-per-document/rf2-coder/integration.txt (same RV1 FAIL line)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite on the branch at 168ef68 (cd abx && uv run pytest -q): 589 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "issue proof, unit: Meta+ArrowUp main down commands == ['moveToBeginningOfDocument']; Meta/Control/Alt + Enter and Meta+Space send no text, main down rawKeyDown; Shift+Enter keeps '\\r' (59 press/clear tests PASSED)",
+   "result": "pass",
+   "evidence": "pytest-press.txt"
+  },
+  {
+   "name": "issue proof, local pages, real CLI: after scroll down 2000, press Meta+ArrowUp -> scrollY 0; Meta+ArrowLeft in a textarea -> line start (single line 11->0 in t_abx; two-line textarea 22->11, not 0); press Meta+Enter -> keydown/keyup with metaKey, no keypress; t_abx.py has the three #169 checks and they PASS",
+   "result": "pass",
+   "evidence": "proof.txt"
+  },
+  {
+   "name": "integration t_abx.py at 168ef68 (lane A, screen locked): 123 PASS, 5 NOT-EXERCISED (focus, locked), 1 FAIL = #164 RV1 with the #209 signature (key list starts with the previous check's keyup on latefield2); the same FAIL line is in the #166 rf2 and #167 r1 runs made before this change, and type's events are byte-identical on main and the branch",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines"
+  },
+  {
+   "name": "tests-untouched diff: tests commit 4e2a186 adds lines only (0 removed/changed under abx/tests and t_abx.py); nothing under abx/tests or in t_abx.py changed after it; no merge commits. No DECISIONS.md ruling needed",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, real CLI, same commands, same local pages (keys.html + vkeys.html: page, preventDefault page, two-line textarea, input, contenteditable, type --clear; 80 rows each; 4 timed-out rows rerun clean): 45 same, 35 changed; every change is a Meta/Control/Alt chord now doing its macOS command, a keypress gone, or plain End/Shift+Home in a field (finding V1); preventDefault on keydown still cancels Meta+ArrowUp/Down and Meta+ArrowLeft/Backspace; type --clear unchanged",
+   "result": "pass",
+   "evidence": "compare.txt"
+  },
+  {
+   "name": "independent table check: press_key_events' main down vs Playwright's _commandsForCode and text rule for all 845 chords press accepts (every modifier subset and order x 13 keys): only the 8 Escape/Tab rows DECISIONS.md leaves out differ; clear_key_events selectAll matches Meta+KeyA",
+   "result": "pass",
+   "evidence": "table-check-v.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "V1",
+   "severity": "should-fix",
+   "lens": "correctness / docs",
+   "location": "abx/abx/human.py _MAC_COMMANDS rows Home, End, Shift+Home, Shift+End; DECISIONS.md #169 'Plain keys now carry commands too'; skills/browser/SKILL.md press line",
+   "claim": "Plain End and Home in a focused text field no longer move the caret whenever the page can scroll: they scroll the page and leave the caret, and Shift+Home selects to the document start, not the line start. `press End` in a textarea with the caret at 3: main caret 3->10, branch caret stays 3 and the page jumps 0->5324; with the page scrolled, `press Home` in a textarea: main caret 22->11, branch caret stays 22. This is macOS/Playwright behaviour and the issue's design lists the Home/End rows, so it is not counted as Severity (a). But DECISIONS.md and REPORT.md say plain keys 'do what they did before (caret and scroll identical for ... Home, End ...)', and the coder's repro could not show otherwise: it only tested End with the caret already at the end, and only scrolled the page with nothing focused. SKILL.md lists Home/End and says nothing about this. An agent that presses End to reach the end of a field now gets ok, the caret does not move, and the field scrolls out of view.",
+   "evidence": "home-end-change.txt (from regress-*.jsonl and homeend-*.jsonl); compare.txt rows 'textarea-caret-3 End', 'textarea-caret-end Shift+Home'",
+   "reproduced": true,
+   "fix": "Keep the Mac rows, correct the docs. DECISIONS.md and REPORT.md: Home/End scroll the document as on a Mac and move the caret only when nothing can scroll. SKILL.md press line: 'Home/End scroll the page as on a Mac; in a field use Meta+ArrowLeft/Meta+ArrowRight for the line start/end and Meta+ArrowUp/Meta+ArrowDown for the start/end of the text'. Optionally add one unit row pinning End -> scrollToEndOfDocument (already in the test table) and a TELLS C19 note. The other option is to drop the plain Home/End rows, which keeps main's non-Mac caret moves; that is the orchestrator's decision."
+  },
+  {
+   "id": "V2",
+   "severity": "nit",
+   "lens": "test coverage",
+   "location": "stealth-check/t_abx.py check_mac_keys (Meta+ArrowLeft check)",
+   "claim": "The integration caret check types the one-line 'hello world', so the line start and the document start are both 0. A Meta+ArrowLeft row that sent moveToBeginningOfDocument would still pass. The unit table pins the row, and this verifier's two-line textarea run shows 22->11 (line start), so nothing is broken now.",
+   "evidence": "stealth-check/t_abx.py check_mac_keys; proof.txt (two-line textarea: Meta+ArrowLeft 22->11, Meta+ArrowUp 22->0)",
+   "reproduced": true,
+   "fix": "Add-only, if the integration check is ever extended: put two lines in the textarea and expect the second line's start."
+  },
+  {
+   "id": "V3",
+   "severity": "nit",
+   "lens": "stealth residual",
+   "location": "abx/abx/human.py press_key_events (Option chords); TELLS.md C19",
+   "claim": "Neither tree matches a real Mac for Alt+Space. In a textarea main typed a plain space with a keypress (value 'second line '), and the branch types nothing. A real Option+Space types U+00A0. This is already recorded as a C19 residual, unmeasured on a physical keyboard. The change itself adds no new tell: `commands` is a parameter of the allowlisted Input.dispatchKeyEvent and is invisible to the page, a cancelled keydown still blocks the command, and the keypress tell is gone.",
+   "evidence": "compare.txt row 'textarea-caret-end Alt+Space'; compare.txt page-preventDefault and textarea-preventDefault rows (same on both)",
+   "reproduced": true,
+   "fix": "None in this PR; measure with a real keyboard (the coder proposed needs-user)."
+  }
+ ],
+ "summary": "Issue #169's Done-when holds on the real CLI against local pages at 168ef68. Unit suite: 589 passed. t_abx.py's three #169 checks PASS. Run on main b095b8b and the branch with the same commands, the CLI shows main leaving scrollY at 2000, the caret at 11 and sending a keypress for Meta+Enter; the branch takes scrollY to 0 and the caret to the line start (22->11 in a two-line textarea), with no keypress. Across 80 identical CLI scenarios, every change is intended except V1 (should-fix): plain End/Home in a field now scroll the page instead of moving the caret (Mac semantics), which DECISIONS.md and REPORT.md say did not change and SKILL.md does not mention. An independent check of all 845 chords against Playwright's source matches except the 8 Escape/Tab rows left out on purpose. Tests diff: additions only, no ruling needed. The only integration FAIL is the known #209 flake, in `type`, whose events are byte-identical on main and the branch. Focus checks are not exercised (screen locked). Environment: a headed throwaway Chrome stalled once the locked display slept and lsof stalled on SMB mounts (already filed as #173), so the main-vs-branch run used a self-started headless Chrome on ports 9337/9338 (attempt1-display-asleep/, attempt2-headed-slow/, lsof-slow.txt)."
+}
