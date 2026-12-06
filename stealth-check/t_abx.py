@@ -411,6 +411,10 @@ ALL_CHECKS = [
     "type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1)",
     "type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)",
     "type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)",
+    "challenge: a block page where pacing is off (127.0.0.1, ABX_PACE=0), opened then snapshotted, hands off both times "
+    "and leaves the multiplier at 1 (#166)",
+    "challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts once: "
+    "pacing.json mult 2.0 (#166)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -611,6 +615,45 @@ def check_caps():
         st = json.loads(pacing.read_text())
         st.pop("caps", None)  # leave ::1 to the 429 check with default caps
         pacing.write_text(json.dumps(st))
+
+
+# issue #166: a challenge counts once per document. A block page on [::1] (paced, like the 429 server): the snapshots
+# the skill prescribes after the hand-off look at the same document and must not double the multiplier again. On
+# 127.0.0.1 (pacing off) a challenge never counts.
+CHAL_PORT = WEB_PORT + 3
+
+
+class Chal(Busy):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(b"<title>Just a moment...</title><p>local fake block page</p>")
+
+
+def mult():
+    """The multiplier as pacing.json holds it (1.0 until a challenge counts)."""
+    pacing = HOME / "pacing.json"
+    return json.loads(pacing.read_text()).get("mult", 1.0) if pacing.exists() else 1.0
+
+
+def check_challenge_once():
+    """Runs right after `open` of the 127.0.0.1 block page (ALL_CHECKS[31]); ALL_CHECKS[32] reads the multiplier
+    after it."""
+    look = abx("snapshot")
+    check(ALL_CHECKS[115], look.code == 3 and "challenge:" in look.out and mult() == 1.0,
+          f"snapshot exit={look.code} out={look.out.strip()[:120]!r} mult={mult()}", "Issue #166; TELLS D7")
+    env = {k: v for k, v in ENV.items() if k != "ABX_PACE"}
+    srv = BusyServer(("::1", CHAL_PORT), Chal)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        rs = [abx("open", f"http://[::1]:{CHAL_PORT}/chal", env=env)] + [abx("snapshot", env=env) for _ in range(2)]
+    finally:
+        srv.shutdown()
+    check(ALL_CHECKS[116], all(r.code == 3 and "challenge:" in r.out for r in rs) and mult() == 2.0,
+          f"exits={[r.code for r in rs]} mult={mult()} outs={[r.out.strip()[:80] for r in rs]}", "Issue #166; TELLS D7")
+
+
 def check_cut_emoji():
     """#163: cutemoji.html cuts a review between the two halves of an emoji (a lone surrogate), in the page text, then
     in the title. Every command there must still print ok, exit 0 and log one row, and the click land once."""
@@ -1260,6 +1303,7 @@ def run_checks():
     r = abx("open", BASE + "/challenge.html?tag=chal")
     check(ALL_CHECKS[31], r.code == 3 and "challenge:" in r.out and f'"{AGENT}" window' in r.out,
           f"exit={r.code} out={r.out.strip()[:200]!r}", "Challenge / block detection")
+    check_challenge_once()
     m = subprocess.run(["uv", "run", "--project", str(ABX), "python", "-c",
                         f"from abx import pace; print(pace.Pacer({str(HOME / 'pacing.json')!r}).multiplier())"],
                        capture_output=True, text=True, env=ENV)
