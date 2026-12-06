@@ -1486,3 +1486,26 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
     `text` or `wait` (page script cannot see it, nor `window.length`: `rf1-coder/spike-frames.txt`); `snapshot` still
     lists it. An aria-hidden iframe costs a listing that finds nothing.
   - Undo: revert 7e9bc3c (the fix) and 0c8a176 (its tests and `FRAMES_SEEN_JS`).
+
+## Harness focus checks: every new-tab click gated, front restored by PID (2026-12-06, #168, burn-down loop 4, r1 coder)
+- `stealth-check/t_abx.py` step 14 is now `check_focus(launch_end)`, moved verbatim first (commit c06b6ee) so the
+  tests can drive main's logic on recorded-shape data. Every `click` whose output has `new tab:` (step 8 and both #106
+  leave-guard clicks) is left out of the gating "no focus steal" list, gets its own INFO line naming the command, and
+  its own "frontmost app restored after new-tab click" line. No new-tab click at all still FAILs that check, as before.
+  Replay of the recorded #106 run with Chrome frontmost during each new-tab click: main's logic FAILs
+  `stolen during=['click e8', 'click e8']`, the branch passes (`evidence/issues/168-newtab-focus-checks/r1-coder/`
+  `replay-main-logic.txt`, `replay-branch.txt`).
+- The harness restores the app recorded before launch with abx's `chrome.frontmost()` and `chrome.activate_cmd()`,
+  so by PID when it is the operator's Chrome (same bundle id as the test Chrome); its own `front_info()` copy and the
+  `open -b` call are gone. Trade-off: the monitor now shares abx's lsappinfo parsing (`chrome.parse_front`, unit
+  tested in `test_focus.py`) instead of an independent copy.
+- Not in the issue's proposal: `HARNESS_RESTORES` records each time the harness itself gives the front back before a
+  command, and a restore within 1 s after a new-tab click fails that click's restored check. Why: the harness restores
+  right after the click returns, so the 0.7-1.0 s samples showed the restored app whether or not abx gave the front
+  back. Once the harness restores by PID that holds on every machine, and the check could no longer fail. Replay with
+  Chrome left in front after a click until the harness restore: main's logic PASSes, the branch FAILs that click
+  (`replay-main-logic.txt`, `replay-branch.txt` `--left N`). Undo: drop `HARNESS_RESTORES` and `by_harness`.
+- Test change (needs the r1 verifier's ruling): every changed line is in the harness `stealth-check/t_abx.py` after
+  the tests commit 8c18cf0 (`r1-coder/tests-diff.txt`); `abx/tests` changed by additions only (`test_it_focus.py`).
+- Not exercised: an unlocked run where the operator's Chrome is frontmost and really comes back by PID (screen locked,
+  `r1-coder/screen-state.txt`); left for #158 as the issue says. Undo for the whole change: revert the PR.
