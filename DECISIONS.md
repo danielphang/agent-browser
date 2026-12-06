@@ -1637,3 +1637,13 @@ Undo: revert 313acb1.
 - Tests: commit c51947c adds lines only (`abx/tests/test_type.py`, `stealth-check/t_abx.py` five checks and
   `check_type_appends`, `stealth-check/www/fields.html` five fields); nothing under `abx/tests` or in `t_abx.py`
   changed after it (`r1-coder/tests-diff.txt`). Undo: revert the fix commit 8941d96, then c51947c.
+- Fix wave rf1 (verifier r1 V1, should-fix): Chrome's `moveToRightEndOfLine` goes to the line's visual right end,
+  which in a right-to-left field is the start of the text, so `type` prepended there. `END_KEY_JS` now returns
+  `Meta+ArrowLeft` (`moveToLeftEndOfLine`, already in `_MAC_COMMANDS`) for a one-line field or combobox whose computed
+  CSS `direction` is `rtl`. Computed `direction`, not the verifier's suggested `:dir(rtl)`: it was the one property
+  that matched where Meta+ArrowRight put the caret in all 11 fields of `rf1-coder/www/dir.html` (dir attribute,
+  inherited dir, CSS-only `direction:rtl`, dir=auto with Hebrew, Latin or digits, `unicode-bidi:plaintext`, an rtl
+  combobox), and `:dir(rtl)` misses the CSS-only field. Before: every rtl field 0/3 (`rf1-coder/repro-before.txt`);
+  after: all 11 fields 3/3 (`rf1-coder/repro-after.txt`). No new CDP method or key class: the same chord #169 sends
+  for `press Meta+ArrowLeft`. Tests: commit da9036c adds lines only (one t_abx.py check, two fields in
+  `www/fields.html`). Undo: revert the fix commit, then da9036c.

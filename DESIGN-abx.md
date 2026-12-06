@@ -173,7 +173,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   windowsVirtualKeyCode:65, modifiers:4, commands:["selectAll"]}` with **no `text`**; keyUp; MetaLeft keyUp; Backspace);
   without `--clear`, when the focused field holds text, the chord `END_KEY_JS` names, so the text is appended wherever
   the click put the caret (#170): `Meta+ArrowRight` (`moveToRightEndOfLine`) in a text, search, url, tel, email,
-  password or number input and in any `role=combobox` field (a combobox may take ArrowDown to pick a suggestion),
+  password or number input and in any `role=combobox` field (a combobox may take ArrowDown to pick a suggestion), or
+  `Meta+ArrowLeft` (`moveToLeftEndOfLine`) when its computed CSS `direction` is `rtl` (Chrome moves to the visual end),
   `Meta+ArrowDown` (`moveToEndOfDocument`) in a textarea or contenteditable, none in a date/time input (an arrow changes
   its value). These keys go out 50–120 ms apart, as `press`'s do (`Tab.keys`). Then per char using a US-layout table (`key`, `code`,
   `windowsVirtualKeyCode`; shifted chars wrapped in ShiftLeft down/up with modifiers 8): keyDown(text) · dwell 50–120 ms ·

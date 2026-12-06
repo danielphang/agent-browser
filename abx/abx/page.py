@@ -184,8 +184,8 @@ FOCUS_JS = """function () {
 }""" % NO_TEXT_JS
 # Run on the clicked node once FOCUS_JS passes: the chord that puts the caret after the text the focused field holds
 # (the click may have put it anywhere inside), '' when it holds none. A one-line field, or any combobox, gets
-# Cmd+Right: a combobox may take ArrowDown, with any modifier, to pick a suggestion. Date/time inputs get none: an arrow
-# changes their value.
+# Cmd+Right, Cmd+Left when its CSS direction is rtl: a combobox may take ArrowDown, with any modifier, to pick a
+# suggestion, and Chrome moves to the line's visual end. Date/time inputs get none: an arrow changes their value.
 END_KEY_JS = """function () {
   let el = this.ownerDocument.activeElement;
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
@@ -193,7 +193,8 @@ END_KEY_JS = """function () {
   const line = el.localName === 'input';
   if (line && !['text', 'search', 'url', 'tel', 'email', 'password', 'number'].includes(el.type)) return '';
   if (!(line || el.localName === 'textarea' ? el.value : el.textContent)) return '';
-  return line || el.getAttribute('role') === 'combobox' ? 'Meta+ArrowRight' : 'Meta+ArrowDown';
+  if (!line && el.getAttribute('role') !== 'combobox') return 'Meta+ArrowDown';
+  return getComputedStyle(el).direction === 'rtl' ? 'Meta+ArrowLeft' : 'Meta+ArrowRight';
 }"""
 
 
