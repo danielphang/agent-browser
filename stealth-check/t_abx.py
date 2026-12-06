@@ -419,6 +419,12 @@ ALL_CHECKS = [
     "press: Meta+ArrowUp after `scroll down 2000` brings the page to the top (#169)",
     "press: Meta+ArrowLeft in a textarea moves the caret to the line start (#169)",
     "press: Meta+Enter shows the page keydown and keyup with metaKey, no keypress (#169)",
+    "type: three runs of ` near me` into an input holding `San Francisco golf courses` each read back "
+    "`San Francisco golf courses near me` (#170)",
+    "type: three runs into a textarea and a contenteditable whose text fills the box each append at the end (#170)",
+    "type: three runs of `0` into a number field holding 1234567 each read back 12345670, never stepped (#170)",
+    "type: three runs into an ARIA combobox whose ArrowDown picks a suggestion each append, no suggestion picked (#170)",
+    "type: `hello` then ` world` into one empty field reads back `hello world` (#170)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -800,6 +806,44 @@ def check_mac_keys():
     want = ["keydown:MetaLeft+meta", "keydown:Enter+meta", "keyup:Enter+meta", "keyup:MetaLeft"]
     check(ALL_CHECKS[124], p.code == 0 and after.get("chord") == want,
           f"press exit={p.code} chord={after.get('chord')} want={want}", "abx press; #169")
+
+
+def check_type_appends():
+    """#170: on fields.html the Search box, Reply (textarea), Message (contenteditable) and City (an ARIA combobox that
+    takes ArrowDown, with any modifier, to pick a suggestion) hold text that fills each box, so the click lands inside
+    it; `type` without --clear adds the text at the end. Three runs, a fresh page each."""
+    def value(out, role, name):
+        m = re.search(rf'^\s*- {role} "{name}"(?: = "(.*?)")?(?: \([a-z, ]+\))? \[', out, re.M)
+        return m and m[1]
+
+    runs = []
+    for _ in range(3):
+        o = abx("open", BASE + "/fields.html")
+        s = abx("snapshot")
+        typed = [abx("type", ref(s.out, role, name) or "e0", text) for role, name, text in (
+            ("textbox", "Search box", " near me"), ("textbox", "Reply", " today"), ("textbox", "Message", " again"),
+            ("spinbutton", "Count", "0"), ("combobox", "City", " CA"))]
+        a = abx("snapshot")
+        runs.append({"exits": [o.code, s.code, *[t.code for t in typed], a.code],
+                     **{name: value(a.out, role, name) for role, name in (
+                         ("textbox", "Search box"), ("textbox", "Reply"), ("textbox", "Message"),
+                         ("spinbutton", "Count"), ("combobox", "City"))}})
+    ran = all(c == 0 for r in runs for c in r["exits"])
+    check(ALL_CHECKS[125], ran and all(r["Search box"] == "San Francisco golf courses near me" for r in runs),
+          f"runs={[(r['exits'], r['Search box']) for r in runs]}", "abx type appends; #170")
+    check(ALL_CHECKS[126], ran and all(r["Reply"] == "tee times at baylands golf course today"
+                                       and r["Message"] == "Hello there again" for r in runs),
+          f"runs={[(r['Reply'], r['Message']) for r in runs]}", "abx type appends; #170")
+    check(ALL_CHECKS[127], ran and all(r["Count"] == "12345670" for r in runs),
+          f"runs={[r['Count'] for r in runs]}", "abx type: no stepping arrow into a number field; #170")
+    check(ALL_CHECKS[128], ran and all(r["City"] == "San Jose CA" for r in runs), f"runs={[r['City'] for r in runs]}",
+          "abx type: no ArrowDown into a one-line field; #170")
+    s = abx("snapshot")
+    typed = [abx("type", ref(s.out, "textbox", "Empty box") or "e0", text) for text in ("hello", " world")]
+    a = abx("snapshot")
+    check(ALL_CHECKS[129], all(t.code == 0 for t in typed) and value(a.out, "textbox", "Empty box") == "hello world",
+          f"type exits={[t.code for t in typed]} value={value(a.out, 'textbox', 'Empty box')!r}",
+          "abx type appends; #170")
 
 
 def check_focus(launch_end):
@@ -1441,6 +1485,7 @@ def run_checks():
     check_frames()
     check_shadow_text()
     check_mac_keys()
+    check_type_appends()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
