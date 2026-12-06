@@ -98,6 +98,16 @@ def test_no_new_tab_click_fails_the_restored_check(t):
     assert statuses(lines[RESTORED]) == ["FAIL"]
 
 
+def test_samples_that_never_saw_a_front_pid_fail(t):
+    """chrome.frontmost() lost the pid (lsappinfo output with no `pid =`), so every sample has front pid None while
+    the test Chrome sits in front. A focus monitor that saw no app must fail the focus checks, not pass them."""
+    t.CMDS.extend(t.R(argv, 0, out, "", t0, t1) for argv, out, t0, t1 in RUN)
+    t.SAMPLES.extend((i / 10, None, TEST_CHROME) for i in range(600))
+    t.check_focus(LAUNCH[3])
+    results = {name: [st for st, n, _, _ in t.RESULTS if n == name] for name in (NO_STEAL, RESTORED)}
+    assert results == {NO_STEAL: ["FAIL"], RESTORED: ["FAIL"] * 3}, t.RESULTS
+
+
 @pytest.mark.parametrize("bundle", ["com.google.Chrome", "com.mitchellh.ghostty"])
 def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monkeypatch, bundle):
     """The test Chrome is in front before a command; the app recorded before launch must come back. When that app is
