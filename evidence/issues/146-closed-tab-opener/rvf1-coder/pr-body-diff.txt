@@ -1,0 +1,5 @@
+16c16
+< No new CDP method. Not changed: `back`'s 2 s wait, #145, V146-3 (a picker that opens a tab and closes itself: the new tab is announced on the next command).
+---
+> No new CDP method. Not changed: `back`'s 2 s wait, #145. Also fixed, by rf1 (V146-3): a click whose page opens a new tab and closes its own ends in that act with `closed tab:`, `new tab:` and the new tab's `url=` (2.1 s; main 26.3 s, then a blank window; `r2-verifier/main-vs-branch.txt` S10).
+diff exit 1
