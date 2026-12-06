@@ -1,0 +1,17 @@
+$ git rev-parse HEAD
+919335c7a4ad66d13443002e5fb1b97983db69ae
+$ git show --numstat --format='%h %s' 17f31ba -- abx/tests stealth-check/t_abx.py
+17f31ba tests for #173: chrome_pid gives up on a stalled lsof and passes -b
+
+24	0	abx/tests/test_focus.py
+$ git log -p --first-parent --no-merges 17f31ba..HEAD -- abx/tests stealth-check/t_abx.py
+(end; empty means untouched)
+$ git log --merges --oneline 17f31ba..HEAD
+(end; no merges)
+$ git diff origin/main...HEAD --stat -- . ':!evidence'
+ DESIGN-abx.md           |  3 +++
+ abx/abx/chrome.py       | 11 ++++++++---
+ abx/tests/test_focus.py | 24 ++++++++++++++++++++++++
+ 3 files changed, 35 insertions(+), 3 deletions(-)
+$ git diff origin/main...HEAD -- abx/tests/test_allowlist.py DECISIONS.md TELLS.md | wc -l
+       0

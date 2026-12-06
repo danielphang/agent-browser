@@ -27,9 +27,14 @@ def frontmost():
 
 
 def chrome_pid(port):
-    """PID of the browser process listening on the debugging port (our Chrome, not the user's daily one)."""
-    out = subprocess.run(["lsof", "-nP", "-t", f"-iTCP:{port}", "-sTCP:LISTEN"], capture_output=True, text=True)
-    return int(out.stdout.split()[0]) if out.stdout.split() else None
+    """PID of the browser process listening on the debugging port (our Chrome, not the user's daily one); None if
+    lsof takes over 2 s. `-b` skips the stat calls that hang while a network mount does not answer (#173)."""
+    try:
+        pids = subprocess.run(["lsof", "-b", "-nP", "-t", f"-iTCP:{port}", "-sTCP:LISTEN"], capture_output=True,
+                              text=True, timeout=2).stdout.split()
+    except subprocess.TimeoutExpired:
+        return None
+    return int(pids[0]) if pids else None
 
 
 def parse_user_data_dir(cmdline):
