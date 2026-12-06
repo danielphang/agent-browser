@@ -1397,3 +1397,13 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   + screenshot" still expects 2.0. It now reads the multiplier after two more steps: a second look at the 127.0.0.1
   page (no count, pacing off) and a block page on `[::1]` that is opened, then snapshotted twice (one count).
 - **Undo.** Revert the fix commit. Every look counts again, and so do pages where pacing is off.
+- **Amended in fix round 1 (V1): once per showing, not once per document.** Keyed on the document alone, a check
+  that cleared and came back in the same document (a single-page app's in-page captcha after a submit) never counted
+  again; main counted it (verifier S5: main 4.0, branch 2.0, `r1-verifier/main-vs-branch-repro.txt`). A look that
+  finds no challenge now drops `challenge_doc`, so the next challenge in that document counts. The still-showing case
+  the issue is about is unchanged: no look in between finds it gone. Red then green:
+  `rf1-coder/red.txt`, `rf1-coder/unit.txt`; real Chrome S1-S5: `rf1-coder/repro-before.txt`, `rf1-coder/repro-after.txt`.
+- **Known limit.** A check that clears and comes back between two looks of abx (no look saw it gone) is the same,
+  to abx, as one that never cleared, and counts once. Telling them apart would need a signal abx does not have.
+  A look at another tab that finds no challenge also drops `challenge_doc`; returning to the first tab's still-showing
+  check then counts it again, which errs toward slowing down (D7), as main did on every look.

@@ -332,9 +332,10 @@ class Run:
             self.lines.append("settle: timeout")
 
     async def check_challenge(self, tabs=()):
-        """A challenge in the page or `tabs` is handed to the user (exit 3) on every look, but raises the pacing
-        multiplier once per document (#166: the snapshot after the hand-off sees the same one), and never where pacing
-        is off. A document whose identity cannot be read counts."""
+        """A challenge in the page or `tabs` is handed to the user (exit 3) on every look. It raises the pacing
+        multiplier once per showing (#166): more looks at the same document while it still shows do not count; a new
+        document, a check that cleared and came back, and a document whose identity cannot be read do. Never where
+        pacing is off."""
         for tab in (self.tab, *tabs):
             if kind := await tab.challenge():
                 break
@@ -347,6 +348,7 @@ class Run:
             self.lines.insert(0, f'challenge: {kind} — ask the user to solve it in the "{self.agent}" window, '
                                  f'then continue')
             raise Fail("challenge", 3)
+        self.state.pop("challenge_doc", None)
 
     async def check_status(self, doc_before):
         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
