@@ -14,8 +14,8 @@ from pathlib import Path
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS, NotClickable, Tab,
-                   _url, format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
+from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS,
+                   NotClickable, Tab, _url, format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -554,6 +554,8 @@ class Run:
                 raise Fail(f"nothing typed (focus is on {where})")
             if self.args.clear:
                 await self.tab.keys(human.clear_key_events())
+            elif chord := await self.on_ref(el.call(ref.node, END_KEY_JS)):
+                await self.tab.keys(human.press_key_events(chord))
             await self.tab.type_text(self.args.text)
         await self.act("act", go)
 
@@ -623,7 +625,7 @@ class Run:
 
     async def cmd_press(self):
         async def go():
-            await self.tab.keys(human.press_key_events(self.args.key), gap_ms=(50, 120))
+            await self.tab.keys(human.press_key_events(self.args.key))
             await self.settle(nav_s=1.5)
         await self.act("act", go)
 

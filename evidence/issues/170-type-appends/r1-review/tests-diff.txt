@@ -1,0 +1,8 @@
+HEAD 8f3371ddb59614b90af14aaafd762f7a5841a412
+$ git log --merges --oneline c51947c..HEAD
+$ git log --oneline c51947c..HEAD -- abx/tests stealth-check/t_abx.py
+da9036c test(abx): #170 V1, type into right-to-left inputs appends after the text
+$ git log -p --first-parent --no-merges c51947c..HEAD -- abx/tests stealth-check/t_abx.py | grep -cE "^-[^-]"   (removed or changed test lines)
+0
+$ git show c51947c -- abx/tests stealth-check/t_abx.py | grep -cE "^-[^-]"
+0

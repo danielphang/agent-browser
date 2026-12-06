@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset=utf-8><title>Edges</title>
+<style>input,textarea{font:14px monospace}</style></head>
+<body>
+<h1>Edges page</h1>
+<!-- r1 verifier, #170. Every prefilled text overflows or fills its box, so the random click lands inside the text. -->
+<p><label>Golf <input id=golf style="width:9em" value="San Francisco golf courses"></label></p>
+<p><label>Tee <textarea id=tee rows=2 cols=12>tee times at baylands golf</textarea></label></p>
+<p><label>Blank <input id=blank></label></p>
+<p><label>Hebrew <input id=rtl dir=rtl style="width:7em" value="שלום עולם טוב מאוד"></label></p>
+<p><label>Picky <input id=picky style="width:7em" value="golf courses near" onfocus="this.select()"></label></p>
+<p><label>Mail <input id=mail type=email style="width:7em" value="someone@example.com"></label></p>
+<p><label>Site <input id=site type=url style="width:7em" value="https://example.com/path"></label></p>
+<p><label>Phone <input id=phone type=tel style="width:5em" value="4155551234567"></label></p>
+<p><label>Secret <input id=secret type=password style="width:4em" value="hunter2hunter2"></label></p>
+<p><label>Find <input id=find type=search style="width:6em" value="baylands golf course"></label></p>
+<p><label>Wipe <input id=wipe style="width:6em" value="erase me please"></label></p>
+<p><label>Day <input id=day type=date value="2026-12-07"></label></p>
+<div id=rich contenteditable role=textbox aria-label="Rich" style="width:7em;border:1px solid #888"><p>one two</p><p>three four</p></div>
+<div id=chip contenteditable role=textbox aria-label="Chip" style="width:7em;border:1px solid #888">Hi there <span contenteditable=false>@Bob</span></div>
+<p><label>Long <textarea id=long rows=3 cols=14></textarea></label></p>
+<p id=host></p>
+<pre id=dump></pre>
+<pre id=evlog></pre>
+<div style="height:1200px"></div>
+<script>
+const host = document.getElementById('host').attachShadow({mode: 'open'});
+host.innerHTML = '<label>Shade <input id=shade style="width:6em" value="shadow value text"></label>';
+const long = document.getElementById('long');
+long.value = Array.from({length: 30}, (_, i) => 'line ' + (i + 1)).join('\n');
+const shade = host.getElementById('shade');
+const ids = ['golf', 'tee', 'blank', 'rtl', 'picky', 'mail', 'site', 'phone', 'secret', 'find', 'day', 'wipe', 'rich', 'chip', 'long'];
+const el = id => id === 'shade' ? shade : document.getElementById(id);
+const all = [...ids, 'shade'];
+const ev = [];
+const t0 = performance.now();
+for (const id of all) for (const type of ['keydown', 'keyup', 'keypress', 'mousedown', 'mouseup', 'focus'])
+  el(id).addEventListener(type, e => ev.push([id, type, e.key || '', e.code || '', e.metaKey ? 1 : 0, e.isTrusted ? 1 : 0,
+    +(e.timeStamp - t0).toFixed(1), Math.round(scrollY)]), true);
+setInterval(() => {
+  const v = {};
+  for (const id of all) { const x = el(id); v[id] = 'value' in x ? x.value : x.textContent; }
+  v.scrollY = Math.round(scrollY);
+  v.rtlCaret = el('rtl').selectionStart;
+  document.getElementById('dump').textContent = 'DUMP' + JSON.stringify(v) + 'PMUD';
+  document.getElementById('evlog').textContent = 'EVLOG' + JSON.stringify(ev) + 'GOLVE';
+}, 100);
+</script>
+</body></html>

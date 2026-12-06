@@ -1,0 +1,118 @@
+{
+ "stage": "issue-170-code",
+ "round": 1,
+ "role": "coder",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 170",
+  "abx/abx/cli.py (cmd_type, cmd_press, on_ref)",
+  "abx/abx/page.py (NO_TEXT_JS, FOCUS_JS, click_node, keys, type_text)",
+  "abx/abx/human.py",
+  "abx/abx/chrome.py",
+  "abx/tests/test_type.py",
+  "abx/tests/test_human.py",
+  "abx/tests/test_focus.py",
+  "abx/tests/CONTRACT.md",
+  "stealth-check/t_abx.py",
+  "stealth-check/www/fields.html",
+  "stealth-check/www/keys.html",
+  "stealth-check/server.py",
+  "skills/browser/SKILL.md",
+  "DESIGN-abx.md",
+  "TELLS.md",
+  "DECISIONS.md",
+  "evidence/issues/169-mac-editing-commands (INTENT.md, REPORT.md, r1-coder/verdict.json, r1-coder/repro.py, r2-verifier/cli_regress.py)"
+ ],
+ "checks": [
+  {
+   "name": "tests first: commit c51947c holds only tests (test_type.py, five t_abx.py checks, five fields on www/fields.html; 155 lines added, 0 removed); 5 new unit tests red at it for the issue's reasons (no key between click and text; --clear keys 19-44 ms apart)",
+   "result": "pass",
+   "evidence": "red-reasons.txt"
+  },
+  {
+   "name": "full unit suite at 8941d96 (cd abx && uv run pytest -q): 596 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "issue proof, unit: a field holding text gets the page's chord (Meta+ArrowRight moveToRightEndOfLine / Meta+ArrowDown moveToEndOfDocument) after the click and before the text; an empty field gets only the text's keys; --clear sends no arrow; every key before the text 50-120 ms after the last on a clock only abx's sleeps move",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "issue proof, real CLI on www/fields.html (t_abx.py at 8941d96): three runs of ' near me' into the Search box holding 'San Francisco golf courses' each read back 'San Francisco golf courses near me'; textarea and contenteditable append in 3 of 3; number field 1234567 -> 12345670 in 3 of 3; ARIA combobox 'San Jose' -> 'San Jose CA' in 3 of 3; empty box 'hello' then ' world' -> 'hello world'",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue repro, main (93da2a6) vs branch, same commands through the real CLI on a throwaway headless Chrome: main scrambles all five prefilled fields in 3 of 3 runs and SKILL.md's type / press Enter / type recipe in 3 of 3, --clear KeyA/Backspace held 42.0/24.4 ms; branch appends in every run, --clear held 82.3/94.3 ms (page-measured)",
+   "result": "pass",
+   "evidence": "repro-compare.txt"
+  },
+  {
+   "name": "tests-untouched diff: nothing under abx/tests or in stealth-check/t_abx.py changed after the tests commit c51947c; the tests commit adds lines only",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "integration t_abx.py at 8941d96 (lane A, screen locked): 129 PASS, 0 FAIL, 5 not exercised",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines"
+  },
+  {
+   "name": "main-vs-branch regression run",
+   "result": "not-exercised",
+   "evidence": "The verifier's check; the coder ran main only on the issue's scenarios (repro-main.jsonl)"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "workflow",
+   "location": "evidence/issues/170-type-appends/INTENT.md",
+   "claim": "Tier high (input behaviour), but no fresh agent reviewed the design note before code: this role has no subagent tool. The r1 verifier and reviewer are its first independent readers.",
+   "evidence": "INTENT.md (Tier, Design)",
+   "reproduced": true,
+   "fix": "Reviewer reads INTENT.md's Design section with the diff."
+  },
+  {
+   "id": "C2",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "abx/abx/page.py END_KEY_JS; DECISIONS.md #170 entry",
+   "claim": "Deviation from the issue's proposed fix: a one-line field or any combobox gets Cmd+ArrowRight instead of Cmd+ArrowDown. On a local page following the WAI-ARIA APG combobox pattern Cmd+ArrowDown replaced the value with a suggestion, and it steps a number input (57 -> 56); Cmd+ArrowRight did neither. How real sites' comboboxes treat either chord is unmeasured (no real site in this loop). A textarea built as a combobox with a multi-line value gets Cmd+ArrowRight, which ends only its current line.",
+   "evidence": "stepcheck.txt (rows number, cbin, cbta under both chords); integration.txt:121",
+   "reproduced": true,
+   "fix": "If the orchestrator spends an acceptance run, type into a real search box with suggestions after a query is in it."
+  },
+  {
+   "id": "C3",
+   "severity": "nit",
+   "lens": "scope",
+   "location": "abx/abx/page.py END_KEY_JS",
+   "claim": "Date/time inputs keep main's behaviour (text goes where the click lands): an arrow with Meta changes their value or segment (Cmd+ArrowDown: date month -1, time hour -1; Cmd+ArrowRight moves to the next segment, so a typed 9 replaced the day / the minutes). SKILL.md says to use --clear there.",
+   "evidence": "stepcheck.txt (rows date, time)",
+   "reproduced": true,
+   "fix": "None planned; a date input takes --clear then typed digits."
+  },
+  {
+   "id": "C4",
+   "severity": "nit",
+   "lens": "workflow",
+   "location": "git history of issue/170-type-appends",
+   "claim": "A first design (Cmd+ArrowDown everywhere) was committed locally (23f9548 tests, eee2131 fix) and replaced before the first push; its measurements are kept in superseded-cmd-down/. The pushed tests commit c51947c is the baseline, re-run red at that commit.",
+   "evidence": "superseded-cmd-down/README.txt; red.txt",
+   "reproduced": true,
+   "fix": "None."
+  }
+ ],
+ "summary": "abx type without --clear now puts the caret after the field's text before typing: page.py END_KEY_JS (run on the ref after FOCUS_JS) names Meta+ArrowRight for a text-like or number input or any combobox, Meta+ArrowDown for a textarea or contenteditable, '' for an empty field or a date/time input; cmd_type sends it via human.press_key_events (#169's commands). Tab.keys defaults to 50-120 ms (press drops its explicit arg; --clear and the new chord use it); type_text passes its old 15-45 ms Shift gaps. Tests first (c51947c, additions only), 5 red for the issue's reasons, 596 green at 8941d96. Real CLI on fields.html: input, textarea, contenteditable, number, ARIA combobox all append in 3 of 3 runs (t_abx 129 PASS 0 FAIL); main scrambles each in 3 of 3 (repro-compare.txt). Deviation from the issue's Cmd+ArrowDown for one-line fields recorded in DECISIONS.md with stepcheck.txt. Docs: SKILL.md, DESIGN-abx.md, TELLS C6/C19, DECISIONS.md. Focus checks not exercised (screen locked). Comment Sicko and /deslop not run (no subagent tool, no cursor-team-kit); no-comments applied by hand."
+}

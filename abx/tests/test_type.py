@@ -125,3 +125,92 @@ def test_field_that_takes_text_is_clicked_then_typed(monkeypatch, tmp_path):
     assert "".join(k.get("text", "") for k in keys(cdp)) == "Hi there"
     first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
     assert first_key > cdp.sent.index(("Input.dispatchMouseEvent", presses(cdp)[0]))
+
+
+# ---- #170: append to what the field holds; keys before the text held like press's ----------------------------------
+# A third question to the page: which chord takes the caret to the end of the text the focused field already holds,
+# '' when it holds none (END_KEY_JS). Main asks no such question, so there no key goes out before the text.
+END_KEY = getattr(page, "END_KEY_JS", None)
+
+
+def end_key_cdp(answer, cls=FakeCDP):
+    cdp = cls()
+    cdp.answers[END_KEY] = answer
+    return cdp
+
+
+def before_text(sent_keys):
+    """The key events sent after the click and before the first character of the text."""
+    return sent_keys[:next(i for i, k in enumerate(sent_keys) if k.get("text"))]
+
+
+@pytest.mark.parametrize("chord, key, command", [
+    ("Meta+ArrowRight", "ArrowRight", "moveToRightEndOfLine"),  # a one-line field
+    ("Meta+ArrowDown", "ArrowDown", "moveToEndOfDocument")])  # a textarea or contenteditable
+def test_field_holding_text_gets_the_chord_to_its_end_then_the_text(monkeypatch, tmp_path, chord, key, command):
+    cdp = end_key_cdp(chord)
+    run_type(monkeypatch, tmp_path, cdp, " near me")
+    assert [(k["type"], k["key"], k["modifiers"], k.get("commands")) for k in before_text(keys(cdp))] == [
+        ("rawKeyDown", "Meta", 4, None), ("rawKeyDown", key, 4, [command]), ("keyUp", key, 4, None),
+        ("keyUp", "Meta", 0, None)]
+    assert "".join(k.get("text", "") for k in keys(cdp)) == " near me"
+    first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
+    assert len(presses(cdp)) == 1 and first_key > cdp.sent.index(("Input.dispatchMouseEvent", presses(cdp)[0]))
+
+
+def test_empty_field_gets_only_the_text_keys(monkeypatch, tmp_path):
+    cdp = end_key_cdp("")
+    run_type(monkeypatch, tmp_path, cdp, "hi there")
+    assert before_text(keys(cdp)) == []
+    assert {k["key"] for k in keys(cdp)} == set("hi there")
+
+
+def test_clear_selects_all_and_deletes_without_moving_to_the_end(monkeypatch, tmp_path):
+    cdp = end_key_cdp("Meta+ArrowRight")
+    run_type(monkeypatch, tmp_path, cdp, "abc", "--clear")
+    assert [(k["type"], k["code"], k.get("commands")) for k in before_text(keys(cdp))] == [
+        ("rawKeyDown", "MetaLeft", None), ("rawKeyDown", "KeyA", ["selectAll"]), ("keyUp", "KeyA", None),
+        ("keyUp", "MetaLeft", None), ("rawKeyDown", "Backspace", None), ("keyUp", "Backspace", None)]
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "abc"
+
+
+class ClockedCDP(FakeCDP):
+    """FakeCDP on a clock that only abx's sleeps move: `keyed` holds (ms, key event) for each key Chrome got."""
+    def __init__(self):
+        super().__init__()
+        self.ms, self.keyed = 0.0, []
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if method == "Input.dispatchKeyEvent":
+            self.keyed.append((self.ms, params))
+        return await super().send(method, params, session_id, **kw)
+
+
+def run_type_clocked(monkeypatch, tmp_path, cdp, *argv):
+    """run_type, with each sleep moving cdp's clock instead of returning at once."""
+    async def act(self, kind, fn, domain=None):
+        await fn()
+
+    async def sleep(s):
+        cdp.ms += s * 1000
+
+    monkeypatch.setattr(cli.Run, "act", act)
+    monkeypatch.setattr(page.asyncio, "sleep", sleep)
+    run = cli.Run(cli.parser().parse_args(["type", "e7", *argv]), {"ABX_HOME": str(tmp_path)})
+    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}
+    asyncio.run(run.cmd_type())
+
+
+@pytest.mark.parametrize("argv, answer, codes", [
+    (["--clear"], "", ["MetaLeft", "KeyA", "KeyA", "MetaLeft", "Backspace", "Backspace"]),
+    ([], "Meta+ArrowRight", ["MetaLeft", "ArrowRight", "ArrowRight", "MetaLeft"]),
+    ([], "Meta+ArrowDown", ["MetaLeft", "ArrowDown", "ArrowDown", "MetaLeft"])])
+def test_keys_before_the_text_are_held_50_to_120_ms_like_press(monkeypatch, tmp_path, argv, answer, codes):
+    """TELLS C6 and DESIGN-abx.md: a key is held 50-120 ms; `press` sends each chord key 50-120 ms after the last."""
+    cdp = end_key_cdp(answer, ClockedCDP)
+    run_type_clocked(monkeypatch, tmp_path, cdp, "xyz", *argv)
+    first = next(i for i, (_, k) in enumerate(cdp.keyed) if k.get("text"))
+    timed = cdp.keyed[:first]
+    assert [k["code"] for _, k in timed] == codes
+    gaps = [round(b - a, 6) for (a, _), (b, _) in zip(timed, timed[1:])]
+    assert all(50 <= g <= 120 for g in gaps), gaps

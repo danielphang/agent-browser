@@ -1,0 +1,91 @@
+$ python3 rtlprobe.py <git archive 93da2a6>/abx main
+$ abx open http://127.0.0.1:8791/rtl2.html  [exit 0] ok
+$ abx text --max 500000  [exit 0] ok
+BEFORE mixend     css=rtl value='שלום עולם golf course'
+BEFORE rtlfind    css=rtl value='שלום עולם טוב מאוד'
+BEFORE rtlmail    css=rtl value='someone@example.com'
+BEFORE rtlsite    css=rtl value='https://example.com/path'
+BEFORE rtltel     css=rtl value='4155551234567'
+BEFORE rtlnum     css=rtl value='1234567'
+BEFORE ltrforced  css=ltr value='San Francisco golf courses'
+BEFORE rcombo     css=rtl value='תל אביב יפו מרכז'
+BEFORE rrich      css=rtl value='שלום עולםטוב מאוד'
+BEFORE ltrgolf    css=ltr value='San Francisco golf courses'
+BEFORE rshade     css=rtl value='שלום עולם טוב מאוד'
+$ abx open http://127.0.0.1:8791/rtl2.html  [exit 0] ok
+$ abx snapshot  [exit 0] ok
+$ abx type e58  ok  [exit 0] ok
+$ abx type e59  ok  [exit 0] ok
+$ abx type e60 .uk  [exit 0] ok
+$ abx type e61 /more  [exit 0] ok
+$ abx type e62 89  [exit 0] ok
+$ abx type e63 0  [exit 0] ok
+$ abx type e64  ok  [exit 0] ok
+$ abx type e120  ok  [exit 0] ok
+$ abx type e101  ok  [exit 0] ok
+$ abx type e65  near me  [exit 0] ok
+$ abx type e66  ok  [exit 0] ok
+$ abx text --max 500000  [exit 0] ok
+RESULT main run 1 mixend     BAD exit=0 css=rtl value='שלו okם עולם golf course'
+RESULT main run 1 rtlfind    BAD exit=0 css=rtl value='שלום עו okלם טוב מאוד'
+RESULT main run 1 rtlmail    BAD exit=0 css=rtl value='someone@exa.ukmple.com'
+RESULT main run 1 rtlsite    BAD exit=0 css=rtl value='https://example/more.com/path'
+RESULT main run 1 rtltel     BAD exit=0 css=rtl value='415555123489567'
+RESULT main run 1 rtlnum     BAD exit=0 css=rtl value='12034567'
+RESULT main run 1 ltrforced  BAD exit=0 css=ltr value='San Fr okancisco golf courses'
+RESULT main run 1 rcombo     BAD exit=0 css=rtl value='תל אבי okב יפו מרכז'
+RESULT main run 1 rrich      BAD exit=0 css=rtl value='שלום עולם\xa0okטוב מאוד'
+RESULT main run 1 ltrgolf    BAD exit=0 css=ltr value='San Franci near mesco golf courses'
+RESULT main run 1 rshade     BAD exit=0 css=rtl value='שלום עו okלם טוב מאוד'
+$ abx open http://127.0.0.1:8791/rtl2.html  [exit 0] ok
+$ abx snapshot  [exit 0] ok
+$ abx type e134  ok  [exit 0] ok
+$ abx type e135  ok  [exit 0] ok
+$ abx type e136 .uk  [exit 0] ok
+$ abx type e137 /more  [exit 0] ok
+$ abx type e138 89  [exit 0] ok
+$ abx type e139 0  [exit 0] ok
+$ abx type e140  ok  [exit 0] ok
+$ abx type e196  ok  [exit 0] ok
+$ abx type e177  ok  [exit 0] ok
+$ abx type e141  near me  [exit 0] ok
+$ abx type e142  ok  [exit 0] ok
+$ abx text --max 500000  [exit 0] ok
+RESULT main run 2 mixend     BAD exit=0 css=rtl value='שלום ok עולם golf course'
+RESULT main run 2 rtlfind    BAD exit=0 css=rtl value='של okום עולם טוב מאוד'
+RESULT main run 2 rtlmail    BAD exit=0 css=rtl value='someone@ex.ukample.com'
+RESULT main run 2 rtlsite    BAD exit=0 css=rtl value='https://example.com/more/path'
+RESULT main run 2 rtltel     BAD exit=0 css=rtl value='415555123489567'
+RESULT main run 2 rtlnum     BAD exit=0 css=rtl value='12304567'
+RESULT main run 2 ltrforced  BAD exit=0 css=ltr value='San  okFrancisco golf courses'
+RESULT main run 2 rcombo     BAD exit=0 css=rtl value='תל אבי okב יפו מרכז'
+RESULT main run 2 rrich      BAD exit=0 css=rtl value='שלום ע okולםטוב מאוד'
+RESULT main run 2 ltrgolf    BAD exit=0 css=ltr value='San Franc near meisco golf courses'
+RESULT main run 2 rshade     BAD exit=0 css=rtl value='שלום עולם ט okוב מאוד'
+$ abx open http://127.0.0.1:8791/rtl2.html  [exit 0] ok
+$ abx snapshot  [exit 0] ok
+$ abx type e210  ok  [exit 0] ok
+$ abx type e211  ok  [exit 0] ok
+$ abx type e212 .uk  [exit 0] ok
+$ abx type e213 /more  [exit 0] ok
+$ abx type e214 89  [exit 0] ok
+$ abx type e215 0  [exit 0] ok
+$ abx type e216  ok  [exit 0] ok
+$ abx type e272  ok  [exit 0] ok
+$ abx type e253  ok  [exit 0] ok
+$ abx type e217  near me  [exit 0] ok
+$ abx type e218  ok  [exit 0] ok
+$ abx text --max 500000  [exit 0] ok
+RESULT main run 3 mixend     BAD exit=0 css=rtl value='שלום עולם ok golf course'
+RESULT main run 3 rtlfind    BAD exit=0 css=rtl value='שלום עולם ok טוב מאוד'
+RESULT main run 3 rtlmail    BAD exit=0 css=rtl value='someone@exa.ukmple.com'
+RESULT main run 3 rtlsite    BAD exit=0 css=rtl value='https://example/more.com/path'
+RESULT main run 3 rtltel     BAD exit=0 css=rtl value='415555128934567'
+RESULT main run 3 rtlnum     BAD exit=0 css=rtl value='10234567'
+RESULT main run 3 ltrforced  BAD exit=0 css=ltr value='San ok Francisco golf courses'
+RESULT main run 3 rcombo     BAD exit=0 css=rtl value='תל אביב יפו מר okכז'
+RESULT main run 3 rrich      BAD exit=0 css=rtl value='שלום עולם\xa0okטוב מאוד'
+RESULT main run 3 ltrgolf    BAD exit=0 css=ltr value='San Fran near mecisco golf courses'
+RESULT main run 3 rshade     BAD exit=0 css=rtl value='של okום עולם טוב מאוד'
+SUMMARY main appended at the logical end: mixend 0/3  rtlfind 0/3  rtlmail 0/3  rtlsite 0/3  rtltel 0/3  rtlnum 0/3  ltrforced 0/3  rcombo 0/3  rrich 0/3  ltrgolf 0/3  rshade 0/3
+exit=0
