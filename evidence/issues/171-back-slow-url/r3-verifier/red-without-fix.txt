@@ -1,0 +1,8 @@
+# HEAD's abx/tests with main 826c34a's abx/abx/cli.py (the fix reverted): test_back_commit.py must fail on the late-commit cases
+$ uv run pytest -q tests/test_back_commit.py
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[1.5s]
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[3s]
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[6s]
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[3s-opaque-origin]
+4 failed, 3 passed in 0.15s
+[exit 1]
