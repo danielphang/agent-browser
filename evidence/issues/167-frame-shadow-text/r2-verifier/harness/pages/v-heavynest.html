@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>Heavy nest</title>
+<style>iframe{width:400px;height:140px;display:block}</style>
+<body>
+<p id=log>nested not added</p>
+<iframe title="Outer widget" id=outer src="frame.html?name=outer"></iframe>
+<div id=big></div>
+<script>
+// #167 r2 verifier: r1-verifier's v-heavy2.html rows (~16 000 elements) plus one same-origin iframe from the start;
+// ?nest=<ms> adds a cross-site iframe INSIDE that frame's document (a widget loader that opens its own iframe), which
+// the top page's FRAMES_SEEN_JS cannot see. ?heavy=0 leaves out the rows (a light page).
+const q = new URLSearchParams(location.search);
+const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+if (q.get("heavy") !== "0") {
+  const html = [];
+  for (let i = 0; i < 4000; i++) html.push(`<div class=row><span>Row ${i}</span> <a href="#r${i}">link ${i}</a> <button>b${i}</button></div>`);
+  document.getElementById("big").innerHTML = html.join("");
+}
+if (q.get("nest")) setTimeout(() => {
+  const d = document.getElementById("outer").contentDocument;
+  d.body.insertAdjacentHTML("beforeend", `<iframe title="Nested widget" src="${location.protocol}//${other}:${location.port}/frame.html?name=nested"></iframe>`);
+  document.getElementById("log").textContent = `nested added ${Date.now()}`;
+}, +q.get("nest"));
+</script>
+</body>
