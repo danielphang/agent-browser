@@ -1556,3 +1556,13 @@ Not a weakening: pid-less samples give 2 gating FAILs where the old harness gave
 the new test is red on the old harness and on each one-line revert (`rvf1-verifier/test-pinned.txt`); on 9 recorded
 unlocked runs every sample carries a pid and all statuses are unchanged (`rvf1-verifier/replay-unlocked-compare.txt`).
 Undo: revert 313acb1.
+
+## #168 gatekeeper: merged before the loop cap with two nits deferred (2026-12-06, burn-down loop 4)
+- Last verifier (rvf1, round 3) pass; last reviewer (r2) pass-with-fixes with one should-fix, R168-3: `REPORT.md` and
+  the PR body said the R168-1 harness lines awaited a ruling that the rvf1 verifier had already made. It touched only
+  the report, so the gatekeeper fixed it while writing `REPORT.md` and the PR body instead of a coder fix wave.
+- Two nits stay open and are deferred to #222: V168-2 (identical `click e8` details) and R168-2 (restore test takes its
+  expected argv from `chrome.activate_cmd`). Neither changes what a check decides, and nits do not get a fix wave.
+- The three focus checks were NOT-EXERCISED on the final code (screen locked); left for #158 as the issue says.
+  Evidence: `evidence/issues/168-newtab-focus-checks/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the
+  squash commit of PR #221.
