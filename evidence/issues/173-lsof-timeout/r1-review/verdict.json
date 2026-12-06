@@ -1,0 +1,51 @@
+{
+  "stage": "issue-173-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 173 (no comments)",
+    "gh pr view 240 (title, body, commits, files); gh pr diff 240",
+    "git diff origin/main...HEAD -- abx DESIGN-abx.md skills README.md DECISIONS.md TELLS.md (HEAD 919335c, base 363e48b = origin/main)",
+    "abx/abx/chrome.py (chrome_pid, user_data_dir, should_restore, restore_front, ensure)",
+    "abx/abx/cli.py callers of chrome.user_data_dir / chrome.restore_front (lines 231, 261, 284, 701)",
+    "abx/tests/test_focus.py (new fake_lsof helper and two chrome_pid tests)",
+    "CPython 3.13.13 subprocess.run source (timeout path)",
+    "evidence/issues/173-lsof-timeout/REPORT.md",
+    "evidence/issues/173-lsof-timeout/r1-coder/proof.sh, proof-after.txt",
+    "evidence/issues/173-lsof-timeout/r1-verifier/verdict.json, proof-branch.txt, lsof-timing.txt, tests-diff.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at 919335c: 611 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff at 919335c: tests commit 17f31ba adds 24 lines to abx/tests/test_focus.py and removes none; git log -p --first-parent --no-merges 17f31ba..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merges. Non-evidence diff is 3 files (+35/-3); no change to test_allowlist.py, DECISIONS.md or TELLS.md and no CDP call touched",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, unit half: test_chrome_pid_gives_up_on_a_stalled_lsof passes in 2.00 s (chrome_pid returns None) and test_chrome_pid_asks_lsof_to_skip_blocking_stat_calls passes (lsof receives -b). CLI half read, not re-run: r1-coder/proof-after.txt shows abx snapshot ok in 2.13 s with the 20 s fake lsof (r1-verifier/proof-branch.txt: 2.10 s)",
+      "result": "pass",
+      "evidence": "chrome-pid-tests.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "correctness (claims)",
+      "location": "PR #240 body, Verification bullet 4; evidence/issues/173-lsof-timeout/REPORT.md:21-22",
+      "claim": "Both say the 2 s timeout caps the wait 'either way'. That holds only for an lsof that dies on SIGKILL. On timeout, CPython's subprocess.run calls process.kill() and then an unbounded process.wait(), so an lsof stuck in an uninterruptible kernel call would still hold abx. This is the verifier's V1, still open at 919335c, and the PR body repeats it. The same bullet also still calls the -b effect 'inferred from man lsof'. The verifier observed it instead: lsof -b logs 'avoiding stat(//<user>@home._smb._tcp.local/home): -b was specified' (lsof-timing.txt:104-105). The code is fine as it stands, because -b keeps lsof out of that stat call. Only the wording overclaims.",
+      "evidence": "subprocess-run-timeout.txt (CPython 3.13.13 run(): kill() then process.wait() with no timeout; PR body line 25); ../r1-verifier/lsof-timing.txt:104-105",
+      "reproduced": false,
+      "fix": "Reword both to: '-b keeps lsof out of the stat call on the SMB mount (r1-verifier/lsof-timing.txt); the 2 s timeout bounds the wait for any lsof that dies on SIGKILL.' Do not change the code."
+    }
+  ],
+  "summary": "Approve. The code change is the smallest one that fixes the issue. chrome_pid adds -b and timeout=2 and returns None on TimeoutExpired (abx/abx/chrome.py:29-37), which is 8 lines added and 3 removed. Both callers already handle None. user_data_dir returns None, so check_profile prints no warning (chrome.py:48, cli.py:231). should_restore returns False on a None pid, so focus is not restored (chrome.py:56, 71). With a stalled lsof, one command costs at most 2 s and an act costs about 4 s, which DESIGN-abx.md:86-88 says correctly. No CDP method or tell is added, and no shipped-skill doc needs a change because the user-facing output is the same. Tests (behavior lens): both new tests go through chrome_pid's interface against a fake lsof on PATH. They check the return value, the wall time and the argv the external lsof receives. Both were red at the tests commit (r1-coder/red.txt) and would survive a rewrite from subprocess.run to Popen, so they test behavior, not internals. The tests commit only adds lines, so there is nothing to rule. Reader load: there is one function and no new layer or state. The fake_lsof helper is shared by both tests. The evidence proves Done-when. abx snapshot prints ok in 2.13 s and 2.10 s against a throwaway Chrome with the 20 s fake lsof, against 20.17 s on main (r1-coder/proof-after.txt:87, r1-verifier/proof-branch.txt:45), and the unit tests show None on timeout and -b. Unit suite: 611 passed at 919335c. One nit on wording (R1, which repeats verifier V1 and also covers the PR body). Verifier V2 (REPORT.md proof row 4 cites r1-coder/pytest.txt for a 2.0 s figure that the file does not contain) is also still open at 919335c. I did not re-run integration or main-vs-branch; that is the verifier's lane and their files cover it. Main's own problems: the #209 t_abx flake, and stealth-check/t_profiles.py making the same lsof call (the coder proposed that as a follow-up)."
+}
