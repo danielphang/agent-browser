@@ -1,0 +1,352 @@
+[
+ {
+  "name": "launch",
+  "cmd": "1:open http://127.0.0.1:8773/index.html?tag=v167",
+  "exit": 0,
+  "secs": 4.43,
+  "out": "ok\nurl=http://127.0.0.1:8773/index.html?tag=v167 title=probe\n",
+  "err": "Using CPython 3.13.13\nCreating virtual environment at: abx/.venv\n   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/main/abx\n      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/main/abx\nInstalled 7 packages in 10ms\n",
+  "cdp_counts": {
+   "Emulation.setFocusEmulationEnabled": 1,
+   "Page.createIsolatedWorld": 2,
+   "Page.enable": 1,
+   "Page.navigate": 1,
+   "Runtime.evaluate": 8,
+   "Target.attachToTarget": 1,
+   "Target.createTarget": 1,
+   "Target.getTargets": 3
+  }
+ },
+ {
+  "name": "R0 wait top-only text",
+  "cmd": "3:wait --text Top button --timeout 5",
+  "exit": 0,
+  "secs": 0.14,
+  "out": "ok\nurl=http://127.0.0.1:8773/frames.html?tag=v0 title=Frames\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R0 text frames.html",
+  "cmd": "4:text",
+  "exit": 0,
+  "secs": 0.14,
+  "out": "ok\nFrames\nTop button\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R1 wait late frame",
+  "cmd": "6:wait --text late frame button --timeout 10",
+  "exit": 1,
+  "secs": 10.52,
+  "out": "error: timeout: text 'late frame button' not on the page after 10 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-5d5_oqm1/home/runs/2026-12-05/221615-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 37,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R1 wait late same text",
+  "cmd": "7:wait --text same tee times loaded --timeout 10",
+  "exit": 1,
+  "secs": 10.23,
+  "out": "error: timeout: text 'same tee times loaded' not on the page after 10 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-5d5_oqm1/home/runs/2026-12-05/221626-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 36,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R1 text",
+  "cmd": "8:text",
+  "exit": 0,
+  "secs": 0.14,
+  "out": "ok\nFrames\nTop button\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R2 wait shadow",
+  "cmd": "10:wait --text 3 tee times found --timeout 10",
+  "exit": 1,
+  "secs": 10.2,
+  "out": "error: timeout: text '3 tee times found' not on the page after 10 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-5d5_oqm1/home/runs/2026-12-05/221638-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 36,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R2 wait nested shadow",
+  "cmd": "11:wait --text Nested note ready --timeout 10",
+  "exit": 1,
+  "secs": 10.5,
+  "out": "error: timeout: text 'Nested note ready' not on the page after 10 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-5d5_oqm1/home/runs/2026-12-05/221648-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 37,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R2 text",
+  "cmd": "12:text",
+  "exit": 0,
+  "secs": 0.15,
+  "out": "ok\nTee times\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R3 wait shadowed frame late text",
+  "cmd": "14:wait --text shadowed tee times loaded --timeout 10",
+  "exit": 1,
+  "secs": 10.21,
+  "out": "error: timeout: text 'shadowed tee times loaded' not on the page after 10 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-5d5_oqm1/home/runs/2026-12-05/221700-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 36,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R3 text",
+  "cmd": "15:text",
+  "exit": 0,
+  "secs": 0.14,
+  "out": "ok\nShadow frame\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R4 text slots",
+  "cmd": "17:text",
+  "exit": 0,
+  "secs": 0.13,
+  "out": "ok\nSlots\nLight slotted titleLight default-slot body\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R4 wait slotted fallback",
+  "cmd": "18:wait --text Unfilled fallback shows --timeout 3",
+  "exit": 1,
+  "secs": 3.21,
+  "out": "error: timeout: text 'Unfilled fallback shows' not on the page after 3 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-5d5_oqm1/home/runs/2026-12-05/221705-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 13,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R5 wait through nav loop",
+  "cmd": "20:wait --text never there --timeout 4",
+  "exit": 1,
+  "secs": 4.47,
+  "out": "error: timeout: text 'never there' not on the page after 4 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-5d5_oqm1/home/runs/2026-12-05/221729-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 17,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R5 wait through nav loop, frame text",
+  "cmd": "21:wait --text loopx frame button --timeout 6",
+  "exit": 1,
+  "secs": 6.27,
+  "out": "error: timeout: text 'loopx frame button' not on the page after 6 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-5d5_oqm1/home/runs/2026-12-05/221735-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 23,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R6 wait across navigation, late frame",
+  "cmd": "23:wait --text late frame button --timeout 12",
+  "exit": 1,
+  "secs": 12.32,
+  "out": "error: timeout: text 'late frame button' not on the page after 12 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-5d5_oqm1/home/runs/2026-12-05/221750-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 43,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R7 text 12 frames",
+  "cmd": "25:text",
+  "exit": 0,
+  "secs": 0.16,
+  "out": "ok\nMany frames\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R7 wait last frame",
+  "cmd": "26:wait --text f11 frame button --timeout 10",
+  "exit": 1,
+  "secs": 10.5,
+  "out": "error: timeout: text 'f11 frame button' not on the page after 10 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-5d5_oqm1/home/runs/2026-12-05/221803-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 37,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R7 wait never (5 s)",
+  "cmd": "27:wait --text never there --timeout 5",
+  "exit": 1,
+  "secs": 5.38,
+  "out": "error: timeout: text 'never there' not on the page after 5 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-5d5_oqm1/home/runs/2026-12-05/221809-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 20,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R8 text heavy (before)",
+  "cmd": "29:text --max 60",
+  "exit": 0,
+  "secs": 0.17,
+  "out": "ok\nlongtasks=0 sum=0 max=0\n\nRow 0 link 0 b0\nRow 1 link 1 b1\nRow\n\u2026 truncated (96634 more chars; use --max)\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R8 wait never (5 s)",
+  "cmd": "30:wait --text never there --timeout 5",
+  "exit": 1,
+  "secs": 5.5,
+  "out": "error: timeout: text 'never there' not on the page after 5 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-5d5_oqm1/home/runs/2026-12-05/221818-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 20,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R8 text heavy (after wait)",
+  "cmd": "31:text --max 60",
+  "exit": 0,
+  "secs": 0.15,
+  "out": "ok\nlongtasks=0 sum=0 max=0\n\nRow 0 link 0 b0\nRow 1 link 1 b1\nRow\n\u2026 truncated (96634 more chars; use --max)\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R8 text heavy again",
+  "cmd": "32:text --max 60",
+  "exit": 0,
+  "secs": 0.15,
+  "out": "ok\nlongtasks=0 sum=0 max=0\n\nRow 0 link 0 b0\nRow 1 link 1 b1\nRow\n\u2026 truncated (96634 more chars; use --max)\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ }
+]

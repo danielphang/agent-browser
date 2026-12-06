@@ -1,0 +1,365 @@
+[
+ {
+  "name": "launch",
+  "cmd": "1:open http://127.0.0.1:8773/index.html?tag=v167",
+  "exit": 0,
+  "secs": 4.71,
+  "out": "ok\nurl=http://127.0.0.1:8773/index.html?tag=v167 title=probe\n",
+  "err": "Using CPython 3.13.13\nCreating virtual environment at: abx/.venv\n   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/branch/abx\n      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/branch/abx\nInstalled 7 packages in 18ms\n",
+  "cdp_counts": {
+   "Emulation.setFocusEmulationEnabled": 1,
+   "Page.createIsolatedWorld": 2,
+   "Page.enable": 1,
+   "Page.navigate": 1,
+   "Runtime.evaluate": 8,
+   "Target.attachToTarget": 1,
+   "Target.createTarget": 1,
+   "Target.getTargets": 3
+  }
+ },
+ {
+  "name": "R0 wait top-only text",
+  "cmd": "3:wait --text Top button --timeout 5",
+  "exit": 0,
+  "secs": 0.15,
+  "out": "ok\nurl=http://127.0.0.1:8773/frames.html?tag=v0 title=Frames\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R0 text frames.html",
+  "cmd": "4:text",
+  "exit": 0,
+  "secs": 0.16,
+  "out": "ok\nFrames\nTop button\n- iframe \"Same-origin frame\" -> http://127.0.0.1:8773/frame.html?name=same\nsame frame button \n\nnot clicked\n\nnothing typed\n- iframe \"Cross-site frame\" -> http://localhost:8773/frame.html?name=cross\ncross frame button \n\nnot clicked\n\nnothing typed\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 3,
+   "DOM.describeNode": 2,
+   "Page.createIsolatedWorld": 3,
+   "Runtime.evaluate": 4,
+   "Target.attachToTarget": 2,
+   "Target.getTargets": 2
+  }
+ },
+ {
+  "name": "R1 wait late frame",
+  "cmd": "6:wait --text late frame button --timeout 10",
+  "exit": 0,
+  "secs": 1.41,
+  "out": "ok\nurl=http://127.0.0.1:8773/frames.html?tag=v1&late=1500 title=Frames\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 7,
+   "DOM.describeNode": 5,
+   "Page.createIsolatedWorld": 6,
+   "Runtime.evaluate": 17,
+   "Target.attachToTarget": 4,
+   "Target.getTargets": 3
+  }
+ },
+ {
+  "name": "R1 wait late same text",
+  "cmd": "7:wait --text same tee times loaded --timeout 10",
+  "exit": 0,
+  "secs": 0.17,
+  "out": "ok\nurl=http://127.0.0.1:8773/frames.html?tag=v1&late=1500 title=Frames\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 4,
+   "DOM.describeNode": 3,
+   "Page.createIsolatedWorld": 4,
+   "Runtime.evaluate": 5,
+   "Target.attachToTarget": 3,
+   "Target.getTargets": 2
+  }
+ },
+ {
+  "name": "R1 text",
+  "cmd": "8:text",
+  "exit": 0,
+  "secs": 0.16,
+  "out": "ok\nFrames\nTop button\n- iframe \"Same-origin frame\" -> http://127.0.0.1:8773/frame.html?name=same&late=1500\nsame frame button \n\nnot clicked\n\nnothing typed\n\nsame tee times loaded\n- iframe \"Cross-site frame\" -> http://localhost:8773/frame.html?name=cross\ncross frame button \n\nnot clicked\n\nnothing typed\n- iframe \"Late frame\" -> http://localhost:8773/frame.html?name=late\nlate frame button \n\nnot clicked\n\nnothing typed\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 4,
+   "DOM.describeNode": 3,
+   "Page.createIsolatedWorld": 4,
+   "Runtime.evaluate": 5,
+   "Target.attachToTarget": 3,
+   "Target.getTargets": 2
+  }
+ },
+ {
+  "name": "R2 wait shadow",
+  "cmd": "10:wait --text 3 tee times found --timeout 10",
+  "exit": 0,
+  "secs": 0.78,
+  "out": "ok\nurl=http://127.0.0.1:8773/shadow.html?tag=v2 title=Shadow\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 1,
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 4,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R2 wait nested shadow",
+  "cmd": "11:wait --text Nested note ready --timeout 10",
+  "exit": 0,
+  "secs": 0.14,
+  "out": "ok\nurl=http://127.0.0.1:8773/shadow.html?tag=v2 title=Shadow\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R2 text",
+  "cmd": "12:text",
+  "exit": 0,
+  "secs": 0.14,
+  "out": "ok\nTee times\n3 tee times found\nNested note ready\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 1,
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R3 wait shadowed frame late text",
+  "cmd": "14:wait --text shadowed tee times loaded --timeout 10",
+  "exit": 0,
+  "secs": 0.15,
+  "out": "ok\nurl=http://127.0.0.1:8773/v-shadowframe.html?tag=v3 title=Shadow frame\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 2,
+   "DOM.describeNode": 1,
+   "Page.createIsolatedWorld": 2,
+   "Runtime.evaluate": 3,
+   "Target.attachToTarget": 2,
+   "Target.getTargets": 2
+  }
+ },
+ {
+  "name": "R3 text",
+  "cmd": "15:text",
+  "exit": 0,
+  "secs": 0.15,
+  "out": "ok\nShadow frame\nWidget header\n- iframe \"Shadowed frame\" -> http://localhost:8773/frame.html?name=shadowed&late=1000\nshadowed frame button \n\nnot clicked\n\nnothing typed\n\nshadowed tee times loaded\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 2,
+   "DOM.describeNode": 1,
+   "Page.createIsolatedWorld": 2,
+   "Runtime.evaluate": 3,
+   "Target.attachToTarget": 2,
+   "Target.getTargets": 2
+  }
+ },
+ {
+  "name": "R4 text slots",
+  "cmd": "17:text",
+  "exit": 0,
+  "secs": 0.15,
+  "out": "ok\nSlots\nLight slotted titleLight default-slot body\nUnfilled fallback shows\n\n\n\nShadow inline bold and italic words\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 1,
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R4 wait slotted fallback",
+  "cmd": "18:wait --text Unfilled fallback shows --timeout 3",
+  "exit": 0,
+  "secs": 0.14,
+  "out": "ok\nurl=http://127.0.0.1:8773/v-slot.html?tag=v4 title=Slots\n",
+  "err": "",
+  "cdp_counts": {
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R5 wait through nav loop",
+  "cmd": "20:wait --text never there --timeout 4",
+  "exit": 1,
+  "secs": 4.26,
+  "out": "error: timeout: text 'never there' not on the page after 4 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-6x3ps5l3/home/runs/2026-12-05/221532-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 12,
+   "DOM.describeNode": 8,
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 9,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 44,
+   "Target.attachToTarget": 5,
+   "Target.getTargets": 5
+  }
+ },
+ {
+  "name": "R5 wait through nav loop, frame text",
+  "cmd": "21:wait --text loopx frame button --timeout 6",
+  "exit": 0,
+  "secs": 0.15,
+  "out": "ok\nurl=http://127.0.0.1:8773/v-navloop.html?n=60 title=Nav loop\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 3,
+   "DOM.describeNode": 2,
+   "Page.createIsolatedWorld": 3,
+   "Runtime.evaluate": 4,
+   "Target.attachToTarget": 2,
+   "Target.getTargets": 2
+  }
+ },
+ {
+  "name": "R6 wait across navigation, late frame",
+  "cmd": "23:wait --text late frame button --timeout 12",
+  "exit": 0,
+  "secs": 0.16,
+  "out": "ok\nurl=http://127.0.0.1:8773/frames.html?late=700 title=Frames\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 4,
+   "DOM.describeNode": 3,
+   "Page.createIsolatedWorld": 4,
+   "Runtime.evaluate": 5,
+   "Target.attachToTarget": 3,
+   "Target.getTargets": 2
+  }
+ },
+ {
+  "name": "R7 text 12 frames",
+  "cmd": "25:text",
+  "exit": 0,
+  "secs": 0.19,
+  "out": "ok\nMany frames\n- iframe \"f0\" -> http://localhost:8773/frame.html?name=f0\nf0 frame button \n\nnot clicked\n\nnothing typed\n- iframe \"f1\" -> http://localhost:8773/frame.html?name=f1\nf1 frame button \n\nnot clicked\n\nnothing typed\n- iframe \"f2\" -> http://localhost:8773/frame.html?name=f2\nf2 frame button \n\nnot clicked\n\nnothing typed\n- iframe \"f3\" -> http://localhost:8773/frame.html?name=f3\nf3 frame button \n\nnot clicked\n\nnothing typed\n- iframe \"f4\" -> http://localhost:8773/frame.html?name=f4\nf4 frame button \n\nnot clicked\n\nnothing typed\n- iframe \"f5\" -> http://localhost:8773/frame.html?name=f5\nf5 frame button \n\nnot clicked\n\nnothing typed\n- iframe \"f6\" -> http://localhost:8773/frame.html?name=f6\nf6 frame button \n\nnot clicked\n\nnothing typed\n- iframe \"f7\" -> http://localhost:8773/frame.html?name=f7\nf7 frame button \n\nnot clicked\n\nnothing typed\n- iframe \"f8\" -> http://localhost:8773/frame.html?name=f8\nf8 frame button \n\nnot clicked\n\nnothing typed\n- iframe \"f9\" -> http://localhost:8773/frame.html?name=f9\nf9 frame button \n\nnot clicked\n\nnothing typed\n- iframe \"f10\" -> http://localhost:8773/frame.html?name=f10\nf10 frame button \n\nnot clicked\n\nnothing typed\n- iframe \"f11\" -> http://localhost:8773/frame.html?name=f11\nf11 frame button \n\nnot clicked\n\nnothing typed\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 13,
+   "DOM.describeNode": 12,
+   "Page.createIsolatedWorld": 13,
+   "Runtime.evaluate": 14,
+   "Target.attachToTarget": 13,
+   "Target.getTargets": 2
+  }
+ },
+ {
+  "name": "R7 wait last frame",
+  "cmd": "26:wait --text f11 frame button --timeout 10",
+  "exit": 0,
+  "secs": 0.16,
+  "out": "ok\nurl=http://127.0.0.1:8773/v-many.html?tag=v7 title=Many frames\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 13,
+   "DOM.describeNode": 12,
+   "Page.createIsolatedWorld": 13,
+   "Runtime.evaluate": 14,
+   "Target.attachToTarget": 13,
+   "Target.getTargets": 2
+  }
+ },
+ {
+  "name": "R7 wait never (5 s)",
+  "cmd": "27:wait --text never there --timeout 5",
+  "exit": 1,
+  "secs": 5.41,
+  "out": "error: timeout: text 'never there' not on the page after 5 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-6x3ps5l3/home/runs/2026-12-05/221543-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 65,
+   "DOM.describeNode": 60,
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 61,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 223,
+   "Target.attachToTarget": 61,
+   "Target.getTargets": 6
+  }
+ },
+ {
+  "name": "R8 text heavy (before)",
+  "cmd": "29:text --max 60",
+  "exit": 0,
+  "secs": 1.26,
+  "out": "ok\nlongtasks=0 sum=0 max=0\n\nRow 0 link 0 b0\nRow 1 link 1 b1\nRow\n\u2026 truncated (96634 more chars; use --max)\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 1,
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R8 wait never (5 s)",
+  "cmd": "30:wait --text never there --timeout 5",
+  "exit": 1,
+  "secs": 5.37,
+  "out": "error: timeout: text 'never there' not on the page after 5 s\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167/v167-6x3ps5l3/home/runs/2026-12-05/221553-wait.png\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 4,
+   "Page.captureScreenshot": 1,
+   "Page.createIsolatedWorld": 1,
+   "Page.getLayoutMetrics": 1,
+   "Runtime.evaluate": 6,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R8 text heavy (after wait)",
+  "cmd": "31:text --max 60",
+  "exit": 0,
+  "secs": 1.22,
+  "out": "ok\nlongtasks=0 sum=0 max=0\n\nRow 0 link 0 b0\nRow 1 link 1 b1\nRow\n\u2026 truncated (96634 more chars; use --max)\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 1,
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ },
+ {
+  "name": "R8 text heavy again",
+  "cmd": "32:text --max 60",
+  "exit": 0,
+  "secs": 1.24,
+  "out": "ok\nlongtasks=0 sum=0 max=0\n\nRow 0 link 0 b0\nRow 1 link 1 b1\nRow\n\u2026 truncated (96634 more chars; use --max)\n",
+  "err": "",
+  "cdp_counts": {
+   "Accessibility.getFullAXTree": 1,
+   "Page.createIsolatedWorld": 1,
+   "Runtime.evaluate": 2,
+   "Target.attachToTarget": 1,
+   "Target.getTargets": 1
+  }
+ }
+]
