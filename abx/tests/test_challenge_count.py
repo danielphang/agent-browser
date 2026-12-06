@@ -114,3 +114,45 @@ def test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again(t
     tab.title = "Just a moment..."
     assert handed_off(command(tmp_path, "snapshot"))
     assert multiplier(tmp_path) == 4.0
+
+
+class FramedChrome(FakeChrome):
+    """The tab's page holds an iframe, frame F, whose document shows a captcha frame. Snapshot looks into F and sees it;
+    an act looks only at the page, so to it there is no challenge."""
+
+    def __init__(self, href):
+        super().__init__(href)
+        self.title = "Shop"
+
+    async def send(self, method, params=None, **kw):
+        params = params or {}
+        in_f = params.get("frameId") == "F" or params.get("contextId") == 8
+        if method == "Page.createIsolatedWorld":
+            return {"executionContextId": 8 if in_f else 7}
+        if method == "DOM.describeNode":
+            return {"node": {"frameId": "F"}}
+        if method == "Accessibility.getFullAXTree":
+            iframe = [] if in_f else [{"nodeId": "2", "role": {"value": "Iframe"}, "backendDOMNodeId": 5}]
+            return {"nodes": [{"nodeId": "1", "role": {"value": "RootWebArea"}, "name": {"value": "x"}}, *iframe]}
+        if method == "Runtime.evaluate" and in_f:
+            captcha = {"src": "https://www.google.com/recaptcha/api2/anchor", "width": 304, "height": 78}
+            values = {cli.DOC_JS: [5.0, 200], f"[document.title, {page.FRAMES_JS}]": ["Frame", [captcha]]}
+            return {"result": {"value": values.get(params["expression"])}}
+        return await super().send(method, params, **kw)
+
+
+def test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it(tmp_path, tab, monkeypatch):
+    framed = FramedChrome(tab.href)
+
+    async def connect(url, **kw):
+        return framed
+    monkeypatch.setattr(cli.CDP, "connect", connect)
+
+    def captcha_handed_off(result):
+        lines, code = result
+        return code == 3 and any(line.startswith("challenge: captcha") for line in lines)
+    assert captcha_handed_off(command(tmp_path, "snapshot"))
+    assert multiplier(tmp_path) == 2.0
+    assert command(tmp_path, "press", "Escape")[1] == 0
+    assert captcha_handed_off(command(tmp_path, "snapshot"))
+    assert multiplier(tmp_path) == 2.0
