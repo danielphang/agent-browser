@@ -142,6 +142,17 @@ def test_relative_dir_is_taken_from_the_working_directory(tmp_path, monkeypatch,
     assert run_with(tmp_path, env).profile == tmp_path / "rel"
 
 
+def test_relative_registry_dir_is_taken_from_the_folder_of_profiles_json(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    home.mkdir()
+    registry(home, work={"dir": "work-chrome", "port": 9336})
+    for cwd in ("repoA", "repoB"):
+        (tmp_path / cwd).mkdir()
+        monkeypatch.chdir(tmp_path / cwd)
+        for env in ({}, {"ABX_PROFILE": str(home / "work-chrome")}):
+            assert run_with(home, {"ABX_PROFILE_NAME": "work", **env}).profile == home / "work-chrome"
+
+
 @pytest.mark.parametrize("env", [{"ABX_PROFILE": ""}, {"ABX_PROFILE_NAME": "blank"}])
 def test_empty_profile_dir_is_a_usage_error(tmp_path, env):
     """Path('') is '.', which would make abx's working directory the Chrome profile."""
