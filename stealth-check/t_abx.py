@@ -770,6 +770,36 @@ def check_shadow_text():
           f"exit={tx.code} out={tx.out[:300]!r}", "#167 text inside open shadow roots")
 
 
+def check_focus(launch_end):
+    # 14 focus steal ----------------------------------------------------------------------------------------------------------
+    # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.
+    # The new-tab click is reported separately (INFO): validate_probe.py showed Chrome itself activates the app when a
+    # trusted click opens a target=_blank tab (evidence/02-tests-r1/probe-validate.txt) - a design question, not abx's.
+    def steal(c):
+        pre = [fp_ for (t, fp_, cp_) in SAMPLES if t < c.t0][-1:]
+        cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
+        if not cpid or (pre and pre[0] == cpid):
+            return None
+        return any(c.t0 <= t <= c.t1 + 0.3 and fp_ == cpid for (t, fp_, _) in SAMPLES)
+    newtab_cmd = next((c for c in CMDS if c.argv[:1] == ("click",) and "new tab:" in c.out), None)
+    stolen = [" ".join(c.argv) for c in CMDS[1:]
+              if c not in (newtab_cmd, WAIT_POPUP.get("cmd")) and c.t0 > launch_end + 1.0 and steal(c)]
+    check(ALL_CHECKS[42], len(SAMPLES) > 10 and not stolen, f"samples={len(SAMPLES)} stolen during={stolen[:5]}",
+          "Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing")
+    check("focus: new-tab (target=_blank) click activates Chrome?", True,
+          f"stole={steal(newtab_cmd) if newtab_cmd else 'n/a (no new-tab command)'}", "B6/DECISIONS (measured)",
+          gating=False)
+    check("focus: tab the page opened during `wait` activates Chrome? (#34)", True,
+          f"stole={steal(WAIT_POPUP['cmd']) if 'cmd' in WAIT_POPUP else 'n/a (check did not run)'}",
+          "#34; DECISIONS Known gaps (measured)", gating=False)
+    # Orchestrator decision (DESIGN v2.2): if an act brings Chrome to the front, abx re-activates the previous app before
+    # returning. Gate: by 1 s after the new-tab click returns, Chrome is no longer frontmost.
+    cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
+    after = [fp_ for (t, fp_, _) in SAMPLES if newtab_cmd and newtab_cmd.t1 + 0.7 <= t <= newtab_cmd.t1 + 1.0]
+    check("focus: frontmost app restored after new-tab click", bool(newtab_cmd) and bool(after) and cpid not in after,
+          f"frontmost pids 0.7-1.0 s after: {after[:5]} chrome={cpid}", "DESIGN v2.2 focus restore")
+
+
 def run_checks():
     U = BASE + "/index.html?tag=it"
     pre_pid, pre_bid = front_info()
@@ -1432,33 +1462,7 @@ def run_checks():
                                            for l in PG),
           f"pages={[(l['page'], l['tag'], l.get('b3')) for l in PG]}", "B3 stack-trace format")
 
-    # 14 focus steal ----------------------------------------------------------------------------------------------------------
-    # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.
-    # The new-tab click is reported separately (INFO): validate_probe.py showed Chrome itself activates the app when a
-    # trusted click opens a target=_blank tab (evidence/02-tests-r1/probe-validate.txt) - a design question, not abx's.
-    def steal(c):
-        pre = [fp_ for (t, fp_, cp_) in SAMPLES if t < c.t0][-1:]
-        cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
-        if not cpid or (pre and pre[0] == cpid):
-            return None
-        return any(c.t0 <= t <= c.t1 + 0.3 and fp_ == cpid for (t, fp_, _) in SAMPLES)
-    newtab_cmd = next((c for c in CMDS if c.argv[:1] == ("click",) and "new tab:" in c.out), None)
-    stolen = [" ".join(c.argv) for c in CMDS[1:]
-              if c not in (newtab_cmd, WAIT_POPUP.get("cmd")) and c.t0 > launch_end + 1.0 and steal(c)]
-    check(ALL_CHECKS[42], len(SAMPLES) > 10 and not stolen, f"samples={len(SAMPLES)} stolen during={stolen[:5]}",
-          "Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing")
-    check("focus: new-tab (target=_blank) click activates Chrome?", True,
-          f"stole={steal(newtab_cmd) if newtab_cmd else 'n/a (no new-tab command)'}", "B6/DECISIONS (measured)",
-          gating=False)
-    check("focus: tab the page opened during `wait` activates Chrome? (#34)", True,
-          f"stole={steal(WAIT_POPUP['cmd']) if 'cmd' in WAIT_POPUP else 'n/a (check did not run)'}",
-          "#34; DECISIONS Known gaps (measured)", gating=False)
-    # Orchestrator decision (DESIGN v2.2): if an act brings Chrome to the front, abx re-activates the previous app before
-    # returning. Gate: by 1 s after the new-tab click returns, Chrome is no longer frontmost.
-    cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
-    after = [fp_ for (t, fp_, _) in SAMPLES if newtab_cmd and newtab_cmd.t1 + 0.7 <= t <= newtab_cmd.t1 + 1.0]
-    check("focus: frontmost app restored after new-tab click", bool(newtab_cmd) and bool(after) and cpid not in after,
-          f"frontmost pids 0.7-1.0 s after: {after[:5]} chrome={cpid}", "DESIGN v2.2 focus restore")
+    check_focus(launch_end)
 
     # 15 B6 focus/blur per command (INFO only) -------------------------------------------------------------------------------
     fl = [dict(e, page=l["page"], pid=l["pid"]) for l in P for e in l["x"]["focusLog"]]
