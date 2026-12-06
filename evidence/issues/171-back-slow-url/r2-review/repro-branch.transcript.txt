@@ -1,0 +1,196 @@
+$ abx open http://127.0.0.1:8786/back.html?rv2=I1
+[exit 0] [4.40s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?rv2=I1 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?rv2=I1 · Back test
+- heading "Back test" [e3]
+- StaticText "#171: with" [e6]
+- StaticText "?nostore" [e7]
+- StaticText "the server answers this page after 2 s with" [e8]
+- StaticText "Cache-Control: no-store" [e9]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e10]
+- link "Next page" [e12] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e15] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e18] -> http://127.0.0.1:8786/back.html?rv2=I1#below
+- StaticText "Below" [e21]
+--- stderr
+
+$ abx click e18
+[exit 0] [2.67s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?rv2=I1#below title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [1.19s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?rv2=I1 title=Back test
+--- stderr
+
+$ abx open data:text/html,<title>Data hash 1</title><p><a href="%23below">Same-page link</a></p><p id=below style="margin-top:1200px">Below</p>
+[exit 0] [1.50s]
+--- stdout
+ok
+url=data:text/html,<title>Data hash 1</title><p><a href="%23below">Same-page link</a></p><p id=below style="margin-top:1200px">Below</p> title=Data hash 1
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+data:text/html,<title>Data hash 1</title><p><a href="%23below">Same-page link</a></p><p id=below style="margin-top:1200px">Below</p> · Data hash 1
+- link "Same-page link" [e3] -> data:text/html,<title>Data hash 1</title><p><a href="%23below">Same-page link</a></p><p id=below style="margin-top:1200px">Below</p>#below
+- StaticText "Below" [e6]
+--- stderr
+
+$ abx click e3
+[exit 0] [2.34s]
+--- stdout
+ok
+url=data:text/html,<title>Data hash 1</title><p><a href="%23below">Same-page link</a></p><p id=below style="margin-top:1200px">Below</p> title=Data hash 1
+--- stderr
+
+$ abx back
+[exit 0] [1.20s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?rv2=I1 title=Back test (restored)
+--- stderr
+
+$ abx open http://127.0.0.1:8790/sb?rv2=P1
+[exit 0] [1.53s]
+--- stdout
+ok
+url=http://127.0.0.1:8790/sb?rv2=P1 title=Sandboxed
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8790/sb?rv2=P1 · Sandboxed
+- link "Same-page link" [e3] -> http://127.0.0.1:8790/sb?rv2=P1#below
+- StaticText "Below" [e6]
+--- stderr
+
+$ abx click e3
+[exit 0] [2.17s]
+--- stdout
+ok
+url=http://127.0.0.1:8790/sb?rv2=P1#below title=Sandboxed
+--- stderr
+
+$ abx back
+[exit 0] [11.21s]
+--- stdout
+ok
+url=http://127.0.0.1:8790/sb?rv2=P1 title=Sandboxed
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?rv2=I2
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?rv2=I2 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?rv2=I2 · Back test
+- heading "Back test" [e2]
+- StaticText "#171: with" [e5]
+- StaticText "?nostore" [e6]
+- StaticText "the server answers this page after 2 s with" [e7]
+- StaticText "Cache-Control: no-store" [e8]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e9]
+- link "Next page" [e11] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e14] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e17] -> http://127.0.0.1:8786/back.html?rv2=I2#below
+- StaticText "Below" [e20]
+--- stderr
+
+$ abx click e17
+[exit 0] [2.24s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?rv2=I2#below title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [1.18s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?rv2=I2 title=Back test
+--- stderr
+
+$ abx open data:text/html,<title>Data hash 2</title><p><a href="%23below">Same-page link</a></p><p id=below style="margin-top:1200px">Below</p>
+[exit 0] [1.51s]
+--- stdout
+ok
+url=data:text/html,<title>Data hash 2</title><p><a href="%23below">Same-page link</a></p><p id=below style="margin-top:1200px">Below</p> title=Data hash 2
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+data:text/html,<title>Data hash 2</title><p><a href="%23below">Same-page link</a></p><p id=below style="margin-top:1200px">Below</p> · Data hash 2
+- link "Same-page link" [e3] -> data:text/html,<title>Data hash 2</title><p><a href="%23below">Same-page link</a></p><p id=below style="margin-top:1200px">Below</p>#below
+- StaticText "Below" [e6]
+--- stderr
+
+$ abx click e3
+[exit 0] [2.40s]
+--- stdout
+ok
+url=data:text/html,<title>Data hash 2</title><p><a href="%23below">Same-page link</a></p><p id=below style="margin-top:1200px">Below</p> title=Data hash 2
+--- stderr
+
+$ abx back
+[exit 0] [1.17s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?rv2=I2 title=Back test (restored)
+--- stderr
+
+$ abx open http://127.0.0.1:8790/sb?rv2=P2
+[exit 0] [1.53s]
+--- stdout
+ok
+url=http://127.0.0.1:8790/sb?rv2=P2 title=Sandboxed
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8790/sb?rv2=P2 · Sandboxed
+- link "Same-page link" [e3] -> http://127.0.0.1:8790/sb?rv2=P2#below
+- StaticText "Below" [e6]
+--- stderr
+
+$ abx click e3
+[exit 0] [2.23s]
+--- stdout
+ok
+url=http://127.0.0.1:8790/sb?rv2=P2#below title=Sandboxed
+--- stderr
+
+$ abx back
+[exit 0] [11.23s]
+--- stdout
+ok
+url=http://127.0.0.1:8790/sb?rv2=P2 title=Sandboxed
+--- stderr
+

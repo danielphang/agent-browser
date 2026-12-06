@@ -1,0 +1,55 @@
+{
+  "stage": "issue-171-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 171 (body; no comments)",
+    "gh pr view 234 (head 143a155, not draft, body 34 lines), gh pr diff 234 --name-only, git diff 826c34a..HEAD for DECISIONS.md DESIGN-abx.md abx stealth-check",
+    "abx/abx/cli.py (DOC_JS, ENTRY_JS, cmd_back 671-690), abx/abx/page.py (Tab._world, Tab.read, Tab.location, Tab.settle)",
+    "abx/tests/test_back_commit.py, stealth-check/t_abx.py (check_back_refetched, check_back_slow_frame), stealth-check/server.py, stealth-check/www/back.html, stealth-check/www/backframe.html",
+    "evidence/issues/171-back-slow-url/r1-review/verdict.json, rvf1-verifier/verdict.json, r3-verifier/integration.txt (lines 124-125, summary), r3-verifier/repro-main-run.txt, r1-verifier/repro_v.py, r2-verifier/repro_r2.py, rf1-coder/entry-probe-opaque.jsonl, REPORT.md"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at 143a155: 604 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff: no merge commits since tests commit f97a3a2; first-parent commits touching abx/tests or stealth-check/t_abx.py (9c7a99b, 7b7c5e4) remove or change 0 lines",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue's proof (t_abx #171 checks) at this head",
+      "result": "not-exercised",
+      "evidence": "Not rerun by the reviewer: git diff 58ab48f..HEAD changes no production code (../rvf1-verifier/prod-diff-since-r3.txt); ../r3-verifier/integration.txt lines 124-125 show both #171 checks PASS and 132 PASS, 0 FAIL at 58ab48f. Screen locked (screen-state.txt)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV2-1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:24 (ENTRY_JS), abx/abx/cli.py:686-688 (the wait loop)",
+      "claim": "Severity (a): main does better than the branch on the same reproduction. On a page with an opaque origin served over http (Content-Security-Policy: sandbox, as user-content hosts send), navigation.currentEntry is null and a same-document back (a #hash entry) keeps performance.timeOrigin, so ENTRY_JS reads the same [timeOrigin, null] after the back commits, while Chrome's currentIndex already equals `back`. The loop cannot tell a committed same-document back from a pending one and waits out the full 10 s bound. abx back prints the right url= in 11.2 s where main prints it in 1.2 s. This also contradicts the PR body and DECISIONS.md (line 1683) claim that every other case prints the same url= as main in the same time or faster.",
+      "evidence": "main-vs-branch.txt rows P (main 1.17/1.19 s, branch 11.21/11.23 s, both right url=); raw repro-main.jsonl, repro-branch.jsonl and their transcripts; harness repro_opaque.py. Same result on the PR's own fake: opaque-samedoc-fake.txt, back(commit_s=0, same_doc=True, opaque=True) takes 11.018 s.",
+      "reproduced": true,
+      "fix": "Add location.href to ENTRY_JS: \"[performance.timeOrigin, location.href, navigation.currentEntry && navigation.currentEntry.key]\". A #hash back changes href even where the entry key is hidden; the key still covers a same-URL entry on a normal origin. Add a unit test (additions only) for a same-document back to an entry with a different fragment on an opaque origin, expecting the right url= in under 1.5 s (the fake's value() already answers location.href; it needs a hash variant of same_doc). Rerun repro_opaque.py on the branch and update the DECISIONS.md #171 entry and the PR body's main-vs-branch sentence."
+    },
+    {
+      "id": "RV2-2",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/171-back-slow-url/REPORT.md:57-60, 112, 126",
+      "claim": "r1-review R3 is still open: REPORT.md was last written at 58ab48f. It says the rf2 runs are the coder's and 'a fresh verifier still re-checks them', cites 603 unit tests, and its tables have no r3-verifier, r1-review, rvf1 or r2-review rows. The PR body's Verification likewise cites 603 and coder runs only.",
+      "evidence": "git log -1 -- REPORT.md is 58ab48f; REPORT.md line 60; pytest.txt (604 passed at 143a155)",
+      "reproduced": true,
+      "fix": "After the RV2-1 fix wave, regenerate the tables with report.py, replace the 'Verify round 2 did not finish' paragraph with the r3/rvf1 verifier results, and point the PR body's Verification at verifier files."
+    }
+  ],
+  "summary": "Gate fail: one blocking finding. The fix is otherwise small, readable and correct, uses no new CDP method (Runtime.evaluate in the abx isolated world and Page.getNavigationHistory were already allowlisted), and DESIGN-abx.md and DECISIONS.md describe it; r1-review R1 (the 10 s bound untested) is fixed by 7b7c5e4. The tests drive the real Run/cmd_back/Tab through a fake Chrome and assert the printed url= and elapsed time, which is observable behaviour. The Done-when holds at the last production change (r3-verifier/integration.txt 124-125 PASS, 132 PASS, 0 FAIL). Blocking RV2-1, reproduced on real Chrome on local pages: a same-document #hash back on an opaque-origin page (CSP sandbox) waits out the 10 s bound, because ENTRY_JS [timeOrigin, currentEntry.key] reads the same value before and after when the key is null; main prints the same right url= in 1.2 s, the branch in 11.2 s. One-line fix: add location.href to ENTRY_JS, plus a unit test. Nit RV2-2: REPORT.md and the PR body predate the r3 and rvf1 verifier rounds (r1-review R3 still open). Unit 604 passed; tests diff additions only."
+}
