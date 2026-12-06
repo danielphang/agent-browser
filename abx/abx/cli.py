@@ -14,8 +14,8 @@ from pathlib import Path
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (FOCUS_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS, NotClickable, Tab, _url,
-                   format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
+from .page import (FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS, NotClickable, Tab,
+                   _url, format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -190,6 +190,7 @@ class Run:
         self.pacer = pace.Pacer(self.home / "pacing.json", env=env)
         self.cdp = self.tab = None
         self.frame_tabs = {}  # frame key of the last snapshot -> its Tab, this command (Run.frame_tab)
+        self.listed = {}  # (frame id, out of process) -> its Tab, kept across this command's listings (read_frames)
         self.known = []  # page targets open when this command attached; with the current tab they become `seen`
         self.lines, self.url, self.domain, self.waited, self.status = [], "", "", 0.0, None
 
@@ -416,7 +417,8 @@ class Run:
     async def read_frames(self, nodes):
         """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif}], format_snapshot `frames`,
         [(its `- iframe` line, its Tab)]). Captcha/vendor frames are left out, so never listed, read or acted on
-        (third-party ones are out of process and not even attached to). A frame that vanishes meanwhile is skipped."""
+        (third-party ones are out of process and not even attached to). A frame that vanishes meanwhile is skipped.
+        A frame listed earlier in this command keeps its Tab, so `wait` attaches and makes its isolated world once."""
         frames, trees, tabs, targets, queue = [], {}, [], None, [(0, self.tab, nodes)]
         for key, tab, ns in queue:
             for node in ns:
@@ -432,9 +434,11 @@ class Run:
                     oopif = fid in targets
                     if oopif and VENDORS.search(targets[fid]):
                         continue
-                    child = Tab(self.cdp, fid, await self.cdp.attach(fid) if oopif else tab.sid, parent=tab,
-                                owner=owner, oopif=oopif)
+                    child = self.listed.pop((fid, oopif), None) or Tab(
+                        self.cdp, fid, await self.cdp.attach(fid) if oopif else tab.sid, parent=tab, owner=owner,
+                        oopif=oopif)
                     sub = await child.ax_tree()
+                    self.listed[fid, oopif] = child
                     if VENDORS.search(_url(sub[0]) or ""):
                         continue
                     frames.append({"frame": fid, "owner": owner, "parent": key, "oopif": oopif})
@@ -444,7 +448,10 @@ class Run:
         return frames, trees, tabs
 
     async def listed_frames(self):
-        """[(`- iframe` line, Tab)] of the frames `snapshot` would list now."""
+        """[(`- iframe` line, Tab)] of the frames `snapshot` would list now; none, and no AX read (it stalls a big
+        page, TELLS B14), when the page shows no frame (FRAMES_SEEN_JS)."""
+        if not await self.tab.read(FRAMES_SEEN_JS, "", 0):
+            return []
         return (await self.read_frames((await self.tab.send("Accessibility.getFullAXTree"))["nodes"]))[2]
 
     # ---- observe ------------------------------------------------------------------------------------------------
@@ -478,13 +485,17 @@ class Run:
         self.lines.append(str(await self.tab.screenshot(path)))
 
     async def cmd_wait(self):
-        """Until the page's text or a listed frame's has the string. Frames are listed only once the page's own text
-        misses, then about once a second, so a widget's iframe that comes late is found."""
+        """Until the page's text or a listed frame's has the string. Once the page's own text misses, frames are
+        listed, then again as soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after
+        max(1 s, 9 × the last listing's time) for what it cannot see (a frame inside a frame), so on a big page the AX
+        reads take at most about a tenth of the wait."""
         has = f"({TEXT_JS}).includes({json.dumps(self.args.text)})"
-        end, relist, frames = time.monotonic() + self.args.timeout, 0.0, []
+        end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
         while not await self.tab.read(has, False, 0):
-            if time.monotonic() >= relist:
-                relist, frames = time.monotonic() + 1, await self.listed_frames()
+            shown, start = await self.tab.read(FRAMES_SEEN_JS, "", 0), time.monotonic()
+            if shown != seen or start >= relist:
+                frames, seen = await self.listed_frames(), shown
+                relist = time.monotonic() + max(1, 9 * (time.monotonic() - start))
             if any([await tab.read(has, False, 0) for _, tab in frames]):
                 break
             if time.monotonic() > end:

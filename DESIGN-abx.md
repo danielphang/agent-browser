@@ -99,7 +99,8 @@ Observe (never paced):
   Cap (default 12000 chars) with a truncation note. Saves `{url}` of the snapshot in the agent state (stale-ref guard).
 - `abx text [--max N]` → `TEXT_JS` from the isolated world (#167): `document.body.innerText`, then the text of
   each open shadow root, nested ones too; then the same for each frame `read_frames` lists (as `snapshot` would),
-  each under its `- iframe "<name>" -> <url>` line (none for a frame with no text). Capped as a whole.
+  each under its `- iframe "<name>" -> <url>` line (none for a frame with no text). Capped as a whole. No frame
+  listing, so no AX read, when `FRAMES_SEEN_JS` finds no rendered iframe in the page or its open shadow roots.
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
 Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant, and
 `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
@@ -194,8 +195,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   interception off (Page stays enabled so a dialog the upload opens is still answered). Then settle. A ref inside an
   out-of-process iframe is refused (Page is not enabled on that session). Files must exist (else usage error, exit 2).
 - `abx wait --text "<substring>" [--timeout s]` → poll `TEXT_JS.includes(<substring>)` every 0.3 s (default 15 s).
-  Once the page's own text misses, also each frame `read_frames` lists, listed again about once a second so a
-  late iframe is found (#167).
+  Once the page's own text misses, also each frame `read_frames` lists (#167): listed again as soon as
+  `FRAMES_SEEN_JS` changes (a late iframe, or one whose cross-site page commits), else after
+  max(1 s, 9 × the last listing's time), so a big page's AX reads (TELLS B14) take at most about a tenth of the
+  wait. A frame keeps its Tab across listings (one attach, one isolated world). No listing on a page with no frame.
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
   answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =
