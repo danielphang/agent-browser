@@ -1,0 +1,47 @@
+Main vs branch at HEAD 98e159b (fix round 1). Main runs are the r1 verifier's: origin/main 8495ad2 code with the same scripts.
+Script identity (empty output = the branch runs used the same scripts as the main runs):
+$ git diff --stat 3ef0232..HEAD -- stealth-check/t_abx.py
+[exit 0]   (t_abx.py of the verifier's main run, HEAD 3ef0232)
+$ git diff --stat 3ec16de..HEAD -- evidence/issues/166-challenge-once-per-document/r1-verifier/repro.py evidence/issues/166-challenge-once-per-document/r1-verifier/www
+[exit 0]   (repro.py + pages as the verifier committed them with repro-main.txt)
+repro-before.txt ran at 4485a77 (V1 test only); repro-after.txt ran on the working tree that was then committed unchanged as 98e159b (git: 4485a77 is the HEAD at run time; the cli.py fix was applied, uncommitted).
+
+== 1. Same t_abx.py: $ python3 r1-verifier/compare.py r1-verifier/integration-main.txt rf1-coder/integration.txt
+main:   r1-verifier/integration-main.txt  (119 gating checks)
+branch: rf1-coder/integration.txt  (119 gating checks)
+
+PASS on main, not PASS on branch (0):
+  none
+
+not PASS on main, PASS on branch (3):
+  FAIL -> PASS  challenge: a block page where pacing is off (127.0.0.1, ABX_PACE=0), opened then snapshotted, hands off both times and leaves the multiplier at 1 (#166)
+  FAIL -> PASS  challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts once: pacing.json mult 2.0 (#166)
+  FAIL -> PASS  challenge: multiplier bumped + screenshot
+
+same non-PASS result on both (3):
+  NOT-EXERCISED  launch: frontmost app restored after launch
+  NOT-EXERCISED  focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED  focus: frontmost app restored after new-tab click
+
+in one run only (0):
+  none
+
+== 2. Same reproduction (r1-verifier/repro.py, real abx on a throwaway Chrome on 9335, local pages):
+-- r1-verifier/repro-main.txt (code root: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-8495ad2 (main) git: n/a (archive))
+  RESULT S1 mult=4.0 (Done-when wants 2.0)
+  RESULT S2 mult=4.0 (Done-when wants 1.0: None means pacing.json holds no mult)
+  RESULT S3 mult=4.0 (want 1.0/None)
+  RESULT S4 mult=4.0 (two documents: want 4.0)
+  RESULT S5 second challenge exit=3 mult=4.0 (main's rule 'challenge seen -> x2' gives 4.0)
+-- rf1-coder/repro-before.txt (code root: /Users/dphang/dev/agent-browser-wt/issue-166 (branch-before-rf1) git: 4485a77)
+  RESULT S1 mult=2.0 (Done-when wants 2.0)
+  RESULT S2 mult=None (Done-when wants 1.0: None means pacing.json holds no mult)
+  RESULT S3 mult=None (want 1.0/None)
+  RESULT S4 mult=4.0 (two documents: want 4.0)
+  RESULT S5 second challenge exit=3 mult=2.0 (main's rule 'challenge seen -> x2' gives 4.0)
+-- rf1-coder/repro-after.txt (code root: /Users/dphang/dev/agent-browser-wt/issue-166 (branch-rf1) git: 4485a77)
+  RESULT S1 mult=2.0 (Done-when wants 2.0)
+  RESULT S2 mult=None (Done-when wants 1.0: None means pacing.json holds no mult)
+  RESULT S3 mult=None (want 1.0/None)
+  RESULT S4 mult=4.0 (two documents: want 4.0)
+  RESULT S5 second challenge exit=3 mult=4.0 (main's rule 'challenge seen -> x2' gives 4.0)
