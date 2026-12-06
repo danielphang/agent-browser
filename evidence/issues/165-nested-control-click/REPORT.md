@@ -1,5 +1,53 @@
 # #165 A click on a card ref never presses the card's own button
 
+## Status: left open, PR #208 back to draft (gatekeeper, burn-down loop 4)
+
+The merge rule does not hold. The last verifier (`rvf1-verifier`) and the last reviewer (`r2-review`) each fail on
+two blocking findings. Both are Severity (a): main presses the element where the branch refuses, on the same
+reproduction. Gates for every round are in `gatekeeper/gates.txt`, and the raw lines checked are in
+`gatekeeper/spot-check.txt`. The loop cap was not reached, so there is no POSTMORTEM. The next round is a fix wave.
+
+- **V1 / B1, a frame's own scrollbar.** The clip for an iframe is its `<iframe>` content box, scrollbars included.
+  For a point within a pixel left of or above the frame's classic scrollbar, `cover()` tests the pixel after the
+  point on the scrollbar and refuses `covered by html`. Main presses `#t` there, and so does a raw press. At dpr 2,
+  3 of 3 points regress. At dpr 1, 1 of 3 regresses (`rvf1-verifier/frame-edge.txt`, re-run in `r2-review/frame-edge.txt`).
+- **V2 / B2, a scaled scroll container.** `SCROLLER_JS` returns `clientWidth`/`clientLeft`, which are layout pixels,
+  next to `getBoundingClientRect`, which is drawn pixels. Under `zoom` or `transform: scale` above 1, the clip covers
+  1/k of the drawn container. A point in the rest is refused `off-screen` where main presses it. That is 12 of 12
+  cases across 6 shapes at dpr 1 and 2 (`rvf1-verifier/clip-shapes.txt`, `r2-review/clip-shapes.txt`).
+- **Recommended fix (r2 reviewer, prototyped in the reviewer's scratchpad only).** Only main's pixel
+  (floor x, floor y) decides a cover. The other pixels may only find the element's own control (rf2 F1), and a
+  foreign hit there is skipped. `edge` and the `SCROLLER_JS` client-area change then go back to main. The prototype
+  matched main on every V1, V2, R1 and edge case, and it keeps F1 and the Done-when (`r2-review/proto/`). The
+  coder's fix wave must reproduce this on the branch.
+
+**What holds at this head.** The issue's Done-when proof passes. Red shoe was clicked 20 of 20 on the card (main
+pressed Add to cart 8 of 20). Blue shoe was refused by name. The inner Add to cart by its own ref was pressed
+(`rvf1-verifier/repro-HEAD.txt`, `r2-review/head-card-red40.txt`). The unit suite passed 593. `t_abx.py` gave
+129 PASS and 0 FAIL, with all 15 #165 checks passing (`rvf1-verifier/unit.txt`, `rvf1-verifier/integration.txt`).
+There is no new CDP method and no TELLS change.
+
+**Test changes.** All are ruled. Since the tests commit b289a91, the only changed test lines are
+`abx/tests/test_frames.py:222-223`. They went `int` to `round` in 22b9397 (ruled by the r2 verifier, DECISIONS.md)
+and back to main's `int` in 5495a12 (ruled by the rvf1 verifier). Against main the branch removes or changes 0 test
+lines. There are no merge commits (`gatekeeper/tests-diff.txt`).
+
+**Not exercised.** The 3 focus/frontmost checks in `t_abx.py` did not run because the screen was locked in every
+round (`*/screen-state.txt`). The diff does not touch `chrome.py` launch/focus code or the `restore_front` flow in
+`cli.py`.
+
+**Deferred and filed** (not #165 regressions, main has each one): #209, a flaky #164 V1 check whose key window
+catches the previous keyup. #210, a menu item's shortcut hint pressed about 1 in 6 times. #211, an onclick
+preventDefault span inside a native link card. #212, a press within a pixel of a classic scrollbar landing on it
+while abx prints ok. The r2 nits N1-N4 (dense ternary at `page.py:109`, the hit-list assertion and stale docstring
+in `test_nested_control.py`, an unreproduced cold-start refusal, a long DECISIONS entry) stay with the next fix wave.
+
+**Decisions made without the user.** The PR is turned back to draft and the issue is left open for the next loop,
+because two blocking findings remain before the cap. The two duplicate menu-hint proposals were filed as one issue
+(#210). The onclick-span proposal was retitled without "Follow-up to #165", because it is not a deferral at a cap.
+
+## Change at 5495a12 (the rvf1 coder's account, corrected by the gatekeeper where later rounds measured otherwise)
+
 **What changed.** `abx click <card ref>` hit-tested a random point in the card and accepted any node inside it. A click
 on a product card (`- link "Red shoe"`) could therefore press the card's own `Add to cart` button while abx printed `ok`.
 Now (rvf1, fix commit 5495a12):
@@ -84,22 +132,23 @@ main's (`rvf1-coder/red.txt`, `main-edge-test.txt`).
 - A point on a scroll container's scrollbar is now outside its clip rect, so abx wheels and then refuses `off-screen`,
   where main refused `covered by div` at once. Neither presses (rvf1).
 - `abx/tests/test_frames.py` is main's file again (rvf1, review R2), so the branch changes no test line against main.
-  The restore is itself a changed line after the tests commit, for the next verifier to rule (`rvf1-coder/tests-diff.txt`).
+  The rvf1 verifier ruled the restore accepted (DECISIONS.md, `rvf1-verifier/tests-diff.txt`).
 
 **Unproven / not exercised.** The 3 focus/frontmost checks were not exercised because the screen was locked
-(`rf2-coder/screen-state.txt`). This change does not touch focus. Device pixel ratio 1 was not measured, and the rule
-does not depend on it. The following are inferred from the rule and were not run:
+(`rf2-coder/screen-state.txt`). This change does not touch focus. The rvf1 verifier measured device pixel ratio 1 and 2. The following are inferred from the rule and were not run:
 - A card with no `aria-label` whose only text is its button's is pressed, as on main.
 - A handler attached by script, with no role and no `onclick` attribute, is not seen, as on main.
 - A heading or row holding a link and other text is pressed beside the link. Main sometimes followed the link.
-- An element in an iframe that runs under the frame's own classic scrollbar: the frame clips at its content box, so
-  the pixel after a point just left of that scrollbar is still tested there (rvf1, by analogy to the measured case).
+- (Measured since, and blocking: see V1/B1 above.) An element in an iframe that runs under the frame's own classic
+  scrollbar is refused `covered by html` where main presses it (`rvf1-verifier/frame-edge.txt`).
 - Main already has this: at 1x, a press within a pixel of a classic scrollbar's left edge can land on the scrollbar
-  while abx prints `ok`. That holds on main and on the branch alike (`rvf1-coder/edge-table.txt`).
+  while abx prints `ok`. That holds on main and on the branch alike (`rvf1-coder/edge-table.txt`, #212).
 
 t_abx check 129 (the `card.html` checkbox) refused 1 of 6 clicks, naming the link. The check accepts that by design.
 The measured rects predict about 0.3% per click, and 30 more clicks gave 0 refusals (`rf2-coder/acc-rate.txt`). The
-menu item's hint is pressed about one click in six, on main and on the branch alike (proposed as a new issue).
+menu item's hint is pressed about one click in six, on main and on the branch alike (#210).
+
+## Rounds
 
 ### r1-coder — coder round 1
 
@@ -223,3 +272,35 @@ gate: `{"gate": "pass", "stage": "06-code-fix-wave", "round": 1, "role": "coder"
 | #34 (check 63) is not worse than main: its own command sequence alone, rotating versions, fresh profile each, passes 8/15 at this fix, 11/15 before it, 5/9 on main 8495ad2; every failing trial is the popup never opening (wait 5.6 s), on all three versions | pass | `rvf1-coder/popup-rate-2.txt` |
 | focus/frontmost checks | not-exercised | screen locked (com.apple.loginwindow frontmost before every run: screen-state.txt); this change does not touch launch or focus code |
 | an element in an iframe that runs under that frame's own classic scrollbar | not-exercised | not run: the frame's clip rect stays its content box (scrollbar included), so the pixel after a point just left of that scrollbar is still hit-tested there; inferred by analogy to the measured scroll-container case, no reproduction built |
+
+### rvf1-verifier — verifier round 1
+
+gate: `{"gate": "fail", "stage": "06-verify-after-review-fix-wave", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py"], "blocking": 2, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (cd abx && uv run pytest -q) at 2074dda: 593 passed | pass | `rvf1-verifier/unit.txt` |
+| integration t_abx.py at 2074dda: 129 PASS, 0 FAIL, 3 not exercised (screen locked); all 15 #165 checks PASS | pass | `rvf1-verifier/integration.txt` |
+| focus/frontmost checks in t_abx.py | not-exercised | screen locked: com.apple.loginwindow frontmost before every run (screen-state.txt) |
+| tests untouched: against main 8495ad2 and against tests commit b289a91 the branch removes or changes 0 test lines; no merge commits; test_frames.py byte-identical to main (R2); the 5495a12 restore is ruled accepted in DECISIONS.md by this verifier | pass | `rvf1-verifier/tests-diff.txt` |
+| issue's proof at 2074dda vs main (r3 verifier's repro.py, unchanged, same www): card Red shoe clicked 20x -> page hits 20x card, 0 cart (main: 8 cart of 20); Blue shoe refused naming its own 'Buy now' (main pressed it 3x); inner Add to cart by its own ref pressed 3x; hunt shapes tile/row/tab 10/10 on the element (main 7/10, 5/10, 9/10) | pass | `rvf1-verifier/repro-HEAD.txt` |
+| main-vs-branch regression run on R1's shapes: the r1 reviewer's fold_click.py (main 1 mousedown, 2fa13dd CDPError 0, HEAD 1) and the rvf1 coder's 14 edge points rerun at DPR 1 and 2 (28 cases): HEAD's mousedown equals main's in 28/28 | pass | `rvf1-verifier/r1-edge-points-table.txt` |
+
+Findings:
+- **V1** (blocking) Severity (a), R1's own shape inside a frame. The edge passed to cover() is the frame's content box, which includes the frame document's classic scrollbars, so for a point within a pixel left of or above them cover() still hit-tests the pixel after the point on the scrollbar; Chrome answers the frame's <html> and abx refuses 'covered by html'. Same page, same forced point: main presses #t, and a raw press there lands on #t, in 1 of 3 near-scrollbar points at DPR 1 (0.7 px left of the vertical scrollbar) and 3 of 3 at DPR 2. Control point mid-frame: both press. (At DPR 1, 0.3 px from a scrollbar, the raw press lands on the scrollbar; main printed ok there and HEAD refuses, which is better.) — frame-edge.txt (main dpr 2: 'ok; mousedown in frame on ['t']' x3; HEAD dpr 2: 'NotClickable: covered by html; mousedown in frame on []' x3, raw ['t']); script tools/frame_edge.py
+- **V2** (blocking) Severity (a). clientWidth/Height and clientLeft/Top are layout pixels, unscaled by CSS transform or zoom, while getBoundingClientRect is drawn pixels. In a scroll container drawn larger than its layout (its own transform: scale(1.5) or zoom: 1.5, or an ancestor's: body{zoom:1.25}, a wrapper with transform: scale(1.25)), the clip rect covers only 1/k of the drawn container, so a point in the rest is 'outside the clip': abx wheels, then refuses 'off-screen' and presses nothing, where main pressed the element and a raw press lands on it. 6 shapes x DPR 1 and 2 = 12 of 12 such cases regress; the controls (scale(0.5), direction: rtl x2, plain) match main in 8 of 8. — clip-shapes.txt (e.g. 'an ancestor zoomed: body{zoom:1.25}': main 'ok; mousedown on ['t']', HEAD 'NotClickable: off-screen; mousedown on []', raw ['t']; clips main [[125, 125, 375, 250]] vs HEAD [[125, 125, 288, 188]] for a container drawn 375x250 with a 360x235 drawn client area; point (413, 242.5)); script tools/clip_shapes.py
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "fail", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration t_abx.py"], "blocking": 2, "should_fix": 0, "nit": 4, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (cd abx && uv run pytest -q) at 8484f4f: 593 passed | pass | `r2-review/unit.txt` |
+| tests untouched since tests commit b289a91: the only removed or changed test lines are test_frames.py:222-223 (int -> round in 22b9397, back to int in 5495a12), both ruled accepted in DECISIONS.md; against main the branch removes or changes 0 test lines; no merge commits | pass | `r2-review/tests-diff.txt` |
+| issue's proof, Red shoe card clicked 40x on HEAD, abx-launched throwaway Chrome on the branch's card.html: 40 of 40 ok on the card, 0 on Add to cart | pass | `r2-review/head-card-red40.txt` |
+| integration t_abx.py | not-exercised | reviewer role; t_abx is lane A only and the rvf1 verifier ran it at the same code (rvf1-verifier/integration.txt); screen locked (screen-state.txt) |
+
+Findings:
+- **B1** (blocking) Severity (a). In a frame whose document has classic scrollbars, a point within a pixel left of or above them has its ceil pixel tested on the scrollbar; Chrome answers the frame's <html> and abx refuses 'covered by html' where main presses the element. Re-run with the rvf1 verifier's script at 8484f4f: dpr 2, 3 of 3 near-scrollbar points refused, raw press lands on #t in all 3; dpr 1, the 0.7 px point refused, raw press on #t. Main presses #t in those 4 (rvf1-verifier/frame-edge.txt). — frame-edge.txt (HEAD dpr 2: 'NotClickable: covered by html; mousedown in frame on []   | raw press at the point: mousedown on ['t']' x3); main rows in ../rvf1-verifier/frame-edge.txt
+- **B2** (blocking) Severity (a). For a scroll container drawn larger than its layout (its own transform: scale(1.5) or zoom: 1.5, or an ancestor's body{zoom:1.25} or wrapper scale(1.25)), the clip rect covers only 1/k of what is drawn; a point in the rest is 'outside the clip', abx wheels and refuses 'off-screen', pressing nothing, where main pressed the element and a raw press lands on it. Re-run at 8484f4f: 6 of 6 scaled-up shapes refuse at dpr 1 and at dpr 2 (12 of 12); controls (scale 0.5, rtl x2, plain) press as main. — clip-shapes.txt (HEAD dpr 1 and 2: 'NotClickable: off-screen; mousedown on []   | raw press at the point: mousedown on ['t']' on the zoom/scale rows); main rows in ../rvf1-verifier/clip-shapes.txt
