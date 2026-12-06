@@ -1,0 +1,84 @@
+abx project: /Users/dphang/dev/agent-browser-wt/issue-165/abx  run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v165-gha8pmbn  clicks per case: 20
+$ abx open http://127.0.0.1:8797/card.html?tag=v165
+[exit 0]
+ok
+url=http://127.0.0.1:8797/card.html?tag=v165 title=card
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8797/card.html?tag=v165 · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e5]
+- link "Red shoe" [e53]
+  - button "Add to cart" [e8]
+- link "Blue shoe" [e54]
+  - button "Buy now" [e12]
+- menuitem "Products" [e15]
+  - link "Products" [e16] -> http://127.0.0.1:8797/card.html?tag=v165#products
+- menuitem "Save Ctrl+S" [e19]
+  - link "Save" [e20] -> http://127.0.0.1:8797/card.html?tag=v165#saved
+- link "Green shoe" [e56]
+  - button "🛒" [e23]
+- link "Invoice 42" [e57]
+- tab "Inbox Close Inbox" (selected) [e61]
+  - link "Inbox" [e27] -> http://127.0.0.1:8797/card.html?tag=v165#inbox
+  - button "Close Inbox" [e29]
+- combobox "City" [e62]
+  - textbox "City name" [e3]
+  - button "Show cities" [e32]
+- menuitem "Open Ctrl+O" [e35]
+  - button "Open" [e36]
+- tab "Drafts Close Drafts" (selected) [e65]
+  - button "Close Drafts" [e40]
+- link "Grey boot $20" [e42] -> http://127.0.0.1:8797/card.html?tag=v165#prod
+- checkbox "I accept the terms of service and privacy policy" [e45]
+  - link "terms of service and privacy policy" [e47] -> http://127.0.0.1:8797/card.html?tag=v165#terms
+- link "Mini shoe" [e68]
+  - button "Add mini to cart" [e49]
+- StaticText "hits:" [e51]
+RESULT card Red shoe (button fills bottom half): click e53 x20: printed={(0, 'ok'): 20} mousedowns={'card': 20} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 20}
+RESULT card Blue shoe (button fills 85%): click e54 x3: printed={(1, 'error: not clickable (covered by its own button "Buy now")'): 3} mousedowns={} url lines={None: 3}
+RESULT inner Add to cart by its own ref: click e8 x3: printed={(0, 'ok'): 3} mousedowns={'cart': 3} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT hover card Blue shoe (button fills 85%): hover e54 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT hover card Red shoe: hover e53 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT card.html page hits line: hits: card card card card card card card card card card card card card card card card card card card card cart cart cart
+$ abx open http://127.0.0.1:8797/hunt.html?tag=v165h
+[exit 0]
+ok
+url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8797/hunt.html?tag=v165h · hunt
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e73]
+- menuitem "Save Ctrl+S" [e75]
+  - link "Save" [e76] -> http://127.0.0.1:8797/hunt.html?tag=v165h#saved
+- link "Green shoe" [e99]
+  - button "🛒" [e79]
+- link "Invoice 42" [e100]
+- tab "Inbox Close Inbox" (selected) [e104]
+  - link "Inbox" [e83] -> http://127.0.0.1:8797/hunt.html?tag=v165h#inbox
+  - button "Close Inbox" [e85]
+- combobox "City" [e105]
+  - textbox "City name" [e71]
+  - button "Show cities" [e88]
+- textbox "Notes" = "See docs here" [e90]
+  - link "docs" [e92] -> http://127.0.0.1:8797/hunt.html?tag=v165h#docs
+- StaticText "hits:" [e96]
+RESULT menu item holding its link + shortcut hint: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    1x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', ('savekey',), 'hits:')
+    9x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h#saved title=hunt', ('savelink',), 'hits: savelink')
+RESULT image tile whose only text is its icon cart button: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', ('tile',), 'hits: tile')
+RESULT row holding an onclick Delete span with no role: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', ('rowtext',), 'hits: row')
+RESULT tab holding its link + close button, no padding: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h#inbox title=hunt', ('tablink',), 'hits: tablink')
+RESULT combobox wrapper (ARIA 1.1) holding input + toggle: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1688]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1727]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1767]',), 'See docs here')
+RESULT contenteditable textbox holding a link: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1826]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1864]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1902]',), 'See docs hereParis')
+exit=0

@@ -1,0 +1,4637 @@
+$ abx open http://127.0.0.1:8771/index.html?tag=it
+[exit 0] [4.11s] [t0=1796514561.275]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514566.496]
+--- stdout
+ok
+http://127.0.0.1:8771/index.html?tag=it · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e81]
+- button "Click me" [e15]
+- textbox "type here" [e3]
+- StaticText "Name field" [e20]
+- textbox "Name field" [e4]
+- link "Open page two" [e23] -> http://127.0.0.1:8771/page2.html?tag=p2
+- link "Special offers" [e26] -> http://127.0.0.1:8771/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e29]
+- StaticText "overlay" [e31]
+- checkbox "Agree" [e10]
+- StaticText "I agree to terms" [e33]
+- StaticText "Covered text" [e34]
+- StaticText "Free gift" [e35]
+- StaticText "Shadow root text" [e36]
+- textbox "Disabled field" (disabled) [e6]
+- textbox "Readonly field" = "fixed" (readonly) [e7]
+- button "Span button" [e72]
+- button "Div button" [e73]
+- button "Late icon" [e74]
+- textbox "Late field" [e8]
+- button "Late tab icon" [e75]
+- textbox "Late tab field" [e9]
+- combobox "Fruit picker" = "Fruit" [e47]
+- button "Load more" [e50]
+- StaticText "Scrollable box" [e55]
+- button "Inner button" [e56]
+- button "Far button" [e58]
+--- stderr
+
+$ abx click e15
+[exit 0] [2.32s] [t0=1796514566.680]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e4 'Hello World 42!'
+[exit 0] [6.33s] [t0=1796514569.042]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e4 Abc --clear
+[exit 0] [2.07s] [t0=1796514575.417]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e4 'José Ñoño 東京' --clear
+[exit 0] [4.72s] [t0=1796514577.524]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx press Enter
+[exit 0] [1.94s] [t0=1796514582.298]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e26
+[exit 1] [0.29s] [t0=1796514584.277]
+--- stdout
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/154944-click.png
+--- stderr
+
+$ abx type e5 x@y.z
+[exit 1] [1.15s] [t0=1796514585.868]
+--- stdout
+error: not clickable (off-screen)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/154946-type.png
+--- stderr
+
+$ abx click e29
+[exit 1] [0.27s] [t0=1796514588.295]
+--- stdout
+error: not clickable (covered by div)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/154948-click.png
+--- stderr
+
+$ abx click e33
+[exit 0] [2.26s] [t0=1796514589.834]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e34
+[exit 1] [0.28s] [t0=1796514592.146]
+--- stdout
+error: not clickable (covered by div)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/154952-click.png
+--- stderr
+
+$ abx click e35
+[exit 1] [0.27s] [t0=1796514593.699]
+--- stdout
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/154953-click.png
+--- stderr
+
+$ abx click e36
+[exit 0] [2.21s] [t0=1796514595.220]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e33 hi
+[exit 1] [0.28s] [t0=1796514597.476]
+--- stdout
+error: not clickable (not an element)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/154957-type.png
+--- stderr
+
+$ abx type e15 'hello '
+[exit 1] [0.20s] [t0=1796514599.048]
+--- stdout
+error: cannot type into e15 (button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/154959-type.png
+--- stderr
+
+$ abx type e6 'hello '
+[exit 1] [0.19s] [t0=1796514600.545]
+--- stdout
+error: cannot type into e6 (disabled input)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155000-type.png
+--- stderr
+
+$ abx type e7 'hello '
+[exit 1] [0.19s] [t0=1796514602.013]
+--- stdout
+error: cannot type into e7 (read-only input)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155002-type.png
+--- stderr
+
+$ abx type e72 'hello '
+[exit 1] [1.33s] [t0=1796514603.518]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155004-type.png
+--- stderr
+
+$ abx type e73 'hello '
+[exit 1] [1.41s] [t0=1796514606.128]
+--- stdout
+error: nothing typed (focus is on button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155007-type.png
+--- stderr
+
+$ abx type e74 late
+[exit 0] [1.76s] [t0=1796514608.824]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e75 late
+[exit 0] [2.36s] [t0=1796514610.661]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx type e47 b
+[exit 0] [1.29s] [t0=1796514613.096]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e56
+[exit 0] [6.63s] [t0=1796514614.486]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e58
+[exit 0] [5.79s] [t0=1796514622.427]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx scroll up 400
+[exit 0] [1.72s] [t0=1796514629.526]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx click e50
+[exit 0] [4.68s] [t0=1796514632.834]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx wait --text 'Delayed content ready' --timeout 10
+[exit 0] [2.27s] [t0=1796514637.560]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514639.873]
+--- stdout
+ok
+http://127.0.0.1:8771/index.html?tag=it · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":95,"clicks":14,"keys":104}" [e94]
+- button "Click me" [e15]
+- textbox "type here" [e3]
+- StaticText "Name field" [e20]
+- textbox "Name field" = "José Ñoño 東京" [e4]
+- link "Open page two" [e23] -> http://127.0.0.1:8771/page2.html?tag=p2
+- link "Special offers" [e26] -> http://127.0.0.1:8771/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e29]
+- StaticText "overlay" [e31]
+- checkbox "Agree" (checked) [e10]
+- StaticText "I agree to terms" [e33]
+- StaticText "Covered text" [e34]
+- StaticText "Free gift" [e35]
+- StaticText "Shadow root text" [e36]
+- textbox "Disabled field" (disabled) [e6]
+- textbox "Readonly field" = "fixed" (readonly) [e7]
+- button "Span button" [e72]
+- button "Div button" [e73]
+- button "Late icon" [e74]
+- textbox "Late field" = "late" [e8]
+- button "Late tab icon" [e75]
+- textbox "Late tab field" = "late" [e9]
+- combobox "Fruit picker" = "Banana" (expanded) [e47]
+- button "Load more" (focused) [e50]
+- StaticText "Delayed content ready" [e99]
+- button "Delayed button" [e93]
+- StaticText "Scrollable box" [e55]
+- button "Inner button (clicked)" [e56]
+- button "Far button" [e58]
+- StaticText "far clicked" [e102]
+--- stderr
+
+$ abx wait --text 'this text never appears 7Q' --timeout 2
+[exit 1] [2.35s] [t0=1796514640.072]
+--- stdout
+error: timeout: text 'this text never appears 7Q' not on the page after 2 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155042-wait.png
+--- stderr
+
+$ abx click e23
+[exit 0] [3.19s] [t0=1796514642.471]
+--- stdout
+ok
+new tab: http://127.0.0.1:8771/page2.html?tag=p2
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514645.703]
+--- stdout
+ok
+http://127.0.0.1:8771/page2.html?tag=p2 · Page two
+- heading "Page two" [e3]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e16]
+- StaticText "Opened from the probe page with target=_blank rel=noopener." [e7]
+- button "Page two button" [e8]
+- link "Probe home" [e11] -> http://127.0.0.1:8771/index.html?tag=p2link
+- StaticText "(same-tab link, for the B8 header check)" [e13]
+--- stderr
+
+$ abx click e8
+[exit 0] [2.19s] [t0=1796514645.897]
+--- stdout
+ok
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx open http://127.0.0.1:8771/index.html?tag=stale
+[exit 0] [1.47s] [t0=1796514648.162]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=stale title=probe
+--- stderr
+
+$ abx click e8
+[exit 1] [0.19s] [t0=1796514649.671]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155049-click.png
+--- stderr
+
+$ abx back
+[exit 0] [1.46s] [t0=1796514649.902]
+--- stdout
+ok
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514651.402]
+--- stdout
+ok
+http://127.0.0.1:8771/page2.html?tag=p2 · Page two
+- heading "Page two" [e3]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e77]
+- StaticText "Opened from the probe page with target=_blank rel=noopener." [e7]
+- button "Page two button" (focused) [e8]
+- link "Probe home" [e11] -> http://127.0.0.1:8771/index.html?tag=p2link
+- StaticText "(same-tab link, for the B8 header check)" [e13]
+--- stderr
+
+$ abx click e11
+[exit 0] [2.29s] [t0=1796514651.587]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=p2link title=probe
+--- stderr
+
+$ abx back
+[exit 0] [1.47s] [t0=1796514653.914]
+--- stdout
+ok
+url=http://127.0.0.1:8771/page2.html?tag=p2 title=Page two
+--- stderr
+
+$ abx back
+[exit 0] [0.33s] [t0=1796514655.421]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8771/page2.html?tag=p2
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514655.790]
+--- stdout
+ok
+http://127.0.0.1:8771/index.html?tag=it · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":98,"clicks":15,"keys":104}" [e103]
+- button "Click me" [e15]
+- textbox "type here" [e3]
+- StaticText "Name field" [e20]
+- textbox "Name field" = "José Ñoño 東京" [e4]
+- link "Open page two" (focused) [e23] -> http://127.0.0.1:8771/page2.html?tag=p2
+- link "Special offers" [e26] -> http://127.0.0.1:8771/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e29]
+- StaticText "overlay" [e31]
+- checkbox "Agree" (checked) [e10]
+- StaticText "I agree to terms" [e33]
+- StaticText "Covered text" [e34]
+- StaticText "Free gift" [e35]
+- StaticText "Shadow root text" [e36]
+- textbox "Disabled field" (disabled) [e6]
+- textbox "Readonly field" = "fixed" (readonly) [e7]
+- button "Span button" [e72]
+- button "Div button" [e73]
+- button "Late icon" [e74]
+- textbox "Late field" = "late" [e8]
+- button "Late tab icon" [e75]
+- textbox "Late tab field" = "late" [e9]
+- combobox "Fruit picker" = "Banana" (expanded) [e47]
+- button "Load more" [e50]
+- StaticText "Delayed content ready" [e99]
+- button "Delayed button" [e93]
+- StaticText "Scrollable box" [e55]
+- button "Inner button (clicked)" [e56]
+- button "Far button" [e58]
+- StaticText "far clicked" [e102]
+--- stderr
+
+$ abx click e15
+[exit 0] [2.31s] [t0=1796514655.989]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=it title=probe
+--- stderr
+
+$ abx open http://127.0.0.1:8771/slow.html?tag=slow
+[exit 0] [3.58s] [t0=1796514658.373]
+--- stdout
+ok
+url=http://127.0.0.1:8771/slow.html?tag=slow title=Slow page
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514661.997]
+--- stdout
+ok
+http://127.0.0.1:8771/slow.html?tag=slow · Slow page
+- heading "Slow page" [e106]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e121]
+- StaticText "Row 1 of tee times loading" [e110]
+- StaticText "Row 2 of tee times loading" [e112]
+- StaticText "Row 3 of tee times loading" [e114]
+- StaticText "Row 4 of tee times loading" [e116]
+- StaticText "Row 5 of tee times loading" [e123]
+- StaticText "Row 6 of tee times loading" [e125]
+- StaticText "Row 7 of tee times loading" [e127]
+- StaticText "Row 8 of tee times loading" [e129]
+- StaticText "Row 9 of tee times loading" [e131]
+- StaticText "Row 10 of tee times loading" [e133]
+- button "Slow ready" [e119]
+--- stderr
+
+$ abx text
+[exit 0] [0.14s] [t0=1796514662.177]
+--- stdout
+ok
+Slow page
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+
+Row 1 of tee times loading
+
+Row 2 of tee times loading
+
+Row 3 of tee times loading
+
+Row 4 of tee times loading
+
+Row 5 of tee times loading
+
+Row 6 of tee times loading
+
+Row 7 of tee times loading
+
+Row 8 of tee times loading
+
+Row 9 of tee times loading
+
+Row 10 of tee times loading
+
+Slow ready
+--- stderr
+
+$ abx screenshot /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/shot.png
+[exit 0] [0.21s] [t0=1796514662.352]
+--- stdout
+ok
+/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/shot.png
+--- stderr
+
+$ abx click
+[exit 2] [0.06s] [t0=1796514662.599]
+--- stdout
+--- stderr
+usage: abx click [-h] [--dialog {accept,dismiss}] target
+abx click: error: the following arguments are required: target
+
+$ abx open http://127.0.0.1:8771/showmodal.html
+[exit 0] [1.46s] [t0=1796514662.699]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html title=showModal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514664.202]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html · showModal
+- heading "showModal page" [e136]
+- button "Open dialog" [e139]
+- link "Behind link" [e142] -> http://127.0.0.1:8771/showmodal.html#behind
+- link "Side link" [e146] -> http://127.0.0.1:8771/showmodal.html#side
+--- stderr
+
+$ abx click e139
+[exit 0] [2.27s] [t0=1796514664.395]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html title=showModal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514666.708]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html · showModal
+- dialog "Cookie choices" [e148]
+  - heading "Cookie choices" [e149]
+  - button "Inside button" (focused) [e150]
+  - button "Close" [e151]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx click e142
+[exit 1] [0.26s] [t0=1796514666.892]
+--- stdout
+error: not clickable (covered by dialog "Cookie choices")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155107-click.png
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514667.195]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html · showModal
+- dialog "Cookie choices" [e148]
+  - heading "Cookie choices" [e149]
+  - button "Inside button" (focused) [e150]
+  - button "Close" [e151]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx click e150
+[exit 0] [2.37s] [t0=1796514667.374]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html#inside title=showModal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514669.782]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html#inside · showModal
+- dialog "Cookie choices" [e148]
+  - heading "Cookie choices" [e149]
+  - button "Inside button" (focused) [e150]
+  - button "Close" [e151]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx click e151
+[exit 0] [2.24s] [t0=1796514669.979]
+--- stdout
+ok
+url=http://127.0.0.1:8771/showmodal.html#inside title=showModal
+--- stderr
+
+$ abx click e146
+[exit 1] [0.28s] [t0=1796514672.260]
+--- stdout
+error: not clickable (inert)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155112-click.png
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514672.578]
+--- stdout
+ok
+http://127.0.0.1:8771/showmodal.html#inside · showModal
+- heading "showModal page" [e136]
+- button "Open dialog" (focused) [e139]
+- link "Behind link" [e142] -> http://127.0.0.1:8771/showmodal.html#behind
+--- stderr
+
+$ abx open http://127.0.0.1:8771/stackedmodal.html
+[exit 0] [1.46s] [t0=1796514672.761]
+--- stdout
+ok
+url=http://127.0.0.1:8771/stackedmodal.html title=stacked modals
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514674.261]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html · stacked modals
+- button "Open settings" [e162]
+--- stderr
+
+$ abx click e162
+[exit 0] [2.34s] [t0=1796514674.446]
+--- stdout
+ok
+url=http://127.0.0.1:8771/stackedmodal.html title=stacked modals
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514676.828]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html · stacked modals
+- dialog "Settings" [e164]
+  - button "Settings button" (focused) [e169]
+  - button "Open confirm" [e172]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx click e172
+[exit 0] [2.29s] [t0=1796514677.004]
+--- stdout
+ok
+url=http://127.0.0.1:8771/stackedmodal.html title=stacked modals
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514679.332]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html · stacked modals
+- dialog "Confirm" [e165]
+  - button "Confirm button" (focused) [e175]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx click e175
+[exit 0] [2.65s] [t0=1796514679.507]
+--- stdout
+ok
+url=http://127.0.0.1:8771/stackedmodal.html#b title=stacked modals
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514682.195]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html#b · stacked modals
+- dialog "Confirm" [e165]
+  - button "Confirm button" (focused) [e175]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx click e169
+[exit 1] [0.50s] [t0=1796514682.372]
+--- stdout
+error: not clickable (covered by dialog "Confirm")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155122-click.png
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514682.923]
+--- stdout
+ok
+http://127.0.0.1:8771/stackedmodal.html#b · stacked modals
+- dialog "Confirm" [e165]
+  - button "Confirm button" (focused) [e175]
+--- (dialog open: the rest of the page is behind it) ---
+--- stderr
+
+$ abx open http://127.0.0.1:8771/fields.html
+[exit 0] [1.46s] [t0=1796514683.102]
+--- stdout
+ok
+url=http://127.0.0.1:8771/fields.html title=fields
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514684.602]
+--- stdout
+ok
+http://127.0.0.1:8771/fields.html · fields
+- heading "Fields page" [e192]
+- StaticText "Date" [e195]
+- textbox "Date" = "12/07/2026" [e179]
+- StaticText "Empty box" [e199]
+- textbox "Empty box" [e180]
+- StaticText "Password" [e202]
+- textbox "Password" = "•••••••" [e181]
+- StaticText "Notes" [e204]
+- textbox "Notes" = "line one line two" [e182]
+- checkbox "Twilight" (checked) [e186]
+- checkbox "Early bird" [e187]
+- checkbox "Some options" (mixed) [e211]
+- radio "2 players" (checked) [e188]
+- radio "4 players" [e189]
+- StaticText "Course" [e216]
+- combobox "Course" = "South" [e183]
+  - option "North" [e261]
+  - option "South" (selected) [e262]
+- listbox "Times" [e184]
+  - option "7:00 AM" [e263]
+  - option "7:10 AM" (selected) [e264]
+  - option "7:20 AM" [e265]
+- button "Menu" (expanded) [e223]
+- button "More" [e225]
+- button "Book now" (disabled) [e228]
+- button "Search" [e230]
+- button "Mute" (pressed) [e233]
+- slider "Volume" = "3" [e236]
+- link "Page two" [e238] -> http://127.0.0.1:8771/page2.html
+- textbox "Focus box" = "typed" (focused) [e185]
+--- stderr
+
+$ abx type e180 hello
+[exit 0] [2.40s] [t0=1796514684.790]
+--- stdout
+ok
+url=http://127.0.0.1:8771/fields.html title=fields
+--- stderr
+
+$ abx click e187
+[exit 0] [2.70s] [t0=1796514687.230]
+--- stdout
+ok
+url=http://127.0.0.1:8771/fields.html title=fields
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514689.967]
+--- stdout
+ok
+http://127.0.0.1:8771/fields.html · fields
+- heading "Fields page" [e192]
+- StaticText "Date" [e195]
+- textbox "Date" = "12/07/2026" [e179]
+- StaticText "Empty box" [e199]
+- textbox "Empty box" = "hello" [e180]
+- StaticText "Password" [e202]
+- textbox "Password" = "•••••••" [e181]
+- StaticText "Notes" [e204]
+- textbox "Notes" = "line one line two" [e182]
+- checkbox "Twilight" (checked) [e186]
+- checkbox "Early bird" (checked, focused) [e187]
+- checkbox "Some options" (mixed) [e211]
+- radio "2 players" (checked) [e188]
+- radio "4 players" [e189]
+- StaticText "Course" [e216]
+- combobox "Course" = "South" [e183]
+  - option "North" [e261]
+  - option "South" (selected) [e262]
+- listbox "Times" [e184]
+  - option "7:00 AM" [e263]
+  - option "7:10 AM" (selected) [e264]
+  - option "7:20 AM" [e265]
+- button "Menu" (expanded) [e223]
+- button "More" [e225]
+- button "Book now" (disabled) [e228]
+- button "Search" [e230]
+- button "Mute" (pressed) [e233]
+- slider "Volume" = "3" [e236]
+- link "Page two" [e238] -> http://127.0.0.1:8771/page2.html
+- textbox "Focus box" = "typed" [e185]
+--- stderr
+
+$ abx open http://127.0.0.1:8771/carousel.html?tag=car
+[exit 0] [2.41s] [t0=1796514690.144]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8771/carousel.html?tag=car title=Carousel page
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514692.599]
+--- stdout
+ok
+http://127.0.0.1:8771/carousel.html?tag=car · Carousel page
+- heading "Carousel page" [e269]
+- StaticText "Twilight rates after 3 pm every day" [e276]
+- button "Carousel button" [e273]
+--- stderr
+
+$ abx click e273
+[exit 0] [2.38s] [t0=1796514692.771]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8771/carousel.html?tag=car title=Carousel page
+--- stderr
+
+$ abx open http://127.0.0.1:8771/ticker.html?tag=tick
+[exit 0] [1.48s] [t0=1796514695.185]
+--- stdout
+ok
+url=http://127.0.0.1:8771/ticker.html?tag=tick title=Ticker page
+--- stderr
+
+$ abx open http://127.0.0.1:8771/dialog.html?tag=dialog
+[exit 0] [1.48s] [t0=1796514696.701]
+--- stdout
+ok
+url=http://127.0.0.1:8771/dialog.html?tag=dialog title=Dialog page
+--- stderr
+
+$ abx snapshot --max 2000
+[exit 0] [0.15s] [t0=1796514698.222]
+--- stdout
+ok
+http://127.0.0.1:8771/dialog.html?tag=dialog · Dialog page
+- dialog "Sign up for offers" [e287]
+  - heading "Sign up for offers" [e611]
+  - StaticText "Get tee time deals by email." [e614]
+  - button "Close modal" [e615]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Dialog page" [e288]
+- StaticText "Tee time row 1" [e291]
+- button "Book row 1" [e292]
+- StaticText "Tee time row 2" [e295]
+- button "Book row 2" [e296]
+- StaticText "Tee time row 3" [e299]
+- button "Book row 3" [e300]
+- StaticText "Tee time row 4" [e303]
+- button "Book row 4" [e304]
+- StaticText "Tee time row 5" [e307]
+- button "Book row 5" [e308]
+- StaticText "Tee time row 6" [e311]
+- button "Book row 6" [e312]
+- StaticText "Tee time row 7" [e315]
+- button "Book row 7" [e316]
+- StaticText "Tee time row 8" [e319]
+- button "Book row 8" [e320]
+- StaticText "Tee time row 9" [e323]
+- button "Book row 9" [e324]
+- StaticText "Tee time row 10" [e327]
+- button "Book row 10" [e328]
+- StaticText "Tee time row 11" [e331]
+- button "Book row 11" [e332]
+- StaticText "Tee time row 12" [e335]
+- button "Book row 12" [e336]
+- StaticText "Tee time row 13" [e339]
+- button "Book row 13" [e340]
+- StaticText "Tee time row 14" [e343]
+- button "Book row 14" [e344]
+- StaticText "Tee time row 15" [e347]
+- button "Book row 15" [e348]
+- StaticText "Tee time row 16" [e351]
+- button "Book row 16" [e352]
+- StaticText "Tee time row 17" [e355]
+- button "Book row 17" [e356]
+- StaticText "Tee time row 18" [e359]
+- button "Book row 18" [e360]
+- StaticText "Tee time row 19" [e363]
+- button "Book row 19" [e364]
+- StaticText "Tee time row 20" [e367]
+- button "Book row 20" [e368]
+- StaticText "Tee time row 21" [e371]
+- button "Book row 21" [e372]
+- StaticText "Tee time row 22" [e375]
+- button "Book row 22" [e376]
+- StaticText "Tee time row 23" [e379]
+- button "Book row 23" [e380]
+- StaticText "Tee time row 24" [e383]
+- button "Book row 24" [e384]
+- StaticText "Tee time row 25" [e387]
+- button "Book row 25" [e388]
+… truncated (110 more lines; use --max)
+--- stderr
+
+$ abx open http://127.0.0.1:8771/drawermodal.html?tag=drawermodal
+[exit 0] [1.45s] [t0=1796514698.415]
+--- stdout
+ok
+url=http://127.0.0.1:8771/drawermodal.html?tag=drawermodal title=Drawer and modal page
+--- stderr
+
+$ abx snapshot --max 12000
+[exit 0] [0.16s] [t0=1796514699.905]
+--- stdout
+ok
+http://127.0.0.1:8771/drawermodal.html?tag=drawermodal · Drawer and modal page
+- dialog "Sign up for offers" [e625]
+  - heading "Sign up for offers" [e1251]
+  - button "Close modal" [e1253]
+--- (dialog open: the rest of the page is behind it) ---
+- dialog "Menu drawer" [e626]
+  - button "Close menu" [e627]
+  - link "Category 1" [e629] -> http://127.0.0.1:8771/c/1
+  - link "Category 2" [e631] -> http://127.0.0.1:8771/c/2
+  - link "Category 3" [e633] -> http://127.0.0.1:8771/c/3
+  - link "Category 4" [e635] -> http://127.0.0.1:8771/c/4
+  - link "Category 5" [e637] -> http://127.0.0.1:8771/c/5
+  - link "Category 6" [e639] -> http://127.0.0.1:8771/c/6
+  - link "Category 7" [e641] -> http://127.0.0.1:8771/c/7
+  - link "Category 8" [e643] -> http://127.0.0.1:8771/c/8
+  - link "Category 9" [e645] -> http://127.0.0.1:8771/c/9
+  - link "Category 10" [e647] -> http://127.0.0.1:8771/c/10
+  - link "Category 11" [e649] -> http://127.0.0.1:8771/c/11
+  - link "Category 12" [e651] -> http://127.0.0.1:8771/c/12
+  - link "Category 13" [e653] -> http://127.0.0.1:8771/c/13
+  - link "Category 14" [e655] -> http://127.0.0.1:8771/c/14
+  - link "Category 15" [e657] -> http://127.0.0.1:8771/c/15
+  - link "Category 16" [e659] -> http://127.0.0.1:8771/c/16
+  - link "Category 17" [e661] -> http://127.0.0.1:8771/c/17
+  - link "Category 18" [e663] -> http://127.0.0.1:8771/c/18
+  - link "Category 19" [e665] -> http://127.0.0.1:8771/c/19
+  - link "Category 20" [e667] -> http://127.0.0.1:8771/c/20
+  - link "Category 21" [e669] -> http://127.0.0.1:8771/c/21
+  - link "Category 22" [e671] -> http://127.0.0.1:8771/c/22
+  - link "Category 23" [e673] -> http://127.0.0.1:8771/c/23
+  - link "Category 24" [e675] -> http://127.0.0.1:8771/c/24
+  - link "Category 25" [e677] -> http://127.0.0.1:8771/c/25
+  - link "Category 26" [e679] -> http://127.0.0.1:8771/c/26
+  - link "Category 27" [e681] -> http://127.0.0.1:8771/c/27
+  - link "Category 28" [e683] -> http://127.0.0.1:8771/c/28
+  - link "Category 29" [e685] -> http://127.0.0.1:8771/c/29
+  - link "Category 30" [e687] -> http://127.0.0.1:8771/c/30
+  - link "Category 31" [e689] -> http://127.0.0.1:8771/c/31
+  - link "Category 32" [e691] -> http://127.0.0.1:8771/c/32
+  - link "Category 33" [e693] -> http://127.0.0.1:8771/c/33
+  - link "Category 34" [e695] -> http://127.0.0.1:8771/c/34
+  - link "Category 35" [e697] -> http://127.0.0.1:8771/c/35
+  - link "Category 36" [e699] -> http://127.0.0.1:8771/c/36
+  - link "Category 37" [e701] -> http://127.0.0.1:8771/c/37
+  - link "Category 38" [e703] -> http://127.0.0.1:8771/c/38
+  - link "Category 39" [e705] -> http://127.0.0.1:8771/c/39
+  - link "Category 40" [e707] -> http://127.0.0.1:8771/c/40
+  - link "Category 41" [e709] -> http://127.0.0.1:8771/c/41
+  - link "Category 42" [e711] -> http://127.0.0.1:8771/c/42
+  - link "Category 43" [e713] -> http://127.0.0.1:8771/c/43
+  - link "Category 44" [e715] -> http://127.0.0.1:8771/c/44
+  - link "Category 45" [e717] -> http://127.0.0.1:8771/c/45
+  - link "Category 46" [e719] -> http://127.0.0.1:8771/c/46
+  - link "Category 47" [e721] -> http://127.0.0.1:8771/c/47
+  - link "Category 48" [e723] -> http://127.0.0.1:8771/c/48
+  - link "Category 49" [e725] -> http://127.0.0.1:8771/c/49
+  - link "Category 50" [e727] -> http://127.0.0.1:8771/c/50
+  - link "Category 51" [e729] -> http://127.0.0.1:8771/c/51
+  - link "Category 52" [e731] -> http://127.0.0.1:8771/c/52
+  - link "Category 53" [e733] -> http://127.0.0.1:8771/c/53
+  - link "Category 54" [e735] -> http://127.0.0.1:8771/c/54
+  - link "Category 55" [e737] -> http://127.0.0.1:8771/c/55
+  - link "Category 56" [e739] -> http://127.0.0.1:8771/c/56
+  - link "Category 57" [e741] -> http://127.0.0.1:8771/c/57
+  - link "Category 58" [e743] -> http://127.0.0.1:8771/c/58
+  - link "Category 59" [e745] -> http://127.0.0.1:8771/c/59
+  - link "Category 60" [e747] -> http://127.0.0.1:8771/c/60
+  - link "Category 61" [e749] -> http://127.0.0.1:8771/c/61
+  - link "Category 62" [e751] -> http://127.0.0.1:8771/c/62
+  - link "Category 63" [e753] -> http://127.0.0.1:8771/c/63
+  - link "Category 64" [e755] -> http://127.0.0.1:8771/c/64
+  - link "Category 65" [e757] -> http://127.0.0.1:8771/c/65
+  - link "Category 66" [e759] -> http://127.0.0.1:8771/c/66
+  - link "Category 67" [e761] -> http://127.0.0.1:8771/c/67
+  - link "Category 68" [e763] -> http://127.0.0.1:8771/c/68
+  - link "Category 69" [e765] -> http://127.0.0.1:8771/c/69
+  - link "Category 70" [e767] -> http://127.0.0.1:8771/c/70
+  - link "Category 71" [e769] -> http://127.0.0.1:8771/c/71
+  - link "Category 72" [e771] -> http://127.0.0.1:8771/c/72
+  - link "Category 73" [e773] -> http://127.0.0.1:8771/c/73
+  - link "Category 74" [e775] -> http://127.0.0.1:8771/c/74
+  - link "Category 75" [e777] -> http://127.0.0.1:8771/c/75
+  - link "Category 76" [e779] -> http://127.0.0.1:8771/c/76
+  - link "Category 77" [e781] -> http://127.0.0.1:8771/c/77
+  - link "Category 78" [e783] -> http://127.0.0.1:8771/c/78
+  - link "Category 79" [e785] -> http://127.0.0.1:8771/c/79
+  - link "Category 80" [e787] -> http://127.0.0.1:8771/c/80
+  - link "Category 81" [e789] -> http://127.0.0.1:8771/c/81
+  - link "Category 82" [e791] -> http://127.0.0.1:8771/c/82
+  - link "Category 83" [e793] -> http://127.0.0.1:8771/c/83
+  - link "Category 84" [e795] -> http://127.0.0.1:8771/c/84
+  - link "Category 85" [e797] -> http://127.0.0.1:8771/c/85
+  - link "Category 86" [e799] -> http://127.0.0.1:8771/c/86
+  - link "Category 87" [e801] -> http://127.0.0.1:8771/c/87
+  - link "Category 88" [e803] -> http://127.0.0.1:8771/c/88
+  - link "Category 89" [e805] -> http://127.0.0.1:8771/c/89
+  - link "Category 90" [e807] -> http://127.0.0.1:8771/c/90
+  - link "Category 91" [e809] -> http://127.0.0.1:8771/c/91
+  - link "Category 92" [e811] -> http://127.0.0.1:8771/c/92
+  - link "Category 93" [e813] -> http://127.0.0.1:8771/c/93
+  - link "Category 94" [e815] -> http://127.0.0.1:8771/c/94
+  - link "Category 95" [e817] -> http://127.0.0.1:8771/c/95
+  - link "Category 96" [e819] -> http://127.0.0.1:8771/c/96
+  - link "Category 97" [e821] -> http://127.0.0.1:8771/c/97
+  - link "Category 98" [e823] -> http://127.0.0.1:8771/c/98
+  - link "Category 99" [e825] -> http://127.0.0.1:8771/c/99
+  - link "Category 100" [e827] -> http://127.0.0.1:8771/c/100
+  - link "Category 101" [e829] -> http://127.0.0.1:8771/c/101
+  - link "Category 102" [e831] -> http://127.0.0.1:8771/c/102
+  - link "Category 103" [e833] -> http://127.0.0.1:8771/c/103
+  - link "Category 104" [e835] -> http://127.0.0.1:8771/c/104
+  - link "Category 105" [e837] -> http://127.0.0.1:8771/c/105
+  - link "Category 106" [e839] -> http://127.0.0.1:8771/c/106
+  - link "Category 107" [e841] -> http://127.0.0.1:8771/c/107
+  - link "Category 108" [e843] -> http://127.0.0.1:8771/c/108
+  - link "Category 109" [e845] -> http://127.0.0.1:8771/c/109
+  - link "Category 110" [e847] -> http://127.0.0.1:8771/c/110
+  - link "Category 111" [e849] -> http://127.0.0.1:8771/c/111
+  - link "Category 112" [e851] -> http://127.0.0.1:8771/c/112
+  - link "Category 113" [e853] -> http://127.0.0.1:8771/c/113
+  - link "Category 114" [e855] -> http://127.0.0.1:8771/c/114
+  - link "Category 115" [e857] -> http://127.0.0.1:8771/c/115
+  - link "Category 116" [e859] -> http://127.0.0.1:8771/c/116
+  - link "Category 117" [e861] -> http://127.0.0.1:8771/c/117
+  - link "Category 118" [e863] -> http://127.0.0.1:8771/c/118
+  - link "Category 119" [e865] -> http://127.0.0.1:8771/c/119
+  - link "Category 120" [e867] -> http://127.0.0.1:8771/c/120
+  - link "Category 121" [e869] -> http://127.0.0.1:8771/c/121
+  - link "Category 122" [e871] -> http://127.0.0.1:8771/c/122
+  - link "Category 123" [e873] -> http://127.0.0.1:8771/c/123
+  - link "Category 124" [e875] -> http://127.0.0.1:8771/c/124
+  - link "Category 125" [e877] -> http://127.0.0.1:8771/c/125
+  - link "Category 126" [e879] -> http://127.0.0.1:8771/c/126
+  - link "Category 127" [e881] -> http://127.0.0.1:8771/c/127
+  - link "Category 128" [e883] -> http://127.0.0.1:8771/c/128
+  - link "Category 129" [e885] -> http://127.0.0.1:8771/c/129
+  - link "Category 130" [e887] -> http://127.0.0.1:8771/c/130
+  - link "Category 131" [e889] -> http://127.0.0.1:8771/c/131
+  - link "Category 132" [e891] -> http://127.0.0.1:8771/c/132
+  - link "Category 133" [e893] -> http://127.0.0.1:8771/c/133
+  - link "Category 134" [e895] -> http://127.0.0.1:8771/c/134
+  - link "Category 135" [e897] -> http://127.0.0.1:8771/c/135
+  - link "Category 136" [e899] -> http://127.0.0.1:8771/c/136
+  - link "Category 137" [e901] -> http://127.0.0.1:8771/c/137
+  - link "Category 138" [e624] -> http://127.0.0.1:8771/c/138
+  - link "Category 139" [e904] -> http://127.0.0.1:8771/c/139
+  - link "Category 140" [e906] -> http://127.0.0.1:8771/c/140
+  - link "Category 141" [e908] -> http://127.0.0.1:8771/c/141
+  - link "Category 142" [e910] -> http://127.0.0.1:8771/c/142
+  - link "Category 143" [e912] -> http://127.0.0.1:8771/c/143
+  - link "Category 144" [e914] -> http://127.0.0.1:8771/c/144
+  - link "Category 145" [e916] -> http://127.0.0.1:8771/c/145
+  - link "Category 146" [e918] -> http://127.0.0.1:8771/c/146
+  - link "Category 147" [e920] -> http://127.0.0.1:8771/c/147
+  - link "Category 148" [e922] -> http://127.0.0.1:8771/c/148
+  - link "Category 149" [e924] -> http://127.0.0.1:8771/c/149
+  - link "Category 150" [e926] -> http://127.0.0.1:8771/c/150
+- heading "Drawer and modal page" [e928]
+- StaticText "Row 1" [e931]
+- button "Book row 1" [e932]
+- StaticText "Row 2" [e935]
+- button "Book row 2" [e936]
+- StaticText "Row 3" [e939]
+- button "Book row 3" [e940]
+- StaticText "Row 4" [e943]
+- button "Book row 4" [e944]
+- StaticText "Row 5" [e947]
+- button "Book row 5" [e948]
+- StaticText "Row 6" [e951]
+- button "Book row 6" [e952]
+- StaticText "Row 7" [e955]
+- button "Book row 7" [e956]
+- StaticText "Row 8" [e959]
+- button "Book row 8" [e960]
+- StaticText "Row 9" [e963]
+- button "Book row 9" [e964]
+- StaticText "Row 10" [e967]
+- button "Book row 10" [e968]
+- StaticText "Row 11" [e971]
+- button "Book row 11" [e972]
+- StaticText "Row 12" [e975]
+- button "Book row 12" [e976]
+- StaticText "Row 13" [e979]
+- button "Book row 13" [e980]
+- StaticText "Row 14" [e983]
+- button "Book row 14" [e984]
+- StaticText "Row 15" [e987]
+- button "Book row 15" [e988]
+- StaticText "Row 16" [e991]
+- button "Book row 16" [e992]
+- StaticText "Row 17" [e995]
+- button "Book row 17" [e996]
+- StaticText "Row 18" [e999]
+- button "Book row 18" [e1000]
+- StaticText "Row 19" [e1003]
+- button "Book row 19" [e1004]
+- StaticText "Row 20" [e1007]
+- button "Book row 20" [e1008]
+- StaticText "Row 21" [e1011]
+- button "Book row 21" [e1012]
+- StaticText "Row 22" [e1015]
+- button "Book row 22" [e1016]
+- StaticText "Row 23" [e1019]
+- button "Book row 23" [e1020]
+- StaticText "Row 24" [e1023]
+- button "Book row 24" [e1024]
+- StaticText "Row 25" [e1027]
+- button "Book row 25" [e1028]
+- StaticText "Row 26" [e1031]
+- button "Book row 26" [e1032]
+- StaticText "Row 27" [e1035]
+- button "Book row 27" [e1036]
+- StaticText "Row 28" [e1039]
+- button "Book row 28" [e1040]
+- StaticText "Row 29" [e1043]
+- button "Book row 29" [e1044]
+- StaticText "Row 30" [e1047]
+- button "Book row 30" [e1048]
+- StaticText "Row 31" [e1051]
+- button "Book row 31" [e1052]
+- StaticText "Row 32" [e1055]
+- button "Book row 32" [e1056]
+- StaticText "Row 33" [e1059]
+- button "Book row 33" [e1060]
+- StaticText "Row 34" [e1063]
+- button "Book row 34" [e1064]
+- StaticText "Row 35" [e1067]
+- button "Book row 35" [e1068]
+- StaticText "Row 36" [e1071]
+- button "Book row 36" [e1072]
+- StaticText "Row 37" [e1075]
+- button "Book row 37" [e1076]
+- StaticText "Row 38" [e1079]
+- button "Book row 38" [e1080]
+- StaticText "Row 39" [e1083]
+- button "Book row 39" [e1084]
+- StaticText "Row 40" [e1087]
+- button "Book row 40" [e1088]
+- StaticText "Row 41" [e1091]
+- button "Book row 41" [e1092]
+- StaticText "Row 42" [e1095]
+- button "Book row 42" [e1096]
+- StaticText "Row 43" [e1099]
+… truncated (75 more lines; use --max)
+--- stderr
+
+$ abx snapshot --max 4000
+[exit 0] [0.16s] [t0=1796514700.104]
+--- stdout
+ok
+http://127.0.0.1:8771/drawermodal.html?tag=drawermodal · Drawer and modal page
+- dialog "Sign up for offers" [e625]
+  - heading "Sign up for offers" [e1251]
+  - button "Close modal" [e1253]
+--- (dialog open: the rest of the page is behind it) ---
+- dialog "Menu drawer" [e626]
+  - button "Close menu" [e627]
+  - link "Category 1" [e629] -> http://127.0.0.1:8771/c/1
+  - link "Category 2" [e631] -> http://127.0.0.1:8771/c/2
+  - link "Category 3" [e633] -> http://127.0.0.1:8771/c/3
+  - link "Category 4" [e635] -> http://127.0.0.1:8771/c/4
+  - link "Category 5" [e637] -> http://127.0.0.1:8771/c/5
+  - link "Category 6" [e639] -> http://127.0.0.1:8771/c/6
+  - link "Category 7" [e641] -> http://127.0.0.1:8771/c/7
+  - link "Category 8" [e643] -> http://127.0.0.1:8771/c/8
+  - link "Category 9" [e645] -> http://127.0.0.1:8771/c/9
+  - link "Category 10" [e647] -> http://127.0.0.1:8771/c/10
+  - link "Category 11" [e649] -> http://127.0.0.1:8771/c/11
+  - link "Category 12" [e651] -> http://127.0.0.1:8771/c/12
+  - link "Category 13" [e653] -> http://127.0.0.1:8771/c/13
+  - link "Category 14" [e655] -> http://127.0.0.1:8771/c/14
+  - link "Category 15" [e657] -> http://127.0.0.1:8771/c/15
+  - link "Category 16" [e659] -> http://127.0.0.1:8771/c/16
+  - link "Category 17" [e661] -> http://127.0.0.1:8771/c/17
+  - link "Category 18" [e663] -> http://127.0.0.1:8771/c/18
+  - link "Category 19" [e665] -> http://127.0.0.1:8771/c/19
+  - link "Category 20" [e667] -> http://127.0.0.1:8771/c/20
+  - link "Category 21" [e669] -> http://127.0.0.1:8771/c/21
+  - link "Category 22" [e671] -> http://127.0.0.1:8771/c/22
+  - link "Category 23" [e673] -> http://127.0.0.1:8771/c/23
+  - link "Category 24" [e675] -> http://127.0.0.1:8771/c/24
+  - link "Category 25" [e677] -> http://127.0.0.1:8771/c/25
+  - link "Category 26" [e679] -> http://127.0.0.1:8771/c/26
+  - link "Category 27" [e681] -> http://127.0.0.1:8771/c/27
+  - link "Category 28" [e683] -> http://127.0.0.1:8771/c/28
+  - link "Category 29" [e685] -> http://127.0.0.1:8771/c/29
+  - link "Category 30" [e687] -> http://127.0.0.1:8771/c/30
+  - link "Category 31" [e689] -> http://127.0.0.1:8771/c/31
+  - link "Category 32" [e691] -> http://127.0.0.1:8771/c/32
+  - link "Category 33" [e693] -> http://127.0.0.1:8771/c/33
+  - link "Category 34" [e695] -> http://127.0.0.1:8771/c/34
+  - link "Category 35" [e697] -> http://127.0.0.1:8771/c/35
+  - link "Category 36" [e699] -> http://127.0.0.1:8771/c/36
+  - link "Category 37" [e701] -> http://127.0.0.1:8771/c/37
+  - link "Category 38" [e703] -> http://127.0.0.1:8771/c/38
+  - link "Category 39" [e705] -> http://127.0.0.1:8771/c/39
+  - link "Category 40" [e707] -> http://127.0.0.1:8771/c/40
+  - link "Category 41" [e709] -> http://127.0.0.1:8771/c/41
+  - link "Category 42" [e711] -> http://127.0.0.1:8771/c/42
+  - link "Category 43" [e713] -> http://127.0.0.1:8771/c/43
+  - link "Category 44" [e715] -> http://127.0.0.1:8771/c/44
+  - link "Category 45" [e717] -> http://127.0.0.1:8771/c/45
+  - link "Category 46" [e719] -> http://127.0.0.1:8771/c/46
+  - link "Category 47" [e721] -> http://127.0.0.1:8771/c/47
+  - link "Category 48" [e723] -> http://127.0.0.1:8771/c/48
+  - link "Category 49" [e725] -> http://127.0.0.1:8771/c/49
+  - link "Category 50" [e727] -> http://127.0.0.1:8771/c/50
+  - link "Category 51" [e729] -> http://127.0.0.1:8771/c/51
+  - link "Category 52" [e731] -> http://127.0.0.1:8771/c/52
+  - link "Category 53" [e733] -> http://127.0.0.1:8771/c/53
+  - link "Category 54" [e735] -> http://127.0.0.1:8771/c/54
+  - link "Category 55" [e737] -> http://127.0.0.1:8771/c/55
+  - link "Category 56" [e739] -> http://127.0.0.1:8771/c/56
+  - link "Category 57" [e741] -> http://127.0.0.1:8771/c/57
+  - link "Category 58" [e743] -> http://127.0.0.1:8771/c/58
+  - link "Category 59" [e745] -> http://127.0.0.1:8771/c/59
+  - link "Category 60" [e747] -> http://127.0.0.1:8771/c/60
+  - link "Category 61" [e749] -> http://127.0.0.1:8771/c/61
+… truncated (250 more lines; use --max)
+--- stderr
+
+$ abx open http://127.0.0.1:8771/headlessmodal.html?tag=headlessmodal
+[exit 0] [1.46s] [t0=1796514700.305]
+--- stdout
+ok
+url=http://127.0.0.1:8771/headlessmodal.html?tag=headlessmodal title=Headless-style drawer and modal page
+--- stderr
+
+$ abx snapshot --max 2000
+[exit 0] [0.18s] [t0=1796514701.806]
+--- stdout
+ok
+http://127.0.0.1:8771/headlessmodal.html?tag=headlessmodal · Headless-style drawer and modal page
+- dialog "Sign up for offers" [e1588]
+  - heading "Sign up for offers" [e1259]
+  - button "Close modal" [e1592]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Headless-style drawer and modal page" [e1260]
+- dialog "Menu drawer" [e1262]
+  - button "Close drawer" [e1264]
+  - link "Drawer link A" [e1266] -> http://127.0.0.1:8771/headlessmodal.html?tag=headlessmodal#a
+- StaticText "Row 1" [e1269]
+- button "Book row 1" [e1270]
+- StaticText "Row 2" [e1273]
+- button "Book row 2" [e1274]
+- StaticText "Row 3" [e1277]
+- button "Book row 3" [e1278]
+- StaticText "Row 4" [e1281]
+- button "Book row 4" [e1282]
+- StaticText "Row 5" [e1285]
+- button "Book row 5" [e1286]
+- StaticText "Row 6" [e1289]
+- button "Book row 6" [e1290]
+- StaticText "Row 7" [e1293]
+- button "Book row 7" [e1294]
+- StaticText "Row 8" [e1297]
+- button "Book row 8" [e1298]
+- StaticText "Row 9" [e1301]
+- button "Book row 9" [e1302]
+- StaticText "Row 10" [e1305]
+- button "Book row 10" [e1306]
+- StaticText "Row 11" [e1309]
+- button "Book row 11" [e1310]
+- StaticText "Row 12" [e1313]
+- button "Book row 12" [e1314]
+- StaticText "Row 13" [e1317]
+- button "Book row 13" [e1318]
+- StaticText "Row 14" [e1321]
+- button "Book row 14" [e1322]
+- StaticText "Row 15" [e1325]
+- button "Book row 15" [e1326]
+- StaticText "Row 16" [e1329]
+- button "Book row 16" [e1330]
+- StaticText "Row 17" [e1333]
+- button "Book row 17" [e1334]
+- StaticText "Row 18" [e1337]
+- button "Book row 18" [e1338]
+- StaticText "Row 19" [e1341]
+- button "Book row 19" [e1342]
+- StaticText "Row 20" [e1345]
+- button "Book row 20" [e1346]
+- StaticText "Row 21" [e1349]
+- button "Book row 21" [e1350]
+- StaticText "Row 22" [e1353]
+- button "Book row 22" [e1354]
+- StaticText "Row 23" [e1357]
+- button "Book row 23" [e1358]
+- StaticText "Row 24" [e1361]
+- button "Book row 24" [e1362]
+- StaticText "Row 25" [e1365]
+- button "Book row 25" [e1366]
+… truncated (110 more lines; use --max)
+--- stderr
+
+$ abx open http://127.0.0.1:8771/select.html?tag=sel
+[exit 0] [1.47s] [t0=1796514702.025]
+--- stdout
+ok
+url=http://127.0.0.1:8771/select.html?tag=sel title=Select page
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514703.536]
+--- stdout
+ok
+http://127.0.0.1:8771/select.html?tag=sel · Select page
+- heading "Select page" [e1602]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1604]
+- StaticText "Country" [e1606]
+- combobox "Country" = "Choose…" [e1598]
+  - option "Choose…" (selected) [e1618]
+  - option "Canada" [e1619]
+  - option "France" [e1620]
+  - option "United Kingdom" [e1621]
+  - option "United States" [e1622]
+  - option "Uruguay" [e1623]
+- StaticText "Size" [e1609]
+- combobox "Size" = "Small" [e1599]
+  - option "Small" (selected) [e1626]
+  - option "Medium" [e1627]
+  - option "Large" [e1628]
+--- stderr
+
+$ abx select e1598 France
+[exit 0] [2.35s] [t0=1796514703.715]
+--- stdout
+ok
+selected: "France"
+url=http://127.0.0.1:8771/select.html?tag=sel title=Select page
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514706.191]
+--- stdout
+ok
+http://127.0.0.1:8771/select.html?tag=sel · Select page
+- heading "Select page" [e1602]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":6,"clicks":1,"keys":4}" [e1632]
+- StaticText "Country" [e1606]
+- combobox "Country" = "France" (focused) [e1598]
+  - option "Choose…" [e1618]
+  - option "Canada" [e1619]
+  - option "France" (selected) [e1620]
+  - option "United Kingdom" [e1621]
+  - option "United States" [e1622]
+  - option "Uruguay" [e1623]
+- StaticText "Size" [e1609]
+- combobox "Size" = "Small" [e1599]
+  - option "Small" (selected) [e1626]
+  - option "Medium" [e1627]
+  - option "Large" [e1628]
+--- stderr
+
+$ abx select e1598 'United States'
+[exit 0] [4.24s] [t0=1796514706.376]
+--- stdout
+ok
+selected: "United States"
+url=http://127.0.0.1:8771/select.html?tag=sel title=Select page
+--- stderr
+
+$ abx select e1599 Huge
+[exit 1] [0.20s] [t0=1796514710.724]
+--- stdout
+error: no option 'Huge' (options: Small, Medium, Large)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155150-select.png
+--- stderr
+
+$ abx open http://127.0.0.1:8771/shot.html?tag=shot
+[exit 0] [1.47s] [t0=1796514712.011]
+--- stdout
+ok
+url=http://127.0.0.1:8771/shot.html?tag=shot title=Screenshot page
+--- stderr
+
+$ abx screenshot /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/shot-c14.png
+[exit 0] [0.25s] [t0=1796514713.519]
+--- stdout
+ok
+/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/shot-c14.png
+--- stderr
+
+$ abx click 380,210
+[exit 0] [2.53s] [t0=1796514713.849]
+--- stdout
+ok
+url=http://127.0.0.1:8771/shot.html?tag=shot title=Screenshot page
+--- stderr
+
+$ abx open http://127.0.0.1:8771/index.html?tag=a11ctl&tamper=1
+[exit 0] [1.45s] [t0=1796514716.446]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=a11ctl&tamper=1 title=probe
+--- stderr
+
+$ abx open http://127.0.0.1:8771/index.html?tag=b3ctl
+[exit 0] [1.49s] [t0=1796514717.980]
+--- stdout
+ok
+url=http://127.0.0.1:8771/index.html?tag=b3ctl title=probe
+--- stderr
+
+$ (test, not abx) raw CDP Runtime.evaluate in the main world of tag=b3ctl
+--- response
+{'id': 1, 'result': {'result': {'type': 'string', 'value': 'Probe page'}}}
+$ abx open http://[::1]:8773/cap1
+[exit 0] [1.50s] [t0=1796514721.118]
+--- stdout
+ok
+url=http://[::1]:8773/cap1 title=ok
+--- stderr
+
+$ abx open http://[::1]:8773/cap2
+[exit 0] [5.97s] [t0=1796514722.655]
+--- stdout
+ok
+url=http://[::1]:8773/cap2 title=ok
+--- stderr
+paced: waiting 4.5s
+
+$ abx open http://[::1]:8773/cap3
+[exit 0] [23.96s] [t0=1796514728.664]
+--- stdout
+ok
+url=http://[::1]:8773/cap3 title=ok
+--- stderr
+paced: waiting 22.5s (cap 2 per 30s on ::1)
+
+$ abx open http://127.0.0.1:8771/hover.html?tag=hover
+[exit 0] [1.47s] [t0=1796514752.850]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514754.360]
+--- stdout
+ok
+http://127.0.0.1:8771/hover.html?tag=hover · Hover menus
+- heading "Hover menus" [e3]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e5]
+- button "Products" [e6]
+- button "Account" [e8]
+- StaticText "chosen: none" [e11]
+--- stderr
+
+$ abx hover e6
+[exit 0] [1.56s] [t0=1796514754.543]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514756.141]
+--- stdout
+ok
+http://127.0.0.1:8771/hover.html?tag=hover · Hover menus
+- heading "Hover menus" [e3]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e27]
+- button "Products" [e6]
+- menuitem "Laptops" [e14]
+- menuitem "Phones" [e15]
+- button "Account" [e8]
+- StaticText "chosen: none" [e11]
+--- stderr
+
+$ abx click e14
+[exit 0] [2.22s] [t0=1796514756.378]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx hover e8
+[exit 0] [1.55s] [t0=1796514758.665]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514760.260]
+--- stdout
+ok
+http://127.0.0.1:8771/hover.html?tag=hover · Hover menus
+- heading "Hover menus" [e3]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e28]
+- button "Products" [e6]
+- button "Account" [e8]
+- menuitem "Settings" [e18]
+- menuitem "Sign out" [e19]
+- StaticText "chosen: css-laptops" [e29]
+--- stderr
+
+$ abx click e19
+[exit 0] [2.22s] [t0=1796514760.453]
+--- stdout
+ok
+url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
+--- stderr
+
+$ abx text
+[exit 0] [0.14s] [t0=1796514762.750]
+--- stdout
+ok
+Hover menus
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":6,"clicks":2,"keys":0}
+Products
+Account
+Settings
+Sign out
+
+chosen: js-signout
+--- stderr
+
+$ abx open http://127.0.0.1:8771/jsdialog.html?tag=dlg
+[exit 0] [1.48s] [t0=1796514762.965]
+--- stdout
+ok
+url=http://127.0.0.1:8771/jsdialog.html?tag=dlg title=Dialogs
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514764.487]
+--- stdout
+ok
+http://127.0.0.1:8771/jsdialog.html?tag=dlg · Dialogs
+- heading "Dialogs" [e34]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e36]
+- button "Alert" [e37]
+- button "Confirm" [e39]
+- button "Prompt" [e41]
+- StaticText "Result" [e44]
+- textbox "Result" (readonly) [e30]
+- StaticText "Open ms" [e46]
+- textbox "Open ms" (readonly) [e31]
+--- stderr
+
+$ abx click e37
+[exit 0] [3.94s] [t0=1796514764.664]
+--- stdout
+ok
+dialog: alert "Alert from the probe" -> dismissed
+url=http://127.0.0.1:8771/jsdialog.html?tag=dlg title=Dialogs
+--- stderr
+
+$ abx click e39
+[exit 0] [4.13s] [t0=1796514768.700]
+--- stdout
+ok
+dialog: confirm "Delete the probe item?" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8771/jsdialog.html?tag=dlg title=Dialogs
+--- stderr
+
+$ abx click e39 --dialog accept
+[exit 0] [3.52s] [t0=1796514772.934]
+--- stdout
+ok
+dialog: confirm "Delete the probe item?" -> accepted
+url=http://127.0.0.1:8771/jsdialog.html?tag=dlg title=Dialogs
+--- stderr
+
+$ abx click e41 --dialog accept
+[exit 0] [3.31s] [t0=1796514776.557]
+--- stdout
+ok
+dialog: prompt "Your name?" -> accepted
+url=http://127.0.0.1:8771/jsdialog.html?tag=dlg title=Dialogs
+--- stderr
+
+$ abx open http://127.0.0.1:8771/modal.html?tag=cover
+[exit 0] [1.49s] [t0=1796514779.971]
+--- stdout
+ok
+url=http://127.0.0.1:8771/modal.html?tag=cover title=modal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1796514781.499]
+--- stdout
+ok
+http://127.0.0.1:8771/modal.html?tag=cover · modal
+- heading "Modal page" [e54]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e56]
+- link "Book tee times" [e58] -> http://127.0.0.1:8771/modal.html?tag=cover#booked
+- dialog "2027 Links Card" [e60]
+  - heading "2027 Links Card" [e61]
+  - StaticText "Save all year with the 2027 Links Card." [e64]
+  - button "Close" [e65]
+--- stderr
+
+$ abx click e58
+[exit 1] [0.30s] [t0=1796514781.669]
+--- stdout
+error: not clickable (covered by dialog "2027 Links Card" (close: e65))
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155301-click.png
+--- stderr
+
+$ abx click e65
+[exit 0] [2.83s] [t0=1796514783.263]
+--- stdout
+ok
+url=http://127.0.0.1:8771/modal.html?tag=cover title=modal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1796514786.133]
+--- stdout
+ok
+http://127.0.0.1:8771/modal.html?tag=cover · modal
+- heading "Modal page" [e54]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e71]
+- link "Book tee times" [e58] -> http://127.0.0.1:8771/modal.html?tag=cover#booked
+--- stderr
+
+$ abx click e58
+[exit 0] [2.51s] [t0=1796514786.334]
+--- stdout
+ok
+url=http://127.0.0.1:8771/modal.html?tag=cover#booked title=modal
+--- stderr
+
+$ abx open http://127.0.0.1:8771/ariamodal.html?tag=cover
+[exit 0] [1.49s] [t0=1796514788.908]
+--- stdout
+ok
+url=http://127.0.0.1:8771/ariamodal.html?tag=cover title=ariamodal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514790.440]
+--- stdout
+ok
+http://127.0.0.1:8771/ariamodal.html?tag=cover · ariamodal
+- dialog "Spring sale" [e74]
+  - StaticText "20% off this week." [e83]
+  - button "Close" [e84]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Aria-modal page" [e75]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e89]
+- link "Target link" [e79] -> http://127.0.0.1:8771/ariamodal.html?tag=cover#sale
+--- stderr
+
+$ abx click e79
+[exit 1] [0.27s] [t0=1796514790.621]
+--- stdout
+error: not clickable (covered by dialog "Spring sale" (close: e84))
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155310-click.png
+--- stderr
+
+$ abx click e84
+[exit 0] [2.82s] [t0=1796514792.212]
+--- stdout
+ok
+url=http://127.0.0.1:8771/ariamodal.html?tag=cover title=ariamodal
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514795.068]
+--- stdout
+ok
+http://127.0.0.1:8771/ariamodal.html?tag=cover · ariamodal
+- heading "Aria-modal page" [e75]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e90]
+- link "Target link" [e79] -> http://127.0.0.1:8771/ariamodal.html?tag=cover#sale
+--- stderr
+
+$ abx click e79
+[exit 0] [2.47s] [t0=1796514795.280]
+--- stdout
+ok
+url=http://127.0.0.1:8771/ariamodal.html?tag=cover#sale title=ariamodal
+--- stderr
+
+$ abx open http://127.0.0.1:8771/cover-penone.html?tag=cover
+[exit 0] [1.48s] [t0=1796514797.823]
+--- stdout
+ok
+url=http://127.0.0.1:8771/cover-penone.html?tag=cover title=cover-penone
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514799.339]
+--- stdout
+ok
+http://127.0.0.1:8771/cover-penone.html?tag=cover · cover-penone
+- dialog "Cookie preferences" [e97]
+  - StaticText "We use cookies." [e99]
+  - button "Close" [e100]
+--- (dialog open: the rest of the page is behind it) ---
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e94]
+- link "Target link" [e95] -> http://127.0.0.1:8771/cover-penone.html?tag=cover#hit
+--- stderr
+
+$ abx click e95
+[exit 1] [0.27s] [t0=1796514799.519]
+--- stdout
+error: not clickable (covered by div)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155319-click.png
+--- stderr
+
+$ abx open http://127.0.0.1:8771/cutemoji.html?tag=cutbody
+[exit 0] [1.47s] [t0=1796514799.826]
+--- stdout
+ok
+url=http://127.0.0.1:8771/cutemoji.html?tag=cutbody title=Cut review
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1796514801.329]
+--- stdout
+ok
+http://127.0.0.1:8771/cutemoji.html?tag=cutbody · Cut review
+- StaticText "Loved the noodles \ud83d…" [e109]
+- button "Send reply" [e110]
+--- stderr
+
+$ abx text
+[exit 0] [0.14s] [t0=1796514801.501]
+--- stdout
+ok
+Loved the noodles \ud83d…
+
+Send reply
+--- stderr
+
+$ abx click e110
+[exit 0] [2.28s] [t0=1796514801.683]
+--- stdout
+ok
+url=http://127.0.0.1:8771/cutemoji.html?tag=cutbody title=Cut review
+--- stderr
+
+$ abx open http://127.0.0.1:8771/cutemoji.html?tag=cuttitle
+[exit 0] [1.50s] [t0=1796514804.031]
+--- stdout
+ok
+url=http://127.0.0.1:8771/cutemoji.html?tag=cuttitle title=Loved the noodles \ud83d…
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514805.568]
+--- stdout
+ok
+http://127.0.0.1:8771/cutemoji.html?tag=cuttitle · Loved the noodles \ud83d…
+- StaticText "No review yet" [e116]
+- button "Send reply" [e117]
+--- stderr
+
+$ abx text
+[exit 0] [0.15s] [t0=1796514805.750]
+--- stdout
+ok
+No review yet
+
+Send reply
+--- stderr
+
+$ abx click e117
+[exit 0] [2.17s] [t0=1796514805.943]
+--- stdout
+ok
+url=http://127.0.0.1:8771/cutemoji.html?tag=cuttitle title=Loved the noodles \ud83d…
+--- stderr
+
+$ abx open http://127.0.0.1:8771/card.html?tag=card
+[exit 0] [1.49s] [t0=1796514808.197]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514809.730]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e123]
+- link "Red shoe" [e171]
+  - button "Add to cart" [e126]
+- link "Blue shoe" [e172]
+  - button "Buy now" [e130]
+- menuitem "Products" [e133]
+  - link "Products" [e134] -> http://127.0.0.1:8771/card.html?tag=card#products
+- menuitem "Save Ctrl+S" [e137]
+  - link "Save" [e138] -> http://127.0.0.1:8771/card.html?tag=card#saved
+- link "Green shoe" [e174]
+  - button "🛒" [e141]
+- link "Invoice 42" [e175]
+- tab "Inbox Close Inbox" (selected) [e179]
+  - link "Inbox" [e145] -> http://127.0.0.1:8771/card.html?tag=card#inbox
+  - button "Close Inbox" [e147]
+- combobox "City" [e180]
+  - textbox "City name" [e120]
+  - button "Show cities" [e150]
+- menuitem "Open Ctrl+O" [e153]
+  - button "Open" [e154]
+- tab "Drafts Close Drafts" (selected) [e183]
+  - button "Close Drafts" [e158]
+- link "Grey boot $20" [e160] -> http://127.0.0.1:8771/card.html?tag=card#prod
+- checkbox "I accept the terms of service and privacy policy" [e163]
+  - link "terms of service and privacy policy" [e165] -> http://127.0.0.1:8771/card.html?tag=card#terms
+- link "Mini shoe" [e186]
+  - button "Add mini to cart" [e167]
+- StaticText "hits:" [e169]
+--- stderr
+
+$ abx click e171
+[exit 0] [2.22s] [t0=1796514809.917]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card title=card
+--- stderr
+
+$ abx click e171
+[exit 0] [2.24s] [t0=1796514812.173]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card title=card
+--- stderr
+
+$ abx click e171
+[exit 0] [2.20s] [t0=1796514814.446]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card title=card
+--- stderr
+
+$ abx click e171
+[exit 0] [2.17s] [t0=1796514816.684]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card title=card
+--- stderr
+
+$ abx click e171
+[exit 0] [2.09s] [t0=1796514818.897]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card title=card
+--- stderr
+
+$ abx click e171
+[exit 0] [2.27s] [t0=1796514821.027]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card title=card
+--- stderr
+
+$ abx click e171
+[exit 0] [2.13s] [t0=1796514823.340]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card title=card
+--- stderr
+
+$ abx click e171
+[exit 0] [2.14s] [t0=1796514825.505]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card title=card
+--- stderr
+
+$ abx click e172
+[exit 1] [0.31s] [t0=1796514827.757]
+--- stdout
+error: not clickable (covered by its own button "Buy now")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155347-click.png
+--- stderr
+
+$ abx click e126
+[exit 0] [2.26s] [t0=1796514829.429]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card title=card
+--- stderr
+
+$ abx click e133
+[exit 0] [2.38s] [t0=1796514831.803]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card#products title=card
+--- stderr
+
+$ abx open http://127.0.0.1:8771/card.html?tag=card2
+[exit 0] [1.50s] [t0=1796514834.254]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2 title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514835.831]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2 · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e193]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits:" [e239]
+--- stderr
+
+$ abx hover e242
+[exit 0] [1.61s] [t0=1796514836.019]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2 title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514837.670]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2 · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e258]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits:" [e239]
+--- stderr
+
+$ abx hover e242
+[exit 0] [1.43s] [t0=1796514837.850]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2 title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514839.318]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2 · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e259]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits:" [e239]
+--- stderr
+
+$ abx hover e242
+[exit 0] [1.55s] [t0=1796514839.499]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2 title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514842.431]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2 · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e260]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits:" [e239]
+--- stderr
+
+$ abx type e250 Paris --clear
+[exit 0] [2.51s] [t0=1796514842.619]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2 title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514845.171]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2 · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":12,"clicks":1,"keys":18}" [e261]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" (focused) [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits:" [e239]
+--- stderr
+
+$ abx type e250 Paris --clear
+[exit 0] [2.43s] [t0=1796514845.350]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2 title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514847.818]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2 · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":24,"clicks":2,"keys":36}" [e263]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" (focused) [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits:" [e239]
+--- stderr
+
+$ abx type e250 Paris --clear
+[exit 0] [2.48s] [t0=1796514848.003]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2 title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514851.912]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2 · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":36,"clicks":3,"keys":54}" [e265]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" (focused) [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits:" [e239]
+--- stderr
+
+$ abx click e207
+[exit 0] [2.30s] [t0=1796514852.094]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514854.432]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":39,"clicks":4,"keys":54}" [e269]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" (focused) [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink" [e268]
+--- stderr
+
+$ abx click e207
+[exit 0] [2.20s] [t0=1796514854.619]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514856.856]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":42,"clicks":5,"keys":54}" [e272]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" (focused) [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink" [e271]
+--- stderr
+
+$ abx click e207
+[exit 0] [2.25s] [t0=1796514857.036]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514859.326]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":45,"clicks":6,"keys":54}" [e273]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" (focused) [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink" [e274]
+--- stderr
+
+$ abx click e207
+[exit 0] [2.21s] [t0=1796514859.511]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514861.767]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":48,"clicks":7,"keys":54}" [e277]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" (focused) [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink" [e276]
+--- stderr
+
+$ abx click e207
+[exit 0] [2.20s] [t0=1796514861.954]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514864.199]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":51,"clicks":8,"keys":54}" [e278]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" (focused) [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink" [e279]
+--- stderr
+
+$ abx click e207
+[exit 0] [2.16s] [t0=1796514864.377]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514867.936]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":54,"clicks":9,"keys":54}" [e282]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" (focused) [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink" [e281]
+--- stderr
+
+$ abx click e244
+[exit 0] [2.32s] [t0=1796514868.123]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514870.479]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":57,"clicks":10,"keys":54}" [e283]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile" [e284]
+--- stderr
+
+$ abx click e244
+[exit 0] [2.22s] [t0=1796514870.664]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514872.929]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":60,"clicks":11,"keys":54}" [e285]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile" [e286]
+--- stderr
+
+$ abx click e244
+[exit 0] [2.29s] [t0=1796514873.119]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514875.446]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":63,"clicks":12,"keys":54}" [e287]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile" [e288]
+--- stderr
+
+$ abx click e244
+[exit 0] [2.16s] [t0=1796514875.630]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514877.837]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":66,"clicks":13,"keys":54}" [e289]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile" [e290]
+--- stderr
+
+$ abx click e244
+[exit 0] [2.12s] [t0=1796514878.022]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514880.187]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":69,"clicks":14,"keys":54}" [e291]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile" [e292]
+--- stderr
+
+$ abx click e244
+[exit 0] [2.20s] [t0=1796514880.369]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514884.009]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":72,"clicks":15,"keys":54}" [e293]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile" [e294]
+--- stderr
+
+$ abx click e245
+[exit 0] [2.20s] [t0=1796514884.192]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514886.431]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":75,"clicks":16,"keys":54}" [e295]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row" [e296]
+--- stderr
+
+$ abx click e245
+[exit 0] [2.23s] [t0=1796514886.624]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514888.889]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":78,"clicks":17,"keys":54}" [e297]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row" [e298]
+--- stderr
+
+$ abx click e245
+[exit 0] [2.15s] [t0=1796514889.081]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514891.274]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":81,"clicks":18,"keys":54}" [e299]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row" [e300]
+--- stderr
+
+$ abx click e245
+[exit 0] [2.17s] [t0=1796514891.449]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514893.656]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":84,"clicks":19,"keys":54}" [e301]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row" [e302]
+--- stderr
+
+$ abx click e245
+[exit 0] [2.11s] [t0=1796514893.841]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514895.992]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":87,"clicks":20,"keys":54}" [e303]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row" [e304]
+--- stderr
+
+$ abx click e245
+[exit 0] [2.14s] [t0=1796514896.177]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#saved title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514899.743]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#saved · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":90,"clicks":21,"keys":54}" [e305]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row" [e306]
+--- stderr
+
+$ abx click e249
+[exit 0] [2.31s] [t0=1796514899.929]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514902.284]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":93,"clicks":22,"keys":54}" [e307]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" (focused) [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink" [e308]
+--- stderr
+
+$ abx click e249
+[exit 0] [2.13s] [t0=1796514902.465]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514904.630]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":96,"clicks":23,"keys":54}" [e311]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" (focused) [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink" [e310]
+--- stderr
+
+$ abx click e249
+[exit 0] [2.16s] [t0=1796514904.809]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514907.006]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":99,"clicks":24,"keys":54}" [e312]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" (focused) [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink" [e313]
+--- stderr
+
+$ abx click e249
+[exit 0] [2.29s] [t0=1796514907.189]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514909.518]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":102,"clicks":25,"keys":54}" [e316]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" (focused) [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink" [e315]
+--- stderr
+
+$ abx click e249
+[exit 0] [2.21s] [t0=1796514909.705]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514911.955]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":105,"clicks":26,"keys":54}" [e317]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" (focused) [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink" [e318]
+--- stderr
+
+$ abx click e249
+[exit 0] [2.25s] [t0=1796514912.144]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514915.822]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":108,"clicks":27,"keys":54}" [e321]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" (focused) [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink tablink" [e320]
+--- stderr
+
+$ abx click e223
+[exit 0] [2.31s] [t0=1796514916.012]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514918.366]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":111,"clicks":28,"keys":54}" [e322]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" (focused) [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink tablink open" [e323]
+--- stderr
+
+$ abx click e223
+[exit 0] [2.14s] [t0=1796514918.555]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.16s] [t0=1796514920.744]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":114,"clicks":29,"keys":54}" [e324]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" (focused) [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink tablink open open" [e325]
+--- stderr
+
+$ abx click e223
+[exit 0] [2.15s] [t0=1796514920.957]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514923.157]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":117,"clicks":30,"keys":54}" [e326]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" (focused) [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink tablink open open open" [e327]
+--- stderr
+
+$ abx click e223
+[exit 0] [2.26s] [t0=1796514923.350]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.17s] [t0=1796514925.658]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":120,"clicks":31,"keys":54}" [e328]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" (focused) [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink tablink open open open open" [e329]
+--- stderr
+
+$ abx click e223
+[exit 0] [2.13s] [t0=1796514925.871]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514928.046]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":123,"clicks":32,"keys":54}" [e330]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" (focused) [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink tablink open open open open open" [e331]
+--- stderr
+
+$ abx click e223
+[exit 0] [2.14s] [t0=1796514928.240]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514931.810]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":126,"clicks":33,"keys":54}" [e332]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" (focused) [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink tablink open open open open open open" [e333]
+--- stderr
+
+$ abx click e253
+[exit 0] [2.32s] [t0=1796514931.997]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514934.357]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":129,"clicks":34,"keys":54}" [e334]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink tablink open open open open open open drafts" [e335]
+--- stderr
+
+$ abx click e253
+[exit 0] [2.15s] [t0=1796514934.550]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514936.740]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":132,"clicks":35,"keys":54}" [e336]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink tablink open open open open open open drafts drafts" [e337]
+--- stderr
+
+$ abx click e253
+[exit 0] [2.15s] [t0=1796514936.934]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514939.124]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":135,"clicks":36,"keys":54}" [e338]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink tablink open open open open open open drafts drafts drafts" [e339]
+--- stderr
+
+$ abx click e253
+[exit 0] [2.24s] [t0=1796514939.306]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514941.592]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":138,"clicks":37,"keys":54}" [e340]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink tablink open open open open open open drafts drafts drafts drafts" [e341]
+--- stderr
+
+$ abx click e253
+[exit 0] [2.09s] [t0=1796514941.784]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796514943.914]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card2#inbox · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":141,"clicks":38,"keys":54}" [e342]
+- link "Red shoe" [e241]
+  - button "Add to cart" [e196]
+- link "Blue shoe" [e242]
+  - button "Buy now" [e200]
+- menuitem "Products" [e203]
+  - link "Products" [e204] -> http://127.0.0.1:8771/card.html?tag=card2#products
+- menuitem "Save Ctrl+S" [e207]
+  - link "Save" [e208] -> http://127.0.0.1:8771/card.html?tag=card2#saved
+- link "Green shoe" [e244]
+  - button "🛒" [e211]
+- link "Invoice 42" [e245]
+- tab "Inbox Close Inbox" (selected) [e249]
+  - link "Inbox" [e215] -> http://127.0.0.1:8771/card.html?tag=card2#inbox
+  - button "Close Inbox" [e217]
+- combobox "City" [e250]
+  - textbox "City name" = "Paris" [e190]
+  - button "Show cities" [e220]
+- menuitem "Open Ctrl+O" [e223]
+  - button "Open" [e224]
+- tab "Drafts Close Drafts" (selected) [e253]
+  - button "Close Drafts" [e228]
+- link "Grey boot $20" [e230] -> http://127.0.0.1:8771/card.html?tag=card2#prod
+- checkbox "I accept the terms of service and privacy policy" [e233]
+  - link "terms of service and privacy policy" [e235] -> http://127.0.0.1:8771/card.html?tag=card2#terms
+- link "Mini shoe" [e256]
+  - button "Add mini to cart" [e237]
+- StaticText "hits: savelink savelink savelink savelink savelink savelink tile tile tile tile tile tile row row row row row row tablink tablink tablink tablink tablink tablink open open open open open open drafts drafts drafts drafts drafts" [e343]
+--- stderr
+
+$ abx click e253
+[exit 0] [2.18s] [t0=1796514944.105]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card2#inbox title=card
+--- stderr
+
+$ abx open http://127.0.0.1:8771/card.html?tag=card3
+[exit 0] [1.47s] [t0=1796514947.683]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796514949.188]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3 · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e347]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits:" [e393]
+--- stderr
+
+$ abx click e410
+[exit 0] [2.41s] [t0=1796514949.421]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.16s] [t0=1796514951.875]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.17s] [t0=1796514954.075]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.17s] [t0=1796514956.280]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.14s] [t0=1796514958.495]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.23s] [t0=1796514960.673]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.25s] [t0=1796514962.941]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.22s] [t0=1796514965.231]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.18s] [t0=1796514967.492]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.13s] [t0=1796514969.707]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.14s] [t0=1796514971.878]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.10s] [t0=1796514974.058]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.15s] [t0=1796514976.200]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.14s] [t0=1796514978.392]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.25s] [t0=1796514980.573]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.23s] [t0=1796514982.864]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.16s] [t0=1796514985.129]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.26s] [t0=1796514987.327]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.17s] [t0=1796514989.624]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.17s] [t0=1796514991.833]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.26s] [t0=1796514994.044]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.21s] [t0=1796514996.340]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.26s] [t0=1796514998.589]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.24s] [t0=1796515000.893]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.19s] [t0=1796515003.175]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.27s] [t0=1796515005.401]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.21s] [t0=1796515007.707]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.10s] [t0=1796515009.958]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.17s] [t0=1796515012.098]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx click e410
+[exit 0] [2.24s] [t0=1796515014.309]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3 title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515016.704]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3 · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":90,"clicks":30,"keys":0}" [e412]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits: mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini" [e413]
+--- stderr
+
+$ abx click e384
+[exit 0] [2.38s] [t0=1796515016.884]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3#prod title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515019.306]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3#prod · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":93,"clicks":31,"keys":0}" [e416]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" (focused) [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits: mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini ptrack" [e415]
+--- stderr
+
+$ abx click e384
+[exit 0] [2.13s] [t0=1796515019.489]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3#prod title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515021.658]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3#prod · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":96,"clicks":32,"keys":0}" [e417]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" (focused) [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits: mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini ptrack ptrack" [e418]
+--- stderr
+
+$ abx click e384
+[exit 0] [2.24s] [t0=1796515021.841]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3#prod title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515024.125]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3#prod · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":99,"clicks":33,"keys":0}" [e421]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" (focused) [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits: mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini ptrack ptrack ptrack" [e420]
+--- stderr
+
+$ abx click e384
+[exit 0] [2.21s] [t0=1796515024.304]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3#prod title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515026.555]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3#prod · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":102,"clicks":34,"keys":0}" [e422]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" (focused) [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits: mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini ptrack ptrack ptrack ptrack" [e423]
+--- stderr
+
+$ abx click e384
+[exit 0] [2.20s] [t0=1796515026.737]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3#prod title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515028.976]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3#prod · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":105,"clicks":35,"keys":0}" [e426]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" (focused) [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits: mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini ptrack ptrack ptrack ptrack ptrack" [e425]
+--- stderr
+
+$ abx click e384
+[exit 0] [2.15s] [t0=1796515029.155]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3#prod title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515032.718]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3#prod · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":108,"clicks":36,"keys":0}" [e429]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" (focused) [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits: mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini ptrack ptrack ptrack ptrack ptrack ptrack" [e428]
+--- stderr
+
+$ abx click e387
+[exit 0] [2.16s] [t0=1796515032.899]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3#prod title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515035.101]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3#prod · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":111,"clicks":37,"keys":0}" [e430]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" (checked, focused) [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits: mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini ptrack ptrack ptrack ptrack ptrack ptrack acc" [e431]
+--- stderr
+
+$ abx click e387
+[exit 0] [2.18s] [t0=1796515035.284]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3#prod title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515037.500]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3#prod · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":114,"clicks":38,"keys":0}" [e432]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" (focused) [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits: mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini ptrack ptrack ptrack ptrack ptrack ptrack acc acc" [e433]
+--- stderr
+
+$ abx click e387
+[exit 0] [2.16s] [t0=1796515037.683]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3#prod title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515039.881]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3#prod · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":117,"clicks":39,"keys":0}" [e434]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" (checked, focused) [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits: mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini ptrack ptrack ptrack ptrack ptrack ptrack acc acc acc" [e435]
+--- stderr
+
+$ abx click e387
+[exit 1] [0.30s] [t0=1796515040.062]
+--- stdout
+error: not clickable (covered by its own link "terms of service and privacy policy")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155720-click.png
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515040.405]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3#prod · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":117,"clicks":39,"keys":0}" [e436]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" (checked, focused) [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits: mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini ptrack ptrack ptrack ptrack ptrack ptrack acc acc acc" [e435]
+--- stderr
+
+$ abx click e387
+[exit 0] [2.14s] [t0=1796515040.587]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3#prod title=card
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515042.769]
+--- stdout
+ok
+http://127.0.0.1:8771/card.html?tag=card3#prod · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":120,"clicks":40,"keys":0}" [e437]
+- link "Red shoe" [e395]
+  - button "Add to cart" [e350]
+- link "Blue shoe" [e396]
+  - button "Buy now" [e354]
+- menuitem "Products" [e357]
+  - link "Products" [e358] -> http://127.0.0.1:8771/card.html?tag=card3#products
+- menuitem "Save Ctrl+S" [e361]
+  - link "Save" [e362] -> http://127.0.0.1:8771/card.html?tag=card3#saved
+- link "Green shoe" [e398]
+  - button "🛒" [e365]
+- link "Invoice 42" [e399]
+- tab "Inbox Close Inbox" (selected) [e403]
+  - link "Inbox" [e369] -> http://127.0.0.1:8771/card.html?tag=card3#inbox
+  - button "Close Inbox" [e371]
+- combobox "City" [e404]
+  - textbox "City name" [e344]
+  - button "Show cities" [e374]
+- menuitem "Open Ctrl+O" [e377]
+  - button "Open" [e378]
+- tab "Drafts Close Drafts" (selected) [e407]
+  - button "Close Drafts" [e382]
+- link "Grey boot $20" [e384] -> http://127.0.0.1:8771/card.html?tag=card3#prod
+- checkbox "I accept the terms of service and privacy policy" (focused) [e387]
+  - link "terms of service and privacy policy" [e389] -> http://127.0.0.1:8771/card.html?tag=card3#terms
+- link "Mini shoe" [e410]
+  - button "Add mini to cart" [e391]
+- StaticText "hits: mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini mini ptrack ptrack ptrack ptrack ptrack ptrack acc acc acc acc" [e438]
+--- stderr
+
+$ abx click e387
+[exit 0] [2.18s] [t0=1796515042.952]
+--- stdout
+ok
+url=http://127.0.0.1:8771/card.html?tag=card3#prod title=card
+--- stderr
+
+$ abx open http://127.0.0.1:8771/challenge.html?tag=chal
+[exit 3] [1.51s] [t0=1796515046.460]
+--- stdout
+error: challenge
+challenge: block page (Just a moment...) — ask the user to solve it in the "it" window, then continue
+url=http://127.0.0.1:8771/challenge.html?tag=chal title=Just a moment...
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155727-open.png
+--- stderr
+
+$ abx open http://[::1]:8772/first
+[exit 0] [1.49s] [t0=1796515048.045]
+--- stdout
+ok
+url=http://[::1]:8772/first title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 140s
+--- stderr
+
+$ abx open http://[::1]:8772/second   (pacing on; killed after 6 s)
+[running at 6 s: True] [t0=1796515049.539]
+--- stdout
+--- stderr
+paced: waiting 140.1s
+
+--- busy server hits
+[(1796515048.2044642, '/first')]
+$ abx open http://127.0.0.1:8771/frames.html?tag=frames
+[exit 0] [1.49s] [t0=1796515055.803]
+--- stdout
+ok
+url=http://127.0.0.1:8771/frames.html?tag=frames title=Frames
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796515057.332]
+--- stdout
+ok
+http://127.0.0.1:8771/frames.html?tag=frames · Frames
+- heading "Frames" [e7]
+- button "Top button" [e9]
+- iframe "Same-origin frame" -> http://127.0.0.1:8771/frame.html?name=same
+  - button "same frame button" [f1e11]
+  - textbox "same frame field" [f1e4]
+  - StaticText "not clicked" [f1e15]
+  - StaticText "nothing typed" [f1e17]
+- iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+--- stderr
+
+$ abx click f1e11
+[exit 0] [2.40s] [t0=1796515057.518]
+--- stdout
+ok
+url=http://127.0.0.1:8771/frames.html?tag=frames title=Frames
+--- stderr
+
+$ abx click f2e3
+[exit 0] [2.30s] [t0=1796515059.959]
+--- stdout
+ok
+url=http://127.0.0.1:8771/frames.html?tag=frames title=Frames
+--- stderr
+
+$ abx type f1e4 sameTyped
+[exit 0] [3.35s] [t0=1796515062.297]
+--- stdout
+ok
+url=http://127.0.0.1:8771/frames.html?tag=frames title=Frames
+--- stderr
+
+$ abx type f2e1 crossTyped
+[exit 0] [3.76s] [t0=1796515065.690]
+--- stdout
+ok
+url=http://127.0.0.1:8771/frames.html?tag=frames title=Frames
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515069.490]
+--- stdout
+ok
+http://127.0.0.1:8771/frames.html?tag=frames · Frames
+- heading "Frames" [e7]
+- button "Top button" [e9]
+- iframe "Same-origin frame" -> http://127.0.0.1:8771/frame.html?name=same
+  - button "same frame button" [f1e11]
+  - textbox "same frame field" = "sameTyped" [f1e4]
+  - StaticText "same clicked trusted=true" [f1e24]
+  - StaticText "same typed sameTyped" [f1e25]
+- iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" = "crossTyped" (focused) [f2e1]
+  - StaticText "cross clicked trusted=true" [f2e13]
+  - StaticText "cross typed crossTyped" [f2e14]
+--- stderr
+
+$ abx open http://127.0.0.1:8771/frames.html?tag=framecap&captcha=1
+[exit 0] [1.48s] [t0=1796515069.672]
+--- stdout
+ok
+url=http://127.0.0.1:8771/frames.html?tag=framecap&captcha=1 title=Frames
+--- stderr
+
+$ abx snapshot
+[exit 3] [0.21s] [t0=1796515071.187]
+--- stdout
+error: challenge
+challenge: captcha (google.com/recaptcha) — ask the user to solve it in the "it" window, then continue
+http://127.0.0.1:8771/frames.html?tag=framecap&captcha=1 · Frames
+- heading "Frames" [e32]
+- button "Top button" [e34]
+- iframe "Same-origin frame" -> http://127.0.0.1:8771/frame.html?name=same
+  - button "same frame button" [f1e36]
+  - textbox "same frame field" [f1e29]
+  - StaticText "not clicked" [f1e40]
+  - StaticText "nothing typed" [f1e42]
+- iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=cross&captcha=1
+  - button "cross frame button" [f2e20]
+  - textbox "cross frame field" [f2e15]
+  - StaticText "not clicked" [f2e24]
+  - StaticText "nothing typed" [f2e26]
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-154920/home/runs/2026-12-05/155751-snapshot.png
+--- stderr
+
+$ abx open http://127.0.0.1:8771/waitpopup.html
+[exit 0] [1.47s] [t0=1796515071.441]
+--- stdout
+ok
+url=http://127.0.0.1:8771/waitpopup.html title=Popup during wait
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1796515072.949]
+--- stdout
+ok
+http://127.0.0.1:8771/waitpopup.html · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e50]
+- button "Open during wait" [e51]
+- StaticText "waiting" [e54]
+--- stderr
+
+$ abx click e51
+[exit 0] [2.32s] [t0=1796515073.119]
+--- stdout
+ok
+url=http://127.0.0.1:8771/waitpopup.html title=Popup during wait
+--- stderr
+
+$ abx wait --text 'Opener done' --timeout 15
+[exit 0] [5.28s] [t0=1796515075.474]
+--- stdout
+ok
+url=http://127.0.0.1:8771/waitpopup.html title=Popup during wait
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1796515080.804]
+--- stdout
+ok
+new tab: http://127.0.0.1:8771/waitpopup.html?popup=1
+http://127.0.0.1:8771/waitpopup.html?popup=1 · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e59]
+- button "Open during wait" [e60]
+- StaticText "waiting" [e63]
+--- stderr
+
+$ abx open http://127.0.0.1:8771/tabs.html
+[exit 0] [1.59s] [t0=1796515080.994]
+--- stdout
+ok
+url=http://127.0.0.1:8771/tabs.html title=Tabs
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515082.632]
+--- stdout
+ok
+http://127.0.0.1:8771/tabs.html · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8771/leaveguard.html
+- StaticText "leave guard ran: nothing" [e11]
+--- stderr
+
+$ abx click e8
+[exit 0] [3.59s] [t0=1796515082.815]
+--- stdout
+ok
+new tab: http://127.0.0.1:8771/leaveguard.html
+url=http://127.0.0.1:8771/leaveguard.html title=Leave guard
+--- stderr
+
+$ abx back
+[exit 0] [0.32s] [t0=1796515086.445]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8771/leaveguard.html
+url=http://127.0.0.1:8771/tabs.html title=Tabs
+--- stderr
+
+$ abx text
+[exit 0] [0.14s] [t0=1796515086.806]
+--- stdout
+ok
+Tabs
+
+#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran.
+
+Open leave guard
+
+leave guard ran: beforeunload pagehide
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1796515086.985]
+--- stdout
+ok
+http://127.0.0.1:8771/tabs.html · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e6]
+- link "Open leave guard" (focused) [e8] -> http://127.0.0.1:8771/leaveguard.html
+- StaticText "leave guard ran: beforeunload pagehide" [e14]
+--- stderr
+
+$ abx click e8
+[exit 0] [3.08s] [t0=1796515087.162]
+--- stdout
+ok
+new tab: http://127.0.0.1:8771/leaveguard.html
+url=http://127.0.0.1:8771/leaveguard.html title=Leave guard
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1796515090.282]
+--- stdout
+ok
+http://127.0.0.1:8771/leaveguard.html · Leave guard
+- heading "Leave guard" [e3]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e6]
+- textbox "Draft" [e1]
+- button "Arm" [e9]
+--- stderr
+
+$ abx click e9
+[exit 0] [2.37s] [t0=1796515090.461]
+--- stdout
+ok
+url=http://127.0.0.1:8771/leaveguard.html title=Leave guard
+--- stderr
+
+$ abx back
+[exit 3] [2.31s] [t0=1796515092.876]
+--- stdout
+error: this tab asks before leaving ("Leave site?") — ask the user to choose in the "lg" window, then continue
+--- stderr
+
