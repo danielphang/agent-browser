@@ -1600,3 +1600,40 @@ Undo: revert 313acb1.
 - Tests: commit 4e2a186 adds lines only (`abx/tests/test_human.py`, one `abx/tests/CONTRACT.md` paragraph,
   `stealth-check/t_abx.py` three checks and `check_mac_keys`); nothing under `abx/tests` or in `t_abx.py` changed after
   it (`r1-coder/tests-diff.txt`). Undo: revert the fix commit, then 4e2a186.
+
+## `type` appends to what a field holds; chord keys go out 50-120 ms apart (2026-12-06, #170, burn-down loop 4, r1 coder)
+- What: after the click and the focus check, `abx type` without `--clear` asks the page `END_KEY_JS` which chord puts
+  the caret at the end of the text the focused field (open shadow roots crossed, `:read-write`) already holds, and
+  sends it before the text: `Meta+ArrowRight` (`moveToRightEndOfLine`) in a text, search, url, tel, email, password or
+  number input and in any `role=combobox` field, `Meta+ArrowDown` (`moveToEndOfDocument`) in a textarea or
+  contenteditable, nothing when the field is empty or a date/time input. An empty field gets only the text's keys, as
+  before. No new CDP method: `Input.dispatchKeyEvent` and its `commands` parameter are already in use.
+- Why: the click point is random inside the inner 60 % of the box, and the caret goes where it lands, so main typed
+  into the middle of a prefilled value and printed ok. Same commands through the real CLI on `www/fields.html`, main vs
+  branch (`evidence/issues/170-type-appends/r1-coder/repro-compare.txt`): main scrambled the input, the textarea, the
+  contenteditable and the combobox in 3 of 3 runs, and SKILL.md's type / press Enter / type recipe in 3 of 3; the
+  branch appended in every run.
+- Deviation from the issue's proposed fix (Cmd+ArrowDown everywhere): a one-line field gets Cmd+ArrowRight. Both reach
+  the end of one line (`r1-coder/stepcheck.txt`), but an ARIA combobox, the usual search box with suggestions, takes
+  ArrowDown to move to a suggestion (the WAI-ARIA APG combobox pattern) and its handler may not look at metaKey: on a
+  page that follows the pattern, Cmd+ArrowDown put the suggestion in the box and cancelled the caret move, Cmd+ArrowRight
+  did neither (`stepcheck.txt` rows `cbin`, `cbta`; t_abx.py "type: three runs into an ARIA combobox …"). How real
+  sites' comboboxes treat Cmd+ArrowDown is not measured (no real site in this loop). A textarea built as a combobox
+  gets Cmd+ArrowRight too, which ends its current line only: a multi-line value there may still get text mid-way.
+  Undo: return `Meta+ArrowDown` for every field in `END_KEY_JS`.
+- Left out: date/time inputs. An arrow steps them (Cmd+ArrowDown: date 2026-12-07 -> 2026-11-07, time 10:30 ->
+  09:30; `stepcheck.txt`) and they have no free caret; they keep main's behaviour, and SKILL.md says to use `--clear`
+  there. Number inputs are in: Cmd+ArrowDown steps them (57 -> 56) but Cmd+ArrowRight keeps the value and a typed
+  digit lands at the end (57 -> 579, `stepcheck.txt`). Contenteditable is in although the issue measured only an input: the same bug
+  reproduced there on main, and Cmd+ArrowDown moved the caret to the end of the editing host.
+- Timing: `Tab.keys` is the chord sender, and its default gap (15-45 ms) was the cause of the short `--clear` keys;
+  `press` had passed 50-120 ms by hand. The default is now 50-120 ms, `press` drops its argument, and `type_text`
+  passes 15-45 ms for the Shift lead and release around a character, which keep main's timing (the character's own
+  dwell is `key_timings`'s 50-120 ms). Page-measured, `--clear`'s KeyA and Backspace were held 42.0 and 24.4 ms on
+  main, 82.3 and 94.3 ms on the branch (`repro-compare.txt`); the exact check is the unit test on a clock only abx's sleeps move (the page's
+  timestamps include CDP round trips). Undo: restore the default and `press`'s argument.
+- Tier high (input behaviour). The design note is `evidence/issues/170-type-appends/INTENT.md`; this role has no
+  subagent tool, so the r1 verifier and reviewer are its first independent readers.
+- Tests: the tests commit adds lines only (`abx/tests/test_type.py`, `stealth-check/t_abx.py` five checks and
+  `check_type_appends`, `stealth-check/www/fields.html` five fields); nothing under `abx/tests` or in `t_abx.py`
+  changed after it (`r1-coder/tests-diff.txt`). Undo: revert the fix commit, then the tests commit.

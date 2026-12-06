@@ -182,6 +182,19 @@ FOCUS_JS = """function () {
   return ['button', 'checkbox', 'link', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'radio', 'switch', 'tab']
     .includes(role) ? role : (%s).call(el);
 }""" % NO_TEXT_JS
+# Run on the clicked node once FOCUS_JS passes: the chord that puts the caret after the text the focused field holds
+# (the click may have put it anywhere inside), '' when it holds none. A one-line field, or any combobox, gets
+# Cmd+Right: a combobox may take ArrowDown, with any modifier, to pick a suggestion. Date/time inputs get none: an arrow
+# changes their value.
+END_KEY_JS = """function () {
+  let el = this.ownerDocument.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  if (!el?.matches(':read-write')) return '';
+  const line = el.localName === 'input';
+  if (line && !['text', 'search', 'url', 'tel', 'email', 'password', 'number'].includes(el.type)) return '';
+  if (!(line || el.localName === 'textarea' ? el.value : el.textContent)) return '';
+  return line || el.getAttribute('role') === 'combobox' ? 'Meta+ArrowRight' : 'Meta+ArrowDown';
+}"""
 
 
 def _name(node):
@@ -698,7 +711,7 @@ class Tab:
         await asyncio.sleep(0.3)
 
     # ---- keyboard -----------------------------------------------------------------------------------------------
-    async def keys(self, events, gap_ms=(15, 45)):
+    async def keys(self, events, gap_ms=(50, 120)):
         for e in events:
             await self.send("Input.dispatchKeyEvent", e)
             await asyncio.sleep(self.rng.uniform(*gap_ms) / 1000)
@@ -710,10 +723,10 @@ class Tab:
         for ch, (dwell, flight) in zip(text, human.key_timings(len(text), self.rng)):
             ev = human.char_key_events(ch)
             down = next(i for i, e in enumerate(ev) if e.get("text"))
-            await self.keys(ev[:down])
+            await self.keys(ev[:down], gap_ms=(15, 45))
             await self.send("Input.dispatchKeyEvent", ev[down])
             await asyncio.sleep(dwell / 1000)
-            await self.keys(ev[down + 1:])
+            await self.keys(ev[down + 1:], gap_ms=(15, 45))
             if until:
                 if await until():
                     return True
