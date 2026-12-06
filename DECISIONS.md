@@ -1687,3 +1687,17 @@ Undo: revert 313acb1.
   case of `test_relative_dir_is_taken_from_the_working_directory` passes only because its cwd is `$ABX_HOME`) and
   RV2-2 (`profile` is a str or a Path by branch) go to #238, which edits the same function. A `~name` profile dir
   crashing `expanduser` (on main too, `rvf1-coder/out-of-scope-tilde.txt`) is #239. Undo: reopen as part of #172.
+
+## `chrome_pid` asks `lsof -b` and gives up after 2 s (2026-12-06, #173, burn-down loop 4, r1 coder and gatekeeper)
+- The issue proposed `lsof -b -w`; `-w` is left out. `man lsof`: "The -t option selects the -w option", and the
+  output is the same with or without it (`evidence/issues/173-lsof-timeout/r1-coder/lsof-man-b.txt`,
+  `r1-coder/lsof-flags.txt`). Undo: add `-w` to the argv in `chrome.chrome_pid`.
+- A timeout returns None, which both callers already handle: no profile-mismatch warning and no focus restore for
+  that call. The cost during a stall (a fresh launch stays frontmost; 2 s per call) is deferred to #242. The same
+  lsof call in `stealth-check/t_profiles.py` is #241.
+- Gatekeeper: merged in round 1, before the loop cap. Last verifier and reviewer gates pass with nits only; no test
+  line removed or changed, so nothing to rule. Nits V1/R1 (timeout wording) and V2 (a 2.0 s figure cited to a file
+  without it) touched only the report, so the gatekeeper fixed them in `REPORT.md` and the PR body. The focus checks
+  were NOT-EXERCISED (screen locked) and the diff changes `chrome_pid`, which `restore_front` calls. Evidence:
+  `evidence/issues/173-lsof-timeout/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the squash commit of
+  PR #240.
