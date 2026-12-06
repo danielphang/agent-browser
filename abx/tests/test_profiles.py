@@ -142,6 +142,13 @@ def test_relative_dir_is_taken_from_the_working_directory(tmp_path, monkeypatch,
     assert run_with(tmp_path, env).profile == tmp_path / "rel"
 
 
+@pytest.mark.parametrize("env", [{"ABX_PROFILE": ""}, {"ABX_PROFILE_NAME": "blank"}])
+def test_empty_profile_dir_is_a_usage_error(tmp_path, env):
+    """Path('') is '.', which would make abx's working directory the Chrome profile."""
+    registry(tmp_path, blank={"dir": "", "port": 9336})
+    assert "profile dir is empty" in usage_error(tmp_path, env)
+
+
 def test_default_chrome_data_dir_is_refused_relative_to_the_working_directory(tmp_path, monkeypatch):
     monkeypatch.chdir("/")
     assert "default Chrome data dir" in usage_error(tmp_path, {"ABX_PROFILE": str(DEFAULT_DIR.relative_to("/"))})
