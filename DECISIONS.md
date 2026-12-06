@@ -1616,8 +1616,8 @@ Undo: revert 313acb1.
 - Deviation from the issue's proposed fix (Cmd+ArrowDown everywhere): a one-line field gets Cmd+ArrowRight. Both reach
   the end of one line (`r1-coder/stepcheck.txt`), but an ARIA combobox, the usual search box with suggestions, takes
   ArrowDown to move to a suggestion (the WAI-ARIA APG combobox pattern) and its handler may not look at metaKey: on a
-  page that follows the pattern, Cmd+ArrowDown put the suggestion in the box and cancelled the caret move, Cmd+ArrowRight
-  did neither (`stepcheck.txt` rows `cbin`, `cbta`; t_abx.py "type: three runs into an ARIA combobox …"). How real
+  page that follows the pattern, Cmd+ArrowDown replaced the value with a suggestion, Cmd+ArrowRight moved the caret
+  to the end (`stepcheck.txt` rows `cbin`, `cbta`; t_abx.py "type: three runs into an ARIA combobox …"). How real
   sites' comboboxes treat Cmd+ArrowDown is not measured (no real site in this loop). A textarea built as a combobox
   gets Cmd+ArrowRight too, which ends its current line only: a multi-line value there may still get text mid-way.
   Undo: return `Meta+ArrowDown` for every field in `END_KEY_JS`.
@@ -1634,6 +1634,6 @@ Undo: revert 313acb1.
   timestamps include CDP round trips). Undo: restore the default and `press`'s argument.
 - Tier high (input behaviour). The design note is `evidence/issues/170-type-appends/INTENT.md`; this role has no
   subagent tool, so the r1 verifier and reviewer are its first independent readers.
-- Tests: the tests commit adds lines only (`abx/tests/test_type.py`, `stealth-check/t_abx.py` five checks and
+- Tests: commit c51947c adds lines only (`abx/tests/test_type.py`, `stealth-check/t_abx.py` five checks and
   `check_type_appends`, `stealth-check/www/fields.html` five fields); nothing under `abx/tests` or in `t_abx.py`
-  changed after it (`r1-coder/tests-diff.txt`). Undo: revert the fix commit, then the tests commit.
+  changed after it (`r1-coder/tests-diff.txt`). Undo: revert the fix commit 8941d96, then c51947c.
