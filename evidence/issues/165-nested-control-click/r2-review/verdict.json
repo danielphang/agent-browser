@@ -1,0 +1,89 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "opus (pstack poteto-agent, reviewer lenses: minimize reader load, test behavior not implementation)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 165 --json (body; no comments)",
+    "gh pr view 208 (title, body, commits, files)",
+    "git diff 8495ad2 HEAD -- abx/abx stealth-check skills DESIGN-abx.md TELLS.md DECISIONS.md (HEAD 8484f4f)",
+    "abx/abx/page.py (INTERACTIVE, SCROLLER_JS, COVER_JS, frame_box, origin, scroll, clips, click_node, cover)",
+    "abx/tests/test_nested_control.py",
+    "stealth-check/t_abx.py check_card, check_card_shapes, check_card_shapes_r2",
+    "stealth-check/www/card.html",
+    "evidence/issues/165-nested-control-click/REPORT.md (header and section list)",
+    "evidence/issues/165-nested-control-click/r1-review/verdict.json",
+    "evidence/issues/165-nested-control-click/rvf1-verifier/verdict.json, frame-edge.txt, clip-shapes.txt, r1-edge-points.txt, commands.txt, tools/*.py",
+    "evidence/issues/165-nested-control-click/r2-verifier/verdict.json, r3-verifier/verdict.json, rvf1-coder/verdict.json (findings and summaries)",
+    "evidence/issues/165-nested-control-click/r3-verifier/tools/run-all.sh, shape_rate.py"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at 8484f4f: 593 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit b289a91: the only removed or changed test lines are test_frames.py:222-223 (int -> round in 22b9397, back to int in 5495a12), both ruled accepted in DECISIONS.md; against main the branch removes or changes 0 test lines; no merge commits", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue's proof, Red shoe card clicked 40x on HEAD, abx-launched throwaway Chrome on the branch's card.html: 40 of 40 ok on the card, 0 on Add to cart", "result": "pass", "evidence": "head-card-red40.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "reviewer role; t_abx is lane A only and the rvf1 verifier ran it at the same code (rvf1-verifier/integration.txt); screen locked (screen-state.txt)"}
+  ],
+  "findings": [
+    {
+      "id": "B1",
+      "severity": "blocking",
+      "lens": "correctness (V1, re-run at 8484f4f)",
+      "location": "abx/abx/page.py:598 (clips adds frame_box, the <iframe>'s content box, scrollbars included) with page.py:621 (edge) and page.py:655-665 (cover tests the pixel after the point and refuses on any foreign hit there)",
+      "claim": "Severity (a). In a frame whose document has classic scrollbars, a point within a pixel left of or above them has its ceil pixel tested on the scrollbar; Chrome answers the frame's <html> and abx refuses 'covered by html' where main presses the element. Re-run with the rvf1 verifier's script at 8484f4f: dpr 2, 3 of 3 near-scrollbar points refused, raw press lands on #t in all 3; dpr 1, the 0.7 px point refused, raw press on #t. Main presses #t in those 4 (rvf1-verifier/frame-edge.txt).",
+      "evidence": "frame-edge.txt (HEAD dpr 2: 'NotClickable: covered by html; mousedown in frame on []   | raw press at the point: mousedown on ['t']' x3); main rows in ../rvf1-verifier/frame-edge.txt",
+      "reproduced": true,
+      "fix": "Do not patch the clip rects again. Only main's pixel (floor x, floor y) decides a cover, exactly as on main; the up-to-3 other pixels count only an OWN answer (a control of the element's own, the rf2 F1 case), and a foreign hit, another frame or a CDPError there is skipped. Then the `edge` argument and its computation (page.py:621, 642, 654-656) and the SCROLLER_JS client-area change (page.py:68-69) can go back to main. Prototyped in the scratchpad only (proto/proto.diff, tools/make_proto.py): unit 593 passed; frame_edge and clip_shapes equal main in 8/8 and 20/20; R1's fold point and the rvf1 coder's 14 edge points equal main in 28/28 at dpr 1 and 2; F1's half-pixel tiles 0 own-button presses in 90 clicks; card.html Red shoe 59 of 60 on the card (one cold-start refusal, N3), Blue shoe refused by name 20/20, Add to cart by its own ref 20/20."
+    },
+    {
+      "id": "B2",
+      "severity": "blocking",
+      "lens": "correctness (V2, re-run at 8484f4f)",
+      "location": "abx/abx/page.py:68-69 (SCROLLER_JS mixes clientLeft/clientWidth, layout px, with getBoundingClientRect, drawn px)",
+      "claim": "Severity (a). For a scroll container drawn larger than its layout (its own transform: scale(1.5) or zoom: 1.5, or an ancestor's body{zoom:1.25} or wrapper scale(1.25)), the clip rect covers only 1/k of what is drawn; a point in the rest is 'outside the clip', abx wheels and refuses 'off-screen', pressing nothing, where main pressed the element and a raw press lands on it. Re-run at 8484f4f: 6 of 6 scaled-up shapes refuse at dpr 1 and at dpr 2 (12 of 12); controls (scale 0.5, rtl x2, plain) press as main.",
+      "evidence": "clip-shapes.txt (HEAD dpr 1 and 2: 'NotClickable: off-screen; mousedown on []   | raw press at the point: mousedown on ['t']' on the zoom/scale rows); main rows in ../rvf1-verifier/clip-shapes.txt",
+      "reproduced": true,
+      "fix": "B1's fix: SCROLLER_JS returns to main's border box, which needs no layout-vs-drawn conversion; proto/ clip-shapes rows press #t 20/20 as main. If the client area is kept instead, scale clientLeft/Top/Width/Height by r.width/c.offsetWidth and r.height/c.offsetHeight, and the frame clip still needs B1's change."
+    },
+    {
+      "id": "N1",
+      "severity": "nit",
+      "lens": "minimize reader load",
+      "location": "abx/abx/page.py:109 and abx/abx/page.py:642-650",
+      "claim": "Still open from r1 R5: line 109 packs the user-agent-root reset and the control test into one chained ternary whose precedence the reader must work out. cover()'s docstring is 8 lines of the pixel model and the edge rule; with B1's fix most of it goes, since main's pixel decides covers and the others only look for OWN.",
+      "evidence": "page.py:109 `c = e.nodeType === 11 && e.host.shadowRoot !== e ? null : e.matches?.(controls) || %s.includes(role(e)) ? e : c;`",
+      "fix": "Two ifs on line 109; shorten the docstring with B1's fix."
+    },
+    {
+      "id": "N2",
+      "severity": "nit",
+      "lens": "test behavior not implementation",
+      "location": "abx/tests/test_nested_control.py:140 and :155",
+      "claim": "Still open from r1 R3/R4: :140 asserts cdp.hits == [20], the number and order of hit tests, which B1's fix or any reordering keeps passing only by luck of order; :155's docstring states the disproved 'nearest whole pixel' model. Changing either is a changed test line that needs a verifier ruling, so leave for the follow-up unless a fix wave touches them anyway.",
+      "evidence": "abx/tests/test_nested_control.py:140, :155",
+      "fix": "Assert no Input.dispatchMouseEvent instead of the hit list; reword the docstring to the device-pixel model."
+    },
+    {
+      "id": "N3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:626-630 (redraw, 10 draws, then refuse)",
+      "claim": "Once, on the first command of a freshly launched Chrome, the Red shoe card (its button fills half the area a click aims at) was refused 'covered by its own button \"Add to cart\"'; 10 draws all on the button is about 1 in 1000. The 80 later runs (40 HEAD, 40 prototype) and 19 others never refused. The code path is the same on HEAD and the prototype (B1's fix does not touch OWN), so it is not attributed to either. Not reproduced: possibly layout not settled at cold start.",
+      "evidence": "proto/proto-card.txt line \"link 'Red shoe' click #0: ... (1, 'error: not clickable (covered by its own button \\\"Add to cart\\\")', ...)\"; head-card-red40.txt and proto/proto-card-red40.txt 40x ok each",
+      "reproduced": false,
+      "fix": "Verifier: run Red shoe as the first command after launch a few times; if it recurs, log the drawn points."
+    },
+    {
+      "id": "N4",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #208 body; DECISIONS.md:1377-1481",
+      "claim": "The PR body is 42 lines (worker rule: at most 40). The #165 DECISIONS.md entry is about 105 lines of round-by-round history; a cold reader has to read all of it to learn the current rule. With B1's fix the 'pixel after the point' and client-area paragraphs, and the PR's two Tradeoffs bullets about banner edges and scrollbars, become moot.",
+      "evidence": "gh pr view 208 --json body | wc -l -> 42; DECISIONS.md:1377 '## A click on a card never presses the card's own button' through :1481",
+      "fix": "After the fix wave, rewrite the entry as the rule plus one evidence line per decision, and drop the moot Tradeoffs bullets."
+    }
+  ],
+  "summary": "Round 2 code review of PR #208 at 8484f4f (code = 5495a12). The #165 fix itself is right and well tested: COVER_JS treats a hit inside another control of the clicked element as that control's, click_node redraws up to 10 points and refuses by name, hover takes the first point; no new CDP method, no new tell; SKILL.md and DESIGN-abx.md updated; test lines net unchanged against main and ruled. Unit 593 passed; Red shoe 40/40 on the card at HEAD. Gate fail on the two blocking regressions the rvf1 verifier found, re-run here at 8484f4f with its scripts: B1 (V1) a frame's own classic scrollbar is still inside its clip, so a point beside it is refused 'covered by html' where main presses; B2 (V2) SCROLLER_JS mixes layout and drawn pixels, so a scaled or zoomed scroll container refuses 'off-screen' where main presses. Both come from the same premise as R1: the pixel after the point is allowed to refuse on a foreign hit, so every edge of what shows the point has to be modelled exactly. The recommended fix deletes that model instead: main's pixel decides covers as on main, the other pixels only look for the element's own control (F1). A scratchpad prototype of it (no branch file edited) matches main on every V1, V2, R1 and edge case (8/8, 20/20, 28/28, fold 1 press), keeps F1 closed (0 own-button presses in 90 half-pixel clicks) and the Done-when, and passes the unit suite unchanged. Nits: a dense ternary and long docstring, two test lines from r1 R3/R4, one unreproduced cold-start refusal, a 42-line PR body and a long DECISIONS entry. Screen locked; no t_abx run by this reviewer."
+}

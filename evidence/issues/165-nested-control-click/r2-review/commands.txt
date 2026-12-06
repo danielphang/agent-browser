@@ -1,0 +1,20 @@
+# #165 r2 code review at HEAD 8484f4f (code = 5495a12), from the worktree root. Screen locked (screen-state.txt).
+# <main abx> = git archive 8495ad2 abx; <proto> = git archive HEAD (abx stealth-check skills dev-skills docs) with
+# tools/make_proto.py applied to abx/abx/page.py (diff: proto/proto.diff). Prototype lives in the session scratchpad only;
+# no branch file was edited. Headless throwaway Chromes on 9365 (frame_edge), 9364 (clip_shapes), 9361 (fold_click),
+# 9362 (edge_click); abx-launched throwaway Chrome on 9348 + local server 8798 (tools/shape_rate.py, a port-shifted copy
+# of r3-verifier/tools/shape_rate.py: 9347/8797 were held by an orphaned r3 server). Never 9222 / 9335.
+lsappinfo info -only bundleid "$(lsappinfo front)"                                # screen-state.txt
+git log -p --first-parent --no-merges b289a91..HEAD -- abx/tests stealth-check/t_abx.py  # tests-diff.txt
+cd abx && uv run pytest -q                                                        # unit.txt (HEAD)
+cd <proto>/abx && uv run pytest -q                                                # proto/proto-unit.txt
+python -I rvf1-verifier/tools/frame_edge.py <HEAD|proto abx> <1|2>                # frame-edge.txt (B1 = V1)
+python -I rvf1-verifier/tools/clip_shapes.py <HEAD|proto abx> <1|2>               # clip-shapes.txt (B2 = V2)
+python -I r1-review/tools/fold_click.py <proto abx>                               # proto/proto-fold.txt (R1)
+python -I rvf1-coder/tools/edge_click.py <proto abx> <1|2>                        # proto/proto-edge.txt
+python3 tools/cmp_edges.py rvf1-verifier/r1-edge-points.txt main proto/proto-edge.txt  # proto/edge-main-vs-proto.txt
+python3 tools/shape_rate.py <proto> <r3v165 www> ... r2hunt.html 30 'link|Mini shoe|click'            # proto/proto-r2hunt-mini.txt (F1)
+python3 tools/shape_rate.py <proto> <r3v165 www> ... r3hunt.html 30 'link|Narrow shoe|click' 'link|Top shoe|click'  # proto/proto-r3hunt-edges.txt
+python3 tools/shape_rate.py <proto> <branch www> ... card.html 20 'link|Red shoe|click' 'link|Blue shoe|click' 'button|Add to cart|click'  # proto/proto-card.txt
+python3 tools/shape_rate.py <proto|HEAD> <branch www> ... card.html 40 'link|Red shoe|click'          # proto/proto-card-red40.txt, head-card-red40.txt
+python3 dev-skills/devel-workflow/scripts/gate.py verdict.json                    # gate.txt
