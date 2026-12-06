@@ -12,6 +12,7 @@ import random
 import pytest
 
 from abx import page
+from abx.cdp import CDPError
 from abx.page import NotClickable, Tab
 
 CARD = (100.0, 100.0, 320.0, 200.0)
@@ -176,3 +177,42 @@ def test_a_point_whose_device_pixel_meets_the_button_is_not_pressed(monkeypatch,
     cdp = FakeCDP(button=button)
     click(cdp, 0)
     assert presses(cdp) == [pytest.approx(then)]
+
+
+class EdgeCDP(FakeCDP):
+    """The card (700, 700, 400, 200) runs past the right and bottom edge of what shows it: the 1000x800 viewport, where
+    Chrome finds no node at a whole pixel outside it, or a `scroller` (a page rect), outside which is the page around
+    the scroll container, node 20."""
+
+    def __init__(self, scroller=None):
+        super().__init__()
+        self.scroller = scroller
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if method == "DOM.getContentQuads":
+            return {"quads": [[700, 700, 1100, 700, 1100, 900, 700, 900]]}
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
+            return {"result": {"value": self.scroller}}
+        if method == "DOM.getNodeForLocation":
+            if not (params["x"] < 1000 and params["y"] < 800):
+                raise CDPError("DOM.getNodeForLocation: No node found at given location")
+            if self.scroller and not inside(self.scroller, params["x"], params["y"]):
+                return {"backendNodeId": 20, "frameId": "T"}
+        return await super().send(method, params, session_id, **kw)
+
+
+@pytest.mark.parametrize("scroller, point", [
+    (None, (850.0, 799.5)),  # the last visible row of the viewport
+    (None, (999.5, 750.0)),  # its last visible column
+    ((600.0, 600.0, 300.5, 150.5), (900.2, 720.0)),  # a scroll container whose right edge is on a half pixel
+    ((600.0, 600.0, 300.5, 150.5), (800.0, 750.3)),  # and its bottom edge
+])
+def test_a_point_in_the_last_visible_pixel_is_pressed(monkeypatch, scroller, point):
+    """A point in the last pixel row or column that shows the element is pressed, as on main: nothing past that edge
+    can be pressed, and there Chrome finds no node, or what is around the scroll container (#165 R1:
+    r1-review/fold-edge-main-vs-branch.txt)."""
+    fraction = ((point[0] - 700) / 400, (point[1] - 700) / 200)
+    monkeypatch.setattr(page.human, "click_point", lambda box, rng: fraction)
+    cdp = EdgeCDP(scroller)
+    click(cdp, 0)
+    assert presses(cdp) == [pytest.approx(point)]
