@@ -1,0 +1,12 @@
+# why the CLI regression run is slow (environment, same for main and branch): abx's chrome.chrome_pid() runs lsof on every act (focus restore, chrome.py:31, cli.py:726); lsof stalls on the SMB mounts below
+$ mount | grep smbfs
+//dphang@home._smb._tcp.local/home on /Volumes/home (smbfs, nodev, nosuid, mounted by dphang)
+//dphang@home._smb._tcp.local/Shared on /Volumes/Shared (smbfs, nodev, nosuid, mounted by dphang)
+//dphang@home._smb._tcp.local./Shared on /Volumes/.timemachine/home._smb._tcp.local./8DEE95D2-4C1F-491F-92B5-66401E4832FB/Shared (smbfs, nobrowse)
+$ time lsof -nP -t -iTCP:9337 -sTCP:LISTEN
+11973
+lsof -nP -t -iTCP:9337 -sTCP:LISTEN  0.03s user 0.05s system 22% cpu 0.340 total
+$ time lsof -nP -t -iTCP:9337 -sTCP:LISTEN
+11973
+lsof -nP -t -iTCP:9337 -sTCP:LISTEN  0.03s user 0.04s system 4% cpu 1.768 total
+# earlier in the same session, ~03:45 PST: 'lsof -nP -t -iTCP:9337 -sTCP:LISTEN  0.05s user 0.18s system 0% cpu 1:12.70 total'; with -b: 8.224 total
