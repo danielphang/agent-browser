@@ -83,7 +83,7 @@ dir adds a `warning:` line (`Run.check_profile`).
 - **Focus restore on every act** (test-writer finding F1: a trusted click on a `target=_blank` link makes Chrome activate
   itself [TESTED, evidence/02-tests-r1/probe-validate.txt]): record the frontmost app (`lsappinfo front`) before the act;
   if Chrome is frontmost after it and wasn't before, re-activate the recorded app before returning (same helper as launch).
-- Our Chrome's pid (`chrome_pid`, used by the focus restore and `user_data_dir`) is `lsof -b -w -nP -t -iTCP:<port>
+- Our Chrome's pid (`chrome_pid`, used by the focus restore and `user_data_dir`) is `lsof -b -nP -t -iTCP:<port>
   -sTCP:LISTEN` with a 2 s timeout. `-b` skips the stat calls that hang while a network mount does not answer; past
   2 s the pid is unknown, so that call neither restores focus nor warns about the profile (#173).
 - One CDP connection per command; close at exit. Commands for one agent are serialised with a lock file.
