@@ -416,6 +416,9 @@ ALL_CHECKS = [
     "frames: text prints each iframe's text under its `- iframe` line, not in the page's text (#167)",
     "shadow: wait --text finds text an open shadow root renders 1.5 s after loading, a nested one's too (#167)",
     "shadow: text prints the open shadow roots' text, not their <style> or the text they replaced (#167)",
+    "press: Meta+ArrowUp after `scroll down 2000` brings the page to the top (#169)",
+    "press: Meta+ArrowLeft in a textarea moves the caret to the line start (#169)",
+    "press: Meta+Enter shows the page keydown and keyup with metaKey, no keypress (#169)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -764,6 +767,39 @@ def check_shadow_text():
     check(ALL_CHECKS[121], tx.code == 0 and "Tee times" in tx.out and "3 tee times found" in tx.out
           and "Nested note ready" in tx.out and "darkgreen" not in tx.out and "Searching" not in tx.out,
           f"exit={tx.code} out={tx.out[:300]!r}", "#167 text inside open shadow roots")
+
+
+def check_mac_keys():
+    """#169: keys.html shows its scrollY, the caret in Notes and the key events of the last chord."""
+    def status():
+        m = re.search(r"scrollY=(\d+) caret=(\d+)-(\d+) chord=(\S*)", abx("text").out)
+        return {"y": int(m[1]), "caret": (int(m[2]), int(m[3])), "chord": m[4].split(",")} if m else {}
+
+    o = abx("open", BASE + "/keys.html")
+    sc = abx("scroll", "down", "2000")
+    before = status()
+    p = abx("press", "Meta+ArrowUp")
+    w = abx("wait", "--text", "scrollY=0 ", "--timeout", "5")
+    after = status()
+    check(ALL_CHECKS[122], o.code == 0 and sc.code == 0 and before.get("y", 0) >= 1000 and p.code == 0
+          and w.code == 0 and after.get("y") == 0,
+          f"open exit={o.code} scroll exit={sc.code} press exit={p.code} wait exit={w.code} "
+          f"scrollY {before.get('y')} -> {after.get('y')} chord={after.get('chord')}", "abx press; #169")
+    s = abx("snapshot")
+    t = abx("type", ref(s.out, "textbox", "Notes") or "e0", "hello world")
+    typed = status()
+    p = abx("press", "Meta+ArrowLeft")
+    w = abx("wait", "--text", "caret=0-0 ", "--timeout", "5")
+    after = status()
+    check(ALL_CHECKS[123], t.code == 0 and typed.get("caret") == (11, 11) and p.code == 0 and w.code == 0
+          and after.get("caret") == (0, 0),
+          f"type exit={t.code} press exit={p.code} wait exit={w.code} caret {typed.get('caret')} -> "
+          f"{after.get('caret')} chord={after.get('chord')}", "abx press; #169")
+    p = abx("press", "Meta+Enter")
+    after = status()
+    want = ["keydown:MetaLeft+meta", "keydown:Enter+meta", "keyup:Enter+meta", "keyup:MetaLeft"]
+    check(ALL_CHECKS[124], p.code == 0 and after.get("chord") == want,
+          f"press exit={p.code} chord={after.get('chord')} want={want}", "abx press; #169")
 
 
 def check_focus(launch_end):
@@ -1404,6 +1440,7 @@ def run_checks():
     # 11c iframes (#9) ------------------------------------------------------------------------------------------------
     check_frames()
     check_shadow_text()
+    check_mac_keys()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 

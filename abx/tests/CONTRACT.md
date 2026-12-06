@@ -20,6 +20,10 @@ Coordinates are CSS pixels, times in **milliseconds** in `human.py` and **second
 | `dialog_ms` | `(chars: int, rng) -> float` | issue #11: pause before abx answers a JS dialog of `chars` characters: jittered reaction time plus reading time that grows with the text (capped), always 500–5000 |
 
 Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown"` or `"rawKeyDown"` are both accepted.
+`press_key_events` on a Mac (#169): the main key's down carries `commands`, the editing commands macOS binds to the
+chord (the rows of Playwright's `macEditingCommands` for the keys `press` accepts, `insert*` commands dropped;
+modifiers in any order), and no other event carries any; a key with text sends it only when no modifier but Shift
+is held, otherwise its down is `"rawKeyDown"` with no `text`.
 
 ## abx/pace.py
 | name | signature | returns |
