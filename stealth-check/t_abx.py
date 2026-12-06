@@ -781,7 +781,9 @@ def check_focus(launch_end):
     newtabs = [c for c in CMDS if c.argv[:1] == ("click",) and "new tab:" in c.out]
     stolen = [" ".join(c.argv) for c in CMDS[1:]
               if c not in (*newtabs, WAIT_POPUP.get("cmd")) and c.t0 > launch_end + 1.0 and steal(c)]
-    check(ALL_CHECKS[42], len(SAMPLES) > 10 and not stolen, f"samples={len(SAMPLES)} stolen during={stolen[:5]}",
+    seen = sum(1 for _, fp_, _ in SAMPLES if fp_)
+    check(ALL_CHECKS[42], seen > 10 and not stolen,
+          f"samples={len(SAMPLES)} with a front pid={seen} stolen during={stolen[:5]}",
           "Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing")
     for c in newtabs:
         check("focus: new-tab (target=_blank) click activates Chrome?", True, f"{' '.join(c.argv)}: stole={steal(c)}",
@@ -796,7 +798,7 @@ def check_focus(launch_end):
     for c in newtabs:
         after = [fp_ for (t, fp_, _) in SAMPLES if c.t1 + 0.7 <= t <= c.t1 + 1.0]
         by_harness = [h for h in HARNESS_RESTORES if c.t1 <= h <= c.t1 + 1.0]
-        check("focus: frontmost app restored after new-tab click", bool(after) and cpid not in after and not by_harness,
+        check("focus: frontmost app restored after new-tab click", any(after) and cpid not in after and not by_harness,
               f"{' '.join(c.argv)}: frontmost pids 0.7-1.0 s after: {after[:5]} chrome={cpid} "
               f"harness restores within 1 s: {len(by_harness)}", "DESIGN v2.2 focus restore")
     if not newtabs:
