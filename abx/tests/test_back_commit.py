@@ -86,6 +86,7 @@ def back(monkeypatch, tmp_path):
 
     async def sleep(s):
         now[0] += s
+        assert now[0] < 60, "abx back still waiting after 60 s"
 
     clock = types.SimpleNamespace(monotonic=lambda: now[0], strftime=time.strftime, time=time.time)
     for mod in (cli, page):
@@ -134,3 +135,9 @@ def test_back_chrome_drops_prints_the_page_it_stayed_on_without_waiting_it_out(b
     lines, secs = back(drop_s=0.5)
     assert f"url={L} title=Page L" in lines
     assert secs < 2.0
+
+
+def test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left(back):
+    lines, secs = back()
+    assert f"url={L} title=Page L" in lines
+    assert 10 <= secs < 12
