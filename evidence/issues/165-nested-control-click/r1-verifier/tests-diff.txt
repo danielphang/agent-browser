@@ -1,0 +1,15 @@
+$ git diff b289a91 HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0]
+$ git diff --stat b289a91 HEAD
+ abx/abx/page.py         | 51 ++++++++++++++++++++++++++++++++++---------------
+ skills/browser/SKILL.md |  4 +++-
+ 2 files changed, 39 insertions(+), 16 deletions(-)
+$ git show --stat b289a91 (tests commit)
+b289a91b491b68ef843fe45c1dc1d829cd894cbc test(abx): tests for #165, a card click must not press the card's own button
+
+ abx/tests/test_nested_control.py | 141 +++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py           |  43 ++++++++++++
+ stealth-check/www/card.html      |  28 ++++++++
+ 3 files changed, 212 insertions(+)
+$ git diff origin/main b289a91 -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0

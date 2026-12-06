@@ -1,0 +1,81 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "opus (pstack poteto-agent, reviewer lenses: minimize reader load, test behavior not implementation)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 165 (body; no comments)",
+    "gh pr view 208 (title, body, commits)",
+    "git diff 8495ad2 81921bf -- abx/abx/page.py abx/tests/test_frames.py abx/tests/test_nested_control.py stealth-check/t_abx.py stealth-check/www/card.html skills/browser/SKILL.md DESIGN-abx.md DECISIONS.md",
+    "abx/abx/page.py (INTERACTIVE, COVER_JS, Tab.viewport, box, clips, click_node, cover)",
+    "abx/abx/cli.py:386-396 (on_ref: a CDPError other than resolveNode/createIsolatedWorld/attachToTarget is re-raised)",
+    "evidence/issues/165-nested-control-click/REPORT.md",
+    "evidence/issues/165-nested-control-click/r3-verifier/verdict.json, gate.txt, head.txt, screen-state.txt, integration.txt (#165 lines 100-114), unit.txt"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at 81921bf: 589 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit b289a91: the only removed or changed test lines are abx/tests/test_frames.py:222-223 (int -> round), ruled accepted in DECISIONS.md by the r2 verifier; every other test change adds lines; no merge commits", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:647 (cover hit-tests math.ceil of the point) with abx/abx/page.py:618 (click_node accepts 0 <= px < vw, 0 <= py < vh)",
+      "claim": "Severity (a): main does better than the branch on the same reproduction. click_node accepts a point anywhere in [0, vw) x [0, vh), but cover() now also hit-tests ceil(x) and ceil(y). For a point in the last visible pixel row or column (e.g. y = vh - 0.5 on an element that runs past the fold, which click_point can draw before any wheel), cover() asks DOM.getNodeForLocation for y = vh, outside the viewport. Chrome 158 answers 'No node found at given location' (or HTML when a scrollbar sits there), so the branch raises a raw CDPError (cli.py on_ref re-raises it) and presses nothing, where main hit-tested int(y) = vh - 1, found the element and pressed it. Measured, same page and same forced point: main pressed #tall once; branch raised CDPError, 0 presses. With a scrollbar at that edge the hit is HTML, so the branch would refuse 'covered by html' (hit-test level only). The same ceil can land on a scroll container's or iframe's edge (clips at page.py:616-617) and refuse a click main pressed: inferred, not run. Rare per click (one pixel row of the drawn band), but it turns a working click into an error.",
+      "evidence": "fold-edge-main-vs-branch.txt (main: mousedowns on #tall 1; branch: EXCEPTION CDPError DOM.getNodeForLocation: No node found at given location, mousedowns 0); edge-hit-past-viewport.txt (hit at y = clientHeight -> CDPError, at x = clientWidth -> HTML); scripts tools/fold_click.py, tools/edge_hit.py",
+      "reproduced": true,
+      "fix": "Test only whole pixels the press can meet: drop a ceil pixel that is at or past the frame's viewport (and clip rect) bound, since the device pixel at vh - 0.5 lies in row vh - 1; or have click_node treat a point whose ceil is outside the viewport/clip as not yet on screen. Add a unit test whose FakeCDP raises for getNodeForLocation outside the viewport, and keep main's behaviour for that point."
+    },
+    {
+      "id": "R2",
+      "severity": "should-fix",
+      "lens": "deletions over additions / test changes",
+      "location": "abx/tests/test_frames.py:222-223",
+      "claim": "The int(...) -> round(...) change is no longer needed. rf2's cover() tests floor and ceil, and int() of these positive coordinates is the floor, so main's original two lines pass unchanged against HEAD's code (23 passed). Keeping the edit leaves the PR's only changed test lines, and a ruling that itself says 'the pixel is not settled', for no behaviour.",
+      "evidence": "frames-int-restored.txt (HEAD's abx with main 8495ad2's test_frames.py: 23 passed, exit 0)",
+      "reproduced": true,
+      "fix": "Restore main's lines 222-223 (git checkout 8495ad2 -- abx/tests/test_frames.py) so the PR changes no test line; note in the DECISIONS.md ruling that it is moot."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "test behavior not implementation",
+      "location": "abx/tests/test_nested_control.py:139",
+      "claim": "test_a_foreign_cover_is_still_refused_at_once asserts cdp.hits == [20], the number and order of hit tests. Testing ceil first, or all four pixels before returning, keeps every observable result (refused, nothing pressed, no redraw) and fails this test. What the user can observe is that no pointer input was sent.",
+      "evidence": "abx/tests/test_nested_control.py:139 `assert str(e) == \"covered by div\" and presses(cdp) == [] and cdp.hits == [20]`",
+      "fix": "Assert no Input.dispatchMouseEvent was sent instead of the hit list (a changed test line: needs the verifier's ruling)."
+    },
+    {
+      "id": "R4",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_nested_control.py:154",
+      "claim": "The docstring states rf1's model, 'Chrome presses the nearest whole pixel', which DECISIONS.md ('Why the whole pixels on both sides of the point') records as wrong for half-pixel edges. A reader of the test learns the disproved rule.",
+      "evidence": "abx/tests/test_nested_control.py:154 vs DECISIONS.md #165 'Why the whole pixels on both sides of the point (rf2, F1)'",
+      "fix": "Reword to the device-pixel model, or leave it; either way it is a changed test line that needs a ruling."
+    },
+    {
+      "id": "R5",
+      "severity": "nit",
+      "lens": "minimize reader load",
+      "location": "abx/abx/page.py:107 and abx/abx/page.py:619-627",
+      "claim": "COVER_JS line 107 packs the user-agent-root reset and the control test into one chained ternary whose precedence the reader must work out. In click_node, `reason` is assigned by three walrus expressions in one iteration and `reason.startswith(OWN)` is read twice, so 'what can change reason here?' takes more than a glance.",
+      "evidence": "page.py:107 `c = e.nodeType === 11 && e.host.shadowRoot !== e ? null : e.matches?.(controls) || %s.includes(role(e)) ? e : c;`; page.py:619 and 623 walrus assignments",
+      "fix": "Split line 107 into two ifs; in click_node bind `own = reason.startswith(OWN)` once after the first cover."
+    },
+    {
+      "id": "R6",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/165-nested-control-click/REPORT.md",
+      "claim": "REPORT.md stops at rf2-coder (no r3-verifier or r1-review section) and its header says HEAD 33c90bf. It also does not say that the Done-when's 'a unit test covers the JS rule' is met the project's usual way: the unit tests stub COVER_JS (as test_cover.py and test_hover.py do) and the JS rule itself is pinned in real Chrome by t_abx checks 115-129.",
+      "evidence": "REPORT.md sections end with '### rf2-coder'; abx/tests/test_nested_control.py:1-8 docstring",
+      "fix": "Regenerate with scripts/report.py after the fix wave and add one line on where the JS rule is tested."
+    }
+  ],
+  "summary": "Round 1 code review of PR #208 at 81921bf (code identical to 23482f8, which r3 verified). The fix does what #165 asks: COVER_JS treats a hit inside another control of the clicked element as that control's, click_node redraws up to 10 points and refuses by name, hover takes the first point, no new CDP method (DOM.getNodeForLocation was already allowlisted) and no new tell. SKILL.md and DESIGN-abx.md are updated. r3's integration.txt lines 100-114 show checks 115-129 PASS. One blocking regression: rf2's ceil hit test reaches one pixel past the viewport for a point in the last visible row or column, and Chrome answers 'No node found'. Measured with the same forced point on main and the branch: main pressed the element, the branch raised CDPError and pressed nothing (R1, Severity (a)). Should-fix: the test_frames.py int->round edit is no longer needed, since main's lines pass against HEAD (R2). Nits on a hit-count assertion, a stale docstring, two dense expressions and a stale REPORT.md. Screen locked (screen-state.txt); no integration run by this reviewer; the reproduction used a headless throwaway Chrome on port 9361 with a data: page."
+}

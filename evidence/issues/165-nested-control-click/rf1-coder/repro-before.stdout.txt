@@ -1,0 +1,69 @@
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-before/abx  run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v165-nhnlb74p  clicks per case: 10
+$ abx open http://127.0.0.1:8793/card.html?tag=v165
+[exit 0]
+ok
+url=http://127.0.0.1:8793/card.html?tag=v165 title=card
+Using CPython 3.13.13
+Creating virtual environment at: abx-before/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-before/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-before/abx
+Installed 7 packages in 6ms
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/card.html?tag=v165 · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e4]
+- link "Red shoe" [e20]
+  - button "Add to cart" [e7]
+- link "Blue shoe" [e21]
+  - button "Buy now" [e11]
+- menuitem "Products" [e14]
+  - link "Products" [e15] -> http://127.0.0.1:8793/card.html?tag=v165#products
+- StaticText "hits:" [e18]
+RESULT card Red shoe (button fills bottom half): click e20 x10: printed={(0, 'ok'): 9, (1, 'error: not clickable (covered by its own button "Add to cart")'): 1} mousedowns={'card': 9} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 9, None: 1}
+RESULT card Blue shoe (button fills 85%): click e21 x3: printed={(1, 'error: not clickable (covered by its own button "Buy now")'): 3} mousedowns={} url lines={None: 3}
+RESULT inner Add to cart by its own ref: click e7 x3: printed={(0, 'ok'): 3} mousedowns={'cart': 3} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT hover card Blue shoe (button fills 85%): hover e21 x3: printed={(1, 'error: not clickable (covered by its own button "Buy now")'): 3} mousedowns={} url lines={None: 3}
+RESULT hover card Red shoe: hover e20 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT card.html page hits line: hits: card card card card card card card card card cart cart cart
+$ abx open http://127.0.0.1:8793/hunt.html?tag=v165h
+[exit 0]
+ok
+url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/hunt.html?tag=v165h · hunt
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e26]
+- menuitem "Save Ctrl+S" [e28]
+  - link "Save" [e29] -> http://127.0.0.1:8793/hunt.html?tag=v165h#saved
+- link "Green shoe" [e52]
+  - button "🛒" [e32]
+- link "Invoice 42" [e53]
+- tab "Inbox Close Inbox" (selected) [e57]
+  - link "Inbox" [e36] -> http://127.0.0.1:8793/hunt.html?tag=v165h#inbox
+  - button "Close Inbox" [e38]
+- combobox "City" [e58]
+  - textbox "City name" [e24]
+  - button "Show cities" [e41]
+- textbox "Notes" = "See docs here" [e43]
+  - link "docs" [e45] -> http://127.0.0.1:8793/hunt.html?tag=v165h#docs
+- StaticText "hits:" [e49]
+RESULT menu item holding its link + shortcut hint: click x5 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    4x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('savekey',), 'hits:')
+    1x (1, 'error: not clickable (covered by its own link "Save")', None, (), 'hits:')
+RESULT image tile whose only text is its icon cart button: click x5 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    5x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('tile',), 'hits: tile')
+RESULT row holding an onclick Delete span with no role: click x5 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    2x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('del',), 'hits: del')
+    3x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('rowtext',), 'hits: row')
+RESULT tab holding its link + close button, no padding: click x5 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    5x (1, 'error: not clickable (covered by its own link "Inbox")', None, (), 'hits:')
+RESULT combobox wrapper (ARIA 1.1) holding input + toggle: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (1, 'error: not clickable (covered by its own text "City name")', (), 'hits:', ('- textbox "City name" [e831]',), 'See docs here')
+    1x (1, 'error: not clickable (covered by its own text "City name")', (), 'hits:', ('- textbox "City name" [e869]',), 'See docs here')
+    1x (1, 'error: not clickable (covered by its own text "City name")', (), 'hits:', ('- textbox "City name" [e907]',), 'See docs here')
+RESULT contenteditable textbox holding a link: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e966]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1003]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1041]',), 'See docs hereParis')

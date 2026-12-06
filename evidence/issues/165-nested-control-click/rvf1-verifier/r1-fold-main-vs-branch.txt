@@ -1,0 +1,16 @@
+# R1 re-check: the r1 reviewer's own reproduction (r1-review/tools/fold_click.py, unchanged), point (250, vh - 0.5) on #tall running past the fold; headless throwaway Chrome port 9361, data: page
+=== main-8495ad2: $ uv run --project /Users/dphang/dev/agent-browser-wt/issue-165/abx python -I ../r1-review/tools/fold_click.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/main/abx
+abx page.py=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/main/abx/abx/page.py viewport=985x713 box=(100, 400, 300, 600) point=(250.0, 712.5)
+click_node returned None
+mousedowns on #tall: 1
+exit=0
+=== branch-before-fix-2fa13dd: $ uv run --project /Users/dphang/dev/agent-browser-wt/issue-165/abx python -I ../r1-review/tools/fold_click.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/pre/abx
+abx page.py=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/pre/abx/abx/page.py viewport=985x713 box=(100, 400, 300, 600) point=(250.0, 712.5)
+EXCEPTION: CDPError DOM.getNodeForLocation: No node found at given location
+mousedowns on #tall: 0
+exit=0
+=== HEAD-2074dda: $ uv run --project /Users/dphang/dev/agent-browser-wt/issue-165/abx python -I ../r1-review/tools/fold_click.py /Users/dphang/dev/agent-browser-wt/issue-165/abx
+abx page.py=/Users/dphang/dev/agent-browser-wt/issue-165/abx/abx/page.py viewport=985x713 box=(100, 400, 300, 600) point=(250.0, 712.5)
+click_node returned None
+mousedowns on #tall: 1
+exit=0

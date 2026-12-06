@@ -1,0 +1,14 @@
+# DOM.getNodeForLocation at the whole pixel just past the visible viewport (what cover() now tests as ceil(x)/ceil(y)); headless throwaway Chrome
+$ uv run --project <worktree>/abx python -I tools/edge_hit.py <worktree>/abx
+browser: Chrome/158.0.8127.108
+fold (tall element past the bottom): cssVisualViewport clientWidth=985 clientHeight=713 pageX=0 pageY=0
+  hit (10, 712) -> DIV {'id': 'tall'}
+  hit (10, 713) -> CDPError DOM.getNodeForLocation: No node found at given location
+  hit (984, 10) -> DIV {'id': 'tall'}
+  hit (985, 10) -> HTML {}
+fold + horizontal scrollbar: cssVisualViewport clientWidth=985 clientHeight=698 pageX=0 pageY=0
+  hit (10, 697) -> DIV {'id': 'tall'}
+  hit (10, 698) -> HTML {}
+  hit (984, 10) -> DIV {'id': 'tall'}
+  hit (985, 10) -> HTML {}
+exit=0

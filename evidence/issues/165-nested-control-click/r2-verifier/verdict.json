@@ -1,0 +1,69 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "opus (pstack poteto-agent, verifier lenses: prove it works, explain the number)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 165",
+    "evidence/issues/165-nested-control-click/INTENT.md",
+    "evidence/issues/165-nested-control-click/r1-verifier/verdict.json",
+    "evidence/issues/165-nested-control-click/r1-verifier/repro.py",
+    "evidence/issues/165-nested-control-click/r1-verifier/hunt.html",
+    "evidence/issues/165-nested-control-click/rf1-coder/verdict.json",
+    "evidence/issues/165-nested-control-click/rf1-coder/main-vs-branch.txt",
+    "evidence/issues/165-nested-control-click/rf1-coder/edge.txt",
+    "evidence/issues/165-nested-control-click/rf1-coder/coords.txt",
+    "evidence/issues/165-nested-control-click/rf1-coder/tools/edge.py",
+    "evidence/issues/165-nested-control-click/rf1-coder/tools/menu_rate.py",
+    "git diff 8249263 22b9397 (abx/abx/page.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, abx/tests/test_frames.py, abx/tests/test_nested_control.py, stealth-check/t_abx.py, stealth-check/www/card.html)",
+    "abx/abx/page.py (click_node, cover, COVER_JS, INTERACTIVE)",
+    "abx/abx/human.py (click_point)",
+    "abx/tests/test_frames.py:195-226",
+    "stealth-check/www/probe.js (mousedown logging)",
+    "stealth-check/server.py"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at ad7a67a: 585 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at ad7a67a: 126 PASS, 0 FAIL; #165 checks 115-126 all PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "t_abx.py focus/frontmost checks (3)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow; integration.txt marks the 3 checks NOT-EXERCISED"},
+    {"name": "tests untouched since b289a91: only test_frames.py:222-223 changed (int -> round), ruled accepted by this verifier in DECISIONS.md 'Test-change ruling: abx/tests/test_frames.py:222-223 in #165'; 89680cf adds lines only; no merge commits", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (Done-when) on card.html: branch 20 of 20 card clicks land on the card (main pressed Add to cart 10 of 20, all ok); filled card refused naming \"Buy now\", nothing pressed (main pressed it 3 of 3); inner button by its own ref pressed 3 of 3; t_abx 115-118 PASS", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "main-vs-branch regression run, same reproductions: main does better than the branch on one shape. A link card whose content is an inline onclick div: main followed the link 10 of 10, the branch refused 10 of 10 (F2). No other shape is worse on the branch", "result": "fail", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:640 (Tab.cover: DOM.getNodeForLocation at round(x), round(y)); r1 V4",
+      "claim": "Severity (b). V4 is not closed. On r1's hunt.html tile (an icon cart button on a role=link tile), the branch pressed the cart button 1 of 10 times and printed ok (main 6 of 10). Cause: rf1's premise that 'Chrome presses the nearest whole pixel' holds only when an edge lies on a whole pixel. The tile's button top is at y 180.5. Chrome pressed the button for every press from 180.1 up, and the tile at 180.0 (edge-fractional.txt). round(180.1..180.4) = 180 hit-tests the tile, so the guard passes and the press lands on the button. The failing press is at clientY 180, dy -0.508, the button's top edge (tile-presses-branch.txt). Magnified on r2hunt.html (an 11 px tile whose button top is at 316.5; edge-mini.txt), the branch pressed the button 3 of 30 times, all printing ok, against about 4 predicted from the 0.5 px band. All 3 presses are on row 316, the band (r2hunt-branch-mini-presses.txt). With the edge on a whole pixel (316), the same tile was 0 of 30 (r2hunt-branch-mini-integer-edge.txt). Half-pixel edges are common at device pixel ratio 2 (a 1 px border plus a 50% height, as here). Four measured edges fit the model 'Chrome hits what lies at y + 0.5' (whole-pixel edges 203 and 316, half-pixel edges 180.5 and 316.5). This is inferred from those four edges, not a known Chrome rule.",
+      "evidence": "repro-branch.txt RESULT image tile whose only text is its icon cart button (1x tilecart, ok); tile-presses-branch.txt; edge-fractional.txt; edge-mini.txt; r2hunt-branch-mini.txt; r2hunt-branch-mini-presses.txt; edge-round.txt (whole-pixel edge, where round is right)",
+      "reproduced": true,
+      "fix": "DOM.getNodeForLocation takes whole pixels, so no single integer matches a press on a fractional edge. Hit-test both whole pixels around the point Chrome uses (floor and ceil of x + 0.5 and of y + 0.5; up to 4 hit tests, none visible to the page), and treat a point as free only when every one is the element (not one of its own controls). Pressing at whole pixels would tell (rf1-coder/coords.txt). Add the r2hunt.html #mini shape (button top on a half pixel) to card.html and a t_abx check: 30 clicks, no press on the button. The test_frames.py:222-223 lines will change again; rule that change."
+    },
+    {
+      "id": "F2",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:105-106 (COVER_JS control selector, now with [onclick]; 'acts' makes any crossed control OWN when this is a[href])",
+      "claim": "Severity (a), introduced by rf1's [onclick] addition (V5). r2hunt.html #plink: <a href=#prod> whose content is <div onclick=track()>Red shoe</div> filling the part a click aims at, plus a $20 price below. A person's click there runs the handler and follows the link: an <a>'s activation behaviour runs for a click on any descendant unless a handler calls preventDefault, and stopPropagation does not stop it. Main followed the link 10 of 10 (url #prod, hits ptrack). The branch refused 10 of 10: 'error: not clickable (covered by its own div \"Red shoe\")'. The fixture is constructed: inline tracking onclick attributes inside links are uncommon in framework sites but common in older server-rendered ones.",
+      "evidence": "r2hunt-main-shapes.txt and r2hunt-branch-shapes.txt, 'RESULT link \"Red shoe $20\"' (both in main-vs-branch.txt); page tools/r2hunt.html",
+      "reproduced": true,
+      "fix": "When the element is a native a[href], do not count a bare [onclick] descendant (one with no button tag, summary or role) as a separate control: the link is followed anyway. Keep [onclick] for role=link and other non-native elements, where the r1 V5 row (Delete span with stopPropagation) needs it; V5 stays 0 of 10 (repro-branch.txt). Add #plink to card.html with a t_abx check that it follows the link."
+    },
+    {
+      "id": "F3",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:109-111 (COVER_JS rule (2): '!acts && (!button(c) || ...)' applies to every role that is not link or button)",
+      "claim": "Severity (b), at main's rate, through rf1's rule (2). A custom checkbox (role=checkbox, onclick toggles) whose label holds a terms link (r2hunt.html #acc). Clicking the checkbox ref, the branch followed the terms link 8 of 10 times, printing ok, and the checkbox was not toggled (main 6 of 10). Rule (2) treats an inner link as what any element that is not itself a link or button 'stands for'. That is true for a menu item or tab, not for a checkbox, radio, switch or slider, whose action is their own. r1's text rule would have avoided this link (the texts differ). This is #165's own bug on a common consent-checkbox shape.",
+      "evidence": "r2hunt-branch-shapes.txt and r2hunt-main-shapes.txt, 'RESULT checkbox \"I accept the terms of service and privacy policy\"' (both in main-vs-branch.txt); page tools/r2hunt.html",
+      "reproduced": true,
+      "fix": "Limit rule (2) by role: an inner link stands for the element only when its role is menuitem, tab or treeitem; an inner field only when the role is combobox, textbox, searchbox or spinbutton. Any other role (checkbox, radio, switch, slider, option) keeps every inner control separate. Add #acc to card.html with a t_abx check: never follows the terms link."
+    }
+  ],
+  "summary": "Round 2, narrowed. Gate fail on three blocking findings. Re-checked at ad7a67a. Unit 585 passed. t_abx 126 PASS, 0 FAIL, focus checks not exercised (screen locked). The Done-when holds on card.html: branch 20 of 20 on the card (main pressed Add to cart 10 of 20); the filled card is refused by name; the inner button by its own ref is pressed 3 of 3. The only changed test lines, test_frames.py:222-223 (int to round), are ruled accepted in DECISIONS.md. r1 findings: V1 holds (hunt menu item 10 of 10 link; main 8 link, 2 hint this run, so r1's 10 of 10 on main was chance, as rf1 said). V2 holds (combobox 3 of 3). V3 holds (hover 3 of 3 ok). V5 holds (Delete 0 of 10, main 3). V6 holds (tab 10 of 10 link). V7 holds (SKILL.md <role>). V8 holds (t_abx 119-126). V4 is not closed (F1): the tile's cart was pressed 1 of 10, printing ok. Its button edge sits on a half pixel, and rf1's round(y) is right only for whole-pixel edges. Chrome pressed the button from 180.1 at an edge of 180.5. A magnified half-pixel tile gave 3 of 30, all in the 0.5 px band; the same tile with a whole-pixel edge gave 0 of 30. The fix wave's own rules add two more. (F2, regression) rf1's [onclick] makes a native link whose content is an inline-onclick div refuse 10 of 10, where main follows it 10 of 10. (F3) rf1's rule (2) lets a role=checkbox stand for its inner terms link, so 8 of 10 clicks follow the link and print ok (main 6 of 10). The listbox option's Remove button was never pressed (0 of 10; main 7 of 10)."
+}

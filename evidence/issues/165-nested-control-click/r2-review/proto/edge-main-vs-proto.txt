@@ -1,0 +1,29 @@
+dpr 1 | fold, last row (vh - 0.5)                                                                       | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 1 | fold, page scrolled 1234, last row (vh - 0.382, full-precision fraction)                        | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 1 | right edge, last column (vw - 0.5)                                                              | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 1 | scroll container 200px high with a 2px border (whole-pixel edge), 0.3 above the border          | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 1 | scroll container 200px high with a 2px border (whole-pixel edge), 0.7 above the border          | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 1 | scroll container 300.5 wide with a 2px border, content wider than it, 0.2 right of where its sc | main ("['sc']", 'ok') | proto ("['sc']", 'ok') | same
+dpr 1 | scroll container 300.5 wide with a 2px border, content wider than it, 0.3 left of its scrollbar | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 1 | scroll container with a 2px border, last content row, 0.3 above the border                      | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 1 | scroll container with a 2px border, last content row, 0.7 above the border                      | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 1 | scroll container, bottom at a half pixel (300.5), point 300.2                                   | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 1 | scroll container, bottom at a half pixel (300.5), point 300.7                                   | main ('[]', 'NotClickable: off-screen') | proto ('[]', 'NotClickable: off-screen') | same
+dpr 1 | scroll container, content wider than it, a point on its horizontal scrollbar (5 px in)          | main ('[]', 'NotClickable: covered by div') | proto ('[]', 'NotClickable: covered by div') | same
+dpr 1 | scroll container, content wider than it, a point on its vertical scrollbar (5 px in)            | main ('[]', 'NotClickable: covered by div') | proto ('[]', 'NotClickable: covered by div') | same
+dpr 1 | scroll container, content wider than it, last column before its vertical scrollbar, 0.3 left of | main ("['sc']", 'ok') | proto ("['sc']", 'ok') | same
+dpr 2 | fold, last row (vh - 0.5)                                                                       | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 2 | fold, page scrolled 1234, last row (vh - 0.382, full-precision fraction)                        | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 2 | right edge, last column (vw - 0.5)                                                              | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 2 | scroll container 200px high with a 2px border (whole-pixel edge), 0.3 above the border          | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 2 | scroll container 200px high with a 2px border (whole-pixel edge), 0.7 above the border          | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 2 | scroll container 300.5 wide with a 2px border, content wider than it, 0.2 right of where its sc | main ("['sc']", 'ok') | proto ("['sc']", 'ok') | same
+dpr 2 | scroll container 300.5 wide with a 2px border, content wider than it, 0.3 left of its scrollbar | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 2 | scroll container with a 2px border, last content row, 0.3 above the border                      | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 2 | scroll container with a 2px border, last content row, 0.7 above the border                      | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 2 | scroll container, bottom at a half pixel (300.5), point 300.2                                   | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+dpr 2 | scroll container, bottom at a half pixel (300.5), point 300.7                                   | main ('[]', 'NotClickable: off-screen') | proto ('[]', 'NotClickable: off-screen') | same
+dpr 2 | scroll container, content wider than it, a point on its horizontal scrollbar (5 px in)          | main ('[]', 'NotClickable: covered by div') | proto ('[]', 'NotClickable: covered by div') | same
+dpr 2 | scroll container, content wider than it, a point on its vertical scrollbar (5 px in)            | main ('[]', 'NotClickable: covered by div') | proto ('[]', 'NotClickable: covered by div') | same
+dpr 2 | scroll container, content wider than it, last column before its vertical scrollbar, 0.3 left of | main ("['t']", 'ok') | proto ("['t']", 'ok') | same
+mousedown equal to main: 28/28

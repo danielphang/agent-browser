@@ -1,0 +1,18 @@
+# HEAD's abx/tests with page.py from 79acbab (before rf2): the rf2 unit tests must fail
+$ uv run pytest -q tests/test_nested_control.py
+        cdp = FakeCDP(button=button)
+        click(cdp, 0)
+>       assert presses(cdp) == [pytest.approx(then)]
+E       assert [(260.2, 160.0)] == [approx((164....0 ± 2.0e-04))]
+E         
+E         At index 0 diff: (260.2, 160.0) != approx((164.0 ± 1.6e-04, 200.0 ± 2.0e-04))
+E         Use -v to get more diff
+
+tests/test_nested_control.py:178: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_nested_control.py::test_a_point_whose_device_pixel_meets_the_button_is_not_pressed[button0-first0-then0]
+FAILED tests/test_nested_control.py::test_a_point_whose_device_pixel_meets_the_button_is_not_pressed[button1-first1-then1]
+FAILED tests/test_nested_control.py::test_a_point_whose_device_pixel_meets_the_button_is_not_pressed[button2-first2-then2]
+FAILED tests/test_nested_control.py::test_a_point_whose_device_pixel_meets_the_button_is_not_pressed[button3-first3-then3]
+4 failed, 65 passed in 0.15s
+exit=

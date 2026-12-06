@@ -1,0 +1,18 @@
+$ git log -p --first-parent --no-merges b289a91..HEAD -- abx/tests stealth-check/t_abx.py | grep removed/changed lines
+commit 5495a12f7f946ce99aec3a4ed3cb46f7d009f058
+-    assert ("S-FB", round(p["x"] - 17), round(p["y"] - 290.375)) in [(s, q["x"], q["y"]) for s, q in hits], hits
+-    assert ("S", round(p["x"]), round(p["y"])) in [(s, q["x"], q["y"]) for s, q in hits], \
+commit 26a5bd27e8681798832473349deb183949dc9c01
+commit 5d5fc35cac4aab5098fa710307c430c5d3723562
+commit 22b9397309b7ed42ea2a37b89ee5e8a81c98510c
+-    assert ("S-FB", int(p["x"] - 17), int(p["y"] - 290.375)) in [(s, q["x"], q["y"]) for s, q in hits], hits
+-    assert ("S", int(p["x"]), int(p["y"])) in [(s, q["x"], q["y"]) for s, q in hits], \
+commit 89680cfa62345b87c41a9731d5a342a7eb5e324e
+exit=0
+
+$ git log --merges --oneline 8495ad2..HEAD  (no merge commits, so no remerge-diff)
+
+$ git diff 8495ad2 HEAD -- abx/tests stealth-check/t_abx.py | removed/changed lines vs main
+0
+
+Rulings: DECISIONS.md:1483 (r2 verifier, int->round accepted), DECISIONS.md:1504 (rvf1 verifier, restore to main accepted). No unruled test change.

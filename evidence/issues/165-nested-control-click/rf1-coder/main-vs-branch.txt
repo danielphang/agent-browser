@@ -1,0 +1,97 @@
+Same reproduction (r1-verifier/repro.py on card.html + r1-verifier/hunt.html, local server, throwaway Chrome 9343) on
+main 8495ad2 (r1-verifier/repro-main.txt, run by the r1 verifier), the pre-fix branch 8249263 (rf1-coder/repro-before.txt,
+10 per card case, 5 per hunt shape) and the rf1 branch 22b9397 (rf1-coder/repro-after.txt). Lines below are
+grep '^RESULT|^    [0-9]+x' of those files, unedited. Then, per shape, n clicks with a fresh snapshot before each
+(rf1-coder/tools/menu_rate.py, shape_rate.py): the menu item holding its link and a hint (40, since 10 cannot tell
+0 % from 17 %), and rf1-coder/tools/menubtn.html: a menu item wrapping its own button and a hint, a closable tab (20).
+
+=== main-8495ad2 (r1-verifier/repro-main.txt)
+RESULT card Red shoe (button fills bottom half): click e20 x20: printed={(0, 'ok'): 20} mousedowns={'card': 5, 'cart': 15} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 20}
+RESULT card Blue shoe (button fills 85%): click e21 x3: printed={(0, 'ok'): 3} mousedowns={'buy': 3} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT inner Add to cart by its own ref: click e8 x3: printed={(0, 'ok'): 3} mousedowns={'cart': 3} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT hover card Blue shoe (button fills 85%): hover e21 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT hover card Red shoe: hover e20 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT card.html page hits line: hits: card card card cart cart cart cart cart card card cart cart cart cart cart cart cart cart cart cart buy buy buy cart cart cart
+RESULT menu item holding its link + shortcut hint: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h#saved title=hunt', ('savelink',), 'hits: savelink')
+RESULT image tile whose only text is its icon cart button: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    4x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('tile',), 'hits: tile')
+    6x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('tilecart',), 'hits: tilecart')
+RESULT row holding an onclick Delete span with no role: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    5x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('del',), 'hits: del')
+    5x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('rowtext',), 'hits: row')
+RESULT tab holding its link + close button, no padding: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    8x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h#inbox title=hunt', ('tablink',), 'hits: tablink')
+    2x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('tabclose',), 'hits: close')
+RESULT combobox wrapper (ARIA 1.1) holding input + toggle: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1642]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1681]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1720]',), 'See docs here')
+RESULT contenteditable textbox holding a link: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs heParisre" (focused) [e1779]',), 'See docs heParisre')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1817]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1855]',), 'See docs hereParis')
+
+=== branch-8249263-pre-fix (rf1-coder/repro-before.txt)
+RESULT card Red shoe (button fills bottom half): click e20 x10: printed={(0, 'ok'): 9, (1, 'error: not clickable (covered by its own button "Add to cart")'): 1} mousedowns={'card': 9} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 9, None: 1}
+RESULT card Blue shoe (button fills 85%): click e21 x3: printed={(1, 'error: not clickable (covered by its own button "Buy now")'): 3} mousedowns={} url lines={None: 3}
+RESULT inner Add to cart by its own ref: click e7 x3: printed={(0, 'ok'): 3} mousedowns={'cart': 3} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT hover card Blue shoe (button fills 85%): hover e21 x3: printed={(1, 'error: not clickable (covered by its own button "Buy now")'): 3} mousedowns={} url lines={None: 3}
+RESULT hover card Red shoe: hover e20 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT card.html page hits line: hits: card card card card card card card card card cart cart cart
+RESULT menu item holding its link + shortcut hint: click x5 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    4x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('savekey',), 'hits:')
+    1x (1, 'error: not clickable (covered by its own link "Save")', None, (), 'hits:')
+RESULT image tile whose only text is its icon cart button: click x5 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    5x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('tile',), 'hits: tile')
+RESULT row holding an onclick Delete span with no role: click x5 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    2x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('del',), 'hits: del')
+    3x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('rowtext',), 'hits: row')
+RESULT tab holding its link + close button, no padding: click x5 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    5x (1, 'error: not clickable (covered by its own link "Inbox")', None, (), 'hits:')
+RESULT combobox wrapper (ARIA 1.1) holding input + toggle: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (1, 'error: not clickable (covered by its own text "City name")', (), 'hits:', ('- textbox "City name" [e831]',), 'See docs here')
+    1x (1, 'error: not clickable (covered by its own text "City name")', (), 'hits:', ('- textbox "City name" [e869]',), 'See docs here')
+    1x (1, 'error: not clickable (covered by its own text "City name")', (), 'hits:', ('- textbox "City name" [e907]',), 'See docs here')
+RESULT contenteditable textbox holding a link: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e966]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1003]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1041]',), 'See docs hereParis')
+
+=== branch-22b9397-rf1 (rf1-coder/repro-after.txt)
+RESULT card Red shoe (button fills bottom half): click e45 x20: printed={(0, 'ok'): 20} mousedowns={'card': 20} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 20}
+RESULT card Blue shoe (button fills 85%): click e46 x3: printed={(1, 'error: not clickable (covered by its own button "Buy now")'): 3} mousedowns={} url lines={None: 3}
+RESULT inner Add to cart by its own ref: click e8 x3: printed={(0, 'ok'): 3} mousedowns={'cart': 3} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT hover card Blue shoe (button fills 85%): hover e46 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT hover card Red shoe: hover e45 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT card.html page hits line: hits: card card card card card card card card card card card card card card card card card card card card cart cart cart
+RESULT menu item holding its link + shortcut hint: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h#saved title=hunt', ('savelink',), 'hits: savelink')
+RESULT image tile whose only text is its icon cart button: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('tile',), 'hits: tile')
+RESULT row holding an onclick Delete span with no role: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('rowtext',), 'hits: row')
+RESULT tab holding its link + close button, no padding: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h#inbox title=hunt', ('tablink',), 'hits: tablink')
+RESULT combobox wrapper (ARIA 1.1) holding input + toggle: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1683]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1723]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1763]',), 'See docs here')
+RESULT contenteditable textbox holding a link: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1823]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1861]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs heParisre" (focused) [e1899]',), 'See docs heParisre')
+
+=== hunt.html menu item "Save Ctrl+S" (link + hint), 40 clicks
+main 8495ad2:   RESULT printed={(0, 'ok'): 40} mousedowns={'savelink': 33, 'savekey': 7} (n=40)   (rf1-coder/menu-rate-main.txt)
+branch 22b9397: RESULT printed={(0, 'ok'): 40} mousedowns={'savelink': 32, 'savekey': 8} (n=40)   (rf1-coder/menu-rate-branch.txt)
+
+=== menubtn.html menu item "Open Ctrl+O" (its own button + hint), 20 clicks
+main 8495ad2:   RESULT printed={(0, 'ok'): 20} mousedowns={'openbtn': 20} (n=20)
+017136e (local, superseded, no 'begins' rule): RESULT printed={(1, 'error: not clickable (covered by its own button "Open")'): 20} mousedowns={} (n=0)
+branch 22b9397: RESULT printed={(0, 'ok'): 20} mousedowns={'openbtn': 20} (n=20)
+
+=== menubtn.html tab "Drafts Close Drafts" (own onclick + close button), 20 clicks
+main 8495ad2:   RESULT printed={(0, 'ok'): 20} mousedowns={'drafts': 16, 'drclose': 4} (n=20)
+017136e (local, superseded): RESULT printed={(0, 'ok'): 20} mousedowns={'drafts': 20} (n=20)
+branch 22b9397: RESULT printed={(0, 'ok'): 20} mousedowns={'drafts': 20} (n=20)

@@ -1,0 +1,125 @@
+# R2 and the tests-untouched check at HEAD 2074dda; tests commit b289a91; main 8495ad2
+$ git log --oneline -1 b289a91
+b289a91 test(abx): tests for #165, a card click must not press the card's own button
+
+$ git diff --stat 8495ad2 HEAD -- abx/tests/test_frames.py   (empty = byte-identical to main)
+exit=0
+
+$ git diff 8495ad2 HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^-[^-]'   (removed or changed test lines against main)
+(count: 0)
+
+$ git log --merges --oneline 8495ad2..HEAD   (merge commits on the branch)
+(none above = no merge commits)
+
+$ git diff b289a91 HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^-[^-]'   (net removed/changed lines since the tests commit)
+(count: 0)
+
+$ git log -p --first-parent --no-merges 2fa13dd..HEAD -- abx/tests stealth-check/t_abx.py   (this fix wave's test commits)
+commit 5495a12f7f946ce99aec3a4ed3cb46f7d009f058
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 18:24:30 2026 -0800
+
+    fix(abx): never hit-test a pixel past what shows the point; a scroll container clips at its client area (#165 rvf1)
+    
+    R1 (blocking, Severity a): rf2's cover() tested ceil(x), ceil(y) for any point in
+    the viewport, so a point in the last visible row or column was hit-tested one pixel
+    past it. Chrome finds no node there (raw CDPError, nothing pressed) or a scroll
+    container's scrollbar or the page around it, where main pressed the element.
+    click_node now passes cover() the edge of what shows the point (viewport and clip
+    rects) and cover() drops the pixel after the point when it starts at or past it.
+    SCROLLER_JS returns the container's client area (whole-pixel client size cut to
+    the box), so a point just left of a classic scrollbar is pressed as on main.
+    Measured main / before / after at 1x and 2x on 14 points (rvf1-coder/edge-table.txt).
+    
+    R2 (should-fix): restore main's int(...) lines in test_frames.py; with floor and
+    ceil both tested they pass, so the PR changes no line of that file against main.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
+index b0838b7..ffdf911 100644
+--- a/abx/tests/test_frames.py
++++ b/abx/tests/test_frames.py
+@@ -219,8 +219,8 @@ def test_click_in_out_of_process_frame_translates_to_top_coords(tmp_path):
+     assert sid == "S", "input goes to the top-level page; Chrome routes it into the frame"
+     assert 17 + 8 <= p["x"] <= 17 + 134 and 290.375 + 8 <= p["y"] <= 290.375 + 29.5, p
+     hits = [(s, q) for s, m, q in fake.sent if m == "DOM.getNodeForLocation"]
+-    assert ("S-FB", round(p["x"] - 17), round(p["y"] - 290.375)) in [(s, q["x"], q["y"]) for s, q in hits], hits
+-    assert ("S", round(p["x"]), round(p["y"])) in [(s, q["x"], q["y"]) for s, q in hits], \
++    assert ("S-FB", int(p["x"] - 17), int(p["y"] - 290.375)) in [(s, q["x"], q["y"]) for s, q in hits], hits
++    assert ("S", int(p["x"]), int(p["y"])) in [(s, q["x"], q["y"]) for s, q in hits], \
+         "the parent must hit-test its <iframe> at the click point (nothing covers the frame)"
+ 
+ 
+
+commit 26a5bd27e8681798832473349deb183949dc9c01
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 17:07:33 2026 -0800
+
+    test(abx): #165 rvf1, a point in the last visible pixel is pressed as on main (R1)
+    
+    The r1 reviewer found cover() hit-tests ceil(x), ceil(y), a whole pixel past the
+    viewport or a scroll container's edge for a point in the last visible row or
+    column. Chrome finds no node there (CDPError) or the page around the container,
+    so the branch presses nothing where main pressed. Red on 2fa13dd (rvf1-coder/red.txt),
+    green on main 8495ad2 (rvf1-coder/main-edge-test.txt). Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_nested_control.py b/abx/tests/test_nested_control.py
+index f779c0c..5807d65 100644
+--- a/abx/tests/test_nested_control.py
++++ b/abx/tests/test_nested_control.py
+@@ -12,6 +12,7 @@ import random
+ import pytest
+ 
+ from abx import page
++from abx.cdp import CDPError
+ from abx.page import NotClickable, Tab
+ 
+ CARD = (100.0, 100.0, 320.0, 200.0)
+@@ -176,3 +177,42 @@ def test_a_point_whose_device_pixel_meets_the_button_is_not_pressed(monkeypatch,
+     cdp = FakeCDP(button=button)
+     click(cdp, 0)
+     assert presses(cdp) == [pytest.approx(then)]
++
++
++class EdgeCDP(FakeCDP):
++    """The card (700, 700, 400, 200) runs past the right and bottom edge of what shows it: the 1000x800 viewport, where
++    Chrome finds no node at a whole pixel outside it, or a `scroller` (a page rect), outside which is the page around
++    the scroll container, node 20."""
++
++    def __init__(self, scroller=None):
++        super().__init__()
++        self.scroller = scroller
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        if method == "DOM.getContentQuads":
++            return {"quads": [[700, 700, 1100, 700, 1100, 900, 700, 900]]}
++        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
++            return {"result": {"value": self.scroller}}
++        if method == "DOM.getNodeForLocation":
++            if not (params["x"] < 1000 and params["y"] < 800):
++                raise CDPError("DOM.getNodeForLocation: No node found at given location")
++            if self.scroller and not inside(self.scroller, params["x"], params["y"]):
++                return {"backendNodeId": 20, "frameId": "T"}
++        return await super().send(method, params, session_id, **kw)
++
++
++@pytest.mark.parametrize("scroller, point", [
++    (None, (850.0, 799.5)),  # the last visible row of the viewport
++    (None, (999.5, 750.0)),  # its last visible column
++    ((600.0, 600.0, 300.5, 150.5), (900.2, 720.0)),  # a scroll container whose right edge is on a half pixel
++    ((600.0, 600.0, 300.5, 150.5), (800.0, 750.3)),  # and its bottom edge
++])
++def test_a_point_in_the_last_visible_pixel_is_pressed(monkeypatch, scroller, point):
++    """A point in the last pixel row or column that shows the element is pressed, as on main: nothing past that edge
++    can be pressed, and there Chrome finds no node, or what is around the scroll container (#165 R1:
++    r1-review/fold-edge-main-vs-branch.txt)."""
++    fraction = ((point[0] - 700) / 400, (point[1] - 700) / 200)
++    monkeypatch.setattr(page.human, "click_point", lambda box, rng: fraction)
++    cdp = EdgeCDP(scroller)
++    click(cdp, 0)
++    assert presses(cdp) == [pytest.approx(point)]

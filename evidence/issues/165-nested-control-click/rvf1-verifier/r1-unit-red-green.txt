@@ -1,0 +1,18 @@
+# R1 unit test (HEAD's test_a_point_in_the_last_visible_pixel_is_pressed, 4 cases) against three versions of abx code
+=== 2fa13dd (branch before the fix) abx + HEAD's tests/test_nested_control.py: uv run pytest -q tests/test_nested_control.py -k last_visible
+E               abx.cdp.CDPError: DOM.getNodeForLocation: No node found at given location
+E               abx.cdp.CDPError: DOM.getNodeForLocation: No node found at given location
+E                   abx.page.NotClickable: covered by div
+E                   abx.page.NotClickable: covered by div
+FAILED tests/test_nested_control.py::test_a_point_in_the_last_visible_pixel_is_pressed[None-point0]
+FAILED tests/test_nested_control.py::test_a_point_in_the_last_visible_pixel_is_pressed[None-point1]
+FAILED tests/test_nested_control.py::test_a_point_in_the_last_visible_pixel_is_pressed[scroller2-point2]
+FAILED tests/test_nested_control.py::test_a_point_in_the_last_visible_pixel_is_pressed[scroller3-point3]
+4 failed, 69 deselected in 0.09s
+exit=1
+=== main 8495ad2 abx + HEAD's tests/test_nested_control.py: same command
+4 passed, 69 deselected in 0.02s
+exit=0
+=== HEAD 2074dda (worktree abx): same command
+4 passed, 69 deselected in 0.02s
+exit=0

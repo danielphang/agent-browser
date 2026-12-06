@@ -411,6 +411,21 @@ ALL_CHECKS = [
     "type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1)",
     "type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)",
     "type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)",
+    "click: 8 clicks on a card ref never press the card's own button; each lands on the card (#165)",
+    "click: a card whose own button fills every point a click draws is refused naming that button, nothing pressed (#165)",
+    "click: the card's own button clicked by its own ref is pressed (#165)",
+    "click: a menu item that only wraps its link follows the link (#165)",
+    "hover: a card whose own button fills every point a hover draws prints ok, nothing pressed (#165 V3)",
+    "type: into an ARIA 1.1 combobox wrapper (input + toggle button) lands in its input each time, exit 0 (#165 V2)",
+    "click: a menu item holding its link and a shortcut hint follows the link every time (#165 V1)",
+    "click: an image tile whose only text is its icon cart button never presses that button (#165 V4)",
+    "click: a row never presses its own Delete span (onclick, no role) (#165 V5)",
+    "click: a tab holding its link and a close button follows the link every time, never closes (#165 V6)",
+    "click: a menu item wrapping its own button and a shortcut hint presses that button every time (#165 rf1)",
+    "click: a closable tab (its own onclick) never presses its close button (#165 rf1)",
+    "click: 30 clicks on a tile whose own button's top edge sits on a half pixel never press that button (#165 F1)",
+    "click: a native link whose content is a div with an inline onclick follows the link every time (#165 F2)",
+    "click: a custom checkbox never follows the terms link in its label; each click lands on the checkbox (#165 F3)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -632,6 +647,123 @@ def check_cut_emoji():
               f"cut line={next((ln.strip() for ln in s.out.splitlines() if 'noodles' in ln), None)!r} "
               f"stderr tail={[r.err.strip()[-120:] for r in rs.values() if r.code]}", "#163 lone surrogate in output")
 
+
+def check_card():
+    """#165: card.html. A click on a card ref must never press a control inside the card (its own button), so every
+    press lands on the card itself, or abx refuses naming that button; the button by its own ref still works; and a
+    menu item whose only content is its link is not a card: clicking it follows the link, as on main."""
+    def downs():
+        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
+
+    o = abx("open", BASE + "/card.html?tag=card")
+    s = abx("snapshot")
+    card, full, cart, item = (ref(s.out, "link", "Red shoe"), ref(s.out, "link", "Blue shoe"),
+                              ref(s.out, "button", "Add to cart"), ref(s.out, "menuitem", "Products"))
+    own = 'error: not clickable (covered by its own button "Add to cart")'
+    rs = [abx("click", card or "e0") for _ in range(8)]
+    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
+    got = wait_for(lambda: (lambda d: d if len(d) >= ok else None)(downs())) or downs()
+    check(ALL_CHECKS[115], o.code == 0 and s.code == 0 and bool(card) and ok >= 1 and got == ["card"] * ok
+          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
+          f"card={card} printed={[(r.code, r.line1) for r in rs]} mousedowns={got}", "#165 nested control")
+    before = len(downs())
+    r = abx("click", full or "e0")
+    time.sleep(1.2)
+    check(ALL_CHECKS[116], bool(full) and r.code == 1
+          and r.line1 == 'error: not clickable (covered by its own button "Buy now")' and downs()[before:] == [],
+          f"full={full} exit={r.code} line1={r.line1!r} new mousedowns={downs()[before:]}", "#165 nested control")
+    before = len(downs())
+    r = abx("click", cart or "e0")
+    cl = wait_for(lambda: downs()[before:])
+    check(ALL_CHECKS[117], bool(cart) and r.code == 0 and r.line1 == "ok" and cl == ["cart"],
+          f"cart={cart} exit={r.code} line1={r.line1!r} new mousedowns={cl}", "#165 nested control")
+    before = len(downs())
+    r = abx("click", item or "e0")
+    cl = wait_for(lambda: downs()[before:])
+    check(ALL_CHECKS[118], bool(item) and r.code == 0 and r.line1 == "ok" and cl == ["itemlink"] and "#products" in r.out,
+          f"item={item} exit={r.code} line1={r.line1!r} new mousedowns={cl} url line="
+          f"{next((ln for ln in r.out.splitlines() if ln.startswith('url=')), None)!r}", "#165 wrapper is not a card")
+
+
+def check_card_shapes():
+    """#165 rf1, the r1 verifier's shapes on card.html: a hover on a card's own button hovers the card; type into a
+    combobox wrapper reaches its input; a menu item or tab holding its link follows the link; a tile, row or tab never
+    presses its own icon button, Delete span or close button; a menu item wrapping its button presses it. Each passes
+    on main except the never-presses ones.
+    Following a link changes the URL, which makes refs stale, so each command reads its ref from a fresh snapshot."""
+    def downs():
+        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
+
+    def repeat(cmd, role, name, *rest, n=6):
+        before, rs, refs_ = len(downs()), [], []
+        for _ in range(n):
+            refs_.append(ref(abx("snapshot").out, role, name))
+            rs.append(abx(cmd, refs_[-1] or "e0", *rest))
+        time.sleep(1.2)
+        return (all(refs_) and all(r.code == 0 and r.line1 == "ok" for r in rs), rs, downs()[before:],
+                f"refs={refs_} printed={[(r.code, r.line1) for r in rs]} mousedowns={downs()[before:]}")
+
+    abx("open", BASE + "/card.html?tag=card2")
+    ok, rs, got, seen = repeat("hover", "link", "Blue shoe", n=3)
+    check(ALL_CHECKS[119], ok and got == [], seen, "#165 V3")
+    ok, rs, got, seen = repeat("type", "combobox", "City", "Paris", "--clear", n=3)
+    city = (page_line("card.html", "card2") or {"fields": {}})["fields"].get("cbin")
+    check(ALL_CHECKS[120], ok and got == ["cbin"] * 3 and city == "Paris", f"{seen} cbin={city!r}", "#165 V2")
+    ok, rs, got, seen = repeat("click", "menuitem", "Save Ctrl+S")
+    check(ALL_CHECKS[121], ok and got == ["savelink"] * 6 and all("#saved" in r.out for r in rs), seen, "#165 V1")
+    ok, rs, got, seen = repeat("click", "link", "Green shoe")
+    check(ALL_CHECKS[122], ok and got == ["tile"] * 6, seen, "#165 V4")
+    ok, rs, got, seen = repeat("click", "link", "Invoice 42")
+    check(ALL_CHECKS[123], ok and len(got) == 6 and "del" not in got, seen, "#165 V5")
+    ok, rs, got, seen = repeat("click", "tab", "Inbox Close Inbox")
+    check(ALL_CHECKS[124], ok and got == ["tablink"] * 6 and all("#inbox" in r.out for r in rs), seen, "#165 V6")
+    ok, rs, got, seen = repeat("click", "menuitem", "Open Ctrl+O")
+    check(ALL_CHECKS[125], ok and got == ["openbtn"] * 6, seen, "#165 rf1 a wrapper's own button")
+    ok, rs, got, seen = repeat("click", "tab", "Drafts Close Drafts")
+    check(ALL_CHECKS[126], ok and len(got) == 6 and "drclose" not in got, seen, "#165 rf1 a wrapper's other button")
+
+
+def check_card_shapes_r2():
+    """#165 rf2, the r2 verifier's shapes on card.html. An 8 px tile whose own button's top edge sits on a half pixel:
+    a press up to half a pixel above that edge lands on the button, so 30 clicks on the tile never press it (or abx
+    refuses naming it). The tile is clicked first, on a fresh page, so no scroll moves its edge off the half pixel.
+    A native link whose content is an onclick div is followed, as on main. A custom checkbox whose label holds a terms
+    link never follows that link (or abx refuses naming it)."""
+    def downs():
+        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
+
+    def clicks(role, name):
+        """6 clicks, each on a ref from a fresh snapshot: following a link makes refs stale."""
+        before, rs, refs_ = len(downs()), [], []
+        for _ in range(6):
+            refs_.append(ref(abx("snapshot").out, role, name))
+            rs.append(abx("click", refs_[-1] or "e0"))
+        time.sleep(1.2)
+        got = downs()[before:]
+        urls = [next((ln for ln in r.out.splitlines() if ln.startswith("url=")), "") for r in rs]
+        seen = f"refs={refs_} printed={[(r.code, r.line1) for r in rs]} mousedowns={got} urls={urls}"
+        return refs_, rs, got, urls, seen
+
+    abx("open", BASE + "/card.html?tag=card3")
+    mini, before = ref(abx("snapshot").out, "link", "Mini shoe"), len(downs())
+    own = 'error: not clickable (covered by its own button "Add mini to cart")'
+    rs = [abx("click", mini or "e0") for _ in range(30)]
+    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
+    got = wait_for(lambda: (lambda d: d if len(d) >= ok else None)(downs()[before:])) or downs()[before:]
+    check(ALL_CHECKS[127], bool(mini) and ok >= 1 and got == ["mini"] * ok
+          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
+          f"mini={mini} printed={sorted((r.code, r.line1) for r in rs)} mousedowns={got}", "#165 F1 half-pixel edge")
+
+    refs_, rs, got, urls, seen = clicks("link", "Grey boot $20")
+    check(ALL_CHECKS[128], all(refs_) and all(r.code == 0 and r.line1 == "ok" for r in rs) and got == ["ptrack"] * 6
+          and all("#prod" in u for u in urls), seen, "#165 F2 an onclick inside a native link")
+
+    refs_, rs, got, urls, seen = clicks("checkbox", "I accept the terms of service and privacy policy")
+    own = 'error: not clickable (covered by its own link "terms of service and privacy policy")'
+    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
+    check(ALL_CHECKS[129], all(refs_) and ok >= 1 and got == ["acc"] * ok and not any("#terms" in u for u in urls)
+          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
+          seen, "#165 F3 a checkbox's own link")
 
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
 
@@ -1255,6 +1387,10 @@ def run_checks():
           "issue #2 design R0: the hit node holds the target")
     # 10f half an emoji in the page text or title (#163) ----------------------------------------------------------------
     check_cut_emoji()
+    # 10g a click on a card never presses the card's own button (#165) -----------------------------------------------
+    check_card()
+    check_card_shapes()
+    check_card_shapes_r2()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

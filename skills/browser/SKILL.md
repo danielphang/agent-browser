@@ -155,7 +155,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
   `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
-  `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`;
+  `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`,
+  `(covered by its own <role> "<name>")` (a card or row whose own button or link fills the part a click aims at:
+  abx never presses a control inside the element you named; click that control's ref if it is what you meant);
   `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead.
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
   located from a screenshot. Points outside the visible page are refused.
