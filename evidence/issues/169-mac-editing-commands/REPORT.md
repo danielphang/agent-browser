@@ -47,3 +47,33 @@ gate: `{"gate": "pass", "stage": "issue-169-code", "round": 1, "role": "coder", 
 | integration t_abx.py at 03a5f67 (lane A, screen locked), two runs: 123 and 122 PASS; every other gating check passes in at least one run; the FAILs carry known flake signatures, #34 popup never requested (#149) in run 1, previous command's keyup in the key window (#209) for #164 V1/RV1 in run 2, in commands that send only type's char events | pass | `r1-coder/flakes.txt` |
 | focus checks (launch front restore, no focus steal, restored after new-tab click) | not-exercised | screen-state.txt, screen-state-run2.txt: frontmost com.apple.loginwindow (screen locked) |
 | main-vs-branch regression run | not-exercised | The verifier's check; the coder ran main's human.py only in the headless repro (repro-main.txt) |
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-169-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, restored after new-tab click)"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite on the branch at 168ef68 (cd abx && uv run pytest -q): 589 passed | pass | `r1-verifier/pytest.txt` |
+| issue proof, unit: Meta+ArrowUp main down commands == ['moveToBeginningOfDocument']; Meta/Control/Alt + Enter and Meta+Space send no text, main down rawKeyDown; Shift+Enter keeps '\r' (59 press/clear tests PASSED) | pass | `r1-verifier/pytest-press.txt` |
+| issue proof, local pages, real CLI: after scroll down 2000, press Meta+ArrowUp -> scrollY 0; Meta+ArrowLeft in a textarea -> line start (single line 11->0 in t_abx; two-line textarea 22->11, not 0); press Meta+Enter -> keydown/keyup with metaKey, no keypress; t_abx.py has the three #169 checks and they PASS | pass | `r1-verifier/proof.txt` |
+| integration t_abx.py at 168ef68 (lane A, screen locked): 123 PASS, 5 NOT-EXERCISED (focus, locked), 1 FAIL = #164 RV1 with the #209 signature (key list starts with the previous check's keyup on latefield2); the same FAIL line is in the #166 rf2 and #167 r1 runs made before this change, and type's events are byte-identical on main and the branch | pass | `r1-verifier/integration.txt` |
+| focus checks (launch front restore, no focus steal, restored after new-tab click) | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines |
+| tests-untouched diff: tests commit 4e2a186 adds lines only (0 removed/changed under abx/tests and t_abx.py); nothing under abx/tests or in t_abx.py changed after it; no merge commits. No DECISIONS.md ruling needed | pass | `r1-verifier/tests-diff.txt` |
+| main-vs-branch regression run, real CLI, same commands, same local pages (keys.html + vkeys.html: page, preventDefault page, two-line textarea, input, contenteditable, type --clear; 80 rows each; 4 timed-out rows rerun clean): 45 same, 35 changed; every change is a Meta/Control/Alt chord now doing its macOS command, a keypress gone, or plain End/Shift+Home in a field (finding V1); preventDefault on keydown still cancels Meta+ArrowUp/Down and Meta+ArrowLeft/Backspace; type --clear unchanged | pass | `r1-verifier/compare.txt` |
+| independent table check: press_key_events' main down vs Playwright's _commandsForCode and text rule for all 845 chords press accepts (every modifier subset and order x 13 keys): only the 8 Escape/Tab rows DECISIONS.md leaves out differ; clear_key_events selectAll matches Meta+KeyA | pass | `r1-verifier/table-check-v.txt` |
+
+Findings:
+- **V1** (should-fix) Plain End and Home in a focused text field no longer move the caret whenever the page can scroll: they scroll the page and leave the caret, and Shift+Home selects to the document start, not the line start. `press End` in a textarea with the caret at 3: main caret 3->10, branch caret stays 3 and the page jumps 0->5324; with the page scrolled, `press Home` in a textarea: main caret 22->11, branch caret stays 22. This is macOS/Playwright behaviour and the issue's design lists the Home/End rows, so it is not counted as Severity (a). But DECISIONS.md and REPORT.md say plain keys 'do what they did before (caret and scroll identical for ... Home, End ...)', and the coder's repro could not show otherwise: it only tested End with the caret already at the end, and only scrolled the page with nothing focused. SKILL.md lists Home/End and says nothing about this. An agent that presses End to reach the end of a field now gets ok, the caret does not move, and the field scrolls out of view. — home-end-change.txt (from regress-*.jsonl and homeend-*.jsonl); compare.txt rows 'textarea-caret-3 End', 'textarea-caret-end Shift+Home'
+
+### rf1-coder — coder (fix wave rf1, after verify r1) round 2
+
+gate: `{"gate": "pass", "stage": "issue-169-code", "round": 2, "role": "coder (fix wave rf1, after verify r1)", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, restored after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q) on the rf1 docs change: 589 passed | pass | `rf1-coder/pytest.txt` |
+| integration t_abx.py at 7b9e964 (lane A, screen locked): 124 PASS, 0 FAIL, 5 not exercised (focus, locked), exit 0; the three #169 checks PASS (Meta+ArrowUp scrollY 2000 -> 0, Meta+ArrowLeft caret 11 -> 0, Meta+Enter no keypress) | pass | `rf1-coder/integration.txt` |
+| issue proof on the local page via the real CLI (t_abx.py #169 checks at 7b9e964) | pass | `rf1-coder/integration.txt` |
+| focus checks (launch front restore, no focus steal, restored after new-tab click) | not-exercised | screen-state-integration.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines |
+| tests-untouched diff: no line under abx/tests or in stealth-check/t_abx.py changed after the tests commit 4e2a186; no merge commits; this wave changes DECISIONS.md, SKILL.md, REPORT.md and adds evidence only | pass | `rf1-coder/tests-diff.txt` |
