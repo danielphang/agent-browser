@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>Back test</title>
+<body>
+<h1>Back test</h1>
+<p>#171: with <code>?nostore</code> the server answers this page after 2 s with <code>Cache-Control: no-store</code>.
+"Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back.</p>
+<p><a href="back.html?next">Next page</a></p>
+<p><a href="back.html?next&amp;nocookie">Next page, no cookie</a></p>
+<p><a href="#below">Same-page link</a></p>
+<p id=below style="margin-top:1200px">Below</p>
+<script>
+if (location.search.startsWith('?next') && !location.search.includes('nocookie')) document.cookie = 'visit171=' + Date.now();
+addEventListener('pageshow', e => { document.title = 'Back test' + (e.persisted ? ' (restored)' : ''); });
+</script>
+</body>

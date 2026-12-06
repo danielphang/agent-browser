@@ -6,7 +6,12 @@ class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(s):
         if HDRLOG:  # request headers in the order sent (TELLS B8: open vs link click vs typed URL)
             open(HDRLOG,'a').write(json.dumps({'wall':int(time.time()*1000),'path':s.path,'headers':list(s.headers.items())})+'\n')
+        if 'nostore' in s.path:  # #171: a page Chrome must fetch again on back (no back/forward cache, no HTTP cache)
+            time.sleep(2)
         super().do_GET()
+    def end_headers(s):
+        if 'nostore' in s.path: s.send_header('Cache-Control','no-store')
+        super().end_headers()
     def do_POST(s):
         n=int(s.headers.get('content-length',0)); b=s.rfile.read(n)
         open(LOG,'a').write(b.decode()+'\n'); s.send_response(204); s.end_headers()

@@ -427,6 +427,8 @@ ALL_CHECKS = [
     "type: `hello` then ` world` into one empty field reads back `hello world` (#170)",
     "type: three runs of ` ok` into right-to-left inputs (dir=rtl, CSS direction:rtl) each append after the text, "
     "not before it (#170)",
+    "back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not the "
+    "page it left (#171)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -857,6 +859,22 @@ def check_type_appends():
     check(ALL_CHECKS[130], all(c == 0 for r in rtl for c in r["exits"])
           and all(r["values"] == ["שלום עולם טוב מאוד ok", "תל אביב יפו מרכז ok"] for r in rtl),
           f"runs={[(r['exits'], r['values']) for r in rtl]}", "abx type: Cmd+ArrowLeft in a right-to-left field; #170")
+
+
+def check_back_refetched():
+    """#171: back.html?nostore is answered after 2 s with Cache-Control: no-store, and "Next page" sets a cookie, so
+    Chrome evicts it from its back/forward cache and `back` must fetch it again (the server sees it twice). `back`
+    prints its url=, not the url of the page it left."""
+    path = "/back.html?nostore&tag=back171"
+    o = abx("open", BASE + path)
+    s = abx("snapshot")
+    c = abx("click", ref(s.out, "link", "Next page") or "e0")
+    b = abx("back")
+    fetched = sum(1 for ln in HDRLOG.read_text().splitlines() if json.loads(ln).get("path") == path)
+    check(ALL_CHECKS[131], o.code == 0 and c.code == 0 and f"url={BASE}/back.html?next title=Back test" in c.out
+          and b.code == 0 and f"url={BASE}{path} title=Back test" in b.out.splitlines() and fetched == 2,
+          f"click exit={c.code} back exit={b.code} ({b.secs:.1f}s) out={b.out.strip()[-160:]!r} server GETs={fetched}",
+          "abx back; #171")
 
 
 def check_focus(launch_end):
@@ -1499,6 +1517,7 @@ def run_checks():
     check_shadow_text()
     check_mac_keys()
     check_type_appends()
+    check_back_refetched()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
