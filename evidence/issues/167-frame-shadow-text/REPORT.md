@@ -31,6 +31,14 @@ shadow text without its CSS. Main vs branch on the same `t_abx.py`: no check pas
 `r1-coder/unit.txt`). rf1: 5 more tests fail at r1 and pass at the fix (`rf1-coder/red.txt`, `rf1-coder/unit.txt`, 541
 passed); `t_abx.py` at the fix: 121 PASS, 0 FAIL, the 5 #167 checks included (`rf1-coder/integration.txt`).
 
+**Proof at the final code (r2 verifier, 9ed4cf1; code unchanged since 7e9bc3c).** `wait --text` exits 0 on text
+only in a same-origin frame, a cross-site frame, a frame added 1.5 s late, an iframe inside an open shadow root, open
+and nested shadow roots, and frames that navigate after being listed; main's code times out on every one
+(`r2-verifier/proof.txt`). `t_abx.py` run 2: 121 PASS, 0 FAIL, all 5 #167 checks PASS (`r2-verifier/integration-2.txt`
+lines 109-114); run 1's two FAILs are the known flakes #209 and #149 (`r2-verifier/flakes.txt`). Main is not better on
+any row where both trees do the same work (`r2-verifier/main-vs-branch.txt`). The reviewer read the whole diff at
+f3e3cfa: no blocking or should-fix finding (`r1-review/verdict.json`).
+
 **Cost (rf1, `rf1-coder/bench/summary.txt`, 5 alternating trials, main / r1 / rf1).** On a 16 000-element page with
 no iframe, a 6 s `wait` made 0 / 5 / 0 AX reads and stalled the page (gaps > 250 ms) median 0 / 4.66 s / 0; `text`
 took 0.15-0.17 / 1.20-1.34 / 0.15-0.19 s. With 12 cross-site iframes a 5 s `wait` attached 1 / 61 / 13 times. A page
@@ -38,18 +46,37 @@ with a rendered iframe still pays one AX read per `text` and per `wait` listing,
 in a 6 s wait on the big page; TELLS B14). A late widget iframe on the big page is found 1.03-1.33 s after it is
 added (main never).
 
+**Gatekeeper.** Every verdict gated (`gates.txt`): r1-verifier fail (V1 blocking, V2 should-fix, both fixed in rf1 and
+re-checked by r2-verifier), all others pass. Last verifier (r2) and last reviewer (r1-review) pass with no failed
+check. Test changes: none to rule. After the tests commit 694f6d7 the branch only adds lines to `abx/tests` and
+`stealth-check/t_abx.py` (test_frames.py +82, 0 removed or changed; `r1-review/tests-diff.txt`), and no merge of main
+was needed. `git merge origin/main`: already up to date (main 9a22d50); full unit suite on macOS 541 passed
+(`rebased-tests.txt`).
+
 **Unproven / not exercised.** Focus checks: screen locked during every run (`r1-coder/screen-state-*.txt`,
-`rf1-coder/screen-state-*.txt`); the diff touches no launch or focus code. Closed shadow roots are out of reach by
+`rf1-coder/screen-state-*.txt`, `r2-verifier/screen-state-integration*.txt`: com.apple.loginwindow); the diff touches no launch or focus code. Closed shadow roots are out of reach by
 design; since rf1 that includes an iframe inside one on a page with no other rendered frame (`rf1-coder/spike-frames.txt`).
+An iframe added inside another frame is found only at the periodic relist: 9.2-10.2 s on a 16 000-element page
+(main never finds it; `r2-verifier/probe/summary.txt` N5).
+
+**Deferred (follow-up issues).**
+- #218: a page with a rendered iframe still pays one page AX read per `text` and per `wait` listing (RF1, and the
+  reviewer's RV1-4 on the first page-text miss); suggested fix finds frames without the page's AX tree.
+- #219: `wait --text` finds a frame added inside another frame only at the periodic relist (r2 verifier, N5).
+- #220: nits V3 (blank lines in shadow text), R2-N1, RV1-1, RV1-2, RV1-3 (SKILL.md wording on closed shadow roots).
+- The coder's C2 (flaky #164 RV1 key-window check) was added to #209 (same mechanism) rather than filed again.
 
 **Decisions made without you.** All in DECISIONS.md "`text` and `wait --text` read open shadow roots and the frames
 `snapshot` lists": frame and shadow text follow the page's text rather than sitting in place; `wait` lists frames
 only after the page misses; no guard on the listing's AX read (`r1-coder/spike/spike-nav-ax.txt`: 0 errors in 76
 reads across a navigation); r1 accepted an AX read on frameless pages, which rf1 removes. rf1 (same entry, last bullet): no
 listing on a page with no rendered frame; relist on change or after 9x the last listing; hidden frames left out of the
-check; the AX-read cost on pages with a rendered iframe accepted.
+check; the AX-read cost on pages with a rendered iframe accepted. Gatekeeper: folded C2 into #209; dropped the proposed
+"TELLS.md has no row for the AX-read stall" issue as stale (rf1 added TELLS B14); filed the open nits as #220 although
+the loop cap was not reached (no should-fix was left, so no fix wave was due).
 
 ## Checks
+
 ### r1-coder — coder round 1
 
 gate: `{"gate": "pass", "stage": "issue-167-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 5, "rejected_deviations": 0}`
@@ -94,3 +121,32 @@ gate: `{"gate": "pass", "stage": "issue-167-fix", "round": 1, "role": "coder", "
 | issue proof (Done-when): the 5 #167 t_abx checks pass at 7e9bc3c: wait --text on each iframe's click result (0.1 s), on an iframe added 1.5 s late and late text in another (0.8 s, 0.2 s), text under each `- iframe` line, wait --text on open and nested shadow text (0.7 s, 0.1 s), shadow text without <style> | pass | `rf1-coder/integration.txt` |
 | main vs branch on r1-verifier V1/V2 reproductions, 5 alternating trials of main / r1 (c025383) / rf1 (7e9bc3c) on one throwaway Chrome: 16 000-element page with no iframe, 6 s wait: AX reads 0 / 5 / 0, page-logged stall median 0 / 4.66 s / 0 (range 0-337 ms / 4.57-5.11 s / 0-284 ms); `text` 0.15-0.17 / 1.20-1.34 / 0.15-0.19 s; page text arriving late: returned at the first page-text poll after it in every main and rf1 trial (0.10-0.35 / 0.13-0.37 s, poll phase: bench/latency-phase.txt); 12 cross-site iframes, 5 s wait: attaches 1 / 61 / 13, isolated worlds 1 / 61 / 13. Main is not better on any V1/V2 row; rows with a rendered iframe are finding RF1 | pass | `rf1-coder/bench/summary.txt` |
 | focus checks (launch restore, no focus steal, restore after new-tab click) | not-exercised | screen locked: screen-state-integration.txt (and screen-state-bench.txt, screen-state-repro.txt) show com.apple.loginwindow; integration.txt lists them NOT-EXERCISED. The diff touches no launch or focus code. |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "issue-167-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 9ed4cf1: 541 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at 9ed4cf1, two runs: run 2 121 PASS 0 FAIL exit 0; run 1 119 PASS with 2 FAILs that are known flakes (#164 V1 = #209 key-window signature, #34 popup = #149, the popup page never requested; both PASS in run 2); all 5 #167 checks PASS in both | pass | `r2-verifier/integration-2.txt` |
+| tests untouched after the tests commit 694f6d7: test_frames.py +82 lines in 0c8a176, 0 removed or changed lines; no merge of main into the branch; no DECISIONS.md ruling needed | pass | `r2-verifier/tests-diff.txt` |
+| issue proof (Done-when) at 9ed4cf1: wait --text exits 0 on text only in a same-origin frame, a cross-site frame, a frame added 1.5 s late, an iframe inside an open shadow root, open and nested shadow roots, and frames that navigate after being listed; text prints each frame's text under its `- iframe` line and shadow text without CSS; main's code times out on every one of these waits | pass | `r2-verifier/proof.txt` |
+| main-vs-branch regression run (r1-verifier's verify167.py and lag167.py unchanged, plus r2probe.py and r2heavyframe.py): main does not do better on any row where both trees do the same work; V1 rows: heavy frameless page AX reads 0 vs 0, stall in a 6 s wait within main's noise (gaps 0-2 of 259-359 ms vs main 0-1 of 352 ms, 5 trials), text 0.15-0.21 s both; V2 row: 13 attaches and isolated worlds in a 5 s wait on 12 frames (r1 head 61) | pass | `r2-verifier/main-vs-branch.txt` |
+| focus checks (launch restore, no focus steal, restore after new-tab click) | not-exercised | screen locked: screen-state-integration.txt and screen-state-integration-2.txt show com.apple.loginwindow; t_abx lists them NOT-EXERCISED. The fix wave touches no launch or focus code. |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "issue-167-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at PR head f3e3cfa (code 7e9bc3c): 541 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-untouched diff: no merge of main into the branch; 0 removed or changed lines in abx/tests and stealth-check/t_abx.py after the tests commit 694f6d7 and vs origin/main (236 lines added only); no DECISIONS.md ruling needed | pass | `r1-review/tests-diff.txt` |
+
+### gatekeeper
+
+| check | result | evidence file |
+|---|---|---|
+| gate.py on every verdict.json (5): r1-verifier fail (fixed in rf1, re-checked in r2), the rest pass | pass | `gates.txt` |
+| `git merge origin/main` (already up to date, 9a22d50) and full unit suite on macOS: 541 passed | pass | `rebased-tests.txt` |
