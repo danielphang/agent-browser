@@ -7,6 +7,7 @@ Chrome's bundle id."""
 import importlib.util
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -112,5 +113,8 @@ def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monke
 
     monkeypatch.setattr(t.subprocess, "run", fake_run)
     monkeypatch.setattr(t.time, "sleep", lambda s: None)
+    before = time.time()
     t.restore_front_if_chrome()
     assert [a for a in ran if a[0] not in ("pgrep", "lsappinfo")] == [chrome.activate_cmd(OPERATOR, bundle)]
+    [restored_at] = t.HARNESS_RESTORES
+    assert before <= restored_at <= time.time()
