@@ -425,6 +425,8 @@ ALL_CHECKS = [
     "type: three runs of `0` into a number field holding 1234567 each read back 12345670, never stepped (#170)",
     "type: three runs into an ARIA combobox whose ArrowDown picks a suggestion each append, no suggestion picked (#170)",
     "type: `hello` then ` world` into one empty field reads back `hello world` (#170)",
+    "type: three runs of ` ok` into right-to-left inputs (dir=rtl, CSS direction:rtl) each append after the text, "
+    "not before it (#170)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -844,6 +846,17 @@ def check_type_appends():
     check(ALL_CHECKS[129], all(t.code == 0 for t in typed) and value(a.out, "textbox", "Empty box") == "hello world",
           f"type exits={[t.code for t in typed]} value={value(a.out, 'textbox', 'Empty box')!r}",
           "abx type appends; #170")
+    rtl = []
+    for _ in range(3):
+        o = abx("open", BASE + "/fields.html")
+        s = abx("snapshot")
+        typed = [abx("type", ref(s.out, "textbox", name) or "e0", " ok") for name in ("Hebrew name", "Hebrew city")]
+        a = abx("snapshot")
+        rtl.append({"exits": [o.code, s.code, *[t.code for t in typed], a.code],
+                    "values": [value(a.out, "textbox", name) for name in ("Hebrew name", "Hebrew city")]})
+    check(ALL_CHECKS[130], all(c == 0 for r in rtl for c in r["exits"])
+          and all(r["values"] == ["שלום עולם טוב מאוד ok", "תל אביב יפו מרכז ok"] for r in rtl),
+          f"runs={[(r['exits'], r['values']) for r in rtl]}", "abx type: Cmd+ArrowLeft in a right-to-left field; #170")
 
 
 def check_focus(launch_end):

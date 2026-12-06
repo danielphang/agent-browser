@@ -15,6 +15,10 @@
 <p><label>Count <input id=count type=number value=1234567 style="width:4.5em"></label></p>
 <p><label>City <input id=city role=combobox aria-autocomplete=list aria-expanded=false value="San Jose"
    style="width:4em"></label></p>
+<!-- Right-to-left: the end of the text is on the left. Hebrew name is rtl by its dir attribute, Hebrew city by CSS
+     alone, which `:dir(rtl)` does not match. -->
+<p><label>Hebrew name <input id=hename dir=rtl value="שלום עולם טוב מאוד" style="width:5em"></label></p>
+<p><label>Hebrew city <input id=hecity value="תל אביב יפו מרכז" style="direction:rtl;width:5em"></label></p>
 <p><label>Password <input id=pw type=password value="hunter2"></label></p>
 <p><label>Notes <textarea id=notes>line one
 line two</textarea></label></p>
