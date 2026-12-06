@@ -199,6 +199,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   Chords act as on a Mac: `Meta+ArrowUp`/`Meta+ArrowDown` go to the top/bottom of the page (of the text in a field),
   `Meta+ArrowLeft`/`Meta+ArrowRight` to the start/end of the line, `Alt+ArrowLeft`/`Alt+ArrowRight` one word,
   `Meta+Backspace` deletes to the line start; `Meta+Enter` is the usual "send" shortcut of chat and comment boxes.
+  `Home`/`End` scroll the page as on a Mac, even in a field, and move the caret only when nothing scrolls; in a field
+  use the Meta chords above (with `Shift+` to select).
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
   bottom of a long page quickly. Not needed for targets a few screens away — `click` scrolls by itself.
 - `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it

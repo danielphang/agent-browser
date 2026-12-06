@@ -1583,9 +1583,16 @@ Undo: revert 313acb1.
   not list those keys, and whether Blink acts on those commands is unmeasured. Undo: add them to the table.
 - Option chords follow the issue and Playwright: `Alt+Enter` and `Alt+Space` send no text. On a Mac `Option+Space`
   types a no-break space (a keypress with U+00A0); abx sends none. Unmeasured with a real keyboard; TELLS C19 residual.
-- Plain keys now carry commands too (`ArrowLeft` `moveLeft`, `Home` `scrollToBeginningOfDocument`, ...). In the repro
-  they do what they did before (caret and scroll identical for ArrowLeft, Backspace, Home, End, PageDown, also Home in
-  a textarea still moves the caret to 0).
+- Plain keys now carry commands too (`ArrowLeft` `moveLeft`, `Home` `scrollToBeginningOfDocument`, ...). Plain
+  ArrowLeft, ArrowUp, ArrowDown, Backspace, PageUp and PageDown do what they did before (`r1-verifier/compare.txt`).
+  Home and End do not, in a focused field (corrected in the rf1 fix wave; r1 said they were unchanged, but its repro
+  pressed End only with the caret already at the end): as on a Mac they scroll the page and move the caret only when
+  nothing scrolls, and `Shift+Home`/`Shift+End` select to the start/end of the whole text, not the line. `press End`
+  in a textarea with the caret at 3: main caret 3->10, branch caret stays 3 and scrollY 0->5324; `Shift+End` there:
+  main selects 3-10, branch 3-22 (`r1-verifier/home-end-change.txt`, `rf1-coder/homeend-compare.txt`). Kept, because
+  they are macOS's bindings as Playwright lists them and the issue lists the Home/End rows; SKILL.md sends agents to
+  the Meta chords for the caret in a field. Undo: drop the `Home`, `End`, `Shift+Home`, `Shift+End` rows and their
+  `test_human.py` rows.
 - Integration checks run on a new page, `stealth-check/www/keys.html`, without `probe.js`: a key that scrolls the page
   has no wheel before it, which the probe's C7/C11 check counts as a programmatic scroll.
 - Tier high (input behaviour). The design note is `evidence/issues/169-mac-editing-commands/INTENT.md`; this role cannot

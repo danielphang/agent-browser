@@ -15,14 +15,20 @@ any order; Enter and Space carry `text` only with no modifier but Shift, otherwi
 takes scrollY from 2000 to 0; after typing `hello world`, `press Meta+ArrowLeft` takes the caret from 11 to 0;
 `press Meta+Enter` shows keydown/keyup with metaKey and no keypress (`r1-coder/integration.txt`). The same page in a
 headless Chrome with main's `human.py` and then the branch's: the Meta and Control chords and the keypresses are the
-only differences; every plain key behaves as before (`r1-coder/repro-compare.txt`).
+only differences in that repro (`r1-coder/repro-compare.txt`). Its plain keys missed one change, found by the r1
+verifier: in a focused field `Home` and `End` now scroll the page as on a Mac and move the caret only when nothing
+scrolls, and `Shift+Home`/`Shift+End` select to the start/end of the whole text. `press End` in a textarea with the
+caret at 3: main caret 3->10, branch caret 3 and scrollY 0->5324 (`r1-verifier/home-end-change.txt`,
+`rf1-coder/homeend-compare.txt`). Plain ArrowLeft, ArrowUp, ArrowDown, Backspace, PageUp and PageDown behave as
+before in the verifier's 80-row run (`r1-verifier/compare.txt`).
 
-**Unproven / not exercised.** Focus checks (screen locked). The main-vs-branch integration run (verifier). On a real
+**Unproven / not exercised.** Focus checks (screen locked). On a real
 Mac keyboard: Option+Space (types a no-break space there; abx sends no text, as the issue asks) and whether a key
 released while Cmd is held shows a keyup. Integration FAILs outside this change: #34 (#149 signature) in run 1, #164
 V1/RV1 (#209 signature) in run 2 (`r1-coder/flakes.txt`).
 
-**Decisions made without you.** Control rows included, Escape and Tab rows left out, Option chords send no text:
+**Decisions made without you.** Control rows included, Escape and Tab rows left out, Option chords send no text,
+Home/End keep their Mac rows (SKILL.md now points agents to the Meta chords for the caret in a field):
 `DECISIONS.md` "`press` sends Mac editing commands…" (2026-12-06, #169).
 
 ### r1-coder — coder round 1
