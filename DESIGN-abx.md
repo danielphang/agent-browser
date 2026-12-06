@@ -97,7 +97,9 @@ Observe (never paced):
   An off-screen modal (a closed drawer that keeps aria-modal) and non-modal `dialog`/`alertdialog` nodes keep their
   place in the page.
   Cap (default 12000 chars) with a truncation note. Saves `{url}` of the snapshot in the agent state (stale-ref guard).
-- `abx text [--max N]` → `document.body.innerText` from the isolated world, capped.
+- `abx text [--max N]` → `TEXT_JS` from the isolated world (#167): `document.body.innerText`, then the text of
+  each open shadow root, nested ones too; then the same for each frame `read_frames` lists (as `snapshot` would),
+  each under its `- iframe "<name>" -> <url>` line (none for a frame with no text). Capped as a whole.
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
 Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant, and
 `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
@@ -191,7 +193,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   refuse a `webkitdirectory` input, 1–3 s pause, `DOM.setFileInputFiles` on its `backendNodeId`; `finally`
   interception off (Page stays enabled so a dialog the upload opens is still answered). Then settle. A ref inside an
   out-of-process iframe is refused (Page is not enabled on that session). Files must exist (else usage error, exit 2).
-- `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).
+- `abx wait --text "<substring>" [--timeout s]` → poll `TEXT_JS.includes(<substring>)` every 0.3 s (default 15 s).
+  Once the page's own text misses, also each frame `read_frames` lists, listed again about once a second so a
+  late iframe is found (#167).
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
   answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =

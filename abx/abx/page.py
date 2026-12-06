@@ -24,6 +24,33 @@ FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.ge
 SETTLE_JS = ("(t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;"
              " return [location.href, document.body ? t.length : -1, document.readyState, h]; })"
              "(document.body ? document.body.innerText : '')")
+# What `text` prints and `wait --text` matches in one document (#167): the body's innerText, then the text of each open
+# shadow root, nested ones too, which innerText leaves out. In a shadow root an element with a box gives its innerText
+# (a block on its own line; an <svg> has none), a display:contents one (a <slot>, a wrapper) its children's text, a text
+# node with a box its text; anything without a box (<style>, a hidden host's content, a filled slot's fallback) gives
+# nothing.
+TEXT_JS = """(() => {
+  const range = document.createRange(), out = [document.body ? document.body.innerText : ''];
+  const text = nodes => [...nodes].map(n => {
+    if (n.nodeType === 3) {
+      range.selectNodeContents(n);
+      return range.getClientRects().length ? n.data.replace(/\\s+/g, ' ') : '';
+    }
+    if (n.nodeType !== 1) return '';
+    const display = getComputedStyle(n).display;
+    if (!n.checkVisibility()) return display === 'contents' ? text(n.childNodes) : '';
+    const t = n.innerText ?? '';
+    return display.startsWith('inline') ? t : '\\n' + t + '\\n';
+  }).join('');
+  const visit = root => root.querySelectorAll('*').forEach(el => {
+    if (el.shadowRoot) {
+      out.push(text(el.shadowRoot.childNodes).trim());
+      visit(el.shadowRoot);
+    }
+  });
+  visit(document);
+  return out.filter(Boolean).join('\\n');
+})()"""
 
 # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
 # parent element's. Returns '' when it may be clicked, else why not. `fileOk` (upload): a file input's own opacity does
@@ -155,6 +182,12 @@ def _url(node):
     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
 
 
+def iframe_line(node, sub):
+    """The line a frame's content goes under in `snapshot` and `text`: `node` is its <iframe>'s AX node, `sub` the
+    frame's own AX nodes."""
+    return f'- iframe "{_name(node)}" -> {_url(sub[0])}'
+
+
 STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly", "focused")  # in this order, when set
 
 
@@ -268,7 +301,7 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
         role, name = node.get("role", {}).get("value", ""), _name(node)
         if (key, node.get("backendDOMNodeId")) in frames:
             sub_key, sub = frames[key, node["backendDOMNodeId"]]
-            out.append((depth, "iframe", name, f'{"  " * depth}- iframe "{name}" -> {_url(sub[0])}'))
+            out.append((depth, "iframe", name, "  " * depth + iframe_line(node, sub)))
             n = len(out)
             walk(sub_key, {s["nodeId"]: s for s in sub}, sub[0]["nodeId"], depth + 1, False, out)
             if len(out) == n:  # nothing listed inside: no line for the frame either

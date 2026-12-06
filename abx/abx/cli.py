@@ -14,8 +14,8 @@ from pathlib import Path
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (FOCUS_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, VENDORS, NotClickable, Tab, _url, format_snapshot,
-                   modal_ids, pick_option, type_ahead_target)
+from .page import (FOCUS_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS, NotClickable, Tab, _url,
+                   format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -415,8 +415,8 @@ class Run:
 
     async def read_frames(self, nodes):
         """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif}], format_snapshot `frames`,
-        their Tabs). Captcha/vendor frames are left out, so never listed or acted on (third-party ones are out of
-        process and not even attached to). A frame that vanishes meanwhile is skipped."""
+        [(its `- iframe` line, its Tab)]). Captcha/vendor frames are left out, so never listed, read or acted on
+        (third-party ones are out of process and not even attached to). A frame that vanishes meanwhile is skipped."""
         frames, trees, tabs, targets, queue = [], {}, [], None, [(0, self.tab, nodes)]
         for key, tab, ns in queue:
             for node in ns:
@@ -439,9 +439,13 @@ class Run:
                         continue
                     frames.append({"frame": fid, "owner": owner, "parent": key, "oopif": oopif})
                     trees[key, owner] = (len(frames), sub)
-                    tabs.append(child)
+                    tabs.append((iframe_line(node, sub), child))
                     queue.append((len(frames), child, sub))
         return frames, trees, tabs
+
+    async def listed_frames(self):
+        """[(`- iframe` line, Tab)] of the frames `snapshot` would list now."""
+        return (await self.read_frames((await self.tab.send("Accessibility.getFullAXTree"))["nodes"]))[2]
 
     # ---- observe ------------------------------------------------------------------------------------------------
     async def cmd_snapshot(self):
@@ -454,11 +458,16 @@ class Run:
         shown = await self.tab.on_screen(ids) if (ids := modal_ids(nodes)) else set()
         self.lines.append(format_snapshot(nodes, self.url, title, all_nodes=self.args.all, max_chars=self.args.max,
                                          find=self.args.find, on_screen=shown, frames=trees))
-        await self.check_challenge(tabs)
+        await self.check_challenge([tab for _, tab in tabs])
 
     async def cmd_text(self):
+        """The page's text, then each listed frame's under its `- iframe` line (none for a frame with no text)."""
         self.url, _ = await self.tab.location()
-        text = await self.tab.read("document.body ? document.body.innerText : ''", "")
+        parts = [await self.tab.read(TEXT_JS, "")]
+        for line, tab in await self.listed_frames():
+            if inner := await tab.read(TEXT_JS, "", 0):
+                parts += [line, inner]
+        text = "\n".join(filter(None, parts))
         self.lines.append(text[:self.args.max])
         if len(text) > self.args.max:
             self.lines.append(f"… truncated ({len(text) - self.args.max} more chars; use --max)")
@@ -469,8 +478,15 @@ class Run:
         self.lines.append(str(await self.tab.screenshot(path)))
 
     async def cmd_wait(self):
-        end, needle = time.monotonic() + self.args.timeout, json.dumps(self.args.text)
-        while not await self.tab.read(f"!!document.body && document.body.innerText.includes({needle})", False, 0):
+        """Until the page's text or a listed frame's has the string. Frames are listed only once the page's own text
+        misses, then about once a second, so a widget's iframe that comes late is found."""
+        has = f"({TEXT_JS}).includes({json.dumps(self.args.text)})"
+        end, relist, frames = time.monotonic() + self.args.timeout, 0.0, []
+        while not await self.tab.read(has, False, 0):
+            if time.monotonic() >= relist:
+                relist, frames = time.monotonic() + 1, await self.listed_frames()
+            if any([await tab.read(has, False, 0) for _, tab in frames]):
+                break
             if time.monotonic() > end:
                 raise Fail(f"timeout: text {self.args.text!r} not on the page after {self.args.timeout:g} s")
             await asyncio.sleep(0.3)
