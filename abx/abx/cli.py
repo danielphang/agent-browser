@@ -334,9 +334,11 @@ class Run:
     async def check_challenge(self, tabs=()):
         """A challenge in the page or `tabs` is handed to the user (exit 3) on every look. It raises the pacing
         multiplier once per showing (#166): more looks at the same document while it still shows do not count; a new
-        document, a check that cleared and came back, and a document whose identity cannot be read do. Never where
-        pacing is off."""
-        for tab in (self.tab, *tabs):
+        document, a check that cleared and came back, and a document whose identity cannot be read do. A showing ends
+        only on a look that reads the counted document and finds no challenge: an act's look, which does not see into
+        frames, or a look at another tab leaves it open. Never where pacing is off."""
+        looked = (self.tab, *tabs)
+        for tab in looked:
             if kind := await tab.challenge():
                 break
         if kind:
@@ -348,7 +350,11 @@ class Run:
             self.lines.insert(0, f'challenge: {kind} — ask the user to solve it in the "{self.agent}" window, '
                                  f'then continue')
             raise Fail("challenge", 3)
-        self.state.pop("challenge_doc", None)
+        if counted := self.state.get("challenge_doc"):
+            for tab in looked:
+                if (await tab.read(DOC_JS, [None, 0], 0))[0] == counted:
+                    del self.state["challenge_doc"]
+                    break
 
     async def check_status(self, doc_before):
         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect

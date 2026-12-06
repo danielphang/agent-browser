@@ -231,9 +231,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   domain (kept on purpose: DECISIONS.md, #166). A challenge counts once per showing (#166): the agent state keeps
   the challenged document's `performance.timeOrigin` as `challenge_doc`, so the snapshot the skill prescribes after
   the hand-off, or any other look at the same page while the check still shows, does not count it again; a new
-  document (a reload, the next page) does, and so does one whose identity cannot be read. A look that finds no
-  challenge forgets `challenge_doc`, so a check that clears and comes back in the same document (a single-page app)
-  counts again. A challenge where pacing is off (localhost/127.0.0.1, `ABX_PACE=0`; judged on the page's URL) never
+  document (a reload, the next page) does, and so does one whose identity cannot be read. A look that reads the
+  challenged document and finds no challenge forgets `challenge_doc`, so a check that clears and comes back in the same
+  document (a single-page app) counts again. A look that does not read that document leaves `challenge_doc` alone: an
+  act's look, which does not see into frames, or a look at another tab. A challenge where pacing is off (localhost/127.0.0.1, `ABX_PACE=0`; judged on the page's URL) never
   counts.
 - Prints nothing to stdout; total wait included in the action log.
 

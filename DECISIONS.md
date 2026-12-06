@@ -1403,7 +1403,17 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   finds no challenge now drops `challenge_doc`, so the next challenge in that document counts. The still-showing case
   the issue is about is unchanged: no look in between finds it gone. Red then green:
   `rf1-coder/red.txt`, `rf1-coder/unit.txt`; real Chrome S1-S5: `rf1-coder/repro-before.txt`, `rf1-coder/repro-after.txt`.
-- **Known limit.** A check that clears and comes back between two looks of abx (no look saw it gone) is the same,
-  to abx, as one that never cleared, and counts once. Telling them apart would need a signal abx does not have.
-  A look at another tab that finds no challenge also drops `challenge_doc`; returning to the first tab's still-showing
-  check then counts it again, which errs toward slowing down (D7), as main did on every look.
+- **Known limit.** A check that clears and comes back between two looks that read its document (no look saw it gone)
+  is the same, to abx, as one that never cleared, and counts once. Telling them apart would need a signal abx does not
+  have. A captcha inside an iframe is seen only by `snapshot`, so with only acts in between this is the usual case.
+- **Amended in fix round 2 (R2-1): a look forgets only the document it read.** Round 1's "a look that finds no
+  challenge drops `challenge_doc`" also ran on an act's look, which checks only the page and not its frames. A captcha
+  in a nested cross-site frame, counted by `snapshot`, was then dropped by any act and counted again by the next
+  `snapshot` while it still showed (verifier S6: branch 4.0, before round 1's fix 2.0, main 4.0;
+  `r2-verifier/probe-frame-*.txt`). Now a look with no challenge reads each looked-at document's identity, only while
+  `challenge_doc` is set, and drops it only when one of them is the counted document. Same `DOC_JS` read in the
+  isolated world, no new CDP method. A look at another tab no longer drops it either, so going back to the first tab's
+  still-showing check does not count it again. A look whose identity read fails keeps `challenge_doc`: the read fails
+  when the document is being replaced or its frame is gone, and a later document has a new identity, so it counts. Red then green:
+  `rf2-coder/red.txt`, `rf2-coder/unit.txt`; real Chrome S6: `rf2-coder/probe-frame-*.txt`. Undo: restore round 1's
+  `self.state.pop("challenge_doc", None)`.
