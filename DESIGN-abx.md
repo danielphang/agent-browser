@@ -191,7 +191,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   `keypress`).
 - `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
-- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle. With no previous page (#106): if
+- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, then settle once the page has left: Chrome
+  answers when it takes the back, and the page being left stays readable, calm and complete until the back commits
+  (a cross-site iframe's slow `beforeunload` delays the start, #171). So first, max 10 s, wait while the page still
+  answers `[performance.timeOrigin, navigation.currentEntry.key]` as before the back and the history still points at
+  the previous entry (it points at the page being left again when Chrome drops the back: "Leave site?" dismissed).
+  With no previous page (#106): if
   the tab's `openerId` (`Target.getTargets`) is an open page, `Page.close` it on its own session (runs its
   `beforeunload` first, as Cmd+W does; frontmost app restored) and wait up to 2 s for it to leave `Target.getTargets`.
   Gone → make the opener the current target, print `closed tab: <url>` and `url=`/`title=` of the opener. Still open

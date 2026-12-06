@@ -1653,28 +1653,42 @@ Undo: revert 313acb1.
   contenteditable drops text with ok, main too), #229 (click-to-first-key gap), #230 (SKILL.md Meta+Arrow in rtl).
   Undo: reopen #170 and work #231 as a fix wave.
 
-## `back` keeps its plain settle: the issue's wait-until-moved fix is not shipped (2026-12-06, #171, burn-down loop 4, r1 coder)
-- What: no abx change. `stealth-check/t_abx.py` gains a check that `back` to a page Chrome must fetch again prints
-  that page's `url=`; `server.py` answers a URL holding `nostore` after 2 s with `Cache-Control: no-store`, and
-  `www/back.html` is the page.
-- Why: the issue's mechanism was inferred from the code (the page being left stays readable, calm and `complete` until
-  the back commits, so settle stops on it after about 0.9 s), and Chrome 158 refutes it. While a cross-document
-  navigation is pending, Chrome holds protocol messages to the page: a `Runtime.evaluate` sent when
-  `Page.navigateToHistoryEntry` answered (5 ms) got its answer at 2.03 s, when the new page committed, and it was
-  "Cannot find context" (`evidence/issues/171-back-slow-url/r1-coder/pending-probe.jsonl`). Settle's first poll therefore waits for the
-  commit and never reads the old page. Main printed the previous page's `url=` in 3 of 3 same-site and 3 of 3
-  cross-site backs to a page Chrome fetched again (2 GETs each, back 3.2 s; `r1-coder/repro-main.jsonl`). A wait for
-  a state Chrome does not produce would be dead code behind a passing test. If a later Chrome lets the old page
-  answer, the t_abx check fails and the issue's fix applies.
-- The issue's route alone does not exercise the case on Chrome 158: Chrome keeps a `no-store` page in its
-  back/forward cache (1 GET, title "(restored)": the control rows of `repro-main.jsonl`; `r1-coder/probe-r0/`, where
-  an unload handler, a held Web Lock or a BroadcastChannel did not keep it out either). back.html's "Next page" sets
-  a cookie, and Chrome evicts a `no-store` page whose cookies changed, so `back` must fetch it again. The check counts
-  the server's GETs of the page (2) to prove it.
-- Found along the way: a previous page slower than 15 s makes `back` exit 3 with "page not responding (JS dialog open,
-  or page hung)": the held `Runtime.evaluate` reaches `CDP.send`'s 15 s timeout (`repro-main.jsonl`, 17 s row). This
-  is out of scope (a different symptom, and the timeout is shared by every act), so it is proposed as a new issue.
-- Undo: revert the PR (a test check, a local page, a server route, evidence; no abx code).
+## `back` waits until the page being left stops answering as itself, then settles (2026-12-06, #171, burn-down loop 4; r1 coder, rewritten in fix wave 1)
+- What: `cmd_back` reads `[performance.timeOrigin, navigation.currentEntry.key]` in the isolated world before
+  `Page.navigateToHistoryEntry`. Then, for at most 10 s, it waits while the page still answers with that value and
+  `Page.getNavigationHistory` still points at the previous entry, and then runs the normal settle. No new CDP method and
+  no TELLS change: both reads were already allowed, the page cannot see an isolated-world read, and the history read
+  is browser-side. t_abx.py gains two checks: back to a no-store page Chrome must fetch again (the issue's route; r1)
+  and back from `www/backframe.html` (V1).
+- Why: Chrome answers `navigateToHistoryEntry` when it takes the back. It holds protocol messages to the page only
+  once the navigation has started, and that is after every frame's `beforeunload`. Until then the page being left
+  answers reads. With a main-frame `beforeunload`, a read sent 3 ms after the answer came back from the page being left
+  at 6 ms (0 ms handler) and at 1.504 s (1500 ms handler) (`evidence/issues/171-back-slow-url/r1-verifier/pending-probe-v.jsonl`).
+  There settle still landed right (15/15, `r1-verifier/main-vs-branch.txt`), because the handler blocks the page's own
+  thread and its next poll is held until the commit. A cross-site iframe runs its `beforeunload` in its own process,
+  so the page stays free, calm and `complete`, and settle stopped on it after about 0.9 s. `back` printed the url= of the
+  page it left in 6/6 runs at 1500 and 3000 ms (`r1-verifier/repro-iframe-*.jsonl`; again at efd5e81 in
+  `rf1-coder/repro-iframe-before.jsonl`), and the tab reached the previous page seconds later. The r1 entry said settle
+  "never reads the old page", from a probe page with no `beforeunload`; that was wrong (r1-verifier V2).
+- Signals, Chrome 158 (`rf1-coder/entry-probe.jsonl`): `currentIndex` points at the target entry from the answer on,
+  and at the page being left again once Chrome drops the back ("Leave site?" dismissed: 7, then 6, then 7 at 0.63 s).
+  `navigation.currentEntry.key` is readable in the isolated world. It changes on a same-document back to an entry
+  with the same URL, where timeOrigin and href do not (samepush). It is null on an opaque-origin page (data:), where
+  timeOrigin still changes (`rf1-coder/entry-probe-opaque.jsonl`). A read that fails means the document went away at
+  the commit, so it ends the wait at once. Waiting one more poll cost 0.2 s on the issue's route
+  (`rf1-coder/main-vs-branch-3e7730f.txt`).
+- Not chosen: a larger `nav_s`. Settle measures it from its first poll, so a fast back/forward-cache back would always
+  wait it out (the issue says so).
+- Main vs branch (`rf1-coder/main-vs-branch.txt`, `rf1-coder/main-vs-branch-v.txt`): V1 went from 0/3 to 3/3 right
+  url=. Every other case (the issue's route, main-frame `beforeunload` 0/1.5/3 s, slow body, "Leave site?" dismissed,
+  same-URL entry, `#hash`, back/forward cache) prints the same url= as main in about the same time. The
+  back/forward-cache back is 0.3 s faster (1.48 to 1.19 s).
+- Kept from r1: `no-store` alone is restored from the back/forward cache on Chrome 158 (1 GET), so `www/back.html`'s
+  "Next page" sets a cookie and Chrome must fetch the page again (`r1-coder/probe-r0/README.txt`).
+- Found along the way (r1, still true): a previous page slower than 15 s makes `back` exit 3 with "page not
+  responding". The held read reaches `CDP.send`'s 15 s timeout (`r1-coder/repro-main.jsonl`, 17 s row). It is out of
+  scope and proposed as a new issue.
+- Undo: revert the fix commit (`abx/abx/cli.py`); `test_back_commit.py` and the V1 t_abx check then fail.
 
 ## Test-change ruling, #171 r1 verifier (2026-12-06, burn-down loop 4)
 - `git log -p --first-parent --no-merges f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py` is empty: no test line
