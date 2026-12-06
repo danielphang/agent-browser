@@ -11,7 +11,12 @@
 - Fix wave rf1 (r1 verifier V1): an empty `ABX_PROFILE` or profiles.json `dir` prints `error: the profile dir is
   empty; set ABX_PROFILE or the profiles.json "dir" to a path` and exits 2 with Chrome untouched. `Path('')` is `.`,
   so `.absolute()` had made abx's cwd the profile and a real Chrome wrote `Default/` there.
-- Docs: README.md (profiles section), DESIGN-abx.md (Configuration), DECISIONS.md (#172 entry).
+- Fix wave rvf1 (r1 review RV1): a relative profiles.json `dir` is joined to `$ABX_HOME`, the folder that holds
+  profiles.json, before the `ABX_PROFILE` contradiction check. A named profile is one set of logins: with the cwd
+  rule, `--profile work` with `{"dir": "work-chrome"}` was a different Chrome profile in every repo abx ran from.
+  Absolute and `~` dirs are unchanged; an empty dir is still exit 2.
+- Docs: README.md (profiles section), DESIGN-abx.md (Configuration; Chrome lifecycle `--user-data-dir=<profile
+  dir>`, RV3), DECISIONS.md (#172 entry).
 
 ## Proof
 | claim | evidence |
@@ -26,6 +31,11 @@
 | rf1: the empty-dir test is red before the fix (`DID NOT RAISE Fail`), green after; 608 unit tests pass | `rf1-coder/red.txt`, `rf1-coder/pytest.txt` |
 | rf1, real CLI: `ABX_PROFILE=` and a `{"dir": ""}` profile print the error line, exit 2; nothing listens on 9335 after; the cwd stays empty | `rf1-coder/repro-after-cli.txt` |
 | rf1: t_abx.py at aeeeaf4 130 PASS, 0 FAIL; the FAILs in runs 1-2 are the open flakes #209 and #149 (the pre-fix tree passed in the same session) | `rf1-coder/integration-3.txt`, `rf1-coder/flakes.txt` |
+| Before rvf1: one profiles.json entry `{"dir": "work-chrome"}` gave `<repoA>/work-chrome` from repoA and `<repoB>/work-chrome` from repoB | `r1-review/named-relative.txt` |
+| rvf1: the new test is red before the fix (`repoA/work-chrome`; a matching `ABX_PROFILE` refused as a contradiction), green after; 609 unit tests pass | `rvf1-coder/red.txt`, `rvf1-coder/pytest.txt` |
+| rvf1: the review's own script now gives `<home>/work-chrome` from both cwds; absolute and `~` dirs unchanged, empty dir exit 2, the everyday dir spelled relative to `$ABX_HOME` refused | `rvf1-coder/repro-after.txt` |
+| rvf1, real throwaway Chrome on 9335: `--profile work` from repoA launches Chrome with `--user-data-dir=<home>/work-chrome`; from repoB the same Chrome answers with no `warning:` line; both cwds stay empty | `rvf1-coder/real-cli-named.txt` |
+| rvf1: t_abx.py at 6c2620b 130 PASS, 0 FAIL; t_profiles.py 16/16 | `rvf1-coder/integration.txt`, `rvf1-coder/t_profiles.txt` |
 
 ## Unproven or not exercised
 - Focus checks: the screen was locked (`r1-coder/screen-state.txt`), so t_abx.py's launch and focus checks are
@@ -33,6 +43,8 @@
   only for a relative dir.
 - Main was never launched with a relative profile: from Chrome's cwd `/` it could open the everyday data dir.
 - Port range (1-65535) is out of scope (`r1-coder/out-of-scope-edges.txt`), proposed as a new issue.
+- On main too, out of scope: a `~name` profile dir (`~agent-chrome`, missing slash) raises an uncaught
+  `RuntimeError` from `expanduser` (`rvf1-coder/out-of-scope-tilde.txt`), proposed as a new issue.
 
 ## Decisions made without you
 - Deviation from the issue's proposed fix: `check_profile` keeps its `resolved()` calls, which also equate symlinks
@@ -40,6 +52,8 @@
 - `absolute()`, not `resolve()`: absolute dirs reach Chrome byte for byte as before.
 - A non-numeric `ABX_PORT` with a profile name now says `is not a port number`, not `contradicts profile` (exit 2 both).
 - An empty profile dir is exit 2, like an empty `ABX_PORT`, not a fallback to `~/.agent-chrome` (rf1).
+- A relative profiles.json `dir` is joined to `$ABX_HOME`, not refused (rvf1): refusing would turn the named case
+  of an existing test red, and a path relative to its config file is the common convention.
 
 ## Checks by round
 
@@ -92,3 +106,49 @@ gate: `{"gate": "pass", "stage": "issue-172-code", "round": 2, "role": "coder", 
 | integration stealth-check/t_abx.py (lane A, screen locked), run 3 at committed aeeeaf4: 130 PASS, 0 FAIL, 5 not exercised, exit 0. Runs 1 and 2 on the same abx/ content had FAILs that are open-issue flakes with matching signatures: #164 RV1 (#209, previous keyup in the key window) once and #34 (#149, no ?popup=1 request) twice; #34 tracks abx wait duration (>= 5.5 s fail, <= 5.1 s pass), and the pre-fix tree passed it in the same session at 4.8 s (integration-prefix.txt, 130 PASS). See flakes.txt | pass | `rf1-coder/integration-3.txt` |
 | focus checks (launch front restore, no focus steal, restored after new-tab click) | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every integration run; integration-3.txt lists 5 not exercised |
 | main-vs-branch regression run | not-exercised | The verifier's check (r1-verifier/main-vs-branch.txt covers r1). Main passed '.' to a Chrome in / for an empty profile; not launched from main, since Chrome may fall back to the everyday data dir. |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "issue-172-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, restored after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite on branch HEAD b3561c1 (cd abx && uv run pytest -q): 608 passed, exit 0 | pass | `r2-verifier/pytest.txt` |
+| tests-untouched diff: 6791b76..HEAD touches only abx/tests/test_profiles.py, 7 insertions, 0 removed or changed lines (facfe00); no merge commits on the branch, origin/main 826c34a is the merge base. No DECISIONS.md ruling needed | pass | `r2-verifier/tests-diff.txt` |
+| issue proof, unit: branch test_profiles.py on main 826c34a's code fails 9 cases for the issue's reasons (ValueError from int() for '92x2', '', '9²22' unnamed and named; the cli.main traceback case; Run.profile stays PosixPath('rel') twice; the two rf1 empty-dir cases DID NOT RAISE Fail); 34 pass. All 43 pass on the branch | pass | `r2-verifier/main-code-branch-tests.txt` |
+| issue proof, real CLI: ABX_PORT=92x2 and ABX_PORT='' abx snapshot print 'error: ABX_PORT=<v> is not a port number', exit 2 on the branch; main prints a ValueError traceback, exit 1 (section 2 of the file) | pass | `r2-verifier/real-cli-chrome.txt` |
+| V1 (fix wave rf1), real CLI on the branch from an empty scratch cwd with ABX_PORT=9335: ABX_PROFILE='', ABX_PROFILE_NAME=blank, ABX_PROFILE_NAME=blank with ABX_PROFILE='', and --profile blank (profiles.json dir '') each print 'error: the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path', exit 2; nothing listens on 9335 before or after; the cwd holds 0 entries after (r1 reproduced Chrome writing Default/ there) (section 1 of the file) | pass | `r2-verifier/real-cli-chrome.txt` |
+| issue proof, real throwaway Chrome on 9335 (branch HEAD): from a scratch cwd, ABX_PROFILE=relprof abx open http://127.0.0.1:8799/fields.html (local stealth-check/www) exits 0, snapshot shows 'Fields page'; ps shows --user-data-dir=<cwd-rel>/relprof; lsof shows Chrome's cwd is /; the profile files are under <cwd-rel>/relprof and /relprof does not exist (section 3 of the file; script real_cli_chrome.sh) | pass | `r2-verifier/real-cli-chrome.txt` |
+| main-vs-branch regression run, same reproduction (repro.py: each tree's real profile_settings and chrome.ensure argv, launch stubbed), 28 cases: every difference is the issue's intended change or a refusal. ABX_PORT crashes become exit 2; relative dirs ('rel', '../x', '.', ' ') move from Chrome's cwd / to abx's cwd; the default data dir spelled relative to / names the everyday dir from Chrome's cwd on main (everyday data dir: True) and not on the branch; all four empty-dir spellings, which main sent to Chrome as --user-data-dir=. (Chrome opens /), are exit 2 on the branch. The only inputs main ran and the branch refuses are ABX_PORT ' 9222', '9222\n', '+9222', '9_222' (r1 V2, judged not a regression) and the empty dirs (refused on purpose by rf1). Absolute and ~ dirs reach Chrome byte for byte as on main (raw runs repro-main.txt, repro-branch.txt; script repro.py) | pass | `r2-verifier/main-vs-branch.txt` |
+| integration stealth-check/t_abx.py on branch HEAD b3561c1 (lane A, first attempt): SUMMARY 130 PASS, 0 FAIL, 5 not exercised, exit 0; 'launch: exact Chrome flags' passes with the absolute run dir | pass | `r2-verifier/integration.txt` |
+| focus checks (launch front restore, no focus steal, restored after new-tab click) | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the real-Chrome run and before t_abx.py; integration.txt lists the 5 as NOT-EXERCISED |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-172-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py", "main-vs-branch regression run"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite on branch HEAD 95b9f2d (cd abx && uv run pytest -q): 608 passed, exit 0 | pass | `r1-review/pytest.txt` |
+| tests-untouched diff: origin/main...HEAD touches only abx/tests/test_profiles.py, 40 added and 0 removed lines, in the two test commits 6791b76 and facfe00; no merge commits; origin/main 826c34a is still the merge base. No DECISIONS.md ruling needed | pass | `r1-review/tests-diff.txt` |
+| integration stealth-check/t_abx.py | not-exercised | Reviewer round, no code change since the r2 verifier ran it at b3561c1 (130 PASS, 0 FAIL, ../r2-verifier/integration.txt); 95b9f2d adds evidence files only. Screen locked (screen-state.txt: com.apple.loginwindow). |
+| main-vs-branch regression run | not-exercised | The verifier's check, done at the current code in ../r2-verifier/main-vs-branch.txt (28 cases, no case where main does better); the reviewer re-read it, did not rerun it. |
+
+Findings:
+- **RV1** (should-fix) A relative profiles.json "dir" is now resolved against abx's working directory, so one named profile becomes a different Chrome profile in every directory the agent runs abx from. `--profile work` with {"dir": "work-chrome"} gives <repoA>/work-chrome from repoA and <repoB>/work-chrome from repoB. A named profile exists to be one persistent set of logins (#19): from the second repo, either the Chrome already on the port gets a check_profile warning, or a fresh profile with no logins is created inside that repo (the same harm as V1, a Chrome profile written into the user's working tree). The cwd rule fits ABX_PROFILE, an env var set per shell. It does not fit a value in a config file under $ABX_HOME. Main was broken differently (Chrome resolved it against /), so this is not a main-vs-branch regression, but this PR is where the meaning of a relative dir gets set and documented. — named-relative.txt (script named_relative.py: real cli.profile_settings, no Chrome; the same profiles.json from two cwds gives two dirs)
+
+### rvf1-coder — coder round 3
+
+gate: `{"gate": "pass", "stage": "issue-172-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, restored after new-tab click)", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| tests first (fix wave rvf1): c470954 adds test_relative_registry_dir_is_taken_from_the_folder_of_profiles_json (11 lines, none removed). Red at b6ffcbc for both reasons RV1 names: from cwd repoA the profile is <tmp>/repoA/work-chrome, not <home>/work-chrome; and an ABX_PROFILE of <home>/work-chrome is refused as 'contradicts profile' (contradiction.py) | pass | `rvf1-coder/red.txt` |
+| full unit suite (cd abx && uv run pytest -q) with the fix: 609 passed, exit 0 (608 from rf1 plus the new test) | pass | `rvf1-coder/pytest.txt` |
+| RV1 fix at 6c2620b: the r1 review's own reproduction (r1-review/named_relative.py, unchanged) gives <scratch>/home/work-chrome from both repoA and repoB; the matching ABX_PROFILE case is accepted; through the real profile_settings an absolute dir and a ~ dir are unchanged, an empty dir is still exit 2 'profile dir is empty', the everyday data dir spelled relative to $ABX_HOME is refused exit 2, a cwd-relative ABX_PROFILE against a relative dir is a contradiction (exit 2), and a relative ABX_HOME puts profiles.json and the dir in the same folder; repoA and repoB stay empty | pass | `rvf1-coder/repro-after.txt` |
+| RV1 fix, real CLI and real throwaway Chrome on 9335 (script real_cli_named.sh, local stealth-check page): profiles.json {"work": {"dir": "work-chrome", "port": 9335}}; from repoA `abx --profile work open http://127.0.0.1:8799/fields.html` exits 0 and ps shows --user-data-dir=<scratch>/home/work-chrome; from repoB `abx --profile work snapshot` exits 0 on the same page, no warning: line, same Chrome pid; the profile lands in <home>/work-chrome, repoA and repoB stay empty, /work-chrome does not exist; Chrome killed after (empty listener lines mean no listener) | pass | `rvf1-coder/real-cli-named.txt` |
+| tests-untouched diff: no merge commits, merge base is origin/main 826c34a; git log -p --first-parent --no-merges 6791b76..HEAD -- abx/tests stealth-check/t_abx.py shows facfe00 and c470954 only, 18 added and 0 removed lines; this wave adds 11 and removes 0. No DECISIONS.md ruling needed | pass | `rvf1-coder/tests-diff.txt` |
+| integration stealth-check/t_abx.py at 6c2620b (lane A, screen locked): SUMMARY 130 PASS, 0 FAIL, 5 not exercised, exit 0; 'launch: exact Chrome flags' passes with the absolute run dir unchanged | pass | `rvf1-coder/integration.txt` |
+| named-profile regression: stealth-check/t_profiles.py at 6c2620b (two throwaway Chromes on 9336/9337, absolute dirs): 16/16 passed, exit 0 | pass | `rvf1-coder/t_profiles.txt` |
+| focus checks (launch front restore, no focus steal, restored after new-tab click) | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the real-Chrome run, t_abx.py and t_profiles.py; integration.txt lists 5 NOT-EXERCISED lines, all focus checks |
+| main-vs-branch regression run | not-exercised | The verifier's check. RV1 is not a main-vs-branch regression (main handed Chrome the relative dir, which Chrome resolved from /); main was not launched with a relative dir because from Chrome's cwd / it could name the everyday data dir. |
