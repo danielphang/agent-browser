@@ -123,3 +123,84 @@ def test_act_whose_tab_closes_itself_continues_in_the_opener_at_once(browser, ca
     code, out, _ = run_abx(["text"], capsys)
     assert code == 0 and out == ["ok", "text of Seat"]
     assert "Target.createTarget" not in browser.methods
+
+
+class CodeField(FakeChrome):
+    """B, the picker, is a one-time-code field that closes its tab once it holds two characters, as the r1 verifier's
+    chain.html Code input does, so `type` is cut off mid-text. Every question abx asks about the field answers "": it
+    takes text, is shown and not covered, and has the focus."""
+    typed = ""
+
+    def page(self, tid, method, params):
+        if method == "Accessibility.getFullAXTree":
+            return {"nodes": [{"nodeId": "1", "role": {"value": "RootWebArea"}, "name": {"value": "Pick"},
+                               "childIds": ["7"], "backendDOMNodeId": 1},
+                              {"nodeId": "7", "parentId": "1", "role": {"value": "textbox"}, "name": {"value": "Code"},
+                               "backendDOMNodeId": 7}]}
+        if method == "DOM.resolveNode":
+            return {"object": {"objectId": "code"}}
+        if method == "Runtime.callFunctionOn":
+            return {"result": {"type": "string", "value": ""}}
+        if method == "Page.getLayoutMetrics":
+            return {"cssVisualViewport": {"clientWidth": 800, "clientHeight": 600, "pageX": 0, "pageY": 0}}
+        if method == "DOM.getContentQuads":
+            return {"quads": [[100, 100, 300, 100, 300, 130, 100, 130]]}
+        if method == "DOM.getNodeForLocation":
+            return {"backendNodeId": 7}
+        return super().page(tid, method, params)
+
+    def closing(self, msg):
+        if self.sessions.get(msg.get("sessionId")) == "B" and "B" in self.pages \
+                and msg["method"] == "Input.dispatchKeyEvent":
+            self.typed += msg["params"].get("text", "")
+            return "B" if len(self.typed) == 2 else None
+        return None
+
+
+def test_type_cut_off_by_its_tab_closing_ends_in_an_error_not_ok(browser, capsys):
+    """V146-1: the tab closed while abx was still typing; the page got "he" of "hello". `ok` would tell the agent the
+    text was typed. The act ends with an error instead, already in the opener, and the next command runs there."""
+    browser.__class__ = CodeField
+    run_abx(["text"], capsys)
+    code, out, _ = run_abx(["snapshot"], capsys)
+    assert code == 0 and '- textbox "Code" [e7]' in out
+
+    code, out, _ = run_abx(["type", "e7", "hello"], capsys)
+    assert browser.typed == "he"
+    assert code == 1 and out[0].startswith("error: the tab closed before type finished")
+    assert "closed tab: http://site.test/picker" in out
+
+    code, out, _ = run_abx(["text"], capsys)
+    assert code == 0 and out == ["ok", "text of Seat"]
+    assert "Target.createTarget" not in browser.methods
+
+
+class ClosesWhileWaiting(FakeChrome):
+    """B never shows the awaited text and closes itself right after `wait` first looks for it, as a picker's timer
+    does."""
+
+    def page(self, tid, method, params):
+        if ".includes(" in params.get("expression", ""):
+            return {"result": {"type": "boolean", "value": False}}
+        return super().page(tid, method, params)
+
+    def closing(self, msg):
+        if self.sessions.get(msg.get("sessionId")) == "B" and "B" in self.pages \
+                and ".includes(" in msg["params"].get("expression", ""):
+            return "B"
+        return None
+
+
+def test_read_command_whose_tab_closes_says_so_and_the_next_command_continues_in_the_opener(browser, capsys):
+    """V146-2: `wait` (likewise `snapshot`, `text`) whose tab closes while it runs. The error says what happened in
+    words SKILL.md lists, not abx's internal exception, and the next command continues in the opener."""
+    browser.__class__ = ClosesWhileWaiting
+    run_abx(["text"], capsys)
+
+    code, out, secs = run_abx(["wait", "--text", "never appears", "--timeout", "10"], capsys)
+    assert code == 1 and out[0].startswith("error: this tab closed")
+    assert not any("TabClosed" in line or "Session with given id" in line for line in out)
+    assert secs < 5
+
+    code, out, _ = run_abx(["text"], capsys)
+    assert out == ["ok", "closed tab: http://site.test/picker", "text of Seat"]
