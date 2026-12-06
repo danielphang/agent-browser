@@ -1,0 +1,40 @@
+$ abx open
+ok
+url=http://127.0.0.1:8797/r3hunt.html?tag=r3v title=r3hunt
+
+$ abx text
+ok
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+Size 8
+Size 9
+Size 10
+Brown shoe
+Add to cart
+Black shoe
+Add to cart
+Docs
+3 files
+
+hits:
+
+RECTS dpr=2 minixcart l=605.5 t=60 r=611 b=180 | minibcart l=400 t=200 r=560 b=205.5 | aspancart l=17 t=261 r=257 b=321 | arolecart l=17 t=401 r=257 b=461 | treelink l=400 t=260 r=663.2578125 b=294.5 | o1 l=17 t=61 r=257 b=95.5
+
+$ abx snapshot
+ok
+http://127.0.0.1:8797/r3hunt.html?tag=r3v · r3hunt
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e4]
+- link "Narrow shoe" [e26]
+  - button "Add narrow to cart" [e5]
+- link "Top shoe" [e27]
+  - button "Add top to cart" [e6]
+- listbox "Sizes" [e28]
+  - option "Size 8" [e29]
+  - option "Size 9" [e30]
+  - option "Size 10" [e31]
+- link "Brown shoe" [e10] -> http://127.0.0.1:8797/r3hunt.html?tag=r3v#brown
+- link "Black shoe" [e13] -> http://127.0.0.1:8797/r3hunt.html?tag=r3v#black
+  - button "Add to cart" [e33]
+- link "Docs" [e18] -> http://127.0.0.1:8797/r3hunt.html?tag=r3v#docs
+- StaticText "3 files" [e20]
+- StaticText "hits:" [e22]
+- StaticText "RECTS dpr=2 minixcart l=605.5 t=60 r=611 b=180 | minibcart l=400 t=200 r=560 b=205.5 | aspancart l=17 t=261 r=257 b=321 | arolecart l=17 t=401 r=257 b=461 | treelink l=400 t=260 r=663.2578125 b=294.5 | o1 l=17 t=61 r=257 b=95.5" [e24]

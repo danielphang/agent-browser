@@ -1,0 +1,12 @@
+#!/bin/bash
+# #165 r3 verifier: the same reproductions on main (git archive origin/main abx) and the branch, same www, same scripts.
+set -x
+W=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r3v165/site/www
+for side in main branch; do
+  if [ $side = main ]; then A=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r3v165/main/abx; else A=/Users/dphang/dev/agent-browser-wt/issue-165/abx; fi
+  python3 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r3v165/tools/repro.py $A $W /Users/dphang/dev/agent-browser-wt/issue-165/evidence/issues/165-nested-control-click/r3-verifier/repro-$side.txt 20 > /Users/dphang/dev/agent-browser-wt/issue-165/evidence/issues/165-nested-control-click/r3-verifier/repro-$side.stdout.txt 2>&1; echo "repro $side exit=$?"
+  python3 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r3v165/tools/shape_rate.py $A $W /Users/dphang/dev/agent-browser-wt/issue-165/evidence/issues/165-nested-control-click/r3-verifier/r2hunt-$side-shapes.txt r2hunt.html 10 'link|Red shoe $20|click' 'checkbox|I accept the terms of service and privacy policy|click' 'option|Paris Remove Paris|click' > /dev/null 2>&1; echo "r2shapes $side exit=$?"
+  python3 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r3v165/tools/shape_rate.py $A $W /Users/dphang/dev/agent-browser-wt/issue-165/evidence/issues/165-nested-control-click/r3-verifier/r2hunt-$side-mini.txt r2hunt.html 30 'link|Mini shoe|click' > /dev/null 2>&1; echo "r2mini $side exit=$?"
+  python3 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r3v165/tools/shape_rate.py $A $W /Users/dphang/dev/agent-browser-wt/issue-165/evidence/issues/165-nested-control-click/r3-verifier/r3hunt-$side-edges.txt r3hunt.html 30 'link|Narrow shoe|click' 'link|Top shoe|click' > /dev/null 2>&1; echo "r3edges $side exit=$?"
+  python3 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r3v165/tools/shape_rate.py $A $W /Users/dphang/dev/agent-browser-wt/issue-165/evidence/issues/165-nested-control-click/r3-verifier/r3hunt-$side-shapes.txt r3hunt.html 10 'listbox|Sizes|click' 'link|Brown shoe|click' 'link|Black shoe|click' > /dev/null 2>&1; echo "r3shapes $side exit=$?"
+done

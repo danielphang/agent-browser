@@ -1,0 +1,37 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier",
+  "model": "opus (pstack poteto-agent, verifier lenses: prove it works, explain the number)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 165 (body and comments)",
+    "evidence/issues/165-nested-control-click/INTENT.md",
+    "evidence/issues/165-nested-control-click/r2-verifier/verdict.json",
+    "evidence/issues/165-nested-control-click/r2-verifier/main-vs-branch.txt",
+    "evidence/issues/165-nested-control-click/r2-verifier/tools/r2hunt.html",
+    "evidence/issues/165-nested-control-click/rf2-coder/verdict.json",
+    "evidence/issues/165-nested-control-click/rf2-coder/commands.txt",
+    "evidence/issues/165-nested-control-click/rf2-coder/main-vs-branch.txt",
+    "evidence/issues/165-nested-control-click/rf2-coder/tools/shape_rate.py, repro.py",
+    "git show 5d5fc35 33c90bf 23482f8 (stat); git diff 79acbab 33c90bf -- abx/abx DECISIONS.md DESIGN-abx.md skills TELLS.md",
+    "git diff 79acbab HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www/card.html",
+    "abx/abx/page.py (INTERACTIVE, COVER_JS, Tab.cover)",
+    "abx/tests/test_frames.py:215-224",
+    "stealth-check/t_abx.py (#165 rf2 checks 127-129)",
+    "stealth-check/www/card.html",
+    "DECISIONS.md (#165 section and the test_frames.py:222-223 ruling)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at 23482f8 (code 33c90bf): 589 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 23482f8: 129 PASS, 0 FAIL; #165 checks (lines 100-114) all PASS, incl. rf2's F1 half-pixel tile 30 of 30 on the tile, F2 native link with onclick div followed 6 of 6, F3 checkbox 6 of 6 on the checkbox and never #terms", "result": "pass", "evidence": "integration.txt"},
+    {"name": "t_abx.py focus/frontmost checks (3)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow before every run; integration.txt SUMMARY marks 3 not exercised"},
+    {"name": "tests untouched: rf2 (79acbab..HEAD) adds 63 lines under abx/tests and stealth-check/t_abx.py and removes 0; since tests commit b289a91 the only removed/changed lines are test_frames.py:222-223, already ruled accepted in DECISIONS.md (line 1467) and unchanged by rf2 (round is one of the floor/ceil pixels cover() now tests); no merge commits", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (Done-when) on card.html at the branch: 20 of 20 card clicks hit the card (page log 'card' x20; main pressed Add to cart 10 of 20, all ok); filled card refused 3 of 3 with 'covered by its own button \"Buy now\"', nothing pressed (main pressed Buy now 3 of 3); inner button by its own ref pressed 3 of 3; t_abx 100-102 PASS", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "main-vs-branch regression run, same scripts and pages, main 8495ad2 vs branch 23482f8: on no shape does main do better. card cart 0/20 (main 10/20); filled card refused by name (main pressed 3/3); tile cart 0/10 (main 5/10); row Delete 0/10 (main 4/10); tab link 10/10 (main 6 link, 4 close); combobox and contenteditable 3/3 each (main 3/3); menu item link 7, hint 3 (main 10 link; same code path on both, see summary); native link with onclick div followed 10/10 (main 10/10); checkbox terms 0/10 (main 6/10); option Remove 0/10 (main 1/10); half-pixel mini tile cart 0/30 (main 19/30); new r3hunt shapes: half-pixel LEFT edge cart 0/30 (main 17/30), half-pixel BOTTOM edge cart 0/30 (main 19/30), native link with role=button span 0/10 (main 4/10), native link with a bare preventDefault onclick span 2/10 (main 4/10, the documented gap), listbox filled by options refused 10/10 naming the option (main selected a random option 10/10, printing ok)", "result": "pass", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [],
+  "summary": "Round 3, narrowed to the r2 findings, the rf2 diff and a regression run. Gate: no finding open. F1 closed: the r2 half-pixel mini tile's cart was pressed 0 of 30 on the branch (main 19 of 30, r2hunt-*-mini.txt), t_abx 127 30 of 30 on the tile, and two new edges the rf2 rule claims to cover also hold: a cart whose LEFT edge is at x 605.5 0 of 30 (main 17 of 30) and a button whose BOTTOM edge is at y 205.5 0 of 30 (main 19 of 30); rects measured in r3hunt-rects.txt (dpr 2). The 4 new unit tests fail against 79acbab's page.py (red-at-79acbab.txt, 4 failed), so they pin F1. F2 closed: the native link whose content is an onclick div was followed 10 of 10 (main 10 of 10; rf1 refused 10 of 10), t_abx 128. F3 closed: the checkbox never followed its terms link, 10 of 10 on the checkbox (main followed it 6 of 10), t_abx 129. rf2 diff read: COVER_JS drops [onclick] from the control selector only when the clicked element is a native a[href]; the stand-for rule is limited to menuitem/tab/treeitem (link or a name prefix) and combobox/textbox/searchbox/spinbutton (native field); cover() hit-tests floor and ceil of x by floor and ceil of y and every one must pass; no new CDP method (DOM.getNodeForLocation was already used), no change to the press itself, so no new tell. Explaining the numbers: the menu item read 7 link / 3 hint on the branch vs 10/0 on main; the hint is plain text inside the item, so both builds accept every point there (same code path) and the gap is draw noise: pooled over r2, rf1, rf2 and r3, main 51 link / 9 hint, branch 58 / 12 (about 15% each, the hint's share of the aimed area per rf1). The listbox ref is now refused naming an option where main selected a random option and printed ok; that is main's bug class (b), not a regression. Observation caveat: the probe.js mousedown column is empty this round (probe.jsonl 0 bytes); every rate above is read from the page's own handler log ('hits:' via abx text), and t_abx's probe did record mousedowns. Screen locked throughout; focus checks not exercised. One pre-existing gap carried as a proposed issue: a bare onclick span calling preventDefault inside a native link is pressed (2 of 10 here, main 4 of 10), as rf2's DECISIONS entry says."
+}
