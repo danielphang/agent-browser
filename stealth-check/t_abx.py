@@ -429,6 +429,8 @@ ALL_CHECKS = [
     "not before it (#170)",
     "back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not the "
     "page it left (#171)",
+    "back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) prints the "
+    "url= of the page it went back to, not the page it left (#171 V1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -875,6 +877,20 @@ def check_back_refetched():
           and b.code == 0 and f"url={BASE}{path} title=Back test" in b.out.splitlines() and fetched == 2,
           f"click exit={c.code} back exit={b.code} ({b.secs:.1f}s) out={b.out.strip()[-160:]!r} server GETs={fetched}",
           "abx back; #171")
+
+
+def check_back_slow_frame():
+    """#171 V1: backframe.html has a cross-site iframe whose beforeunload holds that frame 1.5 s. Chrome waits for it
+    before it starts the back, and the page itself answers, calm and complete, all that time. `back` prints the url= of
+    the no-store page it went back to (fetched again: the server sees it twice), not backframe.html's."""
+    path = "/back.html?nostore&tag=back171f"
+    o = abx("open", BASE + path)
+    f = abx("open", BASE + "/backframe.html")
+    b = abx("back")
+    fetched = sum(1 for ln in HDRLOG.read_text().splitlines() if json.loads(ln).get("path") == path)
+    check(ALL_CHECKS[132], o.code == 0 and f.code == 0 and b.code == 0
+          and f"url={BASE}{path} title=Back test" in b.out.splitlines() and fetched == 2,
+          f"back exit={b.code} ({b.secs:.1f}s) out={b.out.strip()[-160:]!r} server GETs={fetched}", "abx back; #171 V1")
 
 
 def check_focus(launch_end):
@@ -1518,6 +1534,7 @@ def run_checks():
     check_mac_keys()
     check_type_appends()
     check_back_refetched()
+    check_back_slow_frame()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
