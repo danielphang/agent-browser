@@ -49,6 +49,7 @@ class FakeChrome:
     def __init__(self, captcha=False, gone=()):
         self.captcha, self.gone, self.sent = captcha, set(gone), []
         self.texts = {}  # #167: frame id -> the visible text the page reader finds in that document
+        self.shown = "10"  # #167 rf1: page.FRAMES_SEEN_JS: two rendered iframes, the first one same-origin
         self.frames = {"S": {None: MAIN, "FA": SAME}, "S-FB": {None: CROSS}, "S-FC": {None: CAPTCHA}}
         self.urls = {"T": MAIN_URL, "FA": SAME_URL, "FB": CROSS_URL, "FC": CAPTCHA_URL}
 
@@ -83,6 +84,8 @@ class FakeChrome:
             expr = params["expression"]
             if expr == cli.DOC_JS:
                 return {"result": {"value": [1.0, 200]}}
+            if expr == page.FRAMES_SEEN_JS:
+                return {"result": {"value": self.shown}}
             if expr.startswith("[document.title"):
                 frames = [{"src": CAPTCHA_URL, "width": 300, "height": 80}] if self.captcha and fid == "FB" else []
                 return {"result": {"value": ["Frame", frames]}}
@@ -502,3 +505,82 @@ def test_wait_lists_frames_about_once_a_second_then_times_out(tmp_path):
     assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake) == (
         1, ["error: timeout: text 'nowhere' not on the page after 2.5 s"])
     assert 2 <= len(listings(fake)) <= 4
+
+
+# ---- listing frames costs nothing on a page with none, and little on a big one (#167 rf1: r1-verifier V1, V2) --------
+FRAMELESS = [n(1, "RootWebArea", "Frames", 2, [2], MAIN_URL), n(2, "button", "Top button", 7)]
+
+
+def frameless():
+    """A page with no frame, as page script and the AX tree both see it."""
+    fake = FakeChrome()
+    fake.texts, fake.shown, fake.frames["S"][None] = {"T": "Frames\nTop button"}, "", FRAMELESS
+    return fake
+
+
+def slow_listing(fake, secs):
+    """Each of the page's own AX reads takes `secs`, as on a big page (~1 s at 16 000 elements, r1-verifier lag/)."""
+    send = fake.send
+
+    async def slow(method, params=None, *, session_id=None, timeout=None):
+        if method == "Accessibility.getFullAXTree" and session_id == "S" and not params:
+            await asyncio.sleep(secs)
+        return await send(method, params, session_id=session_id, timeout=timeout)
+    fake.send = slow
+    return fake
+
+
+def ax_reads(fake):
+    return [p for _, m, p in fake.sent if m == "Accessibility.getFullAXTree"]
+
+
+def test_text_reads_no_ax_tree_on_a_page_with_no_frame(tmp_path):
+    fake = frameless()
+    assert observe(tmp_path, ["text"], fake) == (0, ["Frames", "Top button"])
+    assert ax_reads(fake) == []
+
+
+def test_wait_reads_no_ax_tree_on_a_page_with_no_frame(tmp_path):
+    fake = frameless()
+    assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake) == (
+        1, ["error: timeout: text 'nowhere' not on the page after 2.5 s"])
+    assert ax_reads(fake) == []
+
+
+def test_wait_spends_at_most_about_a_tenth_of_its_time_on_slow_listings(tmp_path):
+    """A 0.3 s listing is repeated after 2.7 s, not every second (which would list 4 times in 4 s)."""
+    fake = slow_listing(FakeChrome(), 0.3)
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "4"], fake)[0] == 1
+    assert 1 <= len(listings(fake)) <= 2
+
+
+def test_wait_lists_frames_again_as_soon_as_the_page_shows_a_new_one(tmp_path):
+    """On a big page a widget's iframe that comes late is found at once: listed at 0 s, the next periodic listing of
+    a 0.4 s listing is due at 4 s, the widget comes at 2 s."""
+    fake = slow_listing(FakeChrome(), 0.4)
+    fake.texts = dict(TEXTS)
+    fake.shown, fake.frames["S"][None] = "1", [n(1, "RootWebArea", "Frames", 2, [2, 3], MAIN_URL), MAIN[1], MAIN[2]]
+    send, t0 = fake.send, time.monotonic()
+
+    async def widget_at_2_s(method, params=None, *, session_id=None, timeout=None):
+        if time.monotonic() - t0 > 2:
+            fake.shown, fake.frames["S"][None] = "10", MAIN
+        return await send(method, params, session_id=session_id, timeout=timeout)
+    fake.send = widget_at_2_s
+    assert observe(tmp_path, ["wait", "--text", "cross frame text", "--timeout", "6"], fake) == (
+        0, [f"url={MAIN_URL} title=Frames"])
+    assert time.monotonic() - t0 < 3.5 and len(listings(fake)) == 2
+
+
+def test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists(tmp_path):
+    fake = FakeChrome()
+    fake.texts, attached, attach = dict(TEXTS), [], fake.attach
+
+    async def counted(tid):
+        attached.append(tid)
+        return await attach(tid)
+    fake.attach = counted
+    assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake)[0] == 1
+    worlds = sorted(p["frameId"] for _, m, p in fake.sent if m == "Page.createIsolatedWorld")
+    assert len(listings(fake)) >= 2 and attached == ["FB"] and worlds == ["FA", "FB", "T"]

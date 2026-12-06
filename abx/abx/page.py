@@ -51,6 +51,16 @@ TEXT_JS = """(() => {
   visit(document);
   return out.filter(Boolean).join('\\n');
 })()"""
+# The page's frames as `text` and `wait --text` check them before listing any (#167): one character per rendered
+# <iframe>/<frame> in the document or an open shadow root (AX leaves hidden ones out, so `snapshot` never lists them),
+# "1" while its document is readable from here (same origin, or the initial about:blank) and "0" once it is not (a
+# cross-site page committed and may have moved out of process). Empty: nothing to list, short of a frame inside a
+# closed shadow root, which page script cannot reach.
+FRAMES_SEEN_JS = """(function frames(root) {
+  return [...root.querySelectorAll('iframe, frame')].filter(f => f.checkVisibility({visibilityProperty: true}))
+    .map(f => f.contentDocument ? 1 : 0).join('')
+    + [...root.querySelectorAll('*')].map(e => e.shadowRoot ? frames(e.shadowRoot) : '').join('');
+})(document)"""
 
 # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
 # parent element's. Returns '' when it may be clicked, else why not. `fileOk` (upload): a file input's own opacity does
