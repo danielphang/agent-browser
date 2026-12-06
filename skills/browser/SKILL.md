@@ -105,7 +105,10 @@ the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error 
 
 Every act command (`open click hover type select press scroll upload back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
 `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
-appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran), `settle: timeout` (the page kept changing for
+appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran),
+`closed tab: <url>` (the tab you were in closed itself, as a seat, date or sign-in picker does once you pick, or the user
+closed it; you are back in the tab that opened it, and the act's `url=` line is that tab; this line can also appear at
+the start of any command when the tab closed after the last one), `settle: timeout` (the page kept changing for
 10 s, 20 s for `open` — normal for pages with tickers/clocks/ads; snapshot anyway and check), `settle: cycling text (…)` (abx stopped
 waiting because the page only repeated text it had already shown — a carousel, a loading animation, or a pause in
 loading on a page with a carousel; after a click whose script navigates late, the `url=` line can still show the
@@ -208,7 +211,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
   the list URL again — the one page you may `open` that the user did not give you. A page you typed into may ask
-  "Leave site?" instead: `back` then exits 3 and the tab stays open; hand it to the user (they choose, it is their data), do not retry.
+  "Leave site?" instead (or a page may be slow to close): `back` then exits 3 and the tab stays open; hand it to the
+  user (they choose, it is their data), do not retry. If the tab closes after all, your next command continues in the
+  tab that opened it and starts with `closed tab: <url>`.
 - `abx upload <eN> <file> [<file>...]` — choose files for an upload: clicks the ref the way `click` does and answers
   the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the
   input's label and its value, e.g. `- button "Resume" = "No file chosen" [e9]`) or the button/label the page uses to open it ("Choose file",
@@ -229,7 +234,8 @@ answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still 
 
 Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
 `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
-these), `error: navigation failed: net::ERR_…`.
+these), `error: navigation failed: net::ERR_…`, `error: this tab closed and no tab that opened it is open; …`
+(your next command starts in a new, blank agent window).
 
 ## Rules
 

@@ -68,8 +68,22 @@ listening Chrome's `--user-data-dir` with `ps`; a different dir adds a `warning:
   poll the port ≤15 s, then for 2 s give the front back to the recorded app whenever our Chrome has taken it
   (`restore_front`: `open -b <bundleid>`, or by pid through JXA when that app is another Chrome) [TESTED #4: brief
   flicker; DECISIONS.md "No focus stealing"]. Exact flags; nothing else (A1, A6).
-- Agent target: `$ABX_HOME/agents/<agent>.json = {"targetId": ...}`. If missing or the target is gone, create with
+- Agent target: `$ABX_HOME/agents/<agent>.json = {"targetId": ..., "opener": ..., "url": ...}`. `opener` and `url` are
+  Chrome's `openerId` and `url` for the target when abx made it current (`Run.switch_to`), and `url` is refreshed at
+  the end of each command from the URL it read. If the target is gone and `opener` is an open page (#146: its page
+  closed it, the user did, or it closed after `back`'s "Leave site?" hand-off), print `closed tab: <url>` and continue
+  in the opener, recording the opener's own `openerId`, so a chain of tabs closes back one by one. If missing, or the
+  target and its opener are both gone, create with
   `Target.createTarget {url:"about:blank", newWindow:true, focus:false}` [TESTED no focus steal].
+- Closed tab during a command (#146): Chrome answers every call on a closed target's session with error -32001
+  ("Session with given id not found.") after `Target.detachedFromTarget`
+  (`evidence/issues/146-closed-tab-opener/r1-coder/repro-main.txt`, spike). `Tab.send` raises `TabClosed` (not a
+  `CDPError`) for that code on the page's own session; an out-of-process frame's session going away stays a
+  `CDPError`. `TabClosed` skips `Tab.read`'s ride-out-a-navigation retry and `settle`'s loop. An act catches it from
+  its action and from adopting a new tab: `closed tab: <url>`, switch to `opener`, then the act ends as usual (`url=`
+  of the opener, challenge and status checks there). No open opener → `error: this tab closed and no tab that opened
+  it is open; …`, and the next command opens a new window. A non-act command whose tab closes mid-way ends
+  with an `error:`; the next command continues in the opener.
 - New tabs: `Target.getTargets` before each act and again after settle (retry up to 2 s; the tab may start at about:blank
   before Baylands' 302). Adopt a new `type:"page"` target only if its `openerId` == current target (set even for rel=noopener
   [TESTED, evidence/04-review-r2/opener-check.txt]); never adopt orphans (another agent's window or a user tab). Adopt = attach, send focus
@@ -191,12 +205,14 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   `keypress`).
 - `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
-- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle. With no previous page (#106): if
+- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle; the entry is taken from a history
+  read after the pacer's wait (R106-1: a page may push entries meanwhile). With no previous page (#106): if
   the tab's `openerId` (`Target.getTargets`) is an open page, `Page.close` it on its own session (runs its
   `beforeunload` first, as Cmd+W does; frontmost app restored) and wait up to 2 s for it to leave `Target.getTargets`.
   Gone → make the opener the current target, print `closed tab: <url>` and `url=`/`title=` of the opener. Still open
-  (the page asked "Leave site?") → exit 3 `error: this tab asks before leaving ("Leave site?") …`, still on that tab,
-  no screenshot (the page cannot answer while the dialog is up). No opener, or it is gone → `error: no previous page in this tab`, nothing closed. Not paced. No
+  (the page asked "Leave site?", or it is slow to close) → exit 3 `error: this tab did not close: it asks before
+  leaving ("Leave site?"), or it is slow to close …`, still on that tab, no screenshot (the page cannot answer while
+  the dialog is up); if it closes after all, the next command continues in the opener (`attach`, #146). No opener, or it is gone → `error: no previous page in this tab`, nothing closed. Not paced. No
   visibility check on the opener: `visibilityState` follows focus emulation and window occlusion, not which tab
   Chrome shows (`evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`; TELLS B11).
 - `abx upload <eN> <file>...` (#8) → `Page.setInterceptFileChooserDialog {enabled:true}` on the ref's session (Page is

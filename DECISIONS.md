@@ -1652,3 +1652,46 @@ Undo: revert 313acb1.
   along the way and filed, not caused by this PR: #227 (real-site combobox check, needs-user), #228 (chip
   contenteditable drops text with ok, main too), #229 (click-to-first-key gap), #230 (SKILL.md Meta+Arrow in rtl).
   Undo: reopen #170 and work #231 as a fix wave.
+
+## A tab that closes continues in its opener (2026-12-06, #146, burn-down loop 4, r1 coder)
+- What: when the agent's tab closes without abx closing it, abx continues in the tab that opened it. (1) During an
+  act (a picker's `window.close()` in its click handler), the act prints `closed tab: <url>` and ends in the opener
+  with its `url=` line. (2) Gone by the next command (a late `window.close()`, the user choosing "Leave" after `back`
+  handed a "Leave site?" to them, a close slower than `back`'s 2 s wait, or the user closing it), that command prints
+  `closed tab: <url>` and runs in the opener. A new window opens only when no opener is open. No new CDP method.
+- Why: main took 26.1 s for the closing click (`settle: timeout`, `url=?`), its next snapshot was `about:blank` in a
+  new window and `back` refused; a late close left `text` empty and added a window (pages 4 -> 5). The branch: 1.1 s,
+  `closed tab:` and the opener's `url=`, next snapshot the opener with the picked seat and the typed notes; late
+  close, `closed tab:` then the opener's text, pages 3 -> 3. Same `repro.py` both times
+  (`evidence/issues/146-closed-tab-opener/r1-coder/repro-main.txt`, `repro-branch.txt`).
+- Signal for "the tab closed": Chrome's error code -32001 ("Session with given id not found.") on the page's own
+  session, which `Tab.send` turns into `TabClosed`, an exception that is not a `CDPError`. Chrome sends it on every
+  call after `Target.detachedFromTarget` (`repro-main.txt`, spike). Rejected: the `Target.detachedFromTarget` event
+  (an event name is a token the allowlist scan in `test_allowlist.py` would need added, for no gain), and asking
+  `Target.getTargets` on each failed read (extra browser calls on every navigation). An out-of-process frame's
+  session going away (the iframe was removed) stays a `CDPError`: only the page's own session decides.
+- State: the agent state keeps `opener` (Chrome's `openerId` for the current tab) and `url`, written when abx makes a
+  tab current (`switch_to`, from `Target.getTargets`); `url` is also written at the end of each command from the URL
+  it read. A chain closes back one tab at a time because continuing in the opener records the opener's own
+  `openerId`; no list is kept. A state file from before this change has no `opener`: a closed tab then opens a new
+  window, as on main. Undo: revert the fix commit (the extra keys are ignored by main).
+- Deviation from the issue's suggestion: at the start of a command (`attach`), abx prints only `closed tab: <url>`, not
+  also the opener's `url=` line. The `new tab:` line `attach` prints for a late tab is one line too. An act already ends
+  with `url=`, and `snapshot` with its header, so a second `url=` line there would only add noise. SKILL.md says the
+  agent is back in the tab that opened the closed one. Undo: append the opener's location in `attach`'s branch.
+- `back`'s exit-3 message now reads `this tab did not close: it asks before leaving ("Leave site?"), or it is slow to
+  close — …` (#146 item 2). The wait stays 2 s: no slow close was reproduced, and a tab that closes later is now
+  handled by the next command.
+- R106-1: `back` re-reads the history inside the act, after the pacer's wait. Residual, not handled: if the page goes
+  back to its first entry by itself during that wait, `currentIndex - 1` is -1 and `back` goes to the last entry. Not
+  observed; it needs a page that navigates back on its own mid-wait. Undo: move the read back above `act`.
+- R106-2: the visibility scaffolding in `test_back_close.py` (`FakeTab.visible`, its `read` branch, the fixture
+  setattr) stays. It is what makes `test_opener_reported_hidden_after_the_close_still_continues_there` fail if a
+  visibility check comes back, which is what its docstring says it guards. No test line changed.
+- Out of scope: a non-act command (`snapshot`, `text`, `wait`, `screenshot`) whose tab closes while it runs ends with
+  `error: TabClosed: …` (exit 1); the next command continues in the opener.
+- Tier standard (`evidence/issues/146-closed-tab-opener/INTENT.md`, design note there). Tests: commit 3d15ce5 adds
+  lines only (`abx/tests/test_tabs.py`, `test_back_close.py`, new `test_tab_closes.py`, `stealth-check/t_abx.py` checks
+  131/132 and `check_self_close`, pages `www/selfclose.html`, `selfclose-popup.html`); red run `r1-coder/red.txt`.
+  TELLS B11 residual (a) now also names this path. This role has no subagent tool, so Comment Sicko
+  (`no-comments`) did not run; the r1 reviewer reads the comments.

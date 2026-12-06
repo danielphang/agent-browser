@@ -15,7 +15,8 @@ from pathlib import Path
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
 from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS,
-                   NotClickable, Tab, _url, format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
+                   NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line, modal_ids, pick_option,
+                   type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -230,6 +231,8 @@ class Run:
         if self.tab:
             if self.tab.mouse:
                 self.state["mouse"] = list(self.tab.mouse)
+            if self.url:
+                self.state["url"] = self.url
             # not the tabs open now: one the page opened during this command must look new to the next one (#34)
             self.state["seen"] = list(dict.fromkeys([*self.known, self.tab.target_id]))
         with suppress(Exception):
@@ -248,7 +251,11 @@ class Run:
         infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
         self.known = [t["targetId"] for t in infos if t["type"] == "page"]
         tid = self.state.get("targetId")
-        if not any(t["targetId"] == tid and t["type"] == "page" for t in infos):
+        if tid not in self.known and self.state.get("opener") in self.known:  # it closed since the last command (#146)
+            self.lines.append(f"closed tab: {self.state.get('url', '?')}")
+            tid = self.state["opener"]
+            self.remember(next(t for t in infos if t["targetId"] == tid))
+        elif tid not in self.known:
             front = chrome.frontmost()
             tid = await chrome.create_agent_target(self.cdp.send)
             chrome.restore_front(front, self.port)
@@ -270,8 +277,11 @@ class Run:
         front = chrome.frontmost()
         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
         try:
-            await fn()
-            await self.adopt_new_tab(before)
+            try:
+                await fn()
+                await self.adopt_new_tab(before)
+            except TabClosed:
+                await self.to_opener()
             self.url, title = await self.tab.location()
         finally:
             chrome.restore_front(front, self.port)
@@ -318,11 +328,26 @@ class Run:
         await self.settle()
 
     async def switch_to(self, tid, announce=True):
+        infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
         self.tab = Tab(self.cdp, tid, await self.cdp.attach(tid), self.tab.mouse)
-        self.state["targetId"] = tid
-        self.state.pop("snapshot", None)
+        self.remember(next(t for t in infos if t["targetId"] == tid))
         if announce:
             self.lines.append(f"new tab: {(await self.tab.location())[0]}")
+
+    def remember(self, info):
+        """The page `info` describes is the agent's tab from now on: the last snapshot's refs were for another page.
+        Its opener and url are kept for when it closes (#146)."""
+        self.state.update(targetId=info["targetId"], opener=info.get("openerId"), url=info["url"])
+        self.state.pop("snapshot", None)
+
+    async def to_opener(self):
+        """The agent's tab closed during this command, by its page (window.close(), as pickers and sign-in popups do)
+        or by the user: continue in the tab that opened it (#146)."""
+        infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+        if not any(t["targetId"] == self.state.get("opener") and t["type"] == "page" for t in infos):
+            raise Fail("this tab closed and no tab that opened it is open; the next command opens a new window")
+        self.lines.append(f"closed tab: {self.state.get('url', '?')}")
+        await self.switch_to(self.state["opener"], announce=False)
 
     async def settle(self, max_s=10.0, nav_s=0.0):
         done = await self.tab.settle(max_s, nav_s)
@@ -666,11 +691,11 @@ class Run:
         await self.act("act", go)
 
     async def cmd_back(self):
-        h = await self.tab.send("Page.getNavigationHistory")
-        if h["currentIndex"] == 0:
+        if (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == 0:
             return await self.close_to_opener()
 
         async def go():
+            h = await self.tab.send("Page.getNavigationHistory")
             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
             await self.settle()
         await self.act("act", go)
@@ -678,8 +703,9 @@ class Run:
     async def close_to_opener(self):
         """No previous page in this tab: if the tab that opened it is still open, close this one as a person would
         (Cmd+W: its beforeunload runs first) and continue there (#106). abx only adopts tabs its own tab opened, so the
-        opener is the agent's; the agent's own window has no opener and is never closed. If the page keeps the tab open
-        with "Leave site?", that is the user's call: exit 3, still on this tab. Not paced: closing sends nothing to the
+        opener is the agent's; the agent's own window has no opener and is never closed. A tab still open after the wait
+        (the page asked "Leave site?", or it is slow to close) is the user's call: exit 3, still on this tab; if it
+        closes after all, the next command continues in the opener (#146). Not paced: closing sends nothing to the
         site beyond what the page itself does on leaving."""
         infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
         opener = next((t.get("openerId") for t in infos if t["targetId"] == self.tab.target_id), None)
@@ -692,10 +718,10 @@ class Run:
             gone = await self.target_gone(self.tab.target_id)
         finally:
             chrome.restore_front(front, self.port)
-        if not gone:  # the page asked to confirm leaving and Chrome shows "Leave site?": the user's call
+        if not gone:
             self.url = closed
-            raise Fail(f'this tab asks before leaving ("Leave site?") — ask the user to choose in the "{self.agent}" '
-                       f'window, then continue', 3, shot=False)
+            raise Fail(f'this tab did not close: it asks before leaving ("Leave site?"), or it is slow to close — ask '
+                       f'the user to check the "{self.agent}" window, then continue', 3, shot=False)
         self.lines.append(f"closed tab: {closed}")
         await self.switch_to(opener, announce=False)
         self.url, title = await self.tab.location()

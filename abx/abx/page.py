@@ -7,7 +7,7 @@ import time
 from itertools import accumulate, takewhile
 
 from . import human
-from .cdp import CDPError
+from .cdp import SESSION_GONE, CDPError
 
 INTERACTIVE = {"link", "button", "textbox", "searchbox", "combobox", "checkbox", "radio", "menuitem", "tab", "option",
                "listbox", "switch", "slider", "spinbutton"}
@@ -404,6 +404,11 @@ class NotClickable(Exception):
     pass
 
 
+class TabClosed(Exception):
+    """The page's tab is gone (its page or the user closed it): nothing sent to it will be answered again (#146). Not a
+    CDPError, so no retry-on-navigation or stale-ref handler takes it for a page that is only loading or changing."""
+
+
 def _value(r):
     """A Runtime.evaluate/callFunctionOn result's value. A JS exception raises CDPError (fail closed: a guard that
     throws must not read as "nothing to object to")."""
@@ -424,7 +429,14 @@ class Tab:
         self.top = parent.top if parent else self
 
     async def send(self, method, params=None, **kw):
-        return await self.cdp.send(method, params, session_id=self.sid, **kw)
+        """A call on this tab's session. On the page's own session, a "session gone" answer is TabClosed; an
+        out-of-process frame's session going away only means that frame went."""
+        try:
+            return await self.cdp.send(method, params, session_id=self.sid, **kw)
+        except CDPError as e:
+            if e.code == SESSION_GONE and self.sid == self.top.sid:
+                raise TabClosed(str(e)) from e
+            raise
 
     async def event(self, method, timeout=None):
         return await self.cdp.event(method, session_id=self.sid, timeout=timeout)
