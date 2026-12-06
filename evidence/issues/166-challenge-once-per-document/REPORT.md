@@ -51,7 +51,30 @@ or focus code. Check 114 (#164 combobox) failed once on main's code from the 300
 it passed on the branch. In fix round 2's runs, run 1 failed only that same check 114 (the same #209 key window) and run 2
 only the #34 wait-popup check (open flake #149). Each passed in the other runs, and run 3 had no FAIL
 (`rf2-coder/main-vs-branch.txt`). Out of scope and unchanged from main: an act on a page whose captcha sits inside an
-iframe prints `ok` (exit 0). Only `snapshot` hands it off (`rf2-coder/verdict.json` C2, proposed issue).
+iframe prints `ok` (exit 0). Only `snapshot` hands it off (`rf2-coder/verdict.json` C2; filed as #216).
+
+
+**Final verifier and review (r3-verifier, r1-review, both gate pass at d944f3b / f56745b).** The verifier re-ran
+everything on the final code: unit 527 passed, the 7 challenge tests (`r3-verifier/proof-unit.txt`), real Chrome
+S1-S6 (`r3-verifier/repro-branch.txt`, `r3-verifier/probe-frame-branch.txt`: S6 now 2.0, main 4.0), the same
+scripts on main (`r3-verifier/main-vs-branch.txt`: branch better on S1-S3 and S6, equal on S4-S5), and `t_abx.py`
+116/0/3 on the rerun (`r3-verifier/integration-rerun.txt`; run 1's one FAIL was the #209 key-window flake in a check
+that runs before any challenge). The reviewer read the whole diff and found three nits only. After f56745b the
+branch adds only the review's evidence. Tests changed after the tests commit 3c1f1bc: additions only, so no ruling
+was needed (`r1-review/tests-diff.txt`). Gatekeeper: every verdict's gate in `gates.txt`; `origin/main` 8495ad2 is
+still the merge base, so the merge was a no-op and the full suite passed again on macOS (`rebased-tests.txt`, 527).
+
+**Deferred: #214.** V3-1 (no test pins the frame-tab half of the forgetting loop; mutant M3 survives,
+`r3-verifier/mutations.txt`), V3-2 (DECISIONS wording: `challenge_doc` stays set until the next challenge), RV1-1
+(two tab walks and a leaked loop variable) and RV1-2 (docstring repeats DESIGN-abx.md). All are nits; recorded in
+DECISIONS.md. RV1-3 (this report lacked r3) is fixed by regenerating the tables below.
+
+**Filed from this issue.** #214 (the deferred nits), #215 (README says sites don't slow each other, but the
+challenge multiplier is global; r1-verifier V2), #216 (an act does not hand off a captcha inside an iframe; main
+too). A proposed duplicate of #216 that also described R2-1, since fixed, was dropped.
+
+**Decisions made without you.** The multiplier stays global (above, and DECISIONS.md "#166"). The `[::1]` server
+stands in for a paced local page. The four nits above were deferred to #214 rather than given a fifth round.
 
 ## Checks and findings
 
@@ -133,3 +156,30 @@ gate: `{"gate": "pass", "stage": "issue-166-coder-fix2", "round": 3, "role": "co
 | main vs branch: S6 frame probe (r2-verifier/probe-frame.py, real Chrome) main 4.0, round 1 branch 4.0, this branch 2.0; S1-S5 main 4.0 x5, branch 2.0/none/none/4.0/4.0; same t_abx.py (unchanged since 7a0beae) main 8495ad2 code vs run 3: nothing PASS on main and not PASS on the branch, 3 #166 checks FAIL -> PASS | pass | `rf2-coder/main-vs-branch.txt` |
 | tests untouched after tests commit 3c1f1bc: 60 added, 0 removed (test_challenge_count.py only; this round adds 42); no merge commits; origin/main 8495ad2 is still the merge-base; no ruling needed | pass | `rf2-coder/tests-diff.txt` |
 | focus checks (launch restore, no focus steal, restore after new-tab click) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow before the S6 probe and all three integration runs; integration*.txt list them NOT-EXERCISED. This round touches no launch or focus code. |
+
+### r3-verifier — verifier round 3
+
+gate: `{"gate": "pass", "stage": "issue-166-verify", "round": 3, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD d944f3b (clean tree): 527 passed | pass | `r3-verifier/unit.txt` |
+| issue proof (unit, fake Chrome through Run.main + Run.close): open + 2 snapshots of one document 2.0; new document 4.0; 127.0.0.1 and ABX_PACE=0 1.0; unreadable document counts; V1 clears and returns 4.0; R2-1 frame captcha counted by snapshot, an act that cannot see it, snapshot again 2.0: 7 passed | pass | `r3-verifier/proof-unit.txt` |
+| R2-1 fixed and pinned (scratch copies of HEAD's abx, never the worktree): M1 never-forget fails only the V1 test; M2 round 1's unconditional pop fails only the R2-1 test; M4 inverted comparison fails both; M0 unmutated archive baseline shows the 3 failures + 11 errors outside the challenge tests come from the abx-only archive | pass | `r3-verifier/mutations.txt` |
+| R2-1 on real Chrome (r2-verifier/probe-frame.py, 9335, local stealth-check/www, scratch ABX_HOME): S6 snapshot exit 3, click exit 0, snapshot exit 3 -> branch mult 2.0; main 4.0; round 1 fix 98e159b 4.0 | pass | `r3-verifier/probe-frame-branch.txt` |
+| issue Done-when on real Chrome (r1-verifier/repro.py) at HEAD d944f3b: S1 [::1] open + snapshot both exit 3, pacing.json mult 2.0; S2 127.0.0.1 and S3 ABX_PACE=0 no mult; S4 second document 4.0; S5 a check that clears and returns in one document 4.0 | pass | `r3-verifier/repro-branch.txt` |
+| main vs branch, same scripts: S6 main 4.0 / branch 2.0; S1-S5 main 4.0 x5 / branch 2.0, none, none, 4.0, 4.0 (better on S1-S3 and S6, equal on S4-S5); same t_abx.py on main 8495ad2 code (fresh run here) vs branch rerun: nothing PASS on main and not PASS on branch, 3 #166 challenge checks FAIL -> PASS | pass | `r3-verifier/main-vs-branch.txt` |
+| integration t_abx.py at HEAD d944f3b: rerun 116 PASS, 0 FAIL, 3 not exercised (lock only). Run 1 (integration.txt) 115/1/3: the one FAIL is the #164 V1 late-field type check with the #209 signature (key list starts with the previous command's keyup ('u','e','latefield')); that check runs (line 36) before any challenge check (line 100+), in a fresh ABX_HOME, so challenge_doc is unset there and the branch's check_challenge executes the same statements as main's; r2's main run failed it the same way; it passed on rerun | pass | `r3-verifier/integration-rerun.txt` |
+| tests untouched after tests commit 3c1f1bc: 60 added, 0 removed (test_challenge_count.py only; the fix wave adds 42); no merge commits; origin/main 8495ad2 is still the merge-base; no ruling needed | pass | `r3-verifier/tests-diff.txt` |
+| no new CDP method or tell in the fix wave: the forgetting read is the existing DOC_JS via Tab.read (isolated-world Runtime.evaluate, already used by check_status on every act); test_allowlist passes in the 527 | pass | `r3-verifier/unit.txt` |
+| focus checks (launch restore, no focus steal, restore after new-tab click) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow before all 8 real-Chrome runs; integration*.txt list them NOT-EXERCISED. The fix wave touches no launch or focus code. |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "issue-166-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD f56745b (clean tree): 527 passed | pass | `r1-review/unit.txt` |
+| tests untouched after tests commit 3c1f1bc: 0 removed or changed lines (60 added, test_challenge_count.py only); no merge commits; origin/main 8495ad2 (ls-remote) is the merge-base; test_allowlist.py untouched and no new CDP call in the abx/abx diff; no ruling needed | pass | `r1-review/tests-diff.txt` |
+| issue proof (Done-when) read from raw files, not re-run here: unit 7/7 (open + 2 snapshots 2.0, new document 4.0, 127.0.0.1 and ABX_PACE=0 1.0) in r3-verifier/proof-unit.txt; real Chrome [::1] open + snapshot pacing.json mult=2.0 (S1), 127.0.0.1 and ABX_PACE=0 no mult (S2, S3) in r3-verifier/repro-branch.txt; t_abx.py #166 checks PASS at lines 101-103 of r3-verifier/integration-rerun.txt (116/0/3) | pass | `r1-review/../r3-verifier/repro-branch.txt` |

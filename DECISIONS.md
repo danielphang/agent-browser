@@ -1417,3 +1417,8 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   when the document is being replaced or its frame is gone, and a later document has a new identity, so it counts. Red then green:
   `rf2-coder/red.txt`, `rf2-coder/unit.txt`; real Chrome S6: `rf2-coder/probe-frame-*.txt`. Undo: restore round 1's
   `self.state.pop("challenge_doc", None)`.
+- **Deferred at merge (gatekeeper): #214.** Four nits stay open: V3-1 (the frame-tab half of the forgetting loop has
+  no test; mutant M3 survives, `r3-verifier/mutations.txt`), V3-2 ("only while `challenge_doc` is set" above reads
+  rarer than it is: it stays set after the counted document is gone, until the next challenge), RV1-1 (two tab walks
+  and a leaked loop variable in `check_challenge`) and RV1-2 (its docstring repeats DESIGN-abx.md). None changes what
+  a user sees, and the last verifier and reviewer gates pass, so they did not hold the merge.
