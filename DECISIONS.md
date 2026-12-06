@@ -1683,6 +1683,10 @@ Undo: revert 313acb1.
   url=. Every other case (the issue's route, main-frame `beforeunload` 0/1.5/3 s, slow body, "Leave site?" dismissed,
   same-URL entry, `#hash`, back/forward cache) prints the same url= as main in about the same time. The
   back/forward-cache back is 0.3 s faster (1.48 to 1.19 s).
+- Fix wave 2 (`rf2-coder/main-vs-branch.txt`, the r2 verifier's `repro_r2.py` on both trees): a previous entry
+  that now answers 204 ends the wait the way "Leave site?" does, and back prints the page it stayed on in 1.19 s, as
+  main does. A back from an opaque-origin (data:) page takes 1.2 s. The bound: with a 12 s iframe `beforeunload`,
+  back waits 10 s and prints the page it left at 11.3 s, the same url= main prints at 1.15 s.
 - Kept from r1: `no-store` alone is restored from the back/forward cache on Chrome 158 (1 GET), so `www/back.html`'s
   "Next page" sets a cookie and Chrome must fetch the page again (`r1-coder/probe-r0/README.txt`).
 - Found along the way (r1, still true): a previous page slower than 15 s makes `back` exit 3 with "page not

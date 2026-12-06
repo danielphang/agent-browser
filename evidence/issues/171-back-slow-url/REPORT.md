@@ -8,17 +8,21 @@ route that does. Chrome answers `Page.navigateToHistoryEntry` when it takes the 
 `beforeunload` before it starts the navigation. A cross-site iframe runs that handler in its own process, so the page
 being left keeps answering, calm and `complete`, and settle stopped on it. With a 1.5 s or 3 s iframe handler, main
 printed the page it left in 6/6 runs (`rf1-coder/repro-iframe-before.jsonl`). With the fix the same reproduction is
-right in 9/9 runs, the 0 ms control included (`rf1-coder/repro-iframe-after.jsonl`). Real CLI, 3 runs per case
-(`rf1-coder/main-vs-branch.txt`):
+right in 9/9 runs, the 0 ms control included (`rf1-coder/repro-iframe-after.jsonl`). Real CLI, the r2 verifier's
+`repro_r2.py` run to the end on both trees in fix wave 2, 3 runs per case (`rf2-coder/main-vs-branch.txt`):
 
-| case | main 826c34a | branch ebc7fe2 |
+| case | main 826c34a | branch da14a2e |
 |---|---|---|
-| V1: backframe.html (cross-site iframe `beforeunload` 1.5 s), slow no-store S | 0/3, 1.15 s, prints the page it left | 3/3, 4.7 s |
-| the issue's route: slow no-store S, "Next page" sets a cookie | 3/3, 3.21 s | 3/3, 3.21-3.24 s |
-| "Leave site?" dismissed (Chrome drops the back) | 3/3, 2.06-2.25 s | 3/3, 2.13-2.46 s (the dialog pause is random) |
+| V1: backframe.html (cross-site iframe `beforeunload` 1.5 s), slow no-store S | 0/3, 1.16 s, prints the page it left | 3/3, 4.7 s |
+| V1 at 3 s: bunextfr.html?bu=3000, slow no-store S | 0/3, 1.14-1.18 s, prints the page it left | 3/3, 6.2 s |
+| the issue's route: slow no-store S, "Next page" sets a cookie | 3/3, 3.19-3.22 s | 3/3, 3.20-3.21 s |
+| "Leave site?" dismissed (Chrome drops the back) | 3/3, 2.27-2.40 s | 3/3, 2.02-2.50 s (the dialog pause is random) |
 | same document, entry pushed with the same URL | 3/3, 1.2 s | 3/3, 1.2 s |
-| same document, `#hash` | 3/3, 1.18 s | 3/3, 1.18 s |
-| back/forward cache | 3/3, 1.48 s | 3/3, 1.19 s |
+| same document, `#hash` | 3/3, 1.2 s | 3/3, 1.2 s |
+| back/forward cache | 3/3, 1.48-1.50 s | 3/3, 1.19 s |
+| the previous entry now answers 204 (Chrome drops the back) | 3/3, 1.18-1.19 s | 3/3, 1.19 s |
+| back from an opaque-origin (data:) page | 3/3, 1.45-1.50 s | 3/3, 1.19-1.20 s |
+| iframe `beforeunload` 12 s, past the 10 s bound (1 run) | 0/1, 1.15 s, prints the page it left | 0/1, 11.29 s, the same url= |
 
 The verifier's main-frame `beforeunload` (0, 1.5, 3 s) and slow-body cases also match main (`rf1-coder/main-vs-branch-v.txt`).
 
@@ -35,26 +39,33 @@ The verifier's main-frame `beforeunload` (0, 1.5, 3 s) and slow-body cases also 
   a fake Chrome and clock. It was red before the fix (`rf1-coder/red.txt`). Each of the fix's conditions has a test
   that fails when that condition is removed (`rf1-coder/mutants.txt`). `stealth-check/t_abx.py` gains the V1 check
   with `www/backframe.html`.
-- `DECISIONS.md`: the #171 entry is rewritten. The r1 claim that settle "never reads the old page" was wrong (V2):
-  Chrome starts holding messages when the navigation starts, which is after `beforeunload`. `DESIGN-abx.md` describes
-  the new `back`.
+- `DECISIONS.md`: the #171 entry is rewritten, and fix wave 2 adds the 204, opaque-origin and bound measurements.
+  The r1 claim that settle "never reads the old page" was wrong (V2): Chrome starts holding messages when the
+  navigation starts, which is after `beforeunload`. `DESIGN-abx.md` describes the new `back`.
 
 **Decisions made without you.**
 1. The wait stops after 10 s. On a timeout, `back` settles and prints where the tab is, which is what main does at once.
+   With a 12 s iframe `beforeunload` that costs 10.1 s and prints the same url= as main (last row above).
 2. "Chrome dropped the back" is read from `Page.getNavigationHistory`, which is already allowed and browser-side. It
-   was measured only for "Leave site?" dismissed. A 204 or a download was not measured.
-3. Only the V1 case was added to t_abx. The "Leave site?", same-URL-entry and opaque-origin paths have unit tests and
-   the real-CLI runs above, not standing integration checks.
+   was measured for "Leave site?" dismissed and for a previous entry that now answers 204. A download was not
+   measured.
+3. Only the V1 case was added to t_abx. The "Leave site?", same-URL-entry, 204 and opaque-origin paths have unit tests
+   or the real-CLI runs above, not standing integration checks.
 4. Kept from r1: the issue's route uses a cookie so that Chrome fetches the no-store page again. `no-store` alone is
    restored from the back/forward cache on Chrome 158.
 
-**Unproven / not exercised.** The focus checks did not run because the screen was locked (`rf1-coder/screen-state.txt`).
+**Verify round 2 did not finish.** Its run stopped after 7 of 28 main rows, with no branch run, no integration run and
+no verdict (`rf2-coder/r2-incomplete-repro.txt`). Fix wave 2 changed no code. It ran that round's harness to the end
+on both trees, the unit suite (603 passed) and the integration run (132 PASS, 0 FAIL, both #171 checks pass;
+`rf2-coder/integration.txt`). These are the coder's runs, so a fresh verifier still re-checks them.
+
+**Unproven / not exercised.** The focus checks did not run because the screen was locked (`rf2-coder/screen-state.txt`).
 Only Chrome 158 was measured.
 
 **Found along the way (not this PR).** A previous page slower than 15 s makes `back` exit 3 with "page not
 responding". The read Chrome holds until the commit reaches `CDP.send`'s 15 s timeout (`r1-coder/repro-main.jsonl`,
-17 s row). It is proposed as a new issue. The #209 flake (#164 V1) failed once in two integration runs
-(`rf1-coder/flakes.txt`).
+17 s row). It is proposed as a new issue. The #209 flake (#164 V1) failed once in rf1's two integration runs
+(`rf1-coder/flakes.txt`) and did not fail in rf2's run.
 
 ## Checks
 
@@ -105,3 +116,16 @@ gate: `{"gate": "pass", "stage": "issue-171-code", "round": 2, "role": "coder", 
 | tests-untouched diff: 0 removed or changed lines under abx/tests and in stealth-check/t_abx.py since the r1 tests commit f97a3a2; this wave adds lines only | pass | `rf1-coder/tests-diff.txt` |
 | integration t_abx.py at ebc7fe2 (lane A, screen locked), two runs: run 1 131 PASS, 1 FAIL, 5 not exercised; run 2 132 PASS, 0 FAIL, 5 not exercised. Run 1's only FAIL is the open #209 flake (#164 V1: its key list starts with the previous command's keyup); it passes in run 2. Both #171 checks PASS in both runs (V1: back 4.7 s, server GETs=2) | pass | `rf1-coder/flakes.txt` |
 | focus checks (launch front restore, no focus steal, restored after new-tab click) | not-exercised | screen locked: screen-state.txt (com.apple.loginwindow); integration.txt NOT-EXERCISED lines 4, 141, 146-148 |
+
+### rf2-coder — coder round 3
+
+gate: `{"gate": "pass", "stage": "issue-171-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, restored after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q) at da14a2e: 603 passed | pass | `rf2-coder/pytest.txt` |
+| tests-untouched diff: no merge commits; 0 removed or changed lines under abx/tests and in stealth-check/t_abx.py since the r1 tests commit f97a3a2; nothing after the rf1 tests commit 9c7a99b; this wave changes no code and no test | pass | `rf2-coder/tests-diff.txt` |
+| issue's proof, real CLI on local pages with the r2 verifier's repro_r2.py at da14a2e: the issue's route (back.html?nostore, 2 s, no-store; click Next page; back) prints url=S 3/3 with S fetched twice (row A); V1 (cross-site iframe beforeunload 1.5 s / 3 s) prints the page it went back to 3/3 and 3/3 (rows F, D), where main prints the page it left 0/3 and 0/3 | pass | `rf2-coder/main-vs-branch.txt` |
+| main-vs-branch regression run, same harness on main 826c34a (git archive) and the branch, 3 runs per scenario: main never prints a right url= the branch misses. Same url= in about the same time for the issue's route, "Leave site?" dismissed, same-URL entry, #hash and a previous entry that now answers 204 (K, 1.18-1.19 vs 1.19 s, so the 204 drop ends the wait at once). Back/forward cache and opaque-origin back are 0.3 s faster (1.48 -> 1.19 s, 1.45-1.50 -> 1.19-1.20 s). M (iframe beforeunload 12 s, past the 10 s bound, 1 run): both print the page left, main at 1.15 s, branch at 11.29 s, which is the recorded 10 s bound (DECISIONS.md #171) | pass | `rf2-coder/main-vs-branch.txt` |
+| integration t_abx.py at da14a2e (lane A, screen locked): 132 PASS, 0 FAIL, 5 not exercised; both #171 checks PASS (issue route: back 3.2 s; V1: back 4.7 s, server GETs=2) | pass | `rf2-coder/integration.txt` |
+| focus checks (launch front restore, no focus steal, restored after new-tab click) | not-exercised | screen locked: screen-state.txt and screen-state-repro.txt show com.apple.loginwindow; integration.txt NOT-EXERCISED lines 4, 141, 146-148 |
