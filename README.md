@@ -117,8 +117,8 @@ Chrome already answers on the port (started by hand or for another profile), the
 line 2 of its output is `warning: the Chrome on port N runs profile X, not Y …` (abx reads Chrome's
 `--user-data-dir` with `ps`). Without a name, `ABX_PORT` and `ABX_PROFILE` work as before: change them together
 and use a different `ABX_AGENT` per Chrome (window state is kept per agent name in `~/.abx/agents/`). An
-`ABX_PORT` that is not a number and an empty `ABX_PROFILE` or `dir` are usage errors, and a relative `ABX_PROFILE`
-or `dir` is taken from the directory abx runs in.
+`ABX_PORT` that is not a number and an empty `ABX_PROFILE` or `dir` are usage errors. A relative `ABX_PROFILE` is
+taken from the directory abx runs in, and a relative `dir` from the folder that holds `profiles.json`.
 
 ### Not supported yet
 

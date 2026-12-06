@@ -169,6 +169,8 @@ def profile_settings(env, name, home):
         if not (isinstance(entry, dict) and isinstance(entry.get("dir"), str) and type(entry.get("port")) is int):
             raise Fail(f'profile {name!r} in {path} must look like {{"dir": "<path>", "port": <number>}}', 2)
         profile, port, agent = entry["dir"], entry["port"], name
+        if profile:
+            profile = home / Path(profile).expanduser()
         if "ABX_PORT" in env and int(env["ABX_PORT"]) != port:
             raise Fail(f"ABX_PORT={env['ABX_PORT']} contradicts profile {name!r} (port {port}); unset it", 2)
         if "ABX_PROFILE" in env and resolved(env["ABX_PROFILE"]) != resolved(profile):

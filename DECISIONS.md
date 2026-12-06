@@ -1671,6 +1671,15 @@ Undo: revert 313acb1.
   (`r1-verifier/real-chrome-branch.txt`); main passed `.` to a Chrome running in `/`. Exit 2, like an empty
   `ABX_PORT`, rather than falling back to `~/.agent-chrome`: an empty value is a mistake to report, not a request
   for the default (`rf1-coder/repro-after-cli.txt`). Undo: revert the rf1 fix commit.
+- A relative profiles.json `dir` is joined to `$ABX_HOME`, the folder that holds profiles.json, not abx's cwd
+  (r1 review RV1, fix wave rvf1). A named profile is one set of logins: with the cwd rule, `--profile work` with
+  `{"dir": "work-chrome"}` was `<repoA>/work-chrome` from repoA and `<repoB>/work-chrome` from repoB
+  (`r1-review/named-relative.txt`). The join comes before the `ABX_PROFILE` contradiction check, so an
+  `ABX_PROFILE` of `$ABX_HOME/work-chrome` matches. Joined, not refused: refusing a relative `dir` would turn the
+  named case of `test_relative_dir_is_taken_from_the_working_directory` red (a changed test needs a ruling), and
+  a path relative to its config file is the common convention. That named case still passes because its cwd is
+  `$ABX_HOME`; its name now describes only the `ABX_PROFILE` case, and it is left as is (a coder does not edit
+  tests). Absolute and `~` dirs are unchanged (`rvf1-coder/`). Undo: revert the rvf1 fix commit.
 - Out of scope, proposed as a new issue: a port outside 1-65535 still reaches `ensure`, where `ws_url(99999)`
   raises an `OSError` and so launches Chrome (measured, `r1-coder/out-of-scope-edges.txt`; inferred, not run: that
   Chrome never answers on the port).
