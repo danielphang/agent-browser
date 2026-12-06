@@ -1,0 +1,379 @@
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 39a5700..639a0f1 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -1652,3 +1652,50 @@ Undo: revert 313acb1.
+   along the way and filed, not caused by this PR: #227 (real-site combobox check, needs-user), #228 (chip
+   contenteditable drops text with ok, main too), #229 (click-to-first-key gap), #230 (SKILL.md Meta+Arrow in rtl).
+   Undo: reopen #170 and work #231 as a fix wave.
++
++## `back` waits until the page being left stops answering as itself, then settles (2026-12-06, #171, burn-down loop 4; r1 coder, rewritten in fix wave 1)
++- What: `cmd_back` reads `[performance.timeOrigin, navigation.currentEntry.key]` in the isolated world before
++  `Page.navigateToHistoryEntry`. Then, for at most 10 s, it waits while the page still answers with that value and
++  `Page.getNavigationHistory` still points at the previous entry, and then runs the normal settle. No new CDP method and
++  no TELLS change: both reads were already allowed, the page cannot see an isolated-world read, and the history read
++  is browser-side. t_abx.py gains two checks: back to a no-store page Chrome must fetch again (the issue's route; r1)
++  and back from `www/backframe.html` (V1).
++- Why: Chrome answers `navigateToHistoryEntry` when it takes the back. It holds protocol messages to the page only
++  once the navigation has started, and that is after every frame's `beforeunload`. Until then the page being left
++  answers reads. With a main-frame `beforeunload`, a read sent 3 ms after the answer came back from the page being left
++  at 6 ms (0 ms handler) and at 1.504 s (1500 ms handler) (`evidence/issues/171-back-slow-url/r1-verifier/pending-probe-v.jsonl`).
++  There settle still landed right (15/15, `r1-verifier/main-vs-branch.txt`), because the handler blocks the page's own
++  thread and its next poll is held until the commit. A cross-site iframe runs its `beforeunload` in its own process,
++  so the page stays free, calm and `complete`, and settle stopped on it after about 0.9 s. `back` printed the url= of the
++  page it left in 6/6 runs at 1500 and 3000 ms (`r1-verifier/repro-iframe-*.jsonl`; again at efd5e81 in
++  `rf1-coder/repro-iframe-before.jsonl`), and the tab reached the previous page seconds later. The r1 entry said settle
++  "never reads the old page", from a probe page with no `beforeunload`; that was wrong (r1-verifier V2).
++- Signals, Chrome 158 (`rf1-coder/entry-probe.jsonl`): `currentIndex` points at the target entry from the answer on,
++  and at the page being left again once Chrome drops the back ("Leave site?" dismissed: 7, then 6, then 7 at 0.63 s).
++  `navigation.currentEntry.key` is readable in the isolated world. It changes on a same-document back to an entry
++  with the same URL, where timeOrigin and href do not (samepush). It is null on an opaque-origin page (data:), where
++  timeOrigin still changes (`rf1-coder/entry-probe-opaque.jsonl`). A read that fails means the document went away at
++  the commit, so it ends the wait at once. Waiting one more poll cost 0.2 s on the issue's route
++  (`rf1-coder/main-vs-branch-3e7730f.txt`).
++- Not chosen: a larger `nav_s`. Settle measures it from its first poll, so a fast back/forward-cache back would always
++  wait it out (the issue says so).
++- Main vs branch (`rf1-coder/main-vs-branch.txt`, `rf1-coder/main-vs-branch-v.txt`): V1 went from 0/3 to 3/3 right
++  url=. Every other case (the issue's route, main-frame `beforeunload` 0/1.5/3 s, slow body, "Leave site?" dismissed,
++  same-URL entry, `#hash`, back/forward cache) prints the same url= as main in about the same time. The
++  back/forward-cache back is 0.3 s faster (1.48 to 1.19 s).
++- Fix wave 2 (`rf2-coder/main-vs-branch.txt`, the r2 verifier's `repro_r2.py` on both trees): a previous entry
++  that now answers 204 ends the wait the way "Leave site?" does, and back prints the page it stayed on in 1.19 s, as
++  main does. A back from an opaque-origin (data:) page takes 1.2 s. The bound: with a 12 s iframe `beforeunload`,
++  back waits 10 s and prints the page it left at 11.3 s, the same url= main prints at 1.15 s.
++- Kept from r1: `no-store` alone is restored from the back/forward cache on Chrome 158 (1 GET), so `www/back.html`'s
++  "Next page" sets a cookie and Chrome must fetch the page again (`r1-coder/probe-r0/README.txt`).
++- Found along the way (r1, still true): a previous page slower than 15 s makes `back` exit 3 with "page not
++  responding". The held read reaches `CDP.send`'s 15 s timeout (`r1-coder/repro-main.jsonl`, 17 s row). It is out of
++  scope and proposed as a new issue.
++- Undo: revert the fix commit (`abx/abx/cli.py`); `test_back_commit.py` and the V1 t_abx check then fail.
++
++## Test-change ruling, #171 r1 verifier (2026-12-06, burn-down loop 4)
++- `git log -p --first-parent --no-merges f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py` is empty: no test line
++  was removed or changed after the tests commit. The one later change to a test fixture, `stealth-check/server.py` in
++  54f8966, moves the `nostore` route's inline comment to the usage line; the code is byte-for-byte the same
++  (`evidence/issues/171-back-slow-url/r1-verifier/tests-diff.txt`). Ruled: accepted, nothing weakened.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index a7f1d5c..b3a7bd6 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -191,7 +191,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` /
+   `keypress`).
+ - `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
+ - Every pointer movement uses the Bezier path from the saved position and saves the final position.
+-- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle. With no previous page (#106): if
++- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, then settle once the page has left: Chrome
++  answers when it takes the back, and the page being left stays readable, calm and complete until the back commits
++  (a cross-site iframe's slow `beforeunload` delays the start, #171). So first, max 10 s, wait while the page still
++  answers `[performance.timeOrigin, navigation.currentEntry.key]` as before the back and the history still points at
++  the previous entry (it points at the page being left again when Chrome drops the back: "Leave site?" dismissed).
++  With no previous page (#106): if
+   the tab's `openerId` (`Target.getTargets`) is an open page, `Page.close` it on its own session (runs its
+   `beforeunload` first, as Cmd+W does; frontmost app restored) and wait up to 2 s for it to leave `Target.getTargets`.
+   Gone → make the opener the current target, print `closed tab: <url>` and `url=`/`title=` of the opener. Still open
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index c544f3d..a9c597b 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -19,6 +19,9 @@ from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS,
+ 
+ # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
+ DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
++# Which document and which history entry the page shows: a back that commits changes the entry, even to one with the
++# same URL in the same document, or, where an opaque origin hides the entry (null), the document (#171).
++ENTRY_JS = "[performance.timeOrigin, navigation.currentEntry && navigation.currentEntry.key]"
+ # On Chrome's own error page for a load that got no HTTP response (refused, DNS, unsafe port): its net error code.
+ LOAD_ERROR_JS = ("location.protocol == 'chrome-error:' && "
+                  "((document.querySelector('.error-code') || {}).textContent || 'unknown error').trim()")
+@@ -666,12 +669,23 @@ class Run:
+         await self.act("act", go)
+ 
+     async def cmd_back(self):
++        """Chrome answers Page.navigateToHistoryEntry when it takes the back, but the page being left stays live, calm
++        and complete until the back commits: Chrome first runs every frame's beforeunload (a cross-site iframe's can
++        take seconds while this page answers), then waits for the server (#171). So settle only once the page no longer
++        answers as the entry it was (a read that fails: the document is gone), or Chrome has dropped the back ("Leave
++        site?" answered Cancel: its history points at the page being left again)."""
+         h = await self.tab.send("Page.getNavigationHistory")
+         if h["currentIndex"] == 0:
+             return await self.close_to_opener()
++        back = h["currentIndex"] - 1
+ 
+         async def go():
+-            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
++            left = await self.tab.read(ENTRY_JS, None, 0)
++            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][back]["id"]})
++            end = time.monotonic() + 10
++            while (time.monotonic() < end and await self.tab.read(ENTRY_JS, None, 0) == left
++                   and (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == back):
++                await asyncio.sleep(0.2)
+             await self.settle()
+         await self.act("act", go)
+ 
+diff --git a/abx/tests/test_back_commit.py b/abx/tests/test_back_commit.py
+new file mode 100644
+index 0000000..47cce5b
+--- /dev/null
++++ b/abx/tests/test_back_commit.py
+@@ -0,0 +1,136 @@
++"""#171: `abx back` prints the page it went back to, not the page it left. Chrome answers Page.navigateToHistoryEntry
++when it takes the back, but the page being left stays live, calm and complete until the back commits: Chrome first waits
++for every frame's beforeunload (a cross-site iframe's can hold it for seconds while the page itself answers), then for
++the previous page's server (r1-verifier/repro-iframe-*.jsonl, rf1-coder/entry-probe.jsonl). Drives the real
++Run.attach()/cmd_back() and a real Tab on a fake Chrome and a fake clock; no Chrome needed."""
++import asyncio
++import json
++import time
++import types
++
++import pytest
++
++from abx import chrome, cli, page
++
++S, L = "http://x/s", "http://x/l"
++DOCS = {S: {"title": "Page S", "origin": 100.0}, L: {"title": "Page L", "origin": 200.0}}
++
++
++class Chrome:
++    """A tab on L with history [S, L]. Chrome takes the back at once (its history points at S from then on), then
++    commits it `commit_s` later or drops it `drop_s` later ("Leave site?" answered Cancel: its history points at L
++    again). Until either, L answers every read. `same_doc`: the back stays in L's document (an entry the page pushed
++    with the same URL); only the history entry the page shows changes. `opaque`: both documents have an opaque origin
++    (data: URLs), where navigation.currentEntry is null (rf1-coder/entry-probe-opaque.jsonl)."""
++
++    def __init__(self, now, commit_s=None, drop_s=None, same_doc=False, opaque=False):
++        self.now, self.commit_s, self.drop_s, self.same_doc, self.opaque = now, commit_s, drop_s, same_doc, opaque
++        self.index, self.taken, self.shown = 1, None, (L, "entry-l")
++
++    def tick(self):
++        self.now[0] += 0.001
++        if self.taken is None:
++            return
++        since = self.now[0] - self.taken
++        if self.commit_s is not None and since >= self.commit_s:
++            self.shown, self.taken = ((L, "entry-s") if self.same_doc else (S, "entry-s")), None
++        elif self.drop_s is not None and since >= self.drop_s:
++            self.index, self.taken = 1, None
++
++    def value(self, expr):
++        url, key = self.shown
++        href = L if self.same_doc else url
++        doc = DOCS[url]
++        if expr == cli.DOC_JS:
++            return [doc["origin"], 200]
++        if expr == page.SETTLE_JS:
++            return [href, 500, "complete", 7]
++        if expr == "[location.href, document.title]":
++            return [href, doc["title"]]
++        if expr.startswith("[document.title, "):
++            return [doc["title"], []]
++        entry = None if self.opaque else key
++        identity = [v for k, v in (("timeOrigin", doc["origin"]), ("location.href", href), ("currentEntry", entry))
++                    if k in expr]
++        assert identity, f"unexpected read: {expr[:80]}"
++        return identity
++
++    async def send(self, method, params=None, *, session_id=None, timeout=None):
++        self.tick()
++        if method == "Target.getTargets":
++            return {"targetInfos": [{"targetId": "T", "type": "page", "url": self.shown[0]}]}
++        if method == "Page.getNavigationHistory":
++            return {"currentIndex": self.index, "entries": [{"id": 1, "url": S}, {"id": 2, "url": L}]}
++        if method == "Page.navigateToHistoryEntry":
++            assert params == {"entryId": 1}
++            self.index, self.taken = 0, self.now[0]
++            self.tick()
++            return {}
++        if method == "Page.createIsolatedWorld":
++            return {"executionContextId": 1}
++        if method == "Runtime.evaluate":
++            return {"result": {"value": self.value(params["expression"])}}
++        return {}
++
++    async def attach(self, tid):
++        return "S1"
++
++    async def close(self):
++        pass
++
++
++@pytest.fixture
++def back(monkeypatch, tmp_path):
++    """Run `abx back` on a Chrome built by `Chrome(now, **kw)`; returns (output lines, seconds the command took)."""
++    now = [0.0]
++
++    async def sleep(s):
++        now[0] += s
++
++    clock = types.SimpleNamespace(monotonic=lambda: now[0], strftime=time.strftime, time=time.time)
++    for mod in (cli, page):
++        monkeypatch.setattr(mod, "time", clock)
++        monkeypatch.setattr(mod, "asyncio", types.SimpleNamespace(sleep=sleep))
++    monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
++    monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
++    (tmp_path / "agents").mkdir()
++    (tmp_path / "agents" / "main.json").write_text(json.dumps({"targetId": "T", "seen": ["T"]}))
++
++    def run(**kw):
++        r = cli.Run(cli.parser().parse_args(["back"]), {"ABX_HOME": str(tmp_path), "ABX_PACE": "0"})
++        r.state = json.loads(r.state_path.read_text())
++        r.cdp = Chrome(now, **kw)
++
++        async def go():
++            await r.attach()
++            await r.cmd_back()
++        asyncio.run(go())
++        return r.lines, now[0]
++    return run
++
++
++@pytest.mark.parametrize("commit_s, opaque", [(1.5, False), (3.0, False), (6.0, False), (3.0, True)],
++                         ids=["1.5s", "3s", "6s", "3s-opaque-origin"])
++def test_back_that_commits_late_prints_the_page_it_went_back_to(back, commit_s, opaque):
++    lines, secs = back(commit_s=commit_s, opaque=opaque)
++    assert f"url={S} title=Page S" in lines, lines
++    assert not any(line.startswith(f"url={L}") for line in lines)
++    assert commit_s <= secs < commit_s + 1.5
++
++
++def test_back_from_the_back_forward_cache_is_not_slowed(back):
++    lines, secs = back(commit_s=0)
++    assert f"url={S} title=Page S" in lines
++    assert secs < 1.5
++
++
++def test_back_to_an_entry_with_the_same_url_in_the_same_document_is_not_slowed(back):
++    lines, secs = back(commit_s=0, same_doc=True)
++    assert f"url={L} title=Page L" in lines
++    assert secs < 1.5
++
++
++def test_back_chrome_drops_prints_the_page_it_stayed_on_without_waiting_it_out(back):
++    lines, secs = back(drop_s=0.5)
++    assert f"url={L} title=Page L" in lines
++    assert secs < 2.0
+diff --git a/stealth-check/server.py b/stealth-check/server.py
+index 1264c5f..8309df1 100644
+--- a/stealth-check/server.py
++++ b/stealth-check/server.py
+@@ -6,11 +6,17 @@ class H(http.server.SimpleHTTPRequestHandler):
+     def do_GET(s):
+         if HDRLOG:  # request headers in the order sent (TELLS B8: open vs link click vs typed URL)
+             open(HDRLOG,'a').write(json.dumps({'wall':int(time.time()*1000),'path':s.path,'headers':list(s.headers.items())})+'\n')
++        if 'nostore' in s.path:
++            time.sleep(2)
+         super().do_GET()
++    def end_headers(s):
++        if 'nostore' in s.path: s.send_header('Cache-Control','no-store')
++        super().end_headers()
+     def do_POST(s):
+         n=int(s.headers.get('content-length',0)); b=s.rfile.read(n)
+         open(LOG,'a').write(b.decode()+'\n'); s.send_response(204); s.end_headers()
+     def log_message(s,*a): pass
+ # usage: server.py <wwwdir> <logfile> [port] [headerlog]   (port defaults to 8765; headerlog: one JSON line per GET)
++# A URL holding `nostore` is answered after 2 s with Cache-Control: no-store (#171, www/back.html).
+ PORT=int(sys.argv[3]) if len(sys.argv)>3 else 8765
+ http.server.ThreadingHTTPServer(('127.0.0.1',PORT),H).serve_forever()
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 18d7a1d..b70c39b 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -427,6 +427,10 @@ ALL_CHECKS = [
+     "type: `hello` then ` world` into one empty field reads back `hello world` (#170)",
+     "type: three runs of ` ok` into right-to-left inputs (dir=rtl, CSS direction:rtl) each append after the text, "
+     "not before it (#170)",
++    "back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not the "
++    "page it left (#171)",
++    "back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) prints the "
++    "url= of the page it went back to, not the page it left (#171 V1)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -859,6 +863,36 @@ def check_type_appends():
+           f"runs={[(r['exits'], r['values']) for r in rtl]}", "abx type: Cmd+ArrowLeft in a right-to-left field; #170")
+ 
+ 
++def check_back_refetched():
++    """#171: back.html?nostore is answered after 2 s with Cache-Control: no-store, and "Next page" sets a cookie, so
++    Chrome evicts it from its back/forward cache and `back` must fetch it again (the server sees it twice). `back`
++    prints its url=, not the url of the page it left."""
++    path = "/back.html?nostore&tag=back171"
++    o = abx("open", BASE + path)
++    s = abx("snapshot")
++    c = abx("click", ref(s.out, "link", "Next page") or "e0")
++    b = abx("back")
++    fetched = sum(1 for ln in HDRLOG.read_text().splitlines() if json.loads(ln).get("path") == path)
++    check(ALL_CHECKS[131], o.code == 0 and c.code == 0 and f"url={BASE}/back.html?next title=Back test" in c.out
++          and b.code == 0 and f"url={BASE}{path} title=Back test" in b.out.splitlines() and fetched == 2,
++          f"click exit={c.code} back exit={b.code} ({b.secs:.1f}s) out={b.out.strip()[-160:]!r} server GETs={fetched}",
++          "abx back; #171")
++
++
++def check_back_slow_frame():
++    """#171 V1: backframe.html has a cross-site iframe whose beforeunload holds that frame 1.5 s. Chrome waits for it
++    before it starts the back, and the page itself answers, calm and complete, all that time. `back` prints the url= of
++    the no-store page it went back to (fetched again: the server sees it twice), not backframe.html's."""
++    path = "/back.html?nostore&tag=back171f"
++    o = abx("open", BASE + path)
++    f = abx("open", BASE + "/backframe.html")
++    b = abx("back")
++    fetched = sum(1 for ln in HDRLOG.read_text().splitlines() if json.loads(ln).get("path") == path)
++    check(ALL_CHECKS[132], o.code == 0 and f.code == 0 and b.code == 0
++          and f"url={BASE}{path} title=Back test" in b.out.splitlines() and fetched == 2,
++          f"back exit={b.code} ({b.secs:.1f}s) out={b.out.strip()[-160:]!r} server GETs={fetched}", "abx back; #171 V1")
++
++
+ def check_focus(launch_end):
+     # 14 focus steal ----------------------------------------------------------------------------------------------------------
+     # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.
+@@ -1499,6 +1533,8 @@ def run_checks():
+     check_shadow_text()
+     check_mac_keys()
+     check_type_appends()
++    check_back_refetched()
++    check_back_slow_frame()
+     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+     check_wait_popup()
+ 
+diff --git a/stealth-check/www/back.html b/stealth-check/www/back.html
+new file mode 100644
+index 0000000..39c8507
+--- /dev/null
++++ b/stealth-check/www/back.html
+@@ -0,0 +1,14 @@
++<!doctype html><meta charset=utf-8><title>Back test</title>
++<body>
++<h1>Back test</h1>
++<p>#171: with <code>?nostore</code> the server answers this page after 2 s with <code>Cache-Control: no-store</code>.
++"Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back.</p>
++<p><a href="back.html?next">Next page</a></p>
++<p><a href="back.html?next&amp;nocookie">Next page, no cookie</a></p>
++<p><a href="#below">Same-page link</a></p>
++<p id=below style="margin-top:1200px">Below</p>
++<script>
++if (location.search.startsWith('?next') && !location.search.includes('nocookie')) document.cookie = 'visit171=' + Date.now();
++addEventListener('pageshow', e => { document.title = 'Back test' + (e.persisted ? ' (restored)' : ''); });
++</script>
++</body>
+diff --git a/stealth-check/www/backframe.html b/stealth-check/www/backframe.html
+new file mode 100644
+index 0000000..f329554
+--- /dev/null
++++ b/stealth-check/www/backframe.html
+@@ -0,0 +1,16 @@
++<!doctype html><meta charset=utf-8><title>Back frame</title>
++<body><h1>Back frame</h1>
++<p>#171: a page to go back from. It sets a cookie, so a no-store page before it is fetched again, and embeds itself
++from the other host (localhost, not 127.0.0.1): a cross-site frame in its own process, whose beforeunload holds that
++frame 1.5 s. Chrome waits for it before it starts the back, while this page stays free to answer.</p>
++<script>
++if (location.search == '?frame') {
++  addEventListener('beforeunload', () => { const t0 = Date.now(); while (Date.now() - t0 < 1500) {} });
++} else {
++  document.cookie = 'visit171f=' + Date.now();
++  const f = document.createElement('iframe');
++  f.src = 'http://localhost:' + location.port + '/backframe.html?frame';
++  document.body.appendChild(f);
++}
++</script>
++</body>

@@ -1,0 +1,61 @@
+{
+  "stage": "issue-171-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 171 (no comments)",
+    "gh pr view 234, gh pr diff 234 (code part saved as pr-code-diff.txt; head c477cc5, not draft, body 34 lines)",
+    "abx/abx/cli.py (ENTRY_JS, Run.act, cmd_back), abx/abx/page.py (Tab.read, Tab._world, Tab.settle)",
+    "abx/tests/test_back_commit.py, stealth-check/t_abx.py (new checks, ALL_CHECKS[131]/[132], ref()), stealth-check/server.py, stealth-check/www/back.html, stealth-check/www/backframe.html",
+    "DECISIONS.md #171 entry and test-change ruling, DESIGN-abx.md abx back, skills/browser/SKILL.md (back lines 207-231)",
+    "evidence/issues/171-back-slow-url/INTENT.md, REPORT.md, rf1-coder/mutants.txt, r3-verifier/verdict.json, r3-verifier/main-vs-branch.txt, r3-verifier/integration.txt (#171 PASS lines 124-125, 132 PASS, 0 FAIL)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at c477cc5: 603 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff: since the tests commit f97a3a2 the only commit touching abx/tests or stealth-check/t_abx.py is 9c7a99b, additions only; 0 removed or changed test lines; no merge commits (server.py's comment move in 54f8966 is ruled in DECISIONS.md)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "test-coverage",
+      "location": "abx/abx/cli.py:685 (the 10 s bound); abx/tests/test_back_commit.py:113-136 (no case where Chrome neither commits nor drops the back)",
+      "claim": "The 10 s bound is the only thing that ends the wait when Chrome never commits and never drops the back, and no test pins it. Removing `time.monotonic() < end and` from the loop keeps all 7 new tests green, and with that mutant a back Chrome holds forever makes `abx back` hang instead of returning after 10 s. Every other condition of the fix has a test that fails without it (rf1-coder/mutants.txt); the bound does not.",
+      "evidence": "bound-mutant.txt: mutant passes tests/test_back_commit.py 7/7; a probe using the PR's own `back` fixture with no commit_s/drop_s passes on HEAD (10 <= secs < 12, prints url=http://x/l) and runs past a 60 s wall timeout on the mutant",
+      "reproduced": true,
+      "fix": "Add one test (additions only) to test_back_commit.py: `lines, secs = back()` (Chrome takes the back and never commits or drops it); assert 10 <= secs < 12 and a line starting with url=http://x/l. The probe in bound-mutant.txt is that test."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:685-689",
+      "claim": "When the wait reaches its 10 s bound, Chrome's history still points at the previous entry (the back is pending), yet back settles and prints the page it left as a normal result. That is the issue's user impact (an agent runs back again and goes back two pages), only rarer and later. Main prints the same url= at once, so it is not a regression, and the PR records it as a tradeoff.",
+      "evidence": "../r3-verifier/main-vs-branch.txt row M: bunextfr.html?bu=12000, branch 0/1 right url= at 11.28 s, tab still on the page left; main 0/1 at 1.15 s",
+      "reproduced": true,
+      "fix": "Follow-up, not this PR: when the loop ends on the deadline with currentIndex still == back, append a line telling the agent the back is still pending (run snapshot, do not run back again)."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/171-back-slow-url/REPORT.md:57-60 and its Checks section",
+      "claim": "REPORT.md predates the r3 verifier. It still says the rf2 runs are the coder's and 'a fresh verifier still re-checks them', and its generated tables have no r3-verifier or r1-review rows. The PR body's Verification likewise cites only coder runs. The r3 verifier's own runs (8/8 vs 0/8, 132 PASS) are the stronger proof.",
+      "evidence": "../REPORT.md line 60; ../r3-verifier/verdict.json exists with gate pass",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py, replace the 'Verify round 2 did not finish' paragraph with one line citing r3-verifier/main-vs-branch.txt, and point the PR body's Verification at the r3 files."
+    }
+  ],
+  "summary": "Gate pass-with-fixes. The fix is small and correct: cmd_back (cli.py:671-690) reads [timeOrigin, currentEntry.key] in the isolated world, then waits up to 10 s while the page still answers with it and Page.getNavigationHistory still points at the previous entry, then settles. No new CDP method (Runtime.evaluate in the abx world and Page.getNavigationHistory were already used), no tell, docs updated in DESIGN-abx.md and DECISIONS.md; skills/browser/SKILL.md needs no change (its 'Leave site?' line 222 still holds). The new tests drive the real Run/cmd_back/Tab through a fake Chrome and assert printed url= and elapsed time, which is observable behaviour; each condition but the bound is pinned (rf1-coder/mutants.txt). The raw evidence proves the Done-when: the issue's route prints url=S and both new t_abx checks PASS (r3-verifier/integration.txt lines 124-125), and V1 goes from 0/8 on main to 8/8 on the branch with no case where main does better (r3-verifier/main-vs-branch.txt). One should-fix: R1, the 10 s bound has no test, and removing it keeps the suite green while a never-committing back would hang (bound-mutant.txt). Two nits: the bound still prints the page left while the back is pending (R2, main does the same sooner), and REPORT.md/PR body predate the r3 verifier (R3). Unit suite 603 passed; tests diff additions only."
+}
