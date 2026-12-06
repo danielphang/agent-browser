@@ -1,0 +1,91 @@
+$ python3 rtlprobe.py /Users/dphang/dev/agent-browser-wt/issue-170/abx branch   (HEAD 0c2205538386d1a6659e65c3412f399625df265a)
+$ abx open http://127.0.0.1:8791/rtl2.html  [exit 0] ok
+$ abx text --max 500000  [exit 0] ok
+BEFORE mixend     css=rtl value='שלום עולם golf course'
+BEFORE rtlfind    css=rtl value='שלום עולם טוב מאוד'
+BEFORE rtlmail    css=rtl value='someone@example.com'
+BEFORE rtlsite    css=rtl value='https://example.com/path'
+BEFORE rtltel     css=rtl value='4155551234567'
+BEFORE rtlnum     css=rtl value='1234567'
+BEFORE ltrforced  css=ltr value='San Francisco golf courses'
+BEFORE rcombo     css=rtl value='תל אביב יפו מרכז'
+BEFORE rrich      css=rtl value='שלום עולםטוב מאוד'
+BEFORE ltrgolf    css=ltr value='San Francisco golf courses'
+BEFORE rshade     css=rtl value='שלום עולם טוב מאוד'
+$ abx open http://127.0.0.1:8791/rtl2.html  [exit 0] ok
+$ abx snapshot  [exit 0] ok
+$ abx type e58  ok  [exit 0] ok
+$ abx type e59  ok  [exit 0] ok
+$ abx type e60 .uk  [exit 0] ok
+$ abx type e61 /more  [exit 0] ok
+$ abx type e62 89  [exit 0] ok
+$ abx type e63 0  [exit 0] ok
+$ abx type e64  ok  [exit 0] ok
+$ abx type e120  ok  [exit 0] ok
+$ abx type e101  ok  [exit 0] ok
+$ abx type e65  near me  [exit 0] ok
+$ abx type e66  ok  [exit 0] ok
+$ abx text --max 500000  [exit 0] ok
+RESULT branch run 1 mixend     OK  exit=0 css=rtl value='שלום עולם golf course ok'
+RESULT branch run 1 rtlfind    OK  exit=0 css=rtl value='שלום עולם טוב מאוד ok'
+RESULT branch run 1 rtlmail    OK  exit=0 css=rtl value='someone@example.com.uk'
+RESULT branch run 1 rtlsite    OK  exit=0 css=rtl value='https://example.com/path/more'
+RESULT branch run 1 rtltel     OK  exit=0 css=rtl value='415555123456789'
+RESULT branch run 1 rtlnum     OK  exit=0 css=rtl value='12345670'
+RESULT branch run 1 ltrforced  OK  exit=0 css=ltr value='San Francisco golf courses ok'
+RESULT branch run 1 rcombo     OK  exit=0 css=rtl value='תל אביב יפו מרכז ok'
+RESULT branch run 1 rrich      OK  exit=0 css=rtl value='שלום עולםטוב מאוד ok'
+RESULT branch run 1 ltrgolf    OK  exit=0 css=ltr value='San Francisco golf courses near me'
+RESULT branch run 1 rshade     OK  exit=0 css=rtl value='שלום עולם טוב מאוד ok'
+$ abx open http://127.0.0.1:8791/rtl2.html  [exit 0] ok
+$ abx snapshot  [exit 0] ok
+$ abx type e134  ok  [exit 0] ok
+$ abx type e135  ok  [exit 0] ok
+$ abx type e136 .uk  [exit 0] ok
+$ abx type e137 /more  [exit 0] ok
+$ abx type e138 89  [exit 0] ok
+$ abx type e139 0  [exit 0] ok
+$ abx type e140  ok  [exit 0] ok
+$ abx type e196  ok  [exit 0] ok
+$ abx type e177  ok  [exit 0] ok
+$ abx type e141  near me  [exit 0] ok
+$ abx type e142  ok  [exit 0] ok
+$ abx text --max 500000  [exit 0] ok
+RESULT branch run 2 mixend     OK  exit=0 css=rtl value='שלום עולם golf course ok'
+RESULT branch run 2 rtlfind    OK  exit=0 css=rtl value='שלום עולם טוב מאוד ok'
+RESULT branch run 2 rtlmail    OK  exit=0 css=rtl value='someone@example.com.uk'
+RESULT branch run 2 rtlsite    OK  exit=0 css=rtl value='https://example.com/path/more'
+RESULT branch run 2 rtltel     OK  exit=0 css=rtl value='415555123456789'
+RESULT branch run 2 rtlnum     OK  exit=0 css=rtl value='12345670'
+RESULT branch run 2 ltrforced  OK  exit=0 css=ltr value='San Francisco golf courses ok'
+RESULT branch run 2 rcombo     OK  exit=0 css=rtl value='תל אביב יפו מרכז ok'
+RESULT branch run 2 rrich      OK  exit=0 css=rtl value='שלום עולםטוב מאוד ok'
+RESULT branch run 2 ltrgolf    OK  exit=0 css=ltr value='San Francisco golf courses near me'
+RESULT branch run 2 rshade     OK  exit=0 css=rtl value='שלום עולם טוב מאוד ok'
+$ abx open http://127.0.0.1:8791/rtl2.html  [exit 0] ok
+$ abx snapshot  [exit 0] ok
+$ abx type e210  ok  [exit 0] ok
+$ abx type e211  ok  [exit 0] ok
+$ abx type e212 .uk  [exit 0] ok
+$ abx type e213 /more  [exit 0] ok
+$ abx type e214 89  [exit 0] ok
+$ abx type e215 0  [exit 0] ok
+$ abx type e216  ok  [exit 0] ok
+$ abx type e272  ok  [exit 0] ok
+$ abx type e253  ok  [exit 0] ok
+$ abx type e217  near me  [exit 0] ok
+$ abx type e218  ok  [exit 0] ok
+$ abx text --max 500000  [exit 0] ok
+RESULT branch run 3 mixend     OK  exit=0 css=rtl value='שלום עולם golf course ok'
+RESULT branch run 3 rtlfind    OK  exit=0 css=rtl value='שלום עולם טוב מאוד ok'
+RESULT branch run 3 rtlmail    OK  exit=0 css=rtl value='someone@example.com.uk'
+RESULT branch run 3 rtlsite    OK  exit=0 css=rtl value='https://example.com/path/more'
+RESULT branch run 3 rtltel     OK  exit=0 css=rtl value='415555123456789'
+RESULT branch run 3 rtlnum     OK  exit=0 css=rtl value='12345670'
+RESULT branch run 3 ltrforced  OK  exit=0 css=ltr value='San Francisco golf courses ok'
+RESULT branch run 3 rcombo     OK  exit=0 css=rtl value='תל אביב יפו מרכז ok'
+RESULT branch run 3 rrich      OK  exit=0 css=rtl value='שלום עולםטוב מאוד ok'
+RESULT branch run 3 ltrgolf    OK  exit=0 css=ltr value='San Francisco golf courses near me'
+RESULT branch run 3 rshade     OK  exit=0 css=rtl value='שלום עולם טוב מאוד ok'
+SUMMARY branch appended at the logical end: mixend 3/3  rtlfind 3/3  rtlmail 3/3  rtlsite 3/3  rtltel 3/3  rtlnum 3/3  ltrforced 3/3  rcombo 3/3  rrich 3/3  ltrgolf 3/3  rshade 3/3
+exit=0
