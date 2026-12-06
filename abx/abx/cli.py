@@ -149,8 +149,8 @@ def is_default_data_dir(path):
 def profile_settings(env, name, home):
     """(absolute profile dir, port, default agent name): from ABX_PROFILE / ABX_PORT, or from entry `name` in
     $ABX_HOME/profiles.json = {"<name>": {"dir": "<path>", "port": <n>}} (#19). Fail(code 2) on a non-numeric
-    ABX_PORT, a bad name or entry, an ABX_PROFILE / ABX_PORT that contradicts the entry, or the everyday Chrome's
-    data dir."""
+    ABX_PORT, a bad name or entry, an ABX_PROFILE / ABX_PORT that contradicts the entry, an empty profile dir, or
+    the everyday Chrome's data dir."""
     if "ABX_PORT" in env and not env["ABX_PORT"].isdecimal():
         raise Fail(f"ABX_PORT={env['ABX_PORT']} is not a port number", 2)
     if not name:
@@ -173,6 +173,8 @@ def profile_settings(env, name, home):
             raise Fail(f"ABX_PORT={env['ABX_PORT']} contradicts profile {name!r} (port {port}); unset it", 2)
         if "ABX_PROFILE" in env and resolved(env["ABX_PROFILE"]) != resolved(profile):
             raise Fail(f"ABX_PROFILE={env['ABX_PROFILE']} contradicts profile {name!r} ({profile}); unset it", 2)
+    if not profile:
+        raise Fail('the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path', 2)
     profile = Path(profile).expanduser().absolute()
     if is_default_data_dir(profile):
         raise Fail(f"{profile} is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir", 2)

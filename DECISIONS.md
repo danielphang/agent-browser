@@ -1666,6 +1666,11 @@ Undo: revert 313acb1.
 - Deviation from the issue's proposed fix: `check_profile` keeps its `resolved()` calls. They also make a symlinked
   or firmlinked dir equal to its target; without them `test_match_prints_nothing[symlink]` fails
   (`r1-coder/deviation-check-profile.txt`).
-- Out of scope, proposed as a new issue: an empty `ABX_PROFILE` or `dir` is now abx's cwd (main passed `.`), and a
-  port outside 1-65535 still reaches `ensure`, where `ws_url(99999)` raises an `OSError` and so launches Chrome
-  (measured, `r1-coder/out-of-scope-edges.txt`; inferred, not run: that Chrome never answers on the port).
+- An empty `ABX_PROFILE` or profiles.json `dir` is exit 2 (r1 verifier V1, fix wave rf1). `Path('')` is `.`, so
+  `absolute()` made abx's cwd the profile and a real Chrome wrote `Default/` there
+  (`r1-verifier/real-chrome-branch.txt`); main passed `.` to a Chrome running in `/`. Exit 2, like an empty
+  `ABX_PORT`, rather than falling back to `~/.agent-chrome`: an empty value is a mistake to report, not a request
+  for the default (`rf1-coder/repro-after-cli.txt`). Undo: revert the rf1 fix commit.
+- Out of scope, proposed as a new issue: a port outside 1-65535 still reaches `ensure`, where `ws_url(99999)`
+  raises an `OSError` and so launches Chrome (measured, `r1-coder/out-of-scope-edges.txt`; inferred, not run: that
+  Chrome never answers on the port).
