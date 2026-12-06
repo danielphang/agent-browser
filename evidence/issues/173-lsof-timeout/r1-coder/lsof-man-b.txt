@@ -1,0 +1,81 @@
+$ sw_vers; man lsof | col -b   # -b, +|-w, BLOCKS AND TIMEOUTS, AVOIDING KERNEL BLOCKS; lsof -h warning line (this Mac)
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+
+     -b   causes lsof to avoid kernel functions that might block - lstat(2),
+	  readlink(2), and stat(2).
+
+	  See the BLOCKS AND TIMEOUTS and AVOIDING KERNEL BLOCKS sections for
+	  information on using this option.
+
+     +|-w Enables (+) or disables (-) the suppression of warning messages.
+
+	  The lsof builder may choose to have warning messages disabled or
+	  enabled by default.  The default warning message state is indicated
+	  in the output of the -h or -?  option.  Disabling warning messages
+	  when they are already disabled or enabling them when already enabled
+	  is acceptable.
+
+	  The -t option selects the -w option.
+
+BLOCKS AND TIMEOUTS
+     Lsof can be blocked by some kernel functions that it uses - lstat(2),
+     readlink(2), and stat(2).	These functions are stalled in the kernel, for
+     example, when the hosts where mounted NFS file systems reside become
+     inaccessible.
+
+     Lsof attempts to break these blocks with timers and child processes, but
+     the techniques are not wholly reliable.  When lsof does manage to break a
+     block, it will report the break with an error message.  The messages may
+     be suppressed with the -t and -w options.
+
+     The default timeout value may be displayed with the -h or -?  option, and
+     it may be changed with the -S [t] option.	The minimum for t is two
+     seconds, but you should avoid small values, since slow system
+     responsiveness can cause short timeouts to expire unexpectedly and
+     perhaps stop lsof before it can produce any output.
+
+     When lsof has to break a block during its access of mounted file system
+     information, it normally continues, although with less information
+     available to display about open files.
+
+     Lsof can also be directed to avoid the protection of timers and child
+     processes when using the kernel functions that might block by specifying
+     the -O option.  While this will allow lsof to start up with less
+     overhead, it exposes lsof completely to the kernel situations that might
+     block it.	Use this option cautiously.
+
+AVOIDING KERNEL BLOCKS
+     You can use the -b option to tell lsof to avoid using kernel functions
+     that would block.	Some cautions apply.
+
+     First, using this option usually requires that your system supply
+     alternate device numbers in place of the device numbers that lsof would
+     normally obtain with the lstat(2) and stat(2) kernel functions.  See the
+     ALTERNATE DEVICE NUMBERS section for more information on alternate device
+     numbers.
+
+     Second, you can't specify names for lsof to locate unless they're file
+     system names.  This is because lsof needs to know the device and inode
+     numbers of files listed with names in the lsof options, and the -b option
+     prevents lsof from obtaining them.  Moreover, since lsof only has device
+     numbers for the file systems that have alternates, its ability to locate
+     files on file systems depends completely on the availability and accuracy
+     of the alternates.  If no alternates are available, or if they're
+     incorrect, lsof won't be able to locate files on the named file systems.
+
+     Third, if the names of your file system directories that lsof obtains
+     from your system's mount table are symbolic links, lsof won't be able to
+     resolve the links.  This is because the -b option causes lsof to avoid
+     the kernel readlink(2) function it uses to resolve symbolic links.
+
+     Finally, using the -b option causes lsof to issue warning messages when
+     it needs to use the kernel functions that the -b option directs it to
+     avoid.  You can suppress these messages by specifying the -w option, but
+     if you do, you won't see the alternate device numbers reported in the
+     warning messages.
+
+$ lsof -h 2>&1 | grep -i warn
+  -V verbose search        +|-w  Warnings (+)         -X file descriptor table only
+Anyone can list all files; /dev warnings disabled; kernel ID check disabled.
