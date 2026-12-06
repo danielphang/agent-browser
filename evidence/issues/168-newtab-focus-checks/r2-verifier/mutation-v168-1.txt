@@ -1,0 +1,60 @@
+# r2 verifier: V168-1 mutations against HEAD bbf2ce3 (tree exported with git archive)
+## mutation none
+$ diff <(git show HEAD:stealth-check/t_abx.py) mutated
+[diff exit 0]
+$ cd abx && uv run pytest -q tests/test_it_focus.py
+9 passed in 0.05s
+[exit ]
+
+## mutation delete-record
+$ sed -i '' '/HARNESS_RESTORES.append(time.time())/d' stealth-check/t_abx.py
+$ diff <(git show HEAD:stealth-check/t_abx.py) mutated
+146d145
+<         HARNESS_RESTORES.append(time.time())
+[diff exit 1]
+$ cd abx && uv run pytest -q tests/test_it_focus.py
+E       ValueError: not enough values to unpack (expected 1, got 0)
+E       ValueError: not enough values to unpack (expected 1, got 0)
+FAILED tests/test_it_focus.py::test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.google.Chrome]
+FAILED tests/test_it_focus.py::test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.mitchellh.ghostty]
+2 failed, 7 passed in 0.10s
+[exit ]
+
+## mutation monotonic-record
+$ sed -i '' 's/HARNESS_RESTORES.append(time.time())/HARNESS_RESTORES.append(time.monotonic())/' stealth-check/t_abx.py
+$ diff <(git show HEAD:stealth-check/t_abx.py) mutated
+146c146
+<         HARNESS_RESTORES.append(time.time())
+---
+>         HARNESS_RESTORES.append(time.monotonic())
+[diff exit 1]
+$ cd abx && uv run pytest -q tests/test_it_focus.py
+E       assert 1796547741.807532 <= 878500.1456615
+E       assert 1796547741.8153589 <= 878500.153432625
+FAILED tests/test_it_focus.py::test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.google.Chrome]
+FAILED tests/test_it_focus.py::test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.mitchellh.ghostty]
+2 failed, 7 passed in 0.10s
+[exit ]
+
+## mutation double-record
+$ sed -i '' 's/HARNESS_RESTORES.append(time.time())/HARNESS_RESTORES.append(time.time()); HARNESS_RESTORES.append(time.time())/' stealth-check/t_abx.py
+$ diff <(git show HEAD:stealth-check/t_abx.py) mutated
+146c146
+<         HARNESS_RESTORES.append(time.time())
+---
+>         HARNESS_RESTORES.append(time.time()); HARNESS_RESTORES.append(time.time())
+[diff exit 1]
+$ cd abx && uv run pytest -q tests/test_it_focus.py
+E       ValueError: too many values to unpack (expected 1)
+E       ValueError: too many values to unpack (expected 1)
+FAILED tests/test_it_focus.py::test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.google.Chrome]
+FAILED tests/test_it_focus.py::test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.mitchellh.ghostty]
+2 failed, 7 passed in 0.06s
+[exit ]
+
+
+# exit codes (the [exit ] lines above are empty: zsh has no PIPESTATUS); rerun of each tree:
+none: pytest exit 0
+delete-record: pytest exit 1
+monotonic-record: pytest exit 1
+double-record: pytest exit 1

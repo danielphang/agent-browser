@@ -1486,3 +1486,83 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
     `text` or `wait` (page script cannot see it, nor `window.length`: `rf1-coder/spike-frames.txt`); `snapshot` still
     lists it. An aria-hidden iframe costs a listing that finds nothing.
   - Undo: revert 7e9bc3c (the fix) and 0c8a176 (its tests and `FRAMES_SEEN_JS`).
+
+## Harness focus checks: every new-tab click gated, front restored by PID (2026-12-06, #168, burn-down loop 4, r1 coder)
+- `stealth-check/t_abx.py` step 14 is now `check_focus(launch_end)`, moved verbatim first (commit c06b6ee) so the
+  tests can drive main's logic on recorded-shape data. Every `click` whose output has `new tab:` (step 8 and both #106
+  leave-guard clicks) is left out of the gating "no focus steal" list, gets its own INFO line naming the command, and
+  its own "frontmost app restored after new-tab click" line. No new-tab click at all still FAILs that check, as before.
+  Replay of the recorded #106 run with Chrome frontmost during each new-tab click: main's logic FAILs
+  `stolen during=['click e8', 'click e8']`, the branch passes (`evidence/issues/168-newtab-focus-checks/r1-coder/`
+  `replay-main-logic.txt`, `replay-branch.txt`).
+- The harness restores the app recorded before launch with abx's `chrome.frontmost()` and `chrome.activate_cmd()`,
+  so by PID when it is the operator's Chrome (same bundle id as the test Chrome); its own `front_info()` copy and the
+  `open -b` call are gone. Trade-off: the monitor now shares abx's lsappinfo parsing (`chrome.parse_front`, unit
+  tested in `test_focus.py`) instead of an independent copy.
+- Not in the issue's proposal: `HARNESS_RESTORES` records each time the harness itself gives the front back before a
+  command, and a restore within 1 s after a new-tab click fails that click's restored check. Why: the harness restores
+  right after the click returns, so the 0.7-1.0 s samples showed the restored app whether or not abx gave the front
+  back. Once the harness restores by PID that holds on every machine, and the check could no longer fail. Replay with
+  Chrome left in front after a click until the harness restore: main's logic PASSes, the branch FAILs that click
+  (`replay-main-logic.txt`, `replay-branch.txt` `--left N`). Undo: drop `HARNESS_RESTORES` and `by_harness`.
+- Test change (needs the r1 verifier's ruling): every changed line is in the harness `stealth-check/t_abx.py` after
+  the tests commit 8c18cf0 (`r1-coder/tests-diff.txt`); `abx/tests` changed by additions only (`test_it_focus.py`).
+- Not exercised: an unlocked run where the operator's Chrome is frontmost and really comes back by PID (screen locked,
+  `r1-coder/screen-state.txt`); left for #158 as the issue says. Undo for the whole change: revert the PR.
+
+## #168 test-change ruling: `t_abx.py` focus checks and front restore (2026-12-06, burn-down loop 4, r1 verifier)
+
+Ruled by the r1 verifier (not the coder), against the tests commit `8c18cf0`. `abx/tests/` gained
+`test_it_focus.py` only (additions); every removed or changed line is in the integration harness
+`stealth-check/t_abx.py`, commits `c06b6ee` and `ccc45c1`, no merges (`r1-verifier/tests-diff.txt`). **Accepted**, all:
+- `c06b6ee`: step 14 moved verbatim into `check_focus(launch_end)`; the only lines that are not a move are the `def`, the
+  call and two blank lines (`r1-verifier/move-verbatim.txt`).
+- `front_info()` deleted and its three callers use `chrome.frontmost()`: the same (pid, bundle) from one `lsappinfo info`
+  call, parsed by abx's unit-tested `chrome.parse_front`. The run prints the same `frontmost before launch` line.
+- `restore_front_if_chrome`: `open -b PRE_FRONT["bundle"]` became `chrome.activate_cmd(pid, bundle)`, still `open -b`
+  for any other app and by PID only for another Chrome (the issue's point 2); its guard moved from the bundle to the pid.
+- `newtab_cmd` (first new-tab click) became `newtabs` (every one): two more clicks leave the gating steal list, but each
+  is now held to its own gating "restored after new-tab click" line (one became three), which also fails when the
+  harness, not abx, put the front back within 1 s. No click without a new tab is exempted, and no new-tab click at all
+  still FAILs. Not a weakening: on 9 recorded unlocked runs main's and the branch's step 14 give the same statuses
+  (`r1-verifier/replay-unlocked-compare.txt`); on the same abx code the branch keeps every check main passes
+  (`r1-verifier/regression-compare.txt`).
+Evidence: `evidence/issues/168-newtab-focus-checks/r1-verifier/`. Undo: revert `ccc45c1` and `c06b6ee`.
+
+## Harness focus checks fail on samples with no front pid (2026-12-06, #168, burn-down loop 4, rvf1 coder)
+- R168-1 (r1 review, should-fix): the focus monitor reads abx's `chrome.frontmost()`, the function abx uses to decide
+  whether to restore the front. If it loses the pid, abx stops restoring and every harness sample has front pid None,
+  and the no-steal and restored-after-new-tab checks passed on samples that saw no app
+  (`evidence/issues/168-newtab-focus-checks/rvf1-coder/repro-before.txt`: 0 gating FAILs).
+- `check_focus` now gates "no focus steal" on more than 10 samples that carry a front pid (was: more than 10 samples
+  taken) and prints that count, and each "restored after new-tab click" line needs at least one pid in its 0.7-1.0 s
+  window (`any(after)`, was `bool(after)`). The same blind samples now FAIL both (`repro-after.txt`). On 9 recorded
+  unlocked runs every sample carries a pid and the statuses are unchanged (`replay-unlocked-compare.txt`).
+- Left alone: the launch check (`fp != cp` after `abx open`) reads `chrome.frontmost()` once. A blind `frontmost()`
+  also blinds the monitor for the whole run, so the no-steal gate already fails that run.
+- Test change (needs this round's verifier's ruling): `stealth-check/t_abx.py` lines 784 and 799 changed in 313acb1;
+  `abx/tests/test_it_focus.py` gained one test, additions only (`rvf1-coder/tests-diff.txt`). Undo: revert 313acb1.
+
+## #168 test-change ruling: `t_abx.py` focus checks need a front pid (2026-12-06, burn-down loop 4, rvf1 verifier)
+
+Ruled by the rvf1 verifier (not the coder), for the fix wave `a2c720a..3ba5e23`, no merges
+(`evidence/issues/168-newtab-focus-checks/rvf1-verifier/tests-diff.txt`). `abx/tests/test_it_focus.py` gained one test,
+additions only. Two changed lines in the harness `stealth-check/t_abx.py` (313acb1). **Accepted**, both:
+- No-steal gate `len(SAMPLES) > 10` became `seen > 10`, where `seen` counts samples whose front pid is set. `seen` is at
+  most `len(SAMPLES)`, so the new condition implies the old one: the check can only fail more often, never less.
+- Restored-after-new-tab gate `bool(after)` became `any(after)`. `any(after)` implies `bool(after)`, so again only a
+  stricter condition. A window whose samples are all None now FAILs instead of passing.
+Not a weakening: pid-less samples give 2 gating FAILs where the old harness gave 0 (`rvf1-verifier/repro-blind.txt`);
+the new test is red on the old harness and on each one-line revert (`rvf1-verifier/test-pinned.txt`); on 9 recorded
+unlocked runs every sample carries a pid and all statuses are unchanged (`rvf1-verifier/replay-unlocked-compare.txt`).
+Undo: revert 313acb1.
+
+## #168 gatekeeper: merged before the loop cap with two nits deferred (2026-12-06, burn-down loop 4)
+- Last verifier (rvf1, round 3) pass; last reviewer (r2) pass-with-fixes with one should-fix, R168-3: `REPORT.md` and
+  the PR body said the R168-1 harness lines awaited a ruling that the rvf1 verifier had already made. It touched only
+  the report, so the gatekeeper fixed it while writing `REPORT.md` and the PR body instead of a coder fix wave.
+- Two nits stay open and are deferred to #222: V168-2 (identical `click e8` details) and R168-2 (restore test takes its
+  expected argv from `chrome.activate_cmd`). Neither changes what a check decides, and nits do not get a fix wave.
+- The three focus checks were NOT-EXERCISED on the final code (screen locked); left for #158 as the issue says.
+  Evidence: `evidence/issues/168-newtab-focus-checks/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the
+  squash commit of PR #221.

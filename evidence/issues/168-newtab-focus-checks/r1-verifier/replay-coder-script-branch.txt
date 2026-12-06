@@ -1,0 +1,56 @@
+$ uv run --project abx python <r1-coder/replay.py against branch harness> evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt 
+replayed 101 commands, 1441 samples from evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt
+new-tab clicks: [('click e19', 65.9), ('click e8', 189.9), ('click e8', 194.2)]; #34 wait at 182.9 s; left in front after: n/a
+PASS focus: no focus steal during commands (lsappinfo) — samples=1441 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+INFO focus: new-tab (target=_blank) click activates Chrome? — click e19: stole=True  [B6/DECISIONS (measured)]
+INFO focus: new-tab (target=_blank) click activates Chrome? — click e8: stole=True  [B6/DECISIONS (measured)]
+INFO focus: new-tab (target=_blank) click activates Chrome? — click e8: stole=True  [B6/DECISIONS (measured)]
+INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=True  [#34; DECISIONS Known gaps (measured)]
+PASS focus: frontmost app restored after new-tab click — click e19: frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
+PASS focus: frontmost app restored after new-tab click — click e8: frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
+PASS focus: frontmost app restored after new-tab click — click e8: frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
+SUMMARY: 4 PASS, 0 FAIL, 0 not exercised, 4 INFO; exit 0
+[exit 0]
+
+$ uv run --project abx python <r1-coder/replay.py against branch harness> evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt --left 0
+replayed 101 commands, 1441 samples from evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt
+new-tab clicks: [('click e19', 65.9), ('click e8', 189.9), ('click e8', 194.2)]; #34 wait at 182.9 s; left in front after: click e19 #0
+PASS focus: no focus steal during commands (lsappinfo) — samples=1441 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+INFO focus: new-tab (target=_blank) click activates Chrome? — click e19: stole=True  [B6/DECISIONS (measured)]
+INFO focus: new-tab (target=_blank) click activates Chrome? — click e8: stole=True  [B6/DECISIONS (measured)]
+INFO focus: new-tab (target=_blank) click activates Chrome? — click e8: stole=True  [B6/DECISIONS (measured)]
+INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=True  [#34; DECISIONS Known gaps (measured)]
+FAIL focus: frontmost app restored after new-tab click — click e19: frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556 harness restores within 1 s: 1  [DESIGN v2.2 focus restore]
+PASS focus: frontmost app restored after new-tab click — click e8: frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
+PASS focus: frontmost app restored after new-tab click — click e8: frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
+SUMMARY: 3 PASS, 1 FAIL, 0 not exercised, 4 INFO; exit 1
+[exit 0]
+
+$ uv run --project abx python <r1-coder/replay.py against branch harness> evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt --left 1
+replayed 101 commands, 1441 samples from evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt
+new-tab clicks: [('click e19', 65.9), ('click e8', 189.9), ('click e8', 194.2)]; #34 wait at 182.9 s; left in front after: click e8 #1
+PASS focus: no focus steal during commands (lsappinfo) — samples=1441 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+INFO focus: new-tab (target=_blank) click activates Chrome? — click e19: stole=True  [B6/DECISIONS (measured)]
+INFO focus: new-tab (target=_blank) click activates Chrome? — click e8: stole=True  [B6/DECISIONS (measured)]
+INFO focus: new-tab (target=_blank) click activates Chrome? — click e8: stole=True  [B6/DECISIONS (measured)]
+INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=True  [#34; DECISIONS Known gaps (measured)]
+PASS focus: frontmost app restored after new-tab click — click e19: frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
+FAIL focus: frontmost app restored after new-tab click — click e8: frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556 harness restores within 1 s: 1  [DESIGN v2.2 focus restore]
+PASS focus: frontmost app restored after new-tab click — click e8: frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
+SUMMARY: 3 PASS, 1 FAIL, 0 not exercised, 4 INFO; exit 1
+[exit 0]
+
+$ uv run --project abx python <r1-coder/replay.py against branch harness> evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt --left 2
+replayed 101 commands, 1441 samples from evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt
+new-tab clicks: [('click e19', 65.9), ('click e8', 189.9), ('click e8', 194.2)]; #34 wait at 182.9 s; left in front after: click e8 #2
+PASS focus: no focus steal during commands (lsappinfo) — samples=1441 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+INFO focus: new-tab (target=_blank) click activates Chrome? — click e19: stole=True  [B6/DECISIONS (measured)]
+INFO focus: new-tab (target=_blank) click activates Chrome? — click e8: stole=True  [B6/DECISIONS (measured)]
+INFO focus: new-tab (target=_blank) click activates Chrome? — click e8: stole=True  [B6/DECISIONS (measured)]
+INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=True  [#34; DECISIONS Known gaps (measured)]
+PASS focus: frontmost app restored after new-tab click — click e19: frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
+PASS focus: frontmost app restored after new-tab click — click e8: frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
+FAIL focus: frontmost app restored after new-tab click — click e8: frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556 harness restores within 1 s: 1  [DESIGN v2.2 focus restore]
+SUMMARY: 3 PASS, 1 FAIL, 0 not exercised, 4 INFO; exit 1
+[exit 0]
+
