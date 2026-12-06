@@ -427,6 +427,10 @@ ALL_CHECKS = [
     "type: `hello` then ` world` into one empty field reads back `hello world` (#170)",
     "type: three runs of ` ok` into right-to-left inputs (dir=rtl, CSS direction:rtl) each append after the text, "
     "not before it (#170)",
+    "close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of its "
+    "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
+    "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
+    "opener with the picked seat, and no page was added (#146)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -556,6 +560,55 @@ def check_leave_guard():
     for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and re.search(r"/(leaveguard|tabs)\.html", t.get("url", "")):  # test cleanup only
             urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+
+
+def check_self_close():
+    """#146: a tab that closes itself, as a seat or sign-in picker does with window.close(). On the click that closes it,
+    abx must continue in the tab that opened it at once, not wait out settle on the dead tab and then open a new window
+    on the next command. A tab that closes after its click returned is followed by a command that continues in the
+    opener. Own agent (own window) and ABX_HOME, after the action-log check, like check_leave_guard."""
+    env = dict(ENV, ABX_AGENT="sc", ABX_HOME=str(RUN / "home-sc"))
+    opener, popup = f"{BASE}/selfclose.html", f"{BASE}/selfclose-popup.html"
+
+    def page_ids():
+        return {t["id"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                                   timeout=5).read()) if t.get("type") == "page"}
+
+    def header(r):
+        return r.out.splitlines()[1] if len(r.out.splitlines()) > 1 else ""
+
+    abx("open", opener, env=env)
+    s = abx("snapshot", env=env)
+    abx("type", ref(s.out, "textbox", "Notes") or "e0", "aisle please", env=env)
+    s = abx("snapshot", env=env)
+    abx("click", ref(s.out, "button", "Choose seat") or "e0", env=env)
+    s = abx("snapshot", env=env)
+    before = page_ids()
+    r = abx("click", ref(s.out, "button", "Seat 12A") or "e0", env=env)
+    n = abx("snapshot", env=env)
+    after = page_ids()
+    last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
+    check(ALL_CHECKS[131], r.code == 0 and r.secs < 5 and f"closed tab: {popup}" in r.out
+          and last.startswith(f"url={opener}") and n.code == 0 and header(n).startswith(opener)
+          and "picked: 12A" in n.out and '"aisle please"' in n.out and after < before and len(after) == len(before) - 1,
+          f"click exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[-200:]!r}; next snapshot exit={n.code} "
+          f"header={header(n)!r} picked={'picked: 12A' in n.out} notes={'aisle please' in n.out}; "
+          f"pages {len(before)} -> {len(after)}, added={sorted(after - before)}", "#146 TabClosed in act")
+
+    abx("click", ref(n.out, "button", "Choose seat") or "e0", env=env)
+    s = abx("snapshot", env=env)
+    c = abx("click", ref(s.out, "button", "Seat 14C") or "e0", env=env)
+    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(urllib.request.urlopen(
+        f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())), timeout=10)
+    before = page_ids()
+    n = abx("snapshot", env=env)
+    after = page_ids()
+    check(ALL_CHECKS[132], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
+          and f"closed tab: {popup}" in n.out and header(n).startswith(opener) and "picked: 14C" in n.out
+          and after == before,
+          f"click exit={c.code} ({c.secs:.1f}s) closed in click={'closed tab:' in c.out}; popup gone={gone}; next "
+          f"snapshot exit={n.code} out={n.out.strip()[:200]!r}; added={sorted(after - before)}",
+          "#146 attach continues in the opener")
 
 
 def check_probe_controls():
@@ -1521,6 +1574,8 @@ def run_checks():
 
     # 12b back closes a tab with a leave guard (#106 V106-1): own agent, after the action-log check ---------------------
     check_leave_guard()
+    # 12c a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
+    check_self_close()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)
