@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><title>Vendor frame</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} iframe{width:300px;height:65px;border:1px solid #888;display:block}</style>
+<body>
+<h1>Sign in</h1>
+<label>Email <input></label> <button>Continue</button>
+<div id=box></div>
+<script>
+// #179 stand-in for a captcha frame: frame.html, its URL carrying a challenge-vendor pattern (page.VENDORS); nothing
+// contacts any vendor. It loads from the other loopback host name, another site, so Chrome runs it out of process as
+// it does a vendor's frame; ?site=same keeps it on this host, in this process. ?root=closed|open puts it in a shadow
+// root of that mode. ?hide=visibility: its box is visibility:hidden (how a site hides the reCAPTCHA badge);
+// ?hide=above: its box sits at top:-10000px (where a challenge frame waits until it is needed); ?hide=below: it is
+// 3000 px down the page; ?hide=scrolled: it is at the top of a scroll box scrolled 1500 px past it. A person can
+// scroll to the last two, so they still count.
+const q = new URLSearchParams(location.search), other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+const host = q.get("site") === "same" ? location.host : `${other}:${location.port}`;
+const frame = `<iframe title="captcha" src="${location.protocol}//${host}/frame.html?name=vendor&vendor=challenges.cloudflare.com"></iframe>`;
+const html = {
+  visibility: `<div style="visibility:hidden">${frame}</div>`,
+  above: `<div style="position:absolute;top:-10000px;left:0">${frame}</div>`,
+  below: `<div style="height:3000px"></div>${frame}`,
+  scrolled: `<div class=sc style="height:120px;overflow:auto">${frame}<div style="height:2000px"></div></div>`,
+}[q.get("hide")] || frame;
+const box = document.getElementById("box"), mode = q.get("root");
+const root = mode ? box.attachShadow({mode}) : box;
+root.innerHTML = html;
+const sc = root.querySelector(".sc");
+if (sc) sc.scrollTop = 1500;
+</script>
+</body>

@@ -492,6 +492,34 @@ def test_invisible_cloudflare_jsd_iframe_does_not_trigger():
     assert page.detect_challenge("Tee Times", frames) is None
 
 
+# #179: a vendor frame counts only when a person can see it, now or by scrolling to it. FRAME_JS measures each frame:
+# `visible` is false when it is not rendered or is visibility:hidden; `right`/`bottom` are where its box ends on the
+# page with every scroll undone, so a frame parked above or left of the page ends at or before 0.
+ANCHOR = "https://www.google.com/recaptcha/api2/anchor?k=x"
+
+
+def measured(**facts):
+    """A 300x80 vendor frame as FRAME_JS reports it: rendered, visible, its box ending at (308, 160) on the page."""
+    return {"src": ANCHOR, "width": 300, "height": 80, "visible": True, "right": 308, "bottom": 160, **facts}
+
+
+def test_vendor_frames_nobody_can_see_do_not_trigger():
+    hidden_badge = measured(width=256, height=60, visible=False)  # its box is visibility:hidden
+    above = measured(bottom=-9416)  # parked at top:-10000px, as a challenge frame waits until it is needed
+    left = measured(right=-9692)  # parked at left:-10000px
+    for f in (hidden_badge, above, left, measured(bottom=0), measured(right=0)):
+        assert page.detect_challenge("Contact us", [f]) is None, f
+
+
+def test_vendor_frames_a_person_can_see_or_scroll_to_still_trigger():
+    below_the_fold = measured(bottom=3164)
+    partly_above = measured(bottom=40)  # its top 40 px are on the page
+    for f in (measured(), below_the_fold, partly_above):
+        assert page.detect_challenge("Contact us", [f]) == "captcha (google.com/recaptcha)", f
+    assert page.detect_challenge("Contact us", [measured(visible=False), measured()]) == \
+        "captcha (google.com/recaptcha)", "a hidden frame does not hide a visible one"
+
+
 # ---- issue #105: field values and states ------------------------------------------------------------------------
 # ax_fields.json: Accessibility.getFullAXTree of stealth-check/www/fields.html, captured from real Chrome (headless,
 # throwaway profile; evidence/issues/105-snapshot-values/r1-coder/ax-capture.json).

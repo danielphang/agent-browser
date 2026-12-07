@@ -437,6 +437,13 @@ ALL_CHECKS = [
     "checked, expanded) (#178)",
     "snapshot: links named by aria-label keep their visible text on a line under them (#178)",
     "snapshot: after a click on a closed <details> summary the next snapshot shows it (expanded) (#178)",
+    "challenge: a captcha frame inside a closed shadow root, out of process as a vendor's frame is, hands off on "
+    "`open` and on `snapshot` (#179)",
+    "challenge: a captcha frame inside an open shadow root hands off on `open` (#179)",
+    "challenge: a captcha frame in a visibility:hidden box, or parked at top:-10000px (in the page or a closed shadow "
+    "root), gives no hand-off on `open` or `snapshot` (#179)",
+    "challenge: a captcha frame 3000 px down the page, or scrolled out of a scroll box, still hands off on `open` "
+    "(#179)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -847,6 +854,28 @@ def check_frames():
         cap = abx("snapshot")
     check(ALL_CHECKS[86], cap.code == 3 and "challenge:" in cap.out and "captcha frame" not in cap.out,
           f"exit={cap.code} out={cap.out[:600]!r}", "#9 captcha frames hand off, never acted on")
+
+
+def check_vendor_frames():
+    """#179: vendorframe.html holds one stand-in captcha frame (its URL carries a vendor pattern), placed per query."""
+    def handoff(r):
+        return r.code == 3 and "challenge: captcha (challenges.cloudflare.com)" in r.out
+
+    def calm(r):
+        return r.code == 0 and "challenge:" not in r.out
+
+    def runs(*rs):
+        return [(" ".join(r.argv)[-60:], r.code, r.out.strip()[:160]) for r in rs]
+    page = BASE + "/vendorframe.html?tag=vendor"
+    o, s = abx("open", page + "&root=closed"), abx("snapshot")
+    check(ALL_CHECKS[137], handoff(o) and handoff(s), runs(o, s), "#179 closed shadow root, out of process")
+    o = abx("open", page + "&root=open&site=same")
+    check(ALL_CHECKS[138], handoff(o), runs(o), "#179 FRAMES_JS walks open shadow roots")
+    rs = [r for q in ("&hide=visibility", "&hide=above", "&root=closed&hide=above")
+          for r in (abx("open", page + q), abx("snapshot"))]
+    check(ALL_CHECKS[139], all(map(calm, rs)), runs(*rs), "#179 a frame nobody can see is no challenge")
+    rs = [abx("open", page + q) for q in ("&hide=below", "&hide=scrolled")]
+    check(ALL_CHECKS[140], all(map(handoff, rs)), runs(*rs), "#179 a frame a person scrolls to still is")
 
 
 def check_shadow_text():
@@ -1585,6 +1614,7 @@ def run_checks():
     check_429()
     # 11c iframes (#9) ------------------------------------------------------------------------------------------------
     check_frames()
+    check_vendor_frames()
     check_shadow_text()
     check_mac_keys()
     check_type_appends()
