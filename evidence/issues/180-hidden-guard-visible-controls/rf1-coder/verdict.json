@@ -1,0 +1,25 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave rf1 after r1-verifier)",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue 180", "gh pr 255", "gh issue 209",
+                  "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md",
+                  "principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+                  "r1-verifier/verdict.json, repro.py, repro-branch.txt, verify180.html, integration.txt",
+                  "r1-coder/verdict.json", "REPORT.md", "design.md", "DECISIONS.md (#180 entry)", "TELLS.md (D9)",
+                  "abx/abx/page.py (STYLE_JS, TARGET_JS, Tab.box, click_node)", "abx/tests/test_click_target.py",
+                  "stealth-check/t_abx.py (ALL_CHECKS, check_hidden_guard, helpers)", "stealth-check/www/checks.html",
+                  "stealth-check/www/probe.js"],
+  "checks": [
+    {"name": "unit suite at 73f2f4f (abx/ identical to r1's ded1d44): 662 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: git log -p --first-parent --no-merges 54bf6e3..HEAD over abx/tests and t_abx.py has 27 added lines, 0 removed or changed, no merge commits; this round adds 8 lines to t_abx.py (ALL_CHECKS[141] and its check). No ruling needed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue Done-when, t_abx.py at 73f2f4f, clean tree, both runs: #180 checks 137-140 (the three checkbox shapes and the clipped radio clicked by their own ref with a trusted change, the four empty-box links followed, the labelless opacity:0 checkbox and the sr-only checkbox whose label holds a link refused with nothing pressed) plus 'honeypot: opacity-0 link refused' and 'honeypot: off-screen input refused' pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration, #180 and D9 checks, both runs at 73f2f4f: new check 141 (a sr-only checkbox whose label is under an overlay refused 'covered by div', a display:contents link whose only box is opacity:0 refused 'hidden', no mousedown, no change) and every D9 honeypot check and 'probe: no untrusted input' pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration whole run at 73f2f4f: 140 PASS, 1 FAIL in each of two runs. The FAIL is t_abx.py's #164 type key window (run 2: V1, run 1: RV1), open issue #209 on main: its key list begins with the previous command's keyup ('u','e',...). abx/ is identical to r1, where both full runs passed, and the #164 checks run before check_hidden_guard, the only code this round touched (flake-209.txt; run 1: integration-run1.txt)", "result": "fail", "evidence": "integration.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before every browser run; t_abx.py printed 5 NOT-EXERCISED focus lines (integration.txt)."},
+    {"name": "main-vs-branch full t_abx.py regression run", "result": "not-exercised", "evidence": "The verifier's check: one lane-A agent at a time; this round ran the branch (twice) and a mutant only."}
+  ],
+  "findings": [],
+  "summary": "V1 reproduced and fixed in the docs only: on the branch, an opacity:0 checkbox over nothing with a shown <label for> is pressed through its label (repro-v1v2-branch.txt 'oplabel': ok / clicked its label, trusted change, checked). That behaviour is kept, because a person who clicks that label ticks the box too. The recorded cost now says so: DECISIONS.md #180 'Cost (D9)', REPORT.md, design.md and the PR's Tradeoffs. TELLS D9 already said 'with a shown label'. The t_abx ALL_CHECKS[140] name is left unchanged, so no test line changes and no ruling is needed; its fixture is labelless. V2 reproduced: mutant.diff presses the node TARGET_JS names with no guard, and it passes all 662 unit tests (mutant-unit.txt) and t_abx checks 137-140 (mutant-integration.txt). Fixed with added lines only: checks.html gains V2's two shapes, a sr-only checkbox whose label is under an overlay and a display:contents link whose only box is opacity:0, and t_abx check 141 asserts both are refused with nothing pressed. On the mutant, check 141 FAILs: the covered label's press hit the overlay div while abx printed ok / clicked its label, and the trap link was followed (mutant-integration.txt). On the branch it passes in both runs. The guard holds today: repro-v1v2-branch.txt 'cov' (covered by div) and 'lnkhp' (hidden), mousedowns=[]. No abx code changed, and no CDP method or tell was added. Pre-existing on main, not this change: #209's key-window flake failed one #164 type check in every rf1 run (V1 or RV1, the same mechanism; flake-209.txt). Comment Sicko (no-comments) was not run because this session has no agent-spawning tool. The one added comment (checks.html CSS) was self-reviewed: it says why the two negative fixtures exist."
+}

@@ -1,0 +1,17 @@
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index d40fe00..479ceab 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -696,7 +696,11 @@ class Tab:
+         a person presses for this one (TARGET_JS: a checkbox's label, an empty-box link's content), that node is
+         clicked, guards and all; returns True when it was a <label>."""
+         if target := await self.node(backend_id, TARGET_JS):
+-            return await self.click_node(target["backendNodeId"], text, press, file_ok) or target["localName"] == "label"
++            x, y, w, h = await self.box(target["backendNodeId"])
++            await self.top.move_to(x + w / 2, y + h / 2, w)
++            if press:
++                await self.top.press(x + w / 2, y + h / 2)
++            return target["localName"] == "label"
+         if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+             raise NotClickable(reason)
+         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
