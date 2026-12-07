@@ -250,3 +250,33 @@ def test_element_in_a_frame_under_the_pages_sticky_header_is_wheeled_clear_then_
     asyncio.run(Tab(fake, "FA", "S", parent=top, owner=14, key=1).click_node(9))
     [(py, el_vy)] = fake.presses
     assert "mouseWheel" in fake.mouse and fake.scroll < 400 and el_vy <= py < el_vy + 30 and py >= 120
+
+
+class FakeChainingFrame(FakeFrame):
+    """FakeFrame where the page counts the wheel events it receives itself: those with the pointer over its own nodes.
+    A wheel over the frame still scrolls the page (the frame cannot scroll), but the page sees no wheel event for that
+    scroll, the scroll-with-no-wheel a page script reads as a programmatic scroll (TELLS.md C7/C11)."""
+
+    def __init__(self, scroll):
+        super().__init__(scroll)
+        self.at, self.page_wheels, self.frame_wheels = (400.0, 300.0), 0, 0
+
+    async def send(self, method, params=None, **kw):
+        if method == "Input.dispatchMouseEvent" and params["type"] == "mouseMoved":
+            self.at = (params["x"], params["y"])
+        if method == "Input.dispatchMouseEvent" and params["type"] == "mouseWheel":
+            hit = await super().send("DOM.getNodeForLocation", {"x": self.at[0], "y": self.at[1] + self.scroll})
+            if hit["frameId"] == "T":
+                self.page_wheels += 1
+            else:
+                self.frame_wheels += 1
+        return await super().send(method, params, **kw)
+
+
+def test_frame_under_the_pages_sticky_header_is_wheeled_with_the_pointer_over_the_page_not_the_frame():
+    """The page scrolls, so the page itself must get the wheel events: none may go over the frame and chain."""
+    fake = FakeChainingFrame(400)
+    top = Tab(fake, "T", "S", mouse=fake.at)
+    asyncio.run(Tab(fake, "FA", "S", parent=top, owner=14, key=1).click_node(9))
+    [(py, el_vy)] = fake.presses
+    assert fake.page_wheels > 0 and fake.frame_wheels == 0 and el_vy <= py < el_vy + 30 and py >= 120
