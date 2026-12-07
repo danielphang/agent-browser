@@ -1740,3 +1740,39 @@ Undo: revert 313acb1.
   a bar pays one AX read and two hit tests before its wheel (main paid the same read to refuse).
 - Undo: revert the #174 squash commit; `cover()` keeps its string contract, so only `click_node`, `hit_at`,
   `hit_cover`, `name_cover`'s return and `_wheel_toward`'s `cover` change. rf2 alone: revert its fix commit.
+
+## `open` refuses a URL with no scheme or no site (2026-12-06, #176, burn-down loop 4, r1 coder, rf1)
+- The `open` argument has `type=url_arg` (abx/abx/cli.py): it keeps a URL only when `urlsplit(url).scheme` is
+  non-empty and so is `pace.domain_of(url)` or the scheme is `about`, `data` or `file`, else argparse prints
+  `abx open: error: argument url: expected a full URL like https://example.com/, got '<url>'` and exits 2 before
+  Chrome is touched. Main gave `example.com` the domain `''`, so `act` paced, recorded and capped the open on the
+  site the tab was on, slept out that site's hold, then Chrome answered `CDPError: Page.navigate: Cannot navigate
+  to invalid URL`, exit 1 (`evidence/issues/176-open-needs-scheme/r1-coder/repro-main.txt` vs `repro-branch.txt`,
+  `cli-branch.txt`).
+- rf1, after the r1 verifier's V1 (r1 refused every hostless URL, and main loads `about:blank` and a `file:///` page:
+  `r1-verifier/hostless-main-vs-branch.txt`): `about:`, `data:` and `file:` URLs are accepted again, and `act` takes
+  the issue's `domain if domain is not None else pace.domain_of(<current page>)`. Such a URL reaches no site, so
+  `open` paces it on the empty domain `''`, never on the site the tab is on (`rf1-coder/red.txt` run 2: with only the
+  parser change, `open about:blank` from a held a.test slept its 1800 s). `''` is not a new bucket: main paces every
+  act on a page with no host there. `pace_skipped` stays as it is, since `check_challenge` and acts whose page
+  location is unreadable also use `''`, and skipping it would stop pacing those.
+- Other hostless schemes stay refused: `view-source:https://a.test/` loads a.test and `javascript:` runs in the
+  current site, both of which would then be paced on `''`. Undo for one: add its scheme to the tuple in `url_arg`.
+- Test change for the r1 verifier to rule (not ruled here): `abx/tests/test_site_notes.py` `act_on` parsed
+  `["open", href]`, and `test_no_line_when_the_url_is_unreadable` passes `href=""` (the fake's unreadable location),
+  which the parser now refuses. The line parses `href or "https://example.com/"`; every other test's argv is
+  unchanged, the fake still reports `""`, and `act` was always given the domain `example.com`.
+- Undo: revert the #176 squash commit.
+- Ruling, r1 verifier (2026-12-06): the `abx/tests/test_site_notes.py:38` change is accepted. It is the only removed
+  or changed test line since the tests commit 0857d83 (`r1-verifier/tests-diff.txt`; no merge commits). With the old
+  line `test_no_line_when_the_url_is_unreadable` dies in argparse (`SystemExit: 2`, "got ''") before the code it
+  tests runs (`r1-verifier/test-line-ruling.txt`). The argv URL is read only by `cmd_open`, which `act_on` never
+  calls: the act gets the domain `example.com` and the location `""` from the fake, so every assertion still checks
+  what it checked before. Undo: none needed; reverting the fix reverts the line with it.
+- Deferred at merge, gatekeeper (2026-12-06): the nits left open after the r2 verifier and r1 reviewer passed
+  (R2-1 = RV4 the ValueError message for `http://[::1`, R2-2 / RV1 which URLs `open` takes in `-h` and SKILL.md,
+  RV2 duplicated setup in `test_open_url.py`) go to one follow-up, #246, instead of another fix wave: none is
+  blocking or should-fix under the Severity rule, each exits 2 with Chrome untouched, and the two proposed
+  follow-ups overlapped, so they were merged into one issue. RV3 (the "red before each fix" wording) was corrected
+  in REPORT.md. Evidence: `evidence/issues/176-open-needs-scheme/r2-verifier/verdict.json`, `r1-review/verdict.json`.
+  Undo: work #246, or reopen #176.

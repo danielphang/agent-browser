@@ -11,6 +11,7 @@ import sys
 import time
 from contextlib import suppress
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
@@ -79,6 +80,12 @@ def file_arg(s):
     return str(p)
 
 
+def url_arg(s):
+    if (scheme := urlsplit(s).scheme) and (pace.domain_of(s) or scheme in ("about", "data", "file")):
+        return s
+    raise argparse.ArgumentTypeError(f"expected a full URL like https://example.com/, got {s!r}")
+
+
 def checked(validate, prefix=""):
     """argparse type that runs `validate` on the string, so bad input is a usage error before Chrome is touched."""
     def convert(s):
@@ -104,7 +111,7 @@ def parser():
     s.add_argument("--find", metavar="TEXT", help="only elements whose role or name has TEXT, plus their ancestors")
     sub.add_parser("text", help="visible text of the page").add_argument("--max", type=int, default=20000)
     sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
-    sub.add_parser("open", help="navigate to a URL", parents=[act]).add_argument("url")
+    sub.add_parser("open", help="navigate to a URL", parents=[act]).add_argument("url", type=url_arg)
     sub.add_parser("click", help="click a ref (e12; f2e5 inside an iframe) or a point (300,200)", parents=[act]).add_argument(
         "target", type=target_arg)
     sub.add_parser("hover", help="move the pointer onto a ref and leave it there (opens hover menus)", parents=[act]).add_argument(
@@ -270,7 +277,7 @@ class Run:
     async def act(self, kind, fn, domain=None):
         """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge or a
         429/503."""
-        self.domain = domain or pace.domain_of((await self.tab.location())[0])
+        self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
         doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
         await self.ready_tab()

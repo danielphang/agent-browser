@@ -35,7 +35,7 @@ def act_on(tmp_path, monkeypatch, sites, href, state=None):
     monkeypatch.setattr(cli, "SITES", sites)
     monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
     monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
-    run = cli.Run(cli.parser().parse_args(["open", href]), {"ABX_HOME": str(tmp_path / "home"), "ABX_PACE": "0"})
+    run = cli.Run(cli.parser().parse_args(["open", href or "https://example.com/"]), {"ABX_HOME": str(tmp_path / "home"), "ABX_PACE": "0"})
     run.state = state if state is not None else {}
     cdp = FakeCDP(href)
     run.cdp, run.tab = cdp, Tab(cdp, "T", "S")

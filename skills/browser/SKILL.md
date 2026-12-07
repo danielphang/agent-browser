@@ -154,7 +154,8 @@ Observe (never paced):
 
 Act (paced per site; the pointer moves like a hand, so each takes a moment):
 
-- `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s).
+- `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s). The URL needs
+  its scheme (`https://example.com/`, not `example.com`); without it `open` is a usage error (exit 2).
 - `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
