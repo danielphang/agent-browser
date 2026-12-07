@@ -1,0 +1,85 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 179",
+    "gh pr 253 (state, comments: none)",
+    "r1-verifier/verdict.json",
+    "rf1-coder/verdict.json",
+    "rf1-coder/cli-proof.sh",
+    "rf1-coder/cli-main-vs-branch.txt",
+    "rf1-coder/looks-main-vs-branch.txt",
+    "r1-verifier/looks.py",
+    "r1-verifier/www/fixedparked.html",
+    "git diff 9d8d039 3ac31aa (abx/abx/cli.py, abx/abx/page.py, TELLS.md, DESIGN-abx.md)",
+    "git show 150a02e (abx/tests/test_challenge_frames.py, abx/tests/test_frames.py, stealth-check/t_abx.py, stealth-check/www/vendorframe.html)",
+    "DECISIONS.md #179 entries (r1 coder, r1 verifier ruling, rf1 coder)",
+    "abx/abx/cli.py check_challenge, read_frames",
+    "abx/abx/page.py FRAME_JS, FRAMES_JS, detect_challenge, Tab.challenge"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at a9a18f6: 667 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at a9a18f6 (screen locked): 142 PASS incl. every #179 check (the 7 lines at integration.txt:119-125, rf1's 141-143 among them), 5 NOT-EXERCISED (focus, lock-forced), 1 FAIL = the #164 V1 key-window check, a flake open on main as #209 and not touched by this diff",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus/frontmost checks in t_abx.py (5)",
+      "result": "not-exercised",
+      "evidence": "screen-state-integration.txt: com.apple.loginwindow frontmost; t_abx.py printed them NOT-EXERCISED"
+    },
+    {
+      "name": "tests untouched since the tests commit 63c8949: 0 removed or changed lines in abx/tests and stealth-check/t_abx.py (67 added, all in the rf1 tests commit 150a02e), no merge commits; no ruling needed this round",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "rf1 fixes, main vs branch (abx open/snapshot exit codes; Tab.challenge x3 with AX-read counts and page heartbeat gap): V1 dupurl.html and vendorframe.html?root=closed&dup=1 exit 3 on open and snapshot (r1 0, main 3); navvendor.html?hide=visibility&big=16000 0/3 AX reads, 12 ms longest gap (main 12 ms, r1 3/3 and 206 ms); V2 snapshot half: shadow-inproc.html and vendorframe.html?root=closed&site=same snapshot exit 3 (main 0); V3: fixedparked.html?y=15000 and vendorframe.html?hide=fixed exit 0 (main 3, r1 3)",
+      "result": "pass",
+      "evidence": "cli-main-vs-branch.txt"
+    },
+    {
+      "name": "issue Done-when as written: `abx open` exits 3 on the issue's own shadow-root stand-in (same-origin /px-cdn/frame.html in a closed shadow root). Branch: open exit 0 (as on main), snapshot exit 3. No ruling restating this item is in DECISIONS.md or on the PR (rows shadow-inproc.html, vendorframe.html?root=closed&site=same)",
+      "result": "fail",
+      "evidence": "cli-main-vs-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same pages and commands under main 53960da, r1 9d8d039 and branch a9a18f6 (36 pages for looks, 16 for the CLI): cbfixed.html?cb=transform|filter|contain|will-change&y=3000 main 3 / r1 3 / branch 0 (R2-1); every other page matches rf1-coder's run; the same verdicts from Tab.challenge looks in looks-main-vs-branch.txt (tabulated in looks-table.txt)",
+      "result": "fail",
+      "evidence": "cli-main-vs-branch.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "blocking",
+      "lens": "correctness (Severity a: main does better on the same reproduction)",
+      "location": "abx/abx/page.py FRAME_JS (`while (getComputedStyle(e).position !== 'fixed' && ...)`), introduced by rf1 3ac31aa for V3",
+      "claim": "rf1's V3 fix stops undoing scroll at any position:fixed box, but a fixed box whose containing block is an ancestor with transform, filter, contain:paint or will-change:transform is not fixed to the viewport: it moves with the page. A 300x80 captcha frame in such a box at the page's top, on a page scrolled 3000 px down, measures bottom -2437 on the branch (page bottom 562, as at scroll 0; r1 measures 562), so it reads as above the page and gives no hand-off. A person scrolls back up and sees it, the same case as vendorframe.html?hide=scrolled, which the design counts. main and r1 exit 3 on open and snapshot; the branch exits 0 on all four containing-block variants; the viewport-fixed control (cb=none) still exits 3. The agent is not told to stop and keeps acting past a shown captcha. Realism on real sites unproven (no real site opened): fixed overlays inside a transformed wrapper are a common CSS pattern, but a captcha in one was not seen here.",
+      "evidence": "cli-main-vs-branch.txt (cbfixed.html rows: main 3/3, r1 3/3, branch 0/0 for cb=transform|filter|contain at y=3000; 3/3 for cb=none&y=3000 and cb=transform&y=0), looks-table.txt (cbfixed rows incl. will-change), geometry.txt (FRAMES_JS bottom r1 562.4375 vs branch -2437.5625 at scrollY 3000), www/cbfixed.html",
+      "reproduced": true,
+      "fix": "Stop undoing outer scroll at a fixed box only when its containing block is the viewport: when the walk meets a position:fixed box, look up its ancestors for one whose computed transform, perspective, filter, backdrop-filter, contain (paint/layout/strict/content) or will-change (transform/perspective/filter) makes it the containing block, and if there is one resume undoing scroll from it. Add a t_abx.py check on a page like www/cbfixed.html?cb=transform&y=3000 (hand-off on open and snapshot) next to check 143."
+    },
+    {
+      "id": "V2-open",
+      "severity": "blocking",
+      "lens": "done-when (Severity c)",
+      "location": "abx/abx/page.py Tab.challenge (acts); issue #179 Done-when",
+      "claim": "Carried from r1 V2 / rf1 V2-open, still unruled: the issue's Done-when says `abx open` exits 3 for the shadow-root captcha stand-in, which the issue describes as a same-origin /px-cdn/frame.html in a closed shadow root. On the branch open exits 0 (as on main); snapshot now exits 3. The out-of-process closed-root stand-in exits 3 on both. rf1 left this for an orchestrator ruling; there is none in DECISIONS.md or on PR 253, so the Done-when proof as written fails.",
+      "evidence": "cli-main-vs-branch.txt (shadow-inproc.html and vendorframe.html?root=closed&site=same rows: branch open 0, snapshot 3; vendorframe.html?root=closed: open 3, snapshot 3)",
+      "reproduced": true,
+      "fix": "Orchestrator ruling in DECISIONS.md restating the item as: open exits 3 for the out-of-process closed-root stand-in, snapshot exits 3 for the in-process one (with the reason: an act would need an AX read per look, TELLS B14, or Page.getFrameTree, rejected in #9); or a design for acts."
+    }
+  ],
+  "summary": "Narrowed round 2 at a9a18f6. Re-ran unit (667 passed) and t_abx.py (142 PASS, every #179 check passes, 5 focus checks not exercised with the screen locked, 1 FAIL that is main's #209 flake). Tests: added lines only since 63c8949, no merges, nothing to rule. rf1's fixes hold on their own reproductions: V1 (same-URL hidden copy now hands off; a listed frame whose URL changed costs no AX read, 12 ms gap as on main), V2 snapshot half (the in-process closed-root stand-in exits 3 on snapshot), V3 (frame parked in a viewport-fixed box stays calm at any scroll). Two blocking findings. R2-1, new in rf1's own diff: FRAME_JS stops undoing scroll at any position:fixed box, so a captcha in a fixed box whose containing block is a transformed/filtered/contain:paint/will-change ancestor, on a scrolled page, gives no hand-off where main and r1 exit 3 (measured bottom -2437 vs 562; 4 variants, CLI and looks agree). V2-open, carried: `abx open` still exits 0 on the issue's own same-origin closed-root stand-in and no ruling restates that Done-when item. Main's problem in one line: t_abx.py's #164 V1 key-window check is flaky on main (#209)."
+}

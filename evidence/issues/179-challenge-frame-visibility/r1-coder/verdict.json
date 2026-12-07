@@ -1,0 +1,40 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue 179", "abx/abx/page.py",
+                  "abx/abx/cli.py", "abx/abx/cdp.py", "abx/tests/test_snapshot.py", "abx/tests/test_frames.py",
+                  "abx/tests/test_challenge_count.py", "abx/tests/test_allowlist.py", "abx/tests/CONTRACT.md",
+                  "stealth-check/t_abx.py", "stealth-check/www/frames.html", "stealth-check/www/frame.html",
+                  "stealth-check/www/challenge.html", "DESIGN-abx.md", "TELLS.md", "DECISIONS.md",
+                  "skills/browser/SKILL.md", "evidence/issues/9-iframes/r1-coder/spike-1.txt",
+                  "evidence/issues/172-port-profile-boundary/rvf1-verifier/flakes.txt",
+                  "the loop-4 scan stand-ins (scratchpad scan/www/page.html, scan-page-l4/www/badge-*.html, out/h11-badge.txt)"],
+  "checks": [
+    {"name": "tests first: at the tests commit 63c8949 with main's page.py the new behaviour tests fail (5 failed, 658 passed): hidden/parked vendor frames flagged, unlisted captcha frame not handed off on open or snapshot, the issue's test_frames case", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green at ad588db (663 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after the tests commit (git diff 63c8949 -- abx/tests stealth-check/t_abx.py is empty); vs main the tests commit changes one line, the CONTRACT.md detect_challenge row (finding C1)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (unit): detect_challenge drops a hidden-box, a parked-above and a parked-left vendor frame and keeps a visible 300x80 anchor, one below the fold and one partly on the page; test_frames.py: a vendor <iframe> missing from FRAMES_JS still gives captcha (google.com/recaptcha), measured in its own frame, never attached; open/snapshot hand off an unlisted out-of-process captcha frame, not a hidden or parked one, and an act reads no AX tree without one", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof (integration, both runs): t_abx.py 137-140 on vendorframe.html: closed shadow root (out of process) open+snapshot exit 3; open shadow root open exit 3; hidden box / parked (page and closed root) open+snapshot exit 0; below the fold / scrolled out of a scroll box open exit 3", "result": "pass", "evidence": "integration-2.txt"},
+    {"name": "integration run t_abx.py at ad588db: 139 PASS, 1 FAIL (#164 V1, the open flake #209, which passed in run 1); run 1 139 PASS, 1 FAIL (#164 RV1, same flake, passed in run 2); every gating check passed in at least one run", "result": "pass", "evidence": "flakes.txt"},
+    {"name": "focus/frontmost checks in t_abx.py (5)", "result": "not-exercised", "evidence": "Screen locked during both runs: screen-state.txt and screen-state-2.txt show com.apple.loginwindow frontmost; t_abx.py printed them NOT-EXERCISED."},
+    {"name": "main-vs-branch regression run: Tab.challenge() on 17 local pages in real Chrome 158 under main 53960da and the branch: every frame a person can reach that main flags is still flagged; added: closed/open shadow root; dropped: hidden box, parked, hidden badge; AX reads 0 except where an unlisted out-of-process vendor frame is", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "cost of one look on a 16 000-element page with 12 cross-site iframes: ~2 ms on the branch vs ~0.7 ms on main, no AX read (two alternating runs)", "result": "pass", "evidence": "bench.txt"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "test-change", "location": "abx/tests/CONTRACT.md:48 (detect_challenge row, changed in tests commit 63c8949)",
+     "claim": "The tests commit changes one existing line under abx/tests: the CONTRACT.md detect_challenge row now names the frame facts (visible, right, bottom) and the rule. Prose describing the interface, not an assertion; every other test line is added. Needs the r1 verifier's ruling in DECISIONS.md.",
+     "evidence": "tests-diff.txt", "reproduced": true, "fix": "Verifier rules."},
+    {"id": "C2", "severity": "nit", "lens": "scope", "location": "abx/abx/page.py Tab.challenge",
+     "claim": "Known limit, recorded in DECISIONS.md: a vendor frame of the page's own site inside a closed shadow root is in process, so no target names it, and it stays unseen on open and snapshot, as on main. That is the issue's own same-origin stand-in (/px-cdn/frame.html). Finding it needs an AX read on every look (TELLS B14, ruled blocking in #167 rf1) or Page.getFrameTree (rejected in #9). Real vendor frames are another site, so out of process under site isolation, and are found.",
+     "evidence": "main-vs-branch.txt (row vendorframe.html?root=closed&site=same: None on main and branch)", "reproduced": true,
+     "fix": "None proposed; revisit only if an in-process vendor frame is seen on a real site."},
+    {"id": "C3", "severity": "nit", "lens": "scope", "location": "abx/abx/page.py detect_challenge",
+     "claim": "The size=invisible anchor rule is deferred to #252 by the issue's own fallback (no real-site look in this lane). A reCAPTCHA v3 badge that peeks 70 px into the viewport still hands off, as on main.",
+     "evidence": "main-vs-branch.txt (row badge-shown.html: captcha on main and branch)", "reproduced": true,
+     "fix": "#252: one acceptance-budget look, then skip size=invisible anchors."}
+  ],
+  "summary": "page.py only (cli.py unchanged): FRAME_JS measures an <iframe> (size; checkVisibility with visibilityProperty; where its box ends on the page with every scroller's offset added back), FRAMES_JS runs it on every <iframe> in the document and its open shadow roots, detect_challenge drops vendor frames that are hidden or wholly above/left of the page (missing facts count as seen, so main's {src,width,height} shape keeps main's answer). Tab.challenge also finds an out-of-process vendor frame page script did not list (closed shadow root) via Target.getTargets (parentFrameId, URL not among listed srcs), and only then reads the AX tree, matches the Iframe node by DOM.describeNode's frameId and measures it; the frame is never attached to or read. No new CDP method. Deviations from the issue, recorded in DECISIONS.md: off the page instead of off the viewport (a captcha below the fold is still a challenge, main flags it); one lookup in Tab.challenge instead of read_frames handing over skipped frames (covers acts too, and existing test fakes define challenge() with no parameter); size=invisible deferred to #252, filed by the coder as the tracker the PR cites. The tests commit was re-made once before any push, when the design moved from read_frames to the single lookup; red.txt is the run at the final tests commit 63c8949. Problems main already has: the #164 V1/RV1 key-window flake (#209) failed once in each integration run; an act does not look into frames (#216). Comment Sicko (no-comments) not run: this session has no agent-spawning tool; the added comments were self-reviewed (JS constants' contracts, one 'gone meanwhile' on a suppress, matching the file's pattern). Integration probe logs are committed gzipped."
+}

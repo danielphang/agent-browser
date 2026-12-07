@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>Dup url</title><body><h1>Sign in</h1><div id=hidden></div><div id=host></div>
+<script>
+// r1-verifier: the same cross-site vendor URL twice: a hidden copy in the light DOM (page script lists it) and a shown
+// one in a CLOSED shadow root (page script cannot list it).
+const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+const src = `http://${other}:${location.port}/frame.html?standin=challenges.cloudflare.com`;
+document.getElementById("hidden").innerHTML = `<div style="visibility:hidden"><iframe width=300 height=65 src="${src}"></iframe></div>`;
+document.getElementById("host").attachShadow({mode: "closed"}).innerHTML = `<iframe width=300 height=65 src="${src}"></iframe>`;
+</script></body>

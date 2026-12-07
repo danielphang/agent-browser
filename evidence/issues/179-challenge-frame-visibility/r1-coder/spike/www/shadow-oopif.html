@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>Shadow oopif</title><body><h1>Sign in</h1><div id=host></div>
+<script>
+// stand-in: a captcha iframe inside a CLOSED shadow root, cross-site (localhost vs 127.0.0.1: out of process)
+const other = location.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
+document.getElementById('host').attachShadow({mode: 'closed'}).innerHTML =
+  `<iframe src="http://${other}:${location.port}/frame.html?standin=challenges.cloudflare.com" width="300" height="65"></iframe>`;
+</script></body>

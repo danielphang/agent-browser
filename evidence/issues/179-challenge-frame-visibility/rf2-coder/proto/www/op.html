@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><title>op</title><body><div style="height:30000px"></div>
+<div id=host></div>
+<script>
+const cases = {none:"", transform:"transform:translateZ(0)", filter:"filter:blur(0px)", contain:"contain:paint",
+  willchange:"will-change:transform", translate:"translate:0 0", backdrop:"backdrop-filter:blur(0px)",
+  container:"container-type:size;height:200px;width:400px", perspective:"perspective:10px", layout:"contain:layout",
+  wcfilter:"will-change:filter", contentvis:"content-visibility:auto"};
+const out = {};
+for (const [k, css] of Object.entries(cases)) {
+  const cb = document.createElement("div"); cb.id = "cb-" + k; cb.style.cssText = css;
+  cb.innerHTML = `<section><div class=fx style="position:fixed;top:20px;left:20px"><span>x</span></div></section>`;
+  document.body.appendChild(cb);
+  const fx = cb.querySelector(".fx");
+  out[k] = fx.offsetParent ? fx.offsetParent.id || fx.offsetParent.tagName : null;
+}
+// fixed inside a closed shadow root, CB = transformed host in light DOM
+const h = document.createElement("div"); h.id = "shadowhost"; h.style.transform = "translateZ(0)"; document.body.appendChild(h);
+const sr = h.attachShadow({mode: "closed"}); sr.innerHTML = `<div class=fx style="position:fixed;top:0"><i>y</i></div>`;
+const f2 = sr.querySelector(".fx"); out.shadowLightCB = f2.offsetParent && (f2.offsetParent.id || f2.offsetParent.tagName);
+// fixed inside a closed shadow root, CB inside the root
+const h3 = document.createElement("div"); document.body.appendChild(h3);
+const sr3 = h3.attachShadow({mode: "closed"}); sr3.innerHTML = `<div id=inner style="transform:scale(1)"><div class=fx style="position:fixed;top:0">z</div></div>`;
+const f3 = sr3.querySelector(".fx"); out.shadowInnerCB = f3.offsetParent && (f3.offsetParent.id || f3.offsetParent.tagName);
+// fixed, viewport CB, in shadow root
+const h4 = document.createElement("div"); document.body.appendChild(h4);
+const sr4 = h4.attachShadow({mode: "open"}); sr4.innerHTML = `<div class=fx style="position:fixed;top:0">w</div>`;
+out.shadowViewport = sr4.querySelector(".fx").offsetParent;
+// fixed, display:contents ancestor? and a transformed ancestor in the light DOM above the shadow host whose shadow holds the fixed box
+const outer = document.createElement("div"); outer.id = "outerT"; outer.style.transform = "translateZ(0)";
+const h5 = document.createElement("div"); h5.id = "h5"; outer.appendChild(h5); document.body.appendChild(outer);
+const sr5 = h5.attachShadow({mode: "closed"}); sr5.innerHTML = `<div class=fx style="position:fixed;top:0">v</div>`;
+const f5 = sr5.querySelector(".fx"); out.shadowOuterCB = f5.offsetParent && (f5.offsetParent.id || f5.offsetParent.tagName);
+// fixed in slotted light content where the CB is inside the shadow tree
+const h6 = document.createElement("div"); h6.id = "h6"; h6.innerHTML = `<div class=fx id=slotted style="position:fixed;top:0">s</div>`;
+document.body.appendChild(h6);
+const sr6 = h6.attachShadow({mode: "closed"}); sr6.innerHTML = `<div id=wrapT style="transform:translateZ(0)"><slot></slot></div>`;
+const f6 = h6.querySelector(".fx"); out.slottedShadowCB = f6.offsetParent && (f6.offsetParent.id || f6.offsetParent.tagName);
+document.title = JSON.stringify(out);
+</script></body>

@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><title>Fixed box, containing block cases</title><body><h1>Signup</h1>
+<!-- r3-verifier (#179 rf2 diff: FRAME_JS walks from a position:fixed box to its offsetParent). A 300x80 captcha frame
+(another loopback host, out of process, as a vendor's) in a position:fixed box whose containing block is a transformed
+div, per ?case=
+  inscroller: the transformed div sits at the top of a 200 px scroll box scrolled 1500 px past it; the fixed box moves
+              with it, so a person scrolls the box back up to see it: counts.
+  nested:     a fixed box inside a fixed box inside a transformed div at the page top, page scrolled 3000 px: the inner
+              box's containing block is the transformed div (a fixed box makes none), so it moves with the page: counts.
+  parkedskip: the fixed box is at top:-10000px of the transformed div, with a scroll box scrolled 15000 px between them;
+              that scroll box does not move the fixed box (its containing block is outside it), so the frame stays
+              parked above the page: does not count.
+?root=closed|open puts the case in a shadow root of #box. -->
+<div id=box></div>
+<script>
+const q = new URLSearchParams(location.search), other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+const frame = `<iframe title="captcha" width=300 height=80
+  src="${location.protocol}//${other}:${location.port}/frame.html?name=vendor&vendor=challenges.cloudflare.com"></iframe>`;
+const T = "transform:translateZ(0)";
+const html = {
+  inscroller: `<div class=sc style="height:200px;overflow:auto"><div style="${T}"><div style="position:fixed;top:0;left:0">${frame}</div></div><div style="height:3000px"></div></div>`,
+  nested: `<div style="${T}"><div style="position:fixed;top:0;left:0"><div style="position:fixed;top:0;left:0">${frame}</div></div></div><div style="height:30000px"></div>`,
+  parkedskip: `<div style="${T}"><div class=sc style="height:200px;overflow:auto"><div style="position:fixed;top:-10000px;left:0">${frame}</div><div style="height:30000px"></div></div></div>`,
+}[q.get("case")];
+const mode = q.get("root"), host = document.getElementById("box"), root = mode ? host.attachShadow({mode}) : host;
+root.innerHTML = html;
+const sc = root.querySelector(".sc");
+if (sc) sc.scrollTop = q.get("case") === "parkedskip" ? 15000 : 1500;
+if (q.get("case") === "nested") addEventListener("load", () => scrollTo(0, 3000));
+</script></body>

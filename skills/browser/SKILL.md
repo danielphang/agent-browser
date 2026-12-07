@@ -146,7 +146,7 @@ Observe (never paced):
   Elements hidden from people (display:none) are not listed. Content inside iframes (embedded booking/payment
   widgets) is listed under an `- iframe "<name>" -> <url>` line, one level deeper, with refs like `[f2e5]`; use them
   exactly like `eN` refs (`abx click f2e5`, `abx type f2e7 "text"`, `hover`, `select`). Captcha frames are never
-  listed: they give the `challenge:` hand-off (exit 3).
+  listed: one a person can see, or scroll to, gives the `challenge:` hand-off (exit 3).
   `--find "<text>"` prints only elements whose role or name contains the text (any case), each under its parent lines,
   with the same refs — use it on long pages instead of raising `--max` (e.g. `abx snapshot --find "close"`).
 - `abx text [--max N]` — the visible text of the page (default cap 20000 chars). Good for reading results/tables.

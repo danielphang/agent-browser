@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>rootcb</title><body><div style="height:400px"></div>
+<div class=fx style="position:fixed;top:20px;left:20px;width:10px;height:10px"></div><div style="height:30000px"></div>
+<script>
+const q = new URLSearchParams(location.search).get("on");
+document.querySelector(q).style.transform = "translateZ(0)";
+const fx = document.querySelector(".fx"), before = fx.getBoundingClientRect().top;
+scrollTo(0, 3000);
+document.title = JSON.stringify({on: q, moved: fx.getBoundingClientRect().top !== before,
+  op: fx.offsetParent && fx.offsetParent.tagName});
+</script></body>

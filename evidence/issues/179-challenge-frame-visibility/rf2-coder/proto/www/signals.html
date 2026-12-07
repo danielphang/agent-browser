@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>signals</title><body><h1>Sign in</h1><div id=box></div>
+<script>
+// same-origin /px-cdn/frame.html (in process) in a closed shadow root, as the issue's stand-in; then removed
+const root = document.getElementById("box").attachShadow({mode: "closed"});
+root.innerHTML = `<iframe width=300 height=80 src="/px-cdn/frame.html"></iframe>`;
+const look = () => ({length: window.length, listed: document.querySelectorAll("iframe").length,
+  rt: performance.getEntriesByType("resource").filter(e => e.initiatorType === "iframe").map(e => e.name)});
+addEventListener("load", () => {
+  const shown = look();
+  root.innerHTML = "";
+  setTimeout(() => { document.title = JSON.stringify({shown, removed: look()}); }, 200);
+});
+</script></body>

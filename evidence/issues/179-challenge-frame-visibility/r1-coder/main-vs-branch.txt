@@ -1,0 +1,41 @@
+$ uv run --project <git archive origin/main 53960da>/abx python evidence/issues/179-challenge-frame-visibility/r1-coder/spike/regress.py <www> main
+main Chrome/158.0.8127.108
+vendorframe.html?                          challenge=captcha (challenges.cloudflare.com)      ax_reads=0 describeNode=0 attach=0 2 ms
+vendorframe.html?root=closed               challenge=None                                     ax_reads=0 describeNode=0 attach=0 2 ms
+vendorframe.html?root=closed&site=same     challenge=None                                     ax_reads=0 describeNode=0 attach=0 2 ms
+vendorframe.html?root=open                 challenge=None                                     ax_reads=0 describeNode=0 attach=0 2 ms
+vendorframe.html?root=open&site=same       challenge=None                                     ax_reads=0 describeNode=0 attach=0 2 ms
+vendorframe.html?hide=visibility           challenge=captcha (challenges.cloudflare.com)      ax_reads=0 describeNode=0 attach=0 2 ms
+vendorframe.html?hide=above                challenge=captcha (challenges.cloudflare.com)      ax_reads=0 describeNode=0 attach=0 1 ms
+vendorframe.html?root=closed&hide=above    challenge=None                                     ax_reads=0 describeNode=0 attach=0 2 ms
+vendorframe.html?root=closed&hide=visibility challenge=None                                     ax_reads=0 describeNode=0 attach=0 2 ms
+vendorframe.html?hide=below                challenge=captcha (challenges.cloudflare.com)      ax_reads=0 describeNode=0 attach=0 1 ms
+vendorframe.html?hide=scrolled             challenge=captcha (challenges.cloudflare.com)      ax_reads=0 describeNode=0 attach=0 2 ms
+vendorframe.html?root=closed&hide=scrolled challenge=None                                     ax_reads=0 describeNode=0 attach=0 1 ms
+vendorframe.html?root=closed&hide=below    challenge=None                                     ax_reads=0 describeNode=0 attach=0 2 ms
+badge-shown.html                           challenge=captcha (google.com/recaptcha)           ax_reads=0 describeNode=0 attach=0 2 ms
+badge-hidden.html                          challenge=captcha (google.com/recaptcha)           ax_reads=0 describeNode=0 attach=0 2 ms
+index.html                                 challenge=None                                     ax_reads=0 describeNode=0 attach=0 2 ms
+frames.html                                challenge=None                                     ax_reads=0 describeNode=0 attach=0 3 ms
+exit=0
+
+$ uv run --project abx python evidence/issues/179-challenge-frame-visibility/r1-coder/spike/regress.py <www> branch   # worktree 63c8949 + uncommitted fix
+branch Chrome/158.0.8127.108
+vendorframe.html?                          challenge=captcha (challenges.cloudflare.com)      ax_reads=0 describeNode=0 attach=0 4 ms
+vendorframe.html?root=closed               challenge=captcha (challenges.cloudflare.com)      ax_reads=1 describeNode=1 attach=0 12 ms
+vendorframe.html?root=closed&site=same     challenge=None                                     ax_reads=0 describeNode=0 attach=0 4 ms
+vendorframe.html?root=open                 challenge=captcha (challenges.cloudflare.com)      ax_reads=0 describeNode=0 attach=0 4 ms
+vendorframe.html?root=open&site=same       challenge=captcha (challenges.cloudflare.com)      ax_reads=0 describeNode=0 attach=0 4 ms
+vendorframe.html?hide=visibility           challenge=None                                     ax_reads=0 describeNode=0 attach=0 4 ms
+vendorframe.html?hide=above                challenge=None                                     ax_reads=0 describeNode=0 attach=0 4 ms
+vendorframe.html?root=closed&hide=above    challenge=None                                     ax_reads=1 describeNode=1 attach=0 8 ms
+vendorframe.html?root=closed&hide=visibility challenge=None                                     ax_reads=1 describeNode=0 attach=0 8 ms
+vendorframe.html?hide=below                challenge=captcha (challenges.cloudflare.com)      ax_reads=0 describeNode=0 attach=0 6 ms
+vendorframe.html?hide=scrolled             challenge=captcha (challenges.cloudflare.com)      ax_reads=0 describeNode=0 attach=0 4 ms
+vendorframe.html?root=closed&hide=scrolled challenge=captcha (challenges.cloudflare.com)      ax_reads=1 describeNode=1 attach=0 10 ms
+vendorframe.html?root=closed&hide=below    challenge=captcha (challenges.cloudflare.com)      ax_reads=1 describeNode=1 attach=0 8 ms
+badge-shown.html                           challenge=captcha (google.com/recaptcha)           ax_reads=0 describeNode=0 attach=0 4 ms
+badge-hidden.html                          challenge=None                                     ax_reads=0 describeNode=0 attach=0 3 ms
+index.html                                 challenge=None                                     ax_reads=0 describeNode=0 attach=0 4 ms
+frames.html                                challenge=None                                     ax_reads=0 describeNode=0 attach=0 3 ms
+exit=0

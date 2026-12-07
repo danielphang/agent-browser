@@ -1,0 +1,14 @@
+$ git diff 63c8949 -- abx/tests stealth-check/t_abx.py   # at ad588db
+exit=0 (empty diff: no test line changed after the tests commit)
+
+$ git diff --stat origin/main 63c8949 -- abx/tests stealth-check   # the tests commit vs main
+ abx/tests/CONTRACT.md              |   2 +-
+ abx/tests/test_challenge_frames.py | 130 +++++++++++++++++++++++++++++++++++++
+ abx/tests/test_frames.py           |  24 +++++++
+ abx/tests/test_snapshot.py         |  28 ++++++++
+ stealth-check/t_abx.py             |  30 +++++++++
+ stealth-check/www/vendorframe.html |  30 +++++++++
+ 6 files changed, 243 insertions(+), 1 deletion(-)
+
+$ git diff origin/main 63c8949 -- abx/tests stealth-check | grep '^-[^-]'   # removed or changed lines
+-| `detect_challenge` | `(title: str, frames: list[dict]) -> str \| None` | `frames` = `[{"src", "width", "height"}]` from the isolated world. Non-empty kind string if the title is a block page (`Just a moment...`, `Attention Required`, `Access denied`, `Pardon Our Interruption`) or a frame src matches a challenge vendor (DESIGN list) **and** the frame is ≥ 30×30; else `None` |

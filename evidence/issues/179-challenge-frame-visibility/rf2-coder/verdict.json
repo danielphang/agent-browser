@@ -1,0 +1,91 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave rf2)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 179",
+    "gh pr 253 (body)",
+    "r2-verifier/verdict.json",
+    "r2-verifier/cli-main-vs-branch.txt",
+    "r2-verifier/geometry.py",
+    "r2-verifier/geometry.txt",
+    "r2-verifier/www/cbfixed.html",
+    "r1-verifier/verdict.json",
+    "r1-verifier/www/fixedparked.html",
+    "rf1-coder/verdict.json",
+    "rf1-coder/cli-proof.sh",
+    "REPORT.md",
+    "DECISIONS.md #179 entries",
+    "DESIGN-abx.md Challenge / block detection",
+    "git diff origin/main...HEAD -- abx/abx stealth-check/t_abx.py TELLS.md skills abx/tests/CONTRACT.md",
+    "abx/abx/page.py FRAME_JS, FRAMES_JS, detect_challenge, Tab.challenge",
+    "abx/abx/cli.py check_challenge, read_frames",
+    "abx/tests/test_challenge_frames.py",
+    "stealth-check/www/vendorframe.html",
+    "stealth-check/t_abx.py check_vendor_frames"
+  ],
+  "checks": [
+    {
+      "name": "tests first: at the rf2 tests commit 8a8b382 (t_abx.py check 144 and vendorframe.html?hide=transformed; added lines only in t_abx.py) with rf1's abx, t_abx.py gives 143 PASS, 1 FAIL, the new check alone: open and snapshot exit 0 on hide=transformed in the page and in a closed shadow root (R2-1)",
+      "result": "pass",
+      "evidence": "integration-red.txt"
+    },
+    {
+      "name": "unit suite at b9631ba: 667 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched: this round adds 6 lines to t_abx.py and changes none; 0 removed or changed lines in abx/tests and stealth-check/t_abx.py since the first tests commit 63c8949; no merge commits",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py at b9631ba, lane A (screen locked): 143 PASS incl. every #179 check 137-144; 5 NOT-EXERCISED (focus, lock-forced); 1 FAIL = the #34 wait-popup adoption check, a flake open on main as #149, which passed in the red run at 8a8b382 (this round's only code change is FRAME_JS's walk, which that check does not reach)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus/frontmost checks in t_abx.py (5)",
+      "result": "not-exercised",
+      "evidence": "screen-state-integration.txt and screen-state-red.txt: com.apple.loginwindow frontmost; t_abx.py printed them NOT-EXERCISED"
+    },
+    {
+      "name": "main-vs-branch regression run, abx open + snapshot exit codes on 19 local pages (r2-verifier's 16 plus cbfixed will-change and vendorframe.html?hide=transformed in the page and a closed root), main 53960da vs branch b9631ba: every page where main hands off on a frame a person can reach still hands off (cbfixed 6 variants, hide=transformed, badge-shown, dupurl, root=closed&dup=1); branch differs only where intended: hidden or parked frames 0 (main 3), closed-root frames 3 (main 0), the in-process closed-root stand-in on snapshot 3 (main 0)",
+      "result": "pass",
+      "evidence": "cli-main-vs-branch.txt"
+    },
+    {
+      "name": "issue Done-when as written: `abx open` exits 3 for the issue's own shadow-root stand-in (same-origin /px-cdn/frame.html in a closed shadow root, in process). Branch: open exit 0, as on main; snapshot exit 3. Pending the orchestrator's ruling (V2-open)",
+      "result": "fail",
+      "evidence": "cli-main-vs-branch.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V2-open",
+      "severity": "blocking",
+      "lens": "done-when",
+      "location": "abx/abx/page.py Tab.challenge (acts); issue #179 Done-when",
+      "claim": "Not changed; needs the orchestrator's ruling. `abx open` on a vendor frame of the page's own site inside a closed shadow root exits 0, as on main; snapshot exits 3. Measured this round: script has no present-tense signal that such a frame is there, which an act could use to read the AX tree only then. window.length is 0 with the issue's stand-in present (frames in shadow trees are not counted), and resource timing keeps the frame's entry after the frame is removed, so it would read the AX tree on every act once a captcha frame is gone (TELLS B14, ruled blocking in #167 rf1). The other routes stay as rf1 recorded: an AX read on every look, or Page.getFrameTree (rejected in #9).",
+      "evidence": "signals.txt (window.length 0, rt entry kept after removal), cli-main-vs-branch.txt (shadow-inproc.html, vendorframe.html?root=closed&site=same rows)",
+      "reproduced": true,
+      "fix": "Orchestrator ruling in DECISIONS.md restating the Done-when item: `abx open` exits 3 for the out-of-process closed-root stand-in (vendorframe.html?root=closed, t_abx.py 137), `abx snapshot` exits 3 for the in-process one (t_abx.py 141)."
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py FRAME_JS (offsetParent)",
+      "claim": "offsetParent hides a containing block that sits in a closed shadow tree the fixed box cannot see: a slotted fixed box whose containing block is inside the host's closed shadow root gets <body>, so the walk resumes there and a scroll box between them is not undone. Measured that offsetParent is <body> in that shape; a captcha frame in it on a real site was not seen.",
+      "evidence": "offsetparent.txt (op.html slottedShadowCB: BODY)",
+      "reproduced": false,
+      "fix": "None proposed unless seen on a real site."
+    }
+  ],
+  "summary": "Fix wave on r2-verifier R2-1 and V2-open, each reproduced first (repro-before.txt: cbfixed.html cb=transform|filter|contain|will-change at y=3000 and vendorframe.html?hide=transformed exit 0 at f554e6a, 3 on main; geometry.txt: bottom -2437 at scroll 3000 before, 562 after). R2-1 fixed with a one-line change: FRAME_JS now goes on from a position:fixed box to its offsetParent and keeps undoing scroll from there, stopping only where that is null (the viewport). Chrome 158 gives a fixed box's containing block as its offsetParent; measured against whether the box moves with a 3000 px scroll on 24 styles plus a transformed body and html, it agrees on every one (offsetparent.txt), so no CSS property list is kept. cbfixed.html four ways and vendorframe.html?hide=transformed hand off again on open and snapshot (main 3, before 0), and frames parked in a viewport-fixed box stay calm (rf1's V3 holds). New t_abx.py check 144, red at the tests commit (the only FAIL), green at the fix. V2-open not changed: measured that page script has no present-tense signal of an in-process frame in a closed root (signals.txt), so it still needs the orchestrator's ruling. Docs: DESIGN-abx.md, DECISIONS.md (#179 rf2 entry). No new CDP method, no new tell (offsetParent is read in the isolated world, as getBoundingClientRect already is). Comment Sicko not run: no agent-spawning tool in this session; the one comment touched was rewritten for the new walk. Main's problem in one line: t_abx.py's #34 wait-popup check is flaky on main (#149)."
+}

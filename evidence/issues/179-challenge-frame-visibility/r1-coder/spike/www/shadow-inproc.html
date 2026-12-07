@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>Shadow inproc</title><body><h1>Sign in</h1><div id=host></div>
+<script>
+// stand-in: a captcha iframe inside a CLOSED shadow root, same origin (in process); the vendor string is in a local path
+document.getElementById('host').attachShadow({mode: 'closed'}).innerHTML =
+  '<iframe src="/px-cdn/frame.html" width="300" height="80"></iframe>';
+</script></body>

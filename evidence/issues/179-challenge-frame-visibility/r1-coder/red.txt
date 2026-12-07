@@ -1,0 +1,111 @@
+$ cd abx && uv run pytest -q   # at the tests commit 63c8949 (tests only, no fix)
+.................................F...FF................................. [ 10%]
+........................................................................ [ 21%]
+F....................................................................... [ 32%]
+........................................................................ [ 43%]
+........................................................................ [ 54%]
+........................................................................ [ 65%]
+........................................................................ [ 76%]
+.......................................................................F [ 86%]
+........................................................................ [ 97%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_______ test_an_act_hands_off_a_captcha_frame_page_script_does_not_list ________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1441/test_an_act_hands_off_a_captch0')
+connect = <function connect.<locals>.use at 0x10752f240>
+
+    def test_an_act_hands_off_a_captcha_frame_page_script_does_not_list(tmp_path, connect):
+        fake = connect(FakeChrome())
+>       assert handed_off(command(tmp_path, "open", PAGE), "challenges.cloudflare.com")
+E       AssertionError: assert False
+E        +  where False = handed_off((['ok', 'url=https://shop.test/login title=Sign in'], 0), 'challenges.cloudflare.com')
+E        +    where (['ok', 'url=https://shop.test/login title=Sign in'], 0) = command(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1441/test_an_act_hands_off_a_captch0'), 'open', 'https://shop.test/login')
+
+tests/test_challenge_frames.py:104: AssertionError
+_ test_an_act_reads_no_ax_tree_unless_a_captcha_frame_is_unlisted[captcha-frame-page-script-lists] _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1441/test_an_act_reads_no_ax_tree_u1')
+connect = <function connect.<locals>.use at 0x107570360>
+fake = <test_challenge_frames.FakeChrome object at 0x107436060>
+
+    @pytest.mark.parametrize("fake", [
+        FakeChrome(url=None),
+        FakeChrome(listed=[{"src": TURNSTILE, "width": 256, "height": 60, "visible": False, "right": 1270, "bottom": 846}]),
+    ], ids=["no-captcha-frame", "captcha-frame-page-script-lists"])
+    def test_an_act_reads_no_ax_tree_unless_a_captcha_frame_is_unlisted(tmp_path, connect, fake):
+        connect(fake)
+        lines, code = command(tmp_path, "open", PAGE)
+>       assert code == 0, lines
+E       AssertionError: ['error: challenge', 'challenge: captcha (challenges.cloudflare.com) — ask the user to solve it in the "main" window, then continue', 'url=https://shop.test/login title=Sign in']
+E       assert 3 == 0
+
+tests/test_challenge_frames.py:123: AssertionError
+______ test_snapshot_hands_off_a_captcha_frame_page_script_does_not_list _______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1441/test_snapshot_hands_off_a_capt0')
+connect = <function connect.<locals>.use at 0x107582520>
+
+    def test_snapshot_hands_off_a_captcha_frame_page_script_does_not_list(tmp_path, connect):
+        fake = connect(FakeChrome())
+>       assert handed_off(command(tmp_path, "snapshot"), "challenges.cloudflare.com")
+E       AssertionError: assert False
+E        +  where False = handed_off((['ok', 'https://shop.test/login · Sign in'], 0), 'challenges.cloudflare.com')
+E        +    where (['ok', 'https://shop.test/login · Sign in'], 0) = command(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1441/test_snapshot_hands_off_a_capt0'), 'snapshot')
+
+tests/test_challenge_frames.py:129: AssertionError
+_________ test_captcha_frame_page_script_does_not_list_still_hands_off _________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1441/test_captcha_frame_page_script0')
+
+    def test_captcha_frame_page_script_does_not_list_still_hands_off(tmp_path):
+        """#179: a captcha frame inside a closed shadow root is missing from what page script lists in its parent frame
+        (FRAMES_JS). The challenge check still finds its <iframe> (backend 5 in the cross-site frame FB) and measures that
+        element in FB, where a person sees it at 304x78."""
+        fake = FakeChrome(captcha=True)
+        send = fake.send
+    
+        async def unlisted(method, params=None, *, session_id=None, timeout=None):
+            r = await send(method, params, session_id=session_id, timeout=timeout)
+            if method == "Runtime.evaluate" and params["expression"].startswith("[document.title"):
+                return {"result": {"value": ["Frame", []]}}
+            if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.FRAME_JS:
+                return {"result": {"value": {"src": CAPTCHA_URL, "width": 304, "height": 78, "visible": True,
+                                             "right": 312, "bottom": 138}}}
+            return r
+        fake.send = unlisted
+        run, code, out = snapshot(tmp_path, fake)
+>       assert code == 3 and "challenge: captcha (google.com/recaptcha)" in out, out
+E       AssertionError: http://127.0.0.1:8771/frames.html · Frames
+E         - button "Top button" [e7]
+E         - iframe "Same-origin frame" -> http://127.0.0.1:8771/frame.html?name=same
+E           - button "same frame button" [f1e9]
+E           - textbox "same frame field" [f1e3]
+E         - iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=cross
+E           - button "cross frame button" [f2e3]
+E           - textbox "cross frame field" [f2e7]
+E       assert (0 == 3)
+
+tests/test_frames.py:230: AssertionError
+_______________ test_vendor_frames_nobody_can_see_do_not_trigger _______________
+
+    def test_vendor_frames_nobody_can_see_do_not_trigger():
+        hidden_badge = measured(width=256, height=60, visible=False)  # its box is visibility:hidden
+        above = measured(bottom=-9416)  # parked at top:-10000px, as a challenge frame waits until it is needed
+        left = measured(right=-9692)  # parked at left:-10000px
+        for f in (hidden_badge, above, left, measured(bottom=0), measured(right=0)):
+>           assert page.detect_challenge("Contact us", [f]) is None, f
+E           AssertionError: {'src': 'https://www.google.com/recaptcha/api2/anchor?k=x', 'width': 256, 'height': 60, 'visible': False, ...}
+E           assert 'captcha (google.com/recaptcha)' is None
+E            +  where 'captcha (google.com/recaptcha)' = <function detect_challenge at 0x107409760>('Contact us', [{'src': 'https://www.google.com/recaptcha/api2/anchor?k=x', 'width': 256, 'height': 60, 'visible': False, ...}])
+E            +    where <function detect_challenge at 0x107409760> = page.detect_challenge
+
+tests/test_snapshot.py:511: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_challenge_frames.py::test_an_act_hands_off_a_captcha_frame_page_script_does_not_list
+FAILED tests/test_challenge_frames.py::test_an_act_reads_no_ax_tree_unless_a_captcha_frame_is_unlisted[captcha-frame-page-script-lists]
+FAILED tests/test_challenge_frames.py::test_snapshot_hands_off_a_captcha_frame_page_script_does_not_list
+FAILED tests/test_frames.py::test_captcha_frame_page_script_does_not_list_still_hands_off
+FAILED tests/test_snapshot.py::test_vendor_frames_nobody_can_see_do_not_trigger
+5 failed, 658 passed in 60.28s (0:01:00)
+exit=1

@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>Mixed</title><body><h1>Contact us</h1><div id=badge></div><div id=host></div>
+<script>
+// #179 rf1-coder: a cross-site captcha frame page script lists (a hidden badge in the light DOM) and a cross-site frame
+// that is no vendor's inside a CLOSED shadow root (a widget). Counting every out-of-process frame against the listed
+// ones would read the AX tree on every act here; counting vendor frames does not. ?big=N adds N filler elements;
+// window.__gap is the longest gap between 10 ms heartbeats since the last reset.
+const q = new URLSearchParams(location.search), other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+const at = `http://${other}:${location.port}/frame.html`;
+document.getElementById("badge").innerHTML = `<div style="visibility:hidden"><iframe width=256 height=60 src="${at}?vendor=challenges.cloudflare.com"></iframe></div>`;
+document.getElementById("host").attachShadow({mode: "closed"}).innerHTML = `<iframe width=300 height=120 src="${at}?name=widget"></iframe>`;
+const n = +(q.get("big") || 0), filler = document.createElement("div");
+for (let i = 0; i < n; i++) { const d = document.createElement("span"); d.textContent = "item " + i + " "; filler.appendChild(d); }
+document.body.appendChild(filler);
+window.__gap = 0; let last = performance.now();
+setInterval(() => { const t = performance.now(); window.__gap = Math.max(window.__gap, t - last); last = t; }, 10);
+</script></body>

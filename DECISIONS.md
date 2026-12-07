@@ -1889,3 +1889,135 @@ Undo: revert 313acb1.
 - Gatekeeper (#178): cleared for merge with no blocking or should-fix finding open. The collapsed-state gap (V2, rf1 C2) is
   #250; the open nits V3, V4, R1, R2 (with R2-N1) are deferred to #251. Evidence:
   `evidence/issues/178-snapshot-control-states/REPORT.md` (Deferred), `gatekeeper/gates.txt`. Undo: work #250/#251.
+
+## Challenge detection judges captcha frames by what a person can see (2026-12-07, #179, burn-down loop 4, r1 coder)
+- **What.** `FRAMES_JS` lists the `<iframe>`s in the document and its open shadow roots, each measured by `FRAME_JS`:
+  size, whether it is rendered and not `visibility:hidden` (`checkVisibility`, as `FRAMES_SEEN_JS` counts frames), and
+  where its box ends on the page with every scroll undone. `detect_challenge` counts a vendor frame only when it is
+  ≥ 30×30, visible, and not wholly above or left of the page. `Tab.challenge` (every act's look and `snapshot`'s) also
+  finds a vendor frame page script cannot list, inside a closed shadow root, when it is out of process:
+  `Target.getTargets` names an `iframe` target whose `parentFrameId` is the document's frame, whose URL matches
+  `VENDORS` and is no listed src; only then is the document's AX tree read, its `Iframe` node matched by
+  `DOM.describeNode`'s frame id, and that `<iframe>` measured with `FRAME_JS`. No new CDP method; the vendor frame is
+  never attached to or read.
+- **Why `Target.getTargets` decides when to read the AX tree.** Page script cannot see a closed shadow root, and
+  `window.length` leaves out frames in any shadow tree, open or closed; the AX tree lists the frame's `Iframe` node and
+  `Target.getTargets` lists the out-of-process frame with its parent (Chrome 158, `r1-coder/spike/spike-1.txt`). An AX
+  read on every look would stall big pages on every act, which #167 rf1 ruled blocking (TELLS B14). With the target
+  check, a page with no unlisted vendor frame costs one more `Target.getTargets` (browser side, not page-visible) and
+  no AX read (`r1-coder/main-vs-branch.txt`: `ax_reads=0` on every page but the closed-root ones).
+- **Why one lookup, not `read_frames` handing over the vendor frames it skips (the issue's proposal).** That covers
+  `snapshot` only, so acts would still need this lookup, and it threads a new argument through `check_challenge` into
+  `Tab.challenge`, which existing test fakes define with no parameter (`test_snapshot.py`, `test_back_close.py`; a coder
+  may not edit them). One lookup in `Tab.challenge` serves both. Cost: on a page showing such a captcha, `snapshot`
+  reads that document's AX tree twice; a hidden one (AX lists no `Iframe` for it) costs one AX read per look while it
+  is there.
+- **Known limit: a vendor frame in a closed shadow root in the page's own process.** No target names it and page
+  script cannot reach it, so finding it needs an AX read on every look (B14) or a new method (`Page.getFrameTree`,
+  rejected in #9). A vendor's frame is another site, which desktop Chrome's site isolation runs out of process. The
+  issue's same-origin stand-in (`/px-cdn/frame.html`) gives no hand-off on `open` or `snapshot`, as on main
+  (`main-vs-branch.txt` row `root=closed&site=same`); `stealth-check/www/vendorframe.html` loads its frame from the other
+  loopback host name by default, as a vendor's would be. An act still does not look into frames (#216).
+- **Off the page, not off the viewport.** The issue said to ignore frames whose box misses the viewport. A captcha
+  below the fold is one a person scrolls to, and main hands it off, so a frame counts unless its box ends at or before
+  the page's top or left edge with each scroller's offset added back (negative offsets, in right-to-left and
+  column-reverse boxes, count as 0). Without the scroll undone, a frame scrolled out of the top of a scroll box near
+  the page's top would read as off the page (`main-vs-branch.txt` rows `hide=below`, `hide=scrolled`: captcha on main
+  and branch).
+- **`size=invisible` deferred (#252).** The issue: "confirm the real badge DOM from Google's docs or one
+  acceptance-budget look; if that is not possible, keep part 2 limited to hidden or off-screen frames". This lane may
+  not open a real site, and Google's docs describe the `data-size` option and the CSS that hides the badge, not the
+  anchor's URL. A badge peeking 70 px into the viewport still hands off, as on main (`main-vs-branch.txt` row
+  `badge-shown.html`); a hidden one no longer does (`badge-hidden.html`).
+- **A frame given without the new facts counts as seen.** `detect_challenge` reads missing `visible`/`right`/`bottom`
+  as visible and on the page: main's frame shape (`{src, width, height}`) keeps main's answer.
+- **Test change for the r1 verifier's ruling.** The tests commit changes one existing line: the `abx/tests/CONTRACT.md`
+  `detect_challenge` row now names the frame facts and the rule above. Every other test line is added.
+- **Evidence.** `evidence/issues/179-challenge-frame-visibility/r1-coder/`: `red.txt`, `unit.txt`, `integration.txt`,
+  `main-vs-branch.txt`, `tests-diff.txt`, `spike/`.
+- **Undo.** Revert the #179 fix commit: `FRAMES_JS` lists light-DOM iframes by size again and acts read no AX tree.
+- Test-change ruling (r1 verifier, #179): **accepted**. One existing test line changed, in the tests commit 63c8949:
+  the `abx/tests/CONTRACT.md` `detect_challenge` row. Its `frames` shape `[{"src", "width", "height"}]` became
+  `[{"src", "width", "height", "visible", "right", "bottom"}]` with the rule that a vendor frame counts only when also
+  visible and not wholly above or left of the page, and that a frame without the new keys counts as visible and on
+  the page. That is prose describing the interface, not an assertion, and it keeps main's contract for main's frame
+  shape (`page.detect_challenge` defaults `visible` to true and `right`/`bottom` to 1), so the existing
+  `test_invisible_cloudflare_jsd_iframe_does_not_trigger` and the other `detect_challenge` cases run unchanged and pass
+  (663 passed at 8e81a69). Every other line in `abx/tests` and `stealth-check/t_abx.py` is added; nothing changed after
+  the tests commit (`git diff 63c8949 HEAD -- abx/tests stealth-check/t_abx.py` is empty; no merge commits). Evidence:
+  `evidence/issues/179-challenge-frame-visibility/r1-verifier/tests-diff.txt`, `unit.txt`.
+
+## #179 rf1 coder: captcha frames told apart by frame id, snapshot measures the ones it skips, fixed boxes (2026-12-07)
+- **V1 (r1 verifier, blocking): no identity by URL.** r1 called a vendor frame unlisted when its target's URL was no
+  listed src, so a hidden listed copy hid a shown closed-root frame with the same URL (main hands off), and a listed
+  frame whose URL changed after load read the AX tree on every act (220 ms longest page gap on 16 000 elements,
+  `rf1-coder/repro-before.txt`). Now `Tab.challenge` reads the AX tree only when the document's out-of-process
+  frames with a vendor URL outnumber the `<iframe>`s page script lists with a vendor src, and then measures every
+  vendor frame's `<iframe>` it finds by frame id (`dupurl.html`, `vendorframe.html?root=closed&dup=1`: exit 3 on `open`
+  and `snapshot`; `navvendor.html?hide=visibility&big=16000`: 0/3 AX reads, 13 ms longest gap, main 12 ms;
+  `rf1-coder/looks-main-vs-branch.txt`, `cli-main-vs-branch.txt`).
+- **Why vendor frames against vendor srcs, not every out-of-process frame.** Measured first: counting every
+  out-of-process frame against the listed frames page script cannot read reads the AX tree on every act on a page
+  with a hidden badge and a closed-root frame that is no vendor's (203 ms gap, `rf1-coder/looks-allframes-count.txt`),
+  and it needs a new frame fact. Residual of the shipped count (TELLS B14): a listed frame whose src is no vendor's
+  but whose page is one (a redirect into a vendor URL) costs an AX read per look while it is there; a listed
+  vendor-src frame that is in process or has left the vendor's URL can hide one unlisted frame. Neither is seen on the
+  local stand-ins; no real site was opened.
+- **V2 (blocking), snapshot half.** `read_frames` returns the captcha/vendor frames it skips (its Tab, the `<iframe>`'s
+  backend id, the URL it judged by), and `snapshot`'s challenge check measures each with `FRAME_JS` when the frame
+  checks found nothing: the issue's proposed hand-over. `Tab.challenge` keeps its signature, so the r1 reason for not
+  doing this (test fakes define `challenge()` with no parameter) does not apply. The issue's in-process closed-root
+  stand-in now hands off on `snapshot` (`shadow-inproc.html`, `vendorframe.html?root=closed&site=same`: exit 3; main 0).
+- **V2, `open` half: needs the orchestrator's ruling, not changed.** `abx open` still exits 0 on that stand-in, as on
+  main. No target names an in-process frame and page script cannot reach a closed root, so an act sees it only with
+  an AX read on every look (TELLS B14, ruled blocking in #167 rf1) or a method off the allowlist (`Page.getFrameTree`,
+  rejected in #9). The coder chose neither. The Done-when item "`abx open` exits ... 3 for the shadow-root captcha"
+  holds for the out-of-process stand-in (`vendorframe.html?root=closed`) and, on `snapshot`, for the in-process one;
+  restating it that way is the orchestrator's call.
+- **V3 (should-fix).** `FRAME_JS` stops adding scroll offsets at a `position:fixed` box (its own scroll still counts),
+  so a frame parked at `top:-10000px` in a fixed box stays off the page at any page scroll (`fixedparked.html?y=15000`,
+  `vendorframe.html?hide=fixed`: exit 0; main and r1: 3).
+- **Tests.** The rf1 tests commit adds lines only: `test_challenge_frames.py` (hidden copy with the same URL; a listed
+  frame whose URL changed reads no AX tree), `test_frames.py` (the in-process closed-root frame measured on
+  `snapshot`), `t_abx.py` checks 141-143, and `vendorframe.html` gains `?hide=fixed` and `?dup=1`. It was amended
+  once before any push, to drop a `readable` key only the rejected count read; `rf1-coder/red.txt` is the run at the
+  final tests commit.
+- **Undo.** Revert the rf1 fix commit; the r1 behaviour returns.
+
+## #179 rf2 coder: a fixed box moves with its containing block; `open` on the in-process closed-root frame (2026-12-07)
+- **R2-1 (r2 verifier, blocking): a fixed box inside a transformed box.** rf1 stopped undoing scroll at every
+  `position:fixed` box. A fixed box whose containing block is an ancestor (transform, filter, `contain:paint`,
+  `will-change`, ...) moves with the page, so a captcha in one, on a page scrolled past it, read as above the page and
+  gave no hand-off where main hands off (`rf2-coder/repro-before.txt`: `cbfixed.html` four ways and
+  `vendorframe.html?hide=transformed`, exit 0, main 3). Now `FRAME_JS` goes on from a fixed box to its
+  `offsetParent` and keeps adding scroll offsets from there; it stops only where that is null, the viewport. The frame
+  measures where it ends at scroll 0 (`rf2-coder/geometry.txt`: bottom 562 at scroll 3000, was -2437), and a frame
+  parked in a viewport-fixed box stays off the page (`fixedparked.html?y=15000`, `vendorframe.html?hide=fixed`: 0).
+- **Why `offsetParent`, not a list of CSS properties.** Chrome 158 gives a fixed box's containing block as its
+  `offsetParent`, null for the viewport. Measured against whether the box moved with a 3000 px page scroll on 24
+  styles (transform, translate, rotate, scale, filter, backdrop-filter, will-change, contain, container-type,
+  content-visibility, perspective, preserve-3d, offset-path; clip-path, mask, opacity, isolation and
+  view-transition-name, which make no containing block) and a transformed `<body>` and `<html>`: it agrees on every one
+  (`rf2-coder/offsetparent.txt`). Chrome decides, so a property CSS adds later needs no change here. Residual: a
+  slotted fixed box whose containing block is inside the host's closed shadow tree gets `<body>`, so a scroll box
+  between them is not undone.
+- **V2-open: not changed; still the orchestrator's ruling.** Measured whether script can tell, with no AX read, that
+  an in-process frame sits in a closed shadow root, so that an act could read the AX tree only then: `window.length`
+  is 0 with the issue's stand-in there, and resource timing keeps the frame's entry after it is removed
+  (`rf2-coder/signals.txt`). The first misses it; the second would read the AX tree on every act once a captcha frame
+  is gone (TELLS B14). Restating the Done-when item as rf1 proposed is the orchestrator's call.
+- **Tests.** The rf2 tests commit adds `t_abx.py` check 144 (added lines only) and `vendorframe.html?hide=transformed`;
+  red at that commit: 143 PASS, 1 FAIL, the new check (`rf2-coder/integration-red.txt`).
+- **Undo.** Revert the rf2 fix commit; rf1's stop at every fixed box returns.
+
+## #179 gatekeeper: V2-open not ruled; PR left as draft, question to the user (2026-12-07, burn-down loop 4)
+- **What.** At the verify-loop cap the last verifier (r3) fails on one item, V2-open: the issue's Done-when says
+  `abx open` exits 3 on its in-process closed-root stand-in; it exits 0, as on main, and `snapshot` exits 3. The
+  gatekeeper did not restate that Done-when item. PR #253 is back to draft and #179 is labelled `needs-user`.
+- **Why.** Restating the item would turn a failing check green by changing what it asks, and the workflow forbids
+  weakening a check to get green; the narrowing is the user's call. No reviewer has read the final diff either, so the
+  merge rule fails on (2) as well.
+- **Evidence.** `evidence/issues/179-challenge-frame-visibility/gates.txt`, `r3-verifier/verdict.json`,
+  `r3-verifier/cli-table.txt`, `POSTMORTEM.md`; the question is at the top of `REPORT.md`.
+- **Undo.** If the user accepts the restatement: record it here, remove `needs-user`, run one reviewer round, merge.
+- Follow-up filed for r1 verifier nits V4/V5 (off-screen right/below in a fixed box, `opacity:0`): #254.

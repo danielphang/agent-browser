@@ -1,0 +1,47 @@
+# gate.py on every verdict.json under evidence/issues/179-challenge-frame-visibility, at babd5f6, Mon Dec  7 03:31:21 PST 2026
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py (5)"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=0
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": ["issue proof: `abx open` exits 3 on the issue's own shadow-root captcha stand-in (same-origin /px-cdn/frame.html in a closed shadow root); INTENT.md also promises `snapshot` exits 3 for it. Branch: open exit 0, snapshot exit 0 (V2)", "main-vs-branch regression run, same pages and commands (abx open/snapshot exit codes, 10 pages; Tab.challenge looks with AX-read counts, 22 pages): dupurl.html main exit 3, branch exit 0 with a shown captcha (V1)"], "not_exercised": ["focus/frontmost checks in t_abx.py (5)"], "blocking": 2, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit=20
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r2-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": ["issue Done-when as written: `abx open` exits 3 on the issue's own shadow-root stand-in (same-origin /px-cdn/frame.html in a closed shadow root). Branch: open exit 0 (as on main), snapshot exit 3. No ruling restating this item is in DECISIONS.md or on the PR (rows shadow-inproc.html, vendorframe.html?root=closed&site=same)", "main-vs-branch regression run, same pages and commands under main 53960da, r1 9d8d039 and branch a9a18f6 (36 pages for looks, 16 for the CLI): cbfixed.html?cb=transform|filter|contain|will-change&y=3000 main 3 / r1 3 / branch 0 (R2-1); every other page matches rf1-coder's run; the same verdicts from Tab.challenge looks in looks-main-vs-branch.txt (tabulated in looks-table.txt)"], "not_exercised": ["focus/frontmost checks in t_abx.py (5)"], "blocking": 2, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r3-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 3, "role": "verifier", "failed_checks": ["issue Done-when as written: detect_challenge cases (test_snapshot.py) and test_frames.py hand-off case pass in the suite; badge-hidden.html open exit 0; out-of-process closed-root stand-in open 3. But the issue's own shadow-root stand-in (same-origin /px-cdn/frame.html in a closed root, shadow-inproc.html and vendorframe.html?root=closed&site=same) gives open exit 0 (as on main), snapshot 3; no ruling restating that item in DECISIONS.md or on PR 253 (rows in cli-table.txt; unit case names in donewhen-unit.txt)"], "not_exercised": ["focus/frontmost checks in t_abx.py (5)"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rf1-coder/verdict.json
+{"gate": "fail", "stage": "06-code", "round": 1, "role": "coder (fix wave rf1)", "failed_checks": ["issue Done-when as written: `abx open` exits 3 for the issue's own shadow-root stand-in (same-origin /px-cdn/frame.html in a closed shadow root, in process). Branch: open exit 0, as on main; snapshot exit 3"], "not_exercised": ["focus/frontmost checks in t_abx.py"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=20
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rf2-coder/verdict.json
+{"gate": "fail", "stage": "06-code", "round": 2, "role": "coder (fix wave rf2)", "failed_checks": ["issue Done-when as written: `abx open` exits 3 for the issue's own shadow-root stand-in (same-origin /px-cdn/frame.html in a closed shadow root, in process). Branch: open exit 0, as on main; snapshot exit 3. Pending the orchestrator's ruling (V2-open)"], "not_exercised": ["focus/frontmost checks in t_abx.py (5)"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=20
+
+# No reviewer verdict exists (no r*-review folder): merge rule (2) not met.
+
+# Spot check (gatekeeper): r3-verifier/cli-table.txt columns page | cmd | main 53960da | r2 head f554e6a | branch ff2d8fa
+3:shadow-inproc.html                               open     0    0      0
+4:shadow-inproc.html                               snapshot 0    3      3
+5:vendorframe.html?root=closed&site=same           open     0    0      0
+6:vendorframe.html?root=closed&site=same           snapshot 0    3      3
+17:vendorframe.html?root=closed                     open     0    3      3
+18:vendorframe.html?root=closed                     snapshot 0    3      3
+19:badge-hidden.html                                open     3    0      0
+20:badge-hidden.html                                snapshot 3    0      0
+29:cbfixed.html?cb=transform&y=3000                 open     3    0      3
+30:cbfixed.html?cb=transform&y=3000                 snapshot 3    0      3
+=> V2-open as claimed: in-process closed-root stand-in open exit 0 on main and branch, snapshot 3 on branch; R2-1 fixed (cbfixed transform y=3000: 3/0/3).
+$ grep SUMMARY r3-verifier/integration.txt
+SUMMARY: 144 PASS, 0 FAIL, 5 not exercised, 277 INFO; exit 0
+$ grep bundleID r3-verifier/screen-state-integration.txt
+    bundleID="com.apple.loginwindow"
+$ tail -1 r3-verifier/unit.txt
+667 passed in 62.81s (0:01:02)
+
+# Test-change rule (gatekeeper re-run)
+$ git log -p --first-parent --no-merges 63c8949..HEAD -- abx/tests stealth-check/t_abx.py | grep -cE '^-[^-]'
+0
+$ git log --merges --oneline origin/main..HEAD | wc -l
+       0
+=> no removed/changed test line after the tests commit; the one changed line in 63c8949 (CONTRACT.md detect_challenge row) is ruled accepted in DECISIONS.md (r1 verifier). Nothing unruled.

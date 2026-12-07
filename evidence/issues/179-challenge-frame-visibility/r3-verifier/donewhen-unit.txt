@@ -1,0 +1,15 @@
+$ uv run pytest -v tests/test_challenge_frames.py tests/test_frames.py -k "challenge or captcha or invisible or hidden or vendor or offscreen or parked"
+tests/test_challenge_frames.py::test_an_act_hands_off_a_captcha_frame_page_script_does_not_list PASSED [  7%]
+tests/test_challenge_frames.py::test_an_act_does_not_hand_off_an_unlisted_captcha_frame_nobody_can_see[visibility-hidden] PASSED [ 15%]
+tests/test_challenge_frames.py::test_an_act_does_not_hand_off_an_unlisted_captcha_frame_nobody_can_see[parked-above-the-page] PASSED [ 23%]
+tests/test_challenge_frames.py::test_an_act_reads_no_ax_tree_unless_a_captcha_frame_is_unlisted[no-captcha-frame] PASSED [ 30%]
+tests/test_challenge_frames.py::test_an_act_reads_no_ax_tree_unless_a_captcha_frame_is_unlisted[captcha-frame-page-script-lists] PASSED [ 38%]
+tests/test_challenge_frames.py::test_snapshot_hands_off_a_captcha_frame_page_script_does_not_list PASSED [ 46%]
+tests/test_challenge_frames.py::test_an_act_hands_off_a_shown_captcha_frame_whose_url_a_listed_hidden_copy_shares PASSED [ 53%]
+tests/test_challenge_frames.py::test_an_act_reads_no_ax_tree_for_a_listed_captcha_frame_whose_url_changed PASSED [ 61%]
+tests/test_frames.py::test_captcha_frame_never_listed_and_hands_off PASSED [ 69%]
+tests/test_frames.py::test_captcha_frame_page_script_does_not_list_still_hands_off PASSED [ 76%]
+tests/test_frames.py::test_in_process_captcha_frame_page_script_does_not_list_is_measured_on_snapshot[shown] PASSED [ 84%]
+tests/test_frames.py::test_in_process_captcha_frame_page_script_does_not_list_is_measured_on_snapshot[parked-above-the-page] PASSED [ 92%]
+tests/test_frames.py::test_text_never_reads_a_captcha_frame PASSED       [100%]
+====================== 13 passed, 35 deselected in 6.51s =======================

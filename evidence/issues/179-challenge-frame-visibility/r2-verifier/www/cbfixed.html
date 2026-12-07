@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><title>Fixed in a transformed box</title><body><h1>Signup</h1>
+<!-- r2-verifier (#179 rf1 V3 diff): a 300x80 captcha frame in a position:fixed box whose containing block is not the
+viewport but an ancestor with ?cb=transform (default) | filter | contain | will-change, or none (?cb=none: viewport).
+Such a fixed box moves with the page: scrolled ?y px down, the captcha sits above the viewport and a person scrolls back
+up to it, as to vendorframe.html?hide=scrolled. The frame is another loopback host (out of process, as a vendor's). -->
+<div id=cb style="margin-top:400px;height:200px"></div>
+<div style="height:30000px"></div>
+<script>
+const q = new URLSearchParams(location.search), other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+const css = {transform: "transform:translateZ(0)", filter: "filter:blur(0px)", contain: "contain:paint",
+             "will-change": "will-change:transform", none: ""}[q.get("cb") || "transform"];
+const cb = document.getElementById("cb");
+cb.style.cssText += ";" + css;
+cb.innerHTML = `<div style="position:fixed;top:20px;left:20px"><iframe title="captcha" width=300 height=80
+  src="${location.protocol}//${other}:${location.port}/frame.html?name=vendor&vendor=challenges.cloudflare.com"></iframe></div>`;
+addEventListener("load", () => scrollTo(0, +(q.get("y") || 0)));
+</script></body>
