@@ -1951,3 +1951,82 @@ Undo: revert 313acb1.
   after tests commit 9cc503a, and the merge's remerge-diff on the test paths is empty
   (`gatekeeper/tests-untouched-merged.txt`).
 - **Undo.** Revert the squash commit on main, or work #256 to close RR1.
+
+## An item scrolled out of a sideways strip is wheeled across it (2026-12-07, #182, burn-down loop 4, r1 coder)
+- `Tab.click_node`: a click point outside the on-screen part of the element's strip (its nearest ancestor with
+  `overflow-x` auto|scroll and more to scroll, found by the new isolated-world `STRIP_JS`) is no longer hit-tested.
+  Once nothing cuts the point off vertically (the viewport and every rect `clips` returns hold its y),
+  `_wheel_across` moves the pointer onto the strip on the point's row, unless it is already over the strip, and
+  wheels the strip with deltaX steps from `human.scroll_steps` (deltaY 0) toward the middle of the strip's on-screen
+  part, at most 0.7 of that width per gesture, then re-measures, as a person swipes a date strip. Main refused these
+  items with `covered by body` (past the strip's edge, inside the viewport) or `off-screen` (past the viewport's
+  edge); branch clicks them: `evidence/issues/182-horizontal-strip-wheel/r1-coder/repro-main.txt` vs
+  `repro-branch.txt` (also a strip below a pane's fold, a scroll-snap carousel and a right-to-left strip). No new CDP
+  method: `Input.dispatchMouseEvent` mouseWheel already carried `deltaX` (always 0). TELLS.md C7 records the deltaX
+  steps and the residual (momentum or stray deltaY in a person's sideways input is not imitated; unmeasured).
+- Conservative choices, made without asking:
+  (1) The page itself is never wheeled sideways: an element off screen with no strip around it keeps main's
+  `off-screen` (D9), as the issue proposes. (2) Only ancestors on the element's containing-block chain count as its
+  strip (an absolute box skips static ancestors, a fixed one escapes them all), so a menu that escapes a strip and
+  sits beside it is clicked as on main, with no sideways wheel (t_abx "strip: a position:fixed menu item …";
+  `repro-branch.txt` C, an absolute dropdown). Residual: a static ancestor that is a containing block only through
+  `transform`, `filter` or `contain` is skipped for an absolute box, which then keeps main's behaviour. (3) The
+  vertical wheel runs first when the point is also cut off vertically; a strip with no part on screen on the point's
+  row is refused `off-screen` with no pointer move and no wheel. (4) Only the strip in the element's own frame
+  counts (a strip inside an iframe works, unit test); a strip around an `<iframe>` keeps main's behaviour.
+  `SCROLLER_JS`, the vertical walk, is unchanged. (5) An item more than 30 gestures away still ends `off-screen` at
+  the existing 30-pass cap.
+- Fixture fix after the tests commit (`stealth-check/www/strip.html`, its own commit): the status paragraph's id
+  `status` is shadowed by `window.status`, so the page never showed `picked N`, and the fixed menu sat over the spot
+  where `Dec 8` is hidden, so main's refusal named the menu (`r1-coder/repro-main-fixture-bug.txt`). Neither
+  `abx/tests` nor `t_abx.py` changed; the tests diff since the tests commit is added lines only
+  (`r1-coder/tests-untouched.txt`).
+- Overlap with #181 (draft PR #258): a button partly shown at a strip's edge whose click point falls on its hidden
+  part is now wheeled into the strip rather than refused; #258's clipped-box click point edits the same loop in
+  `click_node`, so whichever lands second resolves a textual conflict.
+- Undo: revert the `fix(click)` commit of #182; `STRIP_JS`, `Tab.strip`, `_wheel_across` and `wheel(sideways=)` go
+  with it (the #182 tests then fail again).
+- **Test-change ruling (verifier r1, #182).** `git diff c5bfaa9 HEAD -- abx/tests stealth-check/t_abx.py` is empty
+  (`r1-verifier/tests-untouched.txt`), so no test line in those paths changed after the tests commits. The fixture
+  `stealth-check/www/strip.html`, added in tests commit 24f540f, changed in f73fc05 (5 lines). Ruling: **accepted**.
+  (1) `id=status` → `id=picked`: `status` resolves to `window.status`, not the paragraph, so the page never showed
+  `picked N` even after a real click (`r1-coder/repro-main-fixture-bug.txt`: mousedown on `d3`, page still
+  `picked=none`); t_abx.py's `strip:` checks read `picked N` and could not pass on any code before the fix.
+  (2) `#menu` `top:16px` → `top:200px`: at y 16 the fixed menu sat over the spot where `Dec 8` is hidden, so main's
+  refusal named the menu rather than the issue's `covered by body`. The fixed-menu check keeps its power: with
+  STRIP_JS's `fixed` rule removed, the menu at y 200 is cut off on x and `_wheel_across` refuses it (`py` outside the
+  strip's row), so `strip: a position:fixed menu item …` (exit 0 required) still fails (inferred from the code, not
+  run as a mutant). Neither change makes a check easier to pass for a wrong reason. Undo: revert f73fc05 (the five
+  `strip:` checks then fail on every build).
+- **Fix wave rf1 (coder, after verifier r1), V2: a strip wider than its iframe.** `Tab.strip` now returns the strip's
+  on-screen part as `[left, top, right, bottom]` inside the viewport and every frame clip around the element's frame
+  (each `<iframe>` content box and what clips it, `Tab.frame_clips`, the same rects `clips` ends with). The `cut` test
+  and `_wheel_across` both use it, so a point past the frame's edge is swiped toward the middle of the part that
+  shows, and the pointer lands inside the frame, never on the page beside it. Before, the strip was bounded by the
+  viewport only: `Dec 5` (inside the strip's box, past the frame) took the vertical branch and stopped, and a pointer
+  left beside the frame sent the wheel to the page (`rf1-coder/repro-before.txt` N2: 8 of 8 refused, `wheels=0` in
+  the frame). Choice made without asking: the element's own vertical scroll container (`clips[0]`) does not bound
+  the strip, because it may sit inside the strip and scroll with it (a board's lists). Bounding by it, as V2 suggested,
+  would refuse a card whose list is off screen (unit `test_card_in_a_list_that_scrolls_with_its_board…`; mutant M2 in
+  `rf1-coder/mutants-v2.txt`). Residual: an ancestor in the strip's own document that is narrower than the strip and
+  clips it (overflow hidden, a pane) is not counted, as `clips` does not count it for the vertical path either. (4)
+  above now holds for a frame narrower than its strip. Undo: revert the rf1 `fix(click)` commit.
+- **Fix wave rf1, V1: a full-width scroll-snap carousel. No code change.** Measured cause
+  (`rf1-coder/snap-before.txt`, the page's own wheel/scroll/scrollend log): each wheel step abx sends ends its own
+  scroll gesture, and Chrome snaps the strip to the nearest slide before the next step arrives. A gesture advances one
+  slide only when the steps add up to more than half a slide before the snap pulls them back. The refusal comes after
+  the snap has settled at the start (scrollend at the old offset before the 0.3 s re-measure), so waiting longer does
+  not help. Wheeling a larger total does not fix it either (`rf1-coder/snap-proto.txt`, abx's own
+  `Tab.wheel(sideways=True)`, 10 fresh tries each): a 300 px strip moved one slide 10/10 at 0.7 width, 9/10 at 1.0 and
+  10/10 at 1.5, but a 900 px strip moved 0/30 at every size. A trackpad-like 8-16 ms cadence also gives 0/30
+  (`snap-proto-fast.txt`). Main's vertical wheel has the same limit on a y-mandatory container (0/30,
+  `snap-proto-vertical.txt`). The fix would need input that Chrome treats as one gesture, which is a stealth design
+  question beyond this issue (proposed as a follow-up). Instead `skills/browser/SKILL.md` tells agents that a
+  snapping carousel may not move for the swipe and to use its next/previous buttons when an item stays
+  `(off-screen)`. Undo: revert that sentence.
+- **Gatekeeper (#182, burn-down loop 4).** Merged before any loop cap: the last verifier (r2) and reviewer (r1) passed
+  with no blocking or should-fix finding open. The six open nits (R1-R4, V3, V4) are recorded in #263 rather than
+  sent to another fix wave. The two snap-carousel proposals (rf1 coder, r2 verifier) were merged into one issue,
+  #262. The RV1 type-check flake was added to #209 as a comment (same cause and fix) instead of a new issue. The
+  scroller-walk gaps (r1 coder C4) are #261. Evidence: `evidence/issues/182-horizontal-strip-wheel/gates.txt`,
+  `gatekeeper/`. Undo: reopen or close those issues.

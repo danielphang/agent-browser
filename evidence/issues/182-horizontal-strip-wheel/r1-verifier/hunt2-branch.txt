@@ -1,0 +1,48 @@
+$ uv run --project abx python evidence/issues/182-horizontal-strip-wheel/r1-verifier/hunt2.py abx branch   # HEAD 711471f, Mon Dec  7 11:41:30 PST 2026
+label=branch abx=/Users/dphang/dev/agent-browser-wt/issue-182/abx sideways wheel in page.py: True
+
+== S. strip-hunt.html full-width snap carousel, each click from a fresh page: Slide 2 x3, Slide 3 x2
+$ abx click e3
+  exit=0 (3.2 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=s title=strip hunt'
+  page: picked s2; hovered h3; wheel dx=210 dy=0
+$ abx click e240
+  exit=0 (2.7 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=s title=strip hunt'
+  page: picked s2; hovered none; wheel dx=210 dy=0
+$ abx click e477
+  exit=0 (2.6 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=s title=strip hunt'
+  page: picked s2; hovered none; wheel dx=210 dy=0
+$ abx click e715
+  exit=1 (0.8 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-piq2pazm/home/runs/2026-12-07/114149-click.png'
+  page: picked none; hovered none; wheel dx=210 dy=0
+$ abx click e952
+  exit=0 (3.1 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=s title=strip hunt'
+  page: picked s3; hovered none; wheel dx=420 dy=0
+
+== N2. strip-frame-narrow.html, Dec 12 x6 and Dec 20 x2, each from a fresh page (pointer may land past the frame's right edge)
+  Dec 12: $ abx click f1e1219
+  exit=0 (3.9 s) out='ok | url=http://127.0.0.1:8783/strip-frame-narrow.html?tag=no title=strip narrow frame'
+  probe[vn]: wheels=10 scrolls=10 scrollNoWheel=0 noWheelLog=[] mousedowns=['d12']
+  Dec 12: $ abx click f1e1299
+  exit=0 (3.5 s) out='ok | url=http://127.0.0.1:8783/strip-frame-narrow.html?tag=no title=strip narrow frame'
+  probe[vn]: wheels=10 scrolls=10 scrollNoWheel=0 noWheelLog=[] mousedowns=['d12']
+  Dec 12: $ abx click f1e1378
+  exit=0 (3.4 s) out='ok | url=http://127.0.0.1:8783/strip-frame-narrow.html?tag=no title=strip narrow frame'
+  probe[vn]: wheels=9 scrolls=9 scrollNoWheel=0 noWheelLog=[] mousedowns=['d12']
+  Dec 12: $ abx click f1e1458
+  exit=0 (3.2 s) out='ok | url=http://127.0.0.1:8783/strip-frame-narrow.html?tag=no title=strip narrow frame'
+  probe[vn]: wheels=9 scrolls=9 scrollNoWheel=0 noWheelLog=[] mousedowns=['d12']
+  Dec 12: $ abx click f1e1538
+  exit=0 (3.4 s) out='ok | url=http://127.0.0.1:8783/strip-frame-narrow.html?tag=no title=strip narrow frame'
+  probe[vn]: wheels=10 scrolls=10 scrollNoWheel=0 noWheelLog=[] mousedowns=['d12']
+  Dec 12: $ abx click f1e1617
+  exit=0 (3.3 s) out='ok | url=http://127.0.0.1:8783/strip-frame-narrow.html?tag=no title=strip narrow frame'
+  probe[vn]: wheels=10 scrolls=10 scrollNoWheel=0 noWheelLog=[] mousedowns=['d12']
+  Dec 20: $ abx click f1e1713
+  exit=1 (2.8 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-piq2pazm/home/runs/2026-12-07/114238-click.png'
+  probe[vn]: wheels=19 scrolls=17 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
+  Dec 20: $ abx click f1e1793
+  exit=1 (2.6 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-piq2pazm/home/runs/2026-12-07/114243-click.png'
+  probe[vn]: wheels=18 scrolls=16 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
+
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-piq2pazm
+exit=0

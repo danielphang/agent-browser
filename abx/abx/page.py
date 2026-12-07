@@ -105,6 +105,23 @@ SCROLLER_JS = """function () {
   }
   return null;
 }"""
+# Run on the element: rect of its nearest ancestor (crossing shadow roots) that scrolls sideways and carries it, or
+# null. Only its containing-block chain counts: an absolute box skips static ancestors and a fixed one escapes them
+# all, so a menu that escapes a strip, which neither clips nor scrolls it, is not swiped at.
+STRIP_JS = """function () {
+  let pos = this.nodeType === 1 ? getComputedStyle(this).position : 'static';
+  for (let c = this.parentElement || this.getRootNode().host; c && pos !== 'fixed' && c !== document.body
+       && c !== document.documentElement; c = c.parentElement || c.getRootNode().host) {
+    const s = getComputedStyle(c);
+    if (pos === 'absolute' && s.position === 'static') continue;
+    pos = s.position;
+    if (/auto|scroll/.test(s.overflowX) && c.scrollWidth > c.clientWidth) {
+      const r = c.getBoundingClientRect();
+      return [r.x, r.y, r.width, r.height];
+    }
+  }
+  return null;
+}"""
 # Run on an <iframe>: its content box (where the frame's viewport sits) in its own frame's viewport; null if it or an
 # element around it is scaled, rotated or skewed, since the frame's points would then not map by an offset alone.
 FRAME_BOX_JS = """function () {
@@ -572,9 +589,10 @@ class Tab:
             await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
         self.mouse = (x, y)
 
-    async def wheel(self, total_px):
+    async def wheel(self, total_px, sideways=False):
         for d, ms in human.scroll_steps(total_px, self.rng):
-            await self.mouse_event(type="mouseWheel", x=self.mouse[0], y=self.mouse[1], deltaX=0, deltaY=d)
+            await self.mouse_event(type="mouseWheel", x=self.mouse[0], y=self.mouse[1], deltaX=d if sideways else 0,
+                                   deltaY=0 if sideways else d)
             await asyncio.sleep(ms / 1000)
 
     async def click_at(self, x, y, target_width=40):
@@ -634,9 +652,22 @@ class Tab:
         if sc := await self.call(backend_id, SCROLLER_JS):
             ox, oy = await self.origin()
             out.append([sc[0] + ox, sc[1] + oy, sc[2], sc[3]])
-        if self.parent:
-            out += [await self.frame_box(), *await self.parent.clips(self.owner)]
-        return out
+        return out + await self.frame_clips()
+
+    async def frame_clips(self):
+        """`clips` around this frame's viewport: its <iframe>'s content box, then what clips that <iframe>."""
+        return [await self.frame_box(), *await self.parent.clips(self.owner)] if self.parent else []
+
+    async def strip(self, backend_id, vw, vh):
+        """[left, top, right, bottom] of the on-screen part of the strip around the element (STRIP_JS): inside the
+        viewport and every frame around the element's, and what clips those frames. None: no strip. The element's own
+        scroll container does not bound it: that may sit inside the strip and scroll with it (a board's lists)."""
+        if not (sc := await self.call(backend_id, STRIP_JS)):
+            return None
+        ox, oy = await self.origin()
+        rects = [[sc[0] + ox, sc[1] + oy, sc[2], sc[3]], [0, 0, vw, vh], *await self.frame_clips()]
+        return [max(r[0] for r in rects), max(r[1] for r in rects),
+                min(r[0] + r[2] for r in rects), min(r[1] + r[3] for r in rects)]
 
     async def hover_node(self, backend_id):
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
@@ -647,7 +678,8 @@ class Tab:
         until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
         toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
         point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
-        (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
         if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
             raise NotClickable(reason)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
@@ -656,9 +688,10 @@ class Tab:
             vw, vh = (await top.viewport())[:2]
             x, y, w, h = await self.box(backend_id)
             px, py = x + fx * w, y + fy * h
-            clips = await self.clips(backend_id)
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
-            if 0 <= px < vw and 0 <= py < vh and not out:
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
                 reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
                 if reason:
                     if not cover or cover == held or not await top._wheel_toward(
@@ -676,7 +709,11 @@ class Tab:
             if (x, y) == last:
                 raise NotClickable("off-screen")
             last = (x, y)
-            await top._wheel_toward(py, out, vw, vh)
+            if cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips):
+                if not await top._wheel_across(px, py, strip):
+                    raise NotClickable("off-screen")
+            else:
+                await top._wheel_toward(py, out, vw, vh)
         raise NotClickable("off-screen")
 
     async def cover(self, backend_id, x, y, file_ok=False):
@@ -755,6 +792,21 @@ class Tab:
             await self.move_to(*human.click_point(area, self.rng), area[2])
         limit = 0.7 * vh
         await self.wheel(max(-limit, min(limit, py - mid)))
+        await asyncio.sleep(0.3)
+        return True
+
+    async def _wheel_across(self, px, py, strip):
+        """Wheel the strip whose on-screen part is `strip` ([left, top, right, bottom], `Tab.strip`) sideways (deltaX
+        steps, as a trackpad swipe), bringing `px` to the middle of that part, the pointer first going to a random point
+        of it on row `py` unless already over it. False, and no input, when no part of it is on screen on that row."""
+        left, top, right, bottom = strip
+        if right - left <= 10 or not top <= py < bottom:
+            return False
+        mx, my = self.mouse or (-1, -1)
+        if not (left <= mx < right and top <= my < bottom):
+            await self.move_to(*human.click_point((left, py, right - left, 0), self.rng), right - left)
+        limit = 0.7 * (right - left)
+        await self.wheel(max(-limit, min(limit, px - (left + right) / 2)), sideways=True)
         await asyncio.sleep(0.3)
         return True
 

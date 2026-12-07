@@ -437,6 +437,15 @@ ALL_CHECKS = [
     "checked, expanded) (#178)",
     "snapshot: links named by aria-label keep their visible text on a line under them (#178)",
     "snapshot: after a click on a closed <details> summary the next snapshot shows it (expanded) (#178)",
+    "strip: `Dec 8`, past the right edge of a 700 px overflow-x:auto strip inside the viewport, is clicked after abx "
+    "wheels the strip sideways: the page shows `picked 8` and saw wheel input on x only (#182)",
+    "strip: `Dec 25`, past the viewport's right edge, is clicked after a sideways wheel: the page shows `picked 25` and "
+    "saw wheel input on x only (#182)",
+    "strip: `Dec 3`, by then past the strip's left edge, is clicked after a leftward sideways wheel: the page shows "
+    "`picked 3` (#182)",
+    "strip: a button pushed off screen (left:-400px) with no scroller around it is refused (`off-screen`): no mousedown, "
+    "no sideways wheel (#182)",
+    "strip: a position:fixed menu item inside the strip, shown past its edge, is clicked with no sideways wheel (#182)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -743,6 +752,49 @@ def check_sticky():
           and pl["x"].get("clicks") == [],
           f"exits open/snapshot/click={o.code}/{s.code}/{r.code} line1={r.line1!r} wheels={pl['x'].get('wheels')} "
           f"mousedowns={pl['x'].get('clicks')}", "#174; D9")
+
+
+def check_strip():
+    """#182: strip.html has a 700 px overflow-x:auto strip of 30 date buttons and counts the page's wheel input per
+    axis. `Dec 8` (past the strip's right edge, inside the viewport), `Dec 25` (past the viewport's right edge), then
+    `Dec 3` (by then past the strip's left edge) are clicked after abx wheels the strip sideways itself: the page shows
+    `picked N`, its wheel count moved on x only, the mousedown is on the button. `Away button`, off screen with no
+    scroller around it, is refused with no sideways wheel and no mousedown; `Menu item`, position:fixed inside the strip
+    and shown beside it, is clicked with no sideways wheel."""
+    def read():
+        t = abx("text")
+        m, picked = re.search(r"wheel dx=(-?\d+) dy=(-?\d+)", t.out), re.search(r"picked (\S+)", t.out)
+        return (int(m[1]), int(m[2])) if m else (None, None), picked[1] if picked else None
+
+    o = abx("open", BASE + "/strip.html?tag=strip")
+    s = abx("snapshot")
+    (dx, dy), _ = read()
+    for i, n, sign in ((137, 8, 1), (138, 25, 1), (139, 3, -1)):
+        r = abx("click", ref(s.out, "button", f"Dec {n}") or "e0")
+        cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == f"d{n}"])
+        (dx2, dy2), picked = read()
+        check(ALL_CHECKS[i], o.code == 0 and s.code == 0 and r.code == 0 and picked == str(n) and len(cl) == 1
+              and None not in (dx, dx2) and (dx2 - dx) * sign > 0 and dy2 == dy,
+              f"exits open/snapshot/click={o.code}/{s.code}/{r.code} line1={r.line1!r} picked={picked!r} "
+              f"wheel dx {dx} -> {dx2}, dy {dy} -> {dy2} mousedowns={[c['el'] for c in clicks_in(r)]}",
+              "#182; C7/C11")
+        dx, dy = dx2, dy2
+
+    r = abx("click", ref(s.out, "button", "Away button") or "e0")
+    time.sleep(1.2)
+    (dx2, dy2), picked = read()
+    check(ALL_CHECKS[140], r.code == 1 and r.line1 == "error: not clickable (off-screen)" and dx2 == dx
+          and picked == "3" and not clicks_in(r),
+          f"exit={r.code} line1={r.line1!r} picked={picked!r} wheel dx {dx} -> {dx2}, dy {dy} -> {dy2} "
+          f"mousedowns={[c['el'] for c in clicks_in(r)]}", "#182; D9")
+    dx, dy = dx2, dy2
+
+    r = abx("click", ref(s.out, "button", "Menu item") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "menuitem"])
+    (dx2, dy2), picked = read()
+    check(ALL_CHECKS[141], r.code == 0 and picked == "menuitem" and len(cl) == 1 and dx2 == dx,
+          f"exit={r.code} line1={r.line1!r} picked={picked!r} wheel dx {dx} -> {dx2}, dy {dy} -> {dy2} "
+          f"mousedowns={[c['el'] for c in clicks_in(r)]}", "#182")
 
 
 def check_roles():
@@ -1567,6 +1619,8 @@ def run_checks():
     check_sticky()
     # 10h states and visible text the default snapshot lists (#178) ---------------------------------------------------
     check_roles()
+    # 10i an item scrolled out of a strip that scrolls sideways (#182) ---------------------------------------------------
+    check_strip()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
