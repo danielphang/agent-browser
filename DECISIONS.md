@@ -1769,3 +1769,10 @@ Undo: revert 313acb1.
   tests runs (`r1-verifier/test-line-ruling.txt`). The argv URL is read only by `cmd_open`, which `act_on` never
   calls: the act gets the domain `example.com` and the location `""` from the fake, so every assertion still checks
   what it checked before. Undo: none needed; reverting the fix reverts the line with it.
+- Deferred at merge, gatekeeper (2026-12-06): the nits left open after the r2 verifier and r1 reviewer passed
+  (R2-1 = RV4 the ValueError message for `http://[::1`, R2-2 / RV1 which URLs `open` takes in `-h` and SKILL.md,
+  RV2 duplicated setup in `test_open_url.py`) go to one follow-up, #246, instead of another fix wave: none is
+  blocking or should-fix under the Severity rule, each exits 2 with Chrome untouched, and the two proposed
+  follow-ups overlapped, so they were merged into one issue. RV3 (the "red before each fix" wording) was corrected
+  in REPORT.md. Evidence: `evidence/issues/176-open-needs-scheme/r2-verifier/verdict.json`, `r1-review/verdict.json`.
+  Undo: work #246, or reopen #176.

@@ -11,29 +11,44 @@
 - On main, `example.com`, `www.example.com`, `localhost:8000` and `127.0.0.1:8000/x` had the domain `''`, so `act`
   paced, recorded and capped the open on the site the tab was on and slept out that site's hold. Chrome then
   answered `CDPError: Page.navigate: Cannot navigate to invalid URL`, exit 1, with an error screenshot. Main also
-  paced `about:blank`, `file:///…` and `data:…` opens on the current site. They load, but only after its hold.
-- rf1 (verifier V1): r1 refused every hostless URL, so `about:blank` and local `file:///` pages, which main loads,
-  became usage errors. rf1 accepts them again. Other hostless schemes (`view-source:`, `javascript:`) stay refused,
-  because they act on a site while being paced on `''` (DECISIONS.md).
-- One test line changed: `abx/tests/test_site_notes.py` `act_on` parses `href or "https://example.com/"`, because
-  `test_no_line_when_the_url_is_unreadable` passes `href=""`. The r1 verifier ruled it accepted (DECISIONS.md).
-  rf1 only adds test lines.
+  paced `about:blank`, `file:///…` and `data:…` opens on the current site. They loaded, but only after its hold.
+- rf1 (verifier V1, blocking): r1 refused every hostless URL, so `about:blank` and local `file:///` pages, which main
+  loads, became usage errors. rf1 accepts them again. Other hostless schemes (`view-source:`, `javascript:`) stay
+  refused, because they act on a site while being paced on `''` (DECISIONS.md).
+- One test line changed: `abx/tests/test_site_notes.py:38` `act_on` parses `href or "https://example.com/"`, because
+  `test_no_line_when_the_url_is_unreadable` passes `href=""`. The r1 verifier ruled it accepted in DECISIONS.md.
+  Every other test change adds lines.
 - Docs: `skills/browser/SKILL.md` (`abx open <url>` needs its scheme), `DESIGN-abx.md` (act list), `DECISIONS.md`.
 
 ## Proof
 | claim | evidence |
 |---|---|
-| Main, fake Chrome, tab on held.test (140 s hold): each bare host is paced on held.test, sleeps 140 s, records the slot there, then CDPError | `r1-coder/repro-main.txt` |
-| Branch, real CLI: `abx open example.com` and other schemeless URLs print the usage error naming `https://example.com/`, exit 2, no Chrome launched | `r1-coder/cli-branch.txt` |
-| Real throwaway Chrome, main vs branch, tab on held `::1`: main waits 29.8 s, spends a `::1` slot, then CDPError for `b.test/index.html`; the branch exits 2 in 0.1 s | `r1-verifier/real-repro.txt` |
-| Real throwaway Chrome, main vs branch, tab on `::1` held 20 s: main opens `about:blank`, a `file:///` probe page and a `data:` page each after a 19.8-19.9 s wait on `::1`; the branch opens each in 1.5 s, no wait, `::1` hold untouched | `rf1-coder/hostless-main-vs-branch.txt` |
-| Unit tests for the Done-when and V1: red before each fix, green after; full suite 635 passed | `r1-coder/red.txt`, `rf1-coder/red.txt`, `rf1-coder/pytest.txt` |
-| t_abx.py at f47fca9: 133 PASS, 0 FAIL, 5 lock-forced not exercised (run 3; runs 1-2 failed only on open flake #209, measured) | `rf1-coder/integration-3.txt`, `rf1-coder/flake-209-timing.txt` |
+| Done-when, real CLI and throwaway Chrome (local pages only), main 7f3c0e4 vs branch, tab on `::1` held 20 s: schemeless `b.test/index.html` and `example.com` on main wait 19.8-19.9 s, spend a `::1` slot, then CDPError exit 1; on the branch they exit 2 in 0.1 s naming `https://example.com/`, `::1` history unchanged. A full URL to another site waits 0 s on both | `r2-verifier/regression-main-vs-branch.txt` |
+| Same run: `about:blank`, a `file:///` probe page and a `data:` page load on main only after a 19.9 s wait on `::1`; on the branch each loads in 1.5 s, paced on `''`, the `::1` hold untouched. The branch is never worse than main on any probe | `r2-verifier/regression-main-vs-branch.txt` |
+| Done-when, unit: `cli.main(["open", u])` for bare hosts exits 2, stderr names https://, `chrome.ensure` never called; `open https://b.test/` from a held a.test does not wait | `r2-verifier/pytest.txt`, `r1-coder/pytest.txt` |
+| Red runs: the bare-host tests and the `about:`/`data:`/`file:` tests are red before their fix. The full-URL parse cases and the other-site test are guards that pass on main too (the latter was already true there) | `r1-coder/red.txt`, `rf1-coder/red.txt` |
+| Unit suite after `git merge origin/main` (already up to date), macOS: 635 passed | `rebased-tests.txt` |
+| t_abx.py at 0a3936f (code f47fca9): 133 PASS, 0 FAIL, 5 lock-forced not exercised, first run | `r2-verifier/integration.txt` |
+| Tests-untouched: the only removed or changed test line is ruled; no merge commits on the branch | `r2-verifier/tests-diff.txt`, DECISIONS.md #176 |
+| Gates: last verifier (r2) pass, last reviewer (r1, read the diff at eafde92, which includes the rf1 code) pass | `gates.txt` |
 
 ## Unproven or not exercised
-- Focus checks: the screen was locked in every run (`rf1-coder/screen-state.txt`: `com.apple.loginwindow`). This
-  diff does not touch launch or focus code.
-- The full-suite main-vs-branch regression run at f47fca9 is the r2 verifier's job.
+- Focus checks (launch front restore, no focus steal, restored after new-tab click): the screen was locked in every
+  integration run (`r2-verifier/screen-state.txt`: `com.apple.loginwindow`). The diff changes only `url_arg` and
+  one line of `Run.act`, not launch or focus code.
+- No real website was used (none was needed; tier small).
+
+## Deferred
+- #246 (follow-up): R2-1/RV4 the generic argparse message for an unparseable URL like `http://[::1` (still exit 2,
+  Chrome untouched); R2-2/RV1 `abx open -h` and SKILL.md do not say which URLs `open` takes; RV2 duplicated setup
+  in `abx/tests/test_open_url.py`. Recorded in DECISIONS.md #176. RV3 (the "red before each fix" wording) is fixed
+  in the Proof table above.
+
+## Decisions made without the user
+- `about:`, `data:` and `file:` URLs are accepted and paced on `''`; `view-source:`, `javascript:`, `blob:` and
+  `mailto:` are refused (DECISIONS.md #176; undo: add the scheme to the tuple in `url_arg`).
+- The changed `test_site_notes.py:38` line was ruled accepted by the r1 verifier (DECISIONS.md #176).
+- The open nits went to one follow-up (#246) rather than a fix wave; the two proposed follow-ups were merged into it.
 
 ## Verdicts
 ### r1-coder — coder round 1
@@ -82,3 +97,25 @@ gate: `{"gate": "pass", "stage": "issue-176-code-fix1", "round": 2, "role": "cod
 | tests-untouched diff 0857d83..HEAD -- abx/tests stealth-check/t_abx.py: no merge commits; the only removed or changed line is test_site_notes.py:38, already ruled accepted by the r1 verifier in DECISIONS.md; this fix wave adds 23 lines to test_open_url.py and removes or changes none | pass | `rf1-coder/tests-diff.txt` |
 | focus checks (launch front restore, no focus steal, restored after new-tab click) | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before all three integration runs; integration-3.txt NOT-EXERCISED lines 4, 142, 147-149. The diff does not touch launch or focus code. |
 | main-vs-branch regression run on the full integration suite | not-exercised | The verifier's check (roles.md). The coder's main-vs-branch run covers V1's reproduction only (hostless-main-vs-branch.txt). |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "issue-176-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, restored after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 0a3936f (code = f47fca9), cd abx && uv run pytest -q: 635 passed, exit 0 | pass | `r2-verifier/pytest.txt` |
+| integration t_abx.py at 0a3936f (lane A, port 9335 free before the run, screen locked): SUMMARY 133 PASS, 0 FAIL, 5 not exercised (all lock-forced focus checks), exit 0, first run | pass | `r2-verifier/integration.txt` |
+| tests-untouched diff, git log -p --first-parent --no-merges 0857d83..HEAD -- abx/tests stealth-check/t_abx.py (no merge commits on the branch): the only removed or changed line is test_site_notes.py:38, ruled accepted by the r1 verifier in DECISIONS.md; the ruling still holds after rf1 because act_on passes the domain 'example.com' explicitly, so the act change does not touch it; the fix wave e6a4c2e..HEAD removes or changes 0 test lines (adds 23 in test_open_url.py) | pass | `r2-verifier/tests-diff.txt` |
+| issue proof (Done-when), real CLI + throwaway Chrome (ABX_PORT=9346, pacing on, local stealth-check/www only): branch `abx open example.com` and `abx open b.test/index.html` with the tab on a held ::1 print 'abx open: error: argument url: expected a full URL like https://example.com/, got ...', exit 2 in 0.1 s, ::1 hist unchanged (no slot spent); `abx open http://a.localhost:8765/...` (another site, full URL) from the held ::1 waits 0 s (1.5 s total), slot on a.localhost. Unit half (test_open_url.py: exit 2 with no chrome.ensure call; open https://b.test/ from a held a.test does not wait) green inside pytest.txt | pass | `r2-verifier/regression-main-vs-branch.txt` |
+| main-vs-branch regression run, same script and Chrome, main 7f3c0e4 vs branch 0a3936f, ::1 held 20 s before each probe: schemeless (b.test/index.html, example.com) main waits 19.8-19.9 s, spends a ::1 slot, then CDPError exit 1; branch exit 2 in 0.1 s. Hostless (about:blank, file:/// probe page, data: page; V1 re-check) main loads each after 'paced: waiting 19.9s' and a ::1 slot; branch loads each (same url= and title= lines) in 1.5 s, slot on '', ::1 hold untouched (the next ::1 open waits 18.3 s of it). Full URL to a.localhost: 1.5 s, no wait, on both. Branch is never worse than main on any probe | pass | `r2-verifier/regression-main-vs-branch.txt` |
+| focus checks (launch front restore, no focus steal, restored after new-tab click) | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the integration run; integration.txt NOT-EXERCISED lines. The fix wave touches only url_arg and one line of Run.act, not launch or focus code. |
+
+### r1-review — code reviewer round 1
+
+gate: `{"gate": "pass", "stage": "issue-176-review", "round": 1, "role": "code reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at eafde92 (cd abx && uv run pytest -q): 635 passed, exit 0 | pass | `r1-review/pytest.txt` |
+| tests-untouched diff, git log -p --first-parent --no-merges 0857d83..HEAD -- abx/tests stealth-check/t_abx.py (no merge commits): the only removed or changed line is abx/tests/test_site_notes.py:38, ruled accepted by the r1 verifier in DECISIONS.md (#176 entry, 'Ruling, r1 verifier'); every other line is added | pass | `r1-review/tests-diff.txt` |
