@@ -1,0 +1,28 @@
+instrumented HEAD c47b8ba: page.py prints box, clips, _shown per loop pass (temporary, reverted)
+abx project: /Users/dphang/dev/agent-browser-wt/issue-181/abx (git HEAD there: c47b8ba); page.py sha1: 890149c4692f1a50f6cf856cdcff5a55a2c35de4
+
+== near (link 'Near row link', probe tag vshell)
+  try 1: ref=e10 exit=0 skipped mousedowns on near after the click=0 wheels on tag vshell page=0
+
+== deep (link 'Deep row link', probe tag vshell)
+  try 1: ref=e111 exit=1 error: not clickable (scrolled out of its container)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-181v-5vlxtav4/home/runs/2026-12-07/075103-click.png
+
+    stderr: DBG box [11, 699, 97, 18] clips [[11, 51, 305, 200, True], [11, 11, 320, 240, False]] shown None mousedowns on deep after the click=0 wheels on tag vshell page=0
+
+== ftop (button 'Frame top', probe tag vframe)
+  try 1: ref=f1e178 exit=0 skipped mousedowns on ftop after the click=0 wheels on tag vframe page=0
+
+== fdeep (button 'Frame deep', probe tag vframe)
+  try 1: ref=f1e244 exit=1 error: not clickable (scrolled out of its container)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-181v-5vlxtav4/home/runs/2026-12-07/075111-click.png
+
+    stderr: DBG box [19, 898, 88, 22] clips [[11, 269, 320, 160, True], [11, 269, 320, 160, False]] shown None mousedowns on fdeep after the click=0 wheels on tag vframe page=0
+
+== ddlink (link 'Dropdown item', probe tag vshell)
+  try 1: ref=e312 exit=1 error: not clickable (scrolled out of its container)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-181v-5vlxtav4/home/runs/2026-12-07/075115-click.png
+
+    stderr: DBG box [17, 483, 108, 18] clips [[10, 446, 320, 30, False]] shown None mousedowns on ddlink after the click=0 wheels on tag vshell page=0
+
+SUMMARY landed of 3: {"near": 0, "deep": 0, "ftop": 0, "fdeep": 0, "ddlink": 0}
