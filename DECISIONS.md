@@ -1933,3 +1933,21 @@ Undo: revert 313acb1.
   what it did before, and the full suite, including every pre-#189 pace test, passes unchanged at 6c82482
   (`r1-verifier/unit.txt`).
 - **Undo.** Revert 9cc503a together with the fix commit.
+
+## #189 merged at the review cap (2026-12-07, gatekeeper, at the user's request)
+- **What.** PR #204 is squash-merged with one should-fix (RR1, the shipped 540 s `ABX_MAX_WAIT` default is not pinned
+  by any test) and the nits RR2, RV2, RV3, RV4, R2-1, V2 and V4 still open. They are deferred to #256 (`Follow-up to
+  #189`), which gives each one's id, claim, evidence path and suggested fix. RR3 (REPORT.md lacked the last rounds) was
+  closed when REPORT.md was rewritten for the merge.
+- **Why.** The review loop used both of its reviewer rounds (r1-review, r2-review) and ended with one should-fix, so the
+  "at the cap" branch of the merge rule applies: open should-fix, nit and not-exercised items do not stop the merge once
+  they are filed in one follow-up issue. The earlier gatekeeper pass (`gatekeeper/`, commit 6864f28) was given "loop cap
+  reached: false" by mistake and therefore left the PR open for a fix wave on RR1. The user asked in their own words to
+  merge under the cap branch.
+- **Gates at merge.** rvf1-verifier `pass` and r2-review `pass-with-fixes` (0 blocking, no failed check). Merge 46bd009
+  of origin/main 53960da resolved conflicts in `abx/abx/cli.py` (both `except` clauses kept: `pace.TooLong` and
+  `chrome.Unavailable`) and DECISIONS.md (both sides' entries kept). The unit suite passed 665 on macOS
+  (`evidence/issues/189-paced-wait-limit/rebased-tests.txt`). The tests-untouched check found 0 removed or changed lines
+  after tests commit 9cc503a, and the merge's remerge-diff on the test paths is empty
+  (`gatekeeper/tests-untouched-merged.txt`).
+- **Undo.** Revert the squash commit on main, or work #256 to close RR1.

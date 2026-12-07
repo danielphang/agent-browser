@@ -1,11 +1,10 @@
 # #189 A pacing wait longer than the agent can wait out is refused, not slept
 
-Status at the gatekeeper (head 2ef59c9): **not merged; left open for one fix wave on RR1.** No blocking finding and
-no failed check is open. The last verifier round (rvf1, round 3) passed. The last review round (r2) passed with
-fixes: 0 blocking, one should-fix (RR1, the shipped 540 s default is pinned by no test) and two nits (RR2, RR3).
-The verify loop has not reached its cap, so under the merge rule RR1 goes to a fix wave before a merge
-(`gates.txt`). RR3 (this report lacked the last two rounds) is closed by
-this rewrite: the Gates section below is a fresh `report.py` run.
+Status at merge (head 46bd009, the merge of origin/main 53960da): **merged under the "at the cap" branch of the merge
+rule.** No blocking finding and no failed check is open. The last verifier round (rvf1, round 3) passed, and the last
+review round (r2) passed with fixes: 0 blocking, one should-fix (RR1) and two nits (RR2, RR3). The review loop used
+both of its reviewer rounds, so RR1 and the open nits are deferred to #256 (see "Deferred"), not sent to another fix wave.
+RR3 (this report lacked the last two rounds) is closed: the Gates section below is a fresh `report.py` run.
 
 ## What changed
 
@@ -45,10 +44,10 @@ this rewrite: the Gates section below is a fresh `report.py` run.
 |---|---|---|
 | (1) no open blocking finding, no failed check in the last verifier (rvf1) and last reviewer (r2) verdicts | holds | `gates.txt` |
 | (2) a reviewer read the final diff | holds: r2 read the diff at 5787421; nothing outside `evidence/` changed since | `gatekeeper/test-diff.txt` |
-| test-change rule | holds: 0 removed or changed test lines after 9cc503a, no merge commits; the tests commit's two `CONTRACT.md` rows are ruled accepted in DECISIONS.md | `gatekeeper/test-diff.txt` |
-| (3) unit suite after `git merge origin/main` | not run: origin/main (8d4086f) is already the merge base; runs at merge time | `gatekeeper/test-diff.txt` |
+| test-change rule | holds: 0 removed or changed test lines in the branch's own commits after 9cc503a, and an empty `--remerge-diff` of merge 46bd009 on the test paths; the tests commit's two `CONTRACT.md` rows are ruled accepted in DECISIONS.md | `gatekeeper/tests-untouched-merged.txt`, `gatekeeper/test-diff.txt` |
+| (3) unit suite after `git merge origin/main` | holds: merge 46bd009 of origin/main 53960da (conflicts in `cli.py` and DECISIONS.md, both sides kept), 665 passed on macOS | `rebased-tests.txt` |
 | (4) REPORT.md proves the Done-when | holds | Proof table above |
-| should-fix before the loop cap goes to a fix wave | **RR1 open, cap not reached: fix wave first** | `r2-review/verdict.json`, `r2-review/mutations.txt` |
+| at the cap, open should-fix/nit/not-exercised go to one follow-up issue | review cap reached (r1 and r2 reviewer rounds used); RR1 and the nits are deferred to #256 | `r2-review/verdict.json`, #256 |
 
 Spot checks of raw files the last two verdicts cite: `rvf1-verifier/report-tables-diff.txt` (diff exit 0),
 `rvf1-verifier/unit.txt` (511 passed), `r2-review/mutations.txt` (MAX_WAIT_S 0, 3, 3000 each leave 511 passing),
@@ -64,10 +63,10 @@ claims (`gatekeeper/spot-check.txt`).
 - Seen on main and left alone: a non-numeric `ABX_PORT` ends in an uncaught `ValueError` traceback, not an `error:`
   line (`r1-coder/bad-env-value.txt`, open #172). SKILL.md:82-84 says usage errors print only on stderr, but a bad
   profile setting prints `error:` on stdout (`r1-review/verdict.json` summary).
-- Open should-fix, for the next fix wave:
+- Open should-fix, deferred to #256:
   - RR1: the 540 s default (`pace.MAX_WAIT_S`) is pinned by no test; 0, 3 and 3000 all leave the suite green
     (`r2-review/mutations.txt`). A working test with added lines only is `r2-review/default_limit_probe_test.py`.
-- Open nits:
+- Open nits, deferred to #256:
   - V2: an act run without the 10-minute timeout can still be killed mid-wait under a short cap (`r1-verifier`).
   - V4: the refusal rounds to whole seconds, so 540.4 s reads `allowed in 540s` (`r1-verifier`).
   - R2-1: an empty `ABX_MAX_WAIT` is a usage error rather than the default (`r2-verifier/max-wait-values-branch.txt`).
@@ -80,10 +79,17 @@ claims (`gatekeeper/spot-check.txt`).
 
 ## Deferred
 
-Nothing deferred yet: the loop cap is not reached, so no follow-up issue is filed. If the loop reaches its cap with
-only nits open, they go into one `Follow-up to #189` issue cited here.
+Follow-up issue: #256 (https://github.com/danielphang/agent-browser/issues/256). It lists every open finding with its
+id, claim, evidence path and suggested fix: RR1 (should-fix, the 540 s default is not pinned by any test), the nits RR2,
+RV2, RV3, RV4, R2-1, V2 and V4, RR3 (closed by this report), and the unexercised `t_abx.py` run. These are deferred
+because the review loop used both of its reviewer rounds, so under the merge rule open should-fix and nit findings do
+not block the merge (DECISIONS.md, "#189 merged at the review cap").
 
 ## Decisions made without you
+
+- Merged at the review cap with RR1 (should-fix) and the nits deferred to #256, at the user's request. The earlier
+  gatekeeper pass had been given "loop cap reached: false" by mistake and left the PR open for a fix wave
+  (DECISIONS.md, "#189 merged at the review cap").
 
 - The 540 s default for `ABX_MAX_WAIT` (a minute under Claude Code's 600 s foreground cap), the limit in the CLI
   rather than in `Pacer`, and exit 1 rather than 3 for a refusal (DECISIONS.md, "A pacing wait over `ABX_MAX_WAIT`
