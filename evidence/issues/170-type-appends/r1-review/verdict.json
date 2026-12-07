@@ -1,0 +1,79 @@
+{
+  "stage": "issue-170-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 170 (body, Done when)",
+    "gh pr diff 226 / git diff origin/main...8f3371d -- . ':!evidence' (DECISIONS.md, DESIGN-abx.md, TELLS.md, abx/abx/cli.py, abx/abx/page.py, abx/tests/test_type.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/fields.html)",
+    "gh pr view 226 (title, body, draft state)",
+    "abx/abx/cli.py:105-116, 540-560, 625-630",
+    "abx/abx/page.py:185-198, 712-735",
+    "README.md:132",
+    "evidence/issues/170-type-appends/INTENT.md",
+    "evidence/issues/170-type-appends/REPORT.md",
+    "evidence/issues/170-type-appends/r1-coder/repro-compare.txt",
+    "evidence/issues/170-type-appends/r1-coder/stepcheck.txt",
+    "evidence/issues/170-type-appends/r1-coder/red-reasons.txt",
+    "evidence/issues/170-type-appends/r1-verifier/verdict.json",
+    "evidence/issues/170-type-appends/r2-verifier/verdict.json",
+    "evidence/issues/170-type-appends/r2-verifier/integration.txt (lines 118-123, SUMMARY)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 8f3371d (cd abx && uv run pytest -q): 596 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff: no merge commits in c51947c..HEAD; only da9036c touches abx/tests or t_abx.py after the tests commit, 0 removed or changed lines; c51947c itself removes 0; nothing to rule in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/page.py:195",
+      "claim": "`!(line || el.localName === 'textarea' ? el.value : el.textContent)` is correct only because `?:` binds looser than `||`; a reader has to stop and resolve the precedence to see that an input or textarea reads `value` and everything else `textContent`.",
+      "evidence": "code-lines.txt (page.py:195)",
+      "reproduced": true,
+      "fix": "Name it: `const text = (line || el.localName === 'textarea') ? el.value : el.textContent; if (!text) return '';`"
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "skills/browser/SKILL.md:176",
+      "claim": "The edited bullet line is 156 characters while its neighbours wrap at about 115 (174-177: 79/116/156/118), so the new `(replaces) — use it for a date field.` sentence is glued onto the old line instead of rewrapped.",
+      "evidence": "code-lines.txt (awk line lengths)",
+      "reproduced": true,
+      "fix": "Rewrap lines 174-177 of SKILL.md to the file's width."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "abx/abx/cli.py:112,115",
+      "claim": "The shipped `abx type --help` still says `click a field and type text` / `select all and delete first`; the behaviour change (text goes at the end of what the field holds) is documented in SKILL.md and DESIGN-abx.md but not in the CLI's own help, which is the interface an agent sees from `abx --help`.",
+      "evidence": "code-lines.txt (cli.py:110-116)",
+      "reproduced": true,
+      "fix": "help=\"click a field and type text at the end of what it holds\" (and `--clear`: \"replace what the field holds: select all and delete first\")."
+    },
+    {
+      "id": "R4",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/page.py:196 (Meta+ArrowDown for any non-combobox contenteditable); abx/abx/cli.py:557",
+      "claim": "Assumption, not reproduced: a rich editor that already holds a signature or quoted reply (a mail compose box) now always gets the typed text after it, via moveToEndOfDocument, and abx has no way left to type anywhere but the end of a non-empty field short of --clear. On main the position was random, so this is not a regression on the issue's terms, but an agent replying above a signature would now get the reply below it with ok.",
+      "reproduced": false,
+      "fix": "Coder to reproduce on a local page (contenteditable with an empty first paragraph above a signature) before acting; if confirmed, a SKILL.md line, or a follow-up issue for a way to type at the clicked point."
+    }
+  ],
+  "summary": "Reviewed the whole PR #226 diff at 8f3371d against #170. Correct: END_KEY_JS (page.py:189-198) runs on the ref after FOCUS_JS, follows activeElement through open shadow roots, returns '' for empty, read-only or date/time fields, Meta+ArrowDown for a textarea/contenteditable, Meta+ArrowRight (Meta+ArrowLeft when computed direction is rtl) for one-line inputs and comboboxes; cli.py:557-558 sends it through #169's press_key_events only without --clear. Tab.keys' default moved to 50-120 ms, its only other callers are press (argument dropped, a deletion) and type_text (passes its old 15-45 ms explicitly), so no other command's timing changes. No new CDP method (Input.dispatchKeyEvent with commands, already allowlisted); the chord is #169's press sequence and its keyUp-while-Cmd residual is already in TELLS C19, which this PR extends to type; no new tell. Docs updated: SKILL.md (type appends, --clear replaces), DESIGN-abx.md, TELLS C6/C19, DECISIONS.md. Tests: unit tests assert what Chrome receives (the key events and their gaps on a fake clock), they fail if the chord or the timing is dropped and survive internal refactors; additions only after c51947c, nothing to rule. Evidence proves the Done-when: integration.txt:118 (three runs ' near me' -> 'San Francisco golf courses near me'), :119 (textarea, contenteditable), :122 (empty field 'hello' + ' world'), pytest test_keys_before_the_text_are_held_50_to_120_ms_like_press (--clear keys 50-120 ms), and main scrambles the same fields 3/3 (repro-compare.txt). PR title/body in format (<=40 lines, Closes #170, links REPORT.md). Findings: 4 nits (precedence readability, an unwrapped SKILL.md line, CLI help text not updated, an unreproduced rich-editor fit concern). Nothing blocking or should-fix. Process note: tier high wants the design note reviewed before code; INTENT.md says the coder had no subagent tool, so this round and the verifiers are its first independent readers; I read the design in INTENT.md and found no objection beyond R4."
+}

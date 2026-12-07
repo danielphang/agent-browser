@@ -1,0 +1,124 @@
+{
+  "stage": "issue-173-code",
+  "round": 1,
+  "role": "coder",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 173",
+    "gh issue view 209 (known t_abx.py flake)",
+    "abx/abx/chrome.py (frontmost, chrome_pid, user_data_dir, restore_front, ensure)",
+    "abx/abx/cli.py (Run.main, check_profile, attach, act)",
+    "abx/tests/test_focus.py",
+    "abx/tests/test_profiles.py (user_data_dir tests)",
+    "stealth-check/server.py, stealth-check/t_abx.py (in_window/keys_in, #164 checks), stealth-check/t_profiles.py (listener)",
+    "DESIGN-abx.md (Configuration, Chrome lifecycle)",
+    "README.md (platform line)",
+    "man lsof (-b, +|-w, BLOCKS AND TIMEOUTS, AVOIDING KERNEL BLOCKS), lsof -h",
+    "CPython 3.13 subprocess.run source (TimeoutExpired path: kill, then wait for that pid only)",
+    "evidence/issues/172-port-profile-boundary (INTENT.md, r1-coder/verdict.json, rvf1-verifier/flakes.txt)",
+    "evidence/issues/169-mac-editing-commands/r1-verifier/flakes.txt"
+  ],
+  "checks": [
+    {
+      "name": "tests first: commit 17f31ba adds 24 lines to abx/tests/test_focus.py and removes none; both new tests red at it for the issue's reasons (chrome_pid waited the fake lsof's full 20.1 s; lsof argv ['-nP', '-t', '-iTCP:9351', '-sTCP:LISTEN'] has no -b); the rest of the suite green (609 passed, red-full.txt)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at 71ac208: 611 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "issue proof, unit (test_focus.py): with a fake lsof first on PATH that sleeps 20 s, chrome_pid returns None in 2.0 s (< 3 s); with a fake lsof that records its argv and prints 4242, chrome_pid returns 4242 and lsof received -b and -iTCP:9351",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "issue proof, real CLI against a throwaway Chrome (port 9351, scratch profile, local probe page) at 71ac208: with the 20 s fake lsof first on PATH, abx snapshot prints ok in 2.13 s (main code: 20.17 s, proof-before.txt) and abx scroll down 100 prints ok in 5.18 s (main code: 41.24 s)",
+      "result": "pass",
+      "evidence": "proof-after.txt"
+    },
+    {
+      "name": "real lsof -b still finds our Chrome: lsof -b -nP -t -iTCP:9351 -sTCP:LISTEN gives the pid whose ps command line holds the scratch --user-data-dir, and abx snapshot with ABX_PROFILE set to another dir still prints the check_profile warning naming the running profile",
+      "result": "pass",
+      "evidence": "proof-after.txt"
+    },
+    {
+      "name": "main-vs-branch run of the same proof script: identical ok/warning output on both; only the stalled-lsof timings differ (snapshot 20.17 s -> 2.13 s, scroll 41.24 s -> 5.18 s; unstalled snapshot 0.14 s vs 0.13 s). proof-before.txt = main code at the tests commit 17f31ba, proof-after.txt = 71ac208",
+      "result": "pass",
+      "evidence": "proof-before.txt"
+    },
+    {
+      "name": "tests-untouched diff: git diff 17f31ba -- abx/tests stealth-check/t_abx.py is empty at 71ac208; the tests commit adds lines only (24 added, 0 removed)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py at 71ac208 (lane A, screen locked), two runs: 129 PASS each, 5 not exercised (focus checks only); each run's single FAIL is a different #164 check carrying open issue #209's signature (previous command's keyup caught by the 300 ms lead pad), and each passed in the other run; main has the same FAIL lines",
+      "result": "pass",
+      "evidence": "flakes.txt"
+    },
+    {
+      "name": "focus checks (launch front restore, no focus steal, restored after new-tab click), which run chrome_pid through restore_front",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every Chrome run; integration.txt and integration-run2.txt NOT-EXERCISED lines"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/chrome.py chrome_pid",
+      "claim": "Deviation from the issue's proposed fix: lsof gets -b but not -w. man lsof: 'The -t option selects the -w option.' On this Mac lsof -b -nP -t and lsof -b -w -nP -t print the same pid with an empty stderr. chrome_pid reads stdout only either way.",
+      "evidence": "lsof-man-b.txt; lsof-flags.txt",
+      "reproduced": true,
+      "fix": "None."
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/chrome.py chrome_pid; abx/abx/cli.py check_profile, act",
+      "claim": "During a stall each chrome_pid call still costs its full 2 s, and an act calls it twice (check_profile, restore_front): abx scroll took 5.18 s with the stalled fake lsof versus about 1.2 s normally. In that state the profile-mismatch warning is skipped and focus is not given back (should_restore needs the pid). Both are the issue's chosen behaviour; caching the pid per command is out of scope.",
+      "evidence": "proof-after.txt",
+      "reproduced": true,
+      "fix": "None in this PR."
+    },
+    {
+      "id": "C3",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "the real network-mount stall",
+      "claim": "Not reproduced here: the Time Machine SMB stall is transient and needs an unanswering mount. That -b avoids it rests on man lsof (-b avoids lstat/readlink/stat; the issue's warning was 'can't stat() smbfs file system') and is inferred, not measured. The 2 s timeout covers it either way, proven with the fake lsof.",
+      "evidence": "lsof-man-b.txt",
+      "reproduced": false,
+      "fix": "None."
+    },
+    {
+      "id": "C4",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "stealth-check/t_profiles.py:64 listener()",
+      "claim": "Same lsof call without -b in the profiles harness; a network-mount stall would hang that harness, not abx. Out of scope; proposed as a new issue. A timeout there would need care: listener() returning None reads as 'port free'.",
+      "evidence": "stealth-check/t_profiles.py:64",
+      "reproduced": false,
+      "fix": "Add -b there (no timeout)."
+    },
+    {
+      "id": "C5",
+      "severity": "nit",
+      "lens": "workflow",
+      "location": "r1-coder",
+      "claim": "Comment Sicko (no-comments) and /deslop not run: this role has no subagent tool and cursor-team-kit is not installed. no-comments applied by hand: the diff adds no # comment; chrome_pid's docstring states the contract (None past 2 s) and why -b; the stall test's docstring says why the case exists.",
+      "evidence": "git show 3a9e0f5 71ac208 -- abx/abx/chrome.py; git show 17f31ba",
+      "reproduced": true,
+      "fix": "Reviewer reads the docstrings with the diff."
+    }
+  ],
+  "summary": "chrome_pid now runs lsof -b -nP -t -iTCP:<port> -sTCP:LISTEN with a 2 s timeout and returns None on TimeoutExpired, which user_data_dir and restore_front already handle. Tests first (17f31ba, additions only, both red for the issue's reasons); 611 unit tests pass. Against a throwaway Chrome on 9351 with a fake lsof that sleeps 20 s, abx snapshot prints ok in 2.13 s (main code 20.17 s) and scroll in 5.18 s (main 41.24 s); without the fake, real lsof -b finds the Chrome and the profile-mismatch warning still prints. Integration: two runs, each one FAIL from known flake #209 on different checks. Deviation: no -w (-t selects it). Focus checks not exercised (screen locked). The real SMB stall is not reproduced. DESIGN-abx.md documents the pid lookup."
+}

@@ -1,0 +1,63 @@
+{
+  "stage": "issue-177-code",
+  "round": 2,
+  "role": "coder (fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 177 (body, Done when)",
+    "gh issue view 209, gh issue view 149 (open t_abx.py flakes)",
+    "evidence/issues/177-ensure-port-busy/r1-verifier/verdict.json, edge_probe.py, edge-branch.txt, edge-main.txt, repro.sh, repro-branch.txt, repro-main.txt",
+    "evidence/issues/177-ensure-port-busy/REPORT.md",
+    "abx/abx/chrome.py",
+    "abx/tests/test_launch.py",
+    "stealth-check/t_abx.py (check 113 key window, lines 1156-1163)",
+    "DECISIONS.md (#177 entry), DESIGN-abx.md (Chrome lifecycle)"
+  ],
+  "checks": [
+    {
+      "name": "tests first: 3ef1d53 adds test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program (4 cases) before the fix. Red at the r1 code for V1 and V2: null and empty webSocketDebuggerUrl -> `error: nothing answered on port N within 15 s` after a launch; [] and \"x\" -> `error: TypeError: ...`",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "V1 and V2 reproduced with the verifier's edge_probe.py before the fix (json-null-url 15.20 s, open_calls=1; json-array and json-string raise TypeError) and after it at bcd4ccb (all three: port-in-use Unavailable in 0.04-0.05 s, open_calls=0; accept-close unchanged, 15.10 s, no launch)",
+      "result": "pass",
+      "evidence": "repro-after.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at the content of bcd4ccb: 646 passed (642 + the 4 new cases)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff: git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py: 0 removed or changed lines, no merge commits; 3ef1d53 only adds 7 lines, so nothing to rule",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof and V1 end to end, the verifier's repro.sh unchanged at bcd4ccb (throwaway profiles, local only): case 1 http.server -> port-in-use error naming the python pid in 0.15 s, exit 1, no lock, 0 Chrome, then ok once the server stops; case 2 {\"webSocketDebuggerUrl\": null} holder -> port-in-use error in 0.15 s, no lock, 0 Chrome (r1: 15.21 s and a Chrome left); case 3 profile error in 0.14 s; case 4 paused Chrome waited for, 3.14 s, pages unchanged",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "main-vs-branch, same repro.sh: main e794d31 (../r1-verifier/repro-main.txt; origin/main has not moved) vs branch bcd4ccb (repro-branch.txt). Case 2, V1's case: both 0.15 s and no launch; main prints `error: InvalidURI: None isn't a valid URI` and a wrong-profile warning, branch names the holder. Cases 1, 3 and 4: branch better, as in r1. Branch worse on none",
+      "result": "pass",
+      "evidence": "../r1-verifier/repro-main.txt"
+    },
+    {
+      "name": "integration t_abx.py (lane A) at bcd4ccb, 3 runs, screen locked: 132 PASS, 1 FAIL, 5 not exercised in each. Every check PASSes in at least one run. Each run's one FAIL is an open flake that main has: #209 in runs 1-2 (the key window catches the previous command's keyup ('u','e','latefield'); the command itself typed 'late' into latefield2, exit 0), #149 in run 3 (wait 5.6 s, popup not opened in time). Each passes in the other runs at this head. Main e794d31 in the same session: 133 PASS, 0 FAIL. `launch: abx open launches Chrome` and `launch: exact Chrome flags` PASS in all runs",
+      "result": "pass",
+      "evidence": "flakes.txt"
+    },
+    {
+      "name": "focus checks (front restored after launch, no focus steal); the launch path changed in r1, unchanged in this wave",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every integration and repro run; integration*.txt NOT-EXERCISED lines"
+    }
+  ],
+  "findings": [],
+  "summary": "V1 (blocking) and V2 (should-fix) fixed in chrome.ws_url, 4 lines changed: the URL is returned only when it is a non-empty string, otherwise the probe falls through to the port-in-use Unavailable, and TypeError joins the caught tuple. Root cause: ws_url passed the answer's value straight back, so a null or empty URL collided with ensure's None = nothing listens, and ensure launched onto a held port. ws_url has one caller (ensure). Test added first, added lines only (red.txt, then 646 passed). The verifier's repro.sh case 2 now fails in 0.15 s with no launch, naming the holder; main prints InvalidURI in the same time. Integration: each of 3 runs had one FAIL from open main flakes #209/#149, each passing in another run at this head; main 133/0 in the same session. Focus checks not exercised (screen locked). DECISIONS.md, DESIGN-abx.md and REPORT.md wording updated. V3 and V4 (nits) not addressed: not in this wave's list. No new CDP method, no flag change, no new tell."
+}

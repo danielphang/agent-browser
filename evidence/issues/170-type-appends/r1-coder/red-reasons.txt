@@ -1,0 +1,21 @@
+Red run at the tests commit c51947c (red.txt, whole repo extracted with git archive, no fix): 5 failed, 591 passed.
+Each failure is the issue's defect, not a test error:
+
+- test_field_holding_text_gets_the_chord_to_its_end_then_the_text [Meta+ArrowRight] and [Meta+ArrowDown]: main sends
+  no key between the click and the text (`assert [] == [('rawKeyDown', 'Meta', 4, None), ...]`), so the caret stays
+  where the random click point put it (issue Evidence 1).
+- test_keys_before_the_text_are_held_50_to_120_ms_like_press [--clear]: main's --clear keys are 15-45 ms apart
+  (`[21.5, 19.4, 40.5, 44.1, 42.2]`): KeyA held 19.4 ms and Backspace 42.2 ms, below the 50-120 ms dwell (issue
+  Evidence 2: Tab.keys' default gap_ms=(15, 45)).
+- test_keys_before_the_text_are_held_50_to_120_ms_like_press [Meta+ArrowRight] and [Meta+ArrowDown]: main sends no
+  chord (`assert [] == ['MetaLeft', ...]`), same defect as the first.
+
+Passing at the tests commit, on purpose (guards for what must not change):
+- test_empty_field_gets_only_the_text_keys: an empty field gets only the text's keys (Done-when "an empty field
+  behaves as before").
+- test_clear_selects_all_and_deletes_without_moving_to_the_end: --clear on a field holding text sends select-all +
+  Backspace and no arrow.
+
+t_abx.py checks 125-129 and www/fields.html are in the same commit; main's behaviour on that page through the real CLI
+is in repro-main.jsonl / repro-compare.txt (Search box, Reply, Message, Count, City all scrambled in 3 of 3 runs;
+empty box "hello world").

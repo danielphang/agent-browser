@@ -1,0 +1,15 @@
+$ git diff --stat b095b8b 4e2a186   (tests commit vs its base: must be additions only under tests)
+ abx/tests/CONTRACT.md       |  4 ++++
+ abx/tests/test_human.py     | 48 +++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py      | 37 ++++++++++++++++++++++++++++++++++
+ stealth-check/www/keys.html | 24 +++++++++++++++++++++++
+ 4 files changed, 113 insertions(+)
+
+$ git diff b095b8b 4e2a186 -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" (removed/changed test lines)
+0
+
+$ git log -p --first-parent --no-merges 4e2a186..HEAD -- abx/tests stealth-check/t_abx.py  (test changes after the tests commit)
+[lines:        0]
+
+$ git log --merges 4e2a186..HEAD
+[none above = no merge commits]

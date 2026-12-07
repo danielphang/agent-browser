@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>Nav loop</title>
+<body>
+<h1>Nav loop</h1>
+<iframe title="Loop frame" src="frame.html?name=loop"></iframe>
+<iframe title="Loop cross frame" id=x></iframe>
+<script>
+// #167 verifier: the page navigates to itself every 250 ms (frames torn down and rebuilt), up to n=60.
+const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+document.getElementById("x").src = `${location.protocol}//${other}:${location.port}/frame.html?name=loopx`;
+const n = +(new URLSearchParams(location.search).get("n") || 0);
+if (n < 60) setTimeout(() => location.replace(`v-navloop.html?n=${n + 1}`), 250);
+</script>
+</body>

@@ -1,0 +1,42 @@
+{
+  "stage": "issue-167-coder",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 167", "abx/abx/cli.py", "abx/abx/page.py", "abx/abx/chrome.py", "abx/tests/test_frames.py",
+    "abx/tests/test_output.py", "abx/tests/test_tabs.py", "abx/tests/test_hung_page.py", "abx/tests/test_allowlist.py",
+    "abx/tests/test_it_scripts.py", "abx/tests/CONTRACT.md", "stealth-check/t_abx.py", "stealth-check/server.py",
+    "stealth-check/www/frames.html", "stealth-check/www/frame.html", "stealth-check/www/slow.html",
+    "stealth-check/www/probe.js (iframe use)", "skills/browser/SKILL.md", "DESIGN-abx.md", "TELLS.md (B13)",
+    "DECISIONS.md (#164, #166 entries)", "evidence/issues/164-type-refuses-non-text/INTENT.md",
+    "evidence/issues/164-type-refuses-non-text/r1-coder/verdict.json", "gh issue list --state all --limit 200"],
+  "checks": [
+    {"name": "unit suite at fix 1964824: 536 passed (8 new #167 tests in test_frames.py included)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests first: full unit suite at the tests commit 694f6d7 (main's code): 8 failed, each on the missing behaviour (no frame lines in `text`, `wait` timing out on frame-only text, no frame listing); 528 passed", "result": "pass", "evidence": "red.txt"},
+    {"name": "integration t_abx.py at fix 1964824 (lane A, local pages, Chrome 158 on 9335): 121 PASS, 0 FAIL, 3 not exercised (screen lock only), probe-wide stealth checks pass with the new shadow.html page", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (Done-when): on frames.html `wait --text` exits 0 on each frame's click result (0.14 s); on frames.html?late=1500 `wait --text 'late frame button'` exits 0 in 1.39 s on an iframe the page adds 1.5 s after loading, `abx text` prints the same-origin, cross-site and late frames' text each under its `- iframe` line; on shadow.html `wait --text '3 tee times found'` exits 0 in 0.77 s, nested shadow text too, `abx text` prints both without the <style> or the replaced text. Main's code: every one of these waits times out and `text` prints the page shell", "result": "pass", "evidence": "proof.txt"},
+    {"name": "main vs branch, same t_abx.py at 694f6d7: no check passes on main and not on the branch; the 5 #167 checks go FAIL -> PASS (plus #164 RV1, a main flake, see C2)", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests untouched after the tests commit 694f6d7 (empty diff at 1964824); the tests commit only adds lines vs origin/main (101+1+52, 0 removed)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state-integration.txt and screen-state-integration-red.txt show com.apple.loginwindow before both runs; integration.txt lists them as NOT-EXERCISED. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "performance", "location": "abx/abx/cli.py cmd_text (listed_frames)",
+     "claim": "`text` now makes the page's AX read (the one `snapshot` makes) even when the page has no iframe: 0.15 s -> 0.68 s for the whole command on a 20 000-element page (60 503 AX nodes, ~0.49 s), unchanged on the t_abx probe page (0.145 s both). Kept on purpose: a page-script 'any iframe?' pre-check would be a second way to find frames that can disagree with `snapshot` (DECISIONS.md #167).",
+     "evidence": "spike/cost-text.txt", "reproduced": true},
+    {"id": "C2", "severity": "nit", "lens": "fit", "location": "stealth-check/t_abx.py check 'type: a <button role=combobox> ... (#164 RV1)' on main's code",
+     "claim": "Failed once on main's code (integration-red.txt: keys=[('u', 'e', 'latefield2'), ...]): its key window caught the previous `type`'s last key-up, the mechanism #209 tracks for the sibling #164 V1 check. Passed on the branch; the diff touches no type or key code. Proposed as an addition to #209 (new_issues).",
+     "evidence": "integration-red.txt", "reproduced": true},
+    {"id": "C3", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py cmd_wait",
+     "claim": "Each frame listing in `wait` builds new frame Tabs, so a long wait on a page with a cross-site frame attaches to it and creates its isolated world about once a second. Not page-visible (no domain enabled, isolated world); the sessions close with the command's connection. Not measured; a cache keyed by frame id would avoid it (DECISIONS.md #167).",
+     "reproduced": false},
+    {"id": "C4", "severity": "nit", "lens": "process", "location": "abx/tests/test_output.py (tests commit 694f6d7)",
+     "claim": "The tests commit adds one line to test_output.py's fake Chrome (`Accessibility.getFullAXTree` -> no nodes), since `text` now lists frames and that fake answered `{}`. An added line only; no assertion changed.",
+     "evidence": "tests-diff.txt", "reproduced": true},
+    {"id": "C5", "severity": "nit", "lens": "process", "location": "poteto-mode no-comments, /deslop",
+     "claim": "Skipped in Claude Code: the Comment Sicko spawn (no-comments) and /deslop, as this session has no Agent tool; both lenses applied by hand (one inline JS comment folded into the constant's comment block).",
+     "reproduced": true}
+  ],
+  "summary": "Root cause: cmd_text and cmd_wait read document.body.innerText of the top document only, which omits iframe documents and open shadow roots, while snapshot reads both through the AX tree. Fix (abx/abx/page.py, abx/abx/cli.py): one reader, page.TEXT_JS, in the abx isolated world: body.innerText, then the rendered text of each open shadow root, nested ones too (an element with a box gives its innerText, a display:contents one its children's text, a text node its text when it has a client rect; <style>, hidden hosts and filled slots' fallback give nothing). `text` prints it for the page, then for each frame read_frames lists under the `- iframe \"<name>\" -> <url>` line (page.iframe_line, now shared with format_snapshot); `wait --text` matches the page every 0.3 s and, once that misses, each listed frame, listing again about once a second. Captcha/vendor frames stay unread; no new CDP method; settle unchanged (#136). Real Chrome 158 spikes ground the reader (spike/spike-shadow.txt, spike/spike-shipped-reader.txt) and the unguarded AX read during navigations (spike/spike-nav-ax.txt). Docs: SKILL.md, DESIGN-abx.md, TELLS.md B13, DECISIONS.md."
+}

@@ -1,0 +1,15 @@
+# t_abx.py at c98dada, two runs back to back (lane A, screen locked: screen-state.txt)
+$ grep SUMMARY integration.txt integration-rerun.txt
+integration-rerun.txt:SUMMARY: 130 PASS, 0 FAIL, 5 not exercised, 242 INFO; exit 0
+integration.txt:SUMMARY: 128 PASS, 2 FAIL, 5 not exercised, 242 INFO; exit 1
+
+$ grep ^FAIL integration.txt
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.4s) new tab=False; wait exit=0 (5.6s) new tab=False; next snapshot exit=0 out='ok\nhttp://127.0.0.1:8771/waitpopup.html · Popup during wait\n- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome\'s 5 s user-ac'  [#34; Run.close() seen = targets at command start]
+
+# Both FAILs are known flakes that main already has; neither check uses a named profile:
+$ grep -c 'profiles.json\|ABX_PROFILE_NAME\|--profile' stealth-check/t_abx.py
+0
+- #164 RV1 combobox check: keys list starts with ('u','e','latefield2'), the previous command's keyup caught by the 300 ms lead pad; same mechanism as open issue #209 (its comments name this check). Identical FAIL line in evidence/issues/169-mac-editing-commands/r1-verifier/flakes.txt and 167-frame-shadow-text/r1-verifier/flakes.txt.
+- #34 wait-popup check: open issue #149 (flaky); earlier FAILs in evidence/issues/168-newtab-focus-checks/r1-coder/integration-run1.txt, 167-frame-shadow-text/r2-verifier/flakes.txt.
+- The rerun passed both checks: 130 PASS, 0 FAIL, 5 not exercised (all focus checks, screen locked).

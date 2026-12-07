@@ -1,0 +1,17 @@
+$ git log --oneline 9a22d50..HEAD
+d52c862 evidence(#167): r1 coder runs, spikes, proof, REPORT.md
+1964824 feat(abx): text and wait --text see iframes and open shadow roots (#167)
+694f6d7 tests for #167: text and wait --text see iframe and open shadow-root text
+
+$ git diff 694f6d7 HEAD -- abx/tests stealth-check/t_abx.py  (branch's own changes after the tests commit)
+exit=0 (empty above = untouched)
+
+$ git log -p --first-parent --no-merges 694f6d7..HEAD -- abx/tests stealth-check/t_abx.py
+
+$ git diff --numstat 9a22d50 694f6d7 -- abx/tests stealth-check/t_abx.py (tests commit vs main base: added, removed)
+101	0	abx/tests/test_frames.py
+1	0	abx/tests/test_output.py
+52	0	stealth-check/t_abx.py
+
+$ removed/changed test lines in the tests commit (lines starting with '-' excluding headers):
+(none above = only added lines)

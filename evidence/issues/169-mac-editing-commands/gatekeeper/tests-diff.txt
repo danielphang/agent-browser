@@ -1,0 +1,17 @@
+HEAD 0e46f71a6f77e18964a85b5f79a30f8c9ac389a3; origin/main b095b8b66fcd8268ab71e11e075daa0f3f3f01f6
+
+$ git log --oneline --merges 4e2a186..HEAD   (merge commits on the branch)
+[exit 0]
+
+$ git log -p --first-parent --no-merges 4e2a186..HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty = no test line touched after the tests commit)
+
+$ git show --numstat --format=%H 4e2a186 -- abx/tests stealth-check/t_abx.py
+4e2a186d7cba654d49a6d2373976391df71a63a3
+
+4	0	abx/tests/CONTRACT.md
+48	0	abx/tests/test_human.py
+37	0	stealth-check/t_abx.py
+
+$ git diff --stat origin/main...HEAD -- abx/abx/chrome.py abx/abx/cli.py   (launch/focus code)
+[exit 0] (empty = untouched)

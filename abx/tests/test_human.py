@@ -315,6 +315,54 @@ def test_press_unknown_raises(bad):
         human.press_key_events(bad)
 
 
+# #169: Chrome on a Mac sends, with a key's down, the editing commands macOS binds to the chord (Cocoa's standard key
+# bindings, as Playwright's macEditingCommands lists them); Blink scrolls and moves the caret by them, so a Cmd chord
+# sent without them does nothing.
+def _main_down(spec):
+    code = PRESS[spec.split("+")[-1]][1]
+    return next(e for e in human.press_key_events(spec) if e["code"] == code and e["type"] != "keyUp")
+
+
+@pytest.mark.parametrize("spec, commands", [
+    ("Meta+ArrowUp", ["moveToBeginningOfDocument"]), ("Meta+ArrowDown", ["moveToEndOfDocument"]),
+    ("Meta+ArrowLeft", ["moveToLeftEndOfLine"]), ("Meta+ArrowRight", ["moveToRightEndOfLine"]),
+    ("Meta+Backspace", ["deleteToBeginningOfLine"]),
+    ("Shift+Meta+ArrowUp", ["moveToBeginningOfDocumentAndModifySelection"]),
+    ("Meta+Shift+ArrowUp", ["moveToBeginningOfDocumentAndModifySelection"]),
+    ("Alt+ArrowLeft", ["moveWordLeft"]), ("Alt+Backspace", ["deleteWordBackward"]),
+    ("Alt+ArrowUp", ["moveBackward", "moveToBeginningOfParagraph"]),
+    ("Alt+Shift+ArrowRight", ["moveWordRightAndModifySelection"]),
+    ("Control+ArrowLeft", ["moveToLeftEndOfLine"]), ("Alt+Control+Backspace", ["deleteWordBackward"]),
+    ("ArrowUp", ["moveUp"]), ("Backspace", ["deleteBackward"]), ("Home", ["scrollToBeginningOfDocument"]),
+    ("End", ["scrollToEndOfDocument"]), ("PageDown", ["scrollPageDown"]),
+    ("Shift+Home", ["moveToBeginningOfDocumentAndModifySelection"]),
+])
+def test_press_sends_the_mac_editing_commands_with_the_main_down(spec, commands):
+    down = _main_down(spec)
+    assert down["commands"] == commands
+    assert [e for e in human.press_key_events(spec) if e.get("commands")] == [down]
+
+
+@pytest.mark.parametrize("spec", ["Enter", "Shift+Enter", "Meta+Enter", "Control+Enter", "Alt+Enter", "Space",
+                                  "Meta+Space", "Tab", "Shift+Tab", "Control+Alt+ArrowLeft"])
+def test_press_chord_with_no_editing_command_sends_none(spec):
+    assert not any(e.get("commands") for e in human.press_key_events(spec))
+
+
+@pytest.mark.parametrize("spec, bits", [("Meta+Enter", 4), ("Control+Enter", 2), ("Alt+Enter", 1), ("Meta+Space", 4),
+                                        ("Control+Space", 2), ("Alt+Space", 1), ("Shift+Meta+Enter", 12)])
+def test_press_with_alt_control_or_meta_sends_no_text(spec, bits):
+    assert not any("text" in e for e in human.press_key_events(spec))
+    down = _main_down(spec)
+    assert down["type"] == "rawKeyDown" and down["modifiers"] == bits
+
+
+@pytest.mark.parametrize("spec, text", [("Shift+Enter", "\r"), ("Shift+Space", " ")])
+def test_press_with_shift_alone_keeps_the_text(spec, text):
+    down = _main_down(spec)
+    assert down["type"] == "keyDown" and down["text"] == text and down["modifiers"] == 8
+
+
 def test_clear_sequence_select_all_without_text():
     ev = human.clear_key_events()
     assert ev[0]["code"] == "MetaLeft" and ev[0]["type"] in ("keyDown", "rawKeyDown") and ev[0].get("modifiers") == 4

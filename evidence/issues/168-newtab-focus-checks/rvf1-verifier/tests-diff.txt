@@ -1,0 +1,55 @@
+# tests-untouched diff, rvf1 wave. Tests commit 8c18cf0; wave a2c720a..HEAD (3ba5e23)
+$ git log --merges --oneline 8c18cf0..HEAD
+[exit 0] (empty = no merge commits on the branch, so no remerge-diff to rule)
+
+$ git diff --numstat a2c720a HEAD -- abx/tests stealth-check/t_abx.py
+10	0	abx/tests/test_it_focus.py
+4	2	stealth-check/t_abx.py
+
+$ git log -p --first-parent --no-merges a2c720a..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+][^-+]'  (removed/changed and added lines)
+-    check(ALL_CHECKS[42], len(SAMPLES) > 10 and not stolen, f"samples={len(SAMPLES)} stolen during={stolen[:5]}",
++    seen = sum(1 for _, fp_, _ in SAMPLES if fp_)
++    check(ALL_CHECKS[42], seen > 10 and not stolen,
++          f"samples={len(SAMPLES)} with a front pid={seen} stolen during={stolen[:5]}",
+-        check("focus: frontmost app restored after new-tab click", bool(after) and cpid not in after and not by_harness,
++        check("focus: frontmost app restored after new-tab click", any(after) and cpid not in after and not by_harness,
++def test_samples_that_never_saw_a_front_pid_fail(t):
++    """chrome.frontmost() lost the pid (lsappinfo output with no `pid =`), so every sample has front pid None while
++    the test Chrome sits in front. A focus monitor that saw no app must fail the focus checks, not pass them."""
++    t.CMDS.extend(t.R(argv, 0, out, "", t0, t1) for argv, out, t0, t1 in RUN)
++    t.SAMPLES.extend((i / 10, None, TEST_CHROME) for i in range(600))
++    t.check_focus(LAUNCH[3])
++    results = {name: [st for st, n, _, _ in t.RESULTS if n == name] for name in (NO_STEAL, RESTORED)}
++    assert results == {NO_STEAL: ["FAIL"], RESTORED: ["FAIL"] * 3}, t.RESULTS
++
++
+
+$ git diff --stat a2c720a HEAD -- abx/abx abx/tests/test_allowlist.py abx/pyproject.toml TELLS.md skills/  (empty = no abx code, CDP allowlist, tell or skill change)
+[exit 0]
+
+$ git diff --stat a2c720a HEAD
+ .../rvf1-coder/integration-run2/focus-samples.json |    1 +
+ .../rvf1-coder/integration-run2/headers.jsonl      |   42 +
+ .../rvf1-coder/integration-run2/probe-abx.jsonl    |  393 ++++
+ .../rvf1-coder/integration-run2/results.json       | 1868 +++++++++++++++++
+ .../rvf1-coder/integration-run2/transcript.txt     | 2125 ++++++++++++++++++++
+ .../rvf1-coder/integration.txt                     |  316 +++
+ .../rvf1-coder/integration/focus-samples.json      |    1 +
+ .../rvf1-coder/integration/headers.jsonl           |   41 +
+ .../rvf1-coder/integration/probe-abx.jsonl         |  399 ++++
+ .../rvf1-coder/integration/results.json            | 1868 +++++++++++++++++
+ .../rvf1-coder/integration/transcript.txt          | 2124 +++++++++++++++++++
+ .../rvf1-coder/mutation.txt                        |   23 +
+ .../168-newtab-focus-checks/rvf1-coder/pytest.txt  |   11 +
+ .../168-newtab-focus-checks/rvf1-coder/red.txt     |   37 +
+ .../rvf1-coder/replay-unlocked-compare.txt         |   20 +
+ .../rvf1-coder/replay-unlocked-fixed.txt           |  110 +
+ .../rvf1-coder/replay-unlocked-prefix.txt          |  110 +
+ .../rvf1-coder/repro-after.txt                     |   11 +
+ .../rvf1-coder/repro-before.txt                    |   11 +
+ .../rvf1-coder/screen-state-run2.txt               |    8 +
+ .../rvf1-coder/screen-state.txt                    |    8 +
+ .../rvf1-coder/tests-diff.txt                      |   88 +
+ .../rvf1-coder/verdict.json                        |   67 +
+ stealth-check/t_abx.py                             |    6 +-
+ 30 files changed, 10092 insertions(+), 6 deletions(-)

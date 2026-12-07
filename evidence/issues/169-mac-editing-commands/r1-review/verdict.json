@@ -1,0 +1,51 @@
+{
+ "stage": "issue-169-review",
+ "round": 1,
+ "role": "code reviewer (correctness, readability, docs, CDP allowlist, evidence; lenses: minimize reader load, test behavior not implementation)",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+  "gh issue view 169 (body, Done when); gh pr view 223",
+  "git diff origin/main...HEAD (b095b8b..a299e90) outside evidence/: abx/abx/human.py, abx/tests/test_human.py, abx/tests/CONTRACT.md, stealth-check/t_abx.py, stealth-check/www/keys.html, skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md, DECISIONS.md",
+  "abx/abx/human.py press_key_events / clear_key_events at HEAD; abx/abx/cli.py press parser; README.md act row",
+  "evidence/issues/169-mac-editing-commands/REPORT.md, r2-verifier/verdict.json, r2-verifier/claims-compare.txt, r2-verifier/v1_claims.py, rf1-coder/integration.txt (#169 lines 115-117), r1-verifier/home-end-change.txt, r1-verifier/table-check-v.txt, r1-coder/table-check.txt"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite on the branch at a299e90 (cd abx && uv run pytest -q): 589 passed, exit 0",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "tests-untouched diff: git log -p --first-parent --no-merges 4e2a186..HEAD -- abx/tests stealth-check/t_abx.py is empty, no merge commits, the tests commit 4e2a186 adds lines only (4/0, 48/0, 37/0). No DECISIONS.md ruling needed",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "integration run (t_abx.py) and main-vs-branch regression run",
+   "result": "not-exercised",
+   "evidence": "Reviewer role reads the diff; not re-run. Both ran at the same code (no abx/stealth-check change since 03a5f67): r2-verifier/integration2.txt 124 PASS 0 FAIL, r2-verifier/compare.txt 80 rows, raw lines spot-checked in rf1-coder/integration.txt:115-117"
+  }
+ ],
+ "findings": [
+  {
+   "id": "R1",
+   "severity": "nit",
+   "lens": "minimize reader load / deletions",
+   "location": "abx/abx/human.py:160-165",
+   "claim": "clear_key_events hand-writes the Backspace down/up pair, which now differs from what press Backspace sends only by the missing commands ['deleteBackward'] (a real Mac Chrome sends that command). Not visible to the page (commands never reach page JS) and Blink deletes either way, so no behaviour or tell; it is two sources for the same key. Reusing press_key_events('Backspace') keeps one source and deletes a hand-written event pair; test_clear_sequence_select_all_without_text checks only ev[0..3], so it keeps passing.",
+   "evidence": "r1-review/backspace-compare.txt: equal except commands: True",
+   "reproduced": true,
+   "fix": "return [...the four Meta+A events...] + press_key_events(\"Backspace\")"
+  },
+  {
+   "id": "R2",
+   "severity": "nit",
+   "lens": "minimize reader load",
+   "location": "abx/abx/human.py:37-38, 149, 163",
+   "claim": "_MAC_COMMANDS stores multi-command rows as one space-joined string ('moveBackward moveToBeginningOfParagraph') and both call sites call .split(). A reader has to learn that encoding; storing every value as a tuple (as Playwright stores the two-command rows as arrays) drops both .split() calls.",
+   "reproduced": true,
+   "fix": "values as tuples, e.g. \"Alt+ArrowUp\": (\"moveBackward\", \"moveToBeginningOfParagraph\"); call sites use list(...)"
+  }
+ ],
+ "summary": "Pass. The fix is small and matches the issue's proposed design: one table (_MAC_COMMANDS, 55 rows equal to patchright's macEditingCommands rows for the listed keys, independently checked over all 845 chords in r1-verifier/table-check-v.txt; only the recorded Escape/Tab rows differ), commands on the main down only, text only with no modifier but Shift (Playwright's rule), clear_key_events reading selectAll from the table. No new CDP method: commands is a parameter of the allowlisted Input.dispatchKeyEvent that type --clear already sent. Done-when holds in raw output: unit rows for Meta+ArrowUp commands, Meta/Control/Alt + Enter/Space rawKeyDown with no text, Shift+Enter keeps \\r (pytest.txt, 589 passed); t_abx.py's three #169 checks PASS on www/keys.html (rf1-coder/integration.txt:115-117: scrollY 2000 -> 0, caret (11,11) -> (0,0), Meta+Enter chord without keypress). Tests lens: the new unit tests assert what Chrome receives (the external effect), expected values are literals from the requirement, not computed by human.py, and 'no other event carries commands' and 'no commands for Control+Alt+ArrowLeft/Tab/Enter' pair the never-cases with positive ones; they would fail on a doubled or missing command and survive an internal rewrite. Docs updated where behaviour changed (SKILL.md press, DESIGN-abx.md, TELLS.md C19, DECISIONS.md, CONTRACT.md). The plain Home/End change in a focused field (scrolls the page, caret moves only when nothing scrolls) is macOS's binding, listed in the issue's design, recorded in DECISIONS.md with undo, told to agents in SKILL.md, and r2-verifier/claims-compare.txt confirms each doc claim on both trees; not Severity (a). The single-line caret check in t_abx (r1 nit V2) and the Option+Space residual (V3) stay as recorded. Two nits only (R1, R2), neither blocks the merge rule."
+}

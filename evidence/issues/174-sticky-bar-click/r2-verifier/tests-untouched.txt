@@ -1,0 +1,12 @@
+$ git diff --stat ad0030e HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_sticky_click.py | 151 +++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 151 insertions(+)
+$ git diff ad0030e HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^-' | grep -v '^---' | wc -l   # removed/changed test lines
+       0
+$ git log --oneline ad0030e..HEAD -- abx/tests stealth-check/t_abx.py
+878ac28 test(abx): #174 rf1 a frame under the page's header is wheeled over the page, not the frame
+407f7e4 test(abx): #174 rf1 tests for a tall header, a pointer resting on the bar, a frame under the page's header
+43b9ef2 test(abx): tests for #174, a sticky header inside a scroll container
+$ git log --merges --oneline ad0030e..HEAD   # merges of origin/main (none => no remerge-diff needed)
+$ git log -p --first-parent --no-merges d049d8a..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^-' | grep -v '^---' | wc -l   # fix wave only
+       0

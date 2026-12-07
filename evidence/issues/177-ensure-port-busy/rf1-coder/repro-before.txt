@@ -1,0 +1,9 @@
+# before fix: branch HEAD b65eb08 (chrome.py as at d46cdcf); verifier's probe, unchanged
+$ uv run --project abx python evidence/issues/177-ensure-port-busy/r1-verifier/edge_probe.py json-null-url json-array json-string
+case=json-null-url port=65167 elapsed=15.20s open_calls=1
+  raised abx.chrome.Unavailable: nothing answered on port 65167 within 15 s (pid 73538: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/python3 evidence/issues/177-ensure-port-busy/r1-verifier/edge_probe.py json-null-url json-array json-string)
+case=json-array port=65246 elapsed=0.00s open_calls=0
+  raised builtins.TypeError: list indices must be integers or slices, not str
+case=json-string port=65248 elapsed=0.00s open_calls=0
+  raised builtins.TypeError: string indices must be integers, not 'str'
+exit=0

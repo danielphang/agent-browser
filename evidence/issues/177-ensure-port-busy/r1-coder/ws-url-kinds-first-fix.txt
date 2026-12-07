@@ -1,0 +1,16 @@
+# FIRST fix (before ConnectionError joined the wait set): chrome.ws_url per port state. Superseded by ws-url-kinds.txt; kept because it shows the full-queue URLError(Broken pipe) that red-queue-full.txt fails on.
+$ uv run --project abx python evidence/issues/177-ensure-port-busy/r1-coder/ws_url_kinds.py
+refused           0.01s returns None
+404               0.04s raises Unavailable: port 59539 is in use by another program (pid 51749: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin
+200 html          0.04s raises Unavailable: port 59541 is in use by another program (pid 51749: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin
+200 json no key   0.04s raises Unavailable: port 59543 is in use by another program (pid 51749: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin
+200 chrome json   0.00s returns 'ws://127.0.0.1/devtools/browser/x'
+listen, no answer  1.00s raises TimeoutError: timed out
+accept + close    0.08s raises Unavailable: port 59549 is in use by another program (pid 51749: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin
+non-HTTP banner   0.04s raises Unavailable: port 59551 is in use by another program (pid 51749: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin
+  queue full after 2 connections (ConnectionResetError)
+  2 connections held, none accepted
+full listen queue  0.00s raises URLError: <urlopen error [Errno 32] Broken pipe>
+port 99999        0.00s raises URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+port 0            0.00s raises URLError: <urlopen error [Errno 49] Can't assign requested address>
+exit=0

@@ -1,0 +1,75 @@
+{
+  "stage": "issue-168-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 168 (title, body; no comments)",
+    "evidence/issues/168-newtab-focus-checks/INTENT.md",
+    "evidence/issues/168-newtab-focus-checks/r1-verifier/verdict.json, gate.txt, mutation-restore-record.txt, red-main-logic.txt, regression-compare.txt, replay-coder-script-*.txt, integration-main.txt",
+    "evidence/issues/168-newtab-focus-checks/rf1-coder/verdict.json",
+    "evidence/issues/168-newtab-focus-checks/r1-coder/replay.py",
+    "git show 9140894 (fix wave: abx/tests/test_it_focus.py +4/-0)",
+    "git diff 939014a HEAD -- evidence/issues/168-newtab-focus-checks/REPORT.md",
+    "DECISIONS.md (#168 entries at lines 1490 and 1513)",
+    "stealth-check/t_abx.py (check_focus, restore_front_if_chrome, HARNESS_RESTORES)",
+    "abx/tests/test_it_focus.py (fixture t is function-scoped, reloads the harness per test)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD bbf2ce3 (cd abx && uv run pytest -q): 550 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "V168-1 re-check (finding the fix wave addressed): on HEAD's exported tree, unmutated 9 passed (exit 0); deleting HARNESS_RESTORES.append, recording time.monotonic(), and recording twice each fail both cases of test_harness_gives_the_front_back_to_the_app_recorded_before_launch (2 failed, 7 passed, exit 1). At r1 the deletion left 9 passed. Closed",
+      "result": "pass",
+      "evidence": "mutation-v168-1.txt"
+    },
+    {
+      "name": "tests-untouched diff: fix wave 939014a..HEAD adds 4 lines to abx/tests/test_it_focus.py, 0 removed or changed, no stealth-check or abx/abx change; whole branch since tests commit 8c18cf0 has no merge commits, its changed t_abx.py lines are already ruled in DECISIONS.md '#168 test-change ruling'; no new ruling needed this round",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, synthetic data: HEAD's test_it_focus.py against main's step-14 logic (c06b6ee, moved verbatim) fails 8 of 9 for the issue's reasons (stolen during=['click e8','click e8']; one restored line not three; open -b instead of by-PID; no HARNESS_RESTORES on main), and passes 9/9 at HEAD",
+      "result": "pass",
+      "evidence": "red-main-logic.txt"
+    },
+    {
+      "name": "issue proof, recorded run with the leave-guard clicks (#106 r2-verifier transcript, unchanged r1-coder/replay.py): main logic FAIL 'no focus steal' stolen during=['click e8','click e8']; branch PASS with 3 INFO and 3 restored lines (click e19, e8, e8); branch --left 0/1/2 FAILs exactly that click with 'harness restores within 1 s: 1'",
+      "result": "pass",
+      "evidence": "replay-branch.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD bbf2ce3 (lane A, screen locked): 121 PASS, 0 FAIL, 5 not exercised (lock only: launch restore, no-steal, 3 restored-after-new-tab lines), exit 0, 310 s; INFO lines name click e23, click e8, click e8",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: origin/main 24b0d8d harness (git archive to scratch; abx/abx, pyproject, uv.lock identical to HEAD per main-abx-identical.txt), screen locked: main 121 PASS 0 FAIL 3 not exercised; branch keeps every check main passes, no FAIL, only 2 more NOT-EXERCISED restored lines (one per extra new-tab click)",
+      "result": "pass",
+      "evidence": "regression-compare.txt"
+    },
+    {
+      "name": "issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt and screen-state-main.txt: frontmost com.apple.loginwindow (screen locked); the issue leaves this for #158"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V168-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py:787-801 (check_focus INFO and restored detail)",
+      "claim": "Carried from r1, not in the fix wave's list: the two leave-guard clicks print identical details ('click e8: ...'), so a FAIL on one of them names it only by line order.",
+      "evidence": "integration.txt (INFO ... click e8: stole=False twice; NOT-EXERCISED ... click e8 twice)",
+      "reproduced": true,
+      "fix": "Add the click's index among new-tab clicks or its start time relative to launch to the detail."
+    }
+  ],
+  "summary": "Narrowed round 2. V168-1 is closed: on HEAD's tree the restore test now fails when the harness-restore record is deleted, taken on time.monotonic(), or taken twice (2 failed each), and passes unmutated; at r1 the deletion survived. The fix wave is 4 added test lines, nothing removed or changed, no harness or abx change, so no new ruling and no tell. Unit 550 passed. The issue's proof holds at HEAD: main's logic fails 8/9 of the new tests and FAILs the recorded leave-guard run with stolen during=['click e8','click e8']; the branch passes it with one INFO and one restored line per new-tab click, and --left fails exactly the click left in front. Regression: main's harness and the branch's on identical abx code, both locked, 121 PASS / 0 FAIL each; the branch only adds 2 NOT-EXERCISED restored lines. Unlocked by-PID proof stays not-exercised (screen locked), left for #158. Only V168-2 (nit) remains open."
+}

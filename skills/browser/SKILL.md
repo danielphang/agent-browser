@@ -25,7 +25,9 @@ that root; `<root>` below stands for it. Use `realpath`, not the bare `../..`: t
 - To put it on PATH permanently (ask the user first): `uv tool install --editable "<root>/abx"`.
 
 Chrome: the first command starts the agent Chrome if it isn't running (profile `~/.agent-chrome`, port 9222) and
-gives focus back to whatever app the user was in. Don't start, quit or reconfigure Chrome yourself.
+gives focus back to whatever app the user was in. Don't start, quit or reconfigure Chrome yourself: on
+`error: port N is in use by another program …` or `error: Chrome pid P already runs profile …`, abx started
+nothing; give the user that line and stop.
 Each agent gets its own window, remembered between commands. Run **one abx command per shell call** and read its
 output before the next one.
 
@@ -48,9 +50,11 @@ Common page patterns:
   `not clickable (covered by …)`. When abx can tell what covers the element it names it, with its close button's
   ref when it has one: `not clickable (covered by dialog "2027 Links Card" (close: e289))` — `abx click e289`,
   then retry the original click. A bare `(covered by div)` means abx could not tell: take a `snapshot` or a
-  screenshot.
+  screenshot. abx scrolls a target out from under a sticky header or a fixed bottom bar by itself, so a
+  `covered by …` error is usually a popup or banner to close, not something to scroll away.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
-  `abx press Enter` — before opening a calendar widget.
+  `abx press Enter` — before opening a calendar widget. A field the snapshot marks `(readonly)` takes no typing
+  (`cannot type into … (read-only input)`): click it and pick the date in the calendar.
 - **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
   `abx hover <menu ref>`, `abx snapshot`, then `abx click <item ref>`.
   If clicking an item says `not clickable (hidden)`, the menu opened below the bottom of the screen and closed
@@ -128,12 +132,17 @@ Observe (never paced):
   `- <role> "<name>" [eN]`, links add `-> <url>`. Indentation = nesting (e.g. options inside a listbox).
   A field's current value and its states come between name and ref: `- textbox "Date" = "12/07/2026" [e17]`,
   `- checkbox "Twilight" (checked) [e31]`, `- button "Book now" (disabled) [e40]`. States: `checked`, `mixed`,
-  `selected`, `pressed`, `expanded`, `disabled`, `focused` — only those that are set (an unticked box shows none).
-  Use this to verify what `type` left in a field or whether a click ticked a box. Passwords show as `•••`; values
-  over 100 chars are cut with `…`.
-  Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option,
-  listbox, switch, slider, spinbutton), headings and text. `--all` also shows named containers (navigation, regions,
-  table cells…). Output is capped at 12000 chars (`--max` to change); a final `… truncated` line says so.
+  `selected`, `pressed`, `expanded`, `disabled`, `readonly`, `focused` — only those that are set (an unticked box shows none,
+  and so does a closed tree item: one with no state may still open).
+  Use this to verify what `type` left in a field, whether a click ticked a box or menu option, or opened a section.
+  Passwords show as `•••`; values over 100 chars are cut with `…`.
+  Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem,
+  menuitemcheckbox, menuitemradio, tab, option, listbox, switch, slider, spinbutton, gridcell, treeitem,
+  DisclosureTriangle), headings and text. A date picker's days are `gridcell` lines (`- gridcell "8" (disabled) [e12]`);
+  a `<details>` section's summary is a `DisclosureTriangle` line, `(expanded)` once open. Text inside an element that
+  its name does not say is listed under it, e.g. a link named by its aria-label: `- link "View details" [e5]`, then
+  `  - StaticText "$45 · 2:30 PM · 4 spots" [e6]`. `--all` also shows named containers (navigation, regions, table
+  cells…). Output is capped at 12000 chars (`--max` to change); a final `… truncated` line says so.
   A modal dialog on screen is listed first, right after the `<url> · <title>` line, followed by a
   `--- (dialog open: the rest of the page is behind it) ---` line and then the page: deal with the dialog (e.g. its
   close button) before clicking things behind it, which are covered. A drawer marked modal but closed off-screen,
@@ -145,15 +154,19 @@ Observe (never paced):
   `--find "<text>"` prints only elements whose role or name contains the text (any case), each under its parent lines,
   with the same refs — use it on long pages instead of raising `--max` (e.g. `abx snapshot --find "close"`).
 - `abx text [--max N]` — the visible text of the page (default cap 20000 chars). Good for reading results/tables.
+  Text inside web components (open shadow roots) comes after the page's own text; each iframe the snapshot lists
+  follows under its `- iframe "<name>" -> <url>` line.
 - `abx screenshot [path]` — PNG of the viewport only (not the whole page); prints the path (default `~/.abx/shots/<time>.png`). Look at it
   with your image-reading tool when the outline is unclear. Image pixels = CSS pixels, so a point you read off the
   image can be used directly with `abx click <x>,<y>`.
 - `abx wait --text "<substring>" [--timeout S]` — wait until the page text contains the substring (default 15 s).
+  It looks inside web components and every iframe the snapshot would list, including one that loads late.
   `error: timeout …` (exit 1) if it never appears.
 
 Act (paced per site; the pointer moves like a hand, so each takes a moment):
 
-- `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s).
+- `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s). The URL needs
+  its scheme (`https://example.com/`, not `example.com`); without it `open` is a usage error (exit 2).
 - `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
@@ -165,8 +178,15 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx hover <eN>` — move the pointer onto an element (same path and checks as `click`) and leave it there, no
   click. For menus that open on mouseover: `hover` the menu, `snapshot` again to see its items, then `click` one.
   Any other pointer command (click elsewhere, scroll) moves the pointer away and the menu may close.
-- `abx type <eN> "<text>" [--clear]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key. `--clear` first selects all
-  and deletes the existing content. Printable text can be typed, including accents, CJK, single emoji and
+- `abx type <eN> "<text>" [--clear]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
+  A control that takes no text is refused before anything is clicked: `error: cannot type into e8 (button)`,
+  `(disabled input)`, `(read-only input)`, `(checkbox)`, `(link)`, `(select)` (use `abx select`). A `(button)` or
+  `(link)` that opens a field, such as a search icon: `click` it, `snapshot`, then type into the textbox ref.
+  If the click leaves focus where text cannot go, nothing is typed but the ref was clicked: `error: nothing typed
+  (focus is on body)` or `(focus is on button)` — the ref was not the field; `snapshot` (the click may have opened or
+  changed something) and type into the textbox ref. The text goes at the end of
+  what the field already holds (`type` appends, also after `abx press Enter` in a multi-line field); `--clear` first
+  selects all and deletes the existing content (replaces) — use it for a date field. Printable text can be typed, including accents, CJK, single emoji and
   full-width/no-break spaces (`"José Ñoño 東京"`). A usage error (exit 2, nothing typed, the character is named):
   tabs, newlines and other control characters — use `abx press Tab`/`Enter` — and invisible format characters:
   zero-width joiners (joined emoji such as 👨‍👩‍👧 or 🏳️‍🌈), direction marks (U+200E/U+200F, often in text copied
@@ -190,6 +210,11 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   sharing its typeable start with others may still not be reached (`error: could not select …`). Say so in your report.
 - `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
   Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.
+  Chords act as on a Mac: `Meta+ArrowUp`/`Meta+ArrowDown` go to the top/bottom of the page (of the text in a field),
+  `Meta+ArrowLeft`/`Meta+ArrowRight` to the start/end of the line, `Alt+ArrowLeft`/`Alt+ArrowRight` one word,
+  `Meta+Backspace` deletes to the line start; `Meta+Enter` is the usual "send" shortcut of chat and comment boxes.
+  `Home`/`End` scroll the page as on a Mac, even in a field, and move the caret only when nothing scrolls; in a field
+  use the Meta chords above (with `Shift+` to select).
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
   bottom of a long page quickly. Not needed for targets a few screens away — `click` scrolls by itself.
 - `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it

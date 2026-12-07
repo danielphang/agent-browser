@@ -1,0 +1,71 @@
+{
+  "stage": "issue-177-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 177 (body: Proposed fix, Done when)",
+    "gh pr view 247; gh pr diff 247 (whole diff; code and docs read as git diff origin/main -- abx/abx README.md DESIGN-abx.md skills DECISIONS.md)",
+    "abx/abx/chrome.py (whole file at 4d065e4)",
+    "abx/abx/cli.py:141-190 (resolved, profile_settings), 195-260 (Run.main, check_profile, error_shot)",
+    "abx/tests/test_launch.py (whole file)",
+    "evidence/issues/177-ensure-port-busy/REPORT.md",
+    "evidence/issues/177-ensure-port-busy/r1-review/verdict.json",
+    "evidence/issues/177-ensure-port-busy/r2-verifier/verdict.json (V3, V4)",
+    "evidence/issues/177-ensure-port-busy/rvf1-verifier/verdict.json, gate.txt",
+    "evidence/issues/177-ensure-port-busy/r1-coder/proof.sh, proof-branch.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 4d065e4 (cd abx && uv run pytest -q): 648 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff: git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py has 72 added and 0 removed or changed lines; no merge commits; origin/main...HEAD only adds abx/tests/test_launch.py (+240); test_allowlist.py untouched. Nothing to rule in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue Done-when, real half, re-run at HEAD 4d065e4 (code after c176bde, which earlier real runs predate): python3 -m http.server holds 127.0.0.1:9383; abx snapshot on a throwaway profile prints `error: port 9383 is in use by another program (pid 72573: ... -m http.server 9383 ...)` in 0.14 s incl. uv startup, exit 1, no SingletonLock, pgrep finds no Chrome on the profile. No Chrome was launched. The unit half (404 holder, a timeout, a live SingletonLock, no `open` call) is in test_launch.py inside the green suite",
+      "result": "pass",
+      "evidence": "done-when.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "README.md:119 (`the command fails at once and names the pid`)",
+      "claim": "Carried from r2-verifier, unchanged at 4d065e4. A program that holds the port but hangs up or never answers is waited for 15 s (the rule DECISIONS.md picked), then named by the `nothing answered on port N within 15 s (pid ...)` line, so 'at once' overstates it for that case.",
+      "evidence": "README.md:119 at 4d065e4; ../rf1-coder/repro-after.txt case=accept-close elapsed=15.10s",
+      "reproduced": true,
+      "fix": "'fails at once when it answers' or drop 'at once'."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "minimize-reader-load",
+      "location": "abx/abx/cli.py:228-229",
+      "claim": "Carried from r1-review, unchanged. `except chrome.Unavailable` falls through to `await self.error_shot()`, which is a no-op only because it suppresses every exception while self.tab is None; the reader must open error_shot to see that.",
+      "evidence": "abx/abx/cli.py:228-235 at 4d065e4",
+      "reproduced": true,
+      "fix": "`except chrome.Unavailable as e: return [f\"error: {e}\"] + self.lines, 1`"
+    },
+    {
+      "id": "R4",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_launch.py:119-123",
+      "claim": "Carried from r1-review, unchanged. test_json_that_is_not_chromes_answer_... calls another test function and threads pytest fixtures through by hand.",
+      "evidence": "abx/tests/test_launch.py:119-123 at 4d065e4",
+      "reproduced": true,
+      "fix": "Fold the four JSON bodies into the first test's parametrize list (a changed test line, so only with a verifier ruling), or leave it."
+    }
+  ],
+  "summary": "Nothing blocks and nothing is should-fix. Read the whole diff at 4d065e4 (branch contains origin/main e794d31, no merges). R1 and R2 from r1-review are closed: test_launch.py:228-240 pins one launch while the launched Chrome still refuses, and :166-184 pins the wait on a hang-up; chrome.py:119-120 now names `http.client.RemoteDisconnected`, which also closes verifier nit V4 (the clause no longer reads as dead and its docstring says why). Correctness re-read of ws_url/launch/ensure: HTTPError is caught before URLError and RemoteDisconnected before HTTPException, as needed; a timeout reading the status line is a raw TimeoutError (urllib wraps only send errors), so it waits; Unavailable is not an OSError, so ensure's `except OSError` cannot swallow it; launch sits in the `else:`, so an OSError from it is not mistaken for 'no answer'; the restore loop runs only after a launch, as on main for an attach. profile_pid compares resolved paths and the profile is already absolute (cli.py:187). DECISIONS.md's claim that ports 99999 and 0 wait 15 s and launch nothing holds (edge-ports.txt: URLError EAI/EADDRNOTAVAIL, 15.2 s, 0 open calls). No CDP method, Chrome flag or allowlist change, so no new tell. Docs (SKILL.md, README, DESIGN-abx.md, DECISIONS.md) match the behaviour apart from nit V3. The issue's Done-when holds: re-ran the http.server case at HEAD (done-when.txt, 0.14 s, no lock, no Chrome), and the unit half is in the 648-green suite. Integration was not re-run by this reviewer (lane A, one at a time); rvf1-verifier ran it at this code. Screen locked (screen-state.txt), so focus checks stay not-exercised as recorded by earlier rounds. Open nits V3, R3, R4 are carried for the gatekeeper's follow-up, none new. Lenses: Minimize Reader Load kept R3 and checked that the two order-dependent except clauses in ws_url are now named in its docstring; Test Behavior, Not Implementation checked that the two added tests drive ensure through its interface (launch count, returned URL) and fail under the r1 mutations (rvf1-verifier/mutation-*.txt)."
+}

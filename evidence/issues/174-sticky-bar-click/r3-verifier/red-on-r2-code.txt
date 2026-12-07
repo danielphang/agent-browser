@@ -1,0 +1,28 @@
+# HEAD's abx/tests/test_sticky_click.py run against r2's code (git archive d607f1d, page.py sha1 a6f05f3)
+$ uv run pytest -q tests/test_sticky_click.py
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/tree-d607f1d/abx
+Installed 7 packages in 9ms
+...........F                                                             [100%]
+=================================== FAILURES ===================================
+_ test_element_under_its_frames_own_bar_is_refused_after_at_most_one_trip_to_the_frames_middle _
+
+    def test_element_under_its_frames_own_bar_is_refused_after_at_most_one_trip_to_the_frames_middle():
+        """r2 verifier R2-1: the frame sits at viewport y 100..500, its element at 130..160 under the frame's own bar. A
+        wheel moves the frame's middle along with the element, so the element never nears it: one trip (at most the 170 px
+        from the element to the frame's middle) and the cover's refusal, not a page scrolled to its top."""
+        fake = FakeFrameWithItsOwnBar(320)
+        top = Tab(fake, "T", "S", mouse=(400.0, 300.0))
+        with pytest.raises(NotClickable) as e:
+            asyncio.run(Tab(fake, "FA", "S", parent=top, owner=14, key=1).click_node(9))
+        assert str(e.value) == "covered by header"
+>       assert fake.presses == [] and 320 - fake.scroll <= 170
+E       assert ([] == []
+E         
+E         Use -v to get more diff and (320 - 0) <= 170)
+E        +  where 0 = <test_sticky_click.FakeFrameWithItsOwnBar object at 0x10adeecf0>.scroll
+
+tests/test_sticky_click.py:311: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sticky_click.py::test_element_under_its_frames_own_bar_is_refused_after_at_most_one_trip_to_the_frames_middle
+1 failed, 11 passed in 0.10s
+exit=1

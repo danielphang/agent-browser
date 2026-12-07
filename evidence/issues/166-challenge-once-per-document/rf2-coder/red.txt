@@ -1,0 +1,33 @@
+$ git rev-parse --short HEAD: 2e807a2 (fix code unchanged; test appended)
+$ cd abx && uv run pytest -q tests/test_challenge_count.py
+......F                                                                  [100%]
+=================================== FAILURES ===================================
+_____ test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it ______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1002/test_a_frame_challenge_counts_0')
+tab = <test_challenge_count.FakeChrome object at 0x10acf7790>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ad98850>
+
+    def test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it(tmp_path, tab, monkeypatch):
+        framed = FramedChrome(tab.href)
+    
+        async def connect(url, **kw):
+            return framed
+        monkeypatch.setattr(cli.CDP, "connect", connect)
+    
+        def captcha_handed_off(result):
+            lines, code = result
+            return code == 3 and any(line.startswith("challenge: captcha") for line in lines)
+        assert captcha_handed_off(command(tmp_path, "snapshot"))
+        assert multiplier(tmp_path) == 2.0
+        assert command(tmp_path, "press", "Escape")[1] == 0
+        assert captcha_handed_off(command(tmp_path, "snapshot"))
+>       assert multiplier(tmp_path) == 2.0
+E       AssertionError: assert 4.0 == 2.0
+E        +  where 4.0 = multiplier(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1002/test_a_frame_challenge_counts_0'))
+
+tests/test_challenge_count.py:158: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_challenge_count.py::test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it
+1 failed, 6 passed in 7.37s
+[exit 1]

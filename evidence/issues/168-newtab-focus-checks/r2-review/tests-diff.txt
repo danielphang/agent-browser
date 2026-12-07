@@ -1,0 +1,360 @@
+$ git log --merges --oneline 8c18cf0..HEAD
+$ git diff --stat 8c18cf0 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_it_focus.py | 14 +++++++
+ stealth-check/t_abx.py     | 94 +++++++++++++++++++++++++---------------------
+ 2 files changed, 66 insertions(+), 42 deletions(-)
+$ removed lines under abx/tests since 8c18cf0 (expect none):
+(end)
+$ git log -p --first-parent --no-merges 8c18cf0..HEAD -- abx/tests stealth-check/t_abx.py
+commit 313acb16a6109d11e5575ab61c451201b2b2ec7a
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 01:34:14 2026 -0800
+
+    fix(harness): focus checks fail when the monitor saw no front pid (#168)
+    
+    R168-1: the focus monitor now reads abx's own chrome.frontmost(), so a
+    frontmost() that loses the pid would blind abx's restore and the harness
+    together, and the no-steal and restored-after-new-tab checks passed on
+    samples that saw no app. The no-steal gate now counts samples that carry a
+    front pid instead of samples taken, and each restored check needs at least
+    one pid in its 0.7-1.0 s window (any(after), was bool(after)).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 2e4e783..3029730 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -781,7 +781,9 @@ def check_focus(launch_end):
+     newtabs = [c for c in CMDS if c.argv[:1] == ("click",) and "new tab:" in c.out]
+     stolen = [" ".join(c.argv) for c in CMDS[1:]
+               if c not in (*newtabs, WAIT_POPUP.get("cmd")) and c.t0 > launch_end + 1.0 and steal(c)]
+-    check(ALL_CHECKS[42], len(SAMPLES) > 10 and not stolen, f"samples={len(SAMPLES)} stolen during={stolen[:5]}",
++    seen = sum(1 for _, fp_, _ in SAMPLES if fp_)
++    check(ALL_CHECKS[42], seen > 10 and not stolen,
++          f"samples={len(SAMPLES)} with a front pid={seen} stolen during={stolen[:5]}",
+           "Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing")
+     for c in newtabs:
+         check("focus: new-tab (target=_blank) click activates Chrome?", True, f"{' '.join(c.argv)}: stole={steal(c)}",
+@@ -796,7 +798,7 @@ def check_focus(launch_end):
+     for c in newtabs:
+         after = [fp_ for (t, fp_, _) in SAMPLES if c.t1 + 0.7 <= t <= c.t1 + 1.0]
+         by_harness = [h for h in HARNESS_RESTORES if c.t1 <= h <= c.t1 + 1.0]
+-        check("focus: frontmost app restored after new-tab click", bool(after) and cpid not in after and not by_harness,
++        check("focus: frontmost app restored after new-tab click", any(after) and cpid not in after and not by_harness,
+               f"{' '.join(c.argv)}: frontmost pids 0.7-1.0 s after: {after[:5]} chrome={cpid} "
+               f"harness restores within 1 s: {len(by_harness)}", "DESIGN v2.2 focus restore")
+     if not newtabs:
+
+commit 76c18264d1797859871bee2e2716d4a8d7904bc9
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 01:21:19 2026 -0800
+
+    test(harness): focus samples with no front pid must fail, not pass (#168)
+    
+    R168-1: the harness's focus monitor now reads abx's own chrome.frontmost().
+    If that ever loses the pid, every sample has front pid None and the no-steal
+    and restored-after-new-tab checks pass while the test Chrome sits in front.
+    This test feeds such samples and expects FAIL; red at a2c720a (red.txt).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_it_focus.py b/abx/tests/test_it_focus.py
+index 5c5900d..449c9cf 100644
+--- a/abx/tests/test_it_focus.py
++++ b/abx/tests/test_it_focus.py
+@@ -98,6 +98,16 @@ def test_no_new_tab_click_fails_the_restored_check(t):
+     assert statuses(lines[RESTORED]) == ["FAIL"]
+ 
+ 
++def test_samples_that_never_saw_a_front_pid_fail(t):
++    """chrome.frontmost() lost the pid (lsappinfo output with no `pid =`), so every sample has front pid None while
++    the test Chrome sits in front. A focus monitor that saw no app must fail the focus checks, not pass them."""
++    t.CMDS.extend(t.R(argv, 0, out, "", t0, t1) for argv, out, t0, t1 in RUN)
++    t.SAMPLES.extend((i / 10, None, TEST_CHROME) for i in range(600))
++    t.check_focus(LAUNCH[3])
++    results = {name: [st for st, n, _, _ in t.RESULTS if n == name] for name in (NO_STEAL, RESTORED)}
++    assert results == {NO_STEAL: ["FAIL"], RESTORED: ["FAIL"] * 3}, t.RESULTS
++
++
+ @pytest.mark.parametrize("bundle", ["com.google.Chrome", "com.mitchellh.ghostty"])
+ def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monkeypatch, bundle):
+     """The test Chrome is in front before a command; the app recorded before launch must come back. When that app is
+
+commit 9140894309f1cf5890026c4cf8ae3a2169490b78
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 00:54:29 2026 -0800
+
+    test(harness): assert the harness records its own front restore (#168)
+    
+    V168-1: deleting HARNESS_RESTORES.append in restore_front_if_chrome left
+    all 9 #168 tests green, so the restored-after-new-tab check could go back
+    to passing on the harness's own restore. The restore test now also
+    asserts exactly one record, on the wall clock that check_focus compares
+    command end times with. Deleting the record or moving it to
+    time.monotonic() now fails both parametrized cases. Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_it_focus.py b/abx/tests/test_it_focus.py
+index f3b7c95..5c5900d 100644
+--- a/abx/tests/test_it_focus.py
++++ b/abx/tests/test_it_focus.py
+@@ -7,6 +7,7 @@ Chrome's bundle id."""
+ import importlib.util
+ import subprocess
+ import sys
++import time
+ from pathlib import Path
+ 
+ import pytest
+@@ -112,5 +113,8 @@ def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monke
+ 
+     monkeypatch.setattr(t.subprocess, "run", fake_run)
+     monkeypatch.setattr(t.time, "sleep", lambda s: None)
++    before = time.time()
+     t.restore_front_if_chrome()
+     assert [a for a in ran if a[0] not in ("pgrep", "lsappinfo")] == [chrome.activate_cmd(OPERATOR, bundle)]
++    [restored_at] = t.HARNESS_RESTORES
++    assert before <= restored_at <= time.time()
+
+commit ccc45c1c409d4e19a1a7bb3b4e2b6903925a8172
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 00:11:34 2026 -0800
+
+    fix(harness): gate every new-tab click on the front coming back, restore it by PID (#168)
+    
+    Every click that prints "new tab:" (step 8 and both #106 leave-guard clicks) is INFO instead of a steal and has its
+    own "frontmost app restored" check; a restore the harness itself made before the next command no longer counts as
+    abx's. The harness restores the pre-launch app with abx's chrome.frontmost()/activate_cmd(), by PID when it is the
+    operator's Chrome, and its own front_info() copy is gone.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index c9d7204..2e4e783 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -35,6 +35,8 @@ import urllib.request
+ from contextlib import suppress
+ from pathlib import Path
+ 
++from abx import chrome
++
+ ROOT = Path(__file__).resolve().parents[1]
+ SC = ROOT / "stealth-check"
+ ABX = ROOT / "abx"
+@@ -95,15 +97,6 @@ def port_open(port):
+ 
+ 
+ # ---- focus monitor (lsappinfo), as in t_focus2.py ---------------------------------------------------------------
+-def front_info():
+-    asn = subprocess.run(["lsappinfo", "front"], capture_output=True, text=True).stdout.strip()
+-    out = subprocess.run(["lsappinfo", "info", "-only", "pid", asn], capture_output=True, text=True).stdout
+-    bid = subprocess.run(["lsappinfo", "info", "-only", "bundleid", asn], capture_output=True, text=True).stdout
+-    m = re.search(r"pid\s*=\s*(\d+)", out)
+-    b = re.search(r'bundleID="([^"]+)"', bid)
+-    return (int(m.group(1)) if m else None), (b.group(1) if b else None)
+-
+-
+ def chrome_main_pid():
+     out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome .*--user-data-dir={PROFILE}"], capture_output=True,
+                          text=True).stdout.split()
+@@ -118,7 +111,7 @@ def monitor():
+     cp = None
+     while not _stop.is_set():
+         cp = cp or chrome_main_pid()
+-        fp, _ = front_info()
++        fp, _ = chrome.frontmost()
+         SAMPLES.append((time.time(), fp, cp))
+         time.sleep(0.1)
+ 
+@@ -141,14 +134,17 @@ CMDS = []
+ 
+ 
+ PRE_FRONT = {"pid": None, "bundle": None}  # app that was frontmost before launch (set in run_checks)
++HARNESS_RESTORES = []  # times the harness, not abx, gave the front back to that app
+ 
+ 
+ def restore_front_if_chrome():
+     """Harness precondition (as t_focus2.py): Chrome must not already be frontmost when a command starts,
+-    otherwise a steal by that command is unobservable. Re-activates the pre-launch app if needed."""
++    otherwise a steal by that command is unobservable. Re-activates the pre-launch app if needed, by PID when it is
++    the operator's Chrome (same bundle id as the test Chrome)."""
+     cp = chrome_main_pid()
+-    if cp and front_info()[0] == cp and PRE_FRONT["bundle"]:
+-        subprocess.run(["open", "-b", PRE_FRONT["bundle"]])
++    if cp and chrome.frontmost()[0] == cp and PRE_FRONT["pid"]:
++        HARNESS_RESTORES.append(time.time())
++        subprocess.run(chrome.activate_cmd(PRE_FRONT["pid"], PRE_FRONT["bundle"]), capture_output=True)
+         time.sleep(1.0)
+ 
+ 
+@@ -773,36 +769,44 @@ def check_shadow_text():
+ def check_focus(launch_end):
+     # 14 focus steal ----------------------------------------------------------------------------------------------------------
+     # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.
+-    # The new-tab click is reported separately (INFO): validate_probe.py showed Chrome itself activates the app when a
+-    # trusted click opens a target=_blank tab (evidence/02-tests-r1/probe-validate.txt) - a design question, not abx's.
++    # Every click that opens a new tab is reported separately (INFO): validate_probe.py showed Chrome itself activates
++    # the app when a trusted click opens a target=_blank tab (evidence/02-tests-r1/probe-validate.txt) - a design
++    # question, not abx's.
+     def steal(c):
+         pre = [fp_ for (t, fp_, cp_) in SAMPLES if t < c.t0][-1:]
+         cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
+         if not cpid or (pre and pre[0] == cpid):
+             return None
+         return any(c.t0 <= t <= c.t1 + 0.3 and fp_ == cpid for (t, fp_, _) in SAMPLES)
+-    newtab_cmd = next((c for c in CMDS if c.argv[:1] == ("click",) and "new tab:" in c.out), None)
++    newtabs = [c for c in CMDS if c.argv[:1] == ("click",) and "new tab:" in c.out]
+     stolen = [" ".join(c.argv) for c in CMDS[1:]
+-              if c not in (newtab_cmd, WAIT_POPUP.get("cmd")) and c.t0 > launch_end + 1.0 and steal(c)]
++              if c not in (*newtabs, WAIT_POPUP.get("cmd")) and c.t0 > launch_end + 1.0 and steal(c)]
+     check(ALL_CHECKS[42], len(SAMPLES) > 10 and not stolen, f"samples={len(SAMPLES)} stolen during={stolen[:5]}",
+           "Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing")
+-    check("focus: new-tab (target=_blank) click activates Chrome?", True,
+-          f"stole={steal(newtab_cmd) if newtab_cmd else 'n/a (no new-tab command)'}", "B6/DECISIONS (measured)",
+-          gating=False)
++    for c in newtabs:
++        check("focus: new-tab (target=_blank) click activates Chrome?", True, f"{' '.join(c.argv)}: stole={steal(c)}",
++              "B6/DECISIONS (measured)", gating=False)
+     check("focus: tab the page opened during `wait` activates Chrome? (#34)", True,
+           f"stole={steal(WAIT_POPUP['cmd']) if 'cmd' in WAIT_POPUP else 'n/a (check did not run)'}",
+           "#34; DECISIONS Known gaps (measured)", gating=False)
+     # Orchestrator decision (DESIGN v2.2): if an act brings Chrome to the front, abx re-activates the previous app before
+-    # returning. Gate: by 1 s after the new-tab click returns, Chrome is no longer frontmost.
++    # returning. Gate, per new-tab click: by 1 s after it returns Chrome is no longer frontmost, and not because the
++    # harness put the front back before the next command.
+     cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
+-    after = [fp_ for (t, fp_, _) in SAMPLES if newtab_cmd and newtab_cmd.t1 + 0.7 <= t <= newtab_cmd.t1 + 1.0]
+-    check("focus: frontmost app restored after new-tab click", bool(newtab_cmd) and bool(after) and cpid not in after,
+-          f"frontmost pids 0.7-1.0 s after: {after[:5]} chrome={cpid}", "DESIGN v2.2 focus restore")
++    for c in newtabs:
++        after = [fp_ for (t, fp_, _) in SAMPLES if c.t1 + 0.7 <= t <= c.t1 + 1.0]
++        by_harness = [h for h in HARNESS_RESTORES if c.t1 <= h <= c.t1 + 1.0]
++        check("focus: frontmost app restored after new-tab click", bool(after) and cpid not in after and not by_harness,
++              f"{' '.join(c.argv)}: frontmost pids 0.7-1.0 s after: {after[:5]} chrome={cpid} "
++              f"harness restores within 1 s: {len(by_harness)}", "DESIGN v2.2 focus restore")
++    if not newtabs:
++        check("focus: frontmost app restored after new-tab click", False, "n/a (no new-tab command)",
++              "DESIGN v2.2 focus restore")
+ 
+ 
+ def run_checks():
+     U = BASE + "/index.html?tag=it"
+-    pre_pid, pre_bid = front_info()
++    pre_pid, pre_bid = chrome.frontmost()
+     PRE_FRONT.update(pid=pre_pid, bundle=pre_bid)
+     print(f"INFO frontmost before launch: pid={pre_pid} bundle={pre_bid}", flush=True)
+ 
+@@ -817,7 +821,7 @@ def run_checks():
+         return 1
+     launch_end = r.t1
+     time.sleep(1.0)
+-    fp, fb = front_info()
++    fp, fb = chrome.frontmost()
+     cp = chrome_main_pid()
+     check(ALL_CHECKS[1], cp is not None and fp != cp, f"front after launch pid={fp} bundle={fb}; test chrome={cp}",
+           "Chrome lifecycle: re-activate recorded app")
+
+commit c06b6ee2d0a0a755adab6bfc0f170401bc745d15
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 00:10:11 2026 -0800
+
+    refactor(harness): step 14 focus checks into check_focus, unchanged (#168)
+    
+    Moved verbatim so the tests for #168 can drive main's logic on recorded-shape data.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index caf5021..c9d7204 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -770,6 +770,36 @@ def check_shadow_text():
+           f"exit={tx.code} out={tx.out[:300]!r}", "#167 text inside open shadow roots")
+ 
+ 
++def check_focus(launch_end):
++    # 14 focus steal ----------------------------------------------------------------------------------------------------------
++    # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.
++    # The new-tab click is reported separately (INFO): validate_probe.py showed Chrome itself activates the app when a
++    # trusted click opens a target=_blank tab (evidence/02-tests-r1/probe-validate.txt) - a design question, not abx's.
++    def steal(c):
++        pre = [fp_ for (t, fp_, cp_) in SAMPLES if t < c.t0][-1:]
++        cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
++        if not cpid or (pre and pre[0] == cpid):
++            return None
++        return any(c.t0 <= t <= c.t1 + 0.3 and fp_ == cpid for (t, fp_, _) in SAMPLES)
++    newtab_cmd = next((c for c in CMDS if c.argv[:1] == ("click",) and "new tab:" in c.out), None)
++    stolen = [" ".join(c.argv) for c in CMDS[1:]
++              if c not in (newtab_cmd, WAIT_POPUP.get("cmd")) and c.t0 > launch_end + 1.0 and steal(c)]
++    check(ALL_CHECKS[42], len(SAMPLES) > 10 and not stolen, f"samples={len(SAMPLES)} stolen during={stolen[:5]}",
++          "Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing")
++    check("focus: new-tab (target=_blank) click activates Chrome?", True,
++          f"stole={steal(newtab_cmd) if newtab_cmd else 'n/a (no new-tab command)'}", "B6/DECISIONS (measured)",
++          gating=False)
++    check("focus: tab the page opened during `wait` activates Chrome? (#34)", True,
++          f"stole={steal(WAIT_POPUP['cmd']) if 'cmd' in WAIT_POPUP else 'n/a (check did not run)'}",
++          "#34; DECISIONS Known gaps (measured)", gating=False)
++    # Orchestrator decision (DESIGN v2.2): if an act brings Chrome to the front, abx re-activates the previous app before
++    # returning. Gate: by 1 s after the new-tab click returns, Chrome is no longer frontmost.
++    cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
++    after = [fp_ for (t, fp_, _) in SAMPLES if newtab_cmd and newtab_cmd.t1 + 0.7 <= t <= newtab_cmd.t1 + 1.0]
++    check("focus: frontmost app restored after new-tab click", bool(newtab_cmd) and bool(after) and cpid not in after,
++          f"frontmost pids 0.7-1.0 s after: {after[:5]} chrome={cpid}", "DESIGN v2.2 focus restore")
++
++
+ def run_checks():
+     U = BASE + "/index.html?tag=it"
+     pre_pid, pre_bid = front_info()
+@@ -1432,33 +1462,7 @@ def run_checks():
+                                            for l in PG),
+           f"pages={[(l['page'], l['tag'], l.get('b3')) for l in PG]}", "B3 stack-trace format")
+ 
+-    # 14 focus steal ----------------------------------------------------------------------------------------------------------
+-    # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.
+-    # The new-tab click is reported separately (INFO): validate_probe.py showed Chrome itself activates the app when a
+-    # trusted click opens a target=_blank tab (evidence/02-tests-r1/probe-validate.txt) - a design question, not abx's.
+-    def steal(c):
+-        pre = [fp_ for (t, fp_, cp_) in SAMPLES if t < c.t0][-1:]
+-        cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
+-        if not cpid or (pre and pre[0] == cpid):
+-            return None
+-        return any(c.t0 <= t <= c.t1 + 0.3 and fp_ == cpid for (t, fp_, _) in SAMPLES)
+-    newtab_cmd = next((c for c in CMDS if c.argv[:1] == ("click",) and "new tab:" in c.out), None)
+-    stolen = [" ".join(c.argv) for c in CMDS[1:]
+-              if c not in (newtab_cmd, WAIT_POPUP.get("cmd")) and c.t0 > launch_end + 1.0 and steal(c)]
+-    check(ALL_CHECKS[42], len(SAMPLES) > 10 and not stolen, f"samples={len(SAMPLES)} stolen during={stolen[:5]}",
+-          "Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing")
+-    check("focus: new-tab (target=_blank) click activates Chrome?", True,
+-          f"stole={steal(newtab_cmd) if newtab_cmd else 'n/a (no new-tab command)'}", "B6/DECISIONS (measured)",
+-          gating=False)
+-    check("focus: tab the page opened during `wait` activates Chrome? (#34)", True,
+-          f"stole={steal(WAIT_POPUP['cmd']) if 'cmd' in WAIT_POPUP else 'n/a (check did not run)'}",
+-          "#34; DECISIONS Known gaps (measured)", gating=False)
+-    # Orchestrator decision (DESIGN v2.2): if an act brings Chrome to the front, abx re-activates the previous app before
+-    # returning. Gate: by 1 s after the new-tab click returns, Chrome is no longer frontmost.
+-    cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
+-    after = [fp_ for (t, fp_, _) in SAMPLES if newtab_cmd and newtab_cmd.t1 + 0.7 <= t <= newtab_cmd.t1 + 1.0]
+-    check("focus: frontmost app restored after new-tab click", bool(newtab_cmd) and bool(after) and cpid not in after,
+-          f"frontmost pids 0.7-1.0 s after: {after[:5]} chrome={cpid}", "DESIGN v2.2 focus restore")
++    check_focus(launch_end)
+ 
+     # 15 B6 focus/blur per command (INFO only) -------------------------------------------------------------------------------
+     fl = [dict(e, page=l["page"], pid=l["pid"]) for l in P for e in l["x"]["focusLog"]]
+$ git diff --stat origin/main HEAD -- abx/abx abx/tests/test_allowlist.py abx/pyproject.toml abx/uv.lock TELLS.md skills
+(end; origin/main=24b0d8d, merge-base=24b0d8d)
+313acb1 fix(harness): focus checks fail when the monitor saw no front pid (#168)
+76c1826 test(harness): focus samples with no front pid must fail, not pass (#168)
+9140894 test(harness): assert the harness records its own front restore (#168)
+ccc45c1 fix(harness): gate every new-tab click on the front coming back, restore it by PID (#168)
+c06b6ee refactor(harness): step 14 focus checks into check_focus, unchanged (#168)
+$ git diff --stat 313acb1 HEAD -- . ":!evidence"   (code since the last fix commit)
+ DECISIONS.md | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)

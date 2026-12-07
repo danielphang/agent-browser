@@ -1,0 +1,13 @@
+$ git log -p --first-parent --no-merges 078441f..HEAD -- abx/tests stealth-check/t_abx.py | grep "^[-+]" | grep -v "^+++\|^---"  (removed/changed lines shown with -)
+-| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = None, on_screen: set[int] \| None = None, frames: dict \| None = None) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; between name and ref, ` = "{value}"` when the AX `value` is non-empty (whitespace collapsed, > 100 chars cut to 100 + `…`) and ` ({states})` listing, in the order checked, selected, pressed, expanded, disabled, focused, the AX properties that are true (`checked`/`pressed` `"mixed"` prints as `mixed`; false states print nothing) (#105); indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node, which would repeat its name). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated`. `find`: only lines whose role or name contains it (case-insensitive), plus their ancestors. Modal dialogs (AX `modal`) whose backend id is in `on_screen` (`None`: every one) are listed first, then a `--- (dialog open: …) ---` line, then the page (#3). `frames` = `{(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}`, the page being key 0: each frame's content is listed under its `iframe` line with refs `f<key>e<id>` (#9) |
+[removed lines above]
+$ git show --remerge-diff e61116e -- abx/tests stealth-check/t_abx.py
+e61116e38ae11024fcc01da0a81d4e8e2930e32a
+[end remerge-diff]
+$ git log --oneline --first-parent 078441f..HEAD -- abx/tests stealth-check/t_abx.py
+1850978 fix(abx): type lets a <button role=combobox> through; docs for button/link refusals (#164 RV1-RV3)
+f799839 test(abx): type clicks a <button role=combobox> and its type-ahead gets the keys (#164 RV1)
+e61116e Merge origin/main into issue/164-type-refuses-non-text
+7c23a1c test(abx): type gets every key when focus reaches the field after the click (#164 V1)
+$ grep -n "Test-change ruling: abx/tests/CONTRACT.md:43" DECISIONS.md
+1364:## Test-change ruling: abx/tests/CONTRACT.md:43 in #164 (2026-12-05, burn-down loop 4, rvf1 verifier)

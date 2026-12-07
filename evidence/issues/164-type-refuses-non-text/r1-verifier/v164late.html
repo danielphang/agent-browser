@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset=utf-8><title>v164 late focus</title>
+<style>body{font:14px sans-serif;margin:16px} section{margin:6px 0} [role=button]{padding:4px 8px;border:1px solid #888;display:inline-block}</style>
+</head><body>
+<!-- r1 verifier hunt for #164: a search icon (div role=button, not focusable) that focuses its field late. -->
+<div id=log>LOG:</div>
+<section><div id=t0 role=button onclick="setTimeout(()=>q0.focus(),0)">Icon timeout 0</div> <input id=q0 aria-label="Field 0"></section>
+<section><div id=traf role=button onclick="requestAnimationFrame(()=>qraf.focus())">Icon raf</div> <input id=qraf aria-label="Field raf"></section>
+<section><div id=t30 role=button onclick="setTimeout(()=>q30.focus(),30)">Icon timeout 30</div> <input id=q30 aria-label="Field 30"></section>
+<section><div id=t150 role=button onclick="setTimeout(()=>q150.focus(),150)">Icon timeout 150</div> <input id=q150 aria-label="Field 150"></section>
+<section><div id=tmd role=button onmousedown="event.preventDefault()" onmouseup="setTimeout(()=>qmd.focus(),0)">Icon mouseup</div> <input id=qmd aria-label="Field mouseup"></section>
+<script>
+const L = [];
+const say = s => { L.push(s); log.textContent = 'LOG: ' + L.join(' '); };
+document.addEventListener('click', e => say('click(' + (e.target.id || e.target.localName) + ')'), true);
+document.addEventListener('keydown', e => say('key(' + (document.activeElement.id || document.activeElement.localName) + ':' + e.key + ')'), true);
+</script>
+</body></html>

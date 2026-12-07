@@ -1,0 +1,45 @@
+$ sed -n 185,198p abx/abx/page.py
+# Run on the clicked node once FOCUS_JS passes: the chord that puts the caret after the text the focused field holds
+# (the click may have put it anywhere inside), '' when it holds none. A one-line field, or any combobox, gets
+# Cmd+Right, Cmd+Left when its CSS direction is rtl: a combobox may take ArrowDown, with any modifier, to pick a
+# suggestion, and Chrome moves to the line's visual end. Date/time inputs get none: an arrow changes their value.
+END_KEY_JS = """function () {
+  let el = this.ownerDocument.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  if (!el?.matches(':read-write')) return '';
+  const line = el.localName === 'input';
+  if (line && !['text', 'search', 'url', 'tel', 'email', 'password', 'number'].includes(el.type)) return '';
+  if (!(line || el.localName === 'textarea' ? el.value : el.textContent)) return '';
+  if (!line && el.getAttribute('role') !== 'combobox') return 'Meta+ArrowDown';
+  return getComputedStyle(el).direction === 'rtl' ? 'Meta+ArrowLeft' : 'Meta+ArrowRight';
+}"""
+
+$ sed -n 548,560p abx/abx/cli.py
+            await self.click_ref(ref, text=False)  # keys need a focusable element, not its text
+            for _ in range(10):  # an icon may focus its field a moment after the click (a timer, an animation)
+                if not (where := await self.on_ref(el.call(ref.node, FOCUS_JS))):
+                    break
+                await asyncio.sleep(0.05)
+            if where:
+                raise Fail(f"nothing typed (focus is on {where})")
+            if self.args.clear:
+                await self.tab.keys(human.clear_key_events())
+            elif chord := await self.on_ref(el.call(ref.node, END_KEY_JS)):
+                await self.tab.keys(human.press_key_events(chord))
+            await self.tab.type_text(self.args.text)
+        await self.act("act", go)
+
+$ sed -n 110,116p abx/abx/cli.py
+    sub.add_parser("hover", help="move the pointer onto a ref and leave it there (opens hover menus)", parents=[act]).add_argument(
+        "ref", type=ref_arg)
+    s = sub.add_parser("type", help="click a field and type text", parents=[act])
+    s.add_argument("ref", type=ref_arg)
+    s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
+    s.add_argument("--clear", action="store_true", help="select all and delete first")
+    s = sub.add_parser("select", help="choose an option of a dropdown (<select>) by its text", parents=[act])
+
+$ awk length skills/browser/SKILL.md 174-177
+174: 79 chars
+175: 116 chars
+176: 156 chars
+177: 118 chars

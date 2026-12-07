@@ -1,0 +1,41 @@
+# main vs branch on the same reproductions (rf1). Tallies copied verbatim from the raw files by:
+$ for f in late-main.txt late-before.txt late-after.txt; do sed -n "/^# tally/,/^$/p" $f; done
+## late-main.txt
+# tally MAIN 8f0411c (abx/ same as b4c1679) (full = exit 0, field == 'cats'; partial = exit 0, field != 'cats'; refused = nothing typed)
+  focus in setTimeout 0                            n= 3  full=3
+  focus in requestAnimationFrame                   n= 3  full=3
+  focus in setTimeout 30                           n= 3  partial=3
+  focus in setTimeout 150                          n= 3  partial=3
+  focus on mouseup + setTimeout 0                  n= 3  full=3
+  focusable icon, field focus in setTimeout 30     n= 3  partial=3
+  focusable icon, field focus in setTimeout 150    n= 3  partial=3
+  icon that focuses nothing                        n= 3  partial=3
+
+## late-before.txt
+# tally BEFORE 917b801 (code 7b33f02) (full = exit 0, field == 'cats'; partial = exit 0, field != 'cats'; refused = nothing typed)
+  focus in setTimeout 0                            n= 3  full=3
+  focus in requestAnimationFrame                   n= 3  full=3
+  focus in setTimeout 30                           n= 3  refused=3
+  focus in setTimeout 150                          n= 3  refused=3
+  focus on mouseup + setTimeout 0                  n= 3  full=3
+  focusable icon, field focus in setTimeout 30     n= 3  refused=3
+  focusable icon, field focus in setTimeout 150    n= 3  refused=3
+  icon that focuses nothing                        n= 3  refused=3
+
+## late-after.txt
+# tally AFTER rf1 fix (7c23a1c + cli.py poll, uncommitted at run time) (full = exit 0, field == 'cats'; partial = exit 0, field != 'cats'; refused = nothing typed)
+  focus in setTimeout 0                            n= 3  full=3
+  focus in requestAnimationFrame                   n= 3  full=3
+  focus in setTimeout 30                           n= 3  full=3
+  focus in setTimeout 150                          n= 3  full=3
+  focus on mouseup + setTimeout 0                  n= 3  full=3
+  focusable icon, field focus in setTimeout 30     n= 3  full=3
+  focusable icon, field focus in setTimeout 150    n= 3  full=3
+  icon that focuses nothing                        n= 3  refused=3
+
+$ grep -h "^SUMMARY" integration.txt integration-red.txt ../r1-verifier/integration-main.txt
+integration.txt: SUMMARY: 113 PASS, 0 FAIL, 3 not exercised, 168 INFO; exit 0
+integration-red.txt: SUMMARY: 110 PASS, 3 FAIL, 3 not exercised, 168 INFO; exit 1
+../r1-verifier/integration-main.txt: SUMMARY: 101 PASS, 10 FAIL, 3 not exercised, 166 INFO; exit 1
+$ grep -h "^FAIL" integration.txt   # branch b13abb1: any FAIL here could be a check main passes
+[grep exit 1] (1 = no FAIL on the branch, so no check passes on main and fails on the branch)

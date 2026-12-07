@@ -1,0 +1,8 @@
+$ git log -p --first-parent --no-merges ad0030e..HEAD -- abx/tests stealth-check/t_abx.py | grep -cE '^-([^-]|$)'   (HEAD c63cf64)
+removed/changed test lines after tests commit ad0030e: 0
+$ git log --merges origin/main..HEAD (merge commits on branch):
+(none above = no merge of main)
+$ git diff --stat ad0030e^ HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_sticky_click.py | 311 +++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py         |  55 ++++++++
+ 2 files changed, 366 insertions(+)

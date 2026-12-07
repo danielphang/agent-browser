@@ -1,0 +1,136 @@
+# Known flakes seen in this round's t_abx.py runs (none touch step 14 or the restore path)
+
+## #149: the #34 wait-popup check. The page's window.open 4 s after the click never reaches the server (headers.jsonl)
+$ grep -c 'popup=1' evidence/issues/168-newtab-focus-checks/r1-coder/integration-run1/headers.jsonl
+0
+$ grep -c 'popup=1' evidence/issues/168-newtab-focus-checks/r1-coder/integration-run2/headers.jsonl
+0
+$ grep -c 'popup=1' evidence/issues/168-newtab-focus-checks/r1-coder/integration-main/headers.jsonl
+1
+
+## The same check across every recorded t_abx.py run in evidence/ (status, wait time, file); FAIL also on main's harness, e.g. 14-nav-header-parity integration-main
+$ grep -m1 -E '^(PASS|FAIL) wait: tab the page opened' <each evidence/**/*.txt run>
+  17 FAIL
+  96 PASS
+FAIL wait exit=0 (0.2s) evidence/issues/34-adopt-tab-opened-during-wait/r1-coder/integration-red-try1-fixture-bug.txt
+FAIL wait exit=0 (4.4s) evidence/issues/14-nav-header-parity/r4-verifier/loop3/integration-main.txt
+FAIL wait exit=0 (4.4s) evidence/issues/34-adopt-tab-opened-during-wait/r1-coder/integration-red-try2-popup-window.txt
+FAIL wait exit=0 (4.4s) evidence/issues/73-screenshot-css-px/r1-verifier-loop3/mutant-integration.txt
+FAIL wait exit=0 (4.5s) evidence/issues/164-type-refuses-non-text/rvf1-verifier/integration.txt
+FAIL wait exit=0 (4.7s) evidence/issues/163-surrogate-output/r1-coder/integration-first.txt
+FAIL wait exit=0 (4.7s) evidence/issues/167-frame-shadow-text/r2-verifier/integration.txt
+FAIL wait exit=0 (4.7s) evidence/issues/73-screenshot-css-px/rf1-coder/integration.txt
+FAIL wait exit=0 (5.0s) evidence/issues/34-adopt-tab-opened-during-wait/r1-coder/integration-red.txt
+FAIL wait exit=0 (5.6s) evidence/issues/11-close-js-dialogs/c2-verifier/integration.txt
+FAIL wait exit=0 (5.6s) evidence/issues/163-surrogate-output/r1-verifier/integration.txt
+FAIL wait exit=0 (5.6s) evidence/issues/164-type-refuses-non-text/r1-verifier/integration.txt
+FAIL wait exit=0 (5.6s) evidence/issues/164-type-refuses-non-text/rf1-coder/integration-red.txt
+FAIL wait exit=0 (5.6s) evidence/issues/166-challenge-once-per-document/rf2-coder/integration-rerun.txt
+FAIL wait exit=0 (5.6s) evidence/issues/2-name-covering-dialog/rH-verifier/integration.txt
+FAIL wait exit=0 (5.6s) evidence/issues/73-screenshot-css-px/r2-verifier/mutant-integration.txt
+FAIL wait exit=0 (5.7s) evidence/issues/167-frame-shadow-text/r1-verifier/integration-2.txt
+PASS  evidence/issues/9-iframes/rf3-coder/repro-L3-V2.txt
+PASS wait exit=0 (4.4s) evidence/issues/1-settle-carousel/rH-coder/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/106-close-tab-opener/r1-coder/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/164-type-refuses-non-text/r1-coder/integration-red.txt
+PASS wait exit=0 (4.4s) evidence/issues/2-name-covering-dialog/rf1-coder/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/2-name-covering-dialog/rf1-verifier/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/3-snapshot-modal-first/c2-coder/integration-run1-check-too-strict.txt
+PASS wait exit=0 (4.4s) evidence/issues/3-snapshot-modal-first/c2-coder/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/3-snapshot-modal-first/r4-verifier/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/3-snapshot-modal-first/r5-verifier/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/3-snapshot-modal-first/rf4-coder/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/3-snapshot-modal-first/rvf1-coder/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/3-snapshot-modal-first/rvf1-verifier/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/6-native-select/c2-coder/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/6-native-select/r4-verifier/integration-main.txt
+PASS wait exit=0 (4.4s) evidence/issues/6-native-select/r4-verifier/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/6-native-select/r5-verifier/integration-main.txt
+PASS wait exit=0 (4.4s) evidence/issues/6-native-select/r5-verifier/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/6-native-select/rf4-coder/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/6-native-select/rvf1-verifier/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/7-hover/c2-coder/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/8-file-upload/rvf1-verifier/integration-t_abx.txt
+PASS wait exit=0 (4.4s) evidence/issues/81-not-exercised-status/r1-verifier/integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/81-not-exercised-status/r1-verifier/main-integration.txt
+PASS wait exit=0 (4.4s) evidence/issues/81-not-exercised-status/r1-verifier/real-fail-integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/1-settle-carousel/rH2-verifier/integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/106-close-tab-opener/r1-coder/integration-try1-visibility-timeout.txt
+PASS wait exit=0 (4.7s) evidence/issues/106-close-tab-opener/r1-verifier/it-branch.txt
+PASS wait exit=0 (4.7s) evidence/issues/106-close-tab-opener/rf1-coder/integration-try1-probe-log-rows.txt
+PASS wait exit=0 (4.7s) evidence/issues/11-close-js-dialogs/c2-coder/integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/14-nav-header-parity/c2-coder/integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/14-nav-header-parity/r4-verifier/loop3/integration-main-abx.txt
+PASS wait exit=0 (4.7s) evidence/issues/163-surrogate-output/r1-coder/red-integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/163-surrogate-output/r1-verifier/integration-2.txt
+PASS wait exit=0 (4.7s) evidence/issues/163-surrogate-output/r1-verifier/main-integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/164-type-refuses-non-text/rvf1-verifier/integration-run2.txt
+PASS wait exit=0 (4.7s) evidence/issues/166-challenge-once-per-document/r1-coder/integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/166-challenge-once-per-document/r2-verifier/integration-main.txt
+PASS wait exit=0 (4.7s) evidence/issues/166-challenge-once-per-document/r3-verifier/integration-main.txt
+PASS wait exit=0 (4.7s) evidence/issues/166-challenge-once-per-document/rf1-coder/integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/166-challenge-once-per-document/rf2-coder/integration-run3.txt
+PASS wait exit=0 (4.7s) evidence/issues/2-name-covering-dialog/rH-coder/integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/7-hover/r4-verifier/integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/73-screenshot-css-px/r2-verifier/integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/73-screenshot-css-px/rvf1-coder/integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/73-screenshot-css-px/rvf1-verifier/integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/8-file-upload/c2-coder/integration-t_abx.txt
+PASS wait exit=0 (4.7s) evidence/issues/8-file-upload/c2-verifier/integration-t_abx.txt
+PASS wait exit=0 (4.7s) evidence/issues/8-file-upload/rvf2-coder/integration-t_abx.txt
+PASS wait exit=0 (4.7s) evidence/issues/9-iframes/r4-verifier/integration.txt
+PASS wait exit=0 (4.7s) evidence/issues/9-iframes/rf3-coder/integration.txt
+PASS wait exit=0 (5.0s) evidence/issues/1-settle-carousel/rf1-coder/integration.txt
+PASS wait exit=0 (5.0s) evidence/issues/105-snapshot-values/r1-verifier/integration-branch.txt
+PASS wait exit=0 (5.0s) evidence/issues/105-snapshot-values/r1-verifier/integration-main.txt
+PASS wait exit=0 (5.0s) evidence/issues/106-close-tab-opener/r2-verifier/it-branch.txt
+PASS wait exit=0 (5.0s) evidence/issues/11-close-js-dialogs/c2-verifier/integration-rerun.txt
+PASS wait exit=0 (5.0s) evidence/issues/164-type-refuses-non-text/r1-coder/pre-rewrite/integration.txt
+PASS wait exit=0 (5.0s) evidence/issues/164-type-refuses-non-text/r1-verifier/integration-main.txt
+PASS wait exit=0 (5.0s) evidence/issues/164-type-refuses-non-text/r1-verifier/integration2.txt
+PASS wait exit=0 (5.0s) evidence/issues/164-type-refuses-non-text/rvf1-coder/integration-1850978.txt
+PASS wait exit=0 (5.0s) evidence/issues/164-type-refuses-non-text/rvf1-coder/integration-red.txt
+PASS wait exit=0 (5.0s) evidence/issues/166-challenge-once-per-document/r2-verifier/integration-rerun.txt
+PASS wait exit=0 (5.0s) evidence/issues/166-challenge-once-per-document/r3-verifier/integration-rerun.txt
+PASS wait exit=0 (5.0s) evidence/issues/167-frame-shadow-text/r1-verifier/integration-main.txt
+PASS wait exit=0 (5.0s) evidence/issues/34-adopt-tab-opened-during-wait/r1-verifier/integration.txt
+PASS wait exit=0 (5.0s) evidence/issues/7-hover/r4-verifier/integration-main.txt
+PASS wait exit=0 (5.0s) evidence/issues/73-screenshot-css-px/r1-verifier-loop3/integration.txt
+PASS wait exit=0 (5.0s) evidence/issues/73-screenshot-css-px/r2-verifier/main-integration.txt
+PASS wait exit=0 (5.0s) evidence/issues/8-file-upload/rvf2-verifier/integration-t_abx.txt
+PASS wait exit=0 (5.3s) evidence/issues/106-close-tab-opener/r1-coder/integration-try2-visibility-5s.txt
+PASS wait exit=0 (5.3s) evidence/issues/106-close-tab-opener/rf1-coder/integration-prefix.txt
+PASS wait exit=0 (5.3s) evidence/issues/106-close-tab-opener/rf1-coder/integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/14-nav-header-parity/r4-verifier/loop3/integration-branch.txt
+PASS wait exit=0 (5.3s) evidence/issues/163-surrogate-output/r1-coder/integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/164-type-refuses-non-text/r1-coder/integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/164-type-refuses-non-text/r1-coder/pre-rewrite/integration-red.txt
+PASS wait exit=0 (5.3s) evidence/issues/164-type-refuses-non-text/r2-verifier/integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/164-type-refuses-non-text/rf1-coder/integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/164-type-refuses-non-text/rvf1-coder/integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/166-challenge-once-per-document/r1-coder/integration-red.txt
+PASS wait exit=0 (5.3s) evidence/issues/166-challenge-once-per-document/r1-verifier/integration-main.txt
+PASS wait exit=0 (5.3s) evidence/issues/166-challenge-once-per-document/r1-verifier/integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/166-challenge-once-per-document/r2-verifier/integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/166-challenge-once-per-document/r3-verifier/integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/166-challenge-once-per-document/rf2-coder/integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/167-frame-shadow-text/r1-coder/integration-red.txt
+PASS wait exit=0 (5.3s) evidence/issues/167-frame-shadow-text/r1-verifier/integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/2-name-covering-dialog/rH-verifier/integration-2.txt
+PASS wait exit=0 (5.3s) evidence/issues/34-adopt-tab-opened-during-wait/r1-coder/integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/73-screenshot-css-px/r1-verifier-loop3/main-integration.txt
+PASS wait exit=0 (5.3s) evidence/issues/73-screenshot-css-px/rf1-coder/integration-rerun.txt
+PASS wait exit=0 (5.3s) evidence/issues/8-file-upload/rvf1-coder/integration-t_abx.txt
+PASS wait exit=0 (5.4s) evidence/issues/167-frame-shadow-text/r1-coder/integration.txt
+PASS wait exit=0 (5.4s) evidence/issues/167-frame-shadow-text/r2-verifier/integration-2.txt
+PASS wait exit=0 (5.4s) evidence/issues/167-frame-shadow-text/rf1-coder/integration.txt
+PASS wait exit=0 (5.6s) evidence/issues/1-settle-carousel/rH-verifier/integration.txt
+
+## #209: run 2's '#164 V1' FAIL: the first key in its window is the previous command's keyup ('u', 'e', 'latefield'), the #209 signature
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'late
+
+## Run 3 (integration.txt) at the same commit: the #34 check PASSes, popup requested
+$ grep -c 'popup=1' evidence/issues/168-newtab-focus-checks/r1-coder/integration/headers.jsonl
+1
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.5s) new tab=False; wait exit=0 (5.4s) new tab=False; next snapshot exit=0 out='ok\nnew tab: h
+SUMMARY: 121 PASS, 0 FAIL, 5 not exercised, 185 INFO; exit 0

@@ -40,6 +40,29 @@
  <div id=shadowtext></div>
 </section>
 <section>
+ <!-- issue #164: `type` refuses what takes no text (also the "Click me" button) before clicking it, and sends no key
+      when its click leaves focus on <body> (a span with role=button is not focusable) or on a custom button. -->
+ <input id=disfield aria-label="Disabled field" disabled>
+ <input id=rofield aria-label="Readonly field" value=fixed readonly>
+ <span id=spanbtn role=button>Span button</span>
+ <div id=divbtn role=button tabindex=0 style="display:inline-block">Div button</div>
+ <!-- #164 V1: icons that focus their field 100 ms after the click, so `type` must wait for focus to arrive. The second
+      is focusable: its click first leaves focus on the icon itself. -->
+ <span id=lateicon role=button onclick="setTimeout(() => latefield.focus(), 100)">Late icon</span>
+ <input id=latefield aria-label="Late field">
+ <div id=lateicon2 role=button tabindex=0 style="display:inline-block"
+      onclick="setTimeout(() => latefield2.focus(), 100)">Late tab icon</div>
+ <input id=latefield2 aria-label="Late tab field">
+ <!-- #164 RV1: a custom select whose trigger is a <button role=combobox>: its click opens the list, focus stays on the
+      button, and a typed letter picks the first option starting with it. -->
+ <button id=fruitbtn role=combobox aria-label="Fruit picker" aria-expanded=false aria-controls=fruits
+         onclick="fruits.hidden = !fruits.hidden; this.ariaExpanded = !fruits.hidden"
+         onkeydown="const o = [...fruits.children].find(o => o.textContent[0].toLowerCase() === event.key);
+                    if (o) { this.textContent = fruitpick.value = o.textContent; fruits.hidden = true; }">Fruit</button>
+ <div id=fruits role=listbox hidden style="position:absolute"><div role=option>Apple</div><div role=option>Banana</div></div>
+ <input id=fruitpick type=hidden>
+</section>
+<section>
  <button id=loadmore>Load more</button>
  <div id=delayed></div>
 </section>

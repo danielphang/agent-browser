@@ -1,0 +1,24 @@
+# Plain End/Home (and Shift+Home) in a focused text field: main vs branch, real CLI, same page (vkeys.html)
+# Contradicts DECISIONS.md #169 'Plain keys now carry commands too ... they do what they did before (caret and scroll identical for ... Home, End ...)'
+# Branch = macOS/Playwright semantics (Home/End scroll the document; the caret moves only when nothing can scroll), so an agent's `press End` in a field gets ok and the caret stays.
+
+contenteditable-caret-end Home                   main   exit=0 scrollY 0->0  ce [11, 11] -> [0, 0]
+contenteditable-caret-end Home                   branch exit=0 scrollY 0->0  ce [11, 11] -> [0, 0]
+input-caret-end End                              main   exit=0 scrollY 0->0  in [11, 11] -> [11, 11]
+input-caret-end End                              branch exit=0 scrollY 0->5324  in [11, 11] -> [11, 11]
+input-caret-end Home                             main   exit=0 scrollY 0->0  in [11, 11] -> [0, 0]
+input-caret-end Home                             branch exit=0 scrollY 0->0  in [11, 11] -> [0, 0]
+textarea-caret-3 End                             main   exit=0 scrollY 0->0  ta [3, 3] -> [10, 10]
+textarea-caret-3 End                             branch exit=0 scrollY 0->5324  ta [3, 3] -> [3, 3]
+textarea-caret-end End                           main   exit=0 scrollY 0->0  ta [22, 22] -> [22, 22]
+textarea-caret-end End                           branch exit=0 scrollY 0->5324  ta [22, 22] -> [22, 22]
+textarea-caret-end Home                          main   exit=0 scrollY 0->0  ta [22, 22] -> [11, 11]
+textarea-caret-end Home                          branch exit=0 scrollY 0->0  ta [22, 22] -> [11, 11]
+textarea-caret-end Shift+Home                    main   exit=0 scrollY 0->0  ta [22, 22] -> [11, 22]
+textarea-caret-end Shift+Home                    branch exit=0 scrollY 0->0  ta [22, 22] -> [0, 22]
+textarea-caret-end-page-scrolled End             main   exit=0 scrollY 2000->2000  ta [22, 22] -> [22, 22]
+textarea-caret-end-page-scrolled End             branch exit=0 scrollY 2000->5324  ta [22, 22] -> [22, 22]
+textarea-caret-end-page-scrolled Home            main   exit=0 scrollY 2000->0  ta [22, 22] -> [11, 11]
+textarea-caret-end-page-scrolled Home            branch exit=0 scrollY 2000->0  ta [22, 22] -> [22, 22]
+textarea-caret-end-page-scrolled Shift+Home      main   exit=0 scrollY 2000->0  ta [22, 22] -> [11, 22]
+textarea-caret-end-page-scrolled Shift+Home      branch exit=0 scrollY 2000->0  ta [22, 22] -> [0, 22]

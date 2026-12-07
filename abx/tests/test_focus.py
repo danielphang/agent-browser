@@ -1,6 +1,9 @@
 """Frontmost-app parsing and the focus-restore decision (round-2 defect 1), left-modifier location (defect 6).
 Fixtures are real `lsappinfo` output: evidence/02-tests-r1/probe-validate.txt (unlocked, Ghostty frontmost) and
 this machine with the screen locked (`lsappinfo info -only pid -only bundleid <front ASN>`)."""
+import os
+import time
+
 from abx import chrome, human
 
 GHOSTTY = '''[ NULL ]  ASN:0x0-0x159159: (in front)
@@ -105,3 +108,24 @@ def test_late_popup_is_adopted_without_moving_focus(monkeypatch, tmp_path):
     asyncio.run(nxt.attach())
     assert nxt.tab.target_id == "B"
     assert activated == []
+
+
+def fake_lsof(tmp_path, monkeypatch, script):
+    (tmp_path / "lsof").write_text("#!/bin/sh\n" + script)
+    (tmp_path / "lsof").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+
+
+def test_chrome_pid_gives_up_on_a_stalled_lsof(tmp_path, monkeypatch):
+    """#173: lsof stalled for minutes while a network mount did not answer, and every abx command waited on it."""
+    fake_lsof(tmp_path, monkeypatch, "exec sleep 20\n")
+    start = time.monotonic()
+    assert chrome.chrome_pid(9351) is None
+    assert time.monotonic() - start < 3
+
+
+def test_chrome_pid_asks_lsof_to_skip_blocking_stat_calls(tmp_path, monkeypatch):
+    fake_lsof(tmp_path, monkeypatch, f'echo "$@" > "{tmp_path}/argv"\necho 4242\n')
+    assert chrome.chrome_pid(9351) == 4242
+    argv = (tmp_path / "argv").read_text().split()
+    assert "-b" in argv and "-iTCP:9351" in argv

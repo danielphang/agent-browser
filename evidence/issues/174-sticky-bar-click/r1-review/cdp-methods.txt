@@ -1,0 +1,4 @@
+$ git diff origin/main...HEAD -- abx/abx | grep -oE '"[A-Z][A-Za-z]+\.[a-zA-Z]+"' | sort -u   (CDP method literals on added/removed lines)
+(no output above = no CDP method literal on any added or removed line of abx/abx; DOM.getNodeForLocation in hit_at is context, already allowlisted)
+$ grep -c DOM.getNodeForLocation abx/tests/test_allowlist.py
+1

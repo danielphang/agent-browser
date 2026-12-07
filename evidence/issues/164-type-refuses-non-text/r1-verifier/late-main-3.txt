@@ -1,0 +1,68 @@
+# MAIN b4c1679 run 3: abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx; page http://127.0.0.1:8779/v164late.html; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/hunt164-m4sy12ox
+
+===== CASE: focus in setTimeout 0
+snapshot line before: '- button "Icon timeout 0" [e25]'
+$ abx type e25 cats
+[exit 0] [2.62s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164late.html title=v164 late focus
+--- stderr
+
+page LOG: click(t0) key(q0:c) key(q0:a) key(q0:t) key(q0:s)
+page text head: ['ok', 'LOG: click(t0) key(q0:c) key(q0:a) key(q0:t) key(q0:s)']
+snapshot after [Field 0]: '- textbox "Field 0" = "cats" (focused) [e2]'
+
+===== CASE: focus in requestAnimationFrame
+snapshot line before: '- button "Icon raf" [e58]'
+$ abx type e58 cats
+[exit 0] [1.76s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164late.html title=v164 late focus
+--- stderr
+
+page LOG: click(traf) key(qraf:c) key(qraf:a) key(qraf:t) key(qraf:s)
+page text head: ['ok', 'LOG: click(traf) key(qraf:c) key(qraf:a) key(qraf:t) key(qraf:s)']
+snapshot after [Field raf]: '- textbox "Field raf" = "cats" (focused) [e35]'
+
+===== CASE: focus in setTimeout 30
+snapshot line before: '- button "Icon timeout 30" [e91]'
+$ abx type e91 cats
+[exit 0] [1.69s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164late.html title=v164 late focus
+--- stderr
+
+page LOG: click(t30) key(body:c) key(q30:a) key(q30:t) key(q30:s)
+page text head: ['ok', 'LOG: click(t30) key(body:c) key(q30:a) key(q30:t) key(q30:s)']
+snapshot after [Field 30]: '- textbox "Field 30" = "ats" (focused) [e68]'
+
+===== CASE: focus in setTimeout 150
+snapshot line before: '- button "Icon timeout 150" [e124]'
+$ abx type e124 cats
+[exit 0] [1.76s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164late.html title=v164 late focus
+--- stderr
+
+page LOG: click(t150) key(body:c) key(q150:a) key(q150:t) key(q150:s)
+page text head: ['ok', 'LOG: click(t150) key(body:c) key(q150:a) key(q150:t) key(q150:s)']
+snapshot after [Field 150]: '- textbox "Field 150" = "ats" (focused) [e101]'
+
+===== CASE: focus on mouseup + setTimeout 0
+snapshot line before: '- button "Icon mouseup" [e157]'
+$ abx type e157 cats
+[exit 0] [1.73s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164late.html title=v164 late focus
+--- stderr
+
+page LOG: click(tmd) key(qmd:c) key(qmd:a) key(qmd:t) key(qmd:s)
+page text head: ['ok', 'LOG: click(tmd) key(qmd:c) key(qmd:a) key(qmd:t) key(qmd:s)']
+snapshot after [Field mouseup]: '- textbox "Field mouseup" = "cats" (focused) [e134]'
+
+# done MAIN b4c1679 run 3

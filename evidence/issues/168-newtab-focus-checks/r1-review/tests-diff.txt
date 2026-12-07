@@ -1,0 +1,7 @@
+$ git log --first-parent --merges 8c18cf0..HEAD; git log -p --first-parent --no-merges 8c18cf0..HEAD -- abx/tests | grep -E "^(commit|-[^-])"; git diff --stat 8c18cf0 HEAD -- abx/tests stealth-check/t_abx.py; git diff --stat origin/main HEAD -- abx/abx abx/tests/test_allowlist.py abx/pyproject.toml TELLS.md
+commit 9140894 test(harness): assert the harness records its own front restore (#168)
+--- abx/tests removed lines above (none = additions only)
+ abx/tests/test_it_focus.py |  4 ++
+ stealth-check/t_abx.py     | 92 +++++++++++++++++++++++++---------------------
+ 2 files changed, 54 insertions(+), 42 deletions(-)
+--- (empty above = no abx code, allowlist, dependency or TELLS change)

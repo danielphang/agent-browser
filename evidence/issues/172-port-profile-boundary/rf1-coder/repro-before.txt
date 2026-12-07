@@ -1,0 +1,7 @@
+# HEAD d0f15b9 (before the fix). Run.profile for an empty ABX_PROFILE and an empty profiles.json dir, from cwd <scratch>/cwd. No Chrome launched.
+$ ABX_PROFILE=: cli.Run(snapshot).profile
+Run.profile = <scratch>/cwd | equals cwd: True
+exit=0
+$ ABX_PROFILE_NAME=blank: cli.Run(snapshot).profile
+Run.profile = <scratch>/cwd | equals cwd: True
+exit=0

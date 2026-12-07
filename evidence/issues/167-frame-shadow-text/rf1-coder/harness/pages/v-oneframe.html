@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><title>One frame</title>
+<body>
+<h1>One frame</h1>
+<script>
+// #167 rf1 spike: one iframe of the kind ?kind= names, to compare what snapshot lists (AX, read_frames) with an
+// in-page check for frames. The frame is same-origin unless the kind ends in -cross.
+const kind = new URLSearchParams(location.search).get("kind") || "plain";
+const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+const src = (kind.endsWith("-cross") ? `${location.protocol}//${other}:${location.port}/` : "") + `frame.html?name=${kind}`;
+const frame = attrs => `<iframe title="${kind} frame" src="${src}" ${attrs || ""}></iframe>`;
+const html = {
+  "plain": frame(), "plain-cross": frame(), "none": "",
+  "display-none": frame('style="display:none"'), "vis-hidden": frame('style="visibility:hidden"'),
+  "zero": frame('width=0 height=0 style="border:0"'), "aria-hidden": frame('aria-hidden=true'),
+  "opacity0": frame('style="opacity:0"'), "offscreen": frame('style="position:absolute;left:-9999px"'),
+  "parent-hidden": `<div style="display:none">${frame()}</div>`,
+}[kind];
+if (html !== undefined) document.body.insertAdjacentHTML("beforeend", html);
+if (kind.startsWith("shadow-")) {
+  const host = document.createElement("div");
+  document.body.append(host);
+  host.attachShadow({mode: kind.startsWith("shadow-closed") ? "closed" : "open"}).innerHTML = frame();
+}
+</script>
+</body>

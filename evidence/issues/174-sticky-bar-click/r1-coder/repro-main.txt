@@ -1,0 +1,42 @@
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-174/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-174/abx
+Installed 7 packages in 5ms
+git HEAD: a8e123e
+
+== row under the sticky header, after `abx scroll down 300`
+$ abx open http://127.0.0.1:8781/sticky.html?tag=hdr
+  exit=0 line1='ok'
+$ abx scroll down 300
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e7
+  exit=1 line1='error: not clickable (covered by pre)'
+  probe[hdr]: inner=[1200, 1459] scrollY=300 wheels=4 scrollNoWheel=0 mousedowns=[] target 'hdrrow' pressed=False
+
+== row under the fixed footer, from a fresh load; then the retry SKILL.md allows (new snapshot)
+$ abx open http://127.0.0.1:8781/sticky.html?tag=ftr
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e120
+  exit=1 line1='error: not clickable (covered by footer)'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e120
+  exit=1 line1='error: not clickable (covered by footer)'
+  probe[ftr]: inner=[1200, 1459] scrollY=0 wheels=0 scrollNoWheel=0 mousedowns=[] target 'ftrrow' pressed=False
+
+== link in the footer band under a full-page backdrop (?backdrop)
+$ abx open http://127.0.0.1:8781/sticky.html?tag=bd&backdrop=1
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e235
+  exit=1 line1='error: not clickable (covered by div)'
+  probe[bd]: inner=[1200, 1459] scrollY=0 wheels=0 scrollNoWheel=0 mousedowns=[] target 'ftrlink' pressed=False
+
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-174-7volifbw
+exit=0

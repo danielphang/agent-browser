@@ -1,0 +1,15 @@
+$ git log -p --first-parent --no-merges 800ea71..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (empty above = no test change after the tests commit)
+
+$ git diff origin/main 800ea71 --stat -- abx/tests stealth-check/t_abx.py
+ abx/tests/CONTRACT.md      |  2 +-
+ abx/tests/ax_roles.json    | 91 ++++++++++++++++++++++++++++++++++++++++++++++
+ abx/tests/test_snapshot.py | 67 ++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py     | 34 +++++++++++++++++
+ 4 files changed, 193 insertions(+), 1 deletion(-)
+
+$ git diff origin/main 800ea71 -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   # removed/changed lines in the tests commit vs main
+-| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = No
+
+$ git diff origin/main 800ea71 -- abx/tests/test_snapshot.py stealth-check/t_abx.py | grep "^-[^-]" | wc -l
+       0

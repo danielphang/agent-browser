@@ -1,0 +1,76 @@
+{
+ "stage": "issue-167-verify",
+ "round": 2,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 167 (body; comments printed nothing)",
+  "gh issue view 209",
+  "evidence/issues/167-frame-shadow-text/INTENT.md",
+  "evidence/issues/167-frame-shadow-text/r1-verifier/verdict.json",
+  "evidence/issues/167-frame-shadow-text/r1-verifier/main-vs-branch.txt",
+  "evidence/issues/167-frame-shadow-text/r1-verifier/flakes.txt",
+  "evidence/issues/167-frame-shadow-text/r1-verifier/harness/{README.txt,drive.py,verify167.py,lag167.py}",
+  "evidence/issues/167-frame-shadow-text/rf1-coder/verdict.json",
+  "evidence/issues/167-frame-shadow-text/rf1-coder/bench/summary.txt",
+  "evidence/issues/167-frame-shadow-text/rf1-coder/red.txt",
+  "evidence/issues/167-frame-shadow-text/rf1-coder/harness/pages/v-heavyframe.html",
+  "git diff c025383 7e9bc3c -- abx/abx (the fix wave's code)",
+  "git diff c025383 9ed4cf1 -- DECISIONS.md DESIGN-abx.md TELLS.md",
+  "git diff 694f6d7 9ed4cf1 -- abx/tests stealth-check/t_abx.py",
+  "abx/abx/cli.py (read_frames, listed_frames, cmd_text, cmd_wait)",
+  "abx/abx/page.py (FRAMES_SEEN_JS, Tab.ax_tree/_world/read)",
+  "git show 9a22d50:abx/abx/cli.py (snapshot's AX read)",
+  "stealth-check/t_abx.py (--out, results)",
+  "stealth-check/www/{frames.html,frame.html,waitpopup.html}",
+  "abx/tests/test_allowlist.py"
+ ],
+ "checks": [
+  {
+   "name": "unit suite at 9ed4cf1: 541 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py at 9ed4cf1, two runs: run 2 121 PASS 0 FAIL exit 0; run 1 119 PASS with 2 FAILs that are known flakes (#164 V1 = #209 key-window signature, #34 popup = #149, the popup page never requested; both PASS in run 2); all 5 #167 checks PASS in both",
+   "result": "pass",
+   "evidence": "integration-2.txt"
+  },
+  {
+   "name": "tests untouched after the tests commit 694f6d7: test_frames.py +82 lines in 0c8a176, 0 removed or changed lines; no merge of main into the branch; no DECISIONS.md ruling needed",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "issue proof (Done-when) at 9ed4cf1: wait --text exits 0 on text only in a same-origin frame, a cross-site frame, a frame added 1.5 s late, an iframe inside an open shadow root, open and nested shadow roots, and frames that navigate after being listed; text prints each frame's text under its `- iframe` line and shadow text without CSS; main's code times out on every one of these waits",
+   "result": "pass",
+   "evidence": "proof.txt"
+  },
+  {
+   "name": "main-vs-branch regression run (r1-verifier's verify167.py and lag167.py unchanged, plus r2probe.py and r2heavyframe.py): main does not do better on any row where both trees do the same work; V1 rows: heavy frameless page AX reads 0 vs 0, stall in a 6 s wait within main's noise (gaps 0-2 of 259-359 ms vs main 0-1 of 352 ms, 5 trials), text 0.15-0.21 s both; V2 row: 13 attaches and isolated worlds in a 5 s wait on 12 frames (r1 head 61)",
+   "result": "pass",
+   "evidence": "main-vs-branch.txt"
+  },
+  {
+   "name": "focus checks (launch restore, no focus steal, restore after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state-integration.txt and screen-state-integration-2.txt show com.apple.loginwindow; t_abx lists them NOT-EXERCISED. The fix wave touches no launch or focus code."
+  }
+ ],
+ "findings": [
+  {
+   "id": "R2-N1",
+   "severity": "nit",
+   "lens": "readability",
+   "location": "abx/abx/cli.py:495 (cmd_wait) and :453 (listed_frames)",
+   "claim": "Each listing in `wait` evaluates FRAMES_SEEN_JS twice back to back: cmd_wait reads it to decide whether to relist, then listed_frames reads it again to decide whether to read the AX tree. Harmless (a few ms on a 16 000-element page, lag/evaluate-cost.txt) but two reads of one fact.",
+   "evidence": "abx/abx/cli.py:453 and :495; lag/evaluate-cost.txt",
+   "reproduced": true,
+   "fix": "Let listed_frames take the value already read (or have cmd_wait skip listed_frames when it read an empty string)."
+  }
+ ],
+ "summary": "Narrowed round on the rf1 fix wave (7e9bc3c, tests 0c8a176). V1 (blocking) is fixed: on r1-verifier's heavy frameless page `wait` and `text` send no AX read (0 vs r1's 5 per 6 s wait); page stall in a 6 s wait is 0-585 ms over 5 trials vs main 0-352 ms, with no abx read longer than 81 ms, so the gaps are inside main's own noise (r1 head: 4.5-4.8 s); `text` 0.15-0.21 s as main. V2 (should-fix) is fixed: 13 attaches and isolated worlds in a 5 s wait on 12 cross-site frames (r1 head 61/61). The kept frame Tabs survive frame navigation: same->same, cross->cross, same->cross and cross->same frames navigated after listing are found 0.41-0.48 s after the navigation (4/4; main times out). Done-when holds at 9ed4cf1: unit 541 passed, all 5 #167 t_abx checks pass in two runs (run 2 clean, run 1 FAILs are the known flakes #209 and #149), r1-verifier's reproductions pass where main times out. Test diff only adds lines. Every CDP method sent is on the allowlist (cdp-allowlist.txt). The coder's RF1 (a heavy page with a rendered iframe stalls ~0.95 s once per wait/text) reproduced (heavyframe/): ruled not Severity (a), since main does not read the frame at all and snapshot on main makes the same read; it is recorded in TELLS B14. V3 (r1 nit, blank lines in shadow text) was not addressed and stays a nit. New, non-blocking: a cross-site iframe added inside an existing frame on a heavy page is found 9.2-10.2 s after it appears (periodic relist after 9x a ~1 s listing), proposed as a follow-up issue. Focus checks not exercised (screen locked)."
+}

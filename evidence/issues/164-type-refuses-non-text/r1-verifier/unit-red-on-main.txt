@@ -1,0 +1,32 @@
+$ main's abx code (b4c1679) + the branch's abx/tests/test_type.py and test_snapshot.py: uv run pytest -q tests/test_type.py tests/test_snapshot.py
+        node["value"] = {"type": "string", "value": "fixed"}
+        node["properties"] = [prop("readonly", "boolean", True), prop("editable", "token", "plaintext")]
+        out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+>       assert lines(out)[1] == '- textbox "Readonly field" = "fixed" (readonly) [e3]'
+E       assert '- textbox "R... "fixed" [e3]' == '- textbox "R...eadonly) [e3]'
+E         
+E         - - textbox "Readonly field" = "fixed" (readonly) [e3]
+E         ?                                      -----------
+E         + - textbox "Readonly field" = "fixed" [e3]
+
+tests/test_snapshot.py:584: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-button]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-disabled input]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-read-only input]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-checkbox]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear0-link]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-button]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-disabled input]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-read-only input]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-checkbox]
+FAILED tests/test_type.py::test_control_that_takes_no_text_is_refused_before_any_press_or_key[clear1-link]
+FAILED tests/test_type.py::test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear0-body]
+FAILED tests/test_type.py::test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear0-checkbox]
+FAILED tests/test_type.py::test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear0-read-only input]
+FAILED tests/test_type.py::test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear1-body]
+FAILED tests/test_type.py::test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear1-checkbox]
+FAILED tests/test_type.py::test_no_key_when_the_click_leaves_focus_where_text_cannot_go[clear1-read-only input]
+FAILED tests/test_snapshot.py::test_read_only_field_is_marked - assert '- tex...
+17 failed, 47 passed in 0.25s
+[exit 1]

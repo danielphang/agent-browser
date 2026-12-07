@@ -1,0 +1,73 @@
+{
+  "stage": "issue-168-review",
+  "round": 2,
+  "role": "correctness-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 168",
+    "gh pr view 221 (body, commits, files); git diff origin/main...HEAD -- stealth-check DECISIONS.md abx/tests",
+    "stealth-check/t_abx.py (header, check, monitor, restore_front_if_chrome, abx runner, check_focus, run_checks launch)",
+    "abx/abx/chrome.py (parse_front, frontmost, activate_cmd, restore_front)",
+    "abx/tests/test_it_focus.py, abx/tests/test_focus.py:42-46, abx/tests/test_it_status.py:50-75",
+    "DESIGN-abx.md (focus restore, integration sections), TELLS.md (harness references)",
+    "DECISIONS.md:1490-1558 (#168 sections and both test-change rulings)",
+    "evidence/issues/168-newtab-focus-checks/REPORT.md",
+    "evidence/issues/168-newtab-focus-checks/r1-review/verdict.json",
+    "evidence/issues/168-newtab-focus-checks/rvf1-verifier/verdict.json, integration.txt, screen-state.txt",
+    "evidence/issues/168-newtab-focus-checks/r2-verifier/replay-branch.txt",
+    "evidence/issues/168-newtab-focus-checks/r1-verifier/replay-unlocked-compare.txt",
+    "evidence/issues/168-newtab-focus-checks/r1-coder/replay.py"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at PR head 36ccd30 (cd abx && uv run pytest -q): 551 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff 8c18cf0..HEAD, no merge commits: abx/tests additions only (no removed line); stealth-check/t_abx.py changed in c06b6ee, ccc45c1 (ruled accepted, DECISIONS.md:1513) and 313acb1 (ruled accepted, DECISIONS.md:1546); 76c1826 and 9140894 add test lines only. Every changed test line is ruled. No change to abx/abx, test_allowlist.py, pyproject, uv.lock, TELLS.md or skills vs origin/main 24b0d8d (= merge-base), so no new CDP method or automation tell; code unchanged since 313acb1 except DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, dry check on recorded data at HEAD: the #106 r2-verifier run (101 commands, 1441 samples, Chrome frontmost during each new-tab click): no stolen entry, 3 INFO lines (click e19, e8, e8), 3 restored PASS, exit 0; with Chrome left in front after click 0/1/2 until the harness restore, exactly that click's restored line FAILs ('harness restores within 1 s: 1')",
+      "result": "pass",
+      "evidence": "replay-head.txt"
+    },
+    {
+      "name": "issue proof, unlocked machine: operator's Chrome brought back by PID, integration focus checks exercised",
+      "result": "not-exercised",
+      "evidence": "Every integration run in this PR was on a locked screen (rvf1-verifier/screen-state.txt: com.apple.loginwindow); the issue leaves this for #158"
+    },
+    {
+      "name": "integration t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Not rerun by the reviewer (lane A is the verifier's). rvf1-verifier/integration.txt ran at 3ba5e23: 121 PASS, 0 FAIL, 5 not exercised (lock only), exit 0; harness and abx code are identical at HEAD (tests-diff.txt, last section)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R168-3",
+      "severity": "should-fix",
+      "lens": "evidence / docs",
+      "location": "evidence/issues/168-newtab-focus-checks/REPORT.md:44; PR #221 body line 34",
+      "claim": "Both say the R168-1 harness lines still await a ruling ('The two changed t_abx.py lines need the next verifier's ruling'; 'R168-1 gate lines await a ruling'). The rvf1 verifier ruled them accepted at DECISIONS.md:1546. REPORT.md was last written at 3ba5e23, before that ruling, and has no rvf1-verifier table. A cold reader or the gatekeeper reading the report would see an unruled test change, which Severity (e) makes blocking. The merge rule also wants the report's table to carry the final verifier's checks.",
+      "evidence": "r2-review/stale-ruling.txt (REPORT.md:44 and PR body:34 quoted; REPORT.md last commit 3ba5e23; the only rvf1 table is rvf1-coder at REPORT.md:136)",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py (adds rvf1-verifier, r2-review). Change REPORT.md:44 to 'ruled accepted by the rvf1 verifier (DECISIONS.md \"#168 test-change ruling: t_abx.py focus checks need a front pid\")'. Make the same edit to the PR body's Verification line."
+    },
+    {
+      "id": "R168-2",
+      "severity": "nit",
+      "lens": "test behavior, not implementation",
+      "location": "abx/tests/test_it_focus.py:128",
+      "claim": "Carried over from r1, still open. The restore test takes its expected argv from chrome.activate_cmd(OPERATOR, bundle) when it should come from the stated requirement (by PID for the operator's Chrome, open -b otherwise). A harness that restored by PID through its own argv would fail the test even though it behaves correctly. activate_cmd's own output is pinned at test_focus.py:42-46, so the test is not vacuous.",
+      "evidence": "abx/tests/test_it_focus.py:128 `== [chrome.activate_cmd(OPERATOR, bundle)]`; docstring :114 'it must go by PID'",
+      "reproduced": false,
+      "fix": "Assert the observable command. For com.google.Chrome: argv[0] == 'osascript' and 'runningApplicationWithProcessIdentifier(111)' in argv[-1]. For Ghostty: argv == ['open', '-b', 'com.mitchellh.ghostty']."
+    }
+  ],
+  "summary": "Round 2 read the final diff (head 36ccd30; code unchanged since 313acb1). The harness change does what issue #168 asks and deletes the harness's own lsappinfo copy. Every click that prints `new tab:` leaves the steal list and gets its own INFO line and its own gated restored line. The harness restores the front by PID through abx's activate_cmd. HARNESS_RESTORES keeps the restored check falsifiable. The R168-1 fix is minimal and strictly stricter: seen > 10 and any(after). Correctness found nothing new. I checked the 1 s harness-restore window against the 0.7-1.0 s sample window, the locked-screen path (check() turns these lines into NOT-EXERCISED by PRE_FRONT bundle), the no-new-tab FAIL path, and the `from abx import chrome` import under the documented `uv run --project abx` invocation. The issue's dry-check proof holds at HEAD on the recorded #106 run (replay-head.txt). Unit suite: 551 passed. Every changed test line is ruled in DECISIONS.md. There is no new CDP method or tell, and docs are unaffected: DESIGN-abx.md already describes the by-PID restore, and the change is harness-only. One should-fix: REPORT.md and the PR body still say the R168-1 lines await a ruling, and REPORT.md has no rvf1-verifier table. One nit carried over (R168-2). Base already has this, in one line: steal() and check_focus each derive cpid separately (moved verbatim), and a cpid of None makes every focus check pass vacuously."
+}

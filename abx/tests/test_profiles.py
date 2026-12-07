@@ -114,6 +114,57 @@ def test_usage_error_exits_2_before_chrome_is_touched(tmp_path, monkeypatch, cap
     assert capsys.readouterr().out.splitlines()[0].startswith("error: ")
 
 
+@pytest.mark.parametrize("port", ["92x2", "", "9²22"])
+@pytest.mark.parametrize("name", [None, "work"])
+def test_non_numeric_port_is_a_usage_error(tmp_path, port, name):
+    """'9²22' passes str.isdigit and still fails int()."""
+    registry(tmp_path, work={"dir": str(tmp_path / "work"), "port": 9336})
+    env = {"ABX_PORT": port} | ({"ABX_PROFILE_NAME": name} if name else {})
+    assert "ABX_PORT" in usage_error(tmp_path, env)
+
+
+def test_non_numeric_port_prints_a_usage_error_not_a_traceback(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli.sys, "platform", "darwin")
+    monkeypatch.setenv("ABX_HOME", str(tmp_path))
+    monkeypatch.setenv("ABX_PORT", "92x2")
+    monkeypatch.setattr(chrome, "ensure", lambda *a: pytest.fail("Chrome touched on a usage error"))
+    with pytest.raises(SystemExit) as e:
+        cli.main(["snapshot"])
+    assert e.value.code == 2
+    assert capsys.readouterr().out.splitlines() == ["error: ABX_PORT=92x2 is not a port number"]
+
+
+@pytest.mark.parametrize("env", [{"ABX_PROFILE": "rel"}, {"ABX_PROFILE_NAME": "work"}])
+def test_relative_dir_is_taken_from_the_working_directory(tmp_path, monkeypatch, env):
+    """Chrome launched by `open` runs with cwd /, so it must get the absolute dir the guard checked."""
+    registry(tmp_path, work={"dir": "rel", "port": 9336})
+    monkeypatch.chdir(tmp_path)
+    assert run_with(tmp_path, env).profile == tmp_path / "rel"
+
+
+def test_relative_registry_dir_is_taken_from_the_folder_of_profiles_json(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    home.mkdir()
+    registry(home, work={"dir": "work-chrome", "port": 9336})
+    for cwd in ("repoA", "repoB"):
+        (tmp_path / cwd).mkdir()
+        monkeypatch.chdir(tmp_path / cwd)
+        for env in ({}, {"ABX_PROFILE": str(home / "work-chrome")}):
+            assert run_with(home, {"ABX_PROFILE_NAME": "work", **env}).profile == home / "work-chrome"
+
+
+@pytest.mark.parametrize("env", [{"ABX_PROFILE": ""}, {"ABX_PROFILE_NAME": "blank"}])
+def test_empty_profile_dir_is_a_usage_error(tmp_path, env):
+    """Path('') is '.', which would make abx's working directory the Chrome profile."""
+    registry(tmp_path, blank={"dir": "", "port": 9336})
+    assert "profile dir is empty" in usage_error(tmp_path, env)
+
+
+def test_default_chrome_data_dir_is_refused_relative_to_the_working_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir("/")
+    assert "default Chrome data dir" in usage_error(tmp_path, {"ABX_PROFILE": str(DEFAULT_DIR.relative_to("/"))})
+
+
 # ---- which profile the running Chrome uses ----------------------------------------------------------------------
 CMD = ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir={} "
        "--remote-debugging-port=9336 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check")

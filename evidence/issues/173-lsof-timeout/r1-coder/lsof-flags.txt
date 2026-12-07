@@ -1,0 +1,25 @@
+# a TCP listener on this Mac: port 49825; stdout and stderr shown separately
+
+$ lsof -nP -t -iTCP:49825 -sTCP:LISTEN
+990
+exit=0
+stderr:
+real 0.05
+user 0.02
+sys 0.02
+
+$ lsof -b -nP -t -iTCP:49825 -sTCP:LISTEN
+990
+exit=0
+stderr:
+real 0.03
+user 0.01
+sys 0.01
+
+$ lsof -b -w -nP -t -iTCP:49825 -sTCP:LISTEN
+990
+exit=0
+stderr:
+real 0.03
+user 0.01
+sys 0.01

@@ -1,0 +1,95 @@
+{
+ "stage": "issue-167-fix",
+ "round": 1,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 167",
+  "evidence/issues/167-frame-shadow-text/r1-verifier/verdict.json",
+  "evidence/issues/167-frame-shadow-text/r1-verifier/main-vs-branch.txt",
+  "evidence/issues/167-frame-shadow-text/r1-verifier/harness/{README.txt,drive.py,verify167.py,lag167.py,pages/*}",
+  "evidence/issues/167-frame-shadow-text/r1-coder/verdict.json",
+  "evidence/issues/167-frame-shadow-text/REPORT.md",
+  "abx/abx/cli.py (Run.__init__, frame_tab, read_frames, listed_frames, cmd_snapshot, cmd_text, cmd_wait)",
+  "abx/abx/page.py (TEXT_JS, Tab)",
+  "abx/abx/cdp.py",
+  "abx/tests/test_frames.py",
+  "abx/tests/test_output.py",
+  "abx/tests/test_tabs.py",
+  "abx/tests/test_allowlist.py",
+  "stealth-check/t_abx.py (header, #167 checks)",
+  "stealth-check/www/{frames.html,frame.html,shadow.html}",
+  "TELLS.md (B rows)",
+  "DECISIONS.md (#167 entry)",
+  "DESIGN-abx.md (text, wait)"
+ ],
+ "checks": [
+  {
+   "name": "unit suite at 7e9bc3c: 541 passed (5 new rf1 tests in test_frames.py included)",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests first: the 5 new tests at c025383 (r1 head) plus only the new FRAMES_SEEN_JS constant fail, each on the behaviour: `text` and `wait` read the AX tree on a page with no frame (1 and 3 reads), a 0.3 s listing repeated every second (4 listings in 4 s), a late widget costing a third listing, 3 attaches to the same frame; 32 passed",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "tests untouched after the tests commit 694f6d7: test_frames.py +82 lines, 0 removed or changed (no DECISIONS.md ruling needed)",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "integration t_abx.py at 7e9bc3c (lane A, local pages, Chrome 158 on 9335): 121 PASS, 0 FAIL, 3 not exercised (screen lock only), exit 0",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue proof (Done-when): the 5 #167 t_abx checks pass at 7e9bc3c: wait --text on each iframe's click result (0.1 s), on an iframe added 1.5 s late and late text in another (0.8 s, 0.2 s), text under each `- iframe` line, wait --text on open and nested shadow text (0.7 s, 0.1 s), shadow text without <style>",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main vs branch on r1-verifier V1/V2 reproductions, 5 alternating trials of main / r1 (c025383) / rf1 (7e9bc3c) on one throwaway Chrome: 16 000-element page with no iframe, 6 s wait: AX reads 0 / 5 / 0, page-logged stall median 0 / 4.66 s / 0 (range 0-337 ms / 4.57-5.11 s / 0-284 ms); `text` 0.15-0.17 / 1.20-1.34 / 0.15-0.19 s; page text arriving late: returned at the first page-text poll after it in every main and rf1 trial (0.10-0.35 / 0.13-0.37 s, poll phase: bench/latency-phase.txt); 12 cross-site iframes, 5 s wait: attaches 1 / 61 / 13, isolated worlds 1 / 61 / 13. Main is not better on any V1/V2 row; rows with a rendered iframe are finding RF1",
+   "result": "pass",
+   "evidence": "bench/summary.txt"
+  },
+  {
+   "name": "focus checks (launch restore, no focus steal, restore after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state-integration.txt (and screen-state-bench.txt, screen-state-repro.txt) show com.apple.loginwindow; integration.txt lists them NOT-EXERCISED. The diff touches no launch or focus code."
+  }
+ ],
+ "findings": [
+  {
+   "id": "RF1",
+   "severity": "nit",
+   "lens": "performance",
+   "location": "abx/abx/cli.py listed_frames (page AX read when the page shows a rendered iframe)",
+   "claim": "A big page that shows a rendered iframe still pays one page AX read per `text` and per `wait` listing, as `snapshot` does: on the 16 000-element page plus one cross-site iframe, a 6 s wait stalls it 0.79-0.94 s once (r1: 4.4-4.9 s; main 0), and `text` takes 1.24-1.30 s (main 0.16-0.17 s, without the frame's text). This is the cost of reading frames through the AX tree, which the issue's design accepts; `wait` repeats it only when FRAMES_SEEN_JS changes or after 9x its time. Removing it needs frames found without the page's AX tree (iframe elements from the isolated world, DOM.describeNode on their object ids, already allowlisted), which would also change the r1 tests that count page AX reads as listings: proposed as a follow-up in new_issues.",
+   "evidence": "bench/summary.txt rows S3 and S8",
+   "reproduced": true
+  },
+  {
+   "id": "RF2",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/page.py FRAMES_SEEN_JS",
+   "claim": "New known limit: an iframe inside a closed shadow root on a page with no other rendered frame is no longer read by `text`/`wait` (r1 read it through the AX listing). Page script cannot see it, nor does window.length count it; `snapshot` still lists it. Main never read it either. Recorded in DECISIONS.md #167 rf1.",
+   "evidence": "spike-frames.txt row shadow-closed (listed 1, all 0, visible 0, window.length 0)",
+   "reproduced": true
+  },
+  {
+   "id": "RF3",
+   "severity": "nit",
+   "lens": "process",
+   "location": "poteto-mode no-comments, /deslop",
+   "claim": "Skipped in Claude Code: the Comment Sicko spawn (no-comments) and /deslop, as this session has no Agent tool; both lenses applied by hand to the diff (comments kept only where they say why: hidden frames, the 1/0 flip, the closed-shadow limit).",
+   "reproduced": true
+  }
+ ],
+ "summary": "V1 (blocking) and V2 (should-fix) reproduced at c025383 (repro.txt) and fixed. Root cause of V1: `text`/`wait` listed frames through the page's full AX tree whether or not the page had a frame, and `wait` repeated it every second, which bounds the rate, not the share, once a read takes ~1 s. Fix (abx/abx/page.py FRAMES_SEEN_JS, abx/abx/cli.py listed_frames/cmd_wait/read_frames): an isolated-world check for rendered iframes in the page and its open shadow roots gates the listing (no AX read on a page with none: AX reads 0, stall median 0, `text` 0.15-0.19 s, as main); `wait` relists when that check changes (a late widget, or a frame whose cross-site page commits, via a per-frame readable/not-readable flag) and otherwise after max(1 s, 9x the last listing's time); frame Tabs are kept across listings (V2: attaches and isolated worlds 61 -> 13 with 12 frames in 5 s). 5 new tests, red before and green after; existing tests untouched; 541 unit pass; t_abx 121 PASS 0 FAIL. Docs: DESIGN-abx.md, TELLS.md B13 and new B14 (AX-read stall), DECISIONS.md #167 rf1. Residual cost on big pages with a rendered iframe (RF1) and the closed-shadow limit (RF2) are recorded as nits."
+}

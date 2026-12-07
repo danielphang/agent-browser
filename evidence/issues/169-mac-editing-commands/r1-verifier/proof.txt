@@ -1,0 +1,27 @@
+# #169 Done-when, from the raw files in this folder (verifier r1, HEAD 168ef68 )
+
+## Unit (pytest-press.txt, pytest.txt)
+  FOUND test_press_sends_the_mac_editing_commands_with_the_main_down[Meta+ArrowUp-commands0] PASSED
+  FOUND test_press_with_alt_control_or_meta_sends_no_text[Meta+Enter-4] PASSED
+  FOUND test_press_with_alt_control_or_meta_sends_no_text[Control+Enter-2] PASSED
+  FOUND test_press_with_alt_control_or_meta_sends_no_text[Alt+Enter-1] PASSED
+  FOUND test_press_with_alt_control_or_meta_sends_no_text[Meta+Space-4] PASSED
+  FOUND test_press_with_shift_alone_keeps_the_text[Shift+Enter-\r] PASSED
+  589 passed in 37.99s
+
+## Local page, real CLI, branch: t_abx.py (integration.txt)
+  PASS press: Meta+ArrowUp after `scroll down 2000` brings the page to the top (#169) — open exit=0 scroll exit=0 press exit=0 wait exit=0 scrollY 2000 -> 0 chord=['keydown:MetaLeft+meta', 'keydown:ArrowUp+meta', 'keyup:ArrowUp+meta', 'keyup:MetaLeft']  [abx pre
+  PASS press: Meta+ArrowLeft in a textarea moves the caret to the line start (#169) — type exit=0 press exit=0 wait exit=0 caret (11, 11) -> (0, 0) chord=['keydown:MetaLeft+meta', 'keydown:ArrowLeft+meta', 'keyup:ArrowLeft+meta', 'keyup:MetaLeft']  [abx press; #
+  PASS press: Meta+Enter shows the page keydown and keyup with metaKey, no keypress (#169) — press exit=0 chord=['keydown:MetaLeft+meta', 'keydown:Enter+meta', 'keyup:Enter+meta', 'keyup:MetaLeft'] want=['keydown:MetaLeft+meta', 'keydown:Enter+meta', 'keyup:Ente
+
+## Local page, real CLI, main vs branch, same commands (regress-*.jsonl; issue Done-when row on stealth-check/www/keys.html)
+  main: status=scrollY=2000 caret=0-0 chord= | press Meta+ArrowUp=0 | status=scrollY=2000 caret=0-0 chord=keydown:MetaLeft+meta,keydown:ArrowUp+meta,keyup:ArrowUp+meta,keyup:MetaLeft | status=scrollY=4 caret=11-11 chord=keydown:KeyD,keypress:KeyD,keyup:KeyD | press Meta+ArrowLeft=0 | status=scrollY=4 caret=11-11 chord=keydown:MetaLeft+meta,keydown:ArrowLeft+meta,keyup:ArrowLeft+meta,keyup:MetaLeft | press Meta+Enter=0 | status=scrollY=4 caret=11-11 chord=keydown:MetaLeft+meta,keydown:Enter+meta,keypress:Enter+meta,keyup:Enter+meta,keyup:MetaLeft
+  branch: status=scrollY=2000 caret=0-0 chord= | press Meta+ArrowUp=0 | status=scrollY=0 caret=0-0 chord=keydown:MetaLeft+meta,keydown:ArrowUp+meta,keyup:ArrowUp+meta,keyup:MetaLeft | status=scrollY=0 caret=11-11 chord=keydown:KeyD,keypress:KeyD,keyup:KeyD | press Meta+ArrowLeft=0 | status=scrollY=0 caret=0-0 chord=keydown:MetaLeft+meta,keydown:ArrowLeft+meta,keyup:ArrowLeft+meta,keyup:MetaLeft | press Meta+Enter=0 | status=scrollY=0 caret=0-0 chord=keydown:MetaLeft+meta,keydown:Enter+meta,keyup:Enter+meta,keyup:MetaLeft
+
+## Multi-line textarea (vkeys.html, caret at end of line 2 = 22): Meta+ArrowLeft goes to the LINE start (11), Meta+ArrowUp to the document start (0)
+  main   Meta+ArrowLeft  exit=0 caret [22, 22] -> [22, 22] keypress=0 chord=keydown:MetaLeft+meta,keydown:ArrowLeft+meta,keyup:ArrowLeft+meta,keyup:MetaLeft
+  main   Meta+ArrowUp    exit=0 caret [22, 22] -> [22, 22] keypress=0 chord=keydown:MetaLeft+meta,keydown:ArrowUp+meta,keyup:ArrowUp+meta,keyup:MetaLeft
+  main   Meta+Enter      exit=0 caret [22, 22] -> [22, 22] keypress=1 chord=keydown:MetaLeft+meta,keydown:Enter+meta,keypress:Enter+meta,keyup:Enter+meta,keyup:MetaLeft
+  branch Meta+ArrowLeft  exit=0 caret [22, 22] -> [11, 11] keypress=0 chord=keydown:MetaLeft+meta,keydown:ArrowLeft+meta,keyup:ArrowLeft+meta,keyup:MetaLeft
+  branch Meta+ArrowUp    exit=0 caret [22, 22] -> [0, 0] keypress=0 chord=keydown:MetaLeft+meta,keydown:ArrowUp+meta,keyup:ArrowUp+meta,keyup:MetaLeft
+  branch Meta+Enter      exit=0 caret [22, 22] -> [22, 22] keypress=0 chord=keydown:MetaLeft+meta,keydown:Enter+meta,keyup:Enter+meta,keyup:MetaLeft

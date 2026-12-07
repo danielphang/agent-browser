@@ -1,0 +1,56 @@
+# R168-1 test pinned: abx/tests/test_it_focus.py (HEAD 3ba5e23) run against four harness copies.
+# Each copy of the test file differs from the committed one only in its HARNESS path (diff shown).
+
+### harness=prefix
+(t_abx.py at a2c720a, before the fix)
+17c17
+< HARNESS = Path(__file__).resolve().parents[2] / "stealth-check" / "t_abx.py"
+---
+> HARNESS = Path("/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v168/t_abx_prefix.py")
+$ cd abx && uv run pytest -q -p no:cacheprovider /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v168/test_it_focus_prefix.py
+E       assert {'focus: no f...ASS', 'PASS']} == {'focus: no f...AIL', 'FAIL']}
+FAILED ../../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v168/test_it_focus_prefix.py::test_samples_that_never_saw_a_front_pid_fail
+1 failed, 9 passed in 0.04s
+[exit 1]
+
+### harness=head
+(t_abx.py at HEAD)
+17c17
+< HARNESS = Path(__file__).resolve().parents[2] / "stealth-check" / "t_abx.py"
+---
+> HARNESS = Path("/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v168/t_abx_head.py")
+$ cd abx && uv run pytest -q -p no:cacheprovider /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v168/test_it_focus_head.py
+10 passed in 0.03s
+[exit 0]
+
+### harness=mut_nosteal
+diff HEAD harness -> mut_nosteal:
+785c785
+<     check(ALL_CHECKS[42], seen > 10 and not stolen,
+---
+>     check(ALL_CHECKS[42], len(SAMPLES) > 10 and not stolen,
+17c17
+< HARNESS = Path(__file__).resolve().parents[2] / "stealth-check" / "t_abx.py"
+---
+> HARNESS = Path("/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v168/t_abx_mut_nosteal.py")
+$ cd abx && uv run pytest -q -p no:cacheprovider /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v168/test_it_focus_mut_nosteal.py
+E       assert {'focus: no f...AIL', 'FAIL']} == {'focus: no f...AIL', 'FAIL']}
+FAILED ../../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v168/test_it_focus_mut_nosteal.py::test_samples_that_never_saw_a_front_pid_fail
+1 failed, 9 passed in 0.09s
+[exit 1]
+
+### harness=mut_restored
+diff HEAD harness -> mut_restored:
+801c801
+<         check("focus: frontmost app restored after new-tab click", any(after) and cpid not in after and not by_harness,
+---
+>         check("focus: frontmost app restored after new-tab click", bool(after) and cpid not in after and not by_harness,
+17c17
+< HARNESS = Path(__file__).resolve().parents[2] / "stealth-check" / "t_abx.py"
+---
+> HARNESS = Path("/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v168/t_abx_mut_restored.py")
+$ cd abx && uv run pytest -q -p no:cacheprovider /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v168/test_it_focus_mut_restored.py
+E       assert {'focus: no f...ASS', 'PASS']} == {'focus: no f...AIL', 'FAIL']}
+FAILED ../../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v168/test_it_focus_mut_restored.py::test_samples_that_never_saw_a_front_pid_fail
+1 failed, 9 passed in 0.05s
+[exit 1]

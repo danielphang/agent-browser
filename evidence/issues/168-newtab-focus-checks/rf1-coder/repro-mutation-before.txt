@@ -1,0 +1,14 @@
+# V168-1 reproduction at HEAD 939014a3e2ca0c2f12b3fd433d50ea3cfd7f57bc: delete the line that records a harness restore, run the #168 tests
+$ sed -i "" "/HARNESS_RESTORES.append(time.time())/d" stealth-check/t_abx.py
+$ diff <(git show HEAD:stealth-check/t_abx.py) stealth-check/t_abx.py
+146d145
+<         HARNESS_RESTORES.append(time.time())
+$ cd abx && uv run pytest -q tests/test_it_focus.py
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf1-168/before/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf1-168/before/abx
+Installed 7 packages in 6ms
+.........                                                                [100%]
+9 passed in 0.09s
+[exit 0]

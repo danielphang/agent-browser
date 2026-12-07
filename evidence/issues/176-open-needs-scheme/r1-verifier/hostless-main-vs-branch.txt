@@ -1,0 +1,17 @@
+# main=7f3c0e4 vs branch=3673733: hostless URLs with a scheme (refused on the branch by design, DECISIONS.md #176). Throwaway Chrome ABX_PORT=9342, scratch profile, ABX_PACE=0.
+$ [main] abx open file:///Users/dphang/dev/agent-browser-wt/issue-176/stealth-check/www/index.html?tag=v176file
+ok
+url=file:///Users/dphang/dev/agent-browser-wt/issue-176/stealth-check/www/index.html?tag=v176file title=probe
+[exit 0]
+$ [main] abx open about:blank
+ok
+url=about:blank title=
+[exit 0]
+$ [branch] abx open file:///Users/dphang/dev/agent-browser-wt/issue-176/stealth-check/www/index.html?tag=v176file
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got 'file:///Users/dphang/dev/agent-browser-wt/issue-176/stealth-check/www/index.html?tag=v176file'
+[exit 2]
+$ [branch] abx open about:blank
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got 'about:blank'
+[exit 2]
