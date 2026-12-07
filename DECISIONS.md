@@ -1936,3 +1936,13 @@ Undo: revert 313acb1.
 - **Evidence.** `evidence/issues/179-challenge-frame-visibility/r1-coder/`: `red.txt`, `unit.txt`, `integration.txt`,
   `main-vs-branch.txt`, `tests-diff.txt`, `spike/`.
 - **Undo.** Revert the #179 fix commit: `FRAMES_JS` lists light-DOM iframes by size again and acts read no AX tree.
+- Test-change ruling (r1 verifier, #179): **accepted**. One existing test line changed, in the tests commit 63c8949:
+  the `abx/tests/CONTRACT.md` `detect_challenge` row. Its `frames` shape `[{"src", "width", "height"}]` became
+  `[{"src", "width", "height", "visible", "right", "bottom"}]` with the rule that a vendor frame counts only when also
+  visible and not wholly above or left of the page, and that a frame without the new keys counts as visible and on
+  the page. That is prose describing the interface, not an assertion, and it keeps main's contract for main's frame
+  shape (`page.detect_challenge` defaults `visible` to true and `right`/`bottom` to 1), so the existing
+  `test_invisible_cloudflare_jsd_iframe_does_not_trigger` and the other `detect_challenge` cases run unchanged and pass
+  (663 passed at 8e81a69). Every other line in `abx/tests` and `stealth-check/t_abx.py` is added; nothing changed after
+  the tests commit (`git diff 63c8949 HEAD -- abx/tests stealth-check/t_abx.py` is empty; no merge commits). Evidence:
+  `evidence/issues/179-challenge-frame-visibility/r1-verifier/tests-diff.txt`, `unit.txt`.

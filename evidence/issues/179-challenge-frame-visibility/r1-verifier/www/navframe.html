@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>captcha</title><body style="margin:0"><button>I am not a robot</button>
+<script>
+// r1-verifier stand-in: a vendor frame whose URL changes after it loads (history.replaceState, as a redirect or an
+// in-frame navigation would), so its document URL is no longer its <iframe>'s src. Nothing contacts any vendor.
+history.replaceState(null, "", location.pathname + location.search + "&step=2");
+</script></body>

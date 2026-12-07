@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><title>Fixed parked</title><body><h1>Feed</h1><div style="height:30000px"></div>
+<!-- r1-verifier: a vendor frame parked at top:-10000px in a position:fixed box (it never moves with the page), on a long
+page scrolled 15000 px down (an infinite feed). Nobody can see it at any scroll position. -->
+<div style="position:fixed;top:-10000px;left:0"><iframe width=300 height=65 src="/frame.html?standin=challenges.cloudflare.com"></iframe></div>
+<script>addEventListener("load", () => scrollTo(0, +(new URLSearchParams(location.search).get("y") || 0)));</script></body>

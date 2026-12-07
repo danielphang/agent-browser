@@ -1,0 +1,28 @@
+$ [run 2] uv run --project <git archive 53960da>/abx python evidence/issues/179-challenge-frame-visibility/r1-verifier/looks.py <www> main navvendor.html?hide=visibility&big=16000 navvendor.html?hide=visibility&big=4000 navvendor.html?hide=visibility
+main Chrome/158.0.8127.108
+navvendor.html?hide=visibility&big=16000             challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=12
+navvendor.html?hide=visibility&big=4000              challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=11
+navvendor.html?hide=visibility                       challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=11
+exit=0
+
+$ [run 2] uv run --project abx python evidence/issues/179-challenge-frame-visibility/r1-verifier/looks.py <www> branch navvendor.html?hide=visibility&big=16000 navvendor.html?hide=visibility&big=4000 navvendor.html?hide=visibility
+branch Chrome/158.0.8127.108
+navvendor.html?hide=visibility&big=16000             challenge=None                                   same_x3=True ax_reads=3/3 describeNode=0/3 attach=0 look_ms=[341, 274, 267] page_max_gap_ms=217
+navvendor.html?hide=visibility&big=4000              challenge=None                                   same_x3=True ax_reads=3/3 describeNode=0/3 attach=0 look_ms=[91, 59, 57] page_max_gap_ms=64
+navvendor.html?hide=visibility                       challenge=None                                   same_x3=True ax_reads=3/3 describeNode=0/3 attach=0 look_ms=[4, 2, 2] page_max_gap_ms=12
+exit=0
+
+$ [run 3] uv run --project <git archive 53960da>/abx python evidence/issues/179-challenge-frame-visibility/r1-verifier/looks.py <www> main navvendor.html?hide=visibility&big=16000 navvendor.html?hide=visibility&big=4000 navvendor.html?hide=visibility
+main Chrome/158.0.8127.108
+navvendor.html?hide=visibility&big=16000             challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 1, 1] page_max_gap_ms=12
+navvendor.html?hide=visibility&big=4000              challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=13
+navvendor.html?hide=visibility                       challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=12
+exit=0
+
+$ [run 3] uv run --project abx python evidence/issues/179-challenge-frame-visibility/r1-verifier/looks.py <www> branch navvendor.html?hide=visibility&big=16000 navvendor.html?hide=visibility&big=4000 navvendor.html?hide=visibility
+branch Chrome/158.0.8127.108
+navvendor.html?hide=visibility&big=16000             challenge=None                                   same_x3=True ax_reads=3/3 describeNode=0/3 attach=0 look_ms=[337, 275, 279] page_max_gap_ms=220
+navvendor.html?hide=visibility&big=4000              challenge=None                                   same_x3=True ax_reads=3/3 describeNode=0/3 attach=0 look_ms=[88, 62, 56] page_max_gap_ms=56
+navvendor.html?hide=visibility                       challenge=None                                   same_x3=True ax_reads=3/3 describeNode=0/3 attach=0 look_ms=[3, 2, 2] page_max_gap_ms=12
+exit=0
+

@@ -1,0 +1,12 @@
+$ uv run --project <git archive 53960da>/abx python evidence/issues/179-challenge-frame-visibility/r1-verifier/looks.py <www> main fixedparked.html?y=0 fixedparked.html?y=15000
+main Chrome/158.0.8127.108
+fixedparked.html?y=0                                 challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+fixedparked.html?y=15000                             challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+exit=0
+
+$ uv run --project abx python evidence/issues/179-challenge-frame-visibility/r1-verifier/looks.py <www> branch fixedparked.html?y=0 fixedparked.html?y=15000
+branch Chrome/158.0.8127.108
+fixedparked.html?y=0                                 challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[3, 1, 1] page_max_gap_ms=0
+fixedparked.html?y=15000                             challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 1, 1] page_max_gap_ms=0
+exit=0
+

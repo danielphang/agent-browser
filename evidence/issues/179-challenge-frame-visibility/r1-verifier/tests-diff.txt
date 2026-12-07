@@ -1,0 +1,18 @@
+$ git diff 63c8949 HEAD -- abx/tests stealth-check/t_abx.py   # after the tests commit
+exit=0
+
+$ git diff origin/main 63c8949 --numstat -- abx/tests stealth-check/t_abx.py
+1	1	abx/tests/CONTRACT.md
+130	0	abx/tests/test_challenge_frames.py
+24	0	abx/tests/test_frames.py
+28	0	abx/tests/test_snapshot.py
+30	0	stealth-check/t_abx.py
+
+$ git diff origin/main 63c8949 -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]"   # removed or changed lines in the tests commit
+-| `detect_challenge` | `(title: str, frames: list[dict]) -> str \| None` | `frames` = `[{"src", "width", "height"}]` from the isolated world. Non-empty kind string if the title is a block page (`Just a moment...`, `Attention Required`, `Access denied`, `Pardon Our Interruption`) or a frame src matches a challenge vendor (DESIGN list) **and** the frame is ≥ 30×30; else `None` |
+
+$ git log --oneline origin/main..HEAD
+8e81a69 evidence for #179: intent, r1 coder runs, REPORT.md
+ad588db fix(abx): challenge check judges captcha frames by what a person can see (#179)
+63c8949 tests for #179
+merges:        0

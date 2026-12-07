@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><title>Nav vendor</title>
+<body><h1>Contact us</h1><label>Name <input></label> <button>Send</button><div id=box></div>
+<script>
+// r1-verifier: a LIGHT-DOM cross-site vendor frame (page script lists it) whose URL changes after load.
+// ?hide=visibility puts it in a visibility:hidden box (a hidden badge); ?big=N adds N filler elements.
+// window.__gap: the longest gap between 10 ms heartbeats since the last reset (a page timing its own event loop).
+const q = new URLSearchParams(location.search), other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+const f = `<iframe width=300 height=65 src="http://${other}:${location.port}/navframe.html?vendor=challenges.cloudflare.com"></iframe>`;
+document.getElementById("box").innerHTML = q.get("hide") === "visibility" ? `<div style="visibility:hidden">${f}</div>` : f;
+const n = +(q.get("big") || 0), filler = document.createElement("div");
+for (let i = 0; i < n; i++) { const d = document.createElement("span"); d.textContent = "item " + i + " "; filler.appendChild(d); }
+document.body.appendChild(filler);
+window.__gap = 0; let last = performance.now();
+setInterval(() => { const t = performance.now(); window.__gap = Math.max(window.__gap, t - last); last = t; }, 10);
+</script></body>
