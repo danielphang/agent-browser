@@ -1829,3 +1829,6 @@ Undo: revert 313acb1.
   The hang-up test checks the wait by a listener that answers on the third connection, not by the 15 s timeout, to
   keep the unit suite fast. Two added tests now fail when this clause or the launch-once guard is broken
   (`rvf1-coder/mutation-*.txt`, `repeat-red.txt`). Undo: revert the commit.
+- Gatekeeper: merged with nits V3 (README "at once"), R3 (`Unavailable` falls through `error_shot`) and R4 (a test
+  calls a test) open, filed as #248 instead of another fix wave, since the merge rule holds a merge only for
+  blocking findings and failed checks (`evidence/issues/177-ensure-port-busy/REPORT.md`, Deferred). Undo: work #248.

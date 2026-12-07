@@ -41,6 +41,9 @@
 | Fix wave: unit 646 passed. Integration at bcd4ccb, 3 runs: each FAIL is open main flake #209 or #149 and passes in another run; main 133/0 the same session | `rf1-coder/unit.txt`, `rf1-coder/flakes.txt` |
 | Review fix wave: launching on every refused probe now fails `test_a_chrome_still_starting_is_launched_once` (3 launches, not 1). Dropping the hang-up re-raise, before or after the rename, fails `test_a_program_that_hangs_up_..._waited_for_and_not_launched` (port-in-use error). Each fails 20 of 20 under its mutation and passes 30 of 30 at the code | `rvf1-coder/mutation-*.txt`, `rvf1-coder/repeat-red.txt`, `rvf1-coder/repeat-green.txt` |
 | Review fix wave: unit 648 passed. Integration at c176bde, 2 runs: each FAIL is open main flake #209 or #149 and passes in the other run | `rvf1-coder/unit.txt`, `rvf1-coder/flakes.txt` |
+| Last verifier (re-check after the review fix wave, HEAD e1ce9e3): the reviewer's two mutations, rerun on a clean copy of HEAD, each fail the new test 25 of 25 runs and pass 25 of 25 unmutated. Unit 648 passed. Integration rerun 133 PASS, 0 FAIL (run 1's single FAIL is open main flake #209) | `rvf1-verifier/repeat.txt`, `rvf1-verifier/mutation-*.txt`, `rvf1-verifier/unit.txt`, `rvf1-verifier/integration-rerun.txt` |
+| Last reviewer (whole diff at 4d065e4, the final code): nothing blocking or should-fix. Re-ran the issue's real Done-when at HEAD: http.server holder, `error: port 9383 is in use by another program (pid 72573 ...)` in 0.14 s, exit 1, no lock, no Chrome | `r2-review/done-when.txt`, `r2-review/verdict.json` |
+| Gatekeeper: every verdict gated (last verifier and last reviewer both `pass`). Branch already contains origin/main e794d31 (`git merge origin/main`: already up to date). Full unit suite after it: 648 passed. Tests diff from `da92cb3` adds 72 lines, removes or changes 0, no merge commits, so nothing to rule | `gates.txt`, `rebased-tests.txt`, `rvf1-verifier/tests-diff.txt` |
 
 ## Unproven or not exercised
 - Focus checks (front restored after launch, no focus steal): not exercised. The screen was locked before every
@@ -49,6 +52,12 @@
 - A Chrome still starting more than 15 s after an earlier launch would now get the profile error rather than a
   forwarded launch. This is inferred, not run (coder C4).
 
+## Deferred
+- #248 (Follow-up to #177) holds the three nits still open after the last review: V3 (`README.md` says the
+  command fails "at once" for any holder, but a holder that hangs up waits 15 s), R3 (`except chrome.Unavailable`
+  relies on `error_shot` being a no-op) and R4 (a test calls another test). None changes behaviour. The loop cap
+  was not reached; nits do not get a fix wave, so they were filed rather than fixed here.
+
 ## Decisions made without you
 - Every connection error except a refusal waits; the issue named only the timeout. macOS reports a full listen
   queue as a reset, a broken pipe or EINVAL (`r1-coder/ws-url-kinds*.txt`, `unit-einval-fail.txt`). The cost
@@ -56,6 +65,9 @@
 - The wording differs from the issue's proposal, for two reasons. On main, a Chrome that found 127.0.0.1 taken
   listened on `[::1]` (`r1-coder/repro-main.txt`), so "does not answer on port N" replaces "without the debugging
   port". "Use another port" replaces "set ABX_PORT", because named profiles refuse a differing ABX_PORT.
+- Gatekeeper: merged with nits V3, R3 and R4 open, filed as #248, since the merge rule does not hold a merge for
+  nits. The focus checks stay not-exercised (screen locked); this PR touches launch code, so it goes on the
+  end-of-run unlocked `t_abx.py` list.
 
 ## Gates and checks
 ### r1-coder — coder round 1
@@ -152,3 +164,28 @@ gate: `{"gate": "pass", "stage": "issue-177-code", "round": 3, "role": "coder (r
 | tests-untouched diff: git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py: 0 removed or changed lines, 0 merge commits; a6db451 only adds 37 lines, so nothing to rule | pass | `rvf1-coder/tests-diff.txt` |
 | integration t_abx.py (lane A) at c176bde, 2 runs, screen locked: 132 PASS, 1 FAIL, 5 not exercised in each. Each FAIL is an open flake that main has and PASSes in the other run: #209 in run 1 (the key window caught the previous command's keyup ('u','e','latefield'); the command typed 'late' into latefield2, exit 0), #149 in run 2 (wait popup not adopted in time). Same pattern as rf1-coder at bcd4ccb. `launch: abx open launches Chrome` and `launch: exact Chrome flags` PASS in both runs | pass | `rvf1-coder/flakes.txt` |
 | focus checks (front restored after launch, no focus steal); the launch path changed in r1, unchanged in this wave | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the integration run; integration.txt NOT-EXERCISED lines |
+
+### rvf1-verifier — verifier (re-check after review fix wave 1) round 4
+
+gate: `{"gate": "pass", "stage": "issue-177-verify", "round": 4, "role": "verifier (re-check after review fix wave 1)", "failed_checks": [], "not_exercised": ["focus checks (frontmost app restored after launch, no focus steal); launch code is on this branch"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD e1ce9e3 (cd abx && uv run pytest -q): 648 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| tests-untouched diff: git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines and 72 added, no merge commits; this wave's a6db451 is +37 -0 and nothing touches tests after it. Nothing to rule | pass | `rvf1-verifier/tests-diff.txt` |
+| R1 fixed: control copy of HEAD abx passes test_launch.py 13/13; the reviewer's mutation (`if before is None:` -> `if True:`) fails test_a_chrome_still_starting_is_launched_once with `assert 3 == 1` launches | pass | `rvf1-verifier/mutation-r1-launch-every-refusal.txt` |
+| R2 fixed: deleting the renamed `except http.client.RemoteDisconnected: raise` at HEAD fails test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched with the port-in-use Unavailable; the reviewer's original mutation on the pre-fix code (a6db451, delete `except OSError: raise`) fails the same test the same way | pass | `rvf1-verifier/mutation-r2-drop-remotedisconnected-reraise.txt` |
+| the kills are not timing luck: the 2 new tests pass 25/25 runs unmutated and fail 25/25 under each of the R1 and R2 mutations | pass | `rvf1-verifier/repeat.txt` |
+| the R2 test's listener really produces the case R2 names: 50/50 urlopen calls against a read-and-close listener raise http.client.RemoteDisconnected (OSError and HTTPException); the only other loaded classes that are both an OSError and in ws_url's caught tuple are io.UnsupportedOperation and ssl.SSLCertVerificationError (class list measured; that a plain-HTTP probe cannot raise them is inferred) | pass | `rvf1-verifier/hangup-kind.txt` |
+| integration t_abx.py (lane A) at HEAD e1ce9e3, screen locked: run 1 132 PASS, 1 FAIL (open main flake #209, the #164 V1 'focusable icon' key window caught the previous command's keyup 'e'), 5 not exercised; rerun 133 PASS, 0 FAIL, 5 not exercised, exit 0. `launch: abx open launches Chrome` and `launch: exact Chrome flags` PASS in both runs | pass | `rvf1-verifier/integration-rerun.txt` |
+| focus checks (frontmost app restored after launch, no focus steal); launch code is on this branch | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt and integration-rerun.txt NOT-EXERCISED lines |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "issue-177-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 4d065e4 (cd abx && uv run pytest -q): 648 passed, exit 0 | pass | `r2-review/unit.txt` |
+| tests-untouched diff: git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py has 72 added and 0 removed or changed lines; no merge commits; origin/main...HEAD only adds abx/tests/test_launch.py (+240); test_allowlist.py untouched. Nothing to rule in DECISIONS.md | pass | `r2-review/tests-diff.txt` |
+| issue Done-when, real half, re-run at HEAD 4d065e4 (code after c176bde, which earlier real runs predate): python3 -m http.server holds 127.0.0.1:9383; abx snapshot on a throwaway profile prints `error: port 9383 is in use by another program (pid 72573: ... -m http.server 9383 ...)` in 0.14 s incl. uv startup, exit 1, no SingletonLock, pgrep finds no Chrome on the profile. No Chrome was launched. The unit half (404 holder, a timeout, a live SingletonLock, no `open` call) is in test_launch.py inside the green suite | pass | `r2-review/done-when.txt` |
