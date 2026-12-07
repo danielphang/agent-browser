@@ -686,26 +686,26 @@ class Tab:
                                                        "ignorePointerEventsNone": False})
         return r["backendNodeId"], r.get("frameId", self.target_id)
 
-    async def hit_cover(self, backend_id, x, y, file_ok=False):
+    async def hit_cover(self, backend_id, x, y, file_ok=False, around=False):
         """(`cover`'s answer, a hit in a frame around this one judged there as a cover of the <iframe> this frame sits
-        in; for a cover a wheel might move the element out from under, the frame that hit-tested it and its `hit_at`
-        there, else None: the cover spans its frame's viewport, is in a frame neither this one nor around it, or could
-        not be read)."""
+        in; for a cover a wheel might move the element out from under, (the frame that hit-tested it, its `hit_at`
+        there, whether that frame is around the element's: `around`), else None: the cover spans its frame's viewport,
+        is in a frame neither this one nor around it, or could not be read)."""
         node, frame = hit = await self.hit_at(x, y)
         if frame != self.target_id:
             f = self
             while f.parent and f.parent.target_id != frame:
                 f = f.parent
-            reason, cover = await f.parent.hit_cover(f.owner, x, y) if f.parent else ("", None)
+            reason, cover = await f.parent.hit_cover(f.owner, x, y, around=True) if f.parent else ("", None)
             return reason or ("covered by iframe" if self.parent is None
                               else "covered (by something outside its frame)"), cover
         if node != backend_id and (
                 reason := await self.call(backend_id, COVER_JS, {"objectId": await self._object(node)},
                                           {"value": file_ok})):
             label, spans = await self.name_cover(node, backend_id)
-            return label or reason, None if spans else (self, hit)
+            return label or reason, None if spans else (self, hit, around)
         root = self.root()
-        return await root.parent.hit_cover(root.owner, x, y) if root.parent else ("", None)
+        return await root.parent.hit_cover(root.owner, x, y, around=True) if root.parent else ("", None)
 
     async def name_cover(self, hit, target):
         """(`covered by <role> "<name>" (close: <ref>)` for what `describe_cover` names over `target` at hit node `hit`,
@@ -726,9 +726,10 @@ class Tab:
     async def _wheel_toward(self, py, sc, vw, vh, cover=None, px=None):
         """Wheel over the scroll container `sc` (if on screen) or the page centre, bringing `py` to its middle. For a
         point (`px`, `py`) covered in place, `cover` is `hit_cover`'s: False, and no input, when its frame hits the same
-        node at (`px`, middle), where the wheel would bring the point; else the pointer first goes to a point on the
-        middle row, off the strip under a bar, so the wheel reaches the scroller."""
-        area = (0, 0, vw, vh)
+        node at (`px`, middle), where the wheel would bring the point. Else the pointer first goes where the frame that
+        scrolls gets the wheel itself: over the cover when that is in a frame around the element's (over the element's
+        frame the wheel would chain to it unseen), else to a point on the middle row, off the strip under a bar."""
+        at, area = (px, py), (0, 0, vw, vh)
         if sc:
             top, bottom = max(sc[1], 0), min(sc[1] + sc[3], vh)
             if bottom - top > 10:
@@ -738,10 +739,10 @@ class Tab:
         mid = area[1] + area[3] / 2
         mx, my = self.mouse or (-1, -1)
         if cover:
-            frame, hit = cover
+            frame, hit, around = cover
             if await frame.hit_at(px, mid) == hit:
                 return False
-            await self.move_to(*human.click_point((area[0], mid, area[2], 0), self.rng), area[2])
+            await self.move_to(*(at if around else human.click_point((area[0], mid, area[2], 0), self.rng)), area[2])
         elif not (area[0] <= mx < area[0] + area[2] and area[1] <= my < area[1] + area[3]):
             await self.move_to(*human.click_point(area, self.rng), area[2])
         limit = 0.7 * vh

@@ -1715,8 +1715,12 @@ Undo: revert 313acb1.
   page). Before each such wheel the pointer goes to a random point on that middle row, so it never rests on the strip
   under a page-level bar that overlaps a pane and sends the wheel to the page instead of the pane.
 - A cover in a frame around the element's (a same-origin iframe under the page's sticky header) is judged in that
-  frame, as what covers the `<iframe>` there, the way an out-of-process frame already was: wheeled like any bar, and
-  named by that frame. Still refused at once, as on main: a cover in a frame that is neither the element's nor around
+  frame, as what covers the `<iframe>` there, the way an out-of-process frame already was, and named by that frame.
+  It is wheeled with the pointer over the cover itself, so the frame that scrolls gets the wheel event: over the
+  element's frame, a frame that cannot scroll chains the scroll to the page, which then scrolls with no wheel event
+  of its own (the C7/C11 probe signature; measured at e8ddcee, `rf1-coder/repro-branch-e8ddcee.txt` B2,
+  scrollNoWheel=2; r1's out-of-process path put the pointer in the frame box the same way). Still refused at once, as
+  on main: a cover in a frame that is neither the element's nor around
   it (`covered by iframe`, `covered (by something outside its frame)`), or a hit in a frame around it that lands on
   the `<iframe>` itself. Not measured: whether Chrome reports a cross-site (out-of-process) iframe bar as its
   `<iframe>` element in this frame, which would be wheeled like any bar.

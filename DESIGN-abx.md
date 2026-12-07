@@ -149,7 +149,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   (D9); a guard script that throws fails the command and nothing is pressed (#108). A point covered inside the
   viewport (a fixed or sticky header or footer, #174) is wheeled toward the middle of the innermost scroll container
   or frame around the element (else the page), with the pointer first on that area's middle row, and hit-tested
-  again; a cover in a frame around the element's is judged there. Refused with the cover's reason and no wheel when
+  again; a cover in a frame around the element's is judged there and wheeled with the pointer over it, so that frame
+  gets the wheel event. Refused with the cover's reason and no wheel when
   the hit node spans its frame's viewport (a backdrop) or is in a frame neither the element's nor around it, or the
   browser hits the same node at the click point's x on the middle row, where the wheel would bring it; refused the
   same way after a wheel that did not move the box. On that
