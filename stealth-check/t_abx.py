@@ -427,6 +427,12 @@ ALL_CHECKS = [
     "type: `hello` then ` world` into one empty field reads back `hello world` (#170)",
     "type: three runs of ` ok` into right-to-left inputs (dir=rtl, CSS direction:rtl) each append after the text, "
     "not before it (#170)",
+    "sticky: a row under the sticky header (after `scroll down 300`) is clicked after abx's own wheel, the press below "
+    "the header (#174)",
+    "sticky: a row under the fixed footer (fresh load) is clicked after abx's own wheel, the press above the footer "
+    "(#174)",
+    "sticky: a link in the footer band under a full-page backdrop is refused (`covered by div`) with no wheel and no "
+    "mousedown (#174)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -686,6 +692,53 @@ def check_cut_emoji():
               f"{ {k: (r.code, r.line1) for k, r in rs.items()} } log rows={rows} clicks on reply={len(clicks)} "
               f"cut line={next((ln.strip() for ln in s.out.splitlines() if 'noodles' in ln), None)!r} "
               f"stderr tail={[r.err.strip()[-120:] for r in rs.values() if r.code]}", "#163 lone surrogate in output")
+
+
+def check_sticky():
+    """#174: sticky.html has a 120 px sticky header and a 90 px fixed footer over rows. A click point under either bar
+    is wheeled toward mid-screen by abx itself, then pressed clear of the bar; under a full-page backdrop (?backdrop)
+    the link is refused at once: no wheel event and no mousedown reach the page."""
+    def probe(tag):
+        return wait_for(lambda: page_line("sticky.html", tag)) or {"x": {}, "inner": [0, 0]}
+
+    o = abx("open", BASE + "/sticky.html?tag=hdr")
+    sc = abx("scroll", "down", "300")
+    s = abx("snapshot")
+    time.sleep(1.2)
+    w0 = probe("hdr")["x"].get("wheels")
+    r = abx("click", ref(s.out, "button", "Row under header") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "hdrrow"])
+    time.sleep(1.2)
+    pl = probe("hdr")
+    check(ALL_CHECKS[131], o.code == 0 and sc.code == 0 and s.code == 0 and r.code == 0 and len(cl) == 1
+          and cl[0]["y"] >= 120 and (pl["x"].get("wheels") or 0) > (w0 or 0) and pl["x"].get("scrollNoWheel") == 0,
+          f"exits open/scroll/snapshot/click={o.code}/{sc.code}/{s.code}/{r.code} line1={r.line1!r} "
+          f"press clientY={[c['y'] for c in cl]} wheels {w0} -> {pl['x'].get('wheels')} "
+          f"scrollY={pl.get('scrollY')} scrollNoWheel={pl['x'].get('scrollNoWheel')}", "#174; C7/C11")
+
+    o = abx("open", BASE + "/sticky.html?tag=ftr")
+    s = abx("snapshot")
+    r = abx("click", ref(s.out, "button", "Row under footer") or "e0")
+    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "ftrrow"])
+    time.sleep(1.2)
+    pl = probe("ftr")
+    check(ALL_CHECKS[132], o.code == 0 and s.code == 0 and r.code == 0 and len(cl) == 1
+          and cl[0]["y"] < pl["inner"][1] - 90 and (pl["x"].get("wheels") or 0) > 0
+          and pl["x"].get("scrollNoWheel") == 0,
+          f"exits open/snapshot/click={o.code}/{s.code}/{r.code} line1={r.line1!r} press clientY={[c['y'] for c in cl]} "
+          f"inner={pl['inner']} wheels={pl['x'].get('wheels')} scrollY={pl.get('scrollY')} "
+          f"scrollNoWheel={pl['x'].get('scrollNoWheel')}", "#174; C7/C11")
+
+    o = abx("open", BASE + "/sticky.html?tag=bd&backdrop=1")
+    s = abx("snapshot")
+    r = abx("click", ref(s.out, "link", "Footer link") or "e0")
+    time.sleep(1.2)
+    pl = probe("bd")
+    check(ALL_CHECKS[133], o.code == 0 and s.code == 0 and r.code == 1
+          and r.line1 == "error: not clickable (covered by div)" and pl["x"].get("wheels") == 0
+          and pl["x"].get("clicks") == [],
+          f"exits open/snapshot/click={o.code}/{s.code}/{r.code} line1={r.line1!r} wheels={pl['x'].get('wheels')} "
+          f"mousedowns={pl['x'].get('clicks')}", "#174; D9")
 
 
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
@@ -1478,6 +1531,8 @@ def run_checks():
           "issue #2 design R0: the hit node holds the target")
     # 10f half an emoji in the page text or title (#163) ----------------------------------------------------------------
     check_cut_emoji()
+    # 10g a click point under a sticky header or fixed footer (#174) ---------------------------------------------------
+    check_sticky()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
