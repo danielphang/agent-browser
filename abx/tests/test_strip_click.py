@@ -249,3 +249,49 @@ def test_item_scrolled_out_of_a_strip_inside_an_iframe_is_wheeled_sideways_then_
     top = Tab(fake, "T", "S", mouse=fake.at)
     asyncio.run(Tab(fake, "FA", "S", parent=top, owner=14, key=1).click_node(9))
     assert len(fake.presses) == 1 and fake.shows(*fake.presses[0]) and fake.inner > 0
+
+
+class NarrowFrameStrip(FakeFrameStrip):
+    """FakeFrameStrip whose iframe content box is only 250 px wide (page x 100..350): the strip (page x 120..420) runs
+    past the frame's right edge, where the page beside the frame shows instead. The strip shows, and gets a wheel, only
+    inside the frame; a wheel with the pointer beside the frame goes to the page and is kept in `page_wheels`."""
+
+    def __init__(self, left):
+        super().__init__(left)
+        self.page_wheels = []
+
+    def shows(self, vx, vy):
+        return super().shows(vx, vy) and vx < 350
+
+    async def send(self, method, params=None, **kw):
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.FRAME_BOX_JS:
+            return {"result": {"value": [100, 50, 250, 400]}}
+        if method == "DOM.getNodeForLocation" and params["x"] >= 350:
+            return {"backendNodeId": 30, "frameId": "T"}
+        if method == "Input.dispatchMouseEvent" and params["type"] == "mouseWheel" and self.at[0] >= 350:
+            self.page_wheels.append((params["deltaX"], params["deltaY"]))
+            return {}
+        return await super().send(method, params, **kw)
+
+
+def click_in_narrow_frame(fake):
+    top = Tab(fake, "T", "S", mouse=(400.0, 110.0))  # on the strip's row, beside the frame: the page shows there
+    asyncio.run(Tab(fake, "FA", "S", parent=top, owner=14, key=1).click_node(9))
+
+
+def test_item_inside_a_strip_but_past_the_edge_of_a_frame_narrower_than_the_strip_is_wheeled_sideways():
+    """The verifier's `Dec 5` (#182 V2): page x 360..440 is inside the strip's box and the viewport, but past the
+    frame's right edge (350), so it does not show; the strip is wheeled with the pointer inside the frame."""
+    fake = NarrowFrameStrip(240)
+    click_in_narrow_frame(fake)
+    assert len(fake.presses) == 1 and fake.shows(*fake.presses[0]) and fake.inner > 0
+    assert fake.page_wheels == []
+
+
+def test_item_far_along_a_strip_wider_than_its_frame_is_wheeled_with_the_pointer_inside_the_frame():
+    """The verifier's `Dec 20` (#182 V2): many gestures away; the page beside the frame never gets a wheel, so the
+    page itself is never wheeled sideways."""
+    fake = NarrowFrameStrip(1500)
+    click_in_narrow_frame(fake)
+    assert len(fake.presses) == 1 and fake.shows(*fake.presses[0]) and fake.inner > 1000
+    assert fake.page_wheels == []
