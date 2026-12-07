@@ -190,6 +190,16 @@ def profile_settings(env, name, home):
     return profile, port, agent
 
 
+def max_wait(env):
+    """ABX_MAX_WAIT, the longest pacing wait an act sleeps (#189). Fail(code 2) on anything but a number of seconds
+    >= 0, such as 10m, nan or -1."""
+    value = env.get("ABX_MAX_WAIT", str(pace.MAX_WAIT_S))
+    with suppress(ValueError):
+        if (seconds := float(value)) >= 0:
+            return seconds
+    raise Fail(f"ABX_MAX_WAIT must be a number of seconds, 0 or more, not {value!r}", 2)
+
+
 class Run:
     def __init__(self, args, env):
         self.args, self.env = args, env
@@ -201,7 +211,7 @@ class Run:
         self.agent = env.get("ABX_AGENT", agent)
         self.state_path = self.home / "agents" / f"{self.agent}.json"
         self.state = {}
-        self.pacer = pace.Pacer(self.home / "pacing.json", env=env)
+        self.pacer = pace.Pacer(self.home / "pacing.json", env=env, max_wait=max_wait(env))
         self.cdp = self.tab = None
         self.frame_tabs = {}  # frame key of the last snapshot -> its Tab, this command (Run.frame_tab)
         self.listed = {}  # (frame id, out of process) -> its Tab, kept across this command's listings (read_frames)
@@ -225,6 +235,8 @@ class Run:
             code, msg = e.code, str(e)
             if not e.shot:
                 return [f"error: {msg}"] + self.lines, code
+        except pace.TooLong as e:  # nothing reached the page, so no screenshot
+            return [f"error: {e}"] + self.lines, 1
         except chrome.Unavailable as e:
             code, msg = 1, str(e)
         except TimeoutError:  # e.g. a JS dialog opened while no action was running (abx only answers its own, #11)

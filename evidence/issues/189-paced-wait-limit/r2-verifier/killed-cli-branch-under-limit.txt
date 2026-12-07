@@ -1,0 +1,22 @@
+$ uv run --project abx python r1-verifier/killed_cli.py abx 4000   (branch f3ecfe1, ABX_MAX_WAIT=4000: the 3590 s wait is under the limit, so it is slept as on main; parsed value reaches the Pacer)
+src=/Users/dphang/dev/agent-browser-wt/issue-189/abx ABX_MAX_WAIT=4000 t0=1796499586; seeded hist=[-10] (s from t0)
+
+--- attempt 1 at t0+0.0s: KILLED (SIGKILL) after 5s after 5.0s
+stdout: (none)
+stderr: abx from: /Users/dphang/dev/agent-browser-wt/issue-189/abx/abx/cli.py | cdp: Target.getTargets | cdp: Target.attachToTarget | paced: waiting 3589.9s (cap 1 per 1h on paced.test)
+pacing.json unchanged: False; hist (s from t0)=[-10, 3590]; next (s from t0)=3592
+
+--- attempt 2 at t0+5.0s: exit=1 after 0.1s
+stdout: error: paced: next act on paced.test allowed in 7185s (cap 1 per 1h); not waiting
+stderr: abx from: /Users/dphang/dev/agent-browser-wt/issue-189/abx/abx/cli.py | cdp: Target.getTargets | cdp: Target.attachToTarget
+pacing.json unchanged: True; hist (s from t0)=[-10, 3590]; next (s from t0)=3592
+
+--- attempt 3 at t0+5.1s: exit=1 after 0.1s
+stdout: error: paced: next act on paced.test allowed in 7185s (cap 1 per 1h); not waiting
+stderr: abx from: /Users/dphang/dev/agent-browser-wt/issue-189/abx/abx/cli.py | cdp: Target.getTargets | cdp: Target.attachToTarget
+pacing.json unchanged: True; hist (s from t0)=[-10, 3590]; next (s from t0)=3592
+
+actions.jsonl rows:
+{"ts": 1796499591.268467, "agent": "main", "command": "open", "args": {"dialog": "dismiss", "url": "https://paced.test/"}, "domain": "paced.test", "waited_s": 0.0, "cap": "1/1h", "duration_s": 0.006, "result": "error: paced: next act on paced.test allowed in 7185s (cap 1 per 1h); not waiting", "url": "", "status": null}
+{"ts": 1796499591.3309681, "agent": "main", "command": "open", "args": {"dialog": "dismiss", "url": "https://paced.test/"}, "domain": "paced.test", "waited_s": 0.0, "cap": "1/1h", "duration_s": 0.006, "result": "error: paced: next act on paced.test allowed in 7185s (cap 1 per 1h); not waiting", "url": "", "status": null}
+exit=0

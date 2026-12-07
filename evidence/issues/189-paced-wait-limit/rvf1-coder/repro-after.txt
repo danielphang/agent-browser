@@ -1,0 +1,47 @@
+$ grep -n "Status\|awaiting\|^### " evidence/issues/189-paced-wait-limit/REPORT.md   # after rvf1
+3:Status at review fix wave rvf1: no blocking or should-fix finding is open. Verifier round 1 failed on V1: a mistyped
+58:### r1-coder — coder round 1
+71:### r1-verifier — verifier round 1
+86:### rf1-coder — coder round 2
+100:### r2-verifier — verifier round 2
+112:### r1-review — code-reviewer round 1
+125:- **RV1** (should-fix) REPORT.md is stale at the PR head. Its status line still says the work is at verifier round 1 gate `fail`, `awaiting the round 2 re-verify`, and it has no r2-verifier gate section, although the r2 verifier evidence was committed in 52c1e85 with gate pass. The PR body links this file as the full evidence, so a cold reader is told the PR is failing. — REPORT.md:3 `Status: verifier round 1 gate \`fail\` on one blocking finding (V1, ...` and `awaiting the round 2 re-verify`; ../r2-verifier/gate.txt `"gate": "pass"`; `grep -c r2-verifier REPORT.md` finds no gate section for it
+127:### rvf1-coder — coder round 3
+# the only "awaiting" left is line 125: RV1's own claim, quoted by report.py in the r1-review findings list
+$ every evidence path REPORT.md cites (r*/... in backticks, globs expanded by bash) exists:
+ok      r1-coder/bad-env-value.txt (1)
+ok      r1-coder/killed-wait-*.txt (2)
+ok      r1-coder/killed-wait-branch.txt (1)
+ok      r1-coder/red.txt (1)
+ok      r1-coder/test-diff.txt (1)
+ok      r1-coder/unit.txt (1)
+ok      r1-review/killed-wait-branch.txt (1)
+ok      r1-review/killed-wait-main.txt (1)
+ok      r1-review/test-diff.txt (1)
+ok      r1-review/unit.txt (1)
+ok      r1-review/verdict.json (1)
+ok      r1-verifier/killed-cli-*.txt (2)
+ok      r1-verifier/killed-cli-branch.txt (1)
+ok      r1-verifier/killed-cli-main.txt (1)
+ok      r1-verifier/test-diff.txt (1)
+ok      r1-verifier/unit.txt (1)
+ok      r2-verifier/gate.txt (1)
+ok      r2-verifier/killed-cli-*.txt (3)
+ok      r2-verifier/killed-cli-branch-under-limit.txt (1)
+ok      r2-verifier/killed-cli-branch.txt (1)
+ok      r2-verifier/killed-cli-main.txt (1)
+ok      r2-verifier/max-wait-values-branch.txt (1)
+ok      r2-verifier/max-wait-values-main.txt (1)
+ok      r2-verifier/test-diff.txt (1)
+ok      r2-verifier/unit.txt (1)
+ok      rf1-coder/green.txt (1)
+ok      rf1-coder/red.txt (1)
+ok      rf1-coder/repro-after.txt (1)
+ok      rf1-coder/repro-before.txt (1)
+ok      rf1-coder/test-diff.txt (1)
+ok      rf1-coder/unit.txt (1)
+ok      rvf1-coder/killed-wait-*.txt (2)
+ok      rvf1-coder/killed-wait-branch.txt (1)
+ok      rvf1-coder/killed-wait-main.txt (1)
+ok      rvf1-coder/test-diff.txt (1)
+ok      rvf1-coder/unit.txt (1)

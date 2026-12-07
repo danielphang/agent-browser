@@ -54,7 +54,8 @@ stealth-check/t_profiles.py integration test: two named profiles (#19) on throwa
 
 ## Configuration (env)
 `ABX_PORT` (9222) · `ABX_PROFILE` (`~/.agent-chrome`) · `ABX_AGENT` (`main`) · `ABX_HOME` (`~/.abx`) · `ABX_PACE` (`1`; `0` disables
-sleeping, for tests). Pacing is also skipped for 127.0.0.1/localhost.
+sleeping, for tests) · `ABX_MAX_WAIT` (`540`; longest pacing wait an act sleeps, see Pacing). Pacing is also skipped
+for 127.0.0.1/localhost.
 Named profiles (#19): `abx --profile NAME` or `ABX_PROFILE_NAME=NAME` reads `$ABX_HOME/profiles.json`
 (`{"NAME": {"dir": ..., "port": N}}`) for the profile dir and port; the agent name defaults to NAME. Unknown name,
 malformed entry, a non-numeric or contradicting `ABX_PORT`, a contradicting `ABX_PROFILE`, an empty dir, or a dir
@@ -261,7 +262,13 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   `{"10s": 5, "1m": 20, "10m": 120, "1h": 400, "24h": 2000}`; `pacing.json` `"caps"` overrides them, `"*"` for all
   domains, a domain's own entry over that, `null` turns a window off; a bad window key is an error. History is pruned
   to the domain's longest window. Waits are printed as `paced: waiting Ns` on stderr before the sleep, with
-  ` (cap N per W on <domain>)` when a cap set it; the action log row carries `cap` (`"N/W"` or null).
+  ` (cap N per W on <domain>)` when a cap set it, else ` (backoff after HTTP 429/503 on <domain>)` during a 429/503
+  streak; the action log row carries `cap` (`"N/W"` or null).
+- Longest wait (#189): `before` sleeps at most `ABX_MAX_WAIT` (default 540 s, under the agent's 600 s tool timeout).
+  A longer wait raises `pace.TooLong` under the lock before anything is written, and the command ends with
+  `error: paced: next act on <domain> allowed in Ns (<cap N per W | backoff after HTTP 429/503>); not waiting`, exit 1,
+  no screenshot. A killed wait would have kept its slot (and its `hist` entry) for an act that never ran, pushing each
+  retry under a cap a full window later.
 - HTTP 429/503 (D12, #13): after an act, if it loaded a new document (`performance.timeOrigin` changed), read its
   `responseStatus` from the navigation timing entry in the isolated world. 429/503 → `Pacer.response` holds the landed
   domain 120 s × 2^(n−1) (n-th in a row; cap 30 min; +0–20 % jitter), never shortening a later slot, and the act prints

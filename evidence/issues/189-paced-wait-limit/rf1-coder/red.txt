@@ -1,0 +1,132 @@
+$ cd abx && uv run pytest -q tests/test_paced_refusal.py   (test added, fix not yet applied)
+..FFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_________ test_a_bad_abx_max_wait_is_a_usage_error_before_chrome[10m] __________
+
+held_site = (<function held_site.<locals>.set_hold at 0x106c222a0>, [])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1067c6b10>
+capsys = <_pytest.capture.CaptureFixture object at 0x106be2c10>, value = '10m'
+
+    @pytest.mark.parametrize("value", ["10m", "abc", "nan", "-1"])
+    def test_a_bad_abx_max_wait_is_a_usage_error_before_chrome(held_site, monkeypatch, capsys, value):
+        """Not a number of seconds >= 0: every command, observe ones too, ends with an `error:` line and exit 2 before
+        anything reaches Chrome, like a bad profile setting."""
+        set_hold, sent = held_site
+        monkeypatch.setenv("ABX_MAX_WAIT", value)
+>       code, out = run_abx(["snapshot"], capsys)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_paced_refusal.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_paced_refusal.py:57: in run_abx
+    cli.main(argv)
+abx/cli.py:681: in main
+    t0, run = time.time(), Run(args, os.environ)
+                           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.cli.Run object at 0x106c58050>
+args = Namespace(profile=None, command='snapshot', all=False, max=12000, find=None)
+env = environ({'AI_AGENT': 'claude-code_2-1-332_agent', 'CLAUDECODE': '1', 'CLAUDE_CODE_BRIDGE_SESSION_ID': 'session_01SCTd1...jhs80000gn/T/pytest-of-dphang/pytest-889/test_a_bad_abx_max_wait_is_a_u0', 'ABX_PORT': '59176', 'ABX_MAX_WAIT': '10m'})
+
+    def __init__(self, args, env):
+        self.args, self.env = args, env
+        self.home = Path(env.get("ABX_HOME", "~/.abx")).expanduser()
+        name = args.profile or env.get("ABX_PROFILE_NAME")
+        self.profile, self.port, agent = profile_settings(env, name, self.home)
+        # ABX_PORT alone means "the Chrome on that port" (one you started yourself), whatever its profile
+        self.any_profile = "ABX_PORT" in env and not name and "ABX_PROFILE" not in env
+        self.agent = env.get("ABX_AGENT", agent)
+        self.state_path = self.home / "agents" / f"{self.agent}.json"
+        self.state = {}
+        self.pacer = pace.Pacer(self.home / "pacing.json", env=env,
+>                               max_wait=float(env.get("ABX_MAX_WAIT", pace.MAX_WAIT_S)))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: '10m'
+
+abx/cli.py:191: ValueError
+_________ test_a_bad_abx_max_wait_is_a_usage_error_before_chrome[abc] __________
+
+held_site = (<function held_site.<locals>.set_hold at 0x106c68860>, [])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b93ac0>
+capsys = <_pytest.capture.CaptureFixture object at 0x106c10fc0>, value = 'abc'
+
+    @pytest.mark.parametrize("value", ["10m", "abc", "nan", "-1"])
+    def test_a_bad_abx_max_wait_is_a_usage_error_before_chrome(held_site, monkeypatch, capsys, value):
+        """Not a number of seconds >= 0: every command, observe ones too, ends with an `error:` line and exit 2 before
+        anything reaches Chrome, like a bad profile setting."""
+        set_hold, sent = held_site
+        monkeypatch.setenv("ABX_MAX_WAIT", value)
+>       code, out = run_abx(["snapshot"], capsys)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_paced_refusal.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_paced_refusal.py:57: in run_abx
+    cli.main(argv)
+abx/cli.py:681: in main
+    t0, run = time.time(), Run(args, os.environ)
+                           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.cli.Run object at 0x106c12780>
+args = Namespace(profile=None, command='snapshot', all=False, max=12000, find=None)
+env = environ({'AI_AGENT': 'claude-code_2-1-332_agent', 'CLAUDECODE': '1', 'CLAUDE_CODE_BRIDGE_SESSION_ID': 'session_01SCTd1...jhs80000gn/T/pytest-of-dphang/pytest-889/test_a_bad_abx_max_wait_is_a_u1', 'ABX_PORT': '59177', 'ABX_MAX_WAIT': 'abc'})
+
+    def __init__(self, args, env):
+        self.args, self.env = args, env
+        self.home = Path(env.get("ABX_HOME", "~/.abx")).expanduser()
+        name = args.profile or env.get("ABX_PROFILE_NAME")
+        self.profile, self.port, agent = profile_settings(env, name, self.home)
+        # ABX_PORT alone means "the Chrome on that port" (one you started yourself), whatever its profile
+        self.any_profile = "ABX_PORT" in env and not name and "ABX_PROFILE" not in env
+        self.agent = env.get("ABX_AGENT", agent)
+        self.state_path = self.home / "agents" / f"{self.agent}.json"
+        self.state = {}
+        self.pacer = pace.Pacer(self.home / "pacing.json", env=env,
+>                               max_wait=float(env.get("ABX_MAX_WAIT", pace.MAX_WAIT_S)))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: 'abc'
+
+abx/cli.py:191: ValueError
+_________ test_a_bad_abx_max_wait_is_a_usage_error_before_chrome[nan] __________
+
+held_site = (<function held_site.<locals>.set_hold at 0x106ce0720>, ['Target.getTargets', 'Target.attachToTarget', 'Accessibility.getFullAXTree', 'Page.createIsolatedWorld'])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106c498c0>
+capsys = <_pytest.capture.CaptureFixture object at 0x106c12b10>, value = 'nan'
+
+    @pytest.mark.parametrize("value", ["10m", "abc", "nan", "-1"])
+    def test_a_bad_abx_max_wait_is_a_usage_error_before_chrome(held_site, monkeypatch, capsys, value):
+        """Not a number of seconds >= 0: every command, observe ones too, ends with an `error:` line and exit 2 before
+        anything reaches Chrome, like a bad profile setting."""
+        set_hold, sent = held_site
+        monkeypatch.setenv("ABX_MAX_WAIT", value)
+        code, out = run_abx(["snapshot"], capsys)
+>       assert code == 2
+E       assert 1 == 2
+
+tests/test_paced_refusal.py:99: AssertionError
+__________ test_a_bad_abx_max_wait_is_a_usage_error_before_chrome[-1] __________
+
+held_site = (<function held_site.<locals>.set_hold at 0x106ce0c20>, ['Target.getTargets', 'Target.attachToTarget', 'Accessibility.getFullAXTree', 'Page.createIsolatedWorld'])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106bcaf50>
+capsys = <_pytest.capture.CaptureFixture object at 0x1068684d0>, value = '-1'
+
+    @pytest.mark.parametrize("value", ["10m", "abc", "nan", "-1"])
+    def test_a_bad_abx_max_wait_is_a_usage_error_before_chrome(held_site, monkeypatch, capsys, value):
+        """Not a number of seconds >= 0: every command, observe ones too, ends with an `error:` line and exit 2 before
+        anything reaches Chrome, like a bad profile setting."""
+        set_hold, sent = held_site
+        monkeypatch.setenv("ABX_MAX_WAIT", value)
+        code, out = run_abx(["snapshot"], capsys)
+>       assert code == 2
+E       assert 1 == 2
+
+tests/test_paced_refusal.py:99: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paced_refusal.py::test_a_bad_abx_max_wait_is_a_usage_error_before_chrome[10m]
+FAILED tests/test_paced_refusal.py::test_a_bad_abx_max_wait_is_a_usage_error_before_chrome[abc]
+FAILED tests/test_paced_refusal.py::test_a_bad_abx_max_wait_is_a_usage_error_before_chrome[nan]
+FAILED tests/test_paced_refusal.py::test_a_bad_abx_max_wait_is_a_usage_error_before_chrome[-1]
+4 failed, 2 passed in 0.11s
+exit=1

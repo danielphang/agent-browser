@@ -1889,3 +1889,65 @@ Undo: revert 313acb1.
 - Gatekeeper (#178): cleared for merge with no blocking or should-fix finding open. The collapsed-state gap (V2, rf1 C2) is
   #250; the open nits V3, V4, R1, R2 (with R2-N1) are deferred to #251. Evidence:
   `evidence/issues/178-snapshot-control-states/REPORT.md` (Deferred), `gatekeeper/gates.txt`. Undo: work #250/#251.
+
+## A pacing wait over `ABX_MAX_WAIT` is refused, not slept (2026-12-05, #189, burn-down loop 4, r1 coder)
+- **What.** `Pacer.before` computes the slot as before, then, if `slot - now` is over `max_wait`, raises
+  `pace.TooLong` inside the locked block before anything is written. `pacing.json` stays byte-identical, nothing is
+  reserved and nothing goes into `hist`. `cli.Run` passes `max_wait` from `ABX_MAX_WAIT` (default 540; since rf1,
+  anything but a number of seconds >= 0, such as `10m`, `nan` or `-1`, is a usage error, `error: ABX_MAX_WAIT must
+  be …`, exit 2, before Chrome is touched, like a bad profile setting; V1 in `r1-verifier/verdict.json`, proof in
+  `evidence/issues/189-paced-wait-limit/rf1-coder/repro-after.txt`) and turns `TooLong` into
+  `error: paced: next act on <domain> allowed in Ns (<cap N per W | backoff after HTTP 429/503>); not waiting` with
+  exit 1 and no error screenshot (nothing reached the page). The `paced: waiting` line now names a backoff the way it
+  already named a cap.
+- **Why.** The slot was reserved before the sleep, and a command killed by the agent's tool timeout (600 s at most in
+  Claude Code) kept it. Under a cap, each retry then waited a full window longer. On main's `pace.py`, a cap of 1 per
+  1h with a retry every 600 s asked for 3600, 6600, 9600 … 24600 s and never acted in 8 attempts. On the branch every
+  attempt is refused at once, `hist` stays `[0]`, and the act runs at +3600 s
+  (`evidence/issues/189-paced-wait-limit/r1-coder/killed-wait-main.txt`, `killed-wait-branch.txt`).
+- **Default 540 s (decided without the user).** Claude Code's foreground commands stop at 600 s. 540 s leaves a minute
+  for a Chrome launch and the act itself, so SKILL.md can give one rule: run act commands with a 10-minute timeout.
+  The first two 429/503 backoffs (120-144 s, 240-288 s) are always slept and the third (480-576 s) about 5 times in
+  8. A harness with a shorter timeout sets `ABX_MAX_WAIT` lower.
+- **The limit lives in the CLI, not in `Pacer`.** `Pacer(max_wait=math.inf)` by default, so the existing FakeTime tests
+  that wait an hour (`test_history_persists_and_is_pruned`, `test_default_caps_never_exceeded`) keep testing the
+  pacing rule unchanged. Exit 1, not 3: nothing needs the user, and the agent can work elsewhere.
+- **"backoff" label.** It is shown whenever the domain has a 429/503 streak and no cap set the slot. After a hold, an
+  act that loads no new document (a scroll on the 429 page) leaves the streak, so the next plain gap is labelled
+  backoff too. Storing which slot was a hold would change the `backoff` state format, so this was left.
+- **Not taken.** Releasing the slot when the command is killed: SIGKILL cannot be caught, and the slot is already
+  wrong while the sleep runs. A `--max-wait` flag: every other knob is an `ABX_*` variable.
+- **Test lines for the r1 verifier to rule (the coder does not rule).** Tests commit 9cc503a changes two rows of
+  `abx/tests/CONTRACT.md`: `Pacer` (adds `max_wait=math.inf`) and `Pacer.before` (adds the backoff label and the
+  `TooLong` refusal). `test_pace.py` only adds lines, and `test_paced_refusal.py` is new.
+- **Undo.** Revert the fix commit. The seven #189 tests then fail again.
+
+## Ruling: the two `CONTRACT.md` rows changed by the #189 tests commit (2026-12-05, #189, r1 verifier)
+- **What.** Tests commit 9cc503a replaces the `Pacer` and `Pacer.before` rows of `abx/tests/CONTRACT.md`; no other
+  test line is removed or changed (`test_pace.py` adds lines only, `test_paced_refusal.py` is new), and nothing under
+  `abx/tests` or `stealth-check/t_abx.py` changed after 9cc503a
+  (`evidence/issues/189-paced-wait-limit/r1-verifier/test-diff.txt`).
+- **Ruling: accepted.** Both rows keep every earlier clause. `Pacer` gains the `max_wait=math.inf` keyword, whose
+  default keeps the old behaviour. `Pacer.before` gains the backoff label on the `paced: waiting` line and the
+  `TooLong` refusal over `max_wait`. Neither weakens a promise: with the default `max_wait` the row describes exactly
+  what it did before, and the full suite, including every pre-#189 pace test, passes unchanged at 6c82482
+  (`r1-verifier/unit.txt`).
+- **Undo.** Revert 9cc503a together with the fix commit.
+
+## #189 merged at the review cap (2026-12-07, gatekeeper, at the user's request)
+- **What.** PR #204 is squash-merged with one should-fix (RR1, the shipped 540 s `ABX_MAX_WAIT` default is not pinned
+  by any test) and the nits RR2, RV2, RV3, RV4, R2-1, V2 and V4 still open. They are deferred to #256 (`Follow-up to
+  #189`), which gives each one's id, claim, evidence path and suggested fix. RR3 (REPORT.md lacked the last rounds) was
+  closed when REPORT.md was rewritten for the merge.
+- **Why.** The review loop used both of its reviewer rounds (r1-review, r2-review) and ended with one should-fix, so the
+  "at the cap" branch of the merge rule applies: open should-fix, nit and not-exercised items do not stop the merge once
+  they are filed in one follow-up issue. The earlier gatekeeper pass (`gatekeeper/`, commit 6864f28) was given "loop cap
+  reached: false" by mistake and therefore left the PR open for a fix wave on RR1. The user asked in their own words to
+  merge under the cap branch.
+- **Gates at merge.** rvf1-verifier `pass` and r2-review `pass-with-fixes` (0 blocking, no failed check). Merge 46bd009
+  of origin/main 53960da resolved conflicts in `abx/abx/cli.py` (both `except` clauses kept: `pace.TooLong` and
+  `chrome.Unavailable`) and DECISIONS.md (both sides' entries kept). The unit suite passed 665 on macOS
+  (`evidence/issues/189-paced-wait-limit/rebased-tests.txt`). The tests-untouched check found 0 removed or changed lines
+  after tests commit 9cc503a, and the merge's remerge-diff on the test paths is empty
+  (`gatekeeper/tests-untouched-merged.txt`).
+- **Undo.** Revert the squash commit on main, or work #256 to close RR1.

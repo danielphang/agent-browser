@@ -1,0 +1,30 @@
+$ sed -n 1,10p REPORT.md
+# #189 A pacing wait longer than the agent can wait out is refused, not slept
+
+Status at review fix wave rvf1: no blocking or should-fix finding is open. Verifier round 1 failed on V1: a mistyped
+`ABX_MAX_WAIT` crashed every command with a traceback where main runs it. Fix wave rf1 made it a usage error, and
+verifier round 2 passed with V1 and V3 closed (`r2-verifier/gate.txt`). Review round 1 passed with fixes: 0 blocking,
+one should-fix (RV1, this report was stale, fixed in rvf1) and three nits. The open nits are listed under "Unproven /
+not-exercised".
+
+## What changed
+
+
+$ grep -nE "awaiting|round 1 gate|fail" REPORT.md (status prose, lines 1-12)
+grep exit=1
+
+$ grep -n "^### " REPORT.md
+58:### r1-coder — coder round 1
+71:### r1-verifier — verifier round 1
+86:### rf1-coder — coder round 2
+100:### r2-verifier — verifier round 2
+112:### r1-review — code-reviewer round 1
+127:### rvf1-coder — coder round 3
+
+$ ls -d r*/ (round folders with verdict.json)
+r1-coder
+r1-review
+r1-verifier
+r2-verifier
+rf1-coder
+rvf1-coder
