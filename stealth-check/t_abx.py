@@ -444,6 +444,7 @@ ALL_CHECKS = [
     "and no mousedown (#181)",
     "clipped: buttons an overflow:hidden box does not cut (absolute with its containing block outside it, fixed) are "
     "clicked; 6 clicks on an absolute link two thirds outside its own positioned overflow:hidden box land on it (#181)",
+    "clipped: a link in an inline span with overflow:hidden, which cuts nothing on an inline box, is clicked (#181)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -806,6 +807,11 @@ def check_clipped():
           f"refusals={sorted({r.line1 for r in [esc, fix, *badge] if r.code})} landed escaped/fixed/badge="
           f"{len(downs(pl, 'escaped'))}/{len(downs(pl, 'fixed'))}/{len(downs(pl, 'badge'))} "
           f"badge press x={[c['x'] for c in downs(pl, 'badge')]}", "#181")
+
+    r = abx("click", ref(s.out, "link", "Inline wrapped link") or "e0")
+    pl = probe()
+    check(ALL_CHECKS[141], r.code == 0 and len(downs(pl, "inlink")) == 1,
+          f"exit={r.code} line1={r.line1!r} landed={len(downs(pl, 'inlink'))}", "#181")
 
 
 def check_roles():
