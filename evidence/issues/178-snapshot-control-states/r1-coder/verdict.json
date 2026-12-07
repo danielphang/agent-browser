@@ -1,0 +1,29 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue 178", "abx/abx/page.py",
+                  "abx/tests/test_snapshot.py", "abx/tests/ax_fields.json", "abx/tests/CONTRACT.md",
+                  "stealth-check/t_abx.py", "stealth-check/www/fields.html", "stealth-check/www/sticky.html",
+                  "skills/browser/SKILL.md", "DESIGN-abx.md", "DECISIONS.md",
+                  "evidence/issues/105-snapshot-values/INTENT.md", "evidence/issues/105-snapshot-values/r1-coder/verdict.json"],
+  "checks": [
+    {"name": "tests first: at the tests commit 800ea71 with main's page.py, the 4 new behaviour tests fail for the missing role lines / dropped text (4 failed, 649 passed)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green on the branch (653 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after the tests commit (git diff 800ea71 -- abx/tests stealth-check/t_abx.py is empty)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (unit level): format_snapshot on the real Chrome 158 capture of roles.html prints gridcell (disabled)/(selected), menuitemcheckbox and menuitemradio (checked), treeitem and DisclosureTriangle (expanded) and collapsed ones on their own lines, and each aria-labelled link's visible text under it", "result": "pass", "evidence": "render-diff-main-vs-branch.txt"},
+    {"name": "issue proof (integration): t_abx.py checks 134-136 on the live roles.html: states shown, link texts under their links, click on the closed summary then snapshot shows (expanded) and its checkbox", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration run t_abx.py at 472cfcc (136 PASS, 0 FAIL; incl. modal-first checks 70-71 whose dialog note position the name-only rule would have moved)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus/frontmost checks in t_abx.py (5)", "result": "not-exercised", "evidence": "Screen locked during the run: screen-state.txt shows com.apple.loginwindow frontmost; t_abx.py printed them NOT-EXERCISED."},
+    {"name": "main-vs-branch render of real Chrome 158 captures of all 29 local pages except jsdialog.html (default and --all): only roles.html differs, and only by the intended lines", "result": "pass", "evidence": "render-diff-main-vs-branch.txt"},
+    {"name": "main-vs-branch integration regression run", "result": "not-exercised", "evidence": "The verifier's check; the coder ran the branch only (one lane-A run)."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "test-change", "location": "abx/tests/CONTRACT.md:47 (format_snapshot row, changed in tests commit 800ea71)",
+     "claim": "The tests commit changes one existing line in abx/tests: the CONTRACT.md format_snapshot row's static-text rule now says text inside a control is left out only when the nearest control's name or AX value contains it or it has no letter or digit. It is the contract's prose, not an assertion; no test line was removed or changed. Needs the r1 verifier's ruling in DECISIONS.md.",
+     "evidence": "tests-commit-changed-lines.txt", "reproduced": true,
+     "fix": "Verifier rules; the row's other clauses are unchanged."}
+  ],
+  "summary": "format_snapshot (abx/abx/page.py): gridcell, menuitemcheckbox, menuitemradio, treeitem and DisclosureTriangle join INTERACTIVE; walk carries the nearest kept control instead of an in_control flag, and a StaticText under it is left out only when the control's name or value already says it or it has no letter or digit (_repeats). Deviation from the issue's proposal (name only), recorded in DECISIONS.md: real Chrome puts each filled field's text in a StaticText under it, and the name-only rule printed 12 field values twice on fields.html and a `×` line under every aria-label=\"Close\" button on 7 of 29 local pages, which pushes the dialog note past what t_abx.py checks 70/71 allow (render-diff-issue-rule.txt). The tests commit was re-made once before any push after that render diff found the `×` case; red.txt is the run at the final tests commit. New local page stealth-check/www/roles.html with its real-Chrome AX capture abx/tests/ax_roles.json (capture.py, render_diff.py are the levers to rerun). No new CDP method, no TELLS change. Docs: SKILL.md, DESIGN-abx.md, CONTRACT.md, DECISIONS.md. Comment Sicko (no-comments) not run: this session has no agent-spawning tool; added comments were self-reviewed (fixture provenance and section headers matching the files' existing pattern). Integration probe log is committed gzipped (it/probe-abx.jsonl.gz, 5.4 MB raw)."
+}

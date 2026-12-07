@@ -433,6 +433,10 @@ ALL_CHECKS = [
     "(#174)",
     "sticky: a link in the footer band under a full-page backdrop is refused (`covered by div`) with no wheel and no "
     "mousedown (#174)",
+    "snapshot: a date grid, a menu, a tree and <details> list their own lines with their states (disabled, selected, "
+    "checked, expanded) (#178)",
+    "snapshot: links named by aria-label keep their visible text on a line under them (#178)",
+    "snapshot: after a click on a closed <details> summary the next snapshot shows it (expanded) (#178)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -739,6 +743,34 @@ def check_sticky():
           and pl["x"].get("clicks") == [],
           f"exits open/snapshot/click={o.code}/{s.code}/{r.code} line1={r.line1!r} wheels={pl['x'].get('wheels')} "
           f"mousedowns={pl['x'].get('clicks')}", "#174; D9")
+
+
+def check_roles():
+    """#178: roles.html has a date grid, a menu of checkbox and radio items, a tree, a closed and an open <details>,
+    and two links named "View details" by aria-label whose visible text differs. The default snapshot lists each
+    control with its states and each link's text under it; a click on the closed summary shows (expanded) next time."""
+    o = abx("open", BASE + "/roles.html")
+    s = abx("snapshot")
+    want = ['- gridcell "8" (disabled) [', '- gridcell "9" (selected) [', '- menuitemcheckbox "Show carts" (checked) [',
+            '- menuitemradio "Sort by time" (checked) [', '- treeitem "Courses" [', '- treeitem "Lessons" (expanded) [',
+            '- DisclosureTriangle "More filters" [', '- DisclosureTriangle "Price" (expanded) [']
+    miss = [w for w in want if w not in s.out]
+    check(ALL_CHECKS[134], o.code == 0 and s.code == 0 and not miss,
+          f"open exit={o.code} snapshot exit={s.code} missing={miss}", "abx snapshot: control states; #178")
+    ls = [ln.strip() for ln in s.out.splitlines()]
+    above = {t: ls[i - 1] for i, ln in enumerate(ls) for t in ("$45 · 2:30 PM · 4 spots", "$52 · 3:10 PM · 2 spots")
+             if ln.startswith(f'- StaticText "{t}" [')}
+    check(ALL_CHECKS[135], s.code == 0 and len(above) == 2
+          and all(a.startswith('- link "View details" [') for a in above.values()),
+          f"line above each text={above}", "abx snapshot: visible text inside an aria-labelled control; #178")
+    c = abx("click", ref(s.out, "DisclosureTriangle", "More filters") or "e0")
+    s2 = abx("snapshot")
+    after = [ln.strip() for ln in s2.out.splitlines() if "More filters" in ln or "Walking only" in ln]
+    check(ALL_CHECKS[136], c.code == 0 and s2.code == 0 and any(
+              a.startswith('- DisclosureTriangle "More filters" (expanded') for a in after)
+          and any(a.startswith('- checkbox "Walking only"') for a in after),
+          f"click exit={c.code} line1={c.line1!r} snapshot exit={s2.code} lines={after}",
+          "abx snapshot: verify a <details> opened; #178")
 
 
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
@@ -1533,6 +1565,8 @@ def run_checks():
     check_cut_emoji()
     # 10g a click point under a sticky header or fixed footer (#174) ---------------------------------------------------
     check_sticky()
+    # 10h states and visible text the default snapshot lists (#178) ---------------------------------------------------
+    check_roles()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

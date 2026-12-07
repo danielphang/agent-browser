@@ -9,8 +9,9 @@ from itertools import accumulate, takewhile
 from . import human
 from .cdp import CDPError
 
-INTERACTIVE = {"link", "button", "textbox", "searchbox", "combobox", "checkbox", "radio", "menuitem", "tab", "option",
-               "listbox", "switch", "slider", "spinbutton"}
+INTERACTIVE = {"link", "button", "textbox", "searchbox", "combobox", "checkbox", "radio", "menuitem", "menuitemcheckbox",
+               "menuitemradio", "tab", "option", "listbox", "switch", "slider", "spinbutton", "gridcell", "treeitem",
+               "DisclosureTriangle"}
 NEVER_LISTED = {"InlineTextBox", "RootWebArea"}
 DIALOGS = {"dialog", "alertdialog"}
 BEHIND_NOTE = "--- (dialog open: the rest of the page is behind it) ---"
@@ -198,8 +199,8 @@ END_KEY_JS = """function () {
 }"""
 
 
-def _name(node):
-    return " ".join(str(node.get("name", {}).get("value", "")).split())
+def _name(node, field="name"):
+    return " ".join(str(node.get(field, {}).get("value", "")).split())
 
 
 def _url(node):
@@ -219,11 +220,18 @@ def _extra(node):
     """' = "value" (checked, focused)' for a line: the AX value (whitespace collapsed, cut at 100 chars; Chrome masks
     passwords) and the states that are set. Checked/pressed are tristate strings: "mixed" prints as itself."""
     out = ""
-    if value := " ".join(str(node.get("value", {}).get("value", "")).split()):
+    if value := _name(node, "value"):
         out = f' = "{value[:100]}…"' if len(value) > 100 else f' = "{value}"'
     props = {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
     states = ["mixed" if props.get(s) == "mixed" else s for s in STATES if props.get(s) in (True, "true", "mixed")]
     return out + (f' ({", ".join(states)})' if states else "")
+
+
+def _repeats(text, control):
+    """Whether a StaticText inside the kept `control` node (None outside one) adds nothing to the control's line: the
+    control has a value, which the text only draws (a date part's "01" for 1, an empty one's "mm"), its name already
+    says it, or it has no letter or digit (a glyph such as "×" by an aria-label) (#178)."""
+    return control is not None and bool(_name(control, "value") or text in _name(control) or not re.search(r"\w", text))
 
 
 def _rendered(node):
@@ -318,7 +326,7 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
     frames = frames or {}
     moved, rows = [], []  # (depth, role, name, line)
 
-    def walk(key, by_id, nid, depth, in_control, out):
+    def walk(key, by_id, nid, depth, inside, out):
         node = by_id.get(nid)
         if node is None:
             return
@@ -327,7 +335,7 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
             sub_key, sub = frames[key, node["backendDOMNodeId"]]
             out.append((depth, "iframe", name, "  " * depth + iframe_line(node, sub)))
             n = len(out)
-            walk(sub_key, {s["nodeId"]: s for s in sub}, sub[0]["nodeId"], depth + 1, False, out)
+            walk(sub_key, {s["nodeId"]: s for s in sub}, sub[0]["nodeId"], depth + 1, None, out)
             if len(out) == n:  # nothing listed inside: no line for the frame either
                 out.pop()
             return
@@ -336,7 +344,7 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
             out, depth = moved, 0
         control = role in INTERACTIVE or role == "heading"
         keep = bool(_rendered(node) and role not in NEVER_LISTED and (role in DIALOGS or modal or control or (
-            name and (all_nodes or role == "StaticText") and not (role == "StaticText" and in_control))))
+            name and (all_nodes or role == "StaticText") and not (role == "StaticText" and _repeats(name, inside)))))
         if keep:
             link = _url(node) if role == "link" else None
             ref = f'{f"f{key}" if key else ""}e{node["backendDOMNodeId"]}'
@@ -344,10 +352,10 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
                     + (f" -> {link}" if link else ""))
             out.append((depth, role, name, line))
         for c in node.get("childIds", []):
-            walk(key, by_id, c, depth + int(keep), in_control or (keep and control), out)
+            walk(key, by_id, c, depth + int(keep), node if keep and control else inside, out)
 
     if nodes:
-        walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, False, rows)
+        walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, None, rows)
     rows, k = moved + rows, len(moved)  # the first k rows are the moved ones
     if find is not None:
         needle, path, hits = find.casefold(), [], set()

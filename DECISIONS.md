@@ -1832,3 +1832,60 @@ Undo: revert 313acb1.
 - Gatekeeper: merged with nits V3 (README "at once"), R3 (`Unavailable` falls through `error_shot`) and R4 (a test
   calls a test) open, filed as #248 instead of another fix wave, since the merge rule holds a merge only for
   blocking findings and failed checks (`evidence/issues/177-ensure-port-busy/REPORT.md`, Deferred). Undo: work #248.
+
+## Snapshot lists grid/menu/tree/summary states and text a control's name hides (2026-12-06, #178) — coder r1
+- `gridcell`, `menuitemcheckbox`, `menuitemradio`, `treeitem` and `DisclosureTriangle` (Chrome's role for `<summary>`)
+  joined `INTERACTIVE`, so the default snapshot gives them their own line and their states. The role strings are the
+  ones real Chrome 158 reports for `stealth-check/www/roles.html` (`abx/tests/ax_roles.json`). Collapsed or unticked
+  ones still print no state, as #105 decided.
+- Static text inside a control is left out only when it adds nothing to that control's line. The issue proposed
+  checking the control's name alone; this also checks its AX value and drops text with no letter or digit. Why: Chrome
+  puts a filled field's text in a StaticText under the field, so the name-only rule printed 12 field values twice on
+  `fields.html`, and it gave each `aria-label="Close"` button's `×` a line of its own on 7 of the 29 local pages captured. On
+  `drawermodal.html` and `headlessmodal.html` that `×` line pushes the dialog note past the line t_abx.py checks 70/71
+  allow. With both checks added, `roles.html` is the only local page whose render changes. Matching is case-sensitive,
+  as proposed. Evidence: `evidence/issues/178-snapshot-control-states/r1-coder/render-diff-issue-rule.txt`,
+  `render-diff-main-vs-branch.txt`. Undo: revert the #178 squash commit.
+- The tests commit was made again before the first push, once the render diff had found the `×` case, so that the
+  baseline holds every test. `red.txt` is the run at that commit.
+- Test-change ruling (r1 verifier, #178): **accepted**. Only one existing test line changed, in the tests commit
+  800ea71: the `abx/tests/CONTRACT.md` `format_snapshot` row. Its clause "except static text inside a kept
+  interactive/heading node, which would repeat its name" became "except static text inside a kept interactive/heading
+  node that the nearest such node's name or AX value already contains, or that has no letter or digit, ...". That is
+  prose describing the new behaviour, not an assertion; the rest of the row is verbatim. `test_snapshot.py` and
+  `t_abx.py` have only added lines (0 removed or changed vs main), so the existing
+  `test_named_static_text_kept_but_not_duplicated_inside_controls` runs unchanged and passes. No test line changed
+  after the tests commit (`git log -p --first-parent --no-merges 800ea71..HEAD -- abx/tests stealth-check/t_abx.py`
+  is empty). Evidence: `evidence/issues/178-snapshot-control-states/r1-verifier/tests-diff.txt`, `unit.txt`.
+- Coder rf1, V1 (r1 verifier, should-fix): a control with a non-empty AX value now hides all the text under it, not
+  only text its value contains. Chrome draws each part of a date or time field as text under the part while the
+  part's value holds the number: `"01"` for a month of 1, `"January"` in a month field, `"07"` for 7 o'clock, and the
+  `"mm"`/`"dd"`/`"yyyy"` of an empty field (value `"0"`). The r1 rule printed each as an extra line under the part's
+  `= "1"` line; main printed none. The value rule replaces the value-substring test rather than adding a case. With
+  it, every valued control on the 30 local pages (new `dates.html` included), the r1 hunt page and the rf1 hunt page
+  renders as on main; only text under valueless controls is new (`roles.html`'s links, aria-labelled buttons' visible
+  text). The changed `abx/tests/CONTRACT.md` row needs the round-2 verifier's ruling. Evidence:
+  `evidence/issues/178-snapshot-control-states/rf1-coder/` (`red.txt`, `unit.txt`, `render-diff-main-vs-branch.txt`,
+  `render-diff-r1-vs-rf1.txt`, `hunt/render-diff.txt`). Undo: restore the value-substring test in `_repeats`.
+- Coder rf1, V2 (r1 verifier, should-fix): a collapsed treeitem keeps printing no state, as #105 decided, and
+  SKILL.md now says a closed tree item shows none. A treeitem-only `collapsed` would fix one instance of a gap #105's
+  "absence = collapsed" rule has for every role: a `button` with `aria-expanded=false` (fields.html "More") also
+  reads like a plain button. Printing `collapsed` wherever AX `expanded` is false fixes the pattern but prints it on
+  every native `<select>`, since Chrome reports `expanded=false` on all of them (fields, select and index pages,
+  `r1-verifier/expanded-false.txt`). Either way changes the tests commit's assertions that a closed tree item and
+  summary print no state (`abx/tests/test_snapshot.py:673,675`, `stealth-check/t_abx.py:755`), which a coder may not
+  edit. An agent can still check a tree item: click it and snapshot again; once the page opens it, the line shows
+  `(expanded)` and its child items follow. The pattern is proposed as its own issue. Undo: print `collapsed` in `_extra` for the roles chosen there.
+- Test-change ruling (r2 verifier, #178): **accepted**. The rf1 tests commit `eb567ee` changed one existing line under
+  `abx/tests`: the `abx/tests/CONTRACT.md` `format_snapshot` row's static-text clause (text inside a kept control is
+  now left out when the nearest control has a non-empty AX value, instead of when that value contains the text). It is
+  prose describing the V1 fix, not an assertion. No test line was removed or changed since the tests commit `800ea71`:
+  `test_snapshot.py` gained 13 lines, `ax_dates.json` is new, `t_abx.py` is untouched, and there is no merge on the
+  branch. The new clause hides only what main also hid (main left out every text under a control): the r2 render of
+  30 local pages and 3 hunt pages matches main on every valued control. Evidence:
+  `evidence/issues/178-snapshot-control-states/r2-verifier/tests-diff.txt`,
+  `render-diff-main-ae01769-vs-head-pages.txt`, `render-diff-main-ae01769-vs-head-hunt.txt`. Undo: restore the old
+  clause together with the value-substring test in `_repeats`.
+- Gatekeeper (#178): cleared for merge with no blocking or should-fix finding open. The collapsed-state gap (V2, rf1 C2) is
+  #250; the open nits V3, V4, R1, R2 (with R2-N1) are deferred to #251. Evidence:
+  `evidence/issues/178-snapshot-control-states/REPORT.md` (Deferred), `gatekeeper/gates.txt`. Undo: work #250/#251.

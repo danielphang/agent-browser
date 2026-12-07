@@ -1,0 +1,49 @@
+$ git log -p --first-parent --no-merges 800ea71..HEAD -- abx/tests stealth-check/t_abx.py | grep "^[-+]" | grep -v "^+++\|^---" | grep -v "^+"   # removed or changed lines only
+-| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = None, on_screen: set[int] \| None = None, frames: dict \| None = None) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; between name and ref, ` = "{value}"` when the AX `value` is non-empty (whitespace collapsed, > 100 chars cut to 100 + `…`) and ` ({states})` listing, in the order checked, selected, pressed, expanded, disabled, readonly, focused, the AX properties that are true (`checked`/`pressed` `"mixed"` prints as `mixed`; false states print nothing) (#105); indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node that the nearest such node's name or AX value already contains, or that has no letter or digit, such as the `×` of a button labelled "Close"; other text inside, such as an aria-labelled link's visible text, is listed under it, #178). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated`. `find`: only lines whose role or name contains it (case-insensitive), plus their ancestors. Modal dialogs (AX `modal`) whose backend id is in `on_screen` (`None`: every one) are listed first, then a `--- (dialog open: …) ---` line, then the page (#3). `frames` = `{(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}`, the page being key 0: each frame's content is listed under its `iframe` line with refs `f<key>e<id>` (#9) |
+exit=0
+
+$ git log --first-parent --no-merges --stat --format="%h %s" 800ea71..HEAD -- abx/tests stealth-check/t_abx.py
+eb567ee tests for #178 V1: a date or time field's parts list their value once
+
+ abx/tests/CONTRACT.md      |  2 +-
+ abx/tests/ax_dates.json    | 77 ++++++++++++++++++++++++++++++++++++++++++++++
+ abx/tests/test_snapshot.py | 13 ++++++++
+ 3 files changed, 91 insertions(+), 1 deletion(-)
+exit=0
+
+$ git diff b239916 HEAD -- abx/tests/test_snapshot.py abx/tests/CONTRACT.md
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index 82e079c..80db09a 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -44,7 +44,7 @@ is held, otherwise its down is `"rawKeyDown"` with no `text`.
+ ## abx/page.py
+ | name | signature | returns |
+ |---|---|---|
+-| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = None, on_screen: set[int] \| None = None, frames: dict \| None = None) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; between name and ref, ` = "{value}"` when the AX `value` is non-empty (whitespace collapsed, > 100 chars cut to 100 + `…`) and ` ({states})` listing, in the order checked, selected, pressed, expanded, disabled, readonly, focused, the AX properties that are true (`checked`/`pressed` `"mixed"` prints as `mixed`; false states print nothing) (#105); indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node that the nearest such node's name or AX value already contains, or that has no letter or digit, such as the `×` of a button labelled "Close"; other text inside, such as an aria-labelled link's visible text, is listed under it, #178). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated`. `find`: only lines whose role or name contains it (case-insensitive), plus their ancestors. Modal dialogs (AX `modal`) whose backend id is in `on_screen` (`None`: every one) are listed first, then a `--- (dialog open: …) ---` line, then the page (#3). `frames` = `{(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}`, the page being key 0: each frame's content is listed under its `iframe` line with refs `f<key>e<id>` (#9) |
++| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = None, on_screen: set[int] \| None = None, frames: dict \| None = None) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; between name and ref, ` = "{value}"` when the AX `value` is non-empty (whitespace collapsed, > 100 chars cut to 100 + `…`) and ` ({states})` listing, in the order checked, selected, pressed, expanded, disabled, readonly, focused, the AX properties that are true (`checked`/`pressed` `"mixed"` prints as `mixed`; false states print nothing) (#105); indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node when the nearest such node has a non-empty AX value (the text draws that value, such as a date part's `01` or an empty one's `mm`) or a name that already contains the text, or when the text has no letter or digit, such as the `×` of a button labelled "Close"; other text inside, such as an aria-labelled link's visible text, is listed under it, #178). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated`. `find`: only lines whose role or name contains it (case-insensitive), plus their ancestors. Modal dialogs (AX `modal`) whose backend id is in `on_screen` (`None`: every one) are listed first, then a `--- (dialog open: …) ---` line, then the page (#3). `frames` = `{(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}`, the page being key 0: each frame's content is listed under its `iframe` line with refs `f<key>e<id>` (#9) |
+ | `detect_challenge` | `(title: str, frames: list[dict]) -> str \| None` | `frames` = `[{"src", "width", "height"}]` from the isolated world. Non-empty kind string if the title is a block page (`Just a moment...`, `Attention Required`, `Access denied`, `Pardon Our Interruption`) or a frame src matches a challenge vendor (DESIGN list) **and** the frame is ≥ 30×30; else `None` |
+ 
+ ## abx/cdp.py
+diff --git a/abx/tests/test_snapshot.py b/abx/tests/test_snapshot.py
+index c948361..c3cd22f 100644
+--- a/abx/tests/test_snapshot.py
++++ b/abx/tests/test_snapshot.py
+@@ -715,3 +715,16 @@ def test_a_glyph_is_left_out_only_inside_a_control():
+              n(5, "StaticText", "›", 5, [], parent=4), n(6, "StaticText", "·", 6, [], parent=1)]
+     assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+         '- button "Cart" [e2]', '  - StaticText "3" [e3]', '- button "Next page" [e4]', '- StaticText "·" [e6]']
++
++
++# ax_dates.json: Accessibility.getFullAXTree of stealth-check/www/dates.html, captured from real Chrome 158 (headless,
++# throwaway profile; evidence/issues/178-snapshot-control-states/rf1-coder/capture-dates.txt).
++def test_a_date_or_time_fields_parts_list_their_value_once():
++    """Chrome draws each part's value as text under the part: "01" for a month of 1, "January", the "mm" of an empty
++    field. The part's line already holds its value, so that text gets no line of its own."""
++    import json
++    from pathlib import Path
++    out = page.format_snapshot(json.loads((Path(__file__).parent / "ax_dates.json").read_text()), URL, "dates")
++    drawn = ["01", "02", "mm", "dd", "yyyy", "07", "05", "January"]
++    assert not [ln for ln in lines(out) if any(f'StaticText "{t}"' in ln for t in drawn)], out
++    assert '- spinbutton "Month Month" = "1" [e' in out and '- spinbutton "Hours Hours" = "7" [e' in out, out
+exit=0

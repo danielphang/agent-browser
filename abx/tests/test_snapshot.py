@@ -648,3 +648,83 @@ def test_tab_on_screen_judges_a_zero_area_modal_by_its_first_descendant_box():
 
     modals = {1: [11, 12], 2: [21, 22, 23], 3: [31]}
     assert asyncio.run(page.Tab(FakeCDP(), "T", "S").on_screen(modals)) == {2, 3}
+
+
+# ---- issue #178: what tells controls apart ------------------------------------------------------------------------
+# ax_roles.json: Accessibility.getFullAXTree of stealth-check/www/roles.html, captured from real Chrome 158 (headless,
+# throwaway profile; evidence/issues/178-snapshot-control-states/r1-coder/capture.py).
+def roles():
+    import json
+    from pathlib import Path
+    return json.loads((Path(__file__).parent / "ax_roles.json").read_text())
+
+
+def test_grid_menu_tree_and_summary_list_their_states():
+    nodes = roles()
+    out = page.format_snapshot(nodes, URL, "roles")
+    want = {
+        ("gridcell", "8"): "(disabled)",
+        ("gridcell", "9"): "(selected)",
+        ("gridcell", "10"): None,
+        ("menuitemcheckbox", "Show carts"): "(checked)",
+        ("menuitemcheckbox", "Show walkers"): None,
+        ("menuitemradio", "Sort by price"): None,
+        ("menuitemradio", "Sort by time"): "(checked)",
+        ("treeitem", "Courses"): None,
+        ("treeitem", "Lessons"): "(expanded)",
+        ("DisclosureTriangle", "More filters"): None,  # a closed <details>' <summary>
+        ("DisclosureTriangle", "Price"): "(expanded)",
+    }
+    for (role, name), extra in want.items():
+        ref = f"[e{backend(nodes, role, name)}]"
+        assert line_for(out, role, name) == " ".join(p for p in (f'- {role} "{name}"', extra, ref) if p), (role, name)
+        assert not any(ln.strip().startswith(f'- StaticText "{name}" ') for ln in lines(out)[1:]), (role, name)
+
+
+def test_aria_labelled_link_keeps_its_visible_text_under_it():
+    body = lines(page.format_snapshot(roles(), URL, "roles"))[1:]
+    for text in ["$45 · 2:30 PM · 4 spots", "$52 · 3:10 PM · 2 spots"]:
+        at = [i for i, ln in enumerate(body) if ln.startswith(f'  - StaticText "{text}" [e')]
+        assert len(at) == 1 and body[at[0] - 1].startswith('- link "View details" [e'), (text, body)
+
+
+def test_text_a_controls_line_already_says_is_not_listed_again():
+    """The name says it ("Read more" in "Read more about Baylands"; the "×" of a button labelled "Close", a glyph with
+    no letter or digit), or the value does: Chrome puts a filled field's text in a StaticText under it, already shown
+    as ` = "<value>"`."""
+    out = page.format_snapshot(roles(), URL, "roles")
+    assert not any(t in ln for ln in lines(out)[1:]
+                   for t in ['StaticText "Read more"', 'StaticText "×"', 'StaticText "Hello there"'])
+    assert line_for(out, "textbox", "Message").startswith('- textbox "Message" = "Hello there" [')
+    texts = [m.group(1) for m in (re.match(r' *- StaticText "(.*)" \[', ln) for ln in lines(
+        page.format_snapshot(fields(), URL, "fields"))) if m]
+    assert texts == ["Date", "Empty box", "Password", "Notes", "Course"], "only the labels; no field's value"
+
+
+def test_text_under_a_control_is_judged_by_the_nearest_one():
+    nodes = [n(1, "RootWebArea", "T", 1, [2]), n(2, "link", "View details", 2, [3, 5], parent=1),
+             n(3, "heading", "7:00 AM", 3, [4], parent=2), n(4, "StaticText", "7:00 AM", 4, [], parent=3),
+             n(5, "StaticText", "4 spots", 5, [], parent=2)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        '- link "View details" [e2]', '  - heading "7:00 AM" [e3]', '  - StaticText "4 spots" [e5]']
+
+
+def test_a_glyph_is_left_out_only_inside_a_control():
+    nodes = [n(1, "RootWebArea", "T", 1, [2, 4, 6]), n(2, "button", "Cart", 2, [3], parent=1),
+             n(3, "StaticText", "3", 3, [], parent=2), n(4, "button", "Next page", 4, [5], parent=1),
+             n(5, "StaticText", "›", 5, [], parent=4), n(6, "StaticText", "·", 6, [], parent=1)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        '- button "Cart" [e2]', '  - StaticText "3" [e3]', '- button "Next page" [e4]', '- StaticText "·" [e6]']
+
+
+# ax_dates.json: Accessibility.getFullAXTree of stealth-check/www/dates.html, captured from real Chrome 158 (headless,
+# throwaway profile; evidence/issues/178-snapshot-control-states/rf1-coder/capture-dates.txt).
+def test_a_date_or_time_fields_parts_list_their_value_once():
+    """Chrome draws each part's value as text under the part: "01" for a month of 1, "January", the "mm" of an empty
+    field. The part's line already holds its value, so that text gets no line of its own."""
+    import json
+    from pathlib import Path
+    out = page.format_snapshot(json.loads((Path(__file__).parent / "ax_dates.json").read_text()), URL, "dates")
+    drawn = ["01", "02", "mm", "dd", "yyyy", "07", "05", "January"]
+    assert not [ln for ln in lines(out) if any(f'StaticText "{t}"' in ln for t in drawn)], out
+    assert '- spinbutton "Month Month" = "1" [e' in out and '- spinbutton "Hours Hours" = "7" [e' in out, out

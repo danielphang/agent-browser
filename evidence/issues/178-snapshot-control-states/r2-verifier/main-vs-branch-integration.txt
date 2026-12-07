@@ -1,0 +1,9 @@
+$ python3 r2-verifier/compare_text_runs.py r1-verifier/integration-main.txt r2-verifier/integration.txt   # main = origin/main ae01769 (r1 verifier's run; origin/main is still ae01769 at this round), branch = HEAD 126e065 (this round)
+main: {'PASS': 131, 'NOT-EXERCISED': 5, 'FAIL': 2}  branch: {'PASS': 134, 'NOT-EXERCISED': 5, 'FAIL': 2}
+only on branch: ['snapshot: a date grid, a menu, a tree and <details> list their own lines with their states (disabled, selected, checked, expanded) (#178)', 'snapshot: after a click on a closed <details> summary the next snapshot shows it (expanded) (#178)', 'snapshot: links named by aria-label keep their visible text on a line under them (#178)']
+only on main: []
+pass on main, not pass on branch: []
+not pass on main, pass on branch: []
+FAIL on main: ['type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)', 'wait: tab the page opened during `wait --text` is adopted by the next command (#34)']
+FAIL on branch: ['type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)', 'wait: tab the page opened during `wait --text` is adopted by the next command (#34)']
+exit=0
