@@ -58,6 +58,14 @@ def initial_pointer(viewport_w, viewport_h, rng):
             viewport_h / 2 + rng.uniform(-0.25, 0.25) * viewport_h)
 
 
+def approach_start(point, viewport, rng):
+    """Where a pointer resting at `point` comes from on a page that has not seen it there (#183): 20-40 px away, inside
+    the viewport (mirrored across `point` where it would fall outside)."""
+    a, d = rng.uniform(0, 2 * math.pi), rng.uniform(20, 40)
+    return tuple(c + o if 0 <= c + o < size else c - o
+                 for c, o, size in zip(point, (d * math.cos(a), d * math.sin(a)), viewport))
+
+
 def click_point(box, rng):
     x, y, w, h = box
     return x + w * rng.uniform(0.2, 0.8), y + h * rng.uniform(0.2, 0.8)

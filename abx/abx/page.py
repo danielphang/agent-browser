@@ -440,11 +440,12 @@ def _value(r):
 class Tab:
     """The agent's page, or (with `parent`) one of its iframes: `target_id` is then the frame id, `owner` the backend
     id of its <iframe> element in `parent`, and `session_id` the frame's own session if it is out of process (`oopif`),
-    else its parent's. Input always goes to the page (`top`); Chrome routes it into the frame."""
+    else its parent's. Input always goes to the page (`top`); Chrome routes it into the frame. `new_doc`: the page has
+    not seen the pointer rest at `mouse` (it loaded under it, #183), so a move to that point arrives from nearby."""
 
     def __init__(self, cdp, target_id, session_id, mouse=None, *, parent=None, owner=None, oopif=False, key=0):
         self.cdp, self.target_id, self.sid, self.ctx = cdp, target_id, session_id, None
-        self.mouse, self.rng = mouse, random.Random()
+        self.mouse, self.rng, self.new_doc = mouse, random.Random(), False
         self.parent, self.owner, self.oopif, self.key = parent, owner, oopif, key
         self.top = parent.top if parent else self
 
@@ -584,11 +585,14 @@ class Tab:
         size = (await self.viewport())[:2]
         if self.mouse is None:
             self.mouse = human.initial_pointer(*size, self.rng)
+        start = self.mouse
+        if self.new_doc and start == (x, y):
+            start = human.approach_start(start, size, self.rng)
         t0 = time.monotonic()
-        for px, py, t in human.mouse_path(self.mouse, (x, y), target_width, self.rng, size)[1:]:
+        for px, py, t in human.mouse_path(start, (x, y), target_width, self.rng, size)[1:]:
             await asyncio.sleep(max(0.0, t0 + t / 1000 - time.monotonic()))
             await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
-        self.mouse = (x, y)
+        self.mouse, self.new_doc = (x, y), False
 
     async def wheel(self, total_px, sideways=False):
         for d, ms in human.scroll_steps(total_px, self.rng):
