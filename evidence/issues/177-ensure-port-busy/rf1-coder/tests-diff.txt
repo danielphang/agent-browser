@@ -1,0 +1,90 @@
+$ git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py
+commit 3ef1d53cd3ababc301e078726cbbb06d6bd40fe9
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 21:20:38 2026 -0800
+
+    test(abx): JSON that is not Chrome's /json/version is a held port (#177 rf1)
+    
+    Red at b65eb08: a null or empty webSocketDebuggerUrl makes ensure launch
+    Chrome onto the held port and fail after 15 s (V1); a JSON array or
+    string answer surfaces as TypeError (V2). Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_launch.py b/abx/tests/test_launch.py
+index 0a38f32..79e5a9b 100644
+--- a/abx/tests/test_launch.py
++++ b/abx/tests/test_launch.py
+@@ -115,6 +115,13 @@ def test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_p
+     assert launches(calls) == []
+ 
+ 
++@pytest.mark.parametrize("body", [b'{"webSocketDebuggerUrl": null}', b'{"webSocketDebuggerUrl": ""}', b"[]", b'"x"'])
++def test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program(tmp_path, monkeypatch, capsys, calls, body):
++    """Chrome's /json/version always carries a websocket URL; a null one made abx launch Chrome onto the held port."""
++    test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls, 200,
++                                                                         body)
++
++
+ def test_a_chrome_slow_to_answer_is_waited_for_and_not_launched_again(calls):
+     """Measured in #177: a Chrome paused for 3 s got a second launch, which opened a stray window in it."""
+     port = free_port()
+
+commit 921563a3c88393f6a1e125df08450281a6493efd
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 20:45:46 2026 -0800
+
+    test(abx): tests for #177: a Chrome that stopped accepting is waited for
+    
+    A full listen queue makes macOS reset new connections instead of letting
+    them time out (r1-coder/ws-url-kinds.txt). Added lines only. Red on main
+    (launches) and on the first fix (URLError: Broken pipe):
+    evidence/issues/177-ensure-port-busy/r1-coder/red-queue-full.txt.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_launch.py b/abx/tests/test_launch.py
+index 232d919..0a38f32 100644
+--- a/abx/tests/test_launch.py
++++ b/abx/tests/test_launch.py
+@@ -127,6 +127,34 @@ def test_a_chrome_slow_to_answer_is_waited_for_and_not_launched_again(calls):
+     assert launches(calls) == []
+ 
+ 
++def test_a_chrome_that_stopped_accepting_is_waited_for_and_not_launched_again(calls):
++    """A Chrome paused long enough fills its listen queue, and macOS then resets new connections instead of letting
++    them time out (evidence/issues/177-ensure-port-busy/r1-coder/ws-url-kinds.txt). It is still a slow Chrome."""
++    port = free_port()
++    body, ws = devtools(port)
++    with socket.socket() as server:
++        server.bind(("127.0.0.1", port))
++        server.listen(1)
++        queued = []
++        with suppress(OSError):
++            for _ in range(8):
++                queued.append(socket.create_connection(("127.0.0.1", port), timeout=0.3))
++
++        def resume():
++            time.sleep(1.5)
++            for c in queued:
++                c.close()
++            with suppress(OSError):
++                while True:
++                    conn, _ = server.accept()
++                    with conn:
++                        if conn.recv(65536):
++                            conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n%s" % (len(body), body))
++        threading.Thread(target=resume, daemon=True).start()
++        assert chrome.ensure(port, "/no/such/profile") == ws
++    assert launches(calls) == []
++
++
+ def test_a_chrome_already_on_the_profile_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls):
+     """A Chrome on the profile that does not answer on the port (started without the flag, or one that found the
+     port taken) gets any launch forwarded to it: a new window, and the port still closed."""
+
+# removed or changed test lines (lines starting '-' other than '---' headers):
+0
+# merge commits in da92cb3..HEAD: 0
