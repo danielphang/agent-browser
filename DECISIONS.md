@@ -1876,3 +1876,13 @@ Undo: revert 313acb1.
   summary print no state (`abx/tests/test_snapshot.py:673,675`, `stealth-check/t_abx.py:755`), which a coder may not
   edit. An agent can still check a tree item: click it and snapshot again; once the page opens it, the line shows
   `(expanded)` and its child items follow. The pattern is proposed as its own issue. Undo: print `collapsed` in `_extra` for the roles chosen there.
+- Test-change ruling (r2 verifier, #178): **accepted**. The rf1 tests commit `eb567ee` changed one existing line under
+  `abx/tests`: the `abx/tests/CONTRACT.md` `format_snapshot` row's static-text clause (text inside a kept control is
+  now left out when the nearest control has a non-empty AX value, instead of when that value contains the text). It is
+  prose describing the V1 fix, not an assertion. No test line was removed or changed since the tests commit `800ea71`:
+  `test_snapshot.py` gained 13 lines, `ax_dates.json` is new, `t_abx.py` is untouched, and there is no merge on the
+  branch. The new clause hides only what main also hid (main left out every text under a control): the r2 render of
+  30 local pages and 3 hunt pages matches main on every valued control. Evidence:
+  `evidence/issues/178-snapshot-control-states/r2-verifier/tests-diff.txt`,
+  `render-diff-main-ae01769-vs-head-pages.txt`, `render-diff-main-ae01769-vs-head-hunt.txt`. Undo: restore the old
+  clause together with the value-substring test in `_repeats`.

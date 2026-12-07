@@ -1,0 +1,7 @@
+$ git diff --stat b239916..HEAD -- abx/abx TELLS.md stealth-check/probe.js abx/tests/test_allowlist.py
+ abx/abx/page.py | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+$ git diff b239916..HEAD -- abx/abx | grep -E "^[+-].*(send\(|\.send|Runtime\.|Input\.|DOM\.|Page\.|Target\.|Emulation\.)"
+(no CDP call added or removed: grep exit=1)
+$ cd abx && uv run pytest -q tests/test_allowlist.py
+5 passed in 0.04s
