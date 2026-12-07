@@ -131,7 +131,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   frames too; captcha/vendor frames (`VENDORS`, by target or document URL) are never read. Frame K's content is listed
   under `- iframe "<name>" -> <url>` with refs `fKeN` (OOPIF backend ids collide with the main frame's); the snapshot
   stores `frames: [{frame, owner, parent, oopif}]` (only when there are frames) and each act re-attaches. Frame
-  content's challenge check (`FRAMES_JS` + title) runs on snapshot. Only the page's own modals are moved first.
+  content's challenge check (title, `FRAMES_JS`, unlisted vendor frames: see Challenge / block detection) runs on
+  snapshot. Only the page's own modals are moved first.
   Every command that takes a ref (`click`, `type`, `hover`, `select`) sends it only to the Tab of its frame
   (`Run.ref_tab`); the Tab is given the plain backend id. Points: everything in `Tab.click_node` is in the page's
   (top-level) viewport; `Tab.cover` converts to its local root's document coordinates itself, and is re-run after
@@ -285,9 +286,20 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 
 ## Challenge / block detection (after every act, and on snapshot)
 Isolated-world check: iframes with src matching `challenges.cloudflare.com|google.com/recaptcha|recaptcha.net|hcaptcha.com|
-captcha-delivery.com|px-cdn|perimeterx` **and visible (≥ 30×30 px)** — Cloudflare's invisible `jsd` 1×1 iframe on EZLinks must
-not trigger it — or title `Just a moment...|Attention Required|Access denied|Pardon Our Interruption`. → print `challenge: <kind> — ask the user to solve it in the "<agent>" window, then continue`,
+captcha-delivery.com|px-cdn|perimeterx` **that a person can see, now or by scrolling to them** — or title `Just a moment...|Attention Required|Access denied|Pardon Our Interruption`. → print `challenge: <kind> — ask the user to solve it in the "<agent>" window, then continue`,
 exit 3 on every look, bump the multiplier (once per showing, see Pacing), screenshot to the run dir.
+- `FRAMES_JS` lists every `<iframe>` in the document and its open shadow roots, each measured by `FRAME_JS` (#179):
+  ≥ 30×30 px (Cloudflare's invisible `jsd` 1×1 iframe on EZLinks must not trigger it), rendered and not
+  `visibility:hidden` (`checkVisibility`; a site's hidden reCAPTCHA badge), and not wholly above or left of the page
+  with every scroll undone (a challenge frame parked at `top:-10000px`; one further down the page, or scrolled out of
+  a scroll box, still counts). A frame given without those facts counts as seen.
+- A vendor frame page script cannot list (inside a closed shadow root) counts when it is out of process, as a vendor's
+  frame is (another site): `Target.getTargets` has an `iframe` target whose `parentFrameId` is the document's frame
+  and whose URL is no listed src. Only then is the document's AX tree read (TELLS B14); the `Iframe` node whose
+  `DOM.describeNode` frame id is that target's is measured with `FRAME_JS`, the target's URL as its src. The frame
+  itself is never attached to or read. Not seen: such a frame in the page's own process (same site).
+- A reCAPTCHA anchor with `size=invisible` (the v3 badge) that shows on screen still counts until its real DOM is
+  confirmed (#252).
 
 ## Exit codes and logging
 0 ok · 1 action/runtime error · 2 usage · 3 challenge/handoff. Every command appends one JSON line to

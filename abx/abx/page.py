@@ -4,6 +4,7 @@ import base64
 import random
 import re
 import time
+from contextlib import suppress
 from itertools import accumulate, takewhile
 
 from . import human
@@ -18,8 +19,25 @@ BEHIND_NOTE = "--- (dialog open: the rest of the page is behind it) ---"
 BLOCK_TITLES = re.compile(r"Just a moment\.\.\.|Attention Required|Access denied|Pardon Our Interruption")
 VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptcha\.net|hcaptcha\.com|"
                      r"captcha-delivery\.com|px-cdn|perimeterx")
-FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
-             " return {src: f.src, width: r.width, height: r.height}; })")
+# Run on an <iframe>: what `detect_challenge` judges it by (#179). `visible`: rendered and not visibility:hidden, as
+# FRAMES_SEEN_JS counts frames. `right`/`bottom`: where its box ends on the page with every scroll undone (each
+# scroller's offset added back, the page's included, across shadow roots), so a frame parked above or left of the page
+# ends at or before 0, and one further down the page or scrolled out of a scroll box does not.
+FRAME_JS = """function () {
+  const r = this.getBoundingClientRect();
+  let right = r.right, bottom = r.bottom;
+  for (let e = this.parentElement || this.getRootNode().host; e; e = e.parentElement || e.getRootNode().host) {
+    right += Math.max(e.scrollLeft, 0);
+    bottom += Math.max(e.scrollTop, 0);
+  }
+  return {src: this.src, width: r.width, height: r.height, visible: this.checkVisibility({visibilityProperty: true}),
+          right, bottom};
+}"""
+# FRAME_JS of each <iframe> page script can reach: in the document and its open shadow roots.
+FRAMES_JS = """(function frames(root) {
+  return [...root.querySelectorAll('iframe')].map(f => (%s).call(f))
+    .concat([...root.querySelectorAll('*')].flatMap(e => e.shadowRoot ? frames(e.shadowRoot) : []));
+})(document)""" % FRAME_JS
 # settle's poll: [href, visible-text length (-1 without a body, as before), readyState, 32-bit hash of the visible text].
 # The hash stands in for the text, so the whole text is not sent every poll.
 SETTLE_JS = ("(t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;"
@@ -399,11 +417,16 @@ def type_ahead_target(options, before, keys):
 
 
 def detect_challenge(title, frames):
+    """A block page's title, or a captcha/vendor frame (`VENDORS` src) a person can see now or by scrolling to it: at
+    least 30x30, `visible`, and not wholly above or left of the page (FRAME_JS). A frame measured without `visible`,
+    `right` or `bottom` counts as seen. So Cloudflare's 1x1 `jsd` frame, a hidden reCAPTCHA badge and a challenge frame
+    parked at top:-10000px are not challenges."""
     if BLOCK_TITLES.search(title or ""):
         return f"block page ({title})"
     for f in frames:
         m = VENDORS.search(f.get("src") or "")
-        if m and f.get("width", 0) >= 30 and f.get("height", 0) >= 30:
+        seen = f.get("visible", True) and f.get("right", 1) > 0 and f.get("bottom", 1) > 0
+        if m and seen and f.get("width", 0) >= 30 and f.get("height", 0) >= 30:
             return f"captcha ({m.group(0)})"
     return None
 
@@ -491,7 +514,23 @@ class Tab:
         return [url, title]
 
     async def challenge(self):
+        """detect_challenge on this frame's document: its title, the <iframe>s page script lists (FRAMES_JS), and its
+        captcha/vendor frames page script cannot list (inside a closed shadow root). Those are found when out of
+        process, as a vendor's frame is (another site): Target.getTargets names each with its parent frame, and it is
+        never attached to. Only when there is one is the AX tree read, to find its <iframe> and measure that with
+        FRAME_JS (TELLS B14)."""
         title, frames = await self.read(f"[document.title, {FRAMES_JS}]", ["", []])
+        listed = {f["src"] for f in frames}
+        unlisted = {t["targetId"]: t["url"] for t in (await self.cdp.send("Target.getTargets"))["targetInfos"]
+                    if t["type"] == "iframe" and t.get("parentFrameId") == self.target_id
+                    and VENDORS.search(t["url"]) and t["url"] not in listed}
+        for node in await self.ax_tree() if unlisted else []:
+            if node.get("role", {}).get("value") == "Iframe" and _rendered(node):
+                with suppress(CDPError, KeyError):  # gone meanwhile
+                    owner = node["backendDOMNodeId"]
+                    frame = (await self.send("DOM.describeNode", {"backendNodeId": owner}))["node"]["frameId"]
+                    if frame in unlisted:
+                        frames.append({**await self.call(owner, FRAME_JS), "src": unlisted[frame]})
         return detect_challenge(title, frames)
 
     async def viewport(self):
