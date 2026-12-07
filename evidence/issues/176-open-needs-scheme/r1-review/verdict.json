@@ -1,0 +1,69 @@
+{
+  "stage": "issue-176-review",
+  "round": 1,
+  "role": "code reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 176 (Evidence, Proposed fix, Done when; no comments)",
+    "gh pr view 245 and gh pr diff 245 (code: abx/abx/cli.py, abx/tests/test_open_url.py, abx/tests/test_site_notes.py, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md #176 entry)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "abx/abx/cli.py (target_arg/ref_arg/file_arg/checked, parser(), Run.act, cmd_open, every act() call site: only cmd_open passes a domain)",
+    "abx/abx/pace.py (domain_of, pace_skipped, Pacer.before/after)",
+    "evidence/issues/176-open-needs-scheme/REPORT.md, r1-coder/red.txt, r1-coder/cli-branch.txt, rf1-coder/red.txt, r2-verifier/verdict.json, r2-verifier/gate.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at eafde92 (cd abx && uv run pytest -q): 635 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff, git log -p --first-parent --no-merges 0857d83..HEAD -- abx/tests stealth-check/t_abx.py (no merge commits): the only removed or changed line is abx/tests/test_site_notes.py:38, ruled accepted by the r1 verifier in DECISIONS.md (#176 entry, 'Ruling, r1 verifier'); every other line is added",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "nit",
+      "lens": "docs / public interface",
+      "location": "abx/abx/cli.py:114 (open's url argument has no help) and skills/browser/SKILL.md:157-158",
+      "claim": "Nothing an agent reads says which URLs open accepts. `abx open -h` lists `url` with no help text, and SKILL.md says only 'The URL needs its scheme'. view-source:, javascript:, blob: and mailto: URLs have a scheme and are refused, while about:, data: and file: URLs are accepted. Same point as the r2 verifier's R2-2, plus the -h text. Low impact, because SKILL.md uses open for full https URLs.",
+      "evidence": "url_arg-probe.txt (view-source:/javascript:/blob:/mailto: refused, about:/data:/file: accepted); open-help.txt (url has no help line)",
+      "reproduced": true,
+      "fix": "Give the argument help='a full URL (https://example.com/), or an about:, data: or file: URL' and use the same words in SKILL.md."
+    },
+    {
+      "id": "RV2",
+      "severity": "nit",
+      "lens": "minimize reader load (tests)",
+      "location": "abx/tests/test_open_url.py:59-75 and 79-99",
+      "claim": "The two Run.cmd_open tests repeat the same 13 setup lines (held pacing.json, two monkeypatches, Run, FakeCDP, Tab, sleep capture, settle stub). A reader has to diff them to see that only the URL and the hist assertion differ.",
+      "evidence": "abx/tests/test_open_url.py:59-75 vs 79-99 (identical setup apart from the argv URL)",
+      "reproduced": true,
+      "fix": "One helper, e.g. open_from_held_a_test(url, tmp_path, monkeypatch) -> (run, slept, pacing state), called by both tests. That cuts about 12 lines."
+    },
+    {
+      "id": "RV3",
+      "severity": "nit",
+      "lens": "evidence accuracy",
+      "location": "PR #245 body (Verification, 'The new tests are red before each fix and green after') and REPORT.md Proof row 5",
+      "claim": "Five of the nine tests in the tests commit pass on main: the 4 full-URL parse cases and test_open_on_another_site_does_not_wait_out_the_current_sites_hold. They are regression guards. The Done-when line 'open https://b.test/ with the tab on a held a.test does not wait' was already true on main, because domain_of('https://b.test/') is 'b.test'. The red runs prove the bare-host and hostless cases only. The summary sentence overstates this, although r1-coder's own check row says it plainly.",
+      "evidence": "r1-coder/red.txt:184-188 ('4 failed, 5 passed' at main 7f3c0e4)",
+      "reproduced": true,
+      "fix": "Write 'the bare-host and about:/data:/file: tests are red before their fix; the full-URL and other-site tests are guards that pass on main too'."
+    },
+    {
+      "id": "RV4",
+      "severity": "nit",
+      "lens": "usability (carried: r1 V2 / r2 R2-1)",
+      "location": "abx/abx/cli.py:83-86 url_arg",
+      "claim": "urlsplit raises ValueError on 'http://[::1', so argparse prints the generic 'invalid url_arg value' with no https:// hint. It still exits 2 and Chrome is untouched. Already open as R2-1 and repeated here only so the gatekeeper's follow-up carries it.",
+      "evidence": "url_arg-probe.txt: 'http://[::1' -> ValueError Invalid IPv6 URL; r1-coder/cli-branch.txt 'invalid url_arg value'",
+      "reproduced": true,
+      "fix": "Wrap the urlsplit call in try/except ValueError and raise the same ArgumentTypeError."
+    }
+  ],
+  "summary": "No blocking or should-fix findings. The code change is small and correct. url_arg (cli.py:83-86) keeps a URL with a scheme and either a host or the scheme about, data or file. Bare hosts get exit 2 with an https:// hint before Chrome is touched. The act change (cli.py:280, `domain if domain is not None`) is reached only by cmd_open, the one caller that passes a domain, so other acts are paced as before. A hostless open goes on the '' bucket and no longer waits out the current site's hold. No CDP method is added or removed, test_allowlist.py is untouched, and there is no new tell. Docs are updated in SKILL.md, DESIGN-abx.md and DECISIONS.md. README.md already uses a full URL. The evidence proves the Done-when. Bare hosts exit 2 at parse time (r1-coder/cli-branch.txt). Main vs branch on a real throwaway Chrome: main waits about 20 s, spends a slot and gets a CDPError, while the branch exits 2 in 0.1 s. Hostless URLs load without the wait (r2-verifier/regression-main-vs-branch.txt). The only changed test line is ruled in DECISIONS.md. Unit suite at HEAD: 635 passed. origin/main has not moved and the branch merges cleanly. Four nits for a follow-up: open's help and SKILL.md wording (RV1), duplicated test setup (RV2), the PR's 'red before each fix' wording (RV3), and the ValueError message (RV4, the same as R2-1)."
+}
