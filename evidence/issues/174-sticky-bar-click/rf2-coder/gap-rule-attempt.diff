@@ -1,0 +1,80 @@
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index 24ee1f2..0cf3d37 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -1,6 +1,7 @@
+ """One attached tab: snapshot formatting, isolated-world eval, guarded pointer/keyboard input, settle."""
+ import asyncio
+ import base64
++import math
+ import random
+ import re
+ import time
+@@ -638,12 +639,12 @@ class Tab:
+         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+         until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+         toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+-        point, or the box stopped moving (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and
+-        COVER_JS."""
++        point, or the last wheel brought the point no nearer that middle (#174). `file_ok` (upload): see-through file
++        inputs, see STYLE_JS and COVER_JS."""
+         if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+             raise NotClickable(reason)
+         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+-        top, last = self.top, None
++        top, last, gap = self.top, None, math.inf
+         for _ in range(30):
+             vw, vh = (await top.viewport())[:2]
+             x, y, w, h = await self.box(backend_id)
+@@ -653,8 +654,8 @@ class Tab:
+             if 0 <= px < vw and 0 <= py < vh and not out:
+                 reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                 if reason:
+-                    if not cover or (x, y) == last or not await top._wheel_toward(
+-                            py, clips[0] if clips else None, vw, vh, cover, px):
++                    if not cover or (gap := await top._wheel_toward(
++                            py, clips[0] if clips else None, vw, vh, cover, px, gap)) is None:
+                         raise NotClickable(reason)
+                     last = (x, y)
+                     continue
+@@ -723,12 +724,15 @@ class Tab:
+         ref = f' (close: {"f%d" % self.key if self.key else ""}e{close})' if close else ""
+         return f"covered by {label}{ref}", spans
+ 
+-    async def _wheel_toward(self, py, sc, vw, vh, cover=None, px=None):
+-        """Wheel over the scroll container `sc` (if on screen) or the page centre, bringing `py` to its middle. For a
+-        point (`px`, `py`) covered in place, `cover` is `hit_cover`'s: False, and no input, when its frame hits the same
+-        node at (`px`, middle), where the wheel would bring the point. Else the pointer first goes where the frame that
+-        scrolls gets the wheel itself: over the cover when that is in a frame around the element's (over the element's
+-        frame the wheel would chain to it unseen), else to a point on the middle row, off the strip under a bar."""
++    async def _wheel_toward(self, py, sc, vw, vh, cover=None, px=None, gap=math.inf):
++        """Wheel over the scroll container `sc` (if on screen) or the page centre, bringing `py` to its middle; return
++        how far `py` was from it. For a point (`px`, `py`) covered in place, `cover` is `hit_cover`'s: None, and no
++        input, when the point is not a pixel nearer the middle than `gap`, the distance at the last such wheel (the box
++        stopped, or moved along with the area and the cover: a frame that cannot scroll, under its own bar), or its
++        frame hits the same node at (`px`, middle), where the wheel would bring the point. Else the pointer first goes
++        where the frame that scrolls gets the wheel itself: over the cover when that is in a frame around the
++        element's (over the element's frame the wheel would chain to it unseen), else to a point on the middle row,
++        off the strip under a bar."""
+         at, area = (px, py), (0, 0, vw, vh)
+         if sc:
+             top, bottom = max(sc[1], 0), min(sc[1] + sc[3], vh)
+@@ -740,15 +744,15 @@ class Tab:
+         mx, my = self.mouse or (-1, -1)
+         if cover:
+             frame, hit, around = cover
+-            if await frame.hit_at(px, mid) == hit:
+-                return False
++            if abs(py - mid) > gap - 1 or await frame.hit_at(px, mid) == hit:
++                return None
+             await self.move_to(*(at if around else human.click_point((area[0], mid, area[2], 0), self.rng)), area[2])
+         elif not (area[0] <= mx < area[0] + area[2] and area[1] <= my < area[1] + area[3]):
+             await self.move_to(*human.click_point(area, self.rng), area[2])
+         limit = 0.7 * vh
+         await self.wheel(max(-limit, min(limit, py - mid)))
+         await asyncio.sleep(0.3)
+-        return True
++        return abs(py - mid)
+ 
+     # ---- keyboard -----------------------------------------------------------------------------------------------
+     async def keys(self, events, gap_ms=(50, 120)):
