@@ -280,3 +280,32 @@ def test_frame_under_the_pages_sticky_header_is_wheeled_with_the_pointer_over_th
     asyncio.run(Tab(fake, "FA", "S", parent=top, owner=14, key=1).click_node(9))
     [(py, el_vy)] = fake.presses
     assert fake.page_wheels > 0 and fake.frame_wheels == 0 and el_vy <= py < el_vy + 30 and py >= 120
+
+
+class FakeFrameWithItsOwnBar(FakeFrame):
+    """FakeFrame without the page's header: the frame, which cannot scroll, has its own 100 px fixed header (node 31)
+    over its element. Every wheel scrolls the page and carries the frame, its bar and the element together."""
+
+    async def send(self, method, params=None, **kw):
+        if method == "DOM.getNodeForLocation":
+            vy = params["y"] - self.scroll
+            if 0 <= params["x"] < 600 and self.frame_vy <= vy < self.frame_vy + 100:
+                return {"backendNodeId": 31, "frameId": "FA"}
+            if not (0 <= params["x"] < 600 and self.frame_vy <= vy < self.frame_vy + 400):
+                return {"backendNodeId": 50, "frameId": "T"}
+        if (method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.COVER_JS
+                and params["arguments"][0]["objectId"] == "31"):
+            return {"result": {"value": "covered by header"}}
+        return await super().send(method, params, **kw)
+
+
+def test_element_under_its_frames_own_bar_is_refused_after_at_most_one_trip_to_the_frames_middle():
+    """r2 verifier R2-1: the frame sits at viewport y 100..500, its element at 130..160 under the frame's own bar. A
+    wheel moves the frame's middle along with the element, so the element never nears it: one trip (at most the 170 px
+    from the element to the frame's middle) and the cover's refusal, not a page scrolled to its top."""
+    fake = FakeFrameWithItsOwnBar(320)
+    top = Tab(fake, "T", "S", mouse=(400.0, 300.0))
+    with pytest.raises(NotClickable) as e:
+        asyncio.run(Tab(fake, "FA", "S", parent=top, owner=14, key=1).click_node(9))
+    assert str(e.value) == "covered by header"
+    assert fake.presses == [] and 320 - fake.scroll <= 170
