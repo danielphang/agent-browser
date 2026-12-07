@@ -638,12 +638,12 @@ class Tab:
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
         until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
         toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
-        point, or the box stopped moving (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and
-        COVER_JS."""
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
         if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
             raise NotClickable(reason)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
-        top, last = self.top, None
+        top, last, held = self.top, None, None
         for _ in range(30):
             vw, vh = (await top.viewport())[:2]
             x, y, w, h = await self.box(backend_id)
@@ -653,10 +653,10 @@ class Tab:
             if 0 <= px < vw and 0 <= py < vh and not out:
                 reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
                 if reason:
-                    if not cover or (x, y) == last or not await top._wheel_toward(
+                    if not cover or cover == held or not await top._wheel_toward(
                             py, clips[0] if clips else None, vw, vh, cover, px):
                         raise NotClickable(reason)
-                    last = (x, y)
+                    held = cover
                     continue
                 await top.move_to(px, py, w)
                 # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.

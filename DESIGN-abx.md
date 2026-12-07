@@ -153,7 +153,7 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   gets the wheel event. Refused with the cover's reason and no wheel when
   the hit node spans its frame's viewport (a backdrop) or is in a frame neither the element's nor around it, or the
   browser hits the same node at the click point's x on the middle row, where the wheel would bring it; refused the
-  same way after a wheel that did not move the box. On that
+  same way when a wheel leaves the point under the same cover (the box stopped, or the cover moved with it). On that
   error only (#2), `Tab.name_cover` reads this frame's AX tree and `describe_cover` may name the cover as
   `<role> "<name>"` plus ` (close: <ref>)` (a button/link in it whose whole name is close/dismiss [this/the] [dialog/modal/…],
   ×, no thanks, not now or maybe later — never "Close account"; the ref as `snapshot` prints it, `fKeN` in a frame). Only something that holds the hit point is named — a dialog or

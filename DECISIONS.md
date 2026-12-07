@@ -1711,9 +1711,10 @@ Undo: revert 313acb1.
 - Refused at once, no wheel: the hit node spans its frame's viewport (`SPANS_JS`, a backdrop: D9 unchanged), or the
   browser hits the same node at the click point's x on the wheel area's middle row, where a wheel would bring the
   point (a cover no wheel can clear: a mid-screen dialog, or an overlay on the element once one trip has brought it
-  there). Refused with the cover's reason, not `off-screen`: the box did not move after the last wheel (end of the
-  page). Before each such wheel the pointer goes to a random point on that middle row, so it never rests on the strip
-  under a page-level bar that overlaps a pane and sends the wheel to the page instead of the pane.
+  there). Refused with the cover's reason, not `off-screen`: the last wheel left the point under the same cover (end
+  of the page, or a cover that moves with the element). Before each such wheel the pointer goes to a random point on
+  that middle row, so it never rests on the strip under a page-level bar that overlaps a pane and sends the wheel to
+  the page instead of the pane.
 - A cover in a frame around the element's (a same-origin iframe under the page's sticky header) is judged in that
   frame, as what covers the `<iframe>` there, the way an out-of-process frame already was, and named by that frame.
   It is wheeled with the pointer over the cover itself, so the frame that scrolls gets the wheel event: over the
@@ -1729,7 +1730,13 @@ Undo: revert 313acb1.
   quarter of the viewport), kept a pointer resting on the bar inside the pane's box (the pane never moved), and
   refused every cover from a frame around the element's at once. The landing hit test, the pointer on the middle row
   and the frame-around rule replace those three. Proof: `rf1-coder/repro-branch.txt`.
+- rf2 (verifier r2 R2-1, `r2-verifier/repro-branch.txt` C1): a same-origin frame that cannot scroll, under its own
+  fixed bar, carries the bar along with the element on every wheel (each chains to the page), so the box kept moving
+  and only the page's top stopped it: 10 wheels, the page scrolled 500 to 0, then main's refusal. The stop is now
+  "the same cover as at the last wheel", which also covers the box that stopped moving. Not the verifier's suggested
+  "no nearer the middle": once the frame's box runs past the viewport edge its visible middle moves half as far as the
+  element, the distance shrinks, and the page still scrolled to its top (`rf2-coder/gap-rule-trace.txt`).
 - Cost: `name_cover`'s AX read now runs on each covered pass, and each wheel pays one more hit test, so a click under
   a bar pays one AX read and two hit tests before its wheel (main paid the same read to refuse).
 - Undo: revert the #174 squash commit; `cover()` keeps its string contract, so only `click_node`, `hit_at`,
-  `hit_cover`, `name_cover`'s return and `_wheel_toward`'s `cover` change.
+  `hit_cover`, `name_cover`'s return and `_wheel_toward`'s `cover` change. rf2 alone: revert its fix commit.
