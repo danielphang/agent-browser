@@ -1841,7 +1841,7 @@ Undo: revert 313acb1.
 - Static text inside a control is left out only when it adds nothing to that control's line. The issue proposed
   checking the control's name alone; this also checks its AX value and drops text with no letter or digit. Why: Chrome
   puts a filled field's text in a StaticText under the field, so the name-only rule printed 12 field values twice on
-  `fields.html`, and it gave each `aria-label="Close"` button's `×` a line of its own on 7 of 29 local pages. On
+  `fields.html`, and it gave each `aria-label="Close"` button's `×` a line of its own on 7 of the 29 local pages captured. On
   `drawermodal.html` and `headlessmodal.html` that `×` line pushes the dialog note past the line t_abx.py checks 70/71
   allow. With both checks added, `roles.html` is the only local page whose render changes. Matching is case-sensitive,
   as proposed. Evidence: `evidence/issues/178-snapshot-control-states/r1-coder/render-diff-issue-rule.txt`,
