@@ -160,3 +160,93 @@ def test_element_under_a_scroll_containers_sticky_header_is_wheeled_over_that_co
     click(fake)
     [(py, el_vy)] = fake.presses
     assert fake.inner < 200 and el_vy <= py < el_vy + 30 and py >= 340
+
+
+def test_element_under_a_header_taller_than_a_quarter_of_the_viewport_is_wheeled_clear_then_clicked():
+    """r1 verifier V3: a 200 px header on a 600 px viewport, the row at viewport y 160..190, within a quarter of the
+    viewport of its middle: the middle itself is clear, so a wheel brings the row out from under the header."""
+    fake = FakePage(460, lambda vy, el_vy: vy < 200, scroll=300)
+    click(fake)
+    [(py, el_vy)] = fake.presses
+    assert "mouseWheel" in fake.mouse and el_vy <= py < el_vy + 30 and py >= 200
+
+
+class FakePaneUnderPageHeader(FakeScroller):
+    """FakeScroller's pane under a page-level fixed header over viewport y 0..340, its top 40 px included: a wheel with
+    the pointer over the header goes to the page, which does not scroll, and the pane stays put."""
+
+    async def send(self, method, params=None, **kw):
+        if method == "Input.dispatchMouseEvent" and params["type"] == "mouseWheel" and self.at[1] < 340:
+            return await FakePage.send(self, method, params, **kw)
+        return await super().send(method, params, **kw)
+
+
+def test_pointer_resting_on_a_page_header_inside_the_panes_box_is_moved_onto_the_pane_before_the_wheel():
+    """r1 verifier V2: the pointer rests over the header, inside the pane's on-screen box; the wheel must still reach
+    the pane, so the row under the header is clicked rather than refused."""
+    fake = FakePaneUnderPageHeader(210, lambda vy, el_vy: vy < 340, inner=200)
+    fake.at = (100.0, 320.0)
+    asyncio.run(Tab(fake, "T", "S", mouse=fake.at).click_node(5))
+    [(py, el_vy)] = fake.presses
+    assert fake.inner < 200 and el_vy <= py < el_vy + 30 and py >= 340
+
+
+class FakeFrame:
+    """A page scrolled to `scroll` with a 120 px sticky header (node 30) over an in-process iframe (owner node 14,
+    frame FA) at page y 420..820, x 0..600, that does not scroll itself, so a wheel over it scrolls the page. The
+    frame's element 9 is 100x30 at frame y 30. Hit tests through the page return the frame's nodes with its frame id."""
+
+    def __init__(self, scroll):
+        self.scroll, self.mouse, self.presses = scroll, [], []
+
+    @property
+    def frame_vy(self):
+        return 420 - self.scroll
+
+    async def send(self, method, params=None, **kw):
+        if method == "Page.createIsolatedWorld":
+            return {"executionContextId": params["frameId"]}
+        if method == "DOM.resolveNode":
+            return {"object": {"objectId": str(params["backendNodeId"])}}
+        if method == "Page.getLayoutMetrics":
+            return {"cssVisualViewport": {"clientWidth": VW, "clientHeight": VH, "pageX": 0, "pageY": self.scroll}}
+        if method == "DOM.getContentQuads":
+            y = self.frame_vy + 30
+            return {"quads": [[20, y, 120, y, 120, y + 30, 20, y + 30]]}
+        if method == "DOM.getNodeForLocation":
+            vy = params["y"] - self.scroll
+            if vy < 120:
+                return {"backendNodeId": 30, "frameId": "T"}
+            if 0 <= params["x"] < 600 and self.frame_vy <= vy < self.frame_vy + 400:
+                inside = 20 <= params["x"] < 120 and self.frame_vy + 30 <= vy < self.frame_vy + 60
+                return {"backendNodeId": 9 if inside else 40, "frameId": "FA"}
+            return {"backendNodeId": 50, "frameId": "T"}
+        if method == "Accessibility.getFullAXTree":
+            return {"nodes": []}
+        if method == "Runtime.callFunctionOn":
+            fn, node = params["functionDeclaration"], int(params["objectId"])
+            if fn == page.FRAME_BOX_JS and node == 14:
+                return {"result": {"value": [0, self.frame_vy, 600, 400]}}
+            if fn == page.COVER_JS and params["arguments"][0]["objectId"] == "30":
+                return {"result": {"value": "covered by header"}}
+            if fn in (page.SPANS_JS, page.SCROLLER_JS):
+                return {"result": {"value": None}}
+            return {"result": {"value": ""}}
+        if method == "Input.dispatchMouseEvent":
+            self.mouse.append(params["type"])
+            if params["type"] == "mouseWheel":
+                self.scroll = max(0, self.scroll + params["deltaY"])
+            if params["type"] == "mousePressed":
+                self.presses.append((params["y"], self.frame_vy + 30))
+            return {}
+        raise AssertionError(method)
+
+
+def test_element_in_a_frame_under_the_pages_sticky_header_is_wheeled_clear_then_clicked():
+    """r1 verifier V1: after a scroll of 400 the frame's element sits at viewport y 50..80, under the page's header;
+    the page is wheeled (over the frame) and the element is pressed below the header."""
+    fake = FakeFrame(400)
+    top = Tab(fake, "T", "S", mouse=(400.0, 300.0))
+    asyncio.run(Tab(fake, "FA", "S", parent=top, owner=14, key=1).click_node(9))
+    [(py, el_vy)] = fake.presses
+    assert "mouseWheel" in fake.mouse and fake.scroll < 400 and el_vy <= py < el_vy + 30 and py >= 120
