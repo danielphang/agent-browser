@@ -437,6 +437,14 @@ ALL_CHECKS = [
     "checked, expanded) (#178)",
     "snapshot: links named by aria-label keep their visible text on a line under them (#178)",
     "snapshot: after a click on a closed <details> summary the next snapshot shows it (expanded) (#178)",
+    "hidden guard: opacity:0 checkboxes over the box they draw (labelled, and named by aria-label only) are clicked by "
+    "their own ref; the page logs the press on them, a trusted change and the box ticked (#180)",
+    "hidden guard: a sr-only toggle checkbox and a clipped btn-check radio are clicked through their label "
+    "(`clicked its label`); the page logs the press on the label, a trusted change and the box ticked (#180)",
+    "hidden guard: links whose own box is empty (around a floated image, around an absolute span, display:contents, "
+    "a block around a float) are clicked by their own ref and followed (#180)",
+    "hidden guard: an opacity:0 checkbox over nothing and a sr-only checkbox whose only label holds a link are still "
+    "refused (`not clickable (hidden)`), nothing pressed or changed (#180)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -771,6 +779,45 @@ def check_roles():
           and any(a.startswith('- checkbox "Walking only"') for a in after),
           f"click exit={c.code} line1={c.line1!r} snapshot exit={s2.code} lines={after}",
           "abx snapshot: verify a <details> opened; #178")
+
+
+def check_hidden_guard():
+    """#180: checks.html holds controls a person sees and clicks whose own box is see-through, clipped or empty. Each
+    is clicked by its own ref: the press lands on it, or on its label and the output says so, and the page logs the
+    change or follows the link. The two traps (opacity:0 over nothing; a hidden checkbox whose label holds a link, where
+    a press on the label could follow the link) are refused before any press."""
+    def click(role, name, el):
+        s = abx("snapshot")  # anew each time: a followed link changes the URL, which makes the old refs stale
+        r = abx("click", ref(s.out, role, name) or "e0")
+        time.sleep(1.2)
+        pl = page_line("checks.html") or {"x": {"changes": []}, "fields": {}}
+        return {"exit": r.code, "out": r.out.strip().splitlines()[:2], "downs": [c["el"] for c in clicks_in(r)],
+                "changes": [(c["el"], c["trusted"]) for c in in_window(pl["x"]["changes"], r) if c["ty"] == "change"],
+                "value": pl["fields"].get(el),
+                "url": next((ln.split(" ")[0] for ln in r.out.splitlines() if ln.startswith("url=")), "")}
+
+    def ticked(r, el, pressed):
+        return (r["exit"] == 0 and r["out"][:1] == ["ok"] and ("clicked its label" in r["out"]) == (pressed != el)
+                and r["downs"] == [pressed] and r["changes"] == [(el, True)] and r["value"] == "checked")
+
+    o = abx("open", BASE + "/checks.html")
+    boxes = {"twilight": ("checkbox", "Twilight rate", "twilight"), "row3": ("checkbox", "Select row 3", "row3"),
+             "dark": ("checkbox", "Dark mode", "darklbl"), "p2": ("radio", "2 players", "p2lbl")}
+    got = {el: click(role, name, el) for el, (role, name, _) in boxes.items()}
+    for i, els in [(137, ["twilight", "row3"]), (138, ["dark", "p2"])]:
+        check(ALL_CHECKS[i], o.code == 0 and all(ticked(got[el], el, boxes[el][2]) for el in els),
+              f"open exit={o.code} " + " ".join(f"{el}={got[el]}" for el in els), "abx click guard D9; #180")
+    links = {"lnkimg": ("Course photo", "#img"), "lnkabs": ("Book tee times", "#abs"),
+             "lnkcontents": ("Tee sheet", "#contents"), "lnkblock": ("Pebble Beach, 18 holes", "#block")}
+    got = {el: click("link", name, el) for el, (name, _) in links.items()}
+    check(ALL_CHECKS[139], all(r["exit"] == 0 and r["downs"] == [el] and r["url"].endswith(links[el][1])
+                               for el, r in got.items()),
+          " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
+    got = {"hpcheck": click("checkbox", "Keep me posted", "hpcheck"),
+           "terms": click("checkbox", "I agree to the terms", "terms")}
+    check(ALL_CHECKS[140], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                               and not r["changes"] and r["value"] == "unchecked" for r in got.values()),
+          " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
 
 
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
@@ -1567,6 +1614,8 @@ def run_checks():
     check_sticky()
     # 10h states and visible text the default snapshot lists (#178) ---------------------------------------------------
     check_roles()
+    # 10i see-through, clipped and empty-box controls a person clicks (#180) ------------------------------------------
+    check_hidden_guard()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
