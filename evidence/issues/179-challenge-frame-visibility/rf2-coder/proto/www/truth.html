@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><title>truth</title><body><div style="height:400px"></div><div id=boxes></div><div style="height:30000px"></div>
+<script>
+const cases = {none:"", transform:"transform:translateZ(0)", filter:"filter:blur(0px)", contain:"contain:paint",
+  willchange:"will-change:transform", translate:"translate:0 0", backdrop:"backdrop-filter:blur(0px)",
+  container:"container-type:size;height:200px;width:400px", containerinline:"container-type:inline-size",
+  perspective:"perspective:10px", layout:"contain:layout", strict:"contain:strict;height:100px", content:"contain:content",
+  wcfilter:"will-change:filter", contentvis:"content-visibility:auto", preserve3d:"transform-style:preserve-3d",
+  clippath:"clip-path:inset(0)", mask:"mask-image:linear-gradient(black,black)", isolation:"isolation:isolate",
+  rotate:"rotate:0deg", scale:"scale:1", offset:"offset-path:path('M0 0')", opacity:"opacity:0.99",
+  viewtrans:"view-transition-name:x"};
+const fx = {};
+for (const [k, css] of Object.entries(cases)) {
+  const cb = document.createElement("div"); cb.style.cssText = css;
+  cb.innerHTML = `<section><div class=fx style="position:fixed;top:20px;left:20px;width:10px;height:10px"></div></section>`;
+  document.getElementById("boxes").appendChild(cb);
+  fx[k] = cb.querySelector(".fx");
+}
+const before = Object.fromEntries(Object.entries(fx).map(([k, e]) => [k, e.getBoundingClientRect().top]));
+scrollTo(0, 3000);
+const out = Object.fromEntries(Object.entries(fx).map(([k, e]) => {
+  const moved = e.getBoundingClientRect().top !== before[k];
+  return [k, {moved, op: e.offsetParent ? "el" : null, agree: moved === !!e.offsetParent}];
+}));
+document.title = JSON.stringify(out);
+</script></body>

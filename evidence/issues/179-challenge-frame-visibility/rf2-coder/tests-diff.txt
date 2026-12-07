@@ -1,0 +1,34 @@
+$ git diff f554e6a HEAD -- abx/tests stealth-check/t_abx.py   # this round (rf2): tests commit 8a8b382 + fix b9631ba
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 7ce3d78..37033b1 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -450,6 +450,9 @@ ALL_CHECKS = [
+     "the same URL is in the page (#179)",
+     "challenge: a captcha frame parked at top:-10000px in a position:fixed box gives no hand-off on `open` or "
+     "`snapshot` with the page scrolled 15 000 px down (#179)",
++    "challenge: a captcha frame in a position:fixed box whose containing block is a transformed box, so it moves with "
++    "the page, hands off on `open` and `snapshot` with the page scrolled 15 000 px past it, in the page and in a "
++    "closed shadow root (#179)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -888,6 +891,9 @@ def check_vendor_frames():
+     check(ALL_CHECKS[142], all(map(handoff, rs)), runs(*rs), "#179 a frame is told apart by frame, not URL (rf1 V1)")
+     rs = [abx("open", page + "&hide=fixed"), abx("snapshot")]
+     check(ALL_CHECKS[143], all(map(calm, rs)), runs(*rs), "#179 a fixed box does not move with the page (rf1 V3)")
++    rs = [r for q in ("&hide=transformed", "&root=closed&hide=transformed")
++          for r in (abx("open", page + q), abx("snapshot"))]
++    check(ALL_CHECKS[144], all(map(handoff, rs)), runs(*rs), "#179 a transformed box carries its fixed box (r2 R2-1)")
+ 
+ 
+ def check_shadow_text():
+
+$ git diff f554e6a HEAD --numstat -- abx/tests stealth-check/t_abx.py
+6	0	stealth-check/t_abx.py
+
+$ git log -p --first-parent --no-merges 63c8949..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" | wc -l   # removed or changed test lines since the first tests commit
+0
+
+$ git log --merges --oneline 63c8949..HEAD   # merge commits on the branch
+(none above = no merges)

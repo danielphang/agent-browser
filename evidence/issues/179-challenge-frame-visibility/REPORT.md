@@ -3,12 +3,14 @@
 **Outcome.** A captcha frame a person can see, now or by scrolling to it, makes abx hand off (exit 3) even inside an
 open or closed shadow root: on every look when it is out of process (a vendor's frame is another site), and on
 `snapshot` also when it is of the page's own site. A vendor frame nobody can see (in a `visibility:hidden` box, or
-parked wholly above or left of the page, in the page or in a `position:fixed` box) no longer does. An act reads the AX
-tree only while the page has more out-of-process vendor frames than page script lists `<iframe>`s with a vendor src.
+parked wholly above or left of the page, in the page or in a `position:fixed` box) no longer does; one in a fixed box
+that moves with the page (its containing block is a transformed box) still does (rf2). An act reads the AX tree only
+while the page has more out-of-process vendor frames than page script lists `<iframe>`s with a vendor src.
 
 ## What changed
 - `abx/abx/page.py`: `FRAME_JS` measures one `<iframe>`: size; rendered and not `visibility:hidden`; where its box
-  ends on the page with every scroll that moves it undone (up to a `position:fixed` box, rf1). `FRAMES_JS` runs it on
+  ends on the page with every scroll that moves it undone (a `position:fixed` box moves only with its containing
+  block, its `offsetParent`, null for the viewport: rf1, rf2). `FRAMES_JS` runs it on
   every `<iframe>` in the document and its open shadow roots. `detect_challenge` counts a vendor frame only when it is
   ≥ 30×30, visible and not wholly above or left of the page; a frame given without the new facts counts as seen.
   `Tab.challenge` (every act's look and `snapshot`'s): `Target.getTargets` names the document's out-of-process vendor
@@ -17,13 +19,26 @@ tree only while the page has more out-of-process vendor frames than page script 
 - `abx/abx/cli.py` (rf1): `read_frames` also returns the captcha/vendor frames it skips; `snapshot`'s challenge check
   measures each one's `<iframe>` with `FRAME_JS` (the issue's proposed hand-over). No new CDP method.
 - Docs: `DESIGN-abx.md` (Challenge / block detection), `TELLS.md` B13/B14, `skills/browser/SKILL.md` (one line),
-  `abx/tests/CONTRACT.md` (`detect_challenge` row), `DECISIONS.md` (r1 and rf1 entries).
+  `abx/tests/CONTRACT.md` (`detect_challenge` row), `DECISIONS.md` (r1, rf1 and rf2 entries).
 - Tests: r1 commit 63c8949 (`test_snapshot.py`, `test_frames.py`, `test_challenge_frames.py`, `t_abx.py` 137-140,
   `stealth-check/www/vendorframe.html`); rf1 commit 150a02e, added lines only (a hidden copy with the same URL; a listed
   frame whose URL changed reads no AX tree; the in-process closed-root frame measured on `snapshot`; `t_abx.py`
-  141-143; `vendorframe.html` `?hide=fixed`, `?dup=1`).
+  141-143; `vendorframe.html` `?hide=fixed`, `?dup=1`); rf2 commit 8a8b382, added lines only (`t_abx.py` 144;
+  `vendorframe.html?hide=transformed`).
 
 ## Proof it works
+- rf2, R2-1 (a fixed box inside a transformed box moves with the page): before the fix `cbfixed.html` four ways and
+  `vendorframe.html?hide=transformed` exit 0 on `open` and `snapshot`, main 3 (`rf2-coder/repro-before.txt`); after
+  it they exit 3, and the frame measures where it ends at scroll 0 (bottom 562, was -2437; `rf2-coder/geometry.txt`).
+  Viewport-fixed parked frames stay at 0. `offsetParent` matches whether a fixed box moves with the page on 24 styles
+  plus a transformed `<body>` and `<html>` in Chrome 158 (`rf2-coder/offsetparent.txt`).
+- rf2, `abx open` / `abx snapshot` on 19 local pages, main vs branch at b9631ba (`rf2-coder/cli-main-vs-branch.txt`):
+  every page where main hands off on a frame a person can reach still hands off; the branch differs only on hidden or
+  parked frames (0) and closed-root frames (3).
+- Integration, lane A, at b9631ba (`rf2-coder/integration.txt`): 143 PASS; checks 137-144 pass (144: a captcha in a
+  fixed box inside a transformed box, page scrolled 15 000 px, hands off on `open` and `snapshot`, in the page and in
+  a closed root); red at the tests commit 8a8b382: 144 the only FAIL (`rf2-coder/integration-red.txt`). One FAIL at
+  b9631ba is the #34 wait-popup check, flaky on main (#149), which passed in the red run. Unit: 667 passed.
 - rf1, real Chrome 158, main vs branch, `Tab.challenge()` three times on 30 local pages with AX-read counts and the
   page's own heartbeat gap (`rf1-coder/looks-main-vs-branch.txt`): every frame a person can reach that main flags is
   still flagged; closed- and open-shadow-root frames now are; hidden, parked and fixed-parked frames are not. A shown
@@ -40,14 +55,19 @@ tree only while the page has more out-of-process vendor frames than page script 
 ## Unproven or not exercised
 - `abx open` on a vendor frame of the page's own site inside a closed shadow root (the issue's in-process stand-in):
   exit 0, as on main. An act sees it only with an AX read on every look (TELLS B14) or a method off the allowlist;
-  `snapshot` hands it off. Restating that Done-when item is the orchestrator's ruling (DECISIONS.md, #179 rf1).
+  `snapshot` hands it off. Restating that Done-when item is the orchestrator's ruling (DECISIONS.md, #179 rf1). rf2
+  measured that page script has no present-tense signal of such a frame to gate an AX read on (`rf2-coder/signals.txt`:
+  `window.length` 0 with it there; its resource-timing entry outlives it).
+- A slotted fixed box whose containing block is inside the host's closed shadow root: `offsetParent` gives `<body>`,
+  so a scroll box between them is not undone (`rf2-coder/offsetparent.txt`). No such captcha seen.
 - Focus/frontmost checks: screen locked during the integration runs (`screen-state*.txt`).
 - Real vendor pages: no real site was opened. That Turnstile sits in a closed shadow root is the issue's inference.
 - Count residual (TELLS B14): a listed frame whose src is no vendor's but whose page is one costs an AX read per act
   while it is there; a listed vendor-src frame that is in process or left the vendor's URL can hide an unlisted one.
 
 ## Decisions made without you
-See DECISIONS.md, "Challenge detection judges captcha frames by what a person can see" and "#179 rf1 coder":
+See DECISIONS.md, "Challenge detection judges captcha frames by what a person can see", "#179 rf1 coder" and
+"#179 rf2 coder" (a fixed box's containing block from `offsetParent`, not a list of CSS properties):
 `size=invisible` deferred to #252 (the issue's own fallback); "off the page" instead of "off the viewport"; frames
 without the new facts count as seen; vendor frames counted against listed vendor srcs, not every out-of-process frame
 (measured: `rf1-coder/looks-allframes-count.txt`).
@@ -58,7 +78,7 @@ without the new facts count as seen; vendor frames counted against listed vendor
 
 ## Test changes
 - r1: one changed line, the `abx/tests/CONTRACT.md` `detect_challenge` row, ruled accepted by the r1 verifier
-  (DECISIONS.md). rf1: added lines only (`git diff` in `rf1-coder/tests-diff.txt`).
+  (DECISIONS.md). rf1 and rf2: added lines only (`rf1-coder/tests-diff.txt`, `rf2-coder/tests-diff.txt`).
 
 ## Checks by round
 
@@ -114,3 +134,38 @@ gate: `{"gate": "fail", "stage": "06-code", "round": 1, "role": "coder (fix wave
 
 Findings:
 - **V2-open** (blocking) Not changed, needs the orchestrator's ruling: `abx open` on a vendor frame of the page's own site inside a closed shadow root exits 0, as on main. No target names an in-process frame and page script cannot reach a closed root, so an act sees it only with an AX read on every look (TELLS B14, ruled blocking in #167 rf1) or a method off the allowlist (Page.getFrameTree, rejected in #9). snapshot now hands it off. Restating the Done-when item to the out-of-process stand-in for open (exit 3) plus snapshot for the in-process one is the orchestrator's call (DECISIONS.md, #179 rf1). — cli-main-vs-branch.txt (shadow-inproc.html and vendorframe.html?root=closed&site=same rows)
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "fail", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": ["issue Done-when as written: `abx open` exits 3 on the issue's own shadow-root stand-in (same-origin /px-cdn/frame.html in a closed shadow root). Branch: open exit 0 (as on main), snapshot exit 3. No ruling restating this item is in DECISIONS.md or on the PR (rows shadow-inproc.html, vendorframe.html?root=closed&site=same)", "main-vs-branch regression run, same pages and commands under main 53960da, r1 9d8d039 and branch a9a18f6 (36 pages for looks, 16 for the CLI): cbfixed.html?cb=transform|filter|contain|will-change&y=3000 main 3 / r1 3 / branch 0 (R2-1); every other page matches rf1-coder's run; the same verdicts from Tab.challenge looks in looks-main-vs-branch.txt (tabulated in looks-table.txt)"], "not_exercised": ["focus/frontmost checks in t_abx.py (5)"], "blocking": 2, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at a9a18f6: 667 passed | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at a9a18f6 (screen locked): 142 PASS incl. every #179 check (the 7 lines at integration.txt:119-125, rf1's 141-143 among them), 5 NOT-EXERCISED (focus, lock-forced), 1 FAIL = the #164 V1 key-window check, a flake open on main as #209 and not touched by this diff | pass | `r2-verifier/integration.txt` |
+| focus/frontmost checks in t_abx.py (5) | not-exercised | screen-state-integration.txt: com.apple.loginwindow frontmost; t_abx.py printed them NOT-EXERCISED |
+| tests untouched since the tests commit 63c8949: 0 removed or changed lines in abx/tests and stealth-check/t_abx.py (67 added, all in the rf1 tests commit 150a02e), no merge commits; no ruling needed this round | pass | `r2-verifier/tests-diff.txt` |
+| rf1 fixes, main vs branch (abx open/snapshot exit codes; Tab.challenge x3 with AX-read counts and page heartbeat gap): V1 dupurl.html and vendorframe.html?root=closed&dup=1 exit 3 on open and snapshot (r1 0, main 3); navvendor.html?hide=visibility&big=16000 0/3 AX reads, 12 ms longest gap (main 12 ms, r1 3/3 and 206 ms); V2 snapshot half: shadow-inproc.html and vendorframe.html?root=closed&site=same snapshot exit 3 (main 0); V3: fixedparked.html?y=15000 and vendorframe.html?hide=fixed exit 0 (main 3, r1 3) | pass | `r2-verifier/cli-main-vs-branch.txt` |
+| issue Done-when as written: `abx open` exits 3 on the issue's own shadow-root stand-in (same-origin /px-cdn/frame.html in a closed shadow root). Branch: open exit 0 (as on main), snapshot exit 3. No ruling restating this item is in DECISIONS.md or on the PR (rows shadow-inproc.html, vendorframe.html?root=closed&site=same) | fail | `r2-verifier/cli-main-vs-branch.txt` |
+| main-vs-branch regression run, same pages and commands under main 53960da, r1 9d8d039 and branch a9a18f6 (36 pages for looks, 16 for the CLI): cbfixed.html?cb=transform|filter|contain|will-change&y=3000 main 3 / r1 3 / branch 0 (R2-1); every other page matches rf1-coder's run; the same verdicts from Tab.challenge looks in looks-main-vs-branch.txt (tabulated in looks-table.txt) | fail | `r2-verifier/cli-main-vs-branch.txt` |
+
+Findings:
+- **R2-1** (blocking) rf1's V3 fix stops undoing scroll at any position:fixed box, but a fixed box whose containing block is an ancestor with transform, filter, contain:paint or will-change:transform is not fixed to the viewport: it moves with the page. A 300x80 captcha frame in such a box at the page's top, on a page scrolled 3000 px down, measures bottom -2437 on the branch (page bottom 562, as at scroll 0; r1 measures 562), so it reads as above the page and gives no hand-off. A person scrolls back up and sees it, the same case as vendorframe.html?hide=scrolled, which the design counts. main and r1 exit 3 on open and snapshot; the branch exits 0 on all four containing-block variants; the viewport-fixed control (cb=none) still exits 3. The agent is not told to stop and keeps acting past a shown captcha. Realism on real sites unproven (no real site opened): fixed overlays inside a transformed wrapper are a common CSS pattern, but a captcha in one was not seen here. — cli-main-vs-branch.txt (cbfixed.html rows: main 3/3, r1 3/3, branch 0/0 for cb=transform|filter|contain at y=3000; 3/3 for cb=none&y=3000 and cb=transform&y=0), looks-table.txt (cbfixed rows incl. will-change), geometry.txt (FRAMES_JS bottom r1 562.4375 vs branch -2437.5625 at scrollY 3000), www/cbfixed.html
+- **V2-open** (blocking) Carried from r1 V2 / rf1 V2-open, still unruled: the issue's Done-when says `abx open` exits 3 for the shadow-root captcha stand-in, which the issue describes as a same-origin /px-cdn/frame.html in a closed shadow root. On the branch open exits 0 (as on main); snapshot now exits 3. The out-of-process closed-root stand-in exits 3 on both. rf1 left this for an orchestrator ruling; there is none in DECISIONS.md or on PR 253, so the Done-when proof as written fails. — cli-main-vs-branch.txt (shadow-inproc.html and vendorframe.html?root=closed&site=same rows: branch open 0, snapshot 3; vendorframe.html?root=closed: open 3, snapshot 3)
+
+### rf2-coder — coder (fix wave rf2) round 2
+
+gate: `{"gate": "fail", "stage": "06-code", "round": 2, "role": "coder (fix wave rf2)", "failed_checks": ["issue Done-when as written: `abx open` exits 3 for the issue's own shadow-root stand-in (same-origin /px-cdn/frame.html in a closed shadow root, in process). Branch: open exit 0, as on main; snapshot exit 3. Pending the orchestrator's ruling (V2-open)"], "not_exercised": ["focus/frontmost checks in t_abx.py (5)"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| tests first: at the rf2 tests commit 8a8b382 (t_abx.py check 144 and vendorframe.html?hide=transformed; added lines only in t_abx.py) with rf1's abx, t_abx.py gives 143 PASS, 1 FAIL, the new check alone: open and snapshot exit 0 on hide=transformed in the page and in a closed shadow root (R2-1) | pass | `rf2-coder/integration-red.txt` |
+| unit suite at b9631ba: 667 passed | pass | `rf2-coder/unit.txt` |
+| tests untouched: this round adds 6 lines to t_abx.py and changes none; 0 removed or changed lines in abx/tests and stealth-check/t_abx.py since the first tests commit 63c8949; no merge commits | pass | `rf2-coder/tests-diff.txt` |
+| integration t_abx.py at b9631ba, lane A (screen locked): 143 PASS incl. every #179 check 137-144; 5 NOT-EXERCISED (focus, lock-forced); 1 FAIL = the #34 wait-popup adoption check, a flake open on main as #149, which passed in the red run at 8a8b382 (this round's only code change is FRAME_JS's walk, which that check does not reach) | pass | `rf2-coder/integration.txt` |
+| focus/frontmost checks in t_abx.py (5) | not-exercised | screen-state-integration.txt and screen-state-red.txt: com.apple.loginwindow frontmost; t_abx.py printed them NOT-EXERCISED |
+| main-vs-branch regression run, abx open + snapshot exit codes on 19 local pages (r2-verifier's 16 plus cbfixed will-change and vendorframe.html?hide=transformed in the page and a closed root), main 53960da vs branch b9631ba: every page where main hands off on a frame a person can reach still hands off (cbfixed 6 variants, hide=transformed, badge-shown, dupurl, root=closed&dup=1); branch differs only where intended: hidden or parked frames 0 (main 3), closed-root frames 3 (main 0), the in-process closed-root stand-in on snapshot 3 (main 0) | pass | `rf2-coder/cli-main-vs-branch.txt` |
+| issue Done-when as written: `abx open` exits 3 for the issue's own shadow-root stand-in (same-origin /px-cdn/frame.html in a closed shadow root, in process). Branch: open exit 0, as on main; snapshot exit 3. Pending the orchestrator's ruling (V2-open) | fail | `rf2-coder/cli-main-vs-branch.txt` |
+
+Findings:
+- **V2-open** (blocking) Not changed; needs the orchestrator's ruling. `abx open` on a vendor frame of the page's own site inside a closed shadow root exits 0, as on main; snapshot exits 3. Measured this round: script has no present-tense signal that such a frame is there, which an act could use to read the AX tree only then. window.length is 0 with the issue's stand-in present (frames in shadow trees are not counted), and resource timing keeps the frame's entry after the frame is removed, so it would read the AX tree on every act once a captcha frame is gone (TELLS B14, ruled blocking in #167 rf1). The other routes stay as rf1 recorded: an AX read on every look, or Page.getFrameTree (rejected in #9). — signals.txt (window.length 0, rt entry kept after removal), cli-main-vs-branch.txt (shadow-inproc.html, vendorframe.html?root=closed&site=same rows)
