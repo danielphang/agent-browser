@@ -652,17 +652,22 @@ class Tab:
         if sc := await self.call(backend_id, SCROLLER_JS):
             ox, oy = await self.origin()
             out.append([sc[0] + ox, sc[1] + oy, sc[2], sc[3]])
-        if self.parent:
-            out += [await self.frame_box(), *await self.parent.clips(self.owner)]
-        return out
+        return out + await self.frame_clips()
 
-    async def strip(self, backend_id):
-        """Rect of the strip around the element in its frame (STRIP_JS), or None: the element's click point must be
-        inside the strip's on-screen part on the x axis."""
-        if sc := await self.call(backend_id, STRIP_JS):
-            ox, oy = await self.origin()
-            return [sc[0] + ox, sc[1] + oy, sc[2], sc[3]]
-        return None
+    async def frame_clips(self):
+        """`clips` around this frame's viewport: its <iframe>'s content box, then what clips that <iframe>."""
+        return [await self.frame_box(), *await self.parent.clips(self.owner)] if self.parent else []
+
+    async def strip(self, backend_id, vw, vh):
+        """[left, top, right, bottom] of the on-screen part of the strip around the element (STRIP_JS): inside the
+        viewport and every frame around the element's, and what clips those frames. None: no strip. The element's own
+        scroll container does not bound it: that may sit inside the strip and scroll with it (a board's lists)."""
+        if not (sc := await self.call(backend_id, STRIP_JS)):
+            return None
+        ox, oy = await self.origin()
+        rects = [[sc[0] + ox, sc[1] + oy, sc[2], sc[3]], [0, 0, vw, vh], *await self.frame_clips()]
+        return [max(r[0] for r in rects), max(r[1] for r in rects),
+                min(r[0] + r[2] for r in rects), min(r[1] + r[3] for r in rects)]
 
     async def hover_node(self, backend_id):
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
@@ -683,9 +688,9 @@ class Tab:
             vw, vh = (await top.viewport())[:2]
             x, y, w, h = await self.box(backend_id)
             px, py = x + fx * w, y + fy * h
-            clips, strip = await self.clips(backend_id), await self.strip(backend_id)
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
-            cut = strip and not max(strip[0], 0) <= px < min(strip[0] + strip[2], vw)
+            cut = strip and not strip[0] <= px < strip[2]
             if 0 <= px < vw and 0 <= py < vh and not out and not cut:
                 reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
                 if reason:
@@ -705,7 +710,7 @@ class Tab:
                 raise NotClickable("off-screen")
             last = (x, y)
             if cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips):
-                if not await top._wheel_across(px, py, strip, vw, vh):
+                if not await top._wheel_across(px, py, strip):
                     raise NotClickable("off-screen")
             else:
                 await top._wheel_toward(py, out, vw, vh)
@@ -790,12 +795,11 @@ class Tab:
         await asyncio.sleep(0.3)
         return True
 
-    async def _wheel_across(self, px, py, strip, vw, vh):
-        """Wheel `strip` sideways (deltaX steps, as a trackpad swipe), bringing `px` to the middle of its on-screen part,
-        the pointer first going to a random point of that part on row `py` unless already over it. False, and no
-        input, when no part of it is on screen on that row."""
-        left, right = max(strip[0], 0), min(strip[0] + strip[2], vw)
-        top, bottom = max(strip[1], 0), min(strip[1] + strip[3], vh)
+    async def _wheel_across(self, px, py, strip):
+        """Wheel the strip whose on-screen part is `strip` ([left, top, right, bottom], `Tab.strip`) sideways (deltaX
+        steps, as a trackpad swipe), bringing `px` to the middle of that part, the pointer first going to a random point
+        of it on row `py` unless already over it. False, and no input, when no part of it is on screen on that row."""
+        left, top, right, bottom = strip
         if right - left <= 10 or not top <= py < bottom:
             return False
         mx, my = self.mouse or (-1, -1)
