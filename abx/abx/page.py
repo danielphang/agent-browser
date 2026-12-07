@@ -94,22 +94,36 @@ BLOCKED_JS = """function () {
   return 'covered by ' + m.localName + (name ? ` "${name.slice(0, 60)}"` : '');
 }"""
 # Run on the element or a text node: [x, y, w, h, wheel] of each ancestor that clips it (overflow not visible on either
-# axis), innermost first: its padding box less scrollbars, and whether it scrolls vertically (a wheel can bring its
-# content into view). An axis whose overflow stays `visible` (beside `clip` on the other, CSS Overflow 3) clips
+# axis), innermost first: its padding box less scrollbars in rendered px, and whether it scrolls vertically (a wheel
+# can bring its content into view). The client box is scaled by the ancestor's rendered size over its layout size
+# (getBoundingClientRect over offsetWidth/offsetHeight), which carries any scale or zoom on it or around it. An ancestor
+# that is rotated or skewed, or sits inside one, or has no layout size (an <svg>) gives its bounding rect instead,
+# which holds all it shows. An axis whose overflow stays `visible` (beside `clip` on the other, CSS Overflow 3) clips
 # nothing: it spans -1e9..1e9, wider than any layout. Only ancestors on the containing-block chain clip: an absolute
 # box skips static ones, a fixed box escapes them all. The walk follows the flat tree (slots, shadow hosts) and stops
 # at <body>. An ancestor with no client area (inline, display:contents, an SVG element inside an <svg>) clips nothing.
 CLIPS_JS = """function () {
   const up = n => n.assignedSlot || n.parentElement || n.getRootNode().host, out = [];
+  const tilted = e => {
+    for (; e; e = up(e)) {
+      const t = getComputedStyle(e), m = new DOMMatrix(t.transform === 'none' ? undefined : t.transform);
+      if (t.rotate !== 'none' || m.b || m.c) return true;
+    }
+    return false;
+  };
   let pos = this.nodeType === 1 ? getComputedStyle(this).position : 'static';
   for (let c = up(this); c && pos !== 'fixed' && c !== document.body && c !== document.documentElement; c = up(c)) {
     const s = getComputedStyle(c);
     if (pos === 'absolute' && s.position === 'static') continue;
     pos = s.position;
     if (s.overflowX === 'visible' && s.overflowY === 'visible' || !c.clientWidth && !c.clientHeight) continue;
-    const r = c.getBoundingClientRect(), clipX = s.overflowX !== 'visible', clipY = s.overflowY !== 'visible';
-    out.push([clipX ? r.x + c.clientLeft : -1e9, clipY ? r.y + c.clientTop : -1e9, clipX ? c.clientWidth : 2e9,
-              clipY ? c.clientHeight : 2e9, /auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight]);
+    const r = c.getBoundingClientRect(), kx = r.width / c.offsetWidth, ky = r.height / c.offsetHeight;
+    const [x, y, w, h] = kx && ky && !tilted(c)
+      ? [r.x + c.clientLeft * kx, r.y + c.clientTop * ky, c.clientWidth * kx, c.clientHeight * ky]
+      : [r.x, r.y, r.width, r.height];
+    const clipX = s.overflowX !== 'visible', clipY = s.overflowY !== 'visible';
+    out.push([clipX ? x : -1e9, clipY ? y : -1e9, clipX ? w : 2e9, clipY ? h : 2e9,
+              /auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight]);
   }
   return out;
 }"""
