@@ -637,8 +637,9 @@ class Tab:
     async def click_node(self, backend_id, text=True, press=True, file_ok=False):
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
         until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
-        toward the middle of its scroller, unless the cover is a backdrop, the point is already near that middle or
-        the box stopped moving (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the box stopped moving (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and
+        COVER_JS."""
         if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
             raise NotClickable(reason)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
@@ -650,10 +651,10 @@ class Tab:
             clips = await self.clips(backend_id)
             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
             if 0 <= px < vw and 0 <= py < vh and not out:
-                reason, stuck = await self.hit_cover(backend_id, px, py, file_ok)
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
                 if reason:
-                    if stuck or (x, y) == last or not await top._wheel_toward(
-                            py, clips[0] if clips else None, vw, vh, near=0.25):
+                    if not cover or (x, y) == last or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, cover, px):
                         raise NotClickable(reason)
                     last = (x, y)
                     continue
@@ -675,22 +676,36 @@ class Tab:
         frame) each <iframe> around it is what its parent hit-tests there; else why not."""
         return (await self.hit_cover(backend_id, x, y, file_ok))[0]
 
-    async def hit_cover(self, backend_id, x, y, file_ok=False):
-        """(`cover`'s answer, whether no wheel can move the element out from under what covers it: that spans its
-        frame's viewport, is in another frame, or could not be read)."""
+    async def hit_at(self, x, y):
+        """(backend id, frame id) of the node the browser hit-tests at page viewport point (x, y) in this frame's
+        local root, in-process frames inside it included."""
         root = self.root()
         (ox, oy), (sx, sy) = await root.origin(), await root.scroll()
         r = await self.send("DOM.getNodeForLocation", {"x": int(x - ox + sx), "y": int(y - oy + sy),
                                                        "includeUserAgentShadowDOM": True,
                                                        "ignorePointerEventsNone": False})
-        if r.get("frameId", self.target_id) != self.target_id:
-            return ("covered by iframe" if self.parent is None else "covered (by something outside its frame)"), True
-        if r["backendNodeId"] != backend_id and (
-                reason := await self.call(backend_id, COVER_JS, {"objectId": await self._object(r["backendNodeId"])},
+        return r["backendNodeId"], r.get("frameId", self.target_id)
+
+    async def hit_cover(self, backend_id, x, y, file_ok=False):
+        """(`cover`'s answer, a hit in a frame around this one judged there as a cover of the <iframe> this frame sits
+        in; for a cover a wheel might move the element out from under, the frame that hit-tested it and its `hit_at`
+        there, else None: the cover spans its frame's viewport, is in a frame neither this one nor around it, or could
+        not be read)."""
+        node, frame = hit = await self.hit_at(x, y)
+        if frame != self.target_id:
+            f = self
+            while f.parent and f.parent.target_id != frame:
+                f = f.parent
+            reason, cover = await f.parent.hit_cover(f.owner, x, y) if f.parent else ("", None)
+            return reason or ("covered by iframe" if self.parent is None
+                              else "covered (by something outside its frame)"), cover
+        if node != backend_id and (
+                reason := await self.call(backend_id, COVER_JS, {"objectId": await self._object(node)},
                                           {"value": file_ok})):
-            label, spans = await self.name_cover(r["backendNodeId"], backend_id)
-            return label or reason, spans
-        return await root.parent.hit_cover(root.owner, x, y) if root.parent else ("", False)
+            label, spans = await self.name_cover(node, backend_id)
+            return label or reason, None if spans else (self, hit)
+        root = self.root()
+        return await root.parent.hit_cover(root.owner, x, y) if root.parent else ("", None)
 
     async def name_cover(self, hit, target):
         """(`covered by <role> "<name>" (close: <ref>)` for what `describe_cover` names over `target` at hit node `hit`,
@@ -708,9 +723,11 @@ class Tab:
         ref = f' (close: {"f%d" % self.key if self.key else ""}e{close})' if close else ""
         return f"covered by {label}{ref}", spans
 
-    async def _wheel_toward(self, py, sc, vw, vh, near=0.0):
-        """Wheel over the scroll container `sc` (if on screen) or the page centre, bringing `py` to its middle. False,
-        and no input, when `py` is already within `near` times that area's height of its middle."""
+    async def _wheel_toward(self, py, sc, vw, vh, cover=None, px=None):
+        """Wheel over the scroll container `sc` (if on screen) or the page centre, bringing `py` to its middle. For a
+        point (`px`, `py`) covered in place, `cover` is `hit_cover`'s: False, and no input, when its frame hits the same
+        node at (`px`, middle), where the wheel would bring the point; else the pointer first goes to a point on the
+        middle row, off the strip under a bar, so the wheel reaches the scroller."""
         area = (0, 0, vw, vh)
         if sc:
             top, bottom = max(sc[1], 0), min(sc[1] + sc[3], vh)
@@ -718,14 +735,17 @@ class Tab:
                 area = (max(sc[0], 0), top, min(sc[0] + sc[2], vw) - max(sc[0], 0), bottom - top)
             else:
                 py = sc[1] + sc[3] / 2  # container itself is off-screen: scroll the page to it first
-        delta = py - (area[1] + area[3] / 2)
-        if abs(delta) < near * area[3]:
-            return False
+        mid = area[1] + area[3] / 2
         mx, my = self.mouse or (-1, -1)
-        if not (area[0] <= mx < area[0] + area[2] and area[1] <= my < area[1] + area[3]):
+        if cover:
+            frame, hit = cover
+            if await frame.hit_at(px, mid) == hit:
+                return False
+            await self.move_to(*human.click_point((area[0], mid, area[2], 0), self.rng), area[2])
+        elif not (area[0] <= mx < area[0] + area[2] and area[1] <= my < area[1] + area[3]):
             await self.move_to(*human.click_point(area, self.rng), area[2])
         limit = 0.7 * vh
-        await self.wheel(max(-limit, min(limit, delta)))
+        await self.wheel(max(-limit, min(limit, py - mid)))
         await asyncio.sleep(0.3)
         return True
 

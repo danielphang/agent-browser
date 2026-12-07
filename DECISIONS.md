@@ -1709,14 +1709,23 @@ Undo: revert 313acb1.
   sticky header or a "Continue" bar. Main refused at once (`evidence/issues/174-sticky-bar-click/r1-coder/repro-main.txt`
   vs `repro-branch.txt`). No new CDP method.
 - Refused at once, no wheel: the hit node spans its frame's viewport (`SPANS_JS`, a backdrop: D9 unchanged), or the
-  point is already within a quarter of the wheel area's height of its middle (a wheel cannot move it clear; a
-  quarter keeps a bar up to a quarter of the viewport tall in scope and leaves a mid-screen cover exactly as on main).
-  Refused with the cover's reason, not `off-screen`: the box did not move after the last wheel (end of the page).
-- Conservative choice: a cover in another frame (`covered by iframe` from an in-process frame, `covered (by something
-  outside its frame)`) still refuses at once, as on main, since its box cannot be read from this frame. Not
-  measured: whether Chrome reports a cross-site (out-of-process) iframe bar as its `<iframe>` element in this frame,
-  which would be wheeled like any bar.
-- Cost: `name_cover`'s AX read now runs on each covered pass, so a click under a bar pays one AX read before its wheel
-  (main paid the same read to refuse).
-- Undo: revert the #174 squash commit; `cover()` keeps its string contract, so only `click_node`, `hit_cover`,
-  `name_cover`'s return and `_wheel_toward`'s `near` change.
+  browser hits the same node at the click point's x on the wheel area's middle row, where a wheel would bring the
+  point (a cover no wheel can clear: a mid-screen dialog, or an overlay on the element once one trip has brought it
+  there). Refused with the cover's reason, not `off-screen`: the box did not move after the last wheel (end of the
+  page). Before each such wheel the pointer goes to a random point on that middle row, so it never rests on the strip
+  under a page-level bar that overlaps a pane and sends the wheel to the page instead of the pane.
+- A cover in a frame around the element's (a same-origin iframe under the page's sticky header) is judged in that
+  frame, as what covers the `<iframe>` there, the way an out-of-process frame already was: wheeled like any bar, and
+  named by that frame. Still refused at once, as on main: a cover in a frame that is neither the element's nor around
+  it (`covered by iframe`, `covered (by something outside its frame)`), or a hit in a frame around it that lands on
+  the `<iframe>` itself. Not measured: whether Chrome reports a cross-site (out-of-process) iframe bar as its
+  `<iframe>` element in this frame, which would be wheeled like any bar.
+- rf1 (verifier r1 V1-V3, `evidence/issues/174-sticky-bar-click/r1-verifier/repro-branch.txt` B2, B4, B5): r1 refused
+  without a wheel when the point was within a quarter of the area's height of its middle (a header taller than a
+  quarter of the viewport), kept a pointer resting on the bar inside the pane's box (the pane never moved), and
+  refused every cover from a frame around the element's at once. The landing hit test, the pointer on the middle row
+  and the frame-around rule replace those three. Proof: `rf1-coder/repro-branch.txt`.
+- Cost: `name_cover`'s AX read now runs on each covered pass, and each wheel pays one more hit test, so a click under
+  a bar pays one AX read and two hit tests before its wheel (main paid the same read to refuse).
+- Undo: revert the #174 squash commit; `cover()` keeps its string contract, so only `click_node`, `hit_at`,
+  `hit_cover`, `name_cover`'s return and `_wheel_toward`'s `cover` change.
