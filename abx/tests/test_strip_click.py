@@ -295,3 +295,26 @@ def test_item_far_along_a_strip_wider_than_its_frame_is_wheeled_with_the_pointer
     click_in_narrow_frame(fake)
     assert len(fake.presses) == 1 and fake.shows(*fake.presses[0]) and fake.inner > 1000
     assert fake.page_wheels == []
+
+
+class BoardStrip(FakeStrip):
+    """FakeStrip whose element sits in a list that scrolls vertically inside the strip (a board's column): the
+    element's vertical scroll container is that list, which moves with the strip and is off screen with the item."""
+
+    @property
+    def pane(self):
+        x, y, _, _ = self.el_box()
+        return [x - 10, y - 5, 100, 40]
+
+    @pane.setter
+    def pane(self, _):
+        pass
+
+
+def test_card_in_a_list_that_scrolls_with_its_board_is_wheeled_sideways_then_clicked():
+    """The list holding the card is off screen with it, so it cannot bound the strip's on-screen part: the board is
+    wheeled sideways until the card shows."""
+    fake = BoardStrip(2400)
+    click(fake)
+    assert pressed_where_it_shows(fake)
+    assert fake.inner > 1500 and fake.scroll == 0
