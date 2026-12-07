@@ -1,0 +1,71 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 179",
+    "gh pr 253 (state OPEN, ready, head ff2d8fa, comments: none)",
+    "r2-verifier/verdict.json",
+    "rf2-coder/verdict.json",
+    "rf2-coder/cli-proof.sh",
+    "rf2-coder/cli-main-vs-branch.txt",
+    "rf2-coder/offsetparent.txt",
+    "rf2-coder/proto/proto.py",
+    "r2-verifier/looks-all.sh",
+    "r2-verifier/geometry.py",
+    "r2-verifier/www/cbfixed.html",
+    "git diff f554e6a ff2d8fa -- abx stealth-check DESIGN-abx.md DECISIONS.md TELLS.md skills (the rf2 fix wave)",
+    "DECISIONS.md #179 entries (searched for a V2-open ruling: none)",
+    "abx/abx/page.py FRAME_JS, FRAMES_JS",
+    "abx/tests/test_snapshot.py detect_challenge cases"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at ff2d8fa: 667 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at ff2d8fa, lane A (screen locked): 144 PASS, 0 FAIL, 5 NOT-EXERCISED (focus, lock-forced), exit 0; every #179 check 137-144 passes, rf2's check 144 (transformed containing block, in the page and a closed root) among them (integration.txt:119-126)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus/frontmost checks in t_abx.py (5)",
+      "result": "not-exercised",
+      "evidence": "screen-state-integration.txt: com.apple.loginwindow frontmost; t_abx.py printed them NOT-EXERCISED"
+    },
+    {
+      "name": "tests untouched since the tests commit 63c8949: 73 added lines, 0 removed or changed in abx/tests and stealth-check/t_abx.py (commits 150a02e, 8a8b382); no merge commits; this wave adds 6 lines to t_abx.py; no ruling needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "R2-1 re-check and main-vs-branch regression run: abx open + snapshot exit codes on 24 local pages under main 53960da, r2 head f554e6a and branch ff2d8fa (48 rows each). R2-1 fixed: cbfixed.html cb=transform|filter|contain|will-change at y=3000 and vendorframe.html?hide=transformed main 3 / r2head 0 / branch 3. My own probes of the offsetParent walk: fixedcb.html?case=inscroller (transformed box scrolled out of a scroll box) and case=nested (fixed in fixed in transformed) main 3 / r2head 0 / branch 3; closed-root inscroller and hide=transformed main 0 / branch 3; case=parkedskip (fixed box parked at -10000 with a 15000 px-scrolled scroll box between it and its containing block) branch 0, as intended for a parked frame. No page where main hands off on a frame a person can reach and the branch does not: every main 3 / branch 0 row is a hidden or parked frame (navvendor hide=visibility, fixedparked, hide=fixed, badge-hidden, mixed, parkedskip) (tabulated in cli-table.txt; FRAMES_JS bottoms in geometry.txt, r2head vs branch: cbfixed -2437.6 vs 562.4, hide=transformed -14832 vs 168, inscroller -1336 vs 164, nested -2836 vs 164, parkedskip -9836 both; probe page www/fixedcb.html)",
+      "result": "pass",
+      "evidence": "cli-main-vs-branch.txt"
+    },
+    {
+      "name": "issue Done-when as written: detect_challenge cases (test_snapshot.py) and test_frames.py hand-off case pass in the suite; badge-hidden.html open exit 0; out-of-process closed-root stand-in open 3. But the issue's own shadow-root stand-in (same-origin /px-cdn/frame.html in a closed root, shadow-inproc.html and vendorframe.html?root=closed&site=same) gives open exit 0 (as on main), snapshot 3; no ruling restating that item in DECISIONS.md or on PR 253 (rows in cli-table.txt; unit case names in donewhen-unit.txt)",
+      "result": "fail",
+      "evidence": "cli-table.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V2-open",
+      "severity": "blocking",
+      "lens": "done-when (Severity c)",
+      "location": "abx/abx/page.py Tab.challenge (acts); issue #179 Done-when",
+      "claim": "Carried from r1 V2 / r2, unchanged in rf2 and still unruled: the Done-when says `abx open` exits 3 for the shadow-root captcha stand-in, which the issue describes as a same-origin /px-cdn/frame.html in a closed shadow root. On ff2d8fa `abx open` exits 0 there (as on main); `abx snapshot` exits 3. The out-of-process closed-root stand-in exits 3 on both. rf2 measured that page script has no present-tense signal of such a frame (rf2-coder/signals.txt). No ruling in DECISIONS.md or on PR 253, so the Done-when proof as written fails.",
+      "evidence": "cli-table.txt (shadow-inproc.html open main 0 / branch 0, snapshot main 0 / branch 3; vendorframe.html?root=closed&site=same same; vendorframe.html?root=closed open 3 / snapshot 3), cli-main-vs-branch.txt",
+      "reproduced": true,
+      "fix": "Orchestrator ruling in DECISIONS.md restating the item: `abx open` exits 3 for the out-of-process closed-root stand-in (t_abx.py 137), `abx snapshot` exits 3 for the in-process one (t_abx.py 141), with the reason (an act would need an AX read per look, TELLS B14, or Page.getFrameTree, rejected in #9); or a design for acts."
+    }
+  ],
+  "summary": "Narrowed round 3 at ff2d8fa. R2-1 (r2 blocking) is fixed: FRAME_JS now goes from a position:fixed box to its offsetParent, so a fixed box in a transformed, filtered, contain:paint or will-change box measures where it ends at scroll 0 (cbfixed bottom 562 vs -2437 at r2 head) and hands off on open and snapshot as on main. My own probes of the new walk agree: a transformed containing block scrolled out of a scroll box and a fixed box nested in another fixed box hand off (r2 head 0, main 3, branch 3), and a fixed box parked at -10000 behind a scroll box that does not move it stays calm. Regression run on 24 pages x 2 commands, main vs r2 head vs branch: no page where main hands off on a frame a person can reach and the branch does not. Unit 667 passed; t_abx.py 144 PASS, 0 FAIL, 5 focus checks not exercised (screen locked). Tests: added lines only, no merges, nothing to rule. One blocking finding left, V2-open, carried and unruled: `abx open` exits 0 on the issue's own same-origin closed-root stand-in, so the Done-when as written fails until the orchestrator rules on it."
+}
