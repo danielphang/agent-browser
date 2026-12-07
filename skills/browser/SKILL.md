@@ -129,11 +129,15 @@ Observe (never paced):
   A field's current value and its states come between name and ref: `- textbox "Date" = "12/07/2026" [e17]`,
   `- checkbox "Twilight" (checked) [e31]`, `- button "Book now" (disabled) [e40]`. States: `checked`, `mixed`,
   `selected`, `pressed`, `expanded`, `disabled`, `readonly`, `focused` — only those that are set (an unticked box shows none).
-  Use this to verify what `type` left in a field or whether a click ticked a box. Passwords show as `•••`; values
-  over 100 chars are cut with `…`.
-  Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option,
-  listbox, switch, slider, spinbutton), headings and text. `--all` also shows named containers (navigation, regions,
-  table cells…). Output is capped at 12000 chars (`--max` to change); a final `… truncated` line says so.
+  Use this to verify what `type` left in a field, whether a click ticked a box or menu option, or opened a section.
+  Passwords show as `•••`; values over 100 chars are cut with `…`.
+  Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem,
+  menuitemcheckbox, menuitemradio, tab, option, listbox, switch, slider, spinbutton, gridcell, treeitem,
+  DisclosureTriangle), headings and text. A date picker's days are `gridcell` lines (`- gridcell "8" (disabled) [e12]`);
+  a `<details>` section's summary is a `DisclosureTriangle` line, `(expanded)` once open. Text inside an element that
+  its name does not say is listed under it, e.g. a link named by its aria-label: `- link "View details" [e5]`, then
+  `  - StaticText "$45 · 2:30 PM · 4 spots" [e6]`. `--all` also shows named containers (navigation, regions, table
+  cells…). Output is capped at 12000 chars (`--max` to change); a final `… truncated` line says so.
   A modal dialog on screen is listed first, right after the `<url> · <title>` line, followed by a
   `--- (dialog open: the rest of the page is behind it) ---` line and then the page: deal with the dialog (e.g. its
   close button) before clicking things behind it, which are covered. A drawer marked modal but closed off-screen,
