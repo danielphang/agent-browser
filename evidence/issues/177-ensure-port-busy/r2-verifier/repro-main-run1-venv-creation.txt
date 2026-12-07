@@ -1,0 +1,52 @@
+$ bash r1-verifier/repro.sh <origin/main e794d31522e61609e57bf196a8793f5739b3a1ef abx via git archive>   # same script, same session
+# abx from /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v177r2/main/abx; scratch /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v177.hFodjr; Sun Dec  6 21:57:57 PST 2026
+# frontmost: bundleID="com.apple.loginwindow"
+
+## 1. port 9381 held by python3 -m http.server
+$ ABX_PORT=9381 ABX_PROFILE=$BASE/p1 abx snapshot   # http.server pid 12130
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v177r2/main/abx/.venv
+exit=120
+elapsed=16.34s (includes uv startup)
+SingletonLock: studio-12142
+12142 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v177.hFodjr/p1 --r
+chrome processes on profile: 11
+$ ABX_PORT=9381 ABX_PROFILE=$BASE/p1 abx snapshot   # server stopped
+error: RuntimeError: Chrome did not open port 9381 within 15 s
+exit=1
+elapsed=15.73s (includes uv startup)
+
+## 2. port 9382 held by a server answering {"webSocketDebuggerUrl": null}
+$ ABX_PORT=9382 ABX_PROFILE=$BASE/p2 abx snapshot   # server pid 12231
+error: InvalidURI: None isn't a valid URI: scheme isn't ws or wss
+warning: the Chrome on port 9382 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v177.hFodjr/p2; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+exit=1
+elapsed=0.15s (includes uv startup)
+SingletonLock: none
+chrome processes on profile: 0
+
+## 3. a Chrome on the profile without the debugging port, abx on 9383
+SingletonLock -> studio-12253
+$ ABX_PORT=9383 ABX_PROFILE=$BASE/p3 abx snapshot
+error: RuntimeError: Chrome did not open port 9383 within 15 s
+exit=1
+elapsed=15.65s (includes uv startup)
+SingletonLock: studio-12253
+12253 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v177.hFodjr/p3 --n
+chrome processes on profile: 11
+
+## 4. an abx-launched Chrome on 9384 paused 3 s
+ok
+pages before: ['about:blank', 'chrome://newtab/']
+$ ABX_PORT=9384 ABX_PROFILE=$BASE/p4 abx snapshot   # Chrome pid 12346 stopped for 3 s
+ok
+exit=0
+elapsed=5.19s (includes uv startup)
+pages after:  ['about:blank', 'chrome://newtab/', 'chrome://newtab/']
+
+## cleanup
+killed p1 browser pid 12142
+killed p3 browser pid 12253
+killed p4 browser pid 12346
+pgrep exit=1 (1 = nothing left)
+exit=0
