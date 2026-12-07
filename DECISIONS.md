@@ -1986,3 +1986,15 @@ Undo: revert 313acb1.
   `click_node`, so whichever lands second resolves a textual conflict.
 - Undo: revert the `fix(click)` commit of #182; `STRIP_JS`, `Tab.strip`, `_wheel_across` and `wheel(sideways=)` go
   with it (the #182 tests then fail again).
+- **Test-change ruling (verifier r1, #182).** `git diff c5bfaa9 HEAD -- abx/tests stealth-check/t_abx.py` is empty
+  (`r1-verifier/tests-untouched.txt`), so no test line in those paths changed after the tests commits. The fixture
+  `stealth-check/www/strip.html`, added in tests commit 24f540f, changed in f73fc05 (5 lines). Ruling: **accepted**.
+  (1) `id=status` → `id=picked`: `status` resolves to `window.status`, not the paragraph, so the page never showed
+  `picked N` even after a real click (`r1-coder/repro-main-fixture-bug.txt`: mousedown on `d3`, page still
+  `picked=none`); t_abx.py's `strip:` checks read `picked N` and could not pass on any code before the fix.
+  (2) `#menu` `top:16px` → `top:200px`: at y 16 the fixed menu sat over the spot where `Dec 8` is hidden, so main's
+  refusal named the menu rather than the issue's `covered by body`. The fixed-menu check keeps its power: with
+  STRIP_JS's `fixed` rule removed, the menu at y 200 is cut off on x and `_wheel_across` refuses it (`py` outside the
+  strip's row), so `strip: a position:fixed menu item …` (exit 0 required) still fails (inferred from the code, not
+  run as a mutant). Neither change makes a check easier to pass for a wrong reason. Undo: revert f73fc05 (the five
+  `strip:` checks then fail on every build).
