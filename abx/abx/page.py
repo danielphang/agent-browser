@@ -95,9 +95,10 @@ BLOCKED_JS = """function () {
 }"""
 # Run on the element or a text node: [x, y, w, h, wheel] of each ancestor that clips it (overflow not visible on either
 # axis), innermost first: its padding box less scrollbars, and whether it scrolls vertically (a wheel can bring its
-# content into view). Only ancestors on the containing-block chain clip: an absolute box skips static ones, a fixed box
-# escapes them all. The walk follows the flat tree (slots, shadow hosts) and stops at <body>. An ancestor with no client
-# area (inline, display:contents, an SVG element inside an <svg>) clips nothing.
+# content into view). An axis whose overflow stays `visible` (beside `clip` on the other, CSS Overflow 3) clips
+# nothing: it spans -1e9..1e9, wider than any layout. Only ancestors on the containing-block chain clip: an absolute
+# box skips static ones, a fixed box escapes them all. The walk follows the flat tree (slots, shadow hosts) and stops
+# at <body>. An ancestor with no client area (inline, display:contents, an SVG element inside an <svg>) clips nothing.
 CLIPS_JS = """function () {
   const up = n => n.assignedSlot || n.parentElement || n.getRootNode().host, out = [];
   let pos = this.nodeType === 1 ? getComputedStyle(this).position : 'static';
@@ -106,9 +107,9 @@ CLIPS_JS = """function () {
     if (pos === 'absolute' && s.position === 'static') continue;
     pos = s.position;
     if (s.overflowX === 'visible' && s.overflowY === 'visible' || !c.clientWidth && !c.clientHeight) continue;
-    const r = c.getBoundingClientRect();
-    out.push([r.x + c.clientLeft, r.y + c.clientTop, c.clientWidth, c.clientHeight,
-              /auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight]);
+    const r = c.getBoundingClientRect(), clipX = s.overflowX !== 'visible', clipY = s.overflowY !== 'visible';
+    out.push([clipX ? r.x + c.clientLeft : -1e9, clipY ? r.y + c.clientTop : -1e9, clipX ? c.clientWidth : 2e9,
+              clipY ? c.clientHeight : 2e9, /auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight]);
   }
   return out;
 }"""
@@ -428,13 +429,14 @@ def _value(r):
 
 
 def _shown(box, clips):
-    """`box` ([x, y, w, h]) cut to what `clips` (`Tab.clips`) show on the axes no wheel can change: each clip's width,
-    and the height of each clip that does not scroll vertically. None when nothing is left."""
+    """`box` ([x, y, w, h]) cut to what `clips` (`Tab.clips`) show on the axes no wheel can change: every clip's width,
+    and the height of each clip inside the innermost one a wheel scrolls. Those move with the element; the wheel moves
+    it past that one and the clips around it. None when nothing is left."""
     x0, y0, x1, y1 = box[0], box[1], box[0] + box[2], box[1] + box[3]
-    for cx, cy, cw, ch, wheel in clips:
+    for cx, cy, cw, ch, _ in clips:
         x0, x1 = max(x0, cx), min(x1, cx + cw)
-        if not wheel:
-            y0, y1 = max(y0, cy), min(y1, cy + ch)
+    for cx, cy, cw, ch, _ in takewhile(lambda r: not r[4], clips):
+        y0, y1 = max(y0, cy), min(y1, cy + ch)
     return (x0, y0, x1 - x0, y1 - y0) if x1 > x0 and y1 > y0 else None
 
 
