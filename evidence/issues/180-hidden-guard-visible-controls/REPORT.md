@@ -1,5 +1,11 @@
 # #180 report: the hidden guard presses what a person sees
 
+**Status at f4019c3 (gatekeeper r3).** Not merged yet. The last verifier (`rvf1-verifier`) passes and the last
+reviewer (`r2-review`) passes with one open should-fix, C1. The loop cap is not reached, so under the merge rule C1
+goes to a fix wave before merge. No blocking finding and no failed check, so the PR stays ready for review. The branch
+also conflicts with `origin/main` in `DECISIONS.md` only, where both sides append at the end
+(`r1-review/merge-tree.txt`). The next coder round merges `origin/main`. Gates: `r3-gatekeeper/gates.txt`.
+
 **What changed.** Before the guard, `TARGET_JS` (`abx/abx/page.py`) names the node a person presses for the ref, and
 that node goes through the unchanged guard (hidden, inert/modal, cover at the click point, off-screen):
 
@@ -9,44 +15,49 @@ that node goes through the unchanged guard (hidden, inert/modal, cover at the cl
 - an element whose own box has no area (a link around a floated image or an absolute span, a `display:contents`
   link, a block link around a float) is pressed on its first descendant box of at least 4x4.
 
-`STYLE_JS` no longer counts a checkbox's or radio's own opacity when a shown element in its parent is drawn under it
-(MUI, Ant Design); over nothing it is still hidden, and so goes to its label if it has a shown one. `Tab.box` takes
-the first content quad of at least 4x4: Chrome lists an inline label's pieces in order, and the `sr-only` toggle's
-label began with its 1x1 hidden input left of the page margin (`r1-coder/quads.txt`). Design note: `design.md`. No
-new CDP method.
+`STYLE_JS` no longer counts a checkbox's or radio's own opacity when a shown element in its parent overlaps it by at
+least 4x4 (MUI, Ant Design). Over nothing it is still hidden, so it goes to its label if it has a shown one. `Tab.box`
+takes the first content quad of at least 4x4. Chrome lists an inline label's pieces in order, and the `sr-only`
+toggle's label began with its 1x1 hidden input left of the page margin (`r1-coder/quads.txt`). Design note:
+`design.md`. No new CDP method: the code uses `Runtime.callFunctionOn` and `DOM.describeNode`, both allowlisted.
 
 **Proof it works.** On the new local page `stealth-check/www/checks.html`, main refuses all eight shapes
 (`r1-coder/repro-main.txt`). The branch clicks all eight by their own ref. The checkboxes and the radio get a
 trusted `change` and read checked, the two label-drawn ones print `clicked its label`, and the four links are
-followed. The labelless opacity:0 checkbox over nothing and the `sr-only` checkbox whose only label holds a link are
-still refused, with no mousedown (`r1-coder/repro-branch.txt`). `t_abx.py` checks 137-140 assert the same, and every
-existing D9 honeypot check stays green (`r1-coder/integration.txt`: 140 PASS, 0 FAIL).
+followed. Still refused with no mousedown: the labelless opacity:0 checkbox over nothing, the same beside shown text it
+does not overlap (`#hpbeside`), the `sr-only` checkbox whose only label holds a link, a `sr-only` checkbox whose label
+is under an overlay, and a `display:contents` link whose only box is opacity:0. The latest full run at d28edfa
+(abx/ code unchanged since) has `t_abx.py` checks 137-141 PASS, `honeypot: opacity-0 link refused` and
+`off-screen input refused` PASS, and SUMMARY 141 PASS, 0 FAIL (`rvf1-verifier/integration.txt`). Main vs branch:
+`r2-verifier/main-vs-branch.txt` and `r1-verifier/repro-main.txt` show no target main handles better.
 
-**Fix wave rf1** (r1-verifier V1, V2). V1: the cost below now names the label route for an opacity:0 checkbox.
-V2: a mutant that presses the node `TARGET_JS` names with no guard (`rf1-coder/mutant.diff`) passed all 662 unit
-tests and `t_abx.py` checks 137-140. `checks.html` now also holds a `sr-only` checkbox whose label is under an
-overlay and a `display:contents` link whose only box is opacity:0, and `t_abx.py` check 141 asserts both are
-refused with nothing pressed. On the mutant it fails: the covered label's press hit the overlay while abx printed
-`ok` / `clicked its label` (`rf1-coder/mutant-integration.txt`). On the branch it passes (`rf1-coder/integration.txt`).
+**Fix waves.** rf1 (r1-verifier V1, V2): the recorded D9 cost names the label route for an opacity:0 checkbox, and
+check 141 proves the node pressed instead takes the whole guard. A mutant that skips the guard fails it
+(`rf1-coder/mutant-integration.txt`). rvf1 (r1-review R1): `#hpbeside` pins the overlap rule. A mutant that drops the
+overlap test presses it and fails check 140 (`rvf1-verifier/mutant-integration.txt`).
+
+**Open for the next fix wave.** C1 (should-fix, `r2-review`): the label filter's `input` also matches
+`<input type=hidden>`, so a Rails-written Tailwind toggle (hidden input inside the label) is still refused
+(`r2-review/repro-branch.txt`). Not a regression: main refuses it too. Fix: `input:not([type=hidden])` plus a fixture.
+C2 (nit): the `clicked its label` flag relies on `press()` returning None.
 
 **Decisions made without you** (DECISIONS.md, "The hidden guard presses what a person sees for a ref"):
 
 - A label holding a link, button or field is never pressed, because a press on its text could follow the link.
 - The label route also covers clipped and `pointer-events:none` inputs. The Bootstrap radio passes the size rule.
-- "Drawn under it" means a shown, overlapping element in the input's parent. It is not a paint check.
+- "Drawn under it" means a shown element in the input's parent that overlaps it by 4x4. It is not a paint check.
 
 **Cost (D9).** A trap laid over a shown box, or with a shown label holding no other control, is no longer refused.
 That includes an opacity:0 checkbox over nothing with a shown `<label>`: it is pressed through the label, as a
-person who clicks that label ticks it (r1-verifier V1, `rf1-coder/repro-v1v2-branch.txt` "oplabel"). Still refused:
-no shown label, or only labels holding another control, and for opacity nothing drawn under it. The node pressed
-instead takes the whole guard: a label under an overlay and an empty-box link whose only box is opacity:0 are
-refused (r1-verifier V2, `t_abx.py` check 141).
+person who clicks that label ticks it (`rf1-coder/repro-v1v2-branch.txt` "oplabel").
 
-**Unproven / not exercised.** The focus/frontmost checks could not run because the screen was locked
-(`r1-coder/screen-state.txt`). The full main-vs-branch `t_abx.py` run is left to the verifier. The shapes are modelled
-on the libraries' published CSS and were not checked against those libraries' current source, as the issue also notes.
-Pre-existing on main, not this change: #209 (the #164 key window can catch the previous command's keyup). It
-failed one #164 type check (V1 or RV1) in each rf1 run, with abx/ unchanged since r1 (`rf1-coder/flake-209.txt`).
+**Unproven / not exercised.** The focus/frontmost checks never ran: the screen was locked for every integration run
+(`*/screen-state.txt`: `com.apple.loginwindow`). The diff does not touch launch or focus code. The shapes are
+modelled on the libraries' published CSS, not checked against their current source. Pre-existing on main: #209 (the
+#164 key window catches the previous keyup, `rf1-coder/flake-209.txt`) and #149 (wait-popup timing).
+
+**Deferred / filed.** #257: a checkbox moved off-screen (`left:-9999px`) and drawn by its label is still refused
+`off-screen` (found in `r1-review`, out of scope per `INTENT.md`).
 
 ## Checks
 
@@ -97,3 +108,81 @@ gate: `{"gate": "fail", "stage": "06-code", "round": 2, "role": "coder (fix wave
 | integration whole run at 73f2f4f: 140 PASS, 1 FAIL in each of two runs. The FAIL is t_abx.py's #164 type key window (run 2: V1, run 1: RV1), open issue #209 on main: its key list begins with the previous command's keyup ('u','e',...). abx/ is identical to r1, where both full runs passed, and the #164 checks run before check_hidden_guard, the only code this round touched (flake-209.txt; run 1: integration-run1.txt) | fail | `rf1-coder/integration.txt` |
 | focus/frontmost checks in t_abx.py | not-exercised | Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before every browser run; t_abx.py printed 5 NOT-EXERCISED focus lines (integration.txt). |
 | main-vs-branch full t_abx.py regression run | not-exercised | The verifier's check: one lane-A agent at a time; this round ran the branch (twice) and a mutant only. |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on the branch at bb1ae08: 662 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| tests untouched: git log -p --first-parent --no-merges 54bf6e3..HEAD over abx/tests and t_abx.py has 27 added lines, 0 removed or changed, no merge commits (fix wave 73f2f4f adds 8 t_abx.py lines: ALL_CHECKS[141] and its check). No DECISIONS.md ruling needed | pass | `r2-verifier/test-diff.txt` |
+| integration t_abx.py on the branch at bb1ae08, clean tree, 2 runs. Run 2: 141 PASS, 0 FAIL, exit 0 (#180 checks 137-141, every D9 honeypot check, probe: no untrusted input). Run 1: 140 PASS, 1 FAIL, the only FAIL being #209's key-window check 113 (previous command's keyup 251 ms before t0, inside the 300 ms pad; integration-run1.txt, gap209.txt). A main-vs-branch A/B of the same type command shows the branch does not shorten that gap (gapbench.txt), so run 1's FAIL is #209, not this change | pass | `r2-verifier/integration.txt` |
+| issue Done-when, real Chrome on checks.html at bb1ae08 (verifier's repro.py): the three checkbox shapes and the clipped radio clicked by their own ref with a trusted change, the four empty-box links followed, the opacity:0 checkbox over nothing and the sr-only checkbox whose label holds a link refused with no mousedown; plus rf1's two fixtures (label under an overlay: covered by div; display:contents link whose only box is opacity:0: hidden) refused with no mousedown; t_abx 'honeypot: opacity-0 link refused' and 'off-screen input refused' pass | pass | `r2-verifier/repro-branch.txt` |
+| main-vs-branch regression, same 22-target reproduction (checks.html + verify180.html): main 53960da refuses 20 and presses the 2 plain controls; the branch presses those 2 the same way and does worse on no target. Full t_abx.py: main 136 PASS / 0 FAIL with its own t_abx.py; every check main passes also passes in branch run 2 (main-vs-branch.txt) | pass | `r2-verifier/repro-main.txt` |
+| #209 key window, main vs branch A/B: 10 interleaved rounds of `abx type <Late icon> late` on one throwaway Chrome; abx exit minus the last keyup the page logged: main median 299 ms (242-323, n=9; round 9's log was not flushed before shutdown), branch median 299 ms (201-554, n=10). Load average 6-7 during the run. The branch does not end type sooner | pass | `r2-verifier/gapbench.txt` |
+| focus/frontmost checks in t_abx.py | not-exercised | Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before every browser run; t_abx.py printed 5 NOT-EXERCISED focus lines in each run (integration.txt, integration-run1.txt, integration-main.txt). |
+
+### r1-review — correctness-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 933e96c: 662 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests untouched: git log -p --first-parent --no-merges 54bf6e3..HEAD over abx/tests and t_abx.py: 27 added, 0 removed or changed lines, no merge commits; vs origin/main 0 removed test lines. No ruling needed | pass | `r1-review/test-diff.txt` |
+
+Findings:
+- **R1** (should-fix) The overlap condition is the only thing that tells an MUI/Ant checkbox (opacity:0 over a box it draws) from an opacity:0 trap checkbox that sits beside shown text, and no test asserts it. The only negative fixture, #hpcheck, has a parent (div.hp) with no other element, so `[...el.parentNode.querySelectorAll('*')].some(under)` is false whatever `under` checks. A change that drops or loosens the >=4x4 overlap (for example any shown element in the parent counts) would still pass all 662 unit tests and t_abx checks 137-141. That would quietly widen the D9 cost DECISIONS.md records, from an input 'laid over' a shown box to an input that merely has a shown sibling, which is a common honeypot shape. — overlap-fixtures.txt (every opacity:0 fixture on the local pages; checks.html:60 is the only negative and its parent holds nothing else; r2-verifier/verify180.html optrap tests only the overlapping, pressed side)
+
+### rvf1-coder — coder (review fix wave rvf1 after r1-review) round 3
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (review fix wave rvf1 after r1-review)", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (abx/ unchanged since 416980e; tree equal to 5956b9e): 662 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+| tests untouched: git log -p --first-parent --no-merges 54bf6e3..HEAD over abx/tests and t_abx.py has 28 added lines, 0 removed or changed, no merge commits; this round adds 1 line (the hpbeside entry in check 140's refused set). No ruling needed | pass | `rvf1-coder/test-diff.txt` |
+| issue Done-when at 5956b9e: #180 checks 137-141 pass (check 140 now also refuses #hpbeside: exit 1, 'error: not clickable (hidden)', no mousedown, no change, unchecked), plus 'honeypot: opacity-0 link refused' and 'honeypot: off-screen input refused' | pass | `rvf1-coder/integration.txt` |
+| integration t_abx.py at 5956b9e: 141 PASS, 0 FAIL, exit 0. An earlier run on the same tree before commit (integration-run1.txt) had 140 PASS, 1 FAIL: #34 'tab the page opened during wait --text is adopted' (wait 5.6 s, no ?popup=1 tab), the known timing flake open on main as #149; it passed in the mutant run and in this rerun (wait 4.7 s) | pass | `rvf1-coder/integration.txt` |
+| focus/frontmost checks in t_abx.py | not-exercised | Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before every run; t_abx.py printed 5 NOT-EXERCISED focus lines (integration.txt:4,150,155-157). |
+| main-vs-branch regression run | not-exercised | The verifier's check; this round changed only a test fixture and one t_abx.py line, no abx/ code (test-diff.txt numstat). |
+
+### rvf1-verifier — verifier (re-check after review fix wave rvf1) round 3
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier (re-check after review fix wave rvf1)", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at d28edfa: 662 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| tests untouched: first-parent non-merge diff 54bf6e3..HEAD over abx/tests and t_abx.py has 0 removed or changed lines and no merge commits; the fix wave (416980e..HEAD) adds 1 t_abx.py line and 1 checks.html line, nothing else outside evidence/. No ruling needed | pass | `rvf1-verifier/test-diff.txt` |
+| R1 fixed and the issue's proof at d28edfa: checks 137-141 PASS. Check 140 refuses #hpbeside (exit 1, 'error: not clickable (hidden)', downs [], changes [], unchecked) alongside #hpcheck and #terms. 'honeypot: opacity-0 link refused' and 'off-screen input refused' PASS (integration.txt:21-22) | pass | `rvf1-verifier/integration.txt` |
+| integration t_abx.py at d28edfa: 141 PASS, 0 FAIL, 5 not exercised (lock), exit 0 | pass | `rvf1-verifier/integration.txt` |
+| R1 fixture pins the overlap rule: with mutant.diff (the two >=4 overlap lines dropped from STYLE_JS under) applied to a git-archive scratch copy of HEAD, check 140 FAILs only because abx pressed #hpbeside (exit 0, downs ['hpbeside'], trusted change, checked) (mutant-integration.txt:115). The run's only other FAIL is #34 wait-popup (mutant-integration.txt:141), the timing flake open on main as #149. It passed at the real HEAD in integration.txt | pass | `rvf1-verifier/mutant-integration.txt` |
+| focus/frontmost checks in t_abx.py | not-exercised | Screen locked: screen-state.txt shows com.apple.loginwindow frontmost; t_abx.py printed 5 NOT-EXERCISED lock lines (integration.txt:4,150,155-157). |
+| main-vs-branch regression run | not-exercised | No abx/ code changed in this fix wave (test-diff.txt: only one t_abx.py line and one checks.html fixture line). The r2-verifier ran main-vs-branch on the same abx/ code. |
+
+### r2-review — correctness-reviewer round 2
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 2, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 22913c6: 662 passed, exit 0 | pass | `r2-review/unit.txt` |
+| tests untouched: git log -p --first-parent --no-merges 54bf6e3..HEAD over abx/tests and stealth-check/t_abx.py has 28 added lines, 0 removed or changed, 0 merge commits. No ruling needed | pass | `r2-review/test-diff.txt` |
+
+Findings:
+- **C1** (should-fix) The label filter rejects any label holding an `input` other than the checkbox, and the selector `input` also matches `<input type=hidden>`. Rails' check_box helper writes a hidden input (the unchecked value) right before the checkbox, so the canonical Tailwind sr-only toggle written in a Rails label block (`<label><input type=hidden name=x value=0><input type=checkbox class=sr-only>...</label>`) gets no label and stays `not clickable (hidden)`. That is the exact Tailwind shape #180 targets. Not a regression: main refuses the sr-only toggle too (r1-coder/repro-main.txt 'RESULT dark'). DECISIONS.md's own rule is 'a label holding a link, a button or a field is never pressed', and a hidden input is not a field a person can press. — repro-branch.txt: on rails-toggle.html, `abx click e4` on 'Email alerts' (label holds a hidden input) gives exit 1 'error: not clickable (hidden)' and the snapshot stays unchecked; the identical toggle without the hidden input, 'Push alerts' (e7), gives 'ok / clicked its label', title 'changed push trusted=true', snapshot '(checked, focused)'.
+
+### r3-gatekeeper — gatekeeper round 3
+
+gate: `{"gate": "pass-with-fixes", "stage": "09-gate", "round": 3, "role": "gatekeeper", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| gate.py on every earlier verdict: none invalid; last verifier (rvf1-verifier) pass, last reviewer (r2-review) pass-with-fixes, no open blocking and no failed check in either | pass | `r3-gatekeeper/gates.txt` |
+| test-change rule at f4019c3: first-parent non-merge diff 54bf6e3..HEAD over abx/tests and t_abx.py has 28 added lines, 0 removed or changed, no merge commits. Nothing to rule | pass | `r3-gatekeeper/test-diff.txt` |
+| spot-check: r2-review C1 reproduction and rvf1-verifier's 141 PASS / 0 FAIL integration run say what the verdicts claim | pass | `r3-gatekeeper/spot-check.txt` |
+
+Findings:
+- **C1** (should-fix) The label filter's `input` matches <input type=hidden>, so a Rails-written Tailwind sr-only toggle (hidden input inside the label) gets no label and stays `not clickable (hidden)`. Not a regression. The loop cap is not reached, so under the merge rule it goes to a fix wave before merge. — ../r2-review/repro-branch.txt lines 18-20 (e4 refused) vs 42-46 (e7 clicked its label)

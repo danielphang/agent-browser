@@ -1,0 +1,38 @@
+{
+  "stage": "09-gate",
+  "round": 3,
+  "role": "gatekeeper",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-prove-it-works",
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue 180", "gh pr 255 (state)",
+    "every verdict.json in this folder", "r2-review/repro-branch.txt", "rvf1-verifier/integration.txt", "rvf1-verifier/screen-state.txt",
+    "abx/abx/page.py:66-112", "git diff origin/main...HEAD -- abx/abx/cli.py"
+  ],
+  "checks": [
+    {"name": "gate.py on every earlier verdict: none invalid; last verifier (rvf1-verifier) pass, last reviewer (r2-review) pass-with-fixes, no open blocking and no failed check in either", "result": "pass", "evidence": "gates.txt"},
+    {"name": "test-change rule at f4019c3: first-parent non-merge diff 54bf6e3..HEAD over abx/tests and t_abx.py has 28 added lines, 0 removed or changed, no merge commits. Nothing to rule", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "spot-check: r2-review C1 reproduction and rvf1-verifier's 141 PASS / 0 FAIL integration run say what the verdicts claim", "result": "pass", "evidence": "spot-check.txt"}
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "should-fix",
+      "lens": "correctness (carried from r2-review, still open)",
+      "location": "abx/abx/page.py:102 (TARGET_JS label filter)",
+      "claim": "The label filter's `input` matches <input type=hidden>, so a Rails-written Tailwind sr-only toggle (hidden input inside the label) gets no label and stays `not clickable (hidden)`. Not a regression. The loop cap is not reached, so under the merge rule it goes to a fix wave before merge.",
+      "evidence": "../r2-review/repro-branch.txt lines 18-20 (e4 refused) vs 42-46 (e7 clicked its label)",
+      "reproduced": true,
+      "fix": "TARGET_JS: 'a[href], button, input:not([type=hidden]), select, textarea'; add a Rails-shaped toggle to checks.html and to check 138's set (added lines only)."
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "readability (carried from r2-review)",
+      "location": "abx/abx/page.py:724; abx/abx/cli.py:543-544",
+      "claim": "The `clicked its label` flag relies on press() and click_at() returning None. Fold into the C1 fix wave.",
+      "fix": "Return False on the normal path in click_node; read the result only on the Ref branch in cmd_click."
+    }
+  ],
+  "summary": "Merge rule not met: r2-review C1 (should-fix) is open and the loop cap is not reached, so it goes to a fix wave first (SKILL.md Gates, Merge rule). No blocking finding and no failed check, so the PR stays ready, not draft. r2-review C3 (stale REPORT.md) is closed by this round's REPORT.md. The branch conflicts with origin/main only in DECISIONS.md (r1-review/merge-tree.txt); the next coder round merges origin/main. Filed #257 (off-screen label-drawn checkbox, out of scope per INTENT.md)."
+}
