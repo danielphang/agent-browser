@@ -1,0 +1,26 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/rvf1-coder/repro.py abx clipped.html sbtn:button:Scaled zbtn:button:Zoomed zcbtn:button:Zoom card rbtn:button:Turned end (after = worktree abx at 235e1b7 + this wave's CLIPS_JS fix)
+abx project: /Users/dphang/dev/agent-browser-wt/issue-181/abx; page.py sha1: 05591ce5953270f9abb121c088ec674480882706; page: clipped.html
+
+== sbtn (button 'Scaled')
+  try 1: ref=e74 exit=0 'ok' landed on sbtn=1 at=[(354, 830)] page wheels=0
+  try 2: ref=e185 exit=0 'ok' landed on sbtn=1 at=[(373, 816)] page wheels=0
+  try 3: ref=e296 exit=0 'ok' landed on sbtn=1 at=[(354, 835)] page wheels=0
+
+== zbtn (button 'Zoomed')
+  try 1: ref=e409 exit=0 'ok' landed on zbtn=1 at=[(354, 883)] page wheels=0
+  try 2: ref=e520 exit=0 'ok' landed on zbtn=1 at=[(331, 883)] page wheels=0
+  try 3: ref=e631 exit=0 'ok' landed on zbtn=1 at=[(359, 897)] page wheels=0
+
+== zcbtn (button 'Zoom card')
+  try 1: ref=e744 exit=0 'ok' landed on zcbtn=1 at=[(260, 962)] page wheels=0
+  try 2: ref=e855 exit=0 'ok' landed on zcbtn=1 at=[(273, 967)] page wheels=0
+  try 3: ref=e966 exit=0 'ok' landed on zcbtn=1 at=[(268, 966)] page wheels=0
+
+== rbtn (button 'Turned end')
+  try 1: ref=e1091 exit=0 'ok' landed on rbtn=1 at=[(527, 1086)] page wheels=0
+  try 2: ref=e1202 exit=0 'ok' landed on rbtn=1 at=[(530, 1083)] page wheels=0
+  try 3: ref=e1313 exit=0 'ok' landed on rbtn=1 at=[(543, 1073)] page wheels=0
+
+SUMMARY landed of 3: {"sbtn": 3, "zbtn": 3, "zcbtn": 3, "rbtn": 3}
+exit=0
+note: the exit= line above is the status of sed, the last command of the pipeline that rewrote the scratchpad path; the SUMMARY line shows repro.py ran to its end.

@@ -20,6 +20,14 @@ or a frame, and by an `overflow-x:clip` header, so a link below the fold of a li
 `overflow-x:clip` header (F3) were refused where main clicks them. The rows behind each refusal are in
 `rf1-coder/instrument-before.txt`. The wave's commits are d886380 (tests), 86ee4c8 (fix) and a1d21bc (docs).
 
+Fix wave rvf1 (r1 review RV1-1, `blocking` under Severity (a)): `CLIPS_JS` gave a clip its rendered position but its
+layout size, so a box scaled 2x, zoomed 2x or on a zoomed page cut a wholly shown button to nothing, and abx refused
+it where main clicks it. The client box is now scaled by the box's rendered size over its layout size
+(`r.width / offsetWidth`, the zoom signal `FRAME_BOX_JS` already reads). A box that is rotated or skewed, or sits inside
+one, and an `<svg>` (no `offsetWidth`) give their bounding rect instead, which holds all they show. The reviewer
+proposed no row for those; the bounding rect keeps a turned scroller's `wheel` flag, as on main (DECISIONS.md #181,
+rvf1). The wave's commits are 235e1b7 (tests), ababa3f (fix) and d01c730 (docs).
+
 ## Proof
 - Done-when, real Chrome: t_abx.py checks 137-141 pass at ee0f292 (`r1-coder/integration.txt` lines 106-110). 6 clicks
   each on the `<li>`-truncated and `<td>`-truncated links land on the link. 6 clicks on the strip's Edge button land on
@@ -42,15 +50,35 @@ or a frame, and by an `overflow-x:clip` header, so a link below the fold of a li
 - rf1, unit: the shell-around-a-pane cases are red before the fix (`rf1-coder/red.txt`) and green after; the full suite
   passes 675 tests (`rf1-coder/unit.txt`). A mutant that drops the outer clips on both axes fails the narrow-shell
   case (`rf1-coder/mutant.txt`, `mutant.diff`), so the width cut outside a scroller is guarded.
+- rvf1, measured in Chrome (`rvf1-coder/measure.txt`): under scale and zoom, `offsetWidth`, `clientWidth` and
+  `clientLeft` stay in layout px while the bounding rect is rendered. Their ratio is 2, 2 and 1.5, and the scaled row is
+  the rendered padding box. A scroller turned -90deg gives 6 and 0.17, a ratio that means nothing.
+- rvf1, main vs branch on clipped.html's four new boxes (scaled, zoomed, inside a zoom:1.5 wrapper, a turned scroller;
+  3 fresh loads each, `rvf1-coder/repro.py`): main lands 12/12 (`repro-main.txt`). The branch before the wave lands
+  0/12, each refused `scrolled out of its container` (`repro-before.txt`), and after it 12/12 (`repro-after.txt`). The
+  reviewer's scripts, unchanged, now land Scaled, Zoomed and the body-zoom Card 3/3 each (`rvrepro-after.txt`,
+  `rvrepro-zoom-after.txt`). On `rvf1-coder/pages/rvf1-extra.html` (an `<svg>` link in a zoomed wrapper, a card rotated
+  3deg, a scaled scroller wheeled to a button below its fold) main lands 9/9, before 6/9 and after 9/9 (`extra-*.txt`).
+- rvf1 mutant: without the rotated-or-skewed fallback the turned scroller's button is refused 3/3
+  (`rvf1-coder/repro-mutant.txt`, `mutant.diff`), so check 145 guards the fallback.
+- rvf1, real Chrome: t_abx.py check 145 passes at the fix, 3/3 on each of the four buttons, and every other check
+  passes (`rvf1-coder/integration.txt`: 145 PASS, 0 FAIL, 5 not exercised). At the tests commit 235e1b7, with page.py
+  before the fix, check 145 fails with all 12 clicks refused `scrolled out of its container`
+  (`rvf1-coder/red-235e1b7.txt` line 119).
+- rvf1, unit: the full suite passes 675 tests (`rvf1-coder/unit.txt`). The fix is page JS, which the unit fakes stand
+  in for, so check 145 in real Chrome is its test.
 
 ## Unproven / not-exercised
 - The 5 focus/frontmost checks: the screen was locked in every run (`r1-coder/screen-state.txt`,
-  `rf1-coder/screen-state.txt`). The diff touches no launch or focus code.
+  `rf1-coder/screen-state.txt`, `rvf1-coder/screen-state.txt`). The diff touches no launch or focus code.
 - Test lines changed after the tests commit c6348fb: 7 lines in 4 existing fakes (`page.SCROLLER_JS` renamed to
   `page.CLIPS_JS`, FakeScroller's rect turned into a row), ruled accepted by the r1 verifier in DECISIONS.md #181. The
-  rf1 wave adds test lines only (`rf1-coder/tests-untouched.txt`).
-- Not modelled (nit C1): transformed, filtered or `contain` ancestors as containing blocks, and `clip-path`. Such
-  boxes keep main's unclipped point.
+  rf1 and rvf1 waves add test lines only (`rf1-coder/tests-untouched.txt`, `rvf1-coder/tests-untouched.txt`).
+- Not modelled (nit C1): a transformed, filtered or `contain` ancestor as the containing block of an absolute or fixed
+  box (such a box is not cut by it, as on main), and `clip-path`. A clipping box that is scaled or zoomed, or sits in
+  one, is measured as rendered (rvf1). One that is rotated or skewed, or sits in one, counts as its bounding rect, which
+  can leave a corner it hides in the area the point is drawn from. A mirrored one (negative scale) is taken as
+  unmirrored, which can misplace its borders and scrollbar by their width (inferred from the formula, not measured).
 - The card's frame page carries no probe.js: a probe inside an iframe counts the first mousedown of a click into the
   frame as unfocused (B5), on main as on the branch (`rf1-coder/frame-focus-main-vs-branch.txt`). The first rf1 run
   with the probe there failed B5 for that reason alone (`rf1-coder/integration-147a09e.txt` line 146). Check 144 reads
@@ -60,6 +88,10 @@ or a frame, and by an `overflow-x:clip` header, so a link below the fold of a li
 #209: the #164 V1 check's key window catches the previous command's keyup. It failed once at faa1fad
 (`r1-coder/integration-faa1fad.txt` line 36) and passed at ee0f292. It failed once more in rf1
 (`rf1-coder/integration-run1.txt` line 36), and the rerun at the same code passed (`rf1-coder/integration.txt`).
+In rvf1 the same window caught the next check, 114 (#164 RV1), in the first run at the fix and in the red run: its key
+list starts with check 113's last keyup (`rvf1-coder/flakes.txt`). Main fails it the same way
+(`evidence/issues/173-lsof-timeout/r1-verifier/integration-main-1.txt` line 38 in the main checkout, at 363e48b). The
+rerun at the same code passed (`rvf1-coder/integration.txt`).
 
 ## Checks by round
 ### r1-coder — coder round 1
@@ -107,3 +139,45 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave
 | issue proof (Done-when) plus the findings' proof, real Chrome: t_abx.py clipped checks 137-144 pass (integration.txt lines 106-113): li/td links 6/6, Edge 6/6, Beyond refused with no wheel or mousedown, Escaped/Fixed/Badge/inline link clicked, dropdown below an overflow-x:clip header 6/6 (F3), shell's deep link wheeled in and clicked 3/3 loads (F1), card frame's deep button wheeled in and clicked trusted 3/3 loads (F2) | pass | `rf1-coder/integration.txt` |
 | main-vs-branch regression run on the verifier's page, same script (r1-verifier/vrepro.py), 3 fresh loads per target: main lands near/deep/ftop/fdeep/ddlink 3/3 each; the branch before this wave refused deep, fdeep and ddlink 3/3 (vrepro-branch-before.txt); after it lands all five 3/3 with the same 6 wheels per deep target as main (vrepro-branch.txt). And the issue's repro on clipped.html, 8 clicks per target: branch li/td/Edge/Escaped/Fixed/Badge/inline 8/8 with 0 wheels, Beyond refused 'scrolled out of its container' (issue-repro-branch.txt) vs main li 1/8, td 2/8, Edge 2/8, Badge 5/8 with 205 wheels (r1-verifier/issue-repro-main.txt, same main f69465b). Main does better on no target | pass | `rf1-coder/vrepro-branch.txt` |
 | tests-untouched: this wave's commits c47b8ba..HEAD add test lines only (0 removed or changed; +24 test_clipped_click.py, +33 t_abx.py); the 7 fake lines changed since tests commit c6348fb are the ones the r1 verifier ruled accepted in DECISIONS.md | pass | `rf1-coder/tests-untouched.txt` |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py (5)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 1d5241e (cd abx && uv run pytest -q): 675 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| integration run, full t_abx.py at 1d5241e, twice: each run 143 PASS, 1 FAIL, 5 not exercised. The one FAIL differs per run (run 1 #164 V1, run 2 #164 RV1). Each is the open #209 key-window flake: the key list starts with the previous command's keyup. Main fails both checks the same way (V1 in #209 at 8495ad2, RV1 at 363e48b). The PR changes no key code. Every one of the 144 non-focus checks passed in at least one run, and all clipped checks 137-144 passed in both. Recorded as pass on that basis, with the analysis in flakes.txt | pass | `r2-verifier/flakes.txt` |
+| focus/frontmost checks in t_abx.py (5) | not-exercised | screen locked: frontmost com.apple.loginwindow before the unit run, before the repro runs and before the rerun (screen-state.txt); t_abx.py counts them as not exercised |
+| issue proof (Done-when), real Chrome at 1d5241e: t_abx.py clipped checks 137-144 pass in both runs (li/td 6/6, Edge 6/6, Beyond refused with no wheel or mousedown, Escaped/Fixed/Badge/inline clicked, dropdown below overflow-x:clip 6/6, shell deep link wheeled in and clicked 3/3, card-frame deep button wheeled in and clicked trusted 3/3); issue repro on clipped.html, 8 clicks per target: li, td, Edge, Escaped, Fixed, Badge, inline 8/8 with 0 wheels, Beyond refused 'scrolled out of its container' 8/8 with 0 wheels | pass | `r2-verifier/issue-repro-branch.txt` |
+| r1 findings F1-F3 re-checked, same script (r1-verifier/vrepro.py) and page, 3 fresh loads per target: branch lands near/deep/ftop/fdeep/ddlink 3/3 each (deep and fdeep wheeled 6 times, as on main); main f69465b 3/3 each. F1 (deep), F2 (fdeep), F3 (ddlink) fixed | pass | `r2-verifier/vrepro-branch.txt` |
+| main-vs-branch regression run, same scripts at origin/main f69465b (git archive) and branch 1d5241e. vrepro.py: both 3/3 on all five targets (vrepro-main.txt). Issue repro: main lands li 3/8, td 3/8, Edge 6/8, Badge 4/8 and Beyond 0/8 after 55 wheels, with 160 wheels in total; the branch lands each 8/8 and refuses Beyond with 0 wheels (issue-repro-main.txt). The new page v2-extra.html covers the fix wave's own changes. Its flyout beside an overflow-y:clip sidebar, the mirror of F3, lands 3/3 on both. Its link below an inner scroller inside a box that clips, inside an outer scroller, fails 0/3 'off-screen' on both (vrepro2-main.txt). Main beats the branch on no target | pass | `r2-verifier/issue-repro-main.txt` |
+| tests-untouched: this wave c47b8ba..1d5241e adds test lines only (+24 test_clipped_click.py, +33 t_abx.py, 0 removed or changed); no merge commits on the branch; the 7 fake lines changed since tests commit c6348fb are the ones the r1 verifier ruled accepted in DECISIONS.md, so nothing new to rule | pass | `r2-verifier/tests-untouched.txt` |
+
+### r1-review — correctness-reviewer round 1
+
+gate: `{"gate": "fail", "stage": "07-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["integration run (t_abx.py) by this reviewer"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 5575493 (cd abx && uv run pytest -q): 675 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-untouched since tests commit c6348fb: no merge commits; 7 removed/changed lines, all the SCROLLER_JS->CLIPS_JS fake renames ruled accepted by the r1 verifier in DECISIONS.md (#181 'Test-change ruling'); everything else added | pass | `r1-review/tests-untouched.txt` |
+| issue proof (Done-when) read from raw files: t_abx.py checks 137-144 PASS at the final code, li/td 6/6, Edge 6/6, Beyond refused with no wheel/mousedown; SUMMARY 144 PASS 0 FAIL 5 not exercised (screen locked) | pass | `r1-review/../rf1-coder/integration.txt` |
+| integration run (t_abx.py) by this reviewer | not-exercised | reviewer role does not run lane A's t_abx.py; the r2 verifier and rf1 coder ran it at the final code (../r2-verifier/integration.txt, ../rf1-coder/integration.txt) |
+
+Findings:
+- **RV1-1** (blocking) CLIPS_JS mixes the clip ancestor's rendered position (getBoundingClientRect) with its layout size (clientWidth/clientHeight, untransformed and unzoomed), while the element's box comes from DOM.getContentQuads in rendered px. When the clip ancestor, or anything around it, is scaled or zoomed (transform:scale(2) on the card; zoom:2 on the card; body{zoom:1.5} on the page with a plain overflow:hidden card), the clip is too small, `_shown` returns None and abx refuses `not clickable (scrolled out of its container)` for a button that is wholly visible. Main clicks all three 3/3; the branch refuses all three 3/3 with no pointer input. Severity (a): main does better than the branch on the same reproduction. A page-level zoom on body/html makes every partly-right element in any overflow:hidden card unclickable, so this is not only an exotic transform case. REPORT.md 'Not modelled' and the PR's Scope say such boxes 'keep main's unclipped point'; for a scaled or zoomed clip ancestor they do not, they get a wrong, smaller clip. — rvrepro-main.txt vs rvrepro-branch.txt (pages/rv-transform.html: Scaled and Zoomed buttons, main 3/3 'ok', branch 0/3 'scrolled out of its container'); rvrepro-zoom-main.txt vs rvrepro-zoom-branch.txt (pages/rv-bodyzoom.html: Card button, main 3/3, branch 0/3). Scripts rvrepro.py / rvrepro-zoom.py (copies of r2-verifier/vrepro2.py on port 9347 / probe 8813); main = git archive origin/main f69465b. Screen locked (screen-state.txt): no focus check involved.
+
+### rvf1-coder — coder (review fix wave rvf1, r1 review RV1-1) round 3
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (review fix wave rvf1, r1 review RV1-1)", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py (launch front restored, no focus steal, 3x front restored after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| tests first: 235e1b7 adds clipped.html's four boxes (scaled 2x, zoom:2, inside a zoom:1.5 wrapper, a vertical scroller turned -90deg with a 20 px classic scrollbar) and t_abx.py check 145, added lines only. Red: the full t_abx.py at 235e1b7 (git archive, page.py before the fix) fails check 145 with all 12 clicks refused 'scrolled out of its container' (line 119); its only other FAIL is the #209-window check 114. Same targets through the CLI: main 12/12, branch before 0/12 (repro-main.txt, repro-before.txt) | pass | `rvf1-coder/red-235e1b7.txt` |
+| full unit suite at d01c730 (abx/ identical to ababa3f, the fix): cd abx && uv run pytest -q: 675 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+| integration run, full t_abx.py at d01c730 (abx/ and stealth-check/ identical to ababa3f): 145 PASS, 0 FAIL, 5 not exercised (screen locked), exit 0; checks 137-145 pass (lines 106-114). The first run at ababa3f (integration-run1.txt) had 144 PASS and one FAIL, check 114 (#164 RV1), whose key list starts with check 113's last keyup: the #209 window, which main fails the same way (flakes.txt) | pass | `rvf1-coder/integration.txt` |
+| focus/frontmost checks in t_abx.py (launch front restored, no focus steal, 3x front restored after new-tab click) | not-exercised | screen locked: frontmost was com.apple.loginwindow before every run (rvf1-coder/screen-state.txt); the diff touches no launch, focus or restore code |
+| issue proof (Done-when) still holds and RV1-1's proof: t_abx.py clipped checks 137-144 pass at the fix (li/td 6/6, Edge 6/6, Beyond refused with no wheel or mousedown, Escaped/Fixed/Badge/inline clicked, dropdown 6/6, shell deep link and card frame button wheeled in 3/3 loads), and check 145 lands 3/3 on Scaled, Zoomed, Zoom card and Turned end. The reviewer's scripts, unchanged, land Scaled/Zoomed 3/3 and the body{zoom:1.5} Card 3/3 at the fix | pass | `rvf1-coder/integration.txt` |
+| main-vs-branch regression run on clipped.html's four new boxes, same script (repro.py), 3 fresh loads per target: main 12/12 (repro-main.txt), branch before the wave 0/12 (repro-before.txt), branch after 12/12 (repro-after.txt). On pages/rvf1-extra.html (an <svg> link in a zoomed wrapper, a card rotated 3deg, a scaled scroller wheeled to a button below its fold): main 9/9, before 6/9, after 9/9 (extra-main.txt, extra-before.txt, extra-after.txt). Main does better on no target | pass | `rvf1-coder/repro-after.txt` |
+| tests-untouched: this wave (3a3423c..HEAD) adds 14 t_abx.py lines and removes or changes none; no merge of main into the branch; the 7 fake lines changed since tests commit c6348fb are the ones the r1 verifier ruled accepted in DECISIONS.md | pass | `rvf1-coder/tests-untouched.txt` |
