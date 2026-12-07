@@ -165,8 +165,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   part of a strip that scrolls sideways (the element's nearest ancestor with overflow-x auto|scroll and more to
   scroll, on its containing-block chain, #182) is wheeled across that strip once nothing cuts it off vertically:
   deltaX steps (same shape as the vertical ones), the pointer over the strip on the point's row, toward the middle of
-  the strip's on-screen part. The page itself is never wheeled sideways, so an element off screen with no such strip
-  stays `off-screen`. A point covered inside the
+  the strip's on-screen part (inside the viewport and every frame around the element's). The page itself is never
+  wheeled sideways, so an element off screen with no such strip stays `off-screen`. A point covered inside the
   viewport (a fixed or sticky header or footer, #174) is wheeled toward the middle of the innermost scroll container
   or frame around the element (else the page), with the pointer first on that area's middle row, and hit-tested
   again; a cover in a frame around the element's is judged there and wheeled with the pointer over it, so that frame

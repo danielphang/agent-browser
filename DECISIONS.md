@@ -1998,3 +1998,29 @@ Undo: revert 313acb1.
   strip's row), so `strip: a position:fixed menu item …` (exit 0 required) still fails (inferred from the code, not
   run as a mutant). Neither change makes a check easier to pass for a wrong reason. Undo: revert f73fc05 (the five
   `strip:` checks then fail on every build).
+- **Fix wave rf1 (coder, after verifier r1), V2: a strip wider than its iframe.** `Tab.strip` now returns the strip's
+  on-screen part as `[left, top, right, bottom]` inside the viewport and every frame clip around the element's frame
+  (each `<iframe>` content box and what clips it, `Tab.frame_clips`, the same rects `clips` ends with). The `cut` test
+  and `_wheel_across` both use it, so a point past the frame's edge is swiped toward the middle of the part that
+  shows, and the pointer lands inside the frame, never on the page beside it. Before, the strip was bounded by the
+  viewport only: `Dec 5` (inside the strip's box, past the frame) took the vertical branch and stopped, and a pointer
+  left beside the frame sent the wheel to the page (`rf1-coder/repro-before.txt` N2: 8 of 8 refused, `wheels=0` in
+  the frame). Choice made without asking: the element's own vertical scroll container (`clips[0]`) does not bound
+  the strip, because it may sit inside the strip and scroll with it (a board's lists). Bounding by it, as V2 suggested,
+  would refuse a card whose list is off screen (unit `test_card_in_a_list_that_scrolls_with_its_board…`; mutant M2 in
+  `rf1-coder/mutants-v2.txt`). Residual: an ancestor in the strip's own document that is narrower than the strip and
+  clips it (overflow hidden, a pane) is not counted, as `clips` does not count it for the vertical path either. (4)
+  above now holds for a frame narrower than its strip. Undo: revert the rf1 `fix(click)` commit.
+- **Fix wave rf1, V1: a full-width scroll-snap carousel. No code change.** Measured cause
+  (`rf1-coder/snap-before.txt`, the page's own wheel/scroll/scrollend log): each wheel step abx sends ends its own
+  scroll gesture, and Chrome snaps the strip to the nearest slide before the next step arrives. A gesture advances one
+  slide only when the steps add up to more than half a slide before the snap pulls them back. The refusal comes after
+  the snap has settled at the start (scrollend at the old offset before the 0.3 s re-measure), so waiting longer does
+  not help. Wheeling a larger total does not fix it either (`rf1-coder/snap-proto.txt`, abx's own
+  `Tab.wheel(sideways=True)`, 10 fresh tries each): a 300 px strip moved one slide 10/10 at 0.7 width, 9/10 at 1.0 and
+  10/10 at 1.5, but a 900 px strip moved 0/30 at every size. A trackpad-like 8-16 ms cadence also gives 0/30
+  (`snap-proto-fast.txt`). Main's vertical wheel has the same limit on a y-mandatory container (0/30,
+  `snap-proto-vertical.txt`). The fix would need input that Chrome treats as one gesture, which is a stealth design
+  question beyond this issue (proposed as a follow-up). Instead `skills/browser/SKILL.md` tells agents that a
+  snapping carousel may not move for the swipe and to use its next/previous buttons when an item stays
+  `(off-screen)`. Undo: revert that sentence.

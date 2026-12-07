@@ -169,7 +169,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   its scheme (`https://example.com/`, not `example.com`); without it `open` is a usage error (exit 2).
 - `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
   (about 1 s per screenful — for a target many screens away, `abx scroll` there first), and swipes a strip that
-  scrolls sideways (dates, time slots, cards, a wide table) to an item scrolled out of it.
+  scrolls sideways (dates, time slots, cards, a wide table) to an item scrolled out of it. A carousel that snaps
+  slide by slide may not move for that swipe: if an item in one stays `(off-screen)`, use its next/previous buttons.
   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
   `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`;
