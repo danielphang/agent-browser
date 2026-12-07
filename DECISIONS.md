@@ -1848,3 +1848,12 @@ Undo: revert 313acb1.
   `render-diff-main-vs-branch.txt`. Undo: revert the #178 squash commit.
 - The tests commit was made again before the first push, once the render diff had found the `×` case, so that the
   baseline holds every test. `red.txt` is the run at that commit.
+- Test-change ruling (r1 verifier, #178): **accepted**. Only one existing test line changed, in the tests commit
+  800ea71: the `abx/tests/CONTRACT.md` `format_snapshot` row. Its clause "except static text inside a kept
+  interactive/heading node, which would repeat its name" became "except static text inside a kept interactive/heading
+  node that the nearest such node's name or AX value already contains, or that has no letter or digit, ...". That is
+  prose describing the new behaviour, not an assertion; the rest of the row is verbatim. `test_snapshot.py` and
+  `t_abx.py` have only added lines (0 removed or changed vs main), so the existing
+  `test_named_static_text_kept_but_not_duplicated_inside_controls` runs unchanged and passes. No test line changed
+  after the tests commit (`git log -p --first-parent --no-merges 800ea71..HEAD -- abx/tests stealth-check/t_abx.py`
+  is empty). Evidence: `evidence/issues/178-snapshot-control-states/r1-verifier/tests-diff.txt`, `unit.txt`.
