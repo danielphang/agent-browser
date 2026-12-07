@@ -1,0 +1,96 @@
+# Verifier check: every CONTRACT.md signature row vs inspect.signature (names, kinds, defaults) + behaviour of the 3 rows #186 changed
+# code under test: abx/abx at HEAD 53e09ad; abx/abx is identical to origin/main 14bb58a: git diff --quiet origin/main HEAD -- abx/abx -> exit 0
+
+=== origin/main CONTRACT.md (git show origin/main:abx/tests/CONTRACT.md)
+$ uv run --project abx python evidence/issues/186-docs-drift/r1-verifier/contract_vs_code.py <main CONTRACT.md> abx
+ok    abx.human.initial_pointer: contract [('viewport_w', 'pos'), ('viewport_h', 'pos'), ('rng', 'pos')] vs code [('viewport_w', 'pos'), ('viewport_h', 'pos'), ('rng', 'pos')]
+ok    abx.human.click_point: contract [('box', 'pos'), ('rng', 'pos')] vs code [('box', 'pos'), ('rng', 'pos')]
+ok    abx.human.mouse_path: contract [('start', 'pos'), ('end', 'pos'), ('target_width', 'pos'), ('rng', 'pos')] vs code [('start', 'pos'), ('end', 'pos'), ('target_width', 'pos'), ('rng', 'pos')]
+ok    abx.human.hold_ms: contract [('rng', 'pos')] vs code [('rng', 'pos')]
+ok    abx.human.key_for_char: contract [('ch', 'pos')] vs code [('ch', 'pos')]
+ok    abx.human.char_key_events: contract [('ch', 'pos')] vs code [('ch', 'pos')]
+ok    abx.human.press_key_events: contract [('spec', 'pos')] vs code [('spec', 'pos')]
+ok    abx.human.clear_key_events: contract [] vs code []
+ok    abx.human.key_timings: contract [('n', 'pos'), ('rng', 'pos')] vs code [('n', 'pos'), ('rng', 'pos')]
+ok    abx.human.scroll_steps: contract [('total_px', 'pos'), ('rng', 'pos')] vs code [('total_px', 'pos'), ('rng', 'pos')]
+ok    abx.human.dialog_ms: contract [('chars', 'pos'), ('rng', 'pos')] vs code [('chars', 'pos'), ('rng', 'pos')]
+ok    abx.pace.domain_of: contract [('url', 'pos')] vs code [('url', 'pos')]
+ok    abx.pace.pace_skipped: contract [('domain', 'pos'), ('env', 'pos')] vs code [('domain', 'pos'), ('env', 'pos')]
+ok    abx.pace.sample_gap: contract [('kind', 'pos'), ('multiplier', 'pos'), ('rng', 'pos')] vs code [('kind', 'pos'), ('multiplier', 'pos'), ('rng', 'pos')]
+ok    abx.pace.Pacer: contract [('state_path', 'pos'), ('clock', 'kw'), ('sleep', 'kw'), ('rng', 'kw'), ('env', 'kw')] vs code [('state_path', 'pos'), ('clock', 'kw'), ('sleep', 'kw'), ('rng', 'kw'), ('env', 'kw')]
+ok    abx.pace.Pacer.before: contract [('domain', 'pos')] vs code [('domain', 'pos')]
+ok    abx.pace.Pacer.after: contract [('kind', 'pos'), ('domain', 'pos'), ('landed_domain', 'pos')] vs code [('kind', 'pos'), ('domain', 'pos'), ('landed_domain', 'pos')]
+ok    abx.pace.Pacer.caps: contract [('domain', 'pos')] vs code [('domain', 'pos')]
+ok    abx.pace.window_s: contract [('key', 'pos')] vs code [('key', 'pos')]
+ok    abx.pace.Pacer.next_allowed: contract [('domain', 'pos')] vs code [('domain', 'pos')]
+ok    abx.pace.Pacer.challenge: contract [] vs code []
+FAIL  abx.pace.Pacer.response: contract [('domain', 'pos'), ('status', 'pos')] vs code [('domain', 'pos'), ('status', 'pos'), ('landed_domain', 'pos')]
+ok    abx.pace.Pacer.multiplier: contract [] vs code []
+FAIL  abx.page.format_snapshot: contract [('nodes', 'pos'), ('url', 'pos'), ('title', 'pos'), ('all_nodes', 'kw'), ('max_chars', 'kw')] vs code [('nodes', 'pos'), ('url', 'pos'), ('title', 'pos'), ('all_nodes', 'kw'), ('max_chars', 'kw'), ('find', 'kw'), ('on_screen', 'kw'), ('frames', 'kw')]
+ok    abx.page.detect_challenge: contract [('title', 'pos'), ('frames', 'pos')] vs code [('title', 'pos'), ('frames', 'pos')]
+ok    abx.cdp.CDP.connect: contract [('ws_url', 'pos'), ('timeout', 'kw')] vs code [('ws_url', 'pos'), ('timeout', 'kw')]
+ok    abx.cdp.CDP.send: contract [('method', 'pos'), ('params', 'pos'), ('session_id', 'kw'), ('timeout', 'kw')] vs code [('method', 'pos'), ('params', 'pos'), ('session_id', 'kw'), ('timeout', 'kw')]
+ok    abx.cdp.CDP.event: contract [('method', 'pos'), ('session_id', 'kw'), ('timeout', 'kw')] vs code [('method', 'pos'), ('session_id', 'kw'), ('timeout', 'kw')]
+ok    abx.cdp.CDP.attach: contract [('target_id', 'pos')] vs code [('target_id', 'pos')]
+ok    abx.cdp.CDP.close: contract [] vs code []
+ok    abx.chrome.create_agent_target: contract [('send', 'pos')] vs code [('send', 'pos')]
+ok    abx.chrome.pick_new_tab: contract [('before', 'pos'), ('after', 'pos'), ('current_target_id', 'pos')] vs code [('before', 'pos'), ('after', 'pos'), ('current_target_id', 'pos')]
+ok    pick_new_tab: a lone orphan page is not adopted (-> None)
+FAIL  pick_new_tab CONTRACT row text: no lone-orphan adoption clause, says 'never an orphan'
+FAIL  Pacer.response CONTRACT row text: names landed_domain and the longest wait
+ok    pick_new_tab: the page whose openerId is ours is picked
+ok    pick_new_tab: a page opened by another target -> None
+ok    Pacer.response 429 with landed_domain: holds both domains (wait 140.3s)
+ok    Pacer.response: consecutive count persisted, second wait doubles (276.7s)
+ok    Pacer.response 200: returns 0
+ok    Pacer.response 200 reset b.test's streak too (next 429 on b alone waits 131.9s)
+ok    Pacer.response: both pace_skipped -> 0 and nothing recorded
+4 failure(s)
+exit=1
+
+=== branch CONTRACT.md
+$ uv run --project abx python evidence/issues/186-docs-drift/r1-verifier/contract_vs_code.py abx/tests/CONTRACT.md abx
+ok    abx.human.initial_pointer: contract [('viewport_w', 'pos'), ('viewport_h', 'pos'), ('rng', 'pos')] vs code [('viewport_w', 'pos'), ('viewport_h', 'pos'), ('rng', 'pos')]
+ok    abx.human.click_point: contract [('box', 'pos'), ('rng', 'pos')] vs code [('box', 'pos'), ('rng', 'pos')]
+ok    abx.human.mouse_path: contract [('start', 'pos'), ('end', 'pos'), ('target_width', 'pos'), ('rng', 'pos')] vs code [('start', 'pos'), ('end', 'pos'), ('target_width', 'pos'), ('rng', 'pos')]
+ok    abx.human.hold_ms: contract [('rng', 'pos')] vs code [('rng', 'pos')]
+ok    abx.human.key_for_char: contract [('ch', 'pos')] vs code [('ch', 'pos')]
+ok    abx.human.char_key_events: contract [('ch', 'pos')] vs code [('ch', 'pos')]
+ok    abx.human.press_key_events: contract [('spec', 'pos')] vs code [('spec', 'pos')]
+ok    abx.human.clear_key_events: contract [] vs code []
+ok    abx.human.key_timings: contract [('n', 'pos'), ('rng', 'pos')] vs code [('n', 'pos'), ('rng', 'pos')]
+ok    abx.human.scroll_steps: contract [('total_px', 'pos'), ('rng', 'pos')] vs code [('total_px', 'pos'), ('rng', 'pos')]
+ok    abx.human.dialog_ms: contract [('chars', 'pos'), ('rng', 'pos')] vs code [('chars', 'pos'), ('rng', 'pos')]
+ok    abx.pace.domain_of: contract [('url', 'pos')] vs code [('url', 'pos')]
+ok    abx.pace.pace_skipped: contract [('domain', 'pos'), ('env', 'pos')] vs code [('domain', 'pos'), ('env', 'pos')]
+ok    abx.pace.sample_gap: contract [('kind', 'pos'), ('multiplier', 'pos'), ('rng', 'pos')] vs code [('kind', 'pos'), ('multiplier', 'pos'), ('rng', 'pos')]
+ok    abx.pace.Pacer: contract [('state_path', 'pos'), ('clock', 'kw'), ('sleep', 'kw'), ('rng', 'kw'), ('env', 'kw')] vs code [('state_path', 'pos'), ('clock', 'kw'), ('sleep', 'kw'), ('rng', 'kw'), ('env', 'kw')]
+ok    abx.pace.Pacer.before: contract [('domain', 'pos')] vs code [('domain', 'pos')]
+ok    abx.pace.Pacer.after: contract [('kind', 'pos'), ('domain', 'pos'), ('landed_domain', 'pos')] vs code [('kind', 'pos'), ('domain', 'pos'), ('landed_domain', 'pos')]
+ok    abx.pace.Pacer.caps: contract [('domain', 'pos')] vs code [('domain', 'pos')]
+ok    abx.pace.window_s: contract [('key', 'pos')] vs code [('key', 'pos')]
+ok    abx.pace.Pacer.next_allowed: contract [('domain', 'pos')] vs code [('domain', 'pos')]
+ok    abx.pace.Pacer.challenge: contract [] vs code []
+ok    abx.pace.Pacer.response: contract [('domain', 'pos'), ('status', 'pos'), ('landed_domain', 'pos')] vs code [('domain', 'pos'), ('status', 'pos'), ('landed_domain', 'pos')]
+ok    abx.pace.Pacer.multiplier: contract [] vs code []
+ok    abx.page.format_snapshot: contract [('nodes', 'pos'), ('url', 'pos'), ('title', 'pos'), ('all_nodes', 'kw'), ('max_chars', 'kw'), ('find', 'kw'), ('on_screen', 'kw'), ('frames', 'kw')] vs code [('nodes', 'pos'), ('url', 'pos'), ('title', 'pos'), ('all_nodes', 'kw'), ('max_chars', 'kw'), ('find', 'kw'), ('on_screen', 'kw'), ('frames', 'kw')]
+ok    abx.page.detect_challenge: contract [('title', 'pos'), ('frames', 'pos')] vs code [('title', 'pos'), ('frames', 'pos')]
+ok    abx.cdp.CDP.connect: contract [('ws_url', 'pos'), ('timeout', 'kw')] vs code [('ws_url', 'pos'), ('timeout', 'kw')]
+ok    abx.cdp.CDP.send: contract [('method', 'pos'), ('params', 'pos'), ('session_id', 'kw'), ('timeout', 'kw')] vs code [('method', 'pos'), ('params', 'pos'), ('session_id', 'kw'), ('timeout', 'kw')]
+ok    abx.cdp.CDP.event: contract [('method', 'pos'), ('session_id', 'kw'), ('timeout', 'kw')] vs code [('method', 'pos'), ('session_id', 'kw'), ('timeout', 'kw')]
+ok    abx.cdp.CDP.attach: contract [('target_id', 'pos')] vs code [('target_id', 'pos')]
+ok    abx.cdp.CDP.close: contract [] vs code []
+ok    abx.chrome.create_agent_target: contract [('send', 'pos')] vs code [('send', 'pos')]
+ok    abx.chrome.pick_new_tab: contract [('before', 'pos'), ('after', 'pos'), ('current_target_id', 'pos')] vs code [('before', 'pos'), ('after', 'pos'), ('current_target_id', 'pos')]
+ok    pick_new_tab: a lone orphan page is not adopted (-> None)
+ok    pick_new_tab CONTRACT row text: no lone-orphan adoption clause, says 'never an orphan'
+ok    Pacer.response CONTRACT row text: names landed_domain and the longest wait
+ok    pick_new_tab: the page whose openerId is ours is picked
+ok    pick_new_tab: a page opened by another target -> None
+ok    Pacer.response 429 with landed_domain: holds both domains (wait 140.3s)
+ok    Pacer.response: consecutive count persisted, second wait doubles (276.7s)
+ok    Pacer.response 200: returns 0
+ok    Pacer.response 200 reset b.test's streak too (next 429 on b alone waits 131.9s)
+ok    Pacer.response: both pace_skipped -> 0 and nothing recorded
+0 failure(s)
+exit=0

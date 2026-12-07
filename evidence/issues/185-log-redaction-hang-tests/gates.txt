@@ -1,0 +1,39 @@
+# gatekeeper, issue #185, HEAD 6e9753c
+
+## gate.py on every verdict.json
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-185-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=0
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-review/verdict.json
+{"gate": "pass", "stage": "issue-185-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=0
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-185-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+
+## test-change rule
+$ git show --stat --format=%h%x20%s d183293
+d183293 tests for #185
+
+ abx/tests/test_hung_page.py | 60 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 60 insertions(+)
+$ git log -p --first-parent --no-merges d183293..HEAD -- abx/tests stealth-check/t_abx.py   (empty = untouched)
+exit=0
+$ git log --merges --oneline origin/main..HEAD   (merge commits needing --remerge-diff; empty = none)
+exit=0
+$ git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed or changed test lines)
+0
+$ git diff --numstat origin/main HEAD -- . ":!evidence"
+10	0	DECISIONS.md
+60	0	abx/tests/test_hung_page.py
+Ruling: no test line removed or changed; tests diff is added-only, so the test-change rule needs no ruling. No unruled test change.
+
+## spot check (raw files opened by the gatekeeper)
+- r1-verifier/mutations.txt: 8 mutations listed, each "pytest exit=1 -> KILLED" with only the guarded test failing; "unmutated control: pytest exit=0: 2 passed". Matches the verifier's red-half check (8/8 killed, control green).
+- r1-verifier/main-vs-branch.txt: main 498 passed, new tests on main's code 2 passed, main + new file 500 passed, branch 500 passed, `diff -r` of abx/abx exit 0. Matches the verifier's main-vs-branch check.
+- r1-review/tests-untouched.txt: `git log -p ... d183293..HEAD -- abx/tests stealth-check/t_abx.py` empty, production/doc numstat empty, removed test lines 0. Matches the reviewer's tests-untouched check.
+- r1-review/unit.txt: the -W error run of tests/test_hung_page.py, "2 passed", exit 0. Matches the reviewer's unit check.
+- Re-run by the gatekeeper at HEAD 6e9753c after `git merge origin/main` (already up to date): 500 passed (rebased-tests.txt).
+
+## merge rule
+(1) last verifier and reviewer: 0 blocking, 0 failed checks. (2) reviewer read the diff at a33f437; later commits add only evidence (6e9753c) and this report. (3) rebased-tests.txt: 500 passed on macOS. (4) REPORT.md proves Done-when (red.txt, mutations.txt, main-vs-branch.txt). Holds.

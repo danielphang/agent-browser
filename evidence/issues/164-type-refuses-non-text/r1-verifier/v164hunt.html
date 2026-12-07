@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset=utf-8><title>v164 hunt</title>
+<style>body{font:14px sans-serif;margin:16px} section{margin:6px 0} [role=button],button{padding:4px 8px;border:1px solid #888;display:inline-block}</style>
+</head><body>
+<!-- r1 verifier hunt page for #164: each case logs clicks (by id) and keydowns (by focused id) into LOG. -->
+<div id=log>LOG:</div>
+<section><button id=submitbtn onclick="this.dataset.n=(+this.dataset.n||0)+1">Submit order</button>
+ <input id=dis aria-label="Disabled field" disabled>
+ <input id=ro aria-label="Readonly field" value=fixed readonly>
+ <input id=normal aria-label="Normal field"></section>
+<section><textarea id=rota aria-label="Readonly area" readonly>locked</textarea>
+ <fieldset disabled style="display:inline"><input id=fsdis aria-label="Fieldset disabled field"></fieldset>
+ <input id=cb type=checkbox aria-label="Agree box">
+ <select id=sel aria-label="Size"><option>Small<option>Large</select>
+ <a id=lnk href="#nowhere">Plain link</a>
+ <input id=dt type=date aria-label="Date field">
+ <input id=num type=number aria-label="Number field"></section>
+<section><div id=searchicon role=button tabindex=0 onclick="document.getElementById('q').focus()">Search icon</div>
+ <input id=q aria-label="Search query"></section>
+<section id=swapwrap><div id=swapbtn role=button onclick="const i=document.createElement('input');i.id='swapq';i.setAttribute('aria-label','Swapped query');this.replaceWith(i);i.focus()">Open search</div></section>
+<section><div id=navbtn role=button onclick="location.href='page2.html'">Go elsewhere</div></section>
+<section><input id=modalfield aria-label="Opens modal" onclick="document.getElementById('mclose').focus()">
+ <button id=mclose>Close modal</button></section>
+<section><input id=nofocus aria-label="Refuses focus" onmousedown="event.preventDefault()"></section>
+<section><x-open id=openhost></x-open> <x-closed id=closedhost></x-closed></section>
+<section><div id=ce contenteditable role=textbox aria-label="Rich editor"></div></section>
+<section><div id=customtb role=textbox tabindex=0 aria-label="Custom textbox" style="min-height:20px;min-width:120px;border:1px solid #888" onkeydown="if(event.key.length===1)this.textContent+=event.key"></div></section>
+<section><button id=combo role=combobox aria-expanded=false aria-controls=lb onclick="const l=document.getElementById('lb');l.hidden=false;this.setAttribute('aria-expanded','true');l.firstElementChild.focus()">Fruit</button>
+ <div id=lb role=listbox hidden onkeydown="if(event.key.length===1){const o=[...this.children].find(c=>c.textContent.toLowerCase().startsWith(event.key));if(o)o.focus()}"><div role=option tabindex=-1>Apple</div><div role=option tabindex=-1>Banana</div><div role=option tabindex=-1>Cherry</div></div></section>
+<script>
+const L = [];
+const say = s => { L.push(s); document.getElementById('log').textContent = 'LOG: ' + L.join(' '); };
+const deep = () => { let e = document.activeElement; while (e && e.shadowRoot && e.shadowRoot.activeElement) e = e.shadowRoot.activeElement; return e; };
+document.addEventListener('click', e => say('click(' + (e.composedPath()[0].id || e.composedPath()[0].localName) + ')'), true);
+document.addEventListener('keydown', e => say('key(' + ((deep() || {}).id || 'none') + ':' + e.key + ')'), true);
+customElements.define('x-open', class extends HTMLElement { constructor() { super(); this.attachShadow({mode: 'open'}).innerHTML = '<input id=openin aria-label="Open shadow field">'; } });
+customElements.define('x-closed', class extends HTMLElement { constructor() { super(); this.attachShadow({mode: 'closed'}).innerHTML = '<input id=closedin aria-label="Closed shadow field">'; } });
+</script>
+</body></html>

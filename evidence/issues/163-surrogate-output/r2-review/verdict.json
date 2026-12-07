@@ -1,0 +1,36 @@
+{
+  "stage": "issue-163-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 163", "gh pr view 192",
+    "git diff origin/main...HEAD c9adb15 (non-evidence): DECISIONS.md, abx/abx/cli.py, abx/tests/test_output.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/cutemoji.html",
+    "abx/abx/cli.py:657-695 (log_row, main) and every print site in abx/abx/*.py",
+    "evidence/issues/163-surrogate-output/INTENT.md", "evidence/issues/163-surrogate-output/REPORT.md",
+    "r1-coder/red.txt", "r1-coder/action-rows.txt", "r1-verifier/integration-2.txt", "r1-verifier/main-vs-branch.txt",
+    "r1-verifier/verdict.json", "r1-verifier/profile-name-print.txt", "r1-review/verdict.json",
+    "rvf1-verifier/verdict.json"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD c9adb15: 495 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff b70ed0f..HEAD (no merge commits): one added test line (55ea6bf), 0 removed or changed; tests commit adds lines only", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof re-read from raw files: checks 104/105 PASS with open/snapshot/text/click exit 0, line 1 ok, 4 rows, 1 click, cut shown as \\ud83d (r1-verifier/integration-2.txt:89-90); one row per command (r1-coder/action-rows.txt); main fails the same checks and the branch fails nothing main passes (r1-verifier/main-vs-branch.txt)", "result": "pass", "evidence": "../r1-verifier/integration-2.txt"}
+  ],
+  "findings": [
+    {"id": "R4", "severity": "nit", "lens": "minimize-reader-load", "location": "abx/tests/test_output.py:53",
+     "claim": "`assert out[1].startswith(\"Loved the noodles \")` is now implied by the whole-line assert on line 54 that wave 1 added. A reader checks two asserts for one fact.",
+     "evidence": "lines.txt", "reproduced": true,
+     "fix": "Optional. Removing it is a removed test line, so it needs a verifier ruling in DECISIONS.md; leaving it costs nothing."},
+    {"id": "R5", "severity": "nit", "lens": "evidence", "location": "evidence/issues/163-surrogate-output/REPORT.md:37-48",
+     "claim": "REPORT.md only has the r1-coder table. It lacks r1-verifier, r1-review, rvf1-coder, rvf1-verifier and r2-review, and its row 'tests untouched after the tests commit b70ed0f (empty diff)' is stale now that 55ea6bf added one line. The Done-when is still proven by the rows it has.",
+     "evidence": "report-sections.txt", "reproduced": true,
+     "fix": "Gatekeeper: rerun scripts/report.py on the evidence folder after the merge of origin/main and before merging."},
+    {"id": "R2", "severity": "nit", "lens": "readability", "location": "stealth-check/t_abx.py:605",
+     "claim": "Still open from round 1: `def check_cut_emoji()` follows check_caps's last statement with no blank lines.",
+     "evidence": "lines.txt", "reproduced": true,
+     "fix": "Two added blank lines before line 605 (added lines only, no ruling)."}
+  ],
+  "summary": "Pass. The one-line fix at cli.py:693 is correct and in the right place: every page-derived line leaves abx through that print, backslashreplace turns a lone surrogate into \\ud83d and leaves other text unchanged, and log_row was already safe (json.dumps ensure_ascii). No CDP method, no input or stealth change, no new tell. SKILL.md and DECISIONS.md match the behaviour. Wave 1 fixed R1: test_output.py:54 pins the documented \\ud83d line, so the test now fails if the fix prints ? or drops the half emoji (rvf1-verifier/mutation.txt). Under the test-behaviour lens the test drives cli.main through its public interface against a fake CDP socket and checks stdout, the exit code and the log file, which is all observable behaviour. Unit suite 495 passed at c9adb15. The tests diff since b70ed0f is one added line, so no ruling is needed. The Done-when is proven in the raw files. Open items are nits only: a redundant startswith assert (R4), a stale REPORT.md table (R5, for the gatekeeper's report.py rerun), and R2's missing blank lines. Already on main: the bad-profile print at cli.py:680 still uses the strict encoder (r1-verifier V1). Merge heads-up: origin/main 8027dd3 conflicts with the branch only in DECISIONS.md, as a two-sided append (merge-dryrun.txt). Integration was not rerun here because the code is unchanged since r1-verifier's 105-PASS run. The screen is locked (screen-state.txt)."
+}

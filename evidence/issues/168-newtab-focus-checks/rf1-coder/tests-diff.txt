@@ -1,0 +1,45 @@
+$ git log -p --first-parent --no-merges 939014a..HEAD -- abx/tests stealth-check/t_abx.py
+commit 9140894309f1cf5890026c4cf8ae3a2169490b78
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 00:54:29 2026 -0800
+
+    test(harness): assert the harness records its own front restore (#168)
+    
+    V168-1: deleting HARNESS_RESTORES.append in restore_front_if_chrome left
+    all 9 #168 tests green, so the restored-after-new-tab check could go back
+    to passing on the harness's own restore. The restore test now also
+    asserts exactly one record, on the wall clock that check_focus compares
+    command end times with. Deleting the record or moving it to
+    time.monotonic() now fails both parametrized cases. Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_it_focus.py b/abx/tests/test_it_focus.py
+index f3b7c95..5c5900d 100644
+--- a/abx/tests/test_it_focus.py
++++ b/abx/tests/test_it_focus.py
+@@ -7,6 +7,7 @@ Chrome's bundle id."""
+ import importlib.util
+ import subprocess
+ import sys
++import time
+ from pathlib import Path
+ 
+ import pytest
+@@ -112,5 +113,8 @@ def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monke
+ 
+     monkeypatch.setattr(t.subprocess, "run", fake_run)
+     monkeypatch.setattr(t.time, "sleep", lambda s: None)
++    before = time.time()
+     t.restore_front_if_chrome()
+     assert [a for a in ran if a[0] not in ("pgrep", "lsappinfo")] == [chrome.activate_cmd(OPERATOR, bundle)]
++    [restored_at] = t.HARNESS_RESTORES
++    assert before <= restored_at <= time.time()
+[exit 0]
+
+$ git diff 939014a HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" | wc -l   (removed or changed test lines in this fix wave)
+0
+
+$ git diff --stat 939014a HEAD -- abx/abx abx/tests/test_allowlist.py abx/pyproject.toml stealth-check   (no abx code, allowlist, dependency or harness change)
+[exit 0]

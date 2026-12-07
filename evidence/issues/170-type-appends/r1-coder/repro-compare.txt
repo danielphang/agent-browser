@@ -1,0 +1,51 @@
+#170 repro, main (93da2a6) vs branch, same commands via the real CLI on fields.html (repro.py)
+source: repro-main.jsonl, repro-branch.jsonl; transcripts: repro-*.transcript.txt
+
+== main
+  append run 1: type exits=[0, 0, 0, 0, 0]
+    Search box BAD 'San Francisco near megolf courses'
+    Reply      BAD 'tee today times at baylands golf course'
+    Message    BAD 'Hell againo there'
+    Count      BAD '12345607'
+    City       BAD 'San CA Jose'
+  append run 2: type exits=[0, 0, 0, 0, 0]
+    Search box BAD 'San Fra near mencisco golf courses'
+    Reply      BAD 'tee times at baylands todaygolf course'
+    Message    BAD 'He againllo there'
+    Count      BAD '12340567'
+    City       BAD 'Sa CAn Jose'
+  append run 3: type exits=[0, 0, 0, 0, 0]
+    Search box BAD 'San Fr near meancisco golf courses'
+    Reply      BAD 'tee ti todaymes at baylands golf course'
+    Message    BAD 'Hello t againhere'
+    Count      BAD '12034567'
+    City       BAD 'San J CAose'
+  'hello' then ' world' into Empty box: OK  'hello world'
+  Notes recipe run 1 (type ' end', press Enter, type 'line four'): BAD 'line one line twoline four end' (snapshot collapses the newlines)
+  Notes recipe run 2 (type ' end', press Enter, type 'line four'): BAD 'line one line two eline fournd' (snapshot collapses the newlines)
+  Notes recipe run 3 (type ' end', press Enter, type 'line four'): BAD 'line one end line four line two' (snapshot collapses the newlines)
+  --clear, page-measured: holds={'KeyA': 42.0, 'MetaLeft': 125.5, 'Backspace': 24.4} gaps=[41.7, 42.0, 41.8, 30.9, 24.4] value='x'
+== branch
+  append run 1: type exits=[0, 0, 0, 0, 0]
+    Search box OK  'San Francisco golf courses near me'
+    Reply      OK  'tee times at baylands golf course today'
+    Message    OK  'Hello there again'
+    Count      OK  '12345670'
+    City       OK  'San Jose CA'
+  append run 2: type exits=[0, 0, 0, 0, 0]
+    Search box OK  'San Francisco golf courses near me'
+    Reply      OK  'tee times at baylands golf course today'
+    Message    OK  'Hello there again'
+    Count      OK  '12345670'
+    City       OK  'San Jose CA'
+  append run 3: type exits=[0, 0, 0, 0, 0]
+    Search box OK  'San Francisco golf courses near me'
+    Reply      OK  'tee times at baylands golf course today'
+    Message    OK  'Hello there again'
+    Count      OK  '12345670'
+    City       OK  'San Jose CA'
+  'hello' then ' world' into Empty box: OK  'hello world'
+  Notes recipe run 1 (type ' end', press Enter, type 'line four'): OK  'line one line two end line four' (snapshot collapses the newlines)
+  Notes recipe run 2 (type ' end', press Enter, type 'line four'): OK  'line one line two end line four' (snapshot collapses the newlines)
+  Notes recipe run 3 (type ' end', press Enter, type 'line four'): OK  'line one line two end line four' (snapshot collapses the newlines)
+  --clear, page-measured: holds={'KeyA': 82.3, 'MetaLeft': 203.8, 'Backspace': 94.3} gaps=[64.1, 82.3, 57.4, 58.6, 94.3] value='x'

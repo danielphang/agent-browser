@@ -1,0 +1,17 @@
+$ git diff --stat ad0030e HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_sticky_click.py | 180 +++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 180 insertions(+)
+
+$ git diff ad0030e HEAD -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   (removed/changed lines)
+0
+
+$ git diff d607f1d HEAD -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   (this fix wave)
+0
+$ git diff --numstat d607f1d HEAD -- abx/tests stealth-check/t_abx.py
+29	0	abx/tests/test_sticky_click.py
+
+$ git log --merges --oneline ad0030e..HEAD   (merges of origin/main on the branch)
+(none above = no merge)
+
+$ git log --oneline ad0030e~1..ad0030e
+ad0030e test(abx): tests for #174

@@ -2,7 +2,7 @@
 
 Scope of this build: the `abx` CLI + the `browser` skill, enough to run a real free-form task end to end
 (acceptance: "open baylandsgolflinks.com, find the book-a-tee-time link, report tomorrow's tee times").
-Later steps (1Password, batch, upload, full stealth probe suite) are out of scope unless the acceptance task needs them.
+Later steps (1Password, batch, full stealth probe suite) are out of scope unless the acceptance task needs them.
 Tags: [TESTED] ran here · [SOURCE] read in code · [UNTESTED].
 Platform: macOS only (`open -na`, `lsappinfo`, `lsof`, JXA in `chrome.py`); `cli.main` refuses other OSes with exit 1
 before touching Chrome. Linux/Windows would need per-OS launch and focus restore (e.g. xdotool/wmctrl) — issue #24.
@@ -36,8 +36,10 @@ Consequences:
 ```
 abx/                       uv project; console script `abx`
   pyproject.toml
-  abx/cdp.py               minimal CDP client: browser ws (`max_size=None`), send() with timeout (default 15 s), session attach
-  abx/chrome.py            ensure Chrome is up (launch if port dead, restore frontmost app), agent target lookup/creation
+  abx/cdp.py               minimal CDP client: browser ws (`max_size=None`), send() with timeout (default 15 s), session
+                           attach; event handlers that run while a call waits (JS dialogs, #11); `event()` returns an
+                           event already read or waits for the next (file chooser, #8)
+  abx/chrome.py            ensure Chrome is up (launch only if nothing listens, restore frontmost app), agent target lookup/creation
   abx/page.py              snapshot, text, screenshot, quads, isolated-world eval, hit/visibility check, load wait
   abx/human.py             pure functions: mouse path, key timings, scroll steps (unit-tested, no I/O)
   abx/pace.py              per-domain pacing state with file lock; challenge multiplier
@@ -55,15 +57,27 @@ stealth-check/t_profiles.py integration test: two named profiles (#19) on throwa
 sleeping, for tests). Pacing is also skipped for 127.0.0.1/localhost.
 Named profiles (#19): `abx --profile NAME` or `ABX_PROFILE_NAME=NAME` reads `$ABX_HOME/profiles.json`
 (`{"NAME": {"dir": ..., "port": N}}`) for the profile dir and port; the agent name defaults to NAME. Unknown name,
-malformed entry, a contradicting `ABX_PORT`/`ABX_PROFILE`, or a dir equal to/inside the default Chrome data dir →
-exit 2 before Chrome is touched (`cli.profile_settings`). After `ensure`, `chrome.user_data_dir(port)` reads the
-listening Chrome's `--user-data-dir` with `ps`; a different dir adds a `warning:` line (`Run.check_profile`).
+malformed entry, a non-numeric or contradicting `ABX_PORT`, a contradicting `ABX_PROFILE`, an empty dir, or a dir
+equal to/inside the default Chrome data dir → exit 2 before Chrome is touched (`cli.profile_settings`). There a
+relative profiles.json dir is joined to `$ABX_HOME`, then the dir is made absolute against abx's cwd, so the
+`ABX_PROFILE` check, the guard and Chrome (which `open` starts in `/`) see one dir.
+After `ensure`, `chrome.user_data_dir(port)` reads the listening Chrome's `--user-data-dir` with `ps`; a different
+dir adds a `warning:` line (`Run.check_profile`).
 
 ## Chrome lifecycle (chrome.py)
-- Port answers `/json/version` → attach. Else launch: record frontmost app bundle id (`lsappinfo front` → `lsappinfo info
-  -only bundleid`), run `open -na "Google Chrome" --args --user-data-dir=$ABX_PROFILE --remote-debugging-port=$ABX_PORT
-  --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check`, poll the port ≤15 s, then re-activate the
-  recorded app (`open -b <bundleid>`) [UNTESTED: flicker only]. Exact flags; nothing else (A1, A6).
+- Port answers `/json/version` → attach. Any other answer (an HTTP error, HTML, JSON without a `webSocketDebuggerUrl`
+  string, a non-HTTP banner) → `error: port N is in use by another program (pid P: <command>)` at
+  once. No answer (nothing within 1 s, or any connection error but a refusal: macOS resets connections to a full
+  listen queue) → keep polling, never launch (a second launch only opens a window in a Chrome that is slow to
+  answer). A refused connection means nothing listens: if `<profile>/SingletonLock` (→ `<host>-<pid>`) names a live
+  process whose command line has this `--user-data-dir` → `error: Chrome pid P already runs profile X but does not
+  answer on port N` (a launch would be forwarded to it) (#177). Else launch: record the frontmost app's pid and
+  bundle id (`lsappinfo front` → `lsappinfo info -only pid -only bundleid`), run `open -na "Google Chrome" --args
+  --user-data-dir=<profile dir> --remote-debugging-port=$ABX_PORT --remote-debugging-address=127.0.0.1
+  --no-first-run --no-default-browser-check`, poll the port (≤15 s from the first probe), then for 2 s give the
+  front back to the recorded app whenever our Chrome has taken it (`restore_front`: `open -b <bundleid>`, or by pid
+  through JXA when that app is another Chrome) [TESTED #4: brief flicker; DECISIONS.md "No focus stealing"]. Exact
+  flags; nothing else (A1, A6).
 - Agent target: `$ABX_HOME/agents/<agent>.json = {"targetId": ...}`. If missing or the target is gone, create with
   `Target.createTarget {url:"about:blank", newWindow:true, focus:false}` [TESTED no focus steal].
 - New tabs: `Target.getTargets` before each act and again after settle (retry up to 2 s; the tab may start at about:blank
@@ -76,15 +90,23 @@ listening Chrome's `--user-data-dir` with `ps`; a different dir adds a `warning:
 - **Focus restore on every act** (test-writer finding F1: a trusted click on a `target=_blank` link makes Chrome activate
   itself [TESTED, evidence/02-tests-r1/probe-validate.txt]): record the frontmost app (`lsappinfo front`) before the act;
   if Chrome is frontmost after it and wasn't before, re-activate the recorded app before returning (same helper as launch).
+- Our Chrome's pid (`chrome_pid`, used by the focus restore and `user_data_dir`) is `lsof -b -nP -t -iTCP:<port>
+  -sTCP:LISTEN` with a 2 s timeout. `-b` skips the stat calls that hang while a network mount does not answer; past
+  2 s the pid is unknown, so that call neither restores focus nor warns about the profile (#173).
 - One CDP connection per command; close at exit. Commands for one agent are serialised with a lock file.
 
 ## Commands (cli.py) — output: plain text; line 1 = `ok` or `error: <reason>`; then details
 Observe (never paced):
 - `abx snapshot [--all] [--max N]` → header `url · title`, then an indented outline of the main frame's AX tree (iframes:
-  see "Iframes (#9)" below): interactive roles (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option, listbox,
-  switch, slider, spinbutton) plus headings and named static text, as `- <role> "<name>" [eN]`; links always add
+  see "Iframes (#9)" below): interactive roles (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem,
+  menuitemcheckbox, menuitemradio, tab, option, listbox, switch, slider, spinbutton, gridcell, treeitem, and
+  DisclosureTriangle = `<summary>`; #178) plus headings and named static text, as `- <role> "<name>" [eN]`. Static
+  text inside a kept interactive/heading node is left out when the nearest such node has an AX value (the text only
+  draws it: a date part's `01` for 1, an empty one's `mm`) or a name that already contains it, or when it has no letter
+  or digit (a `×` by `aria-label="Close"`); other text, such as an aria-labelled link's visible text, is listed under
+  it (#178). Links always add
   `-> <url>` (AX `url` property). Between name and ref: ` = "<AX value>"` when non-empty (whitespace collapsed, cut at
-  100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/focused that are set
+  100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/readonly/focused that are set
   (#105; tristate "mixed" prints as `mixed`). Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
   Modal dialogs on screen (rendered nodes with AX `modal` = aria-modal/showModal whose `DOM.getContentQuads` box
   overlaps the viewport; a zero-area box, as in Headless UI, is judged by its first descendant box with area, and with
@@ -93,7 +115,10 @@ Observe (never paced):
   An off-screen modal (a closed drawer that keeps aria-modal) and non-modal `dialog`/`alertdialog` nodes keep their
   place in the page.
   Cap (default 12000 chars) with a truncation note. Saves `{url}` of the snapshot in the agent state (stale-ref guard).
-- `abx text [--max N]` → `document.body.innerText` from the isolated world, capped.
+- `abx text [--max N]` → `TEXT_JS` from the isolated world (#167): `document.body.innerText`, then the text of
+  each open shadow root, nested ones too; then the same for each frame `read_frames` lists (as `snapshot` would),
+  each under its `- iframe "<name>" -> <url>` line (none for a frame with no text). Capped as a whole. No frame
+  listing, so no AX read, when `FRAMES_SEEN_JS` finds no rendered iframe in the page or its open shadow roots.
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
 Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant, and
 `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
@@ -127,13 +152,22 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   navigation, `createIsolatedWorld`/`resolveNode`/`callFunctionOn` fail (context destroyed / no frame): recreate the
   `abx` world and count that poll as "not settled" — never exit 1 for it.
 - `abx open <url>` → `Page.navigate {url, transitionType:"typed"}`, settle (max 20 s; every other settle max 10 s).
+  The open is paced on the URL's host, so a URL with no scheme or no host is a usage error (exit 2) before Chrome is
+  touched, except `about:`, `data:` and `file:` URLs, which reach no site and are paced on the empty domain (#176).
 - `abx click <eN | x,y>` → resolve quads; if outside the visual viewport (`Page.getLayoutMetrics().cssVisualViewport`),
   move the pointer (same Bezier path as clicks, from the saved position) over the target's nearest visible scroll
   container (or page centre) and wheel toward it (steps of
   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
-  and `elementFromPoint(point)` is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
+  and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
-  (D9); a guard script that throws fails the command and nothing is pressed (#108). On that
+  (D9); a guard script that throws fails the command and nothing is pressed (#108). A point covered inside the
+  viewport (a fixed or sticky header or footer, #174) is wheeled toward the middle of the innermost scroll container
+  or frame around the element (else the page), with the pointer first on that area's middle row, and hit-tested
+  again; a cover in a frame around the element's is judged there and wheeled with the pointer over it, so that frame
+  gets the wheel event. Refused with the cover's reason and no wheel when
+  the hit node spans its frame's viewport (a backdrop) or is in a frame neither the element's nor around it, or the
+  browser hits the same node at the click point's x on the middle row, where the wheel would bring it; refused the
+  same way when a wheel leaves the point under the same cover (the box stopped, or the cover moved with it). On that
   error only (#2), `Tab.name_cover` reads this frame's AX tree and `describe_cover` may name the cover as
   `<role> "<name>"` plus ` (close: <ref>)` (a button/link in it whose whole name is close/dismiss [this/the] [dialog/modal/…],
   ×, no thanks, not now or maybe later — never "Close account"; the ref as `snapshot` prints it, `fKeN` in a frame). Only something that holds the hit point is named — a dialog or
@@ -156,12 +190,32 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - `abx hover <eN>` (#7) → the `click` path and guards above, ending with the last `mouseMoved` inside the element and
   no press; the pointer position is saved as for a click. Then settle (a hover menu that renders late is in the page
   before the command returns). Refusals reuse the click wording (`not clickable (…)`).
-- `abx type <eN> "<text>" [--clear]` → click the field, optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
-  windowsVirtualKeyCode:65, modifiers:4, commands:["selectAll"]}` with **no `text`**; keyUp; MetaLeft keyUp; Backspace), then per char using a US-layout table (`key`, `code`,
+- `abx type <eN> "<text>" [--clear]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
+  input/textarea/select/button/link not matching `:read-write`, except an enabled `<button role=combobox>` (a custom
+  select's trigger) → `cannot type into <ref> (<why>)`, #164); click the
+  field; then, before any key, read focus up to 10 times 50 ms apart (an icon may focus its field late) and refuse if
+  it is still not in an editable element: focus in the ref's document on `<body>` (not contenteditable), on such a
+  control, or on a non-editable element with a key-activated ARIA role (button, checkbox, link, menuitem*, radio,
+  switch, tab) (`FOCUS_JS`, open shadow roots crossed → `nothing typed (focus is on <what>)`); optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
+  windowsVirtualKeyCode:65, modifiers:4, commands:["selectAll"]}` with **no `text`**; keyUp; MetaLeft keyUp; Backspace);
+  without `--clear`, when the focused field holds text, the chord `END_KEY_JS` names, so the text is appended wherever
+  the click put the caret (#170): `Meta+ArrowRight` (`moveToRightEndOfLine`) in a text, search, url, tel, email,
+  password or number input and in any `role=combobox` field (a combobox may take ArrowDown to pick a suggestion), or
+  `Meta+ArrowLeft` (`moveToLeftEndOfLine`) when its computed CSS `direction` is `rtl` (Chrome moves to the visual end),
+  `Meta+ArrowDown` (`moveToEndOfDocument`) in a textarea or contenteditable, none in a date/time input (an arrow changes
+  its value). These keys go out 50–120 ms apart, as `press`'s do (`Tab.keys`). Then per char using a US-layout table (`key`, `code`,
   `windowsVirtualKeyCode`; shifted chars wrapped in ShiftLeft down/up with modifiers 8): keyDown(text) · dwell 50–120 ms ·
-  keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Characters outside the table → error.
+  keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Other printable characters (#10,
+  TELLS C15): an accented Latin letter goes on its base letter's key; anything else (CJK, emoji, €, NBSP) is sent with
+  `code ""` and keyCode 0. A character that is not printable (tab, newline, a control or format character) is a usage
+  error (exit 2).
 - `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, ArrowUp/Down/Left/Right, PageDown/Up,
-  Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle.
+  Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle. As Chrome on a Mac sends a
+  chord (#169, TELLS C19): the main key's down carries `commands`, the editing commands macOS binds to it
+  (`human._MAC_COMMANDS`: Playwright's `macEditingCommands` rows for Backspace, the arrows, Home, End, PageUp,
+  PageDown, `insert*` dropped; `type --clear` takes its `selectAll` from there), without which Blink ignores a Cmd
+  chord; Enter and Space carry `text` only with no modifier but Shift, otherwise a `rawKeyDown` with no text (no
+  `keypress`).
 - `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
 - `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle. With no previous page (#106): if
@@ -178,7 +232,11 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   refuse a `webkitdirectory` input, 1–3 s pause, `DOM.setFileInputFiles` on its `backendNodeId`; `finally`
   interception off (Page stays enabled so a dialog the upload opens is still answered). Then settle. A ref inside an
   out-of-process iframe is refused (Page is not enabled on that session). Files must exist (else usage error, exit 2).
-- `abx wait --text "<substring>" [--timeout s]` → poll innerText (default 15 s).
+- `abx wait --text "<substring>" [--timeout s]` → poll `TEXT_JS.includes(<substring>)` every 0.3 s (default 15 s).
+  Once the page's own text misses, also each frame `read_frames` lists (#167): listed again as soon as
+  `FRAMES_SEEN_JS` changes (a late iframe, or one whose cross-site page commits), else after
+  max(1 s, 9 × the last listing's time), so a big page's AX reads (TELLS B14) take at most about a tenth of the
+  wait. A frame keeps its Tab across listings (one attach, one isolated world). No listing on a page with no frame.
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
   answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =
@@ -218,14 +276,22 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   failed to load (current entry of `Page.getNavigationHistory`), so the hold lands on the real domain.
   No response at all (refused, DNS, bad port) is the same error page with status 0: the act prints
   `load failed: <net error code>` (its `.error-code` text) and the backoff streak is left alone.
-- Challenge seen → multiplier ×2 (max 4), persisted; decays back to 1 after 24 h without one.
+- Challenge seen → multiplier ×2 (max 4), persisted; decays back to 1 after 24 h without one. One multiplier for every
+  domain (kept on purpose: DECISIONS.md, #166). A challenge counts once per showing (#166): the agent state keeps
+  the challenged document's `performance.timeOrigin` as `challenge_doc`, so the snapshot the skill prescribes after
+  the hand-off, or any other look at the same page while the check still shows, does not count it again; a new
+  document (a reload, the next page) does, and so does one whose identity cannot be read. A look that reads the
+  challenged document and finds no challenge forgets `challenge_doc`, so a check that clears and comes back in the same
+  document (a single-page app) counts again. A look that does not read that document leaves `challenge_doc` alone: an
+  act's look, which does not see into frames, or a look at another tab. A challenge where pacing is off
+  (localhost/127.0.0.1, `ABX_PACE=0`; judged on the page's URL) never counts.
 - Prints nothing to stdout; total wait included in the action log.
 
 ## Challenge / block detection (after every act, and on snapshot)
 Isolated-world check: iframes with src matching `challenges.cloudflare.com|google.com/recaptcha|recaptcha.net|hcaptcha.com|
 captcha-delivery.com|px-cdn|perimeterx` **and visible (≥ 30×30 px)** — Cloudflare's invisible `jsd` 1×1 iframe on EZLinks must
 not trigger it — or title `Just a moment...|Attention Required|Access denied|Pardon Our Interruption`. → print `challenge: <kind> — ask the user to solve it in the "<agent>" window, then continue`,
-exit 3, bump multiplier, screenshot to the run dir.
+exit 3 on every look, bump the multiplier (once per showing, see Pacing), screenshot to the run dir.
 
 ## Exit codes and logging
 0 ok · 1 action/runtime error · 2 usage · 3 challenge/handoff. Every command appends one JSON line to
@@ -256,6 +322,6 @@ different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent p
   record result + any site notes in `sites/baylandsgolflinks.com.md`.
 
 ## Non-goals now
-1Password `--secret`, `batch`, `upload`, `tabs`, `js`, console/network
-reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2), per-window pacing caps (D1).
+1Password `--secret`, `batch`, `tabs`, `js`, console/network
+reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2).
 SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).

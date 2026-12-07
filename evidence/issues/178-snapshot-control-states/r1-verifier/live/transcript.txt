@@ -1,0 +1,2217 @@
+$ [branch] abx open http://127.0.0.1:8793/roles.html
+exit=0
+ok
+url=http://127.0.0.1:8793/roles.html title=roles
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/roles.html · roles
+- heading "Roles page" [e5]
+- gridcell "8" (disabled) [e9]
+- gridcell "9" (selected) [e11]
+- gridcell "10" [e13]
+- menuitemcheckbox "Show carts" (checked) [e15]
+- menuitemcheckbox "Show walkers" [e17]
+- menuitemradio "Sort by price" [e19]
+- menuitemradio "Sort by time" (checked) [e21]
+- treeitem "Courses" [e24]
+- treeitem "Lessons" (expanded) [e26]
+- DisclosureTriangle "More filters" [e28]
+- DisclosureTriangle "Price" (expanded) [e32]
+- StaticText "Under $50" [e35]
+- link "View details" [e37] -> http://127.0.0.1:8793/roles.html#slot1
+  - StaticText "$45 · 2:30 PM · 4 spots" [e38]
+- link "View details" [e40] -> http://127.0.0.1:8793/roles.html#slot2
+  - StaticText "$52 · 3:10 PM · 2 spots" [e41]
+- link "Read more about Baylands" [e43] -> http://127.0.0.1:8793/roles.html#more
+- button "Close" [e46]
+- textbox "Player name" [e2]
+- textbox "Message" = "Hello there" [e52]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/roles.html · roles
+- heading "Roles page" [e5]
+- StaticText "8" [e10]
+- StaticText "9" [e12]
+- StaticText "10" [e14]
+- StaticText "Show carts" [e16]
+- StaticText "Show walkers" [e18]
+- StaticText "Sort by price" [e20]
+- StaticText "Sort by time" [e22]
+- StaticText "Courses" [e25]
+- StaticText "Lessons" [e27]
+- StaticText "More filters" [e29]
+- StaticText "Price" [e33]
+- StaticText "Under $50" [e35]
+- link "View details" [e37] -> http://127.0.0.1:8793/roles.html#slot1
+- link "View details" [e40] -> http://127.0.0.1:8793/roles.html#slot2
+- link "Read more about Baylands" [e43] -> http://127.0.0.1:8793/roles.html#more
+- button "Close" [e46]
+- textbox "Player name" [e2]
+- textbox "Message" = "Hello there" [e52]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx snapshot --find 2:30
+exit=0
+ok
+http://127.0.0.1:8793/roles.html · roles
+- link "View details" [e37] -> http://127.0.0.1:8793/roles.html#slot1
+  - StaticText "$45 · 2:30 PM · 4 spots" [e38]
+
+$ [main] abx snapshot --find 2:30
+exit=0
+ok
+http://127.0.0.1:8793/roles.html · roles
+(nothing matches "2:30")
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx click e28
+exit=0
+ok
+url=http://127.0.0.1:8793/roles.html title=roles
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/roles.html · roles
+- heading "Roles page" [e5]
+- gridcell "8" (disabled) [e9]
+- gridcell "9" (selected) [e11]
+- gridcell "10" [e13]
+- menuitemcheckbox "Show carts" (checked) [e15]
+- menuitemcheckbox "Show walkers" [e17]
+- menuitemradio "Sort by price" [e19]
+- menuitemradio "Sort by time" (checked) [e21]
+- treeitem "Courses" [e24]
+- treeitem "Lessons" (expanded) [e26]
+- DisclosureTriangle "More filters" (expanded, focused) [e28]
+- checkbox "Walking only" [e3]
+- DisclosureTriangle "Price" (expanded) [e32]
+- StaticText "Under $50" [e35]
+- link "View details" [e37] -> http://127.0.0.1:8793/roles.html#slot1
+  - StaticText "$45 · 2:30 PM · 4 spots" [e38]
+- link "View details" [e40] -> http://127.0.0.1:8793/roles.html#slot2
+  - StaticText "$52 · 3:10 PM · 2 spots" [e41]
+- link "Read more about Baylands" [e43] -> http://127.0.0.1:8793/roles.html#more
+- button "Close" [e46]
+- textbox "Player name" [e2]
+- textbox "Message" = "Hello there" [e52]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/roles.html · roles
+- heading "Roles page" [e5]
+- StaticText "8" [e10]
+- StaticText "9" [e12]
+- StaticText "10" [e14]
+- StaticText "Show carts" [e16]
+- StaticText "Show walkers" [e18]
+- StaticText "Sort by price" [e20]
+- StaticText "Sort by time" [e22]
+- StaticText "Courses" [e25]
+- StaticText "Lessons" [e27]
+- StaticText "More filters" [e29]
+- checkbox "Walking only" [e3]
+- StaticText "Price" [e33]
+- StaticText "Under $50" [e35]
+- link "View details" [e37] -> http://127.0.0.1:8793/roles.html#slot1
+- link "View details" [e40] -> http://127.0.0.1:8793/roles.html#slot2
+- link "Read more about Baylands" [e43] -> http://127.0.0.1:8793/roles.html#more
+- button "Close" [e46]
+- textbox "Player name" [e2]
+- textbox "Message" = "Hello there" [e52]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/ariamodal.html
+exit=0
+ok
+url=http://127.0.0.1:8793/ariamodal.html title=ariamodal
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/ariamodal.html · ariamodal
+- dialog "Spring sale" [e70]
+  - StaticText "20% off this week." [e79]
+  - button "Close" [e80]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Aria-modal page" [e71]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e73]
+- link "Target link" [e75] -> http://127.0.0.1:8793/ariamodal.html#sale
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/ariamodal.html · ariamodal
+- dialog "Spring sale" [e70]
+  - StaticText "20% off this week." [e79]
+  - button "Close" [e80]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Aria-modal page" [e71]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e73]
+- link "Target link" [e75] -> http://127.0.0.1:8793/ariamodal.html#sale
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/carousel.html
+exit=0
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8793/carousel.html title=Carousel page
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/carousel.html · Carousel page
+- heading "Carousel page" [e87]
+- StaticText "Welcome" [e94]
+- button "Carousel button" [e91]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/carousel.html · Carousel page
+- heading "Carousel page" [e87]
+- StaticText "Twilight rates after 3 pm every day" [e95]
+- button "Carousel button" [e91]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/challenge.html
+exit=3
+error: challenge
+challenge: block page (Just a moment...) — ask the user to solve it in the "v178" window, then continue
+url=http://127.0.0.1:8793/challenge.html title=Just a moment...
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-178-v-v59tq0po/home/runs/2026-12-07/000851-open.png
+
+$ [branch] abx snapshot
+exit=3
+error: challenge
+challenge: block page (Just a moment...) — ask the user to solve it in the "v178" window, then continue
+http://127.0.0.1:8793/challenge.html · Just a moment...
+- heading "Checking your browser" [e98]
+- StaticText "Local fake block page (title-based challenge detection test). Nothing here contacts any vendor." [e101]
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-178-v-v59tq0po/home/runs/2026-12-07/000851-snapshot.png
+
+$ [main] abx snapshot
+exit=3
+error: challenge
+challenge: block page (Just a moment...) — ask the user to solve it in the "v178" window, then continue
+http://127.0.0.1:8793/challenge.html · Just a moment...
+- heading "Checking your browser" [e98]
+- StaticText "Local fake block page (title-based challenge detection test). Nothing here contacts any vendor." [e101]
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-178-v-v59tq0po/home/runs/2026-12-07/000851-snapshot.png
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/cover-penone.html
+exit=0
+ok
+url=http://127.0.0.1:8793/cover-penone.html title=cover-penone
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/cover-penone.html · cover-penone
+- dialog "Cookie preferences" [e108]
+  - StaticText "We use cookies." [e110]
+  - button "Close" [e111]
+--- (dialog open: the rest of the page is behind it) ---
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e105]
+- link "Target link" [e106] -> http://127.0.0.1:8793/cover-penone.html#hit
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/cover-penone.html · cover-penone
+- dialog "Cookie preferences" [e108]
+  - StaticText "We use cookies." [e110]
+  - button "Close" [e111]
+--- (dialog open: the rest of the page is behind it) ---
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e105]
+- link "Target link" [e106] -> http://127.0.0.1:8793/cover-penone.html#hit
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/cutemoji.html
+exit=0
+ok
+url=http://127.0.0.1:8793/cutemoji.html title=Cut review
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/cutemoji.html · Cut review
+- StaticText "Loved the noodles \ud83d…" [e119]
+- button "Send reply" [e120]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/cutemoji.html · Cut review
+- StaticText "Loved the noodles \ud83d…" [e119]
+- button "Send reply" [e120]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/dialog.html
+exit=0
+ok
+url=http://127.0.0.1:8793/dialog.html title=Dialog page
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/dialog.html · Dialog page
+- dialog "Sign up for offers" [e124]
+  - heading "Sign up for offers" [e448]
+  - StaticText "Get tee time deals by email." [e451]
+  - button "Close modal" [e452]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Dialog page" [e125]
+- StaticText "Tee time row 1" [e128]
+- button "Book row 1" [e129]
+- StaticText "Tee time row 2" [e132]
+- button "Book row 2" [e133]
+- StaticText "Tee time row 3" [e136]
+- button "Book row 3" [e137]
+- StaticText "Tee time row 4" [e140]
+- button "Book row 4" [e141]
+- StaticText "Tee time row 5" [e144]
+- button "Book row 5" [e145]
+- StaticText "Tee time row 6" [e148]
+- button "Book row 6" [e149]
+- StaticText "Tee time row 7" [e152]
+- button "Book row 7" [e153]
+- StaticText "Tee time row 8" [e156]
+- button "Book row 8" [e157]
+- StaticText "Tee time row 9" [e160]
+- button "Book row 9" [e161]
+- StaticText "Tee time row 10" [e164]
+- button "Book row 10" [e165]
+- StaticText "Tee time row 11" [e168]
+- button "Book row 11" [e169]
+- StaticText "Tee time row 12" [e172]
+- button "Book row 12" [e173]
+- StaticText "Tee time row 13" [e176]
+- button "Book row 13" [e177]
+- StaticText "Tee time row 14" [e180]
+- button "Book row 14" [e181]
+- StaticText "Tee time row 15" [e184]
+- button "Book row 15" [e185]
+- StaticText "Tee time row 16" [e188]
+- button "Book row 16" [e189]
+- StaticText "Tee time row 17" [e192]
+- button "Book row 17" [e193]
+- StaticText "Tee time row 18" [e196]
+- button "Book row 18" [e197]
+- StaticText "Tee time row 19" [e200]
+- button "Book row 19" [e201]
+- StaticText "Tee time row 20" [e204]
+- button "Book row 20" [e205]
+- StaticText "Tee time row 21" [e208]
+- button "Book row 21" [e209]
+- StaticText "Tee time row 22" [e212]
+- button "Book row 22" [e213]
+- StaticText "Tee time row 23" [e216]
+- button "Book row 23" [e217]
+- StaticText "Tee time row 24" [e220]
+- button "Book row 24" [e221]
+- StaticText "Tee time row 25" [e224]
+- button "Book row 25" [e225]
+- StaticText "Tee time row 26" [e228]
+- button "Book row 26" [e229]
+- StaticText "Tee time row 27" [e232]
+- button "Book row 27" [e233]
+- StaticText "Tee time row 28" [e236]
+- button "Book row 28" [e237]
+- StaticText "Tee time row 29" [e240]
+- button "Book row 29" [e241]
+- StaticText "Tee time row 30" [e244]
+- button "Book row 30" [e245]
+- StaticText "Tee time row 31" [e248]
+- button "Book row 31" [e249]
+- StaticText "Tee time row 32" [e252]
+- button "Book row 32" [e253]
+- StaticText "Tee time row 33" [e256]
+- button "Book row 33" [e257]
+- StaticText "Tee time row 34" [e260]
+- button "Book row 34" [e261]
+- StaticText "Tee time row 35" [e264]
+- button "Book row 35" [e265]
+- StaticText "Tee time row 36" [e268]
+- button "Book row 36" [e269]
+- StaticText "Tee time row 37" [e272]
+- button "Book row 37" [e273]
+- StaticText "Tee time row 38" [e276]
+- button "Book row 38" [e277]
+- StaticText "Tee time row 39" [e280]
+- button "Book row 39" [e281]
+- StaticText "Tee time row 40" [e284]
+- button "Book row 40" [e285]
+- StaticText "Tee time row 41" [e288]
+- button "Book row 41" [e289]
+- StaticText "Tee time row 42" [e292]
+- button "Book row 42" [e293]
+- StaticText "Tee time row 43" [e296]
+- button "Book row 43" [e297]
+- StaticText "Tee time row 44" [e300]
+- button "Book row 44" [e301]
+- StaticText "Tee time row 45" [e304]
+- button "Book row 45" [e305]
+- StaticText "Tee time row 46" [e308]
+- button "Book row 46" [e309]
+- StaticText "Tee time row 47" [e312]
+- button "Book row 47" [e313]
+- StaticText "Tee time row 48" [e316]
+- button "Book row 48" [e317]
+- StaticText "Tee time row 49" [e320]
+- button "Book row 49" [e321]
+- StaticText "Tee time row 50" [e324]
+- button "Book row 50" [e325]
+- StaticText "Tee time row 51" [e328]
+- button "Book row 51" [e329]
+- StaticText "Tee time row 52" [e332]
+- button "Book row 52" [e333]
+- StaticText "Tee time row 53" [e336]
+- button "Book row 53" [e337]
+- StaticText "Tee time row 54" [e340]
+- button "Book row 54" [e341]
+- StaticText "Tee time row 55" [e344]
+- button "Book row 55" [e345]
+- StaticText "Tee time row 56" [e348]
+- button "Book row 56" [e349]
+- StaticText "Tee time row 57" [e352]
+- button "Book row 57" [e353]
+- StaticText "Tee time row 58" [e356]
+- button "Book row 58" [e357]
+- StaticText "Tee time row 59" [e360]
+- button "Book row 59" [e361]
+- StaticText "Tee time row 60" [e364]
+- button "Book row 60" [e365]
+- StaticText "Tee time row 61" [e368]
+- button "Book row 61" [e369]
+- StaticText "Tee time row 62" [e372]
+- button "Book row 62" [e373]
+- StaticText "Tee time row 63" [e376]
+- button "Book row 63" [e377]
+- StaticText "Tee time row 64" [e380]
+- button "Book row 64" [e381]
+- StaticText "Tee time row 65" [e384]
+- button "Book row 65" [e385]
+- StaticText "Tee time row 66" [e388]
+- button "Book row 66" [e389]
+- StaticText "Tee time row 67" [e392]
+- button "Book row 67" [e393]
+- StaticText "Tee time row 68" [e396]
+- button "Book row 68" [e397]
+- StaticText "Tee time row 69" [e400]
+- button "Book row 69" [e401]
+- StaticText "Tee time row 70" [e404]
+- button "Book row 70" [e405]
+- StaticText "Tee time row 71" [e408]
+- button "Book row 71" [e409]
+- StaticText "Tee time row 72" [e412]
+- button "Book row 72" [e413]
+- StaticText "Tee time row 73" [e416]
+- button "Book row 73" [e417]
+- StaticText "Tee time row 74" [e420]
+- button "Book row 74" [e421]
+- StaticText "Tee time row 75" [e424]
+- button "Book row 75" [e425]
+- StaticText "Tee time row 76" [e428]
+- button "Book row 76" [e429]
+- StaticText "Tee time row 77" [e432]
+- button "Book row 77" [e433]
+- StaticText "Tee time row 78" [e436]
+- button "Book row 78" [e437]
+- StaticText "Tee time row 79" [e440]
+- button "Book row 79" [e441]
+- StaticText "Tee time row 80" [e444]
+- button "Book row 80" [e445]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/dialog.html · Dialog page
+- dialog "Sign up for offers" [e124]
+  - heading "Sign up for offers" [e448]
+  - StaticText "Get tee time deals by email." [e451]
+  - button "Close modal" [e452]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Dialog page" [e125]
+- StaticText "Tee time row 1" [e128]
+- button "Book row 1" [e129]
+- StaticText "Tee time row 2" [e132]
+- button "Book row 2" [e133]
+- StaticText "Tee time row 3" [e136]
+- button "Book row 3" [e137]
+- StaticText "Tee time row 4" [e140]
+- button "Book row 4" [e141]
+- StaticText "Tee time row 5" [e144]
+- button "Book row 5" [e145]
+- StaticText "Tee time row 6" [e148]
+- button "Book row 6" [e149]
+- StaticText "Tee time row 7" [e152]
+- button "Book row 7" [e153]
+- StaticText "Tee time row 8" [e156]
+- button "Book row 8" [e157]
+- StaticText "Tee time row 9" [e160]
+- button "Book row 9" [e161]
+- StaticText "Tee time row 10" [e164]
+- button "Book row 10" [e165]
+- StaticText "Tee time row 11" [e168]
+- button "Book row 11" [e169]
+- StaticText "Tee time row 12" [e172]
+- button "Book row 12" [e173]
+- StaticText "Tee time row 13" [e176]
+- button "Book row 13" [e177]
+- StaticText "Tee time row 14" [e180]
+- button "Book row 14" [e181]
+- StaticText "Tee time row 15" [e184]
+- button "Book row 15" [e185]
+- StaticText "Tee time row 16" [e188]
+- button "Book row 16" [e189]
+- StaticText "Tee time row 17" [e192]
+- button "Book row 17" [e193]
+- StaticText "Tee time row 18" [e196]
+- button "Book row 18" [e197]
+- StaticText "Tee time row 19" [e200]
+- button "Book row 19" [e201]
+- StaticText "Tee time row 20" [e204]
+- button "Book row 20" [e205]
+- StaticText "Tee time row 21" [e208]
+- button "Book row 21" [e209]
+- StaticText "Tee time row 22" [e212]
+- button "Book row 22" [e213]
+- StaticText "Tee time row 23" [e216]
+- button "Book row 23" [e217]
+- StaticText "Tee time row 24" [e220]
+- button "Book row 24" [e221]
+- StaticText "Tee time row 25" [e224]
+- button "Book row 25" [e225]
+- StaticText "Tee time row 26" [e228]
+- button "Book row 26" [e229]
+- StaticText "Tee time row 27" [e232]
+- button "Book row 27" [e233]
+- StaticText "Tee time row 28" [e236]
+- button "Book row 28" [e237]
+- StaticText "Tee time row 29" [e240]
+- button "Book row 29" [e241]
+- StaticText "Tee time row 30" [e244]
+- button "Book row 30" [e245]
+- StaticText "Tee time row 31" [e248]
+- button "Book row 31" [e249]
+- StaticText "Tee time row 32" [e252]
+- button "Book row 32" [e253]
+- StaticText "Tee time row 33" [e256]
+- button "Book row 33" [e257]
+- StaticText "Tee time row 34" [e260]
+- button "Book row 34" [e261]
+- StaticText "Tee time row 35" [e264]
+- button "Book row 35" [e265]
+- StaticText "Tee time row 36" [e268]
+- button "Book row 36" [e269]
+- StaticText "Tee time row 37" [e272]
+- button "Book row 37" [e273]
+- StaticText "Tee time row 38" [e276]
+- button "Book row 38" [e277]
+- StaticText "Tee time row 39" [e280]
+- button "Book row 39" [e281]
+- StaticText "Tee time row 40" [e284]
+- button "Book row 40" [e285]
+- StaticText "Tee time row 41" [e288]
+- button "Book row 41" [e289]
+- StaticText "Tee time row 42" [e292]
+- button "Book row 42" [e293]
+- StaticText "Tee time row 43" [e296]
+- button "Book row 43" [e297]
+- StaticText "Tee time row 44" [e300]
+- button "Book row 44" [e301]
+- StaticText "Tee time row 45" [e304]
+- button "Book row 45" [e305]
+- StaticText "Tee time row 46" [e308]
+- button "Book row 46" [e309]
+- StaticText "Tee time row 47" [e312]
+- button "Book row 47" [e313]
+- StaticText "Tee time row 48" [e316]
+- button "Book row 48" [e317]
+- StaticText "Tee time row 49" [e320]
+- button "Book row 49" [e321]
+- StaticText "Tee time row 50" [e324]
+- button "Book row 50" [e325]
+- StaticText "Tee time row 51" [e328]
+- button "Book row 51" [e329]
+- StaticText "Tee time row 52" [e332]
+- button "Book row 52" [e333]
+- StaticText "Tee time row 53" [e336]
+- button "Book row 53" [e337]
+- StaticText "Tee time row 54" [e340]
+- button "Book row 54" [e341]
+- StaticText "Tee time row 55" [e344]
+- button "Book row 55" [e345]
+- StaticText "Tee time row 56" [e348]
+- button "Book row 56" [e349]
+- StaticText "Tee time row 57" [e352]
+- button "Book row 57" [e353]
+- StaticText "Tee time row 58" [e356]
+- button "Book row 58" [e357]
+- StaticText "Tee time row 59" [e360]
+- button "Book row 59" [e361]
+- StaticText "Tee time row 60" [e364]
+- button "Book row 60" [e365]
+- StaticText "Tee time row 61" [e368]
+- button "Book row 61" [e369]
+- StaticText "Tee time row 62" [e372]
+- button "Book row 62" [e373]
+- StaticText "Tee time row 63" [e376]
+- button "Book row 63" [e377]
+- StaticText "Tee time row 64" [e380]
+- button "Book row 64" [e381]
+- StaticText "Tee time row 65" [e384]
+- button "Book row 65" [e385]
+- StaticText "Tee time row 66" [e388]
+- button "Book row 66" [e389]
+- StaticText "Tee time row 67" [e392]
+- button "Book row 67" [e393]
+- StaticText "Tee time row 68" [e396]
+- button "Book row 68" [e397]
+- StaticText "Tee time row 69" [e400]
+- button "Book row 69" [e401]
+- StaticText "Tee time row 70" [e404]
+- button "Book row 70" [e405]
+- StaticText "Tee time row 71" [e408]
+- button "Book row 71" [e409]
+- StaticText "Tee time row 72" [e412]
+- button "Book row 72" [e413]
+- StaticText "Tee time row 73" [e416]
+- button "Book row 73" [e417]
+- StaticText "Tee time row 74" [e420]
+- button "Book row 74" [e421]
+- StaticText "Tee time row 75" [e424]
+- button "Book row 75" [e425]
+- StaticText "Tee time row 76" [e428]
+- button "Book row 76" [e429]
+- StaticText "Tee time row 77" [e432]
+- button "Book row 77" [e433]
+- StaticText "Tee time row 78" [e436]
+- button "Book row 78" [e437]
+- StaticText "Tee time row 79" [e440]
+- button "Book row 79" [e441]
+- StaticText "Tee time row 80" [e444]
+- button "Book row 80" [e445]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/drawermodal.html
+exit=0
+ok
+url=http://127.0.0.1:8793/drawermodal.html title=Drawer and modal page
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/drawermodal.html · Drawer and modal page
+- dialog "Sign up for offers" [e462]
+  - heading "Sign up for offers" [e1088]
+  - button "Close modal" [e1090]
+--- (dialog open: the rest of the page is behind it) ---
+- dialog "Menu drawer" [e463]
+  - button "Close menu" [e464]
+  - link "Category 1" [e466] -> http://127.0.0.1:8793/c/1
+  - link "Category 2" [e468] -> http://127.0.0.1:8793/c/2
+  - link "Category 3" [e470] -> http://127.0.0.1:8793/c/3
+  - link "Category 4" [e472] -> http://127.0.0.1:8793/c/4
+  - link "Category 5" [e474] -> http://127.0.0.1:8793/c/5
+  - link "Category 6" [e476] -> http://127.0.0.1:8793/c/6
+  - link "Category 7" [e478] -> http://127.0.0.1:8793/c/7
+  - link "Category 8" [e480] -> http://127.0.0.1:8793/c/8
+  - link "Category 9" [e482] -> http://127.0.0.1:8793/c/9
+  - link "Category 10" [e484] -> http://127.0.0.1:8793/c/10
+  - link "Category 11" [e486] -> http://127.0.0.1:8793/c/11
+  - link "Category 12" [e488] -> http://127.0.0.1:8793/c/12
+  - link "Category 13" [e490] -> http://127.0.0.1:8793/c/13
+  - link "Category 14" [e492] -> http://127.0.0.1:8793/c/14
+  - link "Category 15" [e494] -> http://127.0.0.1:8793/c/15
+  - link "Category 16" [e496] -> http://127.0.0.1:8793/c/16
+  - link "Category 17" [e498] -> http://127.0.0.1:8793/c/17
+  - link "Category 18" [e500] -> http://127.0.0.1:8793/c/18
+  - link "Category 19" [e502] -> http://127.0.0.1:8793/c/19
+  - link "Category 20" [e504] -> http://127.0.0.1:8793/c/20
+  - link "Category 21" [e461] -> http://127.0.0.1:8793/c/21
+  - link "Category 22" [e507] -> http://127.0.0.1:8793/c/22
+  - link "Category 23" [e509] -> http://127.0.0.1:8793/c/23
+  - link "Category 24" [e511] -> http://127.0.0.1:8793/c/24
+  - link "Category 25" [e513] -> http://127.0.0.1:8793/c/25
+  - link "Category 26" [e515] -> http://127.0.0.1:8793/c/26
+  - link "Category 27" [e517] -> http://127.0.0.1:8793/c/27
+  - link "Category 28" [e519] -> http://127.0.0.1:8793/c/28
+  - link "Category 29" [e521] -> http://127.0.0.1:8793/c/29
+  - link "Category 30" [e523] -> http://127.0.0.1:8793/c/30
+  - link "Category 31" [e525] -> http://127.0.0.1:8793/c/31
+  - link "Category 32" [e527] -> http://127.0.0.1:8793/c/32
+  - link "Category 33" [e529] -> http://127.0.0.1:8793/c/33
+  - link "Category 34" [e531] -> http://127.0.0.1:8793/c/34
+  - link "Category 35" [e533] -> http://127.0.0.1:8793/c/35
+  - link "Category 36" [e535] -> http://127.0.0.1:8793/c/36
+  - link "Category 37" [e537] -> http://127.0.0.1:8793/c/37
+  - link "Category 38" [e539] -> http://127.0.0.1:8793/c/38
+  - link "Category 39" [e541] -> http://127.0.0.1:8793/c/39
+  - link "Category 40" [e543] -> http://127.0.0.1:8793/c/40
+  - link "Category 41" [e545] -> http://127.0.0.1:8793/c/41
+  - link "Category 42" [e547] -> http://127.0.0.1:8793/c/42
+  - link "Category 43" [e549] -> http://127.0.0.1:8793/c/43
+  - link "Category 44" [e551] -> http://127.0.0.1:8793/c/44
+  - link "Category 45" [e553] -> http://127.0.0.1:8793/c/45
+  - link "Category 46" [e555] -> http://127.0.0.1:8793/c/46
+  - link "Category 47" [e557] -> http://127.0.0.1:8793/c/47
+  - link "Category 48" [e559] -> http://127.0.0.1:8793/c/48
+  - link "Category 49" [e561] -> http://127.0.0.1:8793/c/49
+  - link "Category 50" [e563] -> http://127.0.0.1:8793/c/50
+  - link "Category 51" [e565] -> http://127.0.0.1:8793/c/51
+  - link "Category 52" [e567] -> http://127.0.0.1:8793/c/52
+  - link "Category 53" [e569] -> http://127.0.0.1:8793/c/53
+  - link "Category 54" [e571] -> http://127.0.0.1:8793/c/54
+  - link "Category 55" [e573] -> http://127.0.0.1:8793/c/55
+  - link "Category 56" [e575] -> http://127.0.0.1:8793/c/56
+  - link "Category 57" [e577] -> http://127.0.0.1:8793/c/57
+  - link "Category 58" [e579] -> http://127.0.0.1:8793/c/58
+  - link "Category 59" [e581] -> http://127.0.0.1:8793/c/59
+  - link "Category 60" [e583] -> http://127.0.0.1:8793/c/60
+  - link "Category 61" [e585] -> http://127.0.0.1:8793/c/61
+  - link "Category 62" [e587] -> http://127.0.0.1:8793/c/62
+  - link "Category 63" [e589] -> http://127.0.0.1:8793/c/63
+  - link "Category 64" [e591] -> http://127.0.0.1:8793/c/64
+  - link "Category 65" [e593] -> http://127.0.0.1:8793/c/65
+  - link "Category 66" [e595] -> http://127.0.0.1:8793/c/66
+  - link "Category 67" [e597] -> http://127.0.0.1:8793/c/67
+  - link "Category 68" [e599] -> http://127.0.0.1:8793/c/68
+  - link "Category 69" [e601] -> http://127.0.0.1:8793/c/69
+  - link "Category 70" [e603] -> http://127.0.0.1:8793/c/70
+  - link "Category 71" [e605] -> http://127.0.0.1:8793/c/71
+  - link "Category 72" [e607] -> http://127.0.0.1:8793/c/72
+  - link "Category 73" [e609] -> http://127.0.0.1:8793/c/73
+  - link "Category 74" [e611] -> http://127.0.0.1:8793/c/74
+  - link "Category 75" [e613] -> http://127.0.0.1:8793/c/75
+  - link "Category 76" [e615] -> http://127.0.0.1:8793/c/76
+  - link "Category 77" [e617] -> http://127.0.0.1:8793/c/77
+  - link "Category 78" [e619] -> http://127.0.0.1:8793/c/78
+  - link "Category 79" [e621] -> http://127.0.0.1:8793/c/79
+  - link "Category 80" [e623] -> http://127.0.0.1:8793/c/80
+  - link "Category 81" [e625] -> http://127.0.0.1:8793/c/81
+  - link "Category 82" [e627] -> http://127.0.0.1:8793/c/82
+  - link "Category 83" [e629] -> http://127.0.0.1:8793/c/83
+  - link "Category 84" [e631] -> http://127.0.0.1:8793/c/84
+  - link "Category 85" [e633] -> http://127.0.0.1:8793/c/85
+  - link "Category 86" [e635] -> http://127.0.0.1:8793/c/86
+  - link "Category 87" [e637] -> http://127.0.0.1:8793/c/87
+  - link "Category 88" [e639] -> http://127.0.0.1:8793/c/88
+  - link "Category 89" [e641] -> http://127.0.0.1:8793/c/89
+  - link "Category 90" [e643] -> http://127.0.0.1:8793/c/90
+  - link "Category 91" [e645] -> http://127.0.0.1:8793/c/91
+  - link "Category 92" [e647] -> http://127.0.0.1:8793/c/92
+  - link "Category 93" [e649] -> http://127.0.0.1:8793/c/93
+  - link "Category 94" [e651] -> http://127.0.0.1:8793/c/94
+  - link "Category 95" [e653] -> http://127.0.0.1:8793/c/95
+  - link "Category 96" [e655] -> http://127.0.0.1:8793/c/96
+  - link "Category 97" [e657] -> http://127.0.0.1:8793/c/97
+  - link "Category 98" [e659] -> http://127.0.0.1:8793/c/98
+  - link "Category 99" [e661] -> http://127.0.0.1:8793/c/99
+  - link "Category 100" [e663] -> http://127.0.0.1:8793/c/100
+  - link "Category 101" [e665] -> http://127.0.0.1:8793/c/101
+  - link "Category 102" [e667] -> http://127.0.0.1:8793/c/102
+  - link "Category 103" [e669] -> http://127.0.0.1:8793/c/103
+  - link "Category 104" [e671] -> http://127.0.0.1:8793/c/104
+  - link "Category 105" [e673] -> http://127.0.0.1:8793/c/105
+  - link "Category 106" [e675] -> http://127.0.0.1:8793/c/106
+  - link "Category 107" [e677] -> http://127.0.0.1:8793/c/107
+  - link "Category 108" [e679] -> http://127.0.0.1:8793/c/108
+  - link "Category 109" [e681] -> http://127.0.0.1:8793/c/109
+  - link "Category 110" [e683] -> http://127.0.0.1:8793/c/110
+  - link "Category 111" [e685] -> http://127.0.0.1:8793/c/111
+  - link "Category 112" [e687] -> http://127.0.0.1:8793/c/112
+  - link "Category 113" [e689] -> http://127.0.0.1:8793/c/113
+  - link "Category 114" [e691] -> http://127.0.0.1:8793/c/114
+  - link "Category 115" [e693] -> http://127.0.0.1:8793/c/115
+  - link "Category 116" [e695] -> http://127.0.0.1:8793/c/116
+  - link "Category 117" [e697] -> http://127.0.0.1:8793/c/117
+  - link "Category 118" [e699] -> http://127.0.0.1:8793/c/118
+  - link "Category 119" [e701] -> http://127.0.0.1:8793/c/119
+  - link "Category 120" [e703] -> http://127.0.0.1:8793/c/120
+  - link "Category 121" [e705] -> http://127.0.0.1:8793/c/121
+  - link "Category 122" [e707] -> http://127.0.0.1:8793/c/122
+  - link "Category 123" [e709] -> http://127.0.0.1:8793/c/123
+  - link "Category 124" [e711] -> http://127.0.0.1:8793/c/124
+  - link "Category 125" [e713] -> http://127.0.0.1:8793/c/125
+  - link "Category 126" [e715] -> http://127.0.0.1:8793/c/126
+  - link "Category 127" [e717] -> http://127.0.0.1:8793/c/127
+  - link "Category 128" [e719] -> http://127.0.0.1:8793/c/128
+  - link "Category 129" [e721] -> http://127.0.0.1:8793/c/129
+  - link "Category 130" [e723] -> http://127.0.0.1:8793/c/130
+  - link "Category 131" [e725] -> http://127.0.0.1:8793/c/131
+  - link "Category 132" [e727] -> http://127.0.0.1:8793/c/132
+  - link "Category 133" [e729] -> http://127.0.0.1:8793/c/133
+  - link "Category 134" [e731] -> http://127.0.0.1:8793/c/134
+  - link "Category 135" [e733] -> http://127.0.0.1:8793/c/135
+  - link "Category 136" [e735] -> http://127.0.0.1:8793/c/136
+  - link "Category 137" [e737] -> http://127.0.0.1:8793/c/137
+  - link "Category 138" [e739] -> http://127.0.0.1:8793/c/138
+  - link "Category 139" [e741] -> http://127.0.0.1:8793/c/139
+  - link "Category 140" [e743] -> http://127.0.0.1:8793/c/140
+  - link "Category 141" [e745] -> http://127.0.0.1:8793/c/141
+  - link "Category 142" [e747] -> http://127.0.0.1:8793/c/142
+  - link "Category 143" [e749] -> http://127.0.0.1:8793/c/143
+  - link "Category 144" [e751] -> http://127.0.0.1:8793/c/144
+  - link "Category 145" [e753] -> http://127.0.0.1:8793/c/145
+  - link "Category 146" [e755] -> http://127.0.0.1:8793/c/146
+  - link "Category 147" [e757] -> http://127.0.0.1:8793/c/147
+  - link "Category 148" [e759] -> http://127.0.0.1:8793/c/148
+  - link "Category 149" [e761] -> http://127.0.0.1:8793/c/149
+  - link "Category 150" [e763] -> http://127.0.0.1:8793/c/150
+- heading "Drawer and modal page" [e765]
+- StaticText "Row 1" [e768]
+- button "Book row 1" [e769]
+- StaticText "Row 2" [e772]
+- button "Book row 2" [e773]
+- StaticText "Row 3" [e776]
+- button "Book row 3" [e777]
+- StaticText "Row 4" [e780]
+- button "Book row 4" [e781]
+- StaticText "Row 5" [e784]
+- button "Book row 5" [e785]
+- StaticText "Row 6" [e788]
+- button "Book row 6" [e789]
+- StaticText "Row 7" [e792]
+- button "Book row 7" [e793]
+- StaticText "Row 8" [e796]
+- button "Book row 8" [e797]
+- StaticText "Row 9" [e800]
+- button "Book row 9" [e801]
+- StaticText "Row 10" [e804]
+- button "Book row 10" [e805]
+- StaticText "Row 11" [e808]
+- button "Book row 11" [e809]
+- StaticText "Row 12" [e812]
+- button "Book row 12" [e813]
+- StaticText "Row 13" [e816]
+- button "Book row 13" [e817]
+- StaticText "Row 14" [e820]
+- button "Book row 14" [e821]
+- StaticText "Row 15" [e824]
+- button "Book row 15" [e825]
+- StaticText "Row 16" [e828]
+- button "Book row 16" [e829]
+- StaticText "Row 17" [e832]
+- button "Book row 17" [e833]
+- StaticText "Row 18" [e836]
+- button "Book row 18" [e837]
+- StaticText "Row 19" [e840]
+- button "Book row 19" [e841]
+- StaticText "Row 20" [e844]
+- button "Book row 20" [e845]
+- StaticText "Row 21" [e848]
+- button "Book row 21" [e849]
+- StaticText "Row 22" [e852]
+- button "Book row 22" [e853]
+- StaticText "Row 23" [e856]
+- button "Book row 23" [e857]
+- StaticText "Row 24" [e860]
+- button "Book row 24" [e861]
+- StaticText "Row 25" [e864]
+- button "Book row 25" [e865]
+- StaticText "Row 26" [e868]
+- button "Book row 26" [e869]
+- StaticText "Row 27" [e872]
+- button "Book row 27" [e873]
+- StaticText "Row 28" [e876]
+- button "Book row 28" [e877]
+- StaticText "Row 29" [e880]
+- button "Book row 29" [e881]
+- StaticText "Row 30" [e884]
+- button "Book row 30" [e885]
+- StaticText "Row 31" [e888]
+- button "Book row 31" [e889]
+- StaticText "Row 32" [e892]
+- button "Book row 32" [e893]
+- StaticText "Row 33" [e896]
+- button "Book row 33" [e897]
+- StaticText "Row 34" [e900]
+- button "Book row 34" [e901]
+- StaticText "Row 35" [e904]
+- button "Book row 35" [e905]
+- StaticText "Row 36" [e908]
+- button "Book row 36" [e909]
+- StaticText "Row 37" [e912]
+- button "Book row 37" [e913]
+- StaticText "Row 38" [e916]
+- button "Book row 38" [e917]
+- StaticText "Row 39" [e920]
+- button "Book row 39" [e921]
+- StaticText "Row 40" [e924]
+- button "Book row 40" [e925]
+- StaticText "Row 41" [e928]
+- button "Book row 41" [e929]
+- StaticText "Row 42" [e932]
+- button "Book row 42" [e933]
+- StaticText "Row 43" [e936]
+- button "Book row 43" [e937]
+- StaticText "Row 44" [e940]
+- button "Book row 44" [e941]
+… truncated (72 more lines; use --max)
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/drawermodal.html · Drawer and modal page
+- dialog "Sign up for offers" [e462]
+  - heading "Sign up for offers" [e1088]
+  - button "Close modal" [e1090]
+--- (dialog open: the rest of the page is behind it) ---
+- dialog "Menu drawer" [e463]
+  - button "Close menu" [e464]
+  - link "Category 1" [e466] -> http://127.0.0.1:8793/c/1
+  - link "Category 2" [e468] -> http://127.0.0.1:8793/c/2
+  - link "Category 3" [e470] -> http://127.0.0.1:8793/c/3
+  - link "Category 4" [e472] -> http://127.0.0.1:8793/c/4
+  - link "Category 5" [e474] -> http://127.0.0.1:8793/c/5
+  - link "Category 6" [e476] -> http://127.0.0.1:8793/c/6
+  - link "Category 7" [e478] -> http://127.0.0.1:8793/c/7
+  - link "Category 8" [e480] -> http://127.0.0.1:8793/c/8
+  - link "Category 9" [e482] -> http://127.0.0.1:8793/c/9
+  - link "Category 10" [e484] -> http://127.0.0.1:8793/c/10
+  - link "Category 11" [e486] -> http://127.0.0.1:8793/c/11
+  - link "Category 12" [e488] -> http://127.0.0.1:8793/c/12
+  - link "Category 13" [e490] -> http://127.0.0.1:8793/c/13
+  - link "Category 14" [e492] -> http://127.0.0.1:8793/c/14
+  - link "Category 15" [e494] -> http://127.0.0.1:8793/c/15
+  - link "Category 16" [e496] -> http://127.0.0.1:8793/c/16
+  - link "Category 17" [e498] -> http://127.0.0.1:8793/c/17
+  - link "Category 18" [e500] -> http://127.0.0.1:8793/c/18
+  - link "Category 19" [e502] -> http://127.0.0.1:8793/c/19
+  - link "Category 20" [e504] -> http://127.0.0.1:8793/c/20
+  - link "Category 21" [e461] -> http://127.0.0.1:8793/c/21
+  - link "Category 22" [e507] -> http://127.0.0.1:8793/c/22
+  - link "Category 23" [e509] -> http://127.0.0.1:8793/c/23
+  - link "Category 24" [e511] -> http://127.0.0.1:8793/c/24
+  - link "Category 25" [e513] -> http://127.0.0.1:8793/c/25
+  - link "Category 26" [e515] -> http://127.0.0.1:8793/c/26
+  - link "Category 27" [e517] -> http://127.0.0.1:8793/c/27
+  - link "Category 28" [e519] -> http://127.0.0.1:8793/c/28
+  - link "Category 29" [e521] -> http://127.0.0.1:8793/c/29
+  - link "Category 30" [e523] -> http://127.0.0.1:8793/c/30
+  - link "Category 31" [e525] -> http://127.0.0.1:8793/c/31
+  - link "Category 32" [e527] -> http://127.0.0.1:8793/c/32
+  - link "Category 33" [e529] -> http://127.0.0.1:8793/c/33
+  - link "Category 34" [e531] -> http://127.0.0.1:8793/c/34
+  - link "Category 35" [e533] -> http://127.0.0.1:8793/c/35
+  - link "Category 36" [e535] -> http://127.0.0.1:8793/c/36
+  - link "Category 37" [e537] -> http://127.0.0.1:8793/c/37
+  - link "Category 38" [e539] -> http://127.0.0.1:8793/c/38
+  - link "Category 39" [e541] -> http://127.0.0.1:8793/c/39
+  - link "Category 40" [e543] -> http://127.0.0.1:8793/c/40
+  - link "Category 41" [e545] -> http://127.0.0.1:8793/c/41
+  - link "Category 42" [e547] -> http://127.0.0.1:8793/c/42
+  - link "Category 43" [e549] -> http://127.0.0.1:8793/c/43
+  - link "Category 44" [e551] -> http://127.0.0.1:8793/c/44
+  - link "Category 45" [e553] -> http://127.0.0.1:8793/c/45
+  - link "Category 46" [e555] -> http://127.0.0.1:8793/c/46
+  - link "Category 47" [e557] -> http://127.0.0.1:8793/c/47
+  - link "Category 48" [e559] -> http://127.0.0.1:8793/c/48
+  - link "Category 49" [e561] -> http://127.0.0.1:8793/c/49
+  - link "Category 50" [e563] -> http://127.0.0.1:8793/c/50
+  - link "Category 51" [e565] -> http://127.0.0.1:8793/c/51
+  - link "Category 52" [e567] -> http://127.0.0.1:8793/c/52
+  - link "Category 53" [e569] -> http://127.0.0.1:8793/c/53
+  - link "Category 54" [e571] -> http://127.0.0.1:8793/c/54
+  - link "Category 55" [e573] -> http://127.0.0.1:8793/c/55
+  - link "Category 56" [e575] -> http://127.0.0.1:8793/c/56
+  - link "Category 57" [e577] -> http://127.0.0.1:8793/c/57
+  - link "Category 58" [e579] -> http://127.0.0.1:8793/c/58
+  - link "Category 59" [e581] -> http://127.0.0.1:8793/c/59
+  - link "Category 60" [e583] -> http://127.0.0.1:8793/c/60
+  - link "Category 61" [e585] -> http://127.0.0.1:8793/c/61
+  - link "Category 62" [e587] -> http://127.0.0.1:8793/c/62
+  - link "Category 63" [e589] -> http://127.0.0.1:8793/c/63
+  - link "Category 64" [e591] -> http://127.0.0.1:8793/c/64
+  - link "Category 65" [e593] -> http://127.0.0.1:8793/c/65
+  - link "Category 66" [e595] -> http://127.0.0.1:8793/c/66
+  - link "Category 67" [e597] -> http://127.0.0.1:8793/c/67
+  - link "Category 68" [e599] -> http://127.0.0.1:8793/c/68
+  - link "Category 69" [e601] -> http://127.0.0.1:8793/c/69
+  - link "Category 70" [e603] -> http://127.0.0.1:8793/c/70
+  - link "Category 71" [e605] -> http://127.0.0.1:8793/c/71
+  - link "Category 72" [e607] -> http://127.0.0.1:8793/c/72
+  - link "Category 73" [e609] -> http://127.0.0.1:8793/c/73
+  - link "Category 74" [e611] -> http://127.0.0.1:8793/c/74
+  - link "Category 75" [e613] -> http://127.0.0.1:8793/c/75
+  - link "Category 76" [e615] -> http://127.0.0.1:8793/c/76
+  - link "Category 77" [e617] -> http://127.0.0.1:8793/c/77
+  - link "Category 78" [e619] -> http://127.0.0.1:8793/c/78
+  - link "Category 79" [e621] -> http://127.0.0.1:8793/c/79
+  - link "Category 80" [e623] -> http://127.0.0.1:8793/c/80
+  - link "Category 81" [e625] -> http://127.0.0.1:8793/c/81
+  - link "Category 82" [e627] -> http://127.0.0.1:8793/c/82
+  - link "Category 83" [e629] -> http://127.0.0.1:8793/c/83
+  - link "Category 84" [e631] -> http://127.0.0.1:8793/c/84
+  - link "Category 85" [e633] -> http://127.0.0.1:8793/c/85
+  - link "Category 86" [e635] -> http://127.0.0.1:8793/c/86
+  - link "Category 87" [e637] -> http://127.0.0.1:8793/c/87
+  - link "Category 88" [e639] -> http://127.0.0.1:8793/c/88
+  - link "Category 89" [e641] -> http://127.0.0.1:8793/c/89
+  - link "Category 90" [e643] -> http://127.0.0.1:8793/c/90
+  - link "Category 91" [e645] -> http://127.0.0.1:8793/c/91
+  - link "Category 92" [e647] -> http://127.0.0.1:8793/c/92
+  - link "Category 93" [e649] -> http://127.0.0.1:8793/c/93
+  - link "Category 94" [e651] -> http://127.0.0.1:8793/c/94
+  - link "Category 95" [e653] -> http://127.0.0.1:8793/c/95
+  - link "Category 96" [e655] -> http://127.0.0.1:8793/c/96
+  - link "Category 97" [e657] -> http://127.0.0.1:8793/c/97
+  - link "Category 98" [e659] -> http://127.0.0.1:8793/c/98
+  - link "Category 99" [e661] -> http://127.0.0.1:8793/c/99
+  - link "Category 100" [e663] -> http://127.0.0.1:8793/c/100
+  - link "Category 101" [e665] -> http://127.0.0.1:8793/c/101
+  - link "Category 102" [e667] -> http://127.0.0.1:8793/c/102
+  - link "Category 103" [e669] -> http://127.0.0.1:8793/c/103
+  - link "Category 104" [e671] -> http://127.0.0.1:8793/c/104
+  - link "Category 105" [e673] -> http://127.0.0.1:8793/c/105
+  - link "Category 106" [e675] -> http://127.0.0.1:8793/c/106
+  - link "Category 107" [e677] -> http://127.0.0.1:8793/c/107
+  - link "Category 108" [e679] -> http://127.0.0.1:8793/c/108
+  - link "Category 109" [e681] -> http://127.0.0.1:8793/c/109
+  - link "Category 110" [e683] -> http://127.0.0.1:8793/c/110
+  - link "Category 111" [e685] -> http://127.0.0.1:8793/c/111
+  - link "Category 112" [e687] -> http://127.0.0.1:8793/c/112
+  - link "Category 113" [e689] -> http://127.0.0.1:8793/c/113
+  - link "Category 114" [e691] -> http://127.0.0.1:8793/c/114
+  - link "Category 115" [e693] -> http://127.0.0.1:8793/c/115
+  - link "Category 116" [e695] -> http://127.0.0.1:8793/c/116
+  - link "Category 117" [e697] -> http://127.0.0.1:8793/c/117
+  - link "Category 118" [e699] -> http://127.0.0.1:8793/c/118
+  - link "Category 119" [e701] -> http://127.0.0.1:8793/c/119
+  - link "Category 120" [e703] -> http://127.0.0.1:8793/c/120
+  - link "Category 121" [e705] -> http://127.0.0.1:8793/c/121
+  - link "Category 122" [e707] -> http://127.0.0.1:8793/c/122
+  - link "Category 123" [e709] -> http://127.0.0.1:8793/c/123
+  - link "Category 124" [e711] -> http://127.0.0.1:8793/c/124
+  - link "Category 125" [e713] -> http://127.0.0.1:8793/c/125
+  - link "Category 126" [e715] -> http://127.0.0.1:8793/c/126
+  - link "Category 127" [e717] -> http://127.0.0.1:8793/c/127
+  - link "Category 128" [e719] -> http://127.0.0.1:8793/c/128
+  - link "Category 129" [e721] -> http://127.0.0.1:8793/c/129
+  - link "Category 130" [e723] -> http://127.0.0.1:8793/c/130
+  - link "Category 131" [e725] -> http://127.0.0.1:8793/c/131
+  - link "Category 132" [e727] -> http://127.0.0.1:8793/c/132
+  - link "Category 133" [e729] -> http://127.0.0.1:8793/c/133
+  - link "Category 134" [e731] -> http://127.0.0.1:8793/c/134
+  - link "Category 135" [e733] -> http://127.0.0.1:8793/c/135
+  - link "Category 136" [e735] -> http://127.0.0.1:8793/c/136
+  - link "Category 137" [e737] -> http://127.0.0.1:8793/c/137
+  - link "Category 138" [e739] -> http://127.0.0.1:8793/c/138
+  - link "Category 139" [e741] -> http://127.0.0.1:8793/c/139
+  - link "Category 140" [e743] -> http://127.0.0.1:8793/c/140
+  - link "Category 141" [e745] -> http://127.0.0.1:8793/c/141
+  - link "Category 142" [e747] -> http://127.0.0.1:8793/c/142
+  - link "Category 143" [e749] -> http://127.0.0.1:8793/c/143
+  - link "Category 144" [e751] -> http://127.0.0.1:8793/c/144
+  - link "Category 145" [e753] -> http://127.0.0.1:8793/c/145
+  - link "Category 146" [e755] -> http://127.0.0.1:8793/c/146
+  - link "Category 147" [e757] -> http://127.0.0.1:8793/c/147
+  - link "Category 148" [e759] -> http://127.0.0.1:8793/c/148
+  - link "Category 149" [e761] -> http://127.0.0.1:8793/c/149
+  - link "Category 150" [e763] -> http://127.0.0.1:8793/c/150
+- heading "Drawer and modal page" [e765]
+- StaticText "Row 1" [e768]
+- button "Book row 1" [e769]
+- StaticText "Row 2" [e772]
+- button "Book row 2" [e773]
+- StaticText "Row 3" [e776]
+- button "Book row 3" [e777]
+- StaticText "Row 4" [e780]
+- button "Book row 4" [e781]
+- StaticText "Row 5" [e784]
+- button "Book row 5" [e785]
+- StaticText "Row 6" [e788]
+- button "Book row 6" [e789]
+- StaticText "Row 7" [e792]
+- button "Book row 7" [e793]
+- StaticText "Row 8" [e796]
+- button "Book row 8" [e797]
+- StaticText "Row 9" [e800]
+- button "Book row 9" [e801]
+- StaticText "Row 10" [e804]
+- button "Book row 10" [e805]
+- StaticText "Row 11" [e808]
+- button "Book row 11" [e809]
+- StaticText "Row 12" [e812]
+- button "Book row 12" [e813]
+- StaticText "Row 13" [e816]
+- button "Book row 13" [e817]
+- StaticText "Row 14" [e820]
+- button "Book row 14" [e821]
+- StaticText "Row 15" [e824]
+- button "Book row 15" [e825]
+- StaticText "Row 16" [e828]
+- button "Book row 16" [e829]
+- StaticText "Row 17" [e832]
+- button "Book row 17" [e833]
+- StaticText "Row 18" [e836]
+- button "Book row 18" [e837]
+- StaticText "Row 19" [e840]
+- button "Book row 19" [e841]
+- StaticText "Row 20" [e844]
+- button "Book row 20" [e845]
+- StaticText "Row 21" [e848]
+- button "Book row 21" [e849]
+- StaticText "Row 22" [e852]
+- button "Book row 22" [e853]
+- StaticText "Row 23" [e856]
+- button "Book row 23" [e857]
+- StaticText "Row 24" [e860]
+- button "Book row 24" [e861]
+- StaticText "Row 25" [e864]
+- button "Book row 25" [e865]
+- StaticText "Row 26" [e868]
+- button "Book row 26" [e869]
+- StaticText "Row 27" [e872]
+- button "Book row 27" [e873]
+- StaticText "Row 28" [e876]
+- button "Book row 28" [e877]
+- StaticText "Row 29" [e880]
+- button "Book row 29" [e881]
+- StaticText "Row 30" [e884]
+- button "Book row 30" [e885]
+- StaticText "Row 31" [e888]
+- button "Book row 31" [e889]
+- StaticText "Row 32" [e892]
+- button "Book row 32" [e893]
+- StaticText "Row 33" [e896]
+- button "Book row 33" [e897]
+- StaticText "Row 34" [e900]
+- button "Book row 34" [e901]
+- StaticText "Row 35" [e904]
+- button "Book row 35" [e905]
+- StaticText "Row 36" [e908]
+- button "Book row 36" [e909]
+- StaticText "Row 37" [e912]
+- button "Book row 37" [e913]
+- StaticText "Row 38" [e916]
+- button "Book row 38" [e917]
+- StaticText "Row 39" [e920]
+- button "Book row 39" [e921]
+- StaticText "Row 40" [e924]
+- button "Book row 40" [e925]
+- StaticText "Row 41" [e928]
+- button "Book row 41" [e929]
+- StaticText "Row 42" [e932]
+- button "Book row 42" [e933]
+- StaticText "Row 43" [e936]
+- button "Book row 43" [e937]
+- StaticText "Row 44" [e940]
+- button "Book row 44" [e941]
+… truncated (72 more lines; use --max)
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/fields.html
+exit=0
+ok
+url=http://127.0.0.1:8793/fields.html title=fields
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/fields.html · fields
+- heading "Fields page" [e1114]
+- StaticText "Date" [e1117]
+- textbox "Date" = "12/07/2026" [e1095]
+- StaticText "Empty box" [e1121]
+- textbox "Empty box" [e1096]
+- StaticText "Search box" [e1124]
+- textbox "Search box" = "San Francisco golf courses" [e1097]
+- StaticText "Reply" [e1128]
+- textbox "Reply" = "tee times at baylands golf course" [e1098]
+- textbox "Message" = "Hello there" [e1131]
+- StaticText "Count" [e1134]
+- spinbutton "Count" = "1234567" [e1099]
+- StaticText "City" [e1138]
+- combobox "City" = "San Jose" [e1100]
+- StaticText "Hebrew name" [e1142]
+- textbox "Hebrew name" = "שלום עולם טוב מאוד" [e1101]
+- StaticText "Hebrew city" [e1146]
+- textbox "Hebrew city" = "תל אביב יפו מרכז" [e1102]
+- StaticText "Password" [e1150]
+- textbox "Password" = "•••••••" [e1103]
+- StaticText "Notes" [e1152]
+- textbox "Notes" = "line one line two" [e1104]
+- checkbox "Twilight" (checked) [e1108]
+- checkbox "Early bird" [e1109]
+- checkbox "Some options" (mixed) [e1159]
+- radio "2 players" (checked) [e1110]
+- radio "4 players" [e1111]
+- StaticText "Course" [e1164]
+- combobox "Course" = "South" [e1105]
+  - option "North" [e1219]
+  - option "South" (selected) [e1220]
+- listbox "Times" [e1106]
+  - option "7:00 AM" [e1221]
+  - option "7:10 AM" (selected) [e1222]
+  - option "7:20 AM" [e1223]
+- button "Menu" (expanded) [e1171]
+- button "More" [e1173]
+- button "Book now" (disabled) [e1176]
+- button "Search" [e1178]
+- button "Mute" (pressed) [e1181]
+- slider "Volume" = "3" [e1184]
+- link "Page two" [e1186] -> http://127.0.0.1:8793/page2.html
+- textbox "Focus box" = "typed" (focused) [e1107]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/fields.html · fields
+- heading "Fields page" [e1114]
+- StaticText "Date" [e1117]
+- textbox "Date" = "12/07/2026" [e1095]
+- StaticText "Empty box" [e1121]
+- textbox "Empty box" [e1096]
+- StaticText "Search box" [e1124]
+- textbox "Search box" = "San Francisco golf courses" [e1097]
+- StaticText "Reply" [e1128]
+- textbox "Reply" = "tee times at baylands golf course" [e1098]
+- textbox "Message" = "Hello there" [e1131]
+- StaticText "Count" [e1134]
+- spinbutton "Count" = "1234567" [e1099]
+- StaticText "City" [e1138]
+- combobox "City" = "San Jose" [e1100]
+- StaticText "Hebrew name" [e1142]
+- textbox "Hebrew name" = "שלום עולם טוב מאוד" [e1101]
+- StaticText "Hebrew city" [e1146]
+- textbox "Hebrew city" = "תל אביב יפו מרכז" [e1102]
+- StaticText "Password" [e1150]
+- textbox "Password" = "•••••••" [e1103]
+- StaticText "Notes" [e1152]
+- textbox "Notes" = "line one line two" [e1104]
+- checkbox "Twilight" (checked) [e1108]
+- checkbox "Early bird" [e1109]
+- checkbox "Some options" (mixed) [e1159]
+- radio "2 players" (checked) [e1110]
+- radio "4 players" [e1111]
+- StaticText "Course" [e1164]
+- combobox "Course" = "South" [e1105]
+  - option "North" [e1219]
+  - option "South" (selected) [e1220]
+- listbox "Times" [e1106]
+  - option "7:00 AM" [e1221]
+  - option "7:10 AM" (selected) [e1222]
+  - option "7:20 AM" [e1223]
+- button "Menu" (expanded) [e1171]
+- button "More" [e1173]
+- button "Book now" (disabled) [e1176]
+- button "Search" [e1178]
+- button "Mute" (pressed) [e1181]
+- slider "Volume" = "3" [e1184]
+- link "Page two" [e1186] -> http://127.0.0.1:8793/page2.html
+- textbox "Focus box" = "typed" (focused) [e1107]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/frame.html
+exit=0
+ok
+url=http://127.0.0.1:8793/frame.html title=Frame
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/frame.html · Frame
+- button "frame frame button" [e1226]
+- textbox "frame frame field" [e1224]
+- StaticText "not clicked" [e1230]
+- StaticText "nothing typed" [e1232]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/frame.html · Frame
+- button "frame frame button" [e1226]
+- textbox "frame frame field" [e1224]
+- StaticText "not clicked" [e1230]
+- StaticText "nothing typed" [e1232]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/frames.html
+exit=0
+ok
+url=http://127.0.0.1:8793/frames.html title=Frames
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/frames.html · Frames
+- heading "Frames" [e1240]
+- button "Top button" [e1242]
+- iframe "Same-origin frame" -> http://127.0.0.1:8793/frame.html?name=same
+  - button "same frame button" [f1e1244]
+  - textbox "same frame field" [f1e1237]
+  - StaticText "not clicked" [f1e1248]
+  - StaticText "nothing typed" [f1e1250]
+- iframe "Cross-site frame" -> http://localhost:8793/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/frames.html · Frames
+- heading "Frames" [e1240]
+- button "Top button" [e1242]
+- iframe "Same-origin frame" -> http://127.0.0.1:8793/frame.html?name=same
+  - button "same frame button" [f1e1244]
+  - textbox "same frame field" [f1e1237]
+  - StaticText "not clicked" [f1e1248]
+  - StaticText "nothing typed" [f1e1250]
+- iframe "Cross-site frame" -> http://localhost:8793/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/headlessmodal.html
+exit=0
+ok
+url=http://127.0.0.1:8793/headlessmodal.html title=Headless-style drawer and modal page
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/headlessmodal.html · Headless-style drawer and modal page
+- dialog "Sign up for offers" [e1586]
+  - heading "Sign up for offers" [e1257]
+  - button "Close modal" [e1590]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Headless-style drawer and modal page" [e1258]
+- dialog "Menu drawer" [e1260]
+  - button "Close drawer" [e1262]
+  - link "Drawer link A" [e1264] -> http://127.0.0.1:8793/headlessmodal.html#a
+- StaticText "Row 1" [e1267]
+- button "Book row 1" [e1268]
+- StaticText "Row 2" [e1271]
+- button "Book row 2" [e1272]
+- StaticText "Row 3" [e1275]
+- button "Book row 3" [e1276]
+- StaticText "Row 4" [e1279]
+- button "Book row 4" [e1280]
+- StaticText "Row 5" [e1283]
+- button "Book row 5" [e1284]
+- StaticText "Row 6" [e1287]
+- button "Book row 6" [e1288]
+- StaticText "Row 7" [e1291]
+- button "Book row 7" [e1292]
+- StaticText "Row 8" [e1295]
+- button "Book row 8" [e1296]
+- StaticText "Row 9" [e1299]
+- button "Book row 9" [e1300]
+- StaticText "Row 10" [e1303]
+- button "Book row 10" [e1304]
+- StaticText "Row 11" [e1307]
+- button "Book row 11" [e1308]
+- StaticText "Row 12" [e1311]
+- button "Book row 12" [e1312]
+- StaticText "Row 13" [e1315]
+- button "Book row 13" [e1316]
+- StaticText "Row 14" [e1319]
+- button "Book row 14" [e1320]
+- StaticText "Row 15" [e1323]
+- button "Book row 15" [e1324]
+- StaticText "Row 16" [e1327]
+- button "Book row 16" [e1328]
+- StaticText "Row 17" [e1331]
+- button "Book row 17" [e1332]
+- StaticText "Row 18" [e1335]
+- button "Book row 18" [e1336]
+- StaticText "Row 19" [e1339]
+- button "Book row 19" [e1340]
+- StaticText "Row 20" [e1343]
+- button "Book row 20" [e1344]
+- StaticText "Row 21" [e1347]
+- button "Book row 21" [e1348]
+- StaticText "Row 22" [e1351]
+- button "Book row 22" [e1352]
+- StaticText "Row 23" [e1355]
+- button "Book row 23" [e1356]
+- StaticText "Row 24" [e1359]
+- button "Book row 24" [e1360]
+- StaticText "Row 25" [e1363]
+- button "Book row 25" [e1364]
+- StaticText "Row 26" [e1367]
+- button "Book row 26" [e1368]
+- StaticText "Row 27" [e1371]
+- button "Book row 27" [e1372]
+- StaticText "Row 28" [e1375]
+- button "Book row 28" [e1376]
+- StaticText "Row 29" [e1379]
+- button "Book row 29" [e1380]
+- StaticText "Row 30" [e1383]
+- button "Book row 30" [e1384]
+- StaticText "Row 31" [e1387]
+- button "Book row 31" [e1388]
+- StaticText "Row 32" [e1391]
+- button "Book row 32" [e1392]
+- StaticText "Row 33" [e1395]
+- button "Book row 33" [e1396]
+- StaticText "Row 34" [e1399]
+- button "Book row 34" [e1400]
+- StaticText "Row 35" [e1403]
+- button "Book row 35" [e1404]
+- StaticText "Row 36" [e1407]
+- button "Book row 36" [e1408]
+- StaticText "Row 37" [e1411]
+- button "Book row 37" [e1412]
+- StaticText "Row 38" [e1415]
+- button "Book row 38" [e1416]
+- StaticText "Row 39" [e1419]
+- button "Book row 39" [e1420]
+- StaticText "Row 40" [e1423]
+- button "Book row 40" [e1424]
+- StaticText "Row 41" [e1427]
+- button "Book row 41" [e1428]
+- StaticText "Row 42" [e1431]
+- button "Book row 42" [e1432]
+- StaticText "Row 43" [e1435]
+- button "Book row 43" [e1436]
+- StaticText "Row 44" [e1439]
+- button "Book row 44" [e1440]
+- StaticText "Row 45" [e1443]
+- button "Book row 45" [e1444]
+- StaticText "Row 46" [e1447]
+- button "Book row 46" [e1448]
+- StaticText "Row 47" [e1451]
+- button "Book row 47" [e1452]
+- StaticText "Row 48" [e1455]
+- button "Book row 48" [e1456]
+- StaticText "Row 49" [e1459]
+- button "Book row 49" [e1460]
+- StaticText "Row 50" [e1463]
+- button "Book row 50" [e1464]
+- StaticText "Row 51" [e1467]
+- button "Book row 51" [e1468]
+- StaticText "Row 52" [e1471]
+- button "Book row 52" [e1472]
+- StaticText "Row 53" [e1475]
+- button "Book row 53" [e1476]
+- StaticText "Row 54" [e1479]
+- button "Book row 54" [e1480]
+- StaticText "Row 55" [e1483]
+- button "Book row 55" [e1484]
+- StaticText "Row 56" [e1487]
+- button "Book row 56" [e1488]
+- StaticText "Row 57" [e1491]
+- button "Book row 57" [e1492]
+- StaticText "Row 58" [e1495]
+- button "Book row 58" [e1496]
+- StaticText "Row 59" [e1499]
+- button "Book row 59" [e1500]
+- StaticText "Row 60" [e1503]
+- button "Book row 60" [e1504]
+- StaticText "Row 61" [e1507]
+- button "Book row 61" [e1508]
+- StaticText "Row 62" [e1511]
+- button "Book row 62" [e1512]
+- StaticText "Row 63" [e1515]
+- button "Book row 63" [e1516]
+- StaticText "Row 64" [e1519]
+- button "Book row 64" [e1520]
+- StaticText "Row 65" [e1523]
+- button "Book row 65" [e1524]
+- StaticText "Row 66" [e1527]
+- button "Book row 66" [e1528]
+- StaticText "Row 67" [e1531]
+- button "Book row 67" [e1532]
+- StaticText "Row 68" [e1535]
+- button "Book row 68" [e1536]
+- StaticText "Row 69" [e1539]
+- button "Book row 69" [e1540]
+- StaticText "Row 70" [e1543]
+- button "Book row 70" [e1544]
+- StaticText "Row 71" [e1547]
+- button "Book row 71" [e1548]
+- StaticText "Row 72" [e1551]
+- button "Book row 72" [e1552]
+- StaticText "Row 73" [e1555]
+- button "Book row 73" [e1556]
+- StaticText "Row 74" [e1559]
+- button "Book row 74" [e1560]
+- StaticText "Row 75" [e1563]
+- button "Book row 75" [e1564]
+- StaticText "Row 76" [e1567]
+- button "Book row 76" [e1568]
+- StaticText "Row 77" [e1571]
+- button "Book row 77" [e1572]
+- StaticText "Row 78" [e1575]
+- button "Book row 78" [e1576]
+- StaticText "Row 79" [e1579]
+- button "Book row 79" [e1580]
+- StaticText "Row 80" [e1583]
+- button "Book row 80" [e1584]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/headlessmodal.html · Headless-style drawer and modal page
+- dialog "Sign up for offers" [e1586]
+  - heading "Sign up for offers" [e1257]
+  - button "Close modal" [e1590]
+--- (dialog open: the rest of the page is behind it) ---
+- heading "Headless-style drawer and modal page" [e1258]
+- dialog "Menu drawer" [e1260]
+  - button "Close drawer" [e1262]
+  - link "Drawer link A" [e1264] -> http://127.0.0.1:8793/headlessmodal.html#a
+- StaticText "Row 1" [e1267]
+- button "Book row 1" [e1268]
+- StaticText "Row 2" [e1271]
+- button "Book row 2" [e1272]
+- StaticText "Row 3" [e1275]
+- button "Book row 3" [e1276]
+- StaticText "Row 4" [e1279]
+- button "Book row 4" [e1280]
+- StaticText "Row 5" [e1283]
+- button "Book row 5" [e1284]
+- StaticText "Row 6" [e1287]
+- button "Book row 6" [e1288]
+- StaticText "Row 7" [e1291]
+- button "Book row 7" [e1292]
+- StaticText "Row 8" [e1295]
+- button "Book row 8" [e1296]
+- StaticText "Row 9" [e1299]
+- button "Book row 9" [e1300]
+- StaticText "Row 10" [e1303]
+- button "Book row 10" [e1304]
+- StaticText "Row 11" [e1307]
+- button "Book row 11" [e1308]
+- StaticText "Row 12" [e1311]
+- button "Book row 12" [e1312]
+- StaticText "Row 13" [e1315]
+- button "Book row 13" [e1316]
+- StaticText "Row 14" [e1319]
+- button "Book row 14" [e1320]
+- StaticText "Row 15" [e1323]
+- button "Book row 15" [e1324]
+- StaticText "Row 16" [e1327]
+- button "Book row 16" [e1328]
+- StaticText "Row 17" [e1331]
+- button "Book row 17" [e1332]
+- StaticText "Row 18" [e1335]
+- button "Book row 18" [e1336]
+- StaticText "Row 19" [e1339]
+- button "Book row 19" [e1340]
+- StaticText "Row 20" [e1343]
+- button "Book row 20" [e1344]
+- StaticText "Row 21" [e1347]
+- button "Book row 21" [e1348]
+- StaticText "Row 22" [e1351]
+- button "Book row 22" [e1352]
+- StaticText "Row 23" [e1355]
+- button "Book row 23" [e1356]
+- StaticText "Row 24" [e1359]
+- button "Book row 24" [e1360]
+- StaticText "Row 25" [e1363]
+- button "Book row 25" [e1364]
+- StaticText "Row 26" [e1367]
+- button "Book row 26" [e1368]
+- StaticText "Row 27" [e1371]
+- button "Book row 27" [e1372]
+- StaticText "Row 28" [e1375]
+- button "Book row 28" [e1376]
+- StaticText "Row 29" [e1379]
+- button "Book row 29" [e1380]
+- StaticText "Row 30" [e1383]
+- button "Book row 30" [e1384]
+- StaticText "Row 31" [e1387]
+- button "Book row 31" [e1388]
+- StaticText "Row 32" [e1391]
+- button "Book row 32" [e1392]
+- StaticText "Row 33" [e1395]
+- button "Book row 33" [e1396]
+- StaticText "Row 34" [e1399]
+- button "Book row 34" [e1400]
+- StaticText "Row 35" [e1403]
+- button "Book row 35" [e1404]
+- StaticText "Row 36" [e1407]
+- button "Book row 36" [e1408]
+- StaticText "Row 37" [e1411]
+- button "Book row 37" [e1412]
+- StaticText "Row 38" [e1415]
+- button "Book row 38" [e1416]
+- StaticText "Row 39" [e1419]
+- button "Book row 39" [e1420]
+- StaticText "Row 40" [e1423]
+- button "Book row 40" [e1424]
+- StaticText "Row 41" [e1427]
+- button "Book row 41" [e1428]
+- StaticText "Row 42" [e1431]
+- button "Book row 42" [e1432]
+- StaticText "Row 43" [e1435]
+- button "Book row 43" [e1436]
+- StaticText "Row 44" [e1439]
+- button "Book row 44" [e1440]
+- StaticText "Row 45" [e1443]
+- button "Book row 45" [e1444]
+- StaticText "Row 46" [e1447]
+- button "Book row 46" [e1448]
+- StaticText "Row 47" [e1451]
+- button "Book row 47" [e1452]
+- StaticText "Row 48" [e1455]
+- button "Book row 48" [e1456]
+- StaticText "Row 49" [e1459]
+- button "Book row 49" [e1460]
+- StaticText "Row 50" [e1463]
+- button "Book row 50" [e1464]
+- StaticText "Row 51" [e1467]
+- button "Book row 51" [e1468]
+- StaticText "Row 52" [e1471]
+- button "Book row 52" [e1472]
+- StaticText "Row 53" [e1475]
+- button "Book row 53" [e1476]
+- StaticText "Row 54" [e1479]
+- button "Book row 54" [e1480]
+- StaticText "Row 55" [e1483]
+- button "Book row 55" [e1484]
+- StaticText "Row 56" [e1487]
+- button "Book row 56" [e1488]
+- StaticText "Row 57" [e1491]
+- button "Book row 57" [e1492]
+- StaticText "Row 58" [e1495]
+- button "Book row 58" [e1496]
+- StaticText "Row 59" [e1499]
+- button "Book row 59" [e1500]
+- StaticText "Row 60" [e1503]
+- button "Book row 60" [e1504]
+- StaticText "Row 61" [e1507]
+- button "Book row 61" [e1508]
+- StaticText "Row 62" [e1511]
+- button "Book row 62" [e1512]
+- StaticText "Row 63" [e1515]
+- button "Book row 63" [e1516]
+- StaticText "Row 64" [e1519]
+- button "Book row 64" [e1520]
+- StaticText "Row 65" [e1523]
+- button "Book row 65" [e1524]
+- StaticText "Row 66" [e1527]
+- button "Book row 66" [e1528]
+- StaticText "Row 67" [e1531]
+- button "Book row 67" [e1532]
+- StaticText "Row 68" [e1535]
+- button "Book row 68" [e1536]
+- StaticText "Row 69" [e1539]
+- button "Book row 69" [e1540]
+- StaticText "Row 70" [e1543]
+- button "Book row 70" [e1544]
+- StaticText "Row 71" [e1547]
+- button "Book row 71" [e1548]
+- StaticText "Row 72" [e1551]
+- button "Book row 72" [e1552]
+- StaticText "Row 73" [e1555]
+- button "Book row 73" [e1556]
+- StaticText "Row 74" [e1559]
+- button "Book row 74" [e1560]
+- StaticText "Row 75" [e1563]
+- button "Book row 75" [e1564]
+- StaticText "Row 76" [e1567]
+- button "Book row 76" [e1568]
+- StaticText "Row 77" [e1571]
+- button "Book row 77" [e1572]
+- StaticText "Row 78" [e1575]
+- button "Book row 78" [e1576]
+- StaticText "Row 79" [e1579]
+- button "Book row 79" [e1580]
+- StaticText "Row 80" [e1583]
+- button "Book row 80" [e1584]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/hover.html
+exit=0
+ok
+url=http://127.0.0.1:8793/hover.html title=Hover menus
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/hover.html · Hover menus
+- heading "Hover menus" [e1598]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1600]
+- button "Products" [e1601]
+- button "Account" [e1603]
+- StaticText "chosen: none" [e1606]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/hover.html · Hover menus
+- heading "Hover menus" [e1598]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1600]
+- button "Products" [e1601]
+- button "Account" [e1603]
+- StaticText "chosen: none" [e1606]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/index.html
+exit=0
+ok
+url=http://127.0.0.1:8793/index.html title=probe
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/index.html · probe
+- heading "Probe page" [e1632]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1634]
+- button "Click me" [e1635]
+- textbox "type here" [e1622]
+- StaticText "Name field" [e1640]
+- textbox "Name field" [e1623]
+- link "Open page two" [e1643] -> http://127.0.0.1:8793/page2.html?tag=p2
+- link "Special offers" [e1646] -> http://127.0.0.1:8793/trap.html
+- textbox "Email confirm" [e1624]
+- button "Covered button" [e1649]
+- StaticText "overlay" [e1651]
+- checkbox "Agree" [e1629]
+- StaticText "I agree to terms" [e1653]
+- StaticText "Covered text" [e1654]
+- StaticText "Free gift" [e1655]
+- StaticText "Shadow root text" [e1656]
+- textbox "Disabled field" (disabled) [e1625]
+- textbox "Readonly field" = "fixed" (readonly) [e1626]
+- button "Span button" [e1692]
+- button "Div button" [e1693]
+- button "Late icon" [e1694]
+- textbox "Late field" [e1627]
+- button "Late tab icon" [e1695]
+- textbox "Late tab field" [e1628]
+- combobox "Fruit picker" = "Fruit" [e1667]
+- button "Load more" [e1670]
+- StaticText "Scrollable box" [e1675]
+- button "Inner button" [e1676]
+- button "Far button" [e1678]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/index.html · probe
+- heading "Probe page" [e1632]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1634]
+- button "Click me" [e1635]
+- textbox "type here" [e1622]
+- StaticText "Name field" [e1640]
+- textbox "Name field" [e1623]
+- link "Open page two" [e1643] -> http://127.0.0.1:8793/page2.html?tag=p2
+- link "Special offers" [e1646] -> http://127.0.0.1:8793/trap.html
+- textbox "Email confirm" [e1624]
+- button "Covered button" [e1649]
+- StaticText "overlay" [e1651]
+- checkbox "Agree" [e1629]
+- StaticText "I agree to terms" [e1653]
+- StaticText "Covered text" [e1654]
+- StaticText "Free gift" [e1655]
+- StaticText "Shadow root text" [e1656]
+- textbox "Disabled field" (disabled) [e1625]
+- textbox "Readonly field" = "fixed" (readonly) [e1626]
+- button "Span button" [e1692]
+- button "Div button" [e1693]
+- button "Late icon" [e1694]
+- textbox "Late field" [e1627]
+- button "Late tab icon" [e1695]
+- textbox "Late tab field" [e1628]
+- combobox "Fruit picker" = "Fruit" [e1667]
+- button "Load more" [e1670]
+- StaticText "Scrollable box" [e1675]
+- button "Inner button" [e1676]
+- button "Far button" [e1678]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/keys.html
+exit=0
+ok
+url=http://127.0.0.1:8793/keys.html title=keys
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/keys.html · keys
+- heading "Keys page" [e1710]
+- StaticText "scrollY=0 caret=0-0 chord=" [e1713]
+- StaticText "Notes" [e1715]
+- textbox "Notes" [e1708]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/keys.html · keys
+- heading "Keys page" [e1710]
+- StaticText "scrollY=0 caret=0-0 chord=" [e1713]
+- StaticText "Notes" [e1715]
+- textbox "Notes" [e1708]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/leaveguard.html
+exit=0
+ok
+url=http://127.0.0.1:8793/leaveguard.html title=Leave guard
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/leaveguard.html · Leave guard
+- heading "Leave guard" [e1723]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e1726]
+- textbox "Draft" [e1721]
+- button "Arm" [e1729]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/leaveguard.html · Leave guard
+- heading "Leave guard" [e1723]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e1726]
+- textbox "Draft" [e1721]
+- button "Arm" [e1729]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/modal.html
+exit=0
+ok
+url=http://127.0.0.1:8793/modal.html title=modal
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/modal.html · modal
+- heading "Modal page" [e1735]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1737]
+- link "Book tee times" [e1739] -> http://127.0.0.1:8793/modal.html#booked
+- dialog "2027 Links Card" [e1741]
+  - heading "2027 Links Card" [e1742]
+  - StaticText "Save all year with the 2027 Links Card." [e1745]
+  - button "Close" [e1746]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/modal.html · modal
+- heading "Modal page" [e1735]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1751]
+- link "Book tee times" [e1739] -> http://127.0.0.1:8793/modal.html#booked
+- dialog "2027 Links Card" [e1741]
+  - heading "2027 Links Card" [e1742]
+  - StaticText "Save all year with the 2027 Links Card." [e1745]
+  - button "Close" [e1746]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/page2.html
+exit=0
+ok
+url=http://127.0.0.1:8793/page2.html title=Page two
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/page2.html · Page two
+- heading "Page two" [e1754]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1756]
+- StaticText "Opened from the probe page with target=_blank rel=noopener." [e1758]
+- button "Page two button" [e1759]
+- link "Probe home" [e1762] -> http://127.0.0.1:8793/index.html?tag=p2link
+- StaticText "(same-tab link, for the B8 header check)" [e1764]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/page2.html · Page two
+- heading "Page two" [e1754]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1756]
+- StaticText "Opened from the probe page with target=_blank rel=noopener." [e1758]
+- button "Page two button" [e1759]
+- link "Probe home" [e1762] -> http://127.0.0.1:8793/index.html?tag=p2link
+- StaticText "(same-tab link, for the B8 header check)" [e1764]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/select.html
+exit=0
+ok
+url=http://127.0.0.1:8793/select.html title=Select page
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/select.html · Select page
+- heading "Select page" [e1771]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1773]
+- StaticText "Country" [e1775]
+- combobox "Country" = "Choose…" [e1767]
+  - option "Choose…" (selected) [e1787]
+  - option "Canada" [e1788]
+  - option "France" [e1789]
+  - option "United Kingdom" [e1790]
+  - option "United States" [e1791]
+  - option "Uruguay" [e1792]
+- StaticText "Size" [e1778]
+- combobox "Size" = "Small" [e1768]
+  - option "Small" (selected) [e1795]
+  - option "Medium" [e1796]
+  - option "Large" [e1797]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/select.html · Select page
+- heading "Select page" [e1771]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1773]
+- StaticText "Country" [e1775]
+- combobox "Country" = "Choose…" [e1767]
+  - option "Choose…" (selected) [e1787]
+  - option "Canada" [e1788]
+  - option "France" [e1789]
+  - option "United Kingdom" [e1790]
+  - option "United States" [e1791]
+  - option "Uruguay" [e1792]
+- StaticText "Size" [e1778]
+- combobox "Size" = "Small" [e1768]
+  - option "Small" (selected) [e1795]
+  - option "Medium" [e1796]
+  - option "Large" [e1797]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/shadow.html
+exit=0
+ok
+url=http://127.0.0.1:8793/shadow.html title=Shadow
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/shadow.html · Shadow
+- heading "Tee times" [e1800]
+- StaticText "Searching tee times" [e1803]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/shadow.html · Shadow
+- heading "Tee times" [e1800]
+- StaticText "Searching tee times" [e1803]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/shot.html
+exit=0
+ok
+url=http://127.0.0.1:8793/shot.html title=Screenshot page
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/shot.html · Screenshot page
+- button "Magenta target" [e1808]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/shot.html · Screenshot page
+- button "Magenta target" [e1808]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/showmodal.html
+exit=0
+ok
+url=http://127.0.0.1:8793/showmodal.html title=showModal
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/showmodal.html · showModal
+- heading "showModal page" [e1812]
+- button "Open dialog" [e1815]
+- link "Behind link" [e1818] -> http://127.0.0.1:8793/showmodal.html#behind
+- link "Side link" [e1822] -> http://127.0.0.1:8793/showmodal.html#side
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/showmodal.html · showModal
+- heading "showModal page" [e1812]
+- button "Open dialog" [e1815]
+- link "Behind link" [e1818] -> http://127.0.0.1:8793/showmodal.html#behind
+- link "Side link" [e1822] -> http://127.0.0.1:8793/showmodal.html#side
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/slow.html
+exit=0
+ok
+url=http://127.0.0.1:8793/slow.html title=Slow page
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/slow.html · Slow page
+- heading "Slow page" [e1837]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1852]
+- StaticText "Row 1 of tee times loading" [e1841]
+- StaticText "Row 2 of tee times loading" [e1843]
+- StaticText "Row 3 of tee times loading" [e1845]
+- StaticText "Row 4 of tee times loading" [e1847]
+- StaticText "Row 5 of tee times loading" [e1854]
+- StaticText "Row 6 of tee times loading" [e1856]
+- StaticText "Row 7 of tee times loading" [e1858]
+- StaticText "Row 8 of tee times loading" [e1860]
+- StaticText "Row 9 of tee times loading" [e1862]
+- StaticText "Row 10 of tee times loading" [e1864]
+- button "Slow ready" [e1850]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/slow.html · Slow page
+- heading "Slow page" [e1837]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1852]
+- StaticText "Row 1 of tee times loading" [e1841]
+- StaticText "Row 2 of tee times loading" [e1843]
+- StaticText "Row 3 of tee times loading" [e1845]
+- StaticText "Row 4 of tee times loading" [e1847]
+- StaticText "Row 5 of tee times loading" [e1854]
+- StaticText "Row 6 of tee times loading" [e1856]
+- StaticText "Row 7 of tee times loading" [e1858]
+- StaticText "Row 8 of tee times loading" [e1860]
+- StaticText "Row 9 of tee times loading" [e1862]
+- StaticText "Row 10 of tee times loading" [e1864]
+- button "Slow ready" [e1850]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/stackedmodal.html
+exit=0
+ok
+url=http://127.0.0.1:8793/stackedmodal.html title=stacked modals
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/stackedmodal.html · stacked modals
+- button "Open settings" [e1868]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/stackedmodal.html · stacked modals
+- button "Open settings" [e1868]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/sticky.html
+exit=0
+ok
+url=http://127.0.0.1:8793/sticky.html title=sticky
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/sticky.html · sticky
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1886]
+- StaticText "Sticky header" [e1887]
+- button "Row under header" [e1888]
+- button "Row under footer" [e1890]
+- link "Footer link" [e1892] -> http://127.0.0.1:8793/sticky.html#footer-link
+- button "Row 1" [e1894]
+- button "Row 2" [e1896]
+- button "Row 3" [e1898]
+- button "Row 4" [e1900]
+- button "Row 5" [e1902]
+- button "Row 6" [e1904]
+- button "Row 7" [e1906]
+- button "Row 8" [e1908]
+- button "Row 9" [e1910]
+- button "Row 10" [e1912]
+- button "Row 11" [e1914]
+- button "Row 12" [e1916]
+- button "Row 13" [e1918]
+- button "Row 14" [e1920]
+- button "Row 15" [e1922]
+- button "Row 16" [e1924]
+- button "Row 17" [e1926]
+- button "Row 18" [e1928]
+- button "Row 19" [e1930]
+- button "Row 20" [e1932]
+- button "Row 21" [e1934]
+- button "Row 22" [e1936]
+- button "Row 23" [e1938]
+- button "Row 24" [e1940]
+- button "Row 25" [e1942]
+- button "Row 26" [e1944]
+- button "Row 27" [e1946]
+- button "Row 28" [e1948]
+- button "Row 29" [e1950]
+- button "Row 30" [e1952]
+- StaticText "Fixed footer: Continue" [e1955]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/sticky.html · sticky
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e1886]
+- StaticText "Sticky header" [e1887]
+- button "Row under header" [e1888]
+- button "Row under footer" [e1890]
+- link "Footer link" [e1892] -> http://127.0.0.1:8793/sticky.html#footer-link
+- button "Row 1" [e1894]
+- button "Row 2" [e1896]
+- button "Row 3" [e1898]
+- button "Row 4" [e1900]
+- button "Row 5" [e1902]
+- button "Row 6" [e1904]
+- button "Row 7" [e1906]
+- button "Row 8" [e1908]
+- button "Row 9" [e1910]
+- button "Row 10" [e1912]
+- button "Row 11" [e1914]
+- button "Row 12" [e1916]
+- button "Row 13" [e1918]
+- button "Row 14" [e1920]
+- button "Row 15" [e1922]
+- button "Row 16" [e1924]
+- button "Row 17" [e1926]
+- button "Row 18" [e1928]
+- button "Row 19" [e1930]
+- button "Row 20" [e1932]
+- button "Row 21" [e1934]
+- button "Row 22" [e1936]
+- button "Row 23" [e1938]
+- button "Row 24" [e1940]
+- button "Row 25" [e1942]
+- button "Row 26" [e1944]
+- button "Row 27" [e1946]
+- button "Row 28" [e1948]
+- button "Row 29" [e1950]
+- button "Row 30" [e1952]
+- StaticText "Fixed footer: Continue" [e1955]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/tabs.html
+exit=0
+ok
+url=http://127.0.0.1:8793/tabs.html title=Tabs
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/tabs.html · Tabs
+- heading "Tabs" [e1993]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e1996]
+- link "Open leave guard" [e1998] -> http://127.0.0.1:8793/leaveguard.html
+- StaticText "leave guard ran: beforeunload pagehide" [e2001]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/tabs.html · Tabs
+- heading "Tabs" [e1993]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e1996]
+- link "Open leave guard" [e1998] -> http://127.0.0.1:8793/leaveguard.html
+- StaticText "leave guard ran: beforeunload pagehide" [e2001]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/ticker.html
+exit=0
+ok
+url=http://127.0.0.1:8793/ticker.html title=Ticker page
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/ticker.html · Ticker page
+- heading "Flash deal" [e2006]
+- StaticText "Ends in" [e2009]
+- StaticText "04:59.0" [e2015]
+- StaticText "Static text. DEAL-READY" [e2012]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/ticker.html · Ticker page
+- heading "Flash deal" [e2006]
+- StaticText "Ends in" [e2009]
+- StaticText "04:58.9" [e2016]
+- StaticText "Static text. DEAL-READY" [e2012]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/upload.html
+exit=0
+ok
+url=http://127.0.0.1:8793/upload.html title=Upload probe
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/upload.html · Upload probe
+- heading "Upload probe" [e2019]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e2021]
+- StaticText "Resume" [e2023]
+- button "Resume" = "No file chosen" [e2024]
+- button "Choose files" [e2029]
+- button "Upload photo" [e2032]
+- button "Photo overlay" = "No file chosen" [e2034]
+- button "Does nothing" [e2039]
+- StaticText "Folder" [e2042]
+- button "Folder" = "No file chosen" [e2043]
+- button "Attachment confirm" = "No file chosen" [e2048]
+- button "Target visible" = "No file chosen" [e2053]
+- button "Decoy" = "No file chosen" [e2057]
+- StaticText "Ghost" [e2062]
+- button "Ghost section" = "No file chosen" [e2063]
+- StaticText "Receipt" [e2068]
+- button "Receipt" = "No file chosen" [e2069]
+- StaticText "Cover letter" [e2074]
+- button "Own letter" = "No file chosen" [e2075]
+- button "Decoy two" = "No file chosen" [e2079]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/upload.html · Upload probe
+- heading "Upload probe" [e2019]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e2021]
+- StaticText "Resume" [e2023]
+- button "Resume" = "No file chosen" [e2024]
+- button "Choose files" [e2029]
+- button "Upload photo" [e2032]
+- button "Photo overlay" = "No file chosen" [e2034]
+- button "Does nothing" [e2039]
+- StaticText "Folder" [e2042]
+- button "Folder" = "No file chosen" [e2043]
+- button "Attachment confirm" = "No file chosen" [e2048]
+- button "Target visible" = "No file chosen" [e2053]
+- button "Decoy" = "No file chosen" [e2057]
+- StaticText "Ghost" [e2062]
+- button "Ghost section" = "No file chosen" [e2063]
+- StaticText "Receipt" [e2068]
+- button "Receipt" = "No file chosen" [e2069]
+- StaticText "Cover letter" [e2074]
+- button "Own letter" = "No file chosen" [e2075]
+- button "Decoy two" = "No file chosen" [e2079]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ [branch] abx open http://127.0.0.1:8793/waitpopup.html
+exit=0
+ok
+url=http://127.0.0.1:8793/waitpopup.html title=Popup during wait
+
+$ [branch] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/waitpopup.html · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e2098]
+- button "Open during wait" [e2099]
+- StaticText "waiting" [e2102]
+
+$ [main] abx snapshot
+exit=0
+ok
+http://127.0.0.1:8793/waitpopup.html · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e2098]
+- button "Open during wait" [e2099]
+- StaticText "waiting" [e2102]
+stderr: warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+

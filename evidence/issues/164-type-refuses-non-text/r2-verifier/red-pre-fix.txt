@@ -1,0 +1,27 @@
+$ (tree of 7c23a1c = r1 code 7b33f02 + rf1 tests, exported to scratch) uv run pytest -q tests/test_type.py
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/cli.py:512: in cmd_type
+    await self.act("act", go)
+tests/test_type.py:55: in act
+    await fn()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def go():
+        await self.click_ref(ref, text=False)  # keys need a focusable element, not its text
+        if where := await self.on_ref(el.call(ref.node, FOCUS_JS)):
+>           raise Fail(f"nothing typed (focus is on {where})")
+E           abx.cli.Fail: nothing typed (focus is on button)
+
+abx/cli.py:508: Fail
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key[body]
+FAILED tests/test_type.py::test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key[button]
+2 failed, 17 passed in 0.13s
+[exit 1]

@@ -1,0 +1,62 @@
+{
+  "stage": "issue-168-verify",
+  "round": 3,
+  "role": "verifier",
+  "model": "opus",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 168",
+    "evidence/issues/168-newtab-focus-checks/r1-review/blind-samples.txt",
+    "evidence/issues/168-newtab-focus-checks/r1-review/blind_samples.py",
+    "evidence/issues/168-newtab-focus-checks/r1-verifier/replay_unlocked.py",
+    "evidence/issues/168-newtab-focus-checks/r2-verifier/verdict.json",
+    "evidence/issues/168-newtab-focus-checks/rvf1-coder/verdict.json",
+    "evidence/issues/168-newtab-focus-checks/rvf1-coder/tests-diff.txt",
+    "git show 76c1826 313acb1",
+    "stealth-check/t_abx.py (check, monitor, restore_front_if_chrome, check_focus, run_checks launch check)",
+    "abx/abx/chrome.py (parse_front, frontmost, activate_cmd, restore_front)",
+    "abx/tests/test_it_focus.py",
+    "DECISIONS.md (#168 sections)"
+  ],
+  "checks": [
+    {
+      "name": "R168-1 re-check: the reviewer's unchanged blind_samples.py (every sample's front pid None, test Chrome in front from t=10) on a2c720a's harness gives 'PASS no focus steal ... samples=200', 'PASS restored ... [None, None, None, None]', gating FAILs: 0; on HEAD 3ba5e23's harness 'FAIL no focus steal ... samples=200 with a front pid=0' and 'FAIL restored ... [None, None, None, None]', gating FAILs: 2",
+      "result": "pass",
+      "evidence": "repro-blind.txt"
+    },
+    {
+      "name": "R168-1 test pins the fix: test_it_focus.py at HEAD, pointed (HARNESS path only) at four harness copies: a2c720a 1 failed 9 passed (test_samples_that_never_saw_a_front_pid_fail); HEAD 10 passed; HEAD with the no-steal gate reverted to len(SAMPLES) > 10, 1 failed; HEAD with the restored gate reverted to bool(after), 1 failed",
+      "result": "pass",
+      "evidence": "test-pinned.txt"
+    },
+    {
+      "name": "full unit suite at HEAD 3ba5e23 (cd abx && uv run pytest -q): 551 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff, fix wave a2c720a..HEAD, no merge commits on the branch: abx/tests/test_it_focus.py +10/-0; stealth-check/t_abx.py +4/-2 (no-steal gate, restored gate). Changed harness lines ruled accepted by this verifier in DECISIONS.md '#168 test-change ruling: t_abx.py focus checks need a front pid' (both new conditions imply the old ones, so the checks only fail more often). No abx/abx, allowlist, pyproject, TELLS.md or skills change: no new CDP method or tell",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "regression on real data: replay_unlocked.py over the 9 recorded UNLOCKED runs through a2c720a's and HEAD's harness: 9/9 identical focus statuses (the one FAIL, 9-iframes r1-coder run4, is the same before and after), and every run has samples == samples with a front pid (475..1093)",
+      "result": "pass",
+      "evidence": "replay-unlocked-compare.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD 3ba5e23 (lane A, screen locked): 121 PASS, 0 FAIL, 5 not exercised (lock only: launch restore, no-steal 'samples=2270 with a front pid=2270', restored lines click e23, e8, e8), exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus checks on an unlocked machine (no-steal, restored after new-tab, launch restore) and the issue's proof that the operator's Chrome comes back by PID",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); the issue leaves this for #158"
+    }
+  ],
+  "findings": [],
+  "summary": "R168-1 is fixed. With every sample's front pid None, a2c720a's harness passed both gating focus checks (0 gating FAILs) and HEAD 3ba5e23's harness fails both (2 gating FAILs), by the reviewer's own script, unchanged (repro-blind.txt). The new test is red on the old harness and on each one-line revert of the fix, green on HEAD (test-pinned.txt). Both changed harness lines are strictly stricter than the old ones (seen <= len(SAMPLES); any(after) implies bool(after)), so I ruled the test change accepted in DECISIONS.md. Regression: 551 unit passed; 9 recorded unlocked runs replay with identical statuses and every real sample carries a pid; integration at HEAD 121 PASS / 0 FAIL / 5 lock-only not exercised. The launch-restore line (fp != cp) still reads PASS when frontmost() is blind. The coder left it on purpose: a blind frontmost() blinds the monitor for the whole run, and the no-steal gate then fails that run. That holds (repro-blind.txt), so R168-1's scenario of a green run with the test Chrome in front is closed. Not considered: a pid loss that hits only some apps. parse_front reads the same lsappinfo 'pid =' field for every app, so I found no path to it. Unlocked focus checks are not exercised (screen locked)."
+}

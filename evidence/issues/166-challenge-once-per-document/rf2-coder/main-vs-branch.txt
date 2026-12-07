@@ -1,0 +1,93 @@
+# main vs branch (HEAD 8273993)
+
+## 1. S6 frame probe (r2-verifier/probe-frame.py): main / before round-1 fix wave (4485a77) / round-1 fix wave (7a0beae) / this branch
+r2-verifier/probe-frame-main.txt:  RESULT S6 second snapshot exit=3 mult=4.0 (the frame check never left the page)
+rf2-coder/probe-frame-branch.txt:  RESULT S6 second snapshot exit=3 mult=2.0 (the frame check never left the page)
+r2-verifier/probe-frame-branch.txt:  RESULT S6 second snapshot exit=3 mult=4.0 (the frame check never left the page)
+r2-verifier/probe-frame-before-fixwave.txt:  RESULT S6 second snapshot exit=3 mult=2.0 (the frame check never left the page)
+
+## 2. S1-S5 (r1-verifier/repro.py): main (r2-verifier/repro-main.txt) vs this branch (rf2-coder/repro-branch.txt)
+rf2-coder/repro-branch.txt:  RESULT S1 mult=2.0 (Done-when wants 2.0)
+rf2-coder/repro-branch.txt:  RESULT S2 mult=None (Done-when wants 1.0: None means pacing.json holds no mult)
+rf2-coder/repro-branch.txt:  RESULT S3 mult=None (want 1.0/None)
+rf2-coder/repro-branch.txt:  RESULT S4 mult=4.0 (two documents: want 4.0)
+rf2-coder/repro-branch.txt:  RESULT S5 second challenge exit=3 mult=4.0 (main's rule 'challenge seen -> x2' gives 4.0)
+r2-verifier/repro-main.txt:  RESULT S1 mult=4.0 (Done-when wants 2.0)
+r2-verifier/repro-main.txt:  RESULT S2 mult=4.0 (Done-when wants 1.0: None means pacing.json holds no mult)
+r2-verifier/repro-main.txt:  RESULT S3 mult=4.0 (want 1.0/None)
+r2-verifier/repro-main.txt:  RESULT S4 mult=4.0 (two documents: want 4.0)
+r2-verifier/repro-main.txt:  RESULT S5 second challenge exit=3 mult=4.0 (main's rule 'challenge seen -> x2' gives 4.0)
+
+## 3. Same t_abx.py (unchanged since 7a0beae: git diff 7a0beae HEAD -- stealth-check/t_abx.py is empty), main 8495ad2 code (r2-verifier/integration-main.txt) vs this branch, all three runs
+
+$ python3 ../r1-verifier/compare.py ../r2-verifier/integration-main.txt integration.txt
+main:   r2-verifier/integration-main.txt  (119 gating checks)
+branch: rf2-coder/integration.txt  (119 gating checks)
+
+PASS on main, not PASS on branch (1):
+  PASS -> FAIL  type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)
+
+not PASS on main, PASS on branch (4):
+  FAIL -> PASS  type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+  FAIL -> PASS  challenge: a block page where pacing is off (127.0.0.1, ABX_PACE=0), opened then snapshotted, hands off both times and leaves the multiplier at 1 (#166)
+  FAIL -> PASS  challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts once: pacing.json mult 2.0 (#166)
+  FAIL -> PASS  challenge: multiplier bumped + screenshot
+
+same non-PASS result on both (3):
+  NOT-EXERCISED  launch: frontmost app restored after launch
+  NOT-EXERCISED  focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED  focus: frontmost app restored after new-tab click
+
+in one run only (0):
+  none
+
+$ python3 ../r1-verifier/compare.py ../r2-verifier/integration-main.txt integration-rerun.txt
+main:   r2-verifier/integration-main.txt  (119 gating checks)
+branch: rf2-coder/integration-rerun.txt  (119 gating checks)
+
+PASS on main, not PASS on branch (1):
+  PASS -> FAIL  wait: tab the page opened during `wait --text` is adopted by the next command (#34)
+
+not PASS on main, PASS on branch (4):
+  FAIL -> PASS  type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+  FAIL -> PASS  challenge: a block page where pacing is off (127.0.0.1, ABX_PACE=0), opened then snapshotted, hands off both times and leaves the multiplier at 1 (#166)
+  FAIL -> PASS  challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts once: pacing.json mult 2.0 (#166)
+  FAIL -> PASS  challenge: multiplier bumped + screenshot
+
+same non-PASS result on both (3):
+  NOT-EXERCISED  launch: frontmost app restored after launch
+  NOT-EXERCISED  focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED  focus: frontmost app restored after new-tab click
+
+in one run only (0):
+  none
+
+$ python3 ../r1-verifier/compare.py ../r2-verifier/integration-main.txt integration-run3.txt
+main:   r2-verifier/integration-main.txt  (119 gating checks)
+branch: rf2-coder/integration-run3.txt  (119 gating checks)
+
+PASS on main, not PASS on branch (0):
+  none
+
+not PASS on main, PASS on branch (4):
+  FAIL -> PASS  type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+  FAIL -> PASS  challenge: a block page where pacing is off (127.0.0.1, ABX_PACE=0), opened then snapshotted, hands off both times and leaves the multiplier at 1 (#166)
+  FAIL -> PASS  challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts once: pacing.json mult 2.0 (#166)
+  FAIL -> PASS  challenge: multiplier bumped + screenshot
+
+same non-PASS result on both (3):
+  NOT-EXERCISED  launch: frontmost app restored after launch
+  NOT-EXERCISED  focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED  focus: frontmost app restored after new-tab click
+
+in one run only (0):
+  none
+
+## Reading the integration rows
+- Run 1 PASS -> FAIL "#164 RV1" (custom select type-ahead): its key list starts with ('u', 'e', 'latefield2'), the keyup of
+  the previous check's command, the #209 mechanism (in_window pad_ms=300) on the next check. It passes in runs 2 and 3.
+  This diff touches no typing code.
+- Run 2 PASS -> FAIL "#34" (tab opened during wait): the known flake #149. Same signature as 24 earlier failures in
+  evidence/ ("click exit=0 (2.3s) new tab=False; wait exit=0 (5.6s) new tab=False"). It passes in runs 1 and 3.
+- Run 3: nothing PASS on main and not PASS on the branch; 116 PASS, 0 FAIL, 3 not exercised (screen locked only).
+- The "#164 V1" FAIL -> PASS row is main's run hitting #209, not a change from this branch.

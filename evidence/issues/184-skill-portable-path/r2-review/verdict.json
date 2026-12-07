@@ -1,0 +1,39 @@
+{
+  "stage": "issue-184-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 184 --json title,body,comments,state",
+    "gh pr view 196 (body, commits, files)", "gh pr diff 196", "skills/browser/SKILL.md:14-30,105,207",
+    "DECISIONS.md (#184 entry)", "abx/abx/cli.py parents=[act] lines", ".claude/skills/ (links)", ".claude/settings.json",
+    "README.md (uv run / allowedTools lines)", "gh issue view 120",
+    "evidence/issues/184-skill-portable-path/INTENT.md", "evidence/issues/184-skill-portable-path/REPORT.md",
+    "r1-coder/verdict.json", "r1-coder/check_act_list.py", "r1-coder/skill-base-dir.txt", "r1-coder/main-repro.txt",
+    "r1-verifier/verdict.json", "r1-review/verdict.json", "rvf1-coder/verdict.json",
+    "rvf1-verifier/verdict.json", "rvf1-verifier/check_quoted_lines.sh", "rvf1-verifier/fixed-head.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 9f15743: 498 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: no merge commits on the branch; git log -p --first-parent --no-merges origin/main..HEAD -- abx/tests stealth-check/t_abx.py is 0 lines; outside evidence/ the PR changes only SKILL.md (+6/-5) and DECISIONS.md (+10)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue Done-when, re-run by this reviewer on a git-archive copy of HEAD at '<scratch>/Some Dir/agent-browser' through the real .claude/skills/browser link, from /: grep '/Users/' SKILL.md exit 1; realpath \"<link>/../..\" exit 0 and equals the copy root; uv run --project \"<root>/abx\" abx --help exit 0 and imports abx from the copy; the lexical <link>/../../abx form the doc warns against exits 2; SKILL.md act list equals the 9 parents=[act] parsers in cli.py order", "result": "pass", "evidence": "done-when.txt"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "not re-run in review: this round adds no code; r1-verifier/main-vs-branch.txt (main fails, branch passes, no reverse row) and rvf1-verifier/prefix-cea23d8.txt (pre-fix head 0/3, HEAD 3/3) cover it, and I opened fixed-head.txt to confirm"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "docs-only diff (tests-diff.txt); lane A owns its ports per the brief; screen locked (screen-state.txt: com.apple.loginwindow)"}
+  ],
+  "findings": [
+    {"id": "R2-1", "severity": "should-fix", "lens": "evidence",
+     "location": "evidence/issues/184-skill-portable-path/REPORT.md:5,17-20,23,29-42",
+     "claim": "REPORT.md describes the pre-fix head, not the PR. Line 5 gives the setup unquoted (`realpath <this skill's directory>/../..`, `<root>/abx`) while SKILL.md:18,23,25 now quote it; line 23 and table row 42 still say `uv tool install --editable` was not run, but rvf1-coder/space-path-after.txt and rvf1-verifier/fixed-head.txt ran it (exit 0 into a scratch UV_TOOL_DIR); the tables stop at r1-coder, so no REPORT row proves the Done-when at the final head (merge rule 4). This is r1 nit RV2 left unaddressed after the fix wave; the PR body links this file as the full report.",
+     "evidence": "REPORT.md lines 5, 23, 31, 42 (grep in this review); ../rvf1-verifier/fixed-head.txt shows the quoted lines and the tool install at exit 0",
+     "reproduced": true,
+     "fix": "Run `python3 dev-skills/devel-workflow/scripts/report.py evidence/issues/184-skill-portable-path`, quote the forms on line 5 and in Proof, and drop the tool-install line from Unproven."},
+    {"id": "R2-2", "severity": "nit", "lens": "readability",
+     "location": "DECISIONS.md:1263-1264 (#184 entry)",
+     "claim": "The entry cites `skill-base-dir.txt` and `main-repro.txt` bare after naming two folders (r1-coder/, rvf1-coder/); both files are in r1-coder/. A cold reader has to guess which folder.",
+     "evidence": "git diff origin/main...HEAD -- DECISIONS.md; ls evidence/issues/184-skill-portable-path/r1-coder/",
+     "reproduced": true,
+     "fix": "Write `r1-coder/skill-base-dir.txt` and `r1-coder/main-repro.txt` §4."}
+  ],
+  "summary": "Docs-only PR. SKILL.md drops the hardcoded checkout path for a quoted `realpath \"<this skill's directory>/../..\"` root, says why the bare `../..` fails through the .claude/skills/browser link, and lists all nine act commands. DECISIONS.md records why it uses realpath instead of the issue's wording. The change is correct and minimal: +16/-5 outside evidence, no code, no CDP method, no tell, and no test line touched. The r1 should-fix RV1 (unquoted placeholders) is fixed at SKILL.md:18,23,25. I re-ran the issue's Done-when myself on a copy of HEAD under a path with a space, reached through the real link. All three checks pass, and the lexical form the doc warns against exits 2 (done-when.txt). The unit suite passes 498 at HEAD. Evidence holds: fixed-head.txt, main-repro.txt §4 and skill-base-dir.txt say what the verdicts claim. Through the minimize-reader-load lens, the setup paragraph adds one placeholder and one sentence of why, which is earned. Through the test-behaviour lens, check_act_list.py checks the parser's observable --dialog option, not source text. One should-fix: REPORT.md is stale. It shows the unquoted form, calls the tool install not exercised, and its tables stop at r1-coder. One nit: DECISIONS.md cites evidence files without their folder. Already on main: README.md:95's allow rule covers only the relative `uv run --project abx abx` form, so the `\"<root>/abx\"` form stays unmatched, as main's absolute path was (#120). Proposed follow-up: a unit test that keeps the SKILL.md act list in step with the parser (r1 coder nit C2; no existing issue)."
+}

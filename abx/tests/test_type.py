@@ -1,0 +1,216 @@
+"""`abx type <ref> <text>` (#164): it clicks the ref and types, so it must not press a control that takes no text, and
+must not send a key when the click left focus where text cannot go (<body>, where page shortcuts listen).
+
+A fake CDP stands in for a visible, uncovered element 7. Its answers to the two questions abx asks the page are set
+per test: `refuse`, why the element itself cannot take text (asked before any input), and `focus`, where the keys
+would go after the click. Main asks neither (getattr gives None), so there the click and every key go out. Which
+elements Chrome refuses, and what it focuses, is proven in real Chrome by stealth-check/t_abx.py (#164 checks)."""
+import asyncio
+
+import pytest
+
+from abx import cli, page
+from abx.page import Tab
+
+URL = "http://127.0.0.1:8771/index.html?tag=it"
+BOX = (100.0, 200.0, 160.0, 30.0)
+
+
+class FakeCDP:
+    def __init__(self, refuse="", focus=""):
+        self.answers = {getattr(page, "NO_TEXT_JS", None): refuse, getattr(page, "FOCUS_JS", None): focus,
+                        page.SCROLLER_JS: None}
+        self.sent = []
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        params = params or {}
+        self.sent.append((method, params))
+        x, y, w, h = BOX
+        if method == "Page.createIsolatedWorld":
+            return {"executionContextId": 1}
+        if method == "DOM.resolveNode":
+            return {"object": {"objectId": f"obj-{params['backendNodeId']}"}}
+        if method in ("Runtime.callFunctionOn", "Runtime.evaluate"):
+            js = params.get("functionDeclaration", params.get("expression"))
+            return {"result": {"value": self.answers.get(js, "")}}
+        if method == "Page.getLayoutMetrics":
+            return {"cssVisualViewport": {"clientWidth": 1000, "clientHeight": 700, "pageX": 0, "pageY": 0}}
+        if method == "DOM.getContentQuads":
+            return {"quads": [[x, y, x + w, y, x + w, y + h, x, y + h]]}
+        if method == "DOM.getNodeForLocation":
+            return {"backendNodeId": 7, "frameId": "T"}
+        if method in ("Input.dispatchMouseEvent", "Input.dispatchKeyEvent"):
+            return {}
+        raise AssertionError(f"unexpected {method}")
+
+
+class PageTab(Tab):
+    async def location(self):
+        return URL, "Probe page"
+
+
+def run_type(monkeypatch, tmp_path, cdp, *argv):
+    """`abx type e7 <argv>` against `cdp`; the act is just its function (no pacing, focus restore or settle)."""
+    async def act(self, kind, fn, domain=None):
+        await fn()
+
+    async def no_sleep(_):
+        pass
+
+    monkeypatch.setattr(cli.Run, "act", act)
+    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+    run = cli.Run(cli.parser().parse_args(["type", "e7", *argv]), {"ABX_HOME": str(tmp_path)})
+    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}
+    asyncio.run(run.cmd_type())
+
+
+def presses(cdp):
+    return [p for m, p in cdp.sent if m == "Input.dispatchMouseEvent" and p["type"] == "mousePressed"]
+
+
+def keys(cdp):
+    return [p for m, p in cdp.sent if m == "Input.dispatchKeyEvent"]
+
+
+@pytest.mark.parametrize("why", ["button", "disabled input", "read-only input", "checkbox", "link"])
+@pytest.mark.parametrize("clear", [[], ["--clear"]])
+def test_control_that_takes_no_text_is_refused_before_any_press_or_key(monkeypatch, tmp_path, why, clear):
+    cdp = FakeCDP(refuse=why)
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "hello", *clear)
+    assert str(e.value) == f"cannot type into e7 ({why})"
+    assert presses(cdp) == [] and keys(cdp) == []
+
+
+@pytest.mark.parametrize("where", ["body", "checkbox", "read-only input"])
+@pytest.mark.parametrize("clear", [[], ["--clear"]])
+def test_no_key_when_the_click_leaves_focus_where_text_cannot_go(monkeypatch, tmp_path, where, clear):
+    cdp = FakeCDP(focus=where)
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "hello", *clear)
+    assert str(e.value) == f"nothing typed (focus is on {where})"
+    assert len(presses(cdp)) == 1 and keys(cdp) == []
+
+
+class LateFocusCDP(FakeCDP):
+    """Focus reads `focus` for the first `reads` reads after the click, then is in the field: an icon that focuses its
+    field from a timer or after an animation (#164 V1)."""
+    def __init__(self, focus, reads):
+        super().__init__(focus=focus)
+        self.reads = reads
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if (params or {}).get("functionDeclaration") == page.FOCUS_JS:
+            self.reads -= 1
+            if self.reads < 0:
+                self.answers[page.FOCUS_JS] = ""
+        return await super().send(method, params, session_id, **kw)
+
+
+@pytest.mark.parametrize("focus", ["body", "button"])
+def test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key(monkeypatch, tmp_path, focus):
+    cdp = LateFocusCDP(focus, reads=3)
+    run_type(monkeypatch, tmp_path, cdp, "cats")
+    assert len(presses(cdp)) == 1
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "cats"
+    focus_reads = [i for i, (_, p) in enumerate(cdp.sent) if p.get("functionDeclaration") == page.FOCUS_JS]
+    first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
+    assert len(focus_reads) > 3 and first_key > focus_reads[3]
+
+
+def test_field_that_takes_text_is_clicked_then_typed(monkeypatch, tmp_path):
+    cdp = FakeCDP()
+    run_type(monkeypatch, tmp_path, cdp, "Hi there")
+    assert len(presses(cdp)) == 1
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "Hi there"
+    first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
+    assert first_key > cdp.sent.index(("Input.dispatchMouseEvent", presses(cdp)[0]))
+
+
+# ---- #170: append to what the field holds; keys before the text held like press's ----------------------------------
+# A third question to the page: which chord takes the caret to the end of the text the focused field already holds,
+# '' when it holds none (END_KEY_JS). Main asks no such question, so there no key goes out before the text.
+END_KEY = getattr(page, "END_KEY_JS", None)
+
+
+def end_key_cdp(answer, cls=FakeCDP):
+    cdp = cls()
+    cdp.answers[END_KEY] = answer
+    return cdp
+
+
+def before_text(sent_keys):
+    """The key events sent after the click and before the first character of the text."""
+    return sent_keys[:next(i for i, k in enumerate(sent_keys) if k.get("text"))]
+
+
+@pytest.mark.parametrize("chord, key, command", [
+    ("Meta+ArrowRight", "ArrowRight", "moveToRightEndOfLine"),  # a one-line field
+    ("Meta+ArrowDown", "ArrowDown", "moveToEndOfDocument")])  # a textarea or contenteditable
+def test_field_holding_text_gets_the_chord_to_its_end_then_the_text(monkeypatch, tmp_path, chord, key, command):
+    cdp = end_key_cdp(chord)
+    run_type(monkeypatch, tmp_path, cdp, " near me")
+    assert [(k["type"], k["key"], k["modifiers"], k.get("commands")) for k in before_text(keys(cdp))] == [
+        ("rawKeyDown", "Meta", 4, None), ("rawKeyDown", key, 4, [command]), ("keyUp", key, 4, None),
+        ("keyUp", "Meta", 0, None)]
+    assert "".join(k.get("text", "") for k in keys(cdp)) == " near me"
+    first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
+    assert len(presses(cdp)) == 1 and first_key > cdp.sent.index(("Input.dispatchMouseEvent", presses(cdp)[0]))
+
+
+def test_empty_field_gets_only_the_text_keys(monkeypatch, tmp_path):
+    cdp = end_key_cdp("")
+    run_type(monkeypatch, tmp_path, cdp, "hi there")
+    assert before_text(keys(cdp)) == []
+    assert {k["key"] for k in keys(cdp)} == set("hi there")
+
+
+def test_clear_selects_all_and_deletes_without_moving_to_the_end(monkeypatch, tmp_path):
+    cdp = end_key_cdp("Meta+ArrowRight")
+    run_type(monkeypatch, tmp_path, cdp, "abc", "--clear")
+    assert [(k["type"], k["code"], k.get("commands")) for k in before_text(keys(cdp))] == [
+        ("rawKeyDown", "MetaLeft", None), ("rawKeyDown", "KeyA", ["selectAll"]), ("keyUp", "KeyA", None),
+        ("keyUp", "MetaLeft", None), ("rawKeyDown", "Backspace", None), ("keyUp", "Backspace", None)]
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "abc"
+
+
+class ClockedCDP(FakeCDP):
+    """FakeCDP on a clock that only abx's sleeps move: `keyed` holds (ms, key event) for each key Chrome got."""
+    def __init__(self):
+        super().__init__()
+        self.ms, self.keyed = 0.0, []
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if method == "Input.dispatchKeyEvent":
+            self.keyed.append((self.ms, params))
+        return await super().send(method, params, session_id, **kw)
+
+
+def run_type_clocked(monkeypatch, tmp_path, cdp, *argv):
+    """run_type, with each sleep moving cdp's clock instead of returning at once."""
+    async def act(self, kind, fn, domain=None):
+        await fn()
+
+    async def sleep(s):
+        cdp.ms += s * 1000
+
+    monkeypatch.setattr(cli.Run, "act", act)
+    monkeypatch.setattr(page.asyncio, "sleep", sleep)
+    run = cli.Run(cli.parser().parse_args(["type", "e7", *argv]), {"ABX_HOME": str(tmp_path)})
+    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}
+    asyncio.run(run.cmd_type())
+
+
+@pytest.mark.parametrize("argv, answer, codes", [
+    (["--clear"], "", ["MetaLeft", "KeyA", "KeyA", "MetaLeft", "Backspace", "Backspace"]),
+    ([], "Meta+ArrowRight", ["MetaLeft", "ArrowRight", "ArrowRight", "MetaLeft"]),
+    ([], "Meta+ArrowDown", ["MetaLeft", "ArrowDown", "ArrowDown", "MetaLeft"])])
+def test_keys_before_the_text_are_held_50_to_120_ms_like_press(monkeypatch, tmp_path, argv, answer, codes):
+    """TELLS C6 and DESIGN-abx.md: a key is held 50-120 ms; `press` sends each chord key 50-120 ms after the last."""
+    cdp = end_key_cdp(answer, ClockedCDP)
+    run_type_clocked(monkeypatch, tmp_path, cdp, "xyz", *argv)
+    first = next(i for i, (_, k) in enumerate(cdp.keyed) if k.get("text"))
+    timed = cdp.keyed[:first]
+    assert [k["code"] for _, k in timed] == codes
+    gaps = [round(b - a, 6) for (a, _), (b, _) in zip(timed, timed[1:])]
+    assert all(50 <= g <= 120 for g in gaps), gaps

@@ -1,0 +1,8 @@
+# tests commit da92cb3 (first tests commit); HEAD d46cdcf; no merge of origin/main on the branch:
+$ git log --merges --oneline origin/main..HEAD
+$ git diff --numstat origin/main HEAD -- abx/tests stealth-check/t_abx.py
+196	0	abx/tests/test_launch.py
+$ git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]|^\+[^+]" | grep -c "^-"   # removed/changed test lines
+0
+$ git log --oneline da92cb3..HEAD -- abx/tests stealth-check/t_abx.py
+921563a test(abx): tests for #177: a Chrome that stopped accepting is waited for

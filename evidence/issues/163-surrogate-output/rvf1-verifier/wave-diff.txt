@@ -1,0 +1,19 @@
+# Code tree r1-verifier ran integration on (HEAD 4144955, r1-verifier/integration-2.txt) vs this HEAD, outside evidence/
+$ git diff --stat 4144955 803ca5e -- . ':!evidence'
+ abx/tests/test_output.py | 1 +
+ 1 file changed, 1 insertion(+)
+exit=0
+
+$ git diff 4144955 HEAD -- . ":!evidence"
+diff --git a/abx/tests/test_output.py b/abx/tests/test_output.py
+index 9569923..74b6076 100644
+--- a/abx/tests/test_output.py
++++ b/abx/tests/test_output.py
+@@ -51,5 +51,6 @@ def test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row(fake_chrome, ca
+     assert e.value.code == 0
+     assert out[0] == "ok"
+     assert out[1].startswith("Loved the noodles ")
++    assert out[1] == "Loved the noodles \\ud83d…"
+     rows = [json.loads(ln) for f in fake_chrome.glob("runs/*/actions.jsonl") for ln in f.read_text().splitlines()]
+     assert [(r["command"], r["result"]) for r in rows] == [("text", "ok")]
+exit=0

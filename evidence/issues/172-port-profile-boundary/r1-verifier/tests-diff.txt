@@ -1,0 +1,13 @@
+$ git show --numstat --format="%H %s" 6791b76 -- abx/tests stealth-check/t_abx.py
+6791b765e912f004a31cc0665a36cdbd290b08fa test(abx): tests for #172: non-numeric ABX_PORT is exit 2, relative profile dir is absolute
+
+33	0	abx/tests/test_profiles.py
+
+$ git log -p --first-parent --no-merges 6791b76..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (empty above = no test line changed after the tests commit)
+
+$ git log --merges --oneline origin/main..HEAD
+(empty = no merge commits on the branch)
+
+$ git diff origin/main...HEAD --numstat -- abx/tests stealth-check/t_abx.py abx/tests/test_allowlist.py
+33	0	abx/tests/test_profiles.py

@@ -1,0 +1,7 @@
+$ git log -p --first-parent --no-merges 078441f..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]"   (removed/changed test lines after the tests commit)
+[grep exit 1 ; 1 = no removed lines]
+$ git diff b4c1679 078441f -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]"   (tests commit vs base)
+[grep exit 1 ; 1 = no removed lines]
+$ git log --merges --oneline b4c1679..HEAD
+$ git diff --stat b13abb1 HEAD -- . :!evidence   (code unchanged since the last verified code commit)
+[end]

@@ -1,0 +1,36 @@
+# main repro for #184 at b4c1679 (origin/main). Copy of main at another path: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy (git archive origin/main).
+## 1. SKILL.md names one checkout's absolute path
+$ cd /Users/dphang/dev/agent-browser-wt/issue-184 && git show origin/main:skills/browser/SKILL.md | grep -n '/Users/'
+19:this checkout: `/Users/dphang/dev/agent-browser`).
+22:- Otherwise run it through uv: `uv run --project /Users/dphang/dev/agent-browser/abx abx …`
+24:- To put it on PATH permanently (ask the user first): `uv tool install --editable /Users/dphang/dev/agent-browser/abx`.
+[exit 0]
+
+## 2. that command on a machine whose home is not /Users/dphang (same path shape, another user): uv cannot find the project
+$ cd / && uv run --project /Users/otheruser/dev/agent-browser/abx abx --help
+warning: Project directory `/Users/otheruser/dev/agent-browser/abx` does not exist. This will become an error in a future release. Use `--preview-features project-directory-must-exist` to error on this now.
+error: Failed to spawn: `abx`
+  Caused by: No such file or directory (os error 2)
+[exit 2]
+
+## 3. on this machine, from a second clone, the documented command imports the FIRST checkout's abx (--no-sync so the main checkout's .venv is not touched)
+$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy && uv run --no-sync --project /Users/dphang/dev/agent-browser/abx python -c 'import abx; print(abx.__file__)'
+/Users/dphang/dev/agent-browser/abx/abx/__init__.py
+[exit 0]
+
+## 4. main's fallback, 'the directory two levels above this file', taken from the base directory Claude Code reports (the .claude/skills/browser link): uv normalizes .. lexically and lands in .claude/
+$ cd / && uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy/.claude/skills/browser/../../abx abx --help
+warning: Project directory `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy/.claude/skills/browser/../../abx` does not exist. This will become an error in a future release. Use `--preview-features project-directory-must-exist` to error on this now.
+error: Failed to spawn: `abx`
+  Caused by: No such file or directory (os error 2)
+[exit 2]
+
+## 5. main's act-command list vs the parser (commands that take the act parent / --dialog)
+$ cd / && uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy/abx python /Users/dphang/dev/agent-browser-wt/issue-184/evidence/issues/184-skill-portable-path/r1-coder/check_act_list.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy/skills/browser/SKILL.md
+abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/elsewhere/ab-copy/abx/abx/cli.py
+SKILL.md   : open click hover type press scroll back
+parser act : open click hover type select press scroll upload back
+missing from SKILL.md: ['select', 'upload']
+not act commands     : none
+[exit 1]
+

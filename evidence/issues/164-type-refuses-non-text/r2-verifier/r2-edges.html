@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset=utf-8><title>v164 r2 edges</title>
+<style>body{font:14px sans-serif;margin:16px} section{margin:6px 0} [role=button]{padding:4px 8px;border:1px solid #888;display:inline-block}</style>
+</head><body>
+<!-- r2 verifier, #164 fix wave rf1 (cmd_type reads focus up to 10 times, 50 ms apart): edges of that wait. -->
+<div id=log>LOG:</div>
+<section><div id=t400 role=button onclick="setTimeout(()=>q400.focus(),400)">Icon timeout 400</div> <input id=q400 aria-label="Field 400"></section>
+<section><div id=t800 role=button onclick="setTimeout(()=>q800.focus(),800)">Icon timeout 800</div> <input id=q800 aria-label="Field 800"></section>
+<section><div id=nav100 role=button onclick="setTimeout(()=>location.href='page2.html',100)">Nav icon 100</div> <input id=qn1 aria-label="Field nav 100"></section>
+<section><div id=nav300 role=button onclick="setTimeout(()=>location.href='page2.html',300)">Nav icon 300</div> <input id=qn3 aria-label="Field nav 300"></section>
+<section><div id=gone role=button onclick="setTimeout(()=>{gone.remove();qgone.focus()},100)">Gone icon 100</div> <input id=qgone aria-label="Field gone"></section>
+<section><div id=tog role=button tabindex=0 aria-pressed=false onclick="this.setAttribute('aria-pressed', this.getAttribute('aria-pressed')==='true'?'false':'true')">Toggle bold</div> <input id=qtog aria-label="Field toggle"></section>
+<section><div id=bounce role=button onclick="qb.focus();setTimeout(()=>bb.focus(),100)">Bounce icon</div> <input id=qb aria-label="Field bounce"> <button id=bb>Bounce target</button></section>
+<script>
+const L = [];
+const say = s => { L.push(s); log.textContent = 'LOG: ' + L.join(' '); };
+document.addEventListener('click', e => say('click(' + (e.target.id || e.target.localName) + ')'), true);
+document.addEventListener('keydown', e => say('key(' + (document.activeElement.id || document.activeElement.localName) + ':' + e.key + ')'), true);
+</script>
+</body></html>

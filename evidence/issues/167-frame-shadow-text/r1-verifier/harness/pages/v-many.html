@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>Many frames</title>
+<style>iframe{width:300px;height:60px;display:block}</style>
+<body>
+<h1>Many frames</h1>
+<script>
+// #167 verifier: 12 cross-site iframes (an ad-heavy page).
+const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+for (let i = 0; i < 12; i++) document.body.insertAdjacentHTML("beforeend",
+  `<iframe title="f${i}" src="${location.protocol}//${other}:${location.port}/frame.html?name=f${i}"></iframe>`);
+</script>
+</body>

@@ -1,0 +1,36 @@
+{
+  "stage": "issue-163-coder",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 163", "abx/abx/cli.py", "abx/abx/cdp.py",
+    "abx/abx/page.py (Tab.read, Tab.location)", "abx/abx/chrome.py (ensure, pick_new_tab)", "abx/tests/test_platform.py",
+    "abx/tests/test_profiles.py", "abx/tests/test_back_close.py", "abx/tests/test_cdp.py", "abx/tests/test_dialog.py",
+    "stealth-check/t_abx.py", "stealth-check/www/probe.js", "stealth-check/www/shot.html", "skills/browser/SKILL.md",
+    "DECISIONS.md"],
+  "checks": [
+    {"name": "unit suite at HEAD 44b6762: 495 passed (new test_output.py passes)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at HEAD 44b6762: 105 PASS, 0 FAIL, 3 not exercised (screen lock only)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: checks 104 (cut emoji in page text) and 105 (cut emoji in document.title): open, snapshot, text, click each exit 0 with line 1 ok, 4 action-log rows per page, the click landed once (probe); the cut prints as \\ud83d", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof, log rows: 8 cutemoji rows on the branch, all result ok; main logged 4 (the 4 crashed commands left none)", "result": "pass", "evidence": "action-rows.txt"},
+    {"name": "main vs branch, same t_abx.py run: main (tests commit, main code) FAILs 104, 105 and the action-log check with UnicodeEncodeError; branch PASSes them; no check passes on main and fails on the branch", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests untouched after the tests commit b70ed0f (empty diff); the tests commit only adds lines", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists them as NOT-EXERCISED. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "abx/abx/cli.py:680 (print(f\"error: {e}\") for bad profile settings)",
+     "claim": "This print still uses the strict encoder. Its text comes from config (profiles.json keys, ABX_PORT/ABX_PROFILE/ABX_HOME), not the page, so a lone surrogate there needs a \\udXXX escape in profiles.json or non-UTF-8 bytes in an env var. Not observed; left alone.",
+     "reproduced": false},
+    {"id": "C2", "severity": "nit", "lens": "fit", "location": "stealth-check/t_abx.py check_cut_emoji",
+     "claim": "On main the click in checks 104/105 cannot reach the button: the snapshot that would give its ref crashes first, so main's click fails with 'stale ref' rather than the issue's 'clicked, then traceback'. The issue measured that case (counter 0 -> 2); the branch side is proven (one click, exit 0, ok). Main still fails both checks, as it should.",
+     "evidence": "red-integration.txt", "reproduced": true},
+    {"id": "C3", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py check 63 (#34 wait popup)",
+     "claim": "The first branch run (d33beaf, identical code) failed check 63 (tab opened during wait --text adopted by the next command, wait 4.7 s). It is the known timing flake #149, also seen on main (evidence/issues/14-nav-header-parity/r4-verifier/loop3/integration-main.txt). It passed on the run at HEAD. The diff does not touch tab adoption.",
+     "evidence": "integration-first.txt", "reproduced": true},
+    {"id": "C4", "severity": "nit", "lens": "process", "location": "branch history",
+     "claim": "Unpushed history was redone once: the first tests commit 3bae051 dropped a space in an existing t_abx.py comment, so the tests were recommitted as b70ed0f (added lines only) and the fix as 44b6762. red.txt and red-integration.txt ran at 3bae051 and integration-first.txt at d33beaf; their trees differ from b70ed0f/44b6762 only in that comment space.",
+     "evidence": "history.txt", "reproduced": true}
+  ],
+  "summary": "Root cause: a page that cuts text between the two halves of an emoji leaves a lone UTF-16 surrogate; CDP JSON carries it as \\ud83d, json.loads keeps it, and cli.main's strict UTF-8 print raised after the command ran (mechanism.txt; red runs). Fix: one line in cli.main encodes the output with backslashreplace before printing, so the half emoji prints as \\ud83d and the rest of the line stays; text without a lone surrogate prints unchanged (roundtrip.txt: 20000 random strings). Not taken from the issue's proposal: moving log_row before the print (recorded in DECISIONS.md). Docs: SKILL.md Output section, DECISIONS.md. No CDP method, no TELLS change. Skipped in Claude Code: the no-comments Comment Sicko spawn (no Agent tool in this session); the lens was applied by hand."
+}

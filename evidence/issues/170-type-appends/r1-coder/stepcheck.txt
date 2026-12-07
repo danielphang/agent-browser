@@ -1,0 +1,33 @@
+$ uv run --project abx python evidence/issues/170-type-appends/r1-coder/stepcheck.py
+chrome Chrome/158.0.8127.108 | human.py /Users/dphang/dev/agent-browser-wt/issue-170/abx/abx/human.py
+
+== Meta+ArrowDown: [{"type": "rawKeyDown", "key": "Meta", "modifiers": 4}, {"type": "rawKeyDown", "key": "ArrowDown", "modifiers": 4, "commands": ["moveToEndOfDocument"]}, {"type": "keyUp", "key": "ArrowDown", "modifiers": 4}, {"type": "keyUp", "key": "Meta", "modifiers": 0}]
+text    before {"value": "San Francisco", "caret": 1}        after {"value": "San Francisco", "caret": 13}            then '9' 'San Francisco9'
+search  before {"value": "golf", "caret": 1}                 after {"value": "golf", "caret": 4}                      then '9' 'golf9'
+email   before {"value": "a@b.co", "caret": null}            after {"value": "a@b.co", "caret": null}                 then '9' 'a@b.co9'
+url     before {"value": "https://x.io", "caret": 1}         after {"value": "https://x.io", "caret": 12}             then '9' 'https://x.io9'
+tel     before {"value": "555 0100", "caret": 1}             after {"value": "555 0100", "caret": 8}                  then '9' '555 01009'
+pw      before {"value": "hunter2", "caret": 1}              after {"value": "hunter2", "caret": 7}                   then '9' 'hunter29'
+number  before {"value": "57", "caret": null}                after {"value": "56", "caret": null}                     then '9' '569'
+date    before {"value": "2026-12-07", "caret": null}        after {"value": "2026-11-07", "caret": null}             then '9' '2026-09-07'
+time    before {"value": "10:30", "caret": null}             after {"value": "09:30", "caret": null}                  then '9' '09:30'
+ta      before {"value": "line one\nline two", "caret": 1}   after {"value": "line one\nline two", "caret": 17}       then '9' 'line one\nline two9'
+ce      before {"value": "Hello there"}                      after {"value": "Hello there"}                           then '9' 'Hello there9'
+cbin    before {"value": "San Jose", "caret": 1}             after {"value": "Santa Clara", "caret": 11}              then '9' 'Santa Clara9'
+cbta    before {"value": "San Jose", "caret": 1}             after {"value": "Santa Clara", "caret": 11}              then '9' 'Santa Clara9'
+
+== Meta+ArrowRight: [{"type": "rawKeyDown", "key": "Meta", "modifiers": 4}, {"type": "rawKeyDown", "key": "ArrowRight", "modifiers": 4, "commands": ["moveToRightEndOfLine"]}, {"type": "keyUp", "key": "ArrowRight", "modifiers": 4}, {"type": "keyUp", "key": "Meta", "modifiers": 0}]
+text    before {"value": "San Francisco", "caret": 1}        after {"value": "San Francisco", "caret": 13}            then '9' 'San Francisco9'
+search  before {"value": "golf", "caret": 1}                 after {"value": "golf", "caret": 4}                      then '9' 'golf9'
+email   before {"value": "a@b.co", "caret": null}            after {"value": "a@b.co", "caret": null}                 then '9' 'a@b.co9'
+url     before {"value": "https://x.io", "caret": 1}         after {"value": "https://x.io", "caret": 12}             then '9' 'https://x.io9'
+tel     before {"value": "555 0100", "caret": 1}             after {"value": "555 0100", "caret": 8}                  then '9' '555 01009'
+pw      before {"value": "hunter2", "caret": 1}              after {"value": "hunter2", "caret": 7}                   then '9' 'hunter29'
+number  before {"value": "57", "caret": null}                after {"value": "57", "caret": null}                     then '9' '579'
+date    before {"value": "2026-12-07", "caret": null}        after {"value": "2026-12-07", "caret": null}             then '9' '2026-12-09'
+time    before {"value": "10:30", "caret": null}             after {"value": "10:30", "caret": null}                  then '9' '10:09'
+ta      before {"value": "line one\nline two", "caret": 1}   after {"value": "line one\nline two", "caret": 8}        then '9' 'line one9\nline two'
+ce      before {"value": "Hello there"}                      after {"value": "Hello there"}                           then '9' 'Hello there9'
+cbin    before {"value": "San Jose", "caret": 1}             after {"value": "San Jose", "caret": 8}                  then '9' 'San Jose9'
+cbta    before {"value": "San Jose", "caret": 1}             after {"value": "San Jose", "caret": 8}                  then '9' 'San Jose9'
+[exit 0]

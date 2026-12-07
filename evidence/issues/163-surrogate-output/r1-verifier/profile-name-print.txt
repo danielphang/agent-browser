@@ -1,0 +1,8 @@
+$ cat <scratch>/ph/profiles.json
+{"cut \ud83d": {"dir": "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/ph/p", "port": 9335}}
+$ ABX_HOME=<scratch>/ph uv run --project abx abx --profile nope text   (branch HEAD 4144955; fails before Chrome is touched)
+  File "/Users/dphang/dev/agent-browser-wt/issue-163/abx/abx/cli.py", line 680, in main
+    print(f"error: {e}")
+    ~~~~~^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'utf-8' codec can't encode character '\ud83d' in position 161: surrogates not allowed
+exit=1

@@ -1,0 +1,12 @@
+# code diff since rvf1 fix commit 6c2620b (excluding evidence; empty = code unchanged since t_abx.py ran):
+# end
+$ ABX_HOME=<scratch> ABX_PORT='92x2' uv run --project abx abx snapshot
+error: ABX_PORT=92x2 is not a port number
+exit=2
+$ ABX_HOME=<scratch> ABX_PORT='' uv run --project abx abx snapshot
+error: ABX_PORT= is not a port number
+exit=2
+$ ABX_HOME=<scratch> ABX_PORT='9²22' uv run --project abx abx snapshot
+error: ABX_PORT=9²22 is not a port number
+exit=2
+$ lsof -iTCP:9222 -sTCP:LISTEN not checked: a usage error returns before chrome.ensure (test_non_numeric_port_prints_a_usage_error_not_a_traceback stubs ensure to fail)

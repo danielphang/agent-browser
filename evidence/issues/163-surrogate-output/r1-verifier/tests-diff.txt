@@ -1,0 +1,19 @@
+$ git show --numstat --format=%H%n%s b70ed0f
+b70ed0f5aa415b1e67b6d9d59c34afb32cd71d55
+tests for #163: half an emoji in page text or title must not crash abx output
+
+55	0	abx/tests/test_output.py
+26	0	stealth-check/t_abx.py
+13	0	stealth-check/www/cutemoji.html
+
+$ git show b70ed0f -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"  (removed lines in tests commit)
+0
+
+$ git log -p --first-parent --no-merges b70ed0f..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git log --merges b70ed0f..HEAD --oneline
+(no merge commits listed above = no remerge-diff to check)
+$ git merge-base --is-ancestor origin/main HEAD
+exit=1 (0 = origin/main already in branch)
+4144955f20026394509b841f9a1f87dae51af1a4
+8027dd3356920b9f3d96360037c62d707ad8b605

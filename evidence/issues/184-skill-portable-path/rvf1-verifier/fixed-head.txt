@@ -1,0 +1,37 @@
+$ sh check_quoted_lines.sh <worktree> HEAD <scratch>
+HEAD=ac4a97e
+rev=HEAD  root=<scratch>/HEAD/Path With Space/agent-browser
+skill dir is a link: yes, to ../../skills/browser
+
+# SKILL.md line: realpath "<this skill's directory>/../.."
+$ realpath "<scratch>/HEAD/Path With Space/agent-browser/.claude/skills/browser/../.."
+<scratch>/HEAD/Path With Space/agent-browser
+[exit 0]
+prints copy root: yes
+
+# SKILL.md line: uv run --project "<root>/abx" abx …
+$ uv run --project "<scratch>/HEAD/Path With Space/agent-browser/abx" abx --help
+Using CPython 3.13.13
+Creating virtual environment at: <scratch>/HEAD/Path With Space/agent-browser/abx/.venv
+   Building abx @ file://<scratch>/HEAD/Path%20With%20Space/agent-browser/abx
+      Built abx @ file://<scratch>/HEAD/Path%20With%20Space/agent-browser/abx
+Installed 7 packages in 6ms
+usage: abx [-h] [--profile NAME]
+[exit 0]
+
+# SKILL.md line: uv tool install --editable "<root>/abx"
+$ uv tool install --editable "<scratch>/HEAD/Path With Space/agent-browser/abx"
+Resolved 2 packages in 1ms
+Installed 2 packages in 2ms
+ + abx==0.1.0 (from file://<scratch>/HEAD/Path%20With%20Space/agent-browser/abx)
+ + websockets==17.4
+Installed 1 executable: abx
+warning: `<scratch>/HEAD/bin` is not on your PATH. To use installed tools, run `export PATH="<scratch>/HEAD/bin:$PATH"` or `uv tool update-shell`.
+[exit 0]
+
+$ <scratch bin>/abx --help
+usage: abx [-h] [--profile NAME]
+[exit 0]
+
+RESULT HEAD: all 3 lines exit 0
+[script exit 0]

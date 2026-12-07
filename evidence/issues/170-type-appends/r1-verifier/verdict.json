@@ -1,0 +1,76 @@
+{
+ "stage": "issue-170-verify",
+ "round": 1,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 170 (body, Done when)",
+  "git diff origin/main..8941d96 (abx/abx/cli.py, abx/abx/page.py, skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md, DECISIONS.md, stealth-check/t_abx.py)",
+  "abx/abx/human.py (_MAC_COMMANDS, press_key_events, clear_key_events)",
+  "abx/tests/test_type.py (c51947c additions)",
+  "stealth-check/www/fields.html (c51947c additions)",
+  "stealth-check/server.py",
+  "TELLS.md (C6, C12, C19, D2)",
+  "evidence/issues/170-type-appends/REPORT.md",
+  "evidence/issues/170-type-appends/r1-coder/verdict.json",
+  "evidence/issues/170-type-appends/r1-coder/repro.py",
+  "evidence/issues/170-type-appends/r1-coder/repro-compare.txt"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at 69d9877 (cd abx && uv run pytest -q): 596 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "integration t_abx.py at 69d9877 (lane A, screen locked): 129 PASS, 0 FAIL, 5 not exercised (all lock-forced focus checks); the five #170 checks pass, incl. the Done-when's `type` twice into one field on fields.html",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus checks (launch front restore, no focus steal, front restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines"
+  },
+  {
+   "name": "tests-untouched diff: git diff c51947c HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www is empty; c51947c (parent origin/main 93da2a6) adds 155 lines, removes 0; no merge commits; nothing to rule in DECISIONS.md",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "issue proof, verifier's own driver through the real CLI on a local page (www/edges.html, throwaway headless Chrome): `type <ref> \" near me\"` on an input holding `San Francisco golf courses` reads back `San Francisco golf courses near me` 3/3; textarea appends 3/3; empty field `hello` then ` world` = `hello world` with no key before the text (same as main); --clear KeyA/Backspace held 71.1-120.0 ms page-measured on the branch (main 24.0-47.2 ms), plus the unit fake-clock test in pytest.txt",
+   "result": "pass",
+   "evidence": "analysis.txt"
+  },
+  {
+   "name": "main (93da2a6, git archive) vs branch (69d9877) regression run, same verify.py, 3 runs each, 15 fields: branch reads back the expected value at least as often as main on every field (0 regressions); main 0/3 on every prefilled field but one (rich 1/3)",
+   "result": "pass",
+   "evidence": "analysis.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "V1",
+   "severity": "should-fix",
+   "lens": "correctness",
+   "location": "abx/abx/page.py END_KEY_JS (returns 'Meta+ArrowRight' for every one-line input); skills/browser/SKILL.md:175",
+   "claim": "In a right-to-left input (dir=rtl, a Hebrew or Arabic site) Meta+ArrowRight (moveToRightEndOfLine) is visual and puts the caret at the logical START, so `type` prepends: 'שלום עולם טוב מאוד' + ' abc' reads back ' abcשלום עולם טוב מאוד' in 3/3 runs, exit 0, while SKILL.md now says the text goes at the end. Not a regression: main put it mid-text in 3/3. Same mechanism for an rtl combobox.",
+   "evidence": "analysis.txt (rtl rows, branch); rtl-probe.txt: click + press Meta+ArrowRight -> selectionStart 0 of 18 (3/3), Meta+ArrowLeft -> 18 of 18 (3/3)",
+   "reproduced": true,
+   "fix": "In END_KEY_JS's one-line/combobox branch return el.matches(':dir(rtl)') ? 'Meta+ArrowLeft' : 'Meta+ArrowRight' (Meta+ArrowLeft is already in _MAC_COMMANDS as moveToLeftEndOfLine; rtl-probe.txt shows it reaching the logical end). Add a dir=rtl field to the t_abx #170 check."
+  },
+  {
+   "id": "V2",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "abx/abx/cli.py cmd_type; skills/browser/SKILL.md:175",
+   "claim": "A field that selects its text on focus (onfocus=this.select(), common on search and URL boxes): main replaced the value (' xyz', 3/3), as a person's click-and-type would; the branch collapses the selection and appends ('golf courses near xyz', 3/3). This matches the new SKILL.md wording (type appends, --clear replaces), so it is the intended semantics, but it is a behaviour change an agent relying on main's replace would see.",
+   "evidence": "analysis.txt (picky rows, main vs branch)",
+   "reproduced": true,
+   "fix": "None required; optionally say in SKILL.md that type appends even where the page selects the text on focus."
+  }
+ ],
+ "summary": "Verified #170 at 69d9877 without relying on the coder's files. Unit 596 passed; t_abx.py 129 PASS 0 FAIL, 5 focus checks not exercised (screen locked). Tests commit c51947c is additions only and nothing under abx/tests, t_abx.py or www changed after it, so no DECISIONS.md ruling is needed. Own driver (verify.py, www/edges.html) through the real CLI on main and branch, 3 runs each: the issue's input and textarea append 3/3 on the branch (main 0/3), the empty field behaves as before, --clear keys are held 71-120 ms page-measured (main 24-47 ms); email, url, tel, password, search, open-shadow-root, multi-paragraph contenteditable and the type/press Enter/type recipe all append 3/3; date input gets no chord (same value as main). 0 regressions. New tell hunt: the chord shows the page rawKeyDown Meta, ArrowRight/ArrowDown with metaKey, keyups, no keypress, all trusted, arrow held 60.7-122.3 ms (page timestamps include the next dispatch's CDP round trip, so a few ms over 120 is the observation method; the fake-clock unit test is the exact check); this is #169's press sequence and the keyUp-while-Cmd residual TELLS C19 already records for press and --clear, so no new tell class. Findings: V1 should-fix (rtl input gets the text at its start; main misplaced it too), V2 nit (select-on-focus fields now append). Pre-existing on main, proposed as issues: a contenteditable ending in a contenteditable=false chip drops the typed text in 2/3 runs with exit 0 (main 2/3 too); the first key reaches the page 0.9-7.2 ms after the click's mouseup on both trees (no human reaction gap). Note: www/edges.html gained a rtlCaret dump line after verify.py ran, for rtl_probe.py; verify.py ignores it."
+}

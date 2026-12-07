@@ -1,0 +1,8 @@
+$ grep -n "in the order checked" abx/tests/CONTRACT.md   (branch HEAD)
+43:in the order checked, selected, pressed, expanded, disabled, focused
+$ git show origin/main:abx/tests/CONTRACT.md | grep -n -o ...   (main 8d4086f, after #200 synced CONTRACT to code)
+43:in the order checked, selected, pressed, expanded, disabled, focused
+$ grep -n "^STATES" abx/abx/page.py   (branch HEAD)
+156:STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly", "focused")  # in this order, when set
+$ git diff --stat b4c1679 HEAD -- abx/tests/CONTRACT.md   (branch does not touch it)
+[end]

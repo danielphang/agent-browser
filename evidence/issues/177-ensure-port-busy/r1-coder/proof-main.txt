@@ -1,0 +1,41 @@
+$ evidence/issues/177-ensure-port-busy/r1-coder/proof.sh <scratch>/main-src/abx   # main e794d31 via git archive (no git checkout, so the header says so)
+# abx from /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p177/main-src/abx (not a git checkout); scratch /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx177.IqVIjI
+# frontmost: bundleID="com.apple.loginwindow"
+
+## 1. port 9367 held by http.server
+$ ABX_PORT=9367 ABX_PROFILE=$BASE/p1 abx snapshot   # run 1, http.server pid 52844 holds the port
+error: RuntimeError: Chrome did not open port 9367 within 15 s
+exit=1
+elapsed=15.72s (includes uv startup)
+$ readlink $BASE/p1/SingletonLock; pgrep -fl 'user-data-dir=$BASE/p1'   # a Chrome left on the profile?
+studio-52855
+readlink exit=0 (1 = no lock)
+52855 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx177.IqVIjI/p1 --remote-de
+pgrep exit=0 (1 = none)
+$ ABX_PORT=9367 ABX_PROFILE=$BASE/p1 abx snapshot   # run 2, server stopped, port free
+error: RuntimeError: Chrome did not open port 9367 within 15 s
+exit=1
+elapsed=15.66s (includes uv startup)
+
+## 2. a Chrome on the profile without the debugging port, abx on 9370
+SingletonLock -> studio-52907; ps: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs8000
+$ ABX_PORT=9370 ABX_PROFILE=$BASE/p2 abx snapshot
+error: RuntimeError: Chrome did not open port 9370 within 15 s
+exit=1
+elapsed=15.67s (includes uv startup)
+
+## 3. an abx-launched Chrome on 9371 paused 3 s
+ok
+pages before: ['about:blank', 'chrome://newtab/']
+$ ABX_PORT=9371 ABX_PROFILE=$BASE/p3 abx snapshot   # Chrome pid 52963 stopped for 3 s
+ok
+exit=0
+elapsed=5.22s (includes uv startup)
+pages after:  ['chrome://newtab/', 'about:blank', 'chrome://newtab/']
+
+## cleanup: every Chrome on a profile under $BASE
+killed p1 browser pid 52855
+killed p2 browser pid 52907
+killed p3 browser pid 52963
+pgrep exit=1 (1 = nothing left)
+exit=0

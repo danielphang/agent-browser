@@ -1,0 +1,12 @@
+Integration FAILs at 9ed4cf1, run 1 (integration.txt), and why they are known flakes, not this diff. Run 2 at the same
+head (integration-2.txt): 121 PASS, 0 FAIL, both checks below PASS.
+
+1. FAIL type: a focusable icon that focuses its field 100 ms after the click ... (#164 V1)
+   keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ...]: the list starts with the previous command's last keyup
+   in `latefield`, caught by the 300 ms pad of the key window: issue #209, same check, same signature. The diff touches
+   no typing or key code.
+2. FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34)
+   integration/headers.jsonl has `/waitpopup.html` but no `/waitpopup.html?popup=1`: the page's window.open 4 s after the
+   click never ran or was refused (user-activation window), issue #149, as in r1-verifier/flakes.txt. waitpopup.html has
+   no iframe, so on the branch this wait sends no AX read (FRAMES_SEEN_JS returns ""), the same reads as main's plus one
+   Runtime.evaluate per poll.

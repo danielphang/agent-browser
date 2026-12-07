@@ -1,0 +1,25 @@
+$ uv run python -c "...print(sys.version); excerpt of inspect.getsource(subprocess.run) around except TimeoutExpired"
+3.13.13 (main, Apr 14 2026, 14:32:41) [Clang 22.1.3 ]
+with Popen(*popenargs, **kwargs) as process:
+        try:
+            stdout, stderr = process.communicate(input, timeout=timeout)
+        except TimeoutExpired as exc:
+            process.kill()
+            if _mswindows:
+                # Windows accumulates the output in a single blocking
+                # read() call run on child threads, with the timeout
+                # being done in a join() on those threads.  communicate()
+                # _after_ kill() is required to collect that and add it
+                # to the exception.
+                exc.stdout, exc.stderr = process.communicate()
+            else:
+                # POSIX _communicate already populated the output so
+                # far into the TimeoutExpired exception.
+                process.wait()
+            raise
+        except:  # Including KeyboardInterrupt, communicate handled that.
+            process.kill()
+exit=0
+
+$ gh pr view 240 --json body --jq .body | grep -n "either way"
+25:- Not reproduced: the real SMB stall. That `-b` avoids it is inferred from `man lsof`; the 2 s timeout caps the wait either way.

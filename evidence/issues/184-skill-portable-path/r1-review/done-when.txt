@@ -1,0 +1,19 @@
+# reviewer Done-when re-run on a git-archive copy of HEAD 6d2009a at /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rev184/elsewhere
+## grep -n '/Users/' skills/browser/SKILL.md
+[exit 1]
+## documented root line from the .claude/skills/browser link
+realpath -> /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rev184/elsewhere [exit 0]
+## lexical ../.. from the link (what the doc warns against)
+error: Failed to spawn: `abx`
+  Caused by: No such file or directory (os error 2)
+[exit 2]
+## cd / && uv run --project "<root>/abx" abx --help
+usage: abx [-h] [--profile NAME]
+[exit 0]
+abx from /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rev184/elsewhere/abx/abx/__init__.py
+[exit 0]
+## act list (SKILL.md) vs subcommands declared with parents=[act] in cli.py
+Every act command (`open click hover type select press scroll upload back`)
+parser (lines 100-130 with parents=[act] or the add_parser that continues onto it):
+snapshot text screenshot open click hover type select press scroll upload back wait 
+9

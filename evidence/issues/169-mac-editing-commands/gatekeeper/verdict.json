@@ -1,0 +1,37 @@
+{
+ "stage": "issue-169-gatekeeper",
+ "round": 1,
+ "role": "gatekeeper",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+  "gh issue view 169; gh pr view 223",
+  "every verdict.json under evidence/issues/169-mac-editing-commands",
+  "r2-verifier/pytest.txt, integration2.txt, screen-state-integration2.txt, compare.txt, tests-diff.txt",
+  "r1-review/backspace-compare.txt, pytest.txt",
+  "REPORT.md (coder draft)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite after git merge origin/main (already up to date; origin/main b095b8b is the branch's base), macOS, cd abx && uv run pytest -q: 589 passed",
+   "result": "pass",
+   "evidence": "rebased-tests.txt"
+  },
+  {
+   "name": "tests-untouched diff at the final head 0e46f71: no merge commits; nothing under abx/tests or in stealth-check/t_abx.py changed after the tests commit 4e2a186, which adds lines only. No unruled test change",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "gate.py on every verdict: no failed check and no blocking finding in any round; last verifier (r2) pass, last reviewer (r1-review) pass",
+   "result": "pass",
+   "evidence": "gates.txt"
+  },
+  {
+   "name": "spot-check: raw files cited by the last verifier and reviewer say what their verdicts claim",
+   "result": "pass",
+   "evidence": "spot-check.txt"
+  }
+ ],
+ "findings": [],
+ "summary": "Merge rule holds: no blocking finding or failed check in the last verifier and reviewer verdicts; the reviewer read the final code (no abx, stealth-check or docs change after a299e90, only evidence); unit suite green after merging origin/main; REPORT.md proves the Done-when. Open nits R1, R2, V2, C3 go to #225; the C19 residuals (C2/V3) go to needs-user #224. Focus checks not exercised (screen locked); the diff does not touch chrome.py or cli.py."
+}

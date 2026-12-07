@@ -1,0 +1,18 @@
+$ git log -p --first-parent --no-merges 078441f..HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty above = no test line touched after the tests commit)
+
+$ git log --merges --oneline origin/main..HEAD
+[exit 0] (empty = no merge commits, no remerge-diff to rule)
+
+$ git diff --numstat origin/main 078441f -- abx/tests stealth-check
+9	0	abx/tests/test_snapshot.py
+101	0	abx/tests/test_type.py
+31	0	stealth-check/t_abx.py
+8	0	stealth-check/www/index.html
+
+$ git diff origin/main 078441f -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+(removed/changed test lines in the tests commit)
+
+$ git merge-base --is-ancestor origin/main HEAD
+[exit 0] (0 = branch contains current origin/main b4c1679)

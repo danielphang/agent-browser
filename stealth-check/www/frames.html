@@ -8,9 +8,14 @@
 <script>
 // #9. Same-origin child: this server. Cross-site child: the same server under the other loopback host name, so Chrome
 // runs it in its own process (out-of-process iframe). ?captcha=1 makes the cross-site frame embed a fake captcha frame.
+// #167: ?late=<ms> gives the same-origin frame a late line of text and adds a third, cross-site iframe that long after
+// loading (a booking widget that arrives after the page).
+const q = new URLSearchParams(location.search), late = q.get("late");
 const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
-const captcha = new URLSearchParams(location.search).get("captcha") ? "&captcha=1" : "";
-document.getElementById("same").src = "frame.html?name=same";
+const captcha = q.get("captcha") ? "&captcha=1" : "";
+document.getElementById("same").src = "frame.html?name=same" + (late ? `&late=${late}` : "");
 document.getElementById("cross").src = `${location.protocol}//${other}:${location.port}/frame.html?name=cross${captcha}`;
+if (late) setTimeout(() => document.body.insertAdjacentHTML("beforeend", '<iframe title="Late frame" ' +
+  `src="${location.protocol}//${other}:${location.port}/frame.html?name=late"></iframe>`), +late);
 </script>
 </body>

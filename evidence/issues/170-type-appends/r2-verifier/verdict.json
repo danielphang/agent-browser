@@ -1,0 +1,59 @@
+{
+ "stage": "issue-170-verify (after fix wave rf1)",
+ "round": 2,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 170 (body, Done when)",
+  "evidence/issues/170-type-appends/INTENT.md",
+  "evidence/issues/170-type-appends/r1-verifier/verdict.json",
+  "evidence/issues/170-type-appends/r1-verifier/analysis.txt",
+  "evidence/issues/170-type-appends/r1-verifier/verify.py, analyze.py, www/edges.html",
+  "evidence/issues/170-type-appends/rf1-coder/verdict.json",
+  "evidence/issues/170-type-appends/rf1-coder/dirprobe.py, www/dir.html, repro-after.txt, repro-main.txt",
+  "git diff 3595a99 0c22055 -- . ':!evidence' (abx/abx/page.py END_KEY_JS, stealth-check/t_abx.py, stealth-check/www/fields.html, DESIGN-abx.md, TELLS.md C19, DECISIONS.md)",
+  "abx/abx/human.py _MAC_COMMANDS (Meta+ArrowLeft -> moveToLeftEndOfLine)",
+  "abx/abx/cli.py:557 (END_KEY_JS call site)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at 0c22055 (cd abx && uv run pytest -q): 596 passed, exit 0",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "integration t_abx.py at 0c22055 (lane A, screen locked): 130 PASS, 0 FAIL, 5 not exercised (all lock-forced focus checks), exit 0; all six #170 checks pass, incl. the new rtl check (dir=rtl and CSS direction:rtl inputs, 3/3 each append ' ok') and the Done-when's `type` twice into one field on fields.html",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus checks (launch front restore, no focus steal, front restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines. The fix wave touches no launch or focus code."
+  },
+  {
+   "name": "tests-untouched diff: no merge commits in c51947c..HEAD; git log -p --first-parent --no-merges c51947c..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www shows only da9036c, 17 added lines, 0 removed or changed; nothing to rule in DECISIONS.md",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "V1 proof on the verifier's own page (www/rtl2.html, rtlprobe.py, real CLI, throwaway headless Chrome 9351): rtl text ending in Latin, rtl search/email/url/tel/number inputs, rtl input in an open shadow root, rtl contenteditable role=combobox (the non-input combobox path the fix newly reaches), rtl contenteditable textbox, ltr-forced input on an rtl page, LTR control: branch 3/3 in all 11 fields (33/33), exit 0 every type; rtl number field read back 12345670, not stepped",
+   "result": "pass",
+   "evidence": "rtl-branch.txt"
+  },
+  {
+   "name": "issue proof (Done-when) on the verifier's driver (verify.py, www/edges.html, real CLI): input `San Francisco golf courses` + ' near me' 3/3; textarea append 3/3; empty field `hello` then ` world` = `hello world` 3/3 with no key before the text; --clear KeyA/Backspace held 68.0-112.1 ms page-measured (main 18.1-31.3 ms); rtl field now gets Meta+ArrowLeft, ArrowLeft held 58.1-116.0 ms, appends 3/3",
+   "result": "pass",
+   "evidence": "analysis.txt"
+  },
+  {
+   "name": "main (93da2a6, git archive) vs branch (0c22055) regression runs, same commands: rtl2.html main 0/33 vs branch 33/33; edges.html 15 fields x 3 runs, branch reads back the expected value at least as often as main on every field (regressions: 0)",
+   "result": "pass",
+   "evidence": "analysis.txt"
+  }
+ ],
+ "findings": [],
+ "summary": "Narrowed round 2 for #170 at 0c22055: re-checked V1 (the only finding fix wave rf1 addressed), the fix wave's diff, and a main-vs-branch regression run. V1 holds as fixed: END_KEY_JS returns Meta+ArrowLeft (moveToLeftEndOfLine, already in _MAC_COMMANDS) for a one-line field or combobox whose computed direction is rtl; on the verifier's own 11-field rtl page the branch appends 33/33 runs, main 0/33 (rtl-branch.txt, rtl-main.txt), and t_abx.py's new rtl check passes. Fix-wave diff: 2 lines of logic in page.py plus comment, docs (DESIGN-abx.md, TELLS.md C19, DECISIONS.md) match the code; no new CDP method, the chord is #169's press Meta+ArrowLeft sequence (rawKeyDown Meta, ArrowLeft with metaKey, keyups, no keypress, all trusted), so no new tell. Tests after c51947c: da9036c adds 17 lines, removes 0, so nothing to rule. Unit 596 passed; integration 130 PASS 0 FAIL, 5 focus checks not exercised (screen locked). Regression run on edges.html: 0 regressions. V2 (nit, select-on-focus fields now append) was not addressed by rf1 and is unchanged. Not exercised: an rtl multi-line textarea or contenteditable that also has role=combobox gets a line-end chord, which reaches only the end of the current line; untested on both rf1 and r1 designs. Pre-existing, proposed as a new issue (not filed: dedup found none): a contenteditable ending in a contenteditable=false chip drops the typed text with exit 0 (branch 1/3 runs here, analysis.txt chip run 2; r1-verifier saw 2/3 on main too)."
+}

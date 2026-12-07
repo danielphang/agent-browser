@@ -1,0 +1,41 @@
+{
+  "stage": "issue-166-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/gate.py",
+    "gh issue view 166", "git diff origin/main...HEAD (abx/abx/cli.py, abx/tests/test_challenge_count.py, stealth-check/t_abx.py, DESIGN-abx.md, TELLS.md, DECISIONS.md)",
+    "abx/abx/cli.py (Run.main, close, attach, act, check_challenge, cmd_snapshot)", "abx/abx/pace.py (domain_of, pace_skipped, Pacer.challenge, multiplier)",
+    "abx/abx/page.py (Tab.eval, read, location, challenge)", "stealth-check/t_abx.py (header, ENV, abx(), check_challenge_once)",
+    "stealth-check/www/challenge.html", "skills/browser/SKILL.md (exit 3 hand-off)", "README.md:50-56", "abx/tests/CONTRACT.md (Pacer)",
+    "DECISIONS.md Round 1 + #166 entry",
+    "evidence/issues/166-challenge-once-per-document/{INTENT.md,REPORT.md}", "r1-coder/{verdict.json,proof.txt,main-vs-branch.txt,compare.py,mutations.txt,tests-diff.txt,unit.txt,screen-state.txt}"],
+  "checks": [
+    {"name": "unit suite at HEAD 3ef0232: 525 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at HEAD 3ef0232: 116 PASS, 0 FAIL, 3 not exercised (screen lock only); the three #166/challenge checks PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests untouched: tests commit 3c1f1bc..HEAD adds lines only (test_challenge_count.py +9/-0); branch vs merge-base +107/-0 and +44/-0; no merge commits; no ruling needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (unit): the Done-when tests pass: open + 2 snapshots of one document 2.0, new document 4.0, 127.0.0.1 and ABX_PACE=0 1.0, unreadable document counts", "result": "pass", "evidence": "proof-unit.txt"},
+    {"name": "issue proof (real Chrome, local pages, scratch ABX_HOME): [::1] block page open then snapshot leaves pacing.json mult 2.0 (S1); 127.0.0.1 and ABX_PACE=0 leave no mult (S2, S3); a second document gives 4.0 (S4)", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "main vs branch, same issue reproduction S1-S4: main 4.0/4.0/4.0/4.0, branch 2.0/none/none/4.0 (branch better or equal on every issue scenario)", "result": "pass", "evidence": "main-vs-branch-repro.txt"},
+    {"name": "main vs branch, same t_abx.py (main 8495ad2 code vs HEAD): no check PASS on main and not PASS on branch; 3 #166 checks FAIL -> PASS", "result": "pass", "evidence": "main-vs-branch-integration.txt"},
+    {"name": "focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before every run; integration.txt and integration-main.txt list them NOT-EXERCISED. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "blocking", "lens": "correctness",
+     "location": "abx/abx/cli.py:340-346 (Run.check_challenge)",
+     "claim": "Severity (a), main does better on the same reproduction. The key is the document, not the challenge: once a document was challenged, a NEW challenge in that same document never counts again. Reproduction S5 (a single-page-app style page, one document): click shows a block title (exit 3, mult 2.0); it clears (the user solved it) and the prescribed `abx snapshot` sees no challenge (exit 0); the next click shows a block title again (exit 3). Main counts the second challenge (mult 4.0); the branch leaves 2.0. DESIGN says 'Challenge seen -> multiplier x2' and TELLS D7 relies on that backoff after a challenge, so on SPAs with in-page captchas (reCAPTCHA in a modal after submit) a site that escalates gets no extra backoff from abx for as long as the document lives. No unit or integration check covers a challenge that clears and returns in the same document.",
+     "evidence": "r1-verifier/repro-branch.txt (S5: second click exit=3 mult=2.0) vs r1-verifier/repro-main.txt (S5: mult=4.0); summary in r1-verifier/main-vs-branch-repro.txt; page r1-verifier/www/rechallenge.html; script r1-verifier/repro.py",
+     "reproduced": true,
+     "fix": "Forget the counted document when a look sees no challenge: in check_challenge, `if not kind: self.state.pop(\"challenge_doc\", None)`. A still-showing challenge (the issue's case) is never cleared, so it still counts once; a challenge that went away and came back counts again. Prototyped in a scratch copy (not the branch): S1 2.0, S2/S3 no mult, S4 4.0, S5 4.0 (r1-verifier/fix-prototype.txt). Add a FakeChrome unit test in test_challenge_count.py: open on a challenge (2.0), set tab.title to a normal title and snapshot (exit 0), set it back to 'Just a moment...' with the same tab.doc and snapshot (exit 3, 4.0). Update the DESIGN-abx.md Pacing line to say a challenge that clears and returns counts again."},
+    {"id": "V2", "severity": "nit", "lens": "docs",
+     "location": "README.md:55-56",
+     "claim": "Pre-existing on main: README says 'Different sites don't slow each other down', but the challenge multiplier is global (this PR records that as kept on purpose), so after a challenge on one site every site's gaps double. Suggest a clause: '(except after a challenge: every site then slows for up to 24 h)'.",
+     "reproduced": true},
+    {"id": "V3", "severity": "nit", "lens": "test-coverage",
+     "location": "abx/abx/cli.py:338-342 with snapshot's frame `tabs`; abx/tests/test_challenge_count.py",
+     "claim": "When snapshot finds the challenge in a frame Tab, the document identity read is the frame's timeOrigin. That path ran without error only in t_abx 'frames: captcha frame inside an iframe -> exit 3' (127.0.0.1, so no count); no test checks that a frame challenge counts once on a paced host.",
+     "reproduced": false}
+  ],
+  "summary": "The fix does what the issue asks and nothing on main regresses in t_abx: unit 525 passed, integration 116/0/3 (lock only), Done-when proved in unit tests and on real Chrome with local pages ([::1] open + snapshot leaves pacing.json mult 2.0; 127.0.0.1 and ABX_PACE=0 leave none; a new document gives 4.0), main gives 4.0 in every one of those. Tests diff is additions only (no ruling needed). No new CDP method: the extra read is DOC_JS via Runtime.evaluate in the isolated world. One blocking finding V1: keying on the document means a challenge that clears and comes back in the same document (SPA) is never counted again; main counts it (S5: main 4.0, branch 2.0). A one-line fix (drop challenge_doc on a look with no challenge) was prototyped in scratch and keeps S1-S4 while restoring S5 to 4.0. Principles: prove-it-works (every claim re-run against real Chrome on local pages, main and branch with the same script); explain-the-number (S5's 2.0 vs 4.0 is limited by challenge_doc alone: the only differing code is check_challenge, both runs saw exit 3 with the challenge line on the second click, and the one-line prototype moves it back to 4.0)."
+}

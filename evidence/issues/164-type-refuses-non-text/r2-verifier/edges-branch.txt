@@ -1,0 +1,286 @@
+# BRANCH 25ec4dc (code b13abb1): abx project /Users/dphang/dev/agent-browser-wt/issue-164/abx; page http://127.0.0.1:8779/r2-edges.html; 3 rounds; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to
+
+===== round 1 CASE: field focus in setTimeout 400
+snapshot line before: '- button "Icon timeout 400" [e35]'
+$ abx type e35 cats
+[exit 0] [2.29s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+
+page LOG: click(t400) key(q400:c) key(q400:a) key(q400:t) key(q400:s)
+page two? False
+snapshot after [Field 400]: '- textbox "Field 400" = "cats" (focused) [e2]'
+
+===== round 1 CASE: field focus in setTimeout 800 (past the wait)
+snapshot line before: '- button "Icon timeout 800" [e80]'
+$ abx type e80 cats
+[exit 1] [1.31s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to/home/runs/2026-12-05/112848-type.png
+--- stderr
+
+page LOG: click(t800)
+page two? False
+snapshot after [Field 800]: '- textbox "Field 800" (focused) [e47]'
+
+===== round 1 CASE: navigates 100 ms after the click
+snapshot line before: '- button "Nav icon 100" [e124]'
+$ abx type e124 cats
+[exit 1] [0.98s]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to/home/runs/2026-12-05/112852-type.png
+--- stderr
+
+page LOG:
+page two? True
+snapshot after [Field nav 100]: None
+
+===== round 1 CASE: navigates 300 ms after the click
+snapshot line before: '- button "Nav icon 300" [e174]'
+$ abx type e174 cats
+[exit 1] [1.13s]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to/home/runs/2026-12-05/112856-type.png
+--- stderr
+
+page LOG:
+page two? True
+snapshot after [Field nav 300]: None
+
+===== round 1 CASE: icon removes itself and focuses its field 100 ms after
+snapshot line before: '- button "Gone icon 100" [e224]'
+$ abx type e224 cats
+[exit 0] [1.96s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+
+page LOG: click(gone) key(qgone:c) key(qgone:a) key(qgone:t) key(qgone:s)
+page two? False
+snapshot after [Field gone]: '- textbox "Field gone" = "cats" (focused) [e191]'
+
+===== round 1 CASE: focusable toggle button (focus stays on it)
+snapshot line before: '- button "Toggle bold" [e269]'
+$ abx type e269 cats
+[exit 1] [1.26s]
+--- stdout
+error: nothing typed (focus is on button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to/home/runs/2026-12-05/112905-type.png
+--- stderr
+
+page LOG: click(tog)
+page two? False
+snapshot after [Field toggle]: '- textbox "Field toggle" [e236]'
+
+===== round 1 CASE: focus in field, then moved to a button 100 ms after
+snapshot line before: '- button "Bounce icon" [e313]'
+$ abx type e313 cats
+[exit 0] [2.02s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+
+page LOG: click(bounce) key(qb:c) key(bb:a) key(bb:t) key(bb:s)
+page two? False
+snapshot after [Field bounce]: '- textbox "Field bounce" = "c" [e280]'
+
+===== round 2 CASE: field focus in setTimeout 400
+snapshot line before: '- button "Icon timeout 400" [e351]'
+$ abx type e351 cats
+[exit 0] [2.08s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+
+page LOG: click(t400) key(q400:c) key(q400:a) key(q400:t) key(q400:s)
+page two? False
+snapshot after [Field 400]: '- textbox "Field 400" = "cats" (focused) [e318]'
+
+===== round 2 CASE: field focus in setTimeout 800 (past the wait)
+snapshot line before: '- button "Icon timeout 800" [e396]'
+$ abx type e396 cats
+[exit 1] [1.34s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to/home/runs/2026-12-05/112919-type.png
+--- stderr
+
+page LOG: click(t800)
+page two? False
+snapshot after [Field 800]: '- textbox "Field 800" (focused) [e363]'
+
+===== round 2 CASE: navigates 100 ms after the click
+snapshot line before: '- button "Nav icon 100" [e440]'
+$ abx type e440 cats
+[exit 1] [0.86s]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to/home/runs/2026-12-05/112923-type.png
+--- stderr
+
+page LOG:
+page two? True
+snapshot after [Field nav 100]: None
+
+===== round 2 CASE: navigates 300 ms after the click
+snapshot line before: '- button "Nav icon 300" [e490]'
+$ abx type e490 cats
+[exit 1] [1.17s]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to/home/runs/2026-12-05/112927-type.png
+--- stderr
+
+page LOG:
+page two? True
+snapshot after [Field nav 300]: None
+
+===== round 2 CASE: icon removes itself and focuses its field 100 ms after
+snapshot line before: '- button "Gone icon 100" [e540]'
+$ abx type e540 cats
+[exit 0] [1.91s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+
+page LOG: click(gone) key(qgone:c) key(qgone:a) key(qgone:t) key(qgone:s)
+page two? False
+snapshot after [Field gone]: '- textbox "Field gone" = "cats" (focused) [e507]'
+
+===== round 2 CASE: focusable toggle button (focus stays on it)
+snapshot line before: '- button "Toggle bold" [e585]'
+$ abx type e585 cats
+[exit 1] [1.29s]
+--- stdout
+error: nothing typed (focus is on button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to/home/runs/2026-12-05/112936-type.png
+--- stderr
+
+page LOG: click(tog)
+page two? False
+snapshot after [Field toggle]: '- textbox "Field toggle" [e552]'
+
+===== round 2 CASE: focus in field, then moved to a button 100 ms after
+snapshot line before: '- button "Bounce icon" [e629]'
+$ abx type e629 cats
+[exit 0] [1.63s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+
+page LOG: click(bounce) key(qb:c) key(bb:a) key(bb:t) key(bb:s)
+page two? False
+snapshot after [Field bounce]: '- textbox "Field bounce" = "c" [e596]'
+
+===== round 3 CASE: field focus in setTimeout 400
+snapshot line before: '- button "Icon timeout 400" [e667]'
+$ abx type e667 cats
+[exit 0] [2.64s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+
+page LOG: click(t400) key(q400:c) key(q400:a) key(q400:t) key(q400:s)
+page two? False
+snapshot after [Field 400]: '- textbox "Field 400" = "cats" (focused) [e634]'
+
+===== round 3 CASE: field focus in setTimeout 800 (past the wait)
+snapshot line before: '- button "Icon timeout 800" [e712]'
+$ abx type e712 cats
+[exit 1] [1.33s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to/home/runs/2026-12-05/112951-type.png
+--- stderr
+
+page LOG: click(t800)
+page two? False
+snapshot after [Field 800]: '- textbox "Field 800" (focused) [e679]'
+
+===== round 3 CASE: navigates 100 ms after the click
+snapshot line before: '- button "Nav icon 100" [e756]'
+$ abx type e756 cats
+[exit 1] [0.91s]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to/home/runs/2026-12-05/112955-type.png
+--- stderr
+
+page LOG:
+page two? True
+snapshot after [Field nav 100]: None
+
+===== round 3 CASE: navigates 300 ms after the click
+snapshot line before: '- button "Nav icon 300" [e806]'
+$ abx type e806 cats
+[exit 1] [1.25s]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to/home/runs/2026-12-05/112959-type.png
+--- stderr
+
+page LOG:
+page two? True
+snapshot after [Field nav 300]: None
+
+===== round 3 CASE: icon removes itself and focuses its field 100 ms after
+snapshot line before: '- button "Gone icon 100" [e856]'
+$ abx type e856 cats
+[exit 0] [2.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+
+page LOG: click(gone) key(qgone:c) key(qgone:a) key(qgone:t) key(qgone:s)
+page two? False
+snapshot after [Field gone]: '- textbox "Field gone" = "cats" (focused) [e823]'
+
+===== round 3 CASE: focusable toggle button (focus stays on it)
+snapshot line before: '- button "Toggle bold" [e901]'
+$ abx type e901 cats
+[exit 1] [1.21s]
+--- stdout
+error: nothing typed (focus is on button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-ie9jh6to/home/runs/2026-12-05/113008-type.png
+--- stderr
+
+page LOG: click(tog)
+page two? False
+snapshot after [Field toggle]: '- textbox "Field toggle" [e868]'
+
+===== round 3 CASE: focus in field, then moved to a button 100 ms after
+snapshot line before: '- button "Bounce icon" [e945]'
+$ abx type e945 cats
+[exit 0] [1.54s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+
+page LOG: click(bounce) key(qb:c) key(qb:a) key(bb:t) key(bb:s)
+page two? False
+snapshot after [Field bounce]: '- textbox "Field bounce" = "ca" [e912]'
+
+# tally BRANCH 25ec4dc (code b13abb1) (full = exit 0, field == 'cats'; ok-not-full = exit 0 and field != 'cats'; refused = exit != 0, its first line; keys = keydowns the page logged)
+  field focus in setTimeout 400                              n= 3  full=3
+  field focus in setTimeout 800 (past the wait)              n= 3  refused:error: nothing typed (focus is on body)(keys=0)=3
+  navigates 100 ms after the click                           n= 3  refused:error: stale ref, run snapshot(keys=0)=3
+  navigates 300 ms after the click                           n= 3  refused:error: stale ref, run snapshot(keys=0)=3
+  icon removes itself and focuses its field 100 ms after     n= 3  full=3
+  focusable toggle button (focus stays on it)                n= 3  refused:error: nothing typed (focus is on button)(keys=0)=3
+  focus in field, then moved to a button 100 ms after        n= 3  ok-not-full(keys=4)=3
+
+# done BRANCH 25ec4dc (code b13abb1)
+[exit 0]

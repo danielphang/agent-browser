@@ -1,0 +1,26 @@
+$ git show --numstat --format='%h %s' d183293
+d183293 tests for #185
+
+60	0	abx/tests/test_hung_page.py
+$ git diff --numstat origin/main HEAD
+10	0	DECISIONS.md
+60	0	abx/tests/test_hung_page.py
+26	0	evidence/issues/185-log-redaction-hang-tests/INTENT.md
+49	0	evidence/issues/185-log-redaction-hang-tests/REPORT.md
+2	0	evidence/issues/185-log-redaction-hang-tests/r1-coder/gate.txt
+16	0	evidence/issues/185-log-redaction-hang-tests/r1-coder/mutate.sh
+70	0	evidence/issues/185-log-redaction-hang-tests/r1-coder/red.txt
+6	0	evidence/issues/185-log-redaction-hang-tests/r1-coder/screen-state.txt
+5	0	evidence/issues/185-log-redaction-hang-tests/r1-coder/tests-diff.txt
+5	0	evidence/issues/185-log-redaction-hang-tests/r1-coder/type-run-peek.txt
+10	0	evidence/issues/185-log-redaction-hang-tests/r1-coder/unit.txt
+84	0	evidence/issues/185-log-redaction-hang-tests/r1-coder/verdict.json
+$ git log --oneline origin/main..HEAD
+74de0c9 test(abx): evidence and decision for the #185 unit guards
+d183293 tests for #185
+$ git log -p --first-parent --no-merges d183293..HEAD -- abx/tests stealth-check/t_abx.py  (empty = untouched)
+exit=0
+$ git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'  (removed test lines vs main)
+0
+$ git diff --numstat origin/main HEAD -- abx/abx skills abx/tests/test_allowlist.py TELLS.md
+exit=0

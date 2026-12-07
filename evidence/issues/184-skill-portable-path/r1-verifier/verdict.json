@@ -1,0 +1,29 @@
+{
+  "stage": "issue-184-verifier",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 184", "gh pr view 196",
+    "git diff origin/main...HEAD (skills/browser/SKILL.md, DECISIONS.md)", "abx/abx/cli.py (parser act parent, Run.act and its 9 callers)",
+    "abx/tests/test_site_notes.py", "evidence/issues/184-skill-portable-path/INTENT.md", "evidence/issues/184-skill-portable-path/REPORT.md",
+    "evidence/issues/184-skill-portable-path/r1-coder/verdict.json", "r1-coder/check_act_list.py", "r1-coder/main-vs-branch.txt",
+    "r1-coder/skill-base-dir.txt", ".claude/skills/ (links)"
+  ],
+  "checks": [
+    {"name": "unit suite at 2a49466: 498 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: origin/main..HEAD changes nothing under abx/ or stealth-check/; tests log -p is 0 lines; no test line to rule", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (Done-when) on a copy of HEAD at a path with a space: grep '/Users/' SKILL.md empty; realpath <skill dir>/../.. gives the copy's root from the in-repo .claude link, the real dir and a user-level ~/.claude/skills/browser link; uv run --project <root>/abx abx --help exits 0 from / and imports abx from the copy; from the root uv run --project abx exits 0; act list == parser's 9 act-parent commands", "result": "pass", "evidence": "branch-run.txt"},
+    {"name": "main vs branch, same verify.sh: main fails grep, root from the in-repo link, root from a user-level link, its absolute-path command (runs the original checkout's abx, not the copy's) and the act list; branch passes all; no row main passes and branch fails", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "uv tool install --editable <root>/abx into a scratch UV_TOOL_DIR/UV_TOOL_BIN_DIR: exit 0, installed abx --help exits 0, imports from the copy; global uv tools unchanged", "result": "pass", "evidence": "tool-install.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "docs-only diff (tests-diff.txt: nothing under abx/ or stealth-check/); lane A owns its ports; screen locked (screen-state.txt: com.apple.loginwindow)"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "correctness", "location": "skills/browser/SKILL.md:18,23,25",
+     "claim": "The placeholders are written unquoted (`realpath <this skill's directory>/../..`, `uv run --project <root>/abx abx …`). On a clone whose path has a space, the line pasted as written exits 2 (uv: 'Failed to spawn: work/branch'). Quoted, it passes. main's absolute path had no space, but main fails in any other clone anyway, so this is not a regression.",
+     "evidence": "branch-run.txt section 5 (unquoted, exit 2) vs section 3 (quoted, exit 0)", "reproduced": true,
+     "fix": "Write `realpath \"<this skill's directory>/../..\"`, `uv run --project \"<root>/abx\" abx …` and `uv tool install --editable \"<root>/abx\"`."}
+  ],
+  "summary": "PASS. Docs-only change; no abx code, test, CDP or TELLS change, so no new tell and no test line to rule. Re-ran the unit suite myself (498 passed). verify.sh runs the documented setup on archive copies of origin/main and HEAD at paths with a space: the branch passes every Done-when row, including a user-level ~/.claude/skills/browser absolute link the coder did not try; main fails five rows, including its verbatim absolute-path command, which runs the original checkout's abx instead of the copy's. No regression row. Turned the coder's not-exercised `uv tool install` into a pass with a scratch UV_TOOL_DIR. One nit: unquoted placeholders break on paths with spaces. Pre-existing on main and branch alike: a skill copied (not linked) out of the repo has no root to find."
+}

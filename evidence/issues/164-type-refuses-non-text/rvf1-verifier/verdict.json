@@ -1,0 +1,54 @@
+{
+  "stage": "issue-164-verify-after-review-fix-wave-1",
+  "round": 4,
+  "role": "verifier (rvf1: re-check of review r1 findings RV1-RV3 after fix wave 1850978/b01adf6)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md (Verifier)",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 164 (body; no comments)",
+    "gh pr view 194 (title, body, isDraft=false, head 0b21dee)",
+    "evidence/issues/164-type-refuses-non-text/r1-review/button-combobox.txt, contract-states.txt",
+    "evidence/issues/164-type-refuses-non-text/rvf1-coder/verdict.json, README.txt, rvf1hunt.py, www/rvf1hunt.html, main-vs-branch.txt",
+    "git diff e61116e b01adf6 (DECISIONS.md, DESIGN-abx.md, abx/abx/page.py, abx/tests/CONTRACT.md, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/index.html)",
+    "abx/abx/page.py:95-160 (SELECT_JS, NO_TEXT_JS, FOCUS_JS, STATES)",
+    "stealth-check/t_abx.py:485-505 (check_wait_popup), stealth-check/www/waitpopup.html",
+    "DECISIONS.md #164 section and earlier test-change rulings (1232-1300)",
+    "gh issue list --state all --limit 200 (dedup; #149 is the open #34-check flake issue)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD 0b21dee (origin/main 8d4086f already merged, origin/main unchanged): 520 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD 0b21dee: run 2 114 PASS, 0 FAIL, 3 not exercised (screen lock only), new check 114 (<button role=combobox> type-ahead) PASS. Run 1 (integration.txt) was 113 PASS / 1 FAIL: only check 63, the #34 wait-popup check (no type command in it; the popup never opened), the known flake #149 with the same FAIL in 13 earlier evidence runs (known-flake-34.txt)",
+      "result": "pass",
+      "evidence": "integration-run2.txt"
+    },
+    {
+      "name": "issue Done-when at HEAD 0b21dee: t_abx button / disabled / read-only refused with no click and no key, rofield='fixed', snapshot prints (readonly)",
+      "result": "pass",
+      "evidence": "integration-run2.txt"
+    },
+    {
+      "name": "main 8d4086f vs branch 0b21dee: hunt page with the coder's 5 cases plus 3 of mine. Every case where main types into a field or widget that takes keys, the branch does the same (Fruit list -> Banana, Veg picker -> Leek, City picker popup search -> 'rome'), except the native <button>/<a href> search icons that the Done-when requires refusing (RV2, documented). Disabled combobox buttons (attribute and <fieldset disabled>) and a read-only input are refused before the click where main sent keys to <body> or the field and printed ok. t_abx run 2 has 0 FAIL, so no t_abx check is better on main",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched diff since tests commit 078441f at HEAD 0b21dee: one changed line (abx/tests/CONTRACT.md:43, 1850978, adds 'readonly,'), ruled accepted in DECISIONS.md by this round; t_abx.py and test_*.py added lines only; merge e61116e remerge-diff empty on test paths",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus checks (launch restore, no focus steal, restore after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow at round start and before both integration runs and both hunts; integration-run2.txt lines 4, 123, 126 are NOT-EXERCISED. The fix wave touches no launch or focus code."
+    }
+  ],
+  "findings": [],
+  "summary": "Re-check of review r1 findings on #164 after fix wave 1 (f799839 test, 1850978 + b01adf6 fix). RV1 FIXED: NO_TEXT_JS (page.py:128-134) lets an enabled button[role=combobox] through, FOCUS_JS reuses it. On my hunt page the branch matches main on all three enabled combobox-button kinds (focus to listbox, focus stays on button, focus to a search input in its popup) and refuses a disabled one before the click, including one disabled only by <fieldset disabled> (main sent the key to <body> and printed ok). t_abx check 114 passes; DECISIONS.md and the PR Tradeoffs now say the same. RV2 FIXED (as the finding prescribed, by docs): DECISIONS.md:1330-1339 records that native <button>/<a href> search icons are refused before the click, measured main vs branch, with the Done-when as the reason; SKILL.md:167-168 tells the agent to `click` it, `snapshot`, then type into the textbox ref; PR Tradeoffs says the same. This is still a case where main types and the branch refuses (main-vs-branch.txt, first two cases); I treat it as the issue's own Done-when (a plain button gets no click), which the reviewer's RV2 fix text accepts, not as severity (a). RV3 FIXED: CONTRACT.md:43 lists readonly between disabled and focused, word for word the STATES tuple (rv3-contract.txt); the changed test-file line is ruled accepted in a new DECISIONS.md section by this round. Regression: unit 520 passed; t_abx run 2 114/0; run 1 failed only the #34 wait-popup check, which is pre-existing flake #149 on main. Pre-existing on main, one line: `abx select` refuses a custom combobox (`not a <select>`, page.py SELECT_JS) while SKILL.md:178 says to use it on any `combobox` in the snapshot; proposed as a new issue. Focus checks not exercised (screen locked)."
+}

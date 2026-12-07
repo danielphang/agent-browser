@@ -1,0 +1,62 @@
+=== 1. empty profile dir (rf1 fix of V1), branch, from an empty scratch cwd, ABX_PORT=9335
+9335 listener before: 
+$ (cd <cwd-empty>; ABX_HOME=<scratch> ABX_PORT=9335 ABX_PROFILE= abx snapshot)
+error: the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path
+exit=2
+$ (cd <cwd-empty>; ABX_HOME=<scratch> ABX_PORT=9335 ABX_PROFILE_NAME=blank abx snapshot)
+error: the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path
+exit=2
+$ (cd <cwd-empty>; ABX_HOME=<scratch> ABX_PORT=9335 ABX_PROFILE_NAME=blank ABX_PROFILE= abx snapshot)
+error: the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path
+exit=2
+$ (cd <cwd-empty>; ABX_HOME=<scratch> ABX_PORT=9335 abx --profile blank snapshot)
+error: the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path
+exit=2
+9335 listener after: 
+$ ls -A <cwd-empty> | wc -l
+       0
+
+=== 2. non-numeric ABX_PORT, main vs branch
+$ [MAIN] ABX_HOME=<scratch> ABX_PORT='92x2' abx snapshot
+    profile, port, agent = env.get("ABX_PROFILE", "~/.agent-chrome"), int(env.get("ABX_PORT", "9222")), "main"
+                                                                      ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: '92x2'
+exit=1
+$ [MAIN] ABX_HOME=<scratch> ABX_PORT='' abx snapshot
+    profile, port, agent = env.get("ABX_PROFILE", "~/.agent-chrome"), int(env.get("ABX_PORT", "9222")), "main"
+                                                                      ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: ''
+exit=1
+$ [TREE] ABX_HOME=<scratch> ABX_PORT='92x2' abx snapshot
+error: ABX_PORT=92x2 is not a port number
+exit=2
+$ [TREE] ABX_HOME=<scratch> ABX_PORT='' abx snapshot
+error: ABX_PORT= is not a port number
+exit=2
+
+=== 3. relative ABX_PROFILE reaches a real throwaway Chrome as an absolute dir (branch)
+$ (cd <cwd-rel>; ABX_HOME=<scratch> ABX_PORT=9335 ABX_PROFILE=relprof abx open http://127.0.0.1:8799/fields.html)
+ok
+url=http://127.0.0.1:8799/fields.html title=fields
+exit=0
+ok
+http://127.0.0.1:8799/fields.html · fields
+- heading "Fields page" [e21]
+- StaticText "Date" [e24]
+snapshot exit=0
+$ ps -o command= -p <chrome pid> | tr ' ' '
+' | grep user-data-dir
+--user-data-dir=<cwd-rel>/relprof
+expected:         --user-data-dir=<cwd-rel>/relprof
+$ lsof -a -d cwd -p <chrome pid>
+/
+$ ls <cwd-rel>/relprof | head -5
+ActorSafetyLists
+AmountExtractionHeuristicRegexes
+BrowserMetrics
+CaptchaProviders
+CertificateRevocation
+$ ls -d /relprof
+ls: /relprof: No such file or directory
+9335 listener after kill: 
+exit=0

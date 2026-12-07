@@ -1,0 +1,9 @@
+$ sed -n 600,607p stealth-check/t_abx.py   (no blank line between check_caps and check_cut_emoji; every other top-level def has two)
+     1	    finally:
+     2	        srv.shutdown()
+     3	        st = json.loads(pacing.read_text())
+     4	        st.pop("caps", None)  # leave ::1 to the 429 check with default caps
+     5	        pacing.write_text(json.dumps(st))
+     6	def check_cut_emoji():
+     7	    """#163: cutemoji.html cuts a review between the two halves of an emoji (a lone surrogate), in the page text, then
+     8	    in the title. Every command there must still print ok, exit 0 and log one row, and the click land once."""

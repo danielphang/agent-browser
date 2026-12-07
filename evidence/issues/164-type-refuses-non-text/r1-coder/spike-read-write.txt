@@ -1,0 +1,39 @@
+$ "Google Chrome" --headless=new --disable-gpu --user-data-dir=<scratch>/prof --dump-dom file://.../spike-read-write.html | sed -n "/<pre id=out>/,/<\/pre>/p"
+[exit 0]
+</script><input type="text"><input type="search"><input type="email"><input type="url"><input type="tel"><input type="password"><input type="number"><input type="date"><input type="time"><input type="datetime-local"><input type="month"><input type="week"><input type="checkbox"><input type="radio"><input type="file"><input type="range"><input type="color"><input type="submit"><input type="button"><input type="reset"><input type="image"><input type="hidden"><div><textarea></textarea></div><div><textarea readonly=""></textarea></div><div><input disabled=""></div><div><input readonly=""></div><div><fieldset disabled=""><input></fieldset></div><div><select><option>a</option></select></div><div><button>b</button></div><div><a href="#">l</a></div><div><div contenteditable="">x</div></div><div><div contenteditable=""><span>inner</span></div></div><div><div contenteditable="false">x</div></div><div><div tabindex="0">x</div></div><div><input type="checkbox" readonly=""></div><pre id="out">UA Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
+input[text] rw=true ro=false
+input[search] rw=true ro=false
+input[email] rw=true ro=false
+input[url] rw=true ro=false
+input[tel] rw=true ro=false
+input[password] rw=true ro=false
+input[number] rw=true ro=false
+input[date] rw=true ro=false
+input[time] rw=true ro=false
+input[datetime-local] rw=true ro=false
+input[month] rw=true ro=false
+input[week] rw=true ro=false
+input[checkbox] rw=false ro=false
+input[radio] rw=false ro=false
+input[file] rw=false ro=false
+input[range] rw=false ro=false
+input[color] rw=false ro=false
+input[submit] rw=false ro=false
+input[button] rw=false ro=false
+input[reset] rw=false ro=false
+input[image] rw=false ro=false
+input[hidden] rw=false ro=false
+&lt;textarea&gt;&lt;/textarea&gt; -&gt; &lt;textarea&gt; rw=true ce=false dis=false ro=false
+&lt;textarea readonly&gt;&lt;/textarea&gt; -&gt; &lt;textarea&gt; rw=false ce=false dis=false ro=true
+&lt;input disabled&gt; -&gt; &lt;input&gt; rw=false ce=false dis=true ro=false
+&lt;input readonly&gt; -&gt; &lt;input&gt; rw=false ce=false dis=false ro=true
+&lt;fieldset disabled&gt;&lt;input&gt;&lt;/fieldset&gt; -&gt; &lt;input&gt; rw=false ce=false dis=true ro=false
+&lt;select&gt;&lt;option&gt;a&lt;/option&gt;&lt;/select&gt; -&gt; &lt;select&gt; rw=false ce=false dis=false ro=undefined
+&lt;button&gt;b&lt;/button&gt; -&gt; &lt;button&gt; rw=false ce=false dis=false ro=undefined
+&lt;a href=#&gt;l&lt;/a&gt; -&gt; &lt;a&gt; rw=false ce=false dis=false ro=undefined
+&lt;div contenteditable&gt;x&lt;/div&gt; -&gt; &lt;div&gt; rw=true ce=true dis=false ro=undefined
+&lt;div contenteditable&gt;&lt;span&gt;inner&lt;/span&gt;&lt;/div&gt; -&gt; &lt;span&gt; rw=true ce=true dis=false ro=undefined
+&lt;div contenteditable=false&gt;x&lt;/div&gt; -&gt; &lt;div&gt; rw=false ce=false dis=false ro=undefined
+&lt;div tabindex=0&gt;x&lt;/div&gt; -&gt; &lt;div&gt; rw=false ce=false dis=false ro=undefined
+&lt;input type=checkbox readonly&gt; -&gt; &lt;input&gt; rw=false ce=false dis=false ro=true
+shadow deep active=input#s top=host</pre>

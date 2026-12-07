@@ -1,0 +1,78 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-minimize-reader-load/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 174 --json title,body,comments,state (no comments)",
+    "gh pr view 243, gh pr diff 243 --name-only; git diff origin/main...HEAD for every non-evidence file",
+    "abx/abx/page.py:96-138 (SCROLLER_JS, FRAME_BOX_JS, SPANS_JS), 558-580 (move_to, wheel, press), 611-752 (hidden..._wheel_toward) at c63cf64",
+    "abx/abx/human.py:61-63 (click_point)",
+    "abx/tests/test_sticky_click.py (all), abx/tests/test_cover.py:320-356 (cover() callers)",
+    "stealth-check/t_abx.py check_sticky and ALL_CHECKS 131-133, stealth-check/www/sticky.html",
+    "DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md diffs",
+    "evidence/issues/174-sticky-bar-click/r3-verifier/verdict.json, gate.txt, screen-state.txt, integration.txt (sticky and probe-wide lines), unit.txt, repro-branch.txt A1-B2"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at c63cf64: cd abx && uv run pytest -q -> 623 passed, exit 0 (test_allowlist included)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges ad0030e..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines (366 added across 5 test commits); no merge of origin/main on the branch; no ruling needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration t_abx.py (reviewer did not run it: lane-A run owned by the verifier, one at a time)",
+      "result": "not-exercised",
+      "evidence": "Reviewer role. r3-verifier ran it at cdd03bf (133 PASS, 0 FAIL, 3 sticky checks and probe 'no scroll without wheel' pass; ../r3-verifier/integration.txt); git diff --stat cdd03bf HEAD outside evidence/ is empty, so the code is the same."
+    },
+    {
+      "name": "issue proof and main-vs-branch regression run (reviewer read, did not rerun)",
+      "result": "not-exercised",
+      "evidence": "Reviewer role. Opened ../r3-verifier/repro-branch.txt: A1 header row pressed at clientY 354 (scrollNoWheel 0), A2 footer row at 729 of 1459, A3 backdrop link refused `covered by div` with 0 wheels and 0 mousedowns, matching the Done-when; regression in ../r3-verifier/repro-main.txt."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/page.py:689-708 (hit_cover), 656-657 and 726-744 (_wheel_toward)",
+      "claim": "hit_cover returns (reason, (frame, (node, frame_id), around) | None), described by one five-clause parenthetical docstring; `around` is threaded down the recursion only to be carried back up and unpacked in _wheel_toward. _wheel_toward, a motion helper, now also makes the refuse decision (the landing hit test returns False) and click_node reads `not await top._wheel_toward(...)` as 'refuse'. A reader must open three functions to answer 'when is a covered click refused without input?'. Behaviour is correct and tested; this is reader load only.",
+      "evidence": "page.py:656 `if not cover or cover == held or not await top._wheel_toward(`; page.py:742-744 `frame, hit, around = cover` / `if await frame.hit_at(px, mid) == hit: return False`",
+      "reproduced": true,
+      "fix": "Make the cover a NamedTuple (frame, hit, around) with one line per field, and split the docstring of hit_cover into 'returns (reason, cover)' plus 'cover is None when ...'. Optionally return the area's middle from a small helper so the landing check sits in click_node next to the other refusals."
+    },
+    {
+      "id": "RV2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:745 (`at if around`)",
+      "claim": "For a cover in a frame around the element's (a page sticky header over an iframe), the pointer is parked on the click point under the cover, i.e. on the header itself. Real sticky headers often open a hover menu; that menu can then cover the element after the wheel and turn a clickable target into a `covered by ...` refusal. Assumption, not reproduced; the post-move re-check means nothing wrong is pressed.",
+      "evidence": "page.py:745 `await self.move_to(*(at if around else human.click_point((area[0], mid, area[2], 0), self.rng)), area[2])`",
+      "reproduced": false,
+      "fix": "Coder reproduces first with a hover-menu header over an iframe; if it bites, park the pointer on a page point outside the frame box (any page-document point gets the wheel without chaining) rather than on the cover."
+    },
+    {
+      "id": "RV3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #243 body, Scope ('the cover wording (#2) are unchanged'); abx/abx/page.py:699-701",
+      "claim": "A refusal for an element in an in-process frame covered by a node of an outer frame used to read `covered (by something outside its frame)`; it now carries the outer frame's judgement (e.g. `covered by div`, or a named dialog with an outer-frame close ref, for a page backdrop over the frame). DECISIONS.md records 'named by that frame', but the PR Scope line says the wording is unchanged. Inferred from code; no test pins either wording.",
+      "evidence": "page.py:699-701 `reason, cover = await f.parent.hit_cover(f.owner, x, y, around=True) ...` / `return reason or (\"covered by iframe\" ... else \"covered (by something outside its frame)\"), cover`",
+      "reproduced": false,
+      "fix": "One clause in the PR Scope: 'a cover from a frame around the element's is now named by that frame'."
+    }
+  ],
+  "summary": "Code review r1 of PR #243 (#174) at c63cf64 (code identical to verified cdd03bf). The change is a small, correct extension of click_node: a covered in-viewport point is wheeled toward its scroller's middle unless the cover spans the viewport (D9), the middle row hits the same node, or the last wheel left the point under the same cover; frames around the element are judged in their frame. I traced the backdrop, mid-screen dialog, moving overlay, page end, pane-under-page-header, frame-under-page-header and frame-under-own-bar paths against the code and the tests; each is covered by a behaviour test that observes wheel/press events and scroll, not internals. No CDP method added (cdp-methods.txt), test diff only adds lines (tests-untouched.txt), unit 623 passed (unit.txt). Docs (SKILL.md, DESIGN-abx.md, TELLS.md C11/D9, DECISIONS.md) match the behaviour. Done-when holds per r3-verifier raw files. No blocking or should-fix findings; three nits: reader load of hit_cover/_wheel_toward, pointer parked on an outer-frame header (unreproduced), PR Scope line understating a frame-cover wording change. No new issues."
+}

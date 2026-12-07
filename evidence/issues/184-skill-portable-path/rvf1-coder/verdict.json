@@ -1,0 +1,23 @@
+{
+  "stage": "issue-184-coder",
+  "round": 2,
+  "role": "coder (review fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 184",
+    "skills/browser/SKILL.md:1-45", "DECISIONS.md:1250-1265 (#184 entry)",
+    "r1-review/verdict.json", "r1-review/space-path.txt", "r1-verifier/tool-install.txt", "r1-verifier/verify.sh (section 5 header)",
+    "r1-coder/verdict.json", "r1-coder/check_act_list.py", ".claude/skills/ (links)"
+  ],
+  "checks": [
+    {"name": "unit suite at the fix: 498 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: git log -p --first-parent --no-merges origin/main..HEAD -- abx/tests stealth-check/t_abx.py is 0 lines and this wave's diff touches only SKILL.md and DECISIONS.md", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue Done-when on the fixed SKILL.md: grep '/Users/' exit 1; act list equals the 9 parents=[act] commands (check_act_list.py exit 0)", "result": "pass", "evidence": "done-when.txt"},
+    {"name": "issue Done-when, documented commands from a copy at another path whose name has a space ('My Projects/agent-browser'), each line taken verbatim from SKILL.md and pasted into sh with the placeholders filled in literally: realpath exit 0 and prints the copy root; uv run --project \"<root>/abx\" abx --help exit 0; uv tool install --editable \"<root>/abx\" exit 0 into a scratch UV_TOOL_DIR and the installed abx --help exits 0; user's global uv tools have no abx", "result": "pass", "evidence": "space-path-after.txt"},
+    {"name": "regression run, prior branch head cea23d8 vs this fix, same script on the same kind of copy: before 0/3 lines pass (realpath exit 1, uv run exit 2, uv tool install exit 2), after 3/3; no line passes before and fails after", "result": "pass", "evidence": "before-vs-after.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "docs-only change (tests-diff.txt: SKILL.md and DECISIONS.md only); lane A owns its ports; screen locked (screen-state.txt: com.apple.loginwindow)"}
+  ],
+  "findings": [],
+  "summary": "RV1 fixed: SKILL.md's three setup placeholders are now quoted, `realpath \"<this skill's directory>/../..\"`, `uv run --project \"<root>/abx\" abx …` and `uv tool install --editable \"<root>/abx\"`. run_setup_lines.py takes each line verbatim from SKILL.md, fills the placeholders in literally on a copy at '.../My Projects/agent-browser' and runs it with sh from /. At cea23d8 all three fail (space-path-before.txt: realpath exit 1, uv run exit 2, uv tool install exit 2); after the fix all three exit 0, realpath prints the copy root, and the scratch-installed abx runs (space-path-after.txt). DECISIONS.md's #184 entry now quotes the same forms. No other shipped doc has an absolute-path placeholder (README and AGENTS use the relative `--project abx`). Unit suite 498 passed; no test line touched. Not in this wave: the reviewer's nit RV2 (REPORT.md tables stop at r1-coder and still list the tool install as not exercised; rvf1 now exercises it too) is for whoever regenerates REPORT.md. The no-comments Comment Sicko spawn was skipped: this session has no agent-spawn tool, and the diff adds no code comments."
+}

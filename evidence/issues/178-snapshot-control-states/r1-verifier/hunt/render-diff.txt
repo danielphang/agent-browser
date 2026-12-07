@@ -1,0 +1,95 @@
+$ uv run --project abx python r1-coder/render_diff.py evidence/issues/178-snapshot-control-states/r1-verifier/hunt/page_main.py evidence/issues/178-snapshot-control-states/r1-verifier/hunt/ax   # old = origin/main ae01769 page.py, new = branch 7b13f59
+== hunt.json default: 36 -> 51 lines
+   @@ -5,10 +5,17 @@
+    - button "Close" [e16]
+   +  - StaticText "close" [e17]
+    - button "Open menu" [e18]
+    - button "Show more" [e20]
+   -- button "1" [e27]
+   -- button "2" [e30]
+   -- button "3" (disabled) [e33]
+   -- StaticText "Courses" [e37]
+   -- StaticText "Front 9" [e40]
+   -- StaticText "Back 9" [e42]
+   +  - StaticText "expand_more" [e21]
+   +- gridcell "" [e24]
+   +- gridcell "" [e25]
+   +- gridcell "1" [e26]
+   +  - button "1" [e27]
+   +- gridcell "2" (selected) [e29]
+   +  - button "2" [e30]
+   +- gridcell "3" (disabled) [e32]
+   +  - button "3" (disabled) [e33]
+   +- treeitem "Courses" (expanded) [e36]
+   +  - treeitem "Front 9" [e39]
+   +  - treeitem "Back 9" [e41]
+    - button "Scorecard" = "No file chosen" [e44]
+   @@ -16,2 +23,5 @@
+    - link "View details" [e52] -> http://127.0.0.1:8791/hunt.html#g
+   +  - StaticText "$45" [e53]
+   +  - StaticText "2:30 PM" [e55]
+   +  - StaticText "4 spots" [e57]
+    - button "Rentals New" [e59]
+   @@ -23,4 +33,6 @@
+    - spinbutton "Month Month" = "1" [e132]
+   +  - StaticText "01" [e70]
+    - StaticText "/" [e71]
+    - spinbutton "Day Day" = "2" [e134]
+   +  - StaticText "02" [e72]
+    - StaticText "/" [e73]
+   @@ -29,6 +41,9 @@
+    - heading "Results" [e75]
+   +  - StaticText "Showing 12 tee times" [e76]
+    - link "Baylands logo Baylands" [e78] -> http://127.0.0.1:8791/hunt.html#m
+    - link "view details" [e83] -> http://127.0.0.1:8791/hunt.html#n
+   +  - StaticText "View Details" [e84]
+    - link "Edit booking 12" [e86] -> http://127.0.0.1:8791/hunt.html#o
+    - tab "Inbox" (selected) [e90]
+   +  - StaticText "12" [e92]
+    - textbox "Body" = "Para one. Para two." [e93]
+== hunt.json --all: 47 -> 56 lines
+   @@ -5,6 +5,10 @@
+    - button "Close" [e16]
+   +  - StaticText "close" [e17]
+    - button "Open menu" [e18]
+    - button "Show more" [e20]
+   +  - StaticText "expand_more" [e21]
+    - grid "January 2027" [e22]
+      - row "1 2 3" [e23]
+   +    - gridcell "" [e24]
+   +    - gridcell "" [e25]
+        - gridcell "1" [e26]
+   @@ -17,7 +21,4 @@
+      - treeitem "Courses" (expanded) [e36]
+   -    - StaticText "Courses" [e37]
+        - treeitem "Front 9" [e39]
+   -      - StaticText "Front 9" [e40]
+        - treeitem "Back 9" [e41]
+   -      - StaticText "Back 9" [e42]
+    - button "Scorecard" = "No file chosen" [e44]
+   @@ -25,2 +26,5 @@
+    - link "View details" [e52] -> http://127.0.0.1:8791/hunt.html#g
+   +  - StaticText "$45" [e53]
+   +  - StaticText "2:30 PM" [e55]
+   +  - StaticText "4 spots" [e57]
+    - button "Rentals New" [e59]
+   @@ -33,4 +37,6 @@
+      - spinbutton "Month Month" = "1" [e132]
+   +    - StaticText "01" [e70]
+      - StaticText "/" [e71]
+      - spinbutton "Day Day" = "2" [e134]
+   +    - StaticText "02" [e72]
+      - StaticText "/" [e73]
+   @@ -39,2 +45,3 @@
+    - heading "Results" [e75]
+   +  - StaticText "Showing 12 tee times" [e76]
+    - link "Baylands logo Baylands" [e78] -> http://127.0.0.1:8791/hunt.html#m
+   @@ -42,4 +49,6 @@
+    - link "view details" [e83] -> http://127.0.0.1:8791/hunt.html#n
+   +  - StaticText "View Details" [e84]
+    - link "Edit booking 12" [e86] -> http://127.0.0.1:8791/hunt.html#o
+    - tab "Inbox" (selected) [e90]
+   +  - StaticText "12" [e92]
+    - textbox "Body" = "Para one. Para two." [e93]
+2 renders differ
+exit=0
