@@ -48,7 +48,8 @@ Common page patterns:
   `not clickable (covered by …)`. When abx can tell what covers the element it names it, with its close button's
   ref when it has one: `not clickable (covered by dialog "2027 Links Card" (close: e289))` — `abx click e289`,
   then retry the original click. A bare `(covered by div)` means abx could not tell: take a `snapshot` or a
-  screenshot.
+  screenshot. abx scrolls a target out from under a sticky header or a fixed bottom bar by itself, so a
+  `covered by …` error is usually a popup or banner to close, not something to scroll away.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
   `abx press Enter` — before opening a calendar widget. A field the snapshot marks `(readonly)` takes no typing
   (`cannot type into … (read-only input)`): click it and pick the date in the calendar.

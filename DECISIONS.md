@@ -1701,3 +1701,22 @@ Undo: revert 313acb1.
   were NOT-EXERCISED (screen locked) and the diff changes `chrome_pid`, which `restore_front` calls. Evidence:
   `evidence/issues/173-lsof-timeout/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the squash commit of
   PR #240.
+
+## A click point under a fixed or sticky bar is wheeled toward the middle (2026-12-06, #174, burn-down loop 4, r1 coder)
+- `Tab.click_node`: when the point is in the viewport but the hit test lands on something else, abx wheels the
+  element toward the middle of the innermost scroll container or frame around it (else the page) with the existing
+  `_wheel_toward` (C7/C11 wheel steps), re-measures and hit-tests again, as a person scrolls a result out from under a
+  sticky header or a "Continue" bar. Main refused at once (`evidence/issues/174-sticky-bar-click/r1-coder/repro-main.txt`
+  vs `repro-branch.txt`). No new CDP method.
+- Refused at once, no wheel: the hit node spans its frame's viewport (`SPANS_JS`, a backdrop: D9 unchanged), or the
+  point is already within a quarter of the wheel area's height of its middle (a wheel cannot move it clear; a
+  quarter keeps a bar up to a quarter of the viewport tall in scope and leaves a mid-screen cover exactly as on main).
+  Refused with the cover's reason, not `off-screen`: the box did not move after the last wheel (end of the page).
+- Conservative choice: a cover in another frame (`covered by iframe` from an in-process frame, `covered (by something
+  outside its frame)`) still refuses at once, as on main, since its box cannot be read from this frame. Not
+  measured: whether Chrome reports a cross-site (out-of-process) iframe bar as its `<iframe>` element in this frame,
+  which would be wheeled like any bar.
+- Cost: `name_cover`'s AX read now runs on each covered pass, so a click under a bar pays one AX read before its wheel
+  (main paid the same read to refuse).
+- Undo: revert the #174 squash commit; `cover()` keeps its string contract, so only `click_node`, `hit_cover`,
+  `name_cover`'s return and `_wheel_toward`'s `near` change.
