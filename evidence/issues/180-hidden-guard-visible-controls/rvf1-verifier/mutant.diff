@@ -1,0 +1,9 @@
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -78,6 +78,5 @@
+   const under = d => { const b = d.getBoundingClientRect();
+-    return d !== el && Math.min(r.right, b.right) - Math.max(r.left, b.left) >= 4
+-      && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) >= 4
++    return d !== el
+       && d.checkVisibility({opacityProperty: true, visibilityProperty: true}); };
+   const thru = fileOk && el.type === 'file'
