@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><title>rails toggle</title>
+<style>
+ /* r2-review: the Tailwind sr-only toggle from checks.html, as Rails' check_box helper writes it inside a label
+    block: a hidden input (the unchecked value) comes first. #pushlbl is the same toggle without it (control). */
+ body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
+ section{margin:0 0 12px}
+ .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);
+          white-space:nowrap;border-width:0}
+ .track{display:inline-block;width:44px;height:24px;border-radius:12px;background:#ccc;vertical-align:middle}
+ .sr-only:checked + .track{background:#2563eb}
+</style>
+<body>
+<section>
+ <label id=emaillbl><input type=hidden name=email value=0><input type=checkbox id=email name=email value=1
+   class=sr-only><span class=track></span> Email alerts</label>
+</section>
+<section>
+ <label id=pushlbl><input type=checkbox id=push name=push value=1 class=sr-only><span class=track></span> Push
+   alerts</label>
+</section>
+<script>
+ const boxes = document.querySelectorAll('input[type=checkbox]');
+ const mark = () => boxes.forEach(b => b.dataset.v = b.checked ? 'checked' : 'unchecked');
+ mark();
+ addEventListener('change', e => { mark(); document.title = 'changed ' + e.target.id + ' trusted=' + e.isTrusted; });
+</script>
