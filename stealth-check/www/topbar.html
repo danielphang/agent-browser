@@ -2,7 +2,8 @@
 <style>
  /* Issue #183: a fixed 44 px top bar with one link at each end, 12-32 px below the viewport's top edge. A pointer path
     between them that bows upward leaves the document: the probe logs a document mouseleave and a mouseout with no
-    relatedTarget, which exit-intent scripts listen for. "Rest here" sits mid-page for repeated `click x,y`. */
+    relatedTarget, which exit-intent scripts listen for. The links keep the URL (as a single-page app's router does), so
+    one snapshot's refs stay valid across clicks. "Rest here" sits mid-page for repeated `click x,y`. */
  body{font-family:-apple-system,sans-serif;margin:0}
  nav{position:fixed;top:0;left:0;right:0;height:44px;background:#ddd}
  nav a{position:absolute;top:12px;line-height:20px;font-size:16px}
@@ -13,7 +14,7 @@
  #rest{font-size:20px;margin:120px 0 0 300px}
 </style>
 <body>
-<nav><a id=home href="#home-page">Home</a><a id=acct href="#account-page">Account</a></nav>
+<nav onclick="event.preventDefault()"><a id=home href="#home-page">Home</a><a id=acct href="#account-page">Account</a></nav>
 <main><pre id=out>running</pre><button id=rest>Rest here</button></main>
 <script src=probe.js></script>
 </body>
