@@ -1,0 +1,13 @@
+$ cd abx && uv run pytest -q   (full suite, main code + new tests)
+E         At index 0 diff: 'mouseMoved' != 'mousePressed'
+E         Left contains 24 more items, first extra item: 'mouseMoved'
+E         Use -v to get more diff
+
+tests/test_move.py:48: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_human.py::test_paths_between_edge_points_stay_inside_viewport
+FAILED tests/test_human.py::test_top_bar_path_still_curves_inside_viewport - ...
+FAILED tests/test_human.py::test_zero_length_move_is_one_point - assert [(400...
+FAILED tests/test_move.py::test_moves_between_top_bar_links_stay_inside_viewport
+FAILED tests/test_move.py::test_click_where_pointer_rests_sends_no_move - Ass...
+5 failed, 678 passed in 57.76s

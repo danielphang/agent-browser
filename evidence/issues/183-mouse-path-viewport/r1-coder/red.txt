@@ -1,0 +1,80 @@
+$ cd abx && uv run pytest -q tests/test_human.py tests/test_move.py   (abx/abx at origin/main bd5117fe, new tests added)
+...................FFF.................................................. [ 60%]
+.............................................FF                          [100%]
+=================================== FAILURES ===================================
+_____________ test_paths_between_edge_points_stay_inside_viewport ______________
+
+    def test_paths_between_edge_points_stay_inside_viewport():
+        r = random.Random(183)
+        for i in range(2000):
+            edge = i % 4
+            a, b = near_edge(edge, r), near_edge(edge if r.random() < 0.75 else r.randrange(4), r)
+>           for x, y, _ in human.mouse_path(a, b, r.uniform(20, 200), r, viewport=VIEW):
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: mouse_path() got an unexpected keyword argument 'viewport'
+
+tests/test_human.py:159: TypeError
+________________ test_top_bar_path_still_curves_inside_viewport ________________
+
+    def test_top_bar_path_still_curves_inside_viewport():
+        a, b = (180, 30), (1080, 30)
+        devs = []
+        for r in rngs():
+>           p = human.mouse_path(a, b, 60, r, viewport=VIEW)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: mouse_path() got an unexpected keyword argument 'viewport'
+
+tests/test_human.py:167: TypeError
+______________________ test_zero_length_move_is_one_point ______________________
+
+    def test_zero_length_move_is_one_point():
+        for r in rngs():
+>           assert human.mouse_path((400, 300), (400, 300), 50, r) == [(400, 300, 0.0)]
+E           assert [(400, 300, 0...8008053), ...] == [(400, 300, 0.0)]
+E             
+E             Left contains 25 more items, first extra item: (400.00000000000006, 300.0, 14.638823229271932)
+E             Use -v to get more diff
+
+tests/test_human.py:176: AssertionError
+____________ test_moves_between_top_bar_links_stay_inside_viewport _____________
+
+    def test_moves_between_top_bar_links_stay_inside_viewport():
+        cdp = FakeCDP()
+        tab = Tab(cdp, "T", "S", mouse=(60.0, 12.0))
+        tab.rng = random.Random(0)
+    
+        async def go():
+            for x in (940.0, 60.0, 940.0, 60.0):
+                await tab.move_to(x, 12.0, 400)
+        asyncio.run(go())
+        pts = [(e["x"], e["y"]) for e in mouse_events(cdp)]
+        assert len(pts) >= 40
+>       assert all(0 <= x < VW and 0 <= y < VH for x, y in pts), [p for p in pts if not 0 <= p[1] < VH][:3]
+E       AssertionError: [(920.4611067042614, -2.8409200445266762), (908.9958236541498, -10.461246796605977), (887.4011691881444, -23.12162810619568)]
+E       assert False
+E        +  where False = all(<generator object test_moves_between_top_bar_links_stay_inside_viewport.<locals>.<genexpr> at 0x10758bae0>)
+
+tests/test_move.py:39: AssertionError
+_________________ test_click_where_pointer_rests_sends_no_move _________________
+
+    def test_click_where_pointer_rests_sends_no_move():
+        cdp = FakeCDP()
+        tab = Tab(cdp, "T", "S", mouse=(640.0, 500.0))
+        asyncio.run(tab.click_at(640.0, 500.0))
+        ev = mouse_events(cdp)
+>       assert [e["type"] for e in ev] == ["mousePressed", "mouseReleased"]
+E       AssertionError: assert ['mouseMoved'...seMoved', ...] == ['mousePresse...ouseReleased']
+E         
+E         At index 0 diff: 'mouseMoved' != 'mousePressed'
+E         Left contains 20 more items, first extra item: 'mouseMoved'
+E         Use -v to get more diff
+
+tests/test_move.py:48: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_human.py::test_paths_between_edge_points_stay_inside_viewport
+FAILED tests/test_human.py::test_top_bar_path_still_curves_inside_viewport - ...
+FAILED tests/test_human.py::test_zero_length_move_is_one_point - assert [(400...
+FAILED tests/test_move.py::test_moves_between_top_bar_links_stay_inside_viewport
+FAILED tests/test_move.py::test_click_where_pointer_rests_sends_no_move - Ass...
+5 failed, 114 passed in 2.31s
+[exit 1]
