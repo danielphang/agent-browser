@@ -1,6 +1,7 @@
 """#177: abx launches Chrome only when nothing listens on the port. A local server stands in for whatever holds the
 port. subprocess.run records every command abx runs and fakes the launch (`open`) and the front-app tools, so no
 Chrome starts; lsof and ps run for real."""
+import itertools
 import json
 import os
 import socket
@@ -162,6 +163,27 @@ def test_a_chrome_that_stopped_accepting_is_waited_for_and_not_launched_again(ca
     assert launches(calls) == []
 
 
+def test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched(calls):
+    """A listener that reads the request and closes the connection gives http.client.RemoteDisconnected, which is an
+    HTTPException as well as an OSError. Nothing answered, so abx waits as for any other OSError (DECISIONS.md #177)."""
+    port = free_port()
+    body, ws = devtools(port)
+    with socket.socket() as server:
+        server.bind(("127.0.0.1", port))
+        server.listen()
+
+        def hang_up_twice_then_answer():
+            with suppress(OSError):
+                for n in itertools.count():
+                    conn, _ = server.accept()
+                    with conn:
+                        if conn.recv(65536) and n >= 2:
+                            conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n%s" % (len(body), body))
+        threading.Thread(target=hang_up_twice_then_answer, daemon=True).start()
+        assert chrome.ensure(port, "/no/such/profile") == ws
+    assert launches(calls) == []
+
+
 def test_a_chrome_already_on_the_profile_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls):
     """A Chrome on the profile that does not answer on the port (started without the flag, or one that found the
     port taken) gets any launch forwarded to it: a new window, and the port still closed."""
@@ -201,3 +223,18 @@ def test_a_stale_profile_lock_does_not_stop_the_launch(tmp_path, calls, holder):
             stop(server)
     [launch] = launches(calls)
     assert f"--user-data-dir={profile}" in launch and f"--remote-debugging-port={port}" in launch
+
+
+def test_a_chrome_still_starting_is_launched_once(tmp_path, calls):
+    """A launched Chrome refuses connections for about 0.4 s before it answers (r1-coder/startup-probe.txt). A second
+    launch in that time would find the first one's profile lock and fail, or open a stray window."""
+    port = free_port()
+    body, ws = devtools(port)
+    started = []
+    calls.on_open = lambda: threading.Timer(0.5, lambda: started.append(serve(port, lambda n: (0, 200, body)))).start()
+    try:
+        assert chrome.ensure(port, tmp_path / "profile") == ws
+    finally:
+        for server in started:
+            stop(server)
+    assert len(launches(calls)) == 1
