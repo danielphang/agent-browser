@@ -65,8 +65,8 @@ After `ensure`, `chrome.user_data_dir(port)` reads the listening Chrome's `--use
 dir adds a `warning:` line (`Run.check_profile`).
 
 ## Chrome lifecycle (chrome.py)
-- Port answers `/json/version` → attach. Any other answer (an HTTP error, HTML, JSON without
-  `webSocketDebuggerUrl`, a non-HTTP banner) → `error: port N is in use by another program (pid P: <command>)` at
+- Port answers `/json/version` → attach. Any other answer (an HTTP error, HTML, JSON without a
+  `webSocketDebuggerUrl` string, a non-HTTP banner) → `error: port N is in use by another program (pid P: <command>)` at
   once. No answer (nothing within 1 s, or any connection error but a refusal: macOS resets connections to a full
   listen queue) → keep polling, never launch (a second launch only opens a window in a Chrome that is slow to
   answer). A refused connection means nothing listens: if `<profile>/SingletonLock` (→ `<host>-<pid>`) names a live

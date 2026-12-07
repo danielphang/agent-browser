@@ -1780,8 +1780,8 @@ Undo: revert 313acb1.
 ## `ensure` launches Chrome only when nothing listens on the port (2026-12-06, #177, burn-down loop 4, r1 coder)
 - `chrome.ws_url` sorts a probe of `127.0.0.1:<port>/json/version` three ways, and `chrome.ensure` launches only on
   the first. A refused connection (`URLError` whose reason is `ConnectionRefusedError`) means nothing listens.
-  An answer that is not Chrome's (`HTTPError`, a 200 that is not JSON or lacks `webSocketDebuggerUrl`, a non-HTTP
-  banner: `BadStatusLine`) is `chrome.Unavailable("port N is in use by another program (pid P: <command>); free it
+  An answer that is not Chrome's (`HTTPError`, a 200 that is not a JSON object with a non-empty
+  `webSocketDebuggerUrl` string, a non-HTTP banner: `BadStatusLine`) is `chrome.Unavailable("port N is in use by another program (pid P: <command>); free it
   or use another port")` at once. Every other `OSError` is no answer yet: keep polling, never launch. Each class
   was measured with local sockets (`evidence/issues/177-ensure-port-busy/r1-coder/probe-kinds.txt`,
   `ws-url-kinds.txt`). Undo: revert the #177 squash commit.
@@ -1815,3 +1815,9 @@ Undo: revert 313acb1.
   the case the issue measured (a retry forwarded to a port-less Chrome).
 - The 15 s budget now runs from the first probe, not from the launch, so a wait before the launch counts toward
   it; a launch takes about 0.4 s to answer (`r1-coder/startup-probe.txt`).
+- Fix wave 1 (verifier r1 V1, V2): `ws_url` returned whatever `webSocketDebuggerUrl` held, so a holder answering
+  `{"webSocketDebuggerUrl": null}` (or `""`) read as "nothing listens" and got a launch onto its port, 15 s and a
+  Chrome left on the profile, where main failed in 0.15 s. JSON that is not an object raised `TypeError`. Only a
+  non-empty string now counts as Chrome's answer, and the rest is the port-in-use error
+  (`evidence/issues/177-ensure-port-busy/r1-verifier/repro-main.txt`, `repro-branch.txt` case 2;
+  `rf1-coder/red.txt`, `rf1-coder/repro-after.txt`). Undo: revert the fix-wave commit.

@@ -3,8 +3,8 @@
 ## What changed
 - `chrome.ensure` (`abx/abx/chrome.py`) launches Chrome only on a refused connection to `127.0.0.1:<port>`.
   Main launched on any failed `/json/version` probe.
-- `ws_url` sorts each probe. An answer that is not Chrome's (HTTP error, HTML, JSON without
-  `webSocketDebuggerUrl`, a non-HTTP banner) fails at once:
+- `ws_url` sorts each probe. An answer that is not Chrome's (HTTP error, HTML, JSON without a
+  `webSocketDebuggerUrl` string, a non-HTTP banner) fails at once:
   `error: port N is in use by another program (pid P: <command>); free it or use another port`. Any other
   connection error is no answer yet: abx keeps polling for up to 15 s and never launches.
 - Before a launch, `launch` reads `<profile>/SingletonLock`. If `ps` shows that pid running this

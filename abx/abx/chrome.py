@@ -106,7 +106,9 @@ def ws_url(port):
     broken pipe or EINVAL). Unavailable if what answered is not Chrome's /json/version."""
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=1) as r:
-            return json.load(r)["webSocketDebuggerUrl"]
+            url = json.load(r)["webSocketDebuggerUrl"]
+        if isinstance(url, str) and url:
+            return url
     except urllib.error.HTTPError:
         pass
     except urllib.error.URLError as e:
@@ -115,7 +117,7 @@ def ws_url(port):
         raise
     except OSError:
         raise
-    except (ValueError, KeyError, http.client.HTTPException):
+    except (ValueError, KeyError, TypeError, http.client.HTTPException):
         pass
     raise Unavailable(f"port {port} is in use by another program{listener(port)}; free it or use another port")
 
