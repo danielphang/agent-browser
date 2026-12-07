@@ -25,7 +25,9 @@ that root; `<root>` below stands for it. Use `realpath`, not the bare `../..`: t
 - To put it on PATH permanently (ask the user first): `uv tool install --editable "<root>/abx"`.
 
 Chrome: the first command starts the agent Chrome if it isn't running (profile `~/.agent-chrome`, port 9222) and
-gives focus back to whatever app the user was in. Don't start, quit or reconfigure Chrome yourself.
+gives focus back to whatever app the user was in. Don't start, quit or reconfigure Chrome yourself: on
+`error: port N is in use by another program …` or `error: Chrome pid P already runs profile …`, abx started
+nothing; give the user that line and stop.
 Each agent gets its own window, remembered between commands. Run **one abx command per shell call** and read its
 output before the next one.
 

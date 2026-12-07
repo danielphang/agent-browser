@@ -1776,3 +1776,42 @@ Undo: revert 313acb1.
   follow-ups overlapped, so they were merged into one issue. RV3 (the "red before each fix" wording) was corrected
   in REPORT.md. Evidence: `evidence/issues/176-open-needs-scheme/r2-verifier/verdict.json`, `r1-review/verdict.json`.
   Undo: work #246, or reopen #176.
+
+## `ensure` launches Chrome only when nothing listens on the port (2026-12-06, #177, burn-down loop 4, r1 coder)
+- `chrome.ws_url` sorts a probe of `127.0.0.1:<port>/json/version` three ways, and `chrome.ensure` launches only on
+  the first. A refused connection (`URLError` whose reason is `ConnectionRefusedError`) means nothing listens.
+  An answer that is not Chrome's (`HTTPError`, a 200 that is not JSON or lacks `webSocketDebuggerUrl`, a non-HTTP
+  banner: `BadStatusLine`) is `chrome.Unavailable("port N is in use by another program (pid P: <command>); free it
+  or use another port")` at once. Every other `OSError` is no answer yet: keep polling, never launch. Each class
+  was measured with local sockets (`evidence/issues/177-ensure-port-busy/r1-coder/probe-kinds.txt`,
+  `ws-url-kinds.txt`). Undo: revert the #177 squash commit.
+- Why every other `OSError` waits, where the issue named only the timeout: a listener whose queue is full (a
+  Chrome that stopped accepting) does not time out on macOS. It surfaces as a `ConnectionResetError`, a
+  `BrokenPipeError`, or `URLError(EINVAL)` from `setsockopt(TCP_NODELAY)` on the reset socket, varying run to run
+  (`r1-coder/ws-url-kinds-first-fix.txt`, `ws-url-kinds.txt`, `unit-einval-fail.txt`; the added test
+  `test_a_chrome_that_stopped_accepting_is_waited_for_and_not_launched_again`, red on main in
+  `red-queue-full.txt`, passed 30 of 30 in `flake-queue-full.txt`). Chasing errnos one by one failed once, so the
+  rule is the complement: refused launches, a real answer fails, the rest waits. Costs: a program that accepts and
+  closes every connection unanswered costs 15 s per command before it is named; an invalid port (99999, 0) waits
+  15 s and fails without launching (the range check stays with #238).
+- A non-Chrome answer after the launch also fails at once, not after 15 s: three throwaway launches gave only
+  refused connections until Chrome's answer, never another kind (`r1-coder/startup-probe.txt`).
+- Before launching, `profile_pid` reads `<profile>/SingletonLock` (a symlink to `<host>-<pid>`, measured:
+  `studio-42000` in `r1-coder/repro-main.txt`) and fails only if `ps` shows that pid's command line with this
+  `--user-data-dir`. Not `os.kill(pid, 0)`: Chrome leaves the lock behind when it crashes, and a pid now owned by
+  another program must not block every launch (`test_a_stale_profile_lock_does_not_stop_the_launch`). Undo: drop
+  the `profile_pid` check in `chrome.launch`.
+- Wording differs from the issue's proposal: "Chrome pid P already runs profile X but does not answer on port N",
+  not "without the debugging port", because on main the Chrome abx launched while `http.server` held
+  127.0.0.1:9367 listened on `[::1]:9367` (`r1-coder/repro-main.txt`, lsof); abx only probes 127.0.0.1. And "free it
+  or use another port", not "set ABX_PORT": with a named profile, an `ABX_PORT` that differs from the entry is a
+  usage error, so the port is changed in profiles.json there.
+- These errors print as `error: <reason>`, exit 1, through `except chrome.Unavailable` in `Run.main` (chrome.py
+  cannot import `cli.Fail`). The 15 s timeout is `Unavailable` too: `error: nothing answered on port N within 15 s`,
+  plus ` (pid P: <command>)` when something listens, instead of `error: RuntimeError: Chrome did not open port N
+  within 15 s`.
+- No focus restore on the 15 s failure path: if the port never opened, `restore_front` cannot find our Chrome
+  (`chrome_pid` asks lsof for the port's listener), so the loop could not act. The pre-launch profile check removes
+  the case the issue measured (a retry forwarded to a port-less Chrome).
+- The 15 s budget now runs from the first probe, not from the launch, so a wait before the launch counts toward
+  it; a launch takes about 0.4 s to answer (`r1-coder/startup-probe.txt`).
