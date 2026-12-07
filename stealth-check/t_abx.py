@@ -444,6 +444,12 @@ ALL_CHECKS = [
     "root), gives no hand-off on `open` or `snapshot` (#179)",
     "challenge: a captcha frame 3000 px down the page, or scrolled out of a scroll box, still hands off on `open` "
     "(#179)",
+    "challenge: a captcha frame of the page's own site (in process) inside a closed shadow root hands off on "
+    "`snapshot` (#179)",
+    "challenge: a captcha frame in a closed shadow root hands off on `open` and `snapshot` while a hidden copy with "
+    "the same URL is in the page (#179)",
+    "challenge: a captcha frame parked at top:-10000px in a position:fixed box gives no hand-off on `open` or "
+    "`snapshot` with the page scrolled 15 000 px down (#179)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -876,6 +882,12 @@ def check_vendor_frames():
     check(ALL_CHECKS[139], all(map(calm, rs)), runs(*rs), "#179 a frame nobody can see is no challenge")
     rs = [abx("open", page + q) for q in ("&hide=below", "&hide=scrolled")]
     check(ALL_CHECKS[140], all(map(handoff, rs)), runs(*rs), "#179 a frame a person scrolls to still is")
+    o, s = abx("open", page + "&root=closed&site=same"), abx("snapshot")
+    check(ALL_CHECKS[141], handoff(s), runs(o, s), "#179 snapshot measures the captcha frames it skips (rf1 V2)")
+    rs = [abx("open", page + "&root=closed&dup=1"), abx("snapshot")]
+    check(ALL_CHECKS[142], all(map(handoff, rs)), runs(*rs), "#179 a frame is told apart by frame, not URL (rf1 V1)")
+    rs = [abx("open", page + "&hide=fixed"), abx("snapshot")]
+    check(ALL_CHECKS[143], all(map(calm, rs)), runs(*rs), "#179 a fixed box does not move with the page (rf1 V3)")
 
 
 def check_shadow_text():

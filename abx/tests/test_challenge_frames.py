@@ -128,3 +128,30 @@ def test_snapshot_hands_off_a_captcha_frame_page_script_does_not_list(tmp_path, 
     fake = connect(FakeChrome())
     assert handed_off(command(tmp_path, "snapshot"), "challenges.cloudflare.com")
     assert "V" not in fake.attached, "never attach to a captcha frame"
+
+
+# r1-verifier V1: a captcha frame is told apart by its frame, not by its URL.
+class WithHiddenCopy(FakeChrome):
+    """Also a hidden copy H of the captcha frame, same URL, out of process; page script lists H (as `listed` gives it)
+    and AX leaves it out (visibility:hidden)."""
+
+    async def send(self, method, params=None, **kw):
+        r = await super().send(method, params, **kw)
+        if method == "Target.getTargets":
+            r["targetInfos"].append({"targetId": "H", "type": "iframe", "url": self.url, "parentFrameId": "T"})
+        return r
+
+
+def test_an_act_hands_off_a_shown_captcha_frame_whose_url_a_listed_hidden_copy_shares(tmp_path, connect):
+    fake = connect(WithHiddenCopy(listed=[{"src": TURNSTILE, **SEEN, "visible": False}]))
+    assert handed_off(command(tmp_path, "open", PAGE), "challenges.cloudflare.com")
+    assert not {"V", "H"} & set(fake.attached), "never attach to a captcha frame"
+
+
+def test_an_act_reads_no_ax_tree_for_a_listed_captcha_frame_whose_url_changed(tmp_path, connect):
+    """Page script lists the frame by its src; its document's URL is no longer that (a redirect, an in-frame
+    navigation). Hidden, so no hand-off: every act's look would read the AX tree if it were taken for an unlisted one."""
+    fake = connect(FakeChrome(listed=[{"src": TURNSTILE, **SEEN, "visible": False}],
+                              url=TURNSTILE + "&step=2", hidden=True))
+    lines, code = command(tmp_path, "open", PAGE)
+    assert code == 0 and fake.ax_reads() == [], (lines, fake.ax_reads())

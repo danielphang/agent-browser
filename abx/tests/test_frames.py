@@ -234,6 +234,34 @@ def test_captcha_frame_page_script_does_not_list_still_hands_off(tmp_path):
     assert not any(s == "S-FC" for s, _, _ in fake.sent), "never attach to or read a captcha frame"
 
 
+PX_URL = "http://127.0.0.1:8771/px-cdn/frame.html"
+PX = [n(1, "RootWebArea", "captcha", 4, [2], PX_URL), n(2, "button", "I am not a robot", 9)]
+
+
+@pytest.mark.parametrize("bottom, code", [(190, 3), (-9890, 0)], ids=["shown", "parked-above-the-page"])
+def test_in_process_captcha_frame_page_script_does_not_list_is_measured_on_snapshot(tmp_path, bottom, code):
+    """#179 r1-verifier V2, the issue's stand-in: a captcha frame of the page's own site (in process, so no target
+    names it) inside a closed shadow root, so missing from FRAMES_JS. Snapshot finds it as it lists frames (FA, owned by
+    backend 14 in the page) and hands off only when its <iframe>, measured in the page, can be seen."""
+    fake = FakeChrome()
+    fake.frames["S"]["FA"], fake.urls["FA"] = PX, PX_URL
+    send = fake.send
+
+    async def measured(method, params=None, *, session_id=None, timeout=None):
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.FRAME_JS:
+            fake.sent.append((session_id, method, params))
+            return {"result": {"value": {"src": "/px-cdn/frame.html", "width": 300, "height": 80, "visible": True,
+                                         "right": 317, "bottom": bottom}}}
+        return await send(method, params, session_id=session_id, timeout=timeout)
+    fake.send = measured
+    run, got, out = snapshot(tmp_path, fake)
+    assert got == code and ("challenge: captcha (px-cdn)" in out) == (code == 3), out
+    assert "not a robot" not in out
+    measured_on = [(s, p["objectId"].split("|")[2]) for s, m, p in fake.sent
+                   if m == "Runtime.callFunctionOn" and p["functionDeclaration"] == page.FRAME_JS]
+    assert ("S", "14") in measured_on, f"its <iframe> is measured in the page: {measured_on}"
+
+
 # ---- act ----------------------------------------------------------------------------------------------------------
 STATE = {"targetId": "T", "snapshot": {"targetId": "T", "url": MAIN_URL, "frames": [
     {"frame": "FA", "owner": 14, "parent": 0, "oopif": False},

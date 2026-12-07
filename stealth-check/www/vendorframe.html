@@ -11,7 +11,8 @@
 // root of that mode. ?hide=visibility: its box is visibility:hidden (how a site hides the reCAPTCHA badge);
 // ?hide=above: its box sits at top:-10000px (where a challenge frame waits until it is needed); ?hide=below: it is
 // 3000 px down the page; ?hide=scrolled: it is at the top of a scroll box scrolled 1500 px past it. A person can
-// scroll to the last two, so they still count.
+// scroll to the last two, so they still count. ?hide=fixed: its box is position:fixed at top:-10000px, which no scroll
+// moves, on a page scrolled 15 000 px down. ?dup=1 adds a visibility:hidden copy of the frame, same URL, to the page.
 const q = new URLSearchParams(location.search), other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
 const host = q.get("site") === "same" ? location.host : `${other}:${location.port}`;
 const frame = `<iframe title="captcha" src="${location.protocol}//${host}/frame.html?name=vendor&vendor=challenges.cloudflare.com"></iframe>`;
@@ -20,11 +21,14 @@ const html = {
   above: `<div style="position:absolute;top:-10000px;left:0">${frame}</div>`,
   below: `<div style="height:3000px"></div>${frame}`,
   scrolled: `<div class=sc style="height:120px;overflow:auto">${frame}<div style="height:2000px"></div></div>`,
+  fixed: `<div style="height:30000px"></div><div style="position:fixed;top:-10000px;left:0">${frame}</div>`,
 }[q.get("hide")] || frame;
 const box = document.getElementById("box"), mode = q.get("root");
 const root = mode ? box.attachShadow({mode}) : box;
 root.innerHTML = html;
 const sc = root.querySelector(".sc");
 if (sc) sc.scrollTop = 1500;
+if (q.get("hide") === "fixed") addEventListener("load", () => scrollTo(0, 15000));
+if (q.get("dup")) document.body.insertAdjacentHTML("beforeend", `<div style="visibility:hidden">${frame}</div>`);
 </script>
 </body>
