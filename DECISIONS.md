@@ -2055,3 +2055,15 @@ Undo: revert 313acb1.
   single-page app's router does. Its hash links had made every ref stale after the first click, so the t_abx topbar
   check could not pass on any code (`r1-coder/repro-main-fixture-bug.txt`). abx/tests and t_abx.py unchanged.
 - Undo: revert the #183 squash commit.
+
+### #183 r1 verifier ruling on the test changes (2026-12-07)
+
+- **Ruled: accepted.** After the tests commit `b9314fc4`, `abx/tests` and `stealth-check/t_abx.py` have added lines
+  only (`b7dba9da`, two tests); no line removed or changed, and the branch has no merge commits. One test fixture
+  changed: `stealth-check/www/topbar.html` (`720a26ee`, 2 lines) adds `onclick="event.preventDefault()"` to the nav,
+  so a click keeps the URL and one snapshot's refs stay valid (with hash links every ref after the first click was
+  stale, `r1-coder/repro-main-fixture-bug.txt`). The gating `topbar:` check asserts the same thing as before (ten
+  clicks land, zero document leaves), and main still fails it on the fixed page: 18 leave events over the same ten
+  clicks (`evidence/issues/183-mouse-path-viewport/r1-verifier/verify-main.txt` block A; branch 0, `verify-branch.txt`).
+  Evidence: `r1-verifier/tests-untouched.txt`. Undo: revert `720a26ee`, then the t_abx topbar check needs another way
+  to keep its refs.
