@@ -24,6 +24,9 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
 chord (the rows of Playwright's `macEditingCommands` for the keys `press` accepts, `insert*` commands dropped;
 modifiers in any order), and no other event carries any; a key with text sends it only when no modifier but Shift
 is held, otherwise its down is `"rawKeyDown"` with no `text`.
+`mouse_path` (#183) also takes `viewport=(w, h)` (CSS px; default `None`, unbounded): every point of a path between
+two points inside it stays inside it (`0 <= x < w`, `0 <= y < h`), and a long move along an edge still curves. When
+`start == end` it returns that one point, `[(*end, 0.0)]`, so the dispatcher sends no `mouseMoved`.
 
 ## abx/pace.py
 | name | signature | returns |
