@@ -1,0 +1,20 @@
+$ uv run --project <git archive origin/main 53960da>/abx python evidence/issues/179-challenge-frame-visibility/r1-coder/spike/bench.py <www> main
+main Chrome/158.0.8127.108
+big.html                       challenge=None                                 per look: median 0.8 ms, max 1.2 ms; ax_reads/10=0 describeNode/10=0
+vendorframe.html?root=closed   challenge=None                                 per look: median 0.4 ms, max 0.9 ms; ax_reads/10=0 describeNode/10=0
+exit=0
+$ uv run --project abx python evidence/issues/179-challenge-frame-visibility/r1-coder/spike/bench.py <www> branch   # 63c8949 + uncommitted fix
+branch Chrome/158.0.8127.108
+big.html                       challenge=None                                 per look: median 2.0 ms, max 2.4 ms; ax_reads/10=0 describeNode/10=0
+vendorframe.html?root=closed   challenge=captcha (challenges.cloudflare.com)  per look: median 1.1 ms, max 1.8 ms; ax_reads/10=10 describeNode/10=10
+exit=0
+$ uv run --project <git archive origin/main 53960da>/abx python evidence/issues/179-challenge-frame-visibility/r1-coder/spike/bench.py <www> main
+main Chrome/158.0.8127.108
+big.html                       challenge=None                                 per look: median 0.6 ms, max 0.7 ms; ax_reads/10=0 describeNode/10=0
+vendorframe.html?root=closed   challenge=None                                 per look: median 0.5 ms, max 0.7 ms; ax_reads/10=0 describeNode/10=0
+exit=0
+$ uv run --project abx python evidence/issues/179-challenge-frame-visibility/r1-coder/spike/bench.py <www> branch   # 63c8949 + uncommitted fix
+branch Chrome/158.0.8127.108
+big.html                       challenge=None                                 per look: median 2.2 ms, max 2.4 ms; ax_reads/10=0 describeNode/10=0
+vendorframe.html?root=closed   challenge=captcha (challenges.cloudflare.com)  per look: median 1.1 ms, max 1.7 ms; ax_reads/10=10 describeNode/10=10
+exit=0

@@ -1,0 +1,24 @@
+# t_abx.py, two runs (lane A, screen locked: screen-state.txt, screen-state-2.txt). Run 1: tests commit 63c8949 with the fix not yet committed; run 2: the fix commit ad588db.
+$ grep -h '^SUMMARY' integration.txt integration-2.txt
+SUMMARY: 139 PASS, 1 FAIL, 5 not exercised, 267 INFO; exit 1
+SUMMARY: 139 PASS, 1 FAIL, 5 not exercised, 267 INFO; exit 1
+
+$ grep -h '^FAIL' integration.txt integration-2.txt | cut -c1-200
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), 
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'late
+
+$ each run's FAIL check, as the other run printed it
+PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('d', 'b', 'fruitbtn'), ('
+PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefield2'), ('u', 'l', 'lat
+
+Both FAILs are the open flake #209 (the key window catches the previous command's last keyup, ('u','e','latefield2') / the late field's keys); main has it (evidence/issues/172-port-profile-boundary/rvf1-verifier/flakes.txt, 169-mac-editing-commands/r1-verifier/flakes.txt). Neither page has a vendor frame; this change touches only the challenge check.
+
+$ grep -h '^PASS.*(#179)' integration.txt integration-2.txt | cut -c1-120
+PASS challenge: a captcha frame inside a closed shadow root, out of process as a vendor's frame is, hands off on `open` 
+PASS challenge: a captcha frame inside an open shadow root hands off on `open` (#179) — [('7.0.0.1:8771/vendorframe.html
+PASS challenge: a captcha frame in a visibility:hidden box, or parked at top:-10000px (in the page or a closed shadow ro
+PASS challenge: a captcha frame 3000 px down the page, or scrolled out of a scroll box, still hands off on `open` (#179)
+PASS challenge: a captcha frame inside a closed shadow root, out of process as a vendor's frame is, hands off on `open` 
+PASS challenge: a captcha frame inside an open shadow root hands off on `open` (#179) — [('7.0.0.1:8771/vendorframe.html
+PASS challenge: a captcha frame in a visibility:hidden box, or parked at top:-10000px (in the page or a closed shadow ro
+PASS challenge: a captcha frame 3000 px down the page, or scrolled out of a scroll box, still hands off on `open` (#179)

@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>Big</title><body><h1>Big page</h1><div id=list></div>
+<script>
+// #179 bench: 16 000 elements and 12 cross-site iframes (none a vendor's), the page #167 rf1 measured AX stalls on.
+const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+document.getElementById("list").innerHTML = Array.from({length: 4000}, (_, i) =>
+  `<div class=row><span>Row ${i}</span> <a href="#r${i}">link ${i}</a> <button>Book ${i}</button></div>`).join("");
+for (let i = 0; i < 12; i++) document.body.insertAdjacentHTML("beforeend",
+  `<iframe width=200 height=80 src="http://${other}:${location.port}/frame.html?name=w${i}"></iframe>`);
+</script></body>
