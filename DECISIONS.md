@@ -1994,3 +1994,27 @@ Undo: revert 313acb1.
   `[0, 300, 300, 300]` becomes `[[0, 300, 300, 300, True]]`, the same pane in `CLIPS_JS`'s row shape, marked as a
   vertical scroller, which is what `SCROLLER_JS` only ever returned. Each test still drives the path it was written
   for; the full suite passes at `caac480` (`r1-verifier/unit.txt`). `t_abx.py` gained lines only.
+- **Fix wave rf1 (r1 verifier F1-F3, 2026-12-07).** r1 cut the height by every clip that does not scroll, so three
+  layouts main clicks 3 of 3 were refused 3 of 3 `scrolled out of its container`
+  (`r1-verifier/vrepro-main.txt` vs `vrepro-branch.txt`, reproduced at `c47b8ba` in
+  `rf1-coder/vrepro-branch-before.txt`).
+  The rows behind each refusal are in `rf1-coder/instrument-before.txt`.
+  - F1 and F2: a box that clips and does not scroll, outside a vertical scroller or a frame's viewport, bounds where
+    that scroller shows its content, not where the content can be wheeled to. `_shown` now cuts the height only by the
+    clips inside the innermost one a wheel scrolls (rows before the first `wheel` row), and the width by every clip.
+    The outer boxes stay in `Tab.clips`, so a point outside one is still wheeled toward it.
+  - F3: `overflow-x:clip` leaves `overflow-y` computed `visible` (CSS Overflow 3), and the content shows below the box.
+    `CLIPS_JS` now gives such an axis the extent -1e9..1e9, wider than any layout, so the row keeps the shape
+    `[x, y, w, h, wheel]` the fakes and callers read and cuts nothing on that axis. A wheel row always clips both axes,
+    since `overflow-y:auto|scroll` turns a `visible` x into `auto`.
+  - Proof: `rf1-coder/vrepro-branch.txt` lands all five targets 3 of 3, as main does (`rf1-coder/vrepro-main.txt`).
+    New unit cases (`test_clipped_click.py`, shell around a pane: as wide, and narrower) are red at `c47b8ba`
+    (`rf1-coder/red.txt`). A mutant that drops the outer clips on both axes fails the narrower one
+    (`rf1-coder/mutant.txt`). t_abx.py checks 142-144 cover the dropdown, the shell and the card's frame in real Chrome.
+  - `stealth-check/www/clipped-frame.html` carries no probe.js. A probe inside an iframe counts the first mousedown of a
+    click into the frame as unfocused input (B5), since Chrome moves focus into the frame only after that mousedown.
+    Main does the same on the verifier's frame page (`rf1-coder/frame-focus-main-vs-branch.txt`), so it is not a new
+    tell. The first rf1 run, with the probe in the frame, failed B5 for that reason alone
+    (`rf1-coder/integration-147a09e.txt` line 146). The frame writes its trusted click and wheel count into its own
+    text, and check 144 reads that with `abx text`, as `frame.html` does for #9.
+  - Test lines: added only, in the tests commit of this wave. No existing test line changed.
