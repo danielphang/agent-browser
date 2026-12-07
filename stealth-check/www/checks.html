@@ -6,6 +6,8 @@
     with its own <label class=btn> (Bootstrap). Four links whose own box has no area: around a floated image, around an
     absolutely positioned span, display:contents, and a block link around a float. Negatives: an opacity:0 checkbox
     over nothing, and a visually hidden checkbox whose only label holds a link. */
+ /* Also refused: what abx presses for a ref is guarded too: a sr-only checkbox whose label is under an overlay, and
+    a display:contents link whose only box is opacity:0. */
  body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
  #out{height:30px;margin:0;overflow:hidden;font-size:11px}
  section{margin:0 0 12px}
@@ -58,6 +60,14 @@
  <div class=hp><input type=checkbox id=hpcheck aria-label="Keep me posted" style="opacity:0"></div>
  <label id=termslbl><input type=checkbox id=terms class=sr-only><span class=track></span> I agree to the
    <a id=termslink href="#terms">terms</a></label>
+</section>
+<section style="position:relative">
+ <label id=covlbl><input type=checkbox id=cov class=sr-only><span class=track></span> Covered toggle</label>
+ <div style="position:absolute;left:0;top:-4px;width:300px;height:34px;background:#fff"></div>
+</section>
+<section>
+ <p><a id=lnkhp href="#trap" style="display:contents"><span
+   style="opacity:0;display:inline-block;width:80px;height:20px">Free round</span></a></p>
 </section>
 <script>
  // probe fields() reports input values: expose each checkbox's and radio's checked state

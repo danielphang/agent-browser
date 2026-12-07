@@ -27,5 +27,6 @@ a separate retarget for labels. Pressing the named node through the whole guard 
 `DOM.describeNode` (already allowlisted, #9; read-only, not page-visible) gives its backend id and tag name.
 
 **Costs (D9).** An opacity:0 checkbox laid over any visible sibling box, even an empty styled span, is now pressed.
-A checkbox hidden by `visibility`, size or clipping, with a visible label holding no other control, is pressed through
-that label. A trap built either way is no longer refused; a trap with a hidden label, or no label, still is.
+A checkbox hidden by `visibility`, size, clipping or opacity (an opacity:0 one over nothing too), with a visible
+label holding no other control, is pressed through that label (rf1: r1-verifier V1). A trap built either way is
+no longer refused; a trap with a hidden label, or no label, still is.

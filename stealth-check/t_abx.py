@@ -445,6 +445,9 @@ ALL_CHECKS = [
     "a block around a float) are clicked by their own ref and followed (#180)",
     "hidden guard: an opacity:0 checkbox over nothing and a sr-only checkbox whose only label holds a link are still "
     "refused (`not clickable (hidden)`), nothing pressed or changed (#180)",
+    "hidden guard: what abx presses for a ref takes the guard: a sr-only checkbox whose label is under an overlay is "
+    "refused (`covered by ...`), a display:contents link whose only box is opacity:0 is refused (`hidden`), nothing "
+    "pressed or changed (#180 V2)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -818,6 +821,11 @@ def check_hidden_guard():
     check(ALL_CHECKS[140], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
                                and not r["changes"] and r["value"] == "unchecked" for r in got.values()),
           " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
+    got = {"cov": click("checkbox", "Covered toggle", "cov"), "lnkhp": click("link", "Free round", "lnkhp")}
+    check(ALL_CHECKS[141], " ".join(got["cov"]["out"][:1]).startswith("error: not clickable (covered by ")
+          and got["lnkhp"]["out"][:1] == ["error: not clickable (hidden)"] and got["cov"]["value"] == "unchecked"
+          and all(r["exit"] == 1 and not r["downs"] and not r["changes"] for r in got.values()),
+          " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180 V2")
 
 
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')

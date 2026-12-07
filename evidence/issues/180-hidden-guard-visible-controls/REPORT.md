@@ -3,21 +3,23 @@
 **What changed.** Before the guard, `TARGET_JS` (`abx/abx/page.py`) names the node a person presses for the ref, and
 that node goes through the unchanged guard (hidden, inert/modal, cover at the click point, off-screen):
 
-- a checkbox or radio that is hidden, clipped or `pointer-events:none` (Tailwind `sr-only`, Bootstrap `btn-check`) is
-  pressed on its first shown `<label>` holding no other control, and `click` prints `clicked its label`;
+- a checkbox or radio that is hidden (size, `visibility`, or opacity with nothing drawn under it), clipped or
+  `pointer-events:none` (Tailwind `sr-only`, Bootstrap `btn-check`) is pressed on its first shown `<label>` holding
+  no other control, and `click` prints `clicked its label`;
 - an element whose own box has no area (a link around a floated image or an absolute span, a `display:contents`
   link, a block link around a float) is pressed on its first descendant box of at least 4x4.
 
 `STYLE_JS` no longer counts a checkbox's or radio's own opacity when a shown element in its parent is drawn under it
-(MUI, Ant Design); over nothing it is still hidden. `Tab.box` takes the first content quad of at least 4x4: Chrome
-lists an inline label's pieces in order, and the `sr-only` toggle's label began with its 1x1 hidden input left of the
-page margin (`r1-coder/quads.txt`). Design note: `design.md`. No new CDP method.
+(MUI, Ant Design); over nothing it is still hidden, and so goes to its label if it has a shown one. `Tab.box` takes
+the first content quad of at least 4x4: Chrome lists an inline label's pieces in order, and the `sr-only` toggle's
+label began with its 1x1 hidden input left of the page margin (`r1-coder/quads.txt`). Design note: `design.md`. No
+new CDP method.
 
 **Proof it works.** On the new local page `stealth-check/www/checks.html`, main refuses all eight shapes
 (`r1-coder/repro-main.txt`). The branch clicks all eight by their own ref. The checkboxes and the radio get a
 trusted `change` and read checked, the two label-drawn ones print `clicked its label`, and the four links are
-followed. The opacity:0 checkbox over nothing and the `sr-only` checkbox whose only label holds a link are still
-refused, with no mousedown (`r1-coder/repro-branch.txt`). `t_abx.py` checks 137-140 assert the same, and every
+followed. The labelless opacity:0 checkbox over nothing and the `sr-only` checkbox whose only label holds a link are
+still refused, with no mousedown (`r1-coder/repro-branch.txt`). `t_abx.py` checks 137-140 assert the same, and every
 existing D9 honeypot check stays green (`r1-coder/integration.txt`: 140 PASS, 0 FAIL).
 
 **Decisions made without you** (DECISIONS.md, "The hidden guard presses what a person sees for a ref"):
@@ -27,6 +29,11 @@ existing D9 honeypot check stays green (`r1-coder/integration.txt`: 140 PASS, 0 
 - "Drawn under it" means a shown, overlapping element in the input's parent. It is not a paint check.
 
 **Cost (D9).** A trap laid over a shown box, or with a shown label holding no other control, is no longer refused.
+That includes an opacity:0 checkbox over nothing with a shown `<label>`: it is pressed through the label, as a
+person who clicks that label ticks it (r1-verifier V1, `rf1-coder/repro-v1v2-branch.txt` "oplabel"). Still refused:
+no shown label, or only labels holding another control, and for opacity nothing drawn under it. The node pressed
+instead takes the whole guard: a label under an overlay and an empty-box link whose only box is opacity:0 are
+refused (r1-verifier V2, `t_abx.py` check 141).
 
 **Unproven / not exercised.** The focus/frontmost checks could not run because the screen was locked
 (`r1-coder/screen-state.txt`). The full main-vs-branch `t_abx.py` run is left to the verifier. The shapes are modelled

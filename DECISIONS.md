@@ -1914,9 +1914,14 @@ Undo: revert 313acb1.
   that fail the size rule; Bootstrap's clipped radio passes the size rule and fails the cover check on another
   radio's label, so clipping and `pointer-events:none` route to the label too. "Drawn under it" is a shown element in
   the input's parent that overlaps it, not a paint check: an empty styled span counts.
-- **Cost (D9).** An opacity:0 checkbox laid over any shown sibling box is pressed, and a checkbox hidden by size,
-  `visibility`, clipping or `pointer-events:none` with a shown label holding no other control is pressed through
-  that label. A trap built that way is no longer refused; one over nothing, or with a hidden label or none, still is
-  (`t_abx.py` "hidden guard: an opacity:0 checkbox over nothing ..."). No new CDP method: the node comes back as an
-  object and `DOM.describeNode` (allowlisted, #9) gives its backend id and tag.
+- **Cost (D9).** An opacity:0 checkbox laid over any shown sibling box is pressed. A checkbox or radio that
+  `STYLE_JS` calls hidden (size, `visibility`, or opacity, so an opacity:0 one over nothing too), or that is clipped
+  or `pointer-events:none`, is pressed through a shown label holding no other control, as a person who clicks that
+  label ticks it (r1-verifier V1; `evidence/issues/180-hidden-guard-visible-controls/rf1-coder/repro-v1v2-branch.txt`
+  "oplabel": `clicked its label`, a trusted change). A trap built either way is no longer refused. Still refused: one
+  with no shown label, or only labels holding another control, and for opacity only when nothing shown is drawn
+  under it (`t_abx.py` "hidden guard: an opacity:0 checkbox over nothing ..."). The node pressed instead takes the
+  whole guard: a label under an overlay and an empty-box link whose only box is opacity:0 are refused (`t_abx.py`
+  "hidden guard: what abx presses for a ref takes the guard ...", r1-verifier V2). No new CDP method: the node comes
+  back as an object and `DOM.describeNode` (allowlisted, #9) gives its backend id and tag.
 - **Undo.** Revert the #180 squash commit.
