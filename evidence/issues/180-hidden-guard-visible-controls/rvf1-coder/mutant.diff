@@ -1,0 +1,14 @@
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index d40fe00..33c4178 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -76,8 +76,7 @@ STYLE_JS = """function (text, fileOk) {
+   g.selectNodeContents(this);
+   const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect(), s = getComputedStyle(el);
+   const under = d => { const b = d.getBoundingClientRect();
+-    return d !== el && Math.min(r.right, b.right) - Math.max(r.left, b.left) >= 4
+-      && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) >= 4
++    return d !== el
+       && d.checkVisibility({opacityProperty: true, visibilityProperty: true}); };
+   const thru = fileOk && el.type === 'file'
+     || el.matches('input[type=checkbox], input[type=radio]') && [...el.parentNode.querySelectorAll('*')].some(under);
