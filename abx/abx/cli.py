@@ -81,7 +81,7 @@ def file_arg(s):
 
 
 def url_arg(s):
-    if urlsplit(s).scheme and pace.domain_of(s):
+    if (scheme := urlsplit(s).scheme) and (pace.domain_of(s) or scheme in ("about", "data", "file")):
         return s
     raise argparse.ArgumentTypeError(f"expected a full URL like https://example.com/, got {s!r}")
 
@@ -277,7 +277,7 @@ class Run:
     async def act(self, kind, fn, domain=None):
         """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge or a
         429/503."""
-        self.domain = domain or pace.domain_of((await self.tab.location())[0])
+        self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
         doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
         await self.ready_tab()

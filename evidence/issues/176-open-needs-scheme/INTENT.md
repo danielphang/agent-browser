@@ -35,3 +35,5 @@ for every other act); real websites; port 9222, `~/.agent-chrome` and the everyd
   no caller that passes `''`. Recorded in DECISIONS.md.
 - Hostless schemes (`about:blank`, `file:///…`, `data:`) are refused too: none is documented for `open`, and on main
   they were paced on the current site, the same bug. Recorded in DECISIONS.md with how to undo.
+- rf1, after the r1 verifier's V1: `about:`, `data:` and `file:` URLs are accepted again and paced on the empty
+  domain, and `act` takes the issue's `domain if domain is not None`. See DECISIONS.md #176.
