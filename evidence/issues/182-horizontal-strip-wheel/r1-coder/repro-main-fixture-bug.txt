@@ -1,0 +1,47 @@
+# main's abx/abx/page.py (f69465b) checked out over the branch's for this run
+git HEAD: a3ca6a6; abx/abx changes vs HEAD: abx/abx/page.py | 60 ++++++---------------------------------------------------
+ 1 file changed, 6 insertions(+), 54 deletions(-)
+
+== strip.html: Dec 8 (past the strip's edge), Dec 25 (past the viewport's edge), Dec 3 (then left of the strip), Away button (off screen, no scroller), Menu item (fixed, beside the strip)
+$ abx open http://127.0.0.1:8782/strip.html?tag=r
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+  page: picked=none wheel=wheel dx=0 dy=0
+$ abx click e22
+  exit=1 line1='error: not clickable (covered by button "Menu item")'
+  page: picked=none wheel=wheel dx=0 dy=-694  (1.6 s)
+$ abx click e56
+  exit=1 line1='error: not clickable (off-screen)'
+  page: picked=none wheel=wheel dx=0 dy=-1376  (1.2 s)
+$ abx click e12
+  exit=0 line1='ok'
+  page: picked=none wheel=wheel dx=0 dy=-1376  (2.7 s)
+$ abx click e72
+  exit=1 line1='error: not clickable (off-screen)'
+  page: picked=none wheel=wheel dx=0 dy=-1936  (1.2 s)
+$ abx click e6
+  exit=0 line1='ok'
+  page: picked=none wheel=wheel dx=0 dy=-1936  (2.5 s)
+  probe[r]: inner=[1200, 1459] wheels=21 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=['d3', 'menuitem']
+
+== strip-extra.html: A Slot 9 (strip below a pane's fold), B Card 6 (scroll-snap), C Drop item (absolute, escapes the strip), D Rtl 10 (right-to-left strip)
+$ abx open http://127.0.0.1:8782/strip-extra.html?tag=x
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e116
+  exit=1 line1='error: not clickable (off-screen)'
+  page: picked=none wheel=wheel dx=0 dy=379  (1.8 s)
+$ abx click e88
+  exit=1 line1='error: not clickable (off-screen)'
+  page: picked=none wheel=wheel dx=0 dy=-19  (1.0 s)
+$ abx click e136
+  exit=0 line1='ok'
+  page: picked=none wheel=wheel dx=0 dy=-19  (2.5 s)
+$ abx click e173
+  exit=1 line1='error: not clickable (off-screen)'
+  page: picked=none wheel=wheel dx=0 dy=-286  (0.9 s)
+  probe[x]: inner=[1200, 1459] wheels=12 scrolls=6 scrollNoWheel=0 noWheelLog=[] mousedowns=['dropitem']
+
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182-fmhd2nng

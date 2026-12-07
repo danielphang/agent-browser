@@ -1,0 +1,320 @@
+$ cd abx && uv run pytest -q tests/test_strip_click.py   # at tests commit 24f540f; abx/abx/page.py identical to origin/main (f69465b): yes
+FFFFF...                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_date_past_the_strips_edge_inside_the_viewport_is_wheeled_sideways_then_clicked _
+
+    def test_date_past_the_strips_edge_inside_the_viewport_is_wheeled_sideways_then_clicked():
+        """The issue's `Dec 8`: page x 550..630, past the strip's right edge (450), inside the 800 px viewport."""
+        fake = FakeStrip(500)
+>       click(fake)
+
+tests/test_strip_click.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_strip_click.py:93: in click
+    asyncio.run(Tab(fake, "T", "S", mouse=(400.0, 300.0)).click_node(5))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b061d30>, backend_id = 5, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, held = self.top, None, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            clips = await self.clips(backend_id)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, cover, px):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:666: NotClickable
+______ test_date_past_the_viewports_edge_is_wheeled_sideways_then_clicked ______
+
+    def test_date_past_the_viewports_edge_is_wheeled_sideways_then_clicked():
+        """The issue's `Dec 25`: page x 2450, far past the viewport's right edge: several sideways gestures."""
+        fake = FakeStrip(2400)
+>       click(fake)
+
+tests/test_strip_click.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_strip_click.py:93: in click
+    asyncio.run(Tab(fake, "T", "S", mouse=(400.0, 300.0)).click_node(5))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b280cd0>, backend_id = 5, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, held = self.top, None, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            clips = await self.clips(backend_id)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, cover, px):
+                        raise NotClickable(reason)
+                    held = cover
+                    continue
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+                    raise NotClickable(reason)
+                return await top.press(px, py) if press else None
+            if (x, y) == last:
+>               raise NotClickable("off-screen")
+E               abx.page.NotClickable: off-screen
+
+abx/page.py:677: NotClickable
+_____ test_date_left_of_the_strip_is_wheeled_back_to_the_left_then_clicked _____
+
+    def test_date_left_of_the_strip_is_wheeled_back_to_the_left_then_clicked():
+        fake = FakeStrip(300, inner=2000)
+>       click(fake)
+
+tests/test_strip_click.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_strip_click.py:93: in click
+    asyncio.run(Tab(fake, "T", "S", mouse=(400.0, 300.0)).click_node(5))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b280f50>, backend_id = 5, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, held = self.top, None, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            clips = await self.clips(backend_id)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, cover, px):
+                        raise NotClickable(reason)
+                    held = cover
+                    continue
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+                    raise NotClickable(reason)
+                return await top.press(px, py) if press else None
+            if (x, y) == last:
+>               raise NotClickable("off-screen")
+E               abx.page.NotClickable: off-screen
+
+abx/page.py:677: NotClickable
+________ test_strip_below_the_fold_is_wheeled_down_first_then_sideways _________
+
+    def test_strip_below_the_fold_is_wheeled_down_first_then_sideways():
+        """The page brings the strip on screen before the strip is swiped: no sideways wheel while it is off screen."""
+        fake = FakeStrip(2400, top=1000)
+>       click(fake)
+
+tests/test_strip_click.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_strip_click.py:93: in click
+    asyncio.run(Tab(fake, "T", "S", mouse=(400.0, 300.0)).click_node(5))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b2b0050>, backend_id = 5, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, held = self.top, None, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            clips = await self.clips(backend_id)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, cover, px):
+                        raise NotClickable(reason)
+                    held = cover
+                    continue
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+                    raise NotClickable(reason)
+                return await top.press(px, py) if press else None
+            if (x, y) == last:
+>               raise NotClickable("off-screen")
+E               abx.page.NotClickable: off-screen
+
+abx/page.py:677: NotClickable
+_ test_strip_inside_a_pane_that_also_cuts_the_point_off_sideways_is_wheeled_sideways _
+
+    def test_strip_inside_a_pane_that_also_cuts_the_point_off_sideways_is_wheeled_sideways():
+        """The strip sits in a 500 px wide pane (its vertical scroll container): the item at page x 550 is outside both
+        on the x axis, which only the strip can change."""
+        fake = FakeStrip(500, max_scroll=0, pane=[0, 0, 500, 600])
+>       click(fake)
+
+tests/test_strip_click.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_strip_click.py:93: in click
+    asyncio.run(Tab(fake, "T", "S", mouse=(400.0, 300.0)).click_node(5))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b2b0b00>, backend_id = 5, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, held = self.top, None, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            clips = await self.clips(backend_id)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, cover, px):
+                        raise NotClickable(reason)
+                    held = cover
+                    continue
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+                    raise NotClickable(reason)
+                return await top.press(px, py) if press else None
+            if (x, y) == last:
+>               raise NotClickable("off-screen")
+E               abx.page.NotClickable: off-screen
+
+abx/page.py:677: NotClickable
+=========================== short test summary info ============================
+FAILED tests/test_strip_click.py::test_date_past_the_strips_edge_inside_the_viewport_is_wheeled_sideways_then_clicked
+FAILED tests/test_strip_click.py::test_date_past_the_viewports_edge_is_wheeled_sideways_then_clicked
+FAILED tests/test_strip_click.py::test_date_left_of_the_strip_is_wheeled_back_to_the_left_then_clicked
+FAILED tests/test_strip_click.py::test_strip_below_the_fold_is_wheeled_down_first_then_sideways
+FAILED tests/test_strip_click.py::test_strip_inside_a_pane_that_also_cuts_the_point_off_sideways_is_wheeled_sideways
+5 failed, 3 passed in 0.11s
+exit=1
+
+$ cd abx && uv run pytest -q   # full suite at the tests commit
+            if (x, y) == last:
+>               raise NotClickable("off-screen")
+E               abx.page.NotClickable: off-screen
+
+abx/page.py:677: NotClickable
+=========================== short test summary info ============================
+FAILED tests/test_strip_click.py::test_date_past_the_strips_edge_inside_the_viewport_is_wheeled_sideways_then_clicked
+FAILED tests/test_strip_click.py::test_date_past_the_viewports_edge_is_wheeled_sideways_then_clicked
+FAILED tests/test_strip_click.py::test_date_left_of_the_strip_is_wheeled_back_to_the_left_then_clicked
+FAILED tests/test_strip_click.py::test_strip_below_the_fold_is_wheeled_down_first_then_sideways
+FAILED tests/test_strip_click.py::test_strip_inside_a_pane_that_also_cuts_the_point_off_sideways_is_wheeled_sideways
+5 failed, 668 passed in 55.48s
+exit=

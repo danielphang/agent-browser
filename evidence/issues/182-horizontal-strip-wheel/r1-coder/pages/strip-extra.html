@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8><title>strip extra</title>
+<style>
+ /* #182 coder's extra layouts beyond www/strip.html (served only by r1-coder/repro.py):
+    A. a 300 px strip of slots inside a 200 px tall vertical pane, below the pane's fold: `Slot 9` is cut off on y
+       (by the pane) and on x (by the strip).
+    B. a scroll-snap carousel (x mandatory, 250 px cards in a 300 px strip): `Card 6`.
+    C. an absolute dropdown inside a static strip whose containing block is the relative wrapper around the strip:
+       `Drop item` (x 340) neither scrolls nor is clipped with the strip.
+    D. a right-to-left strip: `Rtl 10` is scrolled out past its left edge. */
+ body{font-family:-apple-system,sans-serif;margin:16px}
+ .strip{width:300px;display:flex;gap:10px;overflow-x:auto}
+ .strip>button{flex:0 0 100px;height:36px}
+ #pane{height:200px;width:340px;overflow-y:auto;border:1px solid #999}
+ #snap{scroll-snap-type:x mandatory}
+ #snap>button{flex:0 0 250px;scroll-snap-align:start}
+ #wrap{position:relative;margin-top:16px}
+ #drop{position:absolute;left:340px;top:0;margin:0;padding:0;list-style:none}
+ #rtl{direction:rtl}
+</style>
+<body>
+<p id=picked>picked none</p>
+<p id=wheel>wheel dx=0 dy=0</p>
+<div id=pane><div style="height:400px">pane spacer</div><div class=strip id=slots></div></div>
+<div class=strip id=snap style="margin-top:16px"></div>
+<div id=wrap><div class=strip id=dstrip><ul id=drop><li><button id=dropitem>Drop item</button></li></ul></div></div>
+<div class=strip id=rtl style="margin-top:16px"></div>
+<script>
+ for (let i = 1; i <= 12; i++) slots.insertAdjacentHTML('beforeend', `<button id=s${i}>Slot ${i}</button>`);
+ for (let i = 1; i <= 8; i++) snap.insertAdjacentHTML('beforeend', `<button id=c${i}>Card ${i}</button>`);
+ for (let i = 1; i <= 8; i++) dstrip.insertAdjacentHTML('beforeend', `<button id=x${i}>Day ${i}</button>`);
+ for (let i = 1; i <= 12; i++) rtl.insertAdjacentHTML('beforeend', `<button id=r${i}>Rtl ${i}</button>`);
+ let dx = 0, dy = 0;
+ addEventListener('wheel', e => {
+   dx += e.deltaX; dy += e.deltaY;
+   wheel.textContent = `wheel dx=${Math.round(dx)} dy=${Math.round(dy)}`;
+ }, {passive: true});
+ addEventListener('click', e => { const b = e.target.closest('button'); if (b) picked.textContent = 'picked ' + b.id; });
+</script>
+<script src=probe.js></script>
+</body>
