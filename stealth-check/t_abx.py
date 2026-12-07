@@ -450,6 +450,9 @@ ALL_CHECKS = [
     "the same URL is in the page (#179)",
     "challenge: a captcha frame parked at top:-10000px in a position:fixed box gives no hand-off on `open` or "
     "`snapshot` with the page scrolled 15 000 px down (#179)",
+    "challenge: a captcha frame in a position:fixed box whose containing block is a transformed box, so it moves with "
+    "the page, hands off on `open` and `snapshot` with the page scrolled 15 000 px past it, in the page and in a "
+    "closed shadow root (#179)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -888,6 +891,9 @@ def check_vendor_frames():
     check(ALL_CHECKS[142], all(map(handoff, rs)), runs(*rs), "#179 a frame is told apart by frame, not URL (rf1 V1)")
     rs = [abx("open", page + "&hide=fixed"), abx("snapshot")]
     check(ALL_CHECKS[143], all(map(calm, rs)), runs(*rs), "#179 a fixed box does not move with the page (rf1 V3)")
+    rs = [r for q in ("&hide=transformed", "&root=closed&hide=transformed")
+          for r in (abx("open", page + q), abx("snapshot"))]
+    check(ALL_CHECKS[144], all(map(handoff, rs)), runs(*rs), "#179 a transformed box carries its fixed box (r2 R2-1)")
 
 
 def check_shadow_text():
