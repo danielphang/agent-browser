@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><title>strip</title>
+<style>
+ /* Issue #182: a 700 px overflow-x:auto strip of 30 date buttons, 100 px wide and 10 px apart. On load `Dec 8`
+    (x 786..886) sits past the strip's right edge (716) inside the viewport and `Dec 25` (x 2656) past the right edge
+    of a 1200 px viewport. `Away button` is pushed off screen with nothing that scrolls sideways around it. `Menu item`
+    is position:fixed inside the strip and shown beside it (x 760), so the strip neither clips nor scrolls it. The
+    page counts every wheel event's deltaX and deltaY in #wheel. */
+ body{font-family:-apple-system,sans-serif;margin:16px}
+ #strip{width:700px;display:flex;gap:10px;overflow-x:auto;padding:4px 0}
+ #strip>button{flex:0 0 100px;height:40px}
+ #menu{position:fixed;left:760px;top:16px}
+ #away{position:absolute;left:-400px;top:160px}
+</style>
+<body>
+<div id=strip><div id=menu><button id=menuitem>Menu item</button></div></div>
+<p id=status>picked none</p>
+<p id=wheel>wheel dx=0 dy=0</p>
+<button id=away>Away button</button>
+<script>
+ for (let i = 1; i <= 30; i++) strip.insertAdjacentHTML('beforeend', `<button id=d${i}>Dec ${i}</button>`);
+ let dx = 0, dy = 0;
+ addEventListener('wheel', e => {
+   dx += e.deltaX;
+   dy += e.deltaY;
+   wheel.textContent = `wheel dx=${Math.round(dx)} dy=${Math.round(dy)}`;
+ }, {passive: true});
+ addEventListener('click', e => {
+   const b = e.target.closest('button');
+   if (b) status.textContent = 'picked ' + (/^d\d+$/.test(b.id) ? b.id.slice(1) : b.id);
+ });
+</script>
+<script src=probe.js></script>
+</body>
