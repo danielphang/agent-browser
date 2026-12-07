@@ -26,7 +26,7 @@ class FakeCDP:
             return {"object": {"objectId": "obj"}}
         if method == "Runtime.callFunctionOn":
             fn = params["functionDeclaration"]
-            if fn == page.SCROLLER_JS:
+            if fn == page.CLIPS_JS:
                 return {"result": {"value": None}}
             return {"result": {"value": self.blocked if ":modal" in fn and "inert" in fn else ""}}
         if method == "Page.getLayoutMetrics":
