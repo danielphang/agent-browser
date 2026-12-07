@@ -1759,3 +1759,9 @@ Undo: revert 313acb1.
   which the parser now refuses. The line parses `href or "https://example.com/"`; every other test's argv is
   unchanged, the fake still reports `""`, and `act` was always given the domain `example.com`.
 - Undo: revert the #176 squash commit.
+- Ruling, r1 verifier (2026-12-06): the `abx/tests/test_site_notes.py:38` change is accepted. It is the only removed
+  or changed test line since the tests commit 0857d83 (`r1-verifier/tests-diff.txt`; no merge commits). With the old
+  line `test_no_line_when_the_url_is_unreadable` dies in argparse (`SystemExit: 2`, "got ''") before the code it
+  tests runs (`r1-verifier/test-line-ruling.txt`). The argv URL is read only by `cmd_open`, which `act_on` never
+  calls: the act gets the domain `example.com` and the location `""` from the fake, so every assertion still checks
+  what it checked before. Undo: none needed; reverting the fix reverts the line with it.
