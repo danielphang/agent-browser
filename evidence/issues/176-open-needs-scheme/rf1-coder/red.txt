@@ -1,0 +1,40 @@
+# rf1 red run 1: new test only, code at e6a4c2e (url_arg refuses every hostless URL). $ cd abx && uv run pytest -q tests/test_open_url.py
+E       argparse.ArgumentTypeError: expected a full URL like https://example.com/, got 'about:blank'
+E           argparse.ArgumentError: argument url: expected a full URL like https://example.com/, got 'about:blank'
+message = "abx open: error: argument url: expected a full URL like https://example.com/, got 'about:blank'\n"
+E       SystemExit: 2
+E       argparse.ArgumentTypeError: expected a full URL like https://example.com/, got 'file:///tmp/page.html'
+E           argparse.ArgumentError: argument url: expected a full URL like https://example.com/, got 'file:///tmp/page.html'
+message = "abx open: error: argument url: expected a full URL like https://example.com/, got 'file:///tmp/page.html'\n"
+E       SystemExit: 2
+E       argparse.ArgumentTypeError: expected a full URL like https://example.com/, got 'data:text/html,<p>hi</p>'
+E           argparse.ArgumentError: argument url: expected a full URL like https://example.com/, got 'data:text/html,<p>hi</p>'
+message = "abx open: error: argument url: expected a full URL like https://example.com/, got 'data:text/html,<p>hi</p>'\n"
+E       SystemExit: 2
+FAILED tests/test_open_url.py::test_url_on_no_site_opens_without_waiting_out_or_touching_the_current_sites_hold[about:blank]
+FAILED tests/test_open_url.py::test_url_on_no_site_opens_without_waiting_out_or_touching_the_current_sites_hold[file:///tmp/page.html]
+FAILED tests/test_open_url.py::test_url_on_no_site_opens_without_waiting_out_or_touching_the_current_sites_hold[data:text/html,<p>hi</p>]
+3 failed, 9 passed in 0.12s
+[exit 1]
+
+# rf1 red run 2: url_arg accepts about:/data:/file:, act still does 'domain or pace.domain_of(<current page>)'. $ cd abx && uv run pytest -q tests/test_open_url.py
+E       assert [1799.9987661838531] == []
+E         
+E         Left contains one more item: 1799.9987661838531
+E         Use -v to get more diff
+paced: waiting 1800.0s
+E       assert [1799.9984810352325] == []
+E         
+E         Left contains one more item: 1799.9984810352325
+E         Use -v to get more diff
+paced: waiting 1800.0s
+E       assert [1799.9987540245056] == []
+E         
+E         Left contains one more item: 1799.9987540245056
+E         Use -v to get more diff
+paced: waiting 1800.0s
+FAILED tests/test_open_url.py::test_url_on_no_site_opens_without_waiting_out_or_touching_the_current_sites_hold[about:blank]
+FAILED tests/test_open_url.py::test_url_on_no_site_opens_without_waiting_out_or_touching_the_current_sites_hold[file:///tmp/page.html]
+FAILED tests/test_open_url.py::test_url_on_no_site_opens_without_waiting_out_or_touching_the_current_sites_hold[data:text/html,<p>hi</p>]
+3 failed, 9 passed in 0.06s
+[exit 1]
