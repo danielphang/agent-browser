@@ -291,9 +291,11 @@ exit 3 on every look, bump the multiplier (once per showing, see Pacing), screen
 - `FRAMES_JS` lists every `<iframe>` in the document and its open shadow roots, each measured by `FRAME_JS` (#179):
   ≥ 30×30 px (Cloudflare's invisible `jsd` 1×1 iframe on EZLinks must not trigger it), rendered and not
   `visibility:hidden` (`checkVisibility`; a site's hidden reCAPTCHA badge), and not wholly above or left of the page
-  with every scroll that moves it undone, up to a `position:fixed` box (a challenge frame parked at `top:-10000px`,
-  in the page or a fixed box; one further down the page, or scrolled out of a scroll box, still counts). A frame
-  given without those facts counts as seen.
+  with every scroll that moves it undone. A `position:fixed` box moves only with its containing block, which Chrome
+  gives as its `offsetParent` (null for the viewport, which no scroll moves). So a challenge frame parked at
+  `top:-10000px`, in the page or in a fixed box, is off the page; one further down the page, scrolled out of a scroll
+  box, or in a fixed box inside a transformed one (#179 r2 R2-1), still counts. A frame given without those facts
+  counts as seen.
 - A vendor frame page script cannot list (inside a closed shadow root) counts on every look when it is out of
   process, as a vendor's frame is (another site): `Target.getTargets` has more `iframe` targets whose `parentFrameId`
   is the document's frame and whose URL is a vendor's than page script lists `<iframe>`s with a vendor src. Only

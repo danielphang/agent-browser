@@ -1983,3 +1983,29 @@ Undo: revert 313acb1.
   once before any push, to drop a `readable` key only the rejected count read; `rf1-coder/red.txt` is the run at the
   final tests commit.
 - **Undo.** Revert the rf1 fix commit; the r1 behaviour returns.
+
+## #179 rf2 coder: a fixed box moves with its containing block; `open` on the in-process closed-root frame (2026-12-07)
+- **R2-1 (r2 verifier, blocking): a fixed box inside a transformed box.** rf1 stopped undoing scroll at every
+  `position:fixed` box. A fixed box whose containing block is an ancestor (transform, filter, `contain:paint`,
+  `will-change`, ...) moves with the page, so a captcha in one, on a page scrolled past it, read as above the page and
+  gave no hand-off where main hands off (`rf2-coder/repro-before.txt`: `cbfixed.html` four ways and
+  `vendorframe.html?hide=transformed`, exit 0, main 3). Now `FRAME_JS` goes on from a fixed box to its
+  `offsetParent` and keeps adding scroll offsets from there; it stops only where that is null, the viewport. The frame
+  measures where it ends at scroll 0 (`rf2-coder/geometry.txt`: bottom 562 at scroll 3000, was -2437), and a frame
+  parked in a viewport-fixed box stays off the page (`fixedparked.html?y=15000`, `vendorframe.html?hide=fixed`: 0).
+- **Why `offsetParent`, not a list of CSS properties.** Chrome 158 gives a fixed box's containing block as its
+  `offsetParent`, null for the viewport. Measured against whether the box moved with a 3000 px page scroll on 24
+  styles (transform, translate, rotate, scale, filter, backdrop-filter, will-change, contain, container-type,
+  content-visibility, perspective, preserve-3d, offset-path; clip-path, mask, opacity, isolation and
+  view-transition-name, which make no containing block) and a transformed `<body>` and `<html>`: it agrees on every one
+  (`rf2-coder/offsetparent.txt`). Chrome decides, so a property CSS adds later needs no change here. Residual: a
+  slotted fixed box whose containing block is inside the host's closed shadow tree gets `<body>`, so a scroll box
+  between them is not undone.
+- **V2-open: not changed; still the orchestrator's ruling.** Measured whether script can tell, with no AX read, that
+  an in-process frame sits in a closed shadow root, so that an act could read the AX tree only then: `window.length`
+  is 0 with the issue's stand-in there, and resource timing keeps the frame's entry after it is removed
+  (`rf2-coder/signals.txt`). The first misses it; the second would read the AX tree on every act once a captcha frame
+  is gone (TELLS B14). Restating the Done-when item as rf1 proposed is the orchestrator's call.
+- **Tests.** The rf2 tests commit adds `t_abx.py` check 144 (added lines only) and `vendorframe.html?hide=transformed`;
+  red at that commit: 143 PASS, 1 FAIL, the new check (`rf2-coder/integration-red.txt`).
+- **Undo.** Revert the rf2 fix commit; rf1's stop at every fixed box returns.

@@ -21,13 +21,13 @@ VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptc
                      r"captcha-delivery\.com|px-cdn|perimeterx")
 # Run on an <iframe>: what `detect_challenge` judges it by (#179). `visible`: rendered and not visibility:hidden, as
 # FRAMES_SEEN_JS counts frames. `right`/`bottom`: where its box ends on the page with every scroll that moves it undone
-# (each scroller's offset added back, across shadow roots, up to the page's or to a position:fixed box, which no outer
-# scroll moves), so a frame parked above or left of the page ends at or before 0, and one further down the page or
-# scrolled out of a scroll box does not.
+# (each scroller's offset added back, across shadow roots, up to the page's; a position:fixed box moves only with its
+# containing block, its offsetParent, null for the viewport, which no scroll moves), so a frame parked above or left of
+# the page ends at or before 0, and one further down the page or scrolled out of a scroll box does not.
 FRAME_JS = """function () {
   const r = this.getBoundingClientRect();
   let right = r.right, bottom = r.bottom, e = this;
-  while (getComputedStyle(e).position !== 'fixed' && (e = e.parentElement || e.getRootNode().host)) {
+  while (e = getComputedStyle(e).position === 'fixed' ? e.offsetParent : e.parentElement || e.getRootNode().host) {
     right += Math.max(e.scrollLeft, 0);
     bottom += Math.max(e.scrollTop, 0);
   }
