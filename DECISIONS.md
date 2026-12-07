@@ -1951,3 +1951,38 @@ Undo: revert 313acb1.
   after tests commit 9cc503a, and the merge's remerge-diff on the test paths is empty
   (`gatekeeper/tests-untouched-merged.txt`).
 - **Undo.** Revert the squash commit on main, or work #256 to close RR1.
+
+## An item scrolled out of a sideways strip is wheeled across it (2026-12-07, #182, burn-down loop 4, r1 coder)
+- `Tab.click_node`: a click point outside the on-screen part of the element's strip (its nearest ancestor with
+  `overflow-x` auto|scroll and more to scroll, found by the new isolated-world `STRIP_JS`) is no longer hit-tested.
+  Once nothing cuts the point off vertically (the viewport and every rect `clips` returns hold its y),
+  `_wheel_across` moves the pointer onto the strip on the point's row, unless it is already over the strip, and
+  wheels the strip with deltaX steps from `human.scroll_steps` (deltaY 0) toward the middle of the strip's on-screen
+  part, at most 0.7 of that width per gesture, then re-measures, as a person swipes a date strip. Main refused these
+  items with `covered by body` (past the strip's edge, inside the viewport) or `off-screen` (past the viewport's
+  edge); branch clicks them: `evidence/issues/182-horizontal-strip-wheel/r1-coder/repro-main.txt` vs
+  `repro-branch.txt` (also a strip below a pane's fold, a scroll-snap carousel and a right-to-left strip). No new CDP
+  method: `Input.dispatchMouseEvent` mouseWheel already carried `deltaX` (always 0). TELLS.md C7 records the deltaX
+  steps and the residual (momentum or stray deltaY in a person's sideways input is not imitated; unmeasured).
+- Conservative choices, made without asking:
+  (1) The page itself is never wheeled sideways: an element off screen with no strip around it keeps main's
+  `off-screen` (D9), as the issue proposes. (2) Only ancestors on the element's containing-block chain count as its
+  strip (an absolute box skips static ancestors, a fixed one escapes them all), so a menu that escapes a strip and
+  sits beside it is clicked as on main, with no sideways wheel (t_abx "strip: a position:fixed menu item …";
+  `repro-branch.txt` C, an absolute dropdown). Residual: a static ancestor that is a containing block only through
+  `transform`, `filter` or `contain` is skipped for an absolute box, which then keeps main's behaviour. (3) The
+  vertical wheel runs first when the point is also cut off vertically; a strip with no part on screen on the point's
+  row is refused `off-screen` with no pointer move and no wheel. (4) Only the strip in the element's own frame
+  counts (a strip inside an iframe works, unit test); a strip around an `<iframe>` keeps main's behaviour.
+  `SCROLLER_JS`, the vertical walk, is unchanged. (5) An item more than 30 gestures away still ends `off-screen` at
+  the existing 30-pass cap.
+- Fixture fix after the tests commit (`stealth-check/www/strip.html`, its own commit): the status paragraph's id
+  `status` is shadowed by `window.status`, so the page never showed `picked N`, and the fixed menu sat over the spot
+  where `Dec 8` is hidden, so main's refusal named the menu (`r1-coder/repro-main-fixture-bug.txt`). Neither
+  `abx/tests` nor `t_abx.py` changed; the tests diff since the tests commit is added lines only
+  (`r1-coder/tests-untouched.txt`).
+- Overlap with #181 (draft PR #258): a button partly shown at a strip's edge whose click point falls on its hidden
+  part is now wheeled into the strip rather than refused; #258's clipped-box click point edits the same loop in
+  `click_node`, so whichever lands second resolves a textual conflict.
+- Undo: revert the `fix(click)` commit of #182; `STRIP_JS`, `Tab.strip`, `_wheel_across` and `wheel(sideways=)` go
+  with it (the #182 tests then fail again).
