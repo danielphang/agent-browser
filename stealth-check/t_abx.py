@@ -448,6 +448,8 @@ ALL_CHECKS = [
     "strip: a position:fixed menu item inside the strip, shown past its edge, is clicked with no sideways wheel (#182)",
     "topbar: ten clicks alternating between two links 12-32 px below the viewport's top edge all land, and the page "
     "logs no document mouseleave and no mouseout to no element while they run (#183)",
+    "rest: `click 350,255`, then `open` a new page and `click 350,255` again: the new page sees >=10 mousemoves before "
+    "its mousedown, the first not at the click point (it never saw the pointer rest there) (#183)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -815,6 +817,21 @@ def check_topbar():
           and downs == ["home", "acct"] * 5 and "leaves" in x and leaves == [],
           f"exits open/snapshot={o.code}/{s.code} clicks={[r.code for r in rs]} mousedowns={downs} "
           f"leaves={len(leaves)} first={leaves[:4]}", "#183")
+
+
+def check_rest():
+    """#183 r1 verifier V1: `click 350,255` (topbar.html's "Rest here" button), `open` the page again (a new document
+    under the resting pointer) and `click 350,255` again. The new page never saw the pointer, so it must see it arrive:
+    >=10 mousemoves before its mousedown, the first not already at the click point."""
+    rs = [abx("open", BASE + "/topbar.html?tag=rest1"), abx("click", "350,255"),
+          abx("open", BASE + "/topbar.html?tag=rest2"), abx("click", "350,255")]
+    time.sleep(1.2)
+    x = (wait_for(lambda: page_line("topbar.html", "rest2")) or {}).get("x", {})
+    clicks = x.get("clicks", [])
+    check(ALL_CHECKS[143], all(r.code == 0 for r in rs) and [c["el"] for c in clicks] == ["rest"]
+          and clicks[0]["moves"] >= 10 and x.get("firstMove") not in (None, [350, 255]),
+          f"exits={[r.code for r in rs]} mousedowns={[(c['el'], c['x'], c['y'], c['moves']) for c in clicks]} "
+          f"firstMove={x.get('firstMove')} mousemoves={x.get('mmEv')}", "#183")
 
 
 def check_roles():
@@ -1643,6 +1660,8 @@ def run_checks():
     check_strip()
     # 10j clicks between two links along the viewport's top edge never take the pointer out of the document (#183) -----
     check_topbar()
+    # 10k a click where the pointer rests, on a page that loaded under it, still shows the pointer arrive (#183) -------
+    check_rest()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
