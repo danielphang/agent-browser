@@ -1954,7 +1954,7 @@ Undo: revert 313acb1.
   `rf1-coder/repro-before.txt`). Now `Tab.challenge` reads the AX tree only when the document's out-of-process
   frames with a vendor URL outnumber the `<iframe>`s page script lists with a vendor src, and then measures every
   vendor frame's `<iframe>` it finds by frame id (`dupurl.html`, `vendorframe.html?root=closed&dup=1`: exit 3 on `open`
-  and `snapshot`; `navvendor.html?hide=visibility&big=16000`: 0/3 AX reads, 12 ms gap, as on main;
+  and `snapshot`; `navvendor.html?hide=visibility&big=16000`: 0/3 AX reads, 13 ms longest gap, main 12 ms;
   `rf1-coder/looks-main-vs-branch.txt`, `cli-main-vs-branch.txt`).
 - **Why vendor frames against vendor srcs, not every out-of-process frame.** Measured first: counting every
   out-of-process frame against the listed frames page script cannot read reads the AX tree on every act on a page

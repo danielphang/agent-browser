@@ -1,0 +1,78 @@
+# Rejected rf1 variant, measured before choosing: Tab.challenge read the AX tree when a vendor frame was out of process and the document's
+# out-of-process iframe targets (any URL) outnumbered the listed <iframe>s whose document page script cannot read (FRAME_JS 'readable').
+# mixed.html (hidden listed badge + a closed-root frame that is no vendor's) then reads the AX tree on every look: 203 ms gap at 16 000 elements.
+# The shipped variant counts vendor frames by listed src instead: looks-main-vs-branch.txt, mixed.html rows (0/3 AX reads).
+# 10bf3f3 below is the rf1 tests commit before its unpushed amend to 150a02e (the amend dropped the "readable" key from the tests).
+$ uv run --project <git archive origin/main 53960da>/abx python evidence/issues/179-challenge-frame-visibility/r1-verifier/looks.py <www: stealth-check/www + r1-coder/spike/www + r1-verifier/www + rf1-coder/www> main vendorframe.html? vendorframe.html?root=closed vendorframe.html?root=open vendorframe.html?root=closed&site=same vendorframe.html?hide=visibility vendorframe.html?hide=above vendorframe.html?root=closed&hide=above vendorframe.html?root=closed&hide=visibility vendorframe.html?hide=below vendorframe.html?hide=scrolled vendorframe.html?root=closed&hide=scrolled vendorframe.html?hide=fixed vendorframe.html?root=closed&dup=1 shadow-inproc.html shadow-oopif.html badge-shown.html badge-hidden.html fixedright.html opacity.html dupurl.html navvendor.html navvendor.html?hide=visibility navvendor.html?hide=visibility&big=16000 fixedparked.html?y=0 fixedparked.html?y=15000 mixed.html mixed.html?big=16000 big.html index.html frames.html
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf179/main/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf179/main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf179/main/abx
+Installed 7 packages in 6ms
+main Chrome/158.0.8127.108
+vendorframe.html?                                    challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+vendorframe.html?root=closed                         challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 2, 2] page_max_gap_ms=0
+vendorframe.html?root=open                           challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+vendorframe.html?root=closed&site=same               challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+vendorframe.html?hide=visibility                     challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 0] page_max_gap_ms=0
+vendorframe.html?hide=above                          challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+vendorframe.html?root=closed&hide=above              challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+vendorframe.html?root=closed&hide=visibility         challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 0, 0] page_max_gap_ms=0
+vendorframe.html?hide=below                          challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+vendorframe.html?hide=scrolled                       challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+vendorframe.html?root=closed&hide=scrolled           challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+vendorframe.html?hide=fixed                          challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 0, 0] page_max_gap_ms=0
+vendorframe.html?root=closed&dup=1                   challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+shadow-inproc.html                                   challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+shadow-oopif.html                                    challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 1, 1] page_max_gap_ms=0
+badge-shown.html                                     challenge=captcha (google.com/recaptcha)         same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+badge-hidden.html                                    challenge=captcha (google.com/recaptcha)         same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 0] page_max_gap_ms=0
+fixedright.html                                      challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+opacity.html                                         challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 0, 0] page_max_gap_ms=0
+dupurl.html                                          challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 0, 0] page_max_gap_ms=0
+navvendor.html                                       challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=11
+navvendor.html?hide=visibility                       challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=12
+navvendor.html?hide=visibility&big=16000             challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[0, 0, 0] page_max_gap_ms=12
+fixedparked.html?y=0                                 challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+fixedparked.html?y=15000                             challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+mixed.html                                           challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 0, 0] page_max_gap_ms=12
+mixed.html?big=16000                                 challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=12
+big.html                                             challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 1, 1] page_max_gap_ms=0
+index.html                                           challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[0, 1, 1] page_max_gap_ms=0
+frames.html                                          challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+exit=0
+
+$ uv run --project abx   # worktree 10bf3f3 + uncommitted rf1 fix python evidence/issues/179-challenge-frame-visibility/r1-verifier/looks.py <www: stealth-check/www + r1-coder/spike/www + r1-verifier/www + rf1-coder/www> branch vendorframe.html? vendorframe.html?root=closed vendorframe.html?root=open vendorframe.html?root=closed&site=same vendorframe.html?hide=visibility vendorframe.html?hide=above vendorframe.html?root=closed&hide=above vendorframe.html?root=closed&hide=visibility vendorframe.html?hide=below vendorframe.html?hide=scrolled vendorframe.html?root=closed&hide=scrolled vendorframe.html?hide=fixed vendorframe.html?root=closed&dup=1 shadow-inproc.html shadow-oopif.html badge-shown.html badge-hidden.html fixedright.html opacity.html dupurl.html navvendor.html navvendor.html?hide=visibility navvendor.html?hide=visibility&big=16000 fixedparked.html?y=0 fixedparked.html?y=15000 mixed.html mixed.html?big=16000 big.html index.html frames.html
+branch Chrome/158.0.8127.108
+vendorframe.html?                                    challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[3, 1, 1] page_max_gap_ms=0
+vendorframe.html?root=closed                         challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=3/3 describeNode=3/3 attach=0 look_ms=[7, 2, 2] page_max_gap_ms=0
+vendorframe.html?root=open                           challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 1] page_max_gap_ms=0
+vendorframe.html?root=closed&site=same               challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 1, 1] page_max_gap_ms=0
+vendorframe.html?hide=visibility                     challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 1, 2] page_max_gap_ms=0
+vendorframe.html?hide=above                          challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 1, 1] page_max_gap_ms=0
+vendorframe.html?root=closed&hide=above              challenge=None                                   same_x3=True ax_reads=3/3 describeNode=3/3 attach=0 look_ms=[5, 3, 3] page_max_gap_ms=0
+vendorframe.html?root=closed&hide=visibility         challenge=None                                   same_x3=True ax_reads=3/3 describeNode=0/3 attach=0 look_ms=[3, 2, 2] page_max_gap_ms=0
+vendorframe.html?hide=below                          challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 2, 2] page_max_gap_ms=0
+vendorframe.html?hide=scrolled                       challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 1, 1] page_max_gap_ms=0
+vendorframe.html?root=closed&hide=scrolled           challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=3/3 describeNode=3/3 attach=0 look_ms=[9, 3, 2] page_max_gap_ms=0
+vendorframe.html?hide=fixed                          challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 1, 1] page_max_gap_ms=0
+vendorframe.html?root=closed&dup=1                   challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=3/3 describeNode=3/3 attach=0 look_ms=[7, 3, 3] page_max_gap_ms=0
+shadow-inproc.html                                   challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 1, 1] page_max_gap_ms=0
+shadow-oopif.html                                    challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=3/3 describeNode=3/3 attach=0 look_ms=[5, 3, 3] page_max_gap_ms=0
+badge-shown.html                                     challenge=captcha (google.com/recaptcha)         same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[3, 1, 1] page_max_gap_ms=0
+badge-hidden.html                                    challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[3, 1, 1] page_max_gap_ms=0
+fixedright.html                                      challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[4, 1, 1] page_max_gap_ms=0
+opacity.html                                         challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[5, 2, 1] page_max_gap_ms=0
+dupurl.html                                          challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=3/3 describeNode=3/3 attach=0 look_ms=[4, 2, 2] page_max_gap_ms=0
+navvendor.html                                       challenge=captcha (challenges.cloudflare.com)    same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 1, 1] page_max_gap_ms=12
+navvendor.html?hide=visibility                       challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[2, 1, 1] page_max_gap_ms=12
+navvendor.html?hide=visibility&big=16000             challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[7, 2, 2] page_max_gap_ms=12
+fixedparked.html?y=0                                 challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[1, 1, 0] page_max_gap_ms=0
+fixedparked.html?y=15000                             challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[3, 1, 1] page_max_gap_ms=0
+mixed.html                                           challenge=None                                   same_x3=True ax_reads=3/3 describeNode=3/3 attach=0 look_ms=[4, 2, 2] page_max_gap_ms=12
+mixed.html?big=16000                                 challenge=None                                   same_x3=True ax_reads=3/3 describeNode=3/3 attach=0 look_ms=[321, 287, 284] page_max_gap_ms=203
+big.html                                             challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[8, 2, 5] page_max_gap_ms=0
+index.html                                           challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[3, 1, 1] page_max_gap_ms=0
+frames.html                                          challenge=None                                   same_x3=True ax_reads=0/3 describeNode=0/3 attach=0 look_ms=[4, 1, 1] page_max_gap_ms=0
+exit=0
+

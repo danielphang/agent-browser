@@ -1,0 +1,104 @@
+{
+ "stage": "06-code",
+ "round": 1,
+ "role": "coder (fix wave rf1)",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue 179",
+  "gh pr 253",
+  "evidence/issues/179-challenge-frame-visibility/INTENT.md",
+  "REPORT.md",
+  "r1-coder/verdict.json",
+  "r1-coder/main-vs-branch.txt",
+  "r1-coder/bench.txt",
+  "r1-coder/spike/*",
+  "r1-verifier/verdict.json",
+  "r1-verifier/cli-main-vs-branch.txt",
+  "r1-verifier/looks-main-vs-branch.txt",
+  "r1-verifier/looks-stall-repeat.txt",
+  "r1-verifier/looks-fixedparked.txt",
+  "r1-verifier/looks.py",
+  "r1-verifier/cli-proof.sh",
+  "r1-verifier/www/*",
+  "abx/abx/page.py",
+  "abx/abx/cli.py",
+  "abx/tests/test_challenge_frames.py",
+  "abx/tests/test_frames.py",
+  "abx/tests/test_snapshot.py",
+  "abx/tests/test_back_close.py",
+  "abx/tests/test_allowlist.py",
+  "stealth-check/t_abx.py",
+  "stealth-check/www/vendorframe.html",
+  "DECISIONS.md",
+  "TELLS.md",
+  "DESIGN-abx.md"
+ ],
+ "checks": [
+  {
+   "name": "tests first: at the rf1 tests commit 150a02e (added lines only) with r1's abx/abx, the new tests fail for the findings' reasons (4 failed, 663 passed): no hand-off with a hidden same-URL copy (V1a), an AX read for a listed frame whose URL changed (V1b), the in-process closed-root frame not measured on snapshot (V2)",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "unit suite green at 3ac31aa (667 passed)",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests untouched: git diff 63c8949 HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines (67 added), no merge commits",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "integration run t_abx.py at 3ac31aa, lane A: 143 PASS, 0 FAIL, 5 not exercised (focus, screen locked); #179 checks 137-143 pass (141: in-process closed-root snapshot exit 3; 142: same-URL hidden copy, open+snapshot exit 3; 143: fixed-parked frame on a page scrolled 15 000 px, open+snapshot exit 0)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus/frontmost checks in t_abx.py",
+   "result": "not-exercised",
+   "evidence": "Screen locked: screen-state-integration.txt shows com.apple.loginwindow frontmost; t_abx.py printed them NOT-EXERCISED."
+  },
+  {
+   "name": "main-vs-branch regression run, Tab.challenge() x3 on 30 local pages in real Chrome 158 with AX-read counts and the page's heartbeat gap, at 3ac31aa: every frame a person can reach that main flags is still flagged; dupurl.html and vendorframe.html?root=closed&dup=1 hand off (r1 missed dupurl); navvendor.html?hide=visibility&big=16000 0/3 AX reads, 13 ms longest page gap, main 12 ms (r1 3/3, 220 ms); fixedparked.html?y=15000 and vendorframe.html?hide=fixed no hand-off (main and r1 flag them); mixed.html 0 AX reads",
+   "result": "pass",
+   "evidence": "looks-main-vs-branch.txt"
+  },
+  {
+   "name": "issue proof (CLI, main vs branch at 3ac31aa): snapshot exits 3 for the issue's in-process closed-root stand-in (shadow-inproc.html, vendorframe.html?root=closed&site=same; main 0); open+snapshot exit 3 for the out-of-process closed-root captcha and the same-URL pair; 0 for the hidden badge, the URL-changed hidden frame and fixed-parked frames (main 3)",
+   "result": "pass",
+   "evidence": "cli-main-vs-branch.txt"
+  },
+  {
+   "name": "issue Done-when as written: `abx open` exits 3 for the issue's own shadow-root stand-in (same-origin /px-cdn/frame.html in a closed shadow root, in process). Branch: open exit 0, as on main; snapshot exit 3",
+   "result": "fail",
+   "evidence": "cli-main-vs-branch.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "V2-open",
+   "severity": "blocking",
+   "lens": "done-when",
+   "location": "abx/abx/page.py Tab.challenge (acts); issue #179 Done-when",
+   "claim": "Not changed, needs the orchestrator's ruling: `abx open` on a vendor frame of the page's own site inside a closed shadow root exits 0, as on main. No target names an in-process frame and page script cannot reach a closed root, so an act sees it only with an AX read on every look (TELLS B14, ruled blocking in #167 rf1) or a method off the allowlist (Page.getFrameTree, rejected in #9). snapshot now hands it off. Restating the Done-when item to the out-of-process stand-in for open (exit 3) plus snapshot for the in-process one is the orchestrator's call (DECISIONS.md, #179 rf1).",
+   "evidence": "cli-main-vs-branch.txt (shadow-inproc.html and vendorframe.html?root=closed&site=same rows)",
+   "reproduced": true,
+   "fix": "Orchestrator ruling in DECISIONS.md restating the Done-when item, or a design for acts."
+  },
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "tells (B14)",
+   "location": "abx/abx/page.py Tab.challenge (unlisted count)",
+   "claim": "Residual of the vendor-src count, recorded in TELLS B14 and DECISIONS.md: a listed frame whose src is no vendor's but whose page is a vendor's (a redirect into a vendor URL) costs an AX read per act while it is there; a listed vendor-src frame that is in process or has left the vendor's URL can hide one unlisted frame. Neither is on the local stand-ins; no real site was opened.",
+   "evidence": "looks-allframes-count.txt (the rejected all-frames count, measured), looks-main-vs-branch.txt",
+   "reproduced": false,
+   "fix": "None proposed unless seen on a real site."
+  }
+ ],
+ "summary": "Fix wave on r1-verifier V1-V3; each reproduced first at 9d8d039 (repro-before.txt: dupurl None, navvendor 3/3 AX reads and a 220 ms page gap, fixedparked y=15000 flagged, shadow-inproc None; cli-before.txt: shadow-inproc snapshot 0, dupurl 0/0). V1 fixed: Tab.challenge no longer keys on URL; it reads the AX tree only when the document's out-of-process vendor frames outnumber the <iframe>s page script lists with a vendor src, then measures every vendor frame's <iframe> found by frame id. Counting every out-of-process frame was prototyped and rejected (looks-allframes-count.txt: 203 ms stall per act on a page with a hidden badge and a closed-root widget). V2 snapshot half fixed: read_frames returns the captcha frames it skips and snapshot's check measures them (the issue's hand-over); Tab.challenge keeps its signature. V2 open half left open for the orchestrator's ruling (finding V2-open). V3 fixed: FRAME_JS stops undoing scroll at a position:fixed box. Docs: DESIGN-abx.md, TELLS.md B13/B14, DECISIONS.md (#179 rf1 entry). Tests commit 150a02e adds lines only (amended once before any push to drop a key only the rejected count used; red.txt is at the final commit). No new CDP method. Comment Sicko not run: no agent-spawning tool in this session; comments self-reviewed. Integration at 3ac31aa: 143 PASS, 0 FAIL, 5 focus checks not exercised (screen locked); checks 137-143 pass."
+}

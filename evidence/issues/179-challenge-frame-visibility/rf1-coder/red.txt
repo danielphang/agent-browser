@@ -1,0 +1,47 @@
+$ cd abx && uv run pytest -q --tb=short   # at the rf1 tests commit 150a02e, fix not yet written (abx/abx as at 9d8d039)
+.......................................FF............................... [ 10%]
+........................................................................ [ 21%]
+...FF................................................................... [ 32%]
+........................................................................ [ 43%]
+........................................................................ [ 53%]
+........................................................................ [ 64%]
+........................................................................ [ 75%]
+........................................................................ [ 86%]
+........................................................................ [ 97%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+_ test_an_act_hands_off_a_shown_captcha_frame_whose_url_a_listed_hidden_copy_shares _
+tests/test_challenge_frames.py:147: in test_an_act_hands_off_a_shown_captcha_frame_whose_url_a_listed_hidden_copy_shares
+    assert handed_off(command(tmp_path, "open", PAGE), "challenges.cloudflare.com")
+E   AssertionError: assert False
+E    +  where False = handed_off((['ok', 'url=https://shop.test/login title=Sign in'], 0), 'challenges.cloudflare.com')
+E    +    where (['ok', 'url=https://shop.test/login title=Sign in'], 0) = command(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1449/test_an_act_hands_off_a_shown_0'), 'open', 'https://shop.test/login')
+__ test_an_act_reads_no_ax_tree_for_a_listed_captcha_frame_whose_url_changed ___
+tests/test_challenge_frames.py:157: in test_an_act_reads_no_ax_tree_for_a_listed_captcha_frame_whose_url_changed
+    assert code == 0 and fake.ax_reads() == [], (lines, fake.ax_reads())
+E   AssertionError: (['ok', 'url=https://shop.test/login title=Sign in'], [{}])
+E   assert (0 == 0 and [{}] == []
+E     
+E     Left contains one more item: {}
+E     Use -v to get more diff)
+_ test_in_process_captcha_frame_page_script_does_not_list_is_measured_on_snapshot[shown] _
+tests/test_frames.py:258: in test_in_process_captcha_frame_page_script_does_not_list_is_measured_on_snapshot
+    assert got == code and ("challenge: captcha (px-cdn)" in out) == (code == 3), out
+E   AssertionError: http://127.0.0.1:8771/frames.html · Frames
+E     - button "Top button" [e7]
+E     - iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=cross
+E       - button "cross frame button" [f1e3]
+E       - textbox "cross frame field" [f1e7]
+E   assert (0 == 3)
+_ test_in_process_captcha_frame_page_script_does_not_list_is_measured_on_snapshot[parked-above-the-page] _
+tests/test_frames.py:262: in test_in_process_captcha_frame_page_script_does_not_list_is_measured_on_snapshot
+    assert ("S", "14") in measured_on, f"its <iframe> is measured in the page: {measured_on}"
+E   AssertionError: its <iframe> is measured in the page: []
+E   assert ('S', '14') in []
+=========================== short test summary info ============================
+FAILED tests/test_challenge_frames.py::test_an_act_hands_off_a_shown_captcha_frame_whose_url_a_listed_hidden_copy_shares
+FAILED tests/test_challenge_frames.py::test_an_act_reads_no_ax_tree_for_a_listed_captcha_frame_whose_url_changed
+FAILED tests/test_frames.py::test_in_process_captcha_frame_page_script_does_not_list_is_measured_on_snapshot[shown]
+FAILED tests/test_frames.py::test_in_process_captcha_frame_page_script_does_not_list_is_measured_on_snapshot[parked-above-the-page]
+4 failed, 663 passed in 61.63s (0:01:01)
+exit=1
