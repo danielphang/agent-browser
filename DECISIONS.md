@@ -1986,3 +1986,11 @@ Undo: revert 313acb1.
   answered the old rect `[0, 300, 300, 300]` and now answers the row `[[0, 300, 300, 300, True]]`: the same pane, as one
   clip that scrolls vertically. No assertion changed. Diff: `r1-coder/tests-untouched.txt`.
 - **Undo.** Revert the #181 squash commit. Only `CLIPS_JS`, `_shown`, `Tab.clips` and `Tab.click_node` change.
+- Test-change ruling (r1 verifier, #181, 2026-12-07): **accepted**. Seven existing lines changed after tests commit
+  `c6348fb`, all in fakes and none in an assertion (`r1-verifier/tests-untouched.txt`, the `---` block at its end). Six
+  rename `page.SCROLLER_JS`, which the fix deletes, to `page.CLIPS_JS` in `test_click_guard.py`, `test_frames.py`,
+  `test_sticky_click.py` and `test_type.py`; those fakes answer `None`, which `Tab.clips` reads as "no clipping
+  ancestor", the same meaning `None` had for `SCROLLER_JS`. The seventh is `FakeScroller` (`test_sticky_click.py:149`):
+  `[0, 300, 300, 300]` becomes `[[0, 300, 300, 300, True]]`, the same pane in `CLIPS_JS`'s row shape, marked as a
+  vertical scroller, which is what `SCROLLER_JS` only ever returned. Each test still drives the path it was written
+  for; the full suite passes at `caac480` (`r1-verifier/unit.txt`). `t_abx.py` gained lines only.
