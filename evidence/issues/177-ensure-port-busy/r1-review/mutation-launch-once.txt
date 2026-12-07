@@ -1,0 +1,20 @@
+# mutation: 'if before is None:' -> 'if True:' in ensure (launch on every refused probe)
+# tree: git archive HEAD abx, mutated copy in scratchpad
+$ diff
+diff --git a/abx/abx/chrome.py b<scratch>/mut177b/abx/abx/chrome.py
+index 1923ce8..fb6eb5f 100644
+--- a/abx/abx/chrome.py
++++ b<scratch>/mut177b/abx/abx/chrome.py
+@@ -145,7 +145,7 @@ def ensure(port, profile):
+         except OSError:
+             pass
+         else:
+-            if before is None:
++            if True:
+                 before = launch(port, profile)
+         if time.monotonic() > end:
+             raise Unavailable(f"nothing answered on port {port} within 15 s{listener(port)}")
+$ cd <scratch>/abx && uv run pytest -q tests/test_launch.py
+...........                                                              [100%]
+11 passed in 12.00s
+exit=0

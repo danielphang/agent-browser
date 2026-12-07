@@ -225,6 +225,8 @@ class Run:
             code, msg = e.code, str(e)
             if not e.shot:
                 return [f"error: {msg}"] + self.lines, code
+        except chrome.Unavailable as e:
+            code, msg = 1, str(e)
         except TimeoutError:  # e.g. a JS dialog opened while no action was running (abx only answers its own, #11)
             return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
                     f'"{self.agent}" window, then continue'] + self.lines, 3

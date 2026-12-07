@@ -39,7 +39,7 @@ abx/                       uv project; console script `abx`
   abx/cdp.py               minimal CDP client: browser ws (`max_size=None`), send() with timeout (default 15 s), session
                            attach; event handlers that run while a call waits (JS dialogs, #11); `event()` returns an
                            event already read or waits for the next (file chooser, #8)
-  abx/chrome.py            ensure Chrome is up (launch if port dead, restore frontmost app), agent target lookup/creation
+  abx/chrome.py            ensure Chrome is up (launch only if nothing listens, restore frontmost app), agent target lookup/creation
   abx/page.py              snapshot, text, screenshot, quads, isolated-world eval, hit/visibility check, load wait
   abx/human.py             pure functions: mouse path, key timings, scroll steps (unit-tested, no I/O)
   abx/pace.py              per-domain pacing state with file lock; challenge multiplier
@@ -65,12 +65,19 @@ After `ensure`, `chrome.user_data_dir(port)` reads the listening Chrome's `--use
 dir adds a `warning:` line (`Run.check_profile`).
 
 ## Chrome lifecycle (chrome.py)
-- Port answers `/json/version` → attach. Else launch: record the frontmost app's pid and bundle id (`lsappinfo front` →
-  `lsappinfo info -only pid -only bundleid`), run `open -na "Google Chrome" --args --user-data-dir=<profile dir>
-  --remote-debugging-port=$ABX_PORT --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check`,
-  poll the port ≤15 s, then for 2 s give the front back to the recorded app whenever our Chrome has taken it
-  (`restore_front`: `open -b <bundleid>`, or by pid through JXA when that app is another Chrome) [TESTED #4: brief
-  flicker; DECISIONS.md "No focus stealing"]. Exact flags; nothing else (A1, A6).
+- Port answers `/json/version` → attach. Any other answer (an HTTP error, HTML, JSON without a `webSocketDebuggerUrl`
+  string, a non-HTTP banner) → `error: port N is in use by another program (pid P: <command>)` at
+  once. No answer (nothing within 1 s, or any connection error but a refusal: macOS resets connections to a full
+  listen queue) → keep polling, never launch (a second launch only opens a window in a Chrome that is slow to
+  answer). A refused connection means nothing listens: if `<profile>/SingletonLock` (→ `<host>-<pid>`) names a live
+  process whose command line has this `--user-data-dir` → `error: Chrome pid P already runs profile X but does not
+  answer on port N` (a launch would be forwarded to it) (#177). Else launch: record the frontmost app's pid and
+  bundle id (`lsappinfo front` → `lsappinfo info -only pid -only bundleid`), run `open -na "Google Chrome" --args
+  --user-data-dir=<profile dir> --remote-debugging-port=$ABX_PORT --remote-debugging-address=127.0.0.1
+  --no-first-run --no-default-browser-check`, poll the port (≤15 s from the first probe), then for 2 s give the
+  front back to the recorded app whenever our Chrome has taken it (`restore_front`: `open -b <bundleid>`, or by pid
+  through JXA when that app is another Chrome) [TESTED #4: brief flicker; DECISIONS.md "No focus stealing"]. Exact
+  flags; nothing else (A1, A6).
 - Agent target: `$ABX_HOME/agents/<agent>.json = {"targetId": ...}`. If missing or the target is gone, create with
   `Target.createTarget {url:"about:blank", newWindow:true, focus:false}` [TESTED no focus steal].
 - New tabs: `Target.getTargets` before each act and again after settle (retry up to 2 s; the tab may start at about:blank

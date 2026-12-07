@@ -1,0 +1,6 @@
+# flake check: the queue-full test 30 times in a row at the final r1 code
+$ cd abx && for i in $(seq 30); do uv run pytest -q -p no:randomly tests/test_launch.py -k stopped_accepting 2>&1 | tail -1; done | sort | uniq -c
+   3 1 passed, 6 deselected in 1.67s
+   9 1 passed, 6 deselected in 1.68s
+  12 1 passed, 6 deselected in 1.69s
+   6 1 passed, 6 deselected in 1.70s
