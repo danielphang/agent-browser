@@ -1,0 +1,124 @@
+{
+ "stage": "issue-176-code",
+ "round": 1,
+ "role": "coder",
+ "model": "opus (claude-opus-5-5)",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 176",
+  "abx/abx/pace.py (domain_of, pace_skipped, Pacer.before/after/response)",
+  "abx/abx/cli.py (arg types, parser, Run.main, act, check_status, cmd_open, main)",
+  "abx/tests/test_site_notes.py",
+  "abx/tests/test_status.py",
+  "abx/tests/test_nav_headers.py",
+  "abx/tests/test_profiles.py",
+  "stealth-check/t_abx.py (every abx open call)",
+  "skills/browser/SKILL.md",
+  "DESIGN-abx.md (act commands)",
+  "DECISIONS.md (#172, #174 entries)",
+  "evidence/03-verify-r1/adv-error-paths.txt:105-120",
+  "evidence/issues/172-port-profile-boundary (INTENT.md, r1-coder/verdict.json, REPORT.md)"
+ ],
+ "checks": [
+  {
+   "name": "tests first: commit 0857d83 adds abx/tests/test_open_url.py (76 lines, 0 removed); at main code the 4 bare-host cases (example.com, www.example.com, localhost:8000, 127.0.0.1:8000/x) are red because cli.main reaches chrome.ensure; the 4 full-URL parse cases and the other-site hold guard pass on main as intended",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "full unit suite at e269044 (cd abx && uv run pytest -q): 632 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "issue proof, unit: cli.main(['open', u]) for the 4 bare hosts exits 2, stderr names https://, stdout empty, chrome.ensure never called; open https://b.test/ with the tab on a.test held for 30 min sleeps 0 times, records the slot on b.test only and leaves a.test's hold unchanged",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "issue proof, real CLI: abx open example.com (and www.example.com, localhost:8000, 127.0.0.1:8000/x, //example.com, https:example.com, http://[::1, about:blank) prints 'abx open: error: argument url: ...' with 'https://example.com/' in the message, exit 2, stdout empty; no Chrome on the port, no profile or ABX_HOME dir created",
+   "result": "pass",
+   "evidence": "cli-branch.txt"
+  },
+  {
+   "name": "reproduction through Run.cmd_open with a fake Chrome, tab on held.test (140 s hold): main paces each bare host on held.test, sleeps [140] s, records the slot there, then CDPError (repro-main.txt); branch exits 2 at parse time for each, and https://b.test/ is paced on b.test with no sleep on both",
+   "result": "pass",
+   "evidence": "repro-branch.txt"
+  },
+  {
+   "name": "tests-untouched diff: git diff 0857d83 -- abx/tests stealth-check/t_abx.py",
+   "result": "not-exercised",
+   "evidence": "tests-diff.txt shows 1 changed line (abx/tests/test_site_notes.py:38, act_on parses href or 'https://example.com/'); a changed test line is ruled by the r1 verifier, never the coder (finding C1), so this check waits on that ruling"
+  },
+  {
+   "name": "integration t_abx.py at e269044, run 2 of 2 (lane A, screen locked; run 1 in finding C5): 133 PASS, 0 FAIL, 5 not exercised (focus checks, screen locked), exit 0",
+   "result": "pass",
+   "evidence": "integration-2.txt"
+  },
+  {
+   "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before both integration runs; integration-2.txt NOT-EXERCISED lines"
+  },
+  {
+   "name": "main-vs-branch regression run",
+   "result": "not-exercised",
+   "evidence": "The verifier's check. The coder ran main code only on the issue's scenario (repro-main.txt, fake Chrome) and never ran main's abx open with a bare host against a real Chrome: it paces and then launches or drives Chrome."
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "test-change",
+   "location": "abx/tests/test_site_notes.py:38 (act_on)",
+   "claim": "One existing test line changed after the tests commit, for the r1 verifier to rule (not ruled by the coder). act_on parsed ['open', href]; test_no_line_when_the_url_is_unreadable passes href='' (the fake's unreadable location), which url_arg now refuses with SystemExit 2. The line parses href or 'https://example.com/': every other test's argv is byte-identical, the fake still reports '', and act was always called with domain 'example.com'. The assertion is unchanged.",
+   "evidence": "tests-diff.txt; DECISIONS.md #176 entry",
+   "reproduced": true,
+   "fix": "Verifier rules it in DECISIONS.md."
+  },
+  {
+   "id": "C2",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "abx/abx/cli.py Run.act",
+   "claim": "Deviation from the issue's proposed fix: act keeps 'domain or pace.domain_of(<current page>)'. The parser now accepts exactly the URLs whose domain cmd_open paces (scheme and non-empty pace.domain_of), so open never passes '', and no other act passes a domain. Recorded in DECISIONS.md.",
+   "evidence": "repro-branch.txt; cli-branch.txt",
+   "reproduced": true,
+   "fix": "None."
+  },
+  {
+   "id": "C3",
+   "severity": "nit",
+   "lens": "scope",
+   "location": "abx/abx/cli.py url_arg",
+   "claim": "Hostless URLs with a scheme (about:blank, file:///..., data:...) are refused too (exit 2). On main they were paced on the current site, the same bug, then loaded. None is documented for open. Recorded in DECISIONS.md with how to undo.",
+   "evidence": "cli-branch.txt (about:blank exit 2)",
+   "reproduced": true,
+   "fix": "None."
+  },
+  {
+   "id": "C4",
+   "severity": "nit",
+   "lens": "workflow",
+   "location": "r1-coder",
+   "claim": "Comment Sicko (no-comments) and /deslop not run: this role has no subagent tool and cursor-team-kit is not installed. no-comments applied by hand: the code diff adds no comment; the new test module has a docstring saying why it exists and FakeCDP a one-line docstring.",
+   "evidence": "git show e269044 -- abx/abx/cli.py; git show 0857d83",
+   "reproduced": true,
+   "fix": "Reviewer reads the docstrings with the diff."
+  },
+  {
+   "id": "C5",
+   "severity": "nit",
+   "lens": "flake",
+   "location": "stealth-check/t_abx.py #34 wait-popup check",
+   "claim": "Integration run 1 at e269044: 132 PASS, 1 FAIL, exit 1. The FAIL is 'tab the page opened during wait --text is adopted by the next command' with wait 5.6 s, the signature of open issue #149 (pre-existing on main; this diff touches only the open argument's parser). The immediate rerun (integration-2.txt) passes it and every other check.",
+   "evidence": "integration.txt:FAIL wait line; integration-2.txt",
+   "reproduced": true,
+   "fix": "None here; tracked by #149."
+  }
+ ],
+ "summary": "abx open now takes only a URL with a scheme and a host (url_arg in abx/abx/cli.py: urlsplit(url).scheme and pace.domain_of(url)); anything else is an argparse usage error naming https://example.com/, exit 2, Chrome untouched. Main paced a bare host on the tab's current site, slept out its 140 s hold and then failed with CDPError (repro-main.txt). Tests first (0857d83, additions only, 4 red for the issue's reason); 632 unit tests pass; t_abx.py 133 PASS / 0 FAIL with 5 lock-forced not-exercised (run 2; run 1's only FAIL was open flake #149). One test line in test_site_notes.py act_on changed and awaits the verifier's ruling (C1). Deviation: act's empty-domain fallback left as is (C2); hostless schemes refused (C3). Docs: SKILL.md, DESIGN-abx.md, DECISIONS.md."
+}
