@@ -2018,3 +2018,25 @@ Undo: revert 313acb1.
     (`rf1-coder/integration-147a09e.txt` line 146). The frame writes its trusted click and wheel count into its own
     text, and check 144 reads that with `abx text`, as `frame.html` does for #9.
   - Test lines: added only, in the tests commit of this wave. No existing test line changed.
+- **Review fix wave rvf1 (r1 review RV1-1, 2026-12-07).** `CLIPS_JS` placed a clip at its rendered position
+  (`getBoundingClientRect`) but gave it its layout size (`clientWidth`/`clientHeight`, before scale and zoom). A box
+  scaled 2x or zoomed 2x, or a plain card on a page with `body{zoom:1.5}`, cut a wholly shown button to nothing. Main
+  clicks each 3 of 3; the branch refused each 3 of 3 (`r1-review/rvrepro-main.txt` vs `rvrepro-branch.txt`,
+  `rvrepro-zoom-*.txt`). Chrome's own numbers are in `rvf1-coder/measure.txt`: `offsetWidth`, `clientWidth` and
+  `clientLeft` stay in layout px, the bounding rect is rendered, and their ratio is the scale (2, 2 and 1.5).
+  - Fix: the client box is scaled by the box's rendered size over its layout size (`r.width / offsetWidth`, the zoom
+    signal `FRAME_BOX_JS` already reads). The ratio means nothing under a rotation or skew: a scroller turned -90deg
+    gives 6 and 0.17 (`measure.txt`). So a box that is rotated or skewed, or sits inside one, gives its bounding rect.
+  - Decision made without the user: the reviewer proposed pushing no row for such a box. The bounding rect is used
+    instead. It holds everything the box shows, so it never cuts a visible part. It also keeps the box's `wheel` flag,
+    so a turned vertical scroller is still the one wheeled, as on main, whose `SCROLLER_JS` returned that same rect.
+    An `<svg>` has no `offsetWidth`, and it gets its bounding rect the same way, so no NaN reaches Python.
+  - Proof: on clipped.html's four new boxes (scaled, zoomed, inside a zoom:1.5 wrapper, a turned scroller) main lands
+    12 of 12, the branch before this wave 0 of 12, and after it 12 of 12 (`rvf1-coder/repro-main.txt`,
+    `repro-before.txt`, `repro-after.txt`). A mutant without the rotated-or-skewed fallback refuses the turned
+    scroller's button 3 of 3 (`repro-mutant.txt`, `mutant.diff`). The reviewer's scripts, unchanged, land 3 of 3 on
+    each target (`rvrepro-after.txt`, `rvrepro-zoom-after.txt`). On `pages/rvf1-extra.html` (an `<svg>` link in a
+    zoomed wrapper, a card rotated 3deg, a scaled scroller wheeled to a button below its fold) main lands 9 of 9, the
+    branch before 6 of 9 and after 9 of 9 (`extra-*.txt`). t_abx.py check 145 clicks the four buttons in real Chrome.
+  - Test lines: added only (t_abx.py check 145 and clipped.html's four boxes), in tests commit 235e1b7.
+  - Undo: revert ababa3f.
