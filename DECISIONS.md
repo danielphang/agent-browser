@@ -2009,3 +2009,15 @@ Undo: revert 313acb1.
 - **Tests.** The rf2 tests commit adds `t_abx.py` check 144 (added lines only) and `vendorframe.html?hide=transformed`;
   red at that commit: 143 PASS, 1 FAIL, the new check (`rf2-coder/integration-red.txt`).
 - **Undo.** Revert the rf2 fix commit; rf1's stop at every fixed box returns.
+
+## #179 gatekeeper: V2-open not ruled; PR left as draft, question to the user (2026-12-07, burn-down loop 4)
+- **What.** At the verify-loop cap the last verifier (r3) fails on one item, V2-open: the issue's Done-when says
+  `abx open` exits 3 on its in-process closed-root stand-in; it exits 0, as on main, and `snapshot` exits 3. The
+  gatekeeper did not restate that Done-when item. PR #253 is back to draft and #179 is labelled `needs-user`.
+- **Why.** Restating the item would turn a failing check green by changing what it asks, and the workflow forbids
+  weakening a check to get green; the narrowing is the user's call. No reviewer has read the final diff either, so the
+  merge rule fails on (2) as well.
+- **Evidence.** `evidence/issues/179-challenge-frame-visibility/gates.txt`, `r3-verifier/verdict.json`,
+  `r3-verifier/cli-table.txt`, `POSTMORTEM.md`; the question is at the top of `REPORT.md`.
+- **Undo.** If the user accepts the restatement: record it here, remove `needs-user`, run one reviewer round, merge.
+- Follow-up filed for r1 verifier nits V4/V5 (off-screen right/below in a fixed box, `opacity:0`): #254.
