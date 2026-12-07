@@ -26,6 +26,8 @@ or should-fix finding open, no failed check. Gatekeeper gates for every round: `
 - Unit level: the new tests fail on main's page.py (`r1-coder/red.txt`, `rf1-coder/red.txt`) and pass on the branch;
   654 passed (`r2-verifier/unit.txt`). The existing not-duplicated test runs unchanged.
 - Re-render at the reviewed head: `r1-review/render-head.txt`.
+- Merge rule (3): `origin/main` ae01769 is already in the branch (`git merge origin/main`: already up to date); full
+  unit suite on macOS at the gatekeeper head: 654 passed (`gatekeeper/rebased-tests.txt`).
 - No regression: every local page except roles.html snapshots identically with main and the branch, through the CLI
   (`r2-verifier/live/diff.txt`) and in the render of all 30 pages (`r2-verifier/render-diff-main-ae01769-vs-head-pages.txt`).
   Integration at 126e065: 134 PASS, 2 FAIL, 5 not exercised; the 2 FAILs are open flakes #209 and #149, the same two
