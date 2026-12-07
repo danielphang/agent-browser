@@ -140,6 +140,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   navigation, `createIsolatedWorld`/`resolveNode`/`callFunctionOn` fail (context destroyed / no frame): recreate the
   `abx` world and count that poll as "not settled" — never exit 1 for it.
 - `abx open <url>` → `Page.navigate {url, transitionType:"typed"}`, settle (max 20 s; every other settle max 10 s).
+  The open is paced on the URL's host, so a URL with no scheme or no host is a usage error (exit 2) before Chrome is
+  touched (#176).
 - `abx click <eN | x,y>` → resolve quads; if outside the visual viewport (`Page.getLayoutMetrics().cssVisualViewport`),
   move the pointer (same Bezier path as clicks, from the saved position) over the target's nearest visible scroll
   container (or page centre) and wheel toward it (steps of

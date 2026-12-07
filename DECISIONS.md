@@ -1740,3 +1740,22 @@ Undo: revert 313acb1.
   a bar pays one AX read and two hit tests before its wheel (main paid the same read to refuse).
 - Undo: revert the #174 squash commit; `cover()` keeps its string contract, so only `click_node`, `hit_at`,
   `hit_cover`, `name_cover`'s return and `_wheel_toward`'s `cover` change. rf2 alone: revert its fix commit.
+
+## `open` refuses a URL with no scheme or no host (2026-12-06, #176, burn-down loop 4, r1 coder)
+- The `open` argument has `type=url_arg` (abx/abx/cli.py): it keeps a URL only when `urlsplit(url).scheme` and
+  `pace.domain_of(url)` are both non-empty, else argparse prints `abx open: error: argument url: expected a full URL
+  like https://example.com/, got '<url>'` and exits 2 before Chrome is touched. Main gave `example.com` the domain
+  `''`, so `act` paced, recorded and capped the open on the site the tab was on, slept out that site's hold, then
+  Chrome answered `CDPError: Page.navigate: Cannot navigate to invalid URL`, exit 1
+  (`evidence/issues/176-open-needs-scheme/r1-coder/repro-main.txt` vs `repro-branch.txt`, `cli-branch.txt`).
+- Deviation from the issue: `act` keeps `domain or pace.domain_of(<current page>)`. The parser now accepts exactly
+  the URLs whose domain `cmd_open` paces, so `open` never passes `''`, and no other act passes a domain.
+- Also refused, though they have a scheme: hostless URLs (`about:blank`, `file:///…`, `data:…`). None is documented
+  for `open` (SKILL.md: only the start URL the user gave), and main paced each on the current site, the same bug.
+  Undo for one of them: accept its scheme in `url_arg` and make `act` keep an empty domain
+  (`domain if domain is not None else …`), which then paces it on the shared `''` bucket.
+- Test change for the r1 verifier to rule (not ruled here): `abx/tests/test_site_notes.py` `act_on` parsed
+  `["open", href]`, and `test_no_line_when_the_url_is_unreadable` passes `href=""` (the fake's unreadable location),
+  which the parser now refuses. The line parses `href or "https://example.com/"`; every other test's argv is
+  unchanged, the fake still reports `""`, and `act` was always given the domain `example.com`.
+- Undo: revert the #176 squash commit.
