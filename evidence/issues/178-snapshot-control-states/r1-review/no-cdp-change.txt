@@ -1,0 +1,4 @@
+$ git diff origin/main...HEAD -- abx/abx | grep -nE "send\(|Runtime\.|DOM\.|Page\.|Input\.|Accessibility\." (any CDP call in the code diff)
+matches exit=1 (1 = none)
+$ git diff --stat origin/main...HEAD -- abx/tests/test_allowlist.py TELLS.md stealth-check/probe.js
+(empty = untouched)
