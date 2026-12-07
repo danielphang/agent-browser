@@ -177,6 +177,21 @@ def test_zero_length_move_is_one_point():
         assert human.mouse_path((400, 300), (400, 300), 50, r, viewport=VIEW) == [(400, 300, 0.0)]
 
 
+def test_top_bar_bow_as_large_as_mid_screen():
+    def median_bow(row):
+        a, b = (180, row), (1080, row)
+        return statistics.median(max(perp_dev((x, y), a, b) for x, y, _ in human.mouse_path(a, b, 60, r, viewport=VIEW))
+                                 for r in rngs())
+    assert median_bow(30) >= 0.9 * median_bow(400), "near an edge the bow changes side, not size"
+
+
+def test_path_in_a_short_viewport_flattens_to_stay_inside():
+    short = (1400, 200)
+    for r in rngs():
+        for x, y, _ in human.mouse_path((50, 100), (1350, 100), 60, r, viewport=short):
+            assert 0 <= x < short[0] and 0 <= y < short[1], (x, y)
+
+
 def test_hold_40_to_140_ms():
     hs = [human.hold_ms(r) for r in rngs()]
     assert all(40 <= h <= 140 for h in hs)
