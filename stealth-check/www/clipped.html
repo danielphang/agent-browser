@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><title>clipped</title>
+<style>
+ /* Issue #181: a click point must come from the part of an element its containers let show. The list item and the
+    fixed-width table cell cut their link with an ellipsis and show about a third of it. The strip (overflow-x:auto)
+    shows the left 40 of Edge's 120 px and none of Beyond. Escaped (absolute, its containing block #wrap outside the
+    overflow:hidden #box) and Fixed (position:fixed) sit in #box but are not cut by it; Badge link (absolute) hangs
+    two thirds outside its own positioned overflow:hidden #tag, which does cut it. */
+ body{font-family:-apple-system,sans-serif;margin:20px}
+ ul{width:260px;margin:0 0 16px;padding:0;list-style:none}
+ li,td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ table{table-layout:fixed;width:300px;border-collapse:collapse;margin-bottom:16px}
+ td:first-child{width:150px}
+ #strip{display:flex;width:280px;overflow-x:auto;margin-bottom:16px}
+ #strip button{flex:none;width:120px;height:30px}
+ #wrap{position:relative;height:110px}
+ #box{width:200px;height:30px;overflow:hidden;background:#eee}
+ #escaped{position:absolute;top:50px;left:0;height:30px}
+ #fixed{position:fixed;right:40px;bottom:40px;height:30px}
+ #tag{position:relative;width:200px;height:30px;overflow:hidden;background:#eee}
+ #badge{position:absolute;left:160px;top:0;width:120px;line-height:30px;white-space:nowrap}
+</style>
+<body>
+<ul><li><a id=lilink href="#li">Quarterly report for the golf course bookings, with every tee time we sold this season.pdf</a></li></ul>
+<table><tr><td><a id=tdlink href="#td">Members list exported from the booking system in December.csv</a></td><td>2 MB</td></tr></table>
+<div id=strip><button>First</button><button>Second</button><button id=edge>Edge</button><button id=beyond>Beyond</button></div>
+<div id=wrap><div id=box>Box <button id=escaped>Escaped</button><button id=fixed>Fixed</button></div></div>
+<div id=tag>Tag <a id=badge href="#badge">Badge link</a></div>
+<script>
+ document.addEventListener('click', ev => { if (ev.target.closest('a')) ev.preventDefault(); });
+</script>
+<script src=probe.js></script>
+</body>

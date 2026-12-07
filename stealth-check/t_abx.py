@@ -437,6 +437,13 @@ ALL_CHECKS = [
     "checked, expanded) (#178)",
     "snapshot: links named by aria-label keep their visible text on a line under them (#178)",
     "snapshot: after a click on a closed <details> summary the next snapshot shows it (expanded) (#178)",
+    "clipped: 6 clicks each on a link cut by an ellipsis in its list item and one in a fixed-width table cell all land "
+    "on the link (#181)",
+    "clipped: 6 clicks on a button a third shown at the right end of a horizontal scroller all land on it (#181)",
+    "clipped: a button wholly past the end of that scroller is refused (`scrolled out of its container`) with no wheel "
+    "and no mousedown (#181)",
+    "clipped: buttons an overflow:hidden box does not cut (absolute with its containing block outside it, fixed) are "
+    "clicked; 6 clicks on an absolute link two thirds outside its own positioned overflow:hidden box land on it (#181)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -743,6 +750,62 @@ def check_sticky():
           and pl["x"].get("clicks") == [],
           f"exits open/snapshot/click={o.code}/{s.code}/{r.code} line1={r.line1!r} wheels={pl['x'].get('wheels')} "
           f"mousedowns={pl['x'].get('clicks')}", "#174; D9")
+
+
+def check_clipped():
+    """#181: clipped.html cuts a link with an ellipsis in a list item and in a fixed-width table cell, shows a third of
+    the strip's Edge button and none of Beyond, and holds, inside an overflow:hidden box, buttons it does not cut
+    (absolute with the containing block outside it, fixed), beside a link two thirds outside its own positioned
+    overflow:hidden box. Each click point must come from what the containers show: every try lands on the element, and
+    what shows nothing is refused before any wheel or press."""
+    o = abx("open", BASE + "/clipped.html?tag=clip")
+    s = abx("snapshot")
+
+    def tries(role, name, n=6):
+        return [abx("click", ref(s.out, role, name) or "e0") for _ in range(n)]
+
+    def probe():
+        time.sleep(1.2)
+        return wait_for(lambda: page_line("clipped.html", "clip")) or {"x": {"clicks": [], "wheels": None}}
+
+    def downs(pl, el):
+        return [c for c in pl["x"]["clicks"] if c["el"] == el and c["clicked"] == el]
+
+    li = tries("link", "Quarterly report for the golf course bookings, with every tee time we sold this season.pdf")
+    td = tries("link", "Members list exported from the booking system in December.csv")
+    pl = probe()
+    check(ALL_CHECKS[137], o.code == 0 and s.code == 0 and all(r.code == 0 for r in li + td)
+          and len(downs(pl, "lilink")) == len(downs(pl, "tdlink")) == 6,
+          f"open/snapshot={o.code}/{s.code} exits li={[r.code for r in li]} td={[r.code for r in td]} "
+          f"refusals={sorted({r.line1 for r in li + td if r.code})} landed li/td={len(downs(pl, 'lilink'))}/"
+          f"{len(downs(pl, 'tdlink'))} press x li={[c['x'] for c in downs(pl, 'lilink')]} "
+          f"td={[c['x'] for c in downs(pl, 'tdlink')]}", "#181")
+
+    edge = tries("button", "Edge")
+    pl = probe()
+    check(ALL_CHECKS[138], all(r.code == 0 for r in edge) and len(downs(pl, "edge")) == 6,
+          f"exits={[r.code for r in edge]} refusals={sorted({r.line1 for r in edge if r.code})} "
+          f"landed={len(downs(pl, 'edge'))} press x={[c['x'] for c in downs(pl, 'edge')]}", "#181")
+
+    r = abx("click", ref(s.out, "button", "Beyond") or "e0")
+    after = probe()
+    check(ALL_CHECKS[139], r.code == 1 and r.line1 == "error: not clickable (scrolled out of its container)"
+          and after["x"]["wheels"] == pl["x"]["wheels"] and len(after["x"]["clicks"]) == len(pl["x"]["clicks"])
+          and after["x"].get("scrollNoWheel") == 0,
+          f"exit={r.code} line1={r.line1!r} wheels {pl['x']['wheels']} -> {after['x']['wheels']} mousedowns "
+          f"{len(pl['x']['clicks'])} -> {len(after['x']['clicks'])} scrollNoWheel={after['x'].get('scrollNoWheel')}",
+          "#181; D9")
+
+    esc = abx("click", ref(s.out, "button", "Escaped") or "e0")
+    fix = abx("click", ref(s.out, "button", "Fixed") or "e0")
+    badge = tries("link", "Badge link")
+    pl = probe()
+    check(ALL_CHECKS[140], esc.code == 0 and fix.code == 0 and all(r.code == 0 for r in badge)
+          and len(downs(pl, "escaped")) == len(downs(pl, "fixed")) == 1 and len(downs(pl, "badge")) == 6,
+          f"exits escaped/fixed={esc.code}/{fix.code} badge={[r.code for r in badge]} "
+          f"refusals={sorted({r.line1 for r in [esc, fix, *badge] if r.code})} landed escaped/fixed/badge="
+          f"{len(downs(pl, 'escaped'))}/{len(downs(pl, 'fixed'))}/{len(downs(pl, 'badge'))} "
+          f"badge press x={[c['x'] for c in downs(pl, 'badge')]}", "#181")
 
 
 def check_roles():
@@ -1567,6 +1630,8 @@ def run_checks():
     check_sticky()
     # 10h states and visible text the default snapshot lists (#178) ---------------------------------------------------
     check_roles()
+    # 10i click points drawn from what clipping containers show (#181) -------------------------------------------------
+    check_clipped()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
