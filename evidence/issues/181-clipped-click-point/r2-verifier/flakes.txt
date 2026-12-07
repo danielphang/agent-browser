@@ -1,0 +1,22 @@
+Integration FAILs at HEAD 1d5241e, and the same checks failing on main
+
+run 1 (integration.txt):
+36:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), (
+460:SUMMARY: 143 PASS, 1 FAIL, 5 not exercised, 307 INFO; exit 1
+
+run 2 (integration-rerun.txt):
+37:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'f
+460:SUMMARY: 143 PASS, 1 FAIL, 5 not exercised, 307 INFO; exit 1
+
+Each FAIL's key list starts with the previous command's last keyup (('u','e','latefield') / ('u','e','latefield2')): the #209 key window (pad_ms=300). V1 passes in run 2, RV1 passes in run 1.
+
+main, same checks failing the same way:
+- V1: issue #209 body, main 8495ad2 (evidence/issues/165-nested-control-click/r1-coder/integration-main.txt line 41)
+- RV1: /Users/dphang/dev/agent-browser/evidence/issues/173-lsof-timeout/r1-verifier/integration-main-1.txt (origin/main 363e48b):
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'frui
+
+$ git diff --stat origin/main..HEAD -- abx/abx   # the PR changes only the click-point code (CLIPS_JS, _shown, Tab.clips, click_node), no key code; in both FAILs the click itself landed (clicks=1, the field got its keys)
+ abx/abx/page.py | 64 +++++++++++++++++++++++++++++++++++++++------------------
+ 1 file changed, 44 insertions(+), 20 deletions(-)
+
+Union of the two runs: every one of the 144 non-focus checks passed in at least one run; the 5 focus checks are not exercised (screen locked, screen-state.txt).

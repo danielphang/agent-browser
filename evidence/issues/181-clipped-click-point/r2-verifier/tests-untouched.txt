@@ -1,0 +1,22 @@
+$ git log --merges --oneline c6348fb..HEAD   # merge commits on the branch (none = plain diff applies)
+$ git diff --numstat c47b8ba..HEAD -- abx/tests stealth-check/t_abx.py   # this fix wave (rf1)
+24	0	abx/tests/test_clipped_click.py
+33	0	stealth-check/t_abx.py
+$ removed/changed test lines in rf1 (lines starting with '-' excluding headers):
+(end; empty = none)
+$ git diff --numstat c6348fb..HEAD -- abx/tests stealth-check/t_abx.py   # since tests commit
+1	1	abx/tests/test_click_guard.py
+24	0	abx/tests/test_clipped_click.py
+1	1	abx/tests/test_frames.py
+4	4	abx/tests/test_sticky_click.py
+1	1	abx/tests/test_type.py
+39	0	stealth-check/t_abx.py
+$ removed lines since tests commit:
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
+-            return {"result": {"value": [0, 300, 300, 300]}}
+-            if fn in (page.SPANS_JS, page.SCROLLER_JS):
+-                        page.SCROLLER_JS: None}
+(these are the 7 lines ruled by r1 verifier in DECISIONS.md)
