@@ -191,7 +191,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   may cover the element, and that is the hover working.
   Point: random inside inner 60 % of box. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
   random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms between moves,
-  duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. `mouseMoved` (buttons 0) … `mousePressed` (button left,
+  duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. The control points stay inside the viewport (the bow
+  flips side, or flattens when neither side has room), so the path never leaves the document; no `mouseMoved` at all
+  when the pointer already rests on the point (#183). `mouseMoved` (buttons 0) … `mousePressed` (button left,
   buttons 1, clickCount 1), hold 40–140 ms, `mouseReleased` (buttons 0, clickCount 1). Then settle.
 - `abx hover <eN>` (#7) → the `click` path and guards above, ending with the last `mouseMoved` inside the element and
   no press; the pointer position is saved as for a click. Then settle (a hover menu that renders late is in the page

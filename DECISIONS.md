@@ -2030,3 +2030,28 @@ Undo: revert 313acb1.
   #262. The RV1 type-check flake was added to #209 as a comment (same cause and fix) instead of a new issue. The
   scroller-walk gaps (r1 coder C4) are #261. Evidence: `evidence/issues/182-horizontal-strip-wheel/gates.txt`,
   `gatekeeper/`. Undo: reopen or close those issues.
+
+## Pointer paths stay inside the viewport; a click where the pointer rests sends no move (2026-12-07, #183, burn-down loop 4, r1 coder)
+- `human.mouse_path(..., viewport=(w, h))` keeps both Bezier control points inside `[0, w] x [0, h]`: the drawn side
+  when it fits, else the other side when that fits (same bow size), else the side with more room with both offsets
+  shrunk to fit. A cubic Bezier stays in the hull of its four points, so a path between two on-screen points never
+  leaves the document, and the page sees no document/`<html>` mouseleave or mouseout to no element (what exit-intent
+  overlays listen for). Main: 5 of 10 alternating top-bar clicks left it, 15 leave events at y -2..-6
+  (`evidence/issues/183-mouse-path-viewport/r1-coder/repro-main.txt`); branch: 0 (`repro-branch.txt`).
+- `start == end` returns that one point, so `move_to` sends no `mouseMoved` (the dispatcher sends points `[1:]`). A
+  repeated `click x,y` at one point now has 0 moves before its mousedown (main: 18 and 22, all at one position).
+  t_abx.py "probe: every mousedown preceded by >=10 moves" still holds: no t_abx command clicks where the pointer
+  rests. A future check that does must exempt that click, since a click at rest is not a teleport (TELLS C2).
+- `Tab.move_to` reads the viewport on every move (`Page.getLayoutMetrics`: allowlisted, answered by the browser, no
+  page-visible effect), not only for the first pointer. Cost: one CDP round trip per move. No new CDP method or tell.
+- Choices made without asking. (1) `viewport` is an optional keyword (default unbounded), so the existing seeded path
+  tests need no change; the rng is drawn in the same order, so a path that fits is the one main draws for that seed.
+  The one production caller, `move_to`, always passes it. (2) Only an exact zero-length move collapses; a sub-pixel
+  move keeps the full path (not observed in use). (3) A start or end outside the viewport (a pointer saved before a
+  window shrank) gets the flattest bow that helps, no clamp: the path still crosses the edge where its own end is
+  outside. (4) The bow side near an edge is no longer 50/50: a move along the top bar now always bows downward, the
+  price of never leaving the document.
+- Fixture fixed after the tests commit (720a26e): `stealth-check/www/topbar.html` links prevent navigation, as a
+  single-page app's router does. Its hash links had made every ref stale after the first click, so the t_abx topbar
+  check could not pass on any code (`r1-coder/repro-main-fixture-bug.txt`). abx/tests and t_abx.py unchanged.
+- Undo: revert the #183 squash commit.
