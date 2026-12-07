@@ -21,6 +21,10 @@
   answering `{"webSocketDebuggerUrl": null}` or `""` read as "nothing listens" and got a launch onto its port;
   JSON that is not an object raised `TypeError`. Both now get the port-in-use error. The test (`3ef1d53`, added
   lines only) landed red before the fix.
+- Review fix wave 1 (review r1 R1, R2): two added tests (`a6db451`, added lines only) cover the two lines that
+  could be broken with every test green. One is a Chrome still starting after the launch, which gets no second
+  launch. The other is a listener that hangs up unanswered, which is waited for. `ws_url`'s `except OSError: raise`
+  is now `except http.client.RemoteDisconnected: raise` (`c176bde`), the one case it exists for.
 
 ## Proof
 | claim | evidence |
@@ -35,6 +39,8 @@
 | Full unit suite 642 passed. Integration 133 PASS, 0 FAIL | `r1-coder/unit.txt`, `r1-coder/integration.txt` |
 | A holder answering `{"webSocketDebuggerUrl": null}`: the port-in-use error in 0.15 s, no lock, no Chrome (r1: 15.21 s and a Chrome left; main: 0.15 s `InvalidURI`). JSON `[]` / `"x"`: the port-in-use error, not `TypeError` | `rf1-coder/repro-branch.txt` case 2, `rf1-coder/repro-after.txt`, `r1-verifier/repro-main.txt` |
 | Fix wave: unit 646 passed. Integration at bcd4ccb, 3 runs: each FAIL is open main flake #209 or #149 and passes in another run; main 133/0 the same session | `rf1-coder/unit.txt`, `rf1-coder/flakes.txt` |
+| Review fix wave: launching on every refused probe now fails `test_a_chrome_still_starting_is_launched_once` (3 launches, not 1). Dropping the hang-up re-raise, before or after the rename, fails `test_a_program_that_hangs_up_..._waited_for_and_not_launched` (port-in-use error). Each fails 20 of 20 under its mutation and passes 30 of 30 at the code | `rvf1-coder/mutation-*.txt`, `rvf1-coder/repeat-red.txt`, `rvf1-coder/repeat-green.txt` |
+| Review fix wave: unit 648 passed. Integration at c176bde, 2 runs: each FAIL is open main flake #209 or #149 and passes in the other run | `rvf1-coder/unit.txt`, `rvf1-coder/flakes.txt` |
 
 ## Unproven or not exercised
 - Focus checks (front restored after launch, no focus steal): not exercised. The screen was locked before every
@@ -101,3 +107,48 @@ gate: `{"gate": "pass", "stage": "issue-177-code", "round": 2, "role": "coder (f
 | main-vs-branch, same repro.sh: main e794d31 (../r1-verifier/repro-main.txt; origin/main has not moved) vs branch bcd4ccb (repro-branch.txt). Case 2, V1's case: both 0.15 s and no launch; main prints `error: InvalidURI: None isn't a valid URI` and a wrong-profile warning, branch names the holder. Cases 1, 3 and 4: branch better, as in r1. Branch worse on none | pass | `rf1-coder/../r1-verifier/repro-main.txt` |
 | integration t_abx.py (lane A) at bcd4ccb, 3 runs, screen locked: 132 PASS, 1 FAIL, 5 not exercised in each. Every check PASSes in at least one run. Each run's one FAIL is an open flake that main has: #209 in runs 1-2 (the key window catches the previous command's keyup ('u','e','latefield'); the command itself typed 'late' into latefield2, exit 0), #149 in run 3 (wait 5.6 s, popup not opened in time). Each passes in the other runs at this head. Main e794d31 in the same session: 133 PASS, 0 FAIL. `launch: abx open launches Chrome` and `launch: exact Chrome flags` PASS in all runs | pass | `rf1-coder/flakes.txt` |
 | focus checks (front restored after launch, no focus steal); the launch path changed in r1, unchanged in this wave | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every integration and repro run; integration*.txt NOT-EXERCISED lines |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "issue-177-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (front restored after launch, no focus steal); the launch path changed in r1"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 0ec23c8 (cd abx && uv run pytest -q): 646 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| tests-untouched diff: git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines; no merge commits; origin/main...HEAD test_launch.py +203 -0. Nothing to rule in DECISIONS.md | pass | `r2-verifier/tests-diff.txt` |
+| issue Done-when, real run (r1 repro.sh unchanged, case 1, throwaway profile, local only): python3 -m http.server holds 9381, branch prints `error: port 9381 is in use by another program (pid 11860: ... -m http.server 9381 ...)` in 0.16 s incl. uv startup, exit 1, SingletonLock none, 0 Chrome processes on the profile. With the server stopped the next snapshot launches and prints ok (2.86 s). The unit half of Done-when (404, timeout, live SingletonLock, no `open` call) is in test_launch.py inside the green suite | pass | `r2-verifier/repro-branch.txt` |
+| V1 and V2 closed, in process (edge_probe2.py, recorded subprocess.run, no Chrome): null URL, empty URL, [] and "x" (the r1 findings) plus number URL, list URL, {} and a truncated body all give the port-in-use Unavailable naming the holder pid in 0.04-0.05 s with open_calls=0; a Chrome-shaped answer is still returned unchanged with open_calls=0. V1 end to end: repro-branch.txt case 2 (null-URL holder) prints the port-in-use error in 0.15 s, SingletonLock none, 0 Chrome (r1: 15.21 s and a Chrome left) | pass | `r2-verifier/edge-branch.txt` |
+| main-vs-branch regression run, same script and same session (repro.sh; main = origin/main e794d31 via git archive): case 1 main 15.79 s RuntimeError and a Chrome left (lock studio-12487), then 15.69 s again with the port free, branch 0.16 s error and nothing left, then ok; case 2 main 0.14 s `InvalidURI: None isn't a valid URI` plus a wrong-profile warning, branch 0.15 s port-in-use naming the holder, neither launches; case 3 main 15.67 s, branch 0.13 s profile error; case 4 (Chrome SIGSTOPped 3 s) main 5.23 s and a second chrome://newtab/ page, branch 3.12 s, pages unchanged. In process (edge-main.txt vs edge-branch.txt) main returns None/''/5/['ws://x'] or raises TypeError/KeyError/IncompleteRead where the branch names the holder; neither launches. Branch better or equal on every case, worse on none. Main run 1's case-1 lines were swallowed by uv venv creation (repro-main-run1-venv-creation.txt, 16.34 s and a Chrome left), so run 2 is the record | pass | `r2-verifier/repro-main.txt` |
+| integration t_abx.py (lane A) at HEAD 0ec23c8, screen locked: rerun 133 PASS, 0 FAIL, 5 not exercised, exit 0; `launch: abx open launches Chrome` and `launch: exact Chrome flags` PASS. Run 1 (integration.txt) was 132/1: the #34 wait-popup check, wait 5.6 s and no ?popup=1 tab, the exact signature open flake #149 records on unrelated and test-only trees; it passes in the rerun (wait 5.0 s). The branch's success path for an answering Chrome is the same as main's (ws_url returns the string, no launch, no restore loop, no extra subprocess), and the fix wave's isinstance check is inert for a string, so the diff cannot reach that check | pass | `r2-verifier/integration-rerun.txt` |
+| focus checks (front restored after launch, no focus steal); the launch path changed in r1 | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the repro runs and both integration runs; integration*.txt NOT-EXERCISED lines |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-177-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 2, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD b8340bf (cd abx && uv run pytest -q): 646 passed, exit 0. Code is unchanged since bcd4ccb apart from 2 lines of DESIGN-abx.md | pass | `r1-review/unit.txt` |
+| tests-untouched diff: git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines (921563a and 3ef1d53 only add), no merge commits; origin/main...HEAD test_launch.py +203 -0. Nothing to rule in DECISIONS.md | pass | `r1-review/tests-diff.txt` |
+
+Findings:
+- **R1** (should-fix) No test pins "one launch while the launched Chrome is still starting". Every launch test's fake Chrome answers synchronously inside the faked `open` (test_launch.py:196), so the probe after the launch never sees a refusal. Changing the guard to launch on every refused probe leaves all 11 tests green. r1-coder/startup-probe.txt measured that a real Chrome refuses for about 0.4 s after `open`, so on a cold start that edit would hit `launch` again: profile_pid would find the new Chrome's SingletonLock and print the false `Chrome pid P already runs profile` error, or run a second `open -na` and open a stray window. That is the symptom #177 removes. The real-Chrome consequence is inferred and was not run. — mutation-launch-once.txt (guard -> `if True:`, tests/test_launch.py 11 passed, exit 0)
+- **R2** (should-fix) Verifier nit V4 says this clause reads as dead but is load-bearing. http.client.RemoteDisconnected is both ConnectionResetError and BadStatusLine, so without the clause the HTTPException branch would turn a hang-up into the port-in-use error. No test covers that case either: deleting the two lines leaves all 11 launch tests green. So the DECISIONS.md rule "a program that accepts and closes every connection waits 15 s" is held up only by a line that looks deletable. ws-url-kinds.txt shows the accept+close case raising ConnectionResetError in that run, and edge_probe.py's accept-close raising RemoteDisconnected, so which one appears depends on timing. — mutation-oserror-reraise.txt (clause deleted, tests/test_launch.py 11 passed, exit 0); ../r1-coder/ws-url-kinds.txt `accept + close ... ConnectionResetError`; ../r1-verifier/edge_probe.py:33
+
+### rvf1-coder — coder (review fix wave 1) round 3
+
+gate: `{"gate": "pass", "stage": "issue-177-code", "round": 3, "role": "coder (review fix wave 1)", "failed_checks": [], "not_exercised": ["focus checks (front restored after launch, no focus steal); the launch path changed in r1, unchanged in this wave"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| R1 and R2 tests first: a6db451 adds test_a_chrome_still_starting_is_launched_once and test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched (added lines only) before any code change. Both pass at the unchanged code eae0bd8 (13 passed) | pass | `rvf1-coder/new-tests-at-head.txt` |
+| R1 pinned: the reviewer's mutation (`if before is None:` -> `if True:`) now fails test_a_chrome_still_starting_is_launched_once with `assert 3 == 1` launches; the other 12 launch tests stay green, as in the review | pass | `rvf1-coder/mutation-launch-every-refusal.txt` |
+| R2 pinned: the reviewer's mutation on the pre-fix code (delete `except OSError: raise`) now fails test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched with `Unavailable: port N is in use by another program`; the other 12 launch tests stay green | pass | `rvf1-coder/mutation-drop-oserror-reraise.txt` |
+| R2 pinned after the fix: deleting `except http.client.RemoteDisconnected: raise` at c176bde fails test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched (1 failed, 12 passed) | pass | `rvf1-coder/mutation-drop-hangup-reraise.txt` |
+| the new tests are not flaky at the code: each passes 30 of 30 runs (a6db451 tests, eae0bd8 code) | pass | `rvf1-coder/repeat-green.txt` |
+| the new tests fail every time under their mutations (20 of 20 each), so the kill is not timing luck | pass | `rvf1-coder/repeat-red.txt` |
+| the rename changes no reachable behaviour: of loaded exception classes, only RemoteDisconnected, io.UnsupportedOperation and ssl.SSLCertVerificationError are both an OSError and in ws_url's caught tuple; the last two cannot come from the plain-HTTP probe after connect (a connect-time TLS error is wrapped in URLError). The class list is measured; the reachability is inferred | pass | `rvf1-coder/oserror-overlap.txt` |
+| full unit suite (cd abx && uv run pytest -q) at the content of c176bde: 648 passed (646 + the 2 new tests), exit 0 | pass | `rvf1-coder/unit.txt` |
+| tests-untouched diff: git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py: 0 removed or changed lines, 0 merge commits; a6db451 only adds 37 lines, so nothing to rule | pass | `rvf1-coder/tests-diff.txt` |
+| integration t_abx.py (lane A) at c176bde, 2 runs, screen locked: 132 PASS, 1 FAIL, 5 not exercised in each. Each FAIL is an open flake that main has and PASSes in the other run: #209 in run 1 (the key window caught the previous command's keyup ('u','e','latefield'); the command typed 'late' into latefield2, exit 0), #149 in run 2 (wait popup not adopted in time). Same pattern as rf1-coder at bcd4ccb. `launch: abx open launches Chrome` and `launch: exact Chrome flags` PASS in both runs | pass | `rvf1-coder/flakes.txt` |
+| focus checks (front restored after launch, no focus steal); the launch path changed in r1, unchanged in this wave | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the integration run; integration.txt NOT-EXERCISED lines |
