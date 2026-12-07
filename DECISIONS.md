@@ -1821,3 +1821,11 @@ Undo: revert 313acb1.
   non-empty string now counts as Chrome's answer, and the rest is the port-in-use error
   (`evidence/issues/177-ensure-port-busy/r1-verifier/repro-main.txt`, `repro-branch.txt` case 2;
   `rf1-coder/red.txt`, `rf1-coder/repro-after.txt`). Undo: revert the fix-wave commit.
+- Review fix wave 1 (review r1 R1, R2): `ws_url`'s `except OSError: raise` is now `except
+  http.client.RemoteDisconnected: raise`. A listener that hangs up unanswered raises `RemoteDisconnected`, which is an
+  `OSError` and also an `HTTPException`, so without the clause it would be the port-in-use error, not a wait. Of the
+  loaded classes, two more are both (`io.UnsupportedOperation`, `ssl.SSLCertVerificationError`). Neither can come from
+  this plain-HTTP probe after connect, so this is inferred to change no behaviour (`rvf1-coder/oserror-overlap.txt`).
+  The hang-up test checks the wait by a listener that answers on the third connection, not by the 15 s timeout, to
+  keep the unit suite fast. Two added tests now fail when this clause or the launch-once guard is broken
+  (`rvf1-coder/mutation-*.txt`, `repeat-red.txt`). Undo: revert the commit.

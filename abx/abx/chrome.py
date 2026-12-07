@@ -102,8 +102,9 @@ def listener(port):
 
 def ws_url(port):
     """Browser websocket URL of the Chrome on `port`; None if nothing listens there. OSError if something listens but
-    gave no answer: slow, or not accepting (macOS resets connections to a full listen queue, surfacing as a reset, a
-    broken pipe or EINVAL). Unavailable if what answered is not Chrome's /json/version."""
+    gave no answer: slow, hung up (RemoteDisconnected, also an HTTPException), or not accepting (macOS resets
+    connections to a full listen queue, surfacing as a reset, a broken pipe or EINVAL). Unavailable if what answered
+    is not Chrome's /json/version."""
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=1) as r:
             url = json.load(r)["webSocketDebuggerUrl"]
@@ -115,7 +116,7 @@ def ws_url(port):
         if isinstance(e.reason, ConnectionRefusedError):
             return None
         raise
-    except OSError:
+    except http.client.RemoteDisconnected:
         raise
     except (ValueError, KeyError, TypeError, http.client.HTTPException):
         pass
