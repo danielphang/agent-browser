@@ -1,0 +1,12 @@
+$ git log -p --first-parent --no-merges 24f540f7..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" | wc -l
+       0
+$ git log --merges origin/main..HEAD --oneline | wc -l   (no merge commits, so no --remerge-diff to check)
+       0
+$ git log -p --first-parent --no-merges 24f540f7..HEAD -- stealth-check/www | grep -E "^-[^-]"   (fixture lines removed or changed after the tests commit: f73fc05, ruled accepted in DECISIONS.md "Test-change ruling (verifier r1, #182)")
+-    is position:fixed inside the strip and shown beside it (x 760), so the strip neither clips nor scrolls it. The
+-    page counts every wheel event's deltaX and deltaY in #wheel. */
+- #menu{position:fixed;left:760px;top:16px}
+-<p id=status>picked none</p>
+-   if (b) status.textContent = 'picked ' + (/^d\d+$/.test(b.id) ? b.id.slice(1) : b.id);
+$ git diff --stat c8dc8d2a HEAD -- . ":!evidence"   (code unchanged since the r1-review head)
+(end)

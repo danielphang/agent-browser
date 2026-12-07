@@ -2024,3 +2024,9 @@ Undo: revert 313acb1.
   question beyond this issue (proposed as a follow-up). Instead `skills/browser/SKILL.md` tells agents that a
   snapping carousel may not move for the swipe and to use its next/previous buttons when an item stays
   `(off-screen)`. Undo: revert that sentence.
+- **Gatekeeper (#182, burn-down loop 4).** Merged before any loop cap: the last verifier (r2) and reviewer (r1) passed
+  with no blocking or should-fix finding open. The six open nits (R1-R4, V3, V4) are recorded in #263 rather than
+  sent to another fix wave. The two snap-carousel proposals (rf1 coder, r2 verifier) were merged into one issue,
+  #262. The RV1 type-check flake was added to #209 as a comment (same cause and fix) instead of a new issue. The
+  scroller-walk gaps (r1 coder C4) are #261. Evidence: `evidence/issues/182-horizontal-strip-wheel/gates.txt`,
+  `gatekeeper/`. Undo: reopen or close those issues.
