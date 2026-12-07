@@ -5,7 +5,10 @@
     shows the left 40 of Edge's 120 px and none of Beyond. Escaped (absolute, its containing block #wrap outside the
     overflow:hidden #box) and Fixed (position:fixed) sit in #box but are not cut by it; Badge link (absolute) hangs
     two thirds outside its own positioned overflow:hidden #tag, which does cut it. Inline wrapped link sits in an
-    inline span with overflow:hidden (Tailwind's `truncate` on an inline element), which cuts nothing. */
+    inline span with overflow:hidden (Tailwind's `truncate` on an inline element), which cuts nothing. Deep row link
+    sits below the fold of a scrolling list (main) inside an app shell that clips and does not scroll; Frame deep
+    sits below the fold of an iframe inside an overflow:hidden card: a wheel brings each into view. Dropdown item
+    hangs below a header with overflow-x:clip, whose overflow-y stays visible, so it shows whole. */
  body{font-family:-apple-system,sans-serif;margin:20px}
  ul{width:260px;margin:0 0 16px;padding:0;list-style:none}
  li,td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -19,6 +22,14 @@
  #fixed{position:fixed;right:40px;bottom:40px;height:30px}
  #tag{position:relative;width:200px;height:30px;overflow:hidden;background:#eee}
  #badge{position:absolute;left:160px;top:0;width:120px;line-height:30px;white-space:nowrap}
+ #shell{height:200px;width:320px;overflow:hidden;display:flex;flex-direction:column;margin-top:16px}
+ #shell header{height:40px;flex:none;background:#ddd}
+ #shell main{flex:1;overflow-y:auto}
+ #shell main p{height:36px;margin:0}
+ #card{margin-top:16px;width:320px;height:120px;overflow:hidden;border-radius:10px}
+ #card iframe{width:320px;height:120px;border:0}
+ #hdr{margin-top:16px;position:relative;overflow-x:clip;height:30px;width:320px;background:#ddd}
+ #dd{position:absolute;top:30px;left:0;padding:6px;background:#fff}
 </style>
 <body>
 <ul><li><a id=lilink href="#li">Quarterly report for the golf course bookings, with every tee time we sold this season.pdf</a></li></ul>
@@ -27,6 +38,14 @@
 <div id=wrap><div id=box>Box <button id=escaped>Escaped</button><button id=fixed>Fixed</button></div></div>
 <div id=tag>Tag <a id=badge href="#badge">Badge link</a></div>
 <p><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Inline: <a id=inlink href="#in">Inline wrapped link</a></span></p>
+<div id=shell><header>App</header><main>
+<p>row 1</p><p>row 2</p><p>row 3</p><p>row 4</p><p>row 5</p>
+<p>row 6</p><p>row 7</p><p>row 8</p><p>row 9</p><p>row 10</p>
+<p><a id=deep href="#deep">Deep row link</a></p>
+</main></div>
+<div id=card><iframe src="clipped-frame.html" title="Card frame"></iframe></div>
+<div id=hdr>Menu<div id=dd><a id=ddlink href="#dd">Dropdown item</a></div></div>
+<div style="height:60px"></div>
 <script>
  document.addEventListener('click', ev => { if (ev.target.closest('a')) ev.preventDefault(); });
 </script>

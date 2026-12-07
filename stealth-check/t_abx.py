@@ -445,6 +445,12 @@ ALL_CHECKS = [
     "clipped: buttons an overflow:hidden box does not cut (absolute with its containing block outside it, fixed) are "
     "clicked; 6 clicks on an absolute link two thirds outside its own positioned overflow:hidden box land on it (#181)",
     "clipped: a link in an inline span with overflow:hidden, which cuts nothing on an inline box, is clicked (#181)",
+    "clipped: 6 clicks on a link in an absolute dropdown below a header with overflow-x:clip (its overflow-y stays "
+    "visible) all land on it (#181)",
+    "clipped: a link below the fold of a scrolling list inside an overflow:hidden app shell is wheeled into view and "
+    "clicked, from 3 fresh loads (#181)",
+    "clipped: a button below the fold of an iframe inside an overflow:hidden card is wheeled into view and clicked, "
+    "from 3 fresh loads (#181)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -812,6 +818,33 @@ def check_clipped():
     pl = probe()
     check(ALL_CHECKS[141], r.code == 0 and len(downs(pl, "inlink")) == 1,
           f"exit={r.code} line1={r.line1!r} landed={len(downs(pl, 'inlink'))}", "#181")
+
+    dd = tries("link", "Dropdown item")
+    pl = probe()
+    check(ALL_CHECKS[142], all(r.code == 0 for r in dd) and len(downs(pl, "ddlink")) == 6,
+          f"exits={[r.code for r in dd]} refusals={sorted({r.line1 for r in dd if r.code})} "
+          f"landed={len(downs(pl, 'ddlink'))} press y={[c['y'] for c in downs(pl, 'ddlink')]}", "#181")
+
+    deep, fdeep, said, wheels = [], [], [], []
+    for _ in range(3):  # a fresh load each time: the shell's list and the card's frame start scrolled to the top
+        o = abx("open", BASE + "/clipped.html?tag=clipdeep")
+        for _ in range(10):  # the iframe loads after the page
+            s = abx("snapshot")
+            if o.code or s.code or fref(s.out, "button", "Frame deep"):
+                break
+            time.sleep(0.5)
+        deep.append(abx("click", ref(s.out, "link", "Deep row link") or "e0"))
+        fdeep.append(abx("click", fref(s.out, "button", "Frame deep") or "e0"))
+        said.append(re.search(r"Frame deep clicked trusted=(\w+) wheels=(\d+)", abx("text").out))
+        time.sleep(1.2)
+        wheels.append((page_line("clipped.html", "clipdeep") or {"x": {}})["x"].get("wheels") or 0)
+    landed = [r for r in deep if r.code == 0 and any(c["el"] == c["clicked"] == "deep" for c in clicks_in(r))]
+    check(ALL_CHECKS[143], len(landed) == 3 and all(wheels),
+          f"exits={[r.code for r in deep]} refusals={sorted({r.line1 for r in deep if r.code})} "
+          f"landed={len(landed)} wheels per load={wheels}", "#181")
+    check(ALL_CHECKS[144], all(r.code == 0 for r in fdeep) and all(m and m[1] == "true" and int(m[2]) for m in said),
+          f"exits={[r.code for r in fdeep]} refusals={sorted({r.line1 for r in fdeep if r.code})} "
+          f"frame text={[m and m[0] for m in said]}", "#181")
 
 
 def check_roles():

@@ -137,3 +137,27 @@ def test_element_under_the_panes_sticky_header_is_wheeled_over_the_pane_not_its_
     click(fake)
     [(px, py)] = fake.presses
     assert fake.inner < 200 and "mouseWheel" in fake.mouse and fake.hit(px, py) == 5
+
+
+class FakeShell(FakePane):
+    """FakePane inside an app shell at viewport x 0..`width`, y 260..600 that clips (overflow:hidden) and does not
+    scroll: the pane's list scrolls inside it."""
+
+    def __init__(self, top, inner, width):
+        self.width = width
+        super().__init__(top, inner)
+
+    def place(self):
+        super().place()
+        self.clips.append([0, 260, self.width, 340, False])
+
+
+@pytest.mark.parametrize("width", [300, 120], ids=["shell-as-wide-as-the-pane", "shell-cuts-the-panes-right-side"])
+def test_element_below_a_scroller_inside_a_box_that_clips_is_wheeled_in_and_pressed_where_it_shows(width):
+    """The shell bounds where the pane shows its list, not where the list can scroll to: the element 100 px below the
+    pane's bottom edge is wheeled in, not refused. The shell's width still cuts where it is pressed."""
+    for seed in range(5):
+        fake = FakeShell(top=400, inner=0, width=width)
+        click(fake, seed)
+        [(px, py)] = fake.presses
+        assert fake.inner > 0 and fake.hit(px, py) == 5, f"seed {seed}: pressed ({px:.1f}, {py:.1f})"
