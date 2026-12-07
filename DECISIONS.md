@@ -2094,3 +2094,15 @@ Undo: revert 313acb1.
 - **Tests.** Added only: `test_move.py` (whole commands through `Run.main`/`Run.close`: same page no move; new page
   `>=10` moves through `>=10` distinct pixels, then none), t_abx.py "rest: …" (ALL_CHECKS[143]). No test line removed
   or changed. Undo: revert the fix-wave commits; the `mouse_doc` key left in an agent state file is ignored.
+
+### #183 gatekeeper: merged with two review nits deferred to #265 (2026-12-07, burn-down loop 4)
+
+- **What.** PR #264 merged under the merge rule before the loop cap: last verifier (r2) and reviewer (r1) gates pass
+  with 0 blocking, 0 should-fix and no failed check; the reviewer read the final code (later commits add evidence
+  only); `git merge origin/main` was a no-op and the unit suite is green after it. The reviewer's two readability nits
+  (R1 `mouse_path` side tie-break and reused `s`, R2 `new_doc` split across cli.py and page.py) went to one follow-up,
+  #265, instead of a fix wave: nits do not get fix waves, and behaviour is correct in both.
+- **Not exercised.** The three focus checks (screen locked in every run). The diff adds two lines in `Run.act` around
+  `chrome.restore_front` (an agent-state write after it in `finally`), so this PR belongs in the unlocked-run list.
+- Evidence: `evidence/issues/183-mouse-path-viewport/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the
+  #183 squash commit; close #265.
