@@ -1,0 +1,103 @@
+$ cd abx && uv run pytest -q   (HEAD a8e123e + uncommitted tests for #174; abx code = main a8e123e)
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 46%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 81%]
+..............................................................FF........ [ 93%]
+.........................................                                [100%]
+=================================== FAILURES ===================================
+_______ test_element_under_a_fixed_header_is_wheeled_clear_then_clicked ________
+
+    def test_element_under_a_fixed_header_is_wheeled_clear_then_clicked():
+        """The issue's case: after `abx scroll down 300`, a row at page y 340 sits at viewport y 40..70, under the bar."""
+        fake = FakePage(340, under_header, scroll=300)
+>       click(fake)
+
+tests/test_sticky_click.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_sticky_click.py:70: in click
+    asyncio.run(Tab(fake, "T", "S", mouse=(400.0, 300.0)).click_node(5))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x107611d30>, backend_id = 5, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by header
+
+abx/page.py:652: NotClickable
+_______ test_element_under_a_fixed_footer_is_wheeled_clear_then_clicked ________
+
+    def test_element_under_a_fixed_footer_is_wheeled_clear_then_clicked():
+        fake = FakePage(VH - 70, under_footer)
+>       click(fake)
+
+tests/test_sticky_click.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_sticky_click.py:70: in click
+    asyncio.run(Tab(fake, "T", "S", mouse=(400.0, 300.0)).click_node(5))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x1075f6360>, backend_id = 5, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by header
+
+abx/page.py:652: NotClickable
+=========================== short test summary info ============================
+FAILED tests/test_sticky_click.py::test_element_under_a_fixed_header_is_wheeled_clear_then_clicked
+FAILED tests/test_sticky_click.py::test_element_under_a_fixed_footer_is_wheeled_clear_then_clicked
+2 failed, 615 passed in 40.76s
+exit=1

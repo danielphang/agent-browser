@@ -1,0 +1,34 @@
+(working tree: tests commit ad0030e + uncommitted fix in abx/abx/page.py)
+git HEAD: ad0030e
+
+== row under the sticky header, after `abx scroll down 300`
+$ abx open http://127.0.0.1:8781/sticky.html?tag=hdr
+  exit=0 line1='ok'
+$ abx scroll down 300
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e7
+  exit=0 line1='ok'
+  probe[hdr]: inner=[1200, 1459] scrollY=0 wheels=10 scrollNoWheel=0 mousedowns=['hdrrow'] target 'hdrrow' pressed=True
+
+== row under the fixed footer, from a fresh load; then the retry SKILL.md allows (new snapshot)
+$ abx open http://127.0.0.1:8781/sticky.html?tag=ftr
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e129
+  exit=0 line1='ok'
+  probe[ftr]: inner=[1200, 1459] scrollY=669 wheels=8 scrollNoWheel=0 mousedowns=['ftrrow'] target 'ftrrow' pressed=True
+
+== link in the footer band under a full-page backdrop (?backdrop)
+$ abx open http://127.0.0.1:8781/sticky.html?tag=bd&backdrop=1
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e251
+  exit=1 line1='error: not clickable (covered by div)'
+  probe[bd]: inner=[1200, 1459] scrollY=0 wheels=0 scrollNoWheel=0 mousedowns=[] target 'ftrlink' pressed=False
+
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-174-ba49e7am
+exit=0
