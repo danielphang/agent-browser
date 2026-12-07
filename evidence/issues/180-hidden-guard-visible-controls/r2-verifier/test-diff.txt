@@ -1,0 +1,122 @@
+$ git log --merges --oneline 54bf6e3..HEAD
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+][^-+]" | cut -c1 | sort | uniq -c
+  27 +
+$ removed/changed lines (lines starting with -):
+$ fix wave 73f2f4f only:
+commit 73f2f4f7aaa71244e2160df43dd2903890f8045f
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 04:36:24 2026 -0800
+
+    test(abx): guard what a click presses for a ref, record the opacity label route (#180 rf1)
+    
+    r1-verifier V2: nothing tested a redirected node that fails the guard. A
+    mutant that pressed the label or the empty-box content with no guard passed
+    all 662 unit tests and t_abx checks 137-140. checks.html gains a sr-only
+    checkbox whose label is under an overlay and a display:contents link whose
+    only box is opacity:0; t_abx check 141 asserts both are refused with nothing
+    pressed (added lines only).
+    
+    r1-verifier V1: an opacity:0 checkbox over nothing with a shown label is
+    pressed through that label. DECISIONS.md (#180 Cost), REPORT.md, design.md
+    now say so; TELLS D9 lists check 141.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+ stealth-check/t_abx.py | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py
+commit 73f2f4f7aaa71244e2160df43dd2903890f8045f
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 04:36:24 2026 -0800
+
+    test(abx): guard what a click presses for a ref, record the opacity label route (#180 rf1)
+    
+    r1-verifier V2: nothing tested a redirected node that fails the guard. A
+    mutant that pressed the label or the empty-box content with no guard passed
+    all 662 unit tests and t_abx checks 137-140. checks.html gains a sr-only
+    checkbox whose label is under an overlay and a display:contents link whose
+    only box is opacity:0; t_abx check 141 asserts both are refused with nothing
+    pressed (added lines only).
+    
+    r1-verifier V1: an opacity:0 checkbox over nothing with a shown label is
+    pressed through that label. DECISIONS.md (#180 Cost), REPORT.md, design.md
+    now say so; TELLS D9 lists check 141.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 857ef84..160b8d7 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -445,6 +445,9 @@ ALL_CHECKS = [
+     "a block around a float) are clicked by their own ref and followed (#180)",
+     "hidden guard: an opacity:0 checkbox over nothing and a sr-only checkbox whose only label holds a link are still "
+     "refused (`not clickable (hidden)`), nothing pressed or changed (#180)",
++    "hidden guard: what abx presses for a ref takes the guard: a sr-only checkbox whose label is under an overlay is "
++    "refused (`covered by ...`), a display:contents link whose only box is opacity:0 is refused (`hidden`), nothing "
++    "pressed or changed (#180 V2)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -818,6 +821,11 @@ def check_hidden_guard():
+     check(ALL_CHECKS[140], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                                and not r["changes"] and r["value"] == "unchecked" for r in got.values()),
+           " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
++    got = {"cov": click("checkbox", "Covered toggle", "cov"), "lnkhp": click("link", "Free round", "lnkhp")}
++    check(ALL_CHECKS[141], " ".join(got["cov"]["out"][:1]).startswith("error: not clickable (covered by ")
++          and got["lnkhp"]["out"][:1] == ["error: not clickable (hidden)"] and got["cov"]["value"] == "unchecked"
++          and all(r["exit"] == 1 and not r["downs"] and not r["changes"] for r in got.values()),
++          " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180 V2")
+ 
+ 
+ FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
+
+commit 1cd129ba40a56804289618f6f2fbc3762c44aa25
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 03:56:53 2026 -0800
+
+    fix(abx): click presses what a person sees for see-through, label-drawn and empty-box controls (#180)
+    
+    Before the guard, the page names the node a person presses for a ref
+    (TARGET_JS) and that node takes the whole guard: a checkbox or radio
+    that is hidden, clipped or pointer-events:none is pressed on its first
+    shown label holding no other control (click prints `clicked its
+    label`); an element whose own box has no area is pressed on its first
+    descendant box of at least 4x4. A checkbox or radio over a shown box its
+    parent draws ignores its own opacity, and Tab.box takes the first quad
+    of at least 4x4 (an inline label's first quad was its 1x1 hidden input).
+    D9 tradeoff recorded in DECISIONS.md and TELLS.md.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_click_target.py b/abx/tests/test_click_target.py
+index c026815..b0747c2 100644
+--- a/abx/tests/test_click_target.py
++++ b/abx/tests/test_click_target.py
+@@ -103,3 +103,22 @@ def test_click_says_when_it_pressed_the_label(monkeypatch, target, lines):
+     asyncio.run(run.cmd_click())
+     assert run.lines == lines
+     assert len(presses(run.cdp)) == 1 and inside(presses(run.cdp)[0], target or 5)
++
++
++class InlineLabelCDP(FakeCDP):
++    """Node 9 is an inline <label> as Chrome reports it: its quads are its pieces in order, and the first is its 1x1
++    visually hidden input (checks.html's sr-only toggle, measured: evidence/issues/180-*/r1-coder/quads.txt)."""
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        if method == "DOM.getContentQuads" and params["backendNodeId"] == 9:
++            self.sent.append((method, params))
++            return {"quads": [[11, 143, 12, 143, 12, 144, 11, 144], [12, 144, 56, 144, 56, 168, 12, 168],
++                              [56, 146, 133, 146, 133, 163, 56, 163]]}
++        return await super().send(method, params, session_id, **kw)
++
++
++def test_an_inline_label_is_pressed_on_its_first_piece_a_person_could_press():
++    cdp = InlineLabelCDP(9)
++    assert asyncio.run(Tab(cdp, "T", "S").click_node(5))
++    (x, y), = presses(cdp)
++    assert 12 <= x <= 56 and 144 <= y <= 168

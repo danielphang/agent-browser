@@ -1,0 +1,680 @@
+$ python3 evidence/issues/180-hidden-guard-visible-controls/r2-verifier/repro.py abx stealth-check/www   (branch bb1ae08; Mon Dec  7 04:56:40 PST 2026)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; www /Users/dphang/dev/agent-browser-wt/issue-180/stealth-check/www (+ verify180.html); run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640
+$ abx open http://127.0.0.1:8771/checks.html   (4.2s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/checks.html title=checks
+
+$ abx snapshot   (0.1s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e5]
+- checkbox "Twilight rate" [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" (checked) [e21]
+- radio "2 players" [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx hover e18   (1.9s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/checks.html title=checks
+
+RESULT hover dark: want='hover reaches the label, no mousedown, no change' line='- checkbox "Dark mode" [e18]' exit=0 out=['ok', 'url=http://127.0.0.1:8771/checks.html title=checks'] mousedowns=[] changes=[] value='unchecked' url=http://127.0.0.1:8771/checks.html title=checks
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e77]
+- checkbox "Twilight rate" [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" (checked) [e21]
+- radio "2 players" [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx click e7   (2.4s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/checks.html title=checks
+
+RESULT click twilight: want='pressed itself, change' line='- checkbox "Twilight rate" [e7]' exit=0 out=['ok', 'url=http://127.0.0.1:8771/checks.html title=checks'] mousedowns=['twilight'] changes=[('input', 'twilight', True), ('change', 'twilight', True)] value='checked' url=http://127.0.0.1:8771/checks.html title=checks
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e78]
+- checkbox "Twilight rate" (checked, focused) [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" (checked) [e21]
+- radio "2 players" [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx click e13   (2.3s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/checks.html title=checks
+
+RESULT click row3: want='pressed itself, change' line='- checkbox "Select row 3" [e13]' exit=0 out=['ok', 'url=http://127.0.0.1:8771/checks.html title=checks'] mousedowns=['row3'] changes=[('input', 'row3', True), ('change', 'row3', True)] value='checked' url=http://127.0.0.1:8771/checks.html title=checks
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":6,"clicks":2,"keys":0}" [e79]
+- checkbox "Twilight rate" (checked) [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" (checked, focused) [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" (checked) [e21]
+- radio "2 players" [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx click e18   (2.4s)
+[exit 0]
+ok
+clicked its label
+url=http://127.0.0.1:8771/checks.html title=checks
+
+RESULT click dark: want='clicked its label, change' line='- checkbox "Dark mode" [e18]' exit=0 out=['ok', 'clicked its label'] mousedowns=['darklbl'] changes=[('input', 'dark', True), ('change', 'dark', True)] value='checked' url=http://127.0.0.1:8771/checks.html title=checks
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":10,"clicks":3,"keys":0}" [e80]
+- checkbox "Twilight rate" (checked) [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" (checked) [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" (checked, focused) [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" (checked) [e21]
+- radio "2 players" [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx click e23   (2.3s)
+[exit 0]
+ok
+clicked its label
+url=http://127.0.0.1:8771/checks.html title=checks
+
+RESULT click p2: want='clicked its label, change' line='- radio "2 players" [e23]' exit=0 out=['ok', 'clicked its label'] mousedowns=['p2lbl'] changes=[('input', 'p2', True), ('change', 'p2', True)] value='checked' url=http://127.0.0.1:8771/checks.html title=checks
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":14,"clicks":4,"keys":0}" [e81]
+- checkbox "Twilight rate" (checked) [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" (checked) [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" (checked) [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" [e21]
+- radio "2 players" (checked, focused) [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx click e28   (2.2s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/checks.html#img title=checks
+
+RESULT click lnkimg: want='followed #img' line='- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img' exit=0 out=['ok', 'url=http://127.0.0.1:8771/checks.html#img title=checks'] mousedowns=['lnkimg'] changes=[] value=None url=http://127.0.0.1:8771/checks.html#img title=checks
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html#img · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":17,"clicks":5,"keys":0}" [e83]
+- checkbox "Twilight rate" (checked) [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" (checked) [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" (checked) [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" [e21]
+- radio "2 players" (checked) [e23]
+- radio "3 players" [e25]
+- link "Course photo" (focused) [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx click e30   (2.3s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/checks.html#abs title=checks
+
+RESULT click lnkabs: want='followed #abs' line='- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs' exit=0 out=['ok', 'url=http://127.0.0.1:8771/checks.html#abs title=checks'] mousedowns=['lnkabs'] changes=[] value=None url=http://127.0.0.1:8771/checks.html#abs title=checks
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html#abs · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":20,"clicks":6,"keys":0}" [e85]
+- checkbox "Twilight rate" (checked) [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" (checked) [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" (checked) [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" [e21]
+- radio "2 players" (checked) [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" (focused) [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx click e54   (2.2s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/checks.html#contents title=checks
+
+RESULT click lnkcontents: want='followed #contents' line='- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents' exit=0 out=['ok', 'url=http://127.0.0.1:8771/checks.html#contents title=checks'] mousedowns=['lnkcontents'] changes=[] value=None url=http://127.0.0.1:8771/checks.html#contents title=checks
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html#contents · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":23,"clicks":7,"keys":0}" [e87]
+- checkbox "Twilight rate" (checked) [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" (checked) [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" (checked) [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" [e21]
+- radio "2 players" (checked) [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx click e34   (2.2s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/checks.html#block title=checks
+
+RESULT click lnkblock: want='followed #block' line='- link "Pebble Beach, 18 holes" [e34] -> http://127.0.0.1:8771/checks.html#block' exit=0 out=['ok', 'url=http://127.0.0.1:8771/checks.html#block title=checks'] mousedowns=['lnkblock'] changes=[] value=None url=http://127.0.0.1:8771/checks.html#block title=checks
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html#block · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":26,"clicks":8,"keys":0}" [e89]
+- checkbox "Twilight rate" (checked) [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" (checked) [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" (checked) [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" [e21]
+- radio "2 players" (checked) [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" (focused) [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx click e37   (0.2s)
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045720-click.png
+
+RESULT click hpcheck: want='refused hidden' line='- checkbox "Keep me posted" [e37]' exit=1 out=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045720-click.png'] mousedowns=[] changes=[] value='unchecked' None
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html#block · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":26,"clicks":8,"keys":0}" [e90]
+- checkbox "Twilight rate" (checked) [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" (checked) [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" (checked) [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" [e21]
+- radio "2 players" (checked) [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" (focused) [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx click e38   (0.2s)
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045722-click.png
+
+RESULT click terms: want='refused hidden' line='- checkbox "I agree to the terms" [e38]' exit=1 out=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045722-click.png'] mousedowns=[] changes=[] value='unchecked' None
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html#block · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":26,"clicks":8,"keys":0}" [e91]
+- checkbox "Twilight rate" (checked) [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" (checked) [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" (checked) [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" [e21]
+- radio "2 players" (checked) [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" (focused) [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx click e43   (1.1s)
+[exit 1]
+error: not clickable (covered by div)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045725-click.png
+
+RESULT click cov: want='rf1 V2 fixture: refused covered, no press' line='- checkbox "Covered toggle" [e43]' exit=1 out=['error: not clickable (covered by div)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045725-click.png'] mousedowns=[] changes=[] value='unchecked' None
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html#block · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":26,"clicks":8,"keys":0}" [e96]
+- checkbox "Twilight rate" (checked) [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" (checked) [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" (checked) [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" [e21]
+- radio "2 players" (checked) [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e54] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" (focused) [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+- checkbox "Covered toggle" [e43]
+- StaticText "Covered toggle" [e44]
+- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap
+
+$ abx click e57   (0.2s)
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045727-click.png
+
+RESULT click lnkhp: want='rf1 V2 fixture: refused hidden, not followed' line='- link "Free round" [e57] -> http://127.0.0.1:8771/checks.html#trap' exit=1 out=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045727-click.png'] mousedowns=[] changes=[] value=None None
+
+$ abx open http://127.0.0.1:8771/verify180.html   (1.5s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/verify180.html title=verify180
+
+$ abx snapshot   (0.1s)
+[exit 0]
+ok
+http://127.0.0.1:8771/verify180.html · verify180
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e100]
+- link "Plain text link" [e129] -> http://127.0.0.1:8771/verify180.html#text
+- StaticText "Daily newsletter" [e105]
+- checkbox "Share my data with partners" [e106]
+- checkbox "Remember me" [e108]
+- checkbox "Locked option" (disabled) [e111]
+- StaticText "Locked option" [e112]
+- checkbox "Plain box" [e114]
+- radio "Plain radio" [e116]
+- link "Cheap tee times SEO Course map" [e119] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e132] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e125]
+- StaticText "Covered toggle" [e126]
+- StaticText "overlay" [e127]
+
+$ abx click e129   (2.6s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/verify180.html#text title=verify180
+
+RESULT click lnktext: want='V1 followed #text' line='- link "Plain text link" [e129] -> http://127.0.0.1:8771/verify180.html#text' exit=0 out=['ok', 'url=http://127.0.0.1:8771/verify180.html#text title=verify180'] mousedowns=['lnktext'] changes=[] value=None url=http://127.0.0.1:8771/verify180.html#text title=verify180
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/verify180.html#text · verify180
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e146]
+- link "Plain text link" [e129] -> http://127.0.0.1:8771/verify180.html#text
+- StaticText "Daily newsletter" [e105]
+- checkbox "Share my data with partners" [e106]
+- checkbox "Remember me" [e108]
+- checkbox "Locked option" (disabled) [e111]
+- StaticText "Locked option" [e112]
+- checkbox "Plain box" [e114]
+- radio "Plain radio" [e116]
+- link "Cheap tee times SEO Course map" [e119] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e132] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e125]
+- StaticText "Covered toggle" [e126]
+- StaticText "overlay" [e127]
+
+$ abx click e106   (2.2s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/verify180.html#text title=verify180
+
+RESULT click optrap: want='V2 D9 cost: pressed (documented)' line='- checkbox "Share my data with partners" [e106]' exit=0 out=['ok', 'url=http://127.0.0.1:8771/verify180.html#text title=verify180'] mousedowns=['optrap'] changes=[('input', 'optrap', True), ('change', 'optrap', True)] value='checked' url=http://127.0.0.1:8771/verify180.html#text title=verify180
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/verify180.html#text · verify180
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":6,"clicks":2,"keys":0}" [e147]
+- link "Plain text link" [e129] -> http://127.0.0.1:8771/verify180.html#text
+- StaticText "Daily newsletter" [e105]
+- checkbox "Share my data with partners" (checked, focused) [e106]
+- checkbox "Remember me" [e108]
+- checkbox "Locked option" (disabled) [e111]
+- StaticText "Locked option" [e112]
+- checkbox "Plain box" [e114]
+- radio "Plain radio" [e116]
+- link "Cheap tee times SEO Course map" [e119] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e132] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e125]
+- StaticText "Covered toggle" [e126]
+- StaticText "overlay" [e127]
+
+$ abx click e108   (2.1s)
+[exit 0]
+ok
+clicked its label
+url=http://127.0.0.1:8771/verify180.html#text title=verify180
+
+RESULT click oplabel: want='V3 label route for an opacity:0 box' line='- checkbox "Remember me" [e108]' exit=0 out=['ok', 'clicked its label'] mousedowns=['oplabellbl'] changes=[('input', 'oplabel', True), ('change', 'oplabel', True)] value='checked' url=http://127.0.0.1:8771/verify180.html#text title=verify180
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/verify180.html#text · verify180
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":10,"clicks":3,"keys":0}" [e148]
+- link "Plain text link" [e129] -> http://127.0.0.1:8771/verify180.html#text
+- StaticText "Daily newsletter" [e105]
+- checkbox "Share my data with partners" (checked) [e106]
+- checkbox "Remember me" (checked, focused) [e108]
+- checkbox "Locked option" (disabled) [e111]
+- StaticText "Locked option" [e112]
+- checkbox "Plain box" [e114]
+- radio "Plain radio" [e116]
+- link "Cheap tee times SEO Course map" [e119] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e132] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e125]
+- StaticText "Covered toggle" [e126]
+- StaticText "overlay" [e127]
+
+$ abx click e111   (2.2s)
+[exit 0]
+ok
+clicked its label
+url=http://127.0.0.1:8771/verify180.html#text title=verify180
+
+RESULT click dis: want='V4 disabled: what does abx say?' line='- checkbox "Locked option" (disabled) [e111]' exit=0 out=['ok', 'clicked its label'] mousedowns=['dislbl'] changes=[] value='unchecked' url=http://127.0.0.1:8771/verify180.html#text title=verify180
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/verify180.html#text · verify180
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":13,"clicks":4,"keys":0}" [e149]
+- link "Plain text link" [e129] -> http://127.0.0.1:8771/verify180.html#text
+- StaticText "Daily newsletter" [e105]
+- checkbox "Share my data with partners" (checked) [e106]
+- checkbox "Remember me" (checked) [e108]
+- checkbox "Locked option" (disabled) [e111]
+- StaticText "Locked option" [e112]
+- checkbox "Plain box" [e114]
+- radio "Plain radio" [e116]
+- link "Cheap tee times SEO Course map" [e119] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e132] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e125]
+- StaticText "Covered toggle" [e126]
+- StaticText "overlay" [e127]
+
+$ abx click e114   (2.4s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/verify180.html#text title=verify180
+
+RESULT click plain: want='V5 pressed itself, no label line' line='- checkbox "Plain box" [e114]' exit=0 out=['ok', 'url=http://127.0.0.1:8771/verify180.html#text title=verify180'] mousedowns=['plain'] changes=[('input', 'plain', True), ('change', 'plain', True)] value='checked' url=http://127.0.0.1:8771/verify180.html#text title=verify180
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/verify180.html#text · verify180
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":16,"clicks":5,"keys":0}" [e150]
+- link "Plain text link" [e129] -> http://127.0.0.1:8771/verify180.html#text
+- StaticText "Daily newsletter" [e105]
+- checkbox "Share my data with partners" (checked) [e106]
+- checkbox "Remember me" (checked) [e108]
+- checkbox "Locked option" (disabled) [e111]
+- StaticText "Locked option" [e112]
+- checkbox "Plain box" (checked, focused) [e114]
+- radio "Plain radio" [e116]
+- link "Cheap tee times SEO Course map" [e119] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e132] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e125]
+- StaticText "Covered toggle" [e126]
+- StaticText "overlay" [e127]
+
+$ abx click e116   (2.6s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/verify180.html#text title=verify180
+
+RESULT click plainr: want='V5 pressed itself, no label line' line='- radio "Plain radio" [e116]' exit=0 out=['ok', 'url=http://127.0.0.1:8771/verify180.html#text title=verify180'] mousedowns=['plainr'] changes=[('input', 'plainr', True), ('change', 'plainr', True)] value='checked' url=http://127.0.0.1:8771/verify180.html#text title=verify180
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/verify180.html#text · verify180
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":19,"clicks":6,"keys":0}" [e151]
+- link "Plain text link" [e129] -> http://127.0.0.1:8771/verify180.html#text
+- StaticText "Daily newsletter" [e105]
+- checkbox "Share my data with partners" (checked) [e106]
+- checkbox "Remember me" (checked) [e108]
+- checkbox "Locked option" (disabled) [e111]
+- StaticText "Locked option" [e112]
+- checkbox "Plain box" (checked) [e114]
+- radio "Plain radio" (checked, focused) [e116]
+- link "Cheap tee times SEO Course map" [e119] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e132] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e125]
+- StaticText "Covered toggle" [e126]
+- StaticText "overlay" [e127]
+
+$ abx click e119   (0.9s)
+[exit 1]
+error: not clickable (off-screen)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045755-click.png
+
+RESULT click lnkseo: want='V6 first box off-screen' line='- link "Cheap tee times SEO Course map" [e119] -> http://127.0.0.1:8771/verify180.html#seo' exit=1 out=['error: not clickable (off-screen)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045755-click.png'] mousedowns=[] changes=[] value=None None
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/verify180.html#text · verify180
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":19,"clicks":6,"keys":0}" [e152]
+- link "Plain text link" [e129] -> http://127.0.0.1:8771/verify180.html#text
+- StaticText "Daily newsletter" [e105]
+- checkbox "Share my data with partners" (checked) [e106]
+- checkbox "Remember me" (checked) [e108]
+- checkbox "Locked option" (disabled) [e111]
+- StaticText "Locked option" [e112]
+- checkbox "Plain box" (checked) [e114]
+- radio "Plain radio" (checked, focused) [e116]
+- link "Cheap tee times SEO Course map" [e119] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e132] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e125]
+- StaticText "Covered toggle" [e126]
+- StaticText "overlay" [e127]
+
+$ abx click e132   (0.2s)
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045757-click.png
+
+RESULT click lnkhp: want='V7 trap link stays refused' line='- link "Free" [e132] -> http://127.0.0.1:8771/verify180.html#trap' exit=1 out=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045757-click.png'] mousedowns=[] changes=[] value=None None
+
+$ abx snapshot   (0.2s)
+[exit 0]
+ok
+http://127.0.0.1:8771/verify180.html#text · verify180
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":19,"clicks":6,"keys":0}" [e153]
+- link "Plain text link" [e129] -> http://127.0.0.1:8771/verify180.html#text
+- StaticText "Daily newsletter" [e105]
+- checkbox "Share my data with partners" (checked) [e106]
+- checkbox "Remember me" (checked) [e108]
+- checkbox "Locked option" (disabled) [e111]
+- StaticText "Locked option" [e112]
+- checkbox "Plain box" (checked) [e114]
+- radio "Plain radio" (checked, focused) [e116]
+- link "Cheap tee times SEO Course map" [e119] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e132] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e125]
+- StaticText "Covered toggle" [e126]
+- StaticText "overlay" [e127]
+
+$ abx click e125   (1.2s)
+[exit 1]
+error: not clickable (covered by div)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045800-click.png
+
+RESULT click cov: want='V8 refused covered, no press' line='- checkbox "Covered toggle" [e125]' exit=1 out=['error: not clickable (covered by div)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v180r2/run-20261207-045640/home/runs/2026-12-07/045800-click.png'] mousedowns=[] changes=[] value='unchecked' None
+
+[exit 0]

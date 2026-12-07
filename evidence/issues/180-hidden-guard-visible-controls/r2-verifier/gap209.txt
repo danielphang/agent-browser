@@ -1,0 +1,10 @@
+# $ python3 r2-verifier/gap209.py <each saved t_abx run>   (gap < 300 ms = the previous command's keyup falls in keys_in's 300 ms lead pad = #209 FAIL)
+# r1-coder, r1-verifier: abx at ca23b67 (identical abx/ to bb1ae08). rf1-coder x2: 73f2f4f. r2-verifier integration-run1, integration: bb1ae08. integration-main: origin/main 53960da.
+r1-coder/integration: latefield last key -> next type t0:   375.0 ms | latefield2 last key -> next type t0:   378.0 ms  (112 took 1.94s, 113 took 2.06s)
+r1-verifier/integration: latefield last key -> next type t0:   378.0 ms | latefield2 last key -> next type t0:   336.0 ms  (112 took 2.03s, 113 took 2.01s)
+rf1-coder/integration-run1: latefield last key -> next type t0:   361.0 ms | latefield2 last key -> next type t0:   266.0 ms  (112 took 1.8s, 113 took 2.63s)
+rf1-coder/integration: latefield last key -> next type t0:   275.0 ms | latefield2 last key -> next type t0:   353.0 ms  (112 took 2.26s, 113 took 1.82s)
+r2-verifier/integration-run1: latefield last key -> next type t0:   251.0 ms | latefield2 last key -> next type t0:  1043.0 ms  (112 took 1.84s, 113 took 2.67s)
+r2-verifier/integration: latefield last key -> next type t0:   396.0 ms | latefield2 last key -> next type t0:   344.0 ms  (112 took 2.66s, 113 took 2.25s)
+r2-verifier/integration-main: latefield last key -> next type t0:   488.0 ms | latefield2 last key -> next type t0:   486.0 ms  (112 took 2.06s, 113 took 2.31s)
+# FAILs seen: rf1 run1 latefield2 266 ms (RV1 FAIL), rf1 run2 latefield 275 ms (V1 FAIL), r2 run1 latefield 251 ms (V1 FAIL). Every gap >= 300 ms passed.
