@@ -290,10 +290,12 @@ class Run:
     # ---- shared act machinery -------------------------------------------------------------------------------------
     async def act(self, kind, fn, domain=None):
         """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge or a
-        429/503."""
+        429/503. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183)."""
         self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
         doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
+        tab = self.tab
+        tab.new_doc = doc is None or doc != self.state.get("mouse_doc")
         await self.ready_tab()
         front = chrome.frontmost()
         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
@@ -304,6 +306,8 @@ class Run:
         finally:
             chrome.restore_front(front, self.port)
             self.pacer.after(kind, self.domain, pace.domain_of(self.url))
+            if not tab.new_doc:
+                self.state["mouse_doc"] = doc
         self.lines.append(f"url={self.url} title={title}" if self.url else "url=? (page still loading; run snapshot)")
         self.point_at_site_notes()
         await self.check_challenge()

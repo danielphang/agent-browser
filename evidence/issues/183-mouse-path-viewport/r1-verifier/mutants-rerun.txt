@@ -1,0 +1,37 @@
+$ python3 r1-coder/mutants.py  (run in a git-archive copy of branch HEAD 804b491d at /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/br, so the worktree is not touched)
+unmutated: exit 0 121 passed in 2.15s
+
+CAUGHT: no zero-length rule
+  2 failed, 119 passed in 2.31s
+  FAILED tests/test_human.py::test_zero_length_move_is_one_point - assert [(400...
+  FAILED tests/test_move.py::test_click_where_pointer_rests_sends_no_move - Ass...
+
+CAUGHT: move_to passes no viewport
+  1 failed, 120 passed in 2.07s
+  FAILED tests/test_move.py::test_moves_between_top_bar_links_stay_inside_viewport
+
+CAUGHT: bow always dropped (k = 0 whenever a viewport is given)
+  2 failed, 119 passed in 2.05s
+  FAILED tests/test_human.py::test_top_bar_path_still_curves_inside_viewport - ...
+  FAILED tests/test_human.py::test_top_bar_bow_as_large_as_mid_screen - Asserti...
+
+CAUGHT: flip only, never flatten
+  1 failed, 120 passed in 2.08s
+  FAILED tests/test_human.py::test_path_in_a_short_viewport_flattens_to_stay_inside
+
+CAUGHT: flatten only, never flip
+  1 failed, 120 passed in 2.05s
+  FAILED tests/test_human.py::test_top_bar_bow_as_large_as_mid_screen - Asserti...
+
+CAUGHT: bound only the first control point
+  2 failed, 119 passed in 2.06s
+  FAILED tests/test_human.py::test_paths_between_edge_points_stay_inside_viewport
+  FAILED tests/test_human.py::test_path_in_a_short_viewport_flattens_to_stay_inside
+
+CAUGHT: bound x only
+  4 failed, 117 passed in 2.03s
+  FAILED tests/test_human.py::test_paths_between_edge_points_stay_inside_viewport
+  FAILED tests/test_human.py::test_top_bar_path_still_curves_inside_viewport - ...
+  FAILED tests/test_human.py::test_path_in_a_short_viewport_flattens_to_stay_inside
+  FAILED tests/test_move.py::test_moves_between_top_bar_links_stay_inside_viewport
+exit=0

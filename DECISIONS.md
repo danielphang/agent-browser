@@ -2030,3 +2030,79 @@ Undo: revert 313acb1.
   #262. The RV1 type-check flake was added to #209 as a comment (same cause and fix) instead of a new issue. The
   scroller-walk gaps (r1 coder C4) are #261. Evidence: `evidence/issues/182-horizontal-strip-wheel/gates.txt`,
   `gatekeeper/`. Undo: reopen or close those issues.
+
+## Pointer paths stay inside the viewport; a click where the pointer rests sends no move (2026-12-07, #183, burn-down loop 4, r1 coder)
+- `human.mouse_path(..., viewport=(w, h))` keeps both Bezier control points inside `[0, w] x [0, h]`: the drawn side
+  when it fits, else the other side when that fits (same bow size), else the side with more room with both offsets
+  shrunk to fit. A cubic Bezier stays in the hull of its four points, so a path between two on-screen points never
+  leaves the document, and the page sees no document/`<html>` mouseleave or mouseout to no element (what exit-intent
+  overlays listen for). Main: 5 of 10 alternating top-bar clicks left it, 15 leave events at y -2..-6
+  (`evidence/issues/183-mouse-path-viewport/r1-coder/repro-main.txt`); branch: 0 (`repro-branch.txt`).
+- `start == end` returns that one point, so `move_to` sends no `mouseMoved` (the dispatcher sends points `[1:]`). A
+  repeated `click x,y` at one point in the same document now has 0 moves before its mousedown (main: 18 and 22, all
+  at one position). On a document that loaded under the resting pointer the click arrives from nearby instead (fix
+  wave 1 below). t_abx.py "probe: every mousedown preceded by >=10 moves" still holds: no t_abx command clicks where
+  the pointer rests in the same document. A future check that does must exempt that click (TELLS C2).
+- `Tab.move_to` reads the viewport on every move (`Page.getLayoutMetrics`: allowlisted, answered by the browser, no
+  page-visible effect), not only for the first pointer. Cost: one CDP round trip per move. No new CDP method or tell.
+- Choices made without asking. (1) `viewport` is an optional keyword (default unbounded), so the existing seeded path
+  tests need no change; the rng is drawn in the same order, so a path whose control points fit is the one main draws
+  for that seed (a path whose curve fit but a control point did not now bows the other way, r1-verifier `sim.txt`).
+  The one production caller, `move_to`, always passes it. (2) Only an exact zero-length move collapses; a sub-pixel
+  move keeps the full path (not observed in use). (3) A start or end outside the viewport (a pointer saved before a
+  window shrank) gets the flattest bow that helps, no clamp: the path still crosses the edge where its own end is
+  outside. (4) The bow side near an edge is no longer 50/50: a move along the top bar now always bows downward, the
+  price of never leaving the document.
+- Fixture fixed after the tests commit (720a26e): `stealth-check/www/topbar.html` links prevent navigation, as a
+  single-page app's router does. Its hash links had made every ref stale after the first click, so the t_abx topbar
+  check could not pass on any code (`r1-coder/repro-main-fixture-bug.txt`). abx/tests and t_abx.py unchanged.
+- Undo: revert the #183 squash commit.
+
+### #183 r1 verifier ruling on the test changes (2026-12-07)
+
+- **Ruled: accepted.** After the tests commit `b9314fc4`, `abx/tests` and `stealth-check/t_abx.py` have added lines
+  only (`b7dba9da`, two tests); no line removed or changed, and the branch has no merge commits. One test fixture
+  changed: `stealth-check/www/topbar.html` (`720a26ee`, 2 lines) adds `onclick="event.preventDefault()"` to the nav,
+  so a click keeps the URL and one snapshot's refs stay valid (with hash links every ref after the first click was
+  stale, `r1-coder/repro-main-fixture-bug.txt`). The gating `topbar:` check asserts the same thing as before (ten
+  clicks land, zero document leaves), and main still fails it on the fixed page: 18 leave events over the same ten
+  clicks (`evidence/issues/183-mouse-path-viewport/r1-verifier/verify-main.txt` block A; branch 0, `verify-branch.txt`).
+  Evidence: `r1-verifier/tests-untouched.txt`. Undo: revert `720a26ee`, then the t_abx topbar check needs another way
+  to keep its refs.
+
+### #183 fix wave 1: a click at rest on a document that loaded under the pointer still arrives (2026-12-07, r1 verifier V1)
+
+- **What.** r1 sent no move for a click where the pointer rests, in any document. After `click x,y`, a navigation and
+  `click x,y` again, the new document got a trusted mousedown with no mousemove ever (`firstMove=None`, the TELLS C2
+  teleport; main sent 20-23 moves there, all at one position). Measured: `r1-verifier/rest-nav-branch.txt`,
+  `rest-nav-main.txt`, reproduced at `70609b8d` in `rf1-coder/repro-before.txt`. Now `Run.act` compares the document's
+  `performance.timeOrigin` (the `DOC_JS` read every act already makes, in the abx isolated world) with the agent
+  state's `mouse_doc`, the document the pointer last moved in. Another document, or one whose identity cannot be read,
+  sets `Tab.new_doc`; `move_to` then starts a move to the resting point 20-40 px away (`human.approach_start`, mirrored
+  back inside the viewport) and sends the path from there. Same document: no move, as in r1.
+- **Why this shape.** The act already reads the document identity, so no CDP call and no new method (the verifier's
+  candidates: `Page.getNavigationHistory` keeps its entry id across a reload; `Page.getFrameTree` is not allowlisted).
+  `timeOrigin` changes on a reload and stays on a same-document navigation (pushState, hash), which never unloads
+  what the page saw. 20-40 px: 2000 seeded approaches at each of eight rest points (centre, edges, corners) give at
+  least 21 moves through at least 15 distinct pixels, none outside the viewport (`rf1-coder/dist.txt`), so the
+  probe's `>=10 moves` holds; a fixed 10 px approach passes only 9 distinct pixels (the eased ends repeat pixels).
+- **Choices made without asking.** (1) Only the top document's identity is kept: an iframe that navigates under the
+  resting pointer while its page stays is still treated as having seen it. (2) A document whose identity read fails
+  (mid-navigation) is treated as new: a short approach where none was needed costs a 20-40 px jump in a document that
+  saw the pointer rest; no move where one was needed costs a click with no move at all. (3) Whether Chrome sends a
+  mousemove to a document loaded under a physical resting mouse is not measured (locked screen, no physical mouse).
+- **Tests.** Added only: `test_move.py` (whole commands through `Run.main`/`Run.close`: same page no move; new page
+  `>=10` moves through `>=10` distinct pixels, then none), t_abx.py "rest: …" (ALL_CHECKS[143]). No test line removed
+  or changed. Undo: revert the fix-wave commits; the `mouse_doc` key left in an agent state file is ignored.
+
+### #183 gatekeeper: merged with two review nits deferred to #265 (2026-12-07, burn-down loop 4)
+
+- **What.** PR #264 merged under the merge rule before the loop cap: last verifier (r2) and reviewer (r1) gates pass
+  with 0 blocking, 0 should-fix and no failed check; the reviewer read the final code (later commits add evidence
+  only); `git merge origin/main` was a no-op and the unit suite is green after it. The reviewer's two readability nits
+  (R1 `mouse_path` side tie-break and reused `s`, R2 `new_doc` split across cli.py and page.py) went to one follow-up,
+  #265, instead of a fix wave: nits do not get fix waves, and behaviour is correct in both.
+- **Not exercised.** The three focus checks (screen locked in every run). The diff adds two lines in `Run.act` around
+  `chrome.restore_front` (an agent-state write after it in `finally`), so this PR belongs in the unlocked-run list.
+- Evidence: `evidence/issues/183-mouse-path-viewport/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the
+  #183 squash commit; close #265.

@@ -28,6 +28,13 @@ addEventListener('mousemove', ev => {
   if (!X.firstMove) X.firstMove = [ev.clientX, ev.clientY];
   if (ev.clientX === 0 && ev.clientY === 0) X.zeroMoves++;
   kick(); }, true);
+// #183: the pointer leaving the document as an exit-intent script sees it: a mouseleave of the document or <html>, a
+// mouseout to no element.
+X.leaves = [];
+const left = (ty, ev) => { if (X.leaves.length < 100) X.leaves.push({ty, x: ev.clientX, y: ev.clientY, wall: Date.now()}); kick(); };
+document.addEventListener('mouseleave', ev => {
+  if (ev.target === document || ev.target === document.documentElement) left('mouseleave', ev); }, true);
+document.addEventListener('mouseout', ev => { if (!ev.relatedTarget) left('mouseout', ev); }, true);
 addEventListener('mousedown', ev => {
   const el = ev.target, r = el.getBoundingClientRect ? el.getBoundingClientRect() : {x:0,y:0,width:1,height:1};
   X.lastDown = {t: now(), el};
