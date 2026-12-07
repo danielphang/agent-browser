@@ -127,6 +127,34 @@ def test_a_chrome_slow_to_answer_is_waited_for_and_not_launched_again(calls):
     assert launches(calls) == []
 
 
+def test_a_chrome_that_stopped_accepting_is_waited_for_and_not_launched_again(calls):
+    """A Chrome paused long enough fills its listen queue, and macOS then resets new connections instead of letting
+    them time out (evidence/issues/177-ensure-port-busy/r1-coder/ws-url-kinds.txt). It is still a slow Chrome."""
+    port = free_port()
+    body, ws = devtools(port)
+    with socket.socket() as server:
+        server.bind(("127.0.0.1", port))
+        server.listen(1)
+        queued = []
+        with suppress(OSError):
+            for _ in range(8):
+                queued.append(socket.create_connection(("127.0.0.1", port), timeout=0.3))
+
+        def resume():
+            time.sleep(1.5)
+            for c in queued:
+                c.close()
+            with suppress(OSError):
+                while True:
+                    conn, _ = server.accept()
+                    with conn:
+                        if conn.recv(65536):
+                            conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n%s" % (len(body), body))
+        threading.Thread(target=resume, daemon=True).start()
+        assert chrome.ensure(port, "/no/such/profile") == ws
+    assert launches(calls) == []
+
+
 def test_a_chrome_already_on_the_profile_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls):
     """A Chrome on the profile that does not answer on the port (started without the flag, or one that found the
     port taken) gets any launch forwarded to it: a new window, and the port still closed."""
