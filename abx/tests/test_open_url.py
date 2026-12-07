@@ -74,3 +74,26 @@ def test_open_on_another_site_does_not_wait_out_the_current_sites_hold(tmp_path,
     assert slept == []
     assert list(st["hist"]) == ["b.test"]
     assert st["next"]["a.test"] == held_until
+
+
+@pytest.mark.parametrize("url", ["about:blank", "file:///tmp/page.html", "data:text/html,<p>hi</p>"])
+def test_url_on_no_site_opens_without_waiting_out_or_touching_the_current_sites_hold(url, tmp_path, monkeypatch):
+    held_until = time.time() + 1800
+    (tmp_path / "pacing.json").write_text(json.dumps({"next": {"a.test": held_until}, "backoff": {"a.test": 1}}))
+    monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
+    monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
+    run = cli.Run(cli.parser().parse_args(["open", url]), {"ABX_HOME": str(tmp_path)})
+    cdp = FakeCDP("https://a.test/")
+    run.cdp, run.tab = cdp, Tab(cdp, "T", "S")
+    slept = []
+    run.pacer.sleep = slept.append
+
+    async def settle(**kw):
+        pass
+    run.settle = settle
+    asyncio.run(run.cmd_open())
+    st = json.loads((tmp_path / "pacing.json").read_text())
+    assert run.url == url
+    assert slept == []
+    assert "a.test" not in st.get("hist", {})
+    assert st["next"]["a.test"] == held_until
