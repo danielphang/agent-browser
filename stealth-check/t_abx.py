@@ -451,6 +451,8 @@ ALL_CHECKS = [
     "clicked, from 3 fresh loads (#181)",
     "clipped: a button below the fold of an iframe inside an overflow:hidden card is wheeled into view and clicked, "
     "from 3 fresh loads (#181)",
+    "clipped: 3 clicks each on a button wholly shown in an overflow:hidden box scaled 2x, one zoomed 2x, one inside a "
+    "zoom:1.5 wrapper, and near the far end of a vertical scroller turned -90deg all land on it (#181)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 
@@ -845,6 +847,18 @@ def check_clipped():
     check(ALL_CHECKS[144], all(r.code == 0 for r in fdeep) and all(m and m[1] == "true" and int(m[2]) for m in said),
           f"exits={[r.code for r in fdeep]} refusals={sorted({r.line1 for r in fdeep if r.code})} "
           f"frame text={[m and m[0] for m in said]}", "#181")
+
+    o = abx("open", BASE + "/clipped.html?tag=clipzoom")
+    s = abx("snapshot")
+    sized = {el: tries("button", name, 3) for el, name in
+             [("sbtn", "Scaled"), ("zbtn", "Zoomed"), ("zcbtn", "Zoom card"), ("rbtn", "Turned end")]}
+    time.sleep(1.2)
+    pl = wait_for(lambda: page_line("clipped.html", "clipzoom")) or {"x": {"clicks": []}}
+    check(ALL_CHECKS[145], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in sized.values() for r in rs)
+          and all(len(downs(pl, el)) == 3 for el in sized),
+          f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in sized.items()} } "
+          f"refusals={sorted({r.line1 for rs in sized.values() for r in rs if r.code})} "
+          f"landed={ {el: len(downs(pl, el)) for el in sized} }", "#181")
 
 
 def check_roles():
