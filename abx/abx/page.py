@@ -581,10 +581,11 @@ class Tab:
         await self.send("Input.dispatchMouseEvent", p)
 
     async def move_to(self, x, y, target_width=40):
+        size = (await self.viewport())[:2]
         if self.mouse is None:
-            self.mouse = human.initial_pointer(*(await self.viewport())[:2], self.rng)
+            self.mouse = human.initial_pointer(*size, self.rng)
         t0 = time.monotonic()
-        for px, py, t in human.mouse_path(self.mouse, (x, y), target_width, self.rng)[1:]:
+        for px, py, t in human.mouse_path(self.mouse, (x, y), target_width, self.rng, size)[1:]:
             await asyncio.sleep(max(0.0, t0 + t / 1000 - time.monotonic()))
             await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
         self.mouse = (x, y)
