@@ -1,0 +1,17 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/rvf1-verifier/repro.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v181-main/abx vf-htmlzoom.html --tries 4 wbtn:button:Whole cbtn:button:Cut   (main f69465b via git archive)
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v181-main/abx; page.py sha1: 714f53f074fff3e26413259f7a47ee15ece93814; page: vf-htmlzoom.html
+
+== wbtn (button 'Whole')
+  try 1: ref=e5 exit=0 'ok' landed on wbtn=1 at=[(87, 33)] page wheels=0
+  try 2: ref=e14 exit=0 'ok' landed on wbtn=1 at=[(105, 29)] page wheels=0
+  try 3: ref=e23 exit=0 'ok' landed on wbtn=1 at=[(71, 26)] page wheels=0
+  try 4: ref=e32 exit=0 'ok' landed on wbtn=1 at=[(91, 43)] page wheels=0
+
+== cbtn (button 'Cut')
+  try 1: ref=e43 exit=1 'error: not clickable (covered by body)' landed on cbtn=0 at=[] page wheels=8
+  try 2: ref=e52 exit=0 'ok' landed on cbtn=1 at=[(312, 43)] page wheels=0
+  try 3: ref=e61 exit=1 'error: not clickable (covered by body)' landed on cbtn=0 at=[] page wheels=8
+  try 4: ref=e70 exit=1 'error: not clickable (covered by body)' landed on cbtn=0 at=[] page wheels=8
+
+SUMMARY landed of 4: {"wbtn": 4, "cbtn": 1}
+exit=0

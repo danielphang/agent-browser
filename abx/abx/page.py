@@ -93,17 +93,39 @@ BLOCKED_JS = """function () {
                 || m.querySelector('h1,h2,h3,h4,h5,h6')?.textContent || '').split(/\\s+/).join(' ').trim();
   return 'covered by ' + m.localName + (name ? ` "${name.slice(0, 60)}"` : '');
 }"""
-# Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
-SCROLLER_JS = """function () {
-  for (let c = this.parentElement || this.getRootNode().host; c && c !== document.body && c !== document.documentElement;
-       c = c.parentElement || c.getRootNode().host) {
-    const s = getComputedStyle(c);
-    if (/auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight) {
-      const r = c.getBoundingClientRect();
-      return [r.x, r.y, r.width, r.height];
+# Run on the element or a text node: [x, y, w, h, wheel] of each ancestor that clips it (overflow not visible on either
+# axis), innermost first: its padding box less scrollbars in rendered px, and whether it scrolls vertically (a wheel
+# can bring its content into view). The client box is scaled by the ancestor's rendered size over its layout size
+# (getBoundingClientRect over offsetWidth/offsetHeight), which carries any scale or zoom on it or around it. An ancestor
+# that is rotated or skewed, or sits inside one, or has no layout size (an <svg>) gives its bounding rect instead,
+# which holds all it shows. An axis whose overflow stays `visible` (beside `clip` on the other, CSS Overflow 3) clips
+# nothing: it spans -1e9..1e9, wider than any layout. Only ancestors on the containing-block chain clip: an absolute
+# box skips static ones, a fixed box escapes them all. The walk follows the flat tree (slots, shadow hosts) and stops
+# at <body>. An ancestor with no client area (inline, display:contents, an SVG element inside an <svg>) clips nothing.
+CLIPS_JS = """function () {
+  const up = n => n.assignedSlot || n.parentElement || n.getRootNode().host, out = [];
+  const tilted = e => {
+    for (; e; e = up(e)) {
+      const t = getComputedStyle(e), m = new DOMMatrix(t.transform === 'none' ? undefined : t.transform);
+      if (t.rotate !== 'none' || m.b || m.c) return true;
     }
+    return false;
+  };
+  let pos = this.nodeType === 1 ? getComputedStyle(this).position : 'static';
+  for (let c = up(this); c && pos !== 'fixed' && c !== document.body && c !== document.documentElement; c = up(c)) {
+    const s = getComputedStyle(c);
+    if (pos === 'absolute' && s.position === 'static') continue;
+    pos = s.position;
+    if (s.overflowX === 'visible' && s.overflowY === 'visible' || !c.clientWidth && !c.clientHeight) continue;
+    const r = c.getBoundingClientRect(), kx = r.width / c.offsetWidth, ky = r.height / c.offsetHeight;
+    const [x, y, w, h] = kx && ky && !tilted(c)
+      ? [r.x + c.clientLeft * kx, r.y + c.clientTop * ky, c.clientWidth * kx, c.clientHeight * ky]
+      : [r.x, r.y, r.width, r.height];
+    const clipX = s.overflowX !== 'visible', clipY = s.overflowY !== 'visible';
+    out.push([clipX ? x : -1e9, clipY ? y : -1e9, clipX ? w : 2e9, clipY ? h : 2e9,
+              /auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight]);
   }
-  return null;
+  return out;
 }"""
 # Run on an <iframe>: its content box (where the frame's viewport sits) in its own frame's viewport; null if it or an
 # element around it is scaled, rotated or skewed, since the frame's points would then not map by an offset alone.
@@ -420,6 +442,18 @@ def _value(r):
     return r["result"].get("value")
 
 
+def _shown(box, clips):
+    """`box` ([x, y, w, h]) cut to what `clips` (`Tab.clips`) show on the axes no wheel can change: every clip's width,
+    and the height of each clip inside the innermost one a wheel scrolls. Those move with the element; the wheel moves
+    it past that one and the clips around it. None when nothing is left."""
+    x0, y0, x1, y1 = box[0], box[1], box[0] + box[2], box[1] + box[3]
+    for cx, cy, cw, ch, _ in clips:
+        x0, x1 = max(x0, cx), min(x1, cx + cw)
+    for cx, cy, cw, ch, _ in takewhile(lambda r: not r[4], clips):
+        y0, y1 = max(y0, cy), min(y1, cy + ch)
+    return (x0, y0, x1 - x0, y1 - y0) if x1 > x0 and y1 > y0 else None
+
+
 class Tab:
     """The agent's page, or (with `parent`) one of its iframes: `target_id` is then the frame id, `owner` the backend
     id of its <iframe> element in `parent`, and `session_id` the frame's own session if it is out of process (`oopif`),
@@ -628,14 +662,15 @@ class Tab:
                 or (self.parent and await self.parent.blocked(self.owner)) or "")
 
     async def clips(self, backend_id):
-        """Rects the element's click point must be inside: its scroll container, then each frame and the scroll
-        container around that frame, innermost first."""
+        """[x, y, w, h, wheel] of each box the element's click point must be inside, innermost first: the ancestors
+        that clip it (CLIPS_JS), then each frame's viewport (which a wheel scrolls) and the ancestors that clip that
+        frame's <iframe>."""
         out = []
-        if sc := await self.call(backend_id, SCROLLER_JS):
+        if rows := await self.call(backend_id, CLIPS_JS):
             ox, oy = await self.origin()
-            out.append([sc[0] + ox, sc[1] + oy, sc[2], sc[3]])
+            out = [[x + ox, y + oy, w, h, wheel] for x, y, w, h, wheel in rows]
         if self.parent:
-            out += [await self.frame_box(), *await self.parent.clips(self.owner)]
+            out += [[*await self.frame_box(), True], *await self.parent.clips(self.owner)]
         return out
 
     async def hover_node(self, backend_id):
@@ -647,22 +682,25 @@ class Tab:
         until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
         toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
         point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
-        (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        (#174). The point is drawn from the part of the box its clipping ancestors show (`_shown`, #181).
+        `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
         if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
             raise NotClickable(reason)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
         top, last, held = self.top, None, None
         for _ in range(30):
             vw, vh = (await top.viewport())[:2]
-            x, y, w, h = await self.box(backend_id)
+            box, clips = await self.box(backend_id), await self.clips(backend_id)
+            if not (shown := _shown(box, clips)):
+                raise NotClickable("scrolled out of its container")
+            x, y, w, h = shown
             px, py = x + fx * w, y + fy * h
-            clips = await self.clips(backend_id)
             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
             if 0 <= px < vw and 0 <= py < vh and not out:
                 reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
                 if reason:
                     if not cover or cover == held or not await top._wheel_toward(
-                            py, clips[0] if clips else None, vw, vh, cover, px):
+                            py, next((r for r in clips if r[4]), None), vw, vh, cover, px):
                         raise NotClickable(reason)
                     held = cover
                     continue
@@ -673,9 +711,9 @@ class Tab:
                               else await self.hidden(backend_id, text)):
                     raise NotClickable(reason)
                 return await top.press(px, py) if press else None
-            if (x, y) == last:
+            if box[:2] == last:
                 raise NotClickable("off-screen")
-            last = (x, y)
+            last = box[:2]
             await top._wheel_toward(py, out, vw, vh)
         raise NotClickable("off-screen")
 

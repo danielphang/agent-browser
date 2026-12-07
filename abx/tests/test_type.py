@@ -19,7 +19,7 @@ BOX = (100.0, 200.0, 160.0, 30.0)
 class FakeCDP:
     def __init__(self, refuse="", focus=""):
         self.answers = {getattr(page, "NO_TEXT_JS", None): refuse, getattr(page, "FOCUS_JS", None): focus,
-                        page.SCROLLER_JS: None}
+                        page.CLIPS_JS: None}
         self.sent = []
 
     async def send(self, method, params=None, session_id=None, **kw):

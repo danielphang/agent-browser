@@ -1,0 +1,21 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/rvf1-coder/repro.py abx rvf1-extra.html svglink:link:SVG link tbtn:button:Tilted sdbtn:button:Scaled deep (after = worktree abx with this wave's fix)
+abx project: /Users/dphang/dev/agent-browser-wt/issue-181/abx; page.py sha1: 05591ce5953270f9abb121c088ec674480882706; page: rvf1-extra.html
+
+== svglink (link 'SVG link')
+  try 1: ref=e31 exit=0 'ok' landed on svglink=1 at=[(373, 45)] page wheels=0
+  try 2: ref=e65 exit=0 'ok' landed on svglink=1 at=[(351, 56)] page wheels=0
+  try 3: ref=e99 exit=0 'ok' landed on svglink=1 at=[(366, 45)] page wheels=0
+
+== tbtn (button 'Tilted')
+  try 1: ref=e108 exit=0 'ok' landed on tbtn=1 at=[(171, 131)] page wheels=0
+  try 2: ref=e142 exit=0 'ok' landed on tbtn=1 at=[(182, 131)] page wheels=0
+  try 3: ref=e176 exit=0 'ok' landed on tbtn=1 at=[(181, 127)] page wheels=0
+
+== sdbtn (button 'Scaled deep')
+  try 1: ref=e230 exit=0 'ok' landed on sdbtn=1 at=[(130, 372)] page wheels=4
+  try 2: ref=e264 exit=0 'ok' landed on sdbtn=1 at=[(97, 383)] page wheels=4
+  try 3: ref=e298 exit=0 'ok' landed on sdbtn=1 at=[(91, 371)] page wheels=4
+
+SUMMARY landed of 3: {"svglink": 3, "tbtn": 3, "sdbtn": 3}
+exit=0
+note: the exit= line above is the status of sed, the last command of the pipeline that rewrote the scratchpad path; the SUMMARY line shows repro.py ran to its end.

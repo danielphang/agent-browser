@@ -103,7 +103,7 @@ class FakeChrome:
             fn = params["functionDeclaration"]
             if fn == page.FRAME_BOX_JS:
                 return {"result": {"value": FRAME_BOX[(sid, int(bid))]}}
-            if fn == page.SCROLLER_JS:
+            if fn == page.CLIPS_JS:
                 return {"result": {"value": None}}
             if fn == page.COVER_JS and params["arguments"][0]["objectId"].endswith("|99"):
                 return {"result": {"value": "covered by div"}}

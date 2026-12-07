@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>rv-bodyzoom</title>
+<style>
+ /* r1 review, #181: the whole page is zoomed (body{zoom:1.5}, as some sites do for large screens); an ordinary
+    overflow:hidden card holds a button wholly inside it (layout x 165..235 of 240), so an unzoomed clip (240 px from the card left) would show none of its rendered 247..352. The card itself has no transform or zoom. */
+ body{font-family:-apple-system,sans-serif;margin:10px;zoom:1.5}
+ #card{overflow:hidden;width:240px;height:40px;background:#eee}
+ #card button{margin-left:165px;width:70px;height:30px}
+</style>
+<body>
+<div id=card><button id=cbtn>Card</button></div>
+<div style="height:120px"></div>
+<script src=probe.js></script>
+</body>

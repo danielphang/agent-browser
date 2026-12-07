@@ -46,7 +46,7 @@ class FakePage:
                 return {"result": {"value": f"covered by {self.tag}"}}
             if fn == page.SPANS_JS:
                 return {"result": {"value": self.spans}}
-            if fn == page.SCROLLER_JS:
+            if fn == page.CLIPS_JS:
                 return {"result": {"value": None}}
             return {"result": {"value": ""}}  # STYLE_JS, BLOCKED_JS: shown and reachable
         if method == "Input.dispatchMouseEvent":
@@ -145,8 +145,8 @@ class FakeScroller(FakePage):
         return 300 + self.top - self.inner
 
     async def send(self, method, params=None, **kw):
-        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
-            return {"result": {"value": [0, 300, 300, 300]}}
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.CLIPS_JS:
+            return {"result": {"value": [[0, 300, 300, 300, True]]}}
         if method == "Input.dispatchMouseEvent" and params["type"] == "mouseMoved":
             self.at = (params["x"], params["y"])
         if method == "Input.dispatchMouseEvent" and params["type"] == "mouseWheel" and self.at[0] < 300 <= self.at[1]:
@@ -229,7 +229,7 @@ class FakeFrame:
                 return {"result": {"value": [0, self.frame_vy, 600, 400]}}
             if fn == page.COVER_JS and params["arguments"][0]["objectId"] == "30":
                 return {"result": {"value": "covered by header"}}
-            if fn in (page.SPANS_JS, page.SCROLLER_JS):
+            if fn in (page.SPANS_JS, page.CLIPS_JS):
                 return {"result": {"value": None}}
             return {"result": {"value": ""}}
         if method == "Input.dispatchMouseEvent":

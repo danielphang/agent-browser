@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><title>clipped frame</title>
+<!-- Issue #181: the iframe in clipped.html's overflow:hidden card. Frame deep sits below the frame's fold. A click on it
+     writes, in the frame's own text, whether it was trusted and how many wheel events reached the frame first. No
+     probe.js: a first click into a frame fires its mousedown before focus moves in, which B5 counts as unfocused. -->
+<body style="margin:8px;font-family:-apple-system,sans-serif">
+<p id=said>Frame deep not clicked</p>
+<div style="height:400px"></div>
+<button id=fdeep>Frame deep</button>
+<div style="height:60px"></div>
+<script>
+ let wheels = 0;
+ addEventListener('wheel', () => wheels++, {capture: true, passive: true});
+ document.getElementById('fdeep').addEventListener('click', ev => {
+   document.getElementById('said').textContent = `Frame deep clicked trusted=${ev.isTrusted} wheels=${wheels}`;
+ });
+</script>
+</body>

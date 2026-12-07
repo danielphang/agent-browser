@@ -172,7 +172,10 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
   `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`;
-  `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead.
+  `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead;
+  `(scrolled out of its container)` when the strip, carousel or panel it sits in shows none of it (scrolled
+  sideways, or collapsed): use that box's own arrows or open the panel, then `snapshot` again. An element partly
+  shown (a title cut off with "…", the last card of a strip) is clicked on the part you can see.
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
   located from a screenshot. Points outside the visible page are refused.
 - `abx hover <eN>` — move the pointer onto an element (same path and checks as `click`) and leave it there, no

@@ -1951,3 +1951,92 @@ Undo: revert 313acb1.
   after tests commit 9cc503a, and the merge's remerge-diff on the test paths is empty
   (`gatekeeper/tests-untouched-merged.txt`).
 - **Undo.** Revert the squash commit on main, or work #256 to close RR1.
+
+## A click point is drawn from the part of the element its containers show (2026-12-07, #181, burn-down loop 4, r1 coder)
+- **What.** `CLIPS_JS` replaces `SCROLLER_JS`: for the element it lists every ancestor whose `overflow` is not
+  `visible` on either axis, as its padding box less scrollbars plus whether it scrolls vertically. `Tab.clips` adds each
+  frame's viewport (scrolls) and the frame's own clipping ancestors. `_shown` cuts the box on the axes no wheel can
+  change, and `click_node` draws its point from what is left. Those axes are each clip's width and the height of each
+  clip that does not scroll vertically. A vertical scroller's height and the page viewport keep main's path: the point
+  is drawn over the full height and wheeled into view. Nothing left → `not clickable (scrolled out of its container)`,
+  with no pointer input. The cover path (#174) wheels over the innermost clip that scrolls, which is what `clips[0]` was
+  on main. No new CDP method.
+- **Why.** Main drew the point from the unclipped box. A link cut by an ellipsis was refused 2 of 8 times in its `<li>`
+  and 6 of 8 in its `<td>`, and the half-shown strip button 6 of 8, all with `covered by body` or `covered by
+  LayoutTableCell "2 MB"`. A button wholly past the strip's end was refused after 54 useless wheel events. On the
+  branch every target lands 8 of 8, and the wholly hidden one is refused with no wheel
+  (`evidence/issues/181-clipped-click-point/r1-coder/repro-main.txt` vs `repro-branch.txt`).
+- **Decisions made without the user.**
+  - A vertical scroller's height does not cut the point. Main's wheel-into-view path stays exactly as it was, so a
+    partly shown row in a scrolling list keeps its random point and wheel, with no new sliver clicks at a scroller's
+    edge. Only what no wheel can change cuts the point.
+  - Containing blocks are followed conservatively. An absolute box skips static ancestors, and a fixed box escapes
+    all of them. A transformed ancestor that holds an absolute or fixed box is not treated as clipping it, so such a
+    box keeps main's unclipped point. Without this rule a dropdown positioned outside an `overflow:hidden` wrapper
+    would now be refused where main clicks it (t_abx.py check 140, "Escaped"/"Fixed").
+  - An ancestor with no client area is skipped. That covers inline elements, `display:contents`, and SVG elements
+    inside an `<svg>`, whose `clientWidth`/`clientHeight` are 0. Tailwind's `truncate` on an inline `<a>` computes
+    `overflow:hidden`, which does nothing on an inline box, and would otherwise cut the box to nothing.
+  - The refusal says `scrolled out of its container`, as the issue asked. A collapsed panel (height 0,
+    `overflow:hidden`) gets the same words. SKILL.md tells the agent to use the box's own arrows or open the panel.
+  - The Fitts width passed to the pointer path is the shown width, not the whole box's.
+- **Test lines changed after the tests commit (needs the r1 verifier's ruling).** Four fakes named `page.SCROLLER_JS`,
+  which no longer exists. They now name `page.CLIPS_JS`, in `test_click_guard.py:29`, `test_frames.py:106` and
+  `test_sticky_click.py:49,232`, and in the dict key at `test_type.py:22`. `FakeScroller` (`test_sticky_click.py:148-149`)
+  answered the old rect `[0, 300, 300, 300]` and now answers the row `[[0, 300, 300, 300, True]]`: the same pane, as one
+  clip that scrolls vertically. No assertion changed. Diff: `r1-coder/tests-untouched.txt`.
+- **Undo.** Revert the #181 squash commit. Only `CLIPS_JS`, `_shown`, `Tab.clips` and `Tab.click_node` change.
+- Test-change ruling (r1 verifier, #181, 2026-12-07): **accepted**. Seven existing lines changed after tests commit
+  `c6348fb`, all in fakes and none in an assertion (`r1-verifier/tests-untouched.txt`, the `---` block at its end). Six
+  rename `page.SCROLLER_JS`, which the fix deletes, to `page.CLIPS_JS` in `test_click_guard.py`, `test_frames.py`,
+  `test_sticky_click.py` and `test_type.py`; those fakes answer `None`, which `Tab.clips` reads as "no clipping
+  ancestor", the same meaning `None` had for `SCROLLER_JS`. The seventh is `FakeScroller` (`test_sticky_click.py:149`):
+  `[0, 300, 300, 300]` becomes `[[0, 300, 300, 300, True]]`, the same pane in `CLIPS_JS`'s row shape, marked as a
+  vertical scroller, which is what `SCROLLER_JS` only ever returned. Each test still drives the path it was written
+  for; the full suite passes at `caac480` (`r1-verifier/unit.txt`). `t_abx.py` gained lines only.
+- **Fix wave rf1 (r1 verifier F1-F3, 2026-12-07).** r1 cut the height by every clip that does not scroll, so three
+  layouts main clicks 3 of 3 were refused 3 of 3 `scrolled out of its container`
+  (`r1-verifier/vrepro-main.txt` vs `vrepro-branch.txt`, reproduced at `c47b8ba` in
+  `rf1-coder/vrepro-branch-before.txt`).
+  The rows behind each refusal are in `rf1-coder/instrument-before.txt`.
+  - F1 and F2: a box that clips and does not scroll, outside a vertical scroller or a frame's viewport, bounds where
+    that scroller shows its content, not where the content can be wheeled to. `_shown` now cuts the height only by the
+    clips inside the innermost one a wheel scrolls (rows before the first `wheel` row), and the width by every clip.
+    The outer boxes stay in `Tab.clips`, so a point outside one is still wheeled toward it.
+  - F3: `overflow-x:clip` leaves `overflow-y` computed `visible` (CSS Overflow 3), and the content shows below the box.
+    `CLIPS_JS` now gives such an axis the extent -1e9..1e9, wider than any layout, so the row keeps the shape
+    `[x, y, w, h, wheel]` the fakes and callers read and cuts nothing on that axis. A wheel row always clips both axes,
+    since `overflow-y:auto|scroll` turns a `visible` x into `auto`.
+  - Proof: `rf1-coder/vrepro-branch.txt` lands all five targets 3 of 3, as main does (`rf1-coder/vrepro-main.txt`).
+    New unit cases (`test_clipped_click.py`, shell around a pane: as wide, and narrower) are red at `c47b8ba`
+    (`rf1-coder/red.txt`). A mutant that drops the outer clips on both axes fails the narrower one
+    (`rf1-coder/mutant.txt`). t_abx.py checks 142-144 cover the dropdown, the shell and the card's frame in real Chrome.
+  - `stealth-check/www/clipped-frame.html` carries no probe.js. A probe inside an iframe counts the first mousedown of a
+    click into the frame as unfocused input (B5), since Chrome moves focus into the frame only after that mousedown.
+    Main does the same on the verifier's frame page (`rf1-coder/frame-focus-main-vs-branch.txt`), so it is not a new
+    tell. The first rf1 run, with the probe in the frame, failed B5 for that reason alone
+    (`rf1-coder/integration-147a09e.txt` line 146). The frame writes its trusted click and wheel count into its own
+    text, and check 144 reads that with `abx text`, as `frame.html` does for #9.
+  - Test lines: added only, in the tests commit of this wave. No existing test line changed.
+- **Review fix wave rvf1 (r1 review RV1-1, 2026-12-07).** `CLIPS_JS` placed a clip at its rendered position
+  (`getBoundingClientRect`) but gave it its layout size (`clientWidth`/`clientHeight`, before scale and zoom). A box
+  scaled 2x or zoomed 2x, or a plain card on a page with `body{zoom:1.5}`, cut a wholly shown button to nothing. Main
+  clicks each 3 of 3; the branch refused each 3 of 3 (`r1-review/rvrepro-main.txt` vs `rvrepro-branch.txt`,
+  `rvrepro-zoom-*.txt`). Chrome's own numbers are in `rvf1-coder/measure.txt`: `offsetWidth`, `clientWidth` and
+  `clientLeft` stay in layout px, the bounding rect is rendered, and their ratio is the scale (2, 2 and 1.5).
+  - Fix: the client box is scaled by the box's rendered size over its layout size (`r.width / offsetWidth`, the zoom
+    signal `FRAME_BOX_JS` already reads). The ratio means nothing under a rotation or skew: a scroller turned -90deg
+    gives 6 and 0.17 (`measure.txt`). So a box that is rotated or skewed, or sits inside one, gives its bounding rect.
+  - Decision made without the user: the reviewer proposed pushing no row for such a box. The bounding rect is used
+    instead. It holds everything the box shows, so it never cuts a visible part. It also keeps the box's `wheel` flag,
+    so a turned vertical scroller is still the one wheeled, as on main, whose `SCROLLER_JS` returned that same rect.
+    An `<svg>` has no `offsetWidth`, and it gets its bounding rect the same way, so no NaN reaches Python.
+  - Proof: on clipped.html's four new boxes (scaled, zoomed, inside a zoom:1.5 wrapper, a turned scroller) main lands
+    12 of 12, the branch before this wave 0 of 12, and after it 12 of 12 (`rvf1-coder/repro-main.txt`,
+    `repro-before.txt`, `repro-after.txt`). A mutant without the rotated-or-skewed fallback refuses the turned
+    scroller's button 3 of 3 (`repro-mutant.txt`, `mutant.diff`). The reviewer's scripts, unchanged, land 3 of 3 on
+    each target (`rvrepro-after.txt`, `rvrepro-zoom-after.txt`). On `pages/rvf1-extra.html` (an `<svg>` link in a
+    zoomed wrapper, a card rotated 3deg, a scaled scroller wheeled to a button below its fold) main lands 9 of 9, the
+    branch before 6 of 9 and after 9 of 9 (`extra-*.txt`). t_abx.py check 145 clicks the four buttons in real Chrome.
+  - Test lines: added only (t_abx.py check 145 and clipped.html's four boxes), in tests commit 235e1b7.
+  - Undo: revert ababa3f.

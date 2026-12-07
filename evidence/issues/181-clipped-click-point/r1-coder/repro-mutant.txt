@@ -1,0 +1,36 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/r1-coder/repro.py   (HEAD faa1fad + MUTANT page.py, see mutant.diff)
+git HEAD: faa1fad
+open: (0, 'ok')
+
+== lilink (link 'Quarterly report for the golf course boo', ref e6)
+  8x exit=0 'ok'
+  probe: mousedowns on lilink=8 of 8, press x=[133, 102, 135, 124, 123, 213, 133, 131] wheels 0 -> 0 scrollNoWheel=0
+
+== tdlink (link 'Members list exported from the booking s', ref e11)
+  8x exit=0 'ok'
+  probe: mousedowns on tdlink=8 of 8, press x=[100, 124, 138, 67, 72, 99, 85, 101] wheels 0 -> 0 scrollNoWheel=0
+
+== edge (button 'Edge', ref e20)
+  8x exit=0 'ok'
+  probe: mousedowns on edge=8 of 8, press x=[272, 281, 291, 273, 286, 274, 286, 278] wheels 0 -> 0 scrollNoWheel=0
+
+== beyond (button 'Beyond', ref e22)
+  8x exit=1 'error: not clickable (scrolled out of its container)'
+  probe: mousedowns on beyond=0 of 8, press x=[] wheels 0 -> 0 scrollNoWheel=0
+
+== escaped (button 'Escaped', ref e25)
+  8x exit=1 'error: not clickable (scrolled out of its container)'
+  probe: mousedowns on escaped=0 of 8, press x=[] wheels 0 -> 0 scrollNoWheel=0
+
+== fixed (button 'Fixed', ref e27)
+  8x exit=1 'error: not clickable (scrolled out of its container)'
+  probe: mousedowns on fixed=0 of 8, press x=[] wheels 0 -> 0 scrollNoWheel=0
+
+== badge (link 'Badge link', ref e31)
+  8x exit=0 'ok'
+  probe: mousedowns on badge=8 of 8, press x=[204, 197, 194, 205, 209, 211, 207, 193] wheels 0 -> 0 scrollNoWheel=0
+
+== inlink (link 'Inline wrapped link', ref e35)
+  8x exit=1 'error: not clickable (scrolled out of its container)'
+  probe: mousedowns on inlink=0 of 8, press x=[] wheels 0 -> 0 scrollNoWheel=0
+exit=0
