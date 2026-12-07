@@ -817,6 +817,7 @@ def check_hidden_guard():
                                for el, r in got.items()),
           " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
     got = {"hpcheck": click("checkbox", "Keep me posted", "hpcheck"),
+           "hpbeside": click("checkbox", "Send me offers", "hpbeside"),
            "terms": click("checkbox", "I agree to the terms", "terms")}
     check(ALL_CHECKS[140], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
                                and not r["changes"] and r["value"] == "unchecked" for r in got.values()),
