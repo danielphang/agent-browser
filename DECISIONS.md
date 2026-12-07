@@ -1946,3 +1946,40 @@ Undo: revert 313acb1.
   (663 passed at 8e81a69). Every other line in `abx/tests` and `stealth-check/t_abx.py` is added; nothing changed after
   the tests commit (`git diff 63c8949 HEAD -- abx/tests stealth-check/t_abx.py` is empty; no merge commits). Evidence:
   `evidence/issues/179-challenge-frame-visibility/r1-verifier/tests-diff.txt`, `unit.txt`.
+
+## #179 rf1 coder: captcha frames told apart by frame id, snapshot measures the ones it skips, fixed boxes (2026-12-07)
+- **V1 (r1 verifier, blocking): no identity by URL.** r1 called a vendor frame unlisted when its target's URL was no
+  listed src, so a hidden listed copy hid a shown closed-root frame with the same URL (main hands off), and a listed
+  frame whose URL changed after load read the AX tree on every act (220 ms longest page gap on 16 000 elements,
+  `rf1-coder/repro-before.txt`). Now `Tab.challenge` reads the AX tree only when the document's out-of-process
+  frames with a vendor URL outnumber the `<iframe>`s page script lists with a vendor src, and then measures every
+  vendor frame's `<iframe>` it finds by frame id (`dupurl.html`, `vendorframe.html?root=closed&dup=1`: exit 3 on `open`
+  and `snapshot`; `navvendor.html?hide=visibility&big=16000`: 0/3 AX reads, 12 ms gap, as on main;
+  `rf1-coder/looks-main-vs-branch.txt`, `cli-main-vs-branch.txt`).
+- **Why vendor frames against vendor srcs, not every out-of-process frame.** Measured first: counting every
+  out-of-process frame against the listed frames page script cannot read reads the AX tree on every act on a page
+  with a hidden badge and a closed-root frame that is no vendor's (203 ms gap, `rf1-coder/looks-allframes-count.txt`),
+  and it needs a new frame fact. Residual of the shipped count (TELLS B14): a listed frame whose src is no vendor's
+  but whose page is one (a redirect into a vendor URL) costs an AX read per look while it is there; a listed
+  vendor-src frame that is in process or has left the vendor's URL can hide one unlisted frame. Neither is seen on the
+  local stand-ins; no real site was opened.
+- **V2 (blocking), snapshot half.** `read_frames` returns the captcha/vendor frames it skips (its Tab, the `<iframe>`'s
+  backend id, the URL it judged by), and `snapshot`'s challenge check measures each with `FRAME_JS` when the frame
+  checks found nothing: the issue's proposed hand-over. `Tab.challenge` keeps its signature, so the r1 reason for not
+  doing this (test fakes define `challenge()` with no parameter) does not apply. The issue's in-process closed-root
+  stand-in now hands off on `snapshot` (`shadow-inproc.html`, `vendorframe.html?root=closed&site=same`: exit 3; main 0).
+- **V2, `open` half: needs the orchestrator's ruling, not changed.** `abx open` still exits 0 on that stand-in, as on
+  main. No target names an in-process frame and page script cannot reach a closed root, so an act sees it only with
+  an AX read on every look (TELLS B14, ruled blocking in #167 rf1) or a method off the allowlist (`Page.getFrameTree`,
+  rejected in #9). The coder chose neither. The Done-when item "`abx open` exits ... 3 for the shadow-root captcha"
+  holds for the out-of-process stand-in (`vendorframe.html?root=closed`) and, on `snapshot`, for the in-process one;
+  restating it that way is the orchestrator's call.
+- **V3 (should-fix).** `FRAME_JS` stops adding scroll offsets at a `position:fixed` box (its own scroll still counts),
+  so a frame parked at `top:-10000px` in a fixed box stays off the page at any page scroll (`fixedparked.html?y=15000`,
+  `vendorframe.html?hide=fixed`: exit 0; main and r1: 3).
+- **Tests.** The rf1 tests commit adds lines only: `test_challenge_frames.py` (hidden copy with the same URL; a listed
+  frame whose URL changed reads no AX tree), `test_frames.py` (the in-process closed-root frame measured on
+  `snapshot`), `t_abx.py` checks 141-143, and `vendorframe.html` gains `?hide=fixed` and `?dup=1`. It was amended
+  once before any push, to drop a `readable` key only the rejected count read; `rf1-coder/red.txt` is the run at the
+  final tests commit.
+- **Undo.** Revert the rf1 fix commit; the r1 behaviour returns.

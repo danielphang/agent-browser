@@ -15,8 +15,9 @@ from urllib.parse import urlsplit
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS,
-                   NotClickable, Tab, _url, format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
+from .page import (END_KEY_JS, FOCUS_JS, FRAME_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS,
+                   VENDORS, NotClickable, Tab, _url, detect_challenge, format_snapshot, iframe_line, modal_ids,
+                   pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -348,16 +349,22 @@ class Run:
         elif not done:
             self.lines.append("settle: timeout")
 
-    async def check_challenge(self, tabs=()):
-        """A challenge in the page or `tabs` is handed to the user (exit 3) on every look. It raises the pacing
-        multiplier once per showing (#166): more looks at the same document while it still shows do not count; a new
-        document, a check that cleared and came back, and a document whose identity cannot be read do. A showing ends
-        only on a look that reads the counted document and finds no challenge: an act's look, which does not see into
-        frames, or a look at another tab leaves it open. Never where pacing is off."""
+    async def check_challenge(self, tabs=(), vendor=()):
+        """A challenge in the page or `tabs`, or a captcha/vendor frame of `vendor` that a person can see (Tab, owner,
+        url: its <iframe> in that Tab, as `read_frames` found it, #179), is handed to the user (exit 3) on every look.
+        It raises the pacing multiplier once per showing (#166): more looks at the same document while it still shows
+        do not count; a new document, a check that cleared and came back, and a document whose identity cannot be read
+        do. A showing ends only on a look that reads the counted document and finds no challenge: an act's look, which
+        does not see into frames, or a look at another tab leaves it open. Never where pacing is off."""
         looked = (self.tab, *tabs)
         for tab in looked:
             if kind := await tab.challenge():
                 break
+        else:
+            for tab, owner, url in vendor:
+                with suppress(CDPError):  # gone meanwhile
+                    if kind := detect_challenge("", [{**await tab.call(owner, FRAME_JS), "src": url}]):
+                        break
         if kind:
             doc = (await tab.read(DOC_JS, [None, 0], 0))[0]
             new = doc is None or doc != self.state.get("challenge_doc")
@@ -432,10 +439,11 @@ class Run:
 
     async def read_frames(self, nodes):
         """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif}], format_snapshot `frames`,
-        [(its `- iframe` line, its Tab)]). Captcha/vendor frames are left out, so never listed, read or acted on
-        (third-party ones are out of process and not even attached to). A frame that vanishes meanwhile is skipped.
-        A frame listed earlier in this command keeps its Tab, so `wait` attaches and makes its isolated world once."""
-        frames, trees, tabs, targets, queue = [], {}, [], None, [(0, self.tab, nodes)]
+        [(its `- iframe` line, its Tab)], [(Tab, owner, url)] of the captcha/vendor frames). Captcha/vendor frames are
+        left out, so never listed, read or acted on (third-party ones are out of process and not even attached to);
+        the challenge check measures their <iframe>s. A frame that vanishes meanwhile is skipped. A frame listed
+        earlier in this command keeps its Tab, so `wait` attaches and makes its isolated world once."""
+        frames, trees, tabs, vendor, targets, queue = [], {}, [], [], None, [(0, self.tab, nodes)]
         for key, tab, ns in queue:
             for node in ns:
                 if node.get("role", {}).get("value") != "Iframe" or node.get("ignored") or \
@@ -449,19 +457,21 @@ class Run:
                         targets = {t["targetId"]: t["url"] for t in infos if t["type"] == "iframe"}
                     oopif = fid in targets
                     if oopif and VENDORS.search(targets[fid]):
+                        vendor.append((tab, owner, targets[fid]))
                         continue
                     child = self.listed.pop((fid, oopif), None) or Tab(
                         self.cdp, fid, await self.cdp.attach(fid) if oopif else tab.sid, parent=tab, owner=owner,
                         oopif=oopif)
                     sub = await child.ax_tree()
                     self.listed[fid, oopif] = child
-                    if VENDORS.search(_url(sub[0]) or ""):
+                    if VENDORS.search(url := _url(sub[0]) or ""):
+                        vendor.append((tab, owner, url))
                         continue
                     frames.append({"frame": fid, "owner": owner, "parent": key, "oopif": oopif})
                     trees[key, owner] = (len(frames), sub)
                     tabs.append((iframe_line(node, sub), child))
                     queue.append((len(frames), child, sub))
-        return frames, trees, tabs
+        return frames, trees, tabs, vendor
 
     async def listed_frames(self):
         """[(`- iframe` line, Tab)] of the frames `snapshot` would list now; none, and no AX read (it stalls a big
@@ -474,14 +484,14 @@ class Run:
     async def cmd_snapshot(self):
         nodes = (await self.tab.send("Accessibility.getFullAXTree"))["nodes"]
         self.url, title = await self.tab.location()
-        frames, trees, tabs = await self.read_frames(nodes)
+        frames, trees, tabs, vendor = await self.read_frames(nodes)
         self.state["snapshot"] = {"targetId": self.tab.target_id, "url": self.url}
         if frames:
             self.state["snapshot"]["frames"] = frames
         shown = await self.tab.on_screen(ids) if (ids := modal_ids(nodes)) else set()
         self.lines.append(format_snapshot(nodes, self.url, title, all_nodes=self.args.all, max_chars=self.args.max,
                                          find=self.args.find, on_screen=shown, frames=trees))
-        await self.check_challenge([tab for _, tab in tabs])
+        await self.check_challenge([tab for _, tab in tabs], vendor)
 
     async def cmd_text(self):
         """The page's text, then each listed frame's under its `- iframe` line (none for a frame with no text)."""

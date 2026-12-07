@@ -20,13 +20,14 @@ BLOCK_TITLES = re.compile(r"Just a moment\.\.\.|Attention Required|Access denied
 VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptcha\.net|hcaptcha\.com|"
                      r"captcha-delivery\.com|px-cdn|perimeterx")
 # Run on an <iframe>: what `detect_challenge` judges it by (#179). `visible`: rendered and not visibility:hidden, as
-# FRAMES_SEEN_JS counts frames. `right`/`bottom`: where its box ends on the page with every scroll undone (each
-# scroller's offset added back, the page's included, across shadow roots), so a frame parked above or left of the page
-# ends at or before 0, and one further down the page or scrolled out of a scroll box does not.
+# FRAMES_SEEN_JS counts frames. `right`/`bottom`: where its box ends on the page with every scroll that moves it undone
+# (each scroller's offset added back, across shadow roots, up to the page's or to a position:fixed box, which no outer
+# scroll moves), so a frame parked above or left of the page ends at or before 0, and one further down the page or
+# scrolled out of a scroll box does not.
 FRAME_JS = """function () {
   const r = this.getBoundingClientRect();
-  let right = r.right, bottom = r.bottom;
-  for (let e = this.parentElement || this.getRootNode().host; e; e = e.parentElement || e.getRootNode().host) {
+  let right = r.right, bottom = r.bottom, e = this;
+  while (getComputedStyle(e).position !== 'fixed' && (e = e.parentElement || e.getRootNode().host)) {
     right += Math.max(e.scrollLeft, 0);
     bottom += Math.max(e.scrollTop, 0);
   }
@@ -516,21 +517,21 @@ class Tab:
     async def challenge(self):
         """detect_challenge on this frame's document: its title, the <iframe>s page script lists (FRAMES_JS), and its
         captcha/vendor frames page script cannot list (inside a closed shadow root). Those are found when out of
-        process, as a vendor's frame is (another site): Target.getTargets names each with its parent frame, and it is
-        never attached to. Only when there is one is the AX tree read, to find its <iframe> and measure that with
-        FRAME_JS (TELLS B14)."""
+        process, as a vendor's frame is (another site): Target.getTargets names the document's out-of-process vendor
+        frames. Only when they outnumber the listed frames with a vendor src (so one is unlisted) is the AX tree read
+        (TELLS B14), to find each one's <iframe> by its frame id and measure it with FRAME_JS. A vendor frame is never
+        attached to."""
         title, frames = await self.read(f"[document.title, {FRAMES_JS}]", ["", []])
-        listed = {f["src"] for f in frames}
-        unlisted = {t["targetId"]: t["url"] for t in (await self.cdp.send("Target.getTargets"))["targetInfos"]
-                    if t["type"] == "iframe" and t.get("parentFrameId") == self.target_id
-                    and VENDORS.search(t["url"]) and t["url"] not in listed}
+        vendor = {t["targetId"]: t["url"] for t in (await self.cdp.send("Target.getTargets"))["targetInfos"]
+                  if t["type"] == "iframe" and t.get("parentFrameId") == self.target_id and VENDORS.search(t["url"])}
+        unlisted = len(vendor) > sum(bool(VENDORS.search(f["src"])) for f in frames)
         for node in await self.ax_tree() if unlisted else []:
             if node.get("role", {}).get("value") == "Iframe" and _rendered(node):
                 with suppress(CDPError, KeyError):  # gone meanwhile
                     owner = node["backendDOMNodeId"]
                     frame = (await self.send("DOM.describeNode", {"backendNodeId": owner}))["node"]["frameId"]
-                    if frame in unlisted:
-                        frames.append({**await self.call(owner, FRAME_JS), "src": unlisted[frame]})
+                    if frame in vendor:
+                        frames.append({**await self.call(owner, FRAME_JS), "src": vendor[frame]})
         return detect_challenge(title, frames)
 
     async def viewport(self):

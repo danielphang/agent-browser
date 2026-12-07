@@ -291,13 +291,19 @@ exit 3 on every look, bump the multiplier (once per showing, see Pacing), screen
 - `FRAMES_JS` lists every `<iframe>` in the document and its open shadow roots, each measured by `FRAME_JS` (#179):
   ≥ 30×30 px (Cloudflare's invisible `jsd` 1×1 iframe on EZLinks must not trigger it), rendered and not
   `visibility:hidden` (`checkVisibility`; a site's hidden reCAPTCHA badge), and not wholly above or left of the page
-  with every scroll undone (a challenge frame parked at `top:-10000px`; one further down the page, or scrolled out of
-  a scroll box, still counts). A frame given without those facts counts as seen.
-- A vendor frame page script cannot list (inside a closed shadow root) counts when it is out of process, as a vendor's
-  frame is (another site): `Target.getTargets` has an `iframe` target whose `parentFrameId` is the document's frame
-  and whose URL is no listed src. Only then is the document's AX tree read (TELLS B14); the `Iframe` node whose
-  `DOM.describeNode` frame id is that target's is measured with `FRAME_JS`, the target's URL as its src. The frame
-  itself is never attached to or read. Not seen: such a frame in the page's own process (same site).
+  with every scroll that moves it undone, up to a `position:fixed` box (a challenge frame parked at `top:-10000px`,
+  in the page or a fixed box; one further down the page, or scrolled out of a scroll box, still counts). A frame
+  given without those facts counts as seen.
+- A vendor frame page script cannot list (inside a closed shadow root) counts on every look when it is out of
+  process, as a vendor's frame is (another site): `Target.getTargets` has more `iframe` targets whose `parentFrameId`
+  is the document's frame and whose URL is a vendor's than page script lists `<iframe>`s with a vendor src. Only
+  then is the document's AX tree read (TELLS B14); each `Iframe` node whose `DOM.describeNode` frame id is such a
+  target's is measured with `FRAME_JS`, the target's URL as its src. Frames are told apart by frame id, never by
+  URL. The frame itself is never attached to or read.
+- `snapshot` also measures the `<iframe>` of every captcha/vendor frame it skips as it lists frames (`read_frames`:
+  out of process by its target's URL, in process by its document's URL), so it also sees one of the page's own site
+  (in process) inside a closed shadow root. An act does not: no target names it, and finding it would take an AX read
+  on every look.
 - A reCAPTCHA anchor with `size=invisible` (the v3 badge) that shows on screen still counts until its real DOM is
   confirmed (#252).
 
