@@ -1886,3 +1886,6 @@ Undo: revert 313acb1.
   `evidence/issues/178-snapshot-control-states/r2-verifier/tests-diff.txt`,
   `render-diff-main-ae01769-vs-head-pages.txt`, `render-diff-main-ae01769-vs-head-hunt.txt`. Undo: restore the old
   clause together with the value-substring test in `_repeats`.
+- Gatekeeper (#178): cleared for merge with no blocking or should-fix finding open. The collapsed-state gap (V2, rf1 C2) is
+  #250; the open nits V3, V4, R1, R2 (with R2-N1) are deferred to #251. Evidence:
+  `evidence/issues/178-snapshot-control-states/REPORT.md` (Deferred), `gatekeeper/gates.txt`. Undo: work #250/#251.
