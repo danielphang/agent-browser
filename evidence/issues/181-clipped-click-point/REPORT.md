@@ -1,5 +1,27 @@
 # #181: the click point comes from the part of the element its containers show
 
+## Status (gatekeeper, burn-down loop 4, head 7a8e40b): left open, PR #258 back to draft
+The merge rule does not hold. One `blocking` finding is open in both the last verifier verdict (`rvf1-verifier`,
+RVF1V-1) and the last reviewer verdict (`r2-review`, R2-1, the same defect, confirmed and widened). A clipping box
+that is mirrored (`transform:scaleX(-1)`, `scale:-1 1` or `rotateY(180deg)`) and has a left border makes abx refuse a
+wholly shown button `not clickable (scrolled out of its container)` with no pointer input. Main clicks it every time.
+Severity (a): main does better than the branch on the same reproduction.
+
+- Spot-checked by the gatekeeper: `r2-review/mirror-main.txt` lands One/Two/Three 3/3 each at main f69465b, and
+  `r2-review/mirror-head.txt` refuses all 9 at 45e82f2 with 0 wheels. `rvf1-verifier/extra-main.txt` lands `mbtn`
+  4/4, and `extra-head.txt` refuses it 0/4. Both files say what the verdicts claim.
+- Cause: `CLIPS_JS`'s `tilted` (abx/abx/page.py, `if (t.rotate !== 'none' || m.b || m.c) return true;`) does not catch
+  a mirror, so the row is placed as if unmirrored and is shifted by the border width.
+- Proposed fix, measured on a scratch copy only: add `m.a < 0 || m.d < 0 || /-/.test(t.scale)` to `tilted`. All three
+  mirrors then land 3/3 (`r2-review/mirror-fixprobe.diff`, `mirror-fixprobe.txt`). It still needs a red-first
+  clipped.html case and a t_abx.py check (added lines only), and the docs must say "rotated, skewed or mirrored".
+- Next: one fresh-coder round on R2-1, then the narrowed re-verify, one reviewer round, and the merge rule
+  (burn-down order (1)). The loop cap is not reached, so there is no POSTMORTEM.md.
+- Every other check passes at the final code: unit 675 passed, and t_abx.py has 145 PASS, 0 FAIL and 5 focus checks
+  not exercised (`rvf1-verifier/unit.txt`, `rvf1-verifier/integration.txt`). The Done-when checks 137-139 pass. The
+  test lines changed after the tests commit are ruled (DECISIONS.md #181, r1 verifier). Every later wave adds test
+  lines only, so no test change is unruled. Gate results for every verdict are in `gates.txt`.
+
 ## What changed
 `Tab.click_node` (abx/abx/page.py) used to draw its point from the element's whole, unclipped box. A link cut by an
 ellipsis in its `<li>` or `<td>`, or a button a third shown at the end of a horizontal strip, was then pressed on its
@@ -77,8 +99,9 @@ rvf1). The wave's commits are 235e1b7 (tests), ababa3f (fix) and d01c730 (docs).
 - Not modelled (nit C1): a transformed, filtered or `contain` ancestor as the containing block of an absolute or fixed
   box (such a box is not cut by it, as on main), and `clip-path`. A clipping box that is scaled or zoomed, or sits in
   one, is measured as rendered (rvf1). One that is rotated or skewed, or sits in one, counts as its bounding rect, which
-  can leave a corner it hides in the area the point is drawn from. A mirrored one (negative scale) is taken as
-  unmirrored, which can misplace its borders and scrollbar by their width (inferred from the formula, not measured).
+  can leave a corner it hides in the area the point is drawn from. A mirrored one (negative scale or
+  `rotateY(180deg)`) is taken as unmirrored. Measured, that refuses a wholly shown button where main clicks it, which
+  is the open blocking finding R2-1 / RVF1V-1 (see Status).
 - The card's frame page carries no probe.js: a probe inside an iframe counts the first mousedown of a click into the
   frame as unfocused (B5), on main as on the branch (`rf1-coder/frame-focus-main-vs-branch.txt`). The first rf1 run
   with the probe there failed B5 for that reason alone (`rf1-coder/integration-147a09e.txt` line 146). Check 144 reads
@@ -92,6 +115,22 @@ In rvf1 the same window caught the next check, 114 (#164 RV1), in the first run 
 list starts with check 113's last keyup (`rvf1-coder/flakes.txt`). Main fails it the same way
 (`evidence/issues/173-lsof-timeout/r1-verifier/integration-main-1.txt` line 38 in the main checkout, at 363e48b). The
 rerun at the same code passed (`rvf1-coder/integration.txt`).
+
+Also on main, found by the r2 verifier: a link below the fold of an inner scroller, inside a box that clips, inside an
+outer scroller, is refused `off-screen` 3/3 on main and on the branch (`r2-verifier/vrepro2-main.txt`,
+`vrepro2-branch.txt`, '== ndeep'). Filed as #259. The r2 verifier's second flake, #164 RV1, is already described in
+#209, so no new issue was filed for it.
+
+## Deferred
+Nothing is deferred. The loop cap is not reached, and R2-1 is blocking, so it goes to a fix round, not a follow-up.
+
+## Decisions made without the user
+- Earlier rounds, each recorded in DECISIONS.md #181: the vertical scrollers' height is kept on the wheel path; the
+  containing blocks are conservative; ancestors with no client area are skipped; the refusal uses the issue's wording;
+  the Fitts width is the shown width; rf1 encodes an unbounded axis as -1e9..1e9; rvf1 gives a rotated or skewed clip
+  its bounding rect.
+- Gatekeeper: the PR is left open as a draft and the fix is not applied here, because the gatekeeper writes no code.
+  The proposed RV1 flake issue was dropped because #209 already covers it.
 
 ## Checks by round
 ### r1-coder — coder round 1
@@ -181,3 +220,34 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (review f
 | issue proof (Done-when) still holds and RV1-1's proof: t_abx.py clipped checks 137-144 pass at the fix (li/td 6/6, Edge 6/6, Beyond refused with no wheel or mousedown, Escaped/Fixed/Badge/inline clicked, dropdown 6/6, shell deep link and card frame button wheeled in 3/3 loads), and check 145 lands 3/3 on Scaled, Zoomed, Zoom card and Turned end. The reviewer's scripts, unchanged, land Scaled/Zoomed 3/3 and the body{zoom:1.5} Card 3/3 at the fix | pass | `rvf1-coder/integration.txt` |
 | main-vs-branch regression run on clipped.html's four new boxes, same script (repro.py), 3 fresh loads per target: main 12/12 (repro-main.txt), branch before the wave 0/12 (repro-before.txt), branch after 12/12 (repro-after.txt). On pages/rvf1-extra.html (an <svg> link in a zoomed wrapper, a card rotated 3deg, a scaled scroller wheeled to a button below its fold): main 9/9, before 6/9, after 9/9 (extra-main.txt, extra-before.txt, extra-after.txt). Main does better on no target | pass | `rvf1-coder/repro-after.txt` |
 | tests-untouched: this wave (3a3423c..HEAD) adds 14 t_abx.py lines and removes or changes none; no merge of main into the branch; the 7 fake lines changed since tests commit c6348fb are the ones the r1 verifier ruled accepted in DECISIONS.md | pass | `rvf1-coder/tests-untouched.txt` |
+
+### rvf1-verifier — verifier (re-check after review fix wave rvf1, r1 review RV1-1) round 3
+
+gate: `{"gate": "fail", "stage": "06-verify", "round": 3, "role": "verifier (re-check after review fix wave rvf1, r1 review RV1-1)", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py (launch front restored, no focus steal, 3x front restored after new-tab click)"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 48ff539 (cd abx && uv run pytest -q): 675 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| integration run, full t_abx.py at HEAD 48ff539: SUMMARY 145 PASS, 0 FAIL, 5 not exercised (screen locked), exit 0; clipped checks 137-145 pass (lines 106-114), check 145 lands 3/3 on Scaled, Zoomed, Zoom card and Turned end with no refusal | pass | `rvf1-verifier/integration.txt` |
+| focus/frontmost checks in t_abx.py (launch front restored, no focus steal, 3x front restored after new-tab click) | not-exercised | screen locked: frontmost was com.apple.loginwindow before the integration run and before the repro runs (screen-state.txt); integration.txt lines 4, 154, 159-161 say NOT-EXERCISED for that reason; the wave touches no launch, focus or restore code |
+| tests-untouched: no merge commits since tests commit c6348fb; this wave (3a3423c..HEAD) adds 14 t_abx.py lines and removes or changes 0 test lines; the 7 removed lines since c6348fb are the SCROLLER_JS->CLIPS_JS fake renames ruled accepted in DECISIONS.md:1989 | pass | `rvf1-verifier/tests-untouched.txt` |
+| issue proof (Done-when) at HEAD: t_abx.py check 137 (li/td truncated links 6/6 each), 138 (strip button a third shown 6/6), 139 (wholly past the end refused, no wheel, no mousedown) and the existing click-guard checks pass | pass | `rvf1-verifier/integration.txt` |
+| RV1-1 re-check with the reviewer's scripts, unchanged, at HEAD 48ff539: Scaled 3/3, Zoomed 3/3 (rv-transform.html) and the body{zoom:1.5} Card 3/3 (rv-bodyzoom.html); at r1 review the branch refused all three 0/3, main 3/3 (../r1-review/rvrepro-*.txt) | pass | `rvf1-verifier/rvrepro-head.txt` |
+| main-vs-branch regression run on the wave's own paths beyond its tests, 4 fresh loads per target, same script (repro.py): a card in a scale(0.5) wrapper with a half-cut button: main 3/4 (one refused 'covered by div' after 7 wheels), branch 4/4; individual `scale:2` card: 4/4 both; card turned 180deg: 4/4 both (extra-main.txt vs extra-head.txt). html{zoom:1.5} card: wholly shown button 4/4 both, half-cut button main 1/4 ('covered by body'), branch 4/4 (htmlzoom-main.txt vs htmlzoom-head.txt). Main does better on none of these; the mirrored card on the same page is finding RVF1V-1 | pass | `rvf1-verifier/htmlzoom-head.txt` |
+
+Findings:
+- **RVF1V-1** (blocking) A mirrored clipping box (transform:scaleX(-1), or a negative `scale`) is not caught by `tilted` (b = c = 0) and kx = r.width / offsetWidth is positive, so its row is placed as if unmirrored: [r.x + clientLeft*kx, clientWidth*kx]. Rendered, the left border (and a classic vertical scrollbar) sits on the other side, so the row is shifted by that width. A button wholly shown at the mirrored edge of the padding box gets an empty cut, and abx refuses it 'not clickable (scrolled out of its container)' with no pointer input, where main clicks it every time. Severity (a): main does better than the branch on the same reproduction. REPORT.md 'Not modelled' says such a box 'can misplace its borders and scrollbar by their width (inferred from the formula, not measured)'; measured, it refuses a wholly visible element. Not introduced by this wave: the branch before it (3a3423c) refuses the same button 0/3; but it is in the code and text this wave rewrote, and it is a branch regression against main. Realistic reach is narrow (a mirrored overflow box with a border or classic scrollbar, and a target within that width of the mirrored edge). — pages/vf-extra.html #mirror (scaleX(-1), border-left 30px, button at layout 176..200 of a 200 px padding box, rendered at its left end): extra-main.txt mbtn main 4/4 'ok'; extra-head.txt mbtn branch HEAD 0/4 'error: not clickable (scrolled out of its container)', no wheel; mirror-prewave.txt branch at 3a3423c 0/3. Fix probe (scratch copy, not a branch change): mirror-fixprobe.diff adds `m.a < 0 || m.d < 0 || /-/.test(t.scale)` to `tilted`, and mirror-fixprobe.txt lands mbtn 3/3 and the half-cut scaled-wrapper button 3/3.
+
+### r2-review — correctness-reviewer round 2
+
+gate: `{"gate": "fail", "stage": "07-review", "round": 2, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["integration run (t_abx.py) by this reviewer"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 45e82f2 (cd abx && uv run pytest -q): 675 passed | pass | `r2-review/unit.txt` |
+| tests-untouched since tests commit c6348fb: no merge commits; 7 removed/changed lines, all the SCROLLER_JS->CLIPS_JS fake renames ruled accepted by the r1 verifier in DECISIONS.md (#181 'Test-change ruling'); every other test line added; no code or test change after rvf1 coder 48ff539 | pass | `r2-review/tests-untouched.txt` |
+| issue proof (Done-when) read from raw output at the final code (48ff539; 45e82f2 adds evidence only): t_abx.py check 137 li/td 6/6, 138 Edge 6/6, 139 Beyond refused with 0 wheels and no mousedown, 140-145 pass; SUMMARY 145 PASS, 0 FAIL, 5 not exercised (screen locked) | pass | `r2-review/../rvf1-verifier/integration.txt` |
+| integration run (t_abx.py) by this reviewer | not-exercised | reviewer does not run lane A's t_abx.py; the rvf1 verifier ran it at the final code (../rvf1-verifier/integration.txt) |
+
+Findings:
+- **R2-1** (blocking) Confirms and widens the rvf1 verifier's RVF1V-1. A mirrored clipping box is not caught by `tilted` (b = c = 0, rotate none) and kx = r.width / offsetWidth stays positive, so its row is placed unmirrored: [r.x + clientLeft, clientWidth]. Rendered, the left border sits on the right, so the row is shifted by the border width and a button wholly shown at the mirrored edge is cut to nothing: abx refuses it `not clickable (scrolled out of its container)` with no pointer input. All three ways to mirror do it: transform:scaleX(-1), the individual property `scale: -1 1` (never in `transform`, so the DOMMatrix test cannot see it), and transform:rotateY(180deg). Main clicks each 3/3; the branch refuses each 3/3. Severity (a): main does better than the branch on the same reproduction. REPORT.md 'Not modelled' (line 80-81) calls this a misplacement 'inferred from the formula, not measured'; measured, it is a refusal of a visible element. FRAME_BOX_JS (page.py:135) already treats `t.scale !== 'none'` and `m.a !== 1 || m.d !== 1` as unmappable, so the guard this needs has a precedent in the same file. — pages/rv2-mirror.html (#m1 scaleX(-1), #m2 scale:-1 1, #m3 rotateY(180deg); each an overflow:hidden card, 30 px left border, 24 px button at layout 176..200). mirror-main.txt (origin/main f69465b via git archive): One/Two/Three 3/3 each 'ok'. mirror-head.txt (HEAD 45e82f2): 0/3 each, 'error: not clickable (scrolled out of its container)', 0 wheels. Script repro.py (copy of ../rvf1-verifier/repro.py on ports 9361/8827). Earlier: ../rvf1-verifier/extra-head.txt mbtn 0/4 vs extra-main.txt 4/4. Screen locked (screen-state.txt); no focus check involved.

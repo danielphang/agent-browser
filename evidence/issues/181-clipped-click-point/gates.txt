@@ -1,0 +1,25 @@
+# gate.py on every verdict.json at 7a8e40b, gatekeeper loop 4
+== r1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py (launch front restored, no focus steal, 3x front restored after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+== r1-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": ["main-vs-branch regression run, same script on the issue's page clipped.html (8 clicks/target): main lands li 1/8, td 2/8, Edge 2/8, Badge 5/8, 190+ wheels; branch 8/8 on each, 0 wheels; main better on no target there. BUT on pages/v-shell.html (same script, main vs branch, 3 fresh tries per target) main lands 'Deep row link', 'Frame deep' and 'Dropdown item' 3/3 while the branch refuses all 9 with 'scrolled out of its container' (findings F1-F3)"], "not_exercised": ["focus/frontmost checks in t_abx.py (5)"], "blocking": 3, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
+== rf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave rf1, r1 verifier F1-F3)", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py (launch front restored, no focus steal, 3x front restored after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== r2-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py (5)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== r1-review/verdict.json
+{"gate": "fail", "stage": "07-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["integration run (t_abx.py) by this reviewer"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
+== rvf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (review fix wave rvf1, r1 review RV1-1)", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py (launch front restored, no focus steal, 3x front restored after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== rvf1-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 3, "role": "verifier (re-check after review fix wave rvf1, r1 review RV1-1)", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py (launch front restored, no focus steal, 3x front restored after new-tab click)"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
+== r2-review/verdict.json
+{"gate": "fail", "stage": "07-review", "round": 2, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["integration run (t_abx.py) by this reviewer"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
