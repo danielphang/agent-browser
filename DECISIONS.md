@@ -1951,3 +1951,38 @@ Undo: revert 313acb1.
   after tests commit 9cc503a, and the merge's remerge-diff on the test paths is empty
   (`gatekeeper/tests-untouched-merged.txt`).
 - **Undo.** Revert the squash commit on main, or work #256 to close RR1.
+
+## A click point is drawn from the part of the element its containers show (2026-12-07, #181, burn-down loop 4, r1 coder)
+- **What.** `CLIPS_JS` replaces `SCROLLER_JS`: for the element it lists every ancestor whose `overflow` is not
+  `visible` on either axis, as its padding box less scrollbars plus whether it scrolls vertically. `Tab.clips` adds each
+  frame's viewport (scrolls) and the frame's own clipping ancestors. `_shown` cuts the box on the axes no wheel can
+  change, and `click_node` draws its point from what is left. Those axes are each clip's width and the height of each
+  clip that does not scroll vertically. A vertical scroller's height and the page viewport keep main's path: the point
+  is drawn over the full height and wheeled into view. Nothing left → `not clickable (scrolled out of its container)`,
+  with no pointer input. The cover path (#174) wheels over the innermost clip that scrolls, which is what `clips[0]` was
+  on main. No new CDP method.
+- **Why.** Main drew the point from the unclipped box. A link cut by an ellipsis was refused 2 of 8 times in its `<li>`
+  and 6 of 8 in its `<td>`, and the half-shown strip button 6 of 8, all with `covered by body` or `covered by
+  LayoutTableCell "2 MB"`. A button wholly past the strip's end was refused after 54 useless wheel events. On the
+  branch every target lands 8 of 8, and the wholly hidden one is refused with no wheel
+  (`evidence/issues/181-clipped-click-point/r1-coder/repro-main.txt` vs `repro-branch.txt`).
+- **Decisions made without the user.**
+  - A vertical scroller's height does not cut the point. Main's wheel-into-view path stays exactly as it was, so a
+    partly shown row in a scrolling list keeps its random point and wheel, with no new sliver clicks at a scroller's
+    edge. Only what no wheel can change cuts the point.
+  - Containing blocks are followed conservatively. An absolute box skips static ancestors, and a fixed box escapes
+    all of them. A transformed ancestor that holds an absolute or fixed box is not treated as clipping it, so such a
+    box keeps main's unclipped point. Without this rule a dropdown positioned outside an `overflow:hidden` wrapper
+    would now be refused where main clicks it (t_abx.py check 140, "Escaped"/"Fixed").
+  - An ancestor with no client area is skipped. That covers inline elements, `display:contents`, and SVG elements
+    inside an `<svg>`, whose `clientWidth`/`clientHeight` are 0. Tailwind's `truncate` on an inline `<a>` computes
+    `overflow:hidden`, which does nothing on an inline box, and would otherwise cut the box to nothing.
+  - The refusal says `scrolled out of its container`, as the issue asked. A collapsed panel (height 0,
+    `overflow:hidden`) gets the same words. SKILL.md tells the agent to use the box's own arrows or open the panel.
+  - The Fitts width passed to the pointer path is the shown width, not the whole box's.
+- **Test lines changed after the tests commit (needs the r1 verifier's ruling).** Four fakes named `page.SCROLLER_JS`,
+  which no longer exists. They now name `page.CLIPS_JS`, in `test_click_guard.py:29`, `test_frames.py:106` and
+  `test_sticky_click.py:49,232`, and in the dict key at `test_type.py:22`. `FakeScroller` (`test_sticky_click.py:148-149`)
+  answered the old rect `[0, 300, 300, 300]` and now answers the row `[[0, 300, 300, 300, True]]`: the same pane, as one
+  clip that scrolls vertically. No assertion changed. Diff: `r1-coder/tests-untouched.txt`.
+- **Undo.** Revert the #181 squash commit. Only `CLIPS_JS`, `_shown`, `Tab.clips` and `Tab.click_node` change.

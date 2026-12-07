@@ -184,7 +184,11 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   which closes; then the same error, and nothing is pressed (#7). `hover` presses nothing, so after its move
   it only re-checks that the element is still rendered (`hidden` when a menu closed): what the hover reveals
   may cover the element, and that is the hover working.
-  Point: random inside inner 60 % of box. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
+  Point: random inside inner 60 % of the part of the box its clipping ancestors show (#181, `CLIPS_JS`): each
+  ancestor on its containing-block chain (an absolute box skips static ones, a fixed box escapes all) whose overflow is
+  not `visible` cuts the box's width, and its height unless it scrolls vertically (that axis is wheeled as above), as
+  does each frame's viewport; nothing left → `not clickable (scrolled out of its container)` before any pointer input
+  (there is no horizontal wheel). Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
   random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms between moves,
   duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. `mouseMoved` (buttons 0) … `mousePressed` (button left,
   buttons 1, clickCount 1), hold 40–140 ms, `mouseReleased` (buttons 0, clickCount 1). Then settle.
