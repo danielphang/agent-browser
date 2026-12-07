@@ -1701,3 +1701,42 @@ Undo: revert 313acb1.
   were NOT-EXERCISED (screen locked) and the diff changes `chrome_pid`, which `restore_front` calls. Evidence:
   `evidence/issues/173-lsof-timeout/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the squash commit of
   PR #240.
+
+## A click point under a fixed or sticky bar is wheeled toward the middle (2026-12-06, #174, burn-down loop 4, r1 coder)
+- `Tab.click_node`: when the point is in the viewport but the hit test lands on something else, abx wheels the
+  element toward the middle of the innermost scroll container or frame around it (else the page) with the existing
+  `_wheel_toward` (C7/C11 wheel steps), re-measures and hit-tests again, as a person scrolls a result out from under a
+  sticky header or a "Continue" bar. Main refused at once (`evidence/issues/174-sticky-bar-click/r1-coder/repro-main.txt`
+  vs `repro-branch.txt`). No new CDP method.
+- Refused at once, no wheel: the hit node spans its frame's viewport (`SPANS_JS`, a backdrop: D9 unchanged), or the
+  browser hits the same node at the click point's x on the wheel area's middle row, where a wheel would bring the
+  point (a cover no wheel can clear: a mid-screen dialog, or an overlay on the element once one trip has brought it
+  there). Refused with the cover's reason, not `off-screen`: the last wheel left the point under the same cover (end
+  of the page, or a cover that moves with the element). Before each such wheel the pointer goes to a random point on
+  that middle row, so it never rests on the strip under a page-level bar that overlaps a pane and sends the wheel to
+  the page instead of the pane.
+- A cover in a frame around the element's (a same-origin iframe under the page's sticky header) is judged in that
+  frame, as what covers the `<iframe>` there, the way an out-of-process frame already was, and named by that frame.
+  It is wheeled with the pointer over the cover itself, so the frame that scrolls gets the wheel event: over the
+  element's frame, a frame that cannot scroll chains the scroll to the page, which then scrolls with no wheel event
+  of its own (the C7/C11 probe signature; measured at e8ddcee, `rf1-coder/repro-branch-e8ddcee.txt` B2,
+  scrollNoWheel=2; r1's out-of-process path put the pointer in the frame box the same way). Still refused at once, as
+  on main: a cover in a frame that is neither the element's nor around
+  it (`covered by iframe`, `covered (by something outside its frame)`), or a hit in a frame around it that lands on
+  the `<iframe>` itself. Not measured: whether Chrome reports a cross-site (out-of-process) iframe bar as its
+  `<iframe>` element in this frame, which would be wheeled like any bar.
+- rf1 (verifier r1 V1-V3, `evidence/issues/174-sticky-bar-click/r1-verifier/repro-branch.txt` B2, B4, B5): r1 refused
+  without a wheel when the point was within a quarter of the area's height of its middle (a header taller than a
+  quarter of the viewport), kept a pointer resting on the bar inside the pane's box (the pane never moved), and
+  refused every cover from a frame around the element's at once. The landing hit test, the pointer on the middle row
+  and the frame-around rule replace those three. Proof: `rf1-coder/repro-branch.txt`.
+- rf2 (verifier r2 R2-1, `r2-verifier/repro-branch.txt` C1): a same-origin frame that cannot scroll, under its own
+  fixed bar, carries the bar along with the element on every wheel (each chains to the page), so the box kept moving
+  and only the page's top stopped it: 10 wheels, the page scrolled 500 to 0, then main's refusal. The stop is now
+  "the same cover as at the last wheel", which also covers the box that stopped moving. Not the verifier's suggested
+  "no nearer the middle": once the frame's box runs past the viewport edge its visible middle moves half as far as the
+  element, the distance shrinks, and the page still scrolled to its top (`rf2-coder/gap-rule-trace.txt`).
+- Cost: `name_cover`'s AX read now runs on each covered pass, and each wheel pays one more hit test, so a click under
+  a bar pays one AX read and two hit tests before its wheel (main paid the same read to refuse).
+- Undo: revert the #174 squash commit; `cover()` keeps its string contract, so only `click_node`, `hit_at`,
+  `hit_cover`, `name_cover`'s return and `_wheel_toward`'s `cover` change. rf2 alone: revert its fix commit.

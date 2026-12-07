@@ -1,0 +1,5 @@
+$ git diff d049d8a e830fdf -- abx/abx | grep -oE '"[A-Z][A-Za-z]+\.[a-zA-Z]+"' | sort -u   # CDP method names on fix-wave lines
+$ git diff a8e123e HEAD -- abx/abx | grep '^+' | grep -oE '"[A-Z][A-Za-z]+\.[a-zA-Z]+"' | sort -u   # whole branch
+$ grep -c DOM.getNodeForLocation abx/tests/test_allowlist.py
+1
+$ git diff a8e123e HEAD --stat -- abx/tests/test_allowlist.py

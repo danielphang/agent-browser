@@ -1,0 +1,17 @@
+# t_abx.py, two full runs on the same abx code (page.py of 7b8b2ce; run 1 from the working tree before the commit, run 2 at 7b8b2ce). Screen locked for both (screen-state.txt).
+## run 1: integration-run1.txt
+SUMMARY: 132 PASS, 1 FAIL, 5 not exercised, 252 INFO; exit 1
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.4s) new tab=False; wait exit=0 (5.6s) new tab=False; next snapshot exit=0 out='ok\nhttp://127.0.0.1:8771/waitpopup.html · Popup during wait\n- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Ch
+## run 2: integration.txt
+SUMMARY: 132 PASS, 1 FAIL, 5 not exercised, 252 INFO; exit 1
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+## per-check comparison (results.json of each run)
+gating checks run1/run2: 136 136
+FAIL in both runs: []
+  'type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)': run1=PASS run2=FAIL
+  'wait: tab the page opened during `wait --text` is adopted by the next command (#34)': run1=FAIL run2=PASS
+sticky checks: {'sticky: a row under the sticky header (after `scroll down 30': ('PASS', 'PASS'), 'sticky: a row under the fixed footer (fresh load) is clicked': ('PASS', 'PASS'), 'sticky: a link in the footer band under a full-page backdrop': ('PASS', 'PASS')}
+## known flakes on main (open issues)
+- #149: '#34 check ... is flaky': wait 5.6 s, next snapshot without the ?popup=1 tab (run 1: click 2.4 s, wait 5.6 s, new tab=False).
+- #209: '#164 V1 check ... its key window catches the previous command's last keyup': run 2's key list starts with ('u', 'e', 'latefield2'), the last keyup of the previous check's command, inside keys_in's 300 ms lead pad. Here it hits the next check (#164 RV1, the combobox), same mechanism.
+- In both, the click itself worked; what failed is the popup timing (#149) and the key window (#209). Run 1's #34 click printed ok in 2.4 s, the duration #149 reports on main, and the button reads (focused) in the next snapshot (integration-run1/transcript.txt, abx click e872). Run 2's #164 RV1 click landed once (clicks=1) and its keys picked 'Banana'.

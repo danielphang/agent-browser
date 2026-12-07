@@ -146,7 +146,14 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
   and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
-  (D9); a guard script that throws fails the command and nothing is pressed (#108). On that
+  (D9); a guard script that throws fails the command and nothing is pressed (#108). A point covered inside the
+  viewport (a fixed or sticky header or footer, #174) is wheeled toward the middle of the innermost scroll container
+  or frame around the element (else the page), with the pointer first on that area's middle row, and hit-tested
+  again; a cover in a frame around the element's is judged there and wheeled with the pointer over it, so that frame
+  gets the wheel event. Refused with the cover's reason and no wheel when
+  the hit node spans its frame's viewport (a backdrop) or is in a frame neither the element's nor around it, or the
+  browser hits the same node at the click point's x on the middle row, where the wheel would bring it; refused the
+  same way when a wheel leaves the point under the same cover (the box stopped, or the cover moved with it). On that
   error only (#2), `Tab.name_cover` reads this frame's AX tree and `describe_cover` may name the cover as
   `<role> "<name>"` plus ` (close: <ref>)` (a button/link in it whose whole name is close/dismiss [this/the] [dialog/modal/…],
   ×, no thanks, not now or maybe later — never "Close account"; the ref as `snapshot` prints it, `fKeN` in a frame). Only something that holds the hit point is named — a dialog or

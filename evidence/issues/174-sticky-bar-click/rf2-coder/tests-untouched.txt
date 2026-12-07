@@ -1,0 +1,10 @@
+# tests commit (baseline): ad0030e. No merge of origin/main on the branch (origin/main a8e123e is the merge base).
+$ git log --merges --oneline ad0030e..HEAD
+$ git diff --numstat ad0030e HEAD -- abx/tests stealth-check/t_abx.py
+180	0	abx/tests/test_sticky_click.py
+$ git diff ad0030e HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed or changed lines)
+0
+$ git diff --numstat d607f1d HEAD -- abx/tests stealth-check/t_abx.py   (this fix wave)
+29	0	abx/tests/test_sticky_click.py
+$ git diff d607f1d HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0
