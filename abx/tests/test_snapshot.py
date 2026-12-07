@@ -715,3 +715,16 @@ def test_a_glyph_is_left_out_only_inside_a_control():
              n(5, "StaticText", "›", 5, [], parent=4), n(6, "StaticText", "·", 6, [], parent=1)]
     assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
         '- button "Cart" [e2]', '  - StaticText "3" [e3]', '- button "Next page" [e4]', '- StaticText "·" [e6]']
+
+
+# ax_dates.json: Accessibility.getFullAXTree of stealth-check/www/dates.html, captured from real Chrome 158 (headless,
+# throwaway profile; evidence/issues/178-snapshot-control-states/rf1-coder/capture-dates.txt).
+def test_a_date_or_time_fields_parts_list_their_value_once():
+    """Chrome draws each part's value as text under the part: "01" for a month of 1, "January", the "mm" of an empty
+    field. The part's line already holds its value, so that text gets no line of its own."""
+    import json
+    from pathlib import Path
+    out = page.format_snapshot(json.loads((Path(__file__).parent / "ax_dates.json").read_text()), URL, "dates")
+    drawn = ["01", "02", "mm", "dd", "yyyy", "07", "05", "January"]
+    assert not [ln for ln in lines(out) if any(f'StaticText "{t}"' in ln for t in drawn)], out
+    assert '- spinbutton "Month Month" = "1" [e' in out and '- spinbutton "Hours Hours" = "7" [e' in out, out
