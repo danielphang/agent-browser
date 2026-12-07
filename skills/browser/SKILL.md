@@ -128,7 +128,8 @@ Observe (never paced):
   `- <role> "<name>" [eN]`, links add `-> <url>`. Indentation = nesting (e.g. options inside a listbox).
   A field's current value and its states come between name and ref: `- textbox "Date" = "12/07/2026" [e17]`,
   `- checkbox "Twilight" (checked) [e31]`, `- button "Book now" (disabled) [e40]`. States: `checked`, `mixed`,
-  `selected`, `pressed`, `expanded`, `disabled`, `readonly`, `focused` — only those that are set (an unticked box shows none).
+  `selected`, `pressed`, `expanded`, `disabled`, `readonly`, `focused` — only those that are set (an unticked box shows none,
+  and so does a closed tree item: one with no state may still open).
   Use this to verify what `type` left in a field, whether a click ticked a box or menu option, or opened a section.
   Passwords show as `•••`; values over 100 chars are cut with `…`.
   Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem,

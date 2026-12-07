@@ -228,9 +228,10 @@ def _extra(node):
 
 
 def _repeats(text, control):
-    """Whether a StaticText inside the kept `control` node (None outside one) adds nothing to the control's line: its
-    name or value already says it, or it has no letter or digit (a glyph such as "×" by an aria-label) (#178)."""
-    return control is not None and (text in f"{_name(control)} {_name(control, 'value')}" or not re.search(r"\w", text))
+    """Whether a StaticText inside the kept `control` node (None outside one) adds nothing to the control's line: the
+    control has a value, which the text only draws (a date part's "01" for 1, an empty one's "mm"), its name already
+    says it, or it has no letter or digit (a glyph such as "×" by an aria-label) (#178)."""
+    return control is not None and bool(_name(control, "value") or text in _name(control) or not re.search(r"\w", text))
 
 
 def _rendered(node):

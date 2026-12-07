@@ -1857,3 +1857,22 @@ Undo: revert 313acb1.
   `test_named_static_text_kept_but_not_duplicated_inside_controls` runs unchanged and passes. No test line changed
   after the tests commit (`git log -p --first-parent --no-merges 800ea71..HEAD -- abx/tests stealth-check/t_abx.py`
   is empty). Evidence: `evidence/issues/178-snapshot-control-states/r1-verifier/tests-diff.txt`, `unit.txt`.
+- Coder rf1, V1 (r1 verifier, should-fix): a control with a non-empty AX value now hides all the text under it, not
+  only text its value contains. Chrome draws each part of a date or time field as text under the part while the
+  part's value holds the number: `"01"` for a month of 1, `"January"` in a month field, `"07"` for 7 o'clock, and the
+  `"mm"`/`"dd"`/`"yyyy"` of an empty field (value `"0"`). The r1 rule printed each as an extra line under the part's
+  `= "1"` line; main printed none. The value rule replaces the value-substring test rather than adding a case. With
+  it, every valued control on the 30 local pages (new `dates.html` included), the r1 hunt page and the rf1 hunt page
+  renders as on main; only text under valueless controls is new (`roles.html`'s links, aria-labelled buttons' visible
+  text). The changed `abx/tests/CONTRACT.md` row needs the round-2 verifier's ruling. Evidence:
+  `evidence/issues/178-snapshot-control-states/rf1-coder/` (`red.txt`, `unit.txt`, `render-diff-main-vs-branch.txt`,
+  `render-diff-r1-vs-rf1.txt`, `hunt/render-diff.txt`). Undo: restore the value-substring test in `_repeats`.
+- Coder rf1, V2 (r1 verifier, should-fix): a collapsed treeitem keeps printing no state, as #105 decided, and
+  SKILL.md now says a closed tree item shows none. A treeitem-only `collapsed` would fix one instance of a gap #105's
+  "absence = collapsed" rule has for every role: a `button` with `aria-expanded=false` (fields.html "More") also
+  reads like a plain button. Printing `collapsed` wherever AX `expanded` is false fixes the pattern but prints it on
+  every native `<select>`, since Chrome reports `expanded=false` on all of them (fields, select and index pages,
+  `r1-verifier/expanded-false.txt`). Either way changes the tests commit's assertions that a closed tree item and
+  summary print no state (`abx/tests/test_snapshot.py:673,675`, `stealth-check/t_abx.py:755`), which a coder may not
+  edit. An agent can still check a tree item: click it and snapshot again; once the page opens it, the line shows
+  `(expanded)` and its child items follow. The pattern is proposed as its own issue. Undo: print `collapsed` in `_extra` for the roles chosen there.

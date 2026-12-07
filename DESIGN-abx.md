@@ -101,9 +101,10 @@ Observe (never paced):
   see "Iframes (#9)" below): interactive roles (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem,
   menuitemcheckbox, menuitemradio, tab, option, listbox, switch, slider, spinbutton, gridcell, treeitem, and
   DisclosureTriangle = `<summary>`; #178) plus headings and named static text, as `- <role> "<name>" [eN]`. Static
-  text inside a kept interactive/heading node is left out when the nearest such node's name or AX value already
-  contains it or it has no letter or digit (a `×` by `aria-label="Close"`); other text, such as an aria-labelled link's
-  visible text, is listed under it (#178). Links always add
+  text inside a kept interactive/heading node is left out when the nearest such node has an AX value (the text only
+  draws it: a date part's `01` for 1, an empty one's `mm`) or a name that already contains it, or when it has no letter
+  or digit (a `×` by `aria-label="Close"`); other text, such as an aria-labelled link's visible text, is listed under
+  it (#178). Links always add
   `-> <url>` (AX `url` property). Between name and ref: ` = "<AX value>"` when non-empty (whitespace collapsed, cut at
   100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/readonly/focused that are set
   (#105; tristate "mixed" prints as `mixed`). Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
