@@ -115,6 +115,13 @@ def test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_p
     assert launches(calls) == []
 
 
+@pytest.mark.parametrize("body", [b'{"webSocketDebuggerUrl": null}', b'{"webSocketDebuggerUrl": ""}', b"[]", b'"x"'])
+def test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program(tmp_path, monkeypatch, capsys, calls, body):
+    """Chrome's /json/version always carries a websocket URL; a null one made abx launch Chrome onto the held port."""
+    test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls, 200,
+                                                                         body)
+
+
 def test_a_chrome_slow_to_answer_is_waited_for_and_not_launched_again(calls):
     """Measured in #177: a Chrome paused for 3 s got a second launch, which opened a stray window in it."""
     port = free_port()
