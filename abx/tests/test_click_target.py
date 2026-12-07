@@ -103,3 +103,22 @@ def test_click_says_when_it_pressed_the_label(monkeypatch, target, lines):
     asyncio.run(run.cmd_click())
     assert run.lines == lines
     assert len(presses(run.cdp)) == 1 and inside(presses(run.cdp)[0], target or 5)
+
+
+class InlineLabelCDP(FakeCDP):
+    """Node 9 is an inline <label> as Chrome reports it: its quads are its pieces in order, and the first is its 1x1
+    visually hidden input (checks.html's sr-only toggle, measured: evidence/issues/180-*/r1-coder/quads.txt)."""
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if method == "DOM.getContentQuads" and params["backendNodeId"] == 9:
+            self.sent.append((method, params))
+            return {"quads": [[11, 143, 12, 143, 12, 144, 11, 144], [12, 144, 56, 144, 56, 168, 12, 168],
+                              [56, 146, 133, 146, 133, 163, 56, 163]]}
+        return await super().send(method, params, session_id, **kw)
+
+
+def test_an_inline_label_is_pressed_on_its_first_piece_a_person_could_press():
+    cdp = InlineLabelCDP(9)
+    assert asyncio.run(Tab(cdp, "T", "S").click_node(5))
+    (x, y), = presses(cdp)
+    assert 12 <= x <= 56 and 144 <= y <= 168

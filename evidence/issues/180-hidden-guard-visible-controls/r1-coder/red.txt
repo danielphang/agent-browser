@@ -1,0 +1,119 @@
+$ cd abx && uv run pytest -q   (at the tests commit, before any code change)
+....................................FF.FFF.............................. [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 32%]
+........................................................................ [ 43%]
+........................................................................ [ 54%]
+........................................................................ [ 65%]
+........................................................................ [ 76%]
+........................................................................ [ 87%]
+........................................................................ [ 98%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+_____________ test_press_lands_on_the_node_the_page_names[9-True] ______________
+
+target = 9, label = True
+
+    @pytest.mark.parametrize("target, label", [(9, True), (11, False)])
+    def test_press_lands_on_the_node_the_page_names(target, label):
+        cdp = FakeCDP(target)
+        said = asyncio.run(Tab(cdp, "T", "S").click_node(5))
+>       assert len(presses(cdp)) == 1 and inside(presses(cdp)[0], target)
+E       assert (1 == 1 and False)
+E        +  where 1 = len([(40.32620997369253, 40.64226970225048)])
+E        +    where [(40.32620997369253, 40.64226970225048)] = presses(<test_click_target.FakeCDP object at 0x10936bcb0>)
+E        +  and   False = inside((40.32620997369253, 40.64226970225048), 9)
+
+tests/test_click_target.py:71: AssertionError
+____________ test_press_lands_on_the_node_the_page_names[11-False] _____________
+
+target = 11, label = False
+
+    @pytest.mark.parametrize("target, label", [(9, True), (11, False)])
+    def test_press_lands_on_the_node_the_page_names(target, label):
+        cdp = FakeCDP(target)
+        said = asyncio.run(Tab(cdp, "T", "S").click_node(5))
+>       assert len(presses(cdp)) == 1 and inside(presses(cdp)[0], target)
+E       assert (1 == 1 and False)
+E        +  where 1 = len([(40.7384091331494, 40.766126476507814)])
+E        +    where [(40.7384091331494, 40.766126476507814)] = presses(<test_click_target.FakeCDP object at 0x1090b34d0>)
+E        +  and   False = inside((40.7384091331494, 40.766126476507814), 11)
+
+tests/test_click_target.py:71: AssertionError
+______________ test_hover_goes_to_the_named_node_without_a_press _______________
+
+    def test_hover_goes_to_the_named_node_without_a_press():
+        cdp = FakeCDP(9)
+        tab = Tab(cdp, "T", "S")
+        asyncio.run(tab.hover_node(5))
+>       assert not presses(cdp) and inside(tab.mouse, 9)
+E       assert (not [] and False)
+E        +  where [] = presses(<test_click_target.FakeCDP object at 0x10932ba80>)
+E        +  and   False = inside((40.70110367864036, 40.62194936659983), 9)
+E        +    where (40.70110367864036, 40.62194936659983) = <abx.page.Tab object at 0x109023b70>.mouse
+
+tests/test_click_target.py:86: AssertionError
+_____________ test_click_says_when_it_pressed_the_label[9-lines0] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109282120>
+target = 9, lines = ['clicked its label']
+
+    @pytest.mark.parametrize("target, lines", [(9, ["clicked its label"]), (11, []), (None, [])])
+    def test_click_says_when_it_pressed_the_label(monkeypatch, target, lines):
+        run = cli.Run(cli.parser().parse_args(["click", "e5"]), {})
+        run.cdp = FakeCDP(target)
+        run.tab = Tab(run.cdp, "T", "S")
+    
+        async def act(kind, fn, domain=None):
+            await fn()
+    
+        async def nothing(*a, **k):
+            pass
+        monkeypatch.setattr(run, "act", act)
+        monkeypatch.setattr(run, "check_ref", nothing)
+        monkeypatch.setattr(run, "settle", nothing)
+        asyncio.run(run.cmd_click())
+>       assert run.lines == lines
+E       AssertionError: assert [] == ['clicked its label']
+E         
+E         Right contains one more item: 'clicked its label'
+E         Use -v to get more diff
+
+tests/test_click_target.py:104: AssertionError
+_____________ test_click_says_when_it_pressed_the_label[11-lines1] _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109283ee0>
+target = 11, lines = []
+
+    @pytest.mark.parametrize("target, lines", [(9, ["clicked its label"]), (11, []), (None, [])])
+    def test_click_says_when_it_pressed_the_label(monkeypatch, target, lines):
+        run = cli.Run(cli.parser().parse_args(["click", "e5"]), {})
+        run.cdp = FakeCDP(target)
+        run.tab = Tab(run.cdp, "T", "S")
+    
+        async def act(kind, fn, domain=None):
+            await fn()
+    
+        async def nothing(*a, **k):
+            pass
+        monkeypatch.setattr(run, "act", act)
+        monkeypatch.setattr(run, "check_ref", nothing)
+        monkeypatch.setattr(run, "settle", nothing)
+        asyncio.run(run.cmd_click())
+        assert run.lines == lines
+>       assert len(presses(run.cdp)) == 1 and inside(presses(run.cdp)[0], target or 5)
+E       assert (1 == 1 and False)
+E        +  where 1 = len([(40.59747450069852, 40.34714058507654)])
+E        +    where [(40.59747450069852, 40.34714058507654)] = presses(<test_click_target.FakeCDP object at 0x1092ab9b0>)
+E        +      where <test_click_target.FakeCDP object at 0x1092ab9b0> = <abx.cli.Run object at 0x1092d5650>.cdp
+E        +  and   False = inside((40.59747450069852, 40.34714058507654), (11))
+
+tests/test_click_target.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_click_target.py::test_press_lands_on_the_node_the_page_names[9-True]
+FAILED tests/test_click_target.py::test_press_lands_on_the_node_the_page_names[11-False]
+FAILED tests/test_click_target.py::test_hover_goes_to_the_named_node_without_a_press
+FAILED tests/test_click_target.py::test_click_says_when_it_pressed_the_label[9-lines0]
+FAILED tests/test_click_target.py::test_click_says_when_it_pressed_the_label[11-lines1]
+5 failed, 656 passed in 56.07s
+[exit 1]

@@ -1099,6 +1099,8 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `page.click_node`); size, `visibility:hidden`, off-screen and every other cover still refuse. `click` is unchanged.
   Cost: an `opacity:0` file input that covers nothing (a would-be honeypot) is no longer refused by `upload`; the
   off-screen honeypot still is (`evidence/issues/8-file-upload/r3-coder/integration-upload.txt`).
+  #180 extends the see-through rule to checkboxes and radios for every click, with a drawn box under them required
+  ("The hidden guard presses what a person sees for a ref", below).
 - Test-line ruling (r4-verifier, 2026-12-04): the changed lines in `abx/tests/test_upload.py` since the tests commit
   552fead are (1) the module docstring, which now cites TELLS C16 and `stealth-check/t_upload.py` (the entry and the
   proof script that exist) instead of C14 and `t_abx.py`, and (2) `FakeCDP.__init__`/`send`, which gain a `folder`
@@ -1889,3 +1891,32 @@ Undo: revert 313acb1.
 - Gatekeeper (#178): cleared for merge with no blocking or should-fix finding open. The collapsed-state gap (V2, rf1 C2) is
   #250; the open nits V3, V4, R1, R2 (with R2-N1) are deferred to #251. Evidence:
   `evidence/issues/178-snapshot-control-states/REPORT.md` (Deferred), `gatekeeper/gates.txt`. Undo: work #250/#251.
+
+## The hidden guard presses what a person sees for a ref (2026-12-07, #180, burn-down loop 4, r1 coder)
+- **What.** Before the guard, the page names the node a person presses for the ref (`TARGET_JS` in `page.py`), and
+  that node takes the whole guard (hidden, inert/modal, cover at the click point, off-screen): (1) a checkbox or radio
+  that `STYLE_JS` calls hidden, or that has a `clip`/`clip-path` or `pointer-events:none` (Tailwind `sr-only`,
+  Bootstrap `btn-check`), is pressed on its first shown `<label>` holding no other control, and `click` prints
+  `clicked its label`; (2) an element whose own box has no area (an inline or `display:contents` link around a floated
+  or positioned child, a block link around a float) is pressed on its first descendant, element or non-blank text,
+  at least 4x4, as `Tab.on_screen` already judges zero-area modals. In `STYLE_JS` a checkbox's or radio's own opacity
+  no longer counts when something shown in its parent is drawn under it, overlapping it by at least 4x4 (MUI, Ant
+  Design): the upload rule for file inputs (#8, above), extended. `Tab.box` takes the first content quad at least 4x4
+  instead of the first quad: Chrome lists an inline element's pieces in order, out-of-flow children included, and a
+  label's first piece was its 1x1 hidden input, left of the page margin (`r1-coder/quads.txt`).
+- **Why.** On main every one of these shapes was refused (`not clickable (hidden)`, Bootstrap's `(covered by label)`),
+  and SKILL.md tells the agent a still-hidden element is a trap it must not reach another way, so filters, radios and
+  image or card links on sites built with these libraries had no allowed route
+  (`evidence/issues/180-hidden-guard-visible-controls/r1-coder/repro-main.txt`; branch: `repro-branch.txt`).
+- **Decisions made without you.** A label holding a link, a button or a field is never pressed for its checkbox: a
+  press on its text could follow the link, and abx would report a click that did something else. Such a checkbox is
+  refused as on main (`checks.html`'s "I agree to the terms"). The issue proposed the label route only for inputs
+  that fail the size rule; Bootstrap's clipped radio passes the size rule and fails the cover check on another
+  radio's label, so clipping and `pointer-events:none` route to the label too. "Drawn under it" is a shown element in
+  the input's parent that overlaps it, not a paint check: an empty styled span counts.
+- **Cost (D9).** An opacity:0 checkbox laid over any shown sibling box is pressed, and a checkbox hidden by size,
+  `visibility`, clipping or `pointer-events:none` with a shown label holding no other control is pressed through
+  that label. A trap built that way is no longer refused; one over nothing, or with a hidden label or none, still is
+  (`t_abx.py` "hidden guard: an opacity:0 checkbox over nothing ..."). No new CDP method: the node comes back as an
+  object and `DOM.describeNode` (allowlisted, #9) gives its backend id and tag.
+- **Undo.** Revert the #180 squash commit.

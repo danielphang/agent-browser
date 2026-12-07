@@ -160,8 +160,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
   and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
-  (D9); a guard script that throws fails the command and nothing is pressed (#108). A point covered inside the
-  viewport (a fixed or sticky header or footer, #174) is wheeled toward the middle of the innermost scroll container
+  (D9); a guard script that throws fails the command and nothing is pressed (#108). Before the guard, the page names
+  the node a person presses for the ref (#180, `TARGET_JS`), and that node takes the whole guard: a checkbox or radio
+  that is hidden, clipped or `pointer-events:none` → its first shown `<label>` holding no other control (`clicked its
+  label`); an element whose own box has no area → its first descendant box ≥ 4x4. A checkbox or radio over a shown
+  box its parent draws ignores its own opacity, and an inline element is pressed on its first quad ≥ 4x4. A point
+  covered inside the viewport (a fixed or sticky header or footer, #174) is wheeled toward the middle of the innermost scroll container
   or frame around the element (else the page), with the pointer first on that area's middle row, and hit-tested
   again; a cover in a frame around the element's is judged there and wheeled with the pointer over it, so that frame
   gets the wheel event. Refused with the cover's reason and no wheel when
