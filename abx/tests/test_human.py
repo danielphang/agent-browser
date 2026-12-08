@@ -277,6 +277,28 @@ def test_unicode_spaces_claim_no_key(ch):
     assert [e["type"] for e in human.char_key_events(ch)] == ["keyDown", "keyUp"]
 
 
+# Issue #279: emoji and symbols newer than the running Python's Unicode tables (U+1FAE9, U+1FADF, U+1FAEA: Unicode 16-17;
+# U+20C1 Saudi riyal sign: Unicode 17) are text Chrome inserts, so they type as a character with no key.
+@pytest.mark.parametrize("ch", ["\U0001fae9", "\U0001fadf", "\U0001faea", "⃁"])
+def test_char_newer_than_python_unicode_claims_no_key(ch):
+    k = human.key_for_char(ch)
+    assert (k["key"], k["code"], k["windowsVirtualKeyCode"], k["text"], k["shift"]) == (ch, "", 0, ch, False)
+    ev = human.char_key_events(ch)
+    assert [e["type"] for e in ev] == ["keyDown", "keyUp"]
+    assert ev[0]["text"] == ch and "text" not in ev[1]
+
+
+@pytest.mark.parametrize("ch", [" ", " ", "\ud83d", ""])
+def test_separators_surrogates_and_private_use_raise(ch):
+    with pytest.raises(ValueError):
+        human.key_for_char(ch)
+
+
+def test_cli_accepts_emoji_newer_than_python():
+    from abx import cli
+    assert cli.parser().parse_args(["type", "e30", "so tired \U0001fae9"]).text == "so tired \U0001fae9"
+
+
 def test_cli_accepts_non_ascii_text():
     from abx import cli
     a = cli.parser().parse_args(["type", "e3", "José Ñoño 東京"])

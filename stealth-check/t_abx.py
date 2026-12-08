@@ -501,6 +501,7 @@ ALL_CHECKS = [
     "frames: snapshot lists a role=presentation iframe's button with a frame ref under its `- iframe \"\"` line (#278)",
     "frames: text prints a role=presentation iframe's text under its `- iframe` line, not in the page's text (#278)",
     "frames: click on a role=presentation iframe's button lands in that frame, trusted (#278)",
+    "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1550,6 +1551,21 @@ def run_checks():
           f"exit={r.code} value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r} "
           f"keys={[(k['key'], k['code'], k['kc']) for k in ks][-len(na):]} input data={data[-len(na):]} "
           f"types={sorted({(e['ty'], e['it'], e['tr']) for e in iev})}", "Issue #10: non-ASCII typing")
+
+    # issue #279: U+1FAE9 (Unicode 16) and U+20C1 (Unicode 17) are unknown to the Python running abx, still text
+    new = "so tired \U0001fae9 ⃁"
+    r = abx("type", tb, new, "--clear")
+    pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("typebox") == new else None)(page_line("index.html", "it")))
+    ks = [k for k in keys_in(r) if k["el"] == "typebox" and k["ty"] == "d"][-len(new):]
+    iev = [e for l in latest_per_page() for e in in_window(l["x"].get("inputEv", []), r)
+           if e["el"] == "typebox" and e["ty"] == "input" and e["it"] != "deleteContentBackward"][-len(new):]
+    check(ALL_CHECKS[186], r.code == 0 and pl is not None and [k["key"] for k in ks] == list(new)
+          and [(k["code"], k["kc"]) for k in ks if k["key"] in ("\U0001fae9", "⃁")] == [("", 0), ("", 0)]
+          and [e["data"] for e in iev] == list(new) and all(e["tr"] and e["it"] == "insertText" for e in iev),
+          f"exit={r.code} line1={r.line1!r} err={r.err.strip()[-160:]!r} "
+          f"value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r} "
+          f"keys={[(k['key'], k['code'], k['kc']) for k in ks]} input={[(e['data'], e['it'], e['tr']) for e in iev]}",
+          "Issue #279: characters newer than Python's Unicode tables")
 
     r = abx("press", "Enter")
     ent = wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "d" and k["key"] == "Enter"])
