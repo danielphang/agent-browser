@@ -2135,7 +2135,8 @@ Undo: revert 313acb1.
   navigates to 127.0.0.1/frames.html; a fresh `createIsolatedWorld` answers 9 and reads frames.html);
   `r1-coder/repro-b3-cross-first.txt` (real abx at main's code: `open` prints `url=…/frame.html?…` and 9 foreign
   frames; with no cross-site page first, `repro-b3.txt`, 0). Main's t_abx shows the same wrong url= line for the
-  frames.html open (it follows the 429 check on `[::1]`) in 541 of 904 saved transcripts; no check read that line.
+  frames.html open (it follows the 429 check on `[::1]`) in 109 of 156 distinct saved transcripts (541 of 907 files,
+  counting copies across worktrees, `r1-verifier/count-frames-url.txt`); no check read that line.
 - **Fix.** `Tab._world` asks `Page.createIsolatedWorld` for the id before every call and keeps nothing (the `ctx`
   attribute and its reset-on-error are gone). Chrome answers with the world the document already has
   (`mechanism.txt` step 5: 9, 9, 9), so nothing new is created and nothing page-visible changes; the cost is one
@@ -2147,8 +2148,7 @@ Undo: revert 313acb1.
   a deletion in one method.
 - **Tests.** Added: `abx/tests/test_world.py` (a fake Chrome that numbers contexts per process; red at main's code,
   `r1-coder/red.txt`), t_abx.py "frames: `open` of frames.html from a page on another site reports frames.html's url
-  and title …" (ALL_CHECKS[145], with a `page2.html` open on localhost first so the precondition does not depend on
-  check order). **Changed, for the verifier to rule:** `abx/tests/test_frames.py::
+  and title …" (ALL_CHECKS[145]; its precondition is the rf1 entry below). **Changed, for the verifier to rule:** `abx/tests/test_frames.py::
   test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists`, its last two lines. It counted
   `Page.createIsolatedWorld` calls (`["FA", "FB", "T"]`, one call per frame), which pinned the cache. It now asserts
   the set of (session, frame) pairs the calls went to, `[("S", "FA"), ("S", "T"), ("S-FB", "FB")]`: Chrome keeps one
@@ -2171,3 +2171,26 @@ Undo: revert 313acb1.
 - Reviewed, no ruling needed (inside the tests commit itself): the four lines of t_abx's "every mousedown preceded by
   >=10 moves, buttons==1" check. Frame clicks keep the `buttons == 1` gate and their move count is INFO; frames posted
   no rows before #187, so no click the check judged on main is dropped.
+
+### #187 rf1 coder: t_abx check 145 now fails with main's abx (finding V1, 2026-12-07)
+- **Finding.** With only `page2.html` on localhost before it, check 145 passed with main's abx in a full run, so the
+  integration suite did not catch the kept-id tell. The r1 claim that this made the precondition independent of
+  order was wrong. Reproduced: `evidence/issues/187-frame-probe/rf1-coder/precondition-main.txt`, main's abx, page2
+  alone: tell 0/5 from five prior pages.
+- **Why (measured, `rf1-coder/ctxmap.txt`).** In a fresh renderer (Chrome 158), a page with scripts gets abx world 5.
+  On frames.html the top main world is 1, the same-origin iframe's main world is 4 and the abx world is 8. page2 opened
+  from another site gets a fresh renderer, so main's kept 5 names nothing on frames.html and its retry recovers. The
+  tell needs a kept 4. page2 gets world 4 when it reuses a renderer that about:blank started (about:blank main 1, abx
+  2, page2 main 3, abx 4). about:blank gets that fresh renderer only when it leaves an ordinary 200 page. After
+  t_abx's 429 page, or a 404, it stays in that page's renderer (`rf1-coder/long-run-ctxmap.txt`: live ids 5 and 6).
+  Inferred cause: a non-2xx page cannot enter the back/forward cache, so Chrome does not swap processes.
+- **Change.** `check_frames` opens page2, about:blank and page2 again, then frames.html. The diff adds 3 lines and a
+  comment and removes or changes no test line (`rf1-coder/tests-untouched.txt`). Main's abx shows the tell 5/5 from
+  five prior pages, the 429 and 404 pages included (`precondition-main.txt`). A full t_abx run with main's abx FAILs
+  check 145 (`url=…/frame.html?name=same`) and B3, where the same-origin frame logs 9 foreign stack frames
+  (`main-abx-integration.txt`). The branch shows the tell 0/5 and its full run is 145 PASS, 0 FAIL
+  (`precondition-branch.txt`, `integration.txt`).
+- **Limit.** The precondition depends on Chrome 158's context numbering and process reuse. If a later Chrome numbers
+  contexts differently, check 145 could pass with an abx that keeps the id. `abx/tests/test_world.py` (a fake Chrome)
+  is the guard that does not depend on Chrome.
+- Undo: revert the rf1 tests commit (`tests for #187: check 145 starts from page2, about:blank, page2 …`).
