@@ -2290,3 +2290,22 @@ Undo: revert 313acb1.
   block page prints `HTTP 403` under exit 3) is #298. The proposed follow-up "an act whose command fails after a
   navigation skips the status read" (two proposals, one finding, not reproduced) shares #207's root (work after `fn`
   is skipped when it raises), so it went onto #207 as a comment instead of a new issue. Undo: file it on its own.
+
+## `abx type` refuses by Unicode category, so characters newer than Python's tables type (2026-12-08, #279, burn-down loop 4, r1 coder)
+- **What.** `key_for_char` (`abx/abx/human.py`) refuses a character whose category is Cc, Cf, Cs, Co, Zl or Zp
+  (control, format, surrogate, private use, line and paragraph separators) instead of one `str.isprintable()` rejects
+  unless it is a space separator. The one difference is category Cn, every code point the running Python's Unicode
+  tables do not know: it is now typed like 😀 (one keyDown with `text`, `code ""`, keyCode 0) instead of refused.
+  Measured over all 1,114,112 code points on CPython 3.11 (Unicode 14.0), 3.13 (15.1) and 3.14 (16.0): only Cn
+  changes, and only from refuse to accept (`evidence/issues/279-type-unknown-unicode/r1-coder/predicate-diff.txt`,
+  `other-pythons.txt`). No new CDP method and no new event shape.
+- **Why.** Python's tables lag Chrome's: CPython 3.13 refused U+1FAE9 🫩 (Unicode 16) and the riyal sign U+20C1
+  (Unicode 17), and 3.11 also refused 2022 emoji such as U+1FA77 (`r1-coder/categories.txt`); Chrome 158 inserts
+  U+1FAE9 and U+20C1 as typed (t_abx check 186). The refusal said "not a single printable character", which was
+  false, so an agent would strip text the user asked for.
+- **Tradeoff accepted.** Python cannot tell a character assigned after its tables from one never assigned, so Cn also
+  lets through the 66 noncharacters (U+FFFE, U+FDD0...) and code points unassigned in every version. abx types them
+  as asked rather than refuse. Rejected: shipping newer tables (a `unicodedata2` dependency to keep current for one
+  check); refusing noncharacters by number (a guard for text no agent has been seen to send).
+- **Undo.** Restore main's condition `not (ch.isprintable() or unicodedata.category(ch) == "Zs")`, or revert the
+  squash commit.
