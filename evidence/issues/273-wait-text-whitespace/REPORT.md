@@ -1,7 +1,24 @@
 # #273: `wait --text` finds text copied from `snapshot` across no-break spaces, line breaks and table cells
 
-Closes #273. Rounds so far: coder r1, verifier r1 (fail: V1), coder fix wave rf1, verifier r2 (pass), review r1
-(pass-with-fixes: RV1), coder review fix wave rvf1. The gatekeeper round adds its section below.
+Closes #273 (once merged). Rounds: coder r1, verifier r1 (fail: V1), coder fix wave rf1, verifier r2 (pass), review r1
+(pass-with-fixes: RV1), coder review fix wave rvf1, verifier rvf1 (pass), review r2 (fail: RV2-1), gatekeeper.
+
+## Status: left open, PR back to draft (blocking RV2-1)
+
+The last reviewer verdict (`r2-review/verdict.json`) has one open `blocking` finding, so merge rule (1) does not hold
+and the PR is turned back to draft. The loop cap is not reached; the next loop runs one fresh-coder round on RV2-1.
+
+- **RV2-1 (blocking, Severity a+b).** The `.trim()` added for RV1 drops a space the agent typed at the edge of the
+  wanted string. On a page whose text is `Price: $45 · 14 spots … Total: $450`, `wait --text ' 4 spots'` and
+  `wait --text 'Total: $45 '` time out on main (correct, neither is on the page) and exit 0 at the head
+  (`r2-review/trim-repro.txt`). On spaces.html's page `$4 ` and ` 45` match a page that only has `$45`
+  (`r2-review/edge-test.txt`). The gatekeeper opened both files and they say this (`gatekeeper/spot-check.txt`).
+- **Suggested fix (prototyped by the reviewer, `r2-review/proto-pad.txt`).** Pad the page text with a space at each end
+  instead of trimming the wanted string: `(' ' + TEXT_JS + ' ').replace(/\s+/g, ' ').includes(<json>.replace(/\s+/g, ' '))`.
+  test_wait_text.py and test_frames.py stay green (53 passed), the RV1 line-break cases still match, and the two
+  false successes time out again. Add `$4 `/` 45` time out and `Book now ` matches as a new test function (added lines
+  only). Update the DECISIONS.md #273 "Edges accepted" sentence, SKILL.md if its wording changes, and the PR body's
+  Blast Radius line ("never the other way" is false while RV2-1 is open).
 
 ## What changed
 
@@ -17,44 +34,51 @@ Closes #273. Rounds so far: coder r1, verifier r1 (fail: V1), coder fix wave rf1
   each expression abx sends in node, on spaces.html's real innerText. `stealth-check/www/spaces.html` and one
   t_abx.py check (`ALL_CHECKS[176]`) cover the same strings in real Chrome. `4914be1e` adds two cases, U+FEFF and
   U+001F on edges.html's innerText. `2a11bfc2` changes one line of `test_frames.py`'s fake Chrome (ruled accepted).
-  The review fix wave adds two cases, a line break before or after the wanted string (review RV1).
+  `4543af71` (review fix wave) adds two cases, a line break before or after the wanted string (review RV1).
 - No new CDP method, no new tell: the expression still runs through `Runtime.evaluate` in the abx isolated world.
 
 ## Proof
 
 - Main-vs-branch regression run at `319efa6a` (`rf1-coder/compare.txt`; raw `repro-main.txt`, `repro-before.txt`,
   `repro-fix.txt`). The verifier's script waits on 33 strings on spaces.html and edges.html, in one throwaway Chrome
-  per side. 0 waits do worse than main, 11 do better, 22 are the same. The three V1 rows exit 1 before the fix wave
-  and 0 after it, as on main.
+  per side. 0 waits do worse than main, 11 do better, 22 are the same. That set has no edge-space string, which is
+  why it missed RV2-1.
 - Issue proof, same files. `snapshot` prints `heading "Tee times Monday"`, `StaticText "Price: $45 · 4 spots"` and
   `button "Book now"`. `wait --text` on each, and on `7:05 AM $45`, exits 1 after 3.3 s on main and 0 in 0.12 s at
   the head. `Price: $46` times out on both.
-- No string main finds is lost, by construction: a substring of the raw text stays a substring once both are
-  collapsed with the same rule.
-- Unit: the two new cases are red at `4914be1e`, green on main's code and at the head (`rf1-coder/red.txt`). The two
-  line-break cases fail with the wanted string's `.trim()` removed (`rvf1-coder/red-no-trim.txt`). Full suite: 705
-  passed (`rvf1-coder/unit.txt`).
+- No string main finds is lost: a substring of the raw text stays a substring once both are collapsed with the same
+  rule. The reverse does not hold at the edges (RV2-1).
+- Unit: the new cases are red at the tests commits and green at the head (`rf1-coder/red.txt`). The two line-break
+  cases fail with the wanted string's `.trim()` removed (`rvf1-verifier/mutation-no-trim.txt`). Full suite: 705
+  passed at the reviewed head c3da07c4 (`r2-review/unit.txt`).
 - Integration at `319efa6a`, run 2: `SUMMARY: 176 PASS, 0 FAIL, 5 not exercised; exit 0`. The #273 check passes with
   waits of 0.12 to 0.13 s (`rf1-coder/integration-run2.txt`, line 130). Run 1 failed only the #34 popup-during-wait
-  check, the open flake #149 (`rf1-coder/integration-run1.txt`, line 140).
+  check, the open flake #149. abx/abx, skills and stealth-check are byte-identical between 319efa6a and the head
+  (`rvf1-verifier/code-unchanged.txt`), so that run covers the head's code, `.trim()` included.
+- Gatekeeper: every verdict gated (`gatekeeper/gates.txt`); no unruled test change (`gatekeeper/tests-untouched.txt`:
+  the one changed line, test_frames.py:93 in 2a11bfc2, is ruled accepted in DECISIONS.md by the r2 verifier).
 
 ## Decisions made without you
 
 - Unit tests may run page JS in node. Reason: the bug is about what JS's `\s` matches, and a Python model of it
   would only test itself. The unit suite now needs `node` on PATH. GitHub's ubuntu-latest image has it; locally it
   comes from fnm. Recorded in DECISIONS.md.
-- Accepted edges, recorded in DECISIONS.md. Leading and trailing whitespace in the wanted string is dropped. Text
-  now matches across a line or cell boundary. A string copied from `snapshot` across U+0085 or U+001C to U+001F
-  still misses, as on main (nit C1).
-- `test_frames.py`'s fake Chrome read the wanted string only from an expression ending in `.includes("…")`. The fix
-  adds `.replace(…).trim()` after the literal, so the regex lost its end anchor (`2a11bfc2`). Without that, six wait
-  tests fail because the fake answers every wait with the page text (`rf1-coder/test-change.txt`).
+- Accepted edges, recorded in DECISIONS.md: text now matches across a line or cell boundary; a string copied from
+  `snapshot` across U+0085 or U+001C to U+001F still misses, as on main (nit C1). The "leading and trailing
+  whitespace is dropped" edge is what RV2-1 rejects.
+- `test_frames.py`'s fake Chrome regex lost its end anchor (`2a11bfc2`), ruled accepted.
+- Gatekeeper: PR turned back to draft for RV2-1 rather than merged with a follow-up, because a blocking finding is
+  never deferred.
 
 ## Unproven / not-exercised
 
 - Focus checks of the integration runs: screen locked (`rf1-coder/screen-state.txt`). The diff touches no launch or
   focus code.
-- The changed test line in `2a11bfc2` is ruled accepted by the r2 verifier in DECISIONS.md.
+- No merge with origin/main was run (merge rule fails at (1)); the branch is 0 behind origin/main at the gatekeeper.
+
+## Deferred
+
+None. Nit RV2 (the test swaps a module global the fake reads) from review r1 stays open for the next round.
 
 ## Checks
 
@@ -141,3 +165,26 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (review f
 | RV1 red then green: with .trim() removed from cli.py:525 (diff shown: that one line only), the 2 new cases fail with exit 1 timeouts and the other 14 pass; with the trim, all 16 pass (in unit.txt) | pass | `rvf1-coder/red-no-trim.txt` |
 | tests diff of this wave: abx/tests/test_wait_text.py 5 added, 0 removed; no other test file touched, so no ruling is needed | pass | `rvf1-coder/tests-diff.txt` |
 | integration t_abx.py | not-exercised | this wave changes only abx/tests/test_wait_text.py; abx/abx, stealth-check and skills are byte-identical to 319efa6a (code-unchanged.txt), the head whose integration run 2 passed 176/0 (rf1-coder/integration-run2.txt) |
+
+### rvf1-verifier — verifier (re-check after review fix wave 1) round 3
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier (re-check after review fix wave 1)", "failed_checks": [], "not_exercised": ["integration t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| RV1 fixed: with .trim() removed from cli.py:525 (in a git-archive export of head 6dfa6ff0, the worktree untouched; diff shows that one line only), the 2 new cases test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[\nTee times Monday] and [7:05 AM $45\n] fail on exit 1 (timeout) vs expected 0, the other 14 pass; at the head all 16 pass | pass | `rvf1-verifier/mutation-no-trim.txt` |
+| unit suite at head 6dfa6ff0, run by the verifier: 705 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| tests-untouched: the fix wave (ac025ae3..6dfa6ff0) adds 5 lines to test_wait_text.py and removes 0; since the tests commit 67ce3d98 (no merge commits on the branch) the only removed test line is test_frames.py:93 in 2a11bfc2, ruled accepted in DECISIONS.md:2250 | pass | `rvf1-verifier/tests-untouched.txt` |
+| integration t_abx.py | not-exercised | browser behaviour did not change: abx/abx, skills and stealth-check are byte-identical to 319efa6a (code-unchanged.txt: empty diff stat), the head whose integration run 2 passed 176 PASS / 0 FAIL (r2-verifier/integration-run2.txt); the task asks for integration only if browser behaviour changed |
+
+### r2-review — correctness-reviewer round 2
+
+gate: `{"gate": "fail", "stage": "07-review", "round": 2, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at head c3da07c4, run by the reviewer: 705 passed, exit 0 | pass | `r2-review/unit.txt` |
+| tests-untouched since the tests commit 67ce3d98 (no merge commits): the only removed test line is test_frames.py:93 in 2a11bfc2, ruled accepted in DECISIONS.md:2250; 4914be1e and 4543af71 add lines only | pass | `r2-review/tests-untouched.txt` |
+
+Findings:
+- **RV2-1** (blocking) Severity (a)+(b): trimming the wanted string throws away a space the agent typed at its edge, so `wait --text` reports the text appeared when only a longer word is on the page. A space at an edge is how an agent asks for a word boundary. On a page whose text is `Price: $45 · 14 spots ... Total: $450`, `wait --text ' 4 spots'` and `wait --text 'Total: $45 '` time out on main (correct, neither is on the page) and exit 0 at the head. The PR body's 'may now succeed where it used to time out' covers these false successes, and SKILL.md's 'any run of whitespace matches one space' is false at the edges, where a run matches nothing. Reproduced through the real cmd_wait of each side with the PR's own node-backed fake Chrome (the expression abx sends runs in node), not in real Chrome. — trim-repro.txt (main ce6ca774: ' 4 spots' exit 1, 'Total: $45 ' exit 1; head c3da07c4: both exit 0); edge-test.txt (on spaces.html's PAGE, head exits 0 for '$4 ' and ' 45' though the page has '$45')
