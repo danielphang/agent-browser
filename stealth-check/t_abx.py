@@ -508,6 +508,10 @@ ALL_CHECKS = [
     "stale ref: a ref from before a click that only calls history.replaceState still clicks its button (#282)",
     "stale ref: a ref from step 1 of booking.html's cross-site widget is refused after the frame goes to step 2 on "
     "another site, and step 2 shows nothing clicked (#282)",
+    "type: `type <Date ref from snapshot --all> \"MM/DD/YYYY\" --clear` on dates.html sets that date, 5 of 5 runs, a "
+    "fresh load each (#283)",
+    "type: the same text typed into the date field's `spinbutton \"Month Month\"` ref sets the full date, with and "
+    "without --clear (#283)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1060,6 +1064,38 @@ def check_stale_refs():
           and r.line1 == "error: stale ref, run snapshot" and "Step 2: payment" in t.out and "clicked: nothing" in t.out,
           f"waits={w.code},{w2.code} continue exit={go.code} click exit={r.code} line1={r.line1!r} "
           f"text={t.out.strip()[-80:]!r}", "#282 stale ref: frame, new document in a new process")
+
+
+def check_date_field():
+    """#283: dates.html's Tee date holds 2027-01-02 on each load. Typed into the field's own ref, the keys must start in
+    its first part (Month) wherever a click in its box would land: on main they start in the part the click hits
+    (evidence/issues/283-date-field-type/r1-coder/main-repro.txt: 162029-01-02 and `ok`)."""
+    def value(out):
+        m = re.search(r'^\s*- Date "Tee date" = "(.*?)"', out, re.M)
+        return m and m[1]
+
+    def iso(text):
+        return f"{text[6:]}-{text[:2]}-{text[3:5]}"
+
+    runs = []
+    for text in ("01/15/2028", "02/16/2029", "03/17/2030", "04/18/2031", "05/19/2032"):
+        o = abx("open", BASE + "/dates.html")
+        s = abx("snapshot", "--all")
+        t = abx("type", ref(s.out, "Date", "Tee date") or "e0", text, "--clear")
+        a = abx("snapshot", "--all")
+        runs.append((text, [o.code, s.code, t.code, a.code], t.line1, value(a.out)))
+    check(ALL_CHECKS[190], all(codes == [0, 0, 0, 0] and line1 == "ok" and got == iso(text)
+                               for text, codes, line1, got in runs),
+          f"runs={runs}", "abx type: a date field's ref; #283")
+    part = []
+    for text, flags in (("06/20/2029", ["--clear"]), ("07/21/2030", [])):
+        o = abx("open", BASE + "/dates.html")
+        s = abx("snapshot")
+        t = abx("type", ref(s.out, "spinbutton", "Month Month") or "e0", text, *flags)
+        a = abx("snapshot", "--all")
+        part.append((text, flags, [o.code, s.code, t.code, a.code], value(a.out)))
+    check(ALL_CHECKS[191], all(codes == [0, 0, 0, 0] and got == iso(text) for text, _, codes, got in part),
+          f"runs={part}", "abx type: a date field's Month part; #283")
 
 
 def check_roles():
@@ -2121,6 +2157,7 @@ def run_checks():
     check_shadow_text()
     check_mac_keys()
     check_type_appends()
+    check_date_field()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 

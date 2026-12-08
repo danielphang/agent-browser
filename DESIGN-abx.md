@@ -26,7 +26,7 @@ Consequences:
   `Page.getNavigationHistory`, `Page.navigateToHistoryEntry`, `Page.captureScreenshot`, `Page.getLayoutMetrics`,
   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
   `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`, `Page.close` (only `back` in an adopted tab with no
-  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9), `Page.enable` +
+  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9; a date or time input's parts, #283), `Page.enable` +
   `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event); for `upload` only (#8,
   DECISIONS D-8): `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles` (+ the event `Page.fileChooserOpened`).
   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
@@ -223,8 +223,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - `abx type <eN> "<text>" [--clear]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
   input/textarea/select/button/link not matching `:read-write`, except an enabled `<button role=combobox>` (a custom
   select's trigger) → `cannot type into <ref> (<why>)`, #164); click the
-  field; then, before any key, read focus up to 10 times 50 ms apart (an icon may focus its field late) and refuse if
-  it is still not in an editable element: focus in the ref's document on `<body>` (not contenteditable), on such a
+  field, or for a date or time `<input>` (`DATE_FIELD_JS`: date, time, month, week, datetime-local) its first shown
+  part, the first `role=spinbutton` element in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce) that
+  `STYLE_JS` does not call hidden (a page may hide Month), else the field: keys go to the part a click lands on, and a
+  point elsewhere in the box is a later part or the picker (#283); then, before any key,
+  read focus up to 10 times 50 ms apart (an icon may focus its field late) and refuse if it is still not in an editable
+  element: focus in the ref's document on `<body>` (not contenteditable), on such a
   control, or on a non-editable element with a key-activated ARIA role (button, checkbox, link, menuitem*, radio,
   switch, tab) (`FOCUS_JS`, open shadow roots crossed → `nothing typed (focus is on <what>)`); optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
   windowsVirtualKeyCode:65, modifiers:4, commands:["selectAll"]}` with **no `text`**; keyUp; MetaLeft keyUp; Backspace);

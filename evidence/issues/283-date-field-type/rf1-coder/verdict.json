@@ -1,0 +1,49 @@
+{
+  "stage": "issue-283-code",
+  "round": 2,
+  "role": "coder (rf1 fix wave after r1 verifier)",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md",
+    "principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "gh issue 283 (body; no comments); gh pr 310",
+    "evidence/issues/283-date-field-type/r1-verifier/verdict.json, main-vs-branch.txt, edge/edge.py, edge/probe_summary.py, edge/www/*.html, edge/{main,branch}/edge.txt; r1-coder/verdict.json; REPORT.md",
+    "abx/abx/page.py (STYLE_JS, DATE_FIELD_JS, _spinbuttons, Tab.call/box/hidden/first_part/click_node), abx/abx/cli.py cmd_type, abx/tests/test_type.py, stealth-check/t_abx.py (check_date_field, --out), stealth-check/server.py",
+    "DECISIONS.md #283 entry, DESIGN-abx.md type, TELLS.md B13, skills/browser/SKILL.md date fields"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at b18d4c88 (cd abx && uv run pytest -q): 724 passed, exit 0. Before the fix the new hidden-first-part case fails with `not clickable (hidden)`, the same refusal V1 saw in Chrome (red.txt: 1 failed, 31 passed in test_type.py); three first_part mutants are caught 5 of 5 runs each (mutants.txt)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at fe603298 (b18d4c88 only adds unit-test lines): 191 PASS, 0 FAIL, 5 not exercised (focus checks, screen locked), exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched: git diff 1cdfdd9a HEAD -- abx/tests stealth-check/t_abx.py adds 43 lines to test_type.py and removes or changes none, so no ruling is needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof: t_abx.py check 190 `type <Date \"Tee date\" ref> MM/DD/YYYY --clear` on dates.html sets 5 of 5 dates (2028-01-15 .. 2032-05-19), each `ok`; check 191 the Month part ref sets 2029-06-20 (--clear) and 2030-07-21",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main vs branch on the r1 verifier's 12 edge cases, 3 fresh loads each, same session: Nomonth date (V1) main 2/3 right, branch 3/3 (before this fix the branch refused 3/3, repro-before/edge.txt); the branch is right as often as main or more on every case; probe rows on edgeprobe.html show no detection flag on either side (6 loads each, edge/*/probe-summary.txt)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py (launch restore, no steal, new-tab restore)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every Chrome run; integration.txt NOT-EXERCISED lines. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [],
+  "summary": "V1 fixed. Tab.first_part now returns the first role=spinbutton part that Tab.hidden (STYLE_JS) does not call hidden, and the input itself when no part is shown (abx/abx/page.py, +4/-1 code lines). Root cause: the r1 fix chose a part without asking whether it could be clicked, so a page that hides Month (display:none) got `not clickable (hidden)` where main's box click set the date. Reproduced first: 3/3 refusals at 9f9d150f (repro-before/edge.txt). After: 3/3 2029-01-16, main 2/3 in the same session. No case where main does better across the verifier's 12 edge cases. No new CDP method and no new kind of call: the part check is the same STYLE_JS call click_node already makes on the part it presses. Unit tests (added lines only): a field whose Month is hidden (Day in Month's place, outside the box-click band, so a box-click fallback fails every run) and a field with no part. Unit 724 passed; t_abx.py 191 PASS 0 FAIL, focus checks not exercised (screen locked). DESIGN-abx.md and DECISIONS.md updated. V2 and V3 (nits) left as they were. V3 is proposed as a new issue."
+}

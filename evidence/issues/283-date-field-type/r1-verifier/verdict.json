@@ -1,0 +1,51 @@
+{
+  "stage": "issue-283-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue 283 (body; no comments)",
+    "git diff ce0d3197..b86aa140 (tests commit 1cdfdd9a, fix e38c3137): abx/abx/cli.py cmd_type, abx/abx/page.py first_part/_spinbuttons/DATE_FIELD_JS/click_node/STYLE_JS/COVER_JS/SCROLLER_JS/STRIP_JS, abx/tests/test_type.py, abx/tests/test_allowlist.py, stealth-check/t_abx.py check_date_field, DECISIONS.md, TELLS.md B13, DESIGN-abx.md, skills/browser/SKILL.md",
+    "evidence/issues/283-date-field-type/INTENT.md, REPORT.md, r1-coder/verdict.json, repro.py, main-vs-branch.txt, probe-describe.py",
+    "stealth-check/www/dates.html, frame.html, probe.js"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch (cd abx && uv run pytest -q): 722 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on b86aa140: 191 PASS, 0 FAIL, 5 not exercised (focus, screen locked), exit 0; checks 190/191 (#283) PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests-untouched: git diff 1cdfdd9a HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds lines only (73 + 37, 0 removed), so no ruling is needed", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof: type <Date \"Tee date\" ref from snapshot --all> MM/DD/YYYY --clear on dates.html, 5 fresh loads, sets 5/5 dates (t_abx check 190; verifier rerun of repro.py); Month part ref with and without --clear sets the full date (check 191)", "result": "pass", "evidence": "branch-repro.txt"},
+    {"name": "main vs branch, issue reproduction (same repro.py, 5 loads each): main 1/5 right, 4 wrong dates each printed ok (152028-01-02 ...); branch 5/5. Edge pages: branch right in 24 of 24 date/time runs where main was right in 8 of 24; probe rows on a date/time page show no detection flag on either side (6 loads each)", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "focus/frontmost checks of t_abx.py (launch restore, no steal, new-tab restore)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "correctness (Severity a: main does better than the branch on the same reproduction)",
+      "location": "abx/abx/page.py:690-697 Tab.first_part",
+      "claim": "first_part returns the first role=spinbutton in the shadow tree even when the page hides it. With the month part hidden by CSS (::-webkit-datetime-edit-month-field{display:none}), `type <Date ref> \"16/2029\" --clear` on the branch fails 3/3 with `not clickable (hidden)` and types nothing; main clicks the box and sets 2029-01-16 3/3. This was the coder's unreproduced C2 nit; it is now reproduced with both runs saved. The page is synthetic (a site hiding the first part is rare), but the rule is mechanical.",
+      "evidence": "edge/branch/edge.txt and edge/main/edge.txt (Nomonth date rows); page edge/www/edge.html (.nomonth); summary main-vs-branch.txt",
+      "reproduced": true,
+      "fix": "Pick the first spinbutton that is not hidden (e.g. skip parts whose `hidden(n, False)` is non-empty, or whose DOM.getContentQuads is empty), falling back to the input itself; add a unit case with a hidden first part and one with no spinbutton (the fallback is untested today)."
+    },
+    {
+      "id": "V2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "abx/tests/test_allowlist.py:20; TELLS.md B13",
+      "claim": "The allowlist comment still names only #9 (an <iframe>'s frameId) as the reason for DOM.describeNode, and the new date-field use is filed under B13 'Iframe access'. Readers looking up why describeNode reads a date input's subtree find it under iframes. Not a tell: no new method, and the probe shows no flag.",
+      "fix": "Add '#283: a date or time input's parts' to the allowlist comment (an added comment line needs a ruling, or leave it) or give the date-field use its own TELLS line."
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "fit (pre-existing, out of the issue's Done-when)",
+      "location": "skills/browser/SKILL.md:58-60; DESIGN-abx.md type (month, datetime-local)",
+      "claim": "For <input type=month> and datetime-local, no text tried reaches the later parts: Season '03/2028', '032028', 'March 2028' leave the year at 2027; Local when '02/16/2029 10:30 AM', '02/16/2029, 10:30 AM', '021620291030AM' all set 202910-02-16T03:00 (the year part takes up to 6 digits and does not advance). abx prints ok. Main does the same or worse, so it is not this PR's regression; the new SKILL line 'type every part in the order the field shows them' does not hold for these two types.",
+      "evidence": "edge/branch/edge.txt, edge/main/edge.txt (Season, Local when rows); edge/alt/branch-alt-texts.txt"
+    }
+  ],
+  "summary": "Fix works for the issue: dates.html Tee date 5/5 on the branch vs 1/5 on main (each wrong main run printed ok); t_abx.py 191 PASS 0 FAIL (focus checks not exercised, screen locked); unit 722 passed; no test line changed. Branch also fixes RTL, narrow, week, time, same-origin and cross-site iframe fields (24/24 vs main 8/24), and turns main's false `ok` on a stretched picker icon into an honest `covered by button \"Show date picker\"`. No new tell: no new CDP method, and probe rows on a date/time page show no flag on either side. Blocking V1: a page that hides the first part (CSS display:none on the month field) gets `not clickable (hidden)` on the branch while main set the date 3/3; fix by choosing the first visible part, falling back to the input. Nits: stale describeNode comment/TELLS placement; month and datetime-local text never reaches later parts on main or branch (proposed issue)."
+}

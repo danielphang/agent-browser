@@ -2419,3 +2419,48 @@ Undo: revert 313acb1.
   assertions, which fail on the missing `doc` as expected (`r1-verifier/changed-tests-on-main.txt`: 160 passed; the
   other 10 failures are the new `test_stale_ref.py` cases), so the fixture edits hide no behaviour main had.
 - **Undo.** None needed; reverting the #282 squash commit restores the old lines.
+
+## `type` clicks a date or time field's first part (2026-12-08, #283, burn-down loop 4, r1 coder)
+- **What.** `type` on an `<input type=date|time|month|week|datetime-local>` presses inside the field's first part
+  (the first `role=spinbutton` element in its user-agent shadow tree: Month in an en-US date field, Hours in a time
+  field), not at a random point of the whole box. Chrome sends keys to the part a click lands on, so a click on Day or
+  Year started the date there and abx printed `ok` (`02/16/2029` set `162029-01-02`:
+  `evidence/issues/283-date-field-type/r1-coder/main-repro.txt`, 2 of 5 runs wrong). Branch: 5 of 5 dates
+  (`r1-coder/branch-repro.txt`) and 5 of 5 times (`r1-coder/branch-repro-time.txt`).
+- **Why this and not the issue's fallback (refuse the field's ref).** The field's ref is the one an agent finds by
+  label, and the one #134 will list by default; a refusal would send every agent to the Month ref. Clicking the first
+  part is what a person filling the field does.
+- **Not a tell.** No new CDP method. `DOM.describeNode` (allowlisted since #9) now also reads a date or time input's
+  subtree (`depth -1, pierce`): read-only, no domain enabled, no script in the page (TELLS B13, probe:
+  `r1-coder/probe-describe.txt`). `type` makes one more isolated-world call (`DATE_FIELD_JS`), like `NO_TEXT_JS`, and
+  on a date or time field the guarded click's own `STYLE_JS` check on each part until one is shown. The click is the
+  ordinary guarded path at a random point 20-80% inside the part's box.
+- **Limits.** The parts come in the locale's order (en-US: month first); the SKILL recipe's `MM/DD/YYYY` assumes it.
+  A part the page hides (`::-webkit-datetime-edit-month-field{display:none}`) is skipped for the next one it shows,
+  as a person would click Day there; with no shown part, `type` clicks the box as before (rf1, after r1 verifier V1:
+  the first cut pressed the hidden Month part and refused `not clickable (hidden)` where main set the date,
+  `r1-verifier/edge/main/edge.txt` vs `edge/branch/edge.txt`, Nomonth rows).
+- **Undo.** Revert the #283 squash commit.
+
+## Ruling: #283 test lines changed in fix wave rf1 (2026-12-08, burn-down loop 4, r2 verifier)
+- **What changed.** `b18d4c88` changes two lines of `abx/tests/test_type.py` that `880e3fe8` added after the tests
+  commit `1cdfdd9a`: the hidden-first-part test now builds its field from `NOMONTH_PARTS` (Day where a hidden Month
+  leaves it, as Chrome lays out a `display:none` Month) instead of `DATE_PARTS`, and asserts the press inside that Day
+  box. No line of the `1cdfdd9a` baseline is removed or changed (`git diff 1cdfdd9a HEAD` on the tests: 43 added, 0
+  removed; `evidence/issues/283-date-field-type/r2-verifier/tests-untouched.txt`, `tests-log-p.txt`).
+- **Ruling.** Accepted. The test pins the same contract (press the first shown part, then type every key) and gets
+  stricter: Day now sits left of the 20-80% band a whole-box click lands in, so a fix that clicks the box when Month is
+  hidden fails every run. Measured with that mutant: the `880e3fe8` version caught it in 15 of 20 runs, the `b18d4c88`
+  version in 20 of 20 (`r2-verifier/test-ruling-mutant.txt`). The layout also matches Chrome's, where a hidden Month
+  leaves no gap.
+- **Undo.** None needed; reverting the #283 squash commit removes both versions.
+
+## #283 merged with open nits deferred to #313 (2026-12-08, burn-down loop 4, gatekeeper)
+- **What.** PR #310 merges with five nits open (RV1, R2-1, r1 R2/V2, R3, R4) and two pre-existing bugs the rounds
+  found filed on their own (#311 month and datetime-local, #312 a date field with every part hidden). The nits are
+  in #313.
+- **Why.** The merge rule holds: the last verifier (rvf1) and reviewer (r2) gates pass with no blocking finding and
+  no failed check, and main does no better than the branch on any case (`r2-verifier/main-vs-branch.txt`). Nits do
+  not need a fix wave, and #311/#312 happen on main too.
+- **Evidence.** `evidence/issues/283-date-field-type/gates.txt`, `rebased-tests.txt`, `REPORT.md`.
+- **Undo.** Reopen #283, or work #313.
