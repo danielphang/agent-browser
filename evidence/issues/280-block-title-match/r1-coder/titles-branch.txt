@@ -1,0 +1,18 @@
+$ git log --oneline -1
+f5a8ad4c test(challenge): tests for #280
+$ git status --short -- abx/abx
+ M abx/abx/page.py
+$ uv run --project abx python evidence/issues/280-block-title-match/r1-coder/titles.py
+None                                                                             <- "mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflow"
+None                                                                             <- 'Git push: Access denied · Issue #42 · acme/tool'
+None                                                                             <- 'Jury duty: Attention Required for all summoned residents'
+'block page (Access Denied)'                                                     <- 'Access Denied'
+'block page (Access to this page has been denied.)'                              <- 'Access to this page has been denied.'
+'block page (Access to this page has been denied)'                               <- 'Access to this page has been denied'
+'block page (Just a moment...)'                                                  <- 'Just a moment...'
+'block page (Attention Required! | Cloudflare)'                                  <- 'Attention Required! | Cloudflare'
+'block page (Access denied)'                                                     <- 'Access denied'
+'block page (Access denied | shop.test used Cloudflare to restrict access)'      <- 'Access denied | shop.test used Cloudflare to restrict access'
+'block page (Pardon Our Interruption)'                                           <- 'Pardon Our Interruption'
+None                                                                             <- 'Tee Times - Baylands Golf Links'
+[exit 0]
