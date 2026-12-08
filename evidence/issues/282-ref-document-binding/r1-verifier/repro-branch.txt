@@ -1,0 +1,359 @@
+# abx = branch worktree c1d925c37255dafdf2099c406027d9ff93dd6a74 (issue/282-ref-document-binding); pages = branch stealth-check/www + r1-verifier/repro-pages; vrepro.py
+## A page case (issue): list, link to the other site, open of the same list URL, then an old ref
+$ abx open http://a.localhost:8861/rows.html
+[exit 0]
+ok
+url=http://a.localhost:8861/rows.html title=Tee times
+
+$ abx snapshot
+[exit 0]
+ok
+http://a.localhost:8861/rows.html · Tee times
+- heading "Your tee times" [e3]
+- link "8:10 AM details" [e7] -> http://b.localhost:8861/rows.html
+- button "Cancel 8:10 AM" [e9]
+- link "9:20 AM details" [e12] -> http://b.localhost:8861/rows.html
+- button "Cancel 9:20 AM" [e14]
+- link "10:30 AM details" [e17] -> http://b.localhost:8861/rows.html
+- button "Cancel 10:30 AM" [e19]
+- button "Show 9:20 AM only" [e21]
+- StaticText "clicked: nothing" [e24]
+
+$ abx click e7
+[exit 0]
+ok
+url=http://b.localhost:8861/rows.html title=Tee times
+
+$ abx open http://a.localhost:8861/rows.html
+[exit 0]
+ok
+url=http://a.localhost:8861/rows.html title=Tee times
+
+$ abx click e14
+[exit 1]
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v282-zdnv8wtw/home/runs/2026-12-08/090159-click.png
+
+$ abx text
+[exit 0]
+ok
+Your tee times
+7:00 AM details Cancel 7:00 AM
+8:10 AM details Cancel 8:10 AM
+9:20 AM details Cancel 9:20 AM
+10:30 AM details Cancel 10:30 AM
+Show 9:20 AM only
+
+clicked: nothing
+
+## B replaceState: snapshot, a click that only calls history.replaceState, then an old ref
+$ abx snapshot
+[exit 0]
+ok
+http://a.localhost:8861/rows.html · Tee times
+- heading "Your tee times" [e2]
+- link "7:00 AM details" [e6] -> http://b.localhost:8861/rows.html
+- button "Cancel 7:00 AM" [e8]
+- link "8:10 AM details" [e11] -> http://b.localhost:8861/rows.html
+- button "Cancel 8:10 AM" [e13]
+- link "9:20 AM details" [e16] -> http://b.localhost:8861/rows.html
+- button "Cancel 9:20 AM" [e18]
+- link "10:30 AM details" [e21] -> http://b.localhost:8861/rows.html
+- button "Cancel 10:30 AM" [e23]
+- button "Show 9:20 AM only" [e25]
+- StaticText "clicked: nothing" [e28]
+
+$ abx click e25
+[exit 0]
+ok
+url=http://a.localhost:8861/rows.html?only=920 title=Tee times
+
+$ abx click e18
+[exit 0]
+ok
+url=http://a.localhost:8861/rows.html?only=920 title=Tee times
+
+$ abx text
+[exit 0]
+ok
+Your tee times
+7:00 AM details Cancel 7:00 AM
+8:10 AM details Cancel 8:10 AM
+9:20 AM details Cancel 9:20 AM
+10:30 AM details Cancel 10:30 AM
+Show 9:20 AM only
+
+clicked: Cancel 9:20 AM
+
+## C fragment: snapshot, open of the same URL plus #later (same-document), then an old ref
+$ abx snapshot
+[exit 0]
+ok
+http://a.localhost:8861/rows.html?only=920 · Tee times
+- heading "Your tee times" [e2]
+- link "7:00 AM details" [e6] -> http://b.localhost:8861/rows.html
+- button "Cancel 7:00 AM" [e8]
+- link "8:10 AM details" [e11] -> http://b.localhost:8861/rows.html
+- button "Cancel 8:10 AM" [e13]
+- link "9:20 AM details" [e16] -> http://b.localhost:8861/rows.html
+- button "Cancel 9:20 AM" (focused) [e18]
+- link "10:30 AM details" [e21] -> http://b.localhost:8861/rows.html
+- button "Cancel 10:30 AM" [e23]
+- button "Show 9:20 AM only" [e25]
+- StaticText "clicked: Cancel 9:20 AM" [e35]
+
+$ abx open http://a.localhost:8861/rows.html?only=920#later
+[exit 0]
+ok
+url=http://a.localhost:8861/rows.html?only=920#later title=Tee times
+
+$ abx click e23
+[exit 0]
+ok
+url=http://a.localhost:8861/rows.html?only=920#later title=Tee times
+
+$ abx text
+[exit 0]
+ok
+Your tee times
+7:00 AM details Cancel 7:00 AM
+8:10 AM details Cancel 8:10 AM
+9:20 AM details Cancel 9:20 AM
+10:30 AM details Cancel 10:30 AM
+Show 9:20 AM only
+
+clicked: Cancel 10:30 AM
+
+## D frame case (issue): the booking frame goes cross-site to step 2, then an old frame ref
+$ abx open http://127.0.0.1:8861/booking.html
+[exit 0]
+ok
+url=http://127.0.0.1:8861/booking.html title=Book a tee time
+
+$ abx wait --text Step 1
+[exit 0]
+ok
+url=http://127.0.0.1:8861/booking.html title=Book a tee time
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8861/booking.html · Book a tee time
+- heading "Book a tee time" [e4]
+- iframe "Booking" -> http://c.localhost:8861/step.html?n=1
+  - heading "Step 1: your details" [f1e2]
+  - link "Continue to payment" [f1e4] -> http://d.localhost:8861/step.html?n=2
+  - button "Help" [f1e6]
+  - StaticText "clicked: nothing" [f1e9]
+
+$ abx click f1e4
+[exit 0]
+ok
+url=http://127.0.0.1:8861/booking.html title=Book a tee time
+
+$ abx wait --text Step 2: payment
+[exit 0]
+ok
+url=http://127.0.0.1:8861/booking.html title=Book a tee time
+
+$ abx click f1e6
+[exit 1]
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v282-zdnv8wtw/home/runs/2026-12-08/090211-click.png
+
+$ abx text
+[exit 0]
+ok
+Book a tee time
+- iframe "Booking" -> http://d.localhost:8861/step.html?n=2
+Step 2: payment
+Pay $450 now Cancel booking
+
+clicked: nothing
+
+## E cross-site iframe with sandbox (no allow-scripts): a ref in it, fresh snapshot, nothing navigated
+$ abx open http://127.0.0.1:8861/sbx-top.html
+[exit 0]
+ok
+url=http://127.0.0.1:8861/sbx-top.html title=Sandboxed widget
+
+$ abx wait --text Static widget
+[exit 0]
+ok
+url=http://127.0.0.1:8861/sbx-top.html title=Sandboxed widget
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8861/sbx-top.html · Sandboxed widget
+- heading "Page with a sandboxed widget" [e11]
+- iframe "Widget" -> http://f.localhost:8861/sbx-in.html
+  - heading "Static widget" [f1e2]
+  - link "Next step" [f1e5] -> http://f.localhost:8861/sbx-done.html
+
+$ abx click f1e5
+[exit 0]
+ok
+url=http://127.0.0.1:8861/sbx-top.html title=Sandboxed widget
+
+$ abx wait --text Widget done --timeout 5
+[exit 0]
+ok
+url=http://127.0.0.1:8861/sbx-top.html title=Sandboxed widget
+
+$ abx text
+[exit 0]
+ok
+Page with a sandboxed widget
+- iframe "Widget" -> http://f.localhost:8861/sbx-done.html
+Widget done
+
+## E2 same-site iframe with sandbox (no allow-scripts): a ref in it, fresh snapshot
+$ abx open http://127.0.0.1:8861/sbx-top.html?same=1
+[exit 0]
+ok
+url=http://127.0.0.1:8861/sbx-top.html?same=1 title=Sandboxed widget
+
+$ abx wait --text Static widget
+[exit 0]
+ok
+url=http://127.0.0.1:8861/sbx-top.html?same=1 title=Sandboxed widget
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8861/sbx-top.html?same=1 · Sandboxed widget
+- heading "Page with a sandboxed widget" [e16]
+- iframe "Widget" -> http://127.0.0.1:8861/sbx-in.html
+  - heading "Static widget" [f1e2]
+  - link "Next step" [f1e5] -> http://127.0.0.1:8861/sbx-done.html
+
+$ abx click f1e5
+[exit 0]
+ok
+url=http://127.0.0.1:8861/sbx-top.html?same=1 title=Sandboxed widget
+
+$ abx wait --text Widget done --timeout 5
+[exit 0]
+ok
+url=http://127.0.0.1:8861/sbx-top.html?same=1 title=Sandboxed widget
+
+$ abx text
+[exit 0]
+ok
+Page with a sandboxed widget
+- iframe "Widget" -> http://127.0.0.1:8861/sbx-done.html
+Widget done
+
+## F page served with CSP sandbox (scripts disabled): a ref, fresh snapshot
+$ abx open http://127.0.0.1:8861/cspsbx.html
+[exit 0]
+ok
+url=http://127.0.0.1:8861/cspsbx.html title=CSP sandboxed page
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8861/cspsbx.html · CSP sandboxed page
+- heading "A page served with Content-Security-Policy: sandbox" [e2]
+- link "Next page" [e5] -> http://127.0.0.1:8861/sbx-done.html
+
+$ abx click e5
+[exit 0]
+ok
+url=http://127.0.0.1:8861/sbx-done.html title=Done
+
+## G in-process frame goes to its step 2 (same site), then an old frame ref
+$ abx open http://127.0.0.1:8861/ip-top.html
+[exit 0]
+ok
+url=http://127.0.0.1:8861/ip-top.html title=Frame steps
+
+$ abx wait --text Frame step 1
+[exit 0]
+ok
+url=http://127.0.0.1:8861/ip-top.html title=Frame steps
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8861/ip-top.html · Frame steps
+- heading "Frame steps" [e8]
+- iframe "Steps" -> http://127.0.0.1:8861/ip-in.html?n=1
+  - heading "Frame step 1" [f1e10]
+  - link "Go to step 2" [f1e12] -> http://127.0.0.1:8861/ip-in.html?n=2
+  - button "Help 1" [f1e14]
+  - StaticText "clicked: nothing" [f1e17]
+
+$ abx click f1e12
+[exit 0]
+ok
+url=http://127.0.0.1:8861/ip-top.html title=Frame steps
+
+$ abx wait --text Frame step 2
+[exit 0]
+ok
+url=http://127.0.0.1:8861/ip-top.html title=Frame steps
+
+$ abx click f1e14
+[exit 1]
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v282-zdnv8wtw/home/runs/2026-12-08/090227-click.png
+
+$ abx text
+[exit 0]
+ok
+Frame steps
+- iframe "Steps" -> http://127.0.0.1:8861/ip-in.html?n=2
+Frame step 2
+Pay 2 Cancel 2
+
+clicked: nothing
+
+## H out-of-process frame goes back to the page's own site (now in process), then an old frame ref
+$ abx open http://127.0.0.1:8861/ip-top.html?cross=1
+[exit 0]
+ok
+url=http://127.0.0.1:8861/ip-top.html?cross=1 title=Frame steps
+
+$ abx wait --text Frame step 1
+[exit 0]
+ok
+url=http://127.0.0.1:8861/ip-top.html?cross=1 title=Frame steps
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8861/ip-top.html?cross=1 · Frame steps
+- heading "Frame steps" [e36]
+- iframe "Steps" -> http://g.localhost:8861/ip-in.html?n=1&back=1
+  - heading "Frame step 1" [f1e2]
+  - link "Go to step 2" [f1e4] -> http://127.0.0.1:8861/ip-in.html?n=2
+  - button "Help 1" [f1e6]
+  - StaticText "clicked: nothing" [f1e9]
+
+$ abx click f1e4
+[exit 0]
+ok
+url=http://127.0.0.1:8861/ip-top.html?cross=1 title=Frame steps
+
+$ abx wait --text Frame step 2
+[exit 0]
+ok
+url=http://127.0.0.1:8861/ip-top.html?cross=1 title=Frame steps
+
+$ abx click f1e6
+[exit 1]
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v282-zdnv8wtw/home/runs/2026-12-08/090231-click.png
+
+$ abx text
+[exit 0]
+ok
+Frame steps
+- iframe "Steps" -> http://127.0.0.1:8861/ip-in.html?n=2
+Frame step 2
+Pay 2 Cancel 2
+
+clicked: nothing
+

@@ -2405,3 +2405,17 @@ Undo: revert 313acb1.
   answer the read gain lines only (`test_select.py` `FakeTab.eval`, `test_type.py` `answers[cli.DOC_JS]`, two
   `test_snapshot.py` `FakeTab.read`).
 - **Undo.** Revert the #282 squash commit; agents' next refs are then checked by URL again.
+
+## Ruling: #282 test lines changed (2026-12-08, burn-down loop 4, r1 verifier)
+- **Lines.** Seven existing lines, all inside the tests commit `1b72c51b`; after it the branch only adds lines
+  (`5d1719ff`: 14 added to `test_stale_ref.py`, 0 removed; no merge commits:
+  `evidence/issues/282-ref-document-binding/r1-verifier/tests-diff.txt`). Two assertions on the saved snapshot state
+  (`test_frames.py:189`, `test_snapshot.py:256`) read `doc` where they read `url`; five hand-built snapshot states
+  (`test_frames.py` `STATE`, two lines; `test_select.py:141`; `test_type.py:64,201`) gain `"doc": 1.0` and keep `url`.
+- **Ruling.** Accepted. The state the two assertions pin changed shape by design (the identity replaces the URL), and
+  each still pins the same contract with the same strength: the snapshot saves what later acts check, and `--find`
+  saves it too. The five fixtures only add the field the new check reads; nothing is removed from them, no case is
+  skipped or loosened. On main's code the branch's versions of the four touched files pass except the two state
+  assertions, which fail on the missing `doc` as expected (`r1-verifier/changed-tests-on-main.txt`: 160 passed; the
+  other 10 failures are the new `test_stale_ref.py` cases), so the fixture edits hide no behaviour main had.
+- **Undo.** None needed; reverting the #282 squash commit restores the old lines.
