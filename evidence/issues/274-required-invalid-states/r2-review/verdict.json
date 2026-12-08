@@ -1,0 +1,59 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 274 (body, Done-when)",
+    "gh pr diff 292 (whole diff; non-evidence part via git diff origin/main...HEAD -- . ':!evidence')",
+    "abx/abx/page.py:233-246",
+    "abx/tests/test_snapshot.py:587-608",
+    "abx/tests/CONTRACT.md:50",
+    "stealth-check/t_abx.py:490-491,877-893,1902-1903",
+    "stealth-check/www/required.html",
+    "skills/browser/SKILL.md:132-143",
+    "DESIGN-abx.md:105-115",
+    "DECISIONS.md:2235-2262",
+    "../REPORT.md",
+    "../r1-review/verdict.json",
+    "../r2-verifier/verdict.json",
+    "../r2-verifier/integration-run3.txt",
+    "../rvf1-verifier/verdict.json",
+    "../rvf1-verifier/mutation.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the branch at HEAD 174f6809 (origin/main ce6ca774 is the merge base, so no merge needed): 691 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (unit): test_required_and_invalid_fields_are_marked (required true -> (required), invalid \"true\" -> (invalid), invalid \"false\" + required false -> nothing), order before focused, and the captured-fixture tests pass at HEAD",
+      "result": "pass",
+      "evidence": "proof-unit.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit 4f572f5c (additions only: 26+23+20 lines): no merge commits; the only removed/changed test lines are 4283f3c7 (CONTRACT.md:50) and 619fbfaa (test_snapshot.py, RV2), both ruled accepted in DECISIONS.md:2235 and :2247",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration t_abx.py and the issue's integration proof (check 176)",
+      "result": "not-exercised",
+      "evidence": "Not re-run by the reviewer: no code under abx/abx or stealth-check changed since r2-verifier's passing run at b79b86ae (code-since-last-integration.txt: only DECISIONS.md, SKILL.md and test_snapshot.py). The raw run ../r2-verifier/integration-run3.txt:114 shows check 176 PASS with Name (required, focused), Email = \"abc\" (required, invalid), I agree (invalid), Phone unmarked, and Refused: name email agree; :517 176 PASS, 0 FAIL."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "DESIGN-abx.md:112-113",
+      "claim": "Round 1's RV4 is still open: \"#274: a submit Chrome's form check refuses leaves the url and shows only in `required` and `invalid`\" is hard to parse, and `(invalid)` also shows before any submit (SKILL.md:141-142 says so), so 'shows only in' overstates what the marks mean.",
+      "evidence": "DESIGN-abx.md:112-113 as quoted; ../r1-review/verdict.json RV4",
+      "reproduced": true,
+      "fix": "e.g. \"#274: when Chrome's form check refuses a submit the url stays the same; the fields that stopped it show `invalid` or an empty `required`\"."
+    }
+  ],
+  "summary": "Round 2 review of PR #292 at 174f6809 finds nothing blocking or should-fix. The change is one STATES tuple in abx/abx/page.py; _extra already prints only True/\"true\"/\"mixed\", so it adds no layer, no state and no CDP method (no new tell). RV1-RV3 from round 1 are fixed: SKILL.md:136-142 says an unticked required box shows invalid and that (invalid) shows before any submit, the spelling node Chrome never sends is gone from the test, and REPORT.md/PR body name the rulings. Both changed test lines (CONTRACT.md:50, test_snapshot.py RV2) are ruled in DECISIONS.md. The Done-when holds: the unit case and the order case pass at HEAD (proof-unit.txt), fixture tests are unchanged and pass, and t_abx check 176 passed at b79b86ae with no browser code changed since. As a test lens, the kept unit case fails when required/invalid leave STATES or when invalid \"false\" counts as set (rvf1-verifier/mutation.txt) and asserts only the printed lines. Docs (SKILL.md, DESIGN-abx.md, CONTRACT.md) are updated; README lists no states. Only round 1's RV4 wording nit stays open. PR body is 33 lines, ready (not draft)."
+}
