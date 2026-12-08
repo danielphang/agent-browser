@@ -246,10 +246,14 @@ def test_cli_snapshot_find_filters_and_saves_snapshot_state(tmp_path):
         async def challenge(self):
             return None
 
+        async def read(self, expr, default, wait=5.0):
+            assert expr == cli.DOC_JS, expr
+            return [1.0, 200]
+
     run = cli.Run(cli.parser().parse_args(["snapshot", "--find", "search"]), {"ABX_HOME": str(tmp_path)})
     run.tab = FakeTab()
     asyncio.run(run.cmd_snapshot())
-    assert run.state["snapshot"] == {"targetId": "T1", "url": URL}, "refs printed by --find stay valid"
+    assert run.state["snapshot"] == {"targetId": "T1", "doc": 1.0}, "refs printed by --find stay valid"
     out = "\n".join(run.lines)
     assert len(find(out, "button", "Search")) == 1 and "Book Now" not in out
     assert cli.parser().parse_args(["snapshot"]).find is None
@@ -434,6 +438,10 @@ def test_cli_snapshot_moves_only_modals_on_screen(tmp_path):
 
         async def challenge(self):
             return None
+
+        async def read(self, expr, default, wait=5.0):
+            assert expr == cli.DOC_JS, expr
+            return [1.0, 200]
 
     run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
     run.tab = FakeTab()
