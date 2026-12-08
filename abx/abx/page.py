@@ -15,7 +15,8 @@ INTERACTIVE = {"link", "button", "textbox", "searchbox", "combobox", "checkbox",
 NEVER_LISTED = {"InlineTextBox", "RootWebArea"}
 DIALOGS = {"dialog", "alertdialog"}
 BEHIND_NOTE = "--- (dialog open: the rest of the page is behind it) ---"
-BLOCK_TITLES = re.compile(r"Just a moment\.\.\.|Attention Required! \| Cloudflare|Access denied(?: \|.*)?|"
+BLOCK_TITLES = re.compile(r"Just a moment\.\.\.|Attention Required! \| Cloudflare|"
+                          r"Access denied(?: \| .* used Cloudflare to restrict access)?|"
                           r"Access to this page has been denied\.?|Pardon Our Interruption", re.I)
 VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptcha\.net|hcaptcha\.com|"
                      r"captcha-delivery\.com|px-cdn|perimeterx")

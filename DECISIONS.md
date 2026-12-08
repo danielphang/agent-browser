@@ -2293,12 +2293,15 @@ Undo: revert 313acb1.
 
 ### #280 a block page is a vendor's whole title (2026-12-08, burn-down loop 4, coder r1)
 - **What.** `detect_challenge` (`abx/abx/page.py`) now matches the whole title, in any letter case, against the
-  vendors' block-page titles (`Just a moment...`, `Attention Required! | Cloudflare`, `Access denied` alone or followed
-  by ` | …`, `Access to this page has been denied` with or without its `.`, `Pardon Our Interruption`) instead of
-  finding one of four phrases anywhere in the title, in one case only. That adds Akamai's `Access Denied` and
-  PerimeterX's title. Cost: a site's own deny page whose title only contains a phrase (`Access denied - Example Shop`)
-  no longer hands off; abx reads it as an ordinary page, as it already reads `403 Forbidden` or any other wording
-  outside the list.
+  vendors' block-page titles (`Just a moment...`, `Attention Required! | Cloudflare`, `Access denied` alone or as
+  `Access denied | <site> used Cloudflare to restrict access`, `Access to this page has been denied` with or without
+  its `.`, `Pardon Our Interruption`) instead of finding one of four phrases anywhere in the title, in one case only.
+  That adds Akamai's `Access Denied` and PerimeterX's title. Cost: a site's own deny page whose title only contains a
+  phrase (`Access denied - Example Shop`, `Access denied | Example Shop`) no longer hands off; abx reads it as an
+  ordinary page, as it already reads `403 Forbidden` or any other wording outside the list.
+- **Fix wave rf1 (verifier V1).** r1 accepted `Access denied` followed by any ` | …`; under `re.I` that handed off an
+  ordinary `Access Denied | Example Docs` page, which main reads as ordinary. The suffix is now Cloudflare's own
+  wording only (`r1-verifier/e2e-branch.txt` docs row; `rf1-coder/e2e-after.txt`).
 - **Why.** The issue's proposed fix. A phrase match hands off ordinary pages that quote an error (a Stack Overflow
   question, a GitHub issue): exit 3 on every look, and each one doubles every site's pacing for 24 h. A missed custom
   deny page leaves the agent reading a page that says it is denied (inferred, not run). The vendor titles come from
