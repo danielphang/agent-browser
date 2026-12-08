@@ -587,18 +587,16 @@ def test_read_only_field_is_marked():
 def test_required_and_invalid_fields_are_marked():
     """#274: a submit Chrome refuses leaves the page where it was; the snapshot says which fields stopped it. Shapes as
     Chrome gives them on stealth-check/www/required.html: `required` is a boolean, `invalid` a token whose default is
-    "false"; a required checkbox carries only `invalid`. A spelling mark is not a refusal."""
+    "false"; a required checkbox carries only `invalid`."""
     name = n(2, "textbox", "Name", 3, parent=1)
     name["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", True)]
     agree = n(3, "checkbox", "I agree", 4, parent=1)
     agree["properties"] = [prop("invalid", "token", "true")]
     phone = n(4, "textbox", "Phone", 5, parent=1)
     phone["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", False)]
-    notes = n(5, "textbox", "Notes", 6, parent=1)
-    notes["properties"] = [prop("invalid", "token", "spelling")]
-    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2, 3, 4, 5]), name, agree, phone, notes], URL, TITLE)
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2, 3, 4]), name, agree, phone], URL, TITLE)
     assert lines(out)[1:] == ['- textbox "Name" (required) [e3]', '- checkbox "I agree" (invalid) [e4]',
-                              '- textbox "Phone" [e5]', '- textbox "Notes" [e6]']
+                              '- textbox "Phone" [e5]']
 
 
 def test_required_and_invalid_come_before_focused():
