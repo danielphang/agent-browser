@@ -20,6 +20,7 @@ class FakeCDP:
     def __init__(self, refuse="", focus=""):
         self.answers = {getattr(page, "NO_TEXT_JS", None): refuse, getattr(page, "FOCUS_JS", None): focus,
                         page.SCROLLER_JS: None}
+        self.answers[cli.DOC_JS] = [1.0, 200]
         self.sent = []
 
     async def send(self, method, params=None, session_id=None, **kw):
@@ -60,7 +61,7 @@ def run_type(monkeypatch, tmp_path, cdp, *argv):
     monkeypatch.setattr(cli.Run, "act", act)
     monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
     run = cli.Run(cli.parser().parse_args(["type", "e7", *argv]), {"ABX_HOME": str(tmp_path)})
-    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}
+    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
     asyncio.run(run.cmd_type())
 
 
@@ -197,7 +198,7 @@ def run_type_clocked(monkeypatch, tmp_path, cdp, *argv):
     monkeypatch.setattr(cli.Run, "act", act)
     monkeypatch.setattr(page.asyncio, "sleep", sleep)
     run = cli.Run(cli.parser().parse_args(["type", "e7", *argv]), {"ABX_HOME": str(tmp_path)})
-    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}
+    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
     asyncio.run(run.cmd_type())
 
 

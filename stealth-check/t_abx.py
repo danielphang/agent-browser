@@ -503,6 +503,11 @@ ALL_CHECKS = [
     "frames: click on a role=presentation iframe's button lands in that frame, trusted (#278)",
     "challenge: a paced [::1] page titled `mysql - Access denied for user ... - Stack Overflow` is not a block page: "
     "open prints ok (exit 0), snapshot exits 0, pacing.json mult stays 1 (#280)",
+    "stale ref: a ref from rows.html is refused (`stale ref, run snapshot`, exit 1) after a link to the other site and "
+    "an `open` of the same URL in a new renderer process, and the page shows nothing clicked (#282)",
+    "stale ref: a ref from before a click that only calls history.replaceState still clicks its button (#282)",
+    "stale ref: a ref from step 1 of booking.html's cross-site widget is refused after the frame goes to step 2 on "
+    "another site, and step 2 shows nothing clicked (#282)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1018,6 +1023,43 @@ def check_disabled():
     c = abx("click", ref(s.out, "link", "Next step") or "e0")
     check(ALL_CHECKS[181], c.code == 0 and f"url={BASE}/page2.html?tag=ariadis" in c.out,
           f"exit={c.code} line1={c.line1!r} out_tail={c.out.strip()[-120:]!r}", "abx click: aria-disabled; #277")
+
+
+def check_stale_refs():
+    """#282: a ref names a node of the document the snapshot read, not of its URL. Each *.localhost host here is used by
+    no other check, so each load below starts a renderer process that numbers its nodes from 1 again, and an old
+    number names another control (evidence/issues/282-ref-document-binding/r1-coder/repro-main.txt)."""
+    rows = f"http://a.localhost:{WEB_PORT}/rows.html"
+    o = abx("open", rows)
+    s = abx("snapshot")
+    away = abx("click", ref(s.out, "link", "8:10 AM details") or "e0")
+    again = abx("open", rows)
+    r = abx("click", ref(s.out, "button", "Cancel 9:20 AM") or "e0")
+    t = abx("text")
+    check(ALL_CHECKS[187], o.code == 0 and s.code == 0 and away.code == 0 and "url=http://b.localhost:" in away.out
+          and again.code == 0 and r.code == 1 and r.line1 == "error: stale ref, run snapshot"
+          and "clicked: nothing" in t.out,
+          f"away={away.out.strip()[-80:]!r} open exit={again.code} click exit={r.code} line1={r.line1!r} "
+          f"text={t.out.strip()[-60:]!r}", "#282 stale ref: same URL, new process")
+    s = abx("snapshot")
+    only = abx("click", ref(s.out, "button", "Show 9:20 AM only") or "e0")
+    r = abx("click", ref(s.out, "button", "Cancel 9:20 AM") or "e0")
+    t = abx("text")
+    check(ALL_CHECKS[188], only.code == 0 and f"url={rows}?only=920 " in only.out and r.code == 0
+          and "clicked: Cancel 9:20 AM" in t.out,
+          f"replaceState click={only.out.strip()[-80:]!r} click exit={r.code} line1={r.line1!r} "
+          f"text={t.out.strip()[-60:]!r}", "#282 stale ref: same document, new URL")
+    o = abx("open", BASE + "/booking.html")
+    w = abx("wait", "--text", "Step 1: your details", "--timeout", "10")
+    s = abx("snapshot")
+    go = abx("click", fref(s.out, "link", "Continue to payment") or "e0")
+    w2 = abx("wait", "--text", "Step 2: payment", "--timeout", "10")  # reads step 2's AX tree: its nodes get numbers
+    r = abx("click", fref(s.out, "button", "Help") or "e0")
+    t = abx("text")
+    check(ALL_CHECKS[189], o.code == 0 and w.code == 0 and go.code == 0 and w2.code == 0 and r.code == 1
+          and r.line1 == "error: stale ref, run snapshot" and "Step 2: payment" in t.out and "clicked: nothing" in t.out,
+          f"waits={w.code},{w2.code} continue exit={go.code} click exit={r.code} line1={r.line1!r} "
+          f"text={t.out.strip()[-80:]!r}", "#282 stale ref: frame, new document in a new process")
 
 
 def check_roles():
@@ -2055,6 +2097,8 @@ def run_checks():
     check_required()
     # 10m a click on a natively disabled control is refused before any pointer input; hover still reaches it (#277)
     check_disabled()
+    # 10n a ref from an older document is refused even at the same URL; one from the same document is not (#282)
+    check_stale_refs()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

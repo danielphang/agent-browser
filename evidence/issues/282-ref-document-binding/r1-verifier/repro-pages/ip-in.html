@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>Frame step</title>
+<body>
+<script>
+const q = new URLSearchParams(location.search), step = q.get("n") === "2" ? 2 : 1;
+const head = document.createElement("h2"), clicked = document.createElement("p");
+head.textContent = `Frame step ${step}`;
+clicked.textContent = "clicked: nothing";
+document.body.append(head);
+const button = name => {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.addEventListener("click", () => { clicked.textContent = `clicked: ${name}`; });
+  document.body.append(b, " ");
+};
+if (step === 1) {
+  const a = document.createElement("a");
+  a.href = q.get("back") ? `${location.protocol}//127.0.0.1:${location.port}/ip-in.html?n=2` : "/ip-in.html?n=2";
+  a.textContent = "Go to step 2";
+  document.body.append(a, " ");
+  button("Help 1");
+} else {
+  button("Pay 2");
+  button("Cancel 2");
+}
+document.body.append(clicked);
+</script>
+</body>

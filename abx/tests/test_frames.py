@@ -186,7 +186,7 @@ def test_snapshot_lists_in_process_and_out_of_process_frames(tmp_path):
 def test_snapshot_records_frames_for_later_acts(tmp_path):
     run, code, _ = snapshot(tmp_path, FakeChrome())
     snap = run.state["snapshot"]
-    assert snap["targetId"] == "T" and snap["url"] == MAIN_URL
+    assert snap["targetId"] == "T" and snap["doc"] == 1.0
     frames = snap["frames"]
     assert [(f["frame"], f["owner"], f["parent"], f["oopif"]) for f in frames] == [("FA", 14, 0, False),
                                                                                   ("FB", 15, 0, True)]
@@ -211,9 +211,9 @@ def test_captcha_frame_never_listed_and_hands_off(tmp_path):
 
 
 # ---- act ----------------------------------------------------------------------------------------------------------
-STATE = {"targetId": "T", "snapshot": {"targetId": "T", "url": MAIN_URL, "frames": [
+STATE = {"targetId": "T", "snapshot": {"targetId": "T", "url": MAIN_URL, "doc": 1.0, "frames": [
     {"frame": "FA", "owner": 14, "parent": 0, "oopif": False},
-    {"frame": "FB", "owner": 15, "parent": 0, "oopif": True}]}}
+    {"frame": "FB", "owner": 15, "parent": 0, "oopif": True, "doc": 1.0}]}}
 
 
 def pressed(fake):
