@@ -1,0 +1,8 @@
+# HEAD 49e51643, tests commit 0aad8021
+$ git log -p --first-parent --no-merges 0aad8021..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git log --merges --oneline 0aad8021..HEAD
+exit=0 (no merge commits: git merge origin/main was Already up to date, so no --remerge-diff to check)
+
+# changed/removed test lines vs main, all inside the tests commit; ruled in DECISIONS.md 'Ruling: #281 test lines changed'
+-from abx import chrome, cli
