@@ -12,6 +12,7 @@ import pytest
 from websockets.sync.server import serve
 
 from abx import chrome, cli, pace
+from abx.page import SETTLE_JS
 
 BROWSER = {"Target.getTargets": {"targetInfos": [{"targetId": "T", "type": "page", "url": "http://127.0.0.1/"}]},
            "Target.attachToTarget": {"sessionId": "S"}}
@@ -99,3 +100,70 @@ def test_a_bad_abx_max_wait_is_a_usage_error_before_chrome(held_site, monkeypatc
     assert code == 2
     assert out[0].startswith("error: ABX_MAX_WAIT"), out
     assert sent == []
+
+
+@pytest.fixture
+def back(held_site, monkeypatch, capsys):
+    """#275: `abx back` on held_site's ABX_HOME, with a fake Chrome whose tab is on `here` and has `prev` before it in
+    its history; Page.navigateToHistoryEntry loads `prev` as a new document with HTTP 200. back(prev, here) returns
+    (exit code, stdout lines, every CDP method Chrome received)."""
+    tab, sent = {}, []
+
+    def answer(method, params):
+        if method == "Page.navigateToHistoryEntry":
+            tab["at"], tab["doc"] = params["entryId"], tab["doc"] + 1
+        url = tab["urls"][tab["at"]]
+        value = {cli.DOC_JS: [tab["doc"], 200], "[location.href, document.title]": [url, "Page"],
+                 SETTLE_JS: [url, 4, "complete", 0]}.get(params.get("expression"), ["Page", []])
+        return {"Target.getTargets": {"targetInfos": [{"targetId": "T", "type": "page", "url": url}]},
+                "Target.attachToTarget": {"sessionId": "S"},
+                "Page.getNavigationHistory": {"currentIndex": tab["at"],
+                                              "entries": [{"id": i, "url": u} for i, u in enumerate(tab["urls"])]},
+                "Page.createIsolatedWorld": {"executionContextId": 1},
+                "Runtime.evaluate": {"result": {"value": value}}}.get(method, {})
+
+    def handler(ws):
+        for raw in ws:
+            msg = json.loads(raw)
+            sent.append(msg["method"])
+            ws.send(json.dumps({"id": msg["id"], "result": answer(msg["method"], msg.get("params", {}))}))
+
+    with serve(handler, "127.0.0.1", 0) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        port = server.socket.getsockname()[1]
+        monkeypatch.setattr(chrome, "ensure", lambda *a: f"ws://127.0.0.1:{port}/devtools/browser/fake")
+        monkeypatch.setenv("ABX_PORT", str(port))
+        monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
+        monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
+
+        def go(prev, here):
+            tab.update(urls=[prev, here], at=1, doc=1.0)
+            return (*run_abx(["back"], capsys), sent)
+        yield go
+
+
+def test_back_out_of_a_held_site_loads_the_free_one_at_once_and_keeps_the_hold(held_site, back, tmp_path):
+    """Leaving a site sends it nothing: `back` paces on the page it loads, not on the one it leaves."""
+    set_hold, _ = held_site
+    set_hold(3600)
+    held = json.loads((tmp_path / "pacing.json").read_text())
+    code, out, sent = back("https://example.org/", "https://example.com/")
+    st = json.loads((tmp_path / "pacing.json").read_text())
+    assert (code, out[0]) == (0, "ok"), out
+    assert "url=https://example.org/ title=Page" in out
+    assert "Page.navigateToHistoryEntry" in sent
+    assert st["next"]["example.com"] == held["next"]["example.com"]
+    assert st["backoff"]["example.com"] == 5
+
+
+def test_back_into_a_site_held_over_the_limit_is_refused_and_names_it(held_site, back, tmp_path):
+    """Going back to a held site is a retry there (TELLS D12): refused at once like `open`, nothing sent."""
+    set_hold, _ = held_site
+    set_hold(3600)
+    state = (tmp_path / "pacing.json").read_bytes()
+    code, out, sent = back("https://example.com/", "https://example.org/")
+    assert code == 1
+    assert re.fullmatch(r"error: paced: next act on example\.com allowed in 3(599|600)s "
+                        r"\(backoff after HTTP 429/503\); not waiting", out[0]), out
+    assert "Page.navigateToHistoryEntry" not in sent
+    assert (tmp_path / "pacing.json").read_bytes() == state
