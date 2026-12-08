@@ -110,7 +110,7 @@ Observe (never paced):
   100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/readonly/required/invalid/
   focused that are set (#105; tristate "mixed" prints as `mixed`; Chrome sends aria-invalid "spelling" and "grammar" as
   `invalid` "true", so they print `invalid` too; #274: a submit Chrome's form check refuses leaves the url and shows
-  only in these two).
+  only in `required` and `invalid`).
   Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
   Modal dialogs on screen (rendered nodes with AX `modal` = aria-modal/showModal whose `DOM.getContentQuads` box
   overlaps the viewport; a zero-area box, as in Headless UI, is judged by its first descendant box with area, and with
