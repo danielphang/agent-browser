@@ -2231,3 +2231,16 @@ Undo: revert 313acb1.
 - **Gatekeeper (burn-down loop 4, 2026-12-07).** No unruled test change (`evidence/issues/188-upload-in-t-abx/r1-gatekeeper/tests-untouched.txt`).
   Nits and proposals filed, not fixed here: #269 (upload pages outside the probe-wide checks; two proposals merged
   into one), #270 (V1), #271 (chrome_main_pid helper flake), #272 (RV2). RV1 is left as the file's convention.
+
+## #273 `wait --text` and whitespace (burn-down loop 4, 2026-12-07)
+- **Any run of whitespace matches one space, on both sides.** The page text is collapsed in the isolated world
+  (`.replace(/\s+/g, ' ')`), the wanted string in Python (`" ".join(text.split())`, as `snapshot` names are). Why: a
+  name `snapshot` prints with one space (a no-break space, a `<br>`, two table cells in the page) timed out, and text
+  copied from `abx text` (U+00A0 and tabs printed raw) must still match. Edges accepted: a string's leading and
+  trailing whitespace is dropped; text now matches across a line or cell boundary (`spots Book`); JS `\s` and Python
+  `split()` disagree on a few rare characters (U+FEFF; U+001C–U+001F, U+0085). `abx text` output is unchanged.
+  Evidence: `evidence/issues/273-wait-text-whitespace/r1-coder/` (`repro-main.txt`, `repro-branch.txt`).
+- **A unit test runs page JS in node (decided without the user).** `abx/tests/test_wait_text.py` answers each
+  `Runtime.evaluate` by running the expression abx sends in `node`, so the test checks what JS's `\s` really matches
+  rather than a Python model of it. The unit suite now needs `node` on PATH (README "Development"; GitHub's
+  ubuntu-latest image has it; locally fnm). Undo: revert the #273 squash commit.

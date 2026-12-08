@@ -160,6 +160,8 @@ Observe (never paced):
   with your image-reading tool when the outline is unclear. Image pixels = CSS pixels, so a point you read off the
   image can be used directly with `abx click <x>,<y>`.
 - `abx wait --text "<substring>" [--timeout S]` — wait until the page text contains the substring (default 15 s).
+  Any run of whitespace matches one space (a line break, a no-break space, the gap between table cells), so text
+  copied from `snapshot` or `text` is found.
   It looks inside web components and every iframe the snapshot would list, including one that loads late.
   `error: timeout …` (exit 1) if it never appears.
 

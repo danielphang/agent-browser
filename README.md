@@ -143,7 +143,7 @@ Full reference: `skills/browser/SKILL.md`. Per-site notes the agent keeps: `skil
 ## Development
 
 ```sh
-cd abx && uv run pytest -q                                  # unit tests (no Chrome)
+cd abx && uv run pytest -q                                  # unit tests (no Chrome; `node` on PATH)
 uv run --project abx python stealth-check/t_abx.py          # integration: throwaway Chrome on 9335 + local probe page
 uv run --project abx python stealth-check/t_profiles.py     # integration: two named profiles on throwaway Chromes (9336/9337)
 ```
