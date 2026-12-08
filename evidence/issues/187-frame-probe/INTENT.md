@@ -32,8 +32,8 @@ follow-up issue. New probe fields or new probe-wide checks: the existing ones ar
 ## Update during r1 (coder): the new coverage found an abx tell, fixed here
 
 The first run with frame rows failed B3: `settle`'s poll ran in the same-origin iframe's main world after `open` from
-another site, and `open` printed the iframe's url (main does the same: 541 of 904 saved t_abx transcripts). Cause:
-`Tab._world` kept the isolated world's execution context id, and Chrome numbers contexts per renderer process, so
+another site, and `open` printed the iframe's url (main does the same: 109 of 156 distinct saved t_abx transcripts).
+Cause: `Tab._world` kept the isolated world's execution context id, and Chrome numbers contexts per renderer process, so
 after a cross-site navigation the kept id named another context (`r1-coder/mechanism.txt`).
 
 - **Design note.** `Tab._world` asks `Page.createIsolatedWorld` for the id before every call and keeps none. Chrome

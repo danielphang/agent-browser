@@ -13,23 +13,32 @@
 - **Found by the new coverage and fixed: an abx B3 tell.** `Tab._world` kept its isolated world's execution context
   id. Chrome numbers contexts per renderer process, so after `open` to another site the kept id named the new page's
   same-origin iframe's main world: `settle` polled there (9 foreign stack frames per open) and `open` printed the
-  iframe's url (`r1-coder/mechanism.txt`). Main prints that wrong url= line in 541 of 904 saved t_abx transcripts.
-  `_world` now asks `Page.createIsolatedWorld` for the id before every call (Chrome answers with the document's
-  existing world); the cache is deleted. New t_abx check: the frames.html open after a cross-site page reports
-  frames.html.
-- Docs: TELLS B3, B5, B13 (TESTED), C2; DESIGN-abx.md settle; DECISIONS.md #187.
+  iframe's url (`r1-coder/mechanism.txt`). Main prints that wrong url= line in 109 of 156 distinct saved t_abx
+  transcripts (`r1-verifier/count-frames-url.txt`). `_world` now asks `Page.createIsolatedWorld` for the id before
+  every call (Chrome answers with the document's existing world); the cache is deleted.
+- New t_abx check 145: `open` of frames.html after a page on another site reports frames.html. Fix wave rf1
+  (finding V1): its precondition is page2, about:blank, page2. That gives page2 the abx world id of frames.html's
+  same-origin iframe (Chrome 158, `rf1-coder/ctxmap.txt`), so main's abx fails the check. Before this, main passed it.
+- Docs: TELLS B3, B5, B13 (TESTED), C2; DESIGN-abx.md settle; DECISIONS.md #187 and its rf1 entry.
 
 ## Proof
 
-The Done-when holds: `r1-coder/integration.txt` (145 PASS, 0 FAIL, 5 not exercised, exit 0) shows 78 rows from frame
-documents, and every probe-wide check passes with them. Main vs branch on the same run: main does better on nothing
-(`r1-coder/main-vs-branch.txt`).
+The Done-when holds. `rf1-coder/integration.txt` (145 PASS, 0 FAIL, 5 not exercised, exit 0) has rows from both frame
+documents, and every probe-wide check passes with them. The same harness with main's abx FAILs check 145
+(`url=…/frame.html?name=same`) and B3, where the same-origin frame logs 9 foreign stack frames
+(`rf1-coder/main-abx-integration.txt`). Main does better on nothing (`rf1-coder/main-vs-branch.txt`). The check 145
+precondition shows the tell with main's abx from 5 of 5 prior pages, and with the branch from 0 of 5
+(`rf1-coder/precondition-main.txt`, `precondition-branch.txt`).
 
 ## Unproven / not exercised
 
-- Focus checks: screen locked in every run (`r1-coder/screen-state.txt`); the diff touches no launch or focus code.
-- Residual race (finding C3): a cross-process commit between the id request and its call, one round trip apart.
-- Pending ruling: `abx/tests/test_frames.py` world-once test, two lines changed after the tests commit (finding C1).
+- Focus checks: the screen was locked in every run (`rf1-coder/screen-state.txt`). The diff touches no launch or
+  focus code.
+- Residual race (finding C3): a cross-process commit can land between the id request and its call, one round trip
+  apart.
+- Check 145's precondition depends on Chrome 158's context numbering and process reuse. If a later Chrome numbers
+  contexts differently, the check could pass with an abx that keeps the id. Unit `test_world.py` does not depend on
+  Chrome (DECISIONS.md, #187 rf1).
 
 ## Checks
 
@@ -51,3 +60,32 @@ gate: `{"gate": "pass-with-fixes", "stage": "06-code", "round": 1, "role": "code
 
 Findings:
 - **C1** (should-fix) Two test lines changed after the tests commit, for the r1 verifier to rule (never the coder). test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists counted Page.createIsolatedWorld calls (['FA','FB','T']), which pinned the id cache this PR deletes; it now asserts the set of (session, frame) pairs the calls went to, [('S','FA'),('S','T'),('S-FB','FB')], plus the unchanged attached == ['FB']. Chrome keeps one world per frame per session (mechanism.txt step 5: 9, 9, 9), so one pair per frame is still one world per frame. Unruled at the gatekeeper it is blocking (Severity e) — tests-untouched.txt; DECISIONS.md '## The probe runs inside frames; abx asks for its isolated world's id ...' Tests bullet
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q) at fb22ef69: 688 passed | pass | `r1-verifier/unit.txt` |
+| integration t_abx.py at fb22ef69 (lane A, screen locked): 145 PASS, 0 FAIL, 5 not exercised, exit 0 | pass | `r1-verifier/integration.txt` |
+| issue proof (Done-when), recomputed from the run's raw probe log by proof_frames.py: rows from both frame documents (same-origin f=sameTyped, cross-site f=crossTyped, each with clicks on b and f and 10/11 field keydowns; 8 frame.html loads, 79 lines), every probe-wide predicate of section 13 holds on each frame row (A1, B1, C1, B2, B5 hidden/unfocused 0, C7/C11, buttons==1, C10, A4, A11 ctx diff [], B3 foreign 0), and every probe-wide gating check of that run is PASS | pass | `r1-verifier/proof-done-when.txt` |
+| main-vs-branch: the same t_abx harness with main's abx code (abx/abx at origin/main 5cf7abb8) vs the branch: 0 checks differ, main better on none; the same B3 reproduction (repro.py --cross-site-first, fresh Chrome): main prints url=.../frame.html?tag=same&name=same and the same-origin frame logs foreign=9, the branch prints frames.html and foreign=0 | pass | `r1-verifier/main-vs-branch.txt` |
+| tests-untouched diff since tests commit d2c9bb08: only removed lines are test_frames.py's two world-once lines (changed in 612e3bf4), ruled accepted by this verifier in DECISIONS.md '### #187 r1 verifier ruling on the test changes'; test_world.py and t_abx check 145 are additions | pass | `r1-verifier/tests-untouched.txt` |
+| focus checks (front restored after launch, no focus steal, front restored after new-tab clicks) | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before both integration runs; t_abx.py printed NOT-EXERCISED for them. The diff touches no launch or focus code. |
+
+Findings:
+- **V1** (should-fix) The new t_abx check 145 ('open of frames.html from a page on another site reports frames.html's url') does not catch the tell it is named for: with main's abx code it PASSes (main-abx-integration.txt, check line 123: url=.../frames.html?tag=frames title=Frames), and so does the probe-wide B3 check, so in that run the whole integration suite passed main's B3 tell (0 checks differ, main-vs-branch.txt). The coder never ran check 145 against main's abx (r1-coder/main-vs-branch.txt: main=None); DECISIONS.md says the localhost page2.html open makes the precondition independent of check order, which the raw run does not support. The tell is real and fixed: the fresh-Chrome reproduction shows it on main and not on the branch (repro-main.txt vs repro-branch.txt), and unit test_world.py fails at main's page.py (mutation-main-page.txt). If it ships as is, the only guard against a return of the kept-id bug is the unit fake; the integration check would stay green. — main-abx-integration.txt (check 145 and B3 PASS with main's abx/abx), main-vs-branch.txt, repro-main.txt, mutation-main-page.txt
+
+### rf1-coder — coder round 2
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q) at 75abc6ba: 688 passed | pass | `rf1-coder/unit.txt` |
+| integration t_abx.py at 75abc6ba (lane A, screen locked): 145 PASS, 0 FAIL, 5 not exercised, exit 0; check 145 PASS (url=.../frames.html?tag=frames) after the new page2, about:blank, page2 precondition | pass | `rf1-coder/integration.txt` |
+| issue proof (Done-when): the same run shows probe rows from both frame documents ('frames: the same-origin and the cross-site iframe documents each post probe rows ...' PASS) and every probe-wide gate passes with them (B1, C1, B2, B5, C7/C11, buttons/moves, C10, A4, A11, B3) | pass | `rf1-coder/integration.txt` |
+| main-vs-branch: the branch's t_abx.py and www at 75abc6ba with abx/abx at origin/main 5cf7abb8 FAILs check 145 (url=.../frame.html?name=same) and B3 (same-origin frame row foreign 9), plus the known flakes #209 and #149; the branch passes all four; main better on none. Focused reproduction from five prior pages (a 429 page on [::1], a 404, two index pages, frames.html): main's abx shows the tell 5/5 with the new precondition and 0/5 with page2 alone; the branch 0/5 for every precondition | pass | `rf1-coder/main-vs-branch.txt` |
+| tests-untouched: this round adds 3 lines and a 2-line comment to t_abx.py check_frames and removes or changes no test line; the only removed lines since the tests commit d2c9bb08 are test_frames.py's two lines, ruled accepted by the r1 verifier | pass | `rf1-coder/tests-untouched.txt` |
+| focus checks (front restored after launch, no focus steal, front restored after new-tab clicks) | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before both integration runs; t_abx.py printed NOT-EXERCISED for them. This round changes only t_abx.py's frames precondition and docs. |
