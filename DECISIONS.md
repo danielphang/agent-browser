@@ -2231,3 +2231,15 @@ Undo: revert 313acb1.
 - **Gatekeeper (burn-down loop 4, 2026-12-07).** No unruled test change (`evidence/issues/188-upload-in-t-abx/r1-gatekeeper/tests-untouched.txt`).
   Nits and proposals filed, not fixed here: #269 (upload pages outside the probe-wide checks; two proposals merged
   into one), #270 (V1), #271 (chrome_main_pid helper flake), #272 (RV2). RV1 is left as the file's convention.
+
+## Test-change ruling: abx/tests/CONTRACT.md:50 in #274 (2026-12-07, burn-down loop 4, r2 verifier)
+- **What.** Fix wave rf1 (4283f3c7, finding V2) adds the words `required, invalid,` to the `format_snapshot` row's
+  states list, between `readonly` and `focused`. No other word on the line changes. It is the only removed or changed
+  line under `abx/tests` and `stealth-check/t_abx.py` since tests commit 4f572f5c, and the branch has no merge commits
+  (`evidence/issues/274-required-invalid-states/r2-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The row now states what the code does: the order it lists equals `STATES` in `abx/abx/page.py`
+  word for word (`r2-verifier/contract-ruling.txt`). No assertion is weakened. The change names two states the snapshot
+  now prints, which `test_snapshot.py` (two cases added in 4f572f5c) and t_abx check 176 pin. The same steps on main and
+  the branch differ only by these two words (`r2-verifier/main-vs-branch.txt`). Same shape as the #164 ruling on
+  `readonly`.
+- **Undo.** Restore main's line; the contract would then omit two states the code prints.
