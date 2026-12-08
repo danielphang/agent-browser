@@ -2260,3 +2260,9 @@ Undo: revert 313acb1.
   than `"false"` (mutant 3); on Chrome 158 every non-"false" `aria-invalid` value arrives as `"true"`, so that mutant
   prints the same `invalid` marks as the code for every value Chrome sends. No assertion a user can observe is weakened.
 - **Undo.** Revert 619fbfaa; the test would again say a spelling mark prints nothing, which Chrome contradicts.
+- **Gatekeeper (burn-down loop 4, 2026-12-08).** No unruled test change
+  (`evidence/issues/274-required-invalid-states/r1-gatekeeper/tests-untouched.txt`). The verify loop did not reach its
+  cap; the last verifier and reviewer gates pass with only the reviewer's nit R2-1 (DESIGN-abx.md:112-113 wording)
+  open, deferred to #293 rather than run another fix wave for one doc line. The r2 verifier's proposal about the
+  `invalid: "spelling"` test node was dropped as stale: 619fbfaa removed that node. Undo: fix #293, or revert the
+  squash commit.
