@@ -1,0 +1,74 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 280",
+    "evidence/issues/280-block-title-match/r1-verifier/verdict.json, e2e_probe.py, e2e-main.txt, e2e-branch.txt, titles_probe.py, titles-main.txt, titles-branch.txt, v1_fix_proto.py, v1-fix-proto.txt",
+    "evidence/issues/280-block-title-match/REPORT.md",
+    "evidence/issues/276-challenge-status-backoff/REPORT.md (Cloudflare 1015 title note)",
+    "abx/abx/page.py (BLOCK_TITLES, detect_challenge)",
+    "abx/tests/test_snapshot.py (challenge detection section)",
+    "abx/tests/CONTRACT.md:51",
+    "DESIGN-abx.md (Challenge / block detection)",
+    "DECISIONS.md (#280 entries)",
+    "stealth-check/t_abx.py (#280 check, block titles used)"
+  ],
+  "checks": [
+    {
+      "name": "V1 reproduced before the fix: detect_challenge on the docs title (Access Denied, pipe, Example Docs) is None on main a36d9e70 and a block page on the r1 branch c2fc5eb6; real CLI on the r1 branch: docs page open and snapshot exit 3, mult 2.0",
+      "result": "pass",
+      "evidence": "v1-repro-e2e-before.txt"
+    },
+    {
+      "name": "red: the new test (the docs title and the help-center title, each Access denied then a pipe then the site, return None) fails against the r1 regex for the bug itself; the 5 other challenge-title tests pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "unit suite at HEAD cc623e20 (clean tracked tree): 703 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (unit): the 6 challenge-title tests pass, the issue's three ordinary titles and the two site-suffix titles return None, the vendor titles (Akamai, PerimeterX, Cloudflare 1020 suffix, the four old titles) return a block page",
+      "result": "pass",
+      "evidence": "unit-new.txt"
+    },
+    {
+      "name": "V1 fixed through the real CLI (throwaway Chrome on 9343, local [::1] pages): docs page open and snapshot exit 0 `ok`, mult 1.0; the other 10 pages give the same result as before the fix",
+      "result": "pass",
+      "evidence": "e2e-after.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same e2e_probe.py: the branch differs from main only where the issue asks (so/gh/jury no longer hand off; Akamai, PerimeterX, upper-case, padded and script-set vendor titles now hand off); cf, cf1020 and docs match main",
+      "result": "pass",
+      "evidence": "regression-e2e.txt"
+    },
+    {
+      "name": "detect_challenge over every issue and hunt title, main vs branch: rf1 changes only the two site-suffix rows from r1 (both now None); vs main the branch differs only in the issue's rows, letter case, the optional PerimeterX period, the help-center row and bare `Attention Required!`",
+      "result": "pass",
+      "evidence": "titles-branch.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD cc623e20: 186 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0; #280 Stack Overflow check and every challenge/429 check pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit f5a8ad4c, no merges: test_snapshot.py gains 5 lines and loses none; one changed line, CONTRACT.md:51 (spec text narrowed per V1, as the r1 ruling foresaw), is for this round's verifier to rule in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore x3)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before the e2e and integration runs; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [],
+  "summary": "V1 confirmed and fixed. Root cause: the Cloudflare suffix branch `Access denied(?: \\|.*)?` accepted any text after a pipe, and under re.I that matched the common `<Heading> | <Site>` title shape. The suffix is now Cloudflare's own wording, `Access denied(?: \\| .* used Cloudflare to restrict access)?` (abx/abx/page.py:18-20, one alternative split onto its own line, no other code change). New test test_a_site_page_titled_access_denied_then_its_name_is_not_a_block_page (added lines only, commit 66f9b6f3, red before the fix commit cc623e20). DESIGN-abx.md, CONTRACT.md:51 and the DECISIONS.md #280 entry are narrowed to match. Unit 703 passed; integration 186 PASS / 0 FAIL; the docs page now opens ok with mult 1.0 as on main. Open for this round's verifier: rule CONTRACT.md:51 (changed spec line). Noted, not acted on: bare `Attention Required!` hands off on main and not on the branch (r1 behaviour, seen by the r1 verifier, not a vendor title). No new CDP method or page-side expression, so no new tell. Comment Sicko (no-comments) was not spawned because this session has no Task tool; applied as a lens instead, and the rf1 diff adds no code comments."
+}

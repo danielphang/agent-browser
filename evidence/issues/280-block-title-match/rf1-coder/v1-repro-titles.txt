@@ -1,0 +1,9 @@
+# V1 reproduction before the fix (branch HEAD c2fc5eb6, main a36d9e70)
+$ uv run python r1-verifier/titles_probe.py <main abx> | grep site-suffix
+hunt:site-suffix         None                                                         <- 'Access Denied | Example Docs'
+hunt:site-suffix         'block page (Access denied | Troubleshooting sign-in | Example Help Center)' <- 'Access denied | Troubleshooting sign-in | Example Help Center'
+[exit 0]
+$ uv run python r1-verifier/titles_probe.py <branch abx> | grep site-suffix
+hunt:site-suffix         'block page (Access Denied | Example Docs)'                  <- 'Access Denied | Example Docs'
+hunt:site-suffix         'block page (Access denied | Troubleshooting sign-in | Example Help Center)' <- 'Access denied | Troubleshooting sign-in | Example Help Center'
+[exit 0]

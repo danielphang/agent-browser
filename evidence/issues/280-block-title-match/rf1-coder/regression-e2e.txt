@@ -1,0 +1,31 @@
+# main a36d9e70 (r1-verifier/e2e-main.txt; origin/main has not moved since) vs branch cc623e20 (e2e-after.txt), same e2e_probe.py
+$ python3 compare_e2e.py ../r1-verifier/e2e-main.txt e2e-after.txt
+page       main open/snap/mult    branch open/snap/mult  same
+so         3/3/2.0                0/0/1.0                NO
+gh         3/3/2.0                0/0/1.0                NO
+jury       3/3/2.0                0/0/1.0                NO
+akamai     0/0/1.0                3/3/2.0                NO
+px         0/0/1.0                3/3/2.0                NO
+cf         3/3/2.0                3/3/2.0                yes
+cf1020     3/3/2.0                3/3/2.0                yes
+upper      0/0/1.0                3/3/2.0                NO
+padded     0/0/1.0                3/3/2.0                NO
+scripted   0/0/1.0                3/3/2.0                NO
+docs       0/0/1.0                0/0/1.0                yes
+[exit 0]
+
+# for reference, main vs the r1 branch (before this fix wave)
+$ python3 compare_e2e.py ../r1-verifier/e2e-main.txt v1-repro-e2e-before.txt
+page       main open/snap/mult    branch open/snap/mult  same
+so         3/3/2.0                0/0/1.0                NO
+gh         3/3/2.0                0/0/1.0                NO
+jury       3/3/2.0                0/0/1.0                NO
+akamai     0/0/1.0                3/3/2.0                NO
+px         0/0/1.0                3/3/2.0                NO
+cf         3/3/2.0                3/3/2.0                yes
+cf1020     3/3/2.0                3/3/2.0                yes
+upper      0/0/1.0                3/3/2.0                NO
+padded     0/0/1.0                3/3/2.0                NO
+scripted   0/0/1.0                3/3/2.0                NO
+docs       0/0/1.0                3/3/2.0                NO
+[exit 0]
