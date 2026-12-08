@@ -215,3 +215,76 @@ def test_keys_before_the_text_are_held_50_to_120_ms_like_press(monkeypatch, tmp_
     assert [k["code"] for _, k in timed] == codes
     gaps = [round(b - a, 6) for (a, _), (b, _) in zip(timed, timed[1:])]
     assert all(50 <= g <= 120 for g in gaps), gaps
+
+
+# ---- #283: a date or time field's keys go to the part the click lands on ---------------------------------------------
+# Chrome draws a date or time <input>'s parts in its user-agent shadow tree: each part a role=spinbutton element with
+# its own box, separators between them, the picker button (role=button) after them, as DOM.describeNode(depth -1,
+# pierce) shows (evidence/issues/283-date-field-type/r1-coder/probe-describe.txt). A click on a part focuses it and the
+# keys fill the parts from there, so "01/15/2028" typed from the Day part sets 152028-12-01 (r1-coder/main-repro.txt).
+# A fourth question to the page: is the node such a field (DATE_FIELD_JS)? Main asks none and presses 20-80% across
+# the input's box, which here holds the Day and Year parts (or a separator), never the first part.
+DATE_FIELD = getattr(page, "DATE_FIELD_JS", None)
+SEPARATOR = ["pseudo", "-webkit-datetime-edit-text"]
+DATE_PARTS = [(35, ["role", "spinbutton", "aria-label", "Month"], (104.0, 204.0, 24.0, 22.0)),
+              (36, SEPARATOR, (128.0, 204.0, 8.0, 22.0)),
+              (37, ["role", "spinbutton", "aria-label", "Day"], (136.0, 204.0, 24.0, 22.0)),
+              (38, SEPARATOR, (160.0, 204.0, 8.0, 22.0)),
+              (39, ["role", "spinbutton", "aria-label", "Year"], (168.0, 204.0, 48.0, 22.0))]
+TIME_PARTS = [(45, ["role", "spinbutton", "aria-label", "Hours"], (104.0, 204.0, 24.0, 22.0)),
+              (46, SEPARATOR, (128.0, 204.0, 8.0, 22.0)),
+              (47, ["role", "spinbutton", "aria-label", "Minutes"], (136.0, 204.0, 24.0, 22.0)),
+              (48, SEPARATOR, (160.0, 204.0, 8.0, 22.0)),
+              (49, ["role", "spinbutton", "aria-label", "AM/PM"], (168.0, 204.0, 30.0, 22.0))]
+PICKER = (40, ["role", "button", "title", "Show date picker"], (236.0, 207.0, 16.0, 16.0))
+
+
+class DateFieldCDP(FakeCDP):
+    """Element 7 (BOX) is an <input type=`kind`> with `parts` (backend id, attributes, box) and the picker button.
+    Chrome hit-tests a point to the part or picker whose box holds it, else to the input."""
+    def __init__(self, kind, parts):
+        super().__init__()
+        self.answers[DATE_FIELD] = True
+        self.kind, self.parts = kind, parts + [PICKER]
+
+    def described(self):
+        """DOM.describeNode(7, depth -1, pierce) as Chrome 158 answers it (probe-describe.txt, Tee date)."""
+        def el(n, attrs, *children):
+            return {"nodeName": "SPAN" if "spinbutton" in attrs else "DIV", "backendNodeId": n, "attributes": attrs,
+                    "children": list(children)}
+        *fields, (n, attrs, _) = self.parts
+        wrapper = el(34, ["pseudo", "-webkit-datetime-edit-fields-wrapper"], *[el(i, a) for i, a, _ in fields])
+        container = el(32, ["pseudo", "-internal-datetime-container"],
+                       el(33, ["pseudo", "-webkit-datetime-edit", "id", "date-time-edit"], wrapper), el(n, attrs))
+        return {"nodeName": "INPUT", "backendNodeId": 7, "attributes": ["type", self.kind],
+                "shadowRoots": [{"nodeName": "#document-fragment", "backendNodeId": 31, "shadowRootType": "user-agent",
+                                 "children": [container]}]}
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        params = params or {}
+        boxes = {n: box for n, _, box in self.parts}
+        if method == "DOM.describeNode":
+            self.sent.append((method, params))
+            return {"node": self.described()}
+        if method == "DOM.getContentQuads" and params["backendNodeId"] in boxes:
+            self.sent.append((method, params))
+            x, y, w, h = boxes[params["backendNodeId"]]
+            return {"quads": [[x, y, x + w, y, x + w, y + h, x, y + h]]}
+        if method == "DOM.getNodeForLocation":
+            self.sent.append((method, params))
+            hit = next((n for n, (x, y, w, h) in boxes.items()
+                        if x <= params["x"] < x + w and y <= params["y"] < y + h), 7)
+            return {"backendNodeId": hit, "frameId": "T"}
+        return await super().send(method, params, session_id, **kw)
+
+
+@pytest.mark.parametrize("kind, parts", [("date", DATE_PARTS), ("time", TIME_PARTS)])
+@pytest.mark.parametrize("clear", [[], ["--clear"]])
+def test_date_or_time_field_is_pressed_in_its_first_part_then_typed(monkeypatch, tmp_path, kind, parts, clear):
+    cdp = DateFieldCDP(kind, parts)
+    run_type(monkeypatch, tmp_path, cdp, "01/15/2028", *clear)
+    x, y, w, h = parts[0][2]
+    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+    first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
+    assert first_key > cdp.sent.index(("Input.dispatchMouseEvent", presses(cdp)[0]))
