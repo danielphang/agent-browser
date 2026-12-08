@@ -2323,3 +2323,16 @@ Undo: revert 313acb1.
   any letter case, also catches an ordinary `Access Denied | Example Docs`); the fix wave that narrows the regex narrows
   this row too, and that change is ruled in its round.
 - **Undo.** Restore main's line; the contract would then describe the phrase match #280 removes.
+
+## Test-change ruling: abx/tests/CONTRACT.md:51 in #280 fix wave rf1 (2026-12-08, burn-down loop 4, r2 verifier)
+- **What.** Fix-wave commit cc623e20 changes the `detect_challenge` row again: Cloudflare's `Access denied` form is now
+  "alone or as `Access denied | <site> used Cloudflare to restrict access`" where the r1 row said "alone or followed by
+  ` | …`". It is the only removed or changed test line after the tests commit f5a8ad4c; `test_snapshot.py` only gains
+  the new `test_a_site_page_titled_access_denied_then_its_name_is_not_a_block_page` (66f9b6f3), `t_abx.py` is untouched
+  in the fix wave, and the branch has no merge commits
+  (`evidence/issues/280-block-title-match/r2-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The r1 ruling foresaw it: the row narrows exactly as finding V1's fix narrows `BLOCK_TITLES`
+  (`abx/abx/page.py:19`), so spec and code agree. It is spec text, not an assertion; no existing test row changes, and
+  `test_cloudflare_access_denied_with_its_site_suffix` (the 1020 title) still passes (`r2-verifier/unit.txt`).
+- **Undo.** Restore the r1 line; it would then describe the open ` | …` suffix that V1 showed hands off an ordinary
+  `Access Denied | Example Docs` page.
