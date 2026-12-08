@@ -265,8 +265,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   says `expanded`. Never sets the value from script. Then settle.
 
 ## Pacing (pace.py) — `$ABX_HOME/pacing.json`, `fcntl` lock
-- Per registrable-ish domain (host minus leading `www.`): `open` paces on the URL argument's domain, other acts on the
-  current URL's domain; if an act lands on a different domain, set `next_allowed` for that domain too.
+- Per registrable-ish domain (host minus leading `www.`): `open` paces on the URL argument's domain, `back` on the
+  domain of the history entry it loads (#275), other acts on the current URL's domain; if an act lands on a different
+  domain, set `next_allowed` for that domain too.
   Before an act command: sleep until `next_allowed[domain]`, and reserve the next turn there (`slot + gap`) under
   the lock, so agents on one domain take turns.
   After: `next_allowed = now + gap`, gap log-normal: `open` median 5 s, other acts median 2.5 s, σ 0.4, × multiplier.
