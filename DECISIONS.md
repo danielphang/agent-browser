@@ -2233,13 +2233,16 @@ Undo: revert 313acb1.
   into one), #270 (V1), #271 (chrome_main_pid helper flake), #272 (RV2). RV1 is left as the file's convention.
 
 ## #273 `wait --text` and whitespace (burn-down loop 4, 2026-12-07)
-- **Any run of whitespace matches one space, on both sides.** The page text is collapsed in the isolated world
-  (`.replace(/\s+/g, ' ')`), the wanted string in Python (`" ".join(text.split())`, as `snapshot` names are). Why: a
-  name `snapshot` prints with one space (a no-break space, a `<br>`, two table cells in the page) timed out, and text
-  copied from `abx text` (U+00A0 and tabs printed raw) must still match. Edges accepted: a string's leading and
-  trailing whitespace is dropped; text now matches across a line or cell boundary (`spots Book`); JS `\s` and Python
-  `split()` disagree on a few rare characters (U+FEFF; U+001C–U+001F, U+0085). `abx text` output is unchanged.
-  Evidence: `evidence/issues/273-wait-text-whitespace/r1-coder/` (`repro-main.txt`, `repro-branch.txt`).
+- **Any run of whitespace matches one space, on both sides, by one rule.** The page text and the wanted string are
+  both collapsed in the isolated world with `.replace(/\s+/g, ' ')`, and the wanted string is trimmed. Why: a name
+  `snapshot` prints with one space (a no-break space, a `<br>`, two table cells in the page) timed out. One rule on
+  both sides keeps every match main made, since a substring of the raw text is still a substring once both are
+  collapsed the same way. Round 1 collapsed the wanted string with Python `split()`, which disagrees with JS `\s` on
+  U+FEFF and U+001C–U+001F, and three waits that pass on main timed out (`r1-verifier/compare.txt`). Edges accepted:
+  a string's leading and trailing whitespace is dropped; text now matches across a line or cell boundary
+  (`spots Book`); a string copied from `snapshot` across U+0085 or U+001C–U+001F still misses, as on main (`snapshot`
+  splits names on them, JS `\s` does not). `abx text` output is unchanged. Evidence:
+  `evidence/issues/273-wait-text-whitespace/rf1-coder/compare.txt` (raw `repro-main.txt`, `repro-fix.txt`).
 - **A unit test runs page JS in node (decided without the user).** `abx/tests/test_wait_text.py` answers each
   `Runtime.evaluate` by running the expression abx sends in `node`, so the test checks what JS's `\s` really matches
   rather than a Python model of it. The unit suite now needs `node` on PATH (README "Development"; GitHub's

@@ -522,7 +522,7 @@ class Run:
         soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after max(1 s, 9 × the last
         listing's time) for what it cannot see (a frame inside a frame), so on a big page the AX reads take at most
         about a tenth of the wait."""
-        has = f"({TEXT_JS}).replace(/\\s+/g, ' ').includes({json.dumps(' '.join(self.args.text.split()))})"
+        has = f"({TEXT_JS}).replace(/\\s+/g, ' ').includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' ').trim())"
         end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
         while not await self.tab.read(has, False, 0):
             shown, start = await self.tab.read(FRAMES_SEEN_JS, "", 0), time.monotonic()
