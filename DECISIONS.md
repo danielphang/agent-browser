@@ -2517,3 +2517,18 @@ Undo: revert 313acb1.
   cannot be read counts as sent.
 - **Not a tell.** No new CDP method. `Runtime.evaluate` in abx's isolated world is already used for `DOC_JS`.
 - **Undo.** Revert the #285 squash commit.
+
+## Ruling: #285 test lines changed (2026-12-08, burn-down loop 4, r1 verifier)
+- **Lines.** `stealth-check/t_abx.py` check 195 only, in `a9027aa2` after the tests commit `35334b98` (10 lines removed
+  or changed, 15 added; `abx/tests` untouched; no merge commits:
+  `evidence/issues/285-cached-entry-pacing/r1-verifier/tests-diff.txt`). The check now goes back to a cacheable 200
+  page `/ok` that writes "restored from the back/forward cache" on `pageshow(persisted)`, where it went back to a
+  no-store `/ok-ns`. It also reads `abx text` and requires that text. Only `/busy-ns` and `/empty` stay no-store.
+- **Ruling.** Accepted. The old premise was wrong for the headed integration Chrome. It never keeps a no-store page in
+  its back/forward cache, so `back` fetched `/ok-ns` again, a real 200 (`r1-coder/integration-1.txt`: server hits
+  during back `['/ok-ns']`; `r1-coder/repro/replay195-nostore.txt`: `MainResourceHasCacheControlNoStore`). Ending the
+  streak there is correct. Every earlier condition stays (exit 0, url, no request, streak `{::1: 1}` before and after),
+  and the page's own proof of a restore is added, so the check is stricter. It still fails on main's code: the same
+  headed replay on main ends the streak (`r1-verifier/replay195-main.txt`: backoff `{}`, page restored, no request)
+  and keeps it on the branch (`r1-verifier/replay195-branch.txt`: `{'::1': 1}`). Checks 194 and 196 are unchanged.
+- **Undo.** None needed; reverting the #285 squash commit removes the check.
