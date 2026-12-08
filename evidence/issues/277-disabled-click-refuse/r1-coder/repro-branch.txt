@@ -1,0 +1,53 @@
+$ uv run --project abx python scratchpad/repro277.py <worktree>   (HEAD 2db5e7ea, the fix; same script, page and ports as repro-main.txt)
+$ abx open http://127.0.0.1:8781/disabled.html?tag=dis
+[exit 0]
+ok
+url=http://127.0.0.1:8781/disabled.html?tag=dis title=disabled
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/disabled.html?tag=dis · disabled
+- heading "Disabled page" [e4]
+- button "Continue" (disabled) [e7]
+- checkbox "Opt" (disabled) [e10]
+- StaticText "Extras" [e12]
+- button "Add cart" (disabled) [e13]
+- link "Next step" (disabled) [e16] -> http://127.0.0.1:8781/page2.html?tag=ariadis
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e19]
+
+$ abx click e7
+[exit 1]
+error: not clickable (disabled)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/repro277-pd_m35y8/home/runs/2026-12-08/030602-click.png
+
+probe disabled.html: {'mmEv': 0, 'clicks': [], 'ev': ''} 
+
+$ abx click e10
+[exit 1]
+error: not clickable (disabled)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/repro277-pd_m35y8/home/runs/2026-12-08/030603-click.png
+
+probe disabled.html: {'mmEv': 0, 'clicks': [], 'ev': ''} 
+
+$ abx click e13
+[exit 1]
+error: not clickable (disabled)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/repro277-pd_m35y8/home/runs/2026-12-08/030605-click.png
+
+probe disabled.html: {'mmEv': 0, 'clicks': [], 'ev': ''} 
+
+$ abx hover e7
+[exit 0]
+ok
+url=http://127.0.0.1:8781/disabled.html?tag=dis title=disabled
+
+probe disabled.html: {'mmEv': 52, 'clicks': [], 'ev': 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm'} 
+
+$ abx click e16
+[exit 0]
+ok
+url=http://127.0.0.1:8781/page2.html?tag=ariadis title=Page two
+
+probe page2.html: {'mmEv': 0, 'clicks': [], 'ev': ''}
+exit 0
