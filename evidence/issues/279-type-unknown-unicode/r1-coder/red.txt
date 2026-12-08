@@ -1,0 +1,296 @@
+# tests commit (pre-fix human.py from main a36d9e70); CPython 3.13.13 unicodedata 15.1.0
+$ cd abx && uv run pytest -q -rf
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+.............FFFF....F.................................................. [ 40%]
+........................................................................ [ 50%]
+........................................................................ [ 61%]
+........................................................................ [ 71%]
+........................................................................ [ 81%]
+........................................................................ [ 91%]
+............................................................             [100%]
+=================================== FAILURES ===================================
+________ test_char_newer_than_python_unicode_claims_no_key[\U0001fae9] _________
+
+ch = '\U0001fae9'
+
+    @pytest.mark.parametrize("ch", ["\U0001fae9", "\U0001fadf", "\U0001faea", "⃁"])
+    def test_char_newer_than_python_unicode_claims_no_key(ch):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:284: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '\U0001fae9'
+
+    def key_for_char(ch):
+        """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
+        letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
+        ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
+        if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
+>           raise ValueError(f"{ch!r} is not a single printable character")
+E           ValueError: '\U0001fae9' is not a single printable character
+
+abx/human.py:132: ValueError
+________ test_char_newer_than_python_unicode_claims_no_key[\U0001fadf] _________
+
+ch = '\U0001fadf'
+
+    @pytest.mark.parametrize("ch", ["\U0001fae9", "\U0001fadf", "\U0001faea", "⃁"])
+    def test_char_newer_than_python_unicode_claims_no_key(ch):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:284: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '\U0001fadf'
+
+    def key_for_char(ch):
+        """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
+        letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
+        ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
+        if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
+>           raise ValueError(f"{ch!r} is not a single printable character")
+E           ValueError: '\U0001fadf' is not a single printable character
+
+abx/human.py:132: ValueError
+________ test_char_newer_than_python_unicode_claims_no_key[\U0001faea] _________
+
+ch = '\U0001faea'
+
+    @pytest.mark.parametrize("ch", ["\U0001fae9", "\U0001fadf", "\U0001faea", "⃁"])
+    def test_char_newer_than_python_unicode_claims_no_key(ch):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:284: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '\U0001faea'
+
+    def key_for_char(ch):
+        """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
+        letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
+        ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
+        if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
+>           raise ValueError(f"{ch!r} is not a single printable character")
+E           ValueError: '\U0001faea' is not a single printable character
+
+abx/human.py:132: ValueError
+__________ test_char_newer_than_python_unicode_claims_no_key[\u20c1] ___________
+
+ch = '\u20c1'
+
+    @pytest.mark.parametrize("ch", ["\U0001fae9", "\U0001fadf", "\U0001faea", "⃁"])
+    def test_char_newer_than_python_unicode_claims_no_key(ch):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:284: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '\u20c1'
+
+    def key_for_char(ch):
+        """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
+        letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
+        ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
+        if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
+>           raise ValueError(f"{ch!r} is not a single printable character")
+E           ValueError: '\u20c1' is not a single printable character
+
+abx/human.py:132: ValueError
+___________________ test_cli_accepts_emoji_newer_than_python ___________________
+
+s = 'so tired \U0001fae9'
+
+    def convert(s):
+        try:
+>           validate(s)
+
+abx/cli.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+abx/cli.py:121: in <lambda>
+    s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
+                                                   ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '\U0001fae9'
+
+    def key_for_char(ch):
+        """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
+        letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
+        ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
+        if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
+>           raise ValueError(f"{ch!r} is not a single printable character")
+E           ValueError: '\U0001fae9' is not a single printable character
+
+abx/human.py:132: ValueError
+
+During handling of the above exception, another exception occurred:
+
+self = ArgumentParser(prog='abx type', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='text', nargs=None, const=None, default=None, type=<function checked.<locals>.convert at 0x10737c2c0>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'so tired \U0001fae9'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+>           result = type_func(arg_string)
+                     ^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = 'so tired \U0001fae9'
+
+    def convert(s):
+        try:
+            validate(s)
+        except ValueError as e:
+>           raise argparse.ArgumentTypeError(prefix + str(e))
+E           argparse.ArgumentTypeError: cannot type: '\U0001fae9' is not a single printable character
+
+abx/cli.py:95: ArgumentTypeError
+
+During handling of the above exception, another exception occurred:
+
+self = ArgumentParser(prog='abx type', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['e30', 'so tired \U0001fae9']
+namespace = Namespace(dialog='dismiss', ref=e30, text=None, clear=False)
+intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2026: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2546: in _get_values
+    value = self._get_value(action, arg_string)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx type', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='text', nargs=None, const=None, default=None, type=<function checked.<locals>.convert at 0x10737c2c0>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'so tired \U0001fae9'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+            result = type_func(arg_string)
+    
+        # ArgumentTypeErrors indicate errors
+        except ArgumentTypeError as err:
+            msg = str(err)
+>           raise ArgumentError(action, msg)
+E           argparse.ArgumentError: argument text: cannot type: '\U0001fae9' is not a single printable character
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2584: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+    def test_cli_accepts_emoji_newer_than_python():
+        from abx import cli
+>       assert cli.parser().parse_args(["type", "e30", "so tired \U0001fae9"]).text == "so tired \U0001fae9"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1926: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2041: in take_action
+    action(self, namespace, argument_values, option_string)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1286: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1967: in _parse_known_args2
+    self.error(str(err))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx type', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "abx type: error: argument text: cannot type: '\\U0001fae9' is not a single printable character\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx type [-h] [--dialog {accept,dismiss}] [--clear] ref text
+abx type: error: argument text: cannot type: '\U0001fae9' is not a single printable character
+=========================== short test summary info ============================
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fae9]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fadf]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001faea]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\u20c1]
+FAILED tests/test_human.py::test_cli_accepts_emoji_newer_than_python - System...
+5 failed, 703 passed in 66.18s (0:01:06)
+exit=1
