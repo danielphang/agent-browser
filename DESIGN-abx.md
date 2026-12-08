@@ -318,6 +318,16 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   `Page.getNavigationHistory`), so the hold lands on the real domain.
   No response at all (refused, DNS, bad port) is the same error page with status 0: the act prints
   `load failed: <net error code>` (its `.error-code` text) and the backoff streak is left alone.
+  Only a document the site sent for this act is an answer (#285). Two kinds are not, and both are common after
+  `back`. One came from Chrome's HTTP cache: its navigation entry's `transferSize` is 0. The other is a back/forward
+  cache restore: the same document as before, still holding its first load's entry, whose `performance.timeOrigin` is
+  older than the document the act left and whose own clock (`performance.now()`) says it began before the command
+  did. The order alone is not trusted: each renderer process fixes the wall-clock offset in `timeOrigin` once, so two
+  processes disagree by the wall clock's drift between their starts (NTP slew, a machine sleep), and a fresh 429 could
+  read older. For either, the status is logged, an error status prints as
+  `HTTP <status> (from Chrome's cache; nothing was sent)`, and `Pacer.response` is not called: no hold, and the
+  streak is neither doubled nor ended. Chrome's own error page reads `transferSize` 0 even when fetched, so it always
+  counts as sent. A value that cannot be read counts as sent too, so a hold is only ever lifted on Chrome's word.
 - Challenge seen → multiplier ×2 (max 4), persisted; decays back to 1 after 24 h without one. One multiplier for every
   domain (kept on purpose: DECISIONS.md, #166). A challenge counts once per showing (#166): the agent state keeps
   the challenged document's `performance.timeOrigin` as `challenge_doc`, so the snapshot the skill prescribes after

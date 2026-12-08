@@ -1,0 +1,170 @@
+$ git log -p --first-parent --no-merges 35334b98..HEAD -- abx/tests stealth-check/t_abx.py  # tests commit 35334b98; no merge commits on the branch
+commit 5cdb075c2b64a3b405e7aae5226566e13eb306d6
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Tue Dec 8 14:17:43 2026 -0800
+
+    test(#285): a 429 fetched into a renderer whose clock lags still holds the site (V285-1)
+    
+    Each renderer process fixes the wall-clock offset behind performance.timeOrigin
+    once, so two processes disagree by the wall-vs-monotonic drift between their
+    starts (measured: rf1-coder/repro/skew-short.txt). check_status orders the new
+    document's timeOrigin against the page the act left, so a fresh 429 that reads
+    older sets no hold. New test, red on the unfixed code (rf1-coder/red.txt).
+    
+    Changed test lines, for the rf1 verifier to rule (the coder may not): EntryCDP
+    also answers the document's own age (performance.now()), and the restored-page
+    test gives its page an age of 60 s, since the rule now times a document that
+    looks older on its own clock instead of trusting the order alone.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_status.py b/abx/tests/test_status.py
+index bdd1b38c..4081a9c5 100644
+--- a/abx/tests/test_status.py
++++ b/abx/tests/test_status.py
+@@ -177,14 +177,20 @@ def test_status_0_on_a_normal_page_prints_nothing(tmp_path):
+ 
+ class EntryCDP(FakeCDP):
+     """#285: also answers a read of the navigation entry's transferSize: 0 when Chrome took the document from its cache
+-    and sent nothing (evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt)."""
++    and sent nothing (evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt). And a read of the document's
++    own age, performance.now(): ms since its navigation began, on its renderer's monotonic clock
++    (rf1-coder/repro/age.txt)."""
+ 
+-    def __init__(self, href, doc, transfer):
++    def __init__(self, href, doc, transfer, age=0):
+         super().__init__(href, doc=doc)
+         self.transfer = transfer
++        self.age = age
+ 
+     async def send(self, method, params=None, **kw):
+         expr = (params or {}).get("expression", "")
++        if method == "Runtime.evaluate" and "performance.now()" in expr:
++            self.sent.append(method)
++            return {"result": {"value": self.age}}
+         if method == "Runtime.evaluate" and expr != cli.DOC_JS and "transferSize" in expr:
+             self.sent.append(method)
+             return {"result": {"value": self.transfer}}
+@@ -230,9 +236,23 @@ def test_a_page_restored_from_the_back_forward_cache_keeps_the_streak(tmp_path,
+     one the act left, with its first load's `navigate` entry (status 200, transferSize 324) and no request
+     (repro/entries.txt C, D). The site sent no 200, so the streak stays and the next 429 waits twice as long."""
+     before = held_once(tmp_path)
+-    run = run_in(tmp_path, argv, EntryCDP("http://busy.test/list", doc=(0.5, 200), transfer=324))
++    run = run_in(tmp_path, argv, EntryCDP("http://busy.test/list", doc=(0.5, 200), transfer=324, age=60_000))
+     run.url, run.domain = "http://busy.test/list", "busy.test"
+     asyncio.run(run.check_status(1.0))
+     st = json.loads((tmp_path / "pacing.json").read_text())
+     assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+     assert run.status == 200 and run.lines == []
++
++
++def test_a_429_fetched_into_a_renderer_whose_clock_lags_still_holds_the_site(tmp_path):
++    """V285-1: each renderer process fixes its wall-clock offset once, so the performance.timeOrigin values of two
++    processes disagree by however far the wall clock moved against the monotonic clock between their starts (NTP slew,
++    or a machine sleep: evidence/issues/285-cached-entry-pacing/rf1-coder/repro/skew-short.txt). A 429 fetched into an
++    older process can then read older than the page the act left. On its own clock it began during the act (age 0), so
++    the site did answer 429 and is held again."""
++    held_once(tmp_path)
++    run = run_in(tmp_path, ["click", "e1"], EntryCDP("http://busy.test/x", doc=(1.0, 429), transfer=324, age=0))
++    run.url, run.domain = "http://busy.test/x", "busy.test"
++    asyncio.run(run.check_status(2.0))
++    assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"busy.test": 2}
++    assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)
+
+commit a9027aa2974f5979fc149a7b6d290224a93a3d02
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Tue Dec 8 13:19:03 2026 -0800
+
+    test(#285): check 195 goes back to a 200 page the back/forward cache can hold
+    
+    Test change after the tests commit, for the r1 verifier to rule on. The check went back to a no-store 200 page,
+    which the headed integration Chrome never puts in its back/forward cache (Chrome's reasons:
+    MainResourceHasCacheControlNoStore, JsNetworkRequestReceivedCacheControlNoStoreResource, BrowsingInstanceNotSwapped;
+    evidence/issues/285-cached-entry-pacing/r1-coder/repro/replay195-nostore.txt). So `back` fetched it again, a real 200,
+    and abx rightly ended the streak (integration-1.txt). The page is now cacheable and says in its own text when
+    pageshow(persisted) fired. The check keeps every earlier condition (no request, streak kept) and adds that the
+    back/forward cache restored the page (repro/replay195-cacheable.txt). The no-store rule now applies only to
+    /busy-ns and /empty.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 483d0ad6..835847a8 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -518,8 +518,8 @@ ALL_CHECKS = [
+     "and the tab stays on the page (#284)",
+     "429: `back` to a [::1] 429 page Chrome kept in its cache (no cache header) sends nothing, prints no `backoff:` line "
+     "and leaves pacing.json's backoff {::1: 1} and no new hold (#285)",
+-    "429: `back` from a no-store [::1] 429 page to the no-store 200 page before it, restored from Chrome's back/forward "
+-    "cache, sends nothing and keeps the backoff streak {::1: 1} (#285)",
++    "429: `back` from a no-store [::1] 429 page to the 200 page before it, restored from Chrome's back/forward cache "
++    "(its pageshow says so), sends nothing and keeps the backoff streak {::1: 1} (#285)",
+     "429: a fresh empty-body 429 on [::1] (Chrome's own error page, transferSize 0) still prints `backoff:`, adds one to "
+     "the streak and holds ::1 >= 115 s (#285)",
+ ]
+@@ -875,15 +875,19 @@ CACHED_HITS = []  # paths of document requests (favicon excluded)
+ 
+ class Cached(Busy):
+     """/busy: 429 with no cache header, so Chrome shows it again from its cache on `back` (Busy is no-store since #275).
+-    /busy-ns: the same, no-store. /ok-ns: a no-store 200, which only the back/forward cache can show again without a
+-    request. /empty: a no-store 429 with an empty body (Chrome's own error page)."""
++    /busy-ns: the same, no-store. /ok: a 200 whose text says when the back/forward cache restored it (a no-store page
++    never enters that cache in the headed Chrome: MainResourceHasCacheControlNoStore,
++    evidence/issues/285-cached-entry-pacing/r1-coder/repro/replay195-nostore.txt). /empty: a no-store 429 with an empty
++    body (Chrome's own error page)."""
++    OK_PAGE = (b"<title>ok</title><p id=m>loaded</p><script>addEventListener('pageshow', e => { if (e.persisted) "
++               b"document.getElementById('m').textContent = 'restored from the back/forward cache' })</script>")
+ 
+     def do_GET(self):
+         if self.path != "/favicon.ico":
+             CACHED_HITS.append(self.path)
+         ok = self.path.startswith("/ok")
+         self.send_response(200 if ok else 429)
+-        if self.path != "/busy":
++        if self.path in ("/busy-ns", "/empty"):
+             self.send_header("Cache-Control", "no-store")
+         if self.path == "/empty":
+             self.send_header("Content-Length", "0")
+@@ -891,7 +895,7 @@ class Cached(Busy):
+             return
+         self.send_header("Content-Type", "text/html")
+         self.end_headers()
+-        self.wfile.write(b"<title>ok</title><p>ok</p>" if ok else b"<title>Too Many Requests</title><p>slow down</p>")
++        self.wfile.write(self.OK_PAGE if ok else b"<title>Too Many Requests</title><p>slow down</p>")
+ 
+ 
+ def check_cached_429():
+@@ -921,15 +925,16 @@ def check_cached_429():
+               f"open out={o.out.strip()[-120:]!r} back exit={b.code} out={b.out.strip()[-200:]!r} backoff {before} -> "
+               f"{st.get('backoff')}, ::1 next {wait:.0f}s after exit, server hits during back={CACHED_HITS[n:]}",
+               "Issue #285; TELLS D12")
+-        abx("open", site + "/ok-ns", env=env)
++        abx("open", site + "/ok", env=env)
+         abx("open", site + "/busy-ns", env=env)
+         before, n = lift(), len(CACHED_HITS)
+         b = abx("back", env=env)
+         after = json.loads(pacing.read_text()).get("backoff")
+-        check(ALL_CHECKS[195], b.code == 0 and f"url={site}/ok-ns " in b.out and CACHED_HITS[n:] == []
+-              and before == after == {"::1": 1},
++        t = abx("text", env=env)
++        check(ALL_CHECKS[195], b.code == 0 and f"url={site}/ok " in b.out and CACHED_HITS[n:] == []
++              and "restored from the back/forward cache" in t.out and before == after == {"::1": 1},
+               f"back exit={b.code} out={b.out.strip()[-200:]!r} backoff {before} -> {after}, server hits during "
+-              f"back={CACHED_HITS[n:]}", "Issue #285; TELLS D12")
++              f"back={CACHED_HITS[n:]}, page text={t.out.strip()[-80:]!r}", "Issue #285; TELLS D12")
+         before, n = lift(), len(CACHED_HITS)
+         e = abx("open", site + "/empty", env=env)
+         st = json.loads(pacing.read_text())
+
+$ git log --merges --oneline 35334b98..HEAD
+(none above = no merge commits)
+
+$ git diff e355b704 HEAD --numstat -- abx/tests stealth-check/t_abx.py   # this fix wave only
+23	3	abx/tests/test_status.py
+$ git diff e355b704 HEAD -- abx/tests | grep "^-[^-]"   # removed or changed lines in this wave
+-    and sent nothing (evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt)."""
+-    def __init__(self, href, doc, transfer):
+-    run = run_in(tmp_path, argv, EntryCDP("http://busy.test/list", doc=(0.5, 200), transfer=324))

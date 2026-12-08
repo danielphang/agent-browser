@@ -516,6 +516,12 @@ ALL_CHECKS = [
     "and the tab stays on the page (#284)",
     "open: in the agent's own window, a \"Leave site?\" that the open raises is handed to the user (exit 3, no `ok`) "
     "and the tab stays on the page (#284)",
+    "429: `back` to a [::1] 429 page Chrome kept in its cache (no cache header) sends nothing, prints no `backoff:` line "
+    "and leaves pacing.json's backoff {::1: 1} and no new hold (#285)",
+    "429: `back` from a no-store [::1] 429 page to the 200 page before it, restored from Chrome's back/forward cache "
+    "(its pageshow says so), sends nothing and keeps the backoff streak {::1: 1} (#285)",
+    "429: a fresh empty-body 429 on [::1] (Chrome's own error page, transferSize 0) still prints `backoff:`, adds one to "
+    "the streak and holds ::1 >= 115 s (#285)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -857,6 +863,91 @@ def check_ordinary_title():
     for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and f":{SO_PORT}/" in t.get("url", ""):  # test cleanup only
             urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+
+
+# issue #285: a page Chrome shows again from its cache sent nothing to the site, so it is no answer from it: neither a
+# 429 that doubles the hold nor a 200 that ends the streak. Paced ([::1]), own agent and ABX_HOME, after the action-log
+# check. Before each `back` the test lifts the hold the last 429 set, as if it had run out, so the back runs at once and
+# only its own effect on pacing.json shows.
+CACHED_PORT = WEB_PORT + 6
+CACHED_HITS = []  # paths of document requests (favicon excluded)
+
+
+class Cached(Busy):
+    """/busy: 429 with no cache header, so Chrome shows it again from its cache on `back` (Busy is no-store since #275).
+    /busy-ns: the same, no-store. /ok: a 200 whose text says when the back/forward cache restored it (a no-store page
+    never enters that cache in the headed Chrome: MainResourceHasCacheControlNoStore,
+    evidence/issues/285-cached-entry-pacing/r1-coder/repro/replay195-nostore.txt). /empty: a no-store 429 with an empty
+    body (Chrome's own error page)."""
+    OK_PAGE = (b"<title>ok</title><p id=m>loaded</p><script>addEventListener('pageshow', e => { if (e.persisted) "
+               b"document.getElementById('m').textContent = 'restored from the back/forward cache' })</script>")
+
+    def do_GET(self):
+        if self.path != "/favicon.ico":
+            CACHED_HITS.append(self.path)
+        ok = self.path.startswith("/ok")
+        self.send_response(200 if ok else 429)
+        if self.path in ("/busy-ns", "/empty"):
+            self.send_header("Cache-Control", "no-store")
+        if self.path == "/empty":
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(self.OK_PAGE if ok else b"<title>Too Many Requests</title><p>slow down</p>")
+
+
+def check_cached_429():
+    home = RUN / "home-cached"
+    env = dict({k: v for k, v in ENV.items() if k != "ABX_PACE"}, ABX_AGENT="cached", ABX_HOME=str(home))
+    pacing, site = home / "pacing.json", f"http://[::1]:{CACHED_PORT}"
+
+    def lift():
+        """Test only: the hold on ::1 has run out; the streak stays. Returns the streak."""
+        st = json.loads(pacing.read_text())
+        st["next"]["::1"] = time.time()
+        pacing.write_text(json.dumps(st))
+        return st.get("backoff")
+
+    srv = BusyServer(("::1", CACHED_PORT), Cached)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        o = abx("open", site + "/busy", env=env)
+        abx("open", BASE + "/step.html", env=env)  # 127.0.0.1: not paced
+        before, n = lift(), len(CACHED_HITS)
+        b = abx("back", env=env)
+        st = json.loads(pacing.read_text())
+        wait = st["next"]["::1"] - b.t1
+        check(ALL_CHECKS[194], "backoff: HTTP 429 from ::1" in o.out and b.code == 0 and f"url={site}/busy " in b.out
+              and "backoff:" not in b.out and before == st.get("backoff") == {"::1": 1} and wait < 60
+              and CACHED_HITS[n:] == [],
+              f"open out={o.out.strip()[-120:]!r} back exit={b.code} out={b.out.strip()[-200:]!r} backoff {before} -> "
+              f"{st.get('backoff')}, ::1 next {wait:.0f}s after exit, server hits during back={CACHED_HITS[n:]}",
+              "Issue #285; TELLS D12")
+        abx("open", site + "/ok", env=env)
+        abx("open", site + "/busy-ns", env=env)
+        before, n = lift(), len(CACHED_HITS)
+        b = abx("back", env=env)
+        after = json.loads(pacing.read_text()).get("backoff")
+        t = abx("text", env=env)
+        check(ALL_CHECKS[195], b.code == 0 and f"url={site}/ok " in b.out and CACHED_HITS[n:] == []
+              and "restored from the back/forward cache" in t.out and before == after == {"::1": 1},
+              f"back exit={b.code} out={b.out.strip()[-200:]!r} backoff {before} -> {after}, server hits during "
+              f"back={CACHED_HITS[n:]}, page text={t.out.strip()[-80:]!r}", "Issue #285; TELLS D12")
+        before, n = lift(), len(CACHED_HITS)
+        e = abx("open", site + "/empty", env=env)
+        st = json.loads(pacing.read_text())
+        held = st["next"]["::1"] - e.t1
+        check(ALL_CHECKS[196], e.code == 0 and "backoff: HTTP 429 from ::1" in e.out and CACHED_HITS[n:] == ["/empty"]
+              and st.get("backoff", {}).get("::1") == (before or {}).get("::1", 0) + 1 and held >= 115,
+              f"exit={e.code} out={e.out.strip()[-200:]!r} backoff {before} -> {st.get('backoff')}, held {held:.0f}s "
+              f"after exit, server hits={CACHED_HITS[n:]}", "Issue #285; TELLS D12")
+    finally:
+        srv.shutdown()
+    with suppress(OSError, ValueError, KeyError):  # test cleanup only
+        tid = json.loads((home / "agents" / "cached.json").read_text())["targetId"]
+        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 def check_cut_emoji():
@@ -2210,6 +2301,8 @@ def run_checks():
     check_ordinary_title()
     # 12e "Leave site?" on back and open in the agent's own window (#284): own agent and ABX_HOME, after the log check
     check_leave_site_stays()
+    # 12f a page Chrome shows again from its cache is no answer from the site (#285): own agent and ABX_HOME, pacing on
+    check_cached_429()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)

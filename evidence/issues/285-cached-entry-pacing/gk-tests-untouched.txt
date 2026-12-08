@@ -1,0 +1,24 @@
+# gatekeeper tests-untouched at HEAD c5835ec0 since tests commit 35334b98
+$ git log --merges --oneline 35334b98..HEAD
+(no merge commits)
+$ git log -p --first-parent --no-merges 35334b98..HEAD -- abx/tests stealth-check/t_abx.py   (commit lines and removed/changed lines only)
+commit 5cdb075c2b64a3b405e7aae5226566e13eb306d6
+-    and sent nothing (evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt)."""
+-    def __init__(self, href, doc, transfer):
+-    run = run_in(tmp_path, argv, EntryCDP("http://busy.test/list", doc=(0.5, 200), transfer=324))
+commit a9027aa2974f5979fc149a7b6d290224a93a3d02
+-    "429: `back` from a no-store [::1] 429 page to the no-store 200 page before it, restored from Chrome's back/forward "
+-    "cache, sends nothing and keeps the backoff streak {::1: 1} (#285)",
+-    /busy-ns: the same, no-store. /ok-ns: a no-store 200, which only the back/forward cache can show again without a
+-    request. /empty: a no-store 429 with an empty body (Chrome's own error page)."""
+-        if self.path != "/busy":
+-        self.wfile.write(b"<title>ok</title><p>ok</p>" if ok else b"<title>Too Many Requests</title><p>slow down</p>")
+-        abx("open", site + "/ok-ns", env=env)
+-        check(ALL_CHECKS[195], b.code == 0 and f"url={site}/ok-ns " in b.out and CACHED_HITS[n:] == []
+-              and before == after == {"::1": 1},
+-              f"back={CACHED_HITS[n:]}", "Issue #285; TELLS D12")
+$ grep -n "^## Ruling: #285" DECISIONS.md
+2521:## Ruling: #285 test lines changed (2026-12-08, burn-down loop 4, r1 verifier)
+2562:## Ruling: #285 test lines changed in fix wave rf1 (2026-12-08, burn-down loop 4, r2 verifier)
+$ git diff --stat 0c5e7695 HEAD -- abx stealth-check   (code and tests unchanged since the code the r2 verifier and reviewer ran)
+exit 0

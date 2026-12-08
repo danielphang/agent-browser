@@ -111,6 +111,8 @@ counts against the budget. A longer wait (a cap or a backoff can ask for hours) 
 429/503)`) and exits 1 at once, having sent nothing and used no budget. Work on another site meanwhile, or tell the
 user when this one can be used again; running the act sooner only prints the same error.
 Any other error status (4xx/5xx) is printed as `HTTP 404` etc. after the url line; the act itself succeeded.
+A page Chrome shows again from its cache (often after `back`) sent nothing to the site: it holds nothing, and an
+error status there prints as `HTTP 429 (from Chrome's cache; nothing was sent)`.
 If a click/press/back leads to a page that could not be reached at all (refused, DNS, bad port), the url line shows
 the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error page.
 

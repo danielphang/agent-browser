@@ -2497,3 +2497,78 @@ Undo: revert 313acb1.
 - **Evidence.** `evidence/issues/284-leave-guard-handoff/gates.txt`, `rebased-tests.txt`, `gk-tests-untouched.txt`,
   `REPORT.md`.
 - **Undo.** Reopen #284, or work #316.
+
+## A page Chrome shows from its cache is no answer from the site (2026-12-08, #285, burn-down loop 4, r1 coder)
+- **What.** `Run.check_status` calls `Pacer.response` only for a document the site sent for this act. Two kinds of
+  document are skipped. One has a navigation entry with `transferSize` 0 (`TRANSFER_JS`, one more isolated-world read
+  after a new document). The other has a `performance.timeOrigin` older than the document the act left (a
+  back/forward-cache restore). The status is still logged, and an error status prints as
+  `HTTP <status> (from Chrome's cache; nothing was sent)`.
+- **Decided without the user: compare the two documents instead of the issue's `type == "back_forward"` after `back`.**
+  A restore keeps its first load's `navigate` entry whether `abx back` or the page's own `history.back()` caused it
+  (`evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt` C, D). The type rule misses the second one, a
+  click on a site's own Back button. The `timeOrigin` rule needs no command name in `check_status`. Its blind spot is a
+  restore going *forward* (`history.forward()` from a page script), which still counts as it does on main.
+  Chrome 158's `back-forward-cache-restoration` entries stay empty, so they cannot be used.
+- **Decided without the user: Chrome's own error page always counts as sent.** For an empty-body 429, that page reads
+  `transferSize` 0 and `deliveryType` "cache" even on a fresh fetch (`r1-coder/repro/empty429.txt`). The issue's
+  `transferSize > 0` rule alone would stop holding the site after a real empty-body 429, an early retry (TELLS D12).
+  The cost: a cached empty-body 429 shown again by `back` still counts, as on main. For the same reason a value that
+  cannot be read counts as sent.
+- **Not a tell.** No new CDP method. `Runtime.evaluate` in abx's isolated world is already used for `DOC_JS`.
+- **Undo.** Revert the #285 squash commit.
+
+## Ruling: #285 test lines changed (2026-12-08, burn-down loop 4, r1 verifier)
+- **Lines.** `stealth-check/t_abx.py` check 195 only, in `a9027aa2` after the tests commit `35334b98` (10 lines removed
+  or changed, 15 added; `abx/tests` untouched; no merge commits:
+  `evidence/issues/285-cached-entry-pacing/r1-verifier/tests-diff.txt`). The check now goes back to a cacheable 200
+  page `/ok` that writes "restored from the back/forward cache" on `pageshow(persisted)`, where it went back to a
+  no-store `/ok-ns`. It also reads `abx text` and requires that text. Only `/busy-ns` and `/empty` stay no-store.
+- **Ruling.** Accepted. The old premise was wrong for the headed integration Chrome. It never keeps a no-store page in
+  its back/forward cache, so `back` fetched `/ok-ns` again, a real 200 (`r1-coder/integration-1.txt`: server hits
+  during back `['/ok-ns']`; `r1-coder/repro/replay195-nostore.txt`: `MainResourceHasCacheControlNoStore`). Ending the
+  streak there is correct. Every earlier condition stays (exit 0, url, no request, streak `{::1: 1}` before and after),
+  and the page's own proof of a restore is added, so the check is stricter. It still fails on main's code: the same
+  headed replay on main ends the streak (`r1-verifier/replay195-main.txt`: backoff `{}`, page restored, no request)
+  and keeps it on the branch (`r1-verifier/replay195-branch.txt`: `{'::1': 1}`). Checks 194 and 196 are unchanged.
+- **Undo.** None needed; reverting the #285 squash commit removes the check.
+
+## #285 fix wave: a document that reads older is timed on its own clock (2026-12-08, burn-down loop 4, rf1 coder)
+- **What.** V285-1 (r1 verifier). `check_status` took any document whose `performance.timeOrigin` is older than the
+  page the act left for a back/forward-cache restore. Now such a document must also be older on its own clock: its
+  `performance.now()` (`AGE_JS`, one more isolated-world read, only for a document that reads older) exceeds the time
+  abx's `time.monotonic()` saw pass since the command began (`Run.started`). Otherwise it counts as sent.
+- **Why.** The premise V285-1 assumed, measured: each renderer process fixes the wall-clock offset behind
+  `timeOrigin` once. Tabs opened about 20 to 90 s after a first one read later by the wall-vs-monotonic drift Python measured
+  at their opening (95/163/242/320 us against 90/169/248/326 us), and keep that offset
+  (`evidence/issues/285-cached-entry-pacing/rf1-coder/repro/skew-short.txt`). This Mac's wall clock drifts 3.65 ppm
+  against `mach_absolute_time` now and 1.5 s since boot, and `mach_absolute_time` (Chrome's and Python's monotonic
+  clock) stops in a sleep (`rf1-coder/repro/clocks.txt`). So after days of uptime or a sleep, a fresh 429 in an older
+  renderer process could read older than the page left and set no hold (TELLS D12). Not reproduced end to end: that
+  needs a skew larger than the gap between two acts, i.e. days-old processes or a machine sleep, and this run may not
+  sleep the shared machine. Real Chrome: fetched pages are younger than the step, restores older
+  (`rf1-coder/repro/age.txt`).
+- **Decided without the user: keep the order as the first test, and time only a document that reads older.** The order
+  can now only make a document count as sent, never drop a hold. A rule on the age alone would also catch a restore
+  going forward (`age.txt` J; the r1 nit V285-3), but every act test fake in five more files answers unknown reads with
+  a non-number and would need to answer this read too. That blind spot stays as on main.
+- **Test lines changed after the tests commit, for the rf1 verifier to rule (not the coder).** `abx/tests/test_status.py`
+  in `5cdb075c`: `EntryCDP` also answers the age read (docstring and signature changed, lines added), and
+  `test_a_page_restored_from_the_back_forward_cache_keeps_the_streak` gives its restored page `age=60_000`, since a
+  restore is now also told by its own clock. Its assertions are unchanged. One test added, red on the unfixed code
+  (`rf1-coder/red.txt`).
+- **Undo.** Revert the fix commit; the test commit then fails one test.
+
+## Ruling: #285 test lines changed in fix wave rf1 (2026-12-08, burn-down loop 4, r2 verifier)
+- **Lines.** `abx/tests/test_status.py` in `5cdb075c`, after the tests commit `35334b98`: 3 lines changed, 20 added;
+  `stealth-check/t_abx.py` untouched in this wave; no merge commits
+  (`evidence/issues/285-cached-entry-pacing/r2-verifier/tests-diff.txt`). The `EntryCDP` docstring gains a sentence,
+  its signature gains `age=0`, and `test_a_page_restored_from_the_back_forward_cache_keeps_the_streak` gives its
+  restored page `age=60_000`. Assertions unchanged.
+- **Ruling.** Accepted. The fake now answers the age read the fixed code makes, and `age=60_000` models what real
+  Chrome reports for a restore: its own clock says it began before the command (`rf1-coder/repro/age.txt` C, D, H:
+  3618 to 3623 ms against a 1208 ms step; `r2-verifier/age-margin.txt`: 7.3 s and 10.9 s against 1.0 s and 2.6 s
+  commands). The line is load-bearing. With `age=0` put back, both parametrized cases fail at HEAD
+  (`r2-verifier/test-change-mutation.txt`). The test still fails on main (`r2-verifier/red-green.txt`), and a restore
+  now has to pass two signals, not one, so it asks more of the code.
+- **Undo.** None needed; reverting the #285 squash commit removes both versions.
