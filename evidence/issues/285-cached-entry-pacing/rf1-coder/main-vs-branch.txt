@@ -1,0 +1,19 @@
+# main (origin/main 10e374c1, unchanged since r1) vs branch (HEAD 0c5e7695, fix wave V285-1), same script
+# r1-coder/repro/e2e.py: the real abx CLI, throwaway headless Chrome 158 on 9348, local servers on 8842, pacing on.
+# raw: main = ../r1-verifier/e2e-main.txt (main's code has not changed since it ran); branch = e2e-branch.txt (this round)
+# final pacing.json per scenario, and the act's out lines
+S1 back to a cached 429 (nothing sent):
+  main   backoff {'::1': 2}, `backoff: ... waits 250s`
+  branch backoff {'::1': 1}, `HTTP 429 (from Chrome's cache; nothing was sent)`, no hold        -> branch better
+S2 back restores the 200 page before a no-store 429 (nothing sent):
+  main   backoff {}          (streak ended)
+  branch backoff {'::1': 1}  (streak kept)                                                       -> branch better
+S3 the 429 page's own Back button (history.back()) restores the 200 page (nothing sent):
+  main   backoff {}
+  branch backoff {'::1': 1}                                                                      -> branch better
+S4 a fresh empty-body 429 (guard: must still hold):
+  main   holds ::1 143 s, backoff {'::1': 1} (the streak was ended by S3)
+  branch holds ::1 244 s, backoff {'::1': 2} (the streak kept through S3 doubles)                -> both hold
+The branch's backoff sequence is identical to r1-verifier/e2e-branch.txt (before this fix wave): the own-clock check
+changed nothing a test Chrome can show, as expected (its renderer processes are seconds apart: repro/skew-short.txt).
+Main does better on no step.
