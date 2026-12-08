@@ -335,16 +335,21 @@ class Run:
         await self.tab.send("Page.enable")
 
     async def on_dialog(self, d, session_id):
-        """Answer a JS dialog after a human pause (the page can time it), per --dialog; report it."""
+        """Answer a JS dialog after a human pause (the page can time it), per --dialog; report it. A dismissed "Leave
+        site?" keeps the page, and leaving would drop what it holds, so the act ends in the user's hand-off (#284)."""
         await asyncio.sleep(human.dialog_ms(len(d["message"]), random.Random()) / 1000)
         accept = getattr(self.args, "dialog", "dismiss") == "accept"
         params = {"accept": accept}
         if accept and d["type"] == "prompt":
             params["promptText"] = d.get("defaultPrompt", "")
         await self.cdp.post("Page.handleJavaScriptDialog", params, session_id=session_id)
-        hint = "" if accept or d["type"] == "alert" else " (to answer OK instead, rerun with --dialog accept)"
+        hint = "" if accept or d["type"] in ("alert", "beforeunload") else \
+            " (to answer OK instead, rerun with --dialog accept)"
         self.lines.append(f"dialog: {d['type']} {json.dumps(d['message'], ensure_ascii=False)} -> "
                           f"{'accepted' if accept else 'dismissed'}{hint}")
+        if d["type"] == "beforeunload" and not accept:
+            raise Fail('this page asks before leaving ("Leave site?") and abx stayed on it — ask the user whether to '
+                       'leave (changes made there may not be saved), then continue', 3)
 
     async def adopt_new_tab(self, before):
         for _ in range(10):  # a new tab may sit at about:blank briefly before its first navigation/redirect
