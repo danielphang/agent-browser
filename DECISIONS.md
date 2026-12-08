@@ -2532,3 +2532,29 @@ Undo: revert 313acb1.
   headed replay on main ends the streak (`r1-verifier/replay195-main.txt`: backoff `{}`, page restored, no request)
   and keeps it on the branch (`r1-verifier/replay195-branch.txt`: `{'::1': 1}`). Checks 194 and 196 are unchanged.
 - **Undo.** None needed; reverting the #285 squash commit removes the check.
+
+## #285 fix wave: a document that reads older is timed on its own clock (2026-12-08, burn-down loop 4, rf1 coder)
+- **What.** V285-1 (r1 verifier). `check_status` took any document whose `performance.timeOrigin` is older than the
+  page the act left for a back/forward-cache restore. Now such a document must also be older on its own clock: its
+  `performance.now()` (`AGE_JS`, one more isolated-world read, only for a document that reads older) exceeds the time
+  abx's `time.monotonic()` saw pass since the command began (`Run.started`). Otherwise it counts as sent.
+- **Why.** The premise V285-1 assumed, measured: each renderer process fixes the wall-clock offset behind
+  `timeOrigin` once. Tabs opened about 20 to 90 s after a first one read later by the wall-vs-monotonic drift Python measured
+  at their opening (95/163/242/320 us against 90/169/248/326 us), and keep that offset
+  (`evidence/issues/285-cached-entry-pacing/rf1-coder/repro/skew-short.txt`). This Mac's wall clock drifts 3.65 ppm
+  against `mach_absolute_time` now and 1.5 s since boot, and `mach_absolute_time` (Chrome's and Python's monotonic
+  clock) stops in a sleep (`rf1-coder/repro/clocks.txt`). So after days of uptime or a sleep, a fresh 429 in an older
+  renderer process could read older than the page left and set no hold (TELLS D12). Not reproduced end to end: that
+  needs a skew larger than the gap between two acts, i.e. days-old processes or a machine sleep, and this run may not
+  sleep the shared machine. Real Chrome: fetched pages are younger than the step, restores older
+  (`rf1-coder/repro/age.txt`).
+- **Decided without the user: keep the order as the first test, and time only a document that reads older.** The order
+  can now only make a document count as sent, never drop a hold. A rule on the age alone would also catch a restore
+  going forward (`age.txt` J; the r1 nit V285-3), but every act test fake in five more files answers unknown reads with
+  a non-number and would need to answer this read too. That blind spot stays as on main.
+- **Test lines changed after the tests commit, for the rf1 verifier to rule (not the coder).** `abx/tests/test_status.py`
+  in `5cdb075c`: `EntryCDP` also answers the age read (docstring and signature changed, lines added), and
+  `test_a_page_restored_from_the_back_forward_cache_keeps_the_streak` gives its restored page `age=60_000`, since a
+  restore is now also told by its own clock. Its assertions are unchanged. One test added, red on the unfixed code
+  (`rf1-coder/red.txt`).
+- **Undo.** Revert the fix commit; the test commit then fails one test.

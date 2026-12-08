@@ -24,6 +24,9 @@ DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0
 # an error status with an empty body reads 0 even when fetched, so there it is true instead.
 TRANSFER_JS = ("location.protocol == 'chrome-error:' || "
                "(performance.getEntriesByType('navigation')[0] || {}).transferSize")
+# How long ago the current document's navigation began: ms on its own renderer's monotonic clock. performance.timeOrigin
+# carries a wall-clock offset each renderer process fixes once, so two processes' values need not agree (#285).
+AGE_JS = "performance.now()"
 # On Chrome's own error page for a load that got no HTTP response (refused, DNS, unsafe port): its net error code.
 LOAD_ERROR_JS = ("location.protocol == 'chrome-error:' && "
                  "((document.querySelector('.error-code') || {}).textContent || 'unknown error').trim()")
@@ -231,6 +234,7 @@ class Run:
         self.listed = {}  # (frame id, out of process) -> its Tab, kept across this command's listings (read_frames)
         self.known = []  # page targets open when this command attached; with the current tab they become `seen`
         self.lines, self.url, self.domain, self.waited, self.status = [], "", "", 0.0, None
+        self.started = time.monotonic()  # a document begun before this was not fetched by this command (check_status)
 
     async def main(self):
         with suppress(OSError, ValueError):
@@ -413,15 +417,18 @@ class Run:
         may sit between them; pace.Pacer.response),
         print any other error status, or that the load failed with no response (Tab.location shows the URL tried).
         A document the site did not send for this act is no answer from it (#285): one from Chrome's cache, or one the
-        back/forward cache restored, which is older than the document the act left. Holds and streaks stay as they
-        were."""
+        back/forward cache restored. A restore reads older than the document the act left; as that order spans two
+        renderer processes, the document's own clock confirms it began before this command. Holds and streaks stay as
+        they were."""
         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
         if doc == doc_before:
             return
         # act's url read may have timed out mid-load ("url=?"); never hold domain ""
         url = self.url or (await self.tab.location())[0]
         self.status, domain = status, pace.domain_of(url) or self.domain
-        sent = (doc_before is None or doc > doc_before) and await self.tab.read(TRANSFER_JS, None) != 0
+        restored = (doc_before is not None and doc < doc_before
+                    and await self.tab.read(AGE_JS, 0) > 1000 * (time.monotonic() - self.started))
+        sent = not restored and await self.tab.read(TRANSFER_JS, None) != 0
         if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
             self.lines.append(f"load failed: {err}")
         elif sent and (wait := self.pacer.response(self.domain, status, domain)):
