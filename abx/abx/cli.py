@@ -27,6 +27,16 @@ LOAD_ERROR_JS = ("location.protocol == 'chrome-error:' && "
 SITES = Path(__file__).resolve().parents[2] / "skills" / "browser" / "sites"
 
 
+async def doc_of(tab):
+    """The identity of the document `tab` shows now (DOC_JS: its performance.timeOrigin), None while unreadable."""
+    return (await tab.read(DOC_JS, [None, 0], 0))[0]
+
+
+async def shows(tab, doc):
+    """Whether `tab` still shows the document a snapshot read there as `doc`; never when either is unknown."""
+    return doc is not None and await doc_of(tab) == doc
+
+
 class Fail(Exception):
     def __init__(self, msg, code=1, shot=True):
         super().__init__(msg)
@@ -293,7 +303,7 @@ class Run:
         challenge. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183)."""
         self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
-        doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
+        doc = await doc_of(self.tab)
         tab = self.tab
         tab.new_doc = doc is None or doc != self.state.get("mouse_doc")
         await self.ready_tab()
@@ -375,7 +385,7 @@ class Run:
             if kind := await tab.challenge():
                 break
         if kind:
-            doc = (await tab.read(DOC_JS, [None, 0], 0))[0]
+            doc = await doc_of(tab)
             new = doc is None or doc != self.state.get("challenge_doc")
             if new and not pace.pace_skipped(pace.domain_of(self.url), self.env):
                 self.pacer.challenge()
@@ -385,7 +395,7 @@ class Run:
             raise Fail("challenge", 3)
         if counted := self.state.get("challenge_doc"):
             for tab in looked:
-                if (await tab.read(DOC_JS, [None, 0], 0))[0] == counted:
+                if await doc_of(tab) == counted:
                     del self.state["challenge_doc"]
                     break
 
@@ -407,13 +417,16 @@ class Run:
             self.lines.append(f"HTTP {status}")
 
     async def check_ref(self):
+        """A ref names a node of the document the last snapshot read, not of its URL: backend ids are numbered per
+        renderer process, so the same URL loaded in another one gives an old id to another node (#282). A frame ref's
+        frames are checked the same way by `frame_tab`."""
         snap = self.state.get("snapshot") or {}
-        if snap.get("targetId") != self.tab.target_id or snap.get("url") != (await self.tab.location())[0]:
+        if snap.get("targetId") != self.tab.target_id or not await shows(self.tab, snap.get("doc")):
             raise Fail("stale ref, run snapshot")
 
     async def frame_tab(self, key):
         """The Tab for frame `key` of the last snapshot (0 = the page); an out-of-process frame's session is attached
-        anew in each command, once."""
+        anew in each command, once, and is stale unless it still shows the document the snapshot read (`check_ref`)."""
         if key == 0:
             return self.tab
         if key not in self.frame_tabs:
@@ -423,8 +436,10 @@ class Run:
             f = frames[key - 1]
             parent = await self.frame_tab(f["parent"])
             sid = await self.cdp.attach(f["frame"]) if f["oopif"] else parent.sid
-            self.frame_tabs[key] = Tab(self.cdp, f["frame"], sid, parent=parent, owner=f["owner"], oopif=f["oopif"],
-                                       key=key)
+            tab = Tab(self.cdp, f["frame"], sid, parent=parent, owner=f["owner"], oopif=f["oopif"], key=key)
+            if f["oopif"] and not await shows(tab, f.get("doc")):
+                raise Fail("stale ref, run snapshot")
+            self.frame_tabs[key] = tab
         return self.frame_tabs[key]
 
     async def ref_tab(self, ref):
@@ -447,8 +462,11 @@ class Run:
         await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
 
     async def read_frames(self, nodes):
-        """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif}], format_snapshot `frames`,
-        [(its `- iframe` line, its Tab)]). Captcha/vendor frames are left out, so never listed, read or acted on
+        """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif, doc}], format_snapshot `frames`,
+        [(its `- iframe` line, its Tab)]). `doc` is an out-of-process frame's identity, read before its AX tree as the
+        page's is (cmd_snapshot): a load can move such a frame to a process that numbers nodes afresh. In process it is
+        None: the parent's process numbers the frame's nodes, and a vendor's frame there shows only in its AX tree, so
+        no script runs in it first. Captcha/vendor frames are left out, so never listed, read or acted on
         (third-party ones are out of process and not even attached to). A frame that vanishes meanwhile is skipped.
         A frame listed earlier in this command keeps its Tab, so `wait` attaches and makes its isolated world once."""
         frames, trees, tabs, targets, queue = [], {}, [], None, [(0, self.tab, nodes)]
@@ -469,11 +487,12 @@ class Run:
                     child = self.listed.pop((fid, oopif), None) or Tab(
                         self.cdp, fid, await self.cdp.attach(fid) if oopif else tab.sid, parent=tab, owner=owner,
                         oopif=oopif)
+                    doc = await doc_of(child) if oopif else None
                     sub = await child.ax_tree()
                     self.listed[fid, oopif] = child
                     if VENDORS.search(_url(sub[0]) or ""):
                         continue
-                    frames.append({"frame": fid, "owner": owner, "parent": key, "oopif": oopif})
+                    frames.append({"frame": fid, "owner": owner, "parent": key, "oopif": oopif, "doc": doc})
                     trees[key, owner] = (len(frames), sub)
                     tabs.append((iframe_line(node, sub), child))
                     queue.append((len(frames), child, sub))
@@ -488,10 +507,12 @@ class Run:
 
     # ---- observe ------------------------------------------------------------------------------------------------
     async def cmd_snapshot(self):
+        # Each document's identity is read before its AX tree: a load in between makes the refs stale, never wrong.
+        doc = await doc_of(self.tab)
         nodes = (await self.tab.send("Accessibility.getFullAXTree"))["nodes"]
         self.url, title = await self.tab.location()
         frames, trees, tabs = await self.read_frames(nodes)
-        self.state["snapshot"] = {"targetId": self.tab.target_id, "url": self.url}
+        self.state["snapshot"] = {"targetId": self.tab.target_id, "doc": doc}
         if frames:
             self.state["snapshot"]["frames"] = frames
         shown = await self.tab.on_screen(ids) if (ids := modal_ids(nodes)) else set()

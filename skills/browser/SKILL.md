@@ -38,7 +38,9 @@ output before the next one.
 2. `abx snapshot` — read the outline; pick the element's ref (`e123`).
 3. Act on that ref: `abx click e123`, `abx type e45 "text"`, `abx press Enter`.
 4. Verify: read the act's output (`url=… title=…`, `new tab: …`), then `abx snapshot` (or `abx text`) again.
-   Refs from an older snapshot are refused after the page changes — take a new snapshot after every navigation.
+   Refs name elements of the page your snapshot read. Once a new page loads in the tab, or in the iframe a ref is in
+   (a link, `open`, a reload, even of the same URL), they are refused; a script that only changes the address (a
+   filter, a `#section`) keeps them. Take a new snapshot after every navigation.
 5. Repeat. On app-like pages that render after load (booking widgets, search results, "Loading…"),
    use `abx wait --text "<something you expect>"` before the snapshot.
    Some buttons navigate only after a script delay: `click`/`press` wait 1.5 s for the URL to change, but if the
@@ -252,7 +254,7 @@ A dialog that a page in a **new tab** shows while it loads (e.g. a link that ope
 closed: you get `page not responding` (exit 3) — hand off as below. So does a page that asks again every time it is
 answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still open).
 
-Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
+Errors you will see: `error: stale ref, run snapshot` (a new page loaded since your snapshot — take a new one),
 `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
 these), `error: navigation failed: net::ERR_…`.
 

@@ -15,6 +15,8 @@ Spike 2026-12-03 (`scratchpad/spike_ax.py`, against the stealth-check page) [TES
 - `Input.dispatchMouseEvent` / `dispatchKeyEvent` → trusted events; probe: webdriver=false, cdpNow/cdpEver=false.
 Consequences:
 - **Refs are `e<backendDOMNodeId>`**: stateless, no refs file. After navigation they go stale → abx says "stale ref, run snapshot".
+  Backend ids are numbered per renderer process (from 1 in a new one), so a ref is bound to the document the snapshot
+  read, never to its URL (#282).
 - Every CDP method abx sends is in our ~100-line client, so the tells audit is a grep. patchright's hidden behaviours
   (focus emulation on every frame, programmatic scroll, (0,0) mouse origin, zero-delay moves — TELLS C9–C11) disappear.
 - Dependency: `websockets` only (15 or later: its `connect` takes `proxy=`, #281).
@@ -120,7 +122,8 @@ Observe (never paced):
   `--- (dialog open: the rest of the page is behind it) ---` line and the page, so the cap never cuts them off (#3).
   An off-screen modal (a closed drawer that keeps aria-modal) and non-modal `dialog`/`alertdialog` nodes keep their
   place in the page.
-  Cap (default 12000 chars) with a truncation note. Saves `{url}` of the snapshot in the agent state (stale-ref guard).
+  Cap (default 12000 chars) with a truncation note. Saves the identity of the document it read (`DOC_JS`'s
+  `performance.timeOrigin`, read before that document's AX tree) in the agent state (stale-ref guard).
 - `abx text [--max N]` → `TEXT_JS` from the isolated world (#167): `document.body.innerText`, then the text of
   each open shadow root, nested ones too; then the same for each frame `read_frames` lists (as `snapshot` would),
   each under its `- iframe "<name>" -> <url>` line (none for a frame with no text). Capped as a whole. No frame
@@ -129,15 +132,20 @@ Observe (never paced):
 Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant, and
 `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
 `site_notes` list does not have that host yet — #109):
-- Refs `eN` are refused with `error: stale ref, run snapshot` if the current target or its main-frame URL differs from the
-  last snapshot's (agent state stores `snapshot: {targetId, url, frames}`).
+- Refs `eN` are refused with `error: stale ref, run snapshot` if the current target differs from the last snapshot's,
+  or the page, or an out-of-process frame on a frame ref's way to its node, now shows another document than the one
+  the snapshot read there, or one that cannot be read (agent state stores `snapshot: {targetId, doc, frames}`, each
+  frame `{frame, owner, parent, oopif, doc}`). The same URL loaded in another renderer process gets new node numbers,
+  so an old ref would name another node (#282: it pressed another row's Cancel button and printed ok); a change of
+  URL alone (`history.pushState`/`replaceState`, `#hash`) keeps the document and its refs. An in-process frame is
+  not bound itself: its nodes are numbered in its parent's process, which never gives an old number to a new node.
 - **Iframes (#9).** An AX `Iframe` node (`IframePresentational` for `role="presentation"` or `"none"`, #278) →
   `DOM.describeNode` gives its `frameId`. If `Target.getTargets` has an `iframe` target with that id the frame is out
   of process: `Target.attachToTarget` it (no auto-attach) and read its AX tree on that session; otherwise
   `Accessibility.getFullAXTree {frameId}` on the parent's session. Breadth first, nested
   frames too; captcha/vendor frames (`VENDORS`, by target or document URL) are never read. Frame K's content is listed
   under `- iframe "<name>" -> <url>` with refs `fKeN` (OOPIF backend ids collide with the main frame's); the snapshot
-  stores `frames: [{frame, owner, parent, oopif}]` (only when there are frames) and each act re-attaches. Frame
+  stores `frames: [{frame, owner, parent, oopif, doc}]` (only when there are frames) and each act re-attaches. Frame
   content's challenge check (`FRAMES_JS` + title) runs on snapshot. Only the page's own modals are moved first.
   Every command that takes a ref (`click`, `type`, `hover`, `select`) sends it only to the Tab of its frame
   (`Run.ref_tab`); the Tab is given the plain backend id. Points: everything in `Tab.click_node` is in the page's

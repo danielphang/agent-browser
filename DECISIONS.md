@@ -2369,3 +2369,39 @@ Undo: revert 313acb1.
   assertion, fixture or existing case changed, and every pre-existing `test_launch.py` case still runs and passes
   (`r1-verifier/unit.txt`, 707 passed; `r1-verifier/red-on-main.txt`, 13 old cases pass on main's code).
 - **Undo.** None needed; reverting the #281 squash commit restores the old import.
+
+## Refs bind to the document a snapshot read, not to its URL (2026-12-08, #282, burn-down loop 4, r1 coder)
+- **What.** `snapshot` saves `snapshot: {targetId, doc, frames}`. `doc` is the page document's identity,
+  `performance.timeOrigin` (`DOC_JS[0]`, which `act` already reads), read before its AX tree; each out-of-process
+  frame's entry gains its own `doc`, also read before its AX tree. `check_ref` refuses a ref when the tab now reads
+  another document, or none; `frame_tab` does the same for each out-of-process frame on a frame ref's way to its node.
+  The URL compare and the saved `url` are gone.
+- **Why.** Backend node ids restart in each renderer process, so the same URL loaded in another process gave an old ref
+  to another node, and abx pressed it and printed ok: `Cancel 9:20 AM` pressed `Cancel 8:10 AM`, and step 1's `Help`
+  pressed step 2's `Pay $450 now` in a booking frame
+  (`evidence/issues/282-ref-document-binding/r1-coder/repro-main.txt`).
+  A click whose handler only called `history.replaceState` made the next ref on the same live document read as stale.
+- **Choices made without you.** (1) `timeOrigin` as the identity: one per document; unchanged by `pushState`,
+  `replaceState`, `#hash` and a back/forward-cache restore, which brings back the same document
+  (`r1-coder/repro-branch.txt`, back case: the old ref still clicks its own row). (2) Read before the AX tree, so a load
+  in between makes the refs stale, never wrong (`test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused`).
+  (3) An in-process frame is not bound itself: its nodes are numbered in its parent's process, which never reuses a
+  number, and the parent is checked; reading its identity before its AX tree would run script in an in-process
+  vendor frame before the vendor check, which needs that AX tree (TELLS B13). (4) A document whose identity cannot be
+  read binds nothing: its refs are refused. (5) An agent state saved by an older abx (`url`, no `doc`) refuses its
+  refs once; the agent takes a new snapshot.
+- **Not a tell.** No new CDP method: the identity read is the abx isolated-world eval (`Page.createIsolatedWorld`,
+  `Runtime.evaluate`) that `snapshot` already ran in every listed frame for its challenge check. `text` and
+  `wait --text` listings now read each out-of-process frame's identity too: one more eval per such frame per listing.
+- **Residual (inferred, not run).** As on main, the page check runs before the act's pacing wait; a load of the same
+  URL in a new process during that wait is not caught for the page. Proposed as a follow-up.
+- **Test change (needs the r1 verifier's ruling).** Tests commit `1b72c51b` changes seven existing lines. After it,
+  `test_stale_ref.py` only gains lines (a fake page whose identity cannot be read, and the test that its refs are
+  refused, which pins the `doc is not None` guard: `r1-coder/mutants.txt`).
+  `test_frames.py:189` and `test_snapshot.py:256` asserted the saved `url` and now assert the saved `doc` (the
+  snapshot stores the identity instead). `test_frames.py:214,216` (`STATE`), `test_select.py:141` and
+  `test_type.py:64,201` hand-build a snapshot state for an act and gain `"doc": 1.0`, the identity their fake tabs now
+  answer (their `url` is kept, so they still pass on main's code: `r1-coder/red.txt`). The fake tabs that could not
+  answer the read gain lines only (`test_select.py` `FakeTab.eval`, `test_type.py` `answers[cli.DOC_JS]`, two
+  `test_snapshot.py` `FakeTab.read`).
+- **Undo.** Revert the #282 squash commit; agents' next refs are then checked by URL again.
