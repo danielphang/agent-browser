@@ -2228,3 +2228,6 @@ Undo: revert 313acb1.
   included, because `check_upload()` runs before `check_focus()`. Main's t_upload.py (28/28, focus check INFO on a locked
   screen: `r1-verifier/t_upload-main.txt`) and the branch's 30 `upload:` checks (all PASS:
   `r1-verifier/integration-branch.txt`) were run the same evening. Undo: revert the #188 squash commit.
+- **Gatekeeper (burn-down loop 4, 2026-12-07).** No unruled test change (`evidence/issues/188-upload-in-t-abx/r1-gatekeeper/tests-untouched.txt`).
+  Nits and proposals filed, not fixed here: #269 (upload pages outside the probe-wide checks; two proposals merged
+  into one), #270 (V1), #271 (chrome_main_pid helper flake), #272 (RV2). RV1 is left as the file's convention.
