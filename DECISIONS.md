@@ -2243,3 +2243,20 @@ Undo: revert 313acb1.
   the branch differ only by these two words (`r2-verifier/main-vs-branch.txt`). Same shape as the #164 ruling on
   `readonly`.
 - **Undo.** Restore main's line; the contract would then omit two states the code prints.
+
+### #274 rvf1 verifier ruling on the RV2 test change (2026-12-07, burn-down loop 4)
+- **What.** Review fix wave rvf1 (619fbfaa, finding RV2) changes `test_required_and_invalid_fields_are_marked` in
+  `abx/tests/test_snapshot.py`: it drops the docstring sentence "A spelling mark is not a refusal.", the Notes node
+  that carried `invalid: "spelling"`, Notes from the root's children, and `- textbox "Notes" [e6]` from the expected
+  lines (5 lines removed, 3 added). The Name, I agree and Phone nodes and their expected lines are unchanged. Apart from
+  4283f3c7 (CONTRACT.md:50, ruled above), these are the only removed or changed lines under `abx/tests` and
+  `stealth-check/t_abx.py` since tests commit 4f572f5c; the branch has no merge commits
+  (`evidence/issues/274-required-invalid-states/rvf1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The removed case asserted a shape Chrome never sends. Chrome 158 sends `aria-invalid="spelling"`
+  as `invalid: "true"` (`rf1-coder/v1-ax-raw.txt`), and at HEAD acfbd773 a real snapshot of that field prints
+  `- textbox "Spelling" = "teh" (invalid)` (`rvf1-verifier/main-vs-branch.txt`), as `DESIGN-abx.md` says. The kept
+  case still fails when `required`/`invalid` leave `STATES` and when `invalid: "false"` counts as set
+  (`rvf1-verifier/mutation.txt`, mutants 1 and 2). The one mutant only the Notes node caught prints any token other
+  than `"false"` (mutant 3); on Chrome 158 every non-"false" `aria-invalid` value arrives as `"true"`, so that mutant
+  prints the same `invalid` marks as the code for every value Chrome sends. No assertion a user can observe is weakened.
+- **Undo.** Revert 619fbfaa; the test would again say a spelling mark prints nothing, which Chrome contradicts.

@@ -38,13 +38,14 @@ SKILL.md says `(invalid)` alone is no sign that a click did anything.
 ## Unproven or not exercised
 - Focus checks: the screen was locked (`r1-coder/screen-state*.txt`, `r1-verifier/screen-state.txt`,
   `rf1-coder/screen-state.txt`, `r2-verifier/screen-state*.txt`). The diff touches no launch or focus code.
-- The `test_snapshot.py` lines changed in review fix wave rvf1 (RV2, commit 619fbfaa) await the next verifier's
-  ruling in `DECISIONS.md` (`rvf1-coder/tests-diff.txt`).
+- The `test_snapshot.py` lines changed in review fix wave rvf1 (RV2, commit 619fbfaa) are ruled accepted in
+  `DECISIONS.md` by the rvf1 verifier (`rvf1-verifier/tests-untouched.txt`, `rvf1-verifier/mutation.txt`).
 - Integration run 1 failed only the #34 wait-popup check, the known flake #149. Run 2 at the same code passed it.
   r2-verifier runs 1 and 2 each failed one #164 type check, the open flake #209; run 3 passed every check
   (`r2-verifier/flakes.txt`). The branch touches no type code.
 - rvf1-coder ran no integration or main-vs-branch run: that wave changes no code under `abx/abx` or `stealth-check`
-  (`rvf1-coder/fixwave-diff.txt`).
+  (`rvf1-coder/fixwave-diff.txt`). The rvf1 verifier re-ran main vs branch at acfbd773 (pass, `rvf1-verifier/main-vs-branch.txt`)
+  and did not re-run t_abx.py: no browser code changed since r2's passing run (`rvf1-verifier/code-unchanged.txt`).
 
 ## Checks
 ### r1-coder — coder round 1
@@ -138,3 +139,19 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (review f
 | tests-untouched diff since tests commit 4f572f5c at HEAD 619fbfaa: no merge commits; stealth-check/t_abx.py unchanged; changed lines in two commits. 4283f3c7 (CONTRACT.md:50) is ruled accepted in DECISIONS.md by r2-verifier. 619fbfaa (RV2) removes 2 lines and changes 3 in test_snapshot.py (5 removed, 3 added): the docstring sentence "A spelling mark is not a refusal.", the Notes node with invalid "spelling", and Notes from the root's children and the expected lines. No assertion on Name, I agree or Phone changes. The coder does not rule it; the verifier of this fix wave rules it in DECISIONS.md | pass | `rvf1-coder/tests-diff.txt` |
 | integration t_abx.py and the issue's integration proof (check 176) | not-exercised | the fix wave changes no code: fixwave-diff.txt shows abx/abx and stealth-check unchanged from 3c9508cb to 619fbfaa, and unchanged from b79b86ae (where r2-verifier/integration-run3.txt has 176 PASS, 0 FAIL, check 176 PASS) to 3c9508cb. This kickoff names no integration lane for this coder, and t_abx.py uses fixed ports, so it was not started. |
 | main-vs-branch regression run | not-exercised | the fix wave changes no code (fixwave-diff.txt), so the r2-verifier main-vs-branch run on the same abx/abx and stealth-check (r2-verifier/main-vs-branch.txt) still applies. The next verifier owns the regression run. |
+
+### rvf1-verifier — verifier (re-check after review fix wave rvf1) round 3
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier (re-check after review fix wave rvf1)", "failed_checks": [], "not_exercised": ["integration t_abx.py", "focus checks"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| RV1 fixed: SKILL.md:136-137 says an unticked box shows none, or only `invalid` if it is required; :141-142 says `(invalid)` shows before any submit too, so it is no sign a click did anything. The live pre-click snapshot at HEAD acfbd773 shows `- checkbox "I agree" (invalid)` and `- textbox "Email" = "abc" (required, invalid)` before the click (repro-branch.txt lines 9-20) | pass | `rvf1-verifier/findings-check.txt` |
+| RV2 fixed: test_snapshot.py:587-599 no longer has the Notes node or the spelling sentence; the kept case still fails on two mutants of the state filter (required/invalid dropped from STATES; invalid "false" counted as set). Mutant 3 (any token but "false" counts) passes; only the removed node caught it, and Chrome 158 sends every non-false aria-invalid as "true". Ruled accepted in DECISIONS.md | pass | `rvf1-verifier/mutation.txt` |
+| RV3 fixed: REPORT.md prose says r2 ruled CONTRACT.md:50 accepted and has an r2-verifier table; PR #292 body line 9 says the same. The only remaining `awaits` text was the rf1-coder table row (that round's own recorded verdict) and the rvf1 test lines awaiting this round, which this round rules and updates | pass | `rvf1-verifier/findings-check.txt` |
+| unit suite at HEAD acfbd773: 691 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| tests-untouched diff since tests commit 4f572f5c at HEAD acfbd773: no merge commits; t_abx.py unchanged; changed lines only in 4283f3c7 (CONTRACT.md:50, ruled by r2-verifier) and 619fbfaa (RV2, ruled accepted by this verifier in DECISIONS.md, '### #274 rvf1 verifier ruling on the RV2 test change') | pass | `rvf1-verifier/tests-untouched.txt` |
+| main-vs-branch regression run (main ce6ca774 vs HEAD acfbd773, throwaway Chromes on 9451/9452, local pages required.html, hunt.html, spelling.html): 141 lines each, 33 differ only by the words required/invalid, main prints no state the branch lacks | pass | `rvf1-verifier/main-vs-branch.txt` |
+| issue proof, live: after the click on Book prints ok with the same url, the branch snapshot shows Name (required, focused), Email = "abc" (required, invalid), Phone unmarked, I agree (invalid); unit proof test_required_and_invalid_fields_are_marked passes in the unit suite | pass | `rvf1-verifier/main-vs-branch.txt` |
+| integration t_abx.py | not-exercised | the fix wave changes no browser behaviour: abx/abx and stealth-check are byte-identical to b79b86ae, where r2-verifier/integration-run3.txt has 176 PASS, 0 FAIL, exit 0, and origin/main has not moved (code-unchanged.txt). Not re-run to keep port 9335 free for other lanes. |
+| focus checks | not-exercised | screen locked (screen-state.txt: com.apple.loginwindow); no integration run this round. The diff touches no launch or focus code. |
