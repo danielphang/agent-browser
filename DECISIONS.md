@@ -2290,3 +2290,19 @@ Undo: revert 313acb1.
   block page prints `HTTP 403` under exit 3) is #298. The proposed follow-up "an act whose command fails after a
   navigation skips the status read" (two proposals, one finding, not reproduced) shares #207's root (work after `fn`
   is skipped when it raises), so it went onto #207 as a comment instead of a new issue. Undo: file it on its own.
+
+### #280 a block page is a vendor's whole title (2026-12-08, burn-down loop 4, coder r1)
+- **What.** `detect_challenge` (`abx/abx/page.py`) now matches the whole title, in any letter case, against the
+  vendors' block-page titles (`Just a moment...`, `Attention Required! | Cloudflare`, `Access denied` alone or followed
+  by ` | …`, `Access to this page has been denied` with or without its `.`, `Pardon Our Interruption`) instead of
+  finding one of four phrases anywhere in the title, in one case only. That adds Akamai's `Access Denied` and
+  PerimeterX's title. Cost: a site's own deny page whose title only contains a phrase (`Access denied - Example Shop`)
+  no longer hands off; abx reads it as an ordinary page, as it already reads `403 Forbidden` or any other wording
+  outside the list.
+- **Why.** The issue's proposed fix. A phrase match hands off ordinary pages that quote an error (a Stack Overflow
+  question, a GitHub issue): exit 3 on every look, and each one doubles every site's pacing for 24 h. A missed custom
+  deny page leaves the agent reading a page that says it is denied (inferred, not run). The vendor titles come from
+  their stock pages, as the issue says, not from a run here.
+- **Evidence.** `evidence/issues/280-block-title-match/r1-coder/titles-main.txt` and `titles-branch.txt` (every title
+  from the issue, main vs branch), `unit.txt`, `integration.txt` (check 186).
+- **Undo.** Revert the squash commit, or add the missed title to `BLOCK_TITLES`.

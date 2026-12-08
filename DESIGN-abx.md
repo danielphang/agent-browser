@@ -315,7 +315,11 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 ## Challenge / block detection (after every act, and on snapshot)
 Isolated-world check: iframes with src matching `challenges.cloudflare.com|google.com/recaptcha|recaptcha.net|hcaptcha.com|
 captcha-delivery.com|px-cdn|perimeterx` **and visible (≥ 30×30 px)** — Cloudflare's invisible `jsd` 1×1 iframe on EZLinks must
-not trigger it — or title `Just a moment...|Attention Required|Access denied|Pardon Our Interruption`. → print `challenge: <kind> — ask the user to solve it in the "<agent>" window, then continue`,
+not trigger it — or a whole title, in any letter case, that is a vendor's block page: `Just a moment...`,
+`Attention Required! | Cloudflare`, `Access denied` alone or followed by ` | …` (Cloudflare), `Access Denied` (Akamai),
+`Access to this page has been denied.` (PerimeterX, final `.` optional), `Pardon Our Interruption`. A title that only
+contains one of these (a Stack Overflow question about `Access denied for user …`) is an ordinary page (#280).
+→ print `challenge: <kind> — ask the user to solve it in the "<agent>" window, then continue`,
 exit 3 on every look, bump the multiplier (once per showing, see Pacing), screenshot to the run dir.
 
 ## Exit codes and logging

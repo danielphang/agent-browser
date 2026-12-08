@@ -15,7 +15,8 @@ INTERACTIVE = {"link", "button", "textbox", "searchbox", "combobox", "checkbox",
 NEVER_LISTED = {"InlineTextBox", "RootWebArea"}
 DIALOGS = {"dialog", "alertdialog"}
 BEHIND_NOTE = "--- (dialog open: the rest of the page is behind it) ---"
-BLOCK_TITLES = re.compile(r"Just a moment\.\.\.|Attention Required|Access denied|Pardon Our Interruption")
+BLOCK_TITLES = re.compile(r"Just a moment\.\.\.|Attention Required! \| Cloudflare|Access denied(?: \|.*)?|"
+                          r"Access to this page has been denied\.?|Pardon Our Interruption", re.I)
 VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptcha\.net|hcaptcha\.com|"
                      r"captcha-delivery\.com|px-cdn|perimeterx")
 FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
@@ -418,7 +419,7 @@ def type_ahead_target(options, before, keys):
 
 
 def detect_challenge(title, frames):
-    if BLOCK_TITLES.search(title or ""):
+    if BLOCK_TITLES.fullmatch(title or ""):
         return f"block page ({title})"
     for f in frames:
         m = VENDORS.search(f.get("src") or "")
