@@ -1,0 +1,13 @@
+$ git log -p --first-parent --no-merges f5a8ad4c..HEAD -- abx/tests stealth-check/t_abx.py   (empty = no test line changed after the tests commit)
+[exit 0]
+$ git log --merges --oneline a36d9e70..HEAD   (merge commits on the branch)
+[exit 0]
+$ git diff --numstat a36d9e70 f5a8ad4c   (tests commit vs its base: added, removed per file)
+1	1	abx/tests/CONTRACT.md
+18	0	abx/tests/test_snapshot.py
+38	0	stealth-check/t_abx.py
+$ git diff a36d9e70 f5a8ad4c -- abx/tests/test_snapshot.py stealth-check/t_abx.py | grep -E "^-[^-]"   (removed lines in test code; empty = none)
+[grep exit 1 ; 1 = no removed lines]
+$ git diff a36d9e70 f5a8ad4c -- abx/tests/CONTRACT.md | grep -E "^[-+][^-+]" | cut -c1-200   (the one changed CONTRACT.md row, cut)
+-| `detect_challenge` | `(title: str, frames: list[dict]) -> str \| None` | `frames` = `[{"src", "width", "height"}]` from the isolated world. Non-empty kind string if the title is a block page (`Just
++| `detect_challenge` | `(title: str, frames: list[dict]) -> str \| None` | `frames` = `[{"src", "width", "height"}]` from the isolated world. Non-empty kind string if the whole title, in any letter c

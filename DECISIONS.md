@@ -2306,3 +2306,17 @@ Undo: revert 313acb1.
 - **Evidence.** `evidence/issues/280-block-title-match/r1-coder/titles-main.txt` and `titles-branch.txt` (every title
   from the issue, main vs branch), `unit.txt`, `integration.txt` (check 186).
 - **Undo.** Revert the squash commit, or add the missed title to `BLOCK_TITLES`.
+
+## Test-change ruling: abx/tests/CONTRACT.md:51 in #280 (2026-12-08, burn-down loop 4, r1 verifier)
+- **What.** Tests commit f5a8ad4c rewrites the `detect_challenge` row's title rule: a whole title, any letter case, from
+  the list `Just a moment...`, `Attention Required! | Cloudflare`, `Access denied` alone or followed by ` | …`,
+  `Access to this page has been denied` with or without its `.`, `Pardon Our Interruption`, where main's row listed four
+  phrases. It is the only removed or changed line under `abx/tests` and `stealth-check/t_abx.py`; `test_snapshot.py`
+  and `t_abx.py` only gain lines, nothing changed after the tests commit, and the branch has no merge commits
+  (`evidence/issues/280-block-title-match/r1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The issue asks for this row to be updated (#280, "Update ... abx/tests/CONTRACT.md:51"). It is
+  the spec text, not an assertion: `test_block_page_titles` keeps its four titles and its negative row unchanged and
+  still passes (`r1-verifier/unit.txt`). The row inherits finding V1 of the same round (the ` | …` suffix form, with
+  any letter case, also catches an ordinary `Access Denied | Example Docs`); the fix wave that narrows the regex narrows
+  this row too, and that change is ruled in its round.
+- **Undo.** Restore main's line; the contract would then describe the phrase match #280 removes.
