@@ -115,7 +115,8 @@ is enough. An `ABX_PORT` or `ABX_PROFILE` that contradicts the named entry is a 
 everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, in any spelling), from either place. If a different
 Chrome already answers on the port (started by hand or for another profile), the command still runs there, and
 line 2 of its output is `warning: the Chrome on port N runs profile X, not Y …` (abx reads Chrome's
-`--user-data-dir` with `ps`). abx launches Chrome only when nothing listens on the port. If another program holds
+`--user-data-dir` with `ps`). abx reaches the port directly, never through a proxy (`http_proxy`, `https_proxy`
+or macOS's web proxy), so no `no_proxy` entry is needed. abx launches Chrome only when nothing listens on the port. If another program holds
 it, or a Chrome already runs the profile without answering on the port, the command fails at once and names the
 pid (`error: port N is in use by another program (pid …)`, `error: Chrome pid P already runs profile X …`). Without a name, `ABX_PORT` and `ABX_PROFILE` work as before: change them together
 and use a different `ABX_AGENT` per Chrome (window state is kept per agent name in `~/.abx/agents/`). An

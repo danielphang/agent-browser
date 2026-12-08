@@ -18,7 +18,7 @@ class CDP:
 
     @classmethod
     async def connect(cls, ws_url, *, timeout=15.0):
-        return cls(await connect(ws_url, max_size=None, open_timeout=timeout), timeout)
+        return cls(await connect(ws_url, max_size=None, open_timeout=timeout, proxy=None), timeout)
 
     async def post(self, method, params=None, *, session_id=None):
         """Send without waiting for the answer (safe inside an event handler; the answer is skipped)."""

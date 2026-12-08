@@ -17,7 +17,7 @@ Consequences:
 - **Refs are `e<backendDOMNodeId>`**: stateless, no refs file. After navigation they go stale → abx says "stale ref, run snapshot".
 - Every CDP method abx sends is in our ~100-line client, so the tells audit is a grep. patchright's hidden behaviours
   (focus emulation on every frame, programmatic scroll, (0,0) mouse origin, zero-delay moves — TELLS C9–C11) disappear.
-- Dependency: `websockets` only.
+- Dependency: `websockets` only (15 or later: its `connect` takes `proxy=`, #281).
 - **CDP allowlist** (unit test: every `"Domain.method"` string in `abx/` must be in this list; nothing else):
   `Target.getTargets`, `Target.createTarget` (always `focus:false`), `Target.attachToTarget` (flatten),
   `Accessibility.getFullAXTree`, `DOM.getContentQuads`, `DOM.getNodeForLocation` (hit test, v2.3), `DOM.resolveNode`, `Page.createIsolatedWorld`, `Page.navigate`,
@@ -66,6 +66,8 @@ After `ensure`, `chrome.user_data_dir(port)` reads the listening Chrome's `--use
 dir adds a `warning:` line (`Run.check_profile`).
 
 ## Chrome lifecycle (chrome.py)
+- The probe and the websocket go to `127.0.0.1:<port>` directly, never through a proxy named in the environment
+  (`http_proxy`, `https_proxy`) or by macOS (#281).
 - Port answers `/json/version` → attach. Any other answer (an HTTP error, HTML, JSON without a `webSocketDebuggerUrl`
   string, a non-HTTP banner) → `error: port N is in use by another program (pid P: <command>)` at
   once. No answer (nothing within 1 s, or any connection error but a refusal: macOS resets connections to a full

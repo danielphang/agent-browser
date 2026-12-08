@@ -1,0 +1,32 @@
+diff --git a/abx/tests/test_launch.py b/abx/tests/test_launch.py
+index d0bde325..3d3d91d4 100644
+--- a/abx/tests/test_launch.py
++++ b/abx/tests/test_launch.py
+@@ -10,6 +10,7 @@ import subprocess
+ import sys
+ import threading
+ import time
++import urllib.request
+ from contextlib import suppress
+ from http import HTTPStatus
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+@@ -246,7 +247,10 @@ def test_a_chrome_still_starting_is_launched_once(tmp_path, calls):
+ @pytest.fixture(params=["closed", "refusing"])
+ def proxied_chrome(request, monkeypatch):
+     """#281: a fake Chrome serving /json/version and a CDP websocket on one loopback port, with http_proxy and
+-    https_proxy naming a closed port or a proxy that refuses every request, and no no_proxy. Yields (port, ws URL)."""
++    https_proxy naming a closed port or a proxy that refuses every request, and no no_proxy. Yields (port, ws URL).
++    urlopen keeps the opener of its first call, with that call's proxies, for the life of the process; each abx
++    command is a new process, so none is kept from an earlier test, nor left for a later one."""
++    urllib.request.install_opener(None)
+     proxy_port = free_port()
+     proxy = serve(proxy_port, lambda n: (0, 403, b"blocked by proxy")) if request.param == "refusing" else None
+     for name in ("no_proxy", "NO_PROXY"):
+@@ -266,6 +270,7 @@ def proxied_chrome(request, monkeypatch):
+         port = server.socket.getsockname()[1]
+         threading.Thread(target=server.serve_forever, daemon=True).start()
+         yield port, devtools(port)[1]
++    urllib.request.install_opener(None)
+     if proxy:
+         stop(proxy)
+ 

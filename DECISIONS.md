@@ -2340,3 +2340,32 @@ Undo: revert 313acb1.
   `test_cloudflare_access_denied_with_its_site_suffix` (the 1020 title) still passes (`r2-verifier/unit.txt`).
 - **Undo.** Restore the r1 line; it would then describe the open ` | …` suffix that V1 showed hands off an ordinary
   `Access Denied | Example Docs` page.
+
+## abx never reaches its own Chrome through a proxy (2026-12-08, #281, burn-down loop 4, r1 coder)
+- **What.** `chrome.ws_url` opens `/json/version` with `urllib.request.build_opener(ProxyHandler({}))`, and
+  `CDP.connect` passes `proxy=None` to websockets' `connect`. Neither honours `http_proxy`/`https_proxy` nor macOS's
+  system web proxy for `127.0.0.1:<port>` any more. `abx/pyproject.toml` requires `websockets>=15`: 13.1 and 14.2
+  have no `proxy=` (`evidence/issues/281-loopback-no-proxy/r1-coder/websockets-proxy-arg.txt`); the lock already
+  pinned 17.4, so only its specifier line changed.
+- **Why.** A proxy answered for Chrome. One that refused made a healthy Chrome read as `port N is in use by another
+  program`; one that was not running read as no Chrome, so abx launched a second one and failed after 15 s (#177's
+  stray launch). The macOS system-proxy path was simulated by patching urllib's sysconf lookups, not by changing the
+  machine's settings (`r1-coder/proof-main.txt`, `proof-branch.txt`, mode `system`).
+- **Why at the two call sites**, not `no_proxy` set in `os.environ` at start: an environment change reaches every
+  child process abx starts, and these two are the only connections to the debugging port in `abx/abx`.
+- **Not a tell.** Only the hop between abx and its own Chrome changes; page traffic still follows Chrome's own proxy
+  settings. No CDP method, flag or allowlist change.
+- **Test fixture.** `urlopen` keeps the opener of its first call, with that call's proxies, for the life of the
+  process, so the fixture clears it (`urllib.request.install_opener(None)`) as each abx command starts fresh. Without
+  that the `ensure` cases passed on main in a whole-file run (`r1-coder/red-order-dependence.txt`).
+- **Undo.** Revert the #281 squash commit.
+
+## Ruling: #281 test lines changed (2026-12-08, burn-down loop 4, r1 verifier)
+- **Lines.** One: `abx/tests/test_launch.py` import `from abx import chrome, cli` became `from abx import cdp, chrome, cli`
+  inside the tests commit `0aad8021` itself. No test line was added, removed or changed after it
+  (`evidence/issues/281-loopback-no-proxy/r1-verifier/tests-diff.txt`). The tests commit was amended once before any
+  push (`189d3845` → `0aad8021`, added lines only: `r1-coder/tests-amend.diff`); the branch was pushed once.
+- **Ruling.** Accepted. The import only widens to the module the new websocket cases call (`cdp.CDP.connect`); no
+  assertion, fixture or existing case changed, and every pre-existing `test_launch.py` case still runs and passes
+  (`r1-verifier/unit.txt`, 707 passed; `r1-verifier/red-on-main.txt`, 13 old cases pass on main's code).
+- **Undo.** None needed; reverting the #281 squash commit restores the old import.
