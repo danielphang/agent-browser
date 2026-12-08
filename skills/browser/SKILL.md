@@ -180,12 +180,15 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   slide by slide may not move for that swipe: if an item in one stays `(off-screen)`, use its next/previous buttons.
   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
   `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
-  `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`;
+  `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`, `(disabled)` (a
+  disabled button or field takes no click until the page enables it, often once the form is complete: look for an
+  empty `(required)` or an `(invalid)` field rather than retrying);
   `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead.
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
   located from a screenshot. Points outside the visible page are refused.
-- `abx hover <eN>` — move the pointer onto an element (same path and checks as `click`) and leave it there, no
-  click. For menus that open on mouseover: `hover` the menu, `snapshot` again to see its items, then `click` one.
+- `abx hover <eN>` — move the pointer onto an element (same path and checks as `click`, but a disabled one is
+  hovered) and leave it there, no click. For menus that open on mouseover: `hover` the menu, `snapshot` again to see
+  its items, then `click` one.
   Any other pointer command (click elsewhere, scroll) moves the pointer away and the menu may close.
 - `abx type <eN> "<text>" [--clear]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
   A control that takes no text is refused before anything is clicked: `error: cannot type into e8 (button)`,

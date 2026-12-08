@@ -493,6 +493,10 @@ ALL_CHECKS = [
     "::1, and the server sees no second /first (#275)",
     "429: a block page (`Just a moment...`) served with 429 on [::1] hands off (exit 3) and prints the backoff line; "
     "pacing.json backoff {::1: 1}, ::1 held >= 115 s, log row status 429 (#276)",
+    "disabled: a click on a disabled button, a disabled checkbox and a button in a disabled fieldset each exits 1 "
+    "`not clickable (disabled)`; the page sees no mousemove and no mousedown during it (#277)",
+    "disabled: hover on the disabled button prints ok and the page sees the pointer move (#277)",
+    "disabled: a click on an aria-disabled link still navigates (#277)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -944,6 +948,36 @@ def check_required():
           f"click exit={c.code} line1={c.line1!r} snapshot exit={s2.code} header={head!r} missing={miss} lines="
           f"{[ln.strip() for ln in s2.out.splitlines() if any(k in ln for k in ('Name', 'Email', 'Phone', 'agree'))]}",
           "abx snapshot: required/invalid states; #274")
+
+
+def check_disabled():
+    """#277: disabled.html has a disabled button with a tooltip, a disabled checkbox, a button in a disabled fieldset
+    and an aria-disabled link. A press on a natively disabled control reaches no page script, so `click` refuses those
+    before any pointer input; `hover` still moves onto the button, and the aria-disabled link still navigates."""
+    o = abx("open", BASE + "/disabled.html?tag=dis")
+    s = abx("snapshot")
+    moves = lambda: ((page_line("disabled.html", "dis") or {}).get("x") or {}).get("mmEv")
+    seen = []
+    for role, name in [("button", "Continue"), ("checkbox", "Opt"), ("button", "Add cart")]:
+        m0 = moves()
+        r = abx("click", ref(s.out, role, name) or "e0")
+        time.sleep(1.2)
+        seen.append((name, r.code, r.line1, m0, moves(), clicks_in(r)))
+    check(ALL_CHECKS[179], o.code == 0 and s.code == 0 and all(
+              code == 1 and line1 == "error: not clickable (disabled)" and m0 is not None and m1 == m0 and not cl
+              for _, code, line1, m0, m1, cl in seen),
+          f"open exit={o.code} snapshot exit={s.code} (name, exit, line1, mousemoves before, after, mousedowns)={seen}",
+          "abx click guard; #277")
+    m0 = moves()
+    h = abx("hover", ref(s.out, "button", "Continue") or "e0")
+    time.sleep(1.2)
+    m1 = moves()
+    check(ALL_CHECKS[180], h.code == 0 and h.line1 == "ok" and None not in (m0, m1) and m1 > m0 and not clicks_in(h),
+          f"exit={h.code} line1={h.line1!r} mousemoves before={m0} after={m1} mousedowns={clicks_in(h)}",
+          "abx hover; #277")
+    c = abx("click", ref(s.out, "link", "Next step") or "e0")
+    check(ALL_CHECKS[181], c.code == 0 and f"url={BASE}/page2.html?tag=ariadis" in c.out,
+          f"exit={c.code} line1={c.line1!r} out_tail={c.out.strip()[-120:]!r}", "abx click: aria-disabled; #277")
 
 
 def check_roles():
@@ -1954,6 +1988,8 @@ def run_checks():
     check_rest()
     # 10l a submit Chrome refuses: the snapshot marks the fields that stopped it (#274) ------------------------------
     check_required()
+    # 10m a click on a natively disabled control is refused before any pointer input; hover still reaches it (#277)
+    check_disabled()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

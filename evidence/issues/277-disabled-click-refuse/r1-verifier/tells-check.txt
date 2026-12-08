@@ -1,0 +1,36 @@
+$ git diff origin/main..HEAD -- abx/abx | grep "^[+-]" | grep -oE "\"[A-Z][A-Za-z]+\.[a-zA-Z]+\""   (CDP method names added or removed by the diff)
+[none above = no CDP method added]
+
+$ git diff origin/main..HEAD -- abx/abx (the whole production diff)
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index 6bb0ec29..c40bfc25 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -93,6 +93,7 @@ BLOCKED_JS = """function () {
+                 || m.querySelector('h1,h2,h3,h4,h5,h6')?.textContent || '').split(/\\s+/).join(' ').trim();
+   return 'covered by ' + m.localName + (name ? ` "${name.slice(0, 60)}"` : '');
+ }"""
++DISABLED_JS = "function () { return this.matches?.(':disabled') ? 'disabled' : ''; }"
+ # Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
+ SCROLLER_JS = """function () {
+   for (let c = this.parentElement || this.getRootNode().host; c && c !== document.body && c !== document.documentElement;
+@@ -681,8 +682,11 @@ class Tab:
+         toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+         point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+         (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+-        vertically (#182). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+-        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
++        vertically (#182). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a
++        natively disabled control (`:disabled`: no mousedown or click reaches the page) is refused before any input;
++        a hover is not (#277)."""
++        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
++                      or press and await self.call(backend_id, DISABLED_JS)):
+             raise NotClickable(reason)
+         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+         top, last, held = self.top, None, None
+
+DISABLED_JS goes through Tab.call -> Runtime.callFunctionOn on an object from DOM.resolveNode in the abx isolated world (Page.createIsolatedWorld 'abx'), page.py:466-485, the same path as STYLE_JS/BLOCKED_JS. A page's override of Element.prototype.matches is not visible from that world.
+
+$ cd abx && uv run pytest -q tests/test_allowlist.py
+.....                                                                    [100%]
+5 passed in 0.04s
