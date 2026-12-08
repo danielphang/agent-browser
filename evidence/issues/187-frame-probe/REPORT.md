@@ -23,22 +23,56 @@
 
 ## Proof
 
-The Done-when holds. `rf1-coder/integration.txt` (145 PASS, 0 FAIL, 5 not exercised, exit 0) has rows from both frame
-documents, and every probe-wide check passes with them. The same harness with main's abx FAILs check 145
-(`url=…/frame.html?name=same`) and B3, where the same-origin frame logs 9 foreign stack frames
-(`rf1-coder/main-abx-integration.txt`). Main does better on nothing (`rf1-coder/main-vs-branch.txt`). The check 145
-precondition shows the tell with main's abx from 5 of 5 prior pages, and with the branch from 0 of 5
-(`rf1-coder/precondition-main.txt`, `precondition-branch.txt`).
+The Done-when holds. The r2 verifier's run at `25f6225d` (`r2-verifier/integration.txt`: 145 PASS, 0 FAIL, 5 not
+exercised, exit 0) has rows from both frame documents, and every probe-wide check passes with them; the verifier
+recomputed this from the raw probe log (`r2-verifier/proof-done-when.txt`: "RESULT: Done-when holds"). The same
+harness with main's abx FAILs check 145 (`url=…/frame.html?name=same`) and B3, where the same-origin frame logs 9
+foreign stack frames (`r2-verifier/main-abx-integration.txt`). Main does better on nothing
+(`r2-verifier/main-vs-branch.txt`). The check 145 precondition shows the tell with main's abx from 5 of 5 prior pages,
+and with the branch from 0 of 5 (`r2-verifier/precondition-main.txt`, `precondition-branch.txt`; the rf1 coder's own
+runs agree). The commits after `25f6225d` add evidence only.
+
+Gatekeeper: every verdict gated (`gates.txt`: r1-coder and r1-verifier pass-with-fixes, their should-fix findings C1
+and V1 closed by the r1 ruling and fix wave rf1; rf1-coder, r2-verifier and r1-review pass). Spot-checked against the
+raw files: `r2-verifier/unit.txt` (688 passed), `r2-verifier/integration.txt` (SUMMARY 145 PASS, 0 FAIL),
+`r2-verifier/main-abx-integration.txt` (FAIL check 145 and B3 foreign 9), `r1-review/tests-untouched.txt` (only the two
+ruled `test_frames.py` lines removed). After `git merge origin/main` (already up to date at `5cf7abb8`) the full unit
+suite on macOS: 688 passed (`rebased-tests.txt`).
+
+## Test changes
+
+Every removed or changed test line is ruled in DECISIONS.md. `test_frames.py`'s two world-once lines (fix commit
+`612e3bf4`): ruled accepted by the r1 verifier. The four lines of t_abx's ">=10 moves, buttons==1" check changed
+inside the tests commit `d2c9bb08` itself; the r1 verifier reviewed them (no click main judged is dropped). The rf1
+tests commit only adds lines. Nothing is unruled.
 
 ## Unproven / not exercised
 
-- Focus checks: the screen was locked in every run (`rf1-coder/screen-state.txt`). The diff touches no launch or
-  focus code.
+- Focus checks (front restored after launch, no focus steal, front restored after new-tab clicks): the screen was
+  locked in every run (`r2-verifier/screen-state.txt`, `com.apple.loginwindow`). The diff touches no launch or focus
+  code (`chrome.py` and `cli.py` are unchanged; only `page.py`'s `Tab._world`).
 - Residual race (finding C3): a cross-process commit can land between the id request and its call, one round trip
-  apart.
+  apart. Not observed. Closing it needs `Runtime.enable` (B1) or calls by object id (DECISIONS.md #187).
 - Check 145's precondition depends on Chrome 158's context numbering and process reuse. If a later Chrome numbers
   contexts differently, the check could pass with an abx that keeps the id. Unit `test_world.py` does not depend on
   Chrome (DECISIONS.md, #187 rf1).
+
+## Deferred
+
+- The other `www/` pages t_abx drives that load no `probe.js` (`frames.html`'s top page, `fields`, `roles`,
+  `showmodal`, `stackedmodal`, `tabs`, `waitpopup`, `leaveguard`): out of scope, filed as #267.
+- Reviewer nit R1 (open, not filed; the loop was not at its cap): `test_frames.py`'s world-once test keeps "once" in
+  its name while its set-based assertion no longer counts calls. Fix is a one-line docstring.
+
+## Decisions made without the user
+
+- Fixed the abx kept-context-id tell in this PR rather than filing it, because #187's Done-when cannot hold without it;
+  tier raised to high (DECISIONS.md #187).
+- `probe.js` exempts a frame's `mousedown` per event type, not "the first mousedown after the frame lost focus"
+  (DECISIONS.md #187).
+- Check 145's precondition is page2, about:blank, page2 so that main's abx fails it on Chrome 158 (DECISIONS.md #187
+  rf1).
+- Merged with the focus checks not exercised (locked screen); the diff touches no launch or focus code.
 
 ## Checks
 
@@ -89,3 +123,25 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed
 | main-vs-branch: the branch's t_abx.py and www at 75abc6ba with abx/abx at origin/main 5cf7abb8 FAILs check 145 (url=.../frame.html?name=same) and B3 (same-origin frame row foreign 9), plus the known flakes #209 and #149; the branch passes all four; main better on none. Focused reproduction from five prior pages (a 429 page on [::1], a 404, two index pages, frames.html): main's abx shows the tell 5/5 with the new precondition and 0/5 with page2 alone; the branch 0/5 for every precondition | pass | `rf1-coder/main-vs-branch.txt` |
 | tests-untouched: this round adds 3 lines and a 2-line comment to t_abx.py check_frames and removes or changes no test line; the only removed lines since the tests commit d2c9bb08 are test_frames.py's two lines, ruled accepted by the r1 verifier | pass | `rf1-coder/tests-untouched.txt` |
 | focus checks (front restored after launch, no focus steal, front restored after new-tab clicks) | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before both integration runs; t_abx.py printed NOT-EXERCISED for them. This round changes only t_abx.py's frames precondition and docs. |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q) at 25f6225d: 688 passed | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at 25f6225d (lane A, screen locked): 145 PASS, 0 FAIL, 5 not exercised, exit 0; check 145 PASS (url=.../frames.html?tag=frames title=Frames) after the rf1 page2, about:blank, page2 precondition | pass | `r2-verifier/integration.txt` |
+| issue proof (Done-when), recomputed from this run's raw probe log by r1-verifier/proof_frames.py: rows from both frame documents (same-origin f=sameTyped, clicks b/f, 10 field keydowns; cross-site f=crossTyped, clicks b/f, 11 keydowns; 8 frame.html loads, 80 lines), every probe-wide predicate (A1, B1, C1, B2, B5, C7/C11, buttons==1, C10, A4, A11, B3 foreign 0) holds on every frame row, and every probe-wide gating check of the run is PASS: 'RESULT: Done-when holds' | pass | `r2-verifier/proof-done-when.txt` |
+| V1 re-check and main-vs-branch regression run: the same harness at 25f6225d with abx/abx at origin/main 5cf7abb8 (only page.py differs) FAILs check 145 (url=.../frame.html?name=same) and B3 (same-origin frame row foreign 9), plus the main-side #164 V1 flake (#209) and RV1, whose key list starts with V1's leftover keyup; the branch passes all four; main better on 0 checks. Focused reproduction, fresh Chrome, 5 prior pages each: main's abx shows the tell 5/5 with page2+blank+page2, 3/5 with blank+page2, 0/5 with page2 alone; the branch 0/5 for all three. Matches the coder's tallies exactly (rf1-coder/precondition-main.txt) | pass | `r2-verifier/main-vs-branch.txt` |
+| tests-untouched: the fix wave adds 4 lines to t_abx.py check_frames (2 abx opens, 2 comment lines) and removes or changes 0 test lines; no merge commits on the branch; the only removed test lines since d2c9bb08 are test_frames.py's two lines from 612e3bf4, already ruled accepted in DECISIONS.md:2161. No new ruling needed this round. The fix wave touches no abx/abx code (DECISIONS.md, TELLS.md, t_abx.py only) | pass | `r2-verifier/tests-untouched.txt` |
+| focus checks (front restored after launch, no focus steal, front restored after new-tab clicks) | not-exercised | screen-state.txt: frontmost com.apple.loginwindow (screen locked) before both integration runs; t_abx.py printed NOT-EXERCISED for them. The fix wave changes only t_abx.py's frames precondition and docs; the PR touches no launch or focus code. |
+
+### r1-review — correctness-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q) at a0d1a7a8: 688 passed | pass | `r1-review/unit.txt` |
+| tests-untouched since tests commit d2c9bb08 (no merge commits on the branch): the only removed test lines are test_frames.py's two world-once lines from 612e3bf4, ruled accepted by the r1 verifier in DECISIONS.md '### #187 r1 verifier ruling on the test changes' | pass | `r1-review/tests-untouched.txt` |
