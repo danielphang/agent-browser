@@ -1,0 +1,21 @@
+$ git diff --stat 05a6b225 4187786c   (fix wave rf1 commits 4283f3c7 + 4187786c, before the evidence commit)
+ DESIGN-abx.md         | 5 +++--
+ abx/tests/CONTRACT.md | 2 +-
+ 2 files changed, 4 insertions(+), 3 deletions(-)
+
+$ git diff --stat 4283f3c7 4187786c   (after the integration run: one docs line)
+ DESIGN-abx.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ git diff --stat 3f17c22c 4187786c -- abx/abx stealth-check skills   (code, integration test and skill since the r1 verifier ran; empty = unchanged)
+exit 0
+
+$ git diff 05a6b225 4187786c -- DESIGN-abx.md abx/tests/CONTRACT.md --word-diff=plain | grep -o "\[-[^]]*-\]\|{+[^}]*+}"   (every word change)
+[-`invalid` only when "true", so Chrome's-]
+{+Chrome sends aria-invalid+}
+[-stay silent;-]
+{+as+}
+{+  `invalid` "true", so they print `invalid` too;+}
+[-these two).-]
+{+`required` and `invalid`).+}
+{+required, invalid,+}

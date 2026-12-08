@@ -1,0 +1,55 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 274 (body, Done when)",
+    "gh pr view 292 (body)",
+    "evidence/issues/274-required-invalid-states/r1-verifier/verdict.json, ax-raw-hunt.txt, ax-raw.py, hunt.html, repro-branch.txt, repro-main.txt, contract-states.txt",
+    "evidence/issues/274-required-invalid-states/REPORT.md, INTENT.md",
+    "evidence/issues/164-type-refuses-non-text/rvf1-coder/verdict.json (precedent for a changed CONTRACT.md line awaiting the verifier's ruling)",
+    "DESIGN-abx.md:100-116",
+    "abx/tests/CONTRACT.md:50",
+    "abx/tests/test_snapshot.py:587-610",
+    "abx/abx/page.py:225-246",
+    "skills/browser/SKILL.md:130-142",
+    "DECISIONS.md:1364-1376 (#164 CONTRACT.md ruling)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD 4187786c (fix wave rf1): 691 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 4283f3c7: 176 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0. HEAD 4187786c differs from it by one DESIGN-abx.md line (fixwave-diff.txt); abx/abx, stealth-check and skills are unchanged since 3f17c22c",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (integration, check 176): after a click on Book that Chrome refuses (page logs `Refused: name email agree`), the snapshot prints `- textbox \"Name\" (required, focused)`, `- textbox \"Email\" = \"abc\" (required, invalid)`, `- checkbox \"I agree\" (invalid)` and `- textbox \"Phone\"` unmarked (line 113)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched diff since tests commit 4f572f5c at HEAD 4187786c: no merge commits; stealth-check/t_abx.py unchanged; one changed line, abx/tests/CONTRACT.md:50 (4283f3c7, V2: the words `required, invalid,` added to the format_snapshot states list), which awaits the next verifier's ruling in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "the fix wave changes no code: fixwave-diff.txt shows abx/abx, stealth-check and skills unchanged since 3f17c22c, where the r1 verifier's main-vs-branch run passed (r1-verifier/main-vs-branch.txt). The next verifier owns the regression run."
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before the integration run; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [],
+  "summary": "Both r1 verifier findings reproduced, then fixed in docs only; no code, test assertion or t_abx line changed. V1 reproduced on a throwaway headless Chrome 158 (port 9431, scratch profile) with rf1-coder/spelling.html: the raw AX gives invalid 'true' for aria-invalid spelling, grammar, true and an unknown token, and 'false' only for aria-invalid=false and no attribute (v1-ax-raw.txt); the branch's `abx snapshot` prints `- textbox \"Spelling\" = \"teh\" (invalid)` and `- textbox \"Grammar\" = \"he go\" (invalid)` (v1-snapshot-branch.txt). Fix: DESIGN-abx.md now says Chrome sends aria-invalid \"spelling\" and \"grammar\" as invalid \"true\", so they print `invalid` too, and names `required` and `invalid` where the old `these two` would now read as spelling and grammar. REPORT.md says the same and cites v1-ax-raw.txt; the PR Tradeoffs line is corrected. The unit test's invalid:'spelling' node is left as it is, per the finding. V2 reproduced (r1-verifier/contract-states.txt: the CONTRACT.md row lacked required and invalid). Fix: `required, invalid,` added before `focused` in abx/tests/CONTRACT.md:50, the one changed line under abx/tests; the coder does not rule it, the next verifier does (as #164 rvf1). Not taken: V3 (nit, SKILL.md advice on disabled required fields) was not in this wave's findings. Unit 691 passed at 4187786c; t_abx 176 PASS, 0 FAIL, focus checks not exercised (screen locked). Housekeeping: rf1-coder/it/probe-abx.jsonl gzipped losslessly (6.5 MB to 207 KB) to keep the commit small."
+}
