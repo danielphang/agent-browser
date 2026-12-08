@@ -1,0 +1,44 @@
+Spot check, gatekeeper, Tue Dec  8 07:16:14 PST 2026
+HEAD 8bb851a22910fd37dc5a39eb7d2f7f24a136e1ef
+
+## r2-verifier integration-rerun.txt: check 186 (#280) and summary
+154:PASS challenge: a paced [::1] page titled `mysql - Access denied for user ... - Stack Overflow` is not a block page: open prints ok (exit 0), snapshot exits 0, pacing.json mult stays 1 (#280) — open exit=0 out="ok\nurl=http://[::1]:8776/so title=mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflow" snapshot exit=0 line1='ok' mult=1.0  [Issue #280; Challenge / block detection]
+545:SUMMARY: 186 PASS, 0 FAIL, 5 not exercised, 349 INFO; exit 0
+
+## r2-verifier regression-e2e.txt: main vs branch, 15 pages
+$ python3 compare_e2e.py e2e-main.txt e2e-branch.txt   (compare_e2e.py copied unchanged from rf1-coder/)
+page       main open/snap/mult    branch open/snap/mult  same
+so         3/3/2.0                0/0/1.0                NO
+gh         3/3/2.0                0/0/1.0                NO
+jury       3/3/2.0                0/0/1.0                NO
+akamai     0/0/1.0                3/3/2.0                NO
+px         0/0/1.0                3/3/2.0                NO
+cf         3/3/2.0                3/3/2.0                yes
+cf1020     3/3/2.0                3/3/2.0                yes
+upper      0/0/1.0                3/3/2.0                NO
+padded     0/0/1.0                3/3/2.0                NO
+scripted   0/0/1.0                3/3/2.0                NO
+docs       0/0/1.0                0/0/1.0                yes
+help       3/3/2.0                0/0/1.0                NO
+shop       3/3/2.0                0/0/1.0                NO
+cf1020lc   0/0/1.0                3/3/2.0                NO
+attn       3/3/2.0                3/3/2.0                yes
+[exit 0]
+
+## r2-verifier screen-state.txt: frontmost bundle ids
+4:    bundleID="com.apple.loginwindow"
+11:    bundleID="com.apple.loginwindow"
+18:    bundleID="com.apple.loginwindow"
+
+## r1-review unit.txt: tail
+703 passed in 66.29s (0:01:06)
+[exit 0]
+
+## reviewer read 8d084bc1; HEAD differs from it only in evidence/:
+ .../280-block-title-match/r1-review/unit.txt       |  7 +++
+ .../280-block-title-match/r1-review/verdict.json   | 51 ++++++++++++++++++++++
+ 6 files changed, 137 insertions(+)
+
+## test-change rulings present in DECISIONS.md
+2313:## Test-change ruling: abx/tests/CONTRACT.md:51 in #280 (2026-12-08, burn-down loop 4, r1 verifier)
+2327:## Test-change ruling: abx/tests/CONTRACT.md:51 in #280 fix wave rf1 (2026-12-08, burn-down loop 4, r2 verifier)

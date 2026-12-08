@@ -2309,6 +2309,10 @@ Undo: revert 313acb1.
 - **Evidence.** `evidence/issues/280-block-title-match/r1-coder/titles-main.txt` and `titles-branch.txt` (every title
   from the issue, main vs branch), `unit.txt`, `integration.txt` (check 186).
 - **Undo.** Revert the squash commit, or add the missed title to `BLOCK_TITLES`.
+- **Deferred (gatekeeper).** Not at the loop cap; open nits only. R1-N1 (REPORT.md and the PR body showed the
+  fix-wave CONTRACT.md:51 ruling as pending) is fixed in both. R1-N2 (no unit row pins PerimeterX's title without its
+  final `.`) is #305; it is a test addition the gatekeeper does not write, and the behaviour is shown in
+  `r1-review/titles-edge.txt`. Undo: add the row to `test_akamai_and_perimeterx_block_titles` and close #305.
 
 ## Test-change ruling: abx/tests/CONTRACT.md:51 in #280 (2026-12-08, burn-down loop 4, r1 verifier)
 - **What.** Tests commit f5a8ad4c rewrites the `detect_challenge` row's title rule: a whole title, any letter case, from
