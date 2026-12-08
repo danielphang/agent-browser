@@ -119,7 +119,7 @@ the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error 
 | 0 | ok | continue |
 | 1 | the action failed (`error: …`) | read the reason, see "When stuck" |
 | 2 | usage error (bad arguments, unknown key, text that can't be typed) | fix the command |
-| 3 | challenge / block page (captcha, "Just a moment...", "Access denied"), or `error: page not responding (JS dialog open, or page hung)` | **stop and ask the user** (below) |
+| 3 | challenge / block page (captcha, "Just a moment...", "Access denied"), `error: page not responding (JS dialog open, or page hung)`, or a page that asks "Leave site?" | **stop and ask the user** (below) |
 
 Every act command (`open click hover type select press scroll upload back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
 `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
@@ -253,10 +253,14 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 
 **JS dialogs** (alert / confirm / prompt / "Leave site?"): when an act opens one, abx closes it after a short pause
 and prints `dialog: confirm "Delete this item?" -> dismissed`. By default it answers **Cancel** (an alert just closes;
-a prompt returns nothing; a "Leave site?" keeps you on the page: `open` fails with `net::ERR_ABORTED`, `back` prints the same `url=`).
-To answer **OK** instead, repeat the same act with `--dialog accept` (any act command takes it; a prompt gets its
-pre-filled text). Read the dialog text first: OK on "Delete …?", "Confirm purchase?" and the like is a commit —
-ask the user (Rules, Autonomy).
+a prompt returns nothing). To answer **OK** instead, repeat the same act with `--dialog accept` (any act command takes
+it; a prompt gets its pre-filled text). Read the dialog text first: OK on "Delete …?", "Confirm purchase?" and the like
+is a commit — ask the user (Rules, Autonomy).
+A **"Leave site?"** (the page holds unsaved changes, often what you typed) that `back`, `open`, a click or a key
+raises is answered Cancel too, so you stay on the page, and the act exits 3: `error: this page asks before leaving
+("Leave site?") and abx stayed on it — ask the user whether to leave …`. Leaving drops those changes: ask the user,
+and only if they say leave, repeat the act with `--dialog accept`. (When `back` would close the tab, the dialog stays
+up in the window for the user to answer instead; see `back`.)
 A dialog that a page in a **new tab** shows while it loads (e.g. a link that opens a tab which alerts at once) is not
 closed: you get `page not responding` (exit 3) — hand off as below. So does a page that asks again every time it is
 answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still open).

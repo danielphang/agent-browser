@@ -2464,3 +2464,36 @@ Undo: revert 313acb1.
   not need a fix wave, and #311/#312 happen on main too.
 - **Evidence.** `evidence/issues/283-date-field-type/gates.txt`, `rebased-tests.txt`, `REPORT.md`.
 - **Undo.** Reopen #283, or work #313.
+
+## A "Leave site?" an act raises is answered Stay and handed to the user (2026-12-08, #284, burn-down loop 4, r1 coder)
+- **What.** `Run.on_dialog`: when abx dismisses a `beforeunload` (the default answer, after the usual
+  `human.dialog_ms` pause), the act ends there with exit 3, line 1 `error: this page asks before leaving ("Leave
+  site?") and abx stayed on it — ask the user whether to leave (changes made there may not be saved), then continue`,
+  then `dialog: beforeunload "" -> dismissed` with no `--dialog accept` hint. Every act gets it: `back` through
+  history, `open`, a link click, an Enter that submits. `--dialog accept` still leaves, as on main.
+- **Why.** On main `back` printed `ok` on a page it never left and `open` exited 1 `navigation failed:
+  net::ERR_ABORTED`, each with a hint to rerun with `--dialog accept`, which drops what the page holds without the
+  user (`evidence/issues/284-leave-guard-handoff/r1-coder/repro-main.txt`). SKILL.md already gave that choice to the
+  user on the close path (#106). Branch: `r1-coder/repro-branch.txt`, `r1-coder/repro-click-key-branch.txt`.
+- **Decided without the user: answer Stay, then hand off, instead of leaving Chrome's dialog up as the close path
+  does.** A spike that raised before answering (`r1-coder/spike-option-leave-open.txt`) left the dialog up and the
+  tab blocked: every later command times out (`page not responding`) until someone clicks in the agent window, a user
+  following from another device cannot answer at all, and `/json/list` already shows the `open` target's URL while the
+  page has not left. Answering Cancel keeps the page, its data and the agent window usable, and the user answers in
+  chat; the agent leaves only on their word, with `--dialog accept`. The close path keeps its #106 behaviour: abx does
+  not enable Page on the tab it closes, so it never sees that dialog; changing that is a TELLS B11 decision outside
+  this issue.
+- **Not a tell.** No new CDP method and no new call: the same `Page.handleJavaScriptDialog {accept: false}` after the
+  same pause as on main; the act only stops sooner.
+- **Undo.** Revert the #284 squash commit.
+
+## #284 merged with open nits deferred to #316 (2026-12-08, burn-down loop 4, gatekeeper)
+- **What.** PR #314 merges with four nits open (V284-1, R284-1, R284-2, R284-3), which are in #316. The coder's
+  C284-1 (the close path still leaves Chrome's "Leave site?" up) is filed as #315, because it needs a TELLS B11 ruling.
+- **Why.** The merge rule holds. The r1 verifier and r1 reviewer gates pass with no blocking finding and no failed
+  check. The reviewer read the final code, since only evidence commits follow it. The tests commit only adds lines.
+  The unit suite passes on the branch after `git merge origin/main` (728 passed). Main does no better than the branch
+  on any step (`r1-verifier/main-vs-branch.txt`). Nits do not need a fix wave.
+- **Evidence.** `evidence/issues/284-leave-guard-handoff/gates.txt`, `rebased-tests.txt`, `gk-tests-untouched.txt`,
+  `REPORT.md`.
+- **Undo.** Reopen #284, or work #316.

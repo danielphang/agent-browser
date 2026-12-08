@@ -274,7 +274,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
   answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =
-  its default text) and prints `dialog: <type> "<message>" -> accepted|dismissed`. Focus/blur at command boundaries: measured and reported by the integration test, does not gate (B6, RESEARCH).
+  its default text) and prints `dialog: <type> "<message>" -> accepted|dismissed`. A dismissed `beforeunload`
+  (Chrome's "Leave site?": the page stays, with what it holds) ends the act there, never `ok` (#284): exit 3
+  `error: this page asks before leaving ("Leave site?") and abx stayed on it — ask the user …`, with no
+  `--dialog accept` hint; leaving is the user's call, as on the close path of `abx back`. Focus/blur at command boundaries: measured and reported by the integration test, does not gate (B6, RESEARCH).
 - `abx select <ref> "<option>"` (#6) → read the options in the isolated world (refuse non-`<select>`, list boxes,
   disabled), match the label (exact, else ignoring case), click the select (focus; on macOS it also opens the native
   menu, which CDP keys cannot drive), type the label's leading US-keyboard text key by key until `selectedIndex` is the

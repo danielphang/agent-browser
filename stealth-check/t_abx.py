@@ -512,6 +512,10 @@ ALL_CHECKS = [
     "fresh load each (#283)",
     "type: the same text typed into the date field's `spinbutton \"Month Month\"` ref sets the full date, with and "
     "without --clear (#283)",
+    "back: in the agent's own window, a \"Leave site?\" that going back raises is handed to the user (exit 3, no `ok`) "
+    "and the tab stays on the page (#284)",
+    "open: in the agent's own window, a \"Leave site?\" that the open raises is handed to the user (exit 3, no `ok`) "
+    "and the tab stays on the page (#284)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -655,6 +659,26 @@ def check_leave_guard():
     for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and re.search(r"/(leaveguard|tabs)\.html", t.get("url", "")):  # test cleanup only
             urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+
+
+def check_leave_site_stays():
+    """#284: in the agent's own window (no tab to close), `back` through history and `open` on a page whose beforeunload
+    asks "Leave site?" (after a click on it) each end in the user's hand-off, exit 3 and no `ok`, and the next snapshot
+    still reads that page. Own agent and ABX_HOME, run after the action-log check; its window is closed afterwards."""
+    env = dict(ENV, ABX_AGENT="ls", ABX_HOME=str(RUN / "home-ls"))
+    abx("open", BASE + "/page2.html", env=env)
+    abx("open", BASE + "/leaveguard.html", env=env)
+    s = abx("snapshot", env=env)
+    abx("click", ref(s.out, "button", "Arm") or "e0", env=env)  # user activation: leaving now asks "Leave site?"
+    for i, cmd in ((192, ["back"]), (193, ["open", BASE + "/page2.html"])):
+        r = abx(*cmd, env=env)
+        on = abx("snapshot", env=env).out.splitlines()[1:2]
+        check(ALL_CHECKS[i], r.code == 3 and "Leave site?" in r.line1 and "ok" not in r.out.splitlines()
+              and on == [f"{BASE}/leaveguard.html · Leave guard"],
+              f"exit={r.code} out={r.out.strip()[-240:]!r} then snapshot={on}", "#284")
+    with suppress(OSError, ValueError, KeyError):  # test cleanup only
+        tid = json.loads((RUN / "home-ls" / "agents" / "ls.json").read_text())["targetId"]
+        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 def check_probe_controls():
@@ -2184,6 +2208,8 @@ def run_checks():
     check_429_challenge()
     # 12d a page whose title only mentions "Access denied" (#280): own agent and ABX_HOME, after the action-log check ----
     check_ordinary_title()
+    # 12e "Leave site?" on back and open in the agent's own window (#284): own agent and ABX_HOME, after the log check
+    check_leave_site_stays()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)
