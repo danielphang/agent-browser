@@ -701,11 +701,12 @@ class Run:
         h = await self.tab.send("Page.getNavigationHistory")
         if h["currentIndex"] == 0:
             return await self.close_to_opener()
+        prev = h["entries"][h["currentIndex"] - 1]
 
         async def go():
-            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
+            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": prev["id"]})
             await self.settle()
-        await self.act("act", go)
+        await self.act("act", go, pace.domain_of(prev["url"]))
 
     async def close_to_opener(self):
         """No previous page in this tab: if the tab that opened it is still open, close this one as a person would

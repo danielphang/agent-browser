@@ -489,6 +489,8 @@ ALL_CHECKS = [
     "upload: a file input in a same-site frame inside a cross-site iframe is refused before any click, no file (#161)",
     "snapshot: after a submit Chrome refuses (its invalid events fire, the url stays), the empty required Name, the "
     "invalid email and the unticked required box are marked (required)/(invalid); an optional field is not (#274)",
+    "429: back from a 127.0.0.1 page into the held ::1 page paces on ::1: past ABX_MAX_WAIT=5 it is refused naming "
+    "::1, and the server sees no second /first (#275)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -509,6 +511,7 @@ class Busy(http.server.BaseHTTPRequestHandler):
             BUSY_HITS.append((time.time(), self.path))
         self.send_response(429)
         self.send_header("Retry-After", "120")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Type", "text/html")
         self.end_headers()
         self.wfile.write(b"<title>Too Many Requests</title><p>slow down</p>")
@@ -548,8 +551,20 @@ def check_429():
         check(ALL_CHECKS[45], running and "paced: waiting" in e and [h for _, h in BUSY_HITS] == ["/first"],
               f"still waiting at 6 s={running} stderr={e.strip()[-120:]!r} server hits={[h for _, h in BUSY_HITS]}",
               "Issue #13; TELLS D12")
+        check_back_into_hold(env)
     finally:
         srv.shutdown()
+
+
+def check_back_into_hold(env):
+    """#275: while the 429 server's hold on ::1 runs, `back` from a 127.0.0.1 page to /first is an act on ::1, not on
+    the page it leaves: with pacing on and ABX_MAX_WAIT=5 it is refused, naming ::1, and sends the server nothing."""
+    o = abx("open", BASE + "/index.html?tag=back429")
+    b = abx("back", env=dict(env, ABX_MAX_WAIT="5"))
+    hits = [h for _, h in BUSY_HITS]
+    check(ALL_CHECKS[177], o.code == 0 and b.code == 1 and hits == ["/first"] and re.fullmatch(
+          r"error: paced: next act on ::1 allowed in \d+s \(backoff after HTTP 429/503\); not waiting", b.line1),
+          f"open exit={o.code} back exit={b.code} line1={b.line1!r} server hits={hits}", "Issue #275; TELLS D12")
 
 
 def cdp_main_world_eval(url_part, expr):
