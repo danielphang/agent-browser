@@ -1,0 +1,80 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave after verify r1)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 273 (body, no comments); gh pr 291 (title, body)",
+    "evidence/issues/273-wait-text-whitespace/INTENT.md, REPORT.md, r1-coder/verdict.json",
+    "evidence/issues/273-wait-text-whitespace/r1-verifier/verdict.json, compare.txt, compare-proto.txt, proto-fix.diff, edges.html, edges-frame.html, repro.py, repro-main.txt",
+    "abx/abx/cli.py (cmd_wait), abx/abx/page.py (TEXT_JS, _name)",
+    "abx/tests/test_wait_text.py, abx/tests/test_frames.py (FakeChrome Runtime.evaluate)",
+    "DECISIONS.md (#273 entry), DESIGN-abx.md and README.md (#273 lines), skills/browser/SKILL.md (wait line)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at branch head 319efa6a: 703 passed (701 + the 2 new cases), exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 319efa6a, run 2: SUMMARY 176 PASS, 0 FAIL, 5 not exercised, exit 0; the #273 check PASS (line 130). Run 1 at the same head (integration-run1.txt) had 175 PASS, 1 FAIL: the #34 popup-during-wait check (line 140), the open flake #149 (the popup never opened; same symptom on main in evidence/issues/188-upload-in-t-abx/r1-verifier/integration-main.txt); this diff does not touch that path",
+      "result": "pass",
+      "evidence": "integration-run2.txt"
+    },
+    {
+      "name": "focus checks of both integration runs (launch frontmost restore, no focus steal, 3 new-tab restores)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before each run; integration-run2.txt lines 4, 188, 193-195 are the 5 NOT-EXERCISED lines. The diff touches no launch or focus code."
+    },
+    {
+      "name": "V1 fixed in real Chrome, main-vs-branch regression run (same verifier repro.py, spaces.html + edges.html, 33 waits): main ce6ca774 vs branch before this wave vs 319efa6a: 0 waits worse than main, 0 worse than before, 11 better than main; the three V1 rows (Gift\\ufeffcard from snapshot and text, Unit\\x1fsep from text) exit 1 before and exit 0 at 319efa6a, as on main",
+      "result": "pass",
+      "evidence": "compare.txt"
+    },
+    {
+      "name": "issue proof (Done-when) at 319efa6a in real Chrome: the names snapshot prints on spaces.html (Tee times Monday, Price: $45 · 4 spots, Book now) and 7:05 AM $45 exit 0 in 0.12 s; main times out on each (exit 1, 3.3 s)",
+      "result": "pass",
+      "evidence": "compare.txt"
+    },
+    {
+      "name": "red then green: the 2 new test_wait_text.py cases fail at the tests commit 4914be1e (wanted string still collapsed in Python), pass on main's code, and pass at 319efa6a (14 passed)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "tests diff since the tests commit 67ce3d98 (git log -p --first-parent --no-merges; no merge commits): 4914be1e adds lines only (11 added, 0 removed)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "ruling of the one changed test line, abx/tests/test_frames.py:93 in 2a11bfc2 (FakeChrome regex loses its end anchor `\\)\\s*$`)",
+      "result": "not-exercised",
+      "evidence": "the coder may not rule a test change (SKILL.md: ruled by that round's verifier, never the coder); the r2 verifier rules it in DECISIONS.md. Diff, the run showing the change alone changes no result, and the run showing the fix fails the old fake: test-change.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C3",
+      "severity": "nit",
+      "lens": "evidence quality (verifier r1 proto)",
+      "location": "evidence/issues/273-wait-text-whitespace/r1-verifier/verdict.json V1 fix",
+      "claim": "V1's proto fix was checked with test_wait_text.py only ('still 12 passed'). On the full suite it fails 6 tests in test_frames.py: that file's FakeChrome reads the wanted string only from an expression ending in `.includes(\"<literal>\")`, misses the new `.replace(...).trim()` tail, and answers every wait with the whole page text. Fixed here by dropping the regex's end anchor (one changed test line, for the r2 verifier to rule).",
+      "evidence": "test-change.txt (last run: 6 failed on the fix with the old fake)",
+      "reproduced": true
+    },
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py cmd_wait (`has`); abx/abx/page.py:220 (_name)",
+      "claim": "A string copied from `snapshot` across U+0085 or U+001C-U+001F still times out, as on main: `snapshot` names split on them (Python), JS `\\s` does not touch them on the page. Rows `edges.html snapshot 'Next line'` and `'Unit sep'`: exit 1 on main, before and fix. Recorded as an accepted edge in DECISIONS.md.",
+      "evidence": "compare.txt rows edges.html snapshot 'Next line', 'Unit sep'",
+      "reproduced": true,
+      "fix": "None proposed: control characters no observed page uses between words."
+    }
+  ],
+  "summary": "V1 fixed: cmd_wait collapses the wanted string with the same JS rule as the page text (`<json>.replace(/\\s+/g, ' ').trim()`), the Python collapse is gone. One rule on both sides keeps every match main made by construction, and measured on the verifier's 33 real-Chrome waits: 0 worse than main, 0 worse than before, the 3 V1 regressions now exit 0. Failing test first (4914be1e: two added cases, U+FEFF and U+001F, red before the fix, green on main and at the head). The verifier's proto broke 6 test_frames.py tests through a FakeChrome regex anchored on the expression's tail; 2a11bfc2 drops the anchor, the one changed test line, which the r2 verifier must rule in DECISIONS.md. V2: DECISIONS.md #273 entry, REPORT.md and the PR body reworded to the measured behaviour. Unit 703 passed; t_abx.py 176 PASS 0 FAIL on run 2 (run 1: the known #149 flake). No new CDP method or tell. Comment Sicko not spawned: this session has no agent tool; the wave adds no production comment, and the test's two-line comment states where its data came from."
+}

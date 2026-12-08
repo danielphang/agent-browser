@@ -1,49 +1,58 @@
 # #273: `wait --text` finds text copied from `snapshot` across no-break spaces, line breaks and table cells
 
-Closes #273. Round 1 (coder). The verifier, reviewer and gatekeeper rounds add their sections below.
+Closes #273. Rounds so far: coder r1, verifier r1 (fail: V1), coder fix wave rf1. The next verifier, reviewer and
+gatekeeper rounds add their sections below.
 
 ## What changed
 
-- `abx/abx/cli.py` `cmd_wait`: the match expression collapses whitespace runs on both sides. The page text is
-  collapsed in the isolated world with `.replace(/\s+/g, ' ')`. The wanted string is collapsed in Python with
-  `' '.join(text.split())`, the way `snapshot` prints names. The page and each listed frame use the same expression,
-  so frames get the fix too. `abx text` output is unchanged.
+- `abx/abx/cli.py` `cmd_wait`: the match collapses whitespace runs on both sides with one JS rule, in the isolated
+  world: `(TEXT_JS).replace(/\s+/g, ' ').includes(<json>.replace(/\s+/g, ' ').trim())`. The page and each listed
+  frame use the same expression, so frames get the fix too. `abx text` output is unchanged.
+- Round 1 collapsed the wanted string in Python (`' '.join(text.split())`). Python and JS disagree on U+FEFF and
+  U+001C to U+001F, so three waits that pass on main timed out (verifier r1, V1). The fix wave dropped the Python
+  collapse.
 - `skills/browser/SKILL.md` (the `wait` line), `DESIGN-abx.md`, `README.md` ("Development": the unit suite needs
   `node`), `DECISIONS.md` (#273 entry).
-- Tests (commit `67ce3d98`, added lines only): `abx/tests/test_wait_text.py` drives `cmd_wait` through a fake Chrome
-  that runs each expression abx sends in node, on spaces.html's real innerText. `stealth-check/www/spaces.html` and
-  one new t_abx.py check (`ALL_CHECKS[176]`) cover the same strings in real Chrome.
+- Tests. `67ce3d98` adds lines only: `abx/tests/test_wait_text.py` drives `cmd_wait` through a fake Chrome that runs
+  each expression abx sends in node, on spaces.html's real innerText. `stealth-check/www/spaces.html` and one
+  t_abx.py check (`ALL_CHECKS[176]`) cover the same strings in real Chrome. `4914be1e` adds two cases, U+FEFF and
+  U+001F on edges.html's innerText. `2a11bfc2` changes one line of `test_frames.py`'s fake Chrome (see Unproven).
 - No new CDP method, no new tell: the expression still runs through `Runtime.evaluate` in the abx isolated world.
 
 ## Proof
 
-- Bug reproduced on main's code (`r1-coder/repro-main.txt`). `snapshot` prints `heading "Tee times Monday"`,
-  `StaticText "Price: $45 · 4 spots"` and `button "Book now"`. `wait --text` on each, and on `7:05 AM $45`, exits 1
-  after 3 s. `abx text` shows the raw page text, `Price:\xa0$45` and `7:05 AM\t$45`.
-- Same script on the branch (`r1-coder/repro-branch.txt`): every one of those exits 0 in 0.12 s. The strings copied
-  from `abx text` still exit 0, and `Price: $46` still times out.
-- Unit: `test_wait_text.py` is red on the tests commit with main's code, with 6 failed and 6 passed
-  (`r1-coder/red.txt`). The 6 failures are the snapshot strings and `Book  \n now`, all timeouts. The 6 that pass
-  are the raw-copied strings and the three strings that are not on the page. The full suite on the branch: 701 passed
-  (`r1-coder/unit.txt`).
-- Integration: t_abx.py prints `SUMMARY: 176 PASS, 0 FAIL, 5 not exercised; exit 0`. The new #273 check passes with
-  waits of 0.12 to 0.13 s (`r1-coder/integration.txt`, line 130). The screen was locked, so the 5 focus checks are
-  not exercised (`r1-coder/screen-state.txt`). The diff touches no launch or focus code.
+- Main-vs-branch regression run at `319efa6a` (`rf1-coder/compare.txt`; raw `repro-main.txt`, `repro-before.txt`,
+  `repro-fix.txt`). The verifier's script waits on 33 strings on spaces.html and edges.html, in one throwaway Chrome
+  per side. 0 waits do worse than main, 11 do better, 22 are the same. The three V1 rows exit 1 before the fix wave
+  and 0 after it, as on main.
+- Issue proof, same files. `snapshot` prints `heading "Tee times Monday"`, `StaticText "Price: $45 · 4 spots"` and
+  `button "Book now"`. `wait --text` on each, and on `7:05 AM $45`, exits 1 after 3.3 s on main and 0 in 0.12 s at
+  the head. `Price: $46` times out on both.
+- No string main finds is lost, by construction: a substring of the raw text stays a substring once both are
+  collapsed with the same rule.
+- Unit: the two new cases are red at `4914be1e`, green on main's code and at the head (`rf1-coder/red.txt`). Full
+  suite: 703 passed (`rf1-coder/unit.txt`).
+- Integration at `319efa6a`, run 2: `SUMMARY: 176 PASS, 0 FAIL, 5 not exercised; exit 0`. The #273 check passes with
+  waits of 0.12 to 0.13 s (`rf1-coder/integration-run2.txt`, line 130). Run 1 failed only the #34 popup-during-wait
+  check, the open flake #149 (`rf1-coder/integration-run1.txt`, line 140).
 
 ## Decisions made without you
 
 - Unit tests may run page JS in node. Reason: the bug is about what JS's `\s` matches, and a Python model of it
   would only test itself. The unit suite now needs `node` on PATH. GitHub's ubuntu-latest image has it; locally it
   comes from fnm. Recorded in DECISIONS.md.
-- Accepted edges, recorded in DECISIONS.md. Leading and trailing whitespace in the wanted string is dropped. Text now
-  matches across a line or cell boundary. JS `\s` and Python `split()` disagree on U+FEFF, U+001C to U+001F and
-  U+0085 (nit C1).
+- Accepted edges, recorded in DECISIONS.md. Leading and trailing whitespace in the wanted string is dropped. Text
+  now matches across a line or cell boundary. A string copied from `snapshot` across U+0085 or U+001C to U+001F
+  still misses, as on main (nit C1).
+- `test_frames.py`'s fake Chrome read the wanted string only from an expression ending in `.includes("…")`. The fix
+  adds `.replace(…).trim()` after the literal, so the regex lost its end anchor (`2a11bfc2`). Without that, six wait
+  tests fail because the fake answers every wait with the page text (`rf1-coder/test-change.txt`).
 
 ## Unproven / not-exercised
 
-- Focus checks of the integration run: screen locked (`r1-coder/screen-state.txt`).
-- The integration run used the code before the `cmd_wait` docstring was reworded. Nothing else changed afterwards,
-  and the unit run is at the head.
+- Focus checks of the integration runs: screen locked (`rf1-coder/screen-state.txt`). The diff touches no launch or
+  focus code.
+- The changed test line in `2a11bfc2` waits for the r2 verifier's ruling in DECISIONS.md.
 
 ## Checks
 
@@ -60,3 +69,36 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed
 | integration run t_abx.py on the branch (code equal to d9be25a5 apart from the cmd_wait docstring wording, tightened after the run): SUMMARY 176 PASS, 0 FAIL, 5 not exercised, exit 0; the new #273 check PASS with waits of 0.12-0.13 s (line 130) | pass | `r1-coder/integration.txt` |
 | tests-untouched: git diff 67ce3d98 d9be25a5 -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds lines only (57 + 15 + 11, 0 removed) | pass | `r1-coder/tests-untouched.txt` |
 | focus checks of the integration run (frontmost restored, no focus steal) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code. |
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "fail", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks of the integration run (launch frontmost restore, no focus steal, 3 new-tab restores)"], "blocking": 1, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on branch head b01f96ad, run by the verifier: 701 passed, exit 0 | pass | `r1-verifier/unit.txt` |
+| integration t_abx.py on branch head b01f96ad: SUMMARY 176 PASS, 0 FAIL, 5 not exercised, exit 0; the #273 check PASS, four waits exit 0 in 0.12 s each | pass | `r1-verifier/integration.txt` |
+| focus checks of the integration run (launch frontmost restore, no focus steal, 3 new-tab restores) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lines 4, 188, 193-195 are the 5 NOT-EXERCISED lines. The diff touches no launch or focus code. |
+| tests-untouched: the tests commit 67ce3d98 adds lines only (57+15+11, 0 removed); git log -p --first-parent --no-merges 67ce3d98..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merge commits; nothing to rule in DECISIONS.md | pass | `r1-verifier/tests-untouched.txt` |
+| issue proof (Done-when), real throwaway Chrome on local spaces.html: every name `snapshot` printed (`Tee times Monday`, `Price: $45 · 4 spots`, `Book now`) plus `Price: $45` and the two cells `7:05 AM $45` exit 0 in 0.13-0.14 s on the branch; the same commands exit 1 after 3.3 s on main; `Price: $46` times out on both | pass | `r1-verifier/compare.txt` |
+| issue proof (unit): branch's test_wait_text.py on main's code ce6ca774 is red, 6 failed (the 5 snapshot strings and `Book  \n now`), 6 passed; 12 passed on the branch (in unit.txt) | pass | `r1-verifier/red-on-main.txt` |
+| main-vs-branch regression run on the issue's reproduction (spaces.html, 14 waits, same script and Chrome build): 5 better on the branch, 9 the same, 0 better on main | pass | `r1-verifier/compare.txt` |
+
+Findings:
+- **V1** (blocking) The two sides are collapsed by different engines: the page text by JS `\s`, the wanted string by Python `str.split()`. Where they disagree, a string that main finds now times out. On a local page, in real Chrome, three waits exit 0 on main and exit 1 after 3.3 s on the branch: `Gift\ufeffcard` copied from `snapshot` (the AX name keeps U+FEFF, Python does not split on it, JS collapses it on the page side), the same string copied from `abx text`, and `Unit\x1fsep` copied from `abx text` (Python splits on U+001F, JS does not touch it on the page). U+FEFF (zero-width no-break space / stray BOM) does occur on real pages; the agent then waits the full 15 s and reports the text never appeared, the bug #273 set out to remove. — compare.txt rows `edges.html snapshot 'Gift\ufeffcard'`, `edges.html text 'Gift\ufeffcard'`, `edges.html text 'Unit\x1fsep'` (raw runs: repro-main.txt, repro-branch.txt; page: edges.html)
+- **V2** (should-fix) The PR body says wait 'may now succeed where it used to time out, and never the other way'. DECISIONS.md says text copied from `abx text` 'must still match'. Both are false at b01f96ad (V1's three rows). Coder nit C1 describes only the direction where the branch fails to improve (snapshot copy of a U+0085/U+001C-1F page), not the direction where it regresses. If V1's fix lands the 'never the other way' claim becomes true for these cases; otherwise the text must say so. — compare.txt (3 rows `MAIN BETTER (regression)`); gh pr view 291 body
+
+### rf1-coder — coder (fix wave after verify r1) round 2
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave after verify r1)", "failed_checks": [], "not_exercised": ["focus checks of both integration runs (launch frontmost restore, no focus steal, 3 new-tab restores)", "ruling of the one changed test line, abx/tests/test_frames.py:93 in 2a11bfc2 (FakeChrome regex loses its end anchor `\\)\\s*$`)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at branch head 319efa6a: 703 passed (701 + the 2 new cases), exit 0 | pass | `rf1-coder/unit.txt` |
+| integration t_abx.py at 319efa6a, run 2: SUMMARY 176 PASS, 0 FAIL, 5 not exercised, exit 0; the #273 check PASS (line 130). Run 1 at the same head (integration-run1.txt) had 175 PASS, 1 FAIL: the #34 popup-during-wait check (line 140), the open flake #149 (the popup never opened; same symptom on main in evidence/issues/188-upload-in-t-abx/r1-verifier/integration-main.txt); this diff does not touch that path | pass | `rf1-coder/integration-run2.txt` |
+| focus checks of both integration runs (launch frontmost restore, no focus steal, 3 new-tab restores) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow before each run; integration-run2.txt lines 4, 188, 193-195 are the 5 NOT-EXERCISED lines. The diff touches no launch or focus code. |
+| V1 fixed in real Chrome, main-vs-branch regression run (same verifier repro.py, spaces.html + edges.html, 33 waits): main ce6ca774 vs branch before this wave vs 319efa6a: 0 waits worse than main, 0 worse than before, 11 better than main; the three V1 rows (Gift\ufeffcard from snapshot and text, Unit\x1fsep from text) exit 1 before and exit 0 at 319efa6a, as on main | pass | `rf1-coder/compare.txt` |
+| issue proof (Done-when) at 319efa6a in real Chrome: the names snapshot prints on spaces.html (Tee times Monday, Price: $45 · 4 spots, Book now) and 7:05 AM $45 exit 0 in 0.12 s; main times out on each (exit 1, 3.3 s) | pass | `rf1-coder/compare.txt` |
+| red then green: the 2 new test_wait_text.py cases fail at the tests commit 4914be1e (wanted string still collapsed in Python), pass on main's code, and pass at 319efa6a (14 passed) | pass | `rf1-coder/red.txt` |
+| tests diff since the tests commit 67ce3d98 (git log -p --first-parent --no-merges; no merge commits): 4914be1e adds lines only (11 added, 0 removed) | pass | `rf1-coder/tests-untouched.txt` |
+| ruling of the one changed test line, abx/tests/test_frames.py:93 in 2a11bfc2 (FakeChrome regex loses its end anchor `\)\s*$`) | not-exercised | the coder may not rule a test change (SKILL.md: ruled by that round's verifier, never the coder); the r2 verifier rules it in DECISIONS.md. Diff, the run showing the change alone changes no result, and the run showing the fix fails the old fake: test-change.txt |
