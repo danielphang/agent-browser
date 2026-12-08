@@ -450,8 +450,13 @@ ALL_CHECKS = [
     "logs no document mouseleave and no mouseout to no element while they run (#183)",
     "rest: `click 350,255`, then `open` a new page and `click 350,255` again: the new page sees >=10 mousemoves before "
     "its mousedown, the first not at the click point (it never saw the pointer rest there) (#183)",
+    "frames: the same-origin and the cross-site iframe documents each post probe rows showing abx's clicks and keys, "
+    "so the probe-wide checks cover them (#187)",
+    "frames: `open` of frames.html from a page on another site reports frames.html's url and title, not its "
+    "same-origin iframe's (#187)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+FRAME_PAGE = "/frame.html"
 
 
 # issue #13: a server on [::1] (domain "::1": not localhost/127.0.0.1, so pacing applies) that always answers 429.
@@ -886,7 +891,14 @@ def section(sections, prefix):
 
 def check_frames():
     """#9: frames.html has a same-origin iframe and a cross-site one (localhost vs 127.0.0.1: its own process)."""
+    # about:blank after a cacheable page gets a fresh renderer and page2 reuses it, so page2's abx world id is the id
+    # frames.html's same-origin frame gets in its own fresh renderer: the id an abx that kept it would run in (#187)
+    abx("open", f"http://localhost:{WEB_PORT}/page2.html?tag=framesprev")
+    abx("open", "about:blank")
+    abx("open", f"http://localhost:{WEB_PORT}/page2.html?tag=framesprev")
     o = abx("open", BASE + "/frames.html?tag=frames")
+    check(ALL_CHECKS[145], o.code == 0 and f"url={BASE}/frames.html?tag=frames title=Frames" in o.out,
+          f"exit={o.code} out={o.out.strip()!r}", "#187; TELLS B3")
     s = abx("snapshot")
     for _ in range(10):  # the iframes load after the page
         if s.code != 0 or all(fref(s.out, "button", f"{k} frame button") for k in ("same", "cross")):
@@ -909,6 +921,25 @@ def check_frames():
     check(ALL_CHECKS[85], all(x.code == 0 for x in t) and "same typed sameTyped" in after.out
           and "cross typed crossTyped" in after.out,
           f"type exits={[x.code for x in t]} outs={[x.out[:120] for x in t]}", "#9 type inside iframes")
+
+    def frame_row(k):
+        return next((l for l in latest_per_page() if l["page"] == FRAME_PAGE and l["fields"].get("f") == f"{k}Typed"),
+                    None)
+
+    def field_keydowns(l):
+        return sum(1 for k in l["x"]["keys"] if k["ty"] == "d" and k["el"] == "f")
+
+    def took_input(l):
+        return l is not None and {"b", "f"} <= {c["clicked"] for c in l["x"]["clicks"]} and field_keydowns(l) > 0
+
+    def seen(l):
+        return l and {"clicks": [(c["clicked"], c["moves"], c["buttons"]) for c in l["x"]["clicks"]],
+                      "f keydowns": field_keydowns(l), "inputUnfocused": l["inputUnfocused"], "cdpEver": l["cdpEver"],
+                      "untrusted": l["untrustedInput"], "b3": l["b3"], "ctx diff": (l.get("ctx") or {}).get("diff")}
+
+    rows = {k: wait_for(lambda k=k: frame_row(k)) for k in ("same", "cross")}
+    check(ALL_CHECKS[144], all(map(took_input, rows.values())), f"{ {k: seen(l) for k, l in rows.items()} }",
+          "#187; TELLS B13")
     w = [abx("wait", "--text", f"{k} clicked trusted=true", "--timeout", "5") for k in ("same", "cross")]
     check(ALL_CHECKS[117], all(x.code == 0 for x in w),
           f"wait exits={[x.code for x in w]} {[round(x.secs, 1) for x in w]}s outs={[x.out[:120] for x in w]}",
@@ -1720,10 +1751,14 @@ def run_checks():
     check(ALL_CHECKS[39], bool(P) and all(l["x"]["scrollNoWheel"] == 0 for l in P),
           f"{[(l['page'], l['x']['scrollNoWheel'], l['x']['noWheelLog']) for l in P if l['x']['scrollNoWheel']]}",
           "C7/C11")
-    allc = [c for l in P for c in l["x"]["clicks"]]
-    check(ALL_CHECKS[40], bool(allc) and all(c["moves"] >= 10 and c["buttons"] == 1 for c in allc),
-          f"clicks={len(allc)} min moves={min((c['moves'] for c in allc), default=None)} "
-          f"moves(events, excl. coalesced)={[c['movesEv'] for c in allc]}", "C2; Integration")
+    allc = [dict(c, page=l["page"]) for l in P for c in l["x"]["clicks"]]
+    topc = [c for c in allc if c["page"] != FRAME_PAGE]
+    check(ALL_CHECKS[40], bool(topc) and all(c["moves"] >= 10 for c in topc) and all(c["buttons"] == 1 for c in allc),
+          f"clicks={len(allc)} min moves={min((c['moves'] for c in topc), default=None)} "
+          f"moves(events, excl. coalesced)={[c['movesEv'] for c in topc]}", "C2; Integration")
+    check("probe: moves before each mousedown inside an iframe (the path enters from the page around it, #187)", True,
+          f"{[(c['el'], c['moves'], c['buttons']) for c in allc if c['page'] == FRAME_PAGE]}", "B13; C2 (non-gating)",
+          gating=False)
     check(ALL_CHECKS[41], bool(P) and all(l["x"]["zeroMoves"] == 0 for l in P),
           f"first moves={[l['x']['firstMove'] for l in P]}", "C10")
 

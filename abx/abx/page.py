@@ -444,7 +444,7 @@ class Tab:
     not seen the pointer rest at `mouse` (it loaded under it, #183), so a move to that point arrives from nearby."""
 
     def __init__(self, cdp, target_id, session_id, mouse=None, *, parent=None, owner=None, oopif=False, key=0):
-        self.cdp, self.target_id, self.sid, self.ctx = cdp, target_id, session_id, None
+        self.cdp, self.target_id, self.sid = cdp, target_id, session_id
         self.mouse, self.rng, self.new_doc = mouse, random.Random(), False
         self.parent, self.owner, self.oopif, self.key = parent, owner, oopif, key
         self.top = parent.top if parent else self
@@ -462,15 +462,11 @@ class Tab:
 
     # ---- isolated world ---------------------------------------------------------------------------------------
     async def _world(self, method, params, ctx_key):
-        """Send a call that runs in the abx isolated world (created on demand; forgotten when a call fails)."""
-        try:
-            if self.ctx is None:
-                r = await self.send("Page.createIsolatedWorld", {"frameId": self.target_id, "worldName": "abx"})
-                self.ctx = r["executionContextId"]
-            return await self.send(method, {**params, ctx_key: self.ctx})
-        except CDPError:
-            self.ctx = None
-            raise
+        """Send a call that runs in the abx isolated world. Its id is asked for before every call (Chrome answers with
+        the world it already made for the document): ids are numbered per renderer process, so one kept across a
+        navigation to another site can name a page's own context there (#187)."""
+        r = await self.send("Page.createIsolatedWorld", {"frameId": self.target_id, "worldName": "abx"})
+        return await self.send(method, {**params, ctx_key: r["executionContextId"]})
 
     async def eval(self, expr):
         return _value(await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId"))
