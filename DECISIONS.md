@@ -2194,3 +2194,26 @@ Undo: revert 313acb1.
   contexts differently, check 145 could pass with an abx that keeps the id. `abx/tests/test_world.py` (a fake Chrome)
   is the guard that does not depend on Chrome.
 - Undo: revert the rf1 tests commit (`tests for #187: check 145 starts from page2, about:blank, page2 …`).
+
+## `abx upload` runs in the gated t_abx.py; t_upload.py deleted (2026-12-07, #188 and #161, burn-down loop 4, r1 coder)
+- **What.** t_upload.py's eight upload cases move into `stealth-check/t_abx.py` as `check_upload()` on t_abx's own
+  runner, `check()`, `ref()`, `page_line()` and `wait_for()`, as 27 gating checks. Three more gating checks are the
+  #161 iframe cases, which had lived only in evidence scripts: a same-origin iframe's file input is filled, and a
+  cross-site iframe's input, or a same-site frame's inside it, is refused before any click. They run on two new pages,
+  `www/upframes.html` and `www/upframe.html`. `stealth-check/t_upload.py` and its README line are deleted.
+  `abx/tests/test_it_coverage.py` fails when t_abx.py stops running any `abx` subcommand.
+- **Placement (decided without the user).** `check_upload()` runs after the probe-wide checks (step 13b) and before the
+  focus checks, with its own agent and ABX_HOME, as `check_leave_guard` does. Reason: in the button flow, upload.html
+  calls its hidden input's `click()` itself. That is an untrusted click, so "probe: no untrusted input" would fail on
+  that page (`evidence/issues/8-file-upload/rvf2-coder/t_upload-run/probe.jsonl`, tag up2: `untrustedInput` true, the
+  other seven tags false). Exempting that page needs a changed line in an existing check, which needs a verifier ruling.
+  As a result the upload pages stay outside the probe-wide checks, as they were in t_upload.py. The plain-input page
+  keeps t_upload's own probe check (webdriver, CDP, untrusted input, globals). Covering every upload page is proposed as a
+  follow-up. The focus-steal check samples every command, uploads included, so t_upload's "focus: frontmost app
+  unchanged by upload" is dropped. B6's per-command INFO lines show `none` for the upload commands, because B6 reads page
+  rows captured before them. The upload's own focus/blur INFO line stays.
+- **Tightened.** The off-screen honeypot refusal now always runs (t_upload skipped it when the snapshot did not list the
+  ref), and its ref is required by the first upload check.
+- **Tests commit.** `57aecf45` adds the coverage test and changes one docstring line in `abx/tests/test_upload.py` (it
+  named t_upload.py). After that commit, `abx/tests` and t_abx.py change only by added lines.
+- Undo: revert the #188 squash commit. That restores t_upload.py, which still runs on its own ports, 9339 and 8783.

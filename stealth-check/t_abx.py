@@ -454,6 +454,39 @@ ALL_CHECKS = [
     "so the probe-wide checks cover them (#187)",
     "frames: `open` of frames.html from a page on another site reports frames.html's url and title, not its "
     "same-origin iframe's (#187)",
+    "upload: upload.html opens; the snapshot lists the file input, the chooser button, the decoy and the off-screen "
+    "file input (#8)",
+    "upload: into an <input type=file>: exit 0, `uploaded: resume.txt` (#8)",
+    "upload: the page received the file (name, size, contents) (#8)",
+    "upload: the page saw a trusted click -> input -> change on the input (#8)",
+    "upload: the change comes >= 1 s after a mousedown on that input (#8)",
+    "upload: the click on the input was a human click (>=10 moves, buttons==1) (#8)",
+    "upload: probe on that page: webdriver false, no cdpNow/cdpEver, no untrusted input, no automation globals (#8)",
+    "upload: via a button whose handler clicks a hidden multiple input: exit 0, both names (#8)",
+    "upload: the hidden input received both files (#8)",
+    "upload: two files into a single-file input: exit 1, `takes one file` (#8)",
+    "upload: a ref that opens no chooser: exit 1, `no file chooser opened` (#8)",
+    "upload: an off-screen honeypot file input is refused (`not clickable`) (#8)",
+    "upload: a folder (webkitdirectory) input: exit 1, `takes a folder`, no `uploaded:` (#8)",
+    "upload: a missing file is a usage error, exit 2 (#8)",
+    "upload: the refusals delivered no file to the page (#8)",
+    "upload: a later click on that page works (interception left off) (#8)",
+    "upload: opacity:0 input over a button, ref 'Upload photo': exit 0, `uploaded: resume.txt` (#8)",
+    "upload: overlay (Upload photo): trusted click -> input -> change on the overlay input, with the file (#8)",
+    "upload: opacity:0 input over a button, ref 'Photo overlay': exit 0, `uploaded: resume.txt` (#8)",
+    "upload: overlay (Photo overlay): trusted click -> input -> change on the overlay input, with the file (#8)",
+    "upload: a file input under a transparent file input: exit 1 `not clickable (covered`, no `uploaded:` (#8)",
+    "upload: a file input inside an opacity:0 section: exit 1 `not clickable (hidden)`, as `click` refuses it (#8)",
+    "upload: neither the covered input, its cover nor the hidden one received a file or a click (#8)",
+    "upload: a change handler that alerts 300 ms later: exit 0, `uploaded:` and `dialog: alert \"Receipt received\"` "
+    "(#8)",
+    "upload: the page answers after that upload (no dialog left open) (#8)",
+    "upload: a label's text ref under a foreign transparent file input: exit 1 `not clickable (covered`, no "
+    "`uploaded:` (#8 R1-2)",
+    "upload: neither the label's own input nor the foreign one received a file or a click (#8 R1-2)",
+    "upload: a file input in a same-origin iframe gets the file after a trusted click (#161)",
+    "upload: a file input in a cross-site iframe is refused before any click, no file (#161)",
+    "upload: a file input in a same-site frame inside a cross-site iframe is refused before any click, no file (#161)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1062,6 +1095,158 @@ def check_type_appends():
     check(ALL_CHECKS[130], all(c == 0 for r in rtl for c in r["exits"])
           and all(r["values"] == ["שלום עולם טוב מאוד ok", "תל אביב יפו מרכז ok"] for r in rtl),
           f"runs={[(r['exits'], r['values']) for r in rtl]}", "abx type: Cmd+ArrowLeft in a right-to-left field; #170")
+
+
+def check_upload():
+    """#8: `abx upload` on upload.html, then in iframes (#161). The page gets the files after a trusted click on the
+    input or on the control that opens it, and nothing when abx refuses. Runs after the probe-wide checks: in the button
+    flow the page clicks its own hidden input, an untrusted click the probe cannot tell from a driver's. Own agent (own
+    window) and ABX_HOME, as check_leave_guard: by now the "it" window is the #34 popup."""
+    env = dict(ENV, ABX_AGENT="up", ABX_HOME=str(RUN / "home-up"))
+    files = RUN / "files"
+    files.mkdir()
+    resume, second = files / "resume.txt", files / "notes two.txt"
+    resume.write_text("hello-from-abx resume\n")
+    second.write_text("second file\n")
+
+    def load(tag):
+        return abx("open", f"{BASE}/upload.html?tag={tag}", env=env), abx("snapshot", env=env)
+
+    def events(tag, els=None, page="upload.html"):
+        """The file-input events (`up`) the page logged, on the inputs with these ids."""
+        return [e for e in (page_line(page, tag) or {}).get("up") or [] if els is None or e.get("el") in els]
+
+    def changes(tag, el):
+        return [e for e in events(tag, [el]) if e["ty"] == "change"]
+
+    # a plain <input type=file>: the page gets the file, after a trusted click on that input
+    o, s = load("up1")
+    rf = {n: ref(s.out, "button", n) for n in ("Resume", "Choose files", "Does nothing", "Attachment confirm")}
+    check(ALL_CHECKS[146], o.code == 0 and s.code == 0 and all(rf.values()), f"open exit={o.code} refs={rf}", "#8")
+    u = abx("upload", rf["Resume"] or "e0", str(resume), env=env)
+    got = wait_for(lambda: changes("up1", "plain"))
+    check(ALL_CHECKS[147], u.code == 0 and "uploaded: resume.txt" in u.out,
+          f"exit={u.code} out={u.out.strip().splitlines()}", "#8 abx upload")
+    check(ALL_CHECKS[148], len(got) == 1 and got[0]["files"] == [
+        {"name": "resume.txt", "size": resume.stat().st_size, "type": "text/plain", "text": resume.read_text()}],
+          f"changes={got}", "#8")
+    ev = [(e["ty"], e["tr"]) for e in events("up1")]
+    check(ALL_CHECKS[149], ev == [("click", True), ("input", True), ("change", True)], f"events={ev}", "#8; TELLS C18")
+    c = got[0] if got else {}
+    check(ALL_CHECKS[150], c.get("downEl") == "plain" and (c.get("sinceDown") or 0) >= 1000,
+          f"downEl={c.get('downEl')} sinceDown={c.get('sinceDown')}ms act={c.get('act')}", "#8; TELLS C18")
+    pl = page_line("upload.html", "up1") or {"x": {"clicks": [], "focusLog": []}}
+    cl = pl["x"]["clicks"][-1:]
+    check(ALL_CHECKS[151], bool(cl) and cl[0]["moves"] >= 10 and cl[0]["buttons"] == 1 and cl[0]["el"] == "plain",
+          f"click={cl}", "#8; C2")
+    probe = {k: pl.get(k) for k in ("webdriver", "cdpNow", "cdpEver", "untrustedInput", "globals")}
+    check(ALL_CHECKS[152], probe == {"webdriver": False, "cdpNow": False, "cdpEver": False, "untrustedInput": False,
+                                     "globals": []}, f"{probe}", "#8; A1 B1 C1 B2")
+    check("upload: window focus/blur during the upload (a native dialog would blur the page; intercepted, none)", True,
+          [f for f in pl["x"]["focusLog"] if u.t0 * 1000 <= f["wall"] <= u.t1 * 1000], "TELLS C18 residual (measured)",
+          gating=False)
+
+    # a styled button whose handler calls a hidden <input type=file multiple>'s click(): Chrome names that input
+    _, s = load("up2")
+    u = abx("upload", ref(s.out, "button", "Choose files") or "e0", str(resume), str(second), env=env)
+    got = wait_for(lambda: changes("up2", "hidden-file"))
+    check(ALL_CHECKS[153], u.code == 0 and "uploaded: resume.txt, notes two.txt" in u.out,
+          f"exit={u.code} out={u.out.strip().splitlines()}", "#8")
+    check(ALL_CHECKS[154], bool(got) and [f["name"] for f in got[0]["files"]] == ["resume.txt", "notes two.txt"],
+          f"changes={got}", "#8")
+    check("upload: button flow: the page's own input.click() is untrusted (as for a person); change trusted", True,
+          [(e["ty"], e["el"], e["tr"]) for e in events("up2")], "#8 (measured)", gating=False)
+
+    # refusals: none of them may deliver a file
+    _, s = load("up3")
+    r_resume, r_noop = ref(s.out, "button", "Resume"), ref(s.out, "button", "Does nothing")
+    t = abx("upload", r_resume or "e0", str(resume), str(second), env=env)
+    check(ALL_CHECKS[155], t.code == 1 and "takes one file" in t.out, f"exit={t.code} line1={t.line1!r}", "#8")
+    n = abx("upload", r_noop or "e0", str(resume), env=env)
+    check(ALL_CHECKS[156], n.code == 1 and "no file chooser opened" in n.out, f"exit={n.code} line1={n.line1!r}", "#8")
+    h = abx("upload", ref(s.out, "button", "Attachment confirm") or "e0", str(resume), env=env)
+    check(ALL_CHECKS[157], h.code == 1 and "not clickable" in h.out, f"exit={h.code} line1={h.line1!r}", "#8; D9")
+    d = abx("upload", ref(s.out, "button", "Folder") or "e0", str(resume), env=env)
+    check(ALL_CHECKS[158], d.code == 1 and "takes a folder" in d.out and "uploaded:" not in d.out,
+          f"exit={d.code} line1={d.line1!r}", "#8")
+    m = abx("upload", r_resume or "e0", str(files / "missing.pdf"), env=env)
+    check(ALL_CHECKS[159], m.code == 2 and "no such file" in m.err, f"exit={m.code} stderr={m.err.strip()[-80:]!r}",
+          "#8")
+    time.sleep(1.2)
+    check(ALL_CHECKS[160], page_line("upload.html", "up3") is not None
+          and not [e for e in events("up3", ("plain", "hp-file", "dir")) if e["ty"] == "change"],
+          f"events={events('up3')}", "#8")
+    k = abx("click", r_noop or "e0", env=env)
+    check(ALL_CHECKS[161], k.code == 0, f"exit={k.code} out={k.out.strip().splitlines()[-1:]}", "#8")
+
+    # a transparent <input type=file> laid over a styled button: a person clicking the button hits the input
+    for i, (tag, name) in enumerate((("up4", "Upload photo"), ("up5", "Photo overlay"))):
+        _, s = load(tag)
+        u = abx("upload", ref(s.out, "button", name) or "e0", str(resume), env=env)
+        got = wait_for(lambda: changes(tag, "overlay"))
+        check(ALL_CHECKS[162 + 2 * i], u.code == 0 and "uploaded: resume.txt" in u.out,
+              f"exit={u.code} line1={u.line1!r}", "#8 R1")
+        ev = [(e["ty"], e["el"], e["tr"]) for e in events(tag)]
+        check(ALL_CHECKS[163 + 2 * i], ev == [("click", "overlay", True), ("input", "overlay", True),
+                                              ("change", "overlay", True)]
+              and bool(got) and [f["name"] for f in got[0]["files"]] == ["resume.txt"], f"events={ev}", "#8 R1")
+
+    # a file input under another, transparent one is covered (V3-1); one in a transparent section is hidden (V3-2)
+    _, s = load("up6")
+    cov = abx("upload", ref(s.out, "button", "Target visible") or "e0", str(resume), env=env)
+    check(ALL_CHECKS[166], cov.code == 1 and "not clickable (covered" in cov.out and "uploaded:" not in cov.out,
+          f"exit={cov.code} line1={cov.line1!r}", "#8 V3-1")
+    g = abx("upload", ref(s.out, "button", "Ghost section") or "e0", str(resume), env=env)
+    check(ALL_CHECKS[167], g.code == 1 and "not clickable (hidden)" in g.out, f"exit={g.code} line1={g.line1!r}",
+          "#8 V3-2")
+    time.sleep(1.2)
+    check(ALL_CHECKS[168], page_line("upload.html", "up6") is not None
+          and not events("up6", ("target", "decoy", "ghost")), f"events={events('up6')}", "#8")
+
+    # a dialog the page opens after the files land is still answered (Page stays enabled, #11)
+    _, s = load("up7")
+    a = abx("upload", ref(s.out, "button", "Receipt") or "e0", str(resume), env=env)
+    check(ALL_CHECKS[169], a.code == 0 and "uploaded: resume.txt" in a.out
+          and 'dialog: alert "Receipt received"' in a.out, f"exit={a.code} out={a.out.strip().splitlines()}", "#8; #11")
+    k = abx("snapshot", env=env)
+    check(ALL_CHECKS[170], k.code == 0, f"exit={k.code} line1={k.line1!r}", "#8; #11")
+
+    # a label (by its text ref) under a transparent file input that is not its own: covered, neither input gets a file
+    _, s = load("up8")
+    lab = abx("upload", ref(s.out, "StaticText", "Cover letter") or "e0", str(resume), env=env)
+    check(ALL_CHECKS[171], lab.code == 1 and "not clickable (covered" in lab.out and "uploaded:" not in lab.out,
+          f"exit={lab.code} line1={lab.line1!r}", "#8 R1-2")
+    time.sleep(1.2)
+    check(ALL_CHECKS[172], page_line("upload.html", "up8") is not None and not events("up8", ("own", "decoy2")),
+          f"events={events('up8')}", "#8 R1-2")
+
+    # #161: a same-origin iframe's file input is filled; a cross-site (out-of-process) iframe's, and a same-site frame's
+    # inside it, are refused before any click (Page is not enabled on that session, so no chooser event would come)
+    names = ("same frame file", "cross frame file", "nested frame file")
+
+    def frame_refs():  # file inputs print their value: `- button "same frame file" = "No file chosen" [f1e4]`
+        out = abx("snapshot", env=env).out
+        found = {n: m.group(1) for n in names
+                 if (m := re.search(rf'^\s*- button "{re.escape(n)}"(?: = ".*?")? \[(f\d+e\d+)\]', out, re.M))}
+        return found if len(found) == len(names) else None
+
+    o = abx("open", f"{BASE}/upframes.html?tag=upf", env=env)
+    fr = wait_for(frame_refs, timeout=10) or {}
+    u = abx("upload", fr.get("same frame file") or "e0", str(resume), env=env)
+    got = wait_for(lambda: [e for e in events("upf-same", page="upframe.html") if e["ty"] == "change"])
+    ev = [(e["ty"], e["tr"]) for e in events("upf-same", page="upframe.html")]
+    check(ALL_CHECKS[173], o.code == 0 and u.code == 0 and "uploaded: resume.txt" in u.out
+          and ev == [("click", True), ("input", True), ("change", True)] and bool(got)
+          and got[0]["files"] == ["resume.txt"],
+          f"refs={fr} exit={u.code} line1={u.line1!r} events={ev} changes={got}", "#161 UF1; #9")
+    for i, name in enumerate(("cross", "nested")):
+        r = abx("upload", fr.get(f"{name} frame file") or "e0", str(resume), env=env)
+        time.sleep(1.2)
+        pl = page_line("upframe.html", f"upf-{name}")
+        check(ALL_CHECKS[174 + i], r.code == 1 and "cross-site iframe" in r.line1 and pl is not None
+              and not pl["x"]["clicks"] and not pl["up"],
+              f"exit={r.code} line1={r.line1!r} frame clicks={pl and pl['x']['clicks']} events={pl and pl['up']}",
+              "#161 UF2" if name == "cross" else "#161 R2-1")
 
 
 def check_focus(launch_end):
@@ -1781,6 +1966,9 @@ def run_checks():
     check(ALL_CHECKS[49], bool(PG) and all((l.get("b3") or {}).get("hooked", 0) >= 10 and l["b3"]["foreign"] == 0
                                            for l in PG),
           f"pages={[(l['page'], l['tag'], l.get('b3')) for l in PG]}", "B3 stack-trace format")
+
+    # 13b upload (#8, #161): after the probe-wide checks, before the focus checks so they cover it ------------------------
+    check_upload()
 
     check_focus(launch_end)
 

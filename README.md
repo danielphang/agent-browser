@@ -146,7 +146,6 @@ Full reference: `skills/browser/SKILL.md`. Per-site notes the agent keeps: `skil
 cd abx && uv run pytest -q                                  # unit tests (no Chrome)
 uv run --project abx python stealth-check/t_abx.py          # integration: throwaway Chrome on 9335 + local probe page
 uv run --project abx python stealth-check/t_profiles.py     # integration: two named profiles on throwaway Chromes (9336/9337)
-uv run --project abx python stealth-check/t_upload.py       # abx upload on stealth-check/www/upload.html (Chrome on 9339)
 ```
 
 The integration test drives a throwaway Chrome against a local page that records what a site's bot script would see
