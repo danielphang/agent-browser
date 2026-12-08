@@ -2281,3 +2281,12 @@ Undo: revert 313acb1.
   (`test_a_block_page_served_with_403_logs_its_status`: a 403 block page logs 403 and starts no hold).
 - **Undo.** In `check_status`, skip `Pacer.response` for a non-429/503 status when the page is a block page; or revert
   the squash commit.
+- **Cost on the 503 side (gatekeeper, from verifier nit V1-N2).** A block page served with 503 now holds the site
+  2-2.4 min even after the user clears it (`r1-verifier/e2e-branch.txt` scenario b: held 132 s). A third 429/503 in a
+  row (n=3, 480-576 s) can pass the 540 s default `ABX_MAX_WAIT`, so that act is refused instead of slept. This is
+  DESIGN's 429/503 rule as written, and SKILL.md tells the agent; whether real challenge pages are served with 503 is
+  not checked.
+- **Deferred (gatekeeper).** Not at the loop cap; open nits only. R1-N1 (SKILL.md:104 says the act succeeded when a
+  block page prints `HTTP 403` under exit 3) is #298. The proposed follow-up "an act whose command fails after a
+  navigation skips the status read" (two proposals, one finding, not reproduced) shares #207's root (work after `fn`
+  is skipped when it raises), so it went onto #207 as a comment instead of a new issue. Undo: file it on its own.
