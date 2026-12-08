@@ -1,0 +1,40 @@
+$ git -C . archive a36d9e70 abx | tar -x -C $S/main-tree   (main's abx; BLOCK_TITLES line:)
+18:BLOCK_TITLES = re.compile(r"Just a moment\.\.\.|Attention Required|Access denied|Pardon Our Interruption")
+$ python3 evidence/issues/280-block-title-match/r1-coder/proof_e2e.py $S/main-tree/abx $S/run-main
+[so] title="mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflow"
+  $ abx open http://[::1]:8799/so
+  exit=3 stdout[:2]=['error: challenge', 'challenge: block page (mysql - Access denied for user \'root\'@\'localhost\' (using password: YES) - Stack Overflow) — ask the user to solve it in the "e2eso" window, then continue'] mult=2.0
+[so] title="mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflow"
+  $ abx snapshot
+  exit=3 stdout[:2]=['error: challenge', 'challenge: block page (mysql - Access denied for user \'root\'@\'localhost\' (using password: YES) - Stack Overflow) — ask the user to solve it in the "e2eso" window, then continue'] mult=2.0
+[gh] title='Git push: Access denied · Issue #42 · acme/tool'
+  $ abx open http://[::1]:8799/gh
+  exit=3 stdout[:2]=['error: challenge', 'challenge: block page (Git push: Access denied · Issue #42 · acme/tool) — ask the user to solve it in the "e2egh" window, then continue'] mult=2.0
+[gh] title='Git push: Access denied · Issue #42 · acme/tool'
+  $ abx snapshot
+  exit=3 stdout[:2]=['error: challenge', 'challenge: block page (Git push: Access denied · Issue #42 · acme/tool) — ask the user to solve it in the "e2egh" window, then continue'] mult=2.0
+[jury] title='Jury duty: Attention Required for all summoned residents'
+  $ abx open http://[::1]:8799/jury
+  exit=3 stdout[:2]=['error: challenge', 'challenge: block page (Jury duty: Attention Required for all summoned residents) — ask the user to solve it in the "e2ejury" window, then continue'] mult=2.0
+[jury] title='Jury duty: Attention Required for all summoned residents'
+  $ abx snapshot
+  exit=3 stdout[:2]=['error: challenge', 'challenge: block page (Jury duty: Attention Required for all summoned residents) — ask the user to solve it in the "e2ejury" window, then continue'] mult=2.0
+[akamai] title='Access Denied'
+  $ abx open http://[::1]:8799/akamai
+  exit=0 stdout[:2]=['ok', 'url=http://[::1]:8799/akamai title=Access Denied'] mult=1.0
+[akamai] title='Access Denied'
+  $ abx snapshot
+  exit=0 stdout[:2]=['ok', 'http://[::1]:8799/akamai · Access Denied'] mult=1.0
+[px] title='Access to this page has been denied.'
+  $ abx open http://[::1]:8799/px
+  exit=0 stdout[:2]=['ok', 'url=http://[::1]:8799/px title=Access to this page has been denied.'] mult=1.0
+[px] title='Access to this page has been denied.'
+  $ abx snapshot
+  exit=0 stdout[:2]=['ok', 'http://[::1]:8799/px · Access to this page has been denied.'] mult=1.0
+[cf] title='Just a moment...'
+  $ abx open http://[::1]:8799/cf
+  exit=3 stdout[:2]=['error: challenge', 'challenge: block page (Just a moment...) — ask the user to solve it in the "e2ecf" window, then continue'] mult=2.0
+[cf] title='Just a moment...'
+  $ abx snapshot
+  exit=3 stdout[:2]=['error: challenge', 'challenge: block page (Just a moment...) — ask the user to solve it in the "e2ecf" window, then continue'] mult=2.0
+[exit 0]

@@ -475,6 +475,29 @@ def test_block_page_titles():
     assert page.detect_challenge("Tee Times - Baylands Golf Links", []) is None
 
 
+def test_a_title_that_only_mentions_a_block_phrase_is_not_a_block_page():
+    for t in ["mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflow",
+              "Git push: Access denied · Issue #42 · acme/tool",
+              "Jury duty: Attention Required for all summoned residents"]:
+        assert page.detect_challenge(t, []) is None, t
+
+
+def test_akamai_and_perimeterx_block_titles():
+    for t in ["Access Denied", "Access to this page has been denied."]:
+        kind = page.detect_challenge(t, [])
+        assert isinstance(kind, str) and kind.startswith("block page"), t
+
+
+def test_cloudflare_access_denied_with_its_site_suffix():
+    kind = page.detect_challenge("Access denied | shop.test used Cloudflare to restrict access", [])
+    assert isinstance(kind, str) and kind.startswith("block page")
+
+
+def test_a_site_page_titled_access_denied_then_its_name_is_not_a_block_page():
+    for t in ["Access Denied | Example Docs", "Access denied | Troubleshooting sign-in | Example Help Center"]:
+        assert page.detect_challenge(t, []) is None, t
+
+
 def test_visible_vendor_iframes_trigger():
     for src in ["https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/turnstile/if/ov2/av0/rcv/x",
                 "https://www.google.com/recaptcha/api2/anchor?k=x", "https://www.recaptcha.net/recaptcha/api2/bframe",

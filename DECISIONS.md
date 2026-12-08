@@ -2290,3 +2290,53 @@ Undo: revert 313acb1.
   block page prints `HTTP 403` under exit 3) is #298. The proposed follow-up "an act whose command fails after a
   navigation skips the status read" (two proposals, one finding, not reproduced) shares #207's root (work after `fn`
   is skipped when it raises), so it went onto #207 as a comment instead of a new issue. Undo: file it on its own.
+
+### #280 a block page is a vendor's whole title (2026-12-08, burn-down loop 4, coder r1)
+- **What.** `detect_challenge` (`abx/abx/page.py`) now matches the whole title, in any letter case, against the
+  vendors' block-page titles (`Just a moment...`, `Attention Required! | Cloudflare`, `Access denied` alone or as
+  `Access denied | <site> used Cloudflare to restrict access`, `Access to this page has been denied` with or without
+  its `.`, `Pardon Our Interruption`) instead of finding one of four phrases anywhere in the title, in one case only.
+  That adds Akamai's `Access Denied` and PerimeterX's title. Cost: a site's own deny page whose title only contains a
+  phrase (`Access denied - Example Shop`, `Access denied | Example Shop`) no longer hands off; abx reads it as an
+  ordinary page, as it already reads `403 Forbidden` or any other wording outside the list.
+- **Fix wave rf1 (verifier V1).** r1 accepted `Access denied` followed by any ` | …`; under `re.I` that handed off an
+  ordinary `Access Denied | Example Docs` page, which main reads as ordinary. The suffix is now Cloudflare's own
+  wording only (`r1-verifier/e2e-branch.txt` docs row; `rf1-coder/e2e-after.txt`).
+- **Why.** The issue's proposed fix. A phrase match hands off ordinary pages that quote an error (a Stack Overflow
+  question, a GitHub issue): exit 3 on every look, and each one doubles every site's pacing for 24 h. A missed custom
+  deny page leaves the agent reading a page that says it is denied (inferred, not run). The vendor titles come from
+  their stock pages, as the issue says, not from a run here.
+- **Evidence.** `evidence/issues/280-block-title-match/r1-coder/titles-main.txt` and `titles-branch.txt` (every title
+  from the issue, main vs branch), `unit.txt`, `integration.txt` (check 186).
+- **Undo.** Revert the squash commit, or add the missed title to `BLOCK_TITLES`.
+- **Deferred (gatekeeper).** Not at the loop cap; open nits only. R1-N1 (REPORT.md and the PR body showed the
+  fix-wave CONTRACT.md:51 ruling as pending) is fixed in both. R1-N2 (no unit row pins PerimeterX's title without its
+  final `.`) is #305; it is a test addition the gatekeeper does not write, and the behaviour is shown in
+  `r1-review/titles-edge.txt`. Undo: add the row to `test_akamai_and_perimeterx_block_titles` and close #305.
+
+## Test-change ruling: abx/tests/CONTRACT.md:51 in #280 (2026-12-08, burn-down loop 4, r1 verifier)
+- **What.** Tests commit f5a8ad4c rewrites the `detect_challenge` row's title rule: a whole title, any letter case, from
+  the list `Just a moment...`, `Attention Required! | Cloudflare`, `Access denied` alone or followed by ` | …`,
+  `Access to this page has been denied` with or without its `.`, `Pardon Our Interruption`, where main's row listed four
+  phrases. It is the only removed or changed line under `abx/tests` and `stealth-check/t_abx.py`; `test_snapshot.py`
+  and `t_abx.py` only gain lines, nothing changed after the tests commit, and the branch has no merge commits
+  (`evidence/issues/280-block-title-match/r1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The issue asks for this row to be updated (#280, "Update ... abx/tests/CONTRACT.md:51"). It is
+  the spec text, not an assertion: `test_block_page_titles` keeps its four titles and its negative row unchanged and
+  still passes (`r1-verifier/unit.txt`). The row inherits finding V1 of the same round (the ` | …` suffix form, with
+  any letter case, also catches an ordinary `Access Denied | Example Docs`); the fix wave that narrows the regex narrows
+  this row too, and that change is ruled in its round.
+- **Undo.** Restore main's line; the contract would then describe the phrase match #280 removes.
+
+## Test-change ruling: abx/tests/CONTRACT.md:51 in #280 fix wave rf1 (2026-12-08, burn-down loop 4, r2 verifier)
+- **What.** Fix-wave commit cc623e20 changes the `detect_challenge` row again: Cloudflare's `Access denied` form is now
+  "alone or as `Access denied | <site> used Cloudflare to restrict access`" where the r1 row said "alone or followed by
+  ` | …`". It is the only removed or changed test line after the tests commit f5a8ad4c; `test_snapshot.py` only gains
+  the new `test_a_site_page_titled_access_denied_then_its_name_is_not_a_block_page` (66f9b6f3), `t_abx.py` is untouched
+  in the fix wave, and the branch has no merge commits
+  (`evidence/issues/280-block-title-match/r2-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The r1 ruling foresaw it: the row narrows exactly as finding V1's fix narrows `BLOCK_TITLES`
+  (`abx/abx/page.py:19`), so spec and code agree. It is spec text, not an assertion; no existing test row changes, and
+  `test_cloudflare_access_denied_with_its_site_suffix` (the 1020 title) still passes (`r2-verifier/unit.txt`).
+- **Undo.** Restore the r1 line; it would then describe the open ` | …` suffix that V1 showed hands off an ordinary
+  `Access Denied | Example Docs` page.
