@@ -1,0 +1,12 @@
+# Reproduction: branch HEAD e2abe17bfb99bc5f100057f66aa1f84680d31015 with only the 'check_upload()' call in run_checks removed (scratch copy).
+$ grep -n 'check_upload' stealth-check/t_abx.py
+1100:def check_upload():
+$ cd abx && uv run pytest -q tests/test_it_coverage.py
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v188/deadcall/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v188/deadcall/abx
+Installed 7 packages in 20ms
+.                                                                        [100%]
+1 passed in 0.10s
+[exit 0]

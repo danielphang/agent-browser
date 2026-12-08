@@ -1,0 +1,1 @@
+Mutation run dirs keep transcript.txt, results.json and headers.jsonl; their probe-abx.jsonl (6.6 MB each) and focus-samples.json were not committed (re-derivable with tools/runall.sh; the gating outcome is in the run's .txt).

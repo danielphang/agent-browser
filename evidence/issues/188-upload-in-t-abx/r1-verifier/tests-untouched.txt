@@ -1,0 +1,46 @@
+$ git log -p --first-parent --no-merges 57aecf45..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' | cut -c1 | sort | uniq -c
+ 188 +
+
+$ git log --merges --oneline origin/main..HEAD
+[none above = no merge commits]
+
+$ git show --stat --format='%H %s' 57aecf45
+57aecf45d34f9ae69b2eb73d1ab7f8476957b550 tests for #188: t_abx.py must run every abx command
+
+ abx/tests/test_it_coverage.py                      | 18 +++++++++++++++
+ abx/tests/test_upload.py                           |  2 +-
+ evidence/issues/188-upload-in-t-abx/INTENT.md      | 26 ++++++++++++++++++++++
+ .../issues/188-upload-in-t-abx/r1-coder/red.txt    | 25 +++++++++++++++++++++
+ 4 files changed, 70 insertions(+), 1 deletion(-)
+
+$ git show 57aecf45 -- abx/tests/test_upload.py
+commit 57aecf45d34f9ae69b2eb73d1ab7f8476957b550
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 18:17:27 2026 -0800
+
+    tests for #188: t_abx.py must run every abx command
+    
+    The gated integration run never runs `abx upload`; its only real-Chrome
+    check is stealth-check/t_upload.py, which no workflow step runs. Red on
+    main: upload is the one command t_abx.py does not run (r1-coder/red.txt).
+    test_upload.py's docstring now names t_abx.py as the real-Chrome proof.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_upload.py b/abx/tests/test_upload.py
+index fad6922f..9e45b568 100644
+--- a/abx/tests/test_upload.py
++++ b/abx/tests/test_upload.py
+@@ -1,6 +1,6 @@
+ """#8 `abx upload <ref> <file>...`: a trusted click on the ref opens the file chooser, which abx intercepts and answers
+ with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C18). Fakes stand in for Chrome; the
+-real-Chrome proof is stealth-check/t_upload.py (upload.html) in the issue's evidence folder."""
++real-Chrome proof is stealth-check/t_abx.py "upload: ..." on www/upload.html and www/upframes.html (#188)."""
+ import asyncio
+ 
+ import pytest
+
+$ git diff --stat origin/main...HEAD -- stealth-check/t_upload.py
+ stealth-check/t_upload.py | 262 ----------------------------------------------
+ 1 file changed, 262 deletions(-)

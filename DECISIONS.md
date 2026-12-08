@@ -2194,3 +2194,40 @@ Undo: revert 313acb1.
   contexts differently, check 145 could pass with an abx that keeps the id. `abx/tests/test_world.py` (a fake Chrome)
   is the guard that does not depend on Chrome.
 - Undo: revert the rf1 tests commit (`tests for #187: check 145 starts from page2, about:blank, page2 …`).
+
+## `abx upload` runs in the gated t_abx.py; t_upload.py deleted (2026-12-07, #188 and #161, burn-down loop 4, r1 coder)
+- **What.** t_upload.py's eight upload cases move into `stealth-check/t_abx.py` as `check_upload()` on t_abx's own
+  runner, `check()`, `ref()`, `page_line()` and `wait_for()`, as 27 gating checks. Three more gating checks are the
+  #161 iframe cases, which had lived only in evidence scripts: a same-origin iframe's file input is filled, and a
+  cross-site iframe's input, or a same-site frame's inside it, is refused before any click. They run on two new pages,
+  `www/upframes.html` and `www/upframe.html`. `stealth-check/t_upload.py` and its README line are deleted.
+  `abx/tests/test_it_coverage.py` fails when t_abx.py stops running any `abx` subcommand.
+- **Placement (decided without the user).** `check_upload()` runs after the probe-wide checks (step 13b) and before the
+  focus checks, with its own agent and ABX_HOME, as `check_leave_guard` does. Reason: in the button flow, upload.html
+  calls its hidden input's `click()` itself. That is an untrusted click, so "probe: no untrusted input" would fail on
+  that page (`evidence/issues/8-file-upload/rvf2-coder/t_upload-run/probe.jsonl`, tag up2: `untrustedInput` true, the
+  other seven tags false). Exempting that page needs a changed line in an existing check, which needs a verifier ruling.
+  As a result the upload pages stay outside the probe-wide checks, as they were in t_upload.py. The plain-input page
+  keeps t_upload's own probe check (webdriver, CDP, untrusted input, globals). Covering every upload page is proposed as a
+  follow-up. The focus-steal check samples every command, uploads included, so t_upload's "focus: frontmost app
+  unchanged by upload" is dropped. B6's per-command INFO lines show `none` for the upload commands, because B6 reads page
+  rows captured before them. The upload's own focus/blur INFO line stays.
+- **Tightened.** The off-screen honeypot refusal now always runs (t_upload skipped it when the snapshot did not list the
+  ref), and its ref is required by the first upload check.
+- **Tests commit.** `57aecf45` adds the coverage test and changes one docstring line in `abx/tests/test_upload.py` (it
+  named t_upload.py). After that commit, `abx/tests` and t_abx.py change only by added lines.
+- Undo: revert the #188 squash commit. That restores t_upload.py, which still runs on its own ports, 9339 and 8783.
+- **Test-line ruling (r1-verifier, burn-down loop 4, 2026-12-07): accepted.** (1) `abx/tests/test_upload.py`, one
+  changed line in the tests commit `57aecf45`: the module docstring names t_abx.py instead of t_upload.py as the
+  real-Chrome proof. No assertion or test body changed. (2) After `57aecf45`, `abx/tests` and t_abx.py change only by
+  added lines (188 added, 0 removed; no merge commits): `evidence/issues/188-upload-in-t-abx/r1-verifier/tests-untouched.txt`.
+  (3) `stealth-check/t_upload.py` is deleted. Each of its gating checks maps to a t_abx.py `upload:` check that asserts
+  the same or more: open and snapshot merge into one check that now also requires the honeypot's ref; the honeypot
+  refusal always runs; the probe check compares exact values; the "no file" checks also require the page's row. The one
+  check dropped is "focus: frontmost app unchanged by upload": the focus-steal check covers every command, the uploads
+  included, because `check_upload()` runs before `check_focus()`. Main's t_upload.py (28/28, focus check INFO on a locked
+  screen: `r1-verifier/t_upload-main.txt`) and the branch's 30 `upload:` checks (all PASS:
+  `r1-verifier/integration-branch.txt`) were run the same evening. Undo: revert the #188 squash commit.
+- **Gatekeeper (burn-down loop 4, 2026-12-07).** No unruled test change (`evidence/issues/188-upload-in-t-abx/r1-gatekeeper/tests-untouched.txt`).
+  Nits and proposals filed, not fixed here: #269 (upload pages outside the probe-wide checks; two proposals merged
+  into one), #270 (V1), #271 (chrome_main_pid helper flake), #272 (RV2). RV1 is left as the file's convention.
