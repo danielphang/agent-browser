@@ -1,0 +1,228 @@
+HEAD c7b28bd6c6f9d3b97f8aeea739dcf7762d581303; origin/main eace4515e4c02a96f48c4d097dc2affe69df538a
+$ git diff origin/main...HEAD -- . ":(exclude)evidence"
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 47c536f0..f3ef64cf 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -2266,3 +2266,18 @@ Undo: revert 313acb1.
+   open, deferred to #293 rather than run another fix wave for one doc line. The r2 verifier's proposal about the
+   `invalid: "spelling"` test node was dropped as stale: 619fbfaa removed that node. Undo: fix #293, or revert the
+   squash commit.
++
++### #276 a block page's HTTP status counts like any other page's (2026-12-08, burn-down loop 4, coder r1)
++- **What.** `Run.act` now reads the new document's HTTP status before its challenge check (`abx/abx/cli.py`), so a
++  block page served with 429/503 holds the site, prints `backoff:` under the hand-off and logs its status. Side effect:
++  a block page with any other status (a 403, a 200) now ends the domain's 429/503 streak, by DESIGN's rule "any other
++  status resets n" (`Pacer.response`, `abx/abx/pace.py:149-151`). Main never read a block page's status, so it left the
++  streak alone.
++- **Why.** Main's exception was the bug, not a decision. Keeping the streak for block pages only would need the
++  challenge known inside the status check, a second path, for one sequence: a 429, then a non-429/503 block page, then
++  another 429 with no ordinary page between. There the second hold is 2 min (n=1) instead of 4 min (n=2); the block
++  page has already doubled the pacing multiplier. Inferred from the code; not run.
++- **Evidence.** `evidence/issues/276-challenge-status-backoff/r1-coder/unit.txt`
++  (`test_a_block_page_served_with_403_logs_its_status`: a 403 block page logs 403 and starts no hold).
++- **Undo.** In `check_status`, skip `Pacer.response` for a non-429/503 status when the page is a block page; or revert
++  the squash commit.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index c04765c3..ac4e25d5 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -290,10 +290,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` /
+   `responseStatus` from the navigation timing entry in the isolated world. 429/503 → `Pacer.response` holds the landed
+   domain 120 s × 2^(n−1) (n-th in a row; cap 30 min; +0–20 % jitter), never shortening a later slot, and the act prints
+   `backoff: …`; any other status resets n (≥ 400 prints `HTTP <status>`). Retry-After is not readable without the
+-  Network domain. The status is logged as `status` in the action log. An error status with an empty body is Chrome's
+-  own error page (`chrome-error://chromewebdata/`; `Page.navigate` reports `net::ERR_HTTP_RESPONSE_CODE_FAILURE`,
+-  which `open` treats as loaded): its timing entry still carries the status, and `Tab.location` reports the URL it
+-  failed to load (current entry of `Page.getNavigationHistory`), so the hold lands on the real domain.
++  Network domain. The status is logged as `status` in the action log. It is read before the act's challenge check, so a
++  block page's status counts like any other page's (#276): 429/503 holds the domain, anything else resets n, and the
++  log row has it. An error status with an empty body is Chrome's own error page (`chrome-error://chromewebdata/`;
++  `Page.navigate` reports `net::ERR_HTTP_RESPONSE_CODE_FAILURE`, which `open` treats as loaded): its timing entry still
++  carries the status, and `Tab.location` reports the URL it failed to load (current entry of
++  `Page.getNavigationHistory`), so the hold lands on the real domain.
+   No response at all (refused, DNS, bad port) is the same error page with status 0: the act prints
+   `load failed: <net error code>` (its `.error-code` text) and the backoff streak is left alone.
+ - Challenge seen → multiplier ×2 (max 4), persisted; decays back to 1 after 24 h without one. One multiplier for every
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index a9336c90..aeb2f1aa 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -289,8 +289,8 @@ class Run:
+ 
+     # ---- shared act machinery -------------------------------------------------------------------------------------
+     async def act(self, kind, fn, domain=None):
+-        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge or a
+-        429/503. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183)."""
++        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a 429/503, then for a
++        challenge. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183)."""
+         self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
+         self.waited = self.pacer.before(self.domain)
+         doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
+@@ -310,8 +310,8 @@ class Run:
+                 self.state["mouse_doc"] = doc
+         self.lines.append(f"url={self.url} title={title}" if self.url else "url=? (page still loading; run snapshot)")
+         self.point_at_site_notes()
+-        await self.check_challenge()
+         await self.check_status(doc)
++        await self.check_challenge()
+ 
+     def point_at_site_notes(self):
+         told, host = self.state.setdefault("site_notes", []), pace.domain_of(self.url)
+diff --git a/abx/tests/test_challenge_count.py b/abx/tests/test_challenge_count.py
+index a1336619..facf8c34 100644
+--- a/abx/tests/test_challenge_count.py
++++ b/abx/tests/test_challenge_count.py
+@@ -3,6 +3,8 @@ check is still showing, that look must not double the pacing multiplier again. A
+ each command runs as cli.main runs it (Run.main, then Run.close), so the agent state file carries what one command saw
+ to the next."""
+ import asyncio
++import json
++import time
+ 
+ import pytest
+ 
+@@ -156,3 +158,63 @@ def test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it(tmp_path
+     assert command(tmp_path, "press", "Escape")[1] == 0
+     assert captcha_handed_off(command(tmp_path, "snapshot"))
+     assert multiplier(tmp_path) == 2.0
++
++
++class StatusChrome(FakeChrome):
++    """#276: `open` loads a new document (a new performance.timeOrigin) that came with HTTP `status`."""
++
++    def __init__(self, href, status):
++        super().__init__(href)
++        self.status = status
++
++    async def send(self, method, params=None, **kw):
++        if method == "Page.navigate":
++            self.doc += 1
++        if method == "Runtime.evaluate" and params["expression"] == cli.DOC_JS:
++            return {"result": {"value": [self.doc, self.status]}}
++        return await super().send(method, params, **kw)
++
++
++@pytest.fixture
++def abx_open(tmp_path, tab, monkeypatch, capsys):
++    """`abx open <tab.href>` through cli.main, pacing on, the page answering with `status`: (exit code, stdout lines,
++    pacing.json, actions.jsonl rows)."""
++    monkeypatch.setattr(cli.sys, "platform", "darwin")
++    for name in ("ABX_PROFILE", "ABX_PROFILE_NAME", "ABX_AGENT", "ABX_PACE", "ABX_MAX_WAIT"):
++        monkeypatch.delenv(name, raising=False)
++    monkeypatch.setenv("ABX_HOME", str(tmp_path))
++    monkeypatch.setenv("ABX_PORT", "9399")
++
++    def go(status):
++        fake = StatusChrome(tab.href, status)
++
++        async def connect(url, **kw):
++            return fake
++        monkeypatch.setattr(cli.CDP, "connect", connect)
++        with pytest.raises(SystemExit) as e:
++            cli.main(["open", tab.href])
++        rows = [json.loads(line) for f in tmp_path.glob("runs/*/actions.jsonl") for line in f.read_text().splitlines()]
++        pacing = json.loads((tmp_path / "pacing.json").read_text())
++        return e.value.code, capsys.readouterr().out.splitlines(), pacing, rows
++    return go
++
++
++@pytest.mark.parametrize("status", [429, 503])
++def test_a_block_page_served_with_429_or_503_hands_off_and_holds_the_site(abx_open, status):
++    """The hand-off still comes first; the site is held as for any 429/503, so the agent's next act there after the user
++    clears the check waits out the hold instead of retrying seconds later, and the log row keeps the status."""
++    code, out, pacing, rows = abx_open(status)
++    assert code == 3
++    assert out[0] == "error: challenge" and out[1].startswith("challenge: block page"), out
++    assert any(line.startswith(f"backoff: HTTP {status} from shop.test; the next act there waits") for line in out), out
++    assert pacing["backoff"] == {"shop.test": 1}
++    assert pacing["next"]["shop.test"] - time.time() >= 115
++    assert [row["status"] for row in rows] == [status]
++
++
++def test_a_block_page_served_with_403_logs_its_status(abx_open):
++    """actions.jsonl tells a 403 block from a 429 one."""
++    code, out, pacing, rows = abx_open(403)
++    assert code == 3 and out[0] == "error: challenge"
++    assert "HTTP 403" in out and not pacing.get("backoff")
++    assert [row["status"] for row in rows] == [403]
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index f00ebe28..0a62fd6e 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -92,7 +92,8 @@ used up the next act waits and says why (`paced: waiting 312.0s (cap 120 per 10m
+ `/loop` on one site will slow down; that is intended — don't spread one site over several agents to get around it.
+ If a page answers "too many requests" or "unavailable" (HTTP 429/503), the act prints `backoff: HTTP 429 from
+ <site>; the next act there waits 131s` and the next act on that site sleeps that long (2 min, doubling up to 30 min if
+-it happens again; `paced: waiting 131.0s (backoff after HTTP 429/503 on <site>)`). Don't retry sooner (not with curl
++it happens again; `paced: waiting 131.0s (backoff after HTTP 429/503 on <site>)`). A block page (exit 3) can carry
++the same `backoff:` line; the hold still applies after the user clears the check. Don't retry sooner (not with curl
+ or another agent either): an early retry is what gets you blocked. `back` counts on the site it goes back to, so
+ leaving that site with `back` does not wait and going `back` to it does. An act sleeps at most 9 min for pacing: run act
+ commands with a 10-minute timeout (`timeout: 600000` on the Bash tool), because a wait killed by a timeout still
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 1f39297e..62aeb1bb 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -491,6 +491,8 @@ ALL_CHECKS = [
+     "invalid email and the unticked required box are marked (required)/(invalid); an optional field is not (#274)",
+     "429: back from a 127.0.0.1 page into the held ::1 page paces on ::1: past ABX_MAX_WAIT=5 it is refused naming "
+     "::1, and the server sees no second /first (#275)",
++    "429: a block page (`Just a moment...`) served with 429 on [::1] hands off (exit 3) and prints the backoff line; "
++    "pacing.json backoff {::1: 1}, ::1 held >= 115 s, log row status 429 (#276)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -744,6 +746,42 @@ def check_challenge_once():
+           f"exits={[r.code for r in rs]} mult={mult()} outs={[r.out.strip()[:80] for r in rs]}", "Issue #166; TELLS D7")
+ 
+ 
++# issue #276: a block page that came with a 429 (Cloudflare's rate-limit page is reportedly one) must still hold the
++# site. Own agent and ABX_HOME with pacing on, run after the action-log check: ::1 starts free of the 429 check's hold,
++# and the "it" agent's window and log stay untouched. The harness closes the agent's window afterwards.
++CHAL429_PORT = WEB_PORT + 4
++
++
++class Chal429(Busy):
++    def do_GET(self):
++        self.send_response(429)
++        self.send_header("Content-Type", "text/html")
++        self.end_headers()
++        self.wfile.write(b"<title>Just a moment...</title><p>local fake block page, rate limited</p>")
++
++
++def check_429_challenge():
++    home = RUN / "home-429chal"
++    env = dict({k: v for k, v in ENV.items() if k != "ABX_PACE"}, ABX_AGENT="chal429", ABX_HOME=str(home))
++    srv = BusyServer(("::1", CHAL429_PORT), Chal429)
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    try:
++        r = abx("open", f"http://[::1]:{CHAL429_PORT}/chal429", env=env)
++    finally:
++        srv.shutdown()
++    st = json.loads((home / "pacing.json").read_text()) if (home / "pacing.json").exists() else {}
++    held = st.get("next", {}).get("::1", 0) - r.t1
++    statuses = [json.loads(l).get("status") for f in home.glob("runs/*/actions.jsonl")
++                for l in f.read_text().splitlines()]
++    check(ALL_CHECKS[178], r.code == 3 and r.line1 == "error: challenge" and "backoff: HTTP 429 from ::1" in r.out
++          and st.get("backoff") == {"::1": 1} and held >= 115 and statuses == [429],
++          f"exit={r.code} out={r.out.strip()[:300]!r} backoff={st.get('backoff')} held {held:.0f}s after exit "
++          f"log statuses={statuses}", "Issue #276; TELLS D12")
++    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
++        if t.get("type") == "page" and f":{CHAL429_PORT}/" in t.get("url", ""):  # test cleanup only
++            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
++
++
+ def check_cut_emoji():
+     """#163: cutemoji.html cuts a review between the two halves of an emoji (a lone surrogate), in the page text, then
+     in the title. Every command there must still print ok, exit 0 and log one row, and the click land once."""
+@@ -1959,6 +1997,8 @@ def run_checks():
+ 
+     # 12b back closes a tab with a leave guard (#106 V106-1): own agent, after the action-log check ---------------------
+     check_leave_guard()
++    # 12c a block page served with 429 (#276): own agent and ABX_HOME, after the action-log check -------------------------
++    check_429_challenge()
+ 
+     # 13 probe-wide --------------------------------------------------------------------------------------------------------
+     time.sleep(1.5)
+[exit 0]
