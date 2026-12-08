@@ -1,0 +1,52 @@
+$ python3 compare.py
+# main ce6ca774 vs branch head 4a2c9dbf (code 319efa6a): exit codes, head time
+spaces.html  snapshot             'Tee times Monday'                 main=1 head=0 (0.12s)  head better than main
+spaces.html  snapshot             'Price: $45 · 4 spots'             main=1 head=0 (0.12s)  head better than main
+spaces.html  snapshot             'Book now'                         main=1 head=0 (0.12s)  head better than main
+spaces.html  snapshot             '7:05 AM'                          main=0 head=0 (0.12s)  same as main
+spaces.html  snapshot             '$45'                              main=0 head=0 (0.12s)  same as main
+spaces.html  text                 'Tee times'                        main=0 head=0 (0.12s)  same as main
+spaces.html  text                 'Monday'                           main=0 head=0 (0.12s)  same as main
+spaces.html  text                 'Price:\xa0$45 · 4\xa0spots'       main=0 head=0 (0.12s)  same as main
+spaces.html  text                 'Book'                             main=0 head=0 (0.12s)  same as main
+spaces.html  text                 'now'                              main=0 head=0 (0.12s)  same as main
+spaces.html  text                 '7:05 AM\t$45'                     main=0 head=0 (0.12s)  same as main
+spaces.html  hand                 '7:05 AM $45'                      main=1 head=0 (0.12s)  head better than main
+spaces.html  hand                 'Price: $45'                       main=1 head=0 (0.12s)  head better than main
+spaces.html  hand-negative        'Price: $46'                       main=1 head=1 (3.32s)  same as main
+spaces.html  hand-padded          '\t Price: $45 \xa0'               main=1 head=0 (0.14s)  head better than main
+edges.html   snapshot             'Gift\ufeffcard'                   main=0 head=0 (0.12s)  same as main
+edges.html   snapshot             'Next line'                        main=1 head=1 (3.39s)  same as main
+edges.html   snapshot             'Unit sep'                         main=1 head=1 (3.32s)  same as main
+edges.html   snapshot             'Two spaces'                       main=1 head=0 (0.14s)  head better than main
+edges.html   snapshot             'Total 4 spots'                    main=1 head=0 (0.12s)  head better than main
+edges.html   snapshot             'Book now'                         main=0 head=0 (0.12s)  same as main
+edges.html   snapshot             'Seat 12A'                         main=1 head=0 (0.12s)  head better than main
+edges.html   text                 'Gift\ufeffcard'                   main=0 head=0 (0.12s)  same as main
+edges.html   text                 'Next'                             main=0 head=0 (0.12s)  same as main
+edges.html   text                 'line'                             main=0 head=0 (0.12s)  same as main
+edges.html   text                 'Unit\x1fsep'                      main=0 head=0 (0.13s)  same as main
+edges.html   text                 'Two  spaces'                      main=0 head=0 (0.12s)  same as main
+edges.html   text                 'Total 4\xa0spots'                 main=0 head=0 (0.12s)  same as main
+edges.html   text                 'Book now'                         main=0 head=0 (0.12s)  same as main
+edges.html   text                 'Seat\xa012A'                      main=0 head=0 (0.12s)  same as main
+edges.html   hand-cross-block     'spots Book'                       main=1 head=0 (0.12s)  head better than main
+edges.html   hand-frame           'Seat 12A'                         main=1 head=0 (0.13s)  head better than main
+edges.html   hand-negative        'Seat 12B'                         main=1 head=1 (3.36s)  same as main
+edges.html   hand-blank           '   '                              main=1 head=0 (0.14s)  head better than main
+literal.html snapshot             'Say "hi" \\ back'                 main=0 head=0 (0.12s)  same as main
+literal.html snapshot             'Calc a+b*c (x) $1'                main=0 head=0 (0.12s)  same as main
+literal.html snapshot             'Line sep'                         main=1 head=0 (0.13s)  head better than main
+literal.html snapshot             '\ufeffLead bom'                   main=0 head=0 (0.12s)  same as main
+literal.html text                 'Say "hi" \\ back'                 main=0 head=0 (0.12s)  same as main
+literal.html text                 'Calc a+b*c (x) $1'                main=0 head=0 (0.12s)  same as main
+literal.html text                 'Line'                             main=0 head=0 (0.12s)  same as main
+literal.html text                 'sep'                              main=0 head=0 (0.12s)  same as main
+literal.html text                 '\ufeffLead bom'                   main=0 head=0 (0.12s)  same as main
+literal.html hand-padded          '  Say "hi" \\ back \n'            main=1 head=0 (0.12s)  head better than main
+literal.html hand-specials        'a+b*c (x) $1'                     main=0 head=0 (0.12s)  same as main
+literal.html hand-u2028-as-space  'Line sep'                         main=1 head=0 (0.12s)  head better than main
+literal.html hand-bom-padded      '\ufeffLead bom'                   main=0 head=0 (0.12s)  same as main
+literal.html hand-negative        "Say 'hi'"                         main=1 head=1 (3.31s)  same as main
+counts: {'head better than main': 15, 'same as main': 33}
+[exit 0]

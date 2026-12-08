@@ -2247,3 +2247,12 @@ Undo: revert 313acb1.
   `Runtime.evaluate` by running the expression abx sends in `node`, so the test checks what JS's `\s` really matches
   rather than a Python model of it. The unit suite now needs `node` on PATH (README "Development"; GitHub's
   ubuntu-latest image has it; locally fnm). Undo: revert the #273 squash commit.
+- **Test-line ruling (r2-verifier, burn-down loop 4, 2026-12-07): accepted.** `abx/tests/test_frames.py:93`, one
+  changed line in 2a11bfc2: the FakeChrome reader finds wait's string with `\.includes\(("…")` and no longer requires
+  the call to end the expression (`\)\s*$` dropped). Why it is not a weakening: the fake is a parser of the expression
+  abx sends, and the fix wave's expression ends in `.replace(/\s+/g, ' ').trim())`, so the anchored regex found no
+  string and answered every wait with the whole page text (truthy), which fails 6 frame tests at the head; the new
+  regex on main's code passes all 37, so the change alone moves no result, and on the head all 37 pass
+  (`evidence/issues/273-wait-text-whitespace/r2-verifier/test-change.txt`). Only the wait expression has
+  `.includes("`; the other `.includes(` calls in page.py take no string literal. No assertion changed. Undo: revert
+  2a11bfc2 together with 319efa6a.
