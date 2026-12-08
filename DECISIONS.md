@@ -2454,3 +2454,13 @@ Undo: revert 313acb1.
   version in 20 of 20 (`r2-verifier/test-ruling-mutant.txt`). The layout also matches Chrome's, where a hidden Month
   leaves no gap.
 - **Undo.** None needed; reverting the #283 squash commit removes both versions.
+
+## #283 merged with open nits deferred to #313 (2026-12-08, burn-down loop 4, gatekeeper)
+- **What.** PR #310 merges with five nits open (RV1, R2-1, r1 R2/V2, R3, R4) and two pre-existing bugs the rounds
+  found filed on their own (#311 month and datetime-local, #312 a date field with every part hidden). The nits are
+  in #313.
+- **Why.** The merge rule holds: the last verifier (rvf1) and reviewer (r2) gates pass with no blocking finding and
+  no failed check, and main does no better than the branch on any case (`r2-verifier/main-vs-branch.txt`). Nits do
+  not need a fix wave, and #311/#312 happen on main too.
+- **Evidence.** `evidence/issues/283-date-field-type/gates.txt`, `rebased-tests.txt`, `REPORT.md`.
+- **Undo.** Reopen #283, or work #313.
