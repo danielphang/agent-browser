@@ -309,11 +309,18 @@ class HiddenPartsCDP(DateFieldCDP):
         return await super().send(method, params, session_id, **kw)
 
 
+# Month hidden, so Day takes its place: left of the 20-80% band a click on the whole box lands in.
+NOMONTH_PARTS = [DATE_PARTS[0],
+                 (37, DATE_PARTS[2][1], (104.0, 204.0, 24.0, 22.0)),
+                 (38, SEPARATOR, (128.0, 204.0, 8.0, 22.0)),
+                 (39, DATE_PARTS[4][1], (136.0, 204.0, 48.0, 22.0))]
+
+
 def test_date_field_whose_first_part_is_hidden_is_pressed_in_its_first_shown_part(monkeypatch, tmp_path):
     """r1-verifier/edge/main/edge.txt: main sets 2029-01-16 from "16/2029" when the page hides the Month part."""
-    cdp = HiddenPartsCDP("date", DATE_PARTS, {35})
+    cdp = HiddenPartsCDP("date", NOMONTH_PARTS, {35})
     run_type(monkeypatch, tmp_path, cdp, "16/2029", "--clear")
-    x, y, w, h = DATE_PARTS[2][2]
+    x, y, w, h = NOMONTH_PARTS[1][2]
     assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
     assert "".join(k.get("text", "") for k in keys(cdp)) == "16/2029"
 
