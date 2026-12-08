@@ -1,0 +1,20 @@
+# main-vs-branch, r2 verifier: the branch's t_abx.py, www and skills at 25f6225d; abx/abx at the branch (integration/) vs at origin/main 5cf7abb8 (main-abx-integration/; only abx/abx/page.py differs)
+$ python3 -I ../rf1-coder/compare.py integration main-abx-integration
+branch (integration): [('NOT-EXERCISED', 3), ('PASS', 145)]
+main abx (main-abx-integration): [('FAIL', 4), ('NOT-EXERCISED', 3), ('PASS', 141)]
+checks with a different result: 4
+  main=FAIL branch=PASS: frames: `open` of frames.html from a page on another site reports frames.html's url and title, not its same-origin iframe's (#187)
+  main=FAIL branch=PASS: probe: no foreign stack frames in hooked DOM APIs (B3)
+  main=FAIL branch=PASS: type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)
+  main=FAIL branch=PASS: type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+checks where main does better than the branch: 0
+[exit 0]
+# main's check 145 line:
+FAIL frames: `open` of frames.html from a page on another site reports frames.html's url and title, not its same-origin iframe's (#187) — exit=0 out='ok\nurl=http://127.0.0.1:8771/frame.html?name=same title=Frame'  [#187; TELLS B3]
+# main's B3 frame row with foreign stack frames (same-origin frame, settle's poll in its main world):
+('/frame.html', 'none', {'hooked': 13, 'foreign': 9, 'samples': ['innerText:     at <anonymous>:1:203', 'readyState:     at <anonymous>:1:154 |     at <anonymous>:1:172', 'innerText:     at <anonymous>:1:203', 'readyState:     at <anonymous>:1:154 |     at <anonymous>:1:172', 'innerText:     at <anonymous>:1:203']})
+# the two #164 FAILs are main-side only: #209 (V1's key window catches the previous command's keyup) and RV1 in the same run, whose key list starts with that leftover keyup ('u','e','latefield2')
+
+# focused reproduction (rf1-coder/precondition.py, 5 prior pages incl. a 429 and a 404, fresh Chrome per run):
+main abx:   SUMMARY page2: tell 0/5;SUMMARY blank+page2: tell 3/5;SUMMARY page2+blank+page2: tell 5/5;
+branch abx: SUMMARY page2: tell 0/5;SUMMARY blank+page2: tell 0/5;SUMMARY page2+blank+page2: tell 0/5;
