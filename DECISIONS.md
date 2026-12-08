@@ -2441,3 +2441,16 @@ Undo: revert 313acb1.
   the first cut pressed the hidden Month part and refused `not clickable (hidden)` where main set the date,
   `r1-verifier/edge/main/edge.txt` vs `edge/branch/edge.txt`, Nomonth rows).
 - **Undo.** Revert the #283 squash commit.
+
+## Ruling: #283 test lines changed in fix wave rf1 (2026-12-08, burn-down loop 4, r2 verifier)
+- **What changed.** `b18d4c88` changes two lines of `abx/tests/test_type.py` that `880e3fe8` added after the tests
+  commit `1cdfdd9a`: the hidden-first-part test now builds its field from `NOMONTH_PARTS` (Day where a hidden Month
+  leaves it, as Chrome lays out a `display:none` Month) instead of `DATE_PARTS`, and asserts the press inside that Day
+  box. No line of the `1cdfdd9a` baseline is removed or changed (`git diff 1cdfdd9a HEAD` on the tests: 43 added, 0
+  removed; `evidence/issues/283-date-field-type/r2-verifier/tests-untouched.txt`, `tests-log-p.txt`).
+- **Ruling.** Accepted. The test pins the same contract (press the first shown part, then type every key) and gets
+  stricter: Day now sits left of the 20-80% band a whole-box click lands in, so a fix that clicks the box when Month is
+  hidden fails every run. Measured with that mutant: the `880e3fe8` version caught it in 15 of 20 runs, the `b18d4c88`
+  version in 20 of 20 (`r2-verifier/test-ruling-mutant.txt`). The layout also matches Chrome's, where a hidden Month
+  leaves no gap.
+- **Undo.** None needed; reverting the #283 squash commit removes both versions.
