@@ -290,10 +290,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   `responseStatus` from the navigation timing entry in the isolated world. 429/503 → `Pacer.response` holds the landed
   domain 120 s × 2^(n−1) (n-th in a row; cap 30 min; +0–20 % jitter), never shortening a later slot, and the act prints
   `backoff: …`; any other status resets n (≥ 400 prints `HTTP <status>`). Retry-After is not readable without the
-  Network domain. The status is logged as `status` in the action log. An error status with an empty body is Chrome's
-  own error page (`chrome-error://chromewebdata/`; `Page.navigate` reports `net::ERR_HTTP_RESPONSE_CODE_FAILURE`,
-  which `open` treats as loaded): its timing entry still carries the status, and `Tab.location` reports the URL it
-  failed to load (current entry of `Page.getNavigationHistory`), so the hold lands on the real domain.
+  Network domain. The status is logged as `status` in the action log. It is read before the act's challenge check, so a
+  block page's status counts like any other page's (#276): 429/503 holds the domain, anything else resets n, and the
+  log row has it. An error status with an empty body is Chrome's own error page (`chrome-error://chromewebdata/`;
+  `Page.navigate` reports `net::ERR_HTTP_RESPONSE_CODE_FAILURE`, which `open` treats as loaded): its timing entry still
+  carries the status, and `Tab.location` reports the URL it failed to load (current entry of
+  `Page.getNavigationHistory`), so the hold lands on the real domain.
   No response at all (refused, DNS, bad port) is the same error page with status 0: the act prints
   `load failed: <net error code>` (its `.error-code` text) and the backoff streak is left alone.
 - Challenge seen → multiplier ×2 (max 4), persisted; decays back to 1 after 24 h without one. One multiplier for every

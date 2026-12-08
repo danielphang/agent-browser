@@ -92,7 +92,8 @@ used up the next act waits and says why (`paced: waiting 312.0s (cap 120 per 10m
 `/loop` on one site will slow down; that is intended — don't spread one site over several agents to get around it.
 If a page answers "too many requests" or "unavailable" (HTTP 429/503), the act prints `backoff: HTTP 429 from
 <site>; the next act there waits 131s` and the next act on that site sleeps that long (2 min, doubling up to 30 min if
-it happens again; `paced: waiting 131.0s (backoff after HTTP 429/503 on <site>)`). Don't retry sooner (not with curl
+it happens again; `paced: waiting 131.0s (backoff after HTTP 429/503 on <site>)`). A block page (exit 3) can carry
+the same `backoff:` line; the hold still applies after the user clears the check. Don't retry sooner (not with curl
 or another agent either): an early retry is what gets you blocked. `back` counts on the site it goes back to, so
 leaving that site with `back` does not wait and going `back` to it does. An act sleeps at most 9 min for pacing: run act
 commands with a 10-minute timeout (`timeout: 600000` on the Bash tool), because a wait killed by a timeout still

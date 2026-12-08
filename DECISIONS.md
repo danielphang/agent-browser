@@ -2266,3 +2266,18 @@ Undo: revert 313acb1.
   open, deferred to #293 rather than run another fix wave for one doc line. The r2 verifier's proposal about the
   `invalid: "spelling"` test node was dropped as stale: 619fbfaa removed that node. Undo: fix #293, or revert the
   squash commit.
+
+### #276 a block page's HTTP status counts like any other page's (2026-12-08, burn-down loop 4, coder r1)
+- **What.** `Run.act` now reads the new document's HTTP status before its challenge check (`abx/abx/cli.py`), so a
+  block page served with 429/503 holds the site, prints `backoff:` under the hand-off and logs its status. Side effect:
+  a block page with any other status (a 403, a 200) now ends the domain's 429/503 streak, by DESIGN's rule "any other
+  status resets n" (`Pacer.response`, `abx/abx/pace.py:149-151`). Main never read a block page's status, so it left the
+  streak alone.
+- **Why.** Main's exception was the bug, not a decision. Keeping the streak for block pages only would need the
+  challenge known inside the status check, a second path, for one sequence: a 429, then a non-429/503 block page, then
+  another 429 with no ordinary page between. There the second hold is 2 min (n=1) instead of 4 min (n=2); the block
+  page has already doubled the pacing multiplier. Inferred from the code; not run.
+- **Evidence.** `evidence/issues/276-challenge-status-backoff/r1-coder/unit.txt`
+  (`test_a_block_page_served_with_403_logs_its_status`: a 403 block page logs 403 and starts no hold).
+- **Undo.** In `check_status`, skip `Pacer.response` for a non-429/503 status when the page is a block page; or revert
+  the squash commit.
