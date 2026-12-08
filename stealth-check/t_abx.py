@@ -487,6 +487,8 @@ ALL_CHECKS = [
     "upload: a file input in a same-origin iframe gets the file after a trusted click (#161)",
     "upload: a file input in a cross-site iframe is refused before any click, no file (#161)",
     "upload: a file input in a same-site frame inside a cross-site iframe is refused before any click, no file (#161)",
+    "wait: --text finds within 1 s each name `snapshot` prints for words a no-break space or a <br> keeps apart, and two "
+    "table cells' text joined by a space (#273)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1013,6 +1015,18 @@ def check_shadow_text():
     check(ALL_CHECKS[121], tx.code == 0 and "Tee times" in tx.out and "3 tee times found" in tx.out
           and "Nested note ready" in tx.out and "darkgreen" not in tx.out and "Searching" not in tx.out,
           f"exit={tx.code} out={tx.out[:300]!r}", "#167 text inside open shadow roots")
+
+
+def check_wait_spaces():
+    """#273: spaces.html keeps words apart with a no-break space, a <br> and the tab between two table cells, which
+    `snapshot` prints as one space."""
+    o, s = abx("open", BASE + "/spaces.html?tag=spaces"), abx("snapshot")
+    names = ["Tee times Monday", "Price: $45 · 4 spots", "Book now", "7:05 AM", "$45"]
+    w = [abx("wait", "--text", t_, "--timeout", "5") for t_ in names[:3] + ["7:05 AM $45"]]
+    check(ALL_CHECKS[176], o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
+          and all(x.code == 0 and x.secs < 1 for x in w),
+          f"open exit={o.code} snapshot={s.out[:400]!r} wait exits={[x.code for x in w]} "
+          f"{[round(x.secs, 2) for x in w]}s outs={[x.out[:120] for x in w]}", "#273 wait --text whitespace")
 
 
 def check_mac_keys():
@@ -1897,6 +1911,7 @@ def run_checks():
     # 11c iframes (#9) ------------------------------------------------------------------------------------------------
     check_frames()
     check_shadow_text()
+    check_wait_spaces()
     check_mac_keys()
     check_type_appends()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
