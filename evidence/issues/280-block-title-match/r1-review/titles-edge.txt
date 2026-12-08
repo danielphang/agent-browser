@@ -1,0 +1,30 @@
+# branch HEAD 8d084bc1
+$ uv run --project abx python titles_edge.py <worktree>
+'Access to this page has been denied'                                  -> 'block page (Access to this page has been denied)'
+'ACCESS DENIED'                                                        -> 'block page (ACCESS DENIED)'
+'access denied | shop.test used cloudflare to restrict access'         -> 'block page (access denied | shop.test used cloudflare to restrict access)'
+'Access denied | a | b used Cloudflare to restrict access'             -> 'block page (Access denied | a | b used Cloudflare to restrict access)'
+'Access denied |  used Cloudflare to restrict access'                  -> 'block page (Access denied |  used Cloudflare to restrict access)'
+'Just a moment…'                                                       -> None
+'Just a moment...\xa0'                                                 -> None
+'Attention Required!'                                                  -> None
+'Attention Required! | Cloudflare'                                     -> 'block page (Attention Required! | Cloudflare)'
+'Pardon Our Interruption...'                                           -> None
+'Access Denied - Example Shop'                                         -> None
+''                                                                     -> None
+[exit 0]
+# main a36d9e70
+$ uv run --project abx python titles_edge.py <git archive origin/main>
+'Access to this page has been denied'                                  -> None
+'ACCESS DENIED'                                                        -> None
+'access denied | shop.test used cloudflare to restrict access'         -> None
+'Access denied | a | b used Cloudflare to restrict access'             -> 'block page (Access denied | a | b used Cloudflare to restrict access)'
+'Access denied |  used Cloudflare to restrict access'                  -> 'block page (Access denied |  used Cloudflare to restrict access)'
+'Just a moment…'                                                       -> None
+'Just a moment...\xa0'                                                 -> 'block page (Just a moment...\xa0)'
+'Attention Required!'                                                  -> 'block page (Attention Required!)'
+'Attention Required! | Cloudflare'                                     -> 'block page (Attention Required! | Cloudflare)'
+'Pardon Our Interruption...'                                           -> 'block page (Pardon Our Interruption...)'
+'Access Denied - Example Shop'                                         -> None
+''                                                                     -> None
+[exit 0]
