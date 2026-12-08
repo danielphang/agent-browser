@@ -55,8 +55,10 @@ Common page patterns:
   screenshot. abx scrolls a target out from under a sticky header or a fixed bottom bar by itself, so a
   `covered by …` error is usually a popup or banner to close, not something to scroll away.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
-  `abx press Enter` — before opening a calendar widget. A field the snapshot marks `(readonly)` takes no typing
-  (`cannot type into … (read-only input)`): click it and pick the date in the calendar.
+  `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
+  `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref
+  starts at its first part, so type every part in the order the field shows them. A field the snapshot marks
+  `(readonly)` takes no typing (`cannot type into … (read-only input)`): click it and pick the date in the calendar.
 - **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
   `abx hover <menu ref>`, `abx snapshot`, then `abx click <item ref>`.
   If clicking an item says `not clickable (hidden)`, the menu opened below the bottom of the screen and closed

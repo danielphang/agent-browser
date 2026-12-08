@@ -2419,3 +2419,21 @@ Undo: revert 313acb1.
   assertions, which fail on the missing `doc` as expected (`r1-verifier/changed-tests-on-main.txt`: 160 passed; the
   other 10 failures are the new `test_stale_ref.py` cases), so the fixture edits hide no behaviour main had.
 - **Undo.** None needed; reverting the #282 squash commit restores the old lines.
+
+## `type` clicks a date or time field's first part (2026-12-08, #283, burn-down loop 4, r1 coder)
+- **What.** `type` on an `<input type=date|time|month|week|datetime-local>` presses inside the field's first part
+  (the first `role=spinbutton` element in its user-agent shadow tree: Month in an en-US date field, Hours in a time
+  field), not at a random point of the whole box. Chrome sends keys to the part a click lands on, so a click on Day or
+  Year started the date there and abx printed `ok` (`02/16/2029` set `162029-01-02`:
+  `evidence/issues/283-date-field-type/r1-coder/main-repro.txt`, 2 of 5 runs wrong). Branch: 5 of 5 dates
+  (`r1-coder/branch-repro.txt`) and 5 of 5 times (`r1-coder/branch-repro-time.txt`).
+- **Why this and not the issue's fallback (refuse the field's ref).** The field's ref is the one an agent finds by
+  label, and the one #134 will list by default; a refusal would send every agent to the Month ref. Clicking the first
+  part is what a person filling the field does.
+- **Not a tell.** No new CDP method. `DOM.describeNode` (allowlisted since #9) now also reads a date or time input's
+  subtree (`depth -1, pierce`): read-only, no domain enabled, no script in the page (TELLS B13, probe:
+  `r1-coder/probe-describe.txt`). `type` makes one more isolated-world call (`DATE_FIELD_JS`), like `NO_TEXT_JS`. The
+  click is the ordinary guarded path at a random point 20-80% inside the part's box.
+- **Limits.** The parts come in the locale's order (en-US: month first); the SKILL recipe's `MM/DD/YYYY` assumes it.
+  If Chrome draws no spinbutton, `type` clicks the box as before.
+- **Undo.** Revert the #283 squash commit.

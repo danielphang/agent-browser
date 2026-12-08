@@ -190,6 +190,10 @@ NO_TEXT_JS = """function () {
   if (this.readOnly) return 'read-only ' + this.localName;
   return this.localName === 'a' ? 'link' : this.localName === 'input' ? this.type : this.localName;
 }"""
+# Run on a node `type` would click: true for a date or time <input>, whose keys fill its parts from the one focused.
+DATE_FIELD_JS = """function () {
+  return this.localName === 'input' && ['date', 'time', 'month', 'week', 'datetime-local'].includes(this.type);
+}"""
 # Run on the clicked node: where keys would go in its document, if not somewhere that may take them: 'body' when
 # nothing editable has focus (page shortcuts listen there), the role of a custom control a key would activate, else
 # NO_TEXT_JS's reason for the focused element, open shadow roots crossed.
@@ -225,6 +229,15 @@ def _name(node, field="name"):
 
 def _url(node):
     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
+
+
+def _spinbuttons(node):
+    """Backend ids of the role=spinbutton elements in a DOM.describeNode tree, shadow roots included, in order."""
+    attrs = node.get("attributes", [])
+    if dict(zip(attrs[::2], attrs[1::2])).get("role") == "spinbutton":
+        yield node["backendNodeId"]
+    for child in node.get("shadowRoots", []) + node.get("children", []):
+        yield from _spinbuttons(child)
 
 
 def iframe_line(node, sub):
@@ -673,6 +686,15 @@ class Tab:
         rects = [[sc[0] + ox, sc[1] + oy, sc[2], sc[3]], [0, 0, vw, vh], *await self.frame_clips()]
         return [max(r[0] for r in rects), max(r[1] for r in rects),
                 min(r[0] + r[2] for r in rects), min(r[1] + r[3] for r in rects)]
+
+    async def first_part(self, backend_id):
+        """The node `type` clicks: a date or time <input>'s first part (Month, Hours), the first spinbutton in its
+        user-agent shadow tree, else the node. Keys go to the part a click lands on, and a click elsewhere in the box
+        lands on a later part or the picker (#283)."""
+        if not await self.call(backend_id, DATE_FIELD_JS):
+            return backend_id
+        node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
+        return next(_spinbuttons(node), backend_id)
 
     async def hover_node(self, backend_id):
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
