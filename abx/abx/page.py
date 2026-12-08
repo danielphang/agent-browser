@@ -93,6 +93,7 @@ BLOCKED_JS = """function () {
                 || m.querySelector('h1,h2,h3,h4,h5,h6')?.textContent || '').split(/\\s+/).join(' ').trim();
   return 'covered by ' + m.localName + (name ? ` "${name.slice(0, 60)}"` : '');
 }"""
+DISABLED_JS = "function () { return this.matches?.(':disabled') ? 'disabled' : ''; }"
 # Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
 SCROLLER_JS = """function () {
   for (let c = this.parentElement || this.getRootNode().host; c && c !== document.body && c !== document.documentElement;
@@ -681,8 +682,11 @@ class Tab:
         toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
         point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
         (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
-        vertically (#182). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
-        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+        vertically (#182). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a
+        natively disabled control (`:disabled`: no mousedown or click reaches the page) is refused before any input;
+        a hover is not (#277)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
         top, last, held = self.top, None, None

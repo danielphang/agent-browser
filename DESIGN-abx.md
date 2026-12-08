@@ -188,7 +188,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   node is such a backdrop. Shown = box on screen (as `on_screen`) and not transparent/visibility:hidden. Anything
   else, or the hit node holding the target (pointer-events:none), keeps `covered by <tag>`
   (`evidence/issues/2-name-covering-dialog/design.md`, rules R0–R6). Also refused
-  before any pointer input: an element in an `inert` subtree (`inert`) or outside an open `:modal` element
+  before any pointer input: a press on a natively disabled control (`:disabled`, `disabled`: Chrome sends it no
+  mousedown or click; `hover` still moves onto it, and `aria-disabled` is not checked, #277), an element in an
+  `inert` subtree (`inert`) or outside an open `:modal` element
   (`covered by dialog "<name>"`) — hit-testing does not report a modal's `::backdrop`
   as a cover (#42); with stacked modals only the ones not blocked by a higher modal count.
   The hit-test runs again after the pointer has moved and before the press: the path can leave a hover menu,
