@@ -288,7 +288,7 @@ def test_char_newer_than_python_unicode_claims_no_key(ch):
     assert ev[0]["text"] == ch and "text" not in ev[1]
 
 
-@pytest.mark.parametrize("ch", [" ", " ", "\ud83d", ""])
+@pytest.mark.parametrize("ch", ["\u2028", "\u2029", "\ud83d", "\ue000"])
 def test_separators_surrogates_and_private_use_raise(ch):
     with pytest.raises(ValueError):
         human.key_for_char(ch)
@@ -297,6 +297,14 @@ def test_separators_surrogates_and_private_use_raise(ch):
 def test_cli_accepts_emoji_newer_than_python():
     from abx import cli
     assert cli.parser().parse_args(["type", "e30", "so tired \U0001fae9"]).text == "so tired \U0001fae9"
+
+
+@pytest.mark.parametrize("ch", ["\uffff", "\U0010ffff"])
+def test_noncharacter_claims_no_key_on_every_python(ch):
+    from abx import cli
+    k = human.key_for_char(ch)
+    assert (k["key"], k["code"], k["windowsVirtualKeyCode"], k["text"], k["shift"]) == (ch, "", 0, ch, False)
+    assert cli.parser().parse_args(["type", "e30", f"a{ch}b"]).text == f"a{ch}b"
 
 
 def test_cli_accepts_non_ascii_text():
