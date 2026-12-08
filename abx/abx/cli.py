@@ -20,6 +20,10 @@ from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, 
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
+# Bytes the site sent for the current document: 0 when it came from Chrome's cache (#285). Chrome's own error page for
+# an error status with an empty body reads 0 even when fetched, so there it is true instead.
+TRANSFER_JS = ("location.protocol == 'chrome-error:' || "
+               "(performance.getEntriesByType('navigation')[0] || {}).transferSize")
 # On Chrome's own error page for a load that got no HTTP response (refused, DNS, unsafe port): its net error code.
 LOAD_ERROR_JS = ("location.protocol == 'chrome-error:' && "
                  "((document.querySelector('.error-code') || {}).textContent || 'unknown error').trim()")
@@ -407,19 +411,23 @@ class Run:
     async def check_status(self, doc_before):
         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
         may sit between them; pace.Pacer.response),
-        print any other error status, or that the load failed with no response (Tab.location shows the URL tried)."""
+        print any other error status, or that the load failed with no response (Tab.location shows the URL tried).
+        A document the site did not send for this act is no answer from it (#285): one from Chrome's cache, or one the
+        back/forward cache restored, which is older than the document the act left. Holds and streaks stay as they
+        were."""
         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
         if doc == doc_before:
             return
         # act's url read may have timed out mid-load ("url=?"); never hold domain ""
         url = self.url or (await self.tab.location())[0]
         self.status, domain = status, pace.domain_of(url) or self.domain
+        sent = (doc_before is None or doc > doc_before) and await self.tab.read(TRANSFER_JS, None) != 0
         if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
             self.lines.append(f"load failed: {err}")
-        elif wait := self.pacer.response(self.domain, status, domain):
+        elif sent and (wait := self.pacer.response(self.domain, status, domain)):
             self.lines.append(f"backoff: HTTP {status} from {domain}; the next act there waits {wait:.0f}s")
         elif status >= 400:
-            self.lines.append(f"HTTP {status}")
+            self.lines.append(f"HTTP {status}" + ("" if sent else " (from Chrome's cache; nothing was sent)"))
 
     async def check_ref(self):
         """A ref names a node of the document the last snapshot read, not of its URL: backend ids are numbered per

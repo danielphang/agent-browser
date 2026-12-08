@@ -2497,3 +2497,23 @@ Undo: revert 313acb1.
 - **Evidence.** `evidence/issues/284-leave-guard-handoff/gates.txt`, `rebased-tests.txt`, `gk-tests-untouched.txt`,
   `REPORT.md`.
 - **Undo.** Reopen #284, or work #316.
+
+## A page Chrome shows from its cache is no answer from the site (2026-12-08, #285, burn-down loop 4, r1 coder)
+- **What.** `Run.check_status` calls `Pacer.response` only for a document the site sent for this act. Two kinds of
+  document are skipped. One has a navigation entry with `transferSize` 0 (`TRANSFER_JS`, one more isolated-world read
+  after a new document). The other has a `performance.timeOrigin` older than the document the act left (a
+  back/forward-cache restore). The status is still logged, and an error status prints as
+  `HTTP <status> (from Chrome's cache; nothing was sent)`.
+- **Decided without the user: compare the two documents instead of the issue's `type == "back_forward"` after `back`.**
+  A restore keeps its first load's `navigate` entry whether `abx back` or the page's own `history.back()` caused it
+  (`evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt` C, D). The type rule misses the second one, a
+  click on a site's own Back button. The `timeOrigin` rule needs no command name in `check_status`. Its blind spot is a
+  restore going *forward* (`history.forward()` from a page script), which still counts as it does on main.
+  Chrome 158's `back-forward-cache-restoration` entries stay empty, so they cannot be used.
+- **Decided without the user: Chrome's own error page always counts as sent.** For an empty-body 429, that page reads
+  `transferSize` 0 and `deliveryType` "cache" even on a fresh fetch (`r1-coder/repro/empty429.txt`). The issue's
+  `transferSize > 0` rule alone would stop holding the site after a real empty-body 429, an early retry (TELLS D12).
+  The cost: a cached empty-body 429 shown again by `back` still counts, as on main. For the same reason a value that
+  cannot be read counts as sent.
+- **Not a tell.** No new CDP method. `Runtime.evaluate` in abx's isolated world is already used for `DOC_JS`.
+- **Undo.** Revert the #285 squash commit.
