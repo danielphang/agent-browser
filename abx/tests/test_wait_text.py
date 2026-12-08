@@ -55,3 +55,14 @@ def test_wait_finds_text_with_other_whitespace_between_the_words(tmp_path, text)
 @pytest.mark.parametrize("text", ["Price: $46", "Booknow", "7:05 AM $45 Book"])
 def test_wait_still_times_out_on_text_not_on_the_page(tmp_path, text):
     assert wait(tmp_path, text) == (1, f"error: timeout: text {text!r} not on the page after 1 s")
+
+
+# Two paragraphs of evidence/issues/273-wait-text-whitespace/r1-verifier/edges.html as Chrome's innerText gives them
+# (r1-verifier/repro-main.txt, `text repr:`): U+FEFF is whitespace to JS but not to Python, U+001F the other way round.
+EDGES = "Gift\ufeffcard\n\nUnit\x1fsep"
+
+
+@pytest.mark.parametrize("text", ["Gift\ufeffcard", "Unit\x1fsep"])
+def test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f(tmp_path, monkeypatch, text):
+    monkeypatch.setitem(globals(), "PAGE", EDGES)
+    assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
