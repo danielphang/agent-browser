@@ -783,3 +783,48 @@ def test_a_date_or_time_fields_parts_list_their_value_once():
     drawn = ["01", "02", "mm", "dd", "yyyy", "07", "05", "January"]
     assert not [ln for ln in lines(out) if any(f'StaticText "{t}"' in ln for t in drawn)], out
     assert '- spinbutton "Month Month" = "1" [e' in out and '- spinbutton "Hours Hours" = "7" [e' in out, out
+
+
+# ax_editors.json: Accessibility.getFullAXTree of stealth-check/www/fields.html with the #286 editors, and of its
+# editor iframe, captured from real Chrome 158 (headless, throwaway profile;
+# evidence/issues/286-contenteditable-textbox/r1-coder/capture.py).
+def test_an_editor_with_no_aria_role_is_a_textbox():
+    """#286: Chrome gives an editing host with no ARIA role the role `generic`: a bare contenteditable div, Quill's
+    empty editor, the body of a TinyMCE or CKEditor 4 iframe. Each is a textbox, with what it holds as the value, and
+    the text it holds gets no line of its own."""
+    import json
+    from pathlib import Path
+    cap = json.loads((Path(__file__).parent / "ax_editors.json").read_text())
+    frame = cap["frames"][0]
+    body = lines(page.format_snapshot(cap["page"], URL, "fields", frames={(0, frame["owner"]): (1, frame["nodes"])}))
+    assert '- textbox "" = "has text" [e109]' in body
+    assert '- textbox "" [e138]' in body
+    i = body.index('- iframe "Rich Text Area" -> about:srcdoc')
+    assert body[i + 1] == '  - textbox "Rich Text Area" [f1e141]'
+    assert not [ln for ln in body if 'StaticText "has text"' in ln]
+
+
+def test_only_the_editing_host_is_a_textbox():
+    """#286, shapes Chrome 158 gives (evidence/issues/286-contenteditable-textbox/r1-coder/ax_shapes.json): a
+    `<p contenteditable>` is a textbox too. What is inside an editor is editable but not focusable, so it is never a
+    textbox of its own. A designMode document's root is editable and focusable as well, but its body is the editor."""
+    editable, focusable = prop("editable", "token", "richtext"), prop("focusable", "booleanOrUndefined", True)
+    root = n(1, "RootWebArea", "T", 1, [4])
+    root["properties"] = [focusable]
+    para = n(4, "paragraph", "", 4, [5], parent=1)
+    para["value"] = {"type": "string", "value": "para editable"}
+    para["properties"] = [focusable, editable]
+    text = n(5, "StaticText", "para editable", 5, parent=4)
+    text["properties"] = [editable]
+    assert lines(page.format_snapshot([root, para, text], URL, TITLE))[1:] == ['- textbox "" = "para editable" [e4]']
+
+    doc = n(3, "RootWebArea", "", 3, [21])
+    doc["properties"] = [focusable, editable]
+    host = n(21, "generic", "", 21, [12], parent=3)
+    host["properties"] = [focusable, editable]
+    block = n(12, "paragraph", "", 12, [13], parent=21)
+    block["properties"] = [editable]
+    line = n(13, "StaticText", "design mode text", 13, parent=12)
+    line["properties"] = [editable]
+    assert lines(page.format_snapshot([doc, host, block, line], URL, TITLE))[1:] == [
+        '- textbox "" [e21]', '  - StaticText "design mode text" [e13]']

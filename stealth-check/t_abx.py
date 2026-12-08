@@ -522,6 +522,10 @@ ALL_CHECKS = [
     "(its pageshow says so), sends nothing and keeps the backoff streak {::1: 1} (#285)",
     "429: a fresh empty-body 429 on [::1] (Chrome's own error page, transferSize 0) still prints `backoff:`, adds one to "
     "the streak and holds ::1 >= 115 s (#285)",
+    "snapshot: on fields.html a role-less contenteditable div, an empty Quill-shaped editor and the contenteditable body "
+    "of an iframe each get a `textbox` line, the iframe one right under its `- iframe` line, 3 of 3 runs (#286)",
+    "type: `type <ref> \"hello\"` into each of those three editors exits 0 with `ok` and the next snapshot shows the "
+    "text as that line's value, 3 of 3 runs, a fresh load each (#286)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1463,6 +1467,39 @@ def check_type_appends():
           f"runs={[(r['exits'], r['values']) for r in rtl]}", "abx type: Cmd+ArrowLeft in a right-to-left field; #170")
 
 
+EDITOR = re.compile(r'^\s*- textbox "(|Rich Text Area)"(?: = "(.*?)")?(?: \([a-z, ]+\))? \[((?:f\d+)?e\d+)\]$')
+RTE_FRAME = '- iframe "Rich Text Area" -> about:srcdoc'
+
+
+def check_editors():
+    """#286: fields.html's editors with no ARIA role: a contenteditable div holding "has text", an empty Quill-shaped
+    editor, and an iframe whose body is the editor (TinyMCE, CKEditor 4). On main none has a line with a ref in the
+    default snapshot (evidence/issues/286-contenteditable-textbox/r1-coder/main-repro.txt). Three runs, a fresh page
+    each."""
+    def editors(out):
+        """[(value, ref)] of the nameless textboxes in page order, then of the iframe editor right under its frame."""
+        ls = out.splitlines()
+        return [(m[2] or "", m[3]) for i, m in enumerate(map(EDITOR.match, ls))
+                if m and (not m[1] or ls[i - 1] == RTE_FRAME and m[3].startswith("f"))]
+
+    runs = []
+    for _ in range(3):
+        o = abx("open", BASE + "/fields.html")
+        s = abx("snapshot")
+        before = editors(s.out)
+        typed = [abx("type", rf, text) for (_, rf), text in zip(before, (" hello", "hello", "hello"))]
+        a = abx("snapshot")
+        runs.append({"exits": [o.code, s.code, *[t.code for t in typed], a.code], "said": [t.line1 for t in typed],
+                     "before": before, "after": editors(a.out)})
+    check(ALL_CHECKS[197], all(r["exits"][:2] == [0, 0] and [v for v, _ in r["before"]] == ["has text", "", ""]
+                               for r in runs),
+          f"runs={[(r['exits'][:2], r['before']) for r in runs]}", "abx snapshot: editors with no ARIA role; #286")
+    check(ALL_CHECKS[198], all(r["exits"] == [0] * 6 and r["said"] == ["ok"] * 3
+                               and r["after"] == [("has text hello", r["before"][0][1]), ("hello", r["before"][1][1]),
+                                                  ("hello", r["before"][2][1])] for r in runs),
+          f"runs={[(r['exits'], r['said'], r['after']) for r in runs]}", "abx type into an editor; #286")
+
+
 def check_upload():
     """#8: `abx upload` on upload.html, then in iframes (#161). The page gets the files after a trusted click on the
     input or on the control that opens it, and nothing when abx refuses. Runs after the probe-wide checks: in the button
@@ -2272,6 +2309,7 @@ def run_checks():
     check_shadow_text()
     check_mac_keys()
     check_type_appends()
+    check_editors()
     check_date_field()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
