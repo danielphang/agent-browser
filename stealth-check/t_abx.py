@@ -891,6 +891,10 @@ def section(sections, prefix):
 
 def check_frames():
     """#9: frames.html has a same-origin iframe and a cross-site one (localhost vs 127.0.0.1: its own process)."""
+    # about:blank after a cacheable page gets a fresh renderer and page2 reuses it, so page2's abx world id is the id
+    # frames.html's same-origin frame gets in its own fresh renderer: the id an abx that kept it would run in (#187)
+    abx("open", f"http://localhost:{WEB_PORT}/page2.html?tag=framesprev")
+    abx("open", "about:blank")
     abx("open", f"http://localhost:{WEB_PORT}/page2.html?tag=framesprev")
     o = abx("open", BASE + "/frames.html?tag=frames")
     check(ALL_CHECKS[145], o.code == 0 and f"url={BASE}/frames.html?tag=frames title=Frames" in o.out,
