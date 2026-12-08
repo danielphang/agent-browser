@@ -454,8 +454,8 @@ class Run:
         frames, trees, tabs, targets, queue = [], {}, [], None, [(0, self.tab, nodes)]
         for key, tab, ns in queue:
             for node in ns:
-                if node.get("role", {}).get("value") != "Iframe" or node.get("ignored") or \
-                        "backendDOMNodeId" not in node:
+                if node.get("role", {}).get("value") not in ("Iframe", "IframePresentational") or \
+                        node.get("ignored") or "backendDOMNodeId" not in node:
                     continue
                 owner = node["backendDOMNodeId"]
                 with suppress(CDPError, KeyError, IndexError):

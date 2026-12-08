@@ -497,6 +497,10 @@ ALL_CHECKS = [
     "`not clickable (disabled)`; the page sees no mousemove and no mousedown during it (#277)",
     "disabled: hover on the disabled button prints ok and the page sees the pointer move (#277)",
     "disabled: a click on an aria-disabled link still navigates (#277)",
+    "frames: wait --text finds the text inside a role=presentation iframe (Chrome role IframePresentational) (#278)",
+    "frames: snapshot lists a role=presentation iframe's button with a frame ref under its `- iframe \"\"` line (#278)",
+    "frames: text prints a role=presentation iframe's text under its `- iframe` line, not in the page's text (#278)",
+    "frames: click on a role=presentation iframe's button lands in that frame, trusted (#278)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1108,6 +1112,31 @@ def check_frames():
         cap = abx("snapshot")
     check(ALL_CHECKS[86], cap.code == 3 and "challenge:" in cap.out and "captcha frame" not in cap.out,
           f"exit={cap.code} out={cap.out[:600]!r}", "#9 captcha frames hand off, never acted on")
+
+
+def check_presentational_frame():
+    """#278: frames.html's role=presentation iframe, which Chrome gives the AX role IframePresentational."""
+    head = f'- iframe "" -> {BASE}/frame.html?name=pres'
+    o = abx("open", BASE + "/frames.html?tag=framepres")
+    w = abx("wait", "--text", "pres frame button", "--timeout", "5")
+    check(ALL_CHECKS[182], o.code == 0 and w.code == 0,
+          f"open exit={o.code} wait exit={w.code} {round(w.secs, 1)}s out={w.out[:200]!r}",
+          "#278 wait --text inside a role=presentation iframe")
+    s = abx("snapshot")
+    pres = fref(s.out, "button", "pres frame button")
+    check(ALL_CHECKS[183], s.code == 0 and pres is not None and head in s.out.splitlines(),
+          f"exit={s.code} ref={pres} out={s.out[:900]!r}", "#278 snapshot inside a role=presentation iframe")
+    tx = abx("text")
+    sec = text_sections(tx.out)
+    check(ALL_CHECKS[184], tx.code == 0 and "pres frame button" in sec.get(head, "")
+          and "pres frame button" not in sec.get("", ""),
+          f"exit={tx.code} sections={ {h[:70]: v[:80] for h, v in sec.items()} }",
+          "#278 text inside a role=presentation iframe")
+    c = abx("click", pres or "e0")
+    after = abx("snapshot")
+    check(ALL_CHECKS[185], c.code == 0 and "pres clicked trusted=true" in after.out,
+          f"click exit={c.code} out={c.out[:200]!r} after={after.out[:900]!r}",
+          "#278 click inside a role=presentation iframe")
 
 
 def check_shadow_text():
@@ -2008,6 +2037,7 @@ def run_checks():
     check_429()
     # 11c iframes (#9) ------------------------------------------------------------------------------------------------
     check_frames()
+    check_presentational_frame()
     check_shadow_text()
     check_mac_keys()
     check_type_appends()

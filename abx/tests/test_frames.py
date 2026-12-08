@@ -584,3 +584,17 @@ def test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_list
     assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake)[0] == 1
     worlds = sorted({(s, p["frameId"]) for s, m, p in fake.sent if m == "Page.createIsolatedWorld"})
     assert len(listings(fake)) >= 2 and attached == ["FB"] and worlds == [("S", "FA"), ("S", "T"), ("S-FB", "FB")]
+
+
+# ---- an <iframe role="presentation"> is listed like any iframe (#278) ------------------------------------------------
+def test_presentational_iframe_is_listed_read_and_waited_on(tmp_path):
+    """Chrome gives <iframe role="presentation"> and role="none" the AX role IframePresentational, with no name
+    (evidence/issues/278-presentational-iframe/r1-coder/ax-roles.txt): snapshot, text and wait --text see inside it."""
+    fake = FakeChrome()
+    fake.texts, fake.frames["S"][None] = dict(TEXTS), [*MAIN[:2], n(3, "IframePresentational", "", 14), MAIN[3]]
+    line = f'- iframe "" -> {SAME_URL}'
+    out = snapshot(tmp_path, fake)[2]
+    assert ref_of(out, "button", "same frame button").group(4) == "f1e9" and line in out.split("\n"), out
+    assert observe(tmp_path, ["text"], fake) == (0, [*TEXT_OUT[:2], line, *TEXT_OUT[3:]])
+    assert observe(tmp_path, ["wait", "--text", "same frame text", "--timeout", "2"], fake) == (
+        0, [f"url={MAIN_URL} title=Frames"])
