@@ -1,0 +1,56 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 279 (Done when)",
+    "gh pr view 302 (body), gh pr diff 302 (DECISIONS.md, DESIGN-abx.md, abx/abx/human.py, abx/tests/test_human.py, stealth-check/t_abx.py; evidence files spot-checked below)",
+    "abx/abx/human.py:125-160 (key_for_char, char_key_events), abx/abx/cli.py:121 (only caller)",
+    "evidence/issues/279-type-unknown-unicode/REPORT.md, INTENT.md",
+    "r1-review/verdict.json, r1-verifier/verdict.json, rvf1-coder/verdict.json, rvf1-verifier/verdict.json",
+    "r1-verifier/integration-branch.txt (line 20 check 186, line 543 summary), r1-verifier/hunt-branch.txt, r1-verifier/main-vs-branch.txt, r1-verifier/screen-state.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 840b9008: 710 passed, exit 0 (CPython 3.13 via uv)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched at HEAD: 0ab79a67..HEAD has no merge commits, merge-base is origin/main a36d9e70; one changed test line (test_human.py:291, escapes only, ruled encoding-only in DECISIONS.md by rvf1-verifier), all other lines added; t_abx.py unchanged after the tests commit", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof still describes HEAD: no product, doc-for-agents or stealth-check file changed since 7773835e, where r1-verifier ran check 186 (integration-branch.txt line 20: value 'so tired \\U0001fae9 \\u20c1', keydowns ('',0), all trusted insertText) and hunt-branch.txt ('so tired 🫩' lands exactly, exit 0); only DECISIONS.md and test_human.py differ", "result": "pass", "evidence": "product-unchanged.txt"},
+    {"name": "integration t_abx.py and main-vs-branch regression run", "result": "not-exercised", "evidence": "Not rerun by the reviewer: product unchanged since r1-verifier's runs at 7773835e (product-unchanged.txt; ../r1-verifier/integration-branch.txt 186 PASS 0 FAIL; ../r1-verifier/main-vs-branch.txt: nothing passes on main and fails on the branch). Ports left free for lane A."}
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "should-fix",
+      "lens": "minimize-reader-load",
+      "location": "DECISIONS.md:2316",
+      "claim": "The test-change ruling for R2 repeats the defect it rules on. It says test_human.py:291 'now writes U+2028, U+2029 and U+E000 as `\"<raw U+2028>\"`, `\"<raw U+2029>\"`, `\"<raw U+E000>\"` instead of the raw invisible characters': the three examples are the raw characters, not the escapes. gh pr diff 302 renders them as `\" \"`, `\" \"`, `\"\"`, so the ruling a cold reader uses to judge the test change states the opposite of what the line holds. U+2028/U+2029 are also line breaks to str.splitlines(), so DECISIONS.md now numbers differently in such tools (2326 vs 2324 lines).",
+      "evidence": "r2-review/raw-chars-in-changed-files.txt (DECISIONS.md:2316: U+2028 Zl col 40, U+2029 Zp col 47, U+E000 Co col 54; ascii(line) shown)",
+      "reproduced": true,
+      "fix": "Write the examples as the six ASCII characters `\"\\u2028\"`, `\"\\u2029\"`, `\"\\ue000\"` (literal backslashes). A doc-only edit, no ruling needed."
+    },
+    {
+      "id": "R2-2",
+      "severity": "should-fix",
+      "lens": "evidence",
+      "location": "evidence/issues/279-type-unknown-unicode/REPORT.md:27, :37, :38, :40-55; PR #302 body 'Verification'",
+      "claim": "REPORT.md is stale and, since 5c27cbca, false. Line 27 says no test line was removed or changed after the tests commit; test_human.py:291 was changed (ruled encoding-only). Lines 37-38 say the main-vs-branch run was left to the verifier and Chrome's handling of noncharacters was not run; r1-verifier ran both. The checks table has only the r1-coder section, and none of r1-verifier, r1-review, rvf1-coder, rvf1-verifier. The PR body still says 708 passed and leaves main-vs-branch to the verifier (now 710, and run). This is r1-review's R4 nit, raised because the report now states a false fact about test changes, which is what the gatekeeper's test-change rule reads.",
+      "evidence": "REPORT.md lines 27, 37, 38 vs ../rvf1-verifier/tests-untouched.txt, ../r1-verifier/main-vs-branch.txt, ../r1-verifier/hunt-branch.txt; r2-review/tests-untouched.txt; r2-review/unit.txt (710 passed)",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py after the last round, rewrite the prose (one ruled encoding-only test line; main-vs-branch and noncharacter runs done, with paths; new noncharacter test), and update the PR body counts."
+    },
+    {
+      "id": "R2-3",
+      "severity": "nit",
+      "lens": "minimize-reader-load",
+      "location": "abx/tests/test_human.py:282, stealth-check/t_abx.py:1556, stealth-check/t_abx.py:1563",
+      "claim": "r1-review R3, still open: U+20C1 is written raw beside escaped emoji on the same lines; most fonts have no glyph for it (Unicode 17), so the reader sees a box or nothing.",
+      "evidence": "r2-review/raw-chars-in-changed-files.txt",
+      "reproduced": true,
+      "fix": "Write \"\\u20c1\" (a changed test line needing an encoding-only ruling), or leave it."
+    }
+  ],
+  "summary": "The product change is correct and minimal: key_for_char (human.py:132) now refuses {Cc,Cf,Cs,Co,Zl,Zp}; main refused those plus Cn (isprintable() is false for exactly those and non-ASCII Zs, which main re-admitted), so only Cn moves, toward accept, onto the existing no-key path 😀 takes. One caller (cli.py:121), no new CDP method, no new event shape, no new tell. DESIGN-abx.md and DECISIONS.md describe the new rule; skills/browser/SKILL.md already promises emoji. Tests assert observable behaviour (key fields, event pair, CLI parse); the added noncharacter test (U+FFFF, U+10FFFF) keeps catching a revert on every Python, closing r1's R1. The Done-when is proven by raw files: r1-verifier/integration-branch.txt line 20 and hunt-branch.txt ('so tired 🫩' lands exactly, trusted insertText, code ''/keyCode 0), and no product file changed since (product-unchanged.txt). Unit 710 passed at HEAD 840b9008. The one changed test line is ruled. No blocking finding. Two should-fix, both docs/evidence: the DECISIONS.md ruling at line 2316 quotes the raw invisible characters it says were replaced, and REPORT.md/PR body are stale and now say no test line changed. One nit carried from r1 (raw U+20C1)."
+}

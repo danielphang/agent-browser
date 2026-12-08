@@ -226,9 +226,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   its value). These keys go out 50–120 ms apart, as `press`'s do (`Tab.keys`). Then per char using a US-layout table (`key`, `code`,
   `windowsVirtualKeyCode`; shifted chars wrapped in ShiftLeft down/up with modifiers 8): keyDown(text) · dwell 50–120 ms ·
   keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Other printable characters (#10,
-  TELLS C15): an accented Latin letter goes on its base letter's key; anything else (CJK, emoji, €, NBSP) is sent with
-  `code ""` and keyCode 0. A character that is not printable (tab, newline, a control or format character) is a usage
-  error (exit 2).
+  TELLS C15): an accented Latin letter goes on its base letter's key; anything else (CJK, emoji, €, NBSP, and a
+  character newer than the running Python's Unicode tables, category Cn, #279) is sent with `code ""` and keyCode 0.
+  A control, format, surrogate, private-use or line/paragraph separator character (tab, newline, ZWJ, U+2028) is a
+  usage error (exit 2).
 - `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, ArrowUp/Down/Left/Right, PageDown/Up,
   Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle. As Chrome on a Mac sends a
   chord (#169, TELLS C19): the main key's down carries `commands`, the editing commands macOS binds to it

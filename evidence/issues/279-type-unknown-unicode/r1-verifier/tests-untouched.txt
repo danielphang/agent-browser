@@ -1,0 +1,8 @@
+$ git log --oneline --merges origin/main..HEAD
+$ git diff --numstat origin/main 0ab79a67 -- abx/tests stealth-check/t_abx.py
+22	0	abx/tests/test_human.py
+16	0	stealth-check/t_abx.py
+$ git log -p --first-parent --no-merges 0ab79a67..HEAD -- abx/tests stealth-check/t_abx.py
+(end; exit=0)
+$ git diff origin/main 0ab79a67 -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0

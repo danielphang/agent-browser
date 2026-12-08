@@ -1,0 +1,80 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 279",
+    "abx/abx/human.py (key_for_char, char_key_events)",
+    "abx/abx/cli.py (type argument check, cmd_type, cmd_select)",
+    "abx/abx/page.py (type_text, keys)",
+    "abx/tests/test_human.py (key table, non-ASCII and CLI cases)",
+    "abx/tests/test_it_coverage.py",
+    "stealth-check/t_abx.py (abx(), R, keys_in, page_line, check(), ALL_CHECKS, issue #10 block)",
+    "stealth-check/www/probe.js (key and input event records)",
+    "DESIGN-abx.md (type)",
+    "DECISIONS.md (Non-ASCII typing #10; recent entries for style)",
+    "TELLS.md (C15)",
+    "skills/browser/SKILL.md (abx type)",
+    "evidence/issues/10-type-non-ascii/r1-verifier/e2e-summary.txt",
+    "evidence/issues/278-presentational-iframe (INTENT.md, REPORT.md, r1-coder/verdict.json: conventions)"
+  ],
+  "checks": [
+    {
+      "name": "tests red before the fix: tests commit 0ab79a67 with main's human.py; the 4 Cn cases (U+1FAE9, U+1FADF, U+1FAEA, U+20C1) raise ValueError 'not a single printable character' and the CLI parse of \"so tired 🫩\" exits 2; 5 failed, 703 passed",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "unit suite on the branch at fde494e8 (708 passed)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (unit): U+1FAE9, U+1FADF, U+1FAEA and U+20C1 give the no-key keyDown(text)/keyUp pair (code \"\", keyCode 0); U+2028, U+2029, a lone surrogate and U+E000 still raise, as tab, newline, NUL and ZWJ do in the unchanged test_unprintable_chars_raise; `abx type e30 \"so tired 🫩\"` parses",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (integration, t_abx.py check 186): `abx type e4 'so tired 🫩 ⃁' --clear` exits 0 with `ok`; index.html's Name field holds 'so tired \\U0001fae9 \\u20c1'; keydowns for U+1FAE9 and U+20C1 carry code '' and keyCode 0; all 12 input events are trusted insertText (integration.txt line 20; integration/transcript.txt lines 72-78 and the later snapshot at line 243)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration t_abx.py at fde494e8 (lane A, screen locked): 186 PASS, 0 FAIL, 5 not exercised (focus only), exit 0; every probe-wide tell check passes",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched: git diff 0ab79a67 -- abx/tests stealth-check/t_abx.py is empty at fde494e8; the tests commit adds lines only (22 + 16, 0 removed); no merge commits",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."
+    },
+    {
+      "name": "main-vs-branch regression run (full t_abx.py on main)",
+      "result": "not-exercised",
+      "evidence": "left to the verifier. The coder ran the full integration on the branch only; repro-main.txt shows main refusing the same text at argument parsing (exit 2)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "abx/abx/human.py key_for_char (category Co); skills/browser/SKILL.md abx type",
+      "claim": "Pre-existing, unchanged by this PR: `abx type` refuses private-use characters such as U+F8FF (the Apple logo, Option-Shift-K on a Mac US keyboard) with 'not a single printable character', and SKILL.md's list of refused characters names neither private-use characters nor U+2028/U+2029. Proposed as a new issue in this agent's output.",
+      "evidence": "private-use-refused.txt",
+      "reproduced": true
+    }
+  ],
+  "summary": "key_for_char (abx/abx/human.py) now refuses a character by Unicode category (Cc, Cf, Cs, Co, Zl, Zp) instead of by str.isprintable(), which calls every code point the running Python's tables do not know (Cn) unprintable. Cn now types as a character with no US key (code \"\", keyCode 0), the path 😀 already takes. One condition changed; no new CDP method or event shape. Measured over all 1,114,112 code points on CPython 3.11 (Unicode 14.0), 3.13 (15.1) and 3.14 (16.0): only Cn changes, and only from refuse to accept (predicate-diff.txt, other-pythons.txt); test_human.py also passes on 3.11 and 3.14 (other-pythons.txt). Tradeoff recorded in DECISIONS.md: the 66 noncharacters and never-assigned code points are Cn too and now type as asked (categories.txt). Tests first (0ab79a67, added lines only): 4 + 4 + 1 unit cases in test_human.py and t_abx check 186. Unit 708 passed; t_abx 186 PASS, 0 FAIL, the #279 check passes with the text in the field. DESIGN-abx.md (type) and DECISIONS.md updated; SKILL.md already promises single emoji, which is now true for recent ones, so it is unchanged. Comment Sicko (no-comments) and /deslop were not run: this agent has no subagent tool and cursor-team-kit is not installed; the diff adds no code comment, only the key_for_char docstring update, one test block comment and one t_abx block comment in the files' per-issue style. Housekeeping: integration/probe-abx.jsonl gzipped (lossless). Out of scope, proposed as a new issue: private-use refusal and SKILL.md's incomplete refusal list (C1)."
+}

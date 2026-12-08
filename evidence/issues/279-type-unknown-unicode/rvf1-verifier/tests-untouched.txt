@@ -1,0 +1,52 @@
+# tests commit 0ab79a67; no merge commits on the branch since (merge-base with origin/main = a36d9e707cb4833a566405b8e36904a7bf991721, origin/main = a36d9e707cb4833a566405b8e36904a7bf991721)
+$ git log --merges --oneline 0ab79a67..HEAD
+$ git diff --numstat 0ab79a67 HEAD -- abx/tests stealth-check/t_abx.py
+9	1	abx/tests/test_human.py
+$ git log -p --first-parent --no-merges 0ab79a67..HEAD -- abx/tests stealth-check/t_abx.py
+commit 5c27cbca8e70b9d6e568eaae7de4a204168d359a
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Tue Dec 8 05:34:07 2026 -0800
+
+    test(type): pin #279 on every Python and escape invisible test characters
+    
+    Review fix wave 1. R1: add test_noncharacter_claims_no_key_on_every_python
+    (U+FFFF, U+10FFFF). A noncharacter is Cn in every Unicode version, so a
+    return to main's isprintable() predicate fails it on CPython 3.11, 3.13 and
+    3.14, where the existing #279 cases drift to So on 3.14. Added lines only.
+    R2: write U+2028, U+2029 and U+E000 in the refusal test as escapes; the
+    values are identical (rvf1-coder/r2-encoding-only.txt). That is one changed
+    test line, left for the next verifier to rule in DECISIONS.md.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
+index 78911f80..fde357d7 100644
+--- a/abx/tests/test_human.py
++++ b/abx/tests/test_human.py
+@@ -288,7 +288,7 @@ def test_char_newer_than_python_unicode_claims_no_key(ch):
+     assert ev[0]["text"] == ch and "text" not in ev[1]
+ 
+ 
+-@pytest.mark.parametrize("ch", ["‚M-^@®", "‚M-^@©", "\ud83d", "ÓM-^@M-^@"])
++@pytest.mark.parametrize("ch", ["\u2028", "\u2029", "\ud83d", "\ue000"])
+ def test_separators_surrogates_and_private_use_raise(ch):
+     with pytest.raises(ValueError):
+         human.key_for_char(ch)
+@@ -299,6 +299,14 @@ def test_cli_accepts_emoji_newer_than_python():
+     assert cli.parser().parse_args(["type", "e30", "so tired \U0001fae9"]).text == "so tired \U0001fae9"
+ 
+ 
++@pytest.mark.parametrize("ch", ["\uffff", "\U0010ffff"])
++def test_noncharacter_claims_no_key_on_every_python(ch):
++    from abx import cli
++    k = human.key_for_char(ch)
++    assert (k["key"], k["code"], k["windowsVirtualKeyCode"], k["text"], k["shift"]) == (ch, "", 0, ch, False)
++    assert cli.parser().parse_args(["type", "e30", f"a{ch}b"]).text == f"a{ch}b"
++
++
+ def test_cli_accepts_non_ascii_text():
+     from abx import cli
+     a = cli.parser().parse_args(["type", "e3", "Jos√© √M-^Qo√±o ÊM-^]±‰∫¨"])
+# removed lines (each needs a DECISIONS.md ruling):
+-@pytest.mark.parametrize("ch", ["‚M-^@®", "‚M-^@©", "\ud83d", "ÓM-^@M-^@"])

@@ -1,0 +1,65 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 279 (body: Done when)",
+    "gh pr view 302, gh pr diff 302 (code part; evidence files spot-checked below)",
+    "abx/abx/human.py (key_for_char, char_key_events), abx/abx/cli.py:121 (only caller via argparse)",
+    "abx/tests/test_human.py:228-300",
+    "stealth-check/t_abx.py check 186 (lines 504, 1555-1568)",
+    "DESIGN-abx.md type section, DECISIONS.md #279 entry, skills/browser/SKILL.md:198-206",
+    "evidence/issues/279-type-unknown-unicode/REPORT.md, r1-coder/other-pythons.txt",
+    "r1-verifier/verdict.json, main-vs-branch.txt, tests-untouched.txt, unit.txt, screen-state.txt, hunt-branch.txt, integration-branch.txt line 20"
+  ],
+  "checks": [
+    {"name": "unit suite at branch head 819ca857: 708 passed", "result": "pass", "evidence": "unit.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "test-behavior-not-implementation",
+      "location": "abx/tests/test_human.py:282-298 (test_char_newer_than_python_unicode_claims_no_key, test_cli_accepts_emoji_newer_than_python)",
+      "claim": "The regression tests pin the fix only while their characters are Cn on the Python that runs them, and requires-python is >=3.11 with no pinned interpreter. With key_for_char reverted to main's isprintable() predicate, CPython 3.13 fails all 5 new cases but CPython 3.14 (Unicode 16) passes test_cli_accepts_emoji_newer_than_python and the U+1FAE9 and U+1FADF cases: only 2 of 5 still catch the bug, and on a Python with Unicode 17 tables none would. A revert of the fix would then ship green. This is the verifier's V1 nit, reproduced as a mutation run and raised to should-fix because the guard is the only thing that stops a revert.",
+      "evidence": "r1-review/mutant-drift.txt (3.13: 5 failed; 3.14: 2 failed, 3 passed, including the CLI test); r1-coder/other-pythons.txt",
+      "reproduced": true,
+      "fix": "Added lines only: one test (or parametrize case in a new test) with a code point that is Cn on every Python by Unicode's stability policy, e.g. a noncharacter \"\\uffff\" or \"\\U0010ffff\": key_for_char gives the no-key pair and the CLI parses \"a\\uffffb\". r1-verifier/hunt-branch.txt shows Chrome inserts both exactly, so this also pins the DECISIONS.md tradeoff."
+    },
+    {
+      "id": "R2",
+      "severity": "should-fix",
+      "lens": "minimize-reader-load",
+      "location": "abx/tests/test_human.py:291",
+      "claim": "The refusal test's cases U+2028, U+2029 and U+E000 are written as raw invisible characters, not escapes. `gh pr diff 302` prints the line as `@pytest.mark.parametrize(\"ch\", [\" \", \" \", \"\\ud83d\", \"\"])`, which reads as two plain spaces and an empty string: a reader concludes the test asserts that spaces raise (contradicting test_unicode_spaces_claim_no_key six lines up) and duplicates the \"\" case of test_unprintable_chars_raise. The same line escapes \\ud83d, and the file's precedent escapes every invisible character (line 233 \\u200d, line 272 \\u3000 \\u00a0 \\u202f). Tools that split on str.splitlines() also see U+2028/U+2029 as line breaks and misnumber the file.",
+      "evidence": "r1-review/raw-invisible-chars.txt (test_human.py:291: U+2028 Zl, U+2029 Zp, U+E000 Co raw; cat -v of the line; precedent lines 233 and 272)",
+      "reproduced": true,
+      "fix": "Write them as \"\\u2028\", \"\\u2029\", \"\\ue000\". The string values are identical, so the test is unchanged in behaviour; it is still a changed test line after the tests commit, so the next verifier rules it in DECISIONS.md as an encoding-only change."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "minimize-reader-load",
+      "location": "abx/tests/test_human.py:282, stealth-check/t_abx.py:1556, stealth-check/t_abx.py:1563",
+      "claim": "U+20C1 (Unicode 17, unknown to most fonts) is written raw while the emoji on the same lines are escaped (\\U0001fae9), so the reader sees a tofu box or nothing and must trust the comment for which code point it is.",
+      "evidence": "r1-review/raw-invisible-chars.txt",
+      "reproduced": true,
+      "fix": "Write \"\\u20c1\" (t_abx.py lines are test lines after the tests commit, so the same ruling as R2 covers them; leave as is if a ruling is not worth it)."
+    },
+    {
+      "id": "R4",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/279-type-unknown-unicode/REPORT.md 'Unproven or not exercised'; PR #302 body 'Verification'",
+      "claim": "Both still say the main-vs-branch integration run was left to the verifier and that Chrome's handling of noncharacters/never-assigned code points was not run. r1-verifier ran both (main-vs-branch.txt: nothing passes on main and not on the branch; hunt-branch.txt: U+FDD0, U+FFFE, U+FFFF, U+1FFFF, U+10FFFF, U+0378, U+E0080 land exactly). The checks table has no r1-verifier section.",
+      "evidence": "REPORT.md lines under 'Unproven or not exercised'; r1-verifier/main-vs-branch.txt; r1-verifier/hunt-branch.txt",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py after the last round and update the prose and PR body."
+    }
+  ],
+  "summary": "The fix is the one-condition change the issue proposed and is correct: main refused {Cc,Cf,Cs,Co,Cn,Zl,Zp} (isprintable() is false for exactly those plus non-ASCII Zs, which main re-admitted), the branch refuses {Cc,Cf,Cs,Co,Zl,Zp}, so only Cn moves, toward accept, as r1-coder/predicate-diff.txt measures on 3.11/3.13/3.14. key_for_char has one caller (cli.py:121) and the Cn path is the existing no-key path 😀 takes, so no new CDP method and no new event shape (no tell). DESIGN-abx.md and DECISIONS.md are updated; skills/browser/SKILL.md already promises single emoji and needs no change. Evidence proves the Done-when: integration-branch.txt line 20 (check 186: value 'so tired 🫩 ⃁', keydowns code ''/kc 0, all trusted insertText), unit.txt, main-vs-branch.txt (no regression), tests-untouched.txt (added lines only, so no ruling needed). Unit suite 708 passed at head 819ca857 (r1-review/unit.txt). No blocking finding. Two should-fix: R1 the new tests stop catching a revert as Python's Unicode tables catch up (mutation run: on 3.14 3 of 5 new cases pass with main's predicate), fixed by an added noncharacter case; R2 raw U+2028/U+2029/U+E000 in test_human.py:291 render as two spaces and an empty string. Two nits: raw U+20C1, and stale REPORT.md/PR body text about checks the verifier has since run."
+}
