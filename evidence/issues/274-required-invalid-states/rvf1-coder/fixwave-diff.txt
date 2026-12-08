@@ -1,0 +1,59 @@
+# fix wave rvf1: what changed since the review head 3c9508cb
+$ git diff --stat 3c9508cb 619fbfaa
+ abx/tests/test_snapshot.py | 8 +++-----
+ skills/browser/SKILL.md    | 6 ++++--
+ 2 files changed, 7 insertions(+), 7 deletions(-)
+
+$ git diff 3c9508cb 619fbfaa -- abx/abx stealth-check   (code and integration test: expect empty)
+[end, 0 lines]
+
+$ git diff b79b86ae 3c9508cb --stat -- abx/abx stealth-check skills abx/tests   (r2-verifier ran t_abx at b79b86ae; expect empty)
+[end]
+
+$ git diff 3c9508cb 619fbfaa
+diff --git a/abx/tests/test_snapshot.py b/abx/tests/test_snapshot.py
+index 04cf3976..d578a1a8 100644
+--- a/abx/tests/test_snapshot.py
++++ b/abx/tests/test_snapshot.py
+@@ -587,18 +587,16 @@ def test_read_only_field_is_marked():
+ def test_required_and_invalid_fields_are_marked():
+     """#274: a submit Chrome refuses leaves the page where it was; the snapshot says which fields stopped it. Shapes as
+     Chrome gives them on stealth-check/www/required.html: `required` is a boolean, `invalid` a token whose default is
+-    "false"; a required checkbox carries only `invalid`. A spelling mark is not a refusal."""
++    "false"; a required checkbox carries only `invalid`."""
+     name = n(2, "textbox", "Name", 3, parent=1)
+     name["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", True)]
+     agree = n(3, "checkbox", "I agree", 4, parent=1)
+     agree["properties"] = [prop("invalid", "token", "true")]
+     phone = n(4, "textbox", "Phone", 5, parent=1)
+     phone["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", False)]
+-    notes = n(5, "textbox", "Notes", 6, parent=1)
+-    notes["properties"] = [prop("invalid", "token", "spelling")]
+-    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2, 3, 4, 5]), name, agree, phone, notes], URL, TITLE)
++    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2, 3, 4]), name, agree, phone], URL, TITLE)
+     assert lines(out)[1:] == ['- textbox "Name" (required) [e3]', '- checkbox "I agree" (invalid) [e4]',
+-                              '- textbox "Phone" [e5]', '- textbox "Notes" [e6]']
++                              '- textbox "Phone" [e5]']
+ 
+ 
+ def test_required_and_invalid_come_before_focused():
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 4d88c025..591ea0d8 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -133,11 +133,13 @@ Observe (never paced):
+   A field's current value and its states come between name and ref: `- textbox "Date" = "12/07/2026" [e17]`,
+   `- checkbox "Twilight" (checked) [e31]`, `- button "Book now" (disabled) [e40]`. States: `checked`, `mixed`,
+   `selected`, `pressed`, `expanded`, `disabled`, `readonly`, `required`, `invalid`, `focused` — only those that are
+-  set (an unticked box shows none, and so does a closed tree item: one with no state may still open).
++  set (an unticked box shows none, or only `invalid` if it is required; a closed tree item shows none: one with no
++  state may still open).
+   Use this to verify what `type` left in a field, whether a click ticked a box or menu option, or opened a section.
+   A submit that prints `ok` with the same `url=` may have been refused by the browser's own form check (its "Please
+   fill out this field" bubble is in neither `snapshot` nor `text`): look for `(invalid)` fields and empty `(required)`
+-  ones, fix them, and submit again.
++  ones, fix them, and submit again. `(invalid)` shows before any submit too (a bad email, an unticked required box),
++  so it is no sign that a click did anything.
+   Passwords show as `•••`; values over 100 chars are cut with `…`.
+   Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem,
+   menuitemcheckbox, menuitemradio, tab, option, listbox, switch, slider, spinbutton, gridcell, treeitem,

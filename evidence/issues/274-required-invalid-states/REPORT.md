@@ -6,11 +6,14 @@
   `invalid: "false"` (Chrome's default) prints nothing. Chrome sends `aria-invalid="spelling"` and `"grammar"` as
   `invalid: "true"`, so those fields print `(invalid)` too (`rf1-coder/v1-ax-raw.txt`).
 - `abx/tests/CONTRACT.md`: the `format_snapshot` row lists `required, invalid` before `focused` (fix wave rf1, V2).
-  It is a changed line under `abx/tests`, so the next verifier rules it in `DECISIONS.md`.
+  The r2 verifier ruled this changed test line accepted in `DECISIONS.md`.
 - `skills/browser/SKILL.md` and `DESIGN-abx.md` list both states. SKILL.md adds what to do when a submit prints `ok`
-  with the same `url=`: look for `(invalid)` fields and empty `(required)` ones, fix them, submit again.
+  with the same `url=`: look for `(invalid)` fields and empty `(required)` ones, fix them, submit again. It also says
+  an unticked required box shows `invalid`, and that `(invalid)` shows before any submit too, so it is no sign that
+  a click did anything (review fix wave rvf1, RV1).
 - Tests (commit 4f572f5c, additions only): two `test_snapshot.py` cases and t_abx check 176 on the new
-  `stealth-check/www/required.html`.
+  `stealth-check/www/required.html`. Review fix wave rvf1 (RV2) drops a node with `invalid: "spelling"` from one
+  case, a token Chrome never sends (it sends `"true"`), and the docstring sentence that said it prints nothing.
 
 ## Proof it works
 On `required.html` (empty required Name, required Email holding `abc`, optional Phone, unticked required box), a
@@ -29,13 +32,19 @@ The unit tests are red on main for that reason (`r1-coder/red.txt`).
 
 Chrome keeps `invalid: "false"` on an empty required text field even after it refuses the submit. It also gives a
 required checkbox no `required` property (`r1-coder/ax-probe.txt`). The SKILL.md sentence therefore names both
-markers.
+markers. Email and the box already print `(invalid)` before the click (`r2-verifier/repro-branch.txt`), which is why
+SKILL.md says `(invalid)` alone is no sign that a click did anything.
 
 ## Unproven or not exercised
 - Focus checks: the screen was locked (`r1-coder/screen-state*.txt`, `r1-verifier/screen-state.txt`,
-  `rf1-coder/screen-state.txt`). The diff touches no launch or focus code.
-- The `abx/tests/CONTRACT.md` line changed in fix wave rf1 awaits the next verifier's ruling in `DECISIONS.md`.
+  `rf1-coder/screen-state.txt`, `r2-verifier/screen-state*.txt`). The diff touches no launch or focus code.
+- The `test_snapshot.py` lines changed in review fix wave rvf1 (RV2, commit 619fbfaa) await the next verifier's
+  ruling in `DECISIONS.md` (`rvf1-coder/tests-diff.txt`).
 - Integration run 1 failed only the #34 wait-popup check, the known flake #149. Run 2 at the same code passed it.
+  r2-verifier runs 1 and 2 each failed one #164 type check, the open flake #209; run 3 passed every check
+  (`r2-verifier/flakes.txt`). The branch touches no type code.
+- rvf1-coder ran no integration or main-vs-branch run: that wave changes no code under `abx/abx` or `stealth-check`
+  (`rvf1-coder/fixwave-diff.txt`).
 
 ## Checks
 ### r1-coder — coder round 1
@@ -85,3 +94,47 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed
 | tests-untouched diff since tests commit 4f572f5c at HEAD 4187786c: no merge commits; stealth-check/t_abx.py unchanged; one changed line, abx/tests/CONTRACT.md:50 (4283f3c7, V2: the words `required, invalid,` added to the format_snapshot states list), which awaits the next verifier's ruling in DECISIONS.md | pass | `rf1-coder/tests-diff.txt` |
 | main-vs-branch regression run | not-exercised | the fix wave changes no code: fixwave-diff.txt shows abx/abx, stealth-check and skills unchanged since 3f17c22c, where the r1 verifier's main-vs-branch run passed (r1-verifier/main-vs-branch.txt). The next verifier owns the regression run. |
 | focus checks (launch frontmost restore, focus steal, new-tab focus restore) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow before the integration run; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code. |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on the branch at HEAD b79b86ae: 691 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at HEAD b79b86ae: run 3 176 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0. Runs 1 and 2 each failed one check, #164 RV1 then #164 V1, both the open flake #209 signature (previous type command's last keyup inside the 300 ms lead pad; the commands themselves picked Banana / typed 'late'); the branch touches no type code. Summary of all three runs in flakes.txt | pass | `r2-verifier/integration-run3.txt` |
+| tests-untouched since tests commit 4f572f5c: no merge commits; t_abx.py unchanged; one changed line, abx/tests/CONTRACT.md:50, which adds only the words `required, invalid,` (V2). Ruled accepted in DECISIONS.md by this verifier: the listed order equals page.py STATES word for word (contract-ruling.txt) | pass | `r2-verifier/tests-untouched.txt` |
+| issue proof (integration, check 176): after a click on Book that Chrome refuses, the snapshot marks Name (required, focused), Email = "abc" (required, invalid), I agree (invalid), Phone unmarked: PASS in all three runs (line 114), and in this verifier's own repro (compare.py PASS lines, url unchanged, page logs `Refused: name email agree`) | pass | `r2-verifier/main-vs-branch.txt` |
+| issue proof (unit): test_required_and_invalid_fields_are_marked and test_required_and_invalid_come_before_focused pass in the green suite | pass | `r2-verifier/unit.txt` |
+| issue proof (fixtures): format_snapshot of ax_dates/ax_fields/ax_roles.json byte-identical on main ce6ca774 and branch b79b86ae (78 lines each) | pass | `r2-verifier/fixtures-main-vs-branch.txt` |
+| main-vs-branch regression run: same abx steps on required.html, hunt.html and spelling.html (main = git archive of origin/main ce6ca774, throwaway Chromes on 9441/9442, local pages on 127.0.0.1:8811). 141 lines each after dropping uv's one-time venv build on main's first stderr; 33 lines differ, every one only by the added words required/invalid; main prints no state the branch lacks (raw: repro-main.txt, repro-branch.txt; script compare.py) | pass | `r2-verifier/main-vs-branch.txt` |
+| V1 fix re-check: DESIGN-abx.md, REPORT.md and the PR body now say aria-invalid spelling/grammar print (invalid); branch HEAD prints `- textbox "Spelling" = "teh" (invalid)` and `- textbox "Grammar" = "he go" (invalid)`, and plain/aria-invalid=false fields stay unmarked; the old `stay silent` claim survives only inside the quoted V1 finding | pass | `r2-verifier/v1-v2-recheck.txt` |
+| V2 fix re-check: CONTRACT.md format_snapshot order equals page.py STATES | pass | `r2-verifier/contract-ruling.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restore) | not-exercised | screen locked: screen-state.txt, screen-state-it.txt, screen-state-it2.txt, screen-state-it3.txt show com.apple.loginwindow; integration-run3.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code. |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration t_abx.py and the issue's integration proof (check 176)"], "blocking": 0, "should_fix": 3, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on the branch at HEAD 7696b6d6: 691 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-untouched since tests commit 4f572f5c: no merge commits; the tests commit only adds lines; one changed line after it (abx/tests/CONTRACT.md:50), ruled accepted in DECISIONS.md:2235 | pass | `r1-review/tests-untouched.txt` |
+| integration t_abx.py and the issue's integration proof (check 176) | not-exercised | reviewer role does not take the integration lane; read instead from r2-verifier/integration-run3.txt line 114 (PASS, Name (required, focused), Email = "abc" (required, invalid), I agree (invalid), Phone unmarked, page logs Refused: name email agree) and line 517 (176 PASS, 0 FAIL, exit 0) |
+
+Findings:
+- **RV1** (should-fix) The shipped skill still says "an unticked box shows none". With this PR an unticked required checkbox prints `(invalid)` on every snapshot, before any submit: the first snapshot of required.html shows `- checkbox "I agree" (invalid)` and `- textbox "Email" = "abc" (required, invalid)` before the click. An agent that reads the skill and sees `(invalid)` on a box it never touched can take it as a broken page or as proof its last click did something. The new sentence at :138-140 only talks about `(invalid)` after a submit. — findings-quotes.txt (SKILL.md 132-141 and r2-verifier/repro-branch.txt lines 8-20, the pre-click snapshot)
+- **RV2** (should-fix) The test's docstring says "A spelling mark is not a refusal" and feeds a node with `invalid: "spelling"` that prints nothing. Chrome 158 never sends that token: aria-invalid=spelling arrives as `invalid: "true"` and prints `(invalid)` (rf1-coder/v1-ax-raw.txt:7-8, v1-snapshot-branch.txt:17,19), which DESIGN-abx.md:111-112 now documents. The Notes case asserts on input the test built and Chrome does not produce, so it pins `_extra`'s literal filter, not anything a user observes, and the docstring tells the next reader the opposite of the documented behaviour (the same misreading V1 caught in the docs). V1 named the node; the fix wave left it. — findings-quotes.txt (test lines 587-602; v1-ax-raw.txt and v1-snapshot-branch.txt Spelling/Grammar lines; DESIGN-abx.md 108-114)
+- **RV3** (should-fix) REPORT.md and the PR body still say the CONTRACT.md:50 change awaits the next verifier's ruling, but r2-verifier ruled it (DECISIONS.md:2235). REPORT.md has no r2-verifier table (headings stop at rf1-coder), so the report the merge rule reads omits the round that ruled the test change and ran the latest main-vs-branch run. — findings-quotes.txt (REPORT.md grep lines 9, 37, 85; '### ' headings; PR body line 9)
+
+### rvf1-coder — coder (review fix wave rvf1 after review r1) round 3
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (review fix wave rvf1 after review r1)", "failed_checks": [], "not_exercised": ["integration t_abx.py and the issue's integration proof (check 176)", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on the fix wave (SKILL.md RV1 and test_snapshot.py RV2 on top of 3c9508cb; committed unchanged as 99622279 and 619fbfaa): 691 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+| issue proof (unit): test_required_and_invalid_fields_are_marked (Name required true / invalid "false" prints (required); I agree invalid "true" prints (invalid); Phone invalid "false" / required false prints nothing) and test_required_and_invalid_come_before_focused pass. The trimmed test still fails on a mutant that drops required/invalid from STATES and on one that counts invalid "false" as set | pass | `rvf1-coder/mutation.txt` |
+| tests-untouched diff since tests commit 4f572f5c at HEAD 619fbfaa: no merge commits; stealth-check/t_abx.py unchanged; changed lines in two commits. 4283f3c7 (CONTRACT.md:50) is ruled accepted in DECISIONS.md by r2-verifier. 619fbfaa (RV2) removes 2 lines and changes 3 in test_snapshot.py (5 removed, 3 added): the docstring sentence "A spelling mark is not a refusal.", the Notes node with invalid "spelling", and Notes from the root's children and the expected lines. No assertion on Name, I agree or Phone changes. The coder does not rule it; the verifier of this fix wave rules it in DECISIONS.md | pass | `rvf1-coder/tests-diff.txt` |
+| integration t_abx.py and the issue's integration proof (check 176) | not-exercised | the fix wave changes no code: fixwave-diff.txt shows abx/abx and stealth-check unchanged from 3c9508cb to 619fbfaa, and unchanged from b79b86ae (where r2-verifier/integration-run3.txt has 176 PASS, 0 FAIL, check 176 PASS) to 3c9508cb. This kickoff names no integration lane for this coder, and t_abx.py uses fixed ports, so it was not started. |
+| main-vs-branch regression run | not-exercised | the fix wave changes no code (fixwave-diff.txt), so the r2-verifier main-vs-branch run on the same abx/abx and stealth-check (r2-verifier/main-vs-branch.txt) still applies. The next verifier owns the regression run. |

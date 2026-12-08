@@ -1,0 +1,54 @@
+{
+  "stage": "06-code",
+  "round": 3,
+  "role": "coder (review fix wave rvf1 after review r1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 274 (body, Done when)",
+    "gh pr view 292 (body)",
+    "evidence/issues/274-required-invalid-states/INTENT.md, REPORT.md",
+    "evidence/issues/274-required-invalid-states/r1-review/verdict.json, findings-quotes.txt",
+    "evidence/issues/274-required-invalid-states/r2-verifier/verdict.json, repro-branch.txt (pre-click and post-click snapshots of required.html)",
+    "evidence/issues/274-required-invalid-states/rf1-coder/verdict.json",
+    "evidence/issues/274-required-invalid-states/r1-coder/ax-probe.txt (raw AX before and after the refused submit)",
+    "evidence/issues/164-type-refuses-non-text/rvf1-coder/verdict.json (precedent for a review fix wave verdict)",
+    "skills/browser/SKILL.md:128-142",
+    "abx/tests/test_snapshot.py:580-610",
+    "abx/abx/page.py:228-246 (STATES, _extra)",
+    "stealth-check/www/required.html",
+    "DECISIONS.md:2220-2245 (r2-verifier ruling on CONTRACT.md:50)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the fix wave (SKILL.md RV1 and test_snapshot.py RV2 on top of 3c9508cb; committed unchanged as 99622279 and 619fbfaa): 691 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (unit): test_required_and_invalid_fields_are_marked (Name required true / invalid \"false\" prints (required); I agree invalid \"true\" prints (invalid); Phone invalid \"false\" / required false prints nothing) and test_required_and_invalid_come_before_focused pass. The trimmed test still fails on a mutant that drops required/invalid from STATES and on one that counts invalid \"false\" as set",
+      "result": "pass",
+      "evidence": "mutation.txt"
+    },
+    {
+      "name": "tests-untouched diff since tests commit 4f572f5c at HEAD 619fbfaa: no merge commits; stealth-check/t_abx.py unchanged; changed lines in two commits. 4283f3c7 (CONTRACT.md:50) is ruled accepted in DECISIONS.md by r2-verifier. 619fbfaa (RV2) removes 2 lines and changes 3 in test_snapshot.py (5 removed, 3 added): the docstring sentence \"A spelling mark is not a refusal.\", the Notes node with invalid \"spelling\", and Notes from the root's children and the expected lines. No assertion on Name, I agree or Phone changes. The coder does not rule it; the verifier of this fix wave rules it in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py and the issue's integration proof (check 176)",
+      "result": "not-exercised",
+      "evidence": "the fix wave changes no code: fixwave-diff.txt shows abx/abx and stealth-check unchanged from 3c9508cb to 619fbfaa, and unchanged from b79b86ae (where r2-verifier/integration-run3.txt has 176 PASS, 0 FAIL, check 176 PASS) to 3c9508cb. This kickoff names no integration lane for this coder, and t_abx.py uses fixed ports, so it was not started."
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "the fix wave changes no code (fixwave-diff.txt), so the r2-verifier main-vs-branch run on the same abx/abx and stealth-check (r2-verifier/main-vs-branch.txt) still applies. The next verifier owns the regression run."
+    }
+  ],
+  "findings": [],
+  "summary": "Fix wave for review r1. RV1: skills/browser/SKILL.md now says an unticked box shows no state, or only `invalid` if it is required, and that `(invalid)` shows before any submit too (a bad email, an unticked required box), so it is no sign that a click did anything (commit 99622279). Grounded in r2-verifier/repro-branch.txt (pre-click snapshot: Email = \"abc\" (required, invalid), I agree (invalid), Name (required) only) and r1-coder/ax-probe.txt (the same AX before and after the refused submit). RV2: test_snapshot.py drops the Notes node with invalid \"spelling\" and the docstring sentence that said a spelling mark prints nothing (commit 619fbfaa); Chrome sends that as invalid \"true\" (rf1-coder/v1-ax-raw.txt). The negative case stays (Name and Phone carry invalid \"false\"), and mutation.txt shows the test still fails on two mutants of the state filter. These are changed test lines after the tests commit, so the next verifier rules them. RV3: REPORT.md is regenerated with report.py, so it now has the r2-verifier, r1-review and rvf1-coder tables; its prose no longer says the CONTRACT.md line awaits a ruling, and the PR body says r2-verifier ruled it accepted. The rf1-coder table row that says `awaits the next verifier's ruling` is that round's own verdict.json text, true when written; it is left as recorded, and the r2-verifier table right after it carries the ruling. RV4 (nit, DESIGN-abx.md wording) was not in this wave. Unit 691 passed. Integration and main-vs-branch not exercised: the wave changes no code. The branch is 0 commits behind origin/main."
+}
