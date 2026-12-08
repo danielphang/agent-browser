@@ -1,0 +1,39 @@
+# branch tests (HEAD 4f1fc982 abx/tests, pyproject, uv.lock) on main's code (origin/main a30e58b1 abx/abx), exported to a scratch copy
+$ diff -r <scratch>/abx/abx <origin/main abx/abx>
+identical
+$ uv run pytest -q tests/test_launch.py -k proxy --tb=line -rf
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+E   Failed: abx launched Chrome while one answers on the port
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/tests/test_launch.py:282: Failed: abx launched Chrome while one answers on the port
+E   abx.chrome.Unavailable: port 51075 is in use by another program (pid 99590: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/.venv/bin/python /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/.venv/bin/pytest -q tests/test_launch.py -k proxy --tb=line -rf); free it or use another port
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/abx/chrome.py:123: abx.chrome.Unavailable: port 51075 is in use by another program (pid 99590: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/.venv/bin/python /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/.venv/bin/pytest -q tests/test_launch.py -k proxy --tb=line -rf); free it or use another port
+E   ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 51079)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/selector_events.py:685: ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 51079)
+E   websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/.venv/lib/python3.13/site-packages/websockets/asyncio/client.py:790: websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+=========================== short test summary info ============================
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[closed]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[refusing]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[closed]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[refusing]
+4 failed, 13 deselected in 1.22s
+exit=1
+$ uv run pytest -q tests/test_launch.py --tb=line -rf
+.............FFFF                                                        [100%]
+=================================== FAILURES ===================================
+E   Failed: abx launched Chrome while one answers on the port
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/tests/test_launch.py:282: Failed: abx launched Chrome while one answers on the port
+E   abx.chrome.Unavailable: port 51140 is in use by another program (pid 99595: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/.venv/bin/python /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/.venv/bin/pytest -q tests/test_launch.py --tb=line -rf); free it or use another port
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/abx/chrome.py:123: abx.chrome.Unavailable: port 51140 is in use by another program (pid 99595: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/.venv/bin/python /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/.venv/bin/pytest -q tests/test_launch.py --tb=line -rf); free it or use another port
+E   ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 51142)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/selector_events.py:685: ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 51142)
+E   websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/red/abx/.venv/lib/python3.13/site-packages/websockets/asyncio/client.py:790: websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+=========================== short test summary info ============================
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[closed]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[refusing]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[closed]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[refusing]
+4 failed, 13 passed in 16.23s
+exit=1

@@ -2359,3 +2359,13 @@ Undo: revert 313acb1.
   process, so the fixture clears it (`urllib.request.install_opener(None)`) as each abx command starts fresh. Without
   that the `ensure` cases passed on main in a whole-file run (`r1-coder/red-order-dependence.txt`).
 - **Undo.** Revert the #281 squash commit.
+
+## Ruling: #281 test lines changed (2026-12-08, burn-down loop 4, r1 verifier)
+- **Lines.** One: `abx/tests/test_launch.py` import `from abx import chrome, cli` became `from abx import cdp, chrome, cli`
+  inside the tests commit `0aad8021` itself. No test line was added, removed or changed after it
+  (`evidence/issues/281-loopback-no-proxy/r1-verifier/tests-diff.txt`). The tests commit was amended once before any
+  push (`189d3845` → `0aad8021`, added lines only: `r1-coder/tests-amend.diff`); the branch was pushed once.
+- **Ruling.** Accepted. The import only widens to the module the new websocket cases call (`cdp.CDP.connect`); no
+  assertion, fixture or existing case changed, and every pre-existing `test_launch.py` case still runs and passes
+  (`r1-verifier/unit.txt`, 707 passed; `r1-verifier/red-on-main.txt`, 13 old cases pass on main's code).
+- **Undo.** None needed; reverting the #281 squash commit restores the old import.
