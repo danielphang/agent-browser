@@ -129,9 +129,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 `site_notes` list does not have that host yet — #109):
 - Refs `eN` are refused with `error: stale ref, run snapshot` if the current target or its main-frame URL differs from the
   last snapshot's (agent state stores `snapshot: {targetId, url, frames}`).
-- **Iframes (#9).** An AX `Iframe` node → `DOM.describeNode` gives its `frameId`. If `Target.getTargets` has an `iframe`
-  target with that id the frame is out of process: `Target.attachToTarget` it (no auto-attach) and read its AX tree on
-  that session; otherwise `Accessibility.getFullAXTree {frameId}` on the parent's session. Breadth first, nested
+- **Iframes (#9).** An AX `Iframe` node (`IframePresentational` for `role="presentation"` or `"none"`, #278) →
+  `DOM.describeNode` gives its `frameId`. If `Target.getTargets` has an `iframe` target with that id the frame is out
+  of process: `Target.attachToTarget` it (no auto-attach) and read its AX tree on that session; otherwise
+  `Accessibility.getFullAXTree {frameId}` on the parent's session. Breadth first, nested
   frames too; captcha/vendor frames (`VENDORS`, by target or document URL) are never read. Frame K's content is listed
   under `- iframe "<name>" -> <url>` with refs `fKeN` (OOPIF backend ids collide with the main frame's); the snapshot
   stores `frames: [{frame, owner, parent, oopif}]` (only when there are frames) and each act re-attaches. Frame
