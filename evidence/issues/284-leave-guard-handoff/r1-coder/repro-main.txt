@@ -1,0 +1,112 @@
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-284/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-284/abx
+Installed 7 packages in 7ms
+tree=/Users/dphang/dev/agent-browser-wt/issue-284 head=09d71e7f
+=== case: abx back after Arm on leaveguard.html
+$ abx open http://127.0.0.1:8791/page2.html
+[exit 0] [4.0s]
+ok
+url=http://127.0.0.1:8791/page2.html title=Page two
+
+$ abx open http://127.0.0.1:8791/leaveguard.html
+[exit 0] [1.1s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx snapshot
+[exit 0] [0.1s]
+ok
+http://127.0.0.1:8791/leaveguard.html · Leave guard
+- heading "Leave guard" [e17]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e20]
+- textbox "Draft" [e15]
+- button "Arm" [e23]
+
+$ abx click e23
+[exit 0] [2.7s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx back
+[exit 0] [1.9s]
+ok
+dialog: beforeunload "" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+harness: /json/list url=http://127.0.0.1:8791/leaveguard.html
+harness: last committed entry=http://127.0.0.1:8791/leaveguard.html
+harness: renderer answers location.href={'result': {'type': 'string', 'value': 'http://127.0.0.1:8791/leaveguard.html'}}
+
+=== case: abx open http://127.0.0.1:8791/page2.html after Arm on leaveguard.html
+$ abx open http://127.0.0.1:8791/page2.html
+[exit 0] [1.3s]
+ok
+url=http://127.0.0.1:8791/page2.html title=Page two
+
+$ abx open http://127.0.0.1:8791/leaveguard.html
+[exit 0] [1.2s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx snapshot
+[exit 0] [0.1s]
+ok
+http://127.0.0.1:8791/leaveguard.html · Leave guard
+- heading "Leave guard" [e17]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e20]
+- textbox "Draft" [e15]
+- button "Arm" [e23]
+
+$ abx click e23
+[exit 0] [2.5s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx open http://127.0.0.1:8791/page2.html
+[exit 1] [1.4s]
+error: navigation failed: net::ERR_ABORTED
+dialog: beforeunload "" -> dismissed (to answer OK instead, rerun with --dialog accept)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx284-8m1rflaw/home/runs/2026-12-08/114321-open.png
+
+harness: /json/list url=http://127.0.0.1:8791/leaveguard.html
+harness: last committed entry=http://127.0.0.1:8791/leaveguard.html
+harness: renderer answers location.href={'result': {'type': 'string', 'value': 'http://127.0.0.1:8791/leaveguard.html'}}
+
+=== case: abx back --dialog accept after Arm on leaveguard.html
+$ abx open http://127.0.0.1:8791/page2.html
+[exit 0] [1.3s]
+ok
+url=http://127.0.0.1:8791/page2.html title=Page two
+
+$ abx open http://127.0.0.1:8791/leaveguard.html
+[exit 0] [1.1s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx snapshot
+[exit 0] [0.1s]
+ok
+http://127.0.0.1:8791/leaveguard.html · Leave guard
+- heading "Leave guard" [e17]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e20]
+- textbox "Draft" [e15]
+- button "Arm" [e23]
+
+$ abx click e23
+[exit 0] [2.8s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx back --dialog accept
+[exit 0] [2.2s]
+ok
+dialog: beforeunload "" -> accepted
+url=http://127.0.0.1:8791/page2.html title=Page two
+
+harness: /json/list url=http://127.0.0.1:8791/page2.html
+harness: last committed entry=http://127.0.0.1:8791/page2.html
+harness: renderer answers location.href={'result': {'type': 'string', 'value': 'http://127.0.0.1:8791/page2.html'}}
+
+exit=0
