@@ -1,6 +1,6 @@
 # #275 `abx back` paces on the page it loads
 
-Status: coder fix wave rf1, after verifier round 1. The reviewer and gatekeeper rounds add their sections below.
+Status: gatekeeper round 1. The merge rule holds (`r1-gatekeeper/verdict.json`); PR #294 is squash-merged under it.
 
 ## What changed
 - `abx/abx/cli.py` `cmd_back`: it already read the history entry it loads; it now passes that entry's domain to
@@ -13,34 +13,42 @@ Status: coder fix wave rf1, after verifier round 1. The reviewer and gatekeeper 
   goes back to.
 - Tests first (commit 9b1e7a94, added lines only): two `cli.main` tests on a fake Chrome in
   `abx/tests/test_paced_refusal.py`, and `stealth-check/t_abx.py` check 177 inside the [::1] 429 check.
-- No new CDP method, no new tell; the gap kind (`act`, median 2.5 s) is unchanged.
 - Fix wave rf1 (verifier finding V1-check177-cache): the t_abx.py 429 test server sends `Cache-Control: no-store`,
   as rate limiters do (one added line). Before, main's `back` went into the hold and showed the 429 page again
-  without a request (inferred: from cache), so the server saw no second `/first` and check 177's "no second
-  request" clause could not fail (`rf1-coder/repro-main-cacheable.txt` vs `repro-main-no-store.txt`).
+  without a request (inferred: from cache), so check 177's "no second request" clause could not fail
+  (`rf1-coder/repro-main-cacheable.txt` vs `repro-main-no-store.txt`).
+- No new CDP method, no new tell; the gap kind (`act`, median 2.5 s) is unchanged.
 
 ## Proof it works
-- Unit (a), `r1-coder/proof-unit.txt`: `back` from example.com (held 1 h) to example.org prints `ok` and the
-  example.org url line, sends `Page.navigateToHistoryEntry`, never sleeps, and keeps example.com's hold and streak.
-  On main it printed `error: paced: next act on example.com allowed in 3600s …` (`r1-coder/red.txt`).
-- Unit (b): `back` into held example.com exits 1 with `error: paced: next act on example.com allowed in 3600s
-  (backoff after HTTP 429/503); not waiting`, sends no history navigation, leaves pacing.json byte-identical. On main
-  it exited 0 after navigating into the hold (`r1-coder/red.txt`).
-- Integration check 177 (`r1-coder/it/transcript.txt`): during the 429 hold, `abx open` a 127.0.0.1 page then
-  `abx back` prints `error: paced: next act on ::1 allowed in 136s (backoff after HTTP 429/503); not waiting`, and
-  the 429 server's hits stay `['/first']`. Full run: 177 PASS, 0 FAIL, 5 not exercised (`r1-coder/integration.txt`).
-- Check 177 against main, with the 429 page no-store (`rf1-coder/integration-main.txt`): main's `back` exits 0 into
-  the hold and the server sees `['/first', '/first']`, so the check now fails on main through both clauses. On the
-  branch it passes in both rf1 runs (`rf1-coder/integration-fails.txt`).
+- Unit (a), `r1-coder/proof-unit.txt`: `back` from example.com (held 1 h) to example.org prints `ok`, sends
+  `Page.navigateToHistoryEntry`, never sleeps, and keeps example.com's hold and streak. On main it printed
+  `error: paced: next act on example.com allowed in 3600s …` (`r1-verifier/red-on-main-cli.txt`).
+- Unit (b): `back` into held example.com exits 1 naming example.com, sends no history navigation, leaves
+  pacing.json byte-identical. On main it exited 0 after navigating into the hold.
+- Integration check 177, final code (`r2-verifier/integration-branch.txt:120`): during the [::1] hold, `abx open` a
+  127.0.0.1 page then `ABX_MAX_WAIT=5 abx back` prints `error: paced: next act on ::1 allowed in 128s (backoff after
+  HTTP 429/503); not waiting`, and the 429 server's hits stay `['/first']`. Full run 177 PASS, 0 FAIL, 5 not exercised.
+- Main vs branch, same t_abx.py (`r2-verifier/main-vs-branch.txt`): main fails only check 177, through both clauses
+  (`back` exit 0, hits `['/first', '/first']`); no check is worse on the branch.
+- Gatekeeper: unit suite 693 passed after `git merge origin/main` (a no-op, `r1-gatekeeper/rebased-tests.txt`);
+  tests diff vs main is added lines only (`r1-gatekeeper/tests-untouched.txt`).
 
 ## Unproven or not exercised
-- Focus checks: the screen was locked (`r1-coder/screen-state.txt`). The diff touches no launch or focus code.
-- rf1 integration runs: the only FAILs outside the 429 checks are tracked main flakes (#209, #149) on checks that
-  run before the 429 server starts (`rf1-coder/integration-fails.txt`).
+- Focus checks (5): the screen was locked in every integration run (`r2-verifier/screen-state.txt`). The diff
+  touches no launch or focus code (`cmd_back` only), so this PR is not marked as touching focus.
+- rf1 integration runs had FAILs outside the 429 checks; they are tracked main flakes (#209, #149) on checks that run
+  before the 429 server starts (`rf1-coder/integration-fails.txt`). The r2 runs had none.
 
-## Out of scope (proposed follow-up)
-- A link `click` that lands on another site has the same root: `act()` paces on the page the click starts on, so a
-  cross-site link into a held site is not paced there. Its destination is not known before the click.
+## Deferred
+- Not at the loop cap; only nits were open. Filed so they are not lost: #296 (V2/RV1 SKILL.md sentence referent,
+  RV2 `back` fixture runs two fakes). RV3 (the 429 server is now no-store, so #285's planned cached-429 check needs
+  its own route) is a comment on #285.
+- Out of scope, same root: a cross-site link `click` paces on the page it starts on, not the site it lands on: #295.
+
+## Decisions made without the user
+- The t_abx.py 429 test server sends `Cache-Control: no-store` (added line, no ruling needed). This changes what that
+  server can test for #285; noted there.
+- The two proposed cross-site-click issues were the same finding; filed once as #295.
 
 ### r1-coder — coder round 1
 
@@ -89,3 +97,39 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed
 | fix proof, main-vs-branch: the same t_abx.py (0412da5c) on a git archive of origin/main ca5653ea fails only check 177, now on both clauses: back exit=0 line1='ok' and server hits=['/first', '/first'] (main re-requested /first inside the hold); checks 44 and 45 still pass on main with no-store | pass | `rf1-coder/integration-main.txt` |
 | integration t_abx.py at 0412da5c, two runs: every check that requests the Busy server (44, 45, 177) passes in both; the other FAILs are tracked main flakes on checks that run before the Busy server starts and never request it: run 1 #164 RV1 (176 PASS, 1 FAIL; previous command's last keyup inside the 300 ms lead pad, #209's mechanism), run 2 #164 V1 (#209) and #34 wait-popup (#149) (175 PASS, 2 FAIL); 5 focus checks not exercised in each | pass | `rf1-coder/integration-fails.txt` |
 | focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) | not-exercised | screen locked: rf1-coder/screen-state.txt, screen-state-rerun.txt, screen-state-main-run.txt show com.apple.loginwindow; each integration file lists the 5 focus checks as NOT-EXERCISED. The fix wave touches only the 429 test server. |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore x3)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD e1bea3ae (origin/main ca5653ea, no merge needed): 693 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| tests-untouched: git log -p --first-parent --no-merges 9b1e7a94..HEAD -- abx/tests stealth-check/t_abx.py shows only 0412da5c's one added `Cache-Control: no-store` line; no merge commits; numstat 1 0; no removed test line, so no DECISIONS.md ruling is needed | pass | `r2-verifier/tests-untouched.txt` |
+| integration t_abx.py on the branch at HEAD e1bea3ae: 177 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0; checks 44, 45 and 177 (every check that requests the Busy server) pass | pass | `r2-verifier/integration-branch.txt` |
+| issue proof, integration check 177 on the branch with the no-store 429 page: during the [::1] hold, `abx open` 127.0.0.1 then ABX_MAX_WAIT=5 `abx back` exits 1 with `error: paced: next act on ::1 allowed in 128s (backoff after HTTP 429/503); not waiting`, server hits ['/first'] | pass | `r2-verifier/it-branch/transcript.txt` |
+| main-vs-branch regression run: the same t_abx.py (HEAD's) on a git archive of origin/main ca5653ea: 176 PASS, 1 FAIL, 5 not exercised; the only FAIL is check 177, now through both clauses (back exit 0 into the hold, server hits ['/first', '/first'], second hit ~8 s into the 124 s hold); per-check comparison: same check list, no check where the branch FAILs and main does not | pass | `r2-verifier/main-vs-branch.txt` |
+| V1 fix re-proved independently (coder's repro_cache.py re-run unchanged by the verifier, real abx CLI, throwaway headless Chrome on 9345): on main, the cacheable 429 shape gives back exit 0 with server hits ['/first'] (hit clause blind), the no-store shape gives ['/first', '/first'] (hit clause catches it); the branch with no-store refuses with hits ['/first'] | pass | `r2-verifier/repro-main-no-store.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) | not-exercised | screen locked: screen-state.txt and screen-state-main-run.txt show com.apple.loginwindow; integration-branch.txt and integration-main.txt list the 5 focus checks as NOT-EXERCISED. Neither the fix nor the fix wave touches launch or focus code. |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 0dae40db (origin/main ca5653ea is the merge base, no merge needed), re-run by the reviewer: 693 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-untouched: git log -p --first-parent --no-merges 9b1e7a94..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed lines; the only change is rf1's one added `Cache-Control: no-store` line; no merge commits; no DECISIONS.md ruling needed | pass | `r1-review/tests-untouched.txt` |
+| issue proof re-read from raw files: check 177 PASS on the branch (back exit 1, `next act on ::1 allowed in 128s`, hits ['/first']) and FAIL on main through both clauses (back exit 0, hits ['/first', '/first']); per-check comparison shows no check where the branch fails and main does not | pass | `r1-review/../r2-verifier/main-vs-branch.txt` |
+
+### r1-gatekeeper — gatekeeper round 1
+
+gate: `{"gate": "pass", "stage": "09-gate", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) on the final code"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| gate.py on every verdict: r1-coder pass, r1-verifier pass-with-fixes (V1 fixed in rf1), rf1-coder pass, r2-verifier pass, r1-review pass; no blocking finding and no failed check in the last verifier (r2) or last reviewer (r1) | pass | `r1-gatekeeper/gates.txt` |
+| spot check: r2-verifier's main-vs-branch.txt and integration files and r1-review's unit.txt say what the verdicts claim; reviewed head 0dae40db differs from HEAD only in evidence/ | pass | `r1-gatekeeper/spot-check.txt` |
+| unit suite after git merge origin/main (already up to date, merge base ca5653ea = origin/main) at HEAD 8fa5fb9c, macOS: 693 passed, exit 0 | pass | `r1-gatekeeper/rebased-tests.txt` |
+| tests-untouched, whole branch: added lines only vs origin/main (68+0 test_paced_refusal.py, 15+0 t_abx.py); no removed or changed test line after the tests commit 9b1e7a94; no merge commits; nothing to rule | pass | `r1-gatekeeper/tests-untouched.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) on the final code | not-exercised | screen locked in every integration run (r2-verifier/screen-state.txt: com.apple.loginwindow). The diff touches no launch or focus code (cli.py cmd_back only). |
