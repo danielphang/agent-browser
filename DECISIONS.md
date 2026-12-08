@@ -2217,3 +2217,14 @@ Undo: revert 313acb1.
 - **Tests commit.** `57aecf45` adds the coverage test and changes one docstring line in `abx/tests/test_upload.py` (it
   named t_upload.py). After that commit, `abx/tests` and t_abx.py change only by added lines.
 - Undo: revert the #188 squash commit. That restores t_upload.py, which still runs on its own ports, 9339 and 8783.
+- **Test-line ruling (r1-verifier, burn-down loop 4, 2026-12-07): accepted.** (1) `abx/tests/test_upload.py`, one
+  changed line in the tests commit `57aecf45`: the module docstring names t_abx.py instead of t_upload.py as the
+  real-Chrome proof. No assertion or test body changed. (2) After `57aecf45`, `abx/tests` and t_abx.py change only by
+  added lines (188 added, 0 removed; no merge commits): `evidence/issues/188-upload-in-t-abx/r1-verifier/tests-untouched.txt`.
+  (3) `stealth-check/t_upload.py` is deleted. Each of its gating checks maps to a t_abx.py `upload:` check that asserts
+  the same or more: open and snapshot merge into one check that now also requires the honeypot's ref; the honeypot
+  refusal always runs; the probe check compares exact values; the "no file" checks also require the page's row. The one
+  check dropped is "focus: frontmost app unchanged by upload": the focus-steal check covers every command, the uploads
+  included, because `check_upload()` runs before `check_focus()`. Main's t_upload.py (28/28, focus check INFO on a locked
+  screen: `r1-verifier/t_upload-main.txt`) and the branch's 30 `upload:` checks (all PASS:
+  `r1-verifier/integration-branch.txt`) were run the same evening. Undo: revert the #188 squash commit.

@@ -1,0 +1,86 @@
+$ python3 -I scratchpad/v188/compare.py evidence/issues/188-upload-in-t-abx/r1-verifier/integration-main/results.json evidence/issues/188-upload-in-t-abx/r1-verifier/integration-branch/results.json stealth-check/t_abx.py evidence/issues/188-upload-in-t-abx/r1-verifier/integration-branch/probe-abx.jsonl
+# compare.py source:
+#   """Main vs branch t_abx.py results, per gating check name (duplicates counted), plus ALL_CHECKS names that never
+#   reported, plus the probe fields a bot script reads on every upload page (upload.html, upframe(s).html).
+#   usage: compare.py <main results.json> <branch results.json> <branch t_abx.py> <branch probe-abx.jsonl>"""
+#   import ast, json, sys
+#   from collections import Counter, defaultdict
+#   main, br = (json.load(open(p)) for p in sys.argv[1:3])
+#   g = lambda rs: [(st, n) for st, n, *_ in rs if st != "INFO"]
+#   def by(rs):
+#       d = defaultdict(Counter)
+#       for st, n in g(rs): d[n][st] += 1
+#       return d
+#   m, b = by(main), by(br)
+#   print("== totals"); print(" main  ", Counter(st for st, _ in g(main))); print(" branch", Counter(st for st, _ in g(br)))
+#   print("== checks whose result differs (main -> branch)")
+#   diff = [(n, dict(m.get(n, {})), dict(b.get(n, {}))) for n in sorted(set(m) | set(b)) if m.get(n) != b.get(n)]
+#   for n, x, y in diff: print(f" {n[:110]!r}: {x} -> {y}")
+#   worse = [n for n, x, y in diff if x and (y.get("FAIL", 0) > x.get("FAIL", 0) or y.get("PASS", 0) < x.get("PASS", 0))]
+#   print("== on main, better than on the branch:", worse or "none")
+#   tree = ast.parse(open(sys.argv[3]).read())
+#   allc = next(ast.literal_eval(n.value) for n in ast.walk(tree) if isinstance(n, ast.Assign)
+#               and getattr(n.targets[0], "id", None) == "ALL_CHECKS")
+#   names = {n for _, n in g(br)}
+#   print(f"== ALL_CHECKS names ({len(allc)}) never reported by the branch run:", [n for n in allc if n not in names] or "none")
+#   print("== probe fields on upload pages (latest line per page load)")
+#   best = {}
+#   for ln in open(sys.argv[4]):
+#       try: l = json.loads(ln)
+#       except ValueError: continue
+#       if "pid" in l and any(p in l.get("page", "") for p in ("upload.html", "upframe")):
+#           if l["pid"] not in best or l["wall"] >= best[l["pid"]]["wall"]: best[l["pid"]] = l
+#   for l in sorted(best.values(), key=lambda l: l["wall"]):
+#       print(f" {l['page']:<16} tag={l.get('tag'):<11} webdriver={l.get('webdriver')} cdpNow={l.get('cdpNow')} "
+#             f"cdpEver={l.get('cdpEver')} untrustedInput={l.get('untrustedInput')} globals={l.get('globals')} "
+#             f"up={[(e['ty'], e.get('el'), e['tr']) for e in l.get('up') or []]}")
+== totals
+ main   Counter({'PASS': 144, 'NOT-EXERCISED': 5, 'FAIL': 1})
+ branch Counter({'PASS': 175, 'NOT-EXERCISED': 5})
+== checks whose result differs (main -> branch)
+ 'upload: a change handler that alerts 300 ms later: exit 0, `uploaded:` and `dialog: alert "Receipt received"` ': {} -> {'PASS': 1}
+ 'upload: a file input in a cross-site iframe is refused before any click, no file (#161)': {} -> {'PASS': 1}
+ 'upload: a file input in a same-origin iframe gets the file after a trusted click (#161)': {} -> {'PASS': 1}
+ 'upload: a file input in a same-site frame inside a cross-site iframe is refused before any click, no file (#16': {} -> {'PASS': 1}
+ 'upload: a file input inside an opacity:0 section: exit 1 `not clickable (hidden)`, as `click` refuses it (#8)': {} -> {'PASS': 1}
+ 'upload: a file input under a transparent file input: exit 1 `not clickable (covered`, no `uploaded:` (#8)': {} -> {'PASS': 1}
+ 'upload: a folder (webkitdirectory) input: exit 1, `takes a folder`, no `uploaded:` (#8)': {} -> {'PASS': 1}
+ "upload: a label's text ref under a foreign transparent file input: exit 1 `not clickable (covered`, no `upload": {} -> {'PASS': 1}
+ 'upload: a later click on that page works (interception left off) (#8)': {} -> {'PASS': 1}
+ 'upload: a missing file is a usage error, exit 2 (#8)': {} -> {'PASS': 1}
+ 'upload: a ref that opens no chooser: exit 1, `no file chooser opened` (#8)': {} -> {'PASS': 1}
+ 'upload: an off-screen honeypot file input is refused (`not clickable`) (#8)': {} -> {'PASS': 1}
+ 'upload: into an <input type=file>: exit 0, `uploaded: resume.txt` (#8)': {} -> {'PASS': 1}
+ 'upload: neither the covered input, its cover nor the hidden one received a file or a click (#8)': {} -> {'PASS': 1}
+ "upload: neither the label's own input nor the foreign one received a file or a click (#8 R1-2)": {} -> {'PASS': 1}
+ "upload: opacity:0 input over a button, ref 'Photo overlay': exit 0, `uploaded: resume.txt` (#8)": {} -> {'PASS': 1}
+ "upload: opacity:0 input over a button, ref 'Upload photo': exit 0, `uploaded: resume.txt` (#8)": {} -> {'PASS': 1}
+ 'upload: overlay (Photo overlay): trusted click -> input -> change on the overlay input, with the file (#8)': {} -> {'PASS': 1}
+ 'upload: overlay (Upload photo): trusted click -> input -> change on the overlay input, with the file (#8)': {} -> {'PASS': 1}
+ 'upload: probe on that page: webdriver false, no cdpNow/cdpEver, no untrusted input, no automation globals (#8)': {} -> {'PASS': 1}
+ 'upload: the change comes >= 1 s after a mousedown on that input (#8)': {} -> {'PASS': 1}
+ 'upload: the click on the input was a human click (>=10 moves, buttons==1) (#8)': {} -> {'PASS': 1}
+ 'upload: the hidden input received both files (#8)': {} -> {'PASS': 1}
+ 'upload: the page answers after that upload (no dialog left open) (#8)': {} -> {'PASS': 1}
+ 'upload: the page received the file (name, size, contents) (#8)': {} -> {'PASS': 1}
+ 'upload: the page saw a trusted click -> input -> change on the input (#8)': {} -> {'PASS': 1}
+ 'upload: the refusals delivered no file to the page (#8)': {} -> {'PASS': 1}
+ 'upload: two files into a single-file input: exit 1, `takes one file` (#8)': {} -> {'PASS': 1}
+ 'upload: upload.html opens; the snapshot lists the file input, the chooser button, the decoy and the off-screen': {} -> {'PASS': 1}
+ 'upload: via a button whose handler clicks a hidden multiple input: exit 0, both names (#8)': {} -> {'PASS': 1}
+ 'wait: tab the page opened during `wait --text` is adopted by the next command (#34)': {'FAIL': 1} -> {'PASS': 1}
+== on main, better than on the branch: none
+== ALL_CHECKS names (176) never reported by the branch run: ['snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)']
+== probe fields on upload pages (latest line per page load)
+ /upload.html     tag=up1         webdriver=False cdpNow=False cdpEver=False untrustedInput=False globals=[] up=[('click', 'plain', True), ('input', 'plain', True), ('change', 'plain', True)]
+ /upload.html     tag=up2         webdriver=False cdpNow=False cdpEver=False untrustedInput=True globals=[] up=[('click', 'hidden-file', False), ('input', 'hidden-file', True), ('change', 'hidden-file', True)]
+ /upload.html     tag=up3         webdriver=False cdpNow=False cdpEver=False untrustedInput=False globals=[] up=[('click', 'plain', True), ('click', 'dir', True)]
+ /upload.html     tag=up4         webdriver=False cdpNow=False cdpEver=False untrustedInput=False globals=[] up=[('click', 'overlay', True), ('input', 'overlay', True), ('change', 'overlay', True)]
+ /upload.html     tag=up5         webdriver=False cdpNow=False cdpEver=False untrustedInput=False globals=[] up=[('click', 'overlay', True), ('input', 'overlay', True), ('change', 'overlay', True)]
+ /upload.html     tag=up6         webdriver=False cdpNow=False cdpEver=False untrustedInput=False globals=[] up=[]
+ /upload.html     tag=up7         webdriver=False cdpNow=False cdpEver=False untrustedInput=False globals=[] up=[('click', 'alerting', True), ('input', 'alerting', True), ('change', 'alerting', True)]
+ /upload.html     tag=up8         webdriver=False cdpNow=False cdpEver=False untrustedInput=False globals=[] up=[]
+ /upframe.html    tag=upf-same    webdriver=False cdpNow=False cdpEver=False untrustedInput=False globals=[] up=[('click', None, True), ('input', None, True), ('change', None, True)]
+ /upframe.html    tag=upf-cross   webdriver=False cdpNow=False cdpEver=False untrustedInput=False globals=[] up=[]
+ /upframe.html    tag=upf-nested  webdriver=False cdpNow=False cdpEver=False untrustedInput=False globals=[] up=[]
+[exit 0]
