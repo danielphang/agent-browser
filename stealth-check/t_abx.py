@@ -487,6 +487,8 @@ ALL_CHECKS = [
     "upload: a file input in a same-origin iframe gets the file after a trusted click (#161)",
     "upload: a file input in a cross-site iframe is refused before any click, no file (#161)",
     "upload: a file input in a same-site frame inside a cross-site iframe is refused before any click, no file (#161)",
+    "snapshot: after a submit Chrome refuses (its invalid events fire, the url stays), the empty required Name, the "
+    "invalid email and the unticked required box are marked (required)/(invalid); an optional field is not (#274)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -870,6 +872,25 @@ def check_rest():
           and clicks[0]["moves"] >= 10 and x.get("firstMove") not in (None, [350, 255]),
           f"exits={[r.code for r in rs]} mousedowns={[(c['el'], c['x'], c['y'], c['moves']) for c in clicks]} "
           f"firstMove={x.get('firstMove')} mousemoves={x.get('mmEv')}", "#183")
+
+
+def check_required():
+    """#274: required.html's form has an empty required Name, a required Email holding `abc`, an optional Phone and an
+    unticked required box. Chrome refuses the click on Book (the page prints the fields whose `invalid` event fired,
+    the url stays); the next snapshot marks the fields that stopped it."""
+    o = abx("open", BASE + "/required.html")
+    s = abx("snapshot")
+    c = abx("click", ref(s.out, "button", "Book") or "e0")
+    s2 = abx("snapshot")
+    head = (s2.out.splitlines()[1:2] or [""])[0]
+    want = ["Refused: name email agree", '- textbox "Name" (required', '- textbox "Email" = "abc" (required, invalid',
+            '- checkbox "I agree" (invalid', '- textbox "Phone" [']
+    miss = [w for w in want if w not in s2.out]
+    check(ALL_CHECKS[176], o.code == 0 and c.code == 0 and f"url={BASE}/required.html" in c.out and s2.code == 0
+          and head.startswith(f"{BASE}/required.html ") and not miss,
+          f"click exit={c.code} line1={c.line1!r} snapshot exit={s2.code} header={head!r} missing={miss} lines="
+          f"{[ln.strip() for ln in s2.out.splitlines() if any(k in ln for k in ('Name', 'Email', 'Phone', 'agree'))]}",
+          "abx snapshot: required/invalid states; #274")
 
 
 def check_roles():
@@ -1878,6 +1899,8 @@ def run_checks():
     check_topbar()
     # 10k a click where the pointer rests, on a page that loaded under it, still shows the pointer arrive (#183) -------
     check_rest()
+    # 10l a submit Chrome refuses: the snapshot marks the fields that stopped it (#274) ------------------------------
+    check_required()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
