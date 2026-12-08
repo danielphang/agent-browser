@@ -156,7 +156,9 @@ Observe (never paced):
   Passwords show as `•••`; values over 100 chars are cut with `…`.
   Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem,
   menuitemcheckbox, menuitemradio, tab, option, listbox, switch, slider, spinbutton, gridcell, treeitem,
-  DisclosureTriangle), headings and text. A date picker's days are `gridcell` lines (`- gridcell "8" (disabled) [e12]`);
+  DisclosureTriangle), headings and text. A rich-text editor (a comment box, a CMS body, one inside an iframe) is a
+  `textbox` line even when the page gives it no role, often with an empty name: `- textbox "" [e41]`; type into
+  that ref. A date picker's days are `gridcell` lines (`- gridcell "8" (disabled) [e12]`);
   a `<details>` section's summary is a `DisclosureTriangle` line, `(expanded)` once open. Text inside an element that
   its name does not say is listed under it, e.g. a link named by its aria-label: `- link "View details" [e5]`, then
   `  - StaticText "$45 · 2:30 PM · 4 spots" [e6]`. `--all` also shows named containers (navigation, regions, table

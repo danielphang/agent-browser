@@ -272,6 +272,13 @@ def _rendered(node):
     return not node.get("ignored") and "backendDOMNodeId" in node
 
 
+def _editing_host(node):
+    """A contenteditable element itself (a designMode document's body too): Chrome marks it editable and focusable,
+    and what is inside it editable only (#286)."""
+    props = {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
+    return bool(props.get("editable") and props.get("focusable"))
+
+
 def _modal(node):
     """AX `modal` property: true for aria-modal and showModal(), false for show(), drawers and plain role=dialog."""
     return any(p["name"] == "modal" and p["value"].get("value") for p in node.get("properties", []))
@@ -365,6 +372,8 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
         if node is None:
             return
         role, name = node.get("role", {}).get("value", ""), _name(node)
+        if role not in INTERACTIVE | NEVER_LISTED and _editing_host(node):
+            role = "textbox"
         if (key, node.get("backendDOMNodeId")) in frames:
             sub_key, sub = frames[key, node["backendDOMNodeId"]]
             out.append((depth, "iframe", name, "  " * depth + iframe_line(node, sub)))

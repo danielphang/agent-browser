@@ -115,6 +115,9 @@ Observe (never paced):
   focused that are set (#105; tristate "mixed" prints as `mixed`; Chrome sends aria-invalid "spelling" and "grammar" as
   `invalid` "true", so they print `invalid` too; #274: a submit Chrome's form check refuses leaves the url and shows
   only in `required` and `invalid`).
+  An editing host with no control role (AX `editable` and `focusable` both set: a role-less contenteditable, Quill's
+  editor, a TinyMCE/CKEditor 4 iframe's `<body>`, a designMode document's body; not the document itself) is listed as
+  `textbox`, with its text as the value; what is inside it is `editable` only (#286).
   Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
   Modal dialogs on screen (rendered nodes with AX `modal` = aria-modal/showModal whose `DOM.getContentQuads` box
   overlaps the viewport; a zero-area box, as in Headless UI, is judged by its first descendant box with area, and with

@@ -2572,3 +2572,22 @@ Undo: revert 313acb1.
   (`r2-verifier/test-change-mutation.txt`). The test still fails on main (`r2-verifier/red-green.txt`), and a restore
   now has to pass two signals, not one, so it asks more of the code.
 - **Undo.** None needed; reverting the #285 squash commit removes both versions.
+
+## An editing host with no control role is a textbox line (2026-12-08, #286, burn-down loop 4, r1 coder)
+- **Decision.** `format_snapshot` lists a node whose AX properties carry both `editable` and `focusable` as `textbox`
+  when Chrome gave it no control role (not in `INTERACTIVE`) and it is not the document (`RootWebArea`). No new CDP
+  method, no new input: the line only gives `type` a ref it already handles.
+- **Why that test.** Chrome 158 marks the editing host itself editable and focusable, and every node inside it
+  (paragraphs, text, line breaks) editable only; a text input's inner wrapper is editable only too
+  (`evidence/issues/286-contenteditable-textbox/r1-coder/ax-editable-nodes.txt`). So the pair picks exactly one node
+  per editor, wherever its role came from.
+- **Decided without the user: any non-control role, not only `generic`.** The issue proposed `generic`. A
+  `<p contenteditable>` is `paragraph`, a named `<section contenteditable>` is `region` and a contenteditable heading is
+  `heading` (`r1-coder/ax_shapes.json`, rendered on main and the branch in
+  `r1-coder/shapes-render-main-vs-branch.txt`); the first two have no line on main either. A contenteditable heading,
+  listed as `heading` on main, is now `textbox` with its text as the value, under the same ref: the line now says the
+  agent can type there.
+- **Decided without the user: the document is left out.** A designMode document's `RootWebArea` is editable and
+  focusable too (`ax_shapes.json`), and so is its body; leaving the document out gives that editor one line, its
+  body's, not two nested ones.
+- **Undo.** Revert the fix commit; the #286 tests then fail.
