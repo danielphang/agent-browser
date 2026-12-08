@@ -501,6 +501,8 @@ ALL_CHECKS = [
     "frames: snapshot lists a role=presentation iframe's button with a frame ref under its `- iframe \"\"` line (#278)",
     "frames: text prints a role=presentation iframe's text under its `- iframe` line, not in the page's text (#278)",
     "frames: click on a role=presentation iframe's button lands in that frame, trusted (#278)",
+    "challenge: a paced [::1] page titled `mysql - Access denied for user ... - Stack Overflow` is not a block page: "
+    "open prints ok (exit 0), snapshot exits 0, pacing.json mult stays 1 (#280)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -787,6 +789,40 @@ def check_429_challenge():
           f"log statuses={statuses}", "Issue #276; TELLS D12")
     for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and f":{CHAL429_PORT}/" in t.get("url", ""):  # test cleanup only
+            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+
+
+# issue #280: a block page is a vendor's whole title, not a page whose title mentions "Access denied". Paced ([::1]),
+# own agent and ABX_HOME, so a wrong hand-off shows as a doubled multiplier.
+SO_PORT = WEB_PORT + 5
+SO_TITLE = "mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflow"
+
+
+class SoQuestion(Busy):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(f"<title>{SO_TITLE}</title><p>local page asking about a MySQL error</p>".encode())
+
+
+def check_ordinary_title():
+    home = RUN / "home-so"
+    env = dict({k: v for k, v in ENV.items() if k != "ABX_PACE"}, ABX_AGENT="so", ABX_HOME=str(home))
+    srv = BusyServer(("::1", SO_PORT), SoQuestion)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        o = abx("open", f"http://[::1]:{SO_PORT}/so", env=env)
+        s = abx("snapshot", env=env)
+    finally:
+        srv.shutdown()
+    st = json.loads((home / "pacing.json").read_text()) if (home / "pacing.json").exists() else {}
+    check(ALL_CHECKS[186], o.code == 0 and o.line1 == "ok" and s.code == 0 and SO_TITLE in s.out
+          and st.get("mult", 1.0) == 1.0,
+          f"open exit={o.code} out={o.out.strip()[:200]!r} snapshot exit={s.code} line1={s.line1!r} "
+          f"mult={st.get('mult', 1.0)}", "Issue #280; Challenge / block detection")
+    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+        if t.get("type") == "page" and f":{SO_PORT}/" in t.get("url", ""):  # test cleanup only
             urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
@@ -2065,6 +2101,8 @@ def run_checks():
     check_leave_guard()
     # 12c a block page served with 429 (#276): own agent and ABX_HOME, after the action-log check -------------------------
     check_429_challenge()
+    # 12d a page whose title only mentions "Access denied" (#280): own agent and ABX_HOME, after the action-log check ----
+    check_ordinary_title()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)
