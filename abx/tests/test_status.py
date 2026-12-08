@@ -177,14 +177,20 @@ def test_status_0_on_a_normal_page_prints_nothing(tmp_path):
 
 class EntryCDP(FakeCDP):
     """#285: also answers a read of the navigation entry's transferSize: 0 when Chrome took the document from its cache
-    and sent nothing (evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt)."""
+    and sent nothing (evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt). And a read of the document's
+    own age, performance.now(): ms since its navigation began, on its renderer's monotonic clock
+    (rf1-coder/repro/age.txt)."""
 
-    def __init__(self, href, doc, transfer):
+    def __init__(self, href, doc, transfer, age=0):
         super().__init__(href, doc=doc)
         self.transfer = transfer
+        self.age = age
 
     async def send(self, method, params=None, **kw):
         expr = (params or {}).get("expression", "")
+        if method == "Runtime.evaluate" and "performance.now()" in expr:
+            self.sent.append(method)
+            return {"result": {"value": self.age}}
         if method == "Runtime.evaluate" and expr != cli.DOC_JS and "transferSize" in expr:
             self.sent.append(method)
             return {"result": {"value": self.transfer}}
@@ -230,9 +236,23 @@ def test_a_page_restored_from_the_back_forward_cache_keeps_the_streak(tmp_path, 
     one the act left, with its first load's `navigate` entry (status 200, transferSize 324) and no request
     (repro/entries.txt C, D). The site sent no 200, so the streak stays and the next 429 waits twice as long."""
     before = held_once(tmp_path)
-    run = run_in(tmp_path, argv, EntryCDP("http://busy.test/list", doc=(0.5, 200), transfer=324))
+    run = run_in(tmp_path, argv, EntryCDP("http://busy.test/list", doc=(0.5, 200), transfer=324, age=60_000))
     run.url, run.domain = "http://busy.test/list", "busy.test"
     asyncio.run(run.check_status(1.0))
     st = json.loads((tmp_path / "pacing.json").read_text())
     assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
     assert run.status == 200 and run.lines == []
+
+
+def test_a_429_fetched_into_a_renderer_whose_clock_lags_still_holds_the_site(tmp_path):
+    """V285-1: each renderer process fixes its wall-clock offset once, so the performance.timeOrigin values of two
+    processes disagree by however far the wall clock moved against the monotonic clock between their starts (NTP slew,
+    or a machine sleep: evidence/issues/285-cached-entry-pacing/rf1-coder/repro/skew-short.txt). A 429 fetched into an
+    older process can then read older than the page the act left. On its own clock it began during the act (age 0), so
+    the site did answer 429 and is held again."""
+    held_once(tmp_path)
+    run = run_in(tmp_path, ["click", "e1"], EntryCDP("http://busy.test/x", doc=(1.0, 429), transfer=324, age=0))
+    run.url, run.domain = "http://busy.test/x", "busy.test"
+    asyncio.run(run.check_status(2.0))
+    assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"busy.test": 2}
+    assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)
