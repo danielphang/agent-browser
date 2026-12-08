@@ -511,6 +511,7 @@ class Busy(http.server.BaseHTTPRequestHandler):
             BUSY_HITS.append((time.time(), self.path))
         self.send_response(429)
         self.send_header("Retry-After", "120")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Type", "text/html")
         self.end_headers()
         self.wfile.write(b"<title>Too Many Requests</title><p>slow down</p>")
