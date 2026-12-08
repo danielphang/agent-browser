@@ -452,6 +452,8 @@ ALL_CHECKS = [
     "its mousedown, the first not at the click point (it never saw the pointer rest there) (#183)",
     "frames: the same-origin and the cross-site iframe documents each post probe rows showing abx's clicks and keys, "
     "so the probe-wide checks cover them (#187)",
+    "frames: `open` of frames.html from a page on another site reports frames.html's url and title, not its "
+    "same-origin iframe's (#187)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -889,7 +891,10 @@ def section(sections, prefix):
 
 def check_frames():
     """#9: frames.html has a same-origin iframe and a cross-site one (localhost vs 127.0.0.1: its own process)."""
+    abx("open", f"http://localhost:{WEB_PORT}/page2.html?tag=framesprev")
     o = abx("open", BASE + "/frames.html?tag=frames")
+    check(ALL_CHECKS[145], o.code == 0 and f"url={BASE}/frames.html?tag=frames title=Frames" in o.out,
+          f"exit={o.code} out={o.out.strip()!r}", "#187; TELLS B3")
     s = abx("snapshot")
     for _ in range(10):  # the iframes load after the page
         if s.code != 0 or all(fref(s.out, "button", f"{k} frame button") for k in ("same", "cross")):
