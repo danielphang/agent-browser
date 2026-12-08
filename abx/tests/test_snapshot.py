@@ -584,6 +584,30 @@ def test_read_only_field_is_marked():
     assert lines(out)[1] == '- textbox "Readonly field" = "fixed" (readonly) [e3]'
 
 
+def test_required_and_invalid_fields_are_marked():
+    """#274: a submit Chrome refuses leaves the page where it was; the snapshot says which fields stopped it. Shapes as
+    Chrome gives them on stealth-check/www/required.html: `required` is a boolean, `invalid` a token whose default is
+    "false"; a required checkbox carries only `invalid`."""
+    name = n(2, "textbox", "Name", 3, parent=1)
+    name["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", True)]
+    agree = n(3, "checkbox", "I agree", 4, parent=1)
+    agree["properties"] = [prop("invalid", "token", "true")]
+    phone = n(4, "textbox", "Phone", 5, parent=1)
+    phone["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", False)]
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2, 3, 4]), name, agree, phone], URL, TITLE)
+    assert lines(out)[1:] == ['- textbox "Name" (required) [e3]', '- checkbox "I agree" (invalid) [e4]',
+                              '- textbox "Phone" [e5]']
+
+
+def test_required_and_invalid_come_before_focused():
+    node = n(2, "textbox", "Email", 3, parent=1)
+    node["value"] = {"type": "string", "value": "abc"}
+    node["properties"] = [prop("focused", "booleanOrUndefined", True), prop("invalid", "token", "true"),
+                          prop("required", "boolean", True)]
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+    assert lines(out)[1] == '- textbox "Email" = "abc" (required, invalid, focused) [e3]'
+
+
 def test_long_value_is_cut():
     node = n(2, "textbox", "Comment", 9, parent=1)
     node["value"] = {"type": "string", "value": "word " * 100}

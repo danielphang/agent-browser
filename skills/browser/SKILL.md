@@ -132,9 +132,14 @@ Observe (never paced):
   `- <role> "<name>" [eN]`, links add `-> <url>`. Indentation = nesting (e.g. options inside a listbox).
   A field's current value and its states come between name and ref: `- textbox "Date" = "12/07/2026" [e17]`,
   `- checkbox "Twilight" (checked) [e31]`, `- button "Book now" (disabled) [e40]`. States: `checked`, `mixed`,
-  `selected`, `pressed`, `expanded`, `disabled`, `readonly`, `focused` — only those that are set (an unticked box shows none,
-  and so does a closed tree item: one with no state may still open).
+  `selected`, `pressed`, `expanded`, `disabled`, `readonly`, `required`, `invalid`, `focused` — only those that are
+  set (an unticked box shows none, or only `invalid` if it is required; a closed tree item shows none: one with no
+  state may still open).
   Use this to verify what `type` left in a field, whether a click ticked a box or menu option, or opened a section.
+  A submit that prints `ok` with the same `url=` may have been refused by the browser's own form check (its "Please
+  fill out this field" bubble is in neither `snapshot` nor `text`): look for `(invalid)` fields and empty `(required)`
+  ones, fix them, and submit again. `(invalid)` shows before any submit too (a bad email, an unticked required box),
+  so it is no sign that a click did anything.
   Passwords show as `•••`; values over 100 chars are cut with `…`.
   Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem,
   menuitemcheckbox, menuitemradio, tab, option, listbox, switch, slider, spinbutton, gridcell, treeitem,

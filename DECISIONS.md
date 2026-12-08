@@ -2231,3 +2231,38 @@ Undo: revert 313acb1.
 - **Gatekeeper (burn-down loop 4, 2026-12-07).** No unruled test change (`evidence/issues/188-upload-in-t-abx/r1-gatekeeper/tests-untouched.txt`).
   Nits and proposals filed, not fixed here: #269 (upload pages outside the probe-wide checks; two proposals merged
   into one), #270 (V1), #271 (chrome_main_pid helper flake), #272 (RV2). RV1 is left as the file's convention.
+
+## Test-change ruling: abx/tests/CONTRACT.md:50 in #274 (2026-12-07, burn-down loop 4, r2 verifier)
+- **What.** Fix wave rf1 (4283f3c7, finding V2) adds the words `required, invalid,` to the `format_snapshot` row's
+  states list, between `readonly` and `focused`. No other word on the line changes. It is the only removed or changed
+  line under `abx/tests` and `stealth-check/t_abx.py` since tests commit 4f572f5c, and the branch has no merge commits
+  (`evidence/issues/274-required-invalid-states/r2-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The row now states what the code does: the order it lists equals `STATES` in `abx/abx/page.py`
+  word for word (`r2-verifier/contract-ruling.txt`). No assertion is weakened. The change names two states the snapshot
+  now prints, which `test_snapshot.py` (two cases added in 4f572f5c) and t_abx check 176 pin. The same steps on main and
+  the branch differ only by these two words (`r2-verifier/main-vs-branch.txt`). Same shape as the #164 ruling on
+  `readonly`.
+- **Undo.** Restore main's line; the contract would then omit two states the code prints.
+
+### #274 rvf1 verifier ruling on the RV2 test change (2026-12-07, burn-down loop 4)
+- **What.** Review fix wave rvf1 (619fbfaa, finding RV2) changes `test_required_and_invalid_fields_are_marked` in
+  `abx/tests/test_snapshot.py`: it drops the docstring sentence "A spelling mark is not a refusal.", the Notes node
+  that carried `invalid: "spelling"`, Notes from the root's children, and `- textbox "Notes" [e6]` from the expected
+  lines (5 lines removed, 3 added). The Name, I agree and Phone nodes and their expected lines are unchanged. Apart from
+  4283f3c7 (CONTRACT.md:50, ruled above), these are the only removed or changed lines under `abx/tests` and
+  `stealth-check/t_abx.py` since tests commit 4f572f5c; the branch has no merge commits
+  (`evidence/issues/274-required-invalid-states/rvf1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The removed case asserted a shape Chrome never sends. Chrome 158 sends `aria-invalid="spelling"`
+  as `invalid: "true"` (`rf1-coder/v1-ax-raw.txt`), and at HEAD acfbd773 a real snapshot of that field prints
+  `- textbox "Spelling" = "teh" (invalid)` (`rvf1-verifier/main-vs-branch.txt`), as `DESIGN-abx.md` says. The kept
+  case still fails when `required`/`invalid` leave `STATES` and when `invalid: "false"` counts as set
+  (`rvf1-verifier/mutation.txt`, mutants 1 and 2). The one mutant only the Notes node caught prints any token other
+  than `"false"` (mutant 3); on Chrome 158 every non-"false" `aria-invalid` value arrives as `"true"`, so that mutant
+  prints the same `invalid` marks as the code for every value Chrome sends. No assertion a user can observe is weakened.
+- **Undo.** Revert 619fbfaa; the test would again say a spelling mark prints nothing, which Chrome contradicts.
+- **Gatekeeper (burn-down loop 4, 2026-12-08).** No unruled test change
+  (`evidence/issues/274-required-invalid-states/r1-gatekeeper/tests-untouched.txt`). The verify loop did not reach its
+  cap; the last verifier and reviewer gates pass with only the reviewer's nit R2-1 (DESIGN-abx.md:112-113 wording)
+  open, deferred to #293 rather than run another fix wave for one doc line. The r2 verifier's proposal about the
+  `invalid: "spelling"` test node was dropped as stale: 619fbfaa removed that node. Undo: fix #293, or revert the
+  squash commit.

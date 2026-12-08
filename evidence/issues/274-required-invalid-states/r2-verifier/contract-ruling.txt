@@ -1,0 +1,25 @@
+$ git diff --word-diff=porcelain 4f572f5c HEAD -- abx/tests/CONTRACT.md | grep "^[-+][^-+]"   (every word removed/added on the changed line)
++required, invalid,
+
+$ python3: STATES in abx/abx/page.py vs the order CONTRACT.md:50 lists
+page.py STATES : ['checked', 'selected', 'pressed', 'expanded', 'disabled', 'readonly', 'required', 'invalid', 'focused']
+CONTRACT order : ['checked', 'selected', 'pressed', 'expanded', 'disabled', 'readonly', 'required', 'invalid', 'focused']
+identical: True
+
+$ grep -n "_extra\|props.get(s)" abx/abx/page.py
+244:    states = ["mixed" if props.get(s) == "mixed" else s for s in STATES if props.get(s) in (True, "true", "mixed")]
+
+$ grep -n "required\|invalid" abx/tests/test_snapshot.py   (tests that pin the two states, added in 4f572f5c)
+564:                          prop("invalid", "token", "false")]
+587:def test_required_and_invalid_fields_are_marked():
+589:    Chrome gives them on stealth-check/www/required.html: `required` is a boolean, `invalid` a token whose default is
+590:    "false"; a required checkbox carries only `invalid`. A spelling mark is not a refusal."""
+592:    name["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", True)]
+594:    agree["properties"] = [prop("invalid", "token", "true")]
+596:    phone["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", False)]
+598:    notes["properties"] = [prop("invalid", "token", "spelling")]
+600:    assert lines(out)[1:] == ['- textbox "Name" (required) [e3]', '- checkbox "I agree" (invalid) [e4]',
+604:def test_required_and_invalid_come_before_focused():
+607:    node["properties"] = [prop("focused", "booleanOrUndefined", True), prop("invalid", "token", "true"),
+608:                          prop("required", "boolean", True)]
+610:    assert lines(out)[1] == '- textbox "Email" = "abc" (required, invalid, focused) [e3]'
