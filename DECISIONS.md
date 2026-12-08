@@ -2394,7 +2394,7 @@ Undo: revert 313acb1.
   `Runtime.evaluate`) that `snapshot` already ran in every listed frame for its challenge check. `text` and
   `wait --text` listings now read each out-of-process frame's identity too: one more eval per such frame per listing.
 - **Residual (inferred, not run).** As on main, the page check runs before the act's pacing wait; a load of the same
-  URL in a new process during that wait is not caught for the page. Proposed as a follow-up.
+  URL in a new process during that wait is not caught for the page. Deferred to #309 (gatekeeper, loop 4).
 - **Test change (needs the r1 verifier's ruling).** Tests commit `1b72c51b` changes seven existing lines. After it,
   `test_stale_ref.py` only gains lines (a fake page whose identity cannot be read, and the test that its refs are
   refused, which pins the `doc is not None` guard: `r1-coder/mutants.txt`).
