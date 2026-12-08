@@ -2309,3 +2309,16 @@ Undo: revert 313acb1.
   check); refusing noncharacters by number (a guard for text no agent has been seen to send).
 - **Undo.** Restore main's condition `not (ch.isprintable() or unicodedata.category(ch) == "Zs")`, or revert the
   squash commit.
+
+## Test-change ruling: `test_separators_surrogates_and_private_use_raise` escapes only (2026-12-08, #279, burn-down loop 4, rvf1 verifier)
+- **What.** Review fix wave 1 (commit 5c27cbca) changed one test line after the tests commit 0ab79a67:
+  `abx/tests/test_human.py:291`, the parametrize list of `test_separators_surrogates_and_private_use_raise`, now
+  writes U+2028, U+2029 and U+E000 as `" "`, `" "`, `""` instead of the raw invisible characters.
+  Ruled **accepted, encoding-only**: `ast.literal_eval` of the list gives the same four values before and after
+  (U+2028 Zl, U+2029 Zp, U+D83D Cs, U+E000 Co), the test body is unchanged, and it is the only removed or changed
+  test line on the branch (`evidence/issues/279-type-unknown-unicode/rvf1-verifier/r2-encoding-check.txt`,
+  `rvf1-verifier/tests-untouched.txt`). The other fix-wave test lines are additions
+  (`test_noncharacter_claims_no_key_on_every_python`) and need no ruling.
+- **Why.** Review finding R2: the raw characters rendered in `gh pr diff` as two spaces and an empty string, which
+  read as the opposite of what the test asserts. The escaped line is ASCII-only and renders as written.
+- **Undo.** Put the raw characters back; behaviour is identical either way.

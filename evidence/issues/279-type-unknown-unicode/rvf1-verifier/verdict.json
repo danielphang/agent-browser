@@ -1,0 +1,29 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier (re-check after review fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 279 (Done when)",
+    "evidence/issues/279-type-unknown-unicode/r1-review/verdict.json (R1, R2)",
+    "evidence/issues/279-type-unknown-unicode/rvf1-coder/verdict.json, mutant-every-python.txt",
+    "evidence/issues/279-type-unknown-unicode/r1-verifier/integration-branch.txt, hunt-branch.txt",
+    "git show 5c27cbca (abx/tests/test_human.py)",
+    "abx/tests/test_human.py:228-320, abx/abx/human.py:125-145, main a36d9e70 abx/abx/human.py:131",
+    "DECISIONS.md #279 entry",
+    "gh pr diff 302"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 7ab6784d: 710 passed, exit 0 (CPython 3.13 via uv)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "R1 fixed: own mutation run (git archive of HEAD, key_for_char predicate set back to main a36d9e70:131). test_noncharacter_claims_no_key_on_every_python fails both cases (U+FFFF, U+10FFFF) under the mutant on CPython 3.11 (Unicode 14.0), 3.13 (15.1) and 3.14 (16.0); on 3.14 the older cases U+1FAE9, U+1FADF and the CLI test pass the mutant (now So), the new cases still fail it. Unmutated branch: 7/7 pass on all three", "result": "pass", "evidence": "r1-mutant-check.txt"},
+    {"name": "R2 fixed: test_human.py:291 is ASCII-only at HEAD and renders as escapes in gh pr diff 302; ast.literal_eval of its list gives identical values before (52acff61) and after (U+2028 Zl, U+2029 Zp, U+D83D Cs, U+E000 Co)", "result": "pass", "evidence": "r2-encoding-check.txt"},
+    {"name": "tests-untouched diff 0ab79a67..HEAD (no merge commits; origin/main a36d9e70 is still the merge-base): one changed test line (test_human.py:291, R2), ruled encoding-only in DECISIONS.md in this round; all other test-diff lines are additions; t_abx.py unchanged since tests commit", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "Fix wave changed only abx/tests/test_human.py: git diff 819ca857..HEAD outside evidence/ and abx/tests is empty (product-unchanged.txt), so browser behaviour did not change. r1-verifier's run at the same product tree: ../r1-verifier/integration-branch.txt, 186 PASS 0 FAIL (screen locked, 5 not exercised). Not rerun, to keep the fixed ports free for lane A."},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "No product file changed since r1-verifier's main-vs-branch run (product-unchanged.txt); ../r1-verifier/main-vs-branch.txt still describes this head's product code."}
+  ],
+  "findings": [],
+  "summary": "Both review findings are fixed at 7ab6784d. R1: the added test_noncharacter_claims_no_key_on_every_python (U+FFFF, U+10FFFF) fails a revert to main's isprintable() predicate on CPython 3.11, 3.13 and 3.14. On 3.14 three of the older #279 cases already pass that revert (r1-mutant-check.txt). Noncharacters stay Cn in every Unicode version, so the guard does not age out with newer Python tables. R2: line 291 now uses escapes, is ASCII-only, renders correctly in the PR diff and holds identical values (r2-encoding-check.txt). It is the only changed test line on the branch, and this round ruled it encoding-only in DECISIONS.md, so no test change is left unruled. Regression: unit suite 710 passed. Integration and main-vs-branch were not rerun because no product, doc or stealth-check file changed since r1-verifier ran both. Open nits from r1-review, outside this round's scope: R3 raw U+20C1 at test_human.py:282 and t_abx.py:1556/1563; R4 stale REPORT.md/PR body text."
+}

@@ -1,0 +1,21 @@
+# rvf1 verifier: R2. Old line = test_human.py at 52acff61 (before fix wave), new line = HEAD 7ab6784d
+52acff61: line 291 ascii-only=False repr='@pytest.mark.parametrize("ch", ["\u2028", "\u2029", "\\ud83d", "\ue000"])'
+   values=['U+2028 Zl', 'U+2029 Zp', 'U+D83D Cs', 'U+E000 Co']
+HEAD: line 291 ascii-only=True repr='@pytest.mark.parametrize("ch", ["\\u2028", "\\u2029", "\\ud83d", "\\ue000"])'
+   values=['U+2028 Zl', 'U+2029 Zp', 'U+D83D Cs', 'U+E000 Co']
+values identical: True
+$ git diff 52acff61 HEAD -- abx/tests/test_human.py | grep -n '^[-+]@pytest.mark.parametrize("ch", \["' | cat -v
+-@pytest.mark.parametrize("ch", ["‚M-^@®", "‚M-^@©", "\ud83d", "ÓM-^@M-^@"])
++@pytest.mark.parametrize("ch", ["\u2028", "\u2029", "\ud83d", "\ue000"])
++@pytest.mark.parametrize("ch", ["\uffff", "\U0010ffff"])
+$ python3: every line of abx/tests/test_human.py still holding a raw non-ASCII code point, with its category (split on \n only)
+243 ['U+00E9 Ll', 'U+00F1 Ll', 'U+00FC Ll', 'U+00E7 Ll']
+253 ['U+00D1 Lu', 'U+00C9 Lu']
+262 ['U+6771 Lo', 'U+4EAC Lo', 'U+1F600 So', 'U+20AC Sc', 'U+00DF Ll', 'U+00D8 Lu']
+274 ['U+5C71 Lo', 'U+7530 Lo', 'U+3000 Zs', 'U+592A Lo', 'U+90CE Lo']
+282 ['U+20C1 Cn']
+312 ['U+00E9 Ll', 'U+00D1 Lu', 'U+00F1 Ll', 'U+6771 Lo', 'U+4EAC Lo']
+313 ['U+00E9 Ll', 'U+00D1 Lu', 'U+00F1 Ll', 'U+6771 Lo', 'U+4EAC Lo']
+$ gh pr diff 302 --repo danielphang/agent-browser: lines of the abx/tests/test_human.py hunk that start the refusal test (repr)
+'+@pytest.mark.parametrize("ch", ["\\u2028", "\\u2029", "\\ud83d", "\\ue000"])' ascii-only: True
+'+def test_separators_surrogates_and_private_use_raise(ch):' ascii-only: True
