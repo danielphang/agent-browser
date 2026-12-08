@@ -1,7 +1,7 @@
 # #273: `wait --text` finds text copied from `snapshot` across no-break spaces, line breaks and table cells
 
-Closes #273. Rounds so far: coder r1, verifier r1 (fail: V1), coder fix wave rf1. The next verifier, reviewer and
-gatekeeper rounds add their sections below.
+Closes #273. Rounds so far: coder r1, verifier r1 (fail: V1), coder fix wave rf1, verifier r2 (pass), review r1
+(pass-with-fixes: RV1), coder review fix wave rvf1. The gatekeeper round adds its section below.
 
 ## What changed
 
@@ -16,7 +16,8 @@ gatekeeper rounds add their sections below.
 - Tests. `67ce3d98` adds lines only: `abx/tests/test_wait_text.py` drives `cmd_wait` through a fake Chrome that runs
   each expression abx sends in node, on spaces.html's real innerText. `stealth-check/www/spaces.html` and one
   t_abx.py check (`ALL_CHECKS[176]`) cover the same strings in real Chrome. `4914be1e` adds two cases, U+FEFF and
-  U+001F on edges.html's innerText. `2a11bfc2` changes one line of `test_frames.py`'s fake Chrome (see Unproven).
+  U+001F on edges.html's innerText. `2a11bfc2` changes one line of `test_frames.py`'s fake Chrome (ruled accepted).
+  The review fix wave adds two cases, a line break before or after the wanted string (review RV1).
 - No new CDP method, no new tell: the expression still runs through `Runtime.evaluate` in the abx isolated world.
 
 ## Proof
@@ -30,8 +31,9 @@ gatekeeper rounds add their sections below.
   the head. `Price: $46` times out on both.
 - No string main finds is lost, by construction: a substring of the raw text stays a substring once both are
   collapsed with the same rule.
-- Unit: the two new cases are red at `4914be1e`, green on main's code and at the head (`rf1-coder/red.txt`). Full
-  suite: 703 passed (`rf1-coder/unit.txt`).
+- Unit: the two new cases are red at `4914be1e`, green on main's code and at the head (`rf1-coder/red.txt`). The two
+  line-break cases fail with the wanted string's `.trim()` removed (`rvf1-coder/red-no-trim.txt`). Full suite: 705
+  passed (`rvf1-coder/unit.txt`).
 - Integration at `319efa6a`, run 2: `SUMMARY: 176 PASS, 0 FAIL, 5 not exercised; exit 0`. The #273 check passes with
   waits of 0.12 to 0.13 s (`rf1-coder/integration-run2.txt`, line 130). Run 1 failed only the #34 popup-during-wait
   check, the open flake #149 (`rf1-coder/integration-run1.txt`, line 140).
@@ -52,7 +54,7 @@ gatekeeper rounds add their sections below.
 
 - Focus checks of the integration runs: screen locked (`rf1-coder/screen-state.txt`). The diff touches no launch or
   focus code.
-- The changed test line in `2a11bfc2` waits for the r2 verifier's ruling in DECISIONS.md.
+- The changed test line in `2a11bfc2` is ruled accepted by the r2 verifier in DECISIONS.md.
 
 ## Checks
 
@@ -102,3 +104,40 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave
 | red then green: the 2 new test_wait_text.py cases fail at the tests commit 4914be1e (wanted string still collapsed in Python), pass on main's code, and pass at 319efa6a (14 passed) | pass | `rf1-coder/red.txt` |
 | tests diff since the tests commit 67ce3d98 (git log -p --first-parent --no-merges; no merge commits): 4914be1e adds lines only (11 added, 0 removed) | pass | `rf1-coder/tests-untouched.txt` |
 | ruling of the one changed test line, abx/tests/test_frames.py:93 in 2a11bfc2 (FakeChrome regex loses its end anchor `\)\s*$`) | not-exercised | the coder may not rule a test change (SKILL.md: ruled by that round's verifier, never the coder); the r2 verifier rules it in DECISIONS.md. Diff, the run showing the change alone changes no result, and the run showing the fix fails the old fake: test-change.txt |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks of both integration runs (launch frontmost restore, no focus steal, 3 new-tab restores)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at branch head 4a2c9dbf, run by the verifier: 703 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at 4a2c9dbf, run 2: SUMMARY 176 PASS, 0 FAIL, 5 not exercised, exit 0; the #273 check PASS (line 130). Run 1 at the same head (integration-run1.txt) had 175 PASS, 1 FAIL: the #164 V1 late-focus type check (line 36), whose key list starts with the previous command's keyup ('u','e','latefield'), the open flake #209; this diff touches only the wait expression | pass | `r2-verifier/integration-run2.txt` |
+| focus checks of both integration runs (launch frontmost restore, no focus steal, 3 new-tab restores) | not-exercised | screen locked: screen-state-integration-run2.txt shows com.apple.loginwindow; integration-run2.txt lines 4, 188, 193-195 are the 5 NOT-EXERCISED lines. The diff touches no launch or focus code. |
+| tests-untouched since the tests commit 67ce3d98 (no merge commits): 4914be1e adds lines only; one changed line, abx/tests/test_frames.py:93 in 2a11bfc2 (fake's regex end anchor dropped), ruled accepted by this verifier in DECISIONS.md; old regex on the head fails 6 frame tests, new regex on main's code passes all 37, head passes 37 (ruling evidence: test-change.txt) | pass | `r2-verifier/tests-untouched.txt` |
+| issue proof (Done-when), real throwaway Chrome on local spaces.html at 4a2c9dbf: the names snapshot prints (`Tee times Monday`, `Price: $45 · 4 spots`, `Book now`) and `7:05 AM $45` / `Price: $45` exit 0 in 0.12 s; main ce6ca774 exits 1 on each after 3.3 s (timeout 3); SKILL.md has the any-run-of-whitespace sentence; unit cases in test_wait_text.py; t_abx.py #273 check PASS | pass | `r2-verifier/compare.txt` |
+| main-vs-branch regression run, same script (r1-verifier repro.py + literal.html + padded cases), fresh Chrome per side, 48 waits: 15 better on the branch, 33 the same, 0 better on main; the three V1 rows (`Gift\ufeffcard` from snapshot and text, `Unit\x1fsep` from text) exit 0 as on main; exit codes on the 33 rows shared with rf1-coder's independent run match on both sides (raw: repro-main.txt, repro-head.txt; cross-check-rf1.txt) | pass | `r2-verifier/compare.txt` |
+| V1 red-then-green: the 2 added U+FEFF/U+001F cases fail at the tests commit 4914be1e (round-1 Python collapse) and pass at the head (last block; head green in unit.txt) | pass | `r2-verifier/test-change.txt` |
+
+### r1-review — correctness-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at head 35d66c43 (code equal to 319efa6a plus DECISIONS.md), run by the reviewer: 703 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-untouched since the tests commit 67ce3d98 (no merge commits): the only removed test line is test_frames.py:93's regex (2a11bfc2), ruled accepted by the r2 verifier in DECISIONS.md:2250; every other test change adds lines only | pass | `r1-review/tests-untouched.txt` |
+
+Findings:
+- **RV1** (should-fix) Dropping the wanted string's leading and trailing whitespace is a decided, user-visible behaviour (DECISIONS.md #273 entry; the verifier's hand-padded rows), but no committed test catches its removal. With `.trim()` deleted from cmd_wait, all 14 test_wait_text.py cases still pass. A string copied with a leading or trailing line break at a page edge then times out again: on spaces.html's text, `"\nTee times Monday"` and `"7:05 AM $45\n"` match with the trim and miss without it. — mutation-no-trim.txt (cli.py:525 without .trim(): 14 passed); trim-cases.txt (node: head(trim)=true no-trim=false for both strings)
+
+### rvf1-coder — coder (review fix wave 1) round 3
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (review fix wave 1)", "failed_checks": [], "not_exercised": ["integration t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at ac025ae3 plus the new test function: 705 passed (703 + the 2 new cases), exit 0 | pass | `rvf1-coder/unit.txt` |
+| RV1 red then green: with .trim() removed from cli.py:525 (diff shown: that one line only), the 2 new cases fail with exit 1 timeouts and the other 14 pass; with the trim, all 16 pass (in unit.txt) | pass | `rvf1-coder/red-no-trim.txt` |
+| tests diff of this wave: abx/tests/test_wait_text.py 5 added, 0 removed; no other test file touched, so no ruling is needed | pass | `rvf1-coder/tests-diff.txt` |
+| integration t_abx.py | not-exercised | this wave changes only abx/tests/test_wait_text.py; abx/abx, stealth-check and skills are byte-identical to 319efa6a (code-unchanged.txt), the head whose integration run 2 passed 176/0 (rf1-coder/integration-run2.txt) |
