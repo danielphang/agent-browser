@@ -2486,3 +2486,14 @@ Undo: revert 313acb1.
 - **Not a tell.** No new CDP method and no new call: the same `Page.handleJavaScriptDialog {accept: false}` after the
   same pause as on main; the act only stops sooner.
 - **Undo.** Revert the #284 squash commit.
+
+## #284 merged with open nits deferred to #316 (2026-12-08, burn-down loop 4, gatekeeper)
+- **What.** PR #314 merges with four nits open (V284-1, R284-1, R284-2, R284-3), which are in #316. The coder's
+  C284-1 (the close path still leaves Chrome's "Leave site?" up) is filed as #315, because it needs a TELLS B11 ruling.
+- **Why.** The merge rule holds. The r1 verifier and r1 reviewer gates pass with no blocking finding and no failed
+  check. The reviewer read the final code, since only evidence commits follow it. The tests commit only adds lines.
+  The unit suite passes on the branch after `git merge origin/main` (728 passed). Main does no better than the branch
+  on any step (`r1-verifier/main-vs-branch.txt`). Nits do not need a fix wave.
+- **Evidence.** `evidence/issues/284-leave-guard-handoff/gates.txt`, `rebased-tests.txt`, `gk-tests-untouched.txt`,
+  `REPORT.md`.
+- **Undo.** Reopen #284, or work #316.
