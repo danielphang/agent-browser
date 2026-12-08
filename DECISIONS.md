@@ -2157,3 +2157,17 @@ Undo: revert 313acb1.
 - Out of scope, proposed as a follow-up: the other `www/` pages `t_abx.py` drives that load no probe (`frames.html`'s
   top page, `fields`, `roles`, `showmodal`, `stackedmodal`, `tabs`, `waitpopup`, `leaveguard`).
 - Undo: revert the #187 squash commit.
+
+### #187 r1 verifier ruling on the test changes (2026-12-07)
+- Changed after the tests commit `d2c9bb08` (in fix commit `612e3bf4`): `abx/tests/test_frames.py::
+  test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists`, its last two lines (the only removed
+  lines, `evidence/issues/187-frame-probe/r1-verifier/tests-untouched.txt`). **Ruling: accepted.** The old lines counted
+  `Page.createIsolatedWorld` calls, one per frame, which pinned the id cache this PR deletes on purpose; with the id
+  asked for before every call the count is no longer a property anyone can observe. Repeated calls in one session
+  return the same context id and create nothing (`r1-verifier/mechanism.txt` step 5: `[9, 9, 9]`), so "one world per
+  frame" is now "calls only in each frame's own (session, frame) pair", which the new lines assert. The #167
+  regression the test is named for (a new attach per listing) is still caught by the unchanged `attached == ["FB"]`.
+  The full suite passes with it (`r1-verifier/unit.txt`, 688 passed).
+- Reviewed, no ruling needed (inside the tests commit itself): the four lines of t_abx's "every mousedown preceded by
+  >=10 moves, buttons==1" check. Frame clicks keep the `buttons == 1` gate and their move count is INFO; frames posted
+  no rows before #187, so no click the check judged on main is dropped.
