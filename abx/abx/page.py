@@ -230,7 +230,8 @@ def iframe_line(node, sub):
     return f'- iframe "{_name(node)}" -> {_url(sub[0])}'
 
 
-STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly", "focused")  # in this order, when set
+STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly", "required", "invalid",
+          "focused")  # in this order, when set
 
 
 def _extra(node):

@@ -107,8 +107,10 @@ Observe (never paced):
   or digit (a `×` by `aria-label="Close"`); other text, such as an aria-labelled link's visible text, is listed under
   it (#178). Links always add
   `-> <url>` (AX `url` property). Between name and ref: ` = "<AX value>"` when non-empty (whitespace collapsed, cut at
-  100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/readonly/focused that are set
-  (#105; tristate "mixed" prints as `mixed`). Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
+  100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/readonly/required/invalid/
+  focused that are set (#105; tristate "mixed" prints as `mixed`; `invalid` only when "true", so Chrome's "spelling" and
+  "grammar" stay silent; #274: a submit Chrome's form check refuses leaves the url and shows only in these two).
+  Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
   Modal dialogs on screen (rendered nodes with AX `modal` = aria-modal/showModal whose `DOM.getContentQuads` box
   overlaps the viewport; a zero-area box, as in Headless UI, is judged by its first descendant box with area, and with
   none counts as on screen) are listed first, right after the header, then a
