@@ -1,0 +1,62 @@
+# red run: tests commit d2c9bb08 (main's fixtures + the new t_abx check), screen locked (screen-state.txt). Full output: red-full.txt
+$ grep -E '^(FAIL|SUMMARY)|^\[exit|frames: the same-origin|moves before each mousedown inside' red-full.txt
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+FAIL frames: the same-origin and the cross-site iframe documents each post probe rows showing abx's clicks and keys, so the probe-wide checks cover them (#187) — {'same': None, 'cross': None}  [#187; TELLS B13]
+INFO probe: moves before each mousedown inside an iframe (the path enters from the page around it, #187) — []  [B13; C2 (non-gating)]
+SUMMARY: 142 PASS, 2 FAIL, 5 not exercised, 286 INFO; exit 1
+[exit 1]
+
+# probe rows per page in this run's probe log (no /frame.html row: frame.html loads no probe.js)
+$ grep -o '"page":"[^"]*"' red-integration/probe-abx.jsonl | sort | uniq -c
+  21 "page":"/ariamodal.html"
+  11 "page":"/carousel.html"
+   4 "page":"/challenge.html"
+   5 "page":"/cover-penone.html"
+  18 "page":"/cutemoji.html"
+   4 "page":"/dialog.html"
+   4 "page":"/drawermodal.html"
+   4 "page":"/headlessmodal.html"
+  22 "page":"/hover.html"
+ 223 "page":"/index.html"
+  24 "page":"/jsdialog.html"
+  19 "page":"/modal.html"
+  12 "page":"/page2.html"
+  23 "page":"/select.html"
+   5 "page":"/shadow.html"
+  11 "page":"/shot.html"
+   5 "page":"/slow.html"
+  44 "page":"/sticky.html"
+  53 "page":"/strip.html"
+   4 "page":"/ticker.html"
+  97 "page":"/topbar.html"
+
+# the 'type: a focusable icon ...' FAIL is main's known flake #209 (key window catches the previous command's keyup); this PR does not touch it
+
+# red, second tests commit eb8f97e6 (abx at main's code)
+$ cd abx && uv run pytest -q tests/test_world.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_open_on_another_site_reads_the_new_page_in_the_abx_world _________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1516/test_open_on_another_site_read0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10917be10>
+
+    def test_open_on_another_site_reads_the_new_page_in_the_abx_world(tmp_path, monkeypatch):
+        monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
+        monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
+        monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+        run = cli.Run(cli.parser().parse_args(["open", B]), {"ABX_HOME": str(tmp_path)})
+        fake = FakeChrome()
+        run.cdp, run.tab = fake, Tab(fake, "T", "S")
+        run.pacer.sleep = lambda s: None
+        asyncio.run(run.cmd_open())
+>       assert f"url={B} title=B" in run.lines, run.lines
+E       AssertionError: ['url=https://b.test/frame.html title=Frame']
+E       assert 'url=https://b.test/ title=B' in ['url=https://b.test/frame.html title=Frame']
+E        +  where ['url=https://b.test/frame.html title=Frame'] = <abx.cli.Run object at 0x1090217f0>.lines
+
+tests/test_world.py:61: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_world.py::test_open_on_another_site_reads_the_new_page_in_the_abx_world
+1 failed in 0.09s
+[exit 1]

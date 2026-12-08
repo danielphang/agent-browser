@@ -1,0 +1,11 @@
+# main-vs-branch, same t_abx.py run, screen locked both times (screen-state.txt).
+# main side: red-full.txt = tests commit d2c9bb08 (main's abx 5cf7abb8 + main's www; the #187 checks added, frames.html check 145 not yet).
+# branch side: integration.txt = 612e3bf4. Gating results per check name; INFO lines left out.
+red-full.txt ['SUMMARY: 142 PASS, 2 FAIL, 5 not exercised, 286 INFO; exit 1']
+integration.txt ['SUMMARY: 145 PASS, 0 FAIL, 5 not exercised, 287 INFO; exit 0']
+checks with a different result: 3
+  main=None branch=['PASS']  frames: `open` of frames.html from a page on another site reports frames.html's url and title, not its same-origin iframe's (#187)
+  main=['FAIL'] branch=['PASS']  frames: the same-origin and the cross-site iframe documents each post probe rows showing abx's clicks and keys, so the probe-wide checks cover them (#187)
+  main=['FAIL'] branch=['PASS']  type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+checks where main does better than the branch: none
+  (the #164 V1 'type: a focusable icon …' difference is main's known flake #209, its key window catching the previous command's keyup; this PR does not touch it)
