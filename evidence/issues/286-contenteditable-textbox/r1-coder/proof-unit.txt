@@ -1,0 +1,11 @@
+$ git rev-parse --short HEAD
+aea3658b
+$ cd abx && uv run pytest -v tests/test_snapshot.py -k 'editor or editing_host or values_and_states or grid_menu or date_or_time or existing_fixture'
+tests/test_snapshot.py::test_values_and_states_from_real_chrome_tree PASSED [ 16%]
+tests/test_snapshot.py::test_existing_fixture_lines_unchanged PASSED     [ 33%]
+tests/test_snapshot.py::test_grid_menu_tree_and_summary_list_their_states PASSED [ 50%]
+tests/test_snapshot.py::test_a_date_or_time_fields_parts_list_their_value_once PASSED [ 66%]
+tests/test_snapshot.py::test_an_editor_with_no_aria_role_is_a_textbox PASSED [ 83%]
+tests/test_snapshot.py::test_only_the_editing_host_is_a_textbox PASSED   [100%]
+======================= 6 passed, 55 deselected in 0.03s =======================
+exit 0
