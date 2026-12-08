@@ -1,6 +1,6 @@
 # #276 A block page served with 429/503 gets its backoff hold and its logged status
 
-Status: coder round 1. The verifier, reviewer and gatekeeper rounds update this file.
+Status: verifier round 1 passed (2 nits). The reviewer and gatekeeper rounds update this file.
 
 ## What changed
 - `abx/abx/cli.py` `Run.act`: `check_status(doc)` now runs before `check_challenge()` (two lines swapped, docstring
@@ -32,7 +32,7 @@ Status: coder round 1. The verifier, reviewer and gatekeeper rounds update this 
 
 ## Unproven or not exercised
 - Focus checks (5): the screen was locked (`r1-coder/screen-state.txt`). The diff touches no launch or focus code.
-- Check 178 on main (main-vs-branch integration run): left to the verifier.
+- Check 178 on main: run by the verifier, fails on main as expected (`r1-verifier/integration-main.txt`).
 - That Cloudflare's rate-limit page (error 1015) is a 429 titled `Access denied | …` is the issue's report, not
   checked here; the fix covers any title `detect_challenge` matches.
 
@@ -46,6 +46,21 @@ Status: coder round 1. The verifier, reviewer and gatekeeper rounds update this 
 ## Proposed follow-up (for the gatekeeper)
 - An act whose `fn` raises after a navigation (`type` "nothing typed", `upload` "no file chooser opened", `select`
   "the page changed") also skips the status read. Not reproduced; from reading `abx/abx/cli.py`.
+
+## Verifier round 1 (independent re-run)
+- Unit 696 passed (`r1-verifier/unit.txt`). The 3 new tests fail on main's code for the bug itself
+  (`r1-verifier/red-main-unit.txt`).
+- Integration 178 PASS, 0 FAIL, 5 focus checks not exercised (locked screen) (`r1-verifier/integration-branch.txt`).
+  The same t_abx.py with main's `cli.py` fails check 178 (held 7 s, status None) (`r1-verifier/integration-main.txt`).
+  That run also failed #164 V1 and #34, in code the diff does not touch. Both pass on the branch.
+- End to end, real CLI, throwaway Chrome on 9341, local pages, same script on both trees (`r1-verifier/repro_e2e.py`).
+  The branch holds ::1 for 122-140 s on 429/503 `Just a moment...`, on the `Access denied | ... Cloudflare` 429 and
+  after a click onto the block page. The next open is refused with `backoff after HTTP 429/503`. Main holds 3-6 s, logs
+  status None and lets the next open out after 4.1 s (`r1-verifier/e2e-branch.txt`, `r1-verifier/e2e-main.txt`).
+- No new CDP method or tell: the runtime diff only swaps the two calls (`r1-verifier/tells.txt`). Test changes are
+  added lines only, so there is nothing to rule.
+- Nits: "check_status never raises" is loose, because `Tab.read` raises a timeout on a hung page, same outcome as
+  main. DECISIONS does not name the 503 cost (a hold after the user clears the check).
 
 ### r1-coder — coder round 1
 
@@ -62,3 +77,18 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed
 | tests-untouched: git diff afd9036e -- abx/tests stealth-check/t_abx.py is empty at HEAD 116d2c25; the tests commit adds 102 lines and removes none | pass | `r1-coder/tests-untouched.txt` |
 | focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code. |
 | main-vs-branch integration run (t_abx.py check 178 on main) | not-exercised | left to the verifier; the coder ran the branch only. Main's behaviour on the same pages is in red.txt and proof-fake-main.txt. |
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) in both integration runs"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 6c6a04c4: 696 passed, exit 0 | pass | `r1-verifier/unit.txt` |
+| issue proof (unit), red on main: the branch's test_challenge_count.py run against main's abx code (git archive of HEAD with abx/abx/cli.py from origin/main eace4515) fails the 3 new tests for the bug itself (429 and 503 block pages print no backoff line; the 403 block page prints no HTTP 403); the other 7 pass. Green on the branch in unit.txt | pass | `r1-verifier/red-main-unit.txt` |
+| integration t_abx.py at HEAD 6c6a04c4: 178 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0 | pass | `r1-verifier/integration-branch.txt` |
+| issue proof (integration check 178, branch): [::1] 429 page titled `Just a moment...`, pacing on: exit 3, line 1 `error: challenge`, `backoff: HTTP 429 from ::1; the next act there waits 136s`, backoff {'::1': 1}, ::1 held 136 s after exit, log statuses [429] | pass | `r1-verifier/integration-branch.txt` |
+| main-vs-branch regression run, integration: the same t_abx.py with main's cli.py: check 178 FAILs on main (no backoff line, backoff=None, held 7 s, log statuses [None]); it passes on the branch. Main's run also FAILed #164 V1 and #34, code the diff does not touch; both PASS on the branch, so no check is better on main | pass | `r1-verifier/integration-main.txt` |
+| main-vs-branch regression run, end to end: repro_e2e.py, real abx CLI on a throwaway Chrome (port 9341) and local [::1]/127.0.0.1 servers, same script on both trees. Branch: 429 and 503 `Just a moment...`, 429 `Access denied | ... Cloudflare ...` and a click from a 127.0.0.1 page onto the [::1] 429 block page all exit 3 with the hand-off first, a backoff line, backoff {'::1': 1}, ::1 held 122-140 s, status logged; the next open on ::1 with ABX_MAX_WAIT=30 is refused (`backoff after HTTP 429/503`); a 403 block page prints `HTTP 403`, logs 403, no hold. Main: every block page logs status None, no backoff, ::1 held 3-6 s, and the next open goes out after 4.1 s. The non-block 429 control is the same on both (held 124/137 s) | pass | `r1-verifier/e2e-branch.txt` |
+| tests-untouched: no merge commits after tests commit afd9036e; git log -p --first-parent --no-merges afd9036e..HEAD -- abx/tests stealth-check/t_abx.py is empty; afd9036e adds 102 test lines and removes 0, so there is nothing to rule in DECISIONS.md | pass | `r1-verifier/tests-untouched.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) in both integration runs | not-exercised | screen locked: screen-state.txt, screen-state-it-branch.txt and screen-state-it-main.txt show com.apple.loginwindow; integration-branch.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code. |
