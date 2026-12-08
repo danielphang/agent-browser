@@ -1,0 +1,11 @@
+HEAD c7b28bd6c6f9d3b97f8aeea739dcf7762d581303
+$ git log --merges --oneline afd9036e..HEAD
+[exit 0]
+$ git log -p --first-parent --no-merges afd9036e..HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty = no test change after the tests commit)
+$ git show afd9036e -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+$ git merge-base HEAD origin/main; git merge-tree --write-tree HEAD origin/main
+eace4515e4c02a96f48c4d097dc2affe69df538a
+9fca77ac63c9fec7c84ae39e731f47e09f624e9f
+[exit 0]

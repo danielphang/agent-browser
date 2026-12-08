@@ -1,0 +1,18 @@
+tests commit afd9036e; HEAD 6c6a04c49e5a8439213c67d25ea5508fe6d494af; no merge of origin/main on this branch:
+$ git log --merges --oneline afd9036e..HEAD
+[exit 0]
+$ git log -p --first-parent --no-merges afd9036e..HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty = no test change after the tests commit)
+$ git show --numstat --format=%H afd9036e -- abx/tests stealth-check/t_abx.py   (added removed path)
+afd9036e81b5438b1467d06ca9455bf017dc2de7
+
+62	0	abx/tests/test_challenge_count.py
+40	0	stealth-check/t_abx.py
+$ git show afd9036e -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed test lines in the tests commit)
+0
+$ git show --stat --format=%s afd9036e   (tests commit touches only tests)
+test(challenge): tests for #276
+
+ abx/tests/test_challenge_count.py | 62 +++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py            | 40 +++++++++++++++++++++++++
+ 2 files changed, 102 insertions(+)

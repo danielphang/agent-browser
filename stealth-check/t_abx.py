@@ -491,6 +491,8 @@ ALL_CHECKS = [
     "invalid email and the unticked required box are marked (required)/(invalid); an optional field is not (#274)",
     "429: back from a 127.0.0.1 page into the held ::1 page paces on ::1: past ABX_MAX_WAIT=5 it is refused naming "
     "::1, and the server sees no second /first (#275)",
+    "429: a block page (`Just a moment...`) served with 429 on [::1] hands off (exit 3) and prints the backoff line; "
+    "pacing.json backoff {::1: 1}, ::1 held >= 115 s, log row status 429 (#276)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -742,6 +744,42 @@ def check_challenge_once():
         srv.shutdown()
     check(ALL_CHECKS[116], all(r.code == 3 and "challenge:" in r.out for r in rs) and mult() == 2.0,
           f"exits={[r.code for r in rs]} mult={mult()} outs={[r.out.strip()[:80] for r in rs]}", "Issue #166; TELLS D7")
+
+
+# issue #276: a block page that came with a 429 (Cloudflare's rate-limit page is reportedly one) must still hold the
+# site. Own agent and ABX_HOME with pacing on, run after the action-log check: ::1 starts free of the 429 check's hold,
+# and the "it" agent's window and log stay untouched. The harness closes the agent's window afterwards.
+CHAL429_PORT = WEB_PORT + 4
+
+
+class Chal429(Busy):
+    def do_GET(self):
+        self.send_response(429)
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(b"<title>Just a moment...</title><p>local fake block page, rate limited</p>")
+
+
+def check_429_challenge():
+    home = RUN / "home-429chal"
+    env = dict({k: v for k, v in ENV.items() if k != "ABX_PACE"}, ABX_AGENT="chal429", ABX_HOME=str(home))
+    srv = BusyServer(("::1", CHAL429_PORT), Chal429)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        r = abx("open", f"http://[::1]:{CHAL429_PORT}/chal429", env=env)
+    finally:
+        srv.shutdown()
+    st = json.loads((home / "pacing.json").read_text()) if (home / "pacing.json").exists() else {}
+    held = st.get("next", {}).get("::1", 0) - r.t1
+    statuses = [json.loads(l).get("status") for f in home.glob("runs/*/actions.jsonl")
+                for l in f.read_text().splitlines()]
+    check(ALL_CHECKS[178], r.code == 3 and r.line1 == "error: challenge" and "backoff: HTTP 429 from ::1" in r.out
+          and st.get("backoff") == {"::1": 1} and held >= 115 and statuses == [429],
+          f"exit={r.code} out={r.out.strip()[:300]!r} backoff={st.get('backoff')} held {held:.0f}s after exit "
+          f"log statuses={statuses}", "Issue #276; TELLS D12")
+    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+        if t.get("type") == "page" and f":{CHAL429_PORT}/" in t.get("url", ""):  # test cleanup only
+            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
 def check_cut_emoji():
@@ -1959,6 +1997,8 @@ def run_checks():
 
     # 12b back closes a tab with a leave guard (#106 V106-1): own agent, after the action-log check ---------------------
     check_leave_guard()
+    # 12c a block page served with 429 (#276): own agent and ABX_HOME, after the action-log check -------------------------
+    check_429_challenge()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)
