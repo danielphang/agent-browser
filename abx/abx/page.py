@@ -688,13 +688,16 @@ class Tab:
                 min(r[0] + r[2] for r in rects), min(r[1] + r[3] for r in rects)]
 
     async def first_part(self, backend_id):
-        """The node `type` clicks: a date or time <input>'s first part (Month, Hours), the first spinbutton in its
-        user-agent shadow tree, else the node. Keys go to the part a click lands on, and a click elsewhere in the box
-        lands on a later part or the picker (#283)."""
+        """The node `type` clicks: a date or time <input>'s first shown part (Month, Hours; Day when the page hides
+        Month), the first spinbutton in its user-agent shadow tree that is not hidden, else the node. Keys go to the
+        part a click lands on, and a click elsewhere in the box lands on a later part or the picker (#283)."""
         if not await self.call(backend_id, DATE_FIELD_JS):
             return backend_id
         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
-        return next(_spinbuttons(node), backend_id)
+        for part in _spinbuttons(node):
+            if not await self.hidden(part):
+                return part
+        return backend_id
 
     async def hover_node(self, backend_id):
         """click_node's guarded path to the element, then leave the pointer there (no press)."""

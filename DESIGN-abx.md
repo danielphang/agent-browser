@@ -223,9 +223,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - `abx type <eN> "<text>" [--clear]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
   input/textarea/select/button/link not matching `:read-write`, except an enabled `<button role=combobox>` (a custom
   select's trigger) → `cannot type into <ref> (<why>)`, #164); click the
-  field, or for a date or time `<input>` (`DATE_FIELD_JS`: date, time, month, week, datetime-local) its first part, the
-  first `role=spinbutton` element in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce): keys go to the
-  part a click lands on, and a point elsewhere in the box is a later part or the picker (#283); then, before any key,
+  field, or for a date or time `<input>` (`DATE_FIELD_JS`: date, time, month, week, datetime-local) its first shown
+  part, the first `role=spinbutton` element in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce) that
+  `STYLE_JS` does not call hidden (a page may hide Month), else the field: keys go to the part a click lands on, and a
+  point elsewhere in the box is a later part or the picker (#283); then, before any key,
   read focus up to 10 times 50 ms apart (an icon may focus its field late) and refuse if it is still not in an editable
   element: focus in the ref's document on `<body>` (not contenteditable), on such a
   control, or on a non-editable element with a key-activated ARIA role (button, checkbox, link, menuitem*, radio,

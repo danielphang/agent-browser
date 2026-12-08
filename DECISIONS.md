@@ -2432,8 +2432,12 @@ Undo: revert 313acb1.
   part is what a person filling the field does.
 - **Not a tell.** No new CDP method. `DOM.describeNode` (allowlisted since #9) now also reads a date or time input's
   subtree (`depth -1, pierce`): read-only, no domain enabled, no script in the page (TELLS B13, probe:
-  `r1-coder/probe-describe.txt`). `type` makes one more isolated-world call (`DATE_FIELD_JS`), like `NO_TEXT_JS`. The
-  click is the ordinary guarded path at a random point 20-80% inside the part's box.
+  `r1-coder/probe-describe.txt`). `type` makes one more isolated-world call (`DATE_FIELD_JS`), like `NO_TEXT_JS`, and
+  on a date or time field the guarded click's own `STYLE_JS` check on each part until one is shown. The click is the
+  ordinary guarded path at a random point 20-80% inside the part's box.
 - **Limits.** The parts come in the locale's order (en-US: month first); the SKILL recipe's `MM/DD/YYYY` assumes it.
-  If Chrome draws no spinbutton, `type` clicks the box as before.
+  A part the page hides (`::-webkit-datetime-edit-month-field{display:none}`) is skipped for the next one it shows,
+  as a person would click Day there; with no shown part, `type` clicks the box as before (rf1, after r1 verifier V1:
+  the first cut pressed the hidden Month part and refused `not clickable (hidden)` where main set the date,
+  `r1-verifier/edge/main/edge.txt` vs `edge/branch/edge.txt`, Nomonth rows).
 - **Undo.** Revert the #283 squash commit.
