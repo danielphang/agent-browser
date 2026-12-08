@@ -104,9 +104,11 @@ def ws_url(port):
     """Browser websocket URL of the Chrome on `port`; None if nothing listens there. OSError if something listens but
     gave no answer: slow, hung up (RemoteDisconnected, also an HTTPException), or not accepting (macOS resets
     connections to a full listen queue, surfacing as a reset, a broken pipe or EINVAL). Unavailable if what answered
-    is not Chrome's /json/version."""
+    is not Chrome's /json/version. Asked directly: a proxy named in the environment or by macOS would answer for Chrome
+    (#281)."""
+    direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=1) as r:
+        with direct.open(f"http://127.0.0.1:{port}/json/version", timeout=1) as r:
             url = json.load(r)["webSocketDebuggerUrl"]
         if isinstance(url, str) and url:
             return url
