@@ -1,0 +1,71 @@
+$ python3 e2e_back.py /Users/dphang/dev/agent-browser-wt/issue-275   (branch, HEAD 2f0ac6fc)
+tree: /Users/dphang/dev/agent-browser-wt/issue-275 rev: 2f0ac6fc
+
+# D. the agent tab's first page, then back
+$  abx open http://x.localhost:8793/first   [exit 0, 1.1s, t=3.0s]
+   out: ok
+   out: url=http://x.localhost:8793/first title=list
+$  abx back   [exit 0, 1.1s, t=4.2s]
+   out: ok
+   out: url=about:blank title=
+   pacing.json: {'next (s from now)': {'x.localhost': 5, '': 5}, 'backoff': {}}
+   server hits: [(3.2, 'x.localhost:8793', '/first')]
+
+# A. leaving a held site: back from [::1]/busy (held) to x.localhost/list (free)
+$  abx open http://x.localhost:8793/list   [exit 0, 5.5s, t=5.2s]
+   out: ok
+   out: url=http://x.localhost:8793/list title=list
+   err: paced: waiting 4.5s
+$  abx open http://[::1]:8793/busy   [exit 0, 1.1s, t=10.8s]
+   out: ok
+   out: url=http://[::1]:8793/busy title=busy
+   out: backoff: HTTP 429 from ::1; the next act there waits 143s
+   pacing.json before back: {'next (s from now)': {'x.localhost': 3, '': -2, '::1': 143}, 'backoff': {'::1': 1}}
+   server hits: [(3.2, 'x.localhost:8793', '/first'), (9.8, 'x.localhost:8793', '/list'), (10.9, '[::1]:8793', '/busy')]
+$ ABX_MAX_WAIT=5 abx back   [exit 0, 3.7s, t=11.8s]
+   out: ok
+   out: url=http://x.localhost:8793/list title=list
+   err: paced: waiting 2.6s
+   server hits during back: []
+   pacing.json after back: {'next (s from now)': {'x.localhost': 2, '': -6, '::1': 139}, 'backoff': {'::1': 1}}
+   server hits: [(3.2, 'x.localhost:8793', '/first'), (9.8, 'x.localhost:8793', '/list'), (10.9, '[::1]:8793', '/busy')]
+
+# B. back into a held site over ABX_MAX_WAIT: y.localhost/busy (held) <- x.localhost/list2
+$  abx open http://y.localhost:8793/busy   [exit 0, 1.1s, t=15.5s]
+   out: ok
+   out: url=http://y.localhost:8793/busy title=busy
+   out: backoff: HTTP 429 from y.localhost; the next act there waits 127s
+$  abx open http://x.localhost:8793/list2   [exit 0, 2.4s, t=16.6s]
+   out: ok
+   out: url=http://x.localhost:8793/list2 title=list
+   err: paced: waiting 1.3s
+   pacing.json before back: {'next (s from now)': {'x.localhost': 7, '': -9, '::1': 135, 'y.localhost': 124}, 'backoff': {'::1': 1, 'y.localhost': 1}}
+   server hits: [(3.2, 'x.localhost:8793', '/first'), (9.8, 'x.localhost:8793', '/list'), (10.9, '[::1]:8793', '/busy'), (15.6, 'y.localhost:8793', '/busy'), (18.0, 'x.localhost:8793', '/list2')]
+$ ABX_MAX_WAIT=5 abx back   [exit 1, 0.1s, t=19.0s]
+   out: error: paced: next act on y.localhost allowed in 124s (backoff after HTTP 429/503); not waiting
+   server hits during back: []
+   pacing.json after back: {'next (s from now)': {'x.localhost': 7, '': -9, '::1': 135, 'y.localhost': 124}, 'backoff': {'::1': 1, 'y.localhost': 1}}
+   server hits: [(3.2, 'x.localhost:8793', '/first'), (9.8, 'x.localhost:8793', '/list'), (10.9, '[::1]:8793', '/busy'), (15.6, 'y.localhost:8793', '/busy'), (18.0, 'x.localhost:8793', '/list2')]
+
+# C. back into a held site under the default ABX_MAX_WAIT: z.localhost/busy (held) <- x.localhost/list3, killed after 6 s
+$  abx open http://z.localhost:8793/busy   [exit 0, 1.1s, t=19.1s]
+   out: ok
+   out: url=http://z.localhost:8793/busy title=busy
+   out: backoff: HTTP 429 from z.localhost; the next act there waits 124s
+$  abx open http://x.localhost:8793/list3   [exit 0, 7.2s, t=20.1s]
+   out: ok
+   out: url=http://x.localhost:8793/list3 title=list
+   err: paced: waiting 6.1s
+   pacing.json before back: {'next (s from now)': {'x.localhost': 4, '': -17, '::1': 127, 'y.localhost': 116, 'z.localhost': 117}, 'backoff': {'::1': 1, 'y.localhost': 1, 'z.localhost': 1}}
+   server hits: [(3.2, 'x.localhost:8793', '/first'), (9.8, 'x.localhost:8793', '/list'), (10.9, '[::1]:8793', '/busy'), (15.6, 'y.localhost:8793', '/busy'), (18.0, 'x.localhost:8793', '/list2'), (19.1, 'z.localhost:8793', '/busy'), (26.3, 'x.localhost:8793', '/list3')]
+$ abx back   [running at 6 s: True; exit -9; t=27.3s]
+   err: paced: waiting 117.1s (backoff after HTTP 429/503 on z.localhost)
+   server hits during back: []
+   pacing.json: {'next (s from now)': {'x.localhost': -2, '': -23, '::1': 121, 'y.localhost': 110, 'z.localhost': 114}, 'backoff': {'::1': 1, 'y.localhost': 1, 'z.localhost': 1}}
+   server hits: [(3.2, 'x.localhost:8793', '/first'), (9.8, 'x.localhost:8793', '/list'), (10.9, '[::1]:8793', '/busy'), (15.6, 'y.localhost:8793', '/busy'), (18.0, 'x.localhost:8793', '/list2'), (19.1, 'z.localhost:8793', '/busy'), (26.3, 'x.localhost:8793', '/list3')]
+
+# actions.jsonl rows for back:
+   {'command': 'back', 'domain': '', 'waited_s': 0, 'result': 'ok', 'url': 'about:blank', 'status': 0}
+   {'command': 'back', 'domain': 'x.localhost', 'waited_s': 2.599, 'result': 'ok', 'url': 'http://x.localhost:8793/list', 'status': 200}
+   {'command': 'back', 'domain': 'y.localhost', 'waited_s': 0.0, 'result': 'error: paced: next act on y.localhost allowed in 124s (backoff after HTTP 429/503); not waiting', 'url': '', 'status': None}
+exit=0
