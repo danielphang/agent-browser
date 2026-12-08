@@ -1,0 +1,30 @@
+# Mutation: HEAD 6dfa6ff0 exported with git archive to a scratch dir; .trim() removed from cli.py's has= line
+$ sed -i "" "s/.replace(\/\\\\s+\/g, ' ').trim())\"/.replace(\/\\\\s+\/g, ' '))\"/" abx/abx/cli.py
+$ diff (HEAD cli.py) (mutant cli.py)
+525c525
+<         has = f"({TEXT_JS}).replace(/\\s+/g, ' ').includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' ').trim())"
+---
+>         has = f"({TEXT_JS}).replace(/\\s+/g, ' ').includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' '))"
+diff exit=1
+$ cd <mutant>/abx && uv run pytest -q tests/test_wait_text.py
+FAILED tests/test_wait_text.py::test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[\nTee times Monday]
+FAILED tests/test_wait_text.py::test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[7:05 AM $45\n]
+2 failed, 14 passed in 6.89s
+exit=
+$ cd <worktree>/abx && uv run pytest -q tests/test_wait_text.py   # head, unmutated
+................                                                         [100%]
+16 passed in 4.41s
+exit=0
+
+# failure reason of the two mutant failures (expect a timeout, exit 1)
+$ cd <mutant>/abx && uv run pytest -q tests/test_wait_text.py -k page_edge
+E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+2 failed, 14 deselected in 2.60s
+pytest exit=1
