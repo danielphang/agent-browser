@@ -2313,7 +2313,7 @@ Undo: revert 313acb1.
 ## Test-change ruling: `test_separators_surrogates_and_private_use_raise` escapes only (2026-12-08, #279, burn-down loop 4, rvf1 verifier)
 - **What.** Review fix wave 1 (commit 5c27cbca) changed one test line after the tests commit 0ab79a67:
   `abx/tests/test_human.py:291`, the parametrize list of `test_separators_surrogates_and_private_use_raise`, now
-  writes U+2028, U+2029 and U+E000 as `" "`, `" "`, `""` instead of the raw invisible characters.
+  writes U+2028, U+2029 and U+E000 as `"\u2028"`, `"\u2029"`, `"\ue000"` instead of the raw invisible characters.
   Ruled **accepted, encoding-only**: `ast.literal_eval` of the list gives the same four values before and after
   (U+2028 Zl, U+2029 Zp, U+D83D Cs, U+E000 Co), the test body is unchanged, and it is the only removed or changed
   test line on the branch (`evidence/issues/279-type-unknown-unicode/rvf1-verifier/r2-encoding-check.txt`,
@@ -2322,3 +2322,15 @@ Undo: revert 313acb1.
 - **Why.** Review finding R2: the raw characters rendered in `gh pr diff` as two spaces and an empty string, which
   read as the opposite of what the test asserts. The escaped line is ASCII-only and renders as written.
 - **Undo.** Put the raw characters back; behaviour is identical either way.
+
+## Gatekeeper closes review round 2's two doc findings itself (2026-12-08, #279, burn-down loop 4, gatekeeper)
+- **What.** r2-review left two should-fix findings, both in text the gatekeeper writes, with the loop under its cap.
+  R2-1: the test-change ruling above quoted the raw U+2028, U+2029 and U+E000 it says were replaced; it now shows the
+  ASCII escapes, and no raw Zl, Zp or Co code point is left in this file
+  (`evidence/issues/279-type-unknown-unicode/gk/decisions-ascii-check.txt`). R2-2: REPORT.md and the PR body were
+  stale; both are rewritten from every round's verdict. The ruling's substance is unchanged. R2-3 (raw U+20C1 in
+  three test lines, a nit) is left as is, since escaping it would be a changed test line needing its own ruling.
+- **Why.** Both fixes are docs and evidence, not product or test code, and the gatekeeper rewrites REPORT.md and the
+  PR body in every case. A fresh coder, verifier and reviewer round for them would re-check text the gatekeeper
+  verifies mechanically.
+- **Undo.** Revert the gatekeeper commit; the product and test code are unchanged by it.
