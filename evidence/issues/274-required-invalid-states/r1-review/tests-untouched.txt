@@ -1,0 +1,14 @@
+$ git log --merges --oneline 4f572f5c..HEAD
+exit 0 (empty = no merge commits)
+$ git diff --numstat 4f572f5c HEAD -- abx/tests stealth-check/t_abx.py
+1	1	abx/tests/CONTRACT.md
+$ git diff -U0 4f572f5c HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+1
+$ grep -n "Test-change ruling: abx/tests/CONTRACT.md:50 in #274" DECISIONS.md
+2235:## Test-change ruling: abx/tests/CONTRACT.md:50 in #274 (2026-12-07, burn-down loop 4, r2 verifier)
+$ git show --stat --format=%H%n%s 4f572f5c -- abx/tests stealth-check
+4f572f5c2607c4df409cb401b95baaf32fa8fa31 tests for #274: snapshot marks required and invalid fields
+
+26	0	abx/tests/test_snapshot.py
+23	0	stealth-check/t_abx.py
+20	0	stealth-check/www/required.html
