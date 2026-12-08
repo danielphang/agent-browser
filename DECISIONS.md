@@ -2106,3 +2106,54 @@ Undo: revert 313acb1.
   `chrome.restore_front` (an agent-state write after it in `finally`), so this PR belongs in the unlocked-run list.
 - Evidence: `evidence/issues/183-mouse-path-viewport/gates.txt`, `rebased-tests.txt`, `REPORT.md`. Undo: revert the
   #183 squash commit; close #265.
+
+## The probe runs inside frames; abx asks for its isolated world's id before every call (2026-12-07, #187, burn-down loop 4, r1 coder)
+- **What.** `stealth-check/www/frame.html` (both iframes on `frames.html`, the late frame, the fake captcha frame)
+  loads `probe.js`, so each frame document posts its own rows and every probe-wide check in `t_abx.py` judges them.
+  Before, the frames posted nothing and those checks passed without seeing any input abx sends into a frame
+  (`evidence/issues/187-frame-probe/r1-coder/red.txt`: 0 `/frame.html` rows).
+- **`probe.js`: inside a frame (`window !== top`) a `mousedown` is not counted as unfocused input.** The mousedown that
+  enters a frame is dispatched before Chrome moves focus into that frame, so `document.hasFocus()` is false there for
+  a person's click too (the issue's scan: `inputUnfocused` 2 per frame, one per mousedown that entered it). The
+  `mouseup`, `click` and keys that follow still count, and a top-level mousedown still counts: input into an unfocused
+  window is still caught. Choice made without asking: the exemption is per event type, not "the first mousedown
+  after the frame lost focus", which would need state the probe does not keep.
+- **`t_abx.py` "every mousedown preceded by >=10 moves, buttons==1"** keeps `buttons == 1` for every click, frames
+  included, and judges the move count only outside frames. A frame's move count prints as INFO ("probe: moves before
+  each mousedown inside an iframe …"): the path is planned in the top page, so a frame sees only the moves after the
+  pointer crosses its edge, which depends on where the pointer came from (TELLS B13 residual). Frame clicks were
+  never under this check (no rows), so no case it judged before is dropped. Changed in the tests commit `d2c9bb08`,
+  with the new gating check "frames: the same-origin and the cross-site iframe documents each post probe rows …".
+- **Found by the new coverage, fixed here: abx kept its isolated world's execution context id across a navigation to
+  another site.** The first t_abx run with frame rows failed "no foreign stack frames (B3)": the same-origin frame
+  logged 9 calls from `<anonymous>:1:154/172/203`, the columns of `page.SETTLE_JS`'s `readyState` and `innerText`
+  (`r1-coder/integration.txt`). `Tab._world` created the `abx` world once and kept its id. Chrome numbers execution
+  contexts per renderer process: after `open` to another site the kept id named another context in the new process,
+  here the same-origin iframe's main world, so `settle` polled there and `open` printed the iframe's url and title.
+  Measured: `r1-coder/mechanism.txt` (one CDP session: id 4 made on localhost/page2.html evaluates
+  `[location.href, document.title, window === top]` as `[…/frame.html?name=same, Frame, false]` after the tab
+  navigates to 127.0.0.1/frames.html; a fresh `createIsolatedWorld` answers 9 and reads frames.html);
+  `r1-coder/repro-b3-cross-first.txt` (real abx at main's code: `open` prints `url=…/frame.html?…` and 9 foreign
+  frames; with no cross-site page first, `repro-b3.txt`, 0). Main's t_abx shows the same wrong url= line for the
+  frames.html open (it follows the 429 check on `[::1]`) in 541 of 904 saved transcripts; no check read that line.
+- **Fix.** `Tab._world` asks `Page.createIsolatedWorld` for the id before every call and keeps nothing (the `ctx`
+  attribute and its reset-on-error are gone). Chrome answers with the world the document already has
+  (`mechanism.txt` step 5: 9, 9, 9), so nothing new is created and nothing page-visible changes; the cost is one
+  local CDP round trip per evaluate or node resolve. No new CDP method. Residual (not observed): a cross-process
+  commit landing between the id request and the call it serves, one round trip apart. Closing it needs
+  `uniqueContextId`, which only `Runtime.executionContextCreated` events give (`Runtime.enable`, B1), or calls by
+  object id; both are larger designs, recorded here rather than built. Choice made without asking: fix it in this PR,
+  because #187's Done-when (every probe-wide check passes with the frame rows) cannot hold without it, and the fix is
+  a deletion in one method.
+- **Tests.** Added: `abx/tests/test_world.py` (a fake Chrome that numbers contexts per process; red at main's code,
+  `r1-coder/red.txt`), t_abx.py "frames: `open` of frames.html from a page on another site reports frames.html's url
+  and title …" (ALL_CHECKS[145], with a `page2.html` open on localhost first so the precondition does not depend on
+  check order). **Changed, for the verifier to rule:** `abx/tests/test_frames.py::
+  test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists`, its last two lines. It counted
+  `Page.createIsolatedWorld` calls (`["FA", "FB", "T"]`, one call per frame), which pinned the cache. It now asserts
+  the set of (session, frame) pairs the calls went to, `[("S", "FA"), ("S", "T"), ("S-FB", "FB")]`: Chrome keeps one
+  world per frame per session, so one pair per frame is still one world per frame, and `attached == ["FB"]` still
+  pins one attach. The #167 regression it guards (a new session, so a new world, per listing) still fails it.
+- Out of scope, proposed as a follow-up: the other `www/` pages `t_abx.py` drives that load no probe (`frames.html`'s
+  top page, `fields`, `roles`, `showmodal`, `stackedmodal`, `tabs`, `waitpopup`, `leaveguard`).
+- Undo: revert the #187 squash commit.

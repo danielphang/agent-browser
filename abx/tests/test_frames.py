@@ -582,5 +582,5 @@ def test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_list
         return await attach(tid)
     fake.attach = counted
     assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake)[0] == 1
-    worlds = sorted(p["frameId"] for _, m, p in fake.sent if m == "Page.createIsolatedWorld")
-    assert len(listings(fake)) >= 2 and attached == ["FB"] and worlds == ["FA", "FB", "T"]
+    worlds = sorted({(s, p["frameId"]) for s, m, p in fake.sent if m == "Page.createIsolatedWorld"})
+    assert len(listings(fake)) >= 2 and attached == ["FB"] and worlds == [("S", "FA"), ("S", "T"), ("S-FB", "FB")]

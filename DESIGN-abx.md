@@ -150,8 +150,11 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   2 calm polls in a row with `readyState=="complete"`, max 10 s (then report `settle: timeout`). When only the
   "seen before" rule let it stop, report `settle: cycling text (carousel or loading animation); if content is
   missing, abx wait --text "<expected>"`: it stopped earlier than the original rule would have. During
-  navigation, `createIsolatedWorld`/`resolveNode`/`callFunctionOn` fail (context destroyed / no frame): recreate the
-  `abx` world and count that poll as "not settled" — never exit 1 for it.
+  navigation, `createIsolatedWorld`/`resolveNode`/`callFunctionOn` fail (context destroyed / no frame): count that
+  poll as "not settled" — never exit 1 for it. The `abx` world's id is asked for (`createIsolatedWorld`, which
+  answers with the world the document already has) before every call, never kept: Chrome numbers contexts per
+  renderer process, so an id kept across a navigation to another site named the new page's same-origin iframe's
+  main world (#187).
 - `abx open <url>` → `Page.navigate {url, transitionType:"typed"}`, settle (max 20 s; every other settle max 10 s).
   The open is paced on the URL's host, so a URL with no scheme or no host is a usage error (exit 2) before Chrome is
   touched, except `about:`, `data:` and `file:` URLs, which reach no site and are paced on the empty domain (#176).
