@@ -288,3 +288,39 @@ def test_date_or_time_field_is_pressed_in_its_first_part_then_typed(monkeypatch,
     assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
     first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
     assert first_key > cdp.sent.index(("Input.dispatchMouseEvent", presses(cdp)[0]))
+
+
+class HiddenPartsCDP(DateFieldCDP):
+    """DateFieldCDP whose parts in `hidden` the page styled display:none (::-webkit-datetime-edit-month-field): no box,
+    and STYLE_JS calls them hidden (r1-verifier/edge/www/edge.html, Nomonth date)."""
+    def __init__(self, kind, parts, hidden):
+        super().__init__(kind, parts)
+        self.hidden = hidden
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        params = params or {}
+        if method == "DOM.getContentQuads" and params["backendNodeId"] in self.hidden:
+            self.sent.append((method, params))
+            return {"quads": []}
+        if (method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.STYLE_JS
+                and params["objectId"] in {f"obj-{n}" for n in self.hidden}):
+            self.sent.append((method, params))
+            return {"result": {"value": "hidden"}}
+        return await super().send(method, params, session_id, **kw)
+
+
+def test_date_field_whose_first_part_is_hidden_is_pressed_in_its_first_shown_part(monkeypatch, tmp_path):
+    """r1-verifier/edge/main/edge.txt: main sets 2029-01-16 from "16/2029" when the page hides the Month part."""
+    cdp = HiddenPartsCDP("date", DATE_PARTS, {35})
+    run_type(monkeypatch, tmp_path, cdp, "16/2029", "--clear")
+    x, y, w, h = DATE_PARTS[2][2]
+    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "16/2029"
+
+
+def test_date_field_with_no_part_is_pressed_in_its_box_then_typed(monkeypatch, tmp_path):
+    cdp = DateFieldCDP("date", [])
+    run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
+    x, y, w, h = BOX
+    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
