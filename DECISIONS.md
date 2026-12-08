@@ -2558,3 +2558,17 @@ Undo: revert 313acb1.
   restore is now also told by its own clock. Its assertions are unchanged. One test added, red on the unfixed code
   (`rf1-coder/red.txt`).
 - **Undo.** Revert the fix commit; the test commit then fails one test.
+
+## Ruling: #285 test lines changed in fix wave rf1 (2026-12-08, burn-down loop 4, r2 verifier)
+- **Lines.** `abx/tests/test_status.py` in `5cdb075c`, after the tests commit `35334b98`: 3 lines changed, 20 added;
+  `stealth-check/t_abx.py` untouched in this wave; no merge commits
+  (`evidence/issues/285-cached-entry-pacing/r2-verifier/tests-diff.txt`). The `EntryCDP` docstring gains a sentence,
+  its signature gains `age=0`, and `test_a_page_restored_from_the_back_forward_cache_keeps_the_streak` gives its
+  restored page `age=60_000`. Assertions unchanged.
+- **Ruling.** Accepted. The fake now answers the age read the fixed code makes, and `age=60_000` models what real
+  Chrome reports for a restore: its own clock says it began before the command (`rf1-coder/repro/age.txt` C, D, H:
+  3618 to 3623 ms against a 1208 ms step; `r2-verifier/age-margin.txt`: 7.3 s and 10.9 s against 1.0 s and 2.6 s
+  commands). The line is load-bearing. With `age=0` put back, both parametrized cases fail at HEAD
+  (`r2-verifier/test-change-mutation.txt`). The test still fails on main (`r2-verifier/red-green.txt`), and a restore
+  now has to pass two signals, not one, so it asks more of the code.
+- **Undo.** None needed; reverting the #285 squash commit removes both versions.
