@@ -493,6 +493,11 @@ def test_cloudflare_access_denied_with_its_site_suffix():
     assert isinstance(kind, str) and kind.startswith("block page")
 
 
+def test_a_site_page_titled_access_denied_then_its_name_is_not_a_block_page():
+    for t in ["Access Denied | Example Docs", "Access denied | Troubleshooting sign-in | Example Help Center"]:
+        assert page.detect_challenge(t, []) is None, t
+
+
 def test_visible_vendor_iframes_trigger():
     for src in ["https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/turnstile/if/ov2/av0/rcv/x",
                 "https://www.google.com/recaptcha/api2/anchor?k=x", "https://www.recaptcha.net/recaptcha/api2/bframe",
