@@ -2819,3 +2819,33 @@ Undo: revert 313acb1.
 - **Evidence.** `rf1-coder/red-unit.txt`, `repro-before.txt`, `repro-firstfix.txt`, `repro-after.txt`,
   `repro-main.txt`, `unit.txt`, `integration.txt`.
 - **Undo.** Revert eb635041. Then the tests in 0159e996 fail again.
+
+## #288 rf2: only a focused number field in the pane stops hover-then-scroll (2026-12-09, burn-down loop 4, fix wave after verify r2)
+- **Why.** V288-2 (r2 verifier, should-fix): Chrome focuses a button it clicks, and rf1's `OFF_PANE_JS` counted any
+  focused element inside the hovered pane. On panes.html, `click <Result 5>`, `hover <Result 3>`, `scroll down 1500`
+  wheeled mid-page: list 0, rows 20, the map zoomed to -5 or -6 by 15-16 wheels, every exit 0, 3 of 3 runs, as on main
+  (`evidence/issues/288-scroll-keep-pointer/r2-verifier/vrepro-branch.txt` case K; again in
+  `rf2-coder/repro-before.txt`, and in the integration Chrome in `rf2-coder/red-it-subset.txt`). Clicking a result and
+  then scrolling the list for more is the common flow on such a page.
+- **What.** `OFF_PANE_JS` answers `'focused'` only when the focused element (open shadow roots crossed) is an
+  `input[type=number]` inside the pane. Measured in headless Chrome 158, one wheel over each focused kind: a number
+  field steps (12 to 11) and the pane does not scroll. A date, time, datetime-local, month, week, range, select,
+  button, link, text input, textarea or `div[tabindex]` does not change, and the pane scrolls 100 px, the same as when
+  it is not focused (`rf2-coder/wheel-kinds.txt`). The rf1 sentence "a focused element that is the container, or
+  holds it, does not count" goes too, since a number field holds nothing. No new CDP method or input event type.
+- **Decided without the user: this replaces rf1's "any focused element inside the pane counts".** rf1 kept the broad
+  rule in case a focused custom control takes the wheel. Nothing measured does. The broad rule's cost was observed:
+  after a click in the pane, the feature was off and the map was zoomed. Residual, unmeasured: a page script that
+  handles the wheel only while its own control has focus now gets the wheel when that control passes under the
+  pointer.
+- **Decided without the user: #287's `WHEEL_JS` keeps its any-focused rule.** It has the same broad test, but there it
+  only makes a far act pick another wheel point, which costs one pointer move, not the act. The click path is merged
+  and outside #288.
+- **Tests.** Additions only, in cb350365: t_abx.py `check_scroll_after_click` (`ALL_CHECKS[210]`), which runs click,
+  hover, scroll on panes.html 3 times and asserts that the snapshot shows Result 5 `(focused)`, so the check cannot
+  pass if Chrome stops focusing the clicked button. It fails at cb350365 (`rf2-coder/red-it-subset.txt`) and passes with
+  the fix (`green-it-subset.txt`, `integration.txt`). `rf2-coder/it_subset.py` runs named t_abx checks after the full
+  run's first `open`.
+- **Evidence.** `rf2-coder/wheel-kinds.txt`, `repro-before.txt`, `repro-after.txt`, `repro-main.txt`,
+  `red-it-subset.txt`, `green-it-subset.txt`, `unit.txt`, `integration.txt`.
+- **Undo.** Revert 860ad92a. Then `ALL_CHECKS[210]` fails again.

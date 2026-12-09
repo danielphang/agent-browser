@@ -3,56 +3,64 @@
 ## What changed
 - `abx hover` saves the point where it left the pointer, as agent state `"hovered"`.
 - `abx scroll` wheels from that point with no move while the pointer still rests there on the same document, and only
-  when a wheel there scrolls a pane: a scroll container of the page (`SCROLL_BOX_JS`) that does not hold the focused
-  element (`OFF_PANE_JS`, fix wave rf1). So `hover <row>` then `scroll` scrolls a list in its own pane, and the map
-  beside it sees no wheel.
+  when a wheel there scrolls a pane: a scroll container of the page (`SCROLL_BOX_JS`) that holds no focused number
+  field (`OFF_PANE_JS`; fix waves rf1 and rf2). So `hover <row>` then `scroll` scrolls a list in its own pane, and the
+  map beside it sees no wheel, also after a result in that pane was clicked.
 - Every other scroll is main's: a move to a random point in the viewport's central half, then the wheel there. That
   covers no saved pointer, a click, `type` or `select` since the hover, a page loaded since, a hovered point whose
-  wheel would scroll the page itself, a pane holding the focused element, and a point in an iframe.
+  wheel would scroll the page itself, a pane holding a focused number field, and a point in an iframe.
 - Code: `abx/abx/cli.py` (`cmd_hover` +1 line, `cmd_scroll`), `abx/abx/page.py` (`SCROLL_BOX_JS` split out of
   `SCROLLER_JS`, `OFF_PANE_JS`, `Tab.off_pane`). Docs: `DESIGN-abx.md`, `skills/browser/SKILL.md` (scroll command,
   lazy lists), `TELLS.md` C7, the `scroll` help text, `DECISIONS.md`. Tests: `abx/tests/test_move.py` (7 cases),
-  three t_abx.py checks, pages `stealth-check/www/panes.html` and `panefield.html`.
+  four t_abx.py checks, pages `stealth-check/www/panes.html` and `panefield.html`.
 
 ## Proof it works
 - Done-when, integration Chrome (t_abx.py, 3 fresh loads): list 1500, rows 40, zoom 10, map 0 wheels in each
-  (`rf1-coder/integration.txt`, and `r1-coder/integration.txt`). On main's code: list 0, rows 20, map 15-16 wheels
-  in each (`r1-coder/integration-red.txt`).
+  (`rf2-coder/integration.txt`, and the earlier rounds' `integration.txt`). On main's code: list 0, rows 20, map 15-16
+  wheels in each (`r1-coder/integration-red.txt`).
 - V288-1 fixed (rf1): after `type 12` into a focused number field, `hover` on it, on the heading above it, or on a
   result above it in the same pane, `scroll down 600` keeps 12, as main does. Integration checks
   "scroll: `type` 12 into a number field (longform.html) …" and "scroll: in a results pane holding a number field
-  (panefield.html) …" (`rf1-coder/integration.txt`). Headless, 3 of 3 runs each: branch 12 in every case
-  (`rf1-coder/repro-after.txt`), main 12 in every case (`rf1-coder/repro-main.txt`), the r1 code 6/5/6 with the page
-  at 0 (`rf1-coder/repro-before.txt`).
+  (panefield.html) …" (`rf2-coder/integration.txt`). Headless, 3 of 3 runs each: 12 in every case on the branch
+  (`rf2-coder/repro-after.txt`) and on main (`rf2-coder/repro-main.txt`).
+- V288-2 fixed (rf2): `click <Result 5>` (the snapshot then shows it focused), `hover <Result 3>`, `scroll down 1500`
+  scrolls the list: list 1500, rows 40, map 0 wheels, 3 of 3, in the integration Chrome (`rf2-coder/green-it-subset.txt`,
+  `integration.txt`) and headless (`repro-after.txt` case K). Before: list 0, rows 20, map 15-16 wheels, 3 of 3
+  (`red-it-subset.txt`, `repro-before.txt`); main the same (`repro-main.txt`).
+- Why only a number field counts: one wheel over each focused kind in Chrome 158 steps a number field (12 to 11) and
+  scrolls the pane for every other kind tried, date, time, range, select, button, link, text, textarea and
+  `div[tabindex]` among them (`rf2-coder/wheel-kinds.txt`).
 - The pane still scrolls after `type` into a field outside it (Search in the top bar): list 600, map 0 wheels, 3 of 3;
-  main list 0, map 7 wheels (`rf1-coder/repro-after.txt`, `repro-main.txt` case P3).
+  main list 0, map 6-7 wheels (`rf2-coder/repro-after.txt`, `repro-main.txt` case P3).
 - A plain scroll still moves the page: t_abx "scroll command: wheel steps" passes; keys.html with no saved pointer
-  scrolls to 2000 on both (`r1-coder/repro-branch.txt`).
+  scrolls to 2000 on both (`rf2-coder/repro-after.txt`, `repro-main.txt` case F).
 
-## Decisions made without you (DECISIONS.md, "#288" and "#288 rf1")
+## Decisions made without you (DECISIONS.md, "#288", "#288 rf1" and "#288 rf2")
 - **Not the issue's proposed fix.** Wheeling wherever the pointer rests did worse than main, 3 of 3 runs each
   (`r1-coder/after-act-keep-pointer.txt` against `after-act-main.txt`): after a click in a fixed scrolling sidebar,
   `scroll` moved the sidebar; after `type 12` into a number field, `scroll` stepped it to 5 or 6 while abx printed
   `ok`. The pointer is kept only after `hover`.
-- **rf1: only over a pane clear of the focused element.** A first rf1 attempt that moved off only when the hovered
-  node was inside the focused field still stepped it: the wheel carried the field under the pointer from the heading
-  above it (1 of 3) and from a result above it in a pane (2 of 3) (`rf1-coder/repro-firstfix.txt`). A hover over the
-  page's own content now keeps nothing, since a wheel there scrolls the page as main's does. Any focused element inside
-  the pane counts, so after `type` into a filter box inside the pane the scroll wheels mid-page, as on main.
+- **rf1: only over a pane.** A hover over the page's own content keeps nothing, since a wheel there scrolls the page
+  as main's does and can carry a focused number field under the pointer (`rf1-coder/repro-firstfix.txt`).
+- **rf2: only a focused number field in the pane counts.** rf1 counted any focused element, so a clicked result
+  button turned the feature off (V288-2). Of the kinds measured, only a number field takes the wheel. Residual,
+  unmeasured: a page script that handles the wheel only while its own control has focus. #287's `WHEEL_JS` keeps
+  its broader rule, where it costs only a pointer move.
 - A page loaded since the hover counts as no hover. A hovered point in an iframe is not judged: mid-page, as on main.
-- The unpushed tests commits were redone before their pushes (r1 twice, rf1 once); every red run is at the pushed
-  tests commits cd129630 and 0159e996, and no test line was removed or changed after cd129630
-  (`rf1-coder/tests-diff.txt`).
+- The unpushed tests commits were redone before their pushes (r1 twice, rf1 once). Every red run is at a pushed tests
+  commit (cd129630, 0159e996, cb350365). No test line was removed or changed after cd129630 (`rf2-coder/tests-diff.txt`).
 
 ## Unproven or not exercised
-- Focus and frontmost checks: not exercised (screen locked, `rf1-coder/screen-state.txt`). This change touches no
+- Focus and frontmost checks: not exercised (screen locked, `rf2-coder/screen-state.txt`). This change touches no
   launch or focus code.
 - Real sites: none run. Whether a given site's results pane scrolls this way after `hover` is unmeasured.
 - A pane at its end chains the wheel to the page, which can carry page content under the pointer. Unmeasured.
+- `wheel-kinds.txt` is headless Chrome 158 only; the number-field checks in t_abx.py run headed.
 - Known flaky t_abx checks seen in these runs, on main's code too: #34's wait-popup check (#149), #164 V1 and RV1's key
   window (#209).
 
 ## Checks
+
 ### r1-coder — coder round 1
 
 gate: `{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus/frontmost checks (launch restore, no focus steal, restore after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
@@ -107,3 +115,40 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave
 | main-vs-branch, headless Chrome 158 1200x800, repro.sh cases A, E, G, P1, P2, P3, H, X, 3 runs each: the branch keeps 12 wherever main does (E, G, P1, P2), scrolls the pane where main zooms the map (A list 1500 against 0; P3 list 600, map 0 against list 0, map 7), and in an iframe takes main's mid-page move (H, X) | pass | `rf1-coder/repro-after.txt` |
 | tests untouched after the tests commit cd129630: `git log -p --first-parent --no-merges cd129630..eb635041 -- abx/tests stealth-check/t_abx.py stealth-check/www`: 0 removed or changed lines, 93 added (0159e996), so no DECISIONS.md ruling is needed | pass | `rf1-coder/tests-diff.txt` |
 | focus/frontmost checks (launch restore, no focus steal, restore after new-tab click x3) | not-exercised | screen locked: frontmost com.apple.loginwindow (screen-state.txt); t_abx.py reports them NOT-EXERCISED. The change touches no launch or focus code |
+
+### r2-verifier — verifier (narrowed: V288-1 fix wave rf1, regression run, the fix wave's own diff) round 2
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-288-verify", "round": 2, "role": "verifier (narrowed: V288-1 fix wave rf1, regression run, the fix wave's own diff)", "failed_checks": [], "not_exercised": ["focus/frontmost checks (launch restore, no focus steal, restore after new-tab click x3)"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on branch HEAD 07a60246 (cd abx && uv run pytest -q): 756 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| tests-untouched: git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www: one commit (0159e996), 0 removed or changed lines, only additions; the tests commit cd129630 itself removes 0 lines; no merge commits on the branch. No DECISIONS.md ruling needed | pass | `r2-verifier/tests-untouched.txt` |
+| integration run on branch HEAD 07a60246 (t_abx.py, port 9335, screen locked): 209 PASS, 0 FAIL, 5 not exercised, exit 0 | pass | `r2-verifier/integration.txt` |
+| issue proof (Done-when), integration: panes.html `hover <Result 3>` then `scroll down 1500`, 3 of 3 fresh loads: list 1500, rows 40, zoom 10, mapwheels 0; `scroll command: wheel steps` passes (plain scroll moves the page) | pass | `r2-verifier/integration.txt` |
+| issue proof (Done-when), headless Chrome 9391, my own script: case A hover Result 3 then scroll down 1500 twice: branch list 1500/3000, rows 40/60, mapwheels 0, 3 of 3; main list 0, mapwheels 15-16 then 31-32, 3 of 3. Case F (no saved pointer, keys.html, scroll down 2000): scrollY=2000 on both | pass | `r2-verifier/vrepro-branch.txt` |
+| V288-1 fixed: headless cases E (type 12 into Guests, hover Guests, scroll 600), G (hover the heading above it), P1 (panefield.html, hover Result 3 above the focused field), P2 (hover the field in the pane): the branch keeps guests=12 in 12 of 12 runs and scrolls the page 600 in E and G, exactly as main (12 of 12); every exit 0. Integration checks for the same sequences (ALL_CHECKS[208], [209]) pass | pass | `r2-verifier/vrepro-branch.txt` |
+| main-vs-branch regression, integration: of 212 gating checks run on both (main 9ca14741 code from the r1 verifier run, branch 07a60246 this round), none passes on main and not on the branch; the #288 pane check goes FAIL -> PASS; the 2 checks added in rf1 pass. origin/main is still 9ca14741, the merge base | pass | `r2-verifier/regression-main-vs-branch.txt` |
+| main-vs-branch regression, headless (same script, main 9ca14741 abx via git archive): in every case (A, E, G, P1, P2, P3, K, F; 3 runs each) the branch's end state equals main's or improves it (A: list scrolls, map 0 wheels; P3: list 600, map 0 against list 0, map 6-7) | pass | `r2-verifier/vrepro-main.txt` |
+| focus/frontmost checks (launch restore, no focus steal, restore after new-tab click x3) | not-exercised | screen locked: frontmost com.apple.loginwindow (screen-state.txt); t_abx.py reports them NOT-EXERCISED. The fix wave touches no launch or focus code |
+
+Findings:
+- **V288-2** (should-fix) The rf1 rule 'any focused element inside the pane counts' also fires on a result button the agent clicked: Chrome focuses a clicked <button>. On panes.html, `click <Result 5>` (snapshot then shows it `(focused)`), `hover <Result 3>`, `scroll down 1500` wheels mid-page as on main: list 0, rows 20, map zoomed -5/-6 with 15-16 wheels, every exit 0, 3 of 3 runs. Click a result, then scroll the list for more is the common flow on a list-beside-a-map page, so after any click in the pane the feature is off and the map is zoomed. Not a regression (main gives the same, vrepro-main.txt case K) and the Done-when flow (no prior click) holds. SKILL.md tells agents only 'If a field inside that pane has focus, it wheels mid-page', so an agent that clicked a result is not told why its hover-then-scroll zoomed the map. DECISIONS.md #288 rf1 weighed only a focused filter box inside the pane, not a clicked result. — vrepro-branch.txt lines 89-103, 189-203, 289-303 (case K: focused button Result 5, list=0 zoom=-5/-6 mapwheels=15/16); vrepro-main.txt case K (same end state); script vrepro.sh
+
+### rf2-coder — coder (fix wave after verify r2; folder rf2-coder) round 3
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (fix wave after verify r2; folder rf2-coder)", "failed_checks": [], "not_exercised": ["focus/frontmost checks (launch restore, no focus steal, restore after new-tab click x3)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| V288-2 reproduced before the fix, headless Chrome 158 on 9397 (repro.sh = r2-verifier/vrepro.sh with this lane's ports), HEAD 65ff853f: case K (click Result 5, which the snapshot shows focused; hover Result 3; scroll down 1500): list 0, rows 20, zoom -5/-6, map 15-16 wheels, every exit 0, 3 of 3 | pass | `rf2-coder/repro-before.txt` |
+| new t_abx check ALL_CHECKS[210] (check_scroll_after_click, tests commit cb350365, additions only) is red at cb350365 in the integration Chrome on 9335 (it_subset.py runs it after the full run's first open): FAIL, list 0, rows 20, map 15-16 wheels, Result 5 focused, all exits 0, 3 of 3 | pass | `rf2-coder/red-it-subset.txt` |
+| which focused elements take a wheel, headless Chrome 158, one mouseWheel deltaY=100 over each in a scrolling pane, focused and not: only a focused input[type=number] steps (12 to 11) and keeps the pane still; date, time, datetime-local, month, week, range, select, button, link, text, textarea and div[tabindex] scroll the pane 100 px whether focused or not | pass | `rf2-coder/wheel-kinds.txt` |
+| full unit suite with the fix (the worktree's code, identical to the fix commit 860ad92a): 756 passed | pass | `rf2-coder/unit.txt` |
+| the #288 t_abx checks with the fix (it_subset.py, integration Chrome on 9335): ALL_CHECKS[210] passes (list 1500, rows 40, zoom 10, map 0 wheels, Result 5 focused, 3 of 3), and the Done-when pane check and both V288-1 checks pass | pass | `rf2-coder/green-it-subset.txt` |
+| full integration run at 860ad92a (t_abx.py, screen locked): 210 PASS, 0 FAIL, 5 not exercised, exit 0 | pass | `rf2-coder/integration.txt` |
+| issue proof (Done-when) at 860ad92a: t_abx panes.html check, hover Result 3 then scroll down 1500, 3 of 3 fresh loads: list 1500, rows 40, zoom 10, map 0 wheels; `scroll command: wheel steps` passes (a plain scroll moves the page) | pass | `rf2-coder/integration.txt` |
+| main-vs-branch regression, integration: of 212 gating checks run on both (main 9ca14741 code, r1 verifier run; branch 860ad92a), none passes on main and not on the branch; the pane check goes FAIL to PASS; the 3 checks added since (V288-1 x2, V288-2) pass | pass | `rf2-coder/regression-main-vs-branch.txt` |
+| main-vs-branch regression, headless (repro.sh, 3 runs each, main 9ca14741 abx via git archive): every case equals main or beats it. A: list 1500/3000, map 0 (main list 0, map 15-31). K: list 1500, map 0 (main list 0, map 15-16). P3: list 600, map 0 (main list 0, map 6-7). E, G, P1, P2: 12 kept as on main. F: scrollY=2000 on both | pass | `rf2-coder/repro-after.txt` |
+| tests untouched after the tests commit cd129630: git log -p --first-parent --no-merges cd129630..860ad92a -- abx/tests stealth-check/t_abx.py stealth-check/www: 0 removed or changed lines, 121 added (0159e996, cb350365), no merge commits, so no DECISIONS.md ruling is needed | pass | `rf2-coder/tests-diff.txt` |
+| focus/frontmost checks (launch restore, no focus steal, restore after new-tab click x3) | not-exercised | screen locked: frontmost com.apple.loginwindow before each run (screen-state.txt); t_abx.py reports them NOT-EXERCISED. The fix wave touches no launch or focus code |
