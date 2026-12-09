@@ -3034,14 +3034,21 @@ Undo: revert 313acb1.
   `open`'s 30 s `Page.navigate`, `snapshot`'s AX read and an act's `ready_tab` while a page is on its way. The issue
   comment allowed either. Exit 1 ends `open` at 30 s, while going on would cost three more held reads (45 s). The
   navigation goes on in Chrome, and SKILL.md says not to repeat the act.
-- **Out of scope, proposed as a follow-up.** `open` of another URL while the tab is still loading a slow page: its
-  `ready_tab` calls are held, so it exits 1 "still loading" where main exits 3, and the agent cannot leave a site that
-  never answers. Shorter call timeouts: a held read still costs one 15 s call before abx knows. A shorter timeout
-  would hand off a busy page that answers in 2-15 s today.
+- **Decided without the user: `open` leaves a tab that is still loading.** Its `ready_tab` calls are held too, so
+  r1 first made it exit 1 "still loading" (30.4 s) where main exits 3 (15.3 s), and the agent could not leave a site
+  that never answers (`r1-coder/main-vs-branch.txt`, "never: open another page"). Like a crashed tab (#289), `open`
+  now goes on unless `Tab.why_silent` says `held`, and readies the tab right after `Page.navigate`. `Page.navigate` is
+  browser-side and answered at once during a pending navigation (`spike_calls.txt` G). A tab a JS dialog holds still
+  sends nothing and hands off. The flag `Run.crashed` became `Run.unready`.
+- **Out of scope.** Shorter call timeouts: a held read still costs one 15 s call before abx knows. A shorter timeout
+  would hand off a busy page that answers in 2-15 s today. `back` (or any act but `open`) while a page is still
+  loading exits 1 "still loading" after its held `ready_tab`.
 - **Not a tell.** No new CDP method and no allowlist change. `Page.captureScreenshot` is browser-side and unseen by
   the page (#289). It is still sent only after a call on the page's session has gone unanswered for its timeout. On a
   held page it is now sent twice (once where the call timed out, once in Run.main), 1 s each.
-- **Tests.** In b6c6578e, added lines only: `abx/tests/test_slow_page.py` (cli.main against a fake Chrome that holds
-  page calls until a commit and answers browser-side calls at once) and `t_abx.py` `ALL_CHECKS[216..218]` with a
-  local slow server on `WEB_PORT + 7`.
+- **Tests.** Added lines only, in three tests commits, each red before its fix (`r1-coder/red.txt`, `red-wait.txt`,
+  `red-open.txt`). b6c6578e: `abx/tests/test_slow_page.py` (cli.main against a fake Chrome that holds page calls
+  until a commit and answers browser-side calls at once) and `t_abx.py` `ALL_CHECKS[216..218]` with a local slow
+  server on `WEB_PORT + 7`. 23c6eab0: the `wait` timing test. 8a0ecce0: the `open` escape test and `ALL_CHECKS[219]`
+  with a never-answering server on `WEB_PORT + 8`.
 - **Undo.** Revert the #235 squash commit.

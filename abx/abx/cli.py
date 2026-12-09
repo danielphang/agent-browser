@@ -238,7 +238,7 @@ class Run:
         self.known = []  # page targets open when this command attached; with the current tab they become `seen`
         self.lines, self.url, self.domain, self.waited, self.status = [], "", "", 0.0, None
         self.started = time.monotonic()  # a document begun before this was not fetched by this command (check_status)
-        self.crashed = False  # the act found the tab's renderer gone, so it is readied after `open` navigates (#289)
+        self.unready = False  # the act could not ready the tab (crashed #289, loading #235): `open` does it later
         self.downloads = []  # (Page.downloadWillBegin params, session id) of each file Chrome began to save (#290)
 
     async def main(self):
@@ -320,8 +320,8 @@ class Run:
     async def act(self, kind, fn, domain=None):
         """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a 429/503, then for a
         challenge. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183).
-        In a crashed tab ("Aw, Snap!") nothing in the page answers, but the browser still navigates it, so `open` goes
-        on there without the old page (#289)."""
+        In a crashed tab ("Aw, Snap!", #289), or one Chrome holds while a slow site's page is on its way (#235), nothing
+        in the page answers, but the browser still navigates it, so `open` goes on there without the old page."""
         self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
         tab = self.tab
@@ -329,9 +329,9 @@ class Run:
             doc = await doc_of(tab)
             await self.ready_tab()
         except TimeoutError:
-            if kind != "open" or await tab.why_silent() != "crashed":
+            if kind != "open" or await tab.why_silent() == "held":
                 raise
-            doc, self.crashed = None, True
+            doc, self.unready = None, True
         tab.new_doc = doc is None or doc != self.state.get("mouse_doc")
         front = chrome.frontmost()
         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
@@ -617,7 +617,7 @@ class Run:
         async def go():
             # transitionType=typed is load-bearing: link/address_bar drop Sec-Fetch-User (TELLS B8, t_abx "nav headers")
             r = await self.tab.send("Page.navigate", {"url": self.args.url, "transitionType": "typed"}, timeout=30)
-            if self.crashed:  # unreadied, the new page would start hidden, its window 0x0 (#289, TELLS A12)
+            if self.unready:  # unreadied, the new page would start hidden, its window 0x0 (#289, TELLS A12)
                 await self.ready_tab()
             # ERR_HTTP_RESPONSE_CODE_FAILURE: an error status with an empty body, shown as Chrome's own error page;
             # it loaded, and the act's status check reports it (and backs off on 429/503). isDownload (with

@@ -190,7 +190,9 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   the tab keeps its page and the act prints the `download:` line (#290). `ERR_ABORTED` without it (an HTTP 204)
   still fails.
   In a crashed tab ("Aw, Snap!") the act's read of the old page times out (15 s); `open` then navigates anyway and
-  readies the tab right after `Page.navigate`, so the new document starts visible and focused (#289; TELLS A12).
+  readies the tab right after `Page.navigate`, so the new document starts visible and focused (#289; TELLS A12). So
+  does a tab Chrome holds while a slow site's page is on its way (`ready_tab` is held too; `Page.navigate` is
+  browser-side and drops that navigation), so `open` leaves a site that never answers (#235).
   `Tab.why_silent` tells the three apart with `Page.captureScreenshot` on the page's session (1 s), sent only after a
   call timed out: Chrome refuses it at once for a dead renderer (`crashed`), never answers it for a page a JS dialog
   or a busy script holds (`held`), and answers it while it holds the page's calls for a pending navigation (`loading`,

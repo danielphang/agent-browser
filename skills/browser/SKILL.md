@@ -292,7 +292,7 @@ these), `error: navigation failed: net::ERR_…`,
 `error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment` (a slow site: an
 `open` it got no answer from in 30 s, or a command while a page is still on its way; the page still comes. Don't
 repeat an act; snapshot, or `abx wait --text "<expected>"`, in a moment. If it still says so after a minute or two,
-tell the user the site is not answering.)
+the site is not answering: `abx open` the URL from your last `url=` line to leave it, and tell the user.)
 
 ## Rules
 
