@@ -162,3 +162,36 @@ def test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_bur
     fake = FakePage((0, 620, 800, 820), "pane", PANE)
     click(fake, (500.0, 500.0))
     assert fake.presses == [5] and not any(a == b == "pane" for a, b in zip(fake.wheels, fake.wheels[1:]))
+
+
+class BusyPage(FakePage):
+    """FakePage whose main thread runs a 400 ms task every 450 ms (reviewer r1's busytell.html). Chrome answers each read
+    and acknowledges each input only between tasks, so a call made during one returns when it ends. `steps` logs the
+    page time (ms) at which each wheel step reached the page: its timeStamp is when Chrome took it, not when the page
+    ran its listener."""
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.now, self.steps = 0.0, []
+
+    async def sleep(self, s):
+        self.now += s * 1000
+
+    async def send(self, method, params=None, **kw):
+        if method == "Input.dispatchMouseEvent" and params["type"] == "mouseWheel":
+            self.steps.append(self.now)
+        if self.now % 450 < 400:
+            self.now += 400 - self.now % 450
+        return await super().send(method, params, **kw)
+
+
+def test_no_wheel_step_reaches_the_page_just_after_one_of_its_long_tasks_ends(monkeypatch):
+    """Reviewer finding R287-R1-1: abx waits on the page for each read (the box re-read after a step, the hit tests
+    before a burst), so a step sent the moment a read answers reaches the page just after one of its long tasks ends,
+    every time, where a person's wheel is timed by their hand. No step of the far click arrives within 8 ms after a
+    task ends."""
+    fake = BusyPage((0, 0, 240, 4000), "pane", PANE)
+    monkeypatch.setattr(page.asyncio, "sleep", fake.sleep)
+    click(fake, (500.0, 300.0))
+    assert fake.presses == [5] and len(fake.steps) > 10
+    assert [round(t) for t in fake.steps if (t - 400) % 450 < 8] == []
