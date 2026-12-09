@@ -2623,3 +2623,34 @@ Undo: revert 313acb1.
 - **Evidence.** `evidence/issues/286-contenteditable-textbox/gates.txt`, `rebased-tests.txt`, `REPORT.md`,
   `r3-verifier/e2e/regression-main-vs-branch.txt`.
 - **Undo.** Reopen #286, or work #321.
+
+## #287: a far act wheels from a point that moves the target's container (2026-12-08, burn-down loop 4, r1 coder)
+- **What.** Before `click`/`hover`/`type` wheels a far target into view, `Tab._wheel_point` hit-tests the point
+  (`DOM.getNodeForLocation`, already allowed) and runs `WHEEL_JS` on the node there: the wheel goes from it only when
+  the node is in the page's own document, outside the focused element, and its scroll container (itself included) is
+  the one to move (the page, or the target's scroll box). Tried in order: where the pointer rests, then near the
+  target's column on rows from the middle out. With none, main's choice stands. A wheel that left the box where it was
+  is tried once more from a point off the node the pointer rests on before `off-screen`. No new CDP method, no new
+  input event type. Evidence: `evidence/issues/287-wheel-under-pointer/r1-coder/repro-main.txt` (main: 12 of 12
+  far acts `off-screen`) and `repro-branch.txt`.
+- **Decided without the user: one more try after any wheel that moved nothing**, not only after one at a pointer that
+  was kept (the issue's proposal). On map.html the pointer rests on the focused `Zoom in` button, so it is moved; the
+  first new point, in the target's column on the middle row, is over the map, which zooms and cancels the wheel. The
+  issue's rule would still end in `off-screen` there.
+- **Decided without the user: the map's zoom.** The issue's Done-when names three pages and also says "the map's zoom
+  ... stay unchanged". A map that is not focused shows nothing that says it takes the wheel; seeing its listener needs
+  `DOMDebugger.getEventListeners`, off the allowlist (a stealth decision this issue does not take). So the map check
+  (t_abx.py check 202) proves the click lands in one command and records the zoom, which moves for one wheel burst
+  (11 -> 5 or 6 in `repro-branch.txt`). A map that keeps focus after a click on it (a `tabindex` container) is moved off
+  by the focus rule.
+- **Decided without the user: the focused element counts as taking the wheel whatever it is** (a button, a text
+  field), not only a number field. Cost: one pointer move before the wheel after a click on such an element. Why: a
+  focusable widget that takes the wheel is caught the same way, and the move is the usual path.
+- **Decided without the user: no fixed spot.** Rows at 0.5, 0.7, 0.3, 0.9, 0.1 of the area, each +-0.05, and an x
+  within 12 px of the target's click x: the wheel's position is never exactly the later click's x or a fixed row.
+- **Not judged: a point in a frame.** A point over an in-process iframe hits a node of that frame, so it is never
+  chosen; with no other point, main's choice stands, so a target inside an iframe is wheeled as on main. A resting
+  pointer over such an iframe is now moved onto the page's own content for a page scroll. An out-of-process iframe
+  hit-tests as its `<iframe>` element in the page and is judged as page content, as on main. Both are #244's ground;
+  `scroll` itself is unchanged.
+- **Undo.** Revert the fix commit; t_abx.py checks 199-202 and `abx/tests/test_wheel_point.py` fail again.

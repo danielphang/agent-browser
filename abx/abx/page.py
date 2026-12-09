@@ -96,10 +96,11 @@ BLOCKED_JS = """function () {
   return 'covered by ' + m.localName + (name ? ` "${name.slice(0, 60)}"` : '');
 }"""
 DISABLED_JS = "function () { return this.matches?.(':disabled') ? 'disabled' : ''; }"
-# Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
-SCROLLER_JS = """function () {
-  for (let c = this.parentElement || this.getRootNode().host; c && c !== document.body && c !== document.documentElement;
-       c = c.parentElement || c.getRootNode().host) {
+# Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null; with `own`, the element
+# itself counts.
+SCROLLER_JS = """function (own) {
+  for (let c = own ? this : this.parentElement || this.getRootNode().host;
+       c && c !== document.body && c !== document.documentElement; c = c.parentElement || c.getRootNode().host) {
     const s = getComputedStyle(c);
     if (/auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight) {
       const r = c.getBoundingClientRect();
@@ -108,6 +109,15 @@ SCROLLER_JS = """function () {
   }
   return null;
 }"""
+# Run on the node hit at a point the pointer may wheel from (#287): 'focused' inside the focused element (open shadow
+# roots crossed: a focused number field steps its value on a wheel over it), else the rect of the scroll container a
+# wheel there moves, the node included (SCROLLER_JS), or null for the page.
+WHEEL_JS = """function () {
+  let a = document.activeElement;
+  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+  for (let e = this; e && a !== document.body; e = e.parentNode || e.host) if (e === a) return 'focused';
+  return (%s).call(this, true);
+}""" % SCROLLER_JS
 # Run on the element: rect of its nearest ancestor (crossing shadow roots) that scrolls sideways and carries it, or
 # null. Only its containing-block chain counts: an absolute box skips static ancestors and a fixed one escapes them
 # all, so a menu that escapes a strip, which neither clips nor scrolls it, is not swiped at.
@@ -730,14 +740,15 @@ class Tab:
         toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
         point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
         (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
-        vertically (#182). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a
+        vertically (#182). A wheel that left the box where it was is tried once more from another node before
+        `off-screen` (#287). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a
         natively disabled control (`:disabled`: no mousedown or click reaches the page) is refused before any input;
         a hover is not (#277)."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
-        top, last, held = self.top, None, None
+        top, last, held, stuck = self.top, None, None, False
         for _ in range(30):
             vw, vh = (await top.viewport())[:2]
             x, y, w, h = await self.box(backend_id)
@@ -749,7 +760,7 @@ class Tab:
                 reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
                 if reason:
                     if not cover or cover == held or not await top._wheel_toward(
-                            py, clips[0] if clips else None, vw, vh, cover, px):
+                            py, clips[0] if clips else None, vw, vh, px, cover):
                         raise NotClickable(reason)
                     held = cover
                     continue
@@ -760,14 +771,15 @@ class Tab:
                               else await self.hidden(backend_id, text)):
                     raise NotClickable(reason)
                 return await top.press(px, py) if press else None
-            if (x, y) == last:
+            across = cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips)
+            if (x, y) == last and (across or stuck):
                 raise NotClickable("off-screen")
-            last = (x, y)
-            if cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips):
+            stuck, last = (x, y) == last, (x, y)
+            if across:
                 if not await top._wheel_across(px, py, strip):
                     raise NotClickable("off-screen")
             else:
-                await top._wheel_toward(py, out, vw, vh)
+                await top._wheel_toward(py, out, vw, vh, px, away=stuck)
         raise NotClickable("off-screen")
 
     async def cover(self, backend_id, x, y, file_ok=False):
@@ -822,32 +834,59 @@ class Tab:
         ref = f' (close: {"f%d" % self.key if self.key else ""}e{close})' if close else ""
         return f"covered by {label}{ref}", spans
 
-    async def _wheel_toward(self, py, sc, vw, vh, cover=None, px=None):
-        """Wheel over the scroll container `sc` (if on screen) or the page centre, bringing `py` to its middle. For a
-        point (`px`, `py`) covered in place, `cover` is `hit_cover`'s: False, and no input, when its frame hits the same
-        node at (`px`, middle), where the wheel would bring the point. Else the pointer first goes where the frame that
-        scrolls gets the wheel itself: over the cover when that is in a frame around the element's (over the element's
-        frame the wheel would chain to it unseen), else to a point on the middle row, off the strip under a bar."""
-        at, area = (px, py), (0, 0, vw, vh)
+    async def _wheel_toward(self, py, sc, vw, vh, px, cover=None, away=False):
+        """Wheel over the scroll container `sc` (if on screen) or the page, bringing `py` to its middle, the pointer at
+        a point where the wheel moves that container (`_wheel_point`, #287): where it rests, else in the target's
+        column `px` (a few px off it, so the wheel's x is never the click's) on the middle row, then on rows further
+        out. With no such point (one in a frame is not judged), where it rests if inside the container's on-screen
+        part, else a random point of it. `away`: the last wheel moved nothing (something took it unseen: a map that
+        zooms), so the pointer leaves the node it rests on.
+        For a point (`px`, `py`) covered in place, `cover` is `hit_cover`'s: False, and no input, when its frame hits
+        the same node at (`px`, middle), where the wheel would bring the point. Else the pointer first goes where the
+        frame that scrolls gets the wheel itself: over the cover when that is in a frame around the element's (over the
+        element's frame the wheel would chain to it unseen), else to a point on the middle row, off the strip under a
+        bar."""
+        at, area, moves = (px, py), (0, 0, vw, vh), None
         if sc:
             top, bottom = max(sc[1], 0), min(sc[1] + sc[3], vh)
             if bottom - top > 10:
-                area = (max(sc[0], 0), top, min(sc[0] + sc[2], vw) - max(sc[0], 0), bottom - top)
+                area, moves = (max(sc[0], 0), top, min(sc[0] + sc[2], vw) - max(sc[0], 0), bottom - top), sc
             else:
                 py = sc[1] + sc[3] / 2  # container itself is off-screen: scroll the page to it first
-        mid = area[1] + area[3] / 2
-        mx, my = self.mouse or (-1, -1)
+        mid, rest = area[1] + area[3] / 2, self.mouse or (-1, -1)
+
+        def column():
+            return min(max(px + self.rng.uniform(-12, 12), area[0]), area[0] + area[2] - 1)
+
         if cover:
             frame, hit, around = cover
             if await frame.hit_at(px, mid) == hit:
                 return False
-            await self.move_to(*(at if around else human.click_point((area[0], mid, area[2], 0), self.rng)), area[2])
-        elif not (area[0] <= mx < area[0] + area[2] and area[1] <= my < area[1] + area[3]):
-            await self.move_to(*human.click_point(area, self.rng), area[2])
+            to = at if around else (await self._wheel_point(moves, [(column(), mid)])
+                                    or human.click_point((area[0], mid, area[2], 0), self.rng))
+        else:
+            keep = not away and area[0] <= rest[0] < area[0] + area[2] and area[1] <= rest[1] < area[1] + area[3]
+            avoid = (await self.hit_at(*rest))[0] if away else None
+            rows = [(column(), area[1] + area[3] * (f + self.rng.uniform(-0.05, 0.05)))
+                    for f in (0.5, 0.7, 0.3, 0.9, 0.1)]
+            to = (await self._wheel_point(moves, ([rest] if keep else []) + rows, avoid)
+                  or (rest if keep else human.click_point(area, self.rng)))
+        if to != self.mouse:
+            await self.move_to(*to, area[2])
         limit = 0.7 * vh
         await self.wheel(max(-limit, min(limit, py - mid)))
         await asyncio.sleep(0.3)
         return True
+
+    async def _wheel_point(self, sc, points, avoid=None):
+        """The first of `points` where a wheel moves the scroll container `sc` (None: the page), else None: the node the
+        browser hits there is in this frame, is not `avoid`, and WHEEL_JS finds it outside the focused element with
+        `sc` as its scroll container (#287)."""
+        for x, y in points:
+            node, frame = await self.hit_at(x, y)
+            if frame == self.target_id and node != avoid and await self.call(node, WHEEL_JS) == sc:
+                return x, y
+        return None
 
     async def _wheel_across(self, px, py, strip):
         """Wheel the strip whose on-screen part is `strip` ([left, top, right, bottom], `Tab.strip`) sideways (deltaX
