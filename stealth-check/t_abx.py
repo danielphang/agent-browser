@@ -57,8 +57,14 @@ HOME = RUN / "home"
 LOG = RUN / "probe.jsonl"
 HDRLOG = RUN / "headers.jsonl"
 TRANSCRIPT = RUN / "transcript.txt"
+DOWNLOADS = RUN / "downloads"
 for d in (PROFILE, HOME):
     d.mkdir(parents=True, exist_ok=True)
+# #290: Chrome reads the profile's Preferences at launch, so the throwaway Chrome saves downloads here, never ~/Downloads
+for d in (PROFILE / "Default", DOWNLOADS):
+    d.mkdir(parents=True, exist_ok=True)
+(PROFILE / "Default" / "Preferences").write_text(json.dumps(
+    {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False}}))
 LOG.touch()
 HDRLOG.touch()
 assert CDP_PORT not in FORBIDDEN_PORTS
@@ -563,6 +569,12 @@ ALL_CHECKS = [
     "crash: a JS alert a page opens on its own while `abx wait` reads it stays up and hands that wait and the next "
     "`abx open` off (exit 3, `page not responding`): the alert is still up, and the tab neither navigates nor sends the "
     "request (#289)",
+    "download: a click on dl.html's link to statement.csv (sent as an attachment) prints ok, `download: statement.csv "
+    "(completed)` and the url of dl.html, exit 0; the server gets one request and exactly one 26-byte file is saved, in "
+    "the run's download folder, none in ~/Downloads (#290)",
+    "download: `abx open` of statement.csv prints ok, `download: statement.csv (completed)` and the url of dl.html, exit "
+    "0 (main: `navigation failed: net::ERR_ABORTED`, exit 1); the server gets one request and exactly one 26-byte file "
+    "is saved, in the run's download folder, none in ~/Downloads (#290)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1051,6 +1063,42 @@ def check_alert_blocks_open():
           f"first open exit={o.code} out={o.out.strip()[:120]!r}; wait exit={w.code} ({w.secs:.1f}s) line1={w.line1!r}; "
           f"open with the alert up exit={r.code} ({r.secs:.1f}s) "
           f"line1={r.line1!r}; tab after: title={t.get('title')!r} url={t.get('url')!r}", "#289; #11")
+    with suppress(OSError):  # test cleanup only
+        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+
+
+def requests_in(path, r):
+    """GETs of `path` the server logged while command `r` ran."""
+    return [rec for rec in map(json.loads, HDRLOG.read_text().splitlines())
+            if rec.get("path") == path and r.t0 * 1000 <= rec["wall"] <= r.t1 * 1000]
+
+
+def check_download():
+    """#290: a click on a link to an attachment, then an `open` of its URL, each make Chrome save the file and leave the
+    tab on dl.html. Each says so, exits 0 and saves one file, in the throwaway profile's download folder (DOWNLOADS),
+    never ~/Downloads. Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
+    home = RUN / "home-save"
+    env = dict(ENV, ABX_AGENT="save", ABX_HOME=str(home))
+    page = BASE + "/dl.html"
+
+    def users():
+        return sorted(p.name for p in Path("~/Downloads").expanduser().iterdir() if p.name.startswith("statement"))
+    theirs = users()
+    abx("open", page, env=env)
+    s = abx("snapshot", env=env)
+    tid = json.loads((home / "agents" / "save.json").read_text())["targetId"]
+    for i, argv in enumerate([("click", ref(s.out, "link", "Download statement") or "e0"),
+                              ("open", BASE + "/statement.csv")]):
+        before = set(os.listdir(DOWNLOADS))
+        r = abx(*argv, env=env)
+        new = sorted(set(os.listdir(DOWNLOADS)) - before)
+        sizes = [(DOWNLOADS / n).stat().st_size for n in new]
+        gets = requests_in("/statement.csv", r)
+        check(ALL_CHECKS[214 + i], r.code == 0 and r.line1 == "ok"
+              and "download: statement.csv (completed)" in r.out.splitlines() and f"url={page} " in r.out
+              and len(gets) == 1 and len(new) == 1 and sizes == [26] and users() == theirs,
+              f"{argv[0]} exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[:240]!r}; server GETs={len(gets)}; "
+              f"new files={new} sizes={sizes}; ~/Downloads statement* {theirs} -> {users()}", "#290")
     with suppress(OSError):  # test cleanup only
         urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
@@ -2590,6 +2638,8 @@ def run_checks():
     # up still hands `open` off (#289). Own agents and ABX_HOMEs, after the action-log check
     check_crashed_tab()
     check_alert_blocks_open()
+    # 12h a click or open that downloads a file says so (#290): own agent and ABX_HOME, after the action-log check
+    check_download()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)
