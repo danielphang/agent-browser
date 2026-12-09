@@ -87,7 +87,6 @@ Before reporting, as the orchestrator:
 - Open at least one raw proof file for a sample of merged PRs (always for any PR touching launch, focus, input or
   pacing) and confirm it says what the report claims.
 - File anything a gatekeeper could not file; list refused commands.
-- CI: `gh run list --limit 50` — a failing run that is not a test failure gets its own issue.
 
 ## 5. Learn: proposals decided independently
 

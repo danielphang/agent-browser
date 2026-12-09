@@ -137,7 +137,7 @@ resolution is ruled like any other.
 and last reviewer verdicts; (2) a reviewer has read the final diff — if the verify loop reached its cap with only
 `should-fix` open, run one reviewer round before deciding; (3) the full unit suite is green on the branch after `git merge origin/main` (conflicts resolved keeping both
 intents; non-trivial conflict → left open),
-run locally on macOS, saved as `rebased-tests.txt` (CI on Ubuntu is advisory; one safety test only runs on macOS);
+run locally on macOS, saved as `rebased-tests.txt` (this local run is the only test gate; GitHub Actions runs only when started by hand);
 (4) `REPORT.md` exists and its table proves the Done-when. Before a loop cap, `should-fix` goes to a fix wave. At
 the cap, open `should-fix`, `nit` and `not-exercised` items do not stop the merge: first file ONE follow-up issue
 (`Follow-up to #N: …`; each finding's id, claim, evidence path, suggested fix), cite its number under "Deferred" in
