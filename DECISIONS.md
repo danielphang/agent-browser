@@ -3059,3 +3059,24 @@ Undo: revert 313acb1.
   pages `stealth-check/www/prerender.html`, `prerender-list.html`, `prerender-detail.html` (they do not load the
   probe).
 - **Undo.** Revert the #233 squash commit.
+
+## Ruling: #233 test lines changed after the tests commit (2026-12-09, burn-down loop 4, r1 verifier)
+- **Lines.** `stealth-check/t_abx.py` in `c77505d6`, after the tests commit `b87c3c7d`: 5 lines removed or changed, 9
+  added. `check()` gains `locked_out=False`, and its lock condition becomes `locked_out or name.startswith("focus:") or
+  "frontmost" in name` (2 lines that predate #233). `check_prerender` reads the detail page's first GET's
+  `Sec-Purpose` once, puts it in the detail text as before, and passes `locked_out="prerender" not in purpose`; its
+  docstring says why. `abx/tests` is unchanged since the tests commit (it added lines only), and there are no merge
+  commits (`evidence/issues/233-prerender-frame-id/r1-verifier/tests-untouched.txt`).
+- **Ruling.** Accepted. Every pass condition of check 216 is unchanged, and no other check's call changed. The new
+  path turns a check into NOT-EXERCISED only when two things hold: the screen was locked at run start
+  (`PRE_FRONT` is loginwindow), and the detail page's first GET was not a prerender. With the screen unlocked, a
+  missing prerender still fails 216. With it locked and a prerender made, 216 is still judged. NOT-EXERCISED counts as
+  not passed under the workflow's lock rule, so this can only hide a failure on a locked run, as for focus checks.
+  It is needed because a hidden window starts no prerender, on main's code too
+  (`r1-coder/repro/spike_headful_main_first.txt`, `r1-coder/integration-1.txt`), so the old form failed every locked
+  run for a reason that is not abx's. The real-Chrome proof on a locked screen is the headless main-vs-branch run
+  (`r1-verifier/main-vs-branch.txt`); one unlocked t_abx.py run is still owed for 216. The verifier's locked run at
+  253159b0 shows the same: no prerender GET (`Sec-Purpose=''`), the link click stayed on the list page, and 216 reads
+  NOT-EXERCISED (`r1-verifier/integration.txt` line 183).
+- **Residual (nit).** t_abx.py's header still says NOT-EXERCISED covers focus/front-app checks only.
+- **Undo.** Revert the t_abx.py hunk of c77505d6. Check 216 then fails on every locked run.
