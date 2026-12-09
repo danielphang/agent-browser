@@ -2849,3 +2849,22 @@ Undo: revert 313acb1.
 - **Evidence.** `rf2-coder/wheel-kinds.txt`, `repro-before.txt`, `repro-after.txt`, `repro-main.txt`,
   `red-it-subset.txt`, `green-it-subset.txt`, `unit.txt`, `integration.txt`.
 - **Undo.** Revert 860ad92a. Then `ALL_CHECKS[210]` fails again.
+
+## #288 merged with open nits deferred to #326; the plain-scroll proposals filed as one issue, #327 (2026-12-09, burn-down loop 4, gatekeeper)
+- **What.** PR #325 merges with three nits open, all in #326: R288-2 (the `Hoverable` fake answers OFF_PANE_JS with
+  `None`, so the happy-path unit test rests on a falsy coincidence), R2-288-2 (CONTRACT.md:10 describes
+  `initial_pointer` too narrowly, main too) and RVF288-1 (a cross-site iframe inside a main-frame scrolling pane keeps
+  the hovered point; read from code, harmless direction). R2-288-1 (the PR body linked REPORT.md at d60740b6) is fixed
+  by this step's PR body. The coder, reviewer and verifier proposed three issues about a plain `scroll`'s mid-page
+  wheel point: two duplicates on the issue's "Inner panel" symptom and one on a focused number field mid-page. They
+  share one cause (`cmd_scroll` never checks what is under `human.initial_pointer`) and one fix (#287's `_wheel_point`
+  test), so they are filed as one issue, #327, to keep one PR on that code.
+- **Why.** The merge rule holds. The last verifier (rvf1) and last reviewer (r2) gates pass with no blocking finding
+  and no failed check. The r2 reviewer read the final code (8e682fe8); only evidence follows it. Test lines were only
+  added since the tests commit cd129630 (0 removed or changed, no merges), so nothing needs a ruling. `git merge
+  origin/main` was already up to date at 9ca14741, and the unit suite passes (756 passed). Nits do not need a fix wave,
+  and the loop cap was not reached.
+- **Evidence.** `evidence/issues/288-scroll-keep-pointer/r1-gatekeeper/gates.txt`, `tests-untouched.txt`,
+  `rebased-tests.txt`, `spot-check.txt`; `r3-verifier/integration.txt`, `r2-review/verdict.json`.
+- **Undo.** Reopen #288 and revert the squash commit, or work #326. Close #327 if the mid-page wheel point should stay
+  as it is.

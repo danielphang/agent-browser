@@ -52,9 +52,33 @@
 - The unpushed tests commits were redone before their pushes (r1 twice, rf1 once). Every red run is at a pushed tests
   commit (cd129630, 0159e996, cb350365). No test line was removed or changed after cd129630 (`rf2-coder/tests-diff.txt`).
 
+## Verify, review and merge
+- Verifier r3 (narrowed, on d60740b6): integration 210 PASS, 0 FAIL, 5 not exercised (screen locked); the four #288
+  checks pass 3 of 3 each; against main's code, 0 gating checks pass on main and fail here, and the panes check goes
+  FAIL to PASS (`r3-verifier/integration.txt`, `regression-main-vs-branch.txt`).
+- Review r1: pass-with-fixes. R288-1 (should-fix): SKILL.md recommended hover-then-scroll for any pane, but a list
+  inside an iframe gets main's mid-page wheel. Fixed in bbd5824a (rvf1): both SKILL.md places state the exception.
+  The rvf1 verifier confirmed the text against the code and the frame repros; unit 756 passed.
+- Review r2 read the final code (8e682fe8): pass, two nits. Only evidence commits follow it, and code, tests and pages
+  are identical to the r3-verified head (`r1-gatekeeper/spot-check.txt`).
+- Gatekeeper: every gate in `r1-gatekeeper/gates.txt`; the last verifier and reviewer pass with no blocking finding and
+  no failed check. Test lines since the tests commit cd129630: 91 added, 0 removed or changed, no merges
+  (`r1-gatekeeper/tests-untouched.txt`), so nothing needs a ruling. `git merge origin/main` was already up to date at
+  9ca14741; the unit suite passes, 756 (`r1-gatekeeper/rebased-tests.txt`).
+
+## Deferred
+- #326 (Follow-up to #288): R288-2 (the unit fake answers OFF_PANE_JS with `None`), R2-288-2 (CONTRACT.md:10 wording,
+  main too), RVF288-1 (a cross-site iframe inside a scrolling pane keeps the hovered point; read from code, harmless
+  direction). Recorded in DECISIONS.md, "#288 merged with open nits deferred to #326".
+- #327: a plain `scroll` (no hover) still wheels at a random mid-page point. The issue's "Inner panel" symptom (a large
+  inner overflow panel takes two thirds of the wheel) and a focused number field mid-page are outside this PR's
+  Done-when and unchanged from main.
+- R2-288-1 (the PR body linked an older REPORT.md) is fixed by the PR body written at merge.
+
 ## Unproven or not exercised
-- Focus and frontmost checks: not exercised (screen locked, `rf2-coder/screen-state.txt`). This change touches no
-  launch or focus code.
+- Focus and frontmost checks: not exercised in any round (screen locked, `r3-verifier/screen-state.txt`). The diff
+  touches no chrome.py launch or focus code and no cli.py flow around `restore_front`.
+- Integration, Done-when and main-vs-branch runs were not repeated after bbd5824a, which changed SKILL.md prose only.
 - Real sites: none run. Whether a given site's results pane scrolls this way after `hover` is unmeasured.
 - A pane at its end chains the wheel to the page, which can carry page content under the pointer. Unmeasured.
 - `wheel-kinds.txt` is headless Chrome 158 only; the number-field checks in t_abx.py run headed.
@@ -194,3 +218,38 @@ gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder (fi
 | full unit suite with the SKILL.md fix (HEAD cc0c26be + this wave's edit): 756 passed, exit 0, test_allowlist.py included | pass | `rvf1-coder/unit.txt` |
 | tests untouched: this wave changes no file under abx/tests, stealth-check/t_abx.py or stealth-check/www; since the tests commit cd129630 the branch's own commits remove or change 0 test lines (121 added) and there are no merge commits, so no DECISIONS.md ruling is needed | pass | `rvf1-coder/tests-untouched.txt` |
 | integration run (t_abx.py), the issue's proof (Done-when) and the main-vs-branch regression run, not rerun by this wave | not-exercised | this wave changes only prose in skills/browser/SKILL.md: git diff d60740b6 outside evidence/ is that file alone (code-unchanged.txt). The r3 verifier ran all three on d60740b6, the same code, tests and pages (../r3-verifier/integration.txt 210 PASS 0 FAIL 5 not exercised, ../r3-verifier/regression-main-vs-branch.txt). origin/main is still 9ca14741 and in HEAD |
+
+### rvf1-verifier — verifier (re-check after review fix wave 1; folder rvf1-verifier) round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix-verify", "round": 1, "role": "verifier (re-check after review fix wave 1; folder rvf1-verifier)", "failed_checks": [], "not_exercised": ["integration run (t_abx.py), the issue's Done-when proof and the main-vs-branch regression run at this head"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| R288-1 fixed: both SKILL.md places now state that hover-then-scroll does not apply inside an iframe (line 77-78 in the lazy-list recipe, with 'say the list may be incomplete'; line 249 in the `abx scroll` entry). The ref form cited, `f2e5`, is the iframe ref form SKILL.md:174 documents. The claim matches page.py:843 (a hit in another frame returns 'frame', pointer moved mid-page), the unit case [frame], and rf1-coder/repro-after.txt cases H and X: 12 of 12 hovers in a same-origin or cross-site frame gave kept=False | pass | `rvf1-verifier/doc-check.txt` |
+| full unit suite at HEAD bbd5824a: 756 passed, exit 0 (test_allowlist.py included) | pass | `rvf1-verifier/unit.txt` |
+| frame case and CDP allowlist rerun: test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[page|focused|frame] and test_allowlist.py, 8 passed | pass | `rvf1-verifier/frame-case.txt` |
+| tests untouched: since tests commit cd129630 the branch's own commits add 121 test lines and remove or change 0; no merge commits; this fix wave changes nothing under abx/tests or stealth-check | pass | `rvf1-verifier/tests-untouched.txt` |
+| integration run (t_abx.py), the issue's Done-when proof and the main-vs-branch regression run at this head | not-exercised | no browser behaviour changed: git diff d60740b6 HEAD outside evidence/ is skills/browser/SKILL.md prose only, and empty without it (code-unchanged.txt). The r3 verifier ran all three on d60740b6, identical code, tests and pages (../r3-verifier/). origin/main 9ca14741 is an ancestor of HEAD, so no merge was needed |
+
+### r2-review — code reviewer round 2
+
+gate: `{"gate": "pass", "stage": "issue-288-review", "round": 2, "role": "code reviewer", "failed_checks": [], "not_exercised": ["integration run (t_abx.py) by this reviewer"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 8e682fe8 (cd abx && uv run pytest -q): 756 passed, exit 0, test_allowlist.py included | pass | `r2-review/unit.txt` |
+| tests-untouched: git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py removes or changes 0 lines and adds 91; the tests commit cd129630 removes 0; no merge commits; origin/main 9ca14741 is an ancestor of HEAD. No CDP method string appears in the abx/abx diff and test_allowlist.py is unchanged. No DECISIONS.md ruling needed | pass | `r2-review/tests-untouched.txt` |
+| issue proof (Done-when) and main-vs-branch regression, from the r3 verifier's raw files: HEAD differs from the verified d60740b6 only in skills/browser/SKILL.md prose (abx/ and stealth-check/ identical); panes.html check PASS on the branch (list 1500, rows 40, mapwheels 0, 3 of 3) and FAIL on main's code; `scroll command: wheel steps` PASS; 0 gating checks PASS on main and not on the branch | pass | `r2-review/evidence-spotcheck.txt` |
+| integration run (t_abx.py) by this reviewer | not-exercised | the reviewer holds no integration lane, and no code, test or page changed since the r3 verifier's run at d60740b6 (evidence-spotcheck.txt; ../r3-verifier/integration.txt: 210 PASS, 0 FAIL, 5 not exercised, screen locked) |
+
+### r1-gatekeeper — gatekeeper round 1
+
+gate: `{"gate": "pass", "stage": "issue-288-gatekeeper", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["focus/frontmost integration checks on the final code"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| gates: last verifier rvf1-verifier pass, last reviewer r2-review pass; no blocking finding or failed check in either | pass | `r1-gatekeeper/gates.txt` |
+| spot-check: the raw files the last verdicts cite say what they claim (unit 756 passed; SKILL.md iframe lines 77 and 249; r3 integration 210 PASS 0 FAIL, #288 checks 129-132 PASS; panes check FAIL on main's code; 0 regressions against main; code at HEAD equals the r3-verified d60740b6) | pass | `r1-gatekeeper/spot-check.txt` |
+| tests-untouched: tests commit cd129630 removes 0 lines; cd129630..HEAD adds 91 lines to abx/tests and t_abx.py, removes or changes 0; no merge commits; no ruling needed | pass | `r1-gatekeeper/tests-untouched.txt` |
+| full unit suite after git merge origin/main (already up to date at 9ca14741), macOS: 756 passed | pass | `r1-gatekeeper/rebased-tests.txt` |
+| focus/frontmost integration checks on the final code | not-exercised | screen locked in every integration run (r3-verifier/screen-state.txt: com.apple.loginwindow); the diff touches no chrome.py launch or focus code and no cli.py flow around restore_front |

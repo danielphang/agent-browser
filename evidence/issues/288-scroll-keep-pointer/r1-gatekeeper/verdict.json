@@ -1,0 +1,43 @@
+{
+  "stage": "issue-288-gatekeeper",
+  "round": 1,
+  "role": "gatekeeper",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaf prove-it-works",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "gh issue view 288 (body, Done when; no comments); gh pr view 325",
+    "every verdict.json under evidence/issues/288-scroll-keep-pointer",
+    "rvf1-verifier/unit.txt, tests-untouched.txt, doc-check.txt; r2-review/unit.txt, evidence-spotcheck.txt; r3-verifier/integration.txt, regression-main-vs-branch.txt, screen-state.txt; r1-verifier/integration-main.txt",
+    "git diff origin/main...HEAD (abx/abx/cli.py, stat of the whole diff)"
+  ],
+  "checks": [
+    {
+      "name": "gates: last verifier rvf1-verifier pass, last reviewer r2-review pass; no blocking finding or failed check in either",
+      "result": "pass",
+      "evidence": "gates.txt"
+    },
+    {
+      "name": "spot-check: the raw files the last verdicts cite say what they claim (unit 756 passed; SKILL.md iframe lines 77 and 249; r3 integration 210 PASS 0 FAIL, #288 checks 129-132 PASS; panes check FAIL on main's code; 0 regressions against main; code at HEAD equals the r3-verified d60740b6)",
+      "result": "pass",
+      "evidence": "spot-check.txt"
+    },
+    {
+      "name": "tests-untouched: tests commit cd129630 removes 0 lines; cd129630..HEAD adds 91 lines to abx/tests and t_abx.py, removes or changes 0; no merge commits; no ruling needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "full unit suite after git merge origin/main (already up to date at 9ca14741), macOS: 756 passed",
+      "result": "pass",
+      "evidence": "rebased-tests.txt"
+    },
+    {
+      "name": "focus/frontmost integration checks on the final code",
+      "result": "not-exercised",
+      "evidence": "screen locked in every integration run (r3-verifier/screen-state.txt: com.apple.loginwindow); the diff touches no chrome.py launch or focus code and no cli.py flow around restore_front"
+    }
+  ],
+  "findings": [],
+  "summary": "Merge rule holds: last verifier and last reviewer gates pass, the reviewer read the final code, no test line was removed or changed, the unit suite passes after merging origin/main (no-op), and REPORT.md's tables prove the Done-when (panes check PASS 3 of 3 on the branch, FAIL on main's code; plain-scroll check PASS; no regression against main). Open nits R288-2, R2-288-2 and RVF288-1 are deferred to #326; R2-288-1 is fixed by the new PR body. The three proposed plain-scroll issues are filed as one, #327."
+}
