@@ -1,0 +1,10 @@
+# $ git log --merges --oneline cd129630..HEAD
+# $ git show cd129630 --numstat -- abx/tests stealth-check/t_abx.py (tests commit: removed lines must be 0)
+82	0	abx/tests/test_move.py
+22	0	stealth-check/t_abx.py
+# $ git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py | grep removed/changed lines
+removed-or-changed-lines=0
+added-lines=91
+# $ git diff origin/main...HEAD | CDP methods named in non-test code changes
+# $ git diff origin/main...HEAD -- abx/tests/test_allowlist.py (empty = no allowlist change)
+# origin/main=9ca14741 ancestor-of-HEAD=yes
