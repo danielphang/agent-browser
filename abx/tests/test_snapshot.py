@@ -886,3 +886,16 @@ def test_a_focusable_element_inside_an_editor_is_part_of_it():
         '- textbox "Role box" = "tab in role box" [e29]',
         '- heading "editable title" [e27]',
         '  - textbox "" = "editable title" [e45]']
+
+
+def test_find_reads_a_value():
+    """#286: a short editor's text is its line's value, with no text line under it, so `--find` reads values too, as
+    main found that text in its own line. A filled field is found by its value the same way."""
+    city = n(2, "textbox", "City", 2, parent=1)
+    city["value"] = {"type": "string", "value": "San Jose"}
+    nodes = [n(1, "RootWebArea", TITLE, 1, [19, 2, 3]),
+             with_props(n(19, "generic", "", 19, [18], parent=1), FOCUSABLE, EDITABLE, value="has text"),
+             with_props(n(18, "StaticText", "has text", 18, parent=19), EDITABLE),
+             city, n(3, "button", "Go", 3, parent=1)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE, find="HAS TEXT"))[1:] == ['- textbox "" = "has text" [e19]']
+    assert lines(page.format_snapshot(nodes, URL, TITLE, find="san jose"))[1:] == ['- textbox "City" = "San Jose" [e2]']
