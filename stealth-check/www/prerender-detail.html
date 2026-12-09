@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Prerender detail</title>
+<h1>Flight AB 123</h1>
+<p id="state"></p>
+<ul><li>Departs 08:15</li><li>Arrives 11:40</li><li>Fare 210 EUR</li></ul>
+<button onclick="this.textContent = event.isTrusted ? 'Saved (trusted)' : 'Saved (untrusted)'">Save</button>
+<script>
+  const state = document.getElementById('state'), at_load = document.prerendering;
+  state.textContent = `prerendered: ${at_load}`;
+  document.addEventListener('prerenderingchange', () => state.textContent = `prerendered: ${at_load}, activated`);
+</script>

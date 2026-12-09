@@ -3005,3 +3005,86 @@ Undo: revert 313acb1.
 - **Why.** Nits do not block under the merge rule, and another fix wave for them would cost more than it catches.
   Evidence: `evidence/issues/290-download-report/gates.txt`, `REPORT.md` ("Deferred").
 - **Undo.** Work #332; nothing to revert.
+
+## #233: abx uses the main frame id Chrome reports after it shows a prerendered page (2026-12-09, burn-down loop 4, r1 coder)
+- **What.** `Tab.frame_id` holds the id Chrome gives a Tab's frame. For the page it starts as the target id. When
+  Chrome answers `Page.createIsolatedWorld` for the page with `No frame for given id found`, `Tab._world` reads the
+  main frame's id with `Page.getFrameTree`, keeps it in `frame_id` and asks for the world again. `hit_at`, `off_pane`,
+  `hit_cover` and `_wheel_point` compare a hit test's frame id with `frame_id`, no longer with the target id.
+- **Why.** A page can prerender its next page with `<script type="speculationrules">`. When a click shows that page,
+  Chrome keeps the tab's target id, and its main frame keeps the prerendered page's id. It keeps that id across later
+  `open`s. abx assumed the main frame's id is the target id (DESIGN-abx.md, now corrected), so every isolated-world
+  call failed. On main, the click printed `settle: timeout` and `url=?` after 26 s. Every later command read an empty
+  url, title and text, a click on a fresh ref said `stale ref`, and the action log rows carried url ''
+  (`evidence/issues/233-prerender-frame-id/r1-coder/repro/e2e-main.txt`, `main-vs-branch.txt`). Inferred from the code, not run: an act there paces on
+  domain '', and a captcha on such a page is not handed off. The issue's hypothesis (a target swap read
+  as a closed tab, #146) does not hold: the target id stays the same.
+- **New CDP method: `Page.getFrameTree`** (allowlisted, TELLS B16). It is read-only: Chrome answers it from its own
+  frame data, runs no page script and enables no domain. abx sends it only on the page, only after Chrome refused the
+  main frame's id, at most once per refusal. The issue's other candidate, the root node of `Accessibility.getFullAXTree`
+  (already allowlisted), was rejected: an AX read stalls a big page's main thread (TELLS B14).
+- **Decided without the user: read the id again on Chrome's refusal, not once per command.** The issue proposed reading
+  the main frame id once per command. But the click that shows the prerendered page changes the id during that
+  command, so a once-per-command read would leave that click with `settle: timeout` and `url=?`
+  (`test_prerender.py::test_the_click_that_shows_a_prerendered_page_reports_that_page`). A `back` to a page loaded in
+  the tab brings the target id back, and the re-read handles that too (`repro/e2e-branch.txt`, rows 10-11 of
+  `main-vs-branch.txt`). Reading the id before every world call was also rejected: it adds a round trip to every call,
+  and a page that was never prerendered gains nothing from it.
+- **Decided without the user: match Chrome's error text.** Only `No frame for given id found` leads to the re-read.
+  Any other error, a closed session for example, reaches the caller unchanged, as on main, so `stale ref` and
+  `page not responding` keep their meaning. An iframe's refusal is never re-read: there it means the frame is gone
+  (`test_frames.py::test_ref_into_missing_frame_is_stale`; mutation M3 in `r1-coder/mutation.txt`).
+- **Decided without the user: tier high, no separate design-review agent.** A new CDP method makes this tier high,
+  which calls for a reviewed design note before code. The note is in `INTENT.md`, and the r1 reviewer reviews it with
+  the diff. The coder session had no subagent tool to start a separate reviewer.
+- **Out of scope.** Chrome does not prerender for a tab with a DevTools session (`PrerenderingDisabledByDevTools`), so
+  a page that loads during an abx command is never prerendered, while a person's Chrome would prerender it. This may be
+  a tell (TELLS B16 residual), proposed as its own issue.
+- **Check 216 changed after the tests commit; the r1 verifier rules on it.** Integration run 1 ran with the screen
+  locked (`r1-coder/integration-1.txt`) and failed 216. The headful window was hidden, Chrome started no prerender (no
+  prerender target, no GET of the detail page), and the click on that link did not navigate. main's code does the same
+  there (`r1-coder/repro/spike_headful_main_first.txt`). A plain link click in that window navigates
+  (`spike_headful_branch_second.txt`). Check 216 now passes `locked_out` when the detail page's GET carried no
+  `Sec-Purpose: prefetch;prerender`. `t_abx.check()` then reports it NOT-EXERCISED, but only with the screen locked, as
+  it already does for focus checks (`repro/check_locked_out.txt`). Every pass condition stays. With the screen unlocked,
+  a missing prerender still fails the check. The real-Chrome proof with the screen locked is the headless run in
+  `main-vs-branch.txt`.
+- **Out of scope (proposed issue): a click in a hidden window on a link that a speculation rule names does not
+  navigate.** abx prints `ok` and the old url, on main's code and on this branch (`spike_headful_main_first.txt`,
+  `spike_headful_branch_first.txt`). A person's window is visible when they click, but an agent's window can be
+  hidden (screen locked, or covered, TELLS A10).
+- **Tests.** In b87c3c7d, added lines only: `abx/tests/test_prerender.py` (a fake Chrome whose main frame id is not
+  the target id: `text`, `snapshot`, a `click` on a ref, and the click that shows the page; a control for a page never
+  prerendered), `test_allowlist.py` (`Page.getFrameTree`), t_abx.py `ALL_CHECKS[216]` and `check_prerender`, and the
+  pages `stealth-check/www/prerender.html`, `prerender-list.html`, `prerender-detail.html` (they do not load the
+  probe).
+- **Undo.** Revert the #233 squash commit.
+
+## Ruling: #233 test lines changed after the tests commit (2026-12-09, burn-down loop 4, r1 verifier)
+- **Lines.** `stealth-check/t_abx.py` in `c77505d6`, after the tests commit `b87c3c7d`: 5 lines removed or changed, 9
+  added. `check()` gains `locked_out=False`, and its lock condition becomes `locked_out or name.startswith("focus:") or
+  "frontmost" in name` (2 lines that predate #233). `check_prerender` reads the detail page's first GET's
+  `Sec-Purpose` once, puts it in the detail text as before, and passes `locked_out="prerender" not in purpose`; its
+  docstring says why. `abx/tests` is unchanged since the tests commit (it added lines only), and there are no merge
+  commits (`evidence/issues/233-prerender-frame-id/r1-verifier/tests-untouched.txt`).
+- **Ruling.** Accepted. Every pass condition of check 216 is unchanged, and no other check's call changed. The new
+  path turns a check into NOT-EXERCISED only when two things hold: the screen was locked at run start
+  (`PRE_FRONT` is loginwindow), and the detail page's first GET was not a prerender. With the screen unlocked, a
+  missing prerender still fails 216. With it locked and a prerender made, 216 is still judged. NOT-EXERCISED counts as
+  not passed under the workflow's lock rule, so this can only hide a failure on a locked run, as for focus checks.
+  It is needed because a hidden window starts no prerender, on main's code too
+  (`r1-coder/repro/spike_headful_main_first.txt`, `r1-coder/integration-1.txt`), so the old form failed every locked
+  run for a reason that is not abx's. The real-Chrome proof on a locked screen is the headless main-vs-branch run
+  (`r1-verifier/main-vs-branch.txt`); one unlocked t_abx.py run is still owed for 216. The verifier's locked run at
+  253159b0 shows the same: no prerender GET (`Sec-Purpose=''`), the link click stayed on the list page, and 216 reads
+  NOT-EXERCISED (`r1-verifier/integration.txt` line 183).
+- **Residual (nit).** t_abx.py's header still says NOT-EXERCISED covers focus/front-app checks only.
+- **Undo.** Revert the t_abx.py hunk of c77505d6. Check 216 then fails on every locked run.
+
+## #233 gatekeeper: merged with two nits deferred (2026-12-09, burn-down loop 4)
+- **What.** PR #337 squash-merged under the merge rule with nits V233-1 (t_abx.py header omits `locked_out`) and
+  R233-1 (control test does not pin "no `Page.getFrameTree`") open, before any loop cap. Both are in follow-up #341.
+  Check 216 and the focus checks were not exercised (screen locked); one unlocked t_abx.py run is owed.
+- **Why.** No blocking finding and no failed check in the last verifier and reviewer verdicts; nits do not take a fix
+  wave. Evidence: `evidence/issues/233-prerender-frame-id/REPORT.md`, `gates.txt`, `rebased-tests.txt`.
+- **Undo.** Fix the nits under #341, or revert the #233 squash commit.
