@@ -526,6 +526,14 @@ ALL_CHECKS = [
     "of an iframe each get a `textbox` line, the iframe one right under its `- iframe` line, 3 of 3 runs (#286)",
     "type: `type <ref> \"hello\"` into each of those three editors exits 0 with `ok` and the next snapshot shows the "
     "text as that line's value, 3 of 3 runs, a fresh load each (#286)",
+    "wheel: after a click on a row inside a 70vh data grid mid-page (grid.html), `Export all` 150vh below is clicked in "
+    "one command, the page scrolled and the grid's scrollTop still 0, 3 of 3 runs, a fresh load each (#287)",
+    "wheel: after a click on a section in a fixed scrolling sidebar (sidenav.html), `Next page: Install` 220vh down the "
+    "article is clicked in one command, the page scrolled and the sidebar's scrollTop still 0, 3 of 3 runs (#287)",
+    "wheel: `type` 12 into a number field, then `type` Ana into a text field 150vh below it (longform.html): both exit 0, "
+    "the page scrolled and the number field still holds 12, 3 of 3 runs (#287)",
+    "wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` 200vh "
+    "below is clicked in one command and the page scrolled, 3 of 3 runs (#287)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1500,6 +1508,45 @@ def check_editors():
           f"runs={[(r['exits'], r['said'], r['after']) for r in runs]}", "abx type into an editor; #286")
 
 
+def check_wheel_point():
+    """#287: an act leaves the pointer resting over a data grid mid-page (grid.html), a fixed scrolling sidebar
+    (sidenav.html), a focused number field (longform.html) or a map that zooms on a wheel (map.html); the next act's
+    target is far below. Its wheel must move the page, not what the pointer rests on, and the act must land in one
+    command. Each page shows its state in a `grid=`/`nav=`/`guests=`/`zoom=` line. Three runs, a fresh load each. On
+    main each far act is `off-screen` and the grid, the sidebar, the number or the zoom moved instead
+    (evidence/issues/287-wheel-under-pointer/r1-coder/repro-main.txt)."""
+    def state():
+        t = abx("text")
+        line = next((ln for ln in t.out.splitlines() if re.match(r"(grid|nav|guests|zoom)=", ln)), "")
+        return dict(re.findall(r"(\w+)=(\S*)", line))
+
+    def scrolled(st):
+        return (st.get("page") or "0").isdigit() and int(st["page"]) > 0
+
+    pages = [("grid", "click", ("button", "Row 3"), ("button", "Export all"), ()),
+             ("sidenav", "click", ("button", "Section 3"), ("button", "Next page: Install"), ()),
+             ("longform", "type", ("spinbutton", "Guests"), ("textbox", "Name"), ("12", "Ana")),
+             ("map", "click", ("button", "Zoom in"), ("button", "Show all stores"), ())]
+    runs = {}
+    for name, cmd, first, far, texts in pages:
+        for i in range(3):
+            o = abx("open", f"{BASE}/{name}.html?tag={name}{i}")
+            s = abx("snapshot")
+            a = abx(cmd, ref(s.out, *first) or "e0", *texts[:1])
+            b = abx(cmd, ref(s.out, *far) or "e0", *texts[1:])
+            runs.setdefault(name, []).append(([o.code, s.code, a.code, b.code], b.line1, state()))
+    ok = lambda name, want: all(ex == [0] * 4 and scrolled(st) and want(st) for ex, _, st in runs[name])
+    check(ALL_CHECKS[199], ok("grid", lambda st: st.get("grid") == "0" and st.get("clicked") == "export"),
+          f"runs (exits open/snapshot/click/click, far line1, state)={runs['grid']}", "abx click: wheel point; #287")
+    check(ALL_CHECKS[200], ok("sidenav", lambda st: st.get("nav") == "0" and st.get("clicked") == "next"),
+          f"runs (exits open/snapshot/click/click, far line1, state)={runs['sidenav']}", "abx click: wheel point; #287")
+    check(ALL_CHECKS[201], ok("longform", lambda st: st.get("guests") == "12" and st.get("name") == "Ana"),
+          f"runs (exits open/snapshot/type/type, far line1, state)={runs['longform']}", "abx type: wheel point; #287")
+    check(ALL_CHECKS[202], ok("map", lambda st: st.get("clicked") == "allstores"),
+          f"runs (exits open/snapshot/click/click, far line1, state; zoom 11 after `Zoom in`)={runs['map']}",
+          "abx click: wheel point; #287")
+
+
 def check_upload():
     """#8: `abx upload` on upload.html, then in iframes (#161). The page gets the files after a trusted click on the
     input or on the control that opens it, and nothing when abx refuses. Runs after the probe-wide checks: in the button
@@ -2287,6 +2334,8 @@ def run_checks():
     check_disabled()
     # 10n a ref from an older document is refused even at the same URL; one from the same document is not (#282)
     check_stale_refs()
+    # 10o a far act wheels the page, not the scroll box, sidebar, focused field or map the pointer rests on (#287)
+    check_wheel_point()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

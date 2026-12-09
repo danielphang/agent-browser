@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><title>longform</title>
+<style>
+ /* Issue #287: a booking form with a number field (Guests) near the top and a text field (Name) 150vh below it. After
+    `type` into Guests the field keeps focus and the pointer rests over it; Chrome steps a focused number field's value
+    on a wheel over it, with no wheel listener of the page's own. #st shows both values and the page's scrollY. */
+ body{font-family:-apple-system,sans-serif;margin:20px}
+ input{width:300px;height:40px;font-size:20px}
+ #terms{height:150vh}
+</style>
+<body>
+<h1>Booking</h1>
+<p id=st>guests= name= page=0</p>
+<label>Guests <input id=guests type=number min=1 max=20></label>
+<div id=terms>Terms and conditions.</div>
+<label>Name <input id=fullname></label>
+<div style="height:60vh"></div>
+<script>
+ const show = () => st.textContent = `guests=${guests.value} name=${fullname.value} page=${Math.round(scrollY)}`;
+ addEventListener('input', show);
+ addEventListener('scroll', show);
+</script>
+<script src=probe.js></script>
+</body>
