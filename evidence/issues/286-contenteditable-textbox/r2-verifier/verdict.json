@@ -1,0 +1,86 @@
+{
+ "stage": "06-verify",
+ "round": 2,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 286",
+  "evidence/issues/286-contenteditable-textbox/r1-verifier/verdict.json",
+  "evidence/issues/286-contenteditable-textbox/rf1-coder/verdict.json, e2e.py, pages/long.html, pages/nested.html",
+  "git diff 983357b6..4e5fb688 (fix wave: DECISIONS.md, DESIGN-abx.md, abx/abx/cli.py, abx/abx/page.py, abx/tests/test_snapshot.py, skills/browser/SKILL.md)",
+  "abx/abx/page.py (_name, _extra, _repeats, _editing_host, format_snapshot walk, find, cap)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at 6795657: 738 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests untouched: every commit after the tests commit b0b017f0 (e19dc592, 32f80877) adds 71 test lines and removes or changes none; no merges in the branch; so no DECISIONS.md ruling is needed",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "issue proof, Done-when 1+2, real CLI on the branch (throwaway Chrome 9393, local fields.html): bare div, Quill editor and iframe body get textbox lines e110, e138, f1e141; `type <ref> ' hello'` exits 0 ok on each; the next snapshot shows 'has text hello', 'hello', 'hello' as their values. Main: no editor line, `type e99` (the StaticText ref) exits 1 'not clickable (not an element)'",
+   "result": "pass",
+   "evidence": "e2e/branch-summary.json"
+  },
+  {
+   "name": "issue proof, Done-when 1+2, integration t_abx #286 checks (lines 151-152): 3 textbox lines and type lands, 3 of 3 runs",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue proof, Done-when 3: the #286 unit cases (r1 and rf1) and every --find case pass (16 passed)",
+   "result": "pass",
+   "evidence": "proof-unit.txt"
+  },
+  {
+   "name": "issue proof, Done-when 3: fixtures ax_dates, ax_fields, ax_roles render identically with main's and the branch's page.py, default and --all; only ax_editors differs, by the editor lines",
+   "result": "pass",
+   "evidence": "render-fixtures.txt"
+  },
+  {
+   "name": "full integration at 6795657: 198 PASS, 0 FAIL, 5 not exercised (focus checks, screen locked), exit 0",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression run on r1's reproductions (V1, V2): rte-long iframe editor keeps its heading and both paragraphs under its textbox line, --find 'closed on public' hits on both; long.html --find zebra hits on both (walrus, heron, otter only on the branch); edges --find zebra hits on both; nested.html has no textbox nested under an editor except the <h2><span contenteditable> editor, a real editing host the rf1 unit test pins; type into the tab-child editor lands ('tab child Q')",
+   "result": "pass",
+   "evidence": "e2e/main-summary.json"
+  },
+  {
+   "name": "main-vs-branch regression run on the fix wave's own diff: a textarea (bigtextarea.html) or a role=textbox contenteditable (bigrolebox.html) holding long text. Main lists the controls after it (Summary, Publish changes, Cancel / Send); the branch fills the 12000-char cap with the field's text lines and drops them (finding R2V1)",
+   "result": "fail",
+   "evidence": "e2e/branch-summary.json"
+  },
+  {
+   "name": "no new automation tell: the fix wave adds or removes no CDP call; test_allowlist.py passes",
+   "result": "pass",
+   "evidence": "tells-allowlist.txt"
+  },
+  {
+   "name": "focus and frontmost checks in t_abx.py",
+   "result": "not-exercised",
+   "evidence": "screen locked (frontmost com.apple.loginwindow in screen-state.txt and screen-state-e2e.txt); 5 checks reported NOT-EXERCISED in integration.txt lines 4, 210, 215-217"
+  }
+ ],
+ "findings": [
+  {
+   "id": "R2V1",
+   "severity": "blocking",
+   "lens": "regression (Severity a: main does better than the branch on the same reproduction), introduced by the fix wave",
+   "location": "abx/abx/page.py:274-275 (_repeats: `0 < len(_name(control, \"value\")) <= VALUE_CUT`)",
+   "claim": "The V1 fix keeps a control's text lines whenever its value is over 100 chars, for every control, not only the role-less editors this PR adds. A textarea or a role=textbox contenteditable (a wiki edit box, a Gmail-style compose body with a quoted thread) whose value passes 100 chars now lists its whole text, which main cut to 100 chars and dropped. A long one fills the default 12000-char snapshot and pushes out every control after it. bigtextarea.html (15.5k chars of source then Summary / Publish changes / Cancel): main 5 lines, 343 chars, 'Publish changes' listed; branch 136 lines, 11956 chars, '… truncated (110 more lines; use --max)', no Summary, Publish or Cancel. bigrolebox.html (150 quoted lines then Send): main 3 lines with Send; branch 97 lines, truncated, no Send. DECISIONS.md records the textarea part as additive ('lists the text … which main cut and dropped') but did not weigh the cap.",
+   "evidence": "e2e/main-transcript.txt lines 292-301 vs e2e/branch-transcript.txt lines 352-492 (bigtextarea); e2e/main-rolebox-summary.json vs e2e/branch-rolebox-summary.json (bigrolebox); pages/bigtextarea.html, pages/bigrolebox.html",
+   "reproduced": true,
+   "fix": "Keep main's rule for controls Chrome itself gave a control role, and keep text past the cut only for the editors this PR renames (their text main listed anyway): e.g. in _repeats, `value = _name(control, \"value\")` then the value stands in when `value and (len(value) <= VALUE_CUT or control.get(\"role\", {}).get(\"value\") in INTERACTIVE)`. Add unit cases: a textarea and a role=textbox editor with a value over 100 chars list no text lines (main's output). Drop the DECISIONS.md / SKILL.md sentence that such a field's text is listed under it."
+  }
+ ],
+ "summary": "Narrowed round on the rf1 fix wave. V1 is fixed: long role-less editors (TinyMCE iframe body, bare div) keep their text lines and --find reaches them, as on main. V2 is fixed: a focusable child inside an editor no longer gets a nested textbox; the one indented textbox left is a contenteditable inside a heading, which is a real editor. The issue's Done-when holds end to end: real-CLI run and t_abx 151/152 (3 of 3) show three textbox lines and type lands; unit 738 pass; fixtures unchanged; integration 198 PASS 0 FAIL; tests only added, no ruling needed; no CDP change. But the fix wave's _repeats change applies to every control, so a textarea or role=textbox editor holding long text now dumps it into the snapshot and the 12000-char cap cuts the form's buttons that main lists (R2V1, blocking under Severity a). Focus checks not exercised (screen locked)."
+}
