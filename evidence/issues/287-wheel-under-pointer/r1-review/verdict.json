@@ -1,0 +1,76 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 287 (body; no comments)",
+    "gh pr view 322 (title, body: 36 lines, ready, not draft)",
+    "git diff origin/main...HEAD (6cdd508d; origin/main debea4a4 is an ancestor, no merges): abx/abx/page.py, abx/tests/test_wheel_point.py, stealth-check/t_abx.py, stealth-check/www/{grid,grid90,gridfull,longform,map,sidenav,skipmain}.html, DECISIONS.md, DESIGN-abx.md, TELLS.md",
+    "abx/abx/page.py at HEAD: SCROLLER_JS, WHEEL_JS, Tab._object, call, wheel, box, hit_at, hit_cover, click_node, _wheel_toward, _wheel_point, move_to; abx/abx/cli.py attach (mouse state)",
+    "skills/browser/SKILL.md click and off-screen guidance (lines 190-199, 285-290)",
+    "evidence/issues/287-wheel-under-pointer/REPORT.md",
+    "evidence/issues/287-wheel-under-pointer/r2-verifier/{verdict.json,integration.txt,regression-main-vs-branch.txt,repro.py,www-extra/farbusy.html}",
+    "evidence/issues/287-wheel-under-pointer/r1-verifier/www-extra/panelform.html, rf1-coder/regression-main-vs-branch.txt (panelform rows)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at branch HEAD 6cdd508d (code = 4cc60df5): 748 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit 92289a1d: git log -p --first-parent --no-merges 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py has no removed or changed line; no merge commits; origin/main is already in the branch",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "no CDP method name or input event type on a changed line of abx/abx (origin/main...HEAD); test_allowlist.py 5 passed",
+      "result": "pass",
+      "evidence": "tells.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R287-R1-1",
+      "severity": "blocking",
+      "lens": "stealth (Severity d: a new automation tell)",
+      "location": "abx/abx/page.py:648 (Tab.wheel: `if moved and not await moved()` before the next step) and abx/abx/page.py:761-771 (click_node.moved: DOM.getContentQuads per step); TELLS.md C11 row ('the box read between steps adds about 1 ms to a 30-90 ms gap')",
+      "claim": "The per-step box read paces the wheel to the page's main thread. DOM.getContentQuads is answered on the renderer main thread, so after each step abx waits until any long task ends and then sends the next step at once. A page can see this with a passive wheel listener and performance.now(): on a page busy 400 ms of every 450 ms, main's wheel steps are timestamped inside a busy window 12-13 of 20-21 times (3 within 8 ms after one ends); the branch's 0-1 of 20-21, with 15-19 of them within 8 ms after a busy window ends and gaps of exactly 450/451 ms or multiples (the page's own period). A person's wheel is timed by their hand, not by the page's tasks, so input that never arrives during a long task and always right after one is a new, cheap-to-probe signal (a detector can make its own long tasks while the user scrolls). TELLS.md's '1 ms' claim holds only on an idle page. No CDP method or event type is new; the tell is timing.",
+      "evidence": "busytell.txt (main vs fix, 4 runs each, all far clicks ok; e.g. main 'wheels=20 inbusy=12 justafter=3 gaps=68,442,428,...', fix 'wheels=21 inbusy=0 justafter=19 gaps=450,450,451,451,904,...'); page www-extra/busytell.html; script tellrepro.py. Consistent with r2-verifier farbusy timing (r2-verifier/regression-main-vs-branch.txt: 18.9-24.3 s vs main 15.75-16.65 s).",
+      "reproduced": true,
+      "fix": "Keep the step cadence on abx's own clock: start the box read as a concurrent task right after a step is dispatched and send the next step at its scheduled time whether or not the read has answered; end the burst when a read that has answered says the box stayed put (on a busy page this may let one or two more steps through, which beats syncing every step to the page). Correct the TELLS.md C11 note and add a check (unit with a fake whose box read is slow, or a t_abx probe like busytell.html asserting wheels are not clustered right after long tasks)."
+    },
+    {
+      "id": "R287-R1-2",
+      "severity": "nit",
+      "lens": "correctness / docs",
+      "location": "abx/abx/page.py:783-784 (cover path calls _wheel_toward without avoid=ate) and abx/abx/page.py:893-894 (_wheel_point(moves, [path(column(), mid)], target) with no avoid, else a random middle-row point); docstring abx/abx/page.py:747-749",
+      "claim": "click_node's docstring and DESIGN-abx.md say the node that took a lost step 'is not wheeled from again in this act', but the covered-in-place wheel (#174 path) ignores `ate`: if a lost step was eaten by a map and the target later stops under a fixed footer, the cover wheel can go from the same map for a full burst. Not worse than main (main does the same there), and the cover path ends at the next measure (`cover == held`), so this is a stated invariant that does not hold everywhere rather than a regression.",
+      "reproduced": false,
+      "fix": "Pass avoid=ate on the cover call and to its _wheel_point, or narrow the docstring and DESIGN-abx.md to the off-screen path."
+    },
+    {
+      "id": "R287-R1-3",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/page.py:756-771, 801, 857",
+      "claim": "click_node now holds eight mutable locals (top, last, seen, held, stuck, ate, anchor, f) and a closure that mutates two of them (`seen` via nonlocal, `ate`), which is threaded through _wheel_toward (now 9 parameters, an 18-line docstring) into wheel. 'What can change ate?' needs three frames traced. Worth reshaping when R287-R1-1 is fixed, since that fix rewrites the same seam: e.g. have wheel report whether the burst stopped early and let click_node record the eaten node itself.",
+      "reproduced": false,
+      "fix": "Optional; fold into the R287-R1-1 fix wave."
+    },
+    {
+      "id": "R287-R1-4",
+      "severity": "nit",
+      "lens": "test (behaviour)",
+      "location": "stealth-check/t_abx.py:1556 (check 202)",
+      "claim": "The map check asserts only that the far click lands; it does not assert the zoom that the issue's Done-when names, so a regression that wheels the map a whole burst before landing would pass 202 in a window where the map is under the first point. Check 205 (map.html?tall) does assert one step at most, so the behaviour is covered; this only duplicates r2's V287-R2-2 note on the Done-when wording.",
+      "reproduced": false,
+      "fix": "Optionally add the same `zoom in ('10','11')` predicate to 202 (a changed test line: needs the verifier's ruling in DECISIONS.md)."
+    }
+  ],
+  "summary": "Review of PR #322 at 6cdd508d (code 4cc60df5). The fix is sound on the issue's cases: WHEEL_JS/_wheel_point judge each candidate wheel point by hit test and scroll container, the lost-step `ate` set keeps r1's doubled scroll from recurring, no new CDP method or input event type, test lines only added, docs (DESIGN-abx.md, TELLS.md, DECISIONS.md) updated, SKILL.md needs no change. Raw evidence spot-checked: r2-verifier/integration.txt checks 199-206 PASS 3 of 3, regression rows match the verdict. Unit 748 passed here. One blocking finding (Severity d): the per-step DOM.getContentQuads read makes abx wait for the page's long tasks before every wheel step, so on a busy page every step is timestamped just after a long task ends and almost never during one (branch 0-1 of ~20 inside, 15-19 within 8 ms after; main 12-13 inside), reproduced on a local page with the real CLI (busytell.txt). Three nits: the cover path ignores `ate` despite the docstring, reader load of the moved/ate closure, check 202 does not assert the zoom."
+}

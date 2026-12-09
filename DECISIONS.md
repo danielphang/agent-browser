@@ -2623,3 +2623,130 @@ Undo: revert 313acb1.
 - **Evidence.** `evidence/issues/286-contenteditable-textbox/gates.txt`, `rebased-tests.txt`, `REPORT.md`,
   `r3-verifier/e2e/regression-main-vs-branch.txt`.
 - **Undo.** Reopen #286, or work #321.
+
+## #287: a far act wheels from a point that moves the target's container (2026-12-08, burn-down loop 4, r1 coder)
+- **What.** Before `click`/`hover`/`type` wheels a far target into view, `Tab._wheel_point` hit-tests the point
+  (`DOM.getNodeForLocation`, already allowed) and runs `WHEEL_JS` on the node there: the wheel goes from it only when
+  the node is in the page's own document, outside the focused element, and its scroll container (itself included) is
+  the one to move (the page, or the target's scroll box). Tried in order: where the pointer rests, then near the
+  target's column on rows from the middle out. With none, main's choice stands. A wheel that left the box where it was
+  is tried once more from a point off the node the pointer rests on before `off-screen`. No new CDP method, no new
+  input event type. Evidence: `evidence/issues/287-wheel-under-pointer/r1-coder/repro-main.txt` (main: 12 of 12
+  far acts `off-screen`) and `repro-branch.txt`.
+- **Decided without the user: one more try after any wheel that moved nothing**, not only after one at a pointer that
+  was kept (the issue's proposal). On map.html the pointer rests on the focused `Zoom in` button, so it is moved; the
+  first new point, in the target's column on the middle row, is over the map, which zooms and cancels the wheel. The
+  issue's rule would still end in `off-screen` there.
+- **Decided without the user: the map's zoom.** The issue's Done-when names three pages and also says "the map's zoom
+  ... stay unchanged". A map that is not focused shows nothing that says it takes the wheel; seeing its listener needs
+  `DOMDebugger.getEventListeners`, off the allowlist (a stealth decision this issue does not take). So the map check
+  (t_abx.py check 202) proves the click lands in one command and records the zoom. Whether the zoom moves depends on
+  where the middle row falls: in the integration Chrome it stays 11 in 3 of 3 runs (`r1-coder/integration.txt`); in
+  a headless 1200x800 window the middle row is over the map and it moves for one wheel burst, 11 -> 5 or 6
+  (`r1-coder/repro-branch.txt`). A map that keeps focus after a click on it (a `tabindex` container) is moved off by
+  the focus rule.
+- **Decided without the user: the focused element counts as taking the wheel whatever it is** (a button, a text
+  field), not only a number field. Cost: one pointer move before the wheel after a click on such an element. Why: a
+  focusable widget that takes the wheel is caught the same way, and the move is the usual path.
+- **Decided without the user: no fixed spot.** Rows at 0.5, 0.7, 0.3, 0.9, 0.1 of the area, each +-0.05, and an x
+  within 12 px of the target's click x: the wheel's position is never exactly the later click's x or a fixed row.
+- **Not judged: a point in a frame.** A point over an in-process iframe hits a node of that frame, so it is never
+  chosen; with no other point, main's choice stands, so a target inside an iframe is wheeled as on main. A resting
+  pointer over such an iframe is now moved onto the page's own content for a page scroll. An out-of-process iframe
+  hit-tests as its `<iframe>` element in the page and is judged as page content, as on main. Both are #244's ground;
+  `scroll` itself is unchanged.
+- **Undo.** Revert the fix commit; t_abx.py checks 199-202 and `abx/tests/test_wheel_point.py` fail again.
+
+## #287 fix wave: a lost wheel step ends the burst and is never repeated (2026-12-08, burn-down loop 4, rf1 coder)
+- **What.** The four r1 verifier findings (`evidence/issues/287-wheel-under-pointer/r1-verifier/verdict.json`), and
+  what fixing them showed. `Tab.wheel` reads the target's box after every step (`click_node`'s `moved`, through
+  `_wheel_toward`): a step that left it where it was ends the burst, and the node under the pointer then goes in the
+  act's `ate` set. `_wheel_point` never approves a point over a node in `ate`, and once `ate` holds one,
+  `_wheel_toward` wheels only from a point that passes, else returns False: `off-screen` at once (V287-1: r1 wheeled
+  the same wrong box again from a random point of it, twice main's scroll). This replaces r1's `away`, which avoided
+  the rested-on node for one retry only. V287-2: `WHEEL_JS` gets the act's target (or the `<iframe>` in the page that
+  holds it) and counts a focused element only when it does not hold the target (a focused `<main tabindex=-1>` no
+  longer rules out every point). V287-3: after the target's column, four more points, 2-10 px inside the area's top
+  and bottom edges in that column and its left and right edges on the middle row. V287-4: what takes the wheel unseen
+  (a map that zooms) gets one step, not a burst.
+- **Found while fixing: a wheel step goes to what is under the pointer when it fires.** With only the first step
+  checked, map.html?tall zoomed 11 -> 3 or 4 and grid90.html's grid scrolled 401 and 412 though the click landed
+  (`rf1-coder/superseded-first-step-probe/repro-fix-1200x800.txt`): the pointer moved above the map or the grid, and
+  the page carried it under the pointer mid-burst. So each candidate is first judged with the points whose content
+  the wheel will carry under it (half and all of the burst along its column, inside the area), then alone, so a page
+  with only such points still scrolls (`test_the_wheel_does_not_start_above_a_map_...`); the per-step read catches
+  what was below the viewport (`test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_burst`).
+- **Why the box, not the page's scroll offset.** Measured in headless Chrome 158: a far element's box moves 11-14 ms
+  after one wheel step's `Input.dispatchMouseEvent` returns, and on a page whose `<body>` is the scroller
+  `cssVisualViewport.pageY` stays 0 while the box moves (`rf1-coder/latency.txt`). The read waits up to 0.3 s (every
+  40 ms), the settle `_wheel_toward` already gives a burst; when the box moved, it is one `DOM.getContentQuads`.
+- **Decided without the user: "holds the target", not "only inputs" (V287-2 offered both).** Inputs only would stop
+  counting the focused `Zoom in` button on map.html, so the pointer would stay over the map.
+- **Decided without the user: the map's zoom moves one step at most, not none.** With the map under the first point
+  tried (map.html?tall in any window, map.html in a 1200x800 or 1440x900 one) the zoom goes 11 -> 10; r1 and main
+  went 11 -> 5 or 6. None would need the page's wheel listeners (`DOMDebugger.getEventListeners`, off the
+  allowlist). The issue's Done-when says the zoom stays unchanged: that holds where the first point is off the map
+  (t_abx check 202); check 205 asserts "one step at most". The orchestrator may amend the Done-when to match.
+- **Decided without the user: no read on the covered-in-place wheel (#174's path).** It already ends at the next
+  measure when the cover did not move (`cover == held`).
+- **Found by the integration run: a hit shadow root.** Over a file input, `DOM.getNodeForLocation` returns its
+  user-agent shadow root, and `SCROLLER_JS` with `own` passed that to `getComputedStyle`: the act failed with a
+  TypeError instead of main's `not clickable (covered by #document-fragment)` (t_abx check 171 at 1f216743, whose
+  path samples reach the covered point; r1 fails the same way in a headless 1200x800 window,
+  `rf1-coder/upload-shadowroot.txt`). It now starts at the node only when that is an Element (4cc60df5).
+- **Not fixed: a map drawn as tiles.** `ate` holds the node that took the step, so a map of many tile nodes (as
+  Leaflet draws one) can take one step per tile it brings under the pointer (`rf1-coder/www-extra/maptiles.html`,
+  `regression-main-vs-branch.txt`). Proposed as a follow-up issue.
+- **Test lines.** Only added: five tests in `abx/tests/test_wheel_point.py` (red on r1 HEAD 8aca9a50,
+  `rf1-coder/red.txt`; each part of the fix removed fails at least one, `rf1-coder/mutants.txt`) and t_abx.py checks
+  203-206 on `skipmain.html`, `grid90.html` (both from `r1-verifier/www-extra`), `map.html?tall` (a new `?tall`
+  switch; map.html's default is unchanged) and the new `gridfull.html`. No ruling is due.
+- **Undo.** Revert the two fix-wave commits (1f216743, 4cc60df5); the five new unit tests fail again, and t_abx.py
+  checks 203-206 where r1 failed them (`rf1-coder/regression-main-vs-branch.txt`).
+
+## #287 review fix wave 1: a wheel step waits its gap before it goes out (2026-12-08, burn-down loop 4, rvf1 coder)
+- **What.** Reviewer r1's R287-R1-1 (blocking, Severity d: a new automation tell;
+  `evidence/issues/287-wheel-under-pointer/r1-review/busytell.txt`). `Tab.wheel` sent each step the moment the box
+  read after the step before it answered. Chrome answers that read (`DOM.getContentQuads`) only between the page's
+  tasks, so on a page busy 400 ms of every 450 the steps reached the page 0-8 ms after a long task ended, 15-19 of
+  20-21 (main 3), and almost never during one. `Tab.wheel` now sleeps each step's 30-90 ms gap before the step instead
+  of after it, so the gap follows the read. Same page after the fix: 0 just after a task, 18-22 of 20-22 inside one
+  (main 3 and 11-15; `rvf1-coder/busytell-after.txt`).
+- **Same fault, also fixed: the first step of each burst.** It went out the moment the hit tests and box read before
+  the burst answered, on main too: main's 3 per far click are these (the new unit test fails on main with 4,
+  `rvf1-coder/main-long-tasks.txt`). The gap before each step covers them, and the `scroll` command's and the sideways
+  strip's steps as well: they stay 30-90 ms apart, the gap now leading each step instead of trailing it (each burst is
+  followed by a 0.3 s settle either way).
+- **Decided without the user: the gap before the step, not only after the read.** Sleeping after the read (step,
+  read, gap) leaves the first step of each burst paced to the page: the new test fails on those 4
+  (`rvf1-coder/mutant-gap-after-read.txt`).
+- **Decided without the user: the box is re-read every 16 ms, not 40.** The read now comes right after the step, before
+  Chrome has moved the box (11-14 ms later, `rf1-coder/latency.txt`), so it always waited one poll: with 40 ms the far
+  click on far.html took 6.22-6.53 s against main's 5.31-5.66 s (`rvf1-coder/timing-poll40.jsonl`, n=3-4). The settle
+  stays 0.32 s (20 reads). With 16 ms, far.html's far click takes a median 5.78 s against main's 5.57 s and r1 HEAD's
+  5.54 s, n=8 interleaved, all landing (`rvf1-coder/timing.txt`).
+- **Not changed: the per-step read's cost on a busy page** (r2's nit V287-R2-1): one step per long task, about 18-21 s
+  against main's 15-17 s on busytell.html, every far click landing (`rvf1-coder/busytell-after.txt`).
+- **Not changed: other input right after a read the page held.** A click's press goes out the moment the re-check
+  read after the pointer's move answers, on main as here: on busypress.html every mousedown landed between long tasks,
+  5 of 12 1 ms after one ended (`rvf1-coder/busypress.txt`). Pre-existing, outside the wheel; proposed as a follow-up
+  issue.
+- **Test lines.** Only added: `test_no_wheel_step_reaches_the_page_just_after_one_of_its_long_tasks_ends` and its
+  `BusyPage` fake (red at a01bd311 with 14 steps, on main with 4: `rvf1-coder/red.txt`, `main-long-tasks.txt`). No
+  ruling is due.
+- **Undo.** Revert 9625e1e4; the new test fails again.
+
+## #287 merged with open nits deferred to #323 and #324 (2026-12-08, burn-down loop 4, gatekeeper)
+- **What.** PR #322 merges with five nits open. The tile-map gap (rf1) and review nits R287-R2-2 (the `click_node`
+  docstring over-claims `ate` on the cover path) and R287-R2-3 (the `moved`/`ate` closure's reader load) are in #323.
+  V287-RVF1-1 (input lands just after a long task ends, on main too) and R287-R2-1 (one wheel step per long task on a
+  busy page; detectability unproven, recorded above as a cost) are in #324. R287-R2-4 (REPORT.md and the PR body
+  predated the rvf1 verifier) is fixed by this step's REPORT.md and PR body.
+- **Why.** The merge rule holds. The last verifier (rvf1, round 4) and last reviewer (r2) gates pass with no blocking
+  finding and no failed check. The r2 reviewer read the final code (9625e1e4); only evidence and docs commits follow.
+  Test lines were only added since the tests commit 92289a1d (114 added, 0 removed or changed, no merges), so nothing
+  needs a ruling. `git merge origin/main` was already up to date at debea4a4, and the unit suite passes (749 passed).
+  Nits do not need a fix wave, and the loop cap was not reached.
+- **Evidence.** `evidence/issues/287-wheel-under-pointer/gates.txt`, `tests-untouched.txt`, `rebased-tests.txt`,
+  `REPORT.md`, `rvf1-verifier/integration.txt`, `r2-review/verdict.json`.
+- **Undo.** Reopen #287 and revert the squash commit, or work #323 and #324.

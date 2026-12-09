@@ -1,0 +1,53 @@
+== mutant 'fallback-after-lost-step' (the fix with one part removed)
+900,901d899
+<             if not to and avoid:
+<                 return False
+FAILED tests/test_wheel_point.py::test_with_no_point_that_wheels_the_page_the_act_is_off_screen_after_one_wheel_step_into_the_pane
+1 failed, 8 passed in 0.08s
+== mutant 'no-probe' (the fix with one part removed)
+905c905
+<         await self.wheel(delta, moved=moved)
+---
+>         await self.wheel(delta)
+FAILED tests/test_wheel_point.py::test_a_wheel_that_moved_nothing_is_tried_once_more_from_another_node_and_the_far_click_lands
+FAILED tests/test_wheel_point.py::test_with_no_point_that_wheels_the_page_the_act_is_off_screen_after_one_wheel_step_into_the_pane
+FAILED tests/test_wheel_point.py::test_a_node_that_takes_the_wheel_unseen_gets_one_wheel_step_not_a_burst
+FAILED tests/test_wheel_point.py::test_the_wheel_does_not_start_above_a_map_the_page_would_carry_under_the_pointer
+FAILED tests/test_wheel_point.py::test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_burst
+5 failed, 4 passed in 0.14s
+== mutant 'first-step-probe-only' (the fix with one part removed)
+644c644
+<         for d, ms in human.scroll_steps(total_px, self.rng):
+---
+>         for i, (d, ms) in enumerate(human.scroll_steps(total_px, self.rng)):
+648c648
+<             if moved and not await moved():
+---
+>             if moved and not i and not await moved():
+FAILED tests/test_wheel_point.py::test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_burst
+1 failed, 8 passed in 0.09s
+== mutant 'no-path-check' (the fix with one part removed)
+899c899
+<             to = await self._wheel_point(moves, [path(*p) for p in points] + [[p] for p in points], target, avoid)
+---
+>             to = await self._wheel_point(moves, [[p] for p in points], target, avoid)
+FAILED tests/test_wheel_point.py::test_the_wheel_does_not_start_above_a_map_the_page_would_carry_under_the_pointer
+1 failed, 8 passed in 0.08s
+== mutant 'no-edge-points' (the fix with one part removed)
+896,898c896
+<             points = ([rest] if keep else []) + [(column(), y) for y in rows] + [
+<                 (column(), top + inset()), (column(), top + h - inset()), (left + inset(), rows[0]),
+<                 (left + w - inset(), rows[0])]
+---
+>             points = ([rest] if keep else []) + [(column(), y) for y in rows]
+FAILED tests/test_wheel_point.py::test_a_pane_across_every_row_of_the_target_column_is_wheeled_around_from_the_page_below_it
+FAILED tests/test_wheel_point.py::test_the_wheel_does_not_start_above_a_map_the_page_would_carry_under_the_pointer
+2 failed, 7 passed in 0.10s
+== mutant 'avoid-not-kept' (the fix with one part removed)
+768d767
+<             ate.add((await top.hit_at(*top.mouse))[0])
+FAILED tests/test_wheel_point.py::test_a_wheel_that_moved_nothing_is_tried_once_more_from_another_node_and_the_far_click_lands
+FAILED tests/test_wheel_point.py::test_with_no_point_that_wheels_the_page_the_act_is_off_screen_after_one_wheel_step_into_the_pane
+FAILED tests/test_wheel_point.py::test_a_node_that_takes_the_wheel_unseen_gets_one_wheel_step_not_a_burst
+FAILED tests/test_wheel_point.py::test_the_wheel_does_not_start_above_a_map_the_page_would_carry_under_the_pointer
+4 failed, 5 passed in 0.15s

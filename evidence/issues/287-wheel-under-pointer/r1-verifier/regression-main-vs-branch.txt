@@ -1,0 +1,47 @@
+# Main vs branch, same reproduction (repro.py, real abx CLI, throwaway headless Chrome 158 on port 9391, local pages
+# from stealth-check/www + www-extra/, 3 fresh loads per scenario per size). main = git archive origin/main debea4a4,
+# branch = issue/287 HEAD 030ab4d9. 'ok' = all four commands exit 0. States are the page's own status line after the far
+# act (page= dropped). Raw lines: repro.jsonl; per-run stdout: repro-{main,branch}-{1200x800,1440x900}.txt.
+
+$ python3 table.py repro.jsonl
+size      scenario    | main: ok/runs  states                         secs        | branch: ok/runs  states                         secs
+1200x800  grid        | main: 0/3  grid=499 clicked=r3                                          0.84-0.95 | branch: 3/3  grid=0 clicked=export                                        4.03-4.31
+1200x800  sidenav     | main: 0/3  nav=499 clicked=s3                                           0.87-0.92 | branch: 3/3  nav=0 clicked=next                                           4.14-4.35
+1200x800  longform    | main: 0/3  guests=6 name=                                               1.01-1.03 | branch: 3/3  guests=12 name=Ana                                           3.21-3.38
+1200x800  map         | main: 0/3  zoom=5 clicked=zin; zoom=6 clicked=zin                       0.89-1.07 | branch: 3/3  zoom=5 clicked=allstores; zoom=6 clicked=allstores           6.15-6.55
+1200x800  grid-hover  | main: 0/3  grid=499 clicked=r3                                          0.9-0.96 | branch: 3/3  grid=0 clicked=r3                                            3.38-3.48
+1200x800  grid90      | main: 0/3  grid=499 clicked=r3                                          0.85-0.91 | branch: 1/3  grid=0 clicked=export; grid=998 clicked=r3                   2.0-4.47
+1200x800  skipmain    | main: 0/3  grid=499 clicked=r3 focus=main                               0.79-0.93 | branch: 0/3  grid=998 clicked=r3 focus=main                               1.96-2.15
+1200x800  panelform   | main: 0/3  guests=6 name= panel=0; guests=7 name= panel=0               0.97-1.0 | branch: 3/3  guests=12 name=Ana panel=847; guests=12 name=Ana panel=848;  3.09-3.36
+1200x800  far         | main: 3/3  clicked=go                                                   5.07-5.43 | branch: 3/3  clicked=go                                                   5.2-5.28
+1440x900  grid        | main: 0/3  grid=569 clicked=r3                                          0.87-1.04 | branch: 3/3  grid=0 clicked=export                                        4.04-4.51
+1440x900  sidenav     | main: 0/3  nav=569 clicked=s3                                           0.88-0.92 | branch: 3/3  nav=0 clicked=next                                           4.19-4.43
+1440x900  longform    | main: 0/3  guests=6 name=                                               0.96-1.08 | branch: 3/3  guests=12 name=Ana                                           3.43-3.71
+1440x900  map         | main: 0/3  zoom=5 clicked=zin                                           0.96-1.01 | branch: 3/3  zoom=5 clicked=allstores                                     6.0-6.35
+1440x900  grid-hover  | main: 0/3  grid=569 clicked=r3                                          0.9-0.93 | branch: 3/3  grid=0 clicked=r3                                            3.48-3.88
+1440x900  grid90      | main: 0/3  grid=569 clicked=r3                                          0.89-0.98 | branch: 3/3  grid=0 clicked=export                                        4.94-5.26
+1440x900  skipmain    | main: 0/3  grid=569 clicked=r3 focus=main                               0.9-0.91 | branch: 0/3  grid=1138 clicked=r3 focus=main                              2.09-2.18
+1440x900  panelform   | main: 0/3  guests=5 name= panel=0; guests=6 name= panel=0               0.99-1.04 | branch: 3/3  guests=12 name=Ana panel=958; guests=12 name=Ana panel=962;  3.32-3.48
+1440x900  far         | main: 3/3  clicked=go                                                   4.79-5.59 | branch: 3/3  clicked=go                                                   5.36-5.45
+
+# Integration, same t_abx.py: main (r1-coder/it-red, main's code at the tests commit) vs this verifier's two branch runs.
+$ python3 compare_it.py ../r1-coder/it-red/results.json it/results.json it2/results.json
+== main ../r1-coder/it-red/results.json vs branch it/results.json
+main: {'PASS': 198, 'NOT-EXERCISED': 5, 'FAIL': 4}  branch: {'PASS': 200, 'NOT-EXERCISED': 5, 'FAIL': 2}
+PASS on main, not PASS on branch: 2
+   ['PASS'] -> ['FAIL'] :: type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+   ['PASS'] -> ['FAIL'] :: type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)
+differ otherwise (branch better or new): 4
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on a row inside a 70vh data grid mid-page (grid.html), `Export all` 150vh below is clicked in one command, the page scr
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on a section in a fixed scrolling sidebar (sidenav.html), `Next page: Install` 220vh down the article is clicked in one
+   ['FAIL'] -> ['PASS'] :: wheel: `type` 12 into a number field, then `type` Ana into a text field 150vh below it (longform.html): both exit 0, the page scrolled and t
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` 200vh below is clicked in one comm
+== main ../r1-coder/it-red/results.json vs branch it2/results.json
+main: {'PASS': 198, 'NOT-EXERCISED': 5, 'FAIL': 4}  branch: {'PASS': 201, 'NOT-EXERCISED': 5, 'FAIL': 1}
+PASS on main, not PASS on branch: 1
+   ['PASS'] -> ['FAIL'] :: type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+differ otherwise (branch better or new): 4
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on a row inside a 70vh data grid mid-page (grid.html), `Export all` 150vh below is clicked in one command, the page scr
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on a section in a fixed scrolling sidebar (sidenav.html), `Next page: Install` 220vh down the article is clicked in one
+   ['FAIL'] -> ['PASS'] :: wheel: `type` 12 into a number field, then `type` Ana into a text field 150vh below it (longform.html): both exit 0, the page scrolled and t
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` 200vh below is clicked in one comm

@@ -1,0 +1,13 @@
+# Press timing on a busy page (pre-existing, for a follow-up issue): rvf1-coder/www-extra/busypress.html = busytell.html that also
+# logs each mousedown as ms after the last long task ended (b = inside one). Per run: click Near (on screen), click Go (far).
+# main = debea4a4 abx; fix = this wave (9625e1e4 abx). Real abx CLI, throwaway headless Chrome 158, port 9394, 1200x800.
+$ python3 -I rvf1-coder/pressrepro.py <main abx> main 3 www scratch stealth-check/server.py
+main run 0: exits=[0, 0, 0, 0] far='ok' far_s=15.75 state: page=1868 clicked=go wheels=21 inbusy=14 justafter=3 downs=1,1 gaps=35,449,463,447,450,842,86,420,473,445,413,413,86,447,402,56,809,35,95,397
+main run 1: exits=[0, 0, 0, 0] far='ok' far_s=14.85 state: page=1868 clicked=go wheels=21 inbusy=12 justafter=3 downs=13,13 gaps=46,446,445,447,436,415,92,415,475,438,831,88,403,38,404,71,798,78,444,410
+main run 2: exits=[0, 0, 0, 0] far='ok' far_s=16.65 state: page=1872 clicked=go wheels=21 inbusy=12 justafter=3 downs=28,1 gaps=89,388,40,403,416,65,443,483,396,49,815,64,435,440,42,426,845,71,452,452
+exit=0
+$ python3 -I rvf1-coder/pressrepro.py <fix abx> fix 3 www scratch stealth-check/server.py
+fix run 0: exits=[0, 0, 0, 0] far='ok' far_s=19.35 state: page=1867 clicked=go wheels=20 inbusy=20 justafter=0 downs=1,1 gaps=464,472,397,486,893,418,490,411,488,901,436,461,433,484,453,877,445,444,460
+fix run 1: exits=[0, 0, 0, 0] far='ok' far_s=18.9 state: page=1873 clicked=go wheels=20 inbusy=19 justafter=0 downs=31,46 gaps=444,476,416,452,873,467,460,441,468,467,874,461,421,492,454,834,472,488,411
+fix run 2: exits=[0, 0, 0, 0] far='ok' far_s=18.9 state: page=1892 clicked=go wheels=21 inbusy=18 justafter=0 downs=30,27 gaps=438,463,449,465,424,866,459,467,463,435,907,474,416,469,474,417,869,457,456,471
+exit=0

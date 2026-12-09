@@ -1,0 +1,11 @@
+$ git diff 8aca9a50..4cc60df5 -- abx/abx | grep -E "^[-+]" | grep -oE '"[A-Z][A-Za-z]+\.[a-zA-Z]+"'   (CDP method names on added or removed lines)
+(end: none)
+$ git diff 8aca9a50..4cc60df5 -- abx/abx | grep -E "^[-+]" | grep -nE 'mouse_event|dispatch|type="'   (input events on changed lines)
+(end: none)
+# The new code reaches only: box -> DOM.getContentQuads; hit_at -> DOM.getNodeForLocation; _object -> Page.createIsolatedWorld + DOM.resolveNode; call -> Runtime.callFunctionOn (WHEEL_JS in the abx isolated world, never the page's world). Input stays Input.dispatchMouseEvent mouseMoved/mouseWheel through move_to and wheel, unchanged.
+$ grep -nE 'DOM.getContentQuads|DOM.getNodeForLocation|DOM.resolveNode|Runtime.callFunctionOn|Page.createIsolatedWorld' abx/tests/test_allowlist.py
+9:    "Accessibility.getFullAXTree", "DOM.getContentQuads", "DOM.getNodeForLocation", "DOM.resolveNode", "Page.createIsolatedWorld",
+11:    "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
+69:              "DOM.getContentQuads", "Page.captureScreenshot", "Page.navigate"]:
+$ cd abx && uv run pytest -q tests/test_allowlist.py
+5 passed in 0.04s

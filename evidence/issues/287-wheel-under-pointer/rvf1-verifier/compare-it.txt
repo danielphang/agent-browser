@@ -1,0 +1,13 @@
+$ python3 -I ../r2-verifier/compare_it.py ../r1-coder/it-red/results.json it/results.json   (main = r1-coder/it-red: the r1 tests on main debea4a4 code; branch = this run at ef3c9f79)
+== main ../r1-coder/it-red/results.json vs branch it/results.json
+main: {'PASS': 198, 'NOT-EXERCISED': 5, 'FAIL': 4}  branch: {'PASS': 206, 'NOT-EXERCISED': 5}
+PASS on main, not PASS on branch: 0
+differ otherwise (branch better or new): 8
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on a row inside a 70vh data grid mid-page (grid.html), `Export all` 150vh below is clicked in one command, the page scr
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on a section in a fixed scrolling sidebar (sidenav.html), `Next page: Install` 220vh down the article is clicked in one
+   ['FAIL'] -> ['PASS'] :: wheel: `type` 12 into a number field, then `type` Ana into a text field 150vh below it (longform.html): both exit 0, the page scrolled and t
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` 200vh below is clicked in one comm
+   None -> ['PASS'] :: wheel: after a click on a row of a data grid inside a focused `<main tabindex=-1>` that also holds the target (skipmain.html), `Export all` 
+   None -> ['PASS'] :: wheel: after a click on a row of a data grid 88vh tall across the width (grid90.html), `Export all` below is clicked in one command, the pag
+   None -> ['PASS'] :: wheel: after a click on `Zoom in` of a map 80vh tall that zooms on a wheel (map.html?tall), `Show all stores` below is clicked in one comman
+   None -> ['PASS'] :: wheel: after a click on a row of a data grid that fills the viewport (gridfull.html), `Export all` below is refused `off-screen`, as on main
