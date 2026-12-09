@@ -2973,3 +2973,16 @@ Undo: revert 313acb1.
   websocket replaying the spike's messages), `test_allowlist.py` (two events), `t_abx.py` `ALL_CHECKS[214..215]` and
   the Preferences lines.
 - **Undo.** Revert the #290 squash commit.
+
+## #290 r1 verifier: test-change ruling (2026-12-09, burn-down loop 4)
+- **What changed after the tests commit 54030360.** No line in `abx/tests` or `stealth-check/t_abx.py`: the
+  first-parent diff to HEAD is empty, the branch has no merge commits, and the tests commit removes 0 lines
+  (`evidence/issues/290-download-report/r1-verifier/tests-untouched.txt`). One fixture line outside those paths
+  changed in 29e81b30: `stealth-check/server.py` now sends `Cache-Control: no-store` with each `.csv`, next to the
+  `Content-Disposition: attachment` the tests commit added.
+- **Ruling.** Accepted. It does not loosen checks 214/215: they still need one GET and one new 26-byte file per
+  command. Without `no-store`, Chrome served the second fetch from its HTTP cache with 0 GETs
+  (`r1-coder/repro/spike_cache.txt`), so a duplicate request could hide behind the cache. With it, every fetch reaches
+  the server. The verifier's run at 1e40293a logs exactly two `/statement.csv` GETs, one per command
+  (`r1-verifier/it/headers.jsonl`), and checks 214/215 pass (`r1-verifier/integration.txt` lines 181-182).
+- **Undo.** Revert the server.py hunk of 29e81b30. Check 215's "one GET" condition then fails again on Chrome's cache.
