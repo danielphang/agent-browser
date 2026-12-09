@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>Late alert</title>
+<body>
+<h1>Late alert</h1>
+<!-- #289: the page shows an alert on its own 4 s after it loads, after the act that opened it has ended. abx answers
+     only dialogs its own act opens. Chrome answers a background window's alert at once unless a DevTools session is on
+     the tab (an abx `wait` then), so the check runs one. The title changes only once the alert is closed. -->
+<script>setTimeout(() => { alert('Your session expires soon'); document.title = 'Alert answered'; }, 4000)</script>
+</body>

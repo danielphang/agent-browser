@@ -2868,3 +2868,70 @@ Undo: revert 313acb1.
   `rebased-tests.txt`, `spot-check.txt`; `r3-verifier/integration.txt`, `r2-review/verdict.json`.
 - **Undo.** Reopen #288 and revert the squash commit, or work #326. Close #327 if the mid-page wheel point should stay
   as it is.
+
+## A crashed tab: `open` loads the URL there, and other commands say the tab crashed (2026-12-09, #289, burn-down loop 4, r1 coder)
+- **What.** When the agent tab's renderer has died ("Aw, Snap!"), `abx open <url>` loads the URL in that tab and
+  prints `ok` and `url=`. Every other command there exits 1 with `error: the tab crashed ("Aw, Snap!") — run abx open
+  <url> to load the page again`. A page that a JS dialog or a busy script holds keeps the exit-3 `page not responding`
+  hand-off, `open` included. `Run.act` reads the old page and readies the tab in one `try`. On a `TimeoutError`, an
+  `open` goes on only if `Tab.crashed()` says the renderer is gone, and `cmd_open` readies the tab right after its
+  `Page.navigate`. `Run.main` asks `Tab.crashed()` too before it picks between the two errors.
+- **Why.** On main every command in a crashed tab waited 15 s and exited 3, blaming a JS dialog, because `act` reads
+  the old page (`doc_of`) and runs `ready_tab` before `open` sends `Page.navigate`, and all of these need the renderer.
+  `Page.navigate` is answered by the browser and reloads the tab
+  (`evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_methods.txt`).
+- **Decided without the user: tell a crash from a dialog before navigating.** The issue proposed treating any timeout
+  on `open` as "old page unreadable". A tab that a JS alert holds answers `Page.navigate` and
+  `Page.getNavigationHistory` the same way, and Chrome closes the alert for the navigation (`Page.javascriptDialogClosed`,
+  `spike_methods.txt`, headed and headless). The proposal would have dismissed an alert the user never saw, against the
+  issue's own "a real JS dialog still gives the exit-3 hand-off". `Tab.crashed()` sends `Page.captureScreenshot`
+  (1 s timeout). Chrome 158 refuses it in about 15 ms with "Internal error" only for a dead renderer. It times out for a
+  dialog-held or busy-looping page, in a normal or a minimized window, and a live page answers with a PNG
+  (`repro/spike_shot.txt`).
+- **Not a tell.** No new CDP method. `Page.captureScreenshot` is on the allowlist, browser-side and not visible to the
+  page. It is sent only after the page has failed to answer for 15 s.
+- **Decided without the user: the unit fake refuses the screenshot too.** The issue's fake answers only `Page.navigate`
+  and `Page.getNavigationHistory`. Chrome answers a dialog-held tab the same way, so with that fake Done-when 1 (open
+  recovers) and 3 (a dialog still hands off) cannot both hold. `test_hung_page.PageSession` also refuses
+  `Page.captureScreenshot` on the crashed tab, as Chrome does.
+- **Decided without the user: a crash gets its own error, exit 1.** The issue proposed adding "or tab crashed" to the
+  exit-3 text. With the crash told apart, the agent can recover alone with `abx open`, which is what a person does, so
+  the user is not asked. The exit-3 text stays as it is, and so does `test_hung_page_hands_off_with_exit_3`, for a dialog
+  or a hung page.
+- **Ready the tab right after the navigation on the crash path, as the issue proposed.** r1 first left it out, on
+  `repro/spike_ready.txt` (the new page read `document.hasFocus()` true without it). The integration run's probe then
+  read `outerWidth`/`outerHeight` 0x0 on that page, a headless trait (TELLS A12): `r1-coder/integration-1.txt` (A4 FAIL
+  on `/index.html?tag=crashopen`), `crashopen-probe.txt`. `repro/spike_outer.txt` shows why: without focus emulation the
+  new document starts hidden and reads 0x0. With `ready_tab` right after `Page.navigate` it reads 1200x1546 and
+  `visible` at 0.3 s, as a normal load does. Readied 1.8 s later, it read 0x0 until then.
+- **Costs.** `open` in a crashed tab takes about 15 s more than a normal one, because the old page's read times out
+  first. The dialog hand-off of `open` takes about 2 s longer (two 1-s screenshot probes). Other commands' hand-off
+  takes 1 s longer.
+- **Out of scope.** `back` in a crashed tab could also go on (`Page.navigateToHistoryEntry` is the browser's). It now
+  says the tab crashed and points at `open`.
+- **Tests.** In aa39b890, additions only: `test_hung_page.py` (crashed tab: `open` ok, `snapshot` says it crashed;
+  dialog-held tab: `open` exits 3 and never sends `Page.navigate`) and t_abx.py `ALL_CHECKS[211..213]` (the harness
+  crashes the agent tab with `Page.crash`; `latealert.html` shows an alert 4 s after loading). After it,
+  `test_hung_page.py` gained one test (added lines only: focus emulation right after `Page.navigate` in a crashed tab),
+  and check 213 changed, which awaits the r1 verifier's ruling. Its first form waited 5.5 s and then ran `open`, but with
+  no DevTools session on the tab Chrome 158 answers a background window's alert at once (`repro/spike_late.txt`), so the
+  page answered and `open` rightly loaded (`integration-1.txt`). The check now raises the alert during `abx wait`, which
+  leaves it up and exits 3 (`repro/spike_late_wait.txt`); every earlier condition stays and `w.code == 3` is added.
+- **Undo.** Revert the #289 squash commit.
+
+## Ruling: #289 test lines changed after the tests commit (2026-12-09, burn-down loop 4, r1 verifier)
+- **Lines.** `stealth-check/t_abx.py` in `d0450977`, after the tests commit `aa39b890`: check 213 (`ALL_CHECKS[213]`
+  and `check_alert_blocks_open`), 8 lines removed or changed, 12 added. `time.sleep(5.5)` between the two commands
+  becomes `abx wait --text "never on this page" --timeout 8`, the check gains `w.code == 3`, and the label, docstring and
+  detail text say so. `abx/tests` gained one test, added lines only. No merge commits
+  (`evidence/issues/289-crashed-tab-open/r1-verifier/tests-untouched.txt`).
+- **Ruling.** Accepted. The first form asked for a state Chrome 158 did not produce. With no DevTools session on the
+  tab, the alert was answered at once (`r1-coder/repro/spike_late.txt`: the title turns 'Alert answered' 4 s after the
+  open), so the page was live and `open` was right to load it (`r1-coder/integration-1.txt`, check 213: exit 0 in
+  1.2 s). Passing that form would have needed abx to refuse an `open` on a live page. The new form raises the alert
+  while `wait` holds a session, so the alert stays up and the tab is truly dialog-held. Every earlier condition stays:
+  the first open is ok with no `dialog:` line, `open` exits 3 with the hand-off text, the tab keeps the 'Late alert'
+  title and URL, and the server never gets the request. The behaviour under test is unchanged and nothing was dropped.
+  It passes at 29549565 (`r1-verifier/integration.txt` line 180). Main's code gives the same hand-off on that sequence,
+  and so does the branch with the agent tab in the background of its window (`r1-verifier/main-vs-branch.txt`, P3).
+- **Undo.** None needed; reverting the #289 squash commit removes both versions.

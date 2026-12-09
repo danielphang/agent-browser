@@ -1,0 +1,12 @@
+front app: [ NULL ]  ASN:0x0-0x1001: (in front) 
+    bundleID="com.apple.loginwindow"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+[w] $ abx open http://127.0.0.1:8899/latealert.html   [exit 0, 4.0s] ok | url=http://127.0.0.1:8899/latealert.html title=Late alert
+[w] $ abx wait --text never on this page --timeout 8   [exit 3, 20.2s] error: page not responding (JS dialog open, or page hung) — ask the user to check the "w" window, then continue
+  after the wait: title='Late alert'
+  2 s later: title='Late alert'
+[w] $ abx open http://127.0.0.1:8899/page2.html?tag=after-wait   [exit 3, 17.2s] error: page not responding (JS dialog open, or page hung) — ask the user to check the "w" window, then continue
+  after: url=http://127.0.0.1:8899/latealert.html title='Late alert'
+exit 0

@@ -1,0 +1,71 @@
+$ uv run --project abx python evidence/issues/289-crashed-tab-open/r1-verifier/repro/v_e2e.py /Users/dphang/dev/agent-browser-wt/issue-289   # branch 29549565  Wed Dec  9 05:58:35 PST 2026
+tree=/Users/dphang/dev/agent-browser-wt/issue-289 chrome=Chrome/158.0.8127.108 (headed) port=9557 www=/Users/dphang/dev/agent-browser-wt/issue-289/stealth-check/www run=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/i289-v-0chhvrmc
+
+=== P1 crash (Page.crash), then commands; open a probe page on the SAME host
+[   1.6] [v1] $ abx open http://127.0.0.1:8897/page2.html?tag=v1before   [exit 0, 1.2s]
+     out: ok
+     out: url=http://127.0.0.1:8897/page2.html?tag=v1before title=Page two
+[   2.6] (harness) Page.crash -> TIMEOUT
+[   2.6] (harness) screenshot of the crashed tab -> {'code': -32603, 'message': 'Internal error'}
+[  17.7] [v1] $ abx snapshot   [exit 1, 15.1s]
+     out: error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again
+[  32.8] [v1] $ abx back   [exit 1, 15.1s]
+     out: error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again
+[  49.0] [v1] $ abx open http://127.0.0.1:8897/index.html?tag=v1after   [exit 0, 16.2s]
+     out: ok
+     out: url=http://127.0.0.1:8897/index.html?tag=v1after title=probe
+[  49.1] [v1] $ abx snapshot   [exit 0, 0.1s]
+     out: ok
+     out: http://127.0.0.1:8897/index.html?tag=v1after · probe
+     out: - heading "Probe page" [e11]
+[  49.1] server got /index.html?tag=v1after: True; tab url now http://127.0.0.1:8897/index.html?tag=v1after
+     probe v1after: t=63 outer=[1200, 1546] inner=[1200, 1459] vis=visible focus=True cdpEver=False webdriver=False
+     probe v1after: t=230 outer=[1200, 1546] inner=[1200, 1459] vis=visible focus=True cdpEver=False webdriver=False
+     probe v1after: t=1938 outer=[1200, 1546] inner=[1200, 1459] vis=hidden focus=True cdpEver=False webdriver=False
+
+=== P2 busy page (main-world loop 24 s, no dialog): open during the loop; page's focus/visibility log
+[  51.8] [v2] $ abx open http://127.0.0.1:8897/page2.html?tag=v2busy   [exit 0, 1.2s]
+     out: ok
+     out: url=http://127.0.0.1:8897/page2.html?tag=v2busy title=Page two
+[  51.8] (harness) install listeners + loop -> {'result': {'type': 'number', 'value': 1, 'description': '1'}}
+[  70.4] [v2] $ abx open http://127.0.0.1:8897/page2.html?tag=v2after   [exit 3, 17.1s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v2" window, then continue
+[  78.8] (harness) page log after the loop -> {"result": {"type": "string", "value": "[[1796824767827,\"hidden\",false],[[\"loopend\",1796824792901,\"hidden\"]],\"http://127.0.0.1:8897/page2.html?tag=v2busy\"]"}}
+[  78.8] server got /page2.html?tag=v2after: False
+
+=== P3 alert raised during `wait` while ANOTHER tab is in front in the agent's window; then open
+[  80.0] [v3] $ abx open http://127.0.0.1:8897/latealert.html   [exit 0, 1.2s]
+     out: ok
+     out: url=http://127.0.0.1:8897/latealert.html title=Late alert
+[  80.0] (harness) activate the agent tab -> {}
+[  80.0] (harness) createTarget in front -> {'targetId': '0170004CAB3DB41BDD5EF59E6CF7523B'}
+[  80.0] (harness) window of 284ADF48794B2A9418FC99BD7253752D -> {'windowId': 1983992982, 'bounds': {'left': 44, 'top': 74, 'width': 1200, 'height': 1546, 'windowState': 'normal'}}
+[  80.0] (harness) window of 0170004CAB3DB41BDD5EF59E6CF7523B -> {'windowId': 1983992982, 'bounds': {'left': 44, 'top': 74, 'width': 1200, 'height': 1546, 'windowState': 'normal'}}
+[  99.8] [v3] $ abx wait --text never on this page --timeout 8   [exit 3, 19.8s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v3" window, then continue
+[  99.8] after wait: agent tab title='Late alert'
+[ 116.9] [v3] $ abx open http://127.0.0.1:8897/page2.html?tag=v3after   [exit 3, 17.1s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v3" window, then continue
+[ 116.9] tab after: url=http://127.0.0.1:8897/latealert.html title='Late alert'; server got /page2.html?tag=v3after: False
+
+=== P4 renderer processes SIGKILLed (as an out-of-memory kill), not Page.crash
+[ 118.1] [v4] $ abx open http://127.0.0.1:8897/page2.html?tag=v4before   [exit 0, 1.2s]
+     out: ok
+     out: url=http://127.0.0.1:8897/page2.html?tag=v4before title=Page two
+[ 118.2] (harness) SIGKILL renderer pids of this Chrome: [656, 659, 891, 987]
+[ 119.7] (harness) screenshot of the killed tab -> {'code': -32603, 'message': 'Internal error'}
+[ 134.8] [v4] $ abx snapshot   [exit 1, 15.1s]
+     out: error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again
+[ 151.0] [v4] $ abx open http://127.0.0.1:8897/index.html?tag=v4after   [exit 0, 16.2s]
+     out: ok
+     out: url=http://127.0.0.1:8897/index.html?tag=v4after title=probe
+[ 151.0] [v4] $ abx snapshot   [exit 0, 0.1s]
+     out: ok
+     out: http://127.0.0.1:8897/index.html?tag=v4after · probe
+     out: - heading "Probe page" [e11]
+[ 151.0] server got /index.html?tag=v4after: True; tab url now http://127.0.0.1:8897/index.html?tag=v4after
+     probe v4after: t=240 outer=[1200, 1546] inner=[1200, 1459] vis=visible focus=True cdpEver=False
+     probe v4after: t=1949 outer=[1200, 1546] inner=[1200, 1459] vis=hidden focus=True cdpEver=False
+
+-- actions.jsonl: [["v1", "open", "ok", 1.115], ["v1", "snapshot", "error: the tab crashed (\"Aw, Snap!\") \u2014 run abx ope", 15.013], ["v1", "back", "error: the tab crashed (\"Aw, Snap!\") \u2014 run abx ope", 15.01], ["v1", "open", "ok", 16.1], ["v1", "snapshot", "ok", 0.01], ["v2", "open", "ok", 1.105], ["v2", "open", "error: page not responding (JS dialog open, or pag", 17.011], ["v3", "open", "ok", 1.098], ["v3", "wait", "error: page not responding (JS dialog open, or pag", 19.71], ["v3", "open", "error: page not responding (JS dialog open, or pag", 17.015], ["v4", "open", "ok", 1.108], ["v4", "snapshot", "error: the tab crashed (\"Aw, Snap!\") \u2014 run abx ope", 15.014], ["v4", "open", "ok", 16.092], ["v4", "snapshot", "ok", 0.01]]
+[exit 0]

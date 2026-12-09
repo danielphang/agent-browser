@@ -33,8 +33,8 @@ output before the next one.
 
 ## The loop: observe → act → verify
 
-1. `abx open <url>` — only for the start URL the user gave you (or a list `back` could not return to).
-   Never guess URLs.
+1. `abx open <url>` — only for the start URL the user gave you (or a list `back` could not return to, or the page
+   of a tab that crashed). Never guess URLs.
 2. `abx snapshot` — read the outline; pick the element's ref (`e123`).
 3. Act on that ref: `abx click e123`, `abx type e45 "text"`, `abx press Enter`.
 4. Verify: read the act's output (`url=… title=…`, `new tab: …`), then `abx snapshot` (or `abx text`) again.
@@ -277,7 +277,9 @@ answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still 
 
 Errors you will see: `error: stale ref, run snapshot` (a new page loaded since your snapshot — take a new one),
 `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
-these), `error: navigation failed: net::ERR_…`.
+these), `error: navigation failed: net::ERR_…`,
+`error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again` (a heavy page can crash the tab;
+`abx open` the URL from your last `url=` line, then snapshot. In a crashed tab each command takes about 15 s.)
 
 ## Rules
 
