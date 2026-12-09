@@ -3054,5 +3054,7 @@ Undo: revert 313acb1.
   `red-open.txt`). b6c6578e: `abx/tests/test_slow_page.py` (cli.main against a fake Chrome that holds page calls
   until a commit and answers browser-side calls at once) and `t_abx.py` `ALL_CHECKS[216..218]` with a local slow
   server on `WEB_PORT + 7`. 23c6eab0: the `wait` timing test. 8a0ecce0: the `open` escape test and `ALL_CHECKS[219]`
-  with a never-answering server on `WEB_PORT + 8`.
+  with a never-answering server on `WEB_PORT + 8`. Fix wave 1, 6f03fdfb: two tests in `abx/tests/test_hung_page.py`
+  (a dialog-held `open` and a crashed tab's `snapshot` send one screenshot), red at af22959a with 3 and 2
+  (`rvf1-coder/red.txt`).
 - **Undo.** Revert the #235 squash commit.

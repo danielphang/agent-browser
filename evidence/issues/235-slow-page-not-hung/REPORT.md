@@ -10,13 +10,18 @@ input, a screenshot) at once (`r1-coder/repro/spike_held.txt`, `spike_calls.txt`
 a dialog or a hung page. A dialog (alone, during a pending navigation, or re-asked forever) also stops the screenshot,
 which is what tells the two apart.
 
-**What changed** (commits `603b1331`, `3a1281e3`, `a9b7c62f`; tests `b6c6578e`, `23c6eab0`, `8a0ecce0`).
-- `Tab.why_silent` replaces `Tab.crashed`. After a call timed out, one `Page.captureScreenshot` (1 s) to the page
-  reads `loading` (Chrome sends one), `crashed` (refused at once) or `held` (none).
-- `Tab.send` raises `Loading` (a `TimeoutError`) for a held call on the page's session while the page draws.
-  `Tab.read` rides it out like a navigation's failed read, so `back`, `click` and `wait` no longer exit 3.
-- `Run.main` turns a `Loading` into exit 1 `error: the page is still loading (the site has not answered yet) — run
-  abx snapshot in a moment` (`open` past its 30 s, `snapshot` while a page is on its way). `held` keeps exit 3.
+**What changed** (commits `603b1331`, `3a1281e3`, `a9b7c62f`, fix wave `b9757c43`; tests `b6c6578e`, `23c6eab0`,
+`8a0ecce0`, `6f03fdfb`).
+- `Tab.send` judges a call that timed out once, where it timed out, by one `Page.captureScreenshot` (1 s) of the
+  page, and raises the verdict as the exception's type: `Loading` (Chrome sends one), `Crashed` (refused at once) or
+  a plain `TimeoutError` (none: held). `Tab.crashed` is gone. Only a call on the page's own session can be `Loading`.
+- `Tab.read` rides `Loading` out like a navigation's failed read, so `back`, `click` and `wait` no longer exit 3.
+- `Run.main` maps the type and sends no screenshot of its own: `Loading` is exit 1 `error: the page is still loading
+  (the site has not answered yet) — run abx snapshot in a moment` (`open` past its 30 s, `snapshot` while a page is
+  on its way), `Crashed` #289's exit 1, any other `TimeoutError` exit 3.
+- Fix wave 1 (R235-1): r1 judged one unanswered call up to three times (`Tab.send`, then `act` for `open`, then
+  `Run.main`), 1 s each. Now once: a dialog-held `open` sends 1 screenshot where main sends 2 and r1 sent 3, with
+  the same exit codes and lines (`rvf1-coder/probe-count.txt`).
 - `wait` reads no frames, and takes no error screenshot, while the page itself can't be read, so it ends within one
   held read of `--timeout` (75.5 s → 15.2 s for `--timeout 5` on a site that never answers).
 - `open` goes on in a tab that is still loading, as in a crashed one (#289), so an agent can leave a site that never
@@ -43,7 +48,7 @@ check 213 (an alert during `wait` still hands off) passes.
 Calls on an out-of-process iframe's own session keep main's behaviour (Chrome refuses a screenshot there). #331's
 exit 3 on a slow attachment is likely gone (inferred, not run); its missing `download:` line is untouched.
 
-**Decisions made without you** (DECISIONS.md, #235 entry): judge a timeout only on the page's session; a call still
+**Decisions made without you** (DECISIONS.md, #235 entry): only a call on the page's session can be `Loading`; a call still
 held at its timeout is exit 1, not `url=?` and exit 0; `open` leaves a loading tab; `wait` skips frames and the error
 screenshot while the page can't be read.
 
