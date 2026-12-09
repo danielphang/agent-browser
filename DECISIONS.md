@@ -2640,9 +2640,11 @@ Undo: revert 313acb1.
 - **Decided without the user: the map's zoom.** The issue's Done-when names three pages and also says "the map's zoom
   ... stay unchanged". A map that is not focused shows nothing that says it takes the wheel; seeing its listener needs
   `DOMDebugger.getEventListeners`, off the allowlist (a stealth decision this issue does not take). So the map check
-  (t_abx.py check 202) proves the click lands in one command and records the zoom, which moves for one wheel burst
-  (11 -> 5 or 6 in `repro-branch.txt`). A map that keeps focus after a click on it (a `tabindex` container) is moved off
-  by the focus rule.
+  (t_abx.py check 202) proves the click lands in one command and records the zoom. Whether the zoom moves depends on
+  where the middle row falls: in the integration Chrome it stays 11 in 3 of 3 runs (`r1-coder/integration.txt`); in
+  a headless 1200x800 window the middle row is over the map and it moves for one wheel burst, 11 -> 5 or 6
+  (`r1-coder/repro-branch.txt`). A map that keeps focus after a click on it (a `tabindex` container) is moved off by
+  the focus rule.
 - **Decided without the user: the focused element counts as taking the wheel whatever it is** (a button, a text
   field), not only a number field. Cost: one pointer move before the wheel after a click on such an element. Why: a
   focusable widget that takes the wheel is caught the same way, and the move is the usual path.
