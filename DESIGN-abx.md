@@ -29,11 +29,19 @@ Consequences:
   previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9; a date or time input's parts, #283), `Page.enable` +
   `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event); for `upload` only (#8,
   DECISIONS D-8): `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles` (+ the event `Page.fileChooserOpened`).
-  Events read only, no command (#290): `Page.downloadWillBegin`, `Page.downloadProgress`.
+  Events read only, no command (#290): `Page.downloadWillBegin`, `Page.downloadProgress`. `Page.getFrameTree`: the
+  page's main frame id, read only after Chrome refused the one abx had (#233, below).
   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
   `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`,
   `Target.closeTarget` (closes without the page's `beforeunload`, unlike a person's close: #106 V106-1).
-- The main frame's `frameId` == its `targetId` [TESTED in spike]. Isolated world name is fixed (`abx`).
+- The main frame's `frameId` is its `targetId` [TESTED in spike] until Chrome shows a page it prerendered in the tab
+  (`<script type="speculationrules">`, then a click on the link). The tab keeps its target id, and its main frame
+  keeps the prerendered page's id, also across later `open`s; a `back` to a page loaded in the tab brings the target
+  id back [TESTED, #233]. Chrome then makes no isolated world for the old id (`No frame for given id found`), so
+  `Tab._world` reads the main frame's id with `Page.getFrameTree` and asks again; `Tab.frame_id` holds it for the
+  command, and hit tests compare with it. Chrome prerenders only for a tab with no DevTools session
+  (`PrerenderingDisabledByDevTools`), so only a page that loads between abx commands is prerendered.
+  Isolated world name is fixed (`abx`).
 
 ## Layout
 ```

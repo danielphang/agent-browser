@@ -3005,3 +3005,44 @@ Undo: revert 313acb1.
 - **Why.** Nits do not block under the merge rule, and another fix wave for them would cost more than it catches.
   Evidence: `evidence/issues/290-download-report/gates.txt`, `REPORT.md` ("Deferred").
 - **Undo.** Work #332; nothing to revert.
+
+## #233: abx uses the main frame id Chrome reports after it shows a prerendered page (2026-12-09, burn-down loop 4, r1 coder)
+- **What.** `Tab.frame_id` holds the id Chrome gives a Tab's frame. For the page it starts as the target id. When
+  Chrome answers `Page.createIsolatedWorld` for the page with `No frame for given id found`, `Tab._world` reads the
+  main frame's id with `Page.getFrameTree`, keeps it in `frame_id` and asks for the world again. `hit_at`, `off_pane`,
+  `hit_cover` and `_wheel_point` compare a hit test's frame id with `frame_id`, no longer with the target id.
+- **Why.** A page can prerender its next page with `<script type="speculationrules">`. When a click shows that page,
+  Chrome keeps the tab's target id, and its main frame keeps the prerendered page's id. It keeps that id across later
+  `open`s. abx assumed the main frame's id is the target id (DESIGN-abx.md, now corrected), so every isolated-world
+  call failed. On main, the click printed `settle: timeout` and `url=?` after 26 s. Every later command read an empty
+  url, title and text, a click on a fresh ref said `stale ref`, and the action log rows carried url ''
+  (`evidence/issues/233-prerender-frame-id/r1-coder/repro/e2e-main.txt`, `main-vs-branch.txt`). Inferred from the code, not run: an act there paces on
+  domain '', and a captcha on such a page is not handed off. The issue's hypothesis (a target swap read
+  as a closed tab, #146) does not hold: the target id stays the same.
+- **New CDP method: `Page.getFrameTree`** (allowlisted, TELLS B16). It is read-only: Chrome answers it from its own
+  frame data, runs no page script and enables no domain. abx sends it only on the page, only after Chrome refused the
+  main frame's id, at most once per refusal. The issue's other candidate, the root node of `Accessibility.getFullAXTree`
+  (already allowlisted), was rejected: an AX read stalls a big page's main thread (TELLS B14).
+- **Decided without the user: read the id again on Chrome's refusal, not once per command.** The issue proposed reading
+  the main frame id once per command. But the click that shows the prerendered page changes the id during that
+  command, so a once-per-command read would leave that click with `settle: timeout` and `url=?`
+  (`test_prerender.py::test_the_click_that_shows_a_prerendered_page_reports_that_page`). A `back` to a page loaded in
+  the tab brings the target id back, and the re-read handles that too (`repro/e2e-branch.txt`, rows 10-11 of
+  `main-vs-branch.txt`). Reading the id before every world call was also rejected: it adds a round trip to every call,
+  and a page that was never prerendered gains nothing from it.
+- **Decided without the user: match Chrome's error text.** Only `No frame for given id found` leads to the re-read.
+  Any other error, a closed session for example, reaches the caller unchanged, as on main, so `stale ref` and
+  `page not responding` keep their meaning. An iframe's refusal is never re-read: there it means the frame is gone
+  (`test_frames.py::test_ref_into_missing_frame_is_stale`; mutation M3 in `r1-coder/mutation.txt`).
+- **Decided without the user: tier high, no separate design-review agent.** A new CDP method makes this tier high,
+  which calls for a reviewed design note before code. The note is in `INTENT.md`, and the r1 reviewer reviews it with
+  the diff. The coder session had no subagent tool to start a separate reviewer.
+- **Out of scope.** Chrome does not prerender for a tab with a DevTools session (`PrerenderingDisabledByDevTools`), so
+  a page that loads during an abx command is never prerendered, while a person's Chrome would prerender it. This may be
+  a tell (TELLS B16 residual), proposed as its own issue.
+- **Tests.** In b87c3c7d, added lines only: `abx/tests/test_prerender.py` (a fake Chrome whose main frame id is not
+  the target id: `text`, `snapshot`, a `click` on a ref, and the click that shows the page; a control for a page never
+  prerendered), `test_allowlist.py` (`Page.getFrameTree`), t_abx.py `ALL_CHECKS[216]` and `check_prerender`, and the
+  pages `stealth-check/www/prerender.html`, `prerender-list.html`, `prerender-detail.html` (they do not load the
+  probe).
+- **Undo.** Revert the #233 squash commit.

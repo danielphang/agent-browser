@@ -508,10 +508,12 @@ class Tab:
     """The agent's page, or (with `parent`) one of its iframes: `target_id` is then the frame id, `owner` the backend
     id of its <iframe> element in `parent`, and `session_id` the frame's own session if it is out of process (`oopif`),
     else its parent's. Input always goes to the page (`top`); Chrome routes it into the frame. `new_doc`: the page has
-    not seen the pointer rest at `mouse` (it loaded under it, #183), so a move to that point arrives from nearby."""
+    not seen the pointer rest at `mouse` (it loaded under it, #183), so a move to that point arrives from nearby.
+    `frame_id`: the id Chrome gives this frame. The page's main frame has the target's id until Chrome shows a page it
+    prerendered in the tab, whose main frame keeps its own id (#233); `_world` then reads the new one."""
 
     def __init__(self, cdp, target_id, session_id, mouse=None, *, parent=None, owner=None, oopif=False, key=0):
-        self.cdp, self.target_id, self.sid = cdp, target_id, session_id
+        self.cdp, self.target_id, self.frame_id, self.sid = cdp, target_id, target_id, session_id
         self.mouse, self.rng, self.new_doc = mouse, random.Random(), False
         self.parent, self.owner, self.oopif, self.key = parent, owner, oopif, key
         self.top = parent.top if parent else self
@@ -524,15 +526,23 @@ class Tab:
 
     async def ax_tree(self):
         """This frame's AX nodes: an in-process iframe shares its parent's session, so it is named by frame id."""
-        params = {"frameId": self.target_id} if self.parent and not self.oopif else {}
+        params = {"frameId": self.frame_id} if self.parent and not self.oopif else {}
         return (await self.send("Accessibility.getFullAXTree", params))["nodes"]
 
     # ---- isolated world ---------------------------------------------------------------------------------------
     async def _world(self, method, params, ctx_key):
         """Send a call that runs in the abx isolated world. Its id is asked for before every call (Chrome answers with
         the world it already made for the document): ids are numbered per renderer process, so one kept across a
-        navigation to another site can name a page's own context there (#187)."""
-        r = await self.send("Page.createIsolatedWorld", {"frameId": self.target_id, "worldName": "abx"})
+        navigation to another site can name a page's own context there (#187). When Chrome knows no frame by the
+        page's `frame_id`, the main frame changed id (Chrome showed a page it prerendered, or went back from one, #233):
+        its id is read and the world asked again."""
+        try:
+            r = await self.send("Page.createIsolatedWorld", {"frameId": self.frame_id, "worldName": "abx"})
+        except CDPError as e:
+            if self.parent or "No frame for given id" not in str(e):
+                raise
+            self.frame_id = (await self.send("Page.getFrameTree"))["frameTree"]["frame"]["id"]
+            r = await self.send("Page.createIsolatedWorld", {"frameId": self.frame_id, "worldName": "abx"})
         return await self.send(method, {**params, ctx_key: r["executionContextId"]})
 
     async def eval(self, expr):
@@ -845,13 +855,13 @@ class Tab:
         r = await self.send("DOM.getNodeForLocation", {"x": int(x - ox + sx), "y": int(y - oy + sy),
                                                        "includeUserAgentShadowDOM": True,
                                                        "ignorePointerEventsNone": False})
-        return r["backendNodeId"], r.get("frameId", self.target_id)
+        return r["backendNodeId"], r.get("frameId", self.frame_id)
 
     async def off_pane(self, x, y):
         """'' when a wheel at page viewport point (x, y) scrolls a pane of this frame's that holds no focused number
         field, else why not (OFF_PANE_JS); 'frame' for a point in another frame, which is not judged (#288)."""
         node, frame = await self.hit_at(x, y)
-        return "frame" if frame != self.target_id else await self.call(node, OFF_PANE_JS)
+        return "frame" if frame != self.frame_id else await self.call(node, OFF_PANE_JS)
 
     async def hit_cover(self, backend_id, x, y, file_ok=False, around=False):
         """(`cover`'s answer, a hit in a frame around this one judged there as a cover of the <iframe> this frame sits
@@ -859,9 +869,9 @@ class Tab:
         there, whether that frame is around the element's: `around`), else None: the cover spans its frame's viewport,
         is in a frame neither this one nor around it, or could not be read)."""
         node, frame = hit = await self.hit_at(x, y)
-        if frame != self.target_id:
+        if frame != self.frame_id:
             f = self
-            while f.parent and f.parent.target_id != frame:
+            while f.parent and f.parent.frame_id != frame:
                 f = f.parent
             reason, cover = await f.parent.hit_cover(f.owner, x, y, around=True) if f.parent else ("", None)
             return reason or ("covered by iframe" if self.parent is None
@@ -952,7 +962,7 @@ class Tab:
         for path in paths:
             for x, y in path:
                 node, frame = await self.hit_at(x, y)
-                if frame != self.target_id or node in avoid or await self.call(node, WHEEL_JS, t) != sc:
+                if frame != self.frame_id or node in avoid or await self.call(node, WHEEL_JS, t) != sc:
                     break
             else:
                 return path[0]
