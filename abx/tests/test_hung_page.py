@@ -127,3 +127,11 @@ def test_open_hands_off_a_tab_a_js_dialog_holds_and_leaves_the_dialog_up(dialog_
     assert code == 3
     assert out[0].startswith("error: page not responding (JS dialog open, or page hung)")
     assert "Page.navigate" not in dialog_tab.sent
+
+
+def test_open_in_a_crashed_tab_turns_focus_emulation_on_right_after_navigating(crashed_tab, capsys):
+    """Without it the new document starts hidden and reads a 0x0 window, a headless trait (TELLS A12;
+    evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_outer.txt)."""
+    run_abx(["open", URL], capsys)
+    navigated = crashed_tab.sent.index("Page.navigate")
+    assert crashed_tab.sent[navigated + 1] == "Emulation.setFocusEmulationEnabled"

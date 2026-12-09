@@ -177,6 +177,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - `abx open <url>` → `Page.navigate {url, transitionType:"typed"}`, settle (max 20 s; every other settle max 10 s).
   The open is paced on the URL's host, so a URL with no scheme or no host is a usage error (exit 2) before Chrome is
   touched, except `about:`, `data:` and `file:` URLs, which reach no site and are paced on the empty domain (#176).
+  In a crashed tab ("Aw, Snap!") the act's read of the old page times out (15 s); `open` then navigates anyway and
+  readies the tab right after `Page.navigate`, so the new document starts visible and focused (#289; TELLS A12). `Tab.crashed` tells a crash from a page that a JS dialog or a busy script holds:
+  Chrome refuses `Page.captureScreenshot` at once for a dead renderer and never answers it for a held page, sent only
+  after such a timeout. A held page keeps the exit-3 hand-off for `open` too, since Chrome's navigation would close
+  a dialog the user has not seen. Any other command in a crashed tab exits 1 `error: the tab crashed ("Aw, Snap!") —
+  run abx open <url> to load the page again`.
 - `abx click <eN | x,y>` → resolve quads; if outside the visual viewport (`Page.getLayoutMetrics().cssVisualViewport`),
   move the pointer (same Bezier path as clicks, from the saved position) over the target's nearest visible scroll
   container (or the page) and wheel toward it (steps of

@@ -575,6 +575,17 @@ class Tab:
         title, frames = await self.read(f"[document.title, {FRAMES_JS}]", ["", []])
         return detect_challenge(title, frames)
 
+    async def crashed(self):
+        """Whether the tab's renderer is gone ("Aw, Snap!"): Chrome then refuses a screenshot at once, while a page that
+        a JS dialog or a busy script holds never answers it (#289)."""
+        try:
+            await self.send("Page.captureScreenshot", timeout=1)
+        except CDPError:
+            return True
+        except TimeoutError:
+            pass
+        return False
+
     async def viewport(self):
         """(width, height, scroll x, scroll y) of the visible page, CSS px."""
         v = (await self.send("Page.getLayoutMetrics"))["cssVisualViewport"]

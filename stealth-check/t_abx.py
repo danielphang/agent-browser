@@ -560,8 +560,9 @@ ALL_CHECKS = [
     "hand-off (#289)",
     "crash: then `abx open <probe url>` in that tab prints ok and `url=<probe url>`, the server gets the request, and "
     "the next snapshot reads that page (#289)",
-    "crash: a JS alert a page opens on its own between commands still hands `abx open` off (exit 3, `page not "
-    "responding`): the alert stays up, and the tab neither navigates nor sends the request (#289)",
+    "crash: a JS alert a page opens on its own while `abx wait` reads it stays up and hands that wait and the next "
+    "`abx open` off (exit 3, `page not responding`): the alert is still up, and the tab neither navigates nor sends the "
+    "request (#289)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1031,21 +1032,24 @@ def check_crashed_tab():
 
 
 def check_alert_blocks_open():
-    """#289: a JS alert the page opens on its own, after the act that loaded it ended, is no crash. Chrome's navigation
-    would close it unseen, so `open` still hands it to the user and sends nothing. Own agent and ABX_HOME, after the
-    action-log check; its window is closed afterwards."""
+    """#289: a JS alert the page opens on its own while `wait` reads it (no act, so abx does not answer it) stays up
+    after that command. With no DevTools session on the tab, Chrome 158 answers a background window's alert at once
+    (`evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_late.txt`, `spike_late_wait.txt`). It is no crash:
+    Chrome's navigation would close it unseen, so `open` still hands it to the user and sends nothing. Own agent and
+    ABX_HOME, after the action-log check; its window is closed afterwards."""
     home = RUN / "home-dl"
     env = dict(ENV, ABX_AGENT="dl", ABX_HOME=str(home))
     o = abx("open", BASE + "/latealert.html", env=env)
     tid = json.loads((home / "agents" / "dl.json").read_text())["targetId"]
-    time.sleep(5.5)  # the page alerts 4 s after it loads, after that open has returned
+    w = abx("wait", "--text", "never on this page", "--timeout", "8", env=env)  # the page alerts 4 s after loading
     r = abx("open", BASE + "/page2.html?tag=pastalert", env=env)
     t = page_target(tid)
-    check(ALL_CHECKS[213], o.code == 0 and "dialog:" not in o.out and r.code == 3
+    check(ALL_CHECKS[213], o.code == 0 and "dialog:" not in o.out and w.code == 3 and r.code == 3
           and r.line1.startswith("error: page not responding (JS dialog open, or page hung)")
           and t.get("title") == "Late alert" and t.get("url", "").endswith("/latealert.html")
           and doc_request("/page2.html?tag=pastalert") is None,
-          f"first open exit={o.code} out={o.out.strip()[:120]!r}; open with the alert up exit={r.code} ({r.secs:.1f}s) "
+          f"first open exit={o.code} out={o.out.strip()[:120]!r}; wait exit={w.code} ({w.secs:.1f}s) line1={w.line1!r}; "
+          f"open with the alert up exit={r.code} ({r.secs:.1f}s) "
           f"line1={r.line1!r}; tab after: title={t.get('title')!r} url={t.get('url')!r}", "#289; #11")
     with suppress(OSError):  # test cleanup only
         urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
