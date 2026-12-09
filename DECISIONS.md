@@ -2997,3 +2997,11 @@ Undo: revert 313acb1.
   the server. The verifier's run at 1e40293a logs exactly two `/statement.csv` GETs, one per command
   (`r1-verifier/it/headers.jsonl`), and checks 214/215 pass (`r1-verifier/integration.txt` lines 181-182).
 - **Undo.** Revert the server.py hunk of 29e81b30. Check 215's "one GET" condition then fails again on Chrome's cache.
+
+## #290 gatekeeper: merged with nits deferred (2026-12-09, burn-down loop 4)
+- **What.** PR #329 merges with no blocking or should-fix finding open and the loop cap not reached. The open nits
+  are filed as #332 (R2-290-1, R290-2, V290-2, RVF1-V1); the two out-of-scope problems the rounds found, both also on
+  main, are #330 (download through a new tab) and #331 (attachment answered after more than 15 s).
+- **Why.** Nits do not block under the merge rule, and another fix wave for them would cost more than it catches.
+  Evidence: `evidence/issues/290-download-report/gates.txt`, `REPORT.md` ("Deferred").
+- **Undo.** Work #332; nothing to revert.
