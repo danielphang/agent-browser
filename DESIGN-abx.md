@@ -317,6 +317,9 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   `FRAMES_SEEN_JS` changes (a late iframe, or one whose cross-site page commits), else after
   max(1 s, 9 × the last listing's time), so a big page's AX reads (TELLS B14) take at most about a tenth of the
   wait. A frame keeps its Tab across listings (one attach, one isolated world). No listing on a page with no frame.
+  While the page's own read gets nothing (between documents, or held for a slow site's page: each such read takes
+  the 15 s call timeout, #235) frames are not read, and a timeout then takes no error screenshot (its location and
+  layout reads would be held too), so the wait ends within one held read of its `--timeout`.
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
   answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =

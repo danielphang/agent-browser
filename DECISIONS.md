@@ -3013,6 +3013,10 @@ Undo: revert 313acb1.
   `loading`. `Tab.read` rides `Loading` out as it rides out a navigation's failed read. Run.main turns a `Loading` that
   reaches it into exit 1 `error: the page is still loading (the site has not answered yet) — run abx snapshot in a
   moment`. `held` keeps the exit-3 hand-off and `crashed` keeps #289's exit 1.
+- **`wait` on a page still on its way.** While the page's own read gets nothing, `cmd_wait` reads no frames, and a
+  timeout there takes no error screenshot. Without this, `wait --text x --timeout 5` on a site that never answered
+  took 75.5 s: three held reads per poll, then the screenshot's held `location()` and `getLayoutMetrics`
+  (`r1-coder/repro/repro-branch.jsonl`, "never: wait 5 s").
 - **Why.** Once a cross-document navigation has started, Chrome holds every call that reaches the page (reads,
   `Page.enable`, `Emulation.setFocusEmulationEnabled`, the AX tree, layout, hit tests) until the new page commits. It
   answers browser-side calls (history, input, a screenshot) at once, in about 0.08 s, for a typed, a link and a back

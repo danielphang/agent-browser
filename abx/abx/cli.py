@@ -592,18 +592,22 @@ class Run:
         """Until the page's text or a listed frame's has the string. Once the page's own text misses, frames are
         listed, then again as soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after
         max(1 s, 9 × the last listing's time) for what it cannot see (a frame inside a frame), so on a big page the AX
-        reads take at most about a tenth of the wait."""
+        reads take at most about a tenth of the wait. A page that cannot be read (between two documents, or held while a
+        slow site's page is on its way: each read then takes the whole call timeout, #235) has no frames to read, nor a
+        screenshot to take if the wait ends there."""
         has = f"({TEXT_JS}).includes({json.dumps(self.args.text)})"
         end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
-        while not await self.tab.read(has, False, 0):
-            shown, start = await self.tab.read(FRAMES_SEEN_JS, "", 0), time.monotonic()
-            if shown != seen or start >= relist:
-                frames, seen = await self.listed_frames(), shown
-                relist = time.monotonic() + max(1, 9 * (time.monotonic() - start))
-            if any([await tab.read(has, False, 0) for _, tab in frames]):
-                break
+        while not (found := await self.tab.read(has, None, 0)):
+            if found is not None:
+                shown, start = await self.tab.read(FRAMES_SEEN_JS, "", 0), time.monotonic()
+                if shown != seen or start >= relist:
+                    frames, seen = await self.listed_frames(), shown
+                    relist = time.monotonic() + max(1, 9 * (time.monotonic() - start))
+                if any([await tab.read(has, False, 0) for _, tab in frames]):
+                    break
             if time.monotonic() > end:
-                raise Fail(f"timeout: text {self.args.text!r} not on the page after {self.args.timeout:g} s")
+                raise Fail(f"timeout: text {self.args.text!r} not on the page after {self.args.timeout:g} s",
+                           shot=found is not None)
             await asyncio.sleep(0.3)
         self.url, title = await self.tab.location()
         self.lines.append(f"url={self.url} title={title}")
