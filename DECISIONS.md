@@ -2597,6 +2597,11 @@ Undo: revert 313acb1.
   this also lists the text of a textarea, input or role=textbox editor whose value is longer than the cut, which main
   cut and dropped (`rf1-coder/render-main-vs-fix.txt`, long.html). A password's text is bullets, with no letter or
   digit, so it stays out.
+- **Decided without the user (rf1): `--find` reads a line's value too.** A short editor's text is its line's value
+  with no text line under it (the r1 test pins that), and `--find` read role and name only, so `--find "has text"` on
+  fields.html found main's `StaticText "has text"` line and nothing on the branch (`rf1-coder/find-main-head-fix.txt`).
+  `--find` now also matches the whole value, so it finds an editor by its text and a filled field by what it holds; it
+  only ever adds hits, never removes one. Refs, urls and states are still not matched. SKILL.md and `--help` say so.
 - **Decided without the user: any non-control role, not only `generic`.** The issue proposed `generic`. A
   `<p contenteditable>` is `paragraph`, a named `<section contenteditable>` is `region` and a contenteditable heading is
   `heading` (`r1-coder/ax_shapes.json`, rendered on main and the branch in

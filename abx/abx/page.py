@@ -370,11 +370,11 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
     """The outline. Modal dialogs (AX modal: aria-modal, showModal()) whose backend id is in `on_screen` (None: every
     one) are listed first, then BEHIND_NOTE, then the page, so the cap cannot cut them off (#3). A modal off screen (a
     closed drawer that keeps aria-modal) and non-modal dialogs keep their place in the page.
-    With `find`, only lines whose role or name contains it (case-insensitive), plus their ancestors.
+    With `find`, only lines whose role, name or value contains it (case-insensitive), plus their ancestors.
     `frames` = {(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}; the page is key 0. A
     frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first."""
     frames = frames or {}
-    moved, rows = [], []  # (depth, role, name, line)
+    moved, rows = [], []  # (depth, role, name and value: what `find` reads, line)
 
     def walk(key, by_id, nid, depth, inside, out):
         node = by_id.get(nid)
@@ -402,7 +402,7 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
             ref = f'{f"f{key}" if key else ""}e{node["backendDOMNodeId"]}'
             line = (f'{"  " * depth}- {role} "{name}"{_extra(node)} [{ref}]'
                     + (f" -> {link}" if link else ""))
-            out.append((depth, role, name, line))
+            out.append((depth, role, f"{name}\n{_name(node, 'value')}", line))
         for c in node.get("childIds", []):
             walk(key, by_id, c, depth + int(keep), node if keep and control else inside, out)
 
@@ -411,9 +411,9 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
     rows, k = moved + rows, len(moved)  # the first k rows are the moved ones
     if find is not None:
         needle, path, hits = find.casefold(), [], set()
-        for i, (depth, role, name, _) in enumerate(rows):
+        for i, (depth, role, words, _) in enumerate(rows):
             path[depth:] = [i]  # this row and its kept ancestors
-            if needle in role.casefold() or needle in name.casefold():
+            if needle in role.casefold() or needle in words.casefold():
                 hits.update(path)
         k = sum(i < k for i in hits)
         rows = [r for i, r in enumerate(rows) if i in hits] or [(0, "", "", f'(nothing matches "{find}")')]

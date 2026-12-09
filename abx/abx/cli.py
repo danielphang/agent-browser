@@ -125,7 +125,8 @@ def parser():
     s = sub.add_parser("snapshot", help="outline of the page with refs")
     s.add_argument("--all", action="store_true", help="every named node, not just interactive ones")
     s.add_argument("--max", type=int, default=12000)
-    s.add_argument("--find", metavar="TEXT", help="only elements whose role or name has TEXT, plus their ancestors")
+    s.add_argument("--find", metavar="TEXT",
+                   help="only elements whose role, name or value has TEXT, plus their ancestors")
     sub.add_parser("text", help="visible text of the page").add_argument("--max", type=int, default=20000)
     sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
     sub.add_parser("open", help="navigate to a URL", parents=[act]).add_argument("url", type=url_arg)

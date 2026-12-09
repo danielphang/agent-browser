@@ -171,8 +171,8 @@ Observe (never paced):
   widgets) is listed under an `- iframe "<name>" -> <url>` line, one level deeper, with refs like `[f2e5]`; use them
   exactly like `eN` refs (`abx click f2e5`, `abx type f2e7 "text"`, `hover`, `select`). Captcha frames are never
   listed: they give the `challenge:` hand-off (exit 3).
-  `--find "<text>"` prints only elements whose role or name contains the text (any case), each under its parent lines,
-  with the same refs — use it on long pages instead of raising `--max` (e.g. `abx snapshot --find "close"`).
+  `--find "<text>"` prints only elements whose role, name or value contains the text (any case), each under its parent
+  lines, with the same refs — use it on long pages instead of raising `--max` (e.g. `abx snapshot --find "close"`).
 - `abx text [--max N]` — the visible text of the page (default cap 20000 chars). Good for reading results/tables.
   Text inside web components (open shadow roots) comes after the page's own text; each iframe the snapshot lists
   follows under its `- iframe "<name>" -> <url>` line.
