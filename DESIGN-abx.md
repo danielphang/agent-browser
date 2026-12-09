@@ -269,9 +269,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - `abx scroll <down|up> [px]` → wheel steps. Where `hover` left the pointer (agent state `"hovered"`, the point it
   saved, still equal to `"mouse"`) on a document that has seen it there, from that point with no move, so a list in
   its own pane that was hovered is what scrolls (#288). Only when a wheel there scrolls a pane, a container of the
-  page's (`OFF_PANE_JS`, the hit-tested node in this frame), that does not hold the focused element: a wheel that
-  scrolls the page itself, or a pane holding a focused number field, can carry that field under the pointer, and Chrome
-  steps a focused number field instead of scrolling (`evidence/issues/288-scroll-keep-pointer/rf1-coder/repro-*.txt`).
+  page's (`OFF_PANE_JS`, the hit-tested node in this frame), that holds no focused number field: a wheel that scrolls
+  the page itself, or that pane, can carry the field under the pointer, and Chrome steps a focused number field instead
+  of scrolling (`evidence/issues/288-scroll-keep-pointer/rf1-coder/repro-*.txt`). No other focused element takes the
+  wheel, so a result button clicked before the hover does not stop it (`…/rf2-coder/wheel-kinds.txt`, V288-2).
   Otherwise the pointer first moves (Bezier path) to a random point in the central half of the viewport, as before: a
   click or `type` leaves it on what it clicked, such as an item of a scrolling sidebar or a focused number field,
   which a wheel there would scroll or step instead of the page

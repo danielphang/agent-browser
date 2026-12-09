@@ -115,15 +115,16 @@ SCROLLER_JS = """function (own) {
 }""" % SCROLL_BOX_JS
 # Run on the node hit where `hover` left the pointer, for `scroll` (#288): why a wheel there is not for a pane the
 # agent pointed at, else ''. 'page': it scrolls the page itself (no SCROLL_BOX_JS container around the node, the node
-# included). 'focused': that container holds the focused element (open shadow roots crossed), which the wheel can
-# carry under the pointer, and Chrome steps a focused number field instead of scrolling. A focused element that is the
-# container, or holds it, does not count.
+# included). 'focused': that container holds a focused number field (open shadow roots crossed), which the wheel can
+# carry under the pointer, and Chrome steps it instead of scrolling. No other focused element takes the wheel, a clicked
+# result button included (evidence/issues/288-scroll-keep-pointer/rf2-coder/wheel-kinds.txt).
 OFF_PANE_JS = """function () {
   const box = (%s).call(this, true);
   if (!box) return 'page';
   let a = document.activeElement;
   while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
-  for (let e = a?.parentNode || a?.host; e; e = e.parentNode || e.host) if (e === box) return 'focused';
+  if (!a?.matches('input[type=number]')) return '';
+  for (let e = a.parentNode; e; e = e.parentNode || e.host) if (e === box) return 'focused';
   return '';
 }""" % SCROLL_BOX_JS
 # Run on the node hit at a point the pointer may wheel from (#287), with the act's target (or the <iframe> holding it):
@@ -836,8 +837,8 @@ class Tab:
         return r["backendNodeId"], r.get("frameId", self.target_id)
 
     async def off_pane(self, x, y):
-        """'' when a wheel at page viewport point (x, y) scrolls a pane of this frame's that does not hold the focused
-        element, else why not (OFF_PANE_JS); 'frame' for a point in another frame, which is not judged (#288)."""
+        """'' when a wheel at page viewport point (x, y) scrolls a pane of this frame's that holds no focused number
+        field, else why not (OFF_PANE_JS); 'frame' for a point in another frame, which is not judged (#288)."""
         node, frame = await self.hit_at(x, y)
         return "frame" if frame != self.target_id else await self.call(node, OFF_PANE_JS)
 
