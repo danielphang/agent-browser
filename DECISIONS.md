@@ -2951,14 +2951,20 @@ Undo: revert 313acb1.
   handler,** not by scanning `CDP.events` in `act`. The scan was the first version: 33 existing unit tests drive `act`
   through fake CDP objects with no `events` list and failed with AttributeError, and the coder may not edit tests.
   Progress stays in `CDP.events`; `CDP.event` gained a `where` filter on params so `act` waits for that guid's end.
-- **Wait for the end up to the CDP timeout (15 s).** A file still going after that prints `(inProgress)`, as does one
-  Chrome holds for the user to keep; SKILL.md says to tell the user. Without the wait a larger file always read
-  `inProgress` (`r1-coder/mutation-wait.txt`: the unit test fails if the wait is cut to 0.01 s).
+- **Wait for the end up to the CDP timeout (15 s).** A file not finished by then prints `(inProgress)`; SKILL.md
+  says to tell the user. Without the wait a file still arriving when the act ends read `inProgress`
+  (`r1-coder/mutation-wait.txt`: the unit test fails if the wait is cut to 0.01 s). Not measured: what Chrome sends
+  for a download it holds for the user to keep (a file Safe Browsing flags).
 - **Allowlist.** The two events join `test_allowlist.py` (added lines). No command joins: abx never sets a download
   behaviour or path, so Chrome saves where and how it does for a person (TELLS B15).
 - **Harness.** `t_abx.py` writes the throwaway profile's `Default/Preferences` with `download.default_directory` in the
   run dir before Chrome launches, so no run saves into the real ~/Downloads (the issue's scanner saved three files
   there). `server.py` sends any `.csv` with `Content-Disposition: attachment`; `www/dl.html` links to `statement.csv`.
+  After the tests commit `server.py` also sends `Cache-Control: no-store` with it. Integration run 1 failed check 215
+  on its "one GET" condition only: `SimpleHTTPRequestHandler` sends `Last-Modified` and no `Cache-Control`, so Chrome
+  served the `open` from its cache, saved the file and sent nothing (`r1-coder/integration-1.txt`, one GET in
+  `it-1/headers.jsonl`; `repro/spike_cache.txt`: 1 then 0 GETs, with `no-store` 1 then 1). A statement is sent
+  `no-store` in life, and the check lines stay as committed: each command must now reach the server exactly once.
 - **Out of scope.** A download a page starts in a new tab (`target=_blank`): the new tab's session is not the agent's,
   so no event reaches abx; the file is saved and the act prints a plain `ok`, as on main (`r1-coder/main-vs-branch.txt`
   S3). SKILL.md tells the agent not to click again. The final on-disk name when Chrome adds ` (1)`: the events carry

@@ -140,8 +140,8 @@ that file before going on; said once per host until abx opens a new window),
 `download: <file> (completed)` before the url line (the click or `open` made Chrome save a file, a statement, invoice
 or ticket, and the tab stays on its page: tell the user it is in the agent Chrome's download folder, `~/Downloads`
 unless they changed it, under that name or with ` (1)` added if the folder already has one. Don't repeat the act:
-each repeat saves another copy. `(canceled)`: nothing was saved; `(inProgress)`: still downloading after 15 s, or
-Chrome is asking in its window whether to keep the file — tell the user). A link that downloads through a new tab
+each repeat saves another copy. `(canceled)`: nothing was saved; `(inProgress)`: not finished after 15 s — tell
+the user to check the download in the agent window). A link that downloads through a new tab
 saves the file with no `download:` line and the same `url=`: don't click it again; ask the user to check their
 downloads. `url=? (page still loading; run
 snapshot)` replaces the url line when the page was mid-navigation for 5 s after the action — the action itself
