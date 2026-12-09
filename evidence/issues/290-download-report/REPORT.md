@@ -27,6 +27,9 @@ Chrome's download folder, `~/Downloads` unless changed), and never to repeat the
 - `open` reads `isDownload` instead of matching ERR_ABORTED to any download event.
 - Downloads are recorded by a handler, because 33 existing unit-test fakes have no `CDP.events`.
 - An act waits up to 15 s for a download to finish.
+- abx reads the Page download events, which Chrome 158 marks deprecated. The Browser ones would need
+  `Browser.setDownloadBehavior`, a command abx never sends. If Chrome stops sending the Page events, a download is
+  reported as a plain `ok` and `t_abx.py` checks 214/215 fail (`rvf1-coder/repro/protocol_download.txt`).
 - The harness writes the throwaway profile's Preferences, so downloads go to the run dir.
 - After integration run 1, `server.py` sends the `.csv` fixture `no-store`. Chrome had served the second fetch from its
   cache (`r1-coder/repro/spike_cache.txt`). The check lines are unchanged.
