@@ -76,9 +76,11 @@ ENV = dict(os.environ, ABX_PORT=str(CDP_PORT), ABX_PROFILE=str(PROFILE), ABX_HOM
 RESULTS = []  # (status, name, detail, design)
 
 
-def check(name, ok, detail="", design="", gating=True):
+def check(name, ok, detail="", design="", gating=True, locked_out=False):
     # Focus checks pass vacuously while the screen is locked (Chrome can't come forward): not exercised, never a pass.
-    if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (name.startswith("focus:") or "frontmost" in name):
+    # `locked_out`: the lock kept the check's precondition from holding (#233: a hidden window prerenders nothing).
+    if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (
+            locked_out or name.startswith("focus:") or "frontmost" in name):
         ok, status, detail = False, "NOT-EXERCISED", f"screen locked (frontmost=loginwindow); {detail}"
     else:
         status = ("PASS" if ok else "FAIL") if gating else "INFO"
@@ -1110,8 +1112,9 @@ def check_download():
 def check_prerender():
     """#233: Chrome shows a page it prerendered (speculation rules) in the agent tab. The tab keeps its target id, and its
     main frame keeps the prerendered page's id. Chrome prerenders only for a tab with no DevTools session, so the start
-    page goes to the results 4 s after the click, between commands. Own agent and ABX_HOME, after the action-log check;
-    its window is closed afterwards."""
+    page goes to the results 4 s after the click, between commands. Nor does it for a hidden window: with the screen
+    locked it starts no prerender, and the check is not exercised (`evidence/issues/233-prerender-frame-id/r1-coder/
+    repro/spike_headful_*.txt`). Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
     home = RUN / "home-pre"
     env = dict(ENV, ABX_AGENT="pre", ABX_HOME=str(home))
     detail = BASE + "/prerender-detail.html"
@@ -1126,6 +1129,7 @@ def check_prerender():
     t2 = abx("text", env=env)
     tid = json.loads((home / "agents" / "pre.json").read_text())["targetId"]
     head = s2.out.splitlines()[1:2]
+    purpose = hget(doc_request("/prerender-detail.html"), "Sec-Purpose") or ""
     check(ALL_CHECKS[216], s.code == 0 and "/prerender-list.html · Prerender results" in s.out and c.code == 0
           and f"url={detail} title=Prerender detail" in c.out.splitlines() and "settle:" not in c.out
           and t.code == 0 and "prerendered: true, activated" in t.out and "Fare 210 EUR" in t.out
@@ -1134,7 +1138,7 @@ def check_prerender():
           f"results snapshot exit={s.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:200]!r}; "
           f"text exit={t.code} out={t.out.strip()[:160]!r}; snapshot exit={s2.code} head={head}; Save click "
           f"exit={k.code} line1={k.line1!r}; text after it={t2.out.strip()[-60:]!r}; detail GET Sec-Purpose="
-          f"{hget(doc_request('/prerender-detail.html'), 'Sec-Purpose')!r}", "#233")
+          f"{purpose!r}", "#233", locked_out="prerender" not in purpose)
     with suppress(OSError):  # test cleanup only
         urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 

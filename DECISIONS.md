@@ -3040,6 +3040,19 @@ Undo: revert 313acb1.
 - **Out of scope.** Chrome does not prerender for a tab with a DevTools session (`PrerenderingDisabledByDevTools`), so
   a page that loads during an abx command is never prerendered, while a person's Chrome would prerender it. This may be
   a tell (TELLS B16 residual), proposed as its own issue.
+- **Check 216 changed after the tests commit; the r1 verifier rules on it.** Integration run 1 ran with the screen
+  locked (`r1-coder/integration-1.txt`) and failed 216. The headful window was hidden, Chrome started no prerender (no
+  prerender target, no GET of the detail page), and the click on that link did not navigate. main's code does the same
+  there (`r1-coder/repro/spike_headful_main_first.txt`). A plain link click in that window navigates
+  (`spike_headful_branch_second.txt`). Check 216 now passes `locked_out` when the detail page's GET carried no
+  `Sec-Purpose: prefetch;prerender`. `t_abx.check()` then reports it NOT-EXERCISED, but only with the screen locked, as
+  it already does for focus checks (`repro/check_locked_out.txt`). Every pass condition stays. With the screen unlocked,
+  a missing prerender still fails the check. The real-Chrome proof with the screen locked is the headless run in
+  `main-vs-branch.txt`.
+- **Out of scope (proposed issue): a click in a hidden window on a link that a speculation rule names does not
+  navigate.** abx prints `ok` and the old url, on main's code and on this branch (`spike_headful_main_first.txt`,
+  `spike_headful_branch_first.txt`). A person's window is visible when they click, but an agent's window can be
+  hidden (screen locked, or covered, TELLS A10).
 - **Tests.** In b87c3c7d, added lines only: `abx/tests/test_prerender.py` (a fake Chrome whose main frame id is not
   the target id: `text`, `snapshot`, a `click` on a ref, and the click that shows the page; a control for a page never
   prerendered), `test_allowlist.py` (`Page.getFrameTree`), t_abx.py `ALL_CHECKS[216]` and `check_prerender`, and the
