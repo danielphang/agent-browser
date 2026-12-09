@@ -575,6 +575,10 @@ ALL_CHECKS = [
     "download: `abx open` of statement.csv prints ok, `download: statement.csv (completed)` and the url of dl.html, exit "
     "0 (main: `navigation failed: net::ERR_ABORTED`, exit 1); the server gets one request and exactly one 26-byte file "
     "is saved, in the run's download folder, none in ~/Downloads (#290)",
+    "prerender: prerender-list.html loads while no abx command runs and Chrome prerenders its first link (speculation "
+    "rules); `click` on that link prints the detail page's url and title with no `settle:` line, and the page says it "
+    "was prerendered and activated; then `text` prints its list, `snapshot` heads with its url and title, and `click` on "
+    "its Save button lands as a trusted click (#233; main: `settle: timeout`, `url=?`, empty text, `stale ref`)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1099,6 +1103,38 @@ def check_download():
               and len(gets) == 1 and len(new) == 1 and sizes == [26] and users() == theirs,
               f"{argv[0]} exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[:240]!r}; server GETs={len(gets)}; "
               f"new files={new} sizes={sizes}; ~/Downloads statement* {theirs} -> {users()}", "#290")
+    with suppress(OSError):  # test cleanup only
+        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+
+
+def check_prerender():
+    """#233: Chrome shows a page it prerendered (speculation rules) in the agent tab. The tab keeps its target id, and its
+    main frame keeps the prerendered page's id. Chrome prerenders only for a tab with no DevTools session, so the start
+    page goes to the results 4 s after the click, between commands. Own agent and ABX_HOME, after the action-log check;
+    its window is closed afterwards."""
+    home = RUN / "home-pre"
+    env = dict(ENV, ABX_AGENT="pre", ABX_HOME=str(home))
+    detail = BASE + "/prerender-detail.html"
+    abx("open", BASE + "/prerender.html", env=env)
+    abx("click", ref(abx("snapshot", env=env).out, "button", "Search") or "e0", env=env)
+    time.sleep(8)  # the page goes to the results 4 s after the click, while no abx command runs
+    s = abx("snapshot", env=env)
+    c = abx("click", ref(s.out, "link", "First result") or "e0", env=env)
+    t = abx("text", env=env)
+    s2 = abx("snapshot", env=env)
+    k = abx("click", ref(s2.out, "button", "Save") or "e0", env=env)
+    t2 = abx("text", env=env)
+    tid = json.loads((home / "agents" / "pre.json").read_text())["targetId"]
+    head = s2.out.splitlines()[1:2]
+    check(ALL_CHECKS[216], s.code == 0 and "/prerender-list.html · Prerender results" in s.out and c.code == 0
+          and f"url={detail} title=Prerender detail" in c.out.splitlines() and "settle:" not in c.out
+          and t.code == 0 and "prerendered: true, activated" in t.out and "Fare 210 EUR" in t.out
+          and s2.code == 0 and head == [f"{detail} · Prerender detail"] and k.code == 0 and k.line1 == "ok"
+          and "Saved (trusted)" in t2.out,
+          f"results snapshot exit={s.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:200]!r}; "
+          f"text exit={t.code} out={t.out.strip()[:160]!r}; snapshot exit={s2.code} head={head}; Save click "
+          f"exit={k.code} line1={k.line1!r}; text after it={t2.out.strip()[-60:]!r}; detail GET Sec-Purpose="
+          f"{hget(doc_request('/prerender-detail.html'), 'Sec-Purpose')!r}", "#233")
     with suppress(OSError):  # test cleanup only
         urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
@@ -2640,6 +2676,8 @@ def run_checks():
     check_alert_blocks_open()
     # 12h a click or open that downloads a file says so (#290): own agent and ABX_HOME, after the action-log check
     check_download()
+    # 12i a page Chrome prerendered and then showed in the agent tab is read and acted on (#233): own agent and ABX_HOME
+    check_prerender()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)
