@@ -3080,3 +3080,11 @@ Undo: revert 313acb1.
   NOT-EXERCISED (`r1-verifier/integration.txt` line 183).
 - **Residual (nit).** t_abx.py's header still says NOT-EXERCISED covers focus/front-app checks only.
 - **Undo.** Revert the t_abx.py hunk of c77505d6. Check 216 then fails on every locked run.
+
+## #233 gatekeeper: merged with two nits deferred (2026-12-09, burn-down loop 4)
+- **What.** PR #337 squash-merged under the merge rule with nits V233-1 (t_abx.py header omits `locked_out`) and
+  R233-1 (control test does not pin "no `Page.getFrameTree`") open, before any loop cap. Both are in follow-up #341.
+  Check 216 and the focus checks were not exercised (screen locked); one unlocked t_abx.py run is owed.
+- **Why.** No blocking finding and no failed check in the last verifier and reviewer verdicts; nits do not take a fix
+  wave. Evidence: `evidence/issues/233-prerender-frame-id/REPORT.md`, `gates.txt`, `rebased-tests.txt`.
+- **Undo.** Fix the nits under #341, or revert the #233 squash commit.
