@@ -2935,3 +2935,35 @@ Undo: revert 313acb1.
   It passes at 29549565 (`r1-verifier/integration.txt` line 180). Main's code gives the same hand-off on that sequence,
   and so does the branch with the agent tab in the background of its window (`r1-verifier/main-vs-branch.txt`, P3).
 - **Undo.** None needed; reverting the #289 squash commit removes both versions.
+
+## #290: an act that downloads a file says so (2026-12-09, burn-down loop 4, r1 coder)
+- **What.** An act whose navigation becomes a download prints `download: <suggested name> (<state>)` before the url
+  line, and `open` of a URL Chrome saves as a file exits 0 with that line instead of `error: navigation failed:
+  net::ERR_ABORTED`. The tab keeps its page. Chrome 158 sends a Page-enabled session `Page.downloadWillBegin` (guid,
+  suggested name) before the call's answer, then `Page.downloadProgress` until `completed`, and answers
+  `Page.navigate` with `errorText: net::ERR_ABORTED, isDownload: true`; an HTTP 204 gets the same `errorText` with
+  `isDownload: false` (`evidence/issues/290-download-report/r1-coder/repro/spike_download.txt`).
+- **`open` reads `isDownload`, not "ERR_ABORTED plus any download event"** (the issue's proposal). The flag is
+  Chrome's answer for this navigation, in the same reply, so nothing waits and no unrelated download can turn a
+  failed `open` into `ok`. It is marked experimental in Chrome 158's protocol; if Chrome drops it, `open` fails as on
+  main (no worse).
+- **The begun downloads are recorded by a `Page.downloadWillBegin` handler set in `Run.main`, next to the dialog
+  handler,** not by scanning `CDP.events` in `act`. The scan was the first version: 33 existing unit tests drive `act`
+  through fake CDP objects with no `events` list and failed with AttributeError, and the coder may not edit tests.
+  Progress stays in `CDP.events`; `CDP.event` gained a `where` filter on params so `act` waits for that guid's end.
+- **Wait for the end up to the CDP timeout (15 s).** A file still going after that prints `(inProgress)`, as does one
+  Chrome holds for the user to keep; SKILL.md says to tell the user. Without the wait a larger file always read
+  `inProgress` (`r1-coder/mutation-wait.txt`: the unit test fails if the wait is cut to 0.01 s).
+- **Allowlist.** The two events join `test_allowlist.py` (added lines). No command joins: abx never sets a download
+  behaviour or path, so Chrome saves where and how it does for a person (TELLS B15).
+- **Harness.** `t_abx.py` writes the throwaway profile's `Default/Preferences` with `download.default_directory` in the
+  run dir before Chrome launches, so no run saves into the real ~/Downloads (the issue's scanner saved three files
+  there). `server.py` sends any `.csv` with `Content-Disposition: attachment`; `www/dl.html` links to `statement.csv`.
+- **Out of scope.** A download a page starts in a new tab (`target=_blank`): the new tab's session is not the agent's,
+  so no event reaches abx; the file is saved and the act prints a plain `ok`, as on main (`r1-coder/main-vs-branch.txt`
+  S3). SKILL.md tells the agent not to click again. The final on-disk name when Chrome adds ` (1)`: the events carry
+  only the suggested name.
+- **Tests.** In 54030360, added lines only: `abx/tests/test_download.py` (cli.main over abx's CDP class and a fake
+  websocket replaying the spike's messages), `test_allowlist.py` (two events), `t_abx.py` `ALL_CHECKS[214..215]` and
+  the Preferences lines.
+- **Undo.** Revert the #290 squash commit.

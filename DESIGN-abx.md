@@ -29,6 +29,7 @@ Consequences:
   previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9; a date or time input's parts, #283), `Page.enable` +
   `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event); for `upload` only (#8,
   DECISIONS D-8): `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles` (+ the event `Page.fileChooserOpened`).
+  Events read only, no command (#290): `Page.downloadWillBegin`, `Page.downloadProgress`.
   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
   `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`,
   `Target.closeTarget` (closes without the page's `beforeunload`, unlike a person's close: #106 V106-1).
@@ -136,7 +137,9 @@ Observe (never paced):
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
 Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant, and
 `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
-`site_notes` list does not have that host yet — #109):
+`site_notes` list does not have that host yet — #109; before the url line, `download: <suggested name> (<state>)`
+for each `Page.downloadWillBegin` the act's Page-enabled session got, with the state its `Page.downloadProgress`
+ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290):
 - Refs `eN` are refused with `error: stale ref, run snapshot` if the current target differs from the last snapshot's,
   or the page, or an out-of-process frame on a frame ref's way to its node, now shows another document than the one
   the snapshot read there, or one that cannot be read (agent state stores `snapshot: {targetId, doc, frames}`, each
@@ -177,6 +180,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - `abx open <url>` → `Page.navigate {url, transitionType:"typed"}`, settle (max 20 s; every other settle max 10 s).
   The open is paced on the URL's host, so a URL with no scheme or no host is a usage error (exit 2) before Chrome is
   touched, except `about:`, `data:` and `file:` URLs, which reach no site and are paced on the empty domain (#176).
+  A URL Chrome saves as a file answers `Page.navigate` with `net::ERR_ABORTED` and `isDownload: true`: no failure,
+  the tab keeps its page and the act prints the `download:` line (#290). `ERR_ABORTED` without it (an HTTP 204)
+  still fails.
   In a crashed tab ("Aw, Snap!") the act's read of the old page times out (15 s); `open` then navigates anyway and
   readies the tab right after `Page.navigate`, so the new document starts visible and focused (#289; TELLS A12). `Tab.crashed` tells a crash from a page that a JS dialog or a busy script holds:
   Chrome refuses `Page.captureScreenshot` at once for a dead renderer and never answers it for a held page, sent only

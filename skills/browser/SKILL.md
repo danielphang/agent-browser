@@ -136,7 +136,14 @@ page you clicked from; if the page or content you expected is not there, `abx wa
 `screenshot: <path>`
 (saved on errors; look at it), `dialog: <alert|confirm|prompt|beforeunload> "<text>" -> dismissed|accepted`, on a dismissed
 confirm/prompt followed by ` (to answer OK instead, rerun with --dialog accept)` (see JS dialogs below), `site notes: <path>` (this repo has notes for the host you just landed on — read
-that file before going on; said once per host until abx opens a new window). `url=? (page still loading; run
+that file before going on; said once per host until abx opens a new window),
+`download: <file> (completed)` before the url line (the click or `open` made Chrome save a file, a statement, invoice
+or ticket, and the tab stays on its page: tell the user it is in the agent Chrome's download folder, `~/Downloads`
+unless they changed it, under that name or with ` (1)` added if the folder already has one. Don't repeat the act:
+each repeat saves another copy. `(canceled)`: nothing was saved; `(inProgress)`: still downloading after 15 s, or
+Chrome is asking in its window whether to keep the file — tell the user). A link that downloads through a new tab
+saves the file with no `download:` line and the same `url=`: don't click it again; ask the user to check their
+downloads. `url=? (page still loading; run
 snapshot)` replaces the url line when the page was mid-navigation for 5 s after the action — the action itself
 happened; don't repeat it, just snapshot.
 
@@ -189,7 +196,8 @@ Observe (never paced):
 Act (paced per site; the pointer moves like a hand, so each takes a moment):
 
 - `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s). The URL needs
-  its scheme (`https://example.com/`, not `example.com`); without it `open` is a usage error (exit 2).
+  its scheme (`https://example.com/`, not `example.com`); without it `open` is a usage error (exit 2). A URL Chrome
+  saves as a file instead of showing it prints `download: <file> (completed)`, exit 0, and the tab keeps its page.
 - `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
   (about 1 s per screenful — for a target many screens away, `abx scroll` there first), and swipes a strip that
   scrolls sideways (dates, time slots, cards, a wide table) to an item scrolled out of it. A carousel that snaps
