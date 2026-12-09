@@ -545,6 +545,8 @@ ALL_CHECKS = [
     "wheel: after a click on a row of a data grid that fills the viewport (gridfull.html), `Export all` below is "
     "refused `off-screen`, as on main, and the grid's scrollTop is at most one wheel burst (0.7 of the viewport), "
     "3 of 3 runs (#287 V287-1)",
+    "scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and "
+    "loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1581,6 +1583,24 @@ def check_wheel_point():
           "abx click: wheel point; #287")
 
 
+def check_scroll_pane():
+    """#288: panes.html is a page that does not scroll itself: a results list in its own pane on the left, 20 rows that
+    grow as it nears its end, beside a map that zooms on a wheel. `hover` on a result, then `scroll`, must wheel where
+    the pointer rests: the list scrolls and loads more, the map sees no wheel. Three runs, a fresh load each. On main
+    `scroll` first moved the pointer to a random point in the viewport's central half, over the map."""
+    runs = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/panes.html?tag=panes{i}")
+        s = abx("snapshot")
+        h = abx("hover", ref(s.out, "button", "Result 3") or "e0")
+        sc = abx("scroll", "down", "1500")
+        line = next((ln for ln in abx("text").out.splitlines() if ln.startswith("list=")), "")
+        runs.append(([o.code, s.code, h.code, sc.code], dict(re.findall(r"(\w+)=(\d+)", line))))
+    check(ALL_CHECKS[207], all(ex == [0] * 4 and int(st.get("list", 0)) > 0 and int(st.get("rows", 0)) > 20
+                               and st.get("mapwheels") == "0" and st.get("zoom") == "10" for ex, st in runs),
+          f"runs (exits open/snapshot/hover/scroll, state)={runs}", "abx scroll: wheel where the pointer rests; #288")
+
+
 def check_upload():
     """#8: `abx upload` on upload.html, then in iframes (#161). The page gets the files after a trusted click on the
     input or on the control that opens it, and nothing when abx refuses. Runs after the probe-wide checks: in the button
@@ -2370,6 +2390,8 @@ def run_checks():
     check_stale_refs()
     # 10o a far act wheels the page, not the scroll box, sidebar, focused field or map the pointer rests on (#287)
     check_wheel_point()
+    # 10p `scroll` wheels where the pointer rests: a list in its own pane, hovered first, scrolls (#288)
+    check_scroll_pane()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
