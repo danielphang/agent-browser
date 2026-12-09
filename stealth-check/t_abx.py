@@ -534,6 +534,17 @@ ALL_CHECKS = [
     "the page scrolled and the number field still holds 12, 3 of 3 runs (#287)",
     "wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` 200vh "
     "below is clicked in one command and the page scrolled, 3 of 3 runs (#287)",
+    "wheel: after a click on a row of a data grid inside a focused `<main tabindex=-1>` that also holds the target "
+    "(skipmain.html), `Export all` below is clicked in one command, the page scrolled and the grid's scrollTop still "
+    "0, 3 of 3 runs (#287 V287-2)",
+    "wheel: after a click on a row of a data grid 88vh tall across the width (grid90.html), `Export all` below is "
+    "clicked in one command, the page scrolled and the grid's scrollTop still 0, 3 of 3 runs (#287 V287-3)",
+    "wheel: after a click on `Zoom in` of a map 80vh tall that zooms on a wheel (map.html?tall), `Show all stores` "
+    "below is clicked in one command, the page scrolled and the zoom moved one wheel step at most (11, then 10 or 11), "
+    "3 of 3 runs (#287 V287-4)",
+    "wheel: after a click on a row of a data grid that fills the viewport (gridfull.html), `Export all` below is "
+    "refused `off-screen`, as on main, and the grid's scrollTop is at most one wheel burst (0.7 of the viewport), "
+    "3 of 3 runs (#287 V287-1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1544,6 +1555,29 @@ def check_wheel_point():
           f"runs (exits open/snapshot/type/type, far line1, state)={runs['longform']}", "abx type: wheel point; #287")
     check(ALL_CHECKS[202], ok("map", lambda st: st.get("clicked") == "allstores"),
           f"runs (exits open/snapshot/click/click, far line1, state; zoom 11 after `Zoom in`)={runs['map']}",
+          "abx click: wheel point; #287")
+    for name, url in (("skipmain", "skipmain.html?"), ("grid90", "grid90.html?"), ("maptall", "map.html?tall&"),
+                      ("gridfull", "gridfull.html?")):
+        first, far = (("button", "Zoom in"), ("button", "Show all stores")) if name == "maptall" else (
+            ("button", "Row 3"), ("button", "Export all"))
+        for i in range(3):
+            o = abx("open", f"{BASE}/{url}tag={name}{i}")
+            s = abx("snapshot")
+            a = abx("click", ref(s.out, *first) or "e0")
+            b = abx("click", ref(s.out, *far) or "e0")
+            runs.setdefault(name, []).append(([o.code, s.code, a.code, b.code], b.line1, state()))
+    for i, name in ((203, "skipmain"), (204, "grid90")):
+        check(ALL_CHECKS[i], ok(name, lambda st: st.get("grid") == "0" and st.get("clicked") == "export"),
+              f"runs (exits open/snapshot/click/click, far line1, state)={runs[name]}", "abx click: wheel point; #287")
+    check(ALL_CHECKS[205], ok("maptall", lambda st: st.get("zoom") in ("10", "11")
+                              and st.get("clicked") == "allstores"),
+          f"runs (exits open/snapshot/click/click, far line1, state; zoom 11 after `Zoom in`)={runs['maptall']}",
+          "abx click: wheel step probe; #287")
+    check(ALL_CHECKS[206], all(
+        ex == [0, 0, 0, 1] and line1 == "error: not clickable (off-screen)" and st.get("clicked") == "r3"
+        and st.get("grid", "").isdigit() and st.get("vh", "").isdigit() and int(st["grid"]) <= 0.7 * int(st["vh"]) + 1
+        for ex, line1, st in runs["gridfull"]),
+          f"runs (exits open/snapshot/click/click, far line1, state)={runs['gridfull']}",
           "abx click: wheel point; #287")
 
 

@@ -115,3 +115,50 @@ def test_pointer_resting_over_the_page_is_not_moved_before_the_wheel():
     fake = FakePage((0, 0, 240, 4000), "pane", PANE)
     click(fake, (500.0, 300.0))
     assert fake.events[0] == "mouseWheel" and fake.presses == [5]
+
+
+def test_with_no_point_that_wheels_the_page_the_act_is_off_screen_after_one_wheel_step_into_the_pane():
+    """Verifier finding V287-1: a pane fills the viewport, so no point on screen wheels the page. The act ends
+    `off-screen`, as on main, but the pane takes one wheel step, where main gave it a burst and r1 two: once a step
+    has moved nothing, abx wheels again only from a point that passes, and none does."""
+    fake = FakePage((0, 0, 800, 4000), "pane", PANE)
+    with pytest.raises(page.NotClickable, match="off-screen"):
+        click(fake, (100.0, 300.0))
+    assert fake.wheels == ["pane"] and fake.presses == []
+
+
+def test_a_pane_across_every_row_of_the_target_column_is_wheeled_around_from_the_page_below_it():
+    """Verifier finding V287-3: a pane spans the width and the top 96% of the viewport, so every point in the target's
+    column on the rows tried first, and beside it, is over it. The wheel goes from the strip of page below it, the
+    pane stays put and the far click lands."""
+    fake = FakePage((0, 0, 800, 575), "pane", PANE)
+    click(fake, (100.0, 300.0))
+    assert fake.presses == [5] and fake.pane == 0 and "pane" not in fake.wheels
+
+
+def test_a_node_that_takes_the_wheel_unseen_gets_one_wheel_step_not_a_burst():
+    """Verifier finding V287-4: a map under the first point tried zooms on a wheel, and nothing on the page shows it
+    will. The target did not move after one step, so the rest of the burst is not sent there: the zoom moves one step
+    and the far click lands from a point off the map."""
+    fake = FakePage((0, 100, 800, 500), "eats", None)
+    click(fake, (600.0, 200.0))
+    assert fake.presses == [5] and fake.zoom == 9
+
+
+def test_the_wheel_does_not_start_above_a_map_the_page_would_carry_under_the_pointer():
+    """Found in the rf1 fix wave (map.html?tall): each wheel step goes to whatever is under the pointer when it fires.
+    The map fills the viewport but for a strip above and one below it. After the map takes one step, a wheel from the
+    strip above would carry the map under the pointer within the burst; the wheel goes from the strip below, and the
+    zoom moves that one step only."""
+    fake = FakePage((0, 100, 800, 590), "eats", None)
+    click(fake, (600.0, 200.0))
+    assert fake.presses == [5] and fake.zoom == 9
+
+
+def test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_burst():
+    """Found in the rf1 fix wave (grid90.html): each wheel step goes to whatever is under the pointer when it fires, so
+    a pane that was below the viewport when the burst began scrolls up under the pointer. The step it takes ends the
+    burst, and the next one starts off the pane: it never takes two steps in a row, and the far click lands."""
+    fake = FakePage((0, 620, 800, 820), "pane", PANE)
+    click(fake, (500.0, 500.0))
+    assert fake.presses == [5] and not any(a == b == "pane" for a, b in zip(fake.wheels, fake.wheels[1:]))
