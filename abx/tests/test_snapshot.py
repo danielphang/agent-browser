@@ -899,3 +899,24 @@ def test_find_reads_a_value():
              city, n(3, "button", "Go", 3, parent=1)]
     assert lines(page.format_snapshot(nodes, URL, TITLE, find="HAS TEXT"))[1:] == ['- textbox "" = "has text" [e19]']
     assert lines(page.format_snapshot(nodes, URL, TITLE, find="san jose"))[1:] == ['- textbox "City" = "San Jose" [e2]']
+
+
+def test_a_long_field_with_a_role_of_its_own_lists_only_its_cut_value():
+    """#286 R2V1: a textarea or a role=textbox editor holding more than its line shows lists only its cut value, as
+    main did, so a long one cannot fill the snapshot and push out the form's buttons. Only an editor the snapshot
+    calls a textbox itself keeps its text lines. Chrome 158's shapes
+    (evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_long.html.json)."""
+    notes = ("Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a "
+             "value. The textarea ends with the word walrus.")
+    reply = notes.replace("textarea", "role box")
+    nodes = [n(1, "RootWebArea", TITLE, 1, [2, 12, 30]),
+             with_props(n(2, "textbox", "Notes", 2, [23], parent=1), FOCUSABLE, prop("editable", "token", "plaintext"),
+                        value=notes),
+             with_props(n(23, "generic", "", 23, [7], parent=2), prop("editable", "token", "plaintext")),
+             with_props(n(7, "StaticText", notes, 7, parent=23), prop("editable", "token", "plaintext")),
+             with_props(n(12, "textbox", "Role box", 12, [13], parent=1), FOCUSABLE, EDITABLE, value=reply),
+             with_props(n(13, "StaticText", reply, 13, parent=12), EDITABLE),
+             n(30, "button", "Send", 30, parent=1)]
+    cut = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…"
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        f'- textbox "Notes" = "{cut}" [e2]', f'- textbox "Role box" = "{cut}" [e12]', '- button "Send" [e30]']
