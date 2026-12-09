@@ -3007,12 +3007,16 @@ Undo: revert 313acb1.
 - **Undo.** Work #332; nothing to revert.
 
 ## A page Chrome holds for a pending navigation is loading, not hung (2026-12-09, #235, burn-down loop 4, r1 coder)
-- **What.** A call on the page's session that times out is judged by `Tab.why_silent`. That method replaces
-  `Tab.crashed` and sends one `Page.captureScreenshot` (1 s) to the page. Chrome sends a screenshot →
-  `loading`; refuses at once → `crashed`; sends none → `held`. `Tab.send` raises `Loading` (a `TimeoutError`) for
-  `loading`. `Tab.read` rides `Loading` out as it rides out a navigation's failed read. Run.main turns a `Loading` that
-  reaches it into exit 1 `error: the page is still loading (the site has not answered yet) — run abx snapshot in a
-  moment`. `held` keeps the exit-3 hand-off and `crashed` keeps #289's exit 1.
+- **What.** A call that times out is judged once, in `Tab.send` where it timed out, by one `Page.captureScreenshot`
+  (1 s) of the page; `Tab.crashed` is gone. Chrome sends a screenshot → `Loading`; refuses at once → `Crashed`; sends
+  none → a plain `TimeoutError` (held). All three are `TimeoutError`s. `Tab.read` rides `Loading` out as it rides out
+  a navigation's failed read. Run.main maps the type it gets: `Loading` → exit 1 `error: the page is still loading (the
+  site has not answered yet) — run abx snapshot in a moment`, `Crashed` → #289's exit 1, any other `TimeoutError` →
+  the exit-3 hand-off. It sends no screenshot of its own.
+- **r1 fix wave (R235-1).** r1 had `Tab.why_silent` return a string, and `act` (for `open`) and Run.main asked it
+  again after `Tab.send` had, so one unanswered call cost up to three 1 s screenshots. The verdict now rides on the
+  exception's type, and `act` catches `(Crashed, Loading)` for `open`. Exit codes and lines are unchanged on both fake
+  Chromes (`evidence/issues/235-slow-page-not-hung/rvf1-coder/probe-count.txt`).
 - **`wait` on a page still on its way.** While the page's own read gets nothing, `cmd_wait` reads no frames, and a
   timeout there takes no error screenshot. Without this, `wait --text x --timeout 5` on a site that never answered
   took 75.5 s: three held reads per poll, then the screenshot's held `location()` and `getLayoutMetrics`
@@ -3025,11 +3029,10 @@ Undo: revert 313acb1.
   `TimeoutError`. Run.main took every `TimeoutError` for a JS dialog or a hung page. A JS dialog stops the screenshot
   too, alone or during a pending navigation (`spike_held.txt` E, F). So does a page that re-asks `confirm()` every time
   it is answered: 12 of 12 probes timed out (`spike_calls.txt` I).
-- **Decided without the user: judge the call where it timed out, on the page's session only.** On an out-of-process
-  iframe's own session Chrome refuses every screenshot ("Command can only be executed on top-level targets",
+- **Decided without the user: only a call on the page's session can be `Loading`.** On an out-of-process iframe's
+  own session Chrome refuses every screenshot ("Command can only be executed on top-level targets",
   `spike_calls.txt` H), and the page's screenshot says nothing about that frame's renderer. So a call there keeps
-  main's behaviour, and Run.main only reads `Loading` the page's session raised. It never judges a timeout itself as
-  loading.
+  main's behaviour: the page's screenshot tells only a crashed tab (`Crashed`) from the exit-3 hand-off.
 - **Decided without the user: a call still held at its timeout is exit 1, not `url=?` and exit 0.** This covers
   `open`'s 30 s `Page.navigate`, `snapshot`'s AX read and an act's `ready_tab` while a page is on its way. The issue
   comment allowed either. Exit 1 ends `open` at 30 s, while going on would cost three more held reads (45 s). The
@@ -3037,15 +3040,16 @@ Undo: revert 313acb1.
 - **Decided without the user: `open` leaves a tab that is still loading.** Its `ready_tab` calls are held too, so
   r1 first made it exit 1 "still loading" (30.4 s) where main exits 3 (15.3 s), and the agent could not leave a site
   that never answers (`r1-coder/main-vs-branch.txt`, "never: open another page"). Like a crashed tab (#289), `open`
-  now goes on unless `Tab.why_silent` says `held`, and readies the tab right after `Page.navigate`. `Page.navigate` is
+  now goes on when the act's first calls raise `Crashed` or `Loading`, and readies the tab right after `Page.navigate`. `Page.navigate` is
   browser-side and answered at once during a pending navigation (`spike_calls.txt` G). A tab a JS dialog holds still
   sends nothing and hands off. The flag `Run.crashed` became `Run.unready`.
 - **Out of scope.** Shorter call timeouts: a held read still costs one 15 s call before abx knows. A shorter timeout
   would hand off a busy page that answers in 2-15 s today. `back` (or any act but `open`) while a page is still
   loading exits 1 "still loading" after its held `ready_tab`.
 - **Not a tell.** No new CDP method and no allowlist change. `Page.captureScreenshot` is browser-side and unseen by
-  the page (#289). It is still sent only after a call on the page's session has gone unanswered for its timeout. On a
-  held page it is now sent twice (once where the call timed out, once in Run.main), 1 s each.
+  the page (#289). It is still sent only after a call has gone unanswered for its timeout, and once per such call. A
+  held `open` sends 1 where main sends 2; a crashed tab's `snapshot` and `open` send 1 as on main; a `snapshot` while
+  a page is still loading sends 2, one per held call (`rvf1-coder/probe-count.txt`).
 - **Tests.** Added lines only, in three tests commits, each red before its fix (`r1-coder/red.txt`, `red-wait.txt`,
   `red-open.txt`). b6c6578e: `abx/tests/test_slow_page.py` (cli.main against a fake Chrome that holds page calls
   until a commit and answers browser-side calls at once) and `t_abx.py` `ALL_CHECKS[216..218]` with a local slow

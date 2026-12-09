@@ -177,8 +177,8 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   that reaches the page (reads, `Page.enable`, the AX tree, layout, hit tests) until the new page commits, and answers
   browser-side ones (history, input, a screenshot) at once (#235;
   `evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_held.txt`, `spike_calls.txt`). A call on the page's
-  session still unanswered at its timeout is therefore judged by `Tab.why_silent` (below): when the page still draws
-  it is `Loading`, which a read treats like a navigation's failed read. So a site slower than the 15 s timeout costs a
+  session still unanswered at its timeout is therefore judged where it timed out, in `Tab.send` (below): when the
+  page still draws it is `Loading`, which a read treats like a navigation's failed read. So a site slower than the 15 s timeout costs a
   settle one 15 s poll and ends it in `settle: timeout`, never in the exit-3 hand-off. The `abx` world's id is asked for (`createIsolatedWorld`, which
   answers with the world the document already has) before every call, never kept: Chrome numbers contexts per
   renderer process, so an id kept across a navigation to another site named the new page's same-origin iframe's
@@ -193,10 +193,11 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   readies the tab right after `Page.navigate`, so the new document starts visible and focused (#289; TELLS A12). So
   does a tab Chrome holds while a slow site's page is on its way (`ready_tab` is held too; `Page.navigate` is
   browser-side and drops that navigation), so `open` leaves a site that never answers (#235).
-  `Tab.why_silent` tells the three apart with `Page.captureScreenshot` on the page's session (1 s), sent only after a
-  call timed out: Chrome refuses it at once for a dead renderer (`crashed`), never answers it for a page a JS dialog
-  or a busy script holds (`held`), and answers it while it holds the page's calls for a pending navigation (`loading`,
-  #235). On an out-of-process iframe's own session Chrome refuses every screenshot, so a call there is not judged. A held page keeps the exit-3 hand-off for `open` too, since Chrome's navigation would close
+  `Tab.send` tells the three apart once, where a call timed out, with one `Page.captureScreenshot` on the page's
+  session (1 s), and raises the verdict as the exception's type: Chrome refuses it at once for a dead renderer
+  (`Crashed`), never answers it for a page a JS dialog or a busy script holds (a plain `TimeoutError`), and answers it
+  while it holds the page's calls for a pending navigation (`Loading`, #235). `act` and Run.main only read the type.
+  On an out-of-process iframe's own session Chrome refuses every screenshot, so a call there is never `Loading`. A held page keeps the exit-3 hand-off for `open` too, since Chrome's navigation would close
   a dialog the user has not seen. Any other command in a crashed tab exits 1 `error: the tab crashed ("Aw, Snap!") —
   run abx open <url> to load the page again`.
 - `abx click <eN | x,y>` → resolve quads; if outside the visual viewport (`Page.getLayoutMetrics().cssVisualViewport`),
@@ -403,9 +404,9 @@ exit 3 on every look, bump the multiplier (once per showing, see Pacing), screen
 
 ## Exit codes and logging
 0 ok · 1 action/runtime error · 2 usage · 3 challenge/handoff. A call the page left unanswered for its timeout (15 s;
-`open`'s `Page.navigate` 30 s) is exit 3 `page not responding (JS dialog open, or page hung)` only when
-`Tab.why_silent` says `held`; `loading` is exit 1 `error: the page is still loading (the site has not answered yet) —
-run abx snapshot in a moment` (#235), `crashed` exit 1 as above (#289). Every command appends one JSON line to
+`open`'s `Page.navigate` 30 s) is exit 3 `page not responding (JS dialog open, or page hung)` only when `Tab.send`
+judged it held (a plain `TimeoutError`); `Loading` is exit 1 `error: the page is still loading (the site has not
+answered yet) — run abx snapshot in a moment` (#235), `Crashed` exit 1 as above (#289). Every command appends one JSON line to
 `$ABX_HOME/runs/<YYYY-MM-DD>/actions.jsonl`: ts, agent, command, args (typed text redacted to length), domain, waited_s,
 duration_s, result line, url, status (HTTP status of a document the act loaded, else null). Screenshot on error/challenge.
 

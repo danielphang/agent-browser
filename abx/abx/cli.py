@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
 from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS,
-                   Loading, NotClickable, Tab, _url, format_snapshot, iframe_line, modal_ids, pick_option,
+                   Crashed, Loading, NotClickable, Tab, _url, format_snapshot, iframe_line, modal_ids, pick_option,
                    type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
@@ -266,9 +266,9 @@ class Run:
         except Loading:
             msg = "the page is still loading (the site has not answered yet) — run abx snapshot in a moment"
             return [f"error: {msg}"] + self.lines, 1
+        except Crashed:
+            return ['error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again'] + self.lines, 1
         except TimeoutError:  # e.g. a JS dialog opened while no action was running (abx only answers its own, #11)
-            if self.tab and await self.tab.why_silent() == "crashed":
-                return ['error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again'] + self.lines, 1
             return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
                     f'"{self.agent}" window, then continue'] + self.lines, 3
         except Exception as e:  # anything unexpected still gets an `error:` line, exit 1 and a log row
@@ -328,8 +328,8 @@ class Run:
         try:
             doc = await doc_of(tab)
             await self.ready_tab()
-        except TimeoutError:
-            if kind != "open" or await tab.why_silent() == "held":
+        except (Crashed, Loading):
+            if kind != "open":
                 raise
             doc, self.unready = None, True
         tab.new_doc = doc is None or doc != self.state.get("mouse_doc")

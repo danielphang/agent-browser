@@ -501,6 +501,10 @@ class Loading(TimeoutError):
     started, Chrome holds the page's calls until the new page commits, so a slow site looks like a hung page (#235)."""
 
 
+class Crashed(TimeoutError):
+    """A call left unanswered because the tab's renderer is gone ("Aw, Snap!", #289)."""
+
+
 def _value(r):
     """A Runtime.evaluate/callFunctionOn result's value. A JS exception raises CDPError (fail closed: a guard that
     throws must not read as "nothing to object to")."""
@@ -522,13 +526,23 @@ class Tab:
         self.top = parent.top if parent else self
 
     async def send(self, method, params=None, **kw):
-        """A call on this frame's session; Loading when the page's session leaves it unanswered while the page draws."""
+        """A call on this frame's session. One left unanswered for its timeout raises the reason, judged from one
+        screenshot of the page (1 s; browser-side, unseen by the page): Crashed when Chrome refuses it at once, the
+        renderer gone; Loading when Chrome sends one, as it holds the page's calls until a pending navigation commits
+        while the page still draws; TimeoutError when it sends none, as a JS dialog or a busy script stops the page
+        drawing too. The page's screenshot says nothing about an out-of-process frame's renderer, so a call on that
+        frame's own session is never Loading."""
         try:
             return await self.cdp.send(method, params, session_id=self.sid, **kw)
         except TimeoutError:
-            if self.sid == self.top.sid and await self.top.why_silent() == "loading":
-                raise Loading(f"{method}: the page is still loading") from None
-            raise
+            try:
+                await self.cdp.send("Page.captureScreenshot", session_id=self.top.sid, timeout=1)
+                why = Loading if self.sid == self.top.sid else TimeoutError
+            except CDPError:
+                why = Crashed
+            except TimeoutError:
+                why = TimeoutError
+            raise why(f"{method}: no answer") from None
 
     async def event(self, method, timeout=None):
         return await self.cdp.event(method, session_id=self.sid, timeout=timeout)
@@ -586,19 +600,6 @@ class Tab:
     async def challenge(self):
         title, frames = await self.read(f"[document.title, {FRAMES_JS}]", ["", []])
         return detect_challenge(title, frames)
-
-    async def why_silent(self):
-        """Why the page left a call unanswered, from a screenshot of it (1 s; browser-side, unseen by the page):
-        'loading' when Chrome sends one, as it holds the page's calls until a pending navigation commits while the page
-        still draws (#235); 'crashed' when it refuses at once, the renderer gone ("Aw, Snap!", #289); 'held' when it
-        sends none: a JS dialog or a busy script stops the page drawing too."""
-        try:
-            await self.cdp.send("Page.captureScreenshot", session_id=self.sid, timeout=1)
-        except CDPError:
-            return "crashed"
-        except TimeoutError:
-            return "held"
-        return "loading"
 
     async def viewport(self):
         """(width, height, scroll x, scroll y) of the visible page, CSS px."""
