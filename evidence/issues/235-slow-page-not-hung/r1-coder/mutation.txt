@@ -1,0 +1,17 @@
+$ mutation: Tab.read catches every TimeoutError (rides out a dialog too): except (CDPError, Loading) -> except (CDPError, TimeoutError)
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index 25bdc18e..77986614 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -569,7 +569,7 @@ class Tab:
+         while True:
+             try:
+                 return await self.eval(expr)
+-            except (CDPError, Loading):
++            except (CDPError, TimeoutError):
+                 if time.monotonic() > end:
+                     return default
+                 await asyncio.sleep(0.2)
+FAILED tests/test_slow_page.py::test_wait_still_hands_off_a_page_a_js_dialog_holds_while_it_navigates
+1 failed, 11 passed in 43.77s
+exit 
