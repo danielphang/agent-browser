@@ -72,7 +72,8 @@ Common page patterns:
   clicked): hover the menu again (each level of a nested menu), `snapshot`, and click again. If `hover` on an item
   of a nested menu says `not clickable (hidden)`, its parent menu closed on the way: hover the parent again first.
 - **Long or lazy-loaded lists:** `text` returns only what is rendered so far. `abx scroll down 20000`, run `text`
-  again, and repeat until the number of results stops changing.
+  again, and repeat until the number of results stops changing. For a list in its own pane (results beside a map,
+  a mail-style list), `abx hover` one of its rows first, then scroll: a plain scroll wheels mid-page, not there.
 
 Example (illustrative refs):
 ```
@@ -241,7 +242,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `Home`/`End` scroll the page as on a Mac, even in a field, and move the caret only when nothing scrolls; in a field
   use the Meta chords above (with `Shift+` to select).
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
-  bottom of a long page quickly. Not needed for targets a few screens away — `click` scrolls by itself.
+  bottom of a long page quickly. Right after `abx hover <ref>`, it wheels over that element instead, scrolling the
+  list or pane it is in, until the pointer moves (`click`, `type`, `select`) or the page changes. Not needed for
+  targets a few screens away — `click` scrolls by itself.
 - `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it
   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`

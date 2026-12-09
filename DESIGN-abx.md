@@ -233,8 +233,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   `mouseMoved` (buttons 0) … `mousePressed` (button left, buttons 1, clickCount 1), hold 40–140 ms, `mouseReleased`
   (buttons 0, clickCount 1). Then settle.
 - `abx hover <eN>` (#7) → the `click` path and guards above, ending with the last `mouseMoved` inside the element and
-  no press; the pointer position is saved as for a click. Then settle (a hover menu that renders late is in the page
-  before the command returns). Refusals reuse the click wording (`not clickable (…)`).
+  no press; the pointer position is saved as for a click, and as `"hovered"` for `scroll` (#288). Then settle (a
+  hover menu that renders late is in the page before the command returns). Refusals reuse the click wording
+  (`not clickable (…)`).
 - `abx type <eN> "<text>" [--clear]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
   input/textarea/select/button/link not matching `:read-write`, except an enabled `<button role=combobox>` (a custom
   select's trigger) → `cannot type into <ref> (<why>)`, #164); click the
@@ -265,7 +266,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   PageDown, `insert*` dropped; `type --clear` takes its `selectAll` from there), without which Blink ignores a Cmd
   chord; Enter and Space carry `text` only with no modifier but Shift, otherwise a `rawKeyDown` with no text (no
   `keypress`).
-- `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
+- `abx scroll <down|up> [px]` → wheel steps. Where `hover` left the pointer (agent state `"hovered"`, the point it
+  saved, still equal to `"mouse"`) on a document that has seen it there, from that point with no move, so a list in
+  its own pane that was hovered is what scrolls (#288). Otherwise the pointer first moves (Bezier path) to a random
+  point in the central half of the viewport, as before: a click or `type` leaves it on what it clicked, such as an
+  item of a scrolling sidebar or a focused number field, which a wheel there would scroll or step instead of the
+  page (`evidence/issues/288-scroll-keep-pointer/r1-coder/after-act-keep-pointer.txt`).
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
 - `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle. With no previous page (#106): if
   the tab's `openerId` (`Target.getTargets`) is an open page, `Page.close` it on its own session (runs its

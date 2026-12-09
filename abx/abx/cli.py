@@ -142,7 +142,8 @@ def parser():
     s.add_argument("ref", type=ref_arg)
     s.add_argument("option")
     sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab", parents=[act]).add_argument("key", type=checked(human.press_key_events))
-    s = sub.add_parser("scroll", help="wheel-scroll the page", parents=[act])
+    s = sub.add_parser("scroll", help="wheel-scroll the page (after hover: the pane under the hovered element)",
+                       parents=[act])
     s.add_argument("direction", choices=["down", "up"])
     s.add_argument("px", nargs="?", type=int, default=600)
     s = sub.add_parser("upload", help="click a file input (or the button/label that opens the file chooser) and "
@@ -608,6 +609,7 @@ class Run:
         async def go():
             ref = self.args.ref
             await self.on_ref((await self.ref_tab(ref)).hover_node(ref.node))
+            self.state["hovered"] = list(self.tab.mouse)
             await self.settle()  # a menu that opens on hover (maybe after a delay) is in the page before we return
         await self.act("act", go)
 
@@ -705,8 +707,11 @@ class Run:
         await self.act("act", go)
 
     async def cmd_scroll(self):
+        """Wheel where `hover` left the pointer on this document, so a list in its own pane scrolls (#288); else from
+        mid-page, never where a click left it (a sidebar item, a focused number field that steps on a wheel)."""
         async def go():
-            await self.tab.move_to(*human.initial_pointer(*(await self.tab.viewport())[:2], self.tab.rng))
+            if self.tab.new_doc or list(self.tab.mouse or ()) != self.state.get("hovered"):
+                await self.tab.move_to(*human.initial_pointer(*(await self.tab.viewport())[:2], self.tab.rng))
             await self.tab.wheel(self.args.px if self.args.direction == "down" else -self.args.px)
             await asyncio.sleep(0.3)
         await self.act("act", go)
