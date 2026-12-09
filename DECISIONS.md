@@ -2918,3 +2918,20 @@ Undo: revert 313acb1.
   page answered and `open` rightly loaded (`integration-1.txt`). The check now raises the alert during `abx wait`, which
   leaves it up and exits 3 (`repro/spike_late_wait.txt`); every earlier condition stays and `w.code == 3` is added.
 - **Undo.** Revert the #289 squash commit.
+
+## Ruling: #289 test lines changed after the tests commit (2026-12-09, burn-down loop 4, r1 verifier)
+- **Lines.** `stealth-check/t_abx.py` in `d0450977`, after the tests commit `aa39b890`: check 213 (`ALL_CHECKS[213]`
+  and `check_alert_blocks_open`), 8 lines removed or changed, 12 added. `time.sleep(5.5)` between the two commands
+  becomes `abx wait --text "never on this page" --timeout 8`, the check gains `w.code == 3`, and the label, docstring and
+  detail text say so. `abx/tests` gained one test, added lines only. No merge commits
+  (`evidence/issues/289-crashed-tab-open/r1-verifier/tests-untouched.txt`).
+- **Ruling.** Accepted. The first form asked for a state Chrome 158 did not produce. With no DevTools session on the
+  tab, the alert was answered at once (`r1-coder/repro/spike_late.txt`: the title turns 'Alert answered' 4 s after the
+  open), so the page was live and `open` was right to load it (`r1-coder/integration-1.txt`, check 213: exit 0 in
+  1.2 s). Passing that form would have needed abx to refuse an `open` on a live page. The new form raises the alert
+  while `wait` holds a session, so the alert stays up and the tab is truly dialog-held. Every earlier condition stays:
+  the first open is ok with no `dialog:` line, `open` exits 3 with the hand-off text, the tab keeps the 'Late alert'
+  title and URL, and the server never gets the request. The behaviour under test is unchanged and nothing was dropped.
+  It passes at 29549565 (`r1-verifier/integration.txt` line 180). Main's code gives the same hand-off on that sequence,
+  and so does the branch with the agent tab in the background of its window (`r1-verifier/main-vs-branch.txt`, P3).
+- **Undo.** None needed; reverting the #289 squash commit removes both versions.
