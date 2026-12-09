@@ -113,10 +113,11 @@ SCROLLER_JS = """function (own) {
   const r = c.getBoundingClientRect();
   return [r.x, r.y, r.width, r.height];
 }""" % SCROLL_BOX_JS
-# Run on the node hit where `hover` left the pointer, for `scroll` (#288): '' when a wheel there scrolls a container in
-# the page (SCROLL_BOX_JS, the node included), a pane the agent pointed at, that does not hold the focused element (open
-# shadow roots crossed) below itself: the wheel would carry that under the pointer, and a focused number field steps
-# its value instead of scrolling. Else 'page' (the wheel scrolls the page itself, as from mid-page) or 'focused'.
+# Run on the node hit where `hover` left the pointer, for `scroll` (#288): why a wheel there is not for a pane the
+# agent pointed at, else ''. 'page': it scrolls the page itself (no SCROLL_BOX_JS container around the node, the node
+# included). 'focused': that container holds the focused element (open shadow roots crossed), which the wheel can
+# carry under the pointer, and Chrome steps a focused number field instead of scrolling. A focused element that is the
+# container, or holds it, does not count.
 OFF_PANE_JS = """function () {
   const box = (%s).call(this, true);
   if (!box) return 'page';

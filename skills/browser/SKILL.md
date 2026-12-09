@@ -242,8 +242,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `Home`/`End` scroll the page as on a Mac, even in a field, and move the caret only when nothing scrolls; in a field
   use the Meta chords above (with `Shift+` to select).
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
-  bottom of a long page quickly. Right after `abx hover <ref>`, it wheels over that element instead, scrolling the
-  list or pane it is in, until the pointer moves (`click`, `type`, `select`) or the page changes. Not needed for
+  bottom of a long page quickly. Right after `abx hover <ref>` on an item of a list or pane that scrolls on its own,
+  it wheels over that item instead, scrolling that list or pane, until the pointer moves (`click`, `type`, `select`)
+  or the page changes. If a field inside that pane has focus, it wheels mid-page as usual. Not needed for
   targets a few screens away — `click` scrolls by itself.
 - `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it
   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then

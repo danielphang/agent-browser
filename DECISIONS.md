@@ -2784,3 +2784,38 @@ Undo: revert 313acb1.
   fixture changed after cd129630.
 - **Undo.** Revert the fix commit. `test_scroll_after_hover_wheels_where_hover_left_the_pointer` and t_abx.py's
   panes.html check fail again.
+
+## #288 rf1: `scroll` keeps the hovered point only over a pane clear of the focused element (2026-12-09, burn-down loop 4, fix wave after verify r1)
+- **Why.** V288-1 (r1 verifier, blocking): after `type 12` into longform.html's number field and `hover` on it,
+  `scroll down 600` wheeled over the focused field. Chrome stepped it to 5 or 6, the page stayed at 0 and abx printed
+  `ok`; main kept 12 and scrolled 600 (`evidence/issues/288-scroll-keep-pointer/r1-verifier/vrepro-branch.txt`,
+  `vrepro-main.txt`; again in `rf1-coder/repro-before.txt`).
+- **First attempt, dropped on evidence.** Moving off only when the node hit at the hovered point is inside the
+  focused element (#287's WHEEL_JS `focused`) fixed that case, not its pattern. After `hover` on the heading above the
+  field, the page's scroll carried the field under the pointer and stepped it (case G: 12 to 5, page 100, 1 of 3
+  runs). On panefield.html, a result above a focused number field in the same pane did the same (case P1: 12 to 7,
+  the list stopped near 220, 2 of 3 runs). Whether it happens depends on where in the hovered box the pointer rests
+  (`rf1-coder/repro-firstfix.txt`). Main kept 12 in every run (`rf1-coder/repro-main.txt`).
+- **What.** `scroll` keeps the hovered point only when `OFF_PANE_JS` on the node hit there answers `''`: a wheel there
+  scrolls a container of the page (`SCROLL_BOX_JS`, split out of `SCROLLER_JS` so both use one test) that does not
+  hold the focused element below itself. On `'page'` or `'focused'`, or for a point in an iframe (`'frame'`, not judged,
+  as #287's `_wheel_point`), it takes main's mid-page move. No new CDP method or input event type.
+- **Decided without the user: a hover over the page's own content keeps nothing.** The feature is for panes. A wheel
+  from the hovered point that scrolls the page carries all of it under that point, where main's central point would
+  not pass, and scrolls nothing main's wheel does not.
+- **Decided without the user: any focused element inside the pane counts, not only number fields.** A focused custom
+  control may take the wheel too, and the cost is main's behaviour: after `type` into a filter box inside the results
+  pane, hover then scroll wheels mid-page. A focused element that is the pane, or holds it (a focused wrapper), does
+  not count. After `type` into a field outside the pane, hover then scroll still scrolls the pane (case P3).
+- **Decided without the user: a hovered point in an iframe is not judged.** Mid-page, as on main, in a same-origin
+  and a cross-site frame (`rf1-coder/repro-after.txt` cases H and X).
+- **Residual, unmeasured.** A pane at its end chains the wheel to the page, which can carry page content, such as a
+  focused field outside the pane, under the pointer.
+- **Tests.** Additions only, in 0159e996: a test_move.py case for `page`, `focused` and `frame`, t_abx.py checks
+  `ALL_CHECKS[208]` and `[209]`, and the page `stealth-check/www/panefield.html`. A first rf1 tests commit, f8deebeb,
+  never pushed, covered only the hovered field and was redone once the first attempt failed cases G and P1. The r1
+  tests are unchanged: `test_scroll_after_hover_wheels_where_hover_left_the_pointer` still passes, its fake page
+  answering no reason (a pane, nothing focused).
+- **Evidence.** `rf1-coder/red-unit.txt`, `repro-before.txt`, `repro-firstfix.txt`, `repro-after.txt`,
+  `repro-main.txt`, `unit.txt`, `integration.txt`.
+- **Undo.** Revert eb635041. Then the tests in 0159e996 fail again.
