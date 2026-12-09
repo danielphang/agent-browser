@@ -181,3 +181,26 @@ def test_wait_still_hands_off_a_page_a_js_dialog_holds_while_it_navigates(fake_c
     code, out = run_abx(["wait", "--text", "took 17", "--timeout", "5"], capsys)
     assert code == 3
     assert out[0].startswith("error: page not responding (JS dialog open, or page hung)")
+
+
+class Leaving(Tab):
+    """Chrome answers Page.navigate while another navigation is pending: it drops that one and loads the new URL, and
+    the page it loads answers the held calls (spike_calls.txt G: Page.navigate is browser-side)."""
+
+    def handle(self, ws, msg):
+        if msg.get("method") != "Page.navigate":
+            return super().handle(ws, msg)
+        self.ws, self.to = ws, msg["params"]["url"]
+        with self.lock:
+            self.held = self.held or []
+        self.commit()
+        self.reply(msg)
+
+
+def test_open_leaves_a_page_whose_site_never_answers(fake_chrome, capsys):
+    """Without this an agent cannot leave a site that never answers: every command, `open` included, says the page
+    is still loading (evidence/issues/235-slow-page-not-hung/r1-coder/main-vs-branch.txt, "never: open another page")."""
+    fake_chrome(Leaving(START, SLOW, commit_s=None, pending=True))
+    code, out = run_abx(["open", NEXT], capsys)
+    assert (code, out[0]) == (0, "ok"), out
+    assert f"url={NEXT} title=Next page" in out

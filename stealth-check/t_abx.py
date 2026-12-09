@@ -582,6 +582,8 @@ ALL_CHECKS = [
     "(#235)",
     "slow page: `abx open` of a page whose site answers after 33 s (past open's 30 s) exits 1 with `the page is still "
     "loading`, not 3; then `wait --text` for its text exits 0, and the server sees the page once (#235)",
+    "slow page: while a page whose site never answers is still on its way (`abx open` of it exits 1 `the page is still "
+    "loading`), `abx open` of another page leaves it: exit 0 with that page's url= line (#235)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1174,6 +1176,47 @@ def check_slow_page():
               and w.code == 0 and f"url={site}/slow33 " in w.out and hits("/slow33") == 1,
               f"open exit={r.code} ({r.secs:.1f}s) line1={r.line1!r}; wait exit={w.code} ({w.secs:.1f}s) "
               f"out={w.out.strip()[:200]!r}; server GETs of /slow33={hits('/slow33')}", "#235")
+        with suppress(OSError):  # test cleanup only
+            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+    finally:
+        srv.shutdown()
+
+
+NEVER_PORT = WEB_PORT + 8
+
+
+class Never(http.server.BaseHTTPRequestHandler):
+    """#235: /never answers after 600 s, later than the run; anything else at once."""
+
+    def do_GET(self):
+        if self.path == "/never":
+            time.sleep(600)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(f"<!doctype html><title>{self.path}</title><p>{self.path}</p>".encode())
+
+    def log_message(self, *a):
+        pass
+
+
+def check_leave_loading():
+    """#235: a tab still loading a page whose site never answers is not a dead end: `open` of another URL navigates
+    away. Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
+    home = RUN / "home-leave"
+    env = dict(ENV, ABX_AGENT="leave", ABX_HOME=str(home))
+    site = f"http://127.0.0.1:{NEVER_PORT}"
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", NEVER_PORT), Never)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        n = abx("open", site + "/never", env=env)
+        o = abx("open", site + "/after", env=env)
+        check(ALL_CHECKS[219], n.code == 1 and n.line1.startswith("error: the page is still loading")
+              and o.code == 0 and o.line1 == "ok" and f"url={site}/after " in o.out,
+              f"open /never exit={n.code} ({n.secs:.1f}s) line1={n.line1!r}; open /after exit={o.code} ({o.secs:.1f}s) "
+              f"out={o.out.strip()[:200]!r}", "#235")
+        tid = json.loads((home / "agents" / "leave.json").read_text())["targetId"]
         with suppress(OSError):  # test cleanup only
             urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
     finally:
@@ -2719,6 +2762,7 @@ def run_checks():
     check_download()
     # 12i a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
     check_slow_page()
+    check_leave_loading()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)
