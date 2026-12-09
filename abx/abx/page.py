@@ -97,9 +97,9 @@ BLOCKED_JS = """function () {
 }"""
 DISABLED_JS = "function () { return this.matches?.(':disabled') ? 'disabled' : ''; }"
 # Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null; with `own`, the element
-# itself counts.
+# itself counts (a hit-tested node may be a shadow root or text, which do not).
 SCROLLER_JS = """function (own) {
-  for (let c = own ? this : this.parentElement || this.getRootNode().host;
+  for (let c = own && this.nodeType === 1 ? this : this.parentElement || this.getRootNode().host;
        c && c !== document.body && c !== document.documentElement; c = c.parentElement || c.getRootNode().host) {
     const s = getComputedStyle(c);
     if (/auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight) {
