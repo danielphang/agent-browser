@@ -640,11 +640,12 @@ class Tab:
         self.mouse, self.new_doc = (x, y), False
 
     async def wheel(self, total_px, sideways=False, moved=None):
-        """`moved` (async, no args): asked after each step; when false, the rest is not sent (#287)."""
+        """`moved` (async, no args): asked after each step; when false, the rest is not sent (#287). Each step waits its
+        gap before it goes out, so it never follows at once a read or ack the page held until its long task ended."""
         for d, ms in human.scroll_steps(total_px, self.rng):
+            await asyncio.sleep(ms / 1000)
             await self.mouse_event(type="mouseWheel", x=self.mouse[0], y=self.mouse[1], deltaX=d if sideways else 0,
                                    deltaY=0 if sideways else d)
-            await asyncio.sleep(ms / 1000)
             if moved and not await moved():
                 return
 
@@ -759,14 +760,14 @@ class Tab:
             anchor, f = f.owner, f.parent
 
         async def moved():
-            """Whether the box left `seen` (re-read every 40 ms for a burst's 0.3 s settle); if not, the node under the
-            pointer took the step and goes in `ate`."""
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
             nonlocal seen
-            for _ in range(8):
+            for _ in range(20):
                 if (now := (await self.box(backend_id))[:2]) != seen:
                     seen = now
                     return True
-                await asyncio.sleep(0.04)
+                await asyncio.sleep(0.016)
             ate.add((await top.hit_at(*top.mouse))[0])
             return False
 

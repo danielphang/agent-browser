@@ -180,7 +180,8 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
 - `abx click <eN | x,y>` → resolve quads; if outside the visual viewport (`Page.getLayoutMetrics().cssVisualViewport`),
   move the pointer (same Bezier path as clicks, from the saved position) over the target's nearest visible scroll
   container (or the page) and wheel toward it (steps of
-  80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). The pointer wheels only from a point where the
+  80–120 px, each sent 30–90 ms after the read or input before it, never the moment a read the page's long task held
+  answers; re-measure each step, ≤30 steps). The pointer wheels only from a point where the
   browser's hit test (`DOM.getNodeForLocation`) finds a node in the page's own document, outside a focused element
   that does not hold the target (a focused number field steps its value on a wheel; a focused `<main>` holding the
   target does not count), whose scroll container is the one to move: where it rests if so, else near the target's
