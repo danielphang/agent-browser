@@ -1,0 +1,63 @@
+# Verifier r2, #287: main vs branch, same reproduction, run by this verifier.
+#   main = debea4a4 (origin/main; abx/ from `git archive debea4a4 abx` in a scratch dir)
+#   fix  = branch HEAD 3fa1af8a (abx/ identical to fix-wave commit 4cc60df5: `git diff --stat 4cc60df5 3fa1af8a -- abx stealth-check` is empty)
+# Real abx CLI, throwaway headless Chrome 158 (port 9393, fresh profile), local pages served on 127.0.0.1:8843 from
+# the branch's stealth-check/www + r1-verifier/www-extra (far, panelform) + rf1-coder/www-extra (maptiles, bodyscroll)
+# + r2-verifier/www-extra (farjank, farbusy, farsnap: new regression probes for the fix wave's per-step box read).
+# 3 fresh loads per scenario per window size per code; a run is "ok" when open/snapshot/first act/far act all exit 0;
+# state = the page's own status line after the far act (page= and vh= dropped). Raw: repro.jsonl and
+# repro-{main,fix}-{1200x800,1440x900}.txt (each starts with its command line and ends with exit=0).
+# r1 findings re-checked here: V287-1 = gridfull (one step into the grid, then off-screen; main a full burst),
+# V287-2 = skipmain, V287-3 = grid90, V287-4 = map / maptall (zoom after `Zoom in` is 11).
+# Pre-existing on main, unchanged: farsnap (scroll-snap page) ends off-screen on both = open issue #262.
+
+$ python3 table.py repro.jsonl
+1200x800  grid       | main: 0/3 ok  grid=499 clicked=r3                                        0.86-0.96s | r1: - | fix: 3/3 ok  grid=0 clicked=export                                      4.05-4.18s
+1200x800  sidenav    | main: 0/3 ok  nav=499 clicked=s3                                         0.86-0.93s | r1: - | fix: 3/3 ok  nav=0 clicked=next                                         4.21-4.44s
+1200x800  longform   | main: 0/3 ok  guests=6 name=; guests=7 name=                             0.87-1.06s | r1: - | fix: 3/3 ok  guests=12 name=Ana                                         3.08-3.56s
+1200x800  map        | main: 0/3 ok  zoom=5 clicked=zin; zoom=6 clicked=zin                     0.93-1.02s | r1: - | fix: 3/3 ok  zoom=10 clicked=allstores                                  5.77-6.02s
+1200x800  maptall    | main: 0/3 ok  zoom=5 clicked=zin; zoom=6 clicked=zin                     0.95-1.03s | r1: - | fix: 3/3 ok  zoom=10 clicked=allstores                                  5.96-6.01s
+1200x800  grid-hover | main: 0/3 ok  grid=499 clicked=r3                                        0.90-0.97s | r1: - | fix: 3/3 ok  grid=0 clicked=r3                                          3.32-3.49s
+1200x800  grid90     | main: 0/3 ok  grid=499 clicked=r3                                        0.85-0.91s | r1: - | fix: 3/3 ok  grid=0 clicked=export                                      4.83-5.27s
+1200x800  skipmain   | main: 0/3 ok  grid=499 clicked=r3 focus=main                             0.80-0.89s | r1: - | fix: 3/3 ok  grid=0 clicked=export focus=export                         4.17-4.31s
+1200x800  gridfull   | main: 0/3 ok  grid=499 clicked=r3                                        0.82-1.06s | r1: - | fix: 0/3 ok  grid=108 clicked=r3; grid=86 clicked=r3; grid=97 clicked=r 0.95-0.99s
+1200x800  maptiles   | main: 0/3 ok  zoom=5 clicked=zin; zoom=6 clicked=zin                     0.98-1.03s | r1: - | fix: 0/3 ok  zoom=9 clicked=zin                                         2.59-2.69s
+1200x800  panelform  | main: 0/3 ok  guests=6 name= panel=0; guests=7 name= panel=0             0.94-1.00s | r1: - | fix: 3/3 ok  guests=12 name=Ana panel=851; guests=12 name=Ana panel=854 3.23-3.57s
+1200x800  far        | main: 3/3 ok  clicked=go                                                 4.96-5.59s | r1: - | fix: 3/3 ok  clicked=go                                                 5.02-5.46s
+1200x800  farjank    | main: 3/3 ok  clicked=go                                                 12.25-13.30s | r1: - | fix: 3/3 ok  clicked=go                                                 13.25-14.15s
+1200x800  farbusy    | main: 3/3 ok  clicked=go                                                 15.75-16.65s | r1: - | fix: 3/3 ok  clicked=go                                                 18.90-24.30s
+1200x800  farsnap    | main: 0/3 ok  clicked=near                                               0.95-1.08s | r1: - | fix: 0/3 ok  clicked=near                                               2.17-2.32s
+1440x900  grid       | main: 0/3 ok  grid=569 clicked=r3                                        0.86-0.98s | r1: - | fix: 3/3 ok  grid=0 clicked=export                                      4.11-4.26s
+1440x900  sidenav    | main: 0/3 ok  nav=569 clicked=s3                                         0.89-1.04s | r1: - | fix: 3/3 ok  nav=0 clicked=next                                         4.25-4.59s
+1440x900  longform   | main: 0/3 ok  guests=6 name=                                             1.01-1.04s | r1: - | fix: 3/3 ok  guests=12 name=Ana                                         3.37-4.13s
+1440x900  map        | main: 0/3 ok  zoom=5 clicked=zin                                         1.02-1.06s | r1: - | fix: 3/3 ok  zoom=10 clicked=allstores                                  6.26-6.43s
+1440x900  maptall    | main: 0/3 ok  zoom=5 clicked=zin                                         0.95-1.06s | r1: - | fix: 3/3 ok  zoom=10 clicked=allstores                                  6.19-6.37s
+1440x900  grid-hover | main: 0/3 ok  grid=569 clicked=r3                                        0.91-0.98s | r1: - | fix: 3/3 ok  grid=0 clicked=r3                                          3.29-3.68s
+1440x900  grid90     | main: 0/3 ok  grid=569 clicked=r3                                        0.91-0.98s | r1: - | fix: 3/3 ok  grid=0 clicked=export                                      4.75-5.09s
+1440x900  skipmain   | main: 0/3 ok  grid=569 clicked=r3 focus=main                             0.89-0.95s | r1: - | fix: 3/3 ok  grid=0 clicked=export focus=export                         4.24-4.45s
+1440x900  gridfull   | main: 0/3 ok  grid=569 clicked=r3                                        0.88-1.02s | r1: - | fix: 0/3 ok  grid=107 clicked=r3; grid=109 clicked=r3; grid=96 clicked= 0.96-1.00s
+1440x900  maptiles   | main: 0/3 ok  zoom=4 clicked=zin; zoom=5 clicked=zin                     1.00-1.10s | r1: - | fix: 0/3 ok  zoom=9 clicked=zin                                         2.67-2.74s
+1440x900  panelform  | main: 0/3 ok  guests=6 name= panel=0                                     0.98-1.05s | r1: - | fix: 3/3 ok  guests=12 name=Ana panel=957; guests=12 name=Ana panel=958 3.36-3.93s
+1440x900  far        | main: 3/3 ok  clicked=go                                                 5.03-5.38s | r1: - | fix: 3/3 ok  clicked=go                                                 5.40-5.47s
+1440x900  farjank    | main: 3/3 ok  clicked=go                                                 13.17-14.08s | r1: - | fix: 3/3 ok  clicked=go                                                 13.91-14.74s
+1440x900  farbusy    | main: 3/3 ok  clicked=go                                                 14.85-18.45s | r1: - | fix: 3/3 ok  clicked=go                                                 19.35-24.75s
+1440x900  farsnap    | main: 0/3 ok  clicked=near                                               1.00-1.04s | r1: - | fix: 0/3 ok  clicked=near                                               2.21-2.29s
+
+$ cat farbusy-stats.txt
+# far-act seconds per (size, scenario, code), all runs ok; from repro.jsonl. median / min-max / n
+far      1200x800 main ok=3/3 median=5.24s range=4.96-5.59s [5.59, 4.96, 5.24]
+far      1200x800 fix  ok=3/3 median=5.35s range=5.02-5.46s [5.02, 5.46, 5.35]
+far      1440x900 main ok=3/3 median=5.24s range=5.03-5.38s [5.03, 5.24, 5.38]
+far      1440x900 fix  ok=3/3 median=5.43s range=5.40-5.47s [5.43, 5.4, 5.47]
+farjank  1200x800 main ok=3/3 median=12.92s range=12.25-13.30s [12.92, 13.3, 12.25]
+farjank  1200x800 fix  ok=3/3 median=13.25s range=13.25-14.15s [13.25, 13.25, 14.15]
+farjank  1440x900 main ok=3/3 median=13.59s range=13.17-14.08s [13.17, 14.08, 13.59]
+farjank  1440x900 fix  ok=3/3 median=14.72s range=13.91-14.74s [14.74, 14.72, 13.91]
+farbusy  1200x800 main ok=3/3 median=16.20s range=15.75-16.65s [16.2, 15.75, 16.65]
+farbusy  1200x800 fix  ok=3/3 median=19.80s range=18.90-24.30s [24.3, 19.8, 18.9]
+farbusy  1440x900 main ok=3/3 median=17.10s range=14.85-18.45s [18.45, 17.1, 14.85]
+farbusy  1440x900 fix  ok=3/3 median=21.60s range=19.35-24.75s [19.35, 21.6, 24.75]
+farsnap  1200x800 main ok=0/3 median=1.04s range=0.95-1.08s [0.95, 1.04, 1.08]
+farsnap  1200x800 fix  ok=0/3 median=2.28s range=2.17-2.32s [2.28, 2.32, 2.17]
+farsnap  1440x900 main ok=0/3 median=1.02s range=1.00-1.04s [1.0, 1.02, 1.04]
+farsnap  1440x900 fix  ok=0/3 median=2.24s range=2.21-2.29s [2.29, 2.21, 2.24]
