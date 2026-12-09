@@ -96,19 +96,37 @@ BLOCKED_JS = """function () {
   return 'covered by ' + m.localName + (name ? ` "${name.slice(0, 60)}"` : '');
 }"""
 DISABLED_JS = "function () { return this.matches?.(':disabled') ? 'disabled' : ''; }"
-# Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null; with `own`, the element
-# itself counts (a hit-tested node may be a shadow root or text, which do not).
-SCROLLER_JS = """function (own) {
+# Run on the element: its nearest scrolling ancestor (crossing shadow roots), or null; with `own`, the element itself
+# counts (a hit-tested node may be a shadow root or text, which do not).
+SCROLL_BOX_JS = """function (own) {
   for (let c = own && this.nodeType === 1 ? this : this.parentElement || this.getRootNode().host;
        c && c !== document.body && c !== document.documentElement; c = c.parentElement || c.getRootNode().host) {
     const s = getComputedStyle(c);
-    if (/auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight) {
-      const r = c.getBoundingClientRect();
-      return [r.x, r.y, r.width, r.height];
-    }
+    if (/auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight) return c;
   }
   return null;
 }"""
+# Run on the element: rect of SCROLL_BOX_JS's container, or null.
+SCROLLER_JS = """function (own) {
+  const c = (%s).call(this, own);
+  if (!c) return null;
+  const r = c.getBoundingClientRect();
+  return [r.x, r.y, r.width, r.height];
+}""" % SCROLL_BOX_JS
+# Run on the node hit where `hover` left the pointer, for `scroll` (#288): why a wheel there is not for a pane the
+# agent pointed at, else ''. 'page': it scrolls the page itself (no SCROLL_BOX_JS container around the node, the node
+# included). 'focused': that container holds a focused number field (open shadow roots crossed), which the wheel can
+# carry under the pointer, and Chrome steps it instead of scrolling. No other focused element takes the wheel, a clicked
+# result button included (evidence/issues/288-scroll-keep-pointer/rf2-coder/wheel-kinds.txt).
+OFF_PANE_JS = """function () {
+  const box = (%s).call(this, true);
+  if (!box) return 'page';
+  let a = document.activeElement;
+  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+  if (!a?.matches('input[type=number]')) return '';
+  for (let e = a.parentNode; e; e = e.parentNode || e.host) if (e === box) return 'focused';
+  return '';
+}""" % SCROLL_BOX_JS
 # Run on the node hit at a point the pointer may wheel from (#287), with the act's target (or the <iframe> holding it):
 # 'focused' inside a focused element that does not hold the target (open shadow roots crossed: a focused number field
 # steps its value on a wheel over it; a focused <main> the target is in does not), else the rect of the scroll
@@ -817,6 +835,12 @@ class Tab:
                                                        "includeUserAgentShadowDOM": True,
                                                        "ignorePointerEventsNone": False})
         return r["backendNodeId"], r.get("frameId", self.target_id)
+
+    async def off_pane(self, x, y):
+        """'' when a wheel at page viewport point (x, y) scrolls a pane of this frame's that holds no focused number
+        field, else why not (OFF_PANE_JS); 'frame' for a point in another frame, which is not judged (#288)."""
+        node, frame = await self.hit_at(x, y)
+        return "frame" if frame != self.target_id else await self.call(node, OFF_PANE_JS)
 
     async def hit_cover(self, backend_id, x, y, file_ok=False, around=False):
         """(`cover`'s answer, a hit in a frame around this one judged there as a cover of the <iframe> this frame sits

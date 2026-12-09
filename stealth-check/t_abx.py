@@ -545,6 +545,16 @@ ALL_CHECKS = [
     "wheel: after a click on a row of a data grid that fills the viewport (gridfull.html), `Export all` below is "
     "refused `off-screen`, as on main, and the grid's scrollTop is at most one wheel burst (0.7 of the viewport), "
     "3 of 3 runs (#287 V287-1)",
+    "scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and "
+    "loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288)",
+    "scroll: `type` 12 into a number field (longform.html), `hover` that field or the heading above it, then `scroll down "
+    "600`: all exit 0, the field still holds 12 and the page scrolled, 3 of 3 runs each, a fresh load each (#288 V288-1)",
+    "scroll: in a results pane holding a number field (panefield.html), `type` 12 into the field, `hover` a result above "
+    "it, `scroll down 600`: all exit 0 and the field still holds 12; after `type` into Search, outside the pane, the "
+    "same `hover` and `scroll` scroll the list and the map sees no wheel, 3 of 3 runs each (#288 V288-1)",
+    "scroll: on panes.html, `click` a result (Chrome focuses the clicked button), `hover` another result, then `scroll "
+    "down 1500`: all exit 0, the list scrolls and loads more rows, and the map sees no wheel, 3 of 3 runs, a fresh load "
+    "each (#288 V288-2)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1581,6 +1591,80 @@ def check_wheel_point():
           "abx click: wheel point; #287")
 
 
+def check_scroll_pane():
+    """#288: panes.html is a page that does not scroll itself: a results list in its own pane on the left, 20 rows that
+    grow as it nears its end, beside a map that zooms on a wheel. `hover` on a result, then `scroll`, must wheel where
+    the pointer rests: the list scrolls and loads more, the map sees no wheel. Three runs, a fresh load each. On main
+    `scroll` first moved the pointer to a random point in the viewport's central half, over the map."""
+    runs = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/panes.html?tag=panes{i}")
+        s = abx("snapshot")
+        h = abx("hover", ref(s.out, "button", "Result 3") or "e0")
+        sc = abx("scroll", "down", "1500")
+        line = next((ln for ln in abx("text").out.splitlines() if ln.startswith("list=")), "")
+        runs.append(([o.code, s.code, h.code, sc.code], dict(re.findall(r"(\w+)=(\d+)", line))))
+    check(ALL_CHECKS[207], all(ex == [0] * 4 and int(st.get("list", 0)) > 0 and int(st.get("rows", 0)) > 20
+                               and st.get("mapwheels") == "0" and st.get("zoom") == "10" for ex, st in runs),
+          f"runs (exits open/snapshot/hover/scroll, state)={runs}", "abx scroll: wheel where the pointer rests; #288")
+
+
+def check_scroll_focused_field():
+    """#288 V288-1: Chrome steps a focused number field on a wheel over it, and `type` leaves the field focused. After
+    `hover`, `scroll` must not wheel over that field or where the wheel carries it under the pointer: on longform.html,
+    a page that scrolls itself, after `hover` on the field or on the heading above it; on panefield.html, after `hover`
+    on a result above the field in the same results pane. The field keeps 12. After `type` into panefield.html's Search,
+    outside the pane, `hover` on a result then `scroll` still scrolls the list, with no wheel on the map. Three runs
+    each, a fresh load each. Before the fix the field became 5, 6 or 7 with every exit 0
+    (evidence/issues/288-scroll-keep-pointer/rf1-coder/repro-before.txt, repro-firstfix.txt)."""
+    seqs = [("longform", ("spinbutton", "Guests"), "12", ("spinbutton", "Guests")),
+            ("longform", ("spinbutton", "Guests"), "12", ("heading", "Booking")),
+            ("panefield", ("spinbutton", "Guests"), "12", ("button", "Result 3")),
+            ("panefield", ("textbox", "Search"), "x", ("button", "Result 3"))]
+    runs = []
+    for n, (name, field, text, hovered) in enumerate(seqs):
+        for i in range(3):
+            o = abx("open", f"{BASE}/{name}.html?tag=hoverfocus{n}{i}")
+            s = abx("snapshot")
+            t = abx("type", ref(s.out, *field) or "e0", text)
+            h = abx("hover", ref(s.out, *hovered) or "e0")
+            sc = abx("scroll", "down", "600")
+            line = next((ln for ln in abx("text").out.splitlines() if re.match(r"(guests|list)=", ln)), "")
+            runs.append(([o.code, s.code, t.code, h.code, sc.code], dict(re.findall(r"(\w+)=(\S*)", line))))
+    ok = [ex == [0] * 5 for ex, _ in runs]
+    num = lambda st, key: int(st[key]) if st.get(key, "").isdigit() else -1
+    check(ALL_CHECKS[208], all(ok[:6]) and all(st.get("guests") == "12" and num(st, "page") > 0 for _, st in runs[:6]),
+          f"runs (exits open/snapshot/type/hover/scroll, state; hover Guests x3, then the heading x3)={runs[:6]}",
+          "abx scroll: not over or toward a focused field; #288")
+    check(ALL_CHECKS[209], all(ok[6:]) and all(st.get("guests") == "12" for _, st in runs[6:9])
+          and all(num(st, "list") > 0 and st.get("mapwheels") == "0" for _, st in runs[9:]),
+          f"runs (exits open/snapshot/type/hover/scroll, state; Guests x3, then Search x3)={runs[6:]}",
+          "abx scroll: a pane holding the focused field is not wheeled; #288")
+
+
+def check_scroll_after_click():
+    """#288 V288-2: Chrome focuses a button it clicks, and a focused button does not step on a wheel as a focused number
+    field does. On panes.html, after `click` on a result and `hover` on another, `scroll down 1500` must still scroll
+    the list and load more, with no wheel on the map. Three runs, a fresh load each. Before the fix the list stayed at 0
+    and the map zoomed to -5 or -6, every exit 0 (evidence/issues/288-scroll-keep-pointer/r2-verifier/vrepro-branch.txt
+    case K)."""
+    runs = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/panes.html?tag=clickpane{i}")
+        s = abx("snapshot")
+        c = abx("click", ref(s.out, "button", "Result 5") or "e0")
+        s2 = abx("snapshot")
+        h = abx("hover", ref(s2.out, "button", "Result 3") or "e0")
+        sc = abx("scroll", "down", "1500")
+        line = next((ln for ln in abx("text").out.splitlines() if ln.startswith("list=")), "")
+        runs.append(([o.code, s.code, c.code, s2.code, h.code, sc.code], '"Result 5" (focused)' in s2.out,
+                     dict(re.findall(r"(\w+)=(\d+)", line))))
+    check(ALL_CHECKS[210], all(ex == [0] * 6 and focused and int(st.get("list", 0)) > 0 and int(st.get("rows", 0)) > 20
+                               and st.get("mapwheels") == "0" and st.get("zoom") == "10" for ex, focused, st in runs),
+          f"runs (exits open/snapshot/click/snapshot/hover/scroll, Result 5 focused, state)={runs}",
+          "abx scroll: a focused button in the pane does not stop the wheel there; #288")
+
+
 def check_upload():
     """#8: `abx upload` on upload.html, then in iframes (#161). The page gets the files after a trusted click on the
     input or on the control that opens it, and nothing when abx refuses. Runs after the probe-wide checks: in the button
@@ -2370,6 +2454,12 @@ def run_checks():
     check_stale_refs()
     # 10o a far act wheels the page, not the scroll box, sidebar, focused field or map the pointer rests on (#287)
     check_wheel_point()
+    # 10p `scroll` wheels where the pointer rests: a list in its own pane, hovered first, scrolls (#288)
+    check_scroll_pane()
+    # 10q `scroll` after `hover` on the focused number field wheels mid-page: the field keeps its value (#288 V288-1)
+    check_scroll_focused_field()
+    # 10r `scroll` after `click` on a result, then `hover` on another, still scrolls the pane (#288 V288-2)
+    check_scroll_after_click()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

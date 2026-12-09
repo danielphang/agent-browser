@@ -2750,3 +2750,121 @@ Undo: revert 313acb1.
 - **Evidence.** `evidence/issues/287-wheel-under-pointer/gates.txt`, `tests-untouched.txt`, `rebased-tests.txt`,
   `REPORT.md`, `rvf1-verifier/integration.txt`, `r2-review/verdict.json`.
 - **Undo.** Reopen #287 and revert the squash commit, or work #323 and #324.
+
+## #288: `scroll` wheels where `hover` left the pointer, else mid-page as before (2026-12-09, burn-down loop 4, r1 coder)
+- **What.** `hover` saves the point it left the pointer at as agent state `"hovered"`. `scroll` wheels from that
+  point, with no move, while the pointer still rests there (`"mouse"` equals it) on a document that has seen it there
+  (not `new_doc`, #183). Otherwise it moves to a random point in the viewport's central half and wheels there, as on
+  main. `hover <row>` then `scroll` now scrolls a list in its own pane. On panes.html, branch: list 1500 then 3000,
+  rows 40 then 80, map 0 wheels; main: list 0, rows 20, map 15 then 31 wheels, 3 of 3 runs each
+  (`evidence/issues/288-scroll-keep-pointer/r1-coder/repro-branch.txt`, `repro-main.txt`). No new CDP method, no new
+  input event type.
+- **Decided without the user: not the issue's proposed fix.** The issue proposed wheeling wherever the pointer rests,
+  moving only with no saved point or one off the viewport. A prototype of that (`r1-coder/keep-pointer-prototype.diff`)
+  did worse than main on #287's pages, 3 of 3 runs each (`r1-coder/after-act-keep-pointer.txt` against
+  `after-act-main.txt`). After `click` on `Section 3` of sidenav.html's fixed scrolling sidebar, `scroll down 2000`
+  scrolled the sidebar (nav=1687, page 201-281) where main scrolled the article (nav=0, page=1424). After `type 12`
+  into longform.html's number field, `scroll down 600` stepped it to 5 or 6 and left the page at 0, with abx printing
+  `ok`. Main kept 12 and scrolled 600. A click, `type` or `select` leaves the pointer on what it clicked, and a scroll
+  there is rarely what the agent meant. A `hover` is how an agent points at a pane. With this rule the branch gives
+  main's output on both pages (`r1-coder/after-act-branch.txt`).
+- **Decided without the user: a page loaded since the hover counts as no hover.** What lies under the pointer on the
+  new document was never pointed at, so scroll keeps main's mid-page point and main's move, which the new page sees
+  before the wheel.
+- **Decided without the user: no viewport check on the hovered point.** A hover always leaves the pointer inside the
+  viewport. It falls outside only if the window shrinks between `hover` and `scroll`, which nothing here does.
+- **Tests commit rewritten twice before any push.** The first tests commit, d530ed1f, encoded the issue's proposal:
+  no move after `click 300,200`, and on a page loaded under the pointer an arrival there before the wheel. Once the
+  prototype showed that proposal does worse than main, the tests were redone in test_move.py. Then the branch's
+  integration run showed panes.html's 20 rows of 60 px fit in the integration window's 1419 px pane, so the list could
+  not scroll at all: 15 wheels reached it, 0 scroll events (`r1-coder/integration-a7bebfb0-short-panes.txt`). Its rows
+  are now 10vh, so the list overflows in any window. Both changes are in the tests commit on the branch, cd129630
+  (`r1-coder/tests-rewrite.diff`: test_move.py and panes.html only; t_abx.py unchanged). The red runs are at cd129630
+  (`r1-coder/red.txt`, `integration-red.txt`). The earlier runs are kept under their commit names. No test line or
+  fixture changed after cd129630.
+- **Undo.** Revert the fix commit. `test_scroll_after_hover_wheels_where_hover_left_the_pointer` and t_abx.py's
+  panes.html check fail again.
+
+## #288 rf1: `scroll` keeps the hovered point only over a pane clear of the focused element (2026-12-09, burn-down loop 4, fix wave after verify r1)
+- **Why.** V288-1 (r1 verifier, blocking): after `type 12` into longform.html's number field and `hover` on it,
+  `scroll down 600` wheeled over the focused field. Chrome stepped it to 5 or 6, the page stayed at 0 and abx printed
+  `ok`; main kept 12 and scrolled 600 (`evidence/issues/288-scroll-keep-pointer/r1-verifier/vrepro-branch.txt`,
+  `vrepro-main.txt`; again in `rf1-coder/repro-before.txt`).
+- **First attempt, dropped on evidence.** Moving off only when the node hit at the hovered point is inside the
+  focused element (#287's WHEEL_JS `focused`) fixed that case, not its pattern. After `hover` on the heading above the
+  field, the page's scroll carried the field under the pointer and stepped it (case G: 12 to 5, page 100, 1 of 3
+  runs). On panefield.html, a result above a focused number field in the same pane did the same (case P1: 12 to 7,
+  the list stopped near 220, 2 of 3 runs). Whether it happens depends on where in the hovered box the pointer rests
+  (`rf1-coder/repro-firstfix.txt`). Main kept 12 in every run (`rf1-coder/repro-main.txt`).
+- **What.** `scroll` keeps the hovered point only when `OFF_PANE_JS` on the node hit there answers `''`: a wheel there
+  scrolls a container of the page (`SCROLL_BOX_JS`, split out of `SCROLLER_JS` so both use one test) that does not
+  hold the focused element below itself. On `'page'` or `'focused'`, or for a point in an iframe (`'frame'`, not judged,
+  as #287's `_wheel_point`), it takes main's mid-page move. No new CDP method or input event type.
+- **Decided without the user: a hover over the page's own content keeps nothing.** The feature is for panes. A wheel
+  from the hovered point that scrolls the page carries all of it under that point, where main's central point would
+  not pass, and scrolls nothing main's wheel does not.
+- **Decided without the user: any focused element inside the pane counts, not only number fields.** A focused custom
+  control may take the wheel too, and the cost is main's behaviour: after `type` into a filter box inside the results
+  pane, hover then scroll wheels mid-page. A focused element that is the pane, or holds it (a focused wrapper), does
+  not count. After `type` into a field outside the pane, hover then scroll still scrolls the pane (case P3).
+- **Decided without the user: a hovered point in an iframe is not judged.** Mid-page, as on main, in a same-origin
+  and a cross-site frame (`rf1-coder/repro-after.txt` cases H and X).
+- **Residual, unmeasured.** A pane at its end chains the wheel to the page, which can carry page content, such as a
+  focused field outside the pane, under the pointer.
+- **Tests.** Additions only, in 0159e996: a test_move.py case for `page`, `focused` and `frame`, t_abx.py checks
+  `ALL_CHECKS[208]` and `[209]`, and the page `stealth-check/www/panefield.html`. A first rf1 tests commit, f8deebeb,
+  never pushed, covered only the hovered field and was redone once the first attempt failed cases G and P1. The r1
+  tests are unchanged: `test_scroll_after_hover_wheels_where_hover_left_the_pointer` still passes, its fake page
+  answering no reason (a pane, nothing focused).
+- **Evidence.** `rf1-coder/red-unit.txt`, `repro-before.txt`, `repro-firstfix.txt`, `repro-after.txt`,
+  `repro-main.txt`, `unit.txt`, `integration.txt`.
+- **Undo.** Revert eb635041. Then the tests in 0159e996 fail again.
+
+## #288 rf2: only a focused number field in the pane stops hover-then-scroll (2026-12-09, burn-down loop 4, fix wave after verify r2)
+- **Why.** V288-2 (r2 verifier, should-fix): Chrome focuses a button it clicks, and rf1's `OFF_PANE_JS` counted any
+  focused element inside the hovered pane. On panes.html, `click <Result 5>`, `hover <Result 3>`, `scroll down 1500`
+  wheeled mid-page: list 0, rows 20, the map zoomed to -5 or -6 by 15-16 wheels, every exit 0, 3 of 3 runs, as on main
+  (`evidence/issues/288-scroll-keep-pointer/r2-verifier/vrepro-branch.txt` case K; again in
+  `rf2-coder/repro-before.txt`, and in the integration Chrome in `rf2-coder/red-it-subset.txt`). Clicking a result and
+  then scrolling the list for more is the common flow on such a page.
+- **What.** `OFF_PANE_JS` answers `'focused'` only when the focused element (open shadow roots crossed) is an
+  `input[type=number]` inside the pane. Measured in headless Chrome 158, one wheel over each focused kind: a number
+  field steps (12 to 11) and the pane does not scroll. A date, time, datetime-local, month, week, range, select,
+  button, link, text input, textarea or `div[tabindex]` does not change, and the pane scrolls 100 px, the same as when
+  it is not focused (`rf2-coder/wheel-kinds.txt`). The rf1 sentence "a focused element that is the container, or
+  holds it, does not count" goes too, since a number field holds nothing. No new CDP method or input event type.
+- **Decided without the user: this replaces rf1's "any focused element inside the pane counts".** rf1 kept the broad
+  rule in case a focused custom control takes the wheel. Nothing measured does. The broad rule's cost was observed:
+  after a click in the pane, the feature was off and the map was zoomed. Residual, unmeasured: a page script that
+  handles the wheel only while its own control has focus now gets the wheel when that control passes under the
+  pointer.
+- **Decided without the user: #287's `WHEEL_JS` keeps its any-focused rule.** It has the same broad test, but there it
+  only makes a far act pick another wheel point, which costs one pointer move, not the act. The click path is merged
+  and outside #288.
+- **Tests.** Additions only, in cb350365: t_abx.py `check_scroll_after_click` (`ALL_CHECKS[210]`), which runs click,
+  hover, scroll on panes.html 3 times and asserts that the snapshot shows Result 5 `(focused)`, so the check cannot
+  pass if Chrome stops focusing the clicked button. It fails at cb350365 (`rf2-coder/red-it-subset.txt`) and passes with
+  the fix (`green-it-subset.txt`, `integration.txt`). `rf2-coder/it_subset.py` runs named t_abx checks after the full
+  run's first `open`.
+- **Evidence.** `rf2-coder/wheel-kinds.txt`, `repro-before.txt`, `repro-after.txt`, `repro-main.txt`,
+  `red-it-subset.txt`, `green-it-subset.txt`, `unit.txt`, `integration.txt`.
+- **Undo.** Revert 860ad92a. Then `ALL_CHECKS[210]` fails again.
+
+## #288 merged with open nits deferred to #326; the plain-scroll proposals filed as one issue, #327 (2026-12-09, burn-down loop 4, gatekeeper)
+- **What.** PR #325 merges with three nits open, all in #326: R288-2 (the `Hoverable` fake answers OFF_PANE_JS with
+  `None`, so the happy-path unit test rests on a falsy coincidence), R2-288-2 (CONTRACT.md:10 describes
+  `initial_pointer` too narrowly, main too) and RVF288-1 (a cross-site iframe inside a main-frame scrolling pane keeps
+  the hovered point; read from code, harmless direction). R2-288-1 (the PR body linked REPORT.md at d60740b6) is fixed
+  by this step's PR body. The coder, reviewer and verifier proposed three issues about a plain `scroll`'s mid-page
+  wheel point: two duplicates on the issue's "Inner panel" symptom and one on a focused number field mid-page. They
+  share one cause (`cmd_scroll` never checks what is under `human.initial_pointer`) and one fix (#287's `_wheel_point`
+  test), so they are filed as one issue, #327, to keep one PR on that code.
+- **Why.** The merge rule holds. The last verifier (rvf1) and last reviewer (r2) gates pass with no blocking finding
+  and no failed check. The r2 reviewer read the final code (8e682fe8); only evidence follows it. Test lines were only
+  added since the tests commit cd129630 (0 removed or changed, no merges), so nothing needs a ruling. `git merge
+  origin/main` was already up to date at 9ca14741, and the unit suite passes (756 passed). Nits do not need a fix wave,
+  and the loop cap was not reached.
+- **Evidence.** `evidence/issues/288-scroll-keep-pointer/r1-gatekeeper/gates.txt`, `tests-untouched.txt`,
+  `rebased-tests.txt`, `spot-check.txt`; `r3-verifier/integration.txt`, `r2-review/verdict.json`.
+- **Undo.** Reopen #288 and revert the squash commit, or work #326. Close #327 if the mid-page wheel point should stay
+  as it is.
