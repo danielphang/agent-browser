@@ -1,0 +1,8 @@
+$ git diff --stat f1447eba HEAD -- abx/abx abx/tests/test_allowlist.py TELLS.md
+ abx/abx/page.py | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+$ git diff f1447eba HEAD -- abx/abx | grep -nE "^\+.*(send\(|Runtime\.|DOM\.|Input\.|Page\.|Emulation\.|Accessibility\.)"
+grep exit 1 (1 = no new CDP call in the diff)
+$ uv run pytest -q tests/test_allowlist.py
+.....                                                                    [100%]
+5 passed in 0.04s
