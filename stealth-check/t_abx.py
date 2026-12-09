@@ -552,6 +552,9 @@ ALL_CHECKS = [
     "scroll: in a results pane holding a number field (panefield.html), `type` 12 into the field, `hover` a result above "
     "it, `scroll down 600`: all exit 0 and the field still holds 12; after `type` into Search, outside the pane, the "
     "same `hover` and `scroll` scroll the list and the map sees no wheel, 3 of 3 runs each (#288 V288-1)",
+    "scroll: on panes.html, `click` a result (Chrome focuses the clicked button), `hover` another result, then `scroll "
+    "down 1500`: all exit 0, the list scrolls and loads more rows, and the map sees no wheel, 3 of 3 runs, a fresh load "
+    "each (#288 V288-2)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1639,6 +1642,29 @@ def check_scroll_focused_field():
           "abx scroll: a pane holding the focused field is not wheeled; #288")
 
 
+def check_scroll_after_click():
+    """#288 V288-2: Chrome focuses a button it clicks, and a focused button does not step on a wheel as a focused number
+    field does. On panes.html, after `click` on a result and `hover` on another, `scroll down 1500` must still scroll
+    the list and load more, with no wheel on the map. Three runs, a fresh load each. Before the fix the list stayed at 0
+    and the map zoomed to -5 or -6, every exit 0 (evidence/issues/288-scroll-keep-pointer/r2-verifier/vrepro-branch.txt
+    case K)."""
+    runs = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/panes.html?tag=clickpane{i}")
+        s = abx("snapshot")
+        c = abx("click", ref(s.out, "button", "Result 5") or "e0")
+        s2 = abx("snapshot")
+        h = abx("hover", ref(s2.out, "button", "Result 3") or "e0")
+        sc = abx("scroll", "down", "1500")
+        line = next((ln for ln in abx("text").out.splitlines() if ln.startswith("list=")), "")
+        runs.append(([o.code, s.code, c.code, s2.code, h.code, sc.code], '"Result 5" (focused)' in s2.out,
+                     dict(re.findall(r"(\w+)=(\d+)", line))))
+    check(ALL_CHECKS[210], all(ex == [0] * 6 and focused and int(st.get("list", 0)) > 0 and int(st.get("rows", 0)) > 20
+                               and st.get("mapwheels") == "0" and st.get("zoom") == "10" for ex, focused, st in runs),
+          f"runs (exits open/snapshot/click/snapshot/hover/scroll, Result 5 focused, state)={runs}",
+          "abx scroll: a focused button in the pane does not stop the wheel there; #288")
+
+
 def check_upload():
     """#8: `abx upload` on upload.html, then in iframes (#161). The page gets the files after a trusted click on the
     input or on the control that opens it, and nothing when abx refuses. Runs after the probe-wide checks: in the button
@@ -2432,6 +2458,8 @@ def run_checks():
     check_scroll_pane()
     # 10q `scroll` after `hover` on the focused number field wheels mid-page: the field keeps its value (#288 V288-1)
     check_scroll_focused_field()
+    # 10r `scroll` after `click` on a result, then `hover` on another, still scrolls the pane (#288 V288-2)
+    check_scroll_after_click()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
