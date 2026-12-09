@@ -13,6 +13,8 @@
   `SCROLLER_JS`, `OFF_PANE_JS`, `Tab.off_pane`). Docs: `DESIGN-abx.md`, `skills/browser/SKILL.md` (scroll command,
   lazy lists), `TELLS.md` C7, the `scroll` help text, `DECISIONS.md`. Tests: `abx/tests/test_move.py` (7 cases),
   four t_abx.py checks, pages `stealth-check/www/panes.html` and `panefield.html`.
+- Review fix R288-1 (rvf1): both `SKILL.md` places now say that a list inside an iframe gets main's mid-page
+  wheel, and the lazy-list recipe tells the agent to say such a list may be incomplete when its count stops growing.
 
 ## Proof it works
 - Done-when, integration Chrome (t_abx.py, 3 fresh loads): list 1500, rows 40, zoom 10, map 0 wheels in each
@@ -152,3 +154,43 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (fix wave
 | main-vs-branch regression, headless (repro.sh, 3 runs each, main 9ca14741 abx via git archive): every case equals main or beats it. A: list 1500/3000, map 0 (main list 0, map 15-31). K: list 1500, map 0 (main list 0, map 15-16). P3: list 600, map 0 (main list 0, map 6-7). E, G, P1, P2: 12 kept as on main. F: scrollY=2000 on both | pass | `rf2-coder/repro-after.txt` |
 | tests untouched after the tests commit cd129630: git log -p --first-parent --no-merges cd129630..860ad92a -- abx/tests stealth-check/t_abx.py stealth-check/www: 0 removed or changed lines, 121 added (0159e996, cb350365), no merge commits, so no DECISIONS.md ruling is needed | pass | `rf2-coder/tests-diff.txt` |
 | focus/frontmost checks (launch restore, no focus steal, restore after new-tab click x3) | not-exercised | screen locked: frontmost com.apple.loginwindow before each run (screen-state.txt); t_abx.py reports them NOT-EXERCISED. The fix wave touches no launch or focus code |
+
+### r3-verifier — verifier (narrowed: V288-2 fix wave rf2, regression run, the fix wave's own diff) round 3
+
+gate: `{"gate": "pass", "stage": "issue-288-verify", "round": 3, "role": "verifier (narrowed: V288-2 fix wave rf2, regression run, the fix wave's own diff)", "failed_checks": [], "not_exercised": ["focus/frontmost checks (launch restore, no focus steal, restore after new-tab click x3)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on branch HEAD d60740b6 (cd abx && uv run pytest -q): 756 passed, exit 0 (includes test_allowlist.py) | pass | `r3-verifier/unit.txt` |
+| tests-untouched: git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www: commits 0159e996 and cb350365, 0 removed or changed lines, 121 added; tests commit cd129630 removes 0 lines; no merge commits on the branch. No DECISIONS.md ruling needed | pass | `r3-verifier/tests-untouched.txt` |
+| integration run on branch HEAD d60740b6 (t_abx.py, port 9335, screen locked): 210 PASS, 0 FAIL, 5 not exercised, exit 0; the four #288 checks pass, ALL_CHECKS[210] (V288-2) among them: Result 5 focused, list 1500, rows 40, zoom 10, mapwheels 0, 3 of 3 | pass | `r3-verifier/integration.txt` |
+| issue proof (Done-when), integration: panes.html `hover <Result 3>` then `scroll down 1500`, 3 of 3 fresh loads: list 1500, rows 40, zoom 10, mapwheels 0; `scroll command: wheel steps` passes (plain scroll moves the page). On main's code this pane check FAILs (r1-verifier/it-main, see regression-main-vs-branch.txt) | pass | `r3-verifier/integration.txt` |
+| issue proof (Done-when) and V288-2, headless Chrome 9393, vrepro.sh (r2's script, own ports, plus case K2): A hover Result 3, scroll 1500 twice: list 1500/3000, rows 40/60, mapwheels 0, 3 of 3. K click Result 5 (snapshot shows it focused), hover Result 3, scroll 1500: list 1500, rows 40, mapwheels 0, 3 of 3. K2 click Result 5, hover that same focused button, scroll 1500: list 1500, mapwheels 0, 3 of 3. F no saved pointer, keys.html scroll 2000: scrollY=2000. Every exit 0 | pass | `r3-verifier/vrepro-summary.txt` |
+| V288-1 still fixed after rf2 narrowed the rule: E, G (longform.html), P1, P2 (panefield.html): guests=12 in 12 of 12 runs, page=600 in E and G, the same as main | pass | `r3-verifier/vrepro-branch.txt` |
+| main-vs-branch regression, integration: of 212 gating checks run on both (main 9ca14741 code from the r1 verifier run; origin/main is still 9ca14741; branch d60740b6 this round), none passes on main and not on the branch; the #288 pane check goes FAIL -> PASS; the 3 checks added since (V288-1 x2, V288-2) pass | pass | `r3-verifier/regression-main-vs-branch.txt` |
+| main-vs-branch regression, headless (same vrepro.sh, main 9ca14741 abx via git archive, 3 runs each): every case equals main or beats it. A: branch list 1500/3000 map 0, main list 0 map 15-16/31-32. K: branch list 1500 map 0, main list 0 map 15-16. K2: branch list 1500 map 0, main list 0 map 15-16. P3: branch list 600 map 0, main list 0 map 7. E, G, P1, P2: guests=12 on both (P1/P2 map 6-7 wheels on both: the mid-page fallback, unchanged). F: scrollY=2000 on both | pass | `r3-verifier/vrepro-summary.txt` |
+| focus/frontmost checks (launch restore, no focus steal, restore after new-tab click x3) | not-exercised | screen locked: frontmost com.apple.loginwindow before the integration run (screen-state.txt); t_abx.py reports them NOT-EXERCISED. The fix wave touches no launch or focus code |
+
+### r1-review — code reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-288-review", "round": 1, "role": "code reviewer", "failed_checks": [], "not_exercised": ["integration run (t_abx.py) by this reviewer"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 9264e79c (cd abx && uv run pytest -q): 756 passed, exit 0, test_allowlist.py included | pass | `r1-review/unit.txt` |
+| tests-untouched: git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py: 0 removed or changed lines, 91 added (0159e996, cb350365); the tests commit removes 0; no merge commits. No DECISIONS.md ruling needed | pass | `r1-review/tests-untouched.txt` |
+| issue proof (Done-when) and main-vs-branch regression, from the r3 verifier's raw files: HEAD differs from the verified d60740b6 only under evidence/; panes.html check PASS on the branch (list 1500, rows 40, mapwheels 0, 3 of 3) and FAIL on main's code (list 0, rows 20, mapwheels 15-16); `scroll command: wheel steps` PASS on both; 0 checks PASS on main and not on the branch; branch base is origin/main 9ca14741 | pass | `r1-review/evidence-spotcheck.txt` |
+| integration run (t_abx.py) by this reviewer | not-exercised | reviewer holds no integration lane; the r3 verifier ran it at d60740b6, the same code as HEAD (evidence-spotcheck.txt, ../r3-verifier/integration.txt: 210 PASS, 0 FAIL, 5 not exercised, screen locked) |
+
+Findings:
+- **R288-1** (should-fix) The shipped skill tells agents that after `abx hover <ref>` on an item of a list or pane that scrolls on its own, `scroll` wheels over that item, and recommends hover-then-scroll for any list in its own pane. For a pane inside an iframe the code never does that: Tab.off_pane returns 'frame' for any hit in another frame and scroll takes main's mid-page wheel. DECISIONS.md #288 rf1 records this ("a hovered point in an iframe is not judged"), but SKILL.md does not, so an agent on an iframe-embedded results list follows the recipe, sees the count stop growing and reports a partial list as complete, the exact #288 outcome, now with the skill saying it should have worked. — page.py:843 `return "frame" if frame != self.target_id else await self.call(node, OFF_PANE_JS)`; test_move.py:228 parametrize case "frame" asserts the mid-page move; DECISIONS.md:2810 (#288 rf1); SKILL.md:245 "Right after `abx hover <ref>` on an item of a list or pane that scrolls on its own, it wheels over that item instead" with no iframe exception
+
+### rvf1-coder — coder (fix wave after review r1; folder rvf1-coder) round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder (fix wave after review r1; folder rvf1-coder)", "failed_checks": [], "not_exercised": ["integration run (t_abx.py), the issue's proof (Done-when) and the main-vs-branch regression run, not rerun by this wave"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite with the SKILL.md fix (HEAD cc0c26be + this wave's edit): 756 passed, exit 0, test_allowlist.py included | pass | `rvf1-coder/unit.txt` |
+| tests untouched: this wave changes no file under abx/tests, stealth-check/t_abx.py or stealth-check/www; since the tests commit cd129630 the branch's own commits remove or change 0 test lines (121 added) and there are no merge commits, so no DECISIONS.md ruling is needed | pass | `rvf1-coder/tests-untouched.txt` |
+| integration run (t_abx.py), the issue's proof (Done-when) and the main-vs-branch regression run, not rerun by this wave | not-exercised | this wave changes only prose in skills/browser/SKILL.md: git diff d60740b6 outside evidence/ is that file alone (code-unchanged.txt). The r3 verifier ran all three on d60740b6, the same code, tests and pages (../r3-verifier/integration.txt 210 PASS 0 FAIL 5 not exercised, ../r3-verifier/regression-main-vs-branch.txt). origin/main is still 9ca14741 and in HEAD |
