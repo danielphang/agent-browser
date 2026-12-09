@@ -3005,3 +3005,39 @@ Undo: revert 313acb1.
 - **Why.** Nits do not block under the merge rule, and another fix wave for them would cost more than it catches.
   Evidence: `evidence/issues/290-download-report/gates.txt`, `REPORT.md` ("Deferred").
 - **Undo.** Work #332; nothing to revert.
+
+## A page Chrome holds for a pending navigation is loading, not hung (2026-12-09, #235, burn-down loop 4, r1 coder)
+- **What.** A call on the page's session that times out is judged by `Tab.why_silent`. That method replaces
+  `Tab.crashed` and sends one `Page.captureScreenshot` (1 s) to the page. Chrome sends a screenshot →
+  `loading`; refuses at once → `crashed`; sends none → `held`. `Tab.send` raises `Loading` (a `TimeoutError`) for
+  `loading`. `Tab.read` rides `Loading` out as it rides out a navigation's failed read. Run.main turns a `Loading` that
+  reaches it into exit 1 `error: the page is still loading (the site has not answered yet) — run abx snapshot in a
+  moment`. `held` keeps the exit-3 hand-off and `crashed` keeps #289's exit 1.
+- **Why.** Once a cross-document navigation has started, Chrome holds every call that reaches the page (reads,
+  `Page.enable`, `Emulation.setFocusEmulationEnabled`, the AX tree, layout, hit tests) until the new page commits. It
+  answers browser-side calls (history, input, a screenshot) at once, in about 0.08 s, for a typed, a link and a back
+  navigation (`evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_held.txt` B-D, `spike_calls.txt` G,
+  `spike_order.txt`, `spike_sequence.txt`). So a site slower than the 15 s call timeout made `CDP.send` raise
+  `TimeoutError`. Run.main took every `TimeoutError` for a JS dialog or a hung page. A JS dialog stops the screenshot
+  too, alone or during a pending navigation (`spike_held.txt` E, F). So does a page that re-asks `confirm()` every time
+  it is answered: 12 of 12 probes timed out (`spike_calls.txt` I).
+- **Decided without the user: judge the call where it timed out, on the page's session only.** On an out-of-process
+  iframe's own session Chrome refuses every screenshot ("Command can only be executed on top-level targets",
+  `spike_calls.txt` H), and the page's screenshot says nothing about that frame's renderer. So a call there keeps
+  main's behaviour, and Run.main only reads `Loading` the page's session raised. It never judges a timeout itself as
+  loading.
+- **Decided without the user: a call still held at its timeout is exit 1, not `url=?` and exit 0.** This covers
+  `open`'s 30 s `Page.navigate`, `snapshot`'s AX read and an act's `ready_tab` while a page is on its way. The issue
+  comment allowed either. Exit 1 ends `open` at 30 s, while going on would cost three more held reads (45 s). The
+  navigation goes on in Chrome, and SKILL.md says not to repeat the act.
+- **Out of scope, proposed as a follow-up.** `open` of another URL while the tab is still loading a slow page: its
+  `ready_tab` calls are held, so it exits 1 "still loading" where main exits 3, and the agent cannot leave a site that
+  never answers. Shorter call timeouts: a held read still costs one 15 s call before abx knows. A shorter timeout
+  would hand off a busy page that answers in 2-15 s today.
+- **Not a tell.** No new CDP method and no allowlist change. `Page.captureScreenshot` is browser-side and unseen by
+  the page (#289). It is still sent only after a call on the page's session has gone unanswered for its timeout. On a
+  held page it is now sent twice (once where the call timed out, once in Run.main), 1 s each.
+- **Tests.** In b6c6578e, added lines only: `abx/tests/test_slow_page.py` (cli.main against a fake Chrome that holds
+  page calls until a commit and answers browser-side calls at once) and `t_abx.py` `ALL_CHECKS[216..218]` with a
+  local slow server on `WEB_PORT + 7`.
+- **Undo.** Revert the #235 squash commit.
