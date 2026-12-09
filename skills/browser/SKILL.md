@@ -156,7 +156,9 @@ Observe (never paced):
   Passwords show as `•••`; values over 100 chars are cut with `…`.
   Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem,
   menuitemcheckbox, menuitemradio, tab, option, listbox, switch, slider, spinbutton, gridcell, treeitem,
-  DisclosureTriangle), headings and text. A date picker's days are `gridcell` lines (`- gridcell "8" (disabled) [e12]`);
+  DisclosureTriangle), headings and text. A rich-text editor (a comment box, a CMS body, one inside an iframe) is a
+  `textbox` line even when the page gives it no role, often with an empty name: `- textbox "" [e41]`; type into
+  that ref. A date picker's days are `gridcell` lines (`- gridcell "8" (disabled) [e12]`);
   a `<details>` section's summary is a `DisclosureTriangle` line, `(expanded)` once open. Text inside an element that
   its name does not say is listed under it, e.g. a link named by its aria-label: `- link "View details" [e5]`, then
   `  - StaticText "$45 · 2:30 PM · 4 spots" [e6]`. `--all` also shows named containers (navigation, regions, table
@@ -169,8 +171,8 @@ Observe (never paced):
   widgets) is listed under an `- iframe "<name>" -> <url>` line, one level deeper, with refs like `[f2e5]`; use them
   exactly like `eN` refs (`abx click f2e5`, `abx type f2e7 "text"`, `hover`, `select`). Captcha frames are never
   listed: they give the `challenge:` hand-off (exit 3).
-  `--find "<text>"` prints only elements whose role or name contains the text (any case), each under its parent lines,
-  with the same refs — use it on long pages instead of raising `--max` (e.g. `abx snapshot --find "close"`).
+  `--find "<text>"` prints only elements whose role, name or value contains the text (any case), each under its parent
+  lines, with the same refs — use it on long pages instead of raising `--max` (e.g. `abx snapshot --find "close"`).
 - `abx text [--max N]` — the visible text of the page (default cap 20000 chars). Good for reading results/tables.
   Text inside web components (open shadow roots) comes after the page's own text; each iframe the snapshot lists
   follows under its `- iframe "<name>" -> <url>` line.

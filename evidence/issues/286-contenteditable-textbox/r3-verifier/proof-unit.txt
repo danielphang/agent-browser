@@ -1,0 +1,23 @@
+$ uv run pytest -q tests/test_snapshot.py -k "editor or find or long_field or role_less or rich or value" -v
+tests/test_snapshot.py::test_find_keeps_matches_with_ancestors_and_header PASSED [  5%]
+tests/test_snapshot.py::test_find_is_case_insensitive_on_name_and_role PASSED [ 10%]
+tests/test_snapshot.py::test_find_lines_are_identical_to_full_outline_lines PASSED [ 15%]
+tests/test_snapshot.py::test_find_does_not_match_refs_or_urls PASSED     [ 20%]
+tests/test_snapshot.py::test_find_no_match_says_so PASSED                [ 25%]
+tests/test_snapshot.py::test_find_respects_all_mode PASSED               [ 30%]
+tests/test_snapshot.py::test_find_reaches_past_the_default_cap PASSED    [ 35%]
+tests/test_snapshot.py::test_find_output_still_capped PASSED             [ 40%]
+tests/test_snapshot.py::test_cli_snapshot_find_filters_and_saves_snapshot_state PASSED [ 45%]
+tests/test_snapshot.py::test_find_keeps_the_moved_block_and_note PASSED  [ 50%]
+tests/test_snapshot.py::test_values_and_states_from_real_chrome_tree PASSED [ 55%]
+tests/test_snapshot.py::test_password_value_stays_masked PASSED          [ 60%]
+tests/test_snapshot.py::test_long_value_is_cut PASSED                    [ 65%]
+tests/test_snapshot.py::test_find_keeps_value_and_state PASSED           [ 70%]
+tests/test_snapshot.py::test_a_date_or_time_fields_parts_list_their_value_once PASSED [ 75%]
+tests/test_snapshot.py::test_an_editor_with_no_aria_role_is_a_textbox PASSED [ 80%]
+tests/test_snapshot.py::test_an_editor_holding_more_than_its_line_shows_keeps_its_text_lines PASSED [ 85%]
+tests/test_snapshot.py::test_a_focusable_element_inside_an_editor_is_part_of_it PASSED [ 90%]
+tests/test_snapshot.py::test_find_reads_a_value PASSED                   [ 95%]
+tests/test_snapshot.py::test_a_long_field_with_a_role_of_its_own_lists_only_its_cut_value PASSED [100%]
+====================== 20 passed, 45 deselected in 0.10s =======================
+exit=0

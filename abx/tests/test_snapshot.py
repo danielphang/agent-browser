@@ -783,3 +783,140 @@ def test_a_date_or_time_fields_parts_list_their_value_once():
     drawn = ["01", "02", "mm", "dd", "yyyy", "07", "05", "January"]
     assert not [ln for ln in lines(out) if any(f'StaticText "{t}"' in ln for t in drawn)], out
     assert '- spinbutton "Month Month" = "1" [e' in out and '- spinbutton "Hours Hours" = "7" [e' in out, out
+
+
+# ax_editors.json: Accessibility.getFullAXTree of stealth-check/www/fields.html with the #286 editors, and of its
+# editor iframe, captured from real Chrome 158 (headless, throwaway profile;
+# evidence/issues/286-contenteditable-textbox/r1-coder/capture.py).
+def test_an_editor_with_no_aria_role_is_a_textbox():
+    """#286: Chrome gives an editing host with no ARIA role the role `generic`: a bare contenteditable div, Quill's
+    empty editor, the body of a TinyMCE or CKEditor 4 iframe. Each is a textbox, with what it holds as the value, and
+    the text it holds gets no line of its own."""
+    import json
+    from pathlib import Path
+    cap = json.loads((Path(__file__).parent / "ax_editors.json").read_text())
+    frame = cap["frames"][0]
+    body = lines(page.format_snapshot(cap["page"], URL, "fields", frames={(0, frame["owner"]): (1, frame["nodes"])}))
+    assert '- textbox "" = "has text" [e109]' in body
+    assert '- textbox "" [e138]' in body
+    i = body.index('- iframe "Rich Text Area" -> about:srcdoc')
+    assert body[i + 1] == '  - textbox "Rich Text Area" [f1e141]'
+    assert not [ln for ln in body if 'StaticText "has text"' in ln]
+
+
+def test_only_the_editing_host_is_a_textbox():
+    """#286, shapes Chrome 158 gives (evidence/issues/286-contenteditable-textbox/r1-coder/ax_shapes.json): a
+    `<p contenteditable>` is a textbox too. What is inside an editor is editable but not focusable, so it is never a
+    textbox of its own. A designMode document's root is editable and focusable as well, but its body is the editor."""
+    editable, focusable = prop("editable", "token", "richtext"), prop("focusable", "booleanOrUndefined", True)
+    root = n(1, "RootWebArea", "T", 1, [4])
+    root["properties"] = [focusable]
+    para = n(4, "paragraph", "", 4, [5], parent=1)
+    para["value"] = {"type": "string", "value": "para editable"}
+    para["properties"] = [focusable, editable]
+    text = n(5, "StaticText", "para editable", 5, parent=4)
+    text["properties"] = [editable]
+    assert lines(page.format_snapshot([root, para, text], URL, TITLE))[1:] == ['- textbox "" = "para editable" [e4]']
+
+    doc = n(3, "RootWebArea", "", 3, [21])
+    doc["properties"] = [focusable, editable]
+    host = n(21, "generic", "", 21, [12], parent=3)
+    host["properties"] = [focusable, editable]
+    block = n(12, "paragraph", "", 12, [13], parent=21)
+    block["properties"] = [editable]
+    line = n(13, "StaticText", "design mode text", 13, parent=12)
+    line["properties"] = [editable]
+    assert lines(page.format_snapshot([doc, host, block, line], URL, TITLE))[1:] == [
+        '- textbox "" [e21]', '  - StaticText "design mode text" [e13]']
+
+
+EDITABLE, FOCUSABLE = prop("editable", "token", "richtext"), prop("focusable", "booleanOrUndefined", True)
+
+
+def with_props(node, *props, value=None):
+    node["properties"] = list(props)
+    if value is not None:
+        node["value"] = {"type": "string", "value": value}
+    return node
+
+
+def test_an_editor_holding_more_than_its_line_shows_keeps_its_text_lines():
+    """#286 V1: an editor's line cuts its value at 100 chars, so the text inside it keeps its own lines and `--find`
+    still reaches a word past the cut. Chrome 158's shape for a contenteditable div holding two paragraphs
+    (evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_long.html.json)."""
+    first = ("Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a "
+             "value.")
+    last = "The bare div ends with the word zebra."
+    nodes = [n(1, "RootWebArea", TITLE, 1, [19]),
+             with_props(n(19, "generic", "", 19, [14, 16], parent=1), FOCUSABLE, EDITABLE, value=f"{first}\n\n{last}"),
+             with_props(n(14, "paragraph", "", 14, [15], parent=19), EDITABLE),
+             with_props(n(15, "StaticText", first, 15, parent=14), EDITABLE),
+             with_props(n(16, "paragraph", "", 16, [17], parent=19), EDITABLE),
+             with_props(n(17, "StaticText", last, 17, parent=16), EDITABLE)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        '- textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character '
+        'cut o…" [e19]',
+        f'  - StaticText "{first}" [e15]',
+        f'  - StaticText "{last}" [e17]']
+    assert f'StaticText "{last}" [e17]' in page.format_snapshot(nodes, URL, TITLE, find="zebra")
+
+
+def test_a_focusable_element_inside_an_editor_is_part_of_it():
+    """#286 V2: Chrome 158 marks a focusable element inside an editor (a tabindex child, also one under a wrapper it
+    ignores) editable and focusable, like the editor itself. It belongs to the editor's one textbox line, also when the
+    page gave the editor role=textbox, and its text is not listed again. An editor inside a heading is still a textbox
+    of its own (evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_nested.html.json)."""
+    nodes = [n(1, "RootWebArea", TITLE, 1, [31, 32, 29, 27]),
+             with_props(n(31, "generic", "", 31, [48], parent=1), FOCUSABLE, EDITABLE, value="tab child"),
+             with_props(n(48, "generic", "", 48, [3], parent=31), FOCUSABLE, EDITABLE),
+             with_props(n(3, "StaticText", "tab child", 3, parent=48), EDITABLE),
+             with_props(n(32, "generic", "", 32, [49], parent=1), FOCUSABLE, EDITABLE, value="deep tab"),
+             n(49, "none", "", 49, [50], ignored=True, parent=32),
+             with_props(n(50, "generic", "", 50, [4], parent=49), FOCUSABLE, EDITABLE),
+             with_props(n(4, "StaticText", "deep tab", 4, parent=50), EDITABLE),
+             with_props(n(29, "textbox", "Role box", 29, [67], parent=1), FOCUSABLE, EDITABLE, value="tab in role box"),
+             with_props(n(67, "generic", "", 67, [30], parent=29), FOCUSABLE, EDITABLE),
+             with_props(n(30, "StaticText", "tab in role box", 30, parent=67), EDITABLE),
+             n(27, "heading", "editable title", 27, [45], parent=1),
+             with_props(n(45, "generic", "", 45, [28], parent=27), FOCUSABLE, EDITABLE, value="editable title"),
+             with_props(n(28, "StaticText", "editable title", 28, parent=45), EDITABLE)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        '- textbox "" = "tab child" [e31]',
+        '- textbox "" = "deep tab" [e32]',
+        '- textbox "Role box" = "tab in role box" [e29]',
+        '- heading "editable title" [e27]',
+        '  - textbox "" = "editable title" [e45]']
+
+
+def test_find_reads_a_value():
+    """#286: a short editor's text is its line's value, with no text line under it, so `--find` reads values too, as
+    main found that text in its own line. A filled field is found by its value the same way."""
+    city = n(2, "textbox", "City", 2, parent=1)
+    city["value"] = {"type": "string", "value": "San Jose"}
+    nodes = [n(1, "RootWebArea", TITLE, 1, [19, 2, 3]),
+             with_props(n(19, "generic", "", 19, [18], parent=1), FOCUSABLE, EDITABLE, value="has text"),
+             with_props(n(18, "StaticText", "has text", 18, parent=19), EDITABLE),
+             city, n(3, "button", "Go", 3, parent=1)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE, find="HAS TEXT"))[1:] == ['- textbox "" = "has text" [e19]']
+    assert lines(page.format_snapshot(nodes, URL, TITLE, find="san jose"))[1:] == ['- textbox "City" = "San Jose" [e2]']
+
+
+def test_a_long_field_with_a_role_of_its_own_lists_only_its_cut_value():
+    """#286 R2V1: a textarea or a role=textbox editor holding more than its line shows lists only its cut value, as
+    main did, so a long one cannot fill the snapshot and push out the form's buttons. Only an editor the snapshot
+    calls a textbox itself keeps its text lines. Chrome 158's shapes
+    (evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_long.html.json)."""
+    notes = ("Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a "
+             "value. The textarea ends with the word walrus.")
+    reply = notes.replace("textarea", "role box")
+    nodes = [n(1, "RootWebArea", TITLE, 1, [2, 12, 30]),
+             with_props(n(2, "textbox", "Notes", 2, [23], parent=1), FOCUSABLE, prop("editable", "token", "plaintext"),
+                        value=notes),
+             with_props(n(23, "generic", "", 23, [7], parent=2), prop("editable", "token", "plaintext")),
+             with_props(n(7, "StaticText", notes, 7, parent=23), prop("editable", "token", "plaintext")),
+             with_props(n(12, "textbox", "Role box", 12, [13], parent=1), FOCUSABLE, EDITABLE, value=reply),
+             with_props(n(13, "StaticText", reply, 13, parent=12), EDITABLE),
+             n(30, "button", "Send", 30, parent=1)]
+    cut = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…"
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        f'- textbox "Notes" = "{cut}" [e2]', f'- textbox "Role box" = "{cut}" [e12]', '- button "Send" [e30]']

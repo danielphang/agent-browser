@@ -2572,3 +2572,54 @@ Undo: revert 313acb1.
   (`r2-verifier/test-change-mutation.txt`). The test still fails on main (`r2-verifier/red-green.txt`), and a restore
   now has to pass two signals, not one, so it asks more of the code.
 - **Undo.** None needed; reverting the #285 squash commit removes both versions.
+
+## An editing host with no control role is a textbox line (2026-12-08, #286, burn-down loop 4, r1 coder)
+- **Decision.** `format_snapshot` lists a node whose AX properties carry both `editable` and `focusable` as `textbox`
+  when Chrome gave it no control role (not in `INTERACTIVE`) and it is not the document (`RootWebArea`). No new CDP
+  method, no new input: the line only gives `type` a ref it already handles.
+- **Why that test.** Chrome 158 marks the editing host itself editable and focusable, and the paragraphs, text and
+  line breaks inside it editable only; a text input's inner wrapper is editable only too
+  (`evidence/issues/286-contenteditable-textbox/r1-coder/ax-editable-nodes.txt`). The pair alone does not pick one node
+  per editor, though: an element inside an editor that is focusable of its own (a `tabindex` child, a mention chip) is
+  editable and focusable too (verifier r1 V2, `r1-verifier/edges-render.txt`; `rf1-coder/caps/ax_nested.html.json`).
+  Such a node sits under an editable control (the editor's own line, or a link or heading inside it), and rf1 rules it
+  out on that.
+- **Decided without the user (rf1): the control above, not the AX parent.** The verifier proposed "its AX parent is not
+  editable". Chrome ignores some wrappers inside an editor, and an ignored node carries no properties: in
+  `<div contenteditable><div><div tabindex=0>` the middle `<div>` is ignored, so the parent test lists the tabindex
+  child again (`rf1-coder/repro-main-vs-head.txt`, nested.html e50). The control the walk is inside is never ignored.
+  The cost: an editor nested in a `contenteditable=false` island of another editor (a widget caption) gets no line of
+  its own; its text stays in the outer editor's value. On main it had no line either
+  (`rf1-coder/render-main-vs-fix.txt`, nested.html).
+- **Text past the cut keeps its lines (rf1, verifier V1; narrowed in rf2, verifier R2V1).** An editor this entry
+  lists as textbox shows its text as the value only when its line shows the whole value (`VALUE_CUT`, 100 chars). One
+  holding more lists its text under its line, as main listed it, so `--find` still reaches it
+  (`rf1-coder/find-main-head-fix.txt`). A field Chrome gives a control role (a textarea, an input, a role=textbox
+  editor) keeps main's rule: its cut value, no text lines. rf1 had listed their text too, and a long one filled the
+  12000-char snapshot and pushed out the buttons after it (`r2-verifier/e2e/`, `rf2-coder/e2e/`).
+- **Decided without the user (rf1): `--find` reads a line's value too.** A short editor's text is its line's value
+  with no text line under it (the r1 test pins that), and `--find` read role and name only, so `--find "has text"` on
+  fields.html found main's `StaticText "has text"` line and nothing on the branch (`rf1-coder/find-main-head-fix.txt`).
+  `--find` now also matches the whole value, so it finds an editor by its text and a filled field by what it holds; it
+  only ever adds hits, never removes one. Refs, urls and states are still not matched. SKILL.md and `--help` say so.
+- **Decided without the user: any non-control role, not only `generic`.** The issue proposed `generic`. A
+  `<p contenteditable>` is `paragraph`, a named `<section contenteditable>` is `region` and a contenteditable heading is
+  `heading` (`r1-coder/ax_shapes.json`, rendered on main and the branch in
+  `r1-coder/shapes-render-main-vs-branch.txt`); the first two have no line on main either. A contenteditable heading,
+  listed as `heading` on main, is now `textbox` with its text as the value, under the same ref: the line now says the
+  agent can type there.
+- **Decided without the user: the document is left out.** A designMode document's `RootWebArea` is editable and
+  focusable too (`ax_shapes.json`), and so is its body; leaving the document out gives that editor one line, its
+  body's, not two nested ones.
+- **Undo.** Revert the fix commit; the #286 tests then fail.
+
+## #286 merged with open nits deferred to #321 (2026-12-08, burn-down loop 4, gatekeeper)
+- **What.** PR #319 merges with three review nits open (R1-N1, R1-N2, R1-N3), which are in #321. R3V-N1 is the #34
+  flake, already in #149.
+- **Why.** The merge rule holds. The r3 verifier and r1 reviewer gates pass with no blocking finding and no failed
+  check. The reviewer read the final code, since only evidence commits follow it. Test lines were only added since the
+  tests commit, so nothing needs a ruling. The unit suite passes on the branch after `git merge origin/main` (739
+  passed). Main does no better than the branch on any of the 17 regression rows. Nits do not need a fix wave.
+- **Evidence.** `evidence/issues/286-contenteditable-textbox/gates.txt`, `rebased-tests.txt`, `REPORT.md`,
+  `r3-verifier/e2e/regression-main-vs-branch.txt`.
+- **Undo.** Reopen #286, or work #321.

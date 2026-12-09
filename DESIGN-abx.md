@@ -107,14 +107,19 @@ Observe (never paced):
   menuitemcheckbox, menuitemradio, tab, option, listbox, switch, slider, spinbutton, gridcell, treeitem, and
   DisclosureTriangle = `<summary>`; #178) plus headings and named static text, as `- <role> "<name>" [eN]`. Static
   text inside a kept interactive/heading node is left out when the nearest such node has an AX value (the text only
-  draws it: a date part's `01` for 1, an empty one's `mm`) or a name that already contains it, or when it has no letter
-  or digit (a `×` by `aria-label="Close"`); other text, such as an aria-labelled link's visible text, is listed under
-  it (#178). Links always add
+  draws it: a date part's `01` for 1, an empty one's `mm`; an editor listed as textbox below keeps its text lines when
+  its value is cut, #286) or a name that already contains it, or when it has no letter or digit (a `×` by
+  `aria-label="Close"`); other text, such as an aria-labelled link's visible text, is listed under it (#178). Links
+  always add
   `-> <url>` (AX `url` property). Between name and ref: ` = "<AX value>"` when non-empty (whitespace collapsed, cut at
   100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/readonly/required/invalid/
   focused that are set (#105; tristate "mixed" prints as `mixed`; Chrome sends aria-invalid "spelling" and "grammar" as
   `invalid` "true", so they print `invalid` too; #274: a submit Chrome's form check refuses leaves the url and shows
   only in `required` and `invalid`).
+  An editing host with no control role (AX `editable` and `focusable` both set: a role-less contenteditable, Quill's
+  editor, a TinyMCE/CKEditor 4 iframe's `<body>`, a designMode document's body; not the document itself) is listed as
+  `textbox`, with its text as the value (#286). Something focusable inside an editor (a tabindex child) has both set
+  too; it is part of that editor, not a new one, when the control it is listed under is `editable`.
   Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
   Modal dialogs on screen (rendered nodes with AX `modal` = aria-modal/showModal whose `DOM.getContentQuads` box
   overlaps the viewport; a zero-area box, as in Headless UI, is judged by its first descendant box with area, and with
