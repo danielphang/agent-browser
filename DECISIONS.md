@@ -2947,6 +2947,17 @@ Undo: revert 313acb1.
   Chrome's answer for this navigation, in the same reply, so nothing waits and no unrelated download can turn a
   failed `open` into `ok`. It is marked experimental in Chrome 158's protocol; if Chrome drops it, `open` fails as on
   main (no worse).
+- **The events read are the Page ones, which Chrome 158 marks deprecated** ("Deprecated. Use
+  Browser.downloadWillBegin instead", the same for `downloadProgress`:
+  `evidence/issues/290-download-report/rvf1-coder/repro/protocol_download.txt`). Chrome sends the Browser events only
+  after `Browser.setDownloadBehavior` with `eventsEnabled` ("Whether to emit download events (defaults to false)"). That
+  command requires a `behavior` and sets it for a whole browser context, so for the user's own tabs in the agent Chrome
+  too. B15 keeps it off the allowlist. Without it the spike's browser-level connection got no Browser download event
+  while Chrome saved the file (`r1-coder/repro/spike_download.txt` line 92). If Chrome stops sending the Page events,
+  a click that downloads prints a plain `ok` as on main. `open` of an attachment exits 0 with a plain `ok` and no
+  `download:` line, though SKILL.md promises one. If only `downloadProgress` stops, each download waits 15 s and
+  prints `(inProgress)`. `t_abx.py` checks 214/215 fail on such a Chrome because they need the line. The unit tests
+  replay recorded messages and would not.
 - **The begun downloads are recorded by a `Page.downloadWillBegin` handler set in `Run.main`, next to the dialog
   handler,** not by scanning `CDP.events` in `act`. The scan was the first version: 33 existing unit tests drive `act`
   through fake CDP objects with no `events` list and failed with AttributeError, and the coder may not edit tests.
