@@ -2689,6 +2689,11 @@ Undo: revert 313acb1.
   (t_abx check 202); check 205 asserts "one step at most". The orchestrator may amend the Done-when to match.
 - **Decided without the user: no read on the covered-in-place wheel (#174's path).** It already ends at the next
   measure when the cover did not move (`cover == held`).
+- **Found by the integration run: a hit shadow root.** Over a file input, `DOM.getNodeForLocation` returns its
+  user-agent shadow root, and `SCROLLER_JS` with `own` passed that to `getComputedStyle`: the act failed with a
+  TypeError instead of main's `not clickable (covered by #document-fragment)` (t_abx check 171 at 1f216743, whose
+  path samples reach the covered point; r1 fails the same way in a headless 1200x800 window,
+  `rf1-coder/upload-shadowroot.txt`). It now starts at the node only when that is an Element (4cc60df5).
 - **Not fixed: a map drawn as tiles.** `ate` holds the node that took the step, so a map of many tile nodes (as
   Leaflet draws one) can take one step per tile it brings under the pointer (`rf1-coder/www-extra/maptiles.html`,
   `regression-main-vs-branch.txt`). Proposed as a follow-up issue.
@@ -2696,5 +2701,5 @@ Undo: revert 313acb1.
   `rf1-coder/red.txt`; each part of the fix removed fails at least one, `rf1-coder/mutants.txt`) and t_abx.py checks
   203-206 on `skipmain.html`, `grid90.html` (both from `r1-verifier/www-extra`), `map.html?tall` (a new `?tall`
   switch; map.html's default is unchanged) and the new `gridfull.html`. No ruling is due.
-- **Undo.** Revert the fix-wave commit; the five new unit tests fail again, and t_abx.py checks 203-206 where r1
-  failed them (`rf1-coder/regression-main-vs-branch.txt`).
+- **Undo.** Revert the two fix-wave commits (1f216743, 4cc60df5); the five new unit tests fail again, and t_abx.py
+  checks 203-206 where r1 failed them (`rf1-coder/regression-main-vs-branch.txt`).
