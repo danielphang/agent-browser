@@ -2703,3 +2703,35 @@ Undo: revert 313acb1.
   switch; map.html's default is unchanged) and the new `gridfull.html`. No ruling is due.
 - **Undo.** Revert the two fix-wave commits (1f216743, 4cc60df5); the five new unit tests fail again, and t_abx.py
   checks 203-206 where r1 failed them (`rf1-coder/regression-main-vs-branch.txt`).
+
+## #287 review fix wave 1: a wheel step waits its gap before it goes out (2026-12-08, burn-down loop 4, rvf1 coder)
+- **What.** Reviewer r1's R287-R1-1 (blocking, Severity d: a new automation tell;
+  `evidence/issues/287-wheel-under-pointer/r1-review/busytell.txt`). `Tab.wheel` sent each step the moment the box
+  read after the step before it answered. Chrome answers that read (`DOM.getContentQuads`) only between the page's
+  tasks, so on a page busy 400 ms of every 450 the steps reached the page 0-8 ms after a long task ended, 15-19 of
+  20-21 (main 3), and almost never during one. `Tab.wheel` now sleeps each step's 30-90 ms gap before the step instead
+  of after it, so the gap follows the read. Same page after the fix: 0 just after a task, 18-22 of 20-22 inside one
+  (main 3 and 11-15; `rvf1-coder/busytell-after.txt`).
+- **Same fault, also fixed: the first step of each burst.** It went out the moment the hit tests and box read before
+  the burst answered, on main too: main's 3 per far click are these (the new unit test fails on main with 4,
+  `rvf1-coder/main-long-tasks.txt`). The gap before each step covers them, and the `scroll` command's and the sideways
+  strip's steps as well: they stay 30-90 ms apart, the gap now leading each step instead of trailing it (each burst is
+  followed by a 0.3 s settle either way).
+- **Decided without the user: the gap before the step, not only after the read.** Sleeping after the read (step,
+  read, gap) leaves the first step of each burst paced to the page: the new test fails on those 4
+  (`rvf1-coder/mutant-gap-after-read.txt`).
+- **Decided without the user: the box is re-read every 16 ms, not 40.** The read now comes right after the step, before
+  Chrome has moved the box (11-14 ms later, `rf1-coder/latency.txt`), so it always waited one poll: with 40 ms the far
+  click on far.html took 6.22-6.53 s against main's 5.31-5.66 s (`rvf1-coder/timing-poll40.jsonl`, n=3-4). The settle
+  stays 0.32 s (20 reads). With 16 ms, far.html's far click takes a median 5.78 s against main's 5.57 s and r1 HEAD's
+  5.54 s, n=8 interleaved, all landing (`rvf1-coder/timing.txt`).
+- **Not changed: the per-step read's cost on a busy page** (r2's nit V287-R2-1): one step per long task, about 18-21 s
+  against main's 15-17 s on busytell.html, every far click landing (`rvf1-coder/busytell-after.txt`).
+- **Not changed: other input right after a read the page held.** A click's press goes out the moment the re-check
+  read after the pointer's move answers, on main as here: on busypress.html every mousedown landed between long tasks,
+  5 of 12 1 ms after one ended (`rvf1-coder/busypress.txt`). Pre-existing, outside the wheel; proposed as a follow-up
+  issue.
+- **Test lines.** Only added: `test_no_wheel_step_reaches_the_page_just_after_one_of_its_long_tasks_ends` and its
+  `BusyPage` fake (red at a01bd311 with 14 steps, on main with 4: `rvf1-coder/red.txt`, `main-long-tasks.txt`). No
+  ruling is due.
+- **Undo.** Revert 9625e1e4; the new test fails again.
