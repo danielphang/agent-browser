@@ -1,0 +1,148 @@
+{
+ "stage": "06-code",
+ "round": 1,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "dev-skills/devel-workflow/scripts/gate.py, report.py",
+  "gh issue view 233 --comments; gh pr view 232 (state); gh issue view 209",
+  "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+  "the #233 scan's scratch output: prerender-repro.sh/.txt, prerender-variants.txt, prerender-frameid-lookups.txt, frameid.py, lookups.py, variants.py",
+  "abx/abx/page.py (whole file)",
+  "abx/abx/cli.py (whole file)",
+  "abx/abx/cdp.py",
+  "abx/tests/test_allowlist.py, test_world.py, test_page.py, test_click_guard.py, test_hover.py, test_settle.py (head), test_it_coverage.py, test_it_scripts.py; grep of every fake's createIsolatedWorld/frameId answers",
+  "stealth-check/t_abx.py (header, check, abx runner, ref, ALL_CHECKS tail, check_crashed_tab, check_alert_blocks_open, check_download, check_wheel_point, run_checks tail), stealth-check/server.py",
+  "DESIGN-abx.md (Key decision, allowlist)",
+  "TELLS.md (B3, B11, B13-B15)",
+  "DECISIONS.md (#289, #290 entries)",
+  "skills/browser/SKILL.md (url=? passage)",
+  "evidence/issues/289-crashed-tab-open (INTENT.md, r1-coder/verdict.json, r1-coder/flakes.txt)"
+ ],
+ "checks": [
+  {
+   "name": "tests red before the fix: tests commit b87c3c7d with main's abx code: the 4 #233 tests fail for the bug (text prints '', snapshot heads ' · ', click on a ref says `stale ref`, the click that shows the page prints `settle: timeout` and `url=?`); the never-prerendered control passes; 765 pass",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "full unit suite at c77505d6: 769 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "issue proof, unit: test_prerender.py, a fake Chrome whose main frame id is not the target id: text prints the shown page's text, snapshot heads with its url and title, a click on a ref presses it, and the click that itself shows the prerendered page prints `url=<detail>` with no `settle:` line",
+   "result": "pass",
+   "evidence": "proof-unit.txt"
+  },
+  {
+   "name": "issue proof, real Chrome: the same sequence on a throwaway headless Chrome 158 with local pages, main's code vs the branch. Branch: the click that shows the prerendered page prints its url (2.1 s), `text` prints its list, `snapshot` heads with its url, the Save click lands trusted, `back` and `open` after it work; the detail page says `prerendered: true, activated` and its GET carried `Sec-Purpose: prefetch;prerender`. Main does better on no step",
+   "result": "pass",
+   "evidence": "main-vs-branch.txt"
+  },
+  {
+   "name": "issue proof, integration t_abx.py check 216",
+   "result": "not-exercised",
+   "evidence": "screen locked (screen-state.txt, screen-state-1.txt: com.apple.loginwindow). A hidden window prerenders nothing, so the activation the check needs never happens: run 1 failed 216 for that reason (integration-1.txt; no prerender target, no GET of the detail page, the link click did not navigate, the same on main's code: repro/spike_headful_main_first.txt vs spike_headful_branch_first.txt; a plain link navigates: spike_headful_branch_second.txt). Run 2 reports it NOT-EXERCISED (integration.txt). Needs one unlocked t_abx.py run"
+  },
+  {
+   "name": "integration t_abx.py, lane A, screen locked, run 2 at c77505d6: 213 PASS, 2 FAIL, 6 not exercised; every #233 check and every probe-wide check (A1, B1, B2, B3, B5, C1, C7/C11) passes. Neither FAIL comes from this diff: #164 V1 is open flake #209 (the previous command's keyup, same as 20+ earlier runs incl. one of main); #287 check 199 failed 1 of its 3 loads under heavy background load, passed 3/3 in run 1, and 8/8 on main and 8/8 on the branch when repeated; its path compares the same frame ids as main on a page never prerendered",
+   "result": "pass",
+   "evidence": "flakes.txt"
+  },
+  {
+   "name": "mutations: (M1) no re-read in _world -> 4 #233 tests fail; (M2) hit_cover compares with the target id -> the click test fails; (M3) the iframe path re-reads too -> test_frames' stale-frame test fails; restored -> 54 pass",
+   "result": "pass",
+   "evidence": "mutation.txt"
+  },
+  {
+   "name": "tests-untouched, abx/tests: 0 diff lines after the tests commit b87c3c7d (it added lines only); no merge commits",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "tests-untouched, stealth-check/t_abx.py: check() and check_prerender changed after the tests commit (c77505d6: 9 added, 5 removed or changed)",
+   "result": "not-exercised",
+   "evidence": "the coder may not rule a test change; the r1 verifier rules it in DECISIONS.md (finding C233-1; diff in tests-untouched.txt)"
+  },
+  {
+   "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state.txt and screen-state-1.txt show com.apple.loginwindow; integration.txt lists the 5 focus checks NOT-EXERCISED. The diff touches no launch or focus code"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C233-1",
+   "severity": "blocking",
+   "lens": "test-change rule",
+   "location": "stealth-check/t_abx.py check() and check_prerender / ALL_CHECKS[216] (commit c77505d6)",
+   "claim": "Test lines changed after the tests commit, with no ruling yet (Severity e). check() gains `locked_out`: with the screen locked, a check whose precondition the lock prevented reads NOT-EXERCISED, as focus checks already do; unlocked, nothing changes. check_prerender passes locked_out when the detail page's GET carried no `Sec-Purpose: prefetch;prerender`. Every pass condition is unchanged. Without it, every locked run fails 216 because a hidden window prerenders nothing (run 1), on main's code too.",
+   "evidence": "tests-untouched.txt; integration-1.txt (216 FAIL detail: no navigation, Sec-Purpose None); repro/spike_headful_branch_first.txt, spike_headful_main_first.txt, spike_headful_branch_second.txt; repro/check_locked_out.txt (the helper's truth table); integration.txt (216 NOT-EXERCISED)",
+   "reproduced": true,
+   "fix": "The r1 verifier rules on the c77505d6 diff of t_abx.py in DECISIONS.md. The coder may not."
+  },
+  {
+   "id": "C233-2",
+   "severity": "nit",
+   "lens": "proof",
+   "location": "stealth-check/t_abx.py ALL_CHECKS[216]",
+   "claim": "The issue's integration proof (check 216) was not exercised: the screen was locked through both runs. The real-Chrome proof this round is the headless run in main-vs-branch.txt. One unlocked t_abx.py run exercises it; the gatekeeper's end-of-run needs-user issue should list this PR."
+  },
+  {
+   "id": "C233-3",
+   "severity": "nit",
+   "lens": "coverage",
+   "location": "abx/abx/page.py off_pane, _wheel_point",
+   "claim": "On a page Chrome prerendered, the off_pane and _wheel_point frame comparisons are not exercised (scroll after hover; a far click that wheels). They got the same one-line substitution as hit_cover, which mutation M2 and the Save click cover. Every one of these paths makes a world call on its Tab first (act's location/doc_of; _wheel_point's _object), which refreshes frame_id."
+  },
+  {
+   "id": "C233-4",
+   "severity": "nit",
+   "lens": "process",
+   "location": "whole diff",
+   "claim": "Comment Sicko (no-comments) and /deslop were not run: this session has no subagent tool and cursor-team-kit is not installed. no-comments was applied by hand: the code diff adds no # comment, only a docstring sentence each on Tab and Tab._world (Chrome behaviour abx cannot change); the tests add docstrings, one comment in the fake and the allowlist comment, in the files' existing style."
+  },
+  {
+   "id": "C233-5",
+   "severity": "nit",
+   "lens": "flake",
+   "location": "stealth-check/t_abx.py check_wheel_point, ALL_CHECKS[199]",
+   "claim": "Check 199 (#287 grid.html) failed 1 of 3 loads in run 2 (`off-screen`, page stopped at 1022 of 2043) under heavy background load; 3/3 in run 1; repeated 8/8 on main and 8/8 on the branch. Not from this diff (same compared values on a never-prerendered page). Proposed as an issue to watch.",
+   "evidence": "flakes.txt; repro/grid_wheel.txt"
+  },
+  {
+   "id": "C233-6",
+   "severity": "nit",
+   "lens": "scope",
+   "location": "Chrome with a hidden agent window",
+   "claim": "Out of scope, pre-existing (main identical): in a hidden window (screen locked), a click on a link that a speculation rule names does not navigate for at least 7 s; abx prints ok and the old url. Proposed as its own issue.",
+   "evidence": "repro/spike_headful_main_first.txt, spike_headful_branch_first.txt, spike_headful_branch_second.txt (control)"
+  },
+  {
+   "id": "C233-7",
+   "severity": "nit",
+   "lens": "stealth",
+   "location": "TELLS.md B16 residual",
+   "claim": "Out of scope: Chrome does not prerender for a tab with a DevTools session (PrerenderingDisabledByDevTools), so a page that loads during an abx command is never prerendered, where a person's Chrome would send a prerender request. Possible tell; proposed as its own issue (stealth, unproven)."
+  }
+ ],
+ "deviations": [
+  {
+   "design_ref": "issue #233 Suggested fix: give the page's Tab its main frame id from Chrome once per command",
+   "what": "Tab._world reads the main frame id (Page.getFrameTree) whenever Chrome answers `No frame for given id found` for the page, and asks again; Tab.frame_id keeps it for the command",
+   "assessment": "accepted",
+   "reason": "The click that shows the prerendered page changes the id during that command (test_the_click_that_shows_a_prerendered_page_reports_that_page; main-vs-branch.txt row 5), and `back` changes it back (rows 10-11); a once-per-command read leaves both broken. No extra call on a page never prerendered. Recorded in DECISIONS.md."
+  },
+  {
+   "design_ref": "issue #233 Done-when: a t_abx.py check after the activation",
+   "what": "check 216 exists and gates on an unlocked screen; with the screen locked and no prerender it reads NOT-EXERCISED",
+   "assessment": "accepted",
+   "reason": "A hidden window prerenders nothing (spike_headful_*.txt), the same on main; pending the verifier's ruling on the changed lines (C233-1)."
+  }
+ ],
+ "summary": "Root cause (measured): after Chrome shows a page it prerendered (speculation rules) in the agent tab, the tab keeps its target id but its main frame keeps the prerendered page's id; abx asked for its isolated world with the target id, Chrome answered `No frame for given id found`, and every read failed (main: the click printed settle: timeout / url=? after 26 s; then empty text, ` · ` snapshot header, stale ref). It is not a target swap. Fix (page.py +19 -10): Tab.frame_id; Tab._world re-reads the main frame id with Page.getFrameTree (new, read-only; DECISIONS.md, TELLS B16, DESIGN-abx.md invariant corrected) on exactly that answer for the page and asks again; hit_at/off_pane/hit_cover/_wheel_point compare with frame_id. Proof: unit test_prerender.py (red on main, green now), mutations M1-M3, and a headless Chrome 158 main-vs-branch run where the branch reads and acts on the prerendered page at once. Integration with the screen locked: a hidden window prerenders nothing, so check 216 failed in run 1 for that reason (main's code behaves the same); it now reads NOT-EXERCISED when locked, a changed test line that awaits the r1 verifier's ruling (C233-1, blocking). Run 2: 213 PASS; its 2 FAILs are #209 and a check-199 load flake not reproduced in 16 repeats. Proposed issues: hidden-window click on a speculation-rule link does nothing (pre-existing), PrerenderingDisabledByDevTools tell, check 199 flake."
+}
