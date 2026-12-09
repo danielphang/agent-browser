@@ -2735,3 +2735,18 @@ Undo: revert 313acb1.
   `BusyPage` fake (red at a01bd311 with 14 steps, on main with 4: `rvf1-coder/red.txt`, `main-long-tasks.txt`). No
   ruling is due.
 - **Undo.** Revert 9625e1e4; the new test fails again.
+
+## #287 merged with open nits deferred to #323 and #324 (2026-12-08, burn-down loop 4, gatekeeper)
+- **What.** PR #322 merges with five nits open. The tile-map gap (rf1) and review nits R287-R2-2 (the `click_node`
+  docstring over-claims `ate` on the cover path) and R287-R2-3 (the `moved`/`ate` closure's reader load) are in #323.
+  V287-RVF1-1 (input lands just after a long task ends, on main too) and R287-R2-1 (one wheel step per long task on a
+  busy page; detectability unproven, recorded above as a cost) are in #324. R287-R2-4 (REPORT.md and the PR body
+  predated the rvf1 verifier) is fixed by this step's REPORT.md and PR body.
+- **Why.** The merge rule holds. The last verifier (rvf1, round 4) and last reviewer (r2) gates pass with no blocking
+  finding and no failed check. The r2 reviewer read the final code (9625e1e4); only evidence and docs commits follow.
+  Test lines were only added since the tests commit 92289a1d (114 added, 0 removed or changed, no merges), so nothing
+  needs a ruling. `git merge origin/main` was already up to date at debea4a4, and the unit suite passes (749 passed).
+  Nits do not need a fix wave, and the loop cap was not reached.
+- **Evidence.** `evidence/issues/287-wheel-under-pointer/gates.txt`, `tests-untouched.txt`, `rebased-tests.txt`,
+  `REPORT.md`, `rvf1-verifier/integration.txt`, `r2-review/verdict.json`.
+- **Undo.** Reopen #287 and revert the squash commit, or work #323 and #324.

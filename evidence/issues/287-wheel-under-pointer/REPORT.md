@@ -53,13 +53,33 @@ fails at r1 review HEAD (14 steps) and on main (4) and passes 30 of 30 (`rvf1-co
 113's last keyup, open #209's mechanism; it passed in the rf1 and r2 runs), 5 not exercised; checks 199-206 pass. The
 idle far click now costs 0.2 s more: far.html median 5.78 s against main's 5.57 s, n=8 (`rvf1-coder/timing.txt`).
 
-**Unproven / not exercised.** The focus and frontmost checks (screen locked, `rf1-coder/screen-state.txt`, `rvf1-coder/screen-state.txt`). A map drawn
-as many tile nodes (Leaflet) still ends `off-screen` after two lost steps (`maptiles` rows; main: off-screen after a
-whole burst), proposed as a follow-up issue. Targets inside iframes are wheeled as on main (#244). On a busy page the
-per-step read still costs one step per long task (busytell 18-21 s against main's 15-17 s). A click's press still goes
-out the moment the read before it answers, on main as here (`rvf1-coder/busypress.txt`), proposed as a follow-up issue.
+**Gatekeeper (merge rule).** The last verifier (rvf1, round 4) and last reviewer (r2) gates pass with no blocking
+finding and no failed check (`gates.txt`). The rvf1 verifier's integration run at ef3c9f79 is 206 PASS, 0 FAIL,
+5 not exercised; checks 199-206 pass 3 of 3 runs each (`rvf1-verifier/integration.txt`), and no check main passes
+fails here (`rvf1-verifier/compare-it.txt`). The r2 reviewer read the final code (9625e1e4); only evidence and docs
+commits follow it. Since the tests commit 92289a1d the branch adds 114 test lines and removes or changes none, with no
+merge commits, so nothing needs a ruling (`tests-untouched.txt`). `git merge origin/main` was already up to date at
+debea4a4, and the full unit suite on macOS is 749 passed (`rebased-tests.txt`).
 
-**Decisions made without the user** (DECISIONS.md "#287", "#287 fix wave" and "#287 review fix wave 1"):
+**Unproven / not exercised.** The focus and frontmost checks: the screen was locked (com.apple.loginwindow) for every
+integration run (`rf1-coder/screen-state.txt`, `rvf1-coder/screen-state.txt`, `rvf1-verifier/screen-state.txt`). The
+diff does not touch launch or focus code (`chrome.py` and `cli.py` are unchanged; the code change is `page.py` only).
+Targets inside iframes are wheeled as on main (#244). On a busy page the per-step read costs one step per long task
+(busytell 18-21 s against main's 15-17 s). The issue's Done-when says the map's zoom stays unchanged; the branch
+holds it to one wheel step at most where the map lies under the first point tried (see the decisions below).
+
+**Deferred.**
+- #323: a map drawn as many tile nodes still ends `off-screen` after two lost steps (`maptiles` rows in
+  `rf1-coder/regression-main-vs-branch.txt` and `r2-verifier/regression-main-vs-branch.txt`; main: off-screen after a
+  whole burst), plus review nits R287-R2-2 (the `click_node` docstring over-claims `ate` on the cover path) and
+  R287-R2-3 (reader load of the `moved`/`ate` closure) from `r2-review/verdict.json`.
+- #324: V287-RVF1-1 and R287-R2-1. On a busy page abx input lands just after a long task ends, on main too
+  (`rvf1-verifier/busyphase-table.txt`, `rvf1-coder/busypress.txt`), and the branch sends one wheel step per long task
+  (`r2-review/gaps.txt`; detectability unproven).
+- R287-R2-4 (this report and the PR body predated the rvf1 verifier) is fixed by this report.
+
+**Decisions made without the user** (DECISIONS.md "#287", "#287 fix wave", "#287 review fix wave 1" and "#287 merged
+with open nits deferred to #323 and #324"):
 - The map's zoom moves one step at most, not none: seeing a wheel listener needs `DOMDebugger.getEventListeners`,
   off the allowlist. The issue's Done-when ("the map's zoom stays unchanged") holds only where the first point tried
   is off the map; the orchestrator may amend it.
@@ -67,6 +87,7 @@ out the moment the read before it answers, on main as here (`rvf1-coder/busypres
 - The wheel point is jittered; points in a frame are not judged; the covered-in-place wheel (#174) gets no step check.
 - The gap goes before each wheel step, for every caller (`scroll` and the sideways strip keep their 30-90 ms spacing);
   the box is re-read every 16 ms, not 40, to keep the idle cost near the box's own 11-14 ms delay.
+- Merged before the loop cap with five nits open, deferred to #323 and #324 (none is blocking or should-fix).
 
 ## Checks
 
@@ -174,3 +195,30 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (review f
 | t_abx comparison: main (r1-coder/it-red) vs this run and r2's: the only check PASS on main and not here is the #209-signature check; the 8 #287 checks go FAIL or new to PASS | pass | `rvf1-coder/compare-it.txt` |
 | tests untouched since the r1 tests commit 92289a1d: 114 added lines, 0 removed or changed (7015f5e2 and a79dacff only); no merges, so no ruling is due | pass | `rvf1-coder/tests-diff.txt` |
 | no new automation tell from the change: no CDP method name and no input event type on a changed line of a79dacff..9625e1e4; test_allowlist.py 5 passed | pass | `rvf1-coder/tells.txt` |
+
+### rvf1-verifier — verifier (re-check after review fix wave rvf1) round 4
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 4, "role": "verifier (re-check after review fix wave rvf1)", "failed_checks": [], "not_exercised": ["focus and frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD ef3c9f79: 749 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| R287-R1-1 on the reviewer's own reproduction, unchanged (tellrepro.py, busytell.html), main vs fix interleaved 2x2 runs each: fix justafter 0 of 19-22 wheels and inbusy 16-21 (r1 branch was 15-19 and 0-1); main justafter 3, inbusy 12-15; every far click lands on both | pass | `rvf1-verifier/busytell-recheck.txt` |
+| the fix wave's test proves the finding: test_no_wheel_step_reaches_the_page_just_after_one_of_its_long_tasks_ends fails with page.py from a01bd311 (steps at 400, 850, ... ms) and passes at HEAD in 10 of 10 runs | pass | `rvf1-verifier/red-recheck.txt` |
+| main vs branch, wheel phase after a long task (busyphase.html, 4 runs each interleaved, n=82 main / 84 fix): no wheel within 8 ms after a task on fix (main 12 of 82); every wheel on both sides falls 2-134 ms after a task ends (fix 33-111, median 83; main 2-134, median 62), so the branch adds no phase cluster main lacks beyond narrowing main's band | pass | `rvf1-verifier/busyphase-table.txt` |
+| integration t_abx.py at HEAD ef3c9f79 (lane A, screen locked): 206 PASS, 0 FAIL, 5 not exercised, exit 0; the #287 wheel checks and 'far target: page wheel-scrolled then clicked' PASS | pass | `rvf1-verifier/integration.txt` |
+| main vs branch t_abx comparison (main = r1-coder/it-red, the r1 tests on main debea4a4): 0 checks PASS on main and not PASS here; the 8 #287 checks FAIL or new on main, PASS here | pass | `rvf1-verifier/compare-it.txt` |
+| focus and frontmost checks in t_abx.py | not-exercised | screen locked: frontmost com.apple.loginwindow before the run (screen-state.txt); 5 NOT-EXERCISED lines in integration.txt |
+| tests untouched since the tests commit 92289a1d: 114 added lines, 0 removed or changed; the fix wave adds 33 lines only; no merges, so no ruling is due | pass | `rvf1-verifier/tests-diff.txt` |
+| no new CDP method or input type in the fix wave's code diff a01bd311..HEAD (only sleep order and the re-read interval change); test_allowlist.py 5 passed | pass | `rvf1-verifier/tells.txt` |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at branch HEAD 3639518a (code 9625e1e4), local macOS: 749 passed, exit 0 (includes the issue's unit proof test_pointer_resting_over_a_side_pane_that_scrolls_is_moved_off_it_and_the_far_click_lands) | pass | `r2-review/unit.txt` |
+| tests untouched after the tests commit 92289a1d: git log -p --first-parent --no-merges 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py has 114 added lines and 0 removed or changed; no merge commits on the branch (origin/main is the merge-base), so no ruling is due | pass | `r2-review/tests-diff.txt` |
+| no CDP method name or input event type on a changed line of abx/abx (origin/main...HEAD); test_allowlist.py 5 passed | pass | `r2-review/tells.txt` |
+| branch head and base recorded (HEAD 3639518a, origin/main debea4a4 = merge-base, no merges) | pass | `r2-review/head.txt` |
