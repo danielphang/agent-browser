@@ -223,3 +223,26 @@ def test_scroll_with_no_saved_pointer_moves_into_the_middle_of_the_page_then_whe
     moves, wheels = wheel_input(tmp_path, tab, "scroll", "down", "600")
     assert in_central_half(*moves[-1])
     assert {(x, y) for x, y, _ in wheels} == {moves[-1]}
+
+
+@pytest.mark.parametrize("why", ["page", "focused", "frame"])
+def test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus(tmp_path, hoverable, monkeypatch, why):
+    """`type` 12 into a number field leaves it focused, and Chrome steps a focused number field on a wheel over it.
+    After `hover` on that field (r1-verifier/vrepro-branch.txt case E), or on a point above it that the wheel scrolls it
+    under (rf1-coder/repro-firstfix.txt cases G and P1), a wheel from where the hover left the pointer stepped 12 to 5,
+    6 or 7. So `scroll` keeps that point only over a pane that does not hold the focused element. Where a wheel there
+    scrolls the page itself (`page`), or a pane holding the focused field (`focused`), or the point is in an iframe
+    (`frame`, not judged), the pointer moves into the middle of the page first, as with no hover."""
+    pointer_input(tmp_path, hoverable, "hover", "e7")
+    send = hoverable.send
+
+    async def page_says(method, params=None, session_id=None, **kw):
+        if method == "DOM.getNodeForLocation" and why == "frame":
+            return {"backendNodeId": 9, "frameId": "F1"}
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.OFF_PANE_JS:
+            return {"result": {"value": why}}
+        return await send(method, params, session_id, **kw)
+    monkeypatch.setattr(hoverable, "send", page_says)
+    moves, wheels = wheel_input(tmp_path, hoverable, "scroll", "down", "600")
+    assert moves and in_central_half(*moves[-1])
+    assert {(x, y) for x, y, _ in wheels} == {moves[-1]} and sum(d for *_, d in wheels) == pytest.approx(600)
