@@ -181,12 +181,15 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / 
   move the pointer (same Bezier path as clicks, from the saved position) over the target's nearest visible scroll
   container (or the page) and wheel toward it (steps of
   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). The pointer wheels only from a point where the
-  browser's hit test (`DOM.getNodeForLocation`) finds a node in the page's own document, outside the focused element
-  (a focused number field steps its value on a wheel), whose scroll container is the one to move: where it rests if
-  so, else near the target's column on the middle row, then rows further out; with none (a point in a frame is not
-  judged), where it rests if over that container, else a random point of it. A wheel that left the box where it was
-  (something took it unseen: a map that zooms) is tried once more from a point off the node the pointer rests on
-  before `off-screen` (#287). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
+  browser's hit test (`DOM.getNodeForLocation`) finds a node in the page's own document, outside a focused element
+  that does not hold the target (a focused number field steps its value on a wheel; a focused `<main>` holding the
+  target does not count), whose scroll container is the one to move: where it rests if so, else near the target's
+  column on the middle row, then rows further out, then just inside the container's top and bottom edges in that
+  column and its left and right edges, each first with the points whose content the wheel will carry under it; with
+  none (a point in a frame is not judged), where it rests if over that container, else a random point of it. A step
+  goes to what is under the pointer when it fires, so the box is re-read after each: a step that did not move it
+  ends the burst (a map that zooms gets one step, not a burst), and the node it went to is not wheeled from again in
+  that act; after such a step the pointer wheels only from a point that passes, else `off-screen` (#287). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
   and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
   (D9); a guard script that throws fails the command and nothing is pressed (#108). A point outside the on-screen

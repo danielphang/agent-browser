@@ -2656,3 +2656,45 @@ Undo: revert 313acb1.
   hit-tests as its `<iframe>` element in the page and is judged as page content, as on main. Both are #244's ground;
   `scroll` itself is unchanged.
 - **Undo.** Revert the fix commit; t_abx.py checks 199-202 and `abx/tests/test_wheel_point.py` fail again.
+
+## #287 fix wave: a lost wheel step ends the burst and is never repeated (2026-12-08, burn-down loop 4, rf1 coder)
+- **What.** The four r1 verifier findings (`evidence/issues/287-wheel-under-pointer/r1-verifier/verdict.json`), and
+  what fixing them showed. `Tab.wheel` reads the target's box after every step (`click_node`'s `moved`, through
+  `_wheel_toward`): a step that left it where it was ends the burst, and the node under the pointer then goes in the
+  act's `ate` set. `_wheel_point` never approves a point over a node in `ate`, and once `ate` holds one,
+  `_wheel_toward` wheels only from a point that passes, else returns False: `off-screen` at once (V287-1: r1 wheeled
+  the same wrong box again from a random point of it, twice main's scroll). This replaces r1's `away`, which avoided
+  the rested-on node for one retry only. V287-2: `WHEEL_JS` gets the act's target (or the `<iframe>` in the page that
+  holds it) and counts a focused element only when it does not hold the target (a focused `<main tabindex=-1>` no
+  longer rules out every point). V287-3: after the target's column, four more points, 2-10 px inside the area's top
+  and bottom edges in that column and its left and right edges on the middle row. V287-4: what takes the wheel unseen
+  (a map that zooms) gets one step, not a burst.
+- **Found while fixing: a wheel step goes to what is under the pointer when it fires.** With only the first step
+  checked, map.html?tall zoomed 11 -> 3 or 4 and grid90.html's grid scrolled 401 and 412 though the click landed
+  (`rf1-coder/superseded-first-step-probe/repro-fix-1200x800.txt`): the pointer moved above the map or the grid, and
+  the page carried it under the pointer mid-burst. So each candidate is first judged with the points whose content
+  the wheel will carry under it (half and all of the burst along its column, inside the area), then alone, so a page
+  with only such points still scrolls (`test_the_wheel_does_not_start_above_a_map_...`); the per-step read catches
+  what was below the viewport (`test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_burst`).
+- **Why the box, not the page's scroll offset.** Measured in headless Chrome 158: a far element's box moves 11-14 ms
+  after one wheel step's `Input.dispatchMouseEvent` returns, and on a page whose `<body>` is the scroller
+  `cssVisualViewport.pageY` stays 0 while the box moves (`rf1-coder/latency.txt`). The read waits up to 0.3 s (every
+  40 ms), the settle `_wheel_toward` already gives a burst; when the box moved, it is one `DOM.getContentQuads`.
+- **Decided without the user: "holds the target", not "only inputs" (V287-2 offered both).** Inputs only would stop
+  counting the focused `Zoom in` button on map.html, so the pointer would stay over the map.
+- **Decided without the user: the map's zoom moves one step at most, not none.** With the map under the first point
+  tried (map.html?tall in any window, map.html in a 1200x800 or 1440x900 one) the zoom goes 11 -> 10; r1 and main
+  went 11 -> 5 or 6. None would need the page's wheel listeners (`DOMDebugger.getEventListeners`, off the
+  allowlist). The issue's Done-when says the zoom stays unchanged: that holds where the first point is off the map
+  (t_abx check 202); check 205 asserts "one step at most". The orchestrator may amend the Done-when to match.
+- **Decided without the user: no read on the covered-in-place wheel (#174's path).** It already ends at the next
+  measure when the cover did not move (`cover == held`).
+- **Not fixed: a map drawn as tiles.** `ate` holds the node that took the step, so a map of many tile nodes (as
+  Leaflet draws one) can take one step per tile it brings under the pointer (`rf1-coder/www-extra/maptiles.html`,
+  `regression-main-vs-branch.txt`). Proposed as a follow-up issue.
+- **Test lines.** Only added: five tests in `abx/tests/test_wheel_point.py` (red on r1 HEAD 8aca9a50,
+  `rf1-coder/red.txt`; each part of the fix removed fails at least one, `rf1-coder/mutants.txt`) and t_abx.py checks
+  203-206 on `skipmain.html`, `grid90.html` (both from `r1-verifier/www-extra`), `map.html?tall` (a new `?tall`
+  switch; map.html's default is unchanged) and the new `gridfull.html`. No ruling is due.
+- **Undo.** Revert the fix-wave commit; the five new unit tests fail again, and t_abx.py checks 203-206 where r1
+  failed them (`rf1-coder/regression-main-vs-branch.txt`).
