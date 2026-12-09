@@ -7,6 +7,7 @@ navigation that commits after 1 s outlasts several calls. No Chrome needed."""
 import functools
 import json
 import threading
+import time
 from contextlib import suppress
 
 import pytest
@@ -153,6 +154,18 @@ def test_wait_on_a_page_that_never_arrives_ends_in_its_own_timeout(fake_chrome, 
     code, out = run_abx(["wait", "--text", "took 17", "--timeout", "1"], capsys)
     assert code == 1
     assert out[0] == "error: timeout: text 'took 17' not on the page after 1 s"
+
+
+def test_wait_on_a_page_still_on_its_way_ends_within_one_held_read_of_its_timeout(fake_chrome, capsys):
+    """Each read of a page Chrome holds costs a whole call timeout (15 s in life, 0.2 s here). With three reads per
+    poll and two more for the error screenshot, `wait --timeout 5` on a site that never answered took 75 s
+    (evidence/issues/235-slow-page-not-hung/r1-coder/repro/repro-branch.jsonl, "never: wait 5 s")."""
+    fake_chrome(Tab(START, SLOW, commit_s=None, pending=True))
+    t0 = time.monotonic()
+    code, out = run_abx(["wait", "--text", "took 17", "--timeout", "0"], capsys)
+    assert code == 1
+    assert out[0] == "error: timeout: text 'took 17' not on the page after 0 s"
+    assert time.monotonic() - t0 < 2.5
 
 
 def test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading(fake_chrome, capsys):
