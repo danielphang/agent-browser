@@ -2,84 +2,78 @@
 
 ## What changed
 
-On main, Chrome's `generic` role for an editing host with no ARIA role (a bare `<div contenteditable>`, Quill's
-`.ql-editor`, the `<body contenteditable>` of a TinyMCE or CKEditor 4 iframe) gave it no line in `abx snapshot`.
-The agent saw only `- StaticText "has text"`, whose ref `type` refuses, and an empty editor not at all, so it could not
-type there (`r1-coder/main-repro.txt`).
+On main, Chrome gives an editing host with no ARIA role the role `generic`. That covers a bare
+`<div contenteditable>`, Quill's `.ql-editor`, and the `<body contenteditable>` of a TinyMCE or CKEditor 4 iframe.
+The snapshot skips `generic`, so such an editor had no line in `abx snapshot`. A filled editor showed only
+`- StaticText "has text"`, whose ref `type` refuses. An empty editor did not show at all. The agent had no way to type
+there (`r1-coder/main-repro.txt`).
 
-`format_snapshot.walk` (`abx/abx/page.py`) now prints a node whose AX properties carry both `editable` and `focusable`
-as `textbox`, when its role is not already a control, it is not the document, and the control the snapshot lists it
-under is not editable. The line carries the editor's text as its value. The `type` path is unchanged and needs no new
-CDP method.
+`format_snapshot.walk` (`abx/abx/page.py`) now prints a node as `textbox` when four things hold. Its AX properties carry
+both `editable` and `focusable`. Its role is not already a control. It is not the document. The control it is listed
+under is not editable. The line shows the editor's text as its value. The `type` path is unchanged, and no CDP method is added.
 
-Fix wave rf1, after verifier r1:
+Fix waves:
 
-- **V1 (blocking).** An editor holding more than 100 characters lost its text: its line cut the value, and the text
-  lines under it were dropped, so `snapshot --find` no longer found a word past the cut. Its text now keeps its lines
-  when the value is cut, as on main (`rf1-coder/render-head-vs-fix.txt`, `rf1-coder/e2e/branch-summary.json`).
-- **V2 (should-fix).** Editable and focusable also marks a focusable element inside an editor (a tabindex child, a
-  mention chip), which printed a nested empty `textbox` and its text again. Such a node sits under an editable
-  control and is now part of that editor (`rf1-coder/render-head-vs-fix.txt`, nested.html). r1's claim that the pair
-  picks exactly one node per editor was wrong; `DECISIONS.md` and `DESIGN-abx.md` now say what holds.
-- **`--find` reads a line's value too.** A short editor's text is its value, with no text line under it, so
-  `--find "has text"` found main's text line and nothing on r1. It now finds the editor, and a filled field by what
-  it holds (`rf1-coder/find-main-head-fix.txt`, `rf1-coder/e2e/`).
+- **rf1, V1 (blocking).** An editor holding more than 100 characters lost its text, and `--find` stopped finding words
+  past the cut. Such an editor now keeps its text lines when its value is cut, as main listed them.
+- **rf1, V2 (should-fix).** A focusable child inside an editor, such as a tabindex chip, printed a nested empty
+  `textbox`. It now counts as part of its editor.
+- **rf1, `--find` reads a line's value.** A short editor's text is now its value, so `--find "has text"` finds the editor.
+- **rf2, R2V1 (blocking).** rf1 kept the text lines of every long field, so a long textarea or role=textbox editor
+  pushed the form's buttons past the 12000-char cap. Now only an editor with no control role keeps its text past the
+  cut. bigtextarea.html and bigrolebox.html render exactly as on main.
 
-Fix wave rf2, after verifier r2:
-
-- **R2V1 (blocking).** rf1's V1 fix kept the text lines of every control whose value passed the cut, not only the
-  editors this PR renames. A long textarea or role=textbox editor then filled the 12000-char snapshot and pushed out
-  the controls after it: bigtextarea.html lost Summary, Publish changes and Cancel, bigrolebox.html lost Send. Now
-  only an editor Chrome gives no control role keeps its text past the cut (main listed that text, under no line); a
-  field Chrome gives a control role keeps main's cut value with no text lines. With the real CLI both pages list the
-  same 6 and 4 lines as main, and the role-less editors in long.html and rte-long.html keep their text and `--find`
-  reaches it (`rf2-coder/e2e/main-summary.json`, `head-summary.json`, `fix-summary.json`). Against rf1, rf2 changes
-  only those fields' text lines (long.html's textarea, input and role box) over 9 real Chrome 158 captures
-  (`rf2-coder/render-head-vs-fix.txt`).
-
-Over 8 real Chrome 158 captures, every text line main's snapshot has and the branch's lacks is inside a textbox value
-the branch shows whole, and `--find` on that text lists the textbox (`rf2-coder/lost-lines-main-vs-fix.txt`). The other
-lines it lacks are the role renames listed under decisions.
-
-Docs: `skills/browser/SKILL.md` (role sentence, `--find`), `DESIGN-abx.md` (snapshot), `DECISIONS.md`,
+Docs: `skills/browser/SKILL.md` (the role sentence and `--find`), `DESIGN-abx.md` (snapshot), `DECISIONS.md`, and
 `abx snapshot --help`.
 
-## Proof (Done-when)
+## Proof
 
-| Done-when | result | evidence |
-|---|---|---|
-| fields.html's role-less contenteditable div, empty Quill editor and iframe-body editor each get a `textbox` line in the default snapshot (t_abx check, 3 of 3 runs, in both rf2 runs) | pass | `rf2-coder/integration.txt` line 151, `rf2-coder/integration-2.txt` |
-| `abx type <ref> "hello"` into each exits 0 with `ok` and the next snapshot shows the text as that line's value (t_abx check, 3 of 3 runs, in both rf2 runs) | pass | `rf2-coder/integration.txt` line 152, `rf2-coder/integration-2.txt` |
-| Unit cases in test_snapshot.py cover it (a real Chrome 158 capture, the long editor, focusable child, `--find` and long control-role field cases); red before each fix | pass | `rf2-coder/proof-unit.txt`, `r1-coder/red.txt`, `rf1-coder/red.txt`, `rf1-coder/red-find.txt`, `rf2-coder/red.txt` |
-| Existing fixture outputs unchanged: ax_fields, ax_roles, ax_dates render identically on main and the branch, default and `--all` | pass | `rf2-coder/fixtures-main-vs-fix.txt` |
+- **Done-when 1+2 (real CLI and t_abx).** On fields.html the bare div, the empty Quill editor and the iframe body get
+  textbox lines. `type <ref> "hello"` exits 0 with `ok` on each, and the next snapshot shows the text as the value.
+  t_abx checks 151 and 152 pass 3 of 3 runs in both r3 integration runs (`r3-verifier/integration-2.txt` lines 151-152).
+  On main the editors have no line, and typing at the StaticText ref exits 1 with "not clickable"
+  (`r3-verifier/e2e/regression-main-vs-branch.txt`).
+- **Done-when 3 (unit).** The #286 cases were red before each fix and pass now. Fixtures ax_dates, ax_fields and
+  ax_roles render identically on main and the branch (`r3-verifier/proof-unit.txt`, `r3-verifier/render-fixtures.txt`).
+- **Main vs branch.** On the same pages and scripts, all 17 regression rows are no worse than main
+  (`r3-verifier/e2e/regression-main-vs-branch.txt`).
+- **Merge rule (3).** After `git merge origin/main` (already up to date at f1447eba), the full unit suite on macOS
+  is 739 passed (`rebased-tests.txt`).
+- **Test changes.** Since the tests commit b0b017f0, the branch's commits add 92 test lines and remove or change none.
+  The branch has no merge commits, so nothing needs a ruling (`r3-verifier/tests-untouched.txt`,
+  `r1-review/tests-untouched.txt`). The gatekeeper re-ran this check at 0982cecd with the same result.
+- **Gates.** Verifier r3: pass. Reviewer r1: pass with three nits (`gates.txt`).
+
+## Unproven or not exercised
+
+- The focus and frontmost checks were not exercised. The screen was locked (com.apple.loginwindow) for every run
+  (`r3-verifier/screen-state*.txt`). The diff does not touch launch or focus code (`chrome.py` is unchanged, and the
+  `cli.py` change is a `--find` help string).
+- r3 integration run 1 failed only the #34 popup check, the open flake #149, which main shows too. Run 2 at the same
+  head is 198 PASS, 0 FAIL.
+- Real editor libraries (Quill, TinyMCE, CKEditor 4) were not loaded. The test pages copy their markup.
+- An editor nested in a `contenteditable=false` island of another editor gets no line of its own, as on main.
+
+## Deferred
+
+- #321, "Follow-up to #286": review nits R1-N1 (DESIGN-abx.md overstates the designMode value), R1-N2 (`_repeats`
+  tests the raw role) and R1-N3 (`_url`/`_modal` could use `_props`). None changes behaviour (`r1-review/verdict.json`).
+- R3V-N1 is the #34 flake, already tracked in #149.
 
 ## Decisions made without you
 
 Recorded in `DECISIONS.md` ("An editing host with no control role is a textbox line"):
 
-- Any role that is not a control is renamed, not only `generic`. A `<p contenteditable>` and a named
-  `<section contenteditable>` had no line on main either. A contenteditable heading, `heading` on main, is now a
-  `textbox` line under the same ref (`r1-coder/shapes-render-main-vs-branch.txt`).
-- A designMode document's root is editable and focusable too; it is left out, so that editor gets one line, its body's.
-- rf1: a focusable node is part of an editor when the control it is listed under is editable, not when its AX parent
-  is (the verifier's proposal), because Chrome ignores some wrappers inside an editor and an ignored node carries no
-  properties.
-- rf1: `--find` also matches a line's value. It only adds hits; refs, urls and states are still not matched.
-- rf2 withdrew rf1's decision to list the text of a textarea, input or role=textbox editor whose value is over 100
-  characters (verifier R2V1); those fields render as on main again.
+- Any role that is not a control is renamed, not only `generic`. A contenteditable heading now shows as `textbox`
+  under the same ref.
+- A designMode document's root is left out, so that editor gets one line, its body's.
+- A focusable node counts as part of an editor when the control it is listed under is editable. Its AX parent is not
+  used, because Chrome ignores some wrappers inside editors.
+- `--find` also matches a line's value. This only adds hits.
+- rf2 withdrew rf1's choice to list the text of a long textarea, input or role=textbox editor. Those render as on main.
+- Gatekeeper: the three review nits were deferred to #321 rather than given a fix wave, because none changes behaviour.
 
-## Unproven or not exercised
-
-- Focus and frontmost checks: the screen was locked for every run (`rf2-coder/screen-state*.txt`).
-- rf2 integration run 1 at 2ed498a8 failed one check, #34's popup missing its wait (`rf2-coder/integration.txt` line
-  155), the open flake #149 in code this PR does not touch; main shows the same FAIL line
-  (`evidence/issues/188-upload-in-t-abx/r1-verifier/integration-main.txt` line 146). Run 2 at the same head passed
-  all 198 checks (`rf2-coder/integration-2.txt`).
-- An editor nested in a `contenteditable=false` island of another editor gets no line of its own; its text stays in
-  the outer editor's value. It had no line on main either.
-- Real editor libraries (Quill, TinyMCE, CKEditor 4) were not loaded; the test pages reproduce their markup.
-
-## Gates
+## Evidence tables
 
 ### r1-coder — coder round 1
 
@@ -182,3 +176,31 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave
 | tests untouched: every commit after the tests commit b0b017f0 only adds test lines (92 added, 0 removed or changed; no merges), so no DECISIONS.md ruling is needed | pass | `rf2-coder/tests-untouched.txt` |
 | no new automation tell: rf2 adds or removes no CDP call; test_allowlist.py passes | pass | `rf2-coder/tells-allowlist.txt` |
 | focus and frontmost checks in t_abx.py | not-exercised | screen locked (frontmost com.apple.loginwindow in screen-state.txt, screen-state-2.txt, screen-state-repro.txt, screen-state-e2e.txt); 5 checks reported NOT-EXERCISED in integration.txt and integration-2.txt |
+
+### r3-verifier — verifier round 3
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at c8fd593e (code = 2ed498a8): 739 passed, exit 0 | pass | `r3-verifier/unit.txt` |
+| tests untouched: the three commits after tests commit b0b017f0 that touch abx/tests or t_abx.py (e19dc592, 32f80877, 7d2192db) add 92 lines and remove or change none; no merges in the branch; so no DECISIONS.md ruling is needed | pass | `r3-verifier/tests-untouched.txt` |
+| issue proof, Done-when 1+2, real abx CLI on the branch (throwaway Chrome 9397, local fields.html): the bare div, Quill editor and iframe body get textbox lines e110, e138, f1e141; `type <ref> ' hello'` exits 0 ok on each; the next snapshot shows 'has text hello', 'hello', 'hello'. Main: no editor line, typing at the StaticText ref e99 exits 1 'not clickable (not an element)' | pass | `r3-verifier/e2e/branch-summary.json` |
+| issue proof, Done-when 1+2, t_abx #286 checks (lines 151-152): 3 textbox lines and type lands, 3 of 3 runs, in both integration runs | pass | `r3-verifier/integration-2.txt` |
+| issue proof, Done-when 3: the #286 unit cases (r1, rf1, rf2) and every --find and value case pass (20 passed) | pass | `r3-verifier/proof-unit.txt` |
+| issue proof, Done-when 3: fixtures ax_dates, ax_fields, ax_roles render identically with origin/main's and the branch's page.py, default and --all; only ax_editors differs, by the three editor lines | pass | `r3-verifier/render-fixtures.txt` |
+| full integration at c8fd593e, run 2: 198 PASS, 0 FAIL, 5 not exercised (focus checks, screen locked), exit 0. Run 1 (integration.txt): 197 PASS, 1 FAIL on the #34 popup-during-wait check only, the open flake #149 that main shows with the same line (origin/main evidence/issues/188-upload-in-t-abx/r1-verifier/integration-main.txt:146); this PR changes only snapshot formatting and a --find help string, not wait or tab adoption | pass | `r3-verifier/integration-2.txt` |
+| R2V1 re-check and main-vs-branch regression run (same pages, same scripts as r2): bigtextarea.html 5 lines / 343 chars with Summary, Publish changes and Cancel on both; bigrolebox.html 3 lines / 236 chars with Send on both; rte-long, long and edges --find reach the long role-less editors' text on both; walrus/heron/otter and 'san jose' found by value only on the branch; nested.html V2 holds (one indented textbox, the editable heading's). 17 of 17 rows OK, none worse than main | pass | `r3-verifier/e2e/regression-main-vs-branch.txt` |
+| no new automation tell: the fix wave adds or removes no CDP call (grep of its abx/abx diff finds none); test_allowlist.py passes | pass | `r3-verifier/tells-allowlist.txt` |
+| focus and frontmost checks in t_abx.py | not-exercised | screen locked (frontmost com.apple.loginwindow in screen-state.txt, screen-state-integration.txt, screen-state-integration-2.txt, screen-state-e2e.txt); 5 checks reported NOT-EXERCISED in integration.txt and integration-2.txt (lines 4, 210, 215-217) |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["focus and frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 63084b82 (PR head; branch merge-base == origin/main f1447eba): 739 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests untouched after tests commit b0b017f0: first-parent non-merge commits remove or change 0 lines in abx/tests and stealth-check/t_abx.py (only additions); no merge commits; the tests commit itself removes 0 lines, so no DECISIONS.md ruling is needed | pass | `r1-review/tests-untouched.txt` |
+| issue proof (Done-when 1+2) re-read from the raw file, not re-run: t_abx checks 197/198 PASS in both r3 integration runs at c8fd593e (code = 2ed498a8, same as PR head's code), 3 textbox lines (has text / '' / f1 iframe body) and type 'hello' lands with the same refs, 3 of 3 runs; run 2 SUMMARY 198 PASS, 0 FAIL | pass | `r1-review/../r3-verifier/integration-2.txt` |
+| focus and frontmost checks in t_abx.py | not-exercised | reviewer ran no integration run (lane A belongs to the verifier); the verifier's runs had the screen locked (r3-verifier/screen-state*.txt) |

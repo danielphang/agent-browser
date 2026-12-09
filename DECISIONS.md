@@ -2612,3 +2612,14 @@ Undo: revert 313acb1.
   focusable too (`ax_shapes.json`), and so is its body; leaving the document out gives that editor one line, its
   body's, not two nested ones.
 - **Undo.** Revert the fix commit; the #286 tests then fail.
+
+## #286 merged with open nits deferred to #321 (2026-12-08, burn-down loop 4, gatekeeper)
+- **What.** PR #319 merges with three review nits open (R1-N1, R1-N2, R1-N3), which are in #321. R3V-N1 is the #34
+  flake, already in #149.
+- **Why.** The merge rule holds. The r3 verifier and r1 reviewer gates pass with no blocking finding and no failed
+  check. The reviewer read the final code, since only evidence commits follow it. Test lines were only added since the
+  tests commit, so nothing needs a ruling. The unit suite passes on the branch after `git merge origin/main` (739
+  passed). Main does no better than the branch on any of the 17 regression rows. Nits do not need a fix wave.
+- **Evidence.** `evidence/issues/286-contenteditable-textbox/gates.txt`, `rebased-tests.txt`, `REPORT.md`,
+  `r3-verifier/e2e/regression-main-vs-branch.txt`.
+- **Undo.** Reopen #286, or work #321.
