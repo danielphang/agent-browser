@@ -2750,3 +2750,37 @@ Undo: revert 313acb1.
 - **Evidence.** `evidence/issues/287-wheel-under-pointer/gates.txt`, `tests-untouched.txt`, `rebased-tests.txt`,
   `REPORT.md`, `rvf1-verifier/integration.txt`, `r2-review/verdict.json`.
 - **Undo.** Reopen #287 and revert the squash commit, or work #323 and #324.
+
+## #288: `scroll` wheels where `hover` left the pointer, else mid-page as before (2026-12-09, burn-down loop 4, r1 coder)
+- **What.** `hover` saves the point it left the pointer at as agent state `"hovered"`. `scroll` wheels from that
+  point, with no move, while the pointer still rests there (`"mouse"` equals it) on a document that has seen it there
+  (not `new_doc`, #183). Otherwise it moves to a random point in the viewport's central half and wheels there, as on
+  main. `hover <row>` then `scroll` now scrolls a list in its own pane. On panes.html, branch: list 1500 then 3000,
+  rows 40 then 80, map 0 wheels; main: list 0, rows 20, map 15 then 31 wheels, 3 of 3 runs each
+  (`evidence/issues/288-scroll-keep-pointer/r1-coder/repro-branch.txt`, `repro-main.txt`). No new CDP method, no new
+  input event type.
+- **Decided without the user: not the issue's proposed fix.** The issue proposed wheeling wherever the pointer rests,
+  moving only with no saved point or one off the viewport. A prototype of that (`r1-coder/keep-pointer-prototype.diff`)
+  did worse than main on #287's pages, 3 of 3 runs each (`r1-coder/after-act-keep-pointer.txt` against
+  `after-act-main.txt`). After `click` on `Section 3` of sidenav.html's fixed scrolling sidebar, `scroll down 2000`
+  scrolled the sidebar (nav=1687, page 201-281) where main scrolled the article (nav=0, page=1424). After `type 12`
+  into longform.html's number field, `scroll down 600` stepped it to 5 or 6 and left the page at 0, with abx printing
+  `ok`. Main kept 12 and scrolled 600. A click, `type` or `select` leaves the pointer on what it clicked, and a scroll
+  there is rarely what the agent meant. A `hover` is how an agent points at a pane. With this rule the branch gives
+  main's output on both pages (`r1-coder/after-act-branch.txt`).
+- **Decided without the user: a page loaded since the hover counts as no hover.** What lies under the pointer on the
+  new document was never pointed at, so scroll keeps main's mid-page point and main's move, which the new page sees
+  before the wheel.
+- **Decided without the user: no viewport check on the hovered point.** A hover always leaves the pointer inside the
+  viewport. It falls outside only if the window shrinks between `hover` and `scroll`, which nothing here does.
+- **Tests commit rewritten twice before any push.** The first tests commit, d530ed1f, encoded the issue's proposal:
+  no move after `click 300,200`, and on a page loaded under the pointer an arrival there before the wheel. Once the
+  prototype showed that proposal does worse than main, the tests were redone in test_move.py. Then the branch's
+  integration run showed panes.html's 20 rows of 60 px fit in the integration window's 1419 px pane, so the list could
+  not scroll at all: 15 wheels reached it, 0 scroll events (`r1-coder/integration-a7bebfb0-short-panes.txt`). Its rows
+  are now 10vh, so the list overflows in any window. Both changes are in the tests commit on the branch, cd129630
+  (`r1-coder/tests-rewrite.diff`: test_move.py and panes.html only; t_abx.py unchanged). The red runs are at cd129630
+  (`r1-coder/red.txt`, `integration-red.txt`). The earlier runs are kept under their commit names. No test line or
+  fixture changed after cd129630.
+- **Undo.** Revert the fix commit. `test_scroll_after_hover_wheels_where_hover_left_the_pointer` and t_abx.py's
+  panes.html check fail again.
