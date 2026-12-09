@@ -2577,10 +2577,26 @@ Undo: revert 313acb1.
 - **Decision.** `format_snapshot` lists a node whose AX properties carry both `editable` and `focusable` as `textbox`
   when Chrome gave it no control role (not in `INTERACTIVE`) and it is not the document (`RootWebArea`). No new CDP
   method, no new input: the line only gives `type` a ref it already handles.
-- **Why that test.** Chrome 158 marks the editing host itself editable and focusable, and every node inside it
-  (paragraphs, text, line breaks) editable only; a text input's inner wrapper is editable only too
-  (`evidence/issues/286-contenteditable-textbox/r1-coder/ax-editable-nodes.txt`). So the pair picks exactly one node
-  per editor, wherever its role came from.
+- **Why that test.** Chrome 158 marks the editing host itself editable and focusable, and the paragraphs, text and
+  line breaks inside it editable only; a text input's inner wrapper is editable only too
+  (`evidence/issues/286-contenteditable-textbox/r1-coder/ax-editable-nodes.txt`). The pair alone does not pick one node
+  per editor, though: an element inside an editor that is focusable of its own (a `tabindex` child, a mention chip) is
+  editable and focusable too (verifier r1 V2, `r1-verifier/edges-render.txt`; `rf1-coder/caps/ax_nested.html.json`).
+  Such a node sits under an editable control (the editor's own line, or a link or heading inside it), and rf1 rules it
+  out on that.
+- **Decided without the user (rf1): the control above, not the AX parent.** The verifier proposed "its AX parent is not
+  editable". Chrome ignores some wrappers inside an editor, and an ignored node carries no properties: in
+  `<div contenteditable><div><div tabindex=0>` the middle `<div>` is ignored, so the parent test lists the tabindex
+  child again (`rf1-coder/repro-main-vs-head.txt`, nested.html e50). The control the walk is inside is never ignored.
+  The cost: an editor nested in a `contenteditable=false` island of another editor (a widget caption) gets no line of
+  its own; its text stays in the outer editor's value. On main it had no line either
+  (`rf1-coder/render-main-vs-fix.txt`, nested.html).
+- **Text past the cut keeps its lines (rf1, verifier V1).** A control's value stands in for the text under it only when
+  its line shows the whole value (`VALUE_CUT`, 100 chars). An editor holding more than that lists its text under its
+  line, as main listed it, so `--find` still reaches it (`rf1-coder/find-main-head-fix.txt`). Decided without the user:
+  this also lists the text of a textarea, input or role=textbox editor whose value is longer than the cut, which main
+  cut and dropped (`rf1-coder/render-main-vs-fix.txt`, long.html). A password's text is bullets, with no letter or
+  digit, so it stays out.
 - **Decided without the user: any non-control role, not only `generic`.** The issue proposed `generic`. A
   `<p contenteditable>` is `paragraph`, a named `<section contenteditable>` is `region` and a contenteditable heading is
   `heading` (`r1-coder/ax_shapes.json`, rendered on main and the branch in

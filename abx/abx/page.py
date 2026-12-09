@@ -248,35 +248,44 @@ def iframe_line(node, sub):
 
 STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly", "required", "invalid",
           "focused")  # in this order, when set
+VALUE_CUT = 100
+
+
+def _props(node):
+    return {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
 
 
 def _extra(node):
-    """' = "value" (checked, focused)' for a line: the AX value (whitespace collapsed, cut at 100 chars; Chrome masks
-    passwords) and the states that are set. Checked/pressed are tristate strings: "mixed" prints as itself."""
+    """' = "value" (checked, focused)' for a line: the AX value (whitespace collapsed, cut at VALUE_CUT chars; Chrome
+    masks passwords) and the states that are set. Checked/pressed are tristate strings: "mixed" prints as itself."""
     out = ""
     if value := _name(node, "value"):
-        out = f' = "{value[:100]}…"' if len(value) > 100 else f' = "{value}"'
-    props = {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
+        out = f' = "{value[:VALUE_CUT]}…"' if len(value) > VALUE_CUT else f' = "{value}"'
+    props = _props(node)
     states = ["mixed" if props.get(s) == "mixed" else s for s in STATES if props.get(s) in (True, "true", "mixed")]
     return out + (f' ({", ".join(states)})' if states else "")
 
 
 def _repeats(text, control):
     """Whether a StaticText inside the kept `control` node (None outside one) adds nothing to the control's line: the
-    control has a value, which the text only draws (a date part's "01" for 1, an empty one's "mm"), its name already
-    says it, or it has no letter or digit (a glyph such as "×" by an aria-label) (#178)."""
-    return control is not None and bool(_name(control, "value") or text in _name(control) or not re.search(r"\w", text))
+    line shows the control's whole value, which the text only draws (a date part's "01" for 1, an empty one's "mm"; an
+    editor's text past the cut keeps its lines, #286), its name already says it, or it has no letter or digit (a glyph
+    such as "×" by an aria-label) (#178)."""
+    return control is not None and (0 < len(_name(control, "value")) <= VALUE_CUT or text in _name(control)
+                                    or not re.search(r"\w", text))
 
 
 def _rendered(node):
     return not node.get("ignored") and "backendDOMNodeId" in node
 
 
-def _editing_host(node):
-    """A contenteditable element itself (a designMode document's body too): Chrome marks it editable and focusable,
-    and what is inside it editable only (#286)."""
-    props = {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
-    return bool(props.get("editable") and props.get("focusable"))
+def _editing_host(node, inside):
+    """Whether `node` is where an editor starts: a contenteditable element, a designMode document's body. Chrome marks
+    it editable and focusable, and what is inside it editable; something focusable in there (a tabindex child) is both
+    too, but the control it is listed under, `inside`, is editable (#286)."""
+    props = _props(node)
+    return bool(props.get("editable") and props.get("focusable")) and not (
+        inside is not None and _props(inside).get("editable"))
 
 
 def _modal(node):
@@ -372,7 +381,7 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
         if node is None:
             return
         role, name = node.get("role", {}).get("value", ""), _name(node)
-        if role not in INTERACTIVE | NEVER_LISTED and _editing_host(node):
+        if role not in INTERACTIVE | NEVER_LISTED and _editing_host(node, inside):
             role = "textbox"
         if (key, node.get("backendDOMNodeId")) in frames:
             sub_key, sub = frames[key, node["backendDOMNodeId"]]
