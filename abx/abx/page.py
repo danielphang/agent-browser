@@ -268,11 +268,14 @@ def _extra(node):
 
 def _repeats(text, control):
     """Whether a StaticText inside the kept `control` node (None outside one) adds nothing to the control's line: the
-    line shows the control's whole value, which the text only draws (a date part's "01" for 1, an empty one's "mm"; an
-    editor's text past the cut keeps its lines, #286), its name already says it, or it has no letter or digit (a glyph
-    such as "×" by an aria-label) (#178)."""
-    return control is not None and (0 < len(_name(control, "value")) <= VALUE_CUT or text in _name(control)
-                                    or not re.search(r"\w", text))
+    control has a value, which the text only draws (a date part's "01" for 1, an empty one's "mm"), its name already
+    says it, or it has no letter or digit (a glyph such as "×" by an aria-label) (#178). An editor Chrome gives no
+    control role keeps its text lines when its line cuts the value, so the text past the cut is still listed (#286)."""
+    if control is None:
+        return False
+    value = _name(control, "value")
+    drawn = value and (len(value) <= VALUE_CUT or control.get("role", {}).get("value") in INTERACTIVE)
+    return bool(drawn or text in _name(control) or not re.search(r"\w", text))
 
 
 def _rendered(node):

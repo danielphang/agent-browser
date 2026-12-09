@@ -153,7 +153,7 @@ Observe (never paced):
   fill out this field" bubble is in neither `snapshot` nor `text`): look for `(invalid)` fields and empty `(required)`
   ones, fix them, and submit again. `(invalid)` shows before any submit too (a bad email, an unticked required box),
   so it is no sign that a click did anything.
-  Passwords show as `•••`; values over 100 chars are cut with `…`, and the text of such a field is listed under it.
+  Passwords show as `•••`; values over 100 chars are cut with `…`.
   Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem,
   menuitemcheckbox, menuitemradio, tab, option, listbox, switch, slider, spinbutton, gridcell, treeitem,
   DisclosureTriangle), headings and text. A rich-text editor (a comment box, a CMS body, one inside an iframe) is a

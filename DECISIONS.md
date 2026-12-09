@@ -2591,12 +2591,12 @@ Undo: revert 313acb1.
   The cost: an editor nested in a `contenteditable=false` island of another editor (a widget caption) gets no line of
   its own; its text stays in the outer editor's value. On main it had no line either
   (`rf1-coder/render-main-vs-fix.txt`, nested.html).
-- **Text past the cut keeps its lines (rf1, verifier V1).** A control's value stands in for the text under it only when
-  its line shows the whole value (`VALUE_CUT`, 100 chars). An editor holding more than that lists its text under its
-  line, as main listed it, so `--find` still reaches it (`rf1-coder/find-main-head-fix.txt`). Decided without the user:
-  this also lists the text of a textarea, input or role=textbox editor whose value is longer than the cut, which main
-  cut and dropped (`rf1-coder/render-main-vs-fix.txt`, long.html). A password's text is bullets, with no letter or
-  digit, so it stays out.
+- **Text past the cut keeps its lines (rf1, verifier V1; narrowed in rf2, verifier R2V1).** An editor this entry
+  lists as textbox shows its text as the value only when its line shows the whole value (`VALUE_CUT`, 100 chars). One
+  holding more lists its text under its line, as main listed it, so `--find` still reaches it
+  (`rf1-coder/find-main-head-fix.txt`). A field Chrome gives a control role (a textarea, an input, a role=textbox
+  editor) keeps main's rule: its cut value, no text lines. rf1 had listed their text too, and a long one filled the
+  12000-char snapshot and pushed out the buttons after it (`r2-verifier/e2e/`, `rf2-coder/e2e/`).
 - **Decided without the user (rf1): `--find` reads a line's value too.** A short editor's text is its line's value
   with no text line under it (the r1 test pins that), and `--find` read role and name only, so `--find "has text"` on
   fields.html found main's `StaticText "has text"` line and nothing on the branch (`rf1-coder/find-main-head-fix.txt`).
