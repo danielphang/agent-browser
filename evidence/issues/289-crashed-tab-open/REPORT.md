@@ -28,18 +28,16 @@ No new CDP method. Docs: `skills/browser/SKILL.md` (errors list, the loop's `ope
 | Done-when | result | evidence |
 |---|---|---|
 | Unit: a fake page session that answers like a crashed tab makes `abx open` print `ok` and `url=`; main exits 3 | pass | `r1-coder/proof-unit.txt`, `r1-coder/red.txt` |
-| t_abx.py: the harness crashes the agent tab's renderer, then `abx open <probe url>` prints `ok` and `url=` (check 212) | pass | `r1-coder/integration.txt` |
+| t_abx.py: the harness crashes the agent tab's renderer, then `abx open <probe url>` prints `ok` and `url=` (check 212) | pass | `r1-coder/integration.txt`, `r1-verifier/integration.txt` |
+| The issue's own kill, a SIGKILL of every renderer process: `snapshot` says the tab crashed, `open` loads the URL, the next snapshot reads it; main exits 3 on each step | pass | `r1-verifier/e2e-branch.txt` (P4), `r1-verifier/main-vs-branch.txt` |
 | A real JS dialog still gives the exit-3 hand-off: unit (`open` never sends `Page.navigate`) and check 213 (alert up, tab not navigated, nothing sent) | pass | `r1-coder/proof-unit.txt`, `r1-coder/integration.txt` |
 | The crash is named, and SKILL.md says `abx open <url>` reloads a crashed tab (check 211) | pass | `r1-coder/integration.txt`, `skills/browser/SKILL.md` |
 | Main does better on no step of the same real-CLI run | pass | `r1-coder/main-vs-branch.txt` |
 
 ## Unproven or not exercised
 
-- Focus checks: the screen was locked for both integration runs (`r1-coder/screen-state*.txt`). The diff touches no
-  launch or focus-restore code.
-- Check 213 changed after the tests commit. It awaits the r1 verifier's ruling (finding C289-1, `DECISIONS.md`).
-- Only `Page.crash` was used to kill the renderer, not an out-of-memory kill. Both end in Chrome's RenderProcessGone
-  and the sad tab. A SIGKILL of the renderer process was not run.
+- Focus checks: the screen was locked for all three integration runs (`r1-coder/screen-state*.txt`,
+  `r1-verifier/screen-state.txt`). The diff touches no launch or focus-restore code.
 - Measured on Chrome 158 only. If a later Chrome answers the screenshot of a dead renderer differently, `open` falls
   back to main's exit-3 hand-off. It never navigates away from a dialog.
 
@@ -48,6 +46,8 @@ No new CDP method. Docs: `skills/browser/SKILL.md` (errors list, the loop's `ope
 See `DECISIONS.md`, "A crashed tab: `open` loads the URL there …". In short: crash and dialog are told apart before
 navigating, against the issue's "treat any timeout as unreadable". A crash gets its own error with exit 1, not a
 longer exit-3 text. The unit fake also refuses the screenshot, as Chrome does. `back` in a crashed tab is out of scope.
+Check 213 changed after the tests commit. The r1 verifier ruled it Accepted (`DECISIONS.md`, "Ruling: #289 test lines
+changed after the tests commit").
 
 ## Checks by round
 
@@ -73,3 +73,43 @@ gate: `{"gate": "fail", "stage": "06-code", "round": 1, "role": "coder", "failed
 
 Findings:
 - **C289-1** (blocking) A test changed after the tests commit, with no ruling yet (Severity e). The first form opened latealert.html, slept 5.5 s and ran `open`, expecting the page's alert (4 s after load) to hold the tab. With no DevTools session on the tab, Chrome 158 answers a background window's alert at once, so the page answered and `open` rightly loaded (run 1 FAIL). The check now raises the alert during `abx wait` (no act, so abx does not answer it), which leaves it up; it keeps every earlier condition and adds `w.code == 3`. abx/tests changed by added lines only. — tests-untouched.txt; repro/spike_late.txt (alert answered at once, 1 and 2 windows); repro/spike_late_wait.txt (alert during wait stays up, next open exits 3, tab not navigated); integration-1.txt (run 1 FAIL detail: open with the alert up exit=0 1.2 s); integration.txt (run 2 PASS)
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 29549565: 760 passed | pass | `r1-verifier/unit.txt` |
+| issue proof Done-when 1 (unit), red on main: HEAD's test_hung_page.py against main's abx code (git archive a154b241): the 3 crash tests fail (open in a crashed tab never sends Page.navigate / exits 3), the dialog test and the old hung-page tests pass; at HEAD all pass | pass | `r1-verifier/red-on-main.txt` |
+| integration t_abx.py at 29549565, lane A, screen locked: 212 PASS, 1 FAIL, 5 not exercised. The one FAIL is #34 'tab the page opened during wait --text is adopted' (the popup never opened, new tab=False), the open flaky-check issue #149, with the same FAIL line in 64 earlier evidence files (7 of them runs of main); this diff touches no wait/click/adoption code (raw run: integration.txt) | pass | `r1-verifier/flakes.txt` |
+| issue proof Done-when 2 (integration check 212): after the harness crashes the agent tab (Page.crash), `abx open <probe url>` prints ok and url=, the server gets the request, the next snapshot reads that page (16.2 s) [integration.txt line 179] | pass | `r1-verifier/integration.txt` |
+| issue proof Done-when 2, real CLI on a headed Chrome: same-host reopen after Page.crash (P1) and after SIGKILL of every renderer process (P4, an OOM-style kill the coder did not run): open ok url=, request sent, snapshot reads it; probe outer 1200x1546 > inner, visible, cdpEver false | pass | `r1-verifier/e2e-branch.txt` |
+| issue proof Done-when 3: a real JS dialog still gets the exit-3 hand-off and the tab is not navigated: integration check 213, and the e2e with the agent tab in the BACKGROUND of its window (P3) [integration.txt line 180; e2e: e2e-branch.txt P3] | pass | `r1-verifier/integration.txt` |
+| issue proof: the crash is named (exit 1 'the tab crashed ("Aw, Snap!") — run abx open <url>') on snapshot and back, and SKILL.md's errors list says abx open reloads a crashed tab (check 211) [integration.txt line 178; e2e: e2e-branch.txt P1, P4] | pass | `r1-verifier/integration.txt` |
+| main-vs-branch regression run (repro/v_e2e.py on main a154b241 and on 29549565, headed Chrome 158): main does better on no step; hand-offs are 1.6-2 s slower on the branch | pass | `r1-verifier/main-vs-branch.txt` |
+| no new automation tell: no new CDP method (Page.captureScreenshot is allowlisted, sent only after a 15 s timeout); probe A4 (outer > inner) and B5 pass; the screenshot probe on a hung page caused no focus/blur/visibilitychange (P2), same as main [probe: integration.txt lines 185, 190] | pass | `r1-verifier/main-vs-branch.txt` |
+| tests-untouched since aa39b890: abx/tests added lines only; stealth-check/t_abx.py check 213 changed (8 removed/changed, 12 added), ruled Accepted by this verifier in DECISIONS.md ('Ruling: #289 test lines changed after the tests commit') | pass | `r1-verifier/tests-untouched.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restore) | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow before and after the runs; integration.txt lists the 5 focus checks as not exercised |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 8bf8b31e (PR head): 760 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-untouched since the tests commit aa39b890 (branch's own commits, no merges): abx/tests added lines only; stealth-check/t_abx.py check 213 changed (8 lines), ruled Accepted by the r1 verifier in DECISIONS.md ('Ruling: #289 test lines changed after the tests commit') | pass | `r1-review/tests-untouched.txt` |
+
+Findings:
+- **R289-1** (should-fix) REPORT.md and the PR body are stale against the round they now describe. REPORT.md:40 and the PR body say check 213 'awaits the r1 verifier's ruling'; the ruling exists (DECISIONS.md 'Ruling: #289 test lines changed after the tests commit', Accepted). REPORT.md:42 says a SIGKILL of the renderer was not run; r1-verifier ran it (P4) and it passed. 'Checks by round' has only r1-coder (REPORT.md:54), so the table shows the coder's gate 'fail' with C289-1 blocking and no r1-verifier round. A cold reader of the merge artifact sees an open blocking finding that is closed. — REPORT.md:40 '- Check 213 changed after the tests commit. It awaits the r1 verifier's ruling (finding C289-1, `DECISIONS.md`).'; REPORT.md:42 'A SIGKILL of the renderer process was not run.'; r1-verifier/main-vs-branch.txt P4 rows; r1-verifier/verdict.json finding V289-1
+
+### rvf1-coder — coder round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at f2240a23 (PR head before this wave; the wave changes no code): 760 passed | pass | `rvf1-coder/unit.txt` |
+| tests-untouched since the tests commit aa39b890 (branch's own commits, no merge commits): abx/tests added lines only; stealth-check/t_abx.py changed only in d0450977 (check 213), ruled Accepted by the r1 verifier in DECISIONS.md; this wave changes no test line | pass | `rvf1-coder/tests-untouched.txt` |
+| code under test identical to the r1 verifier's head 29549565: no change under abx/, stealth-check/ or skills/ (only evidence/ and the r1 verifier's DECISIONS.md ruling), so its integration run, issue proof and main-vs-branch run stand for this head | pass | `rvf1-coder/diff-scope.txt` |
