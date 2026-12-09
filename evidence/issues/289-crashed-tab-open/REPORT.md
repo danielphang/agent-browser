@@ -32,12 +32,19 @@ No new CDP method. Docs: `skills/browser/SKILL.md` (errors list, the loop's `ope
 | The issue's own kill, a SIGKILL of every renderer process: `snapshot` says the tab crashed, `open` loads the URL, the next snapshot reads it; main exits 3 on each step | pass | `r1-verifier/e2e-branch.txt` (P4), `r1-verifier/main-vs-branch.txt` |
 | A real JS dialog still gives the exit-3 hand-off: unit (`open` never sends `Page.navigate`) and check 213 (alert up, tab not navigated, nothing sent) | pass | `r1-coder/proof-unit.txt`, `r1-coder/integration.txt` |
 | The crash is named, and SKILL.md says `abx open <url>` reloads a crashed tab (check 211) | pass | `r1-coder/integration.txt`, `skills/browser/SKILL.md` |
-| Main does better on no step of the same real-CLI run | pass | `r1-coder/main-vs-branch.txt` |
+| Main does better on no step of the same real-CLI run | pass | `r1-coder/main-vs-branch.txt`, `r1-verifier/main-vs-branch.txt` |
+| Full unit suite after `git merge origin/main` (already up to date at a154b241), macOS: 760 passed | pass | `rebased-tests.txt` |
 
 ## Unproven or not exercised
 
 - Focus checks: the screen was locked for all three integration runs (`r1-coder/screen-state*.txt`,
-  `r1-verifier/screen-state.txt`). The diff touches no launch or focus-restore code.
+  `r1-verifier/screen-state.txt`), so t_abx.py reported them NOT EXERCISED. The diff touches no `chrome.py` launch or
+  focus-restore code, but it does touch `Run.act`'s flow around `restore_front`: `ready_tab` (focus emulation) moved
+  into a `try`, and on the crash path `cmd_open` runs `ready_tab` between `chrome.frontmost()` and `restore_front`.
+  Count this PR among those an unlocked `t_abx.py` run on main must clear.
+- Crash-versus-dialog discrimination was measured only with the screen locked (R2-289-4: `r1-coder/repro/spike_shot.txt`,
+  `r1-coder/screen-state-spike.txt`). If Chrome refused (rather than stalled) the screenshot of a visible, dialog-held
+  page, `open` would navigate and close that dialog unseen. Check 213 on the next unlocked run covers it.
 - Measured on Chrome 158 only. If a later Chrome answers the screenshot of a dead renderer differently, `open` falls
   back to main's exit-3 hand-off. It never navigates away from a dialog.
 
@@ -48,6 +55,33 @@ navigating, against the issue's "treat any timeout as unreadable". A crash gets 
 longer exit-3 text. The unit fake also refuses the screenshot, as Chrome does. `back` in a crashed tab is out of scope.
 Check 213 changed after the tests commit. The r1 verifier ruled it Accepted (`DECISIONS.md`, "Ruling: #289 test lines
 changed after the tests commit").
+
+
+## Gatekeeper
+
+- `gates.txt`: gate.py on all six verdicts. The last verifier (`rvf1-verifier`) and last reviewer (`r2-review`) gate
+  `pass`, with no failed check and no blocking or should-fix finding. `r1-coder`'s `fail` is its own blocking C289-1
+  (the check 213 change), which the r1 verifier ruled Accepted in `DECISIONS.md`. `r1-review`'s should-fix R289-1
+  (stale REPORT.md and PR body) was fixed in `rvf1-coder` and confirmed in `rvf1-verifier`.
+- Test-change rule: `git log -p --first-parent --no-merges aa39b890..HEAD -- abx/tests stealth-check/t_abx.py` shows one
+  commit, `d0450977`. Its only removed or changed lines are check 213, ruled. No merge commits, so there is no conflict
+  resolution to rule. Nothing is unruled.
+- Spot checks: `r2-review/unit.txt` (760 passed, exit 0, at 58f28cf0), `r2-review/allowlist.txt` (the four methods the
+  abx diff names are all on the allowlist), `rvf1-verifier/r289-1-report.txt` and `diff-scope.txt` (the stale lines are
+  gone; nothing under `abx/`, `stealth-check/` or `skills/` changed since 29549565), and `r1-verifier/integration.txt`
+  lines 178-180 (checks 211-213 PASS; the one FAIL is the #34 popup flake, #149).
+- Merge rule: (1) holds per above; (2) r2-review read the final code diff (only evidence changed after it); (3)
+  `rebased-tests.txt`; (4) this report. The loop cap was not reached, so the open nits below need no follow-up issue.
+
+## Open nits (not deferred to an issue)
+
+- R2-289-1: rename the flag `Run.crashed` (it means "not readied") so it does not share a name with `Tab.crashed()`.
+- R2-289-2: a dialog hand-off probes `Tab.crashed()` twice, 2 s slower than main (recorded as a cost in `DECISIONS.md`).
+- R2-289-3 (reasoned from the code, not reproduced): on the crash path `Page.enable` lands after `Page.navigate`, so a
+  dialog the reloaded page raises at once would be handed off (exit 3) rather than answered. That is the safe direction.
+- SKILL.md's exit-3 bullet says an alert a page opens "between commands" blocks. Measured here, on a locked screen
+  Chrome answers such an alert at once (`r1-coder/repro/spike_late.txt`); only one raised while a non-act command holds
+  the tab stays up (`spike_late_wait.txt`). Added as evidence to the existing issue #199, not filed again.
 
 ## Checks by round
 
@@ -113,3 +147,24 @@ gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder", "
 | full unit suite at f2240a23 (PR head before this wave; the wave changes no code): 760 passed | pass | `rvf1-coder/unit.txt` |
 | tests-untouched since the tests commit aa39b890 (branch's own commits, no merge commits): abx/tests added lines only; stealth-check/t_abx.py changed only in d0450977 (check 213), ruled Accepted by the r1 verifier in DECISIONS.md; this wave changes no test line | pass | `rvf1-coder/tests-untouched.txt` |
 | code under test identical to the r1 verifier's head 29549565: no change under abx/, stealth-check/ or skills/ (only evidence/ and the r1 verifier's DECISIONS.md ruling), so its integration run, issue proof and main-vs-branch run stand for this head | pass | `rvf1-coder/diff-scope.txt` |
+
+### rvf1-verifier — verifier round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| R289-1, REPORT.md: the stale lines (check 213 'awaits the r1 verifier's ruling'; 'A SIGKILL of the renderer process was not run') are gone outside the quoted finding text (both present at f2240a23, lines 40 and 42); the SIGKILL kill is a proof row citing r1-verifier/e2e-branch.txt P4 and main-vs-branch.txt, whose P4 rows show branch open ok url=, request sent; the ruling cited exists in DECISIONS.md (line 2922, Accepted); 'Checks by round' now has r1-coder, r1-verifier, r1-review, rvf1-coder and is byte-identical to report.py's output at HEAD (diff exit 0) | pass | `rvf1-verifier/r289-1-report.txt` |
+| R289-1, PR #328 body: no 'awaits' line; Tradeoffs says the r1 verifier ruled check 213 Accepted (DECISIONS.md); Verification cites r1-verifier e2e P4 and links REPORT.md; 33 lines (limit 40), headings Why/What changed/Scope/Tradeoffs/Blast Radius/Verification in order; title fix(open): ...; not a draft; head abd6f684 | pass | `rvf1-verifier/pr-body.txt` |
+| full unit suite at HEAD abd6f684: 760 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| tests-untouched since tests commit aa39b890: only d0450977 touches abx/tests or stealth-check/t_abx.py (check 213, ruled Accepted in DECISIONS.md by the r1 verifier); no merge commits; this wave changes no test line | pass | `rvf1-verifier/diff-scope.txt` |
+| integration / main-vs-branch regression: no change under abx/, stealth-check/, skills/, DESIGN-abx.md or TELLS.md since the r1 verifier's head 29549565 (fix wave touches only evidence/), so browser behaviour is unchanged and r1-verifier/integration.txt and r1-verifier/main-vs-branch.txt stand for this head; not re-run | pass | `rvf1-verifier/diff-scope.txt` |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 58f28cf0 (PR head; origin/main a154b241 is the merge base, so the branch is current): 760 passed, exit 0 | pass | `r2-review/unit.txt` |
+| tests-untouched since the tests commit aa39b890 (no merge commits): abx/tests added lines only; the only removed/changed lines are check 213 in stealth-check/t_abx.py (d0450977), ruled Accepted in DECISIONS.md 'Ruling: #289 test lines changed after the tests commit'; no code, test or doc changed since d0450977 | pass | `r2-review/tests-untouched.txt` |
