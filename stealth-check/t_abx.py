@@ -555,6 +555,13 @@ ALL_CHECKS = [
     "scroll: on panes.html, `click` a result (Chrome focuses the clicked button), `hover` another result, then `scroll "
     "down 1500`: all exit 0, the list scrolls and loads more rows, and the map sees no wheel, 3 of 3 runs, a fresh load "
     "each (#288 V288-2)",
+    "crash: after the agent tab's renderer crashes (CDP Page.crash from the harness, as an out-of-memory kill would), "
+    "`snapshot` exits 1 with `error: the tab crashed (\"Aw, Snap!\")` and the `abx open` hint, not the JS-dialog "
+    "hand-off (#289)",
+    "crash: then `abx open <probe url>` in that tab prints ok and `url=<probe url>`, the server gets the request, and "
+    "the next snapshot reads that page (#289)",
+    "crash: a JS alert a page opens on its own between commands still hands `abx open` off (exit 3, `page not "
+    "responding`): the alert stays up, and the tab neither navigates nor sends the request (#289)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -980,6 +987,67 @@ def check_cached_429():
         srv.shutdown()
     with suppress(OSError, ValueError, KeyError):  # test cleanup only
         tid = json.loads((home / "agents" / "cached.json").read_text())["targetId"]
+        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+
+
+def crash_renderer(tid):
+    """#289, test code only (not abx): crash the renderer of page target `tid` with CDP Page.crash on its own websocket,
+    as a heavy page that runs out of memory does; Chrome then shows "Aw, Snap!" in that tab. Page.crash never answers."""
+    from websockets.sync.client import connect
+    with connect(f"ws://127.0.0.1:{CDP_PORT}/devtools/page/{tid}", max_size=None) as c:
+        c.send(json.dumps({"id": 1, "method": "Page.crash"}))
+        time.sleep(1.0)
+
+
+def page_target(tid):
+    """Page target `tid` as /json/list lists it (the browser's view: url and title, also while the page is blocked)."""
+    return next((t for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+                 if t.get("id") == tid), {})
+
+
+def check_crashed_tab():
+    """#289: a crashed tab answers nothing in the page, yet the browser still navigates it, so `open` loads the URL
+    there and other commands say the tab crashed. The page is on its own site (crash.localhost), so the crash takes no
+    other agent's tab with it. Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
+    home = RUN / "home-cr"
+    env = dict(ENV, ABX_AGENT="cr", ABX_HOME=str(home))
+    probe = BASE + "/index.html?tag=crashopen"
+    o = abx("open", f"http://crash.localhost:{WEB_PORT}/page2.html?tag=crash", env=env)
+    tid = json.loads((home / "agents" / "cr.json").read_text())["targetId"]
+    crash_renderer(tid)
+    s = abx("snapshot", env=env)
+    check(ALL_CHECKS[211], o.code == 0 and s.code == 1 and s.line1.startswith('error: the tab crashed ("Aw, Snap!")')
+          and "abx open" in s.line1,
+          f"open exit={o.code}; snapshot after the crash exit={s.code} ({s.secs:.1f}s) out={s.out.strip()[:200]!r}",
+          "#289")
+    r = abx("open", probe, env=env)
+    after = abx("snapshot", env=env)
+    check(ALL_CHECKS[212], r.code == 0 and r.line1 == "ok" and f"url={probe} " in r.out
+          and doc_request("/index.html?tag=crashopen") is not None and after.code == 0 and probe in after.out,
+          f"open exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[:200]!r}; next snapshot exit={after.code} "
+          f"header={after.out.splitlines()[1:2]}", "#289")
+    with suppress(OSError):  # test cleanup only
+        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+
+
+def check_alert_blocks_open():
+    """#289: a JS alert the page opens on its own, after the act that loaded it ended, is no crash. Chrome's navigation
+    would close it unseen, so `open` still hands it to the user and sends nothing. Own agent and ABX_HOME, after the
+    action-log check; its window is closed afterwards."""
+    home = RUN / "home-dl"
+    env = dict(ENV, ABX_AGENT="dl", ABX_HOME=str(home))
+    o = abx("open", BASE + "/latealert.html", env=env)
+    tid = json.loads((home / "agents" / "dl.json").read_text())["targetId"]
+    time.sleep(5.5)  # the page alerts 4 s after it loads, after that open has returned
+    r = abx("open", BASE + "/page2.html?tag=pastalert", env=env)
+    t = page_target(tid)
+    check(ALL_CHECKS[213], o.code == 0 and "dialog:" not in o.out and r.code == 3
+          and r.line1.startswith("error: page not responding (JS dialog open, or page hung)")
+          and t.get("title") == "Late alert" and t.get("url", "").endswith("/latealert.html")
+          and doc_request("/page2.html?tag=pastalert") is None,
+          f"first open exit={o.code} out={o.out.strip()[:120]!r}; open with the alert up exit={r.code} ({r.secs:.1f}s) "
+          f"line1={r.line1!r}; tab after: title={t.get('title')!r} url={t.get('url')!r}", "#289; #11")
+    with suppress(OSError):  # test cleanup only
         urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
@@ -2514,6 +2582,10 @@ def run_checks():
     check_leave_site_stays()
     # 12f a page Chrome shows again from its cache is no answer from the site (#285): own agent and ABX_HOME, pacing on
     check_cached_429()
+    # 12g a crashed tab: `open` loads the URL in it again and other commands say it crashed; a JS alert the page left
+    # up still hands `open` off (#289). Own agents and ABX_HOMEs, after the action-log check
+    check_crashed_tab()
+    check_alert_blocks_open()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)

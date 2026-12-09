@@ -10,9 +10,43 @@ import pytest
 from websockets.sync.server import serve
 
 from abx import chrome, cli
+from abx.page import SETTLE_JS
 
 BROWSER = {"Target.getTargets": {"targetInfos": [{"targetId": "T", "type": "page", "url": "http://127.0.0.1/"}]},
            "Target.attachToTarget": {"sessionId": "S"}}
+PAGE = None  # #289: the PageSession that answers the page's session; with none it never answers
+URL = "http://127.0.0.1:8771/index.html?tag=after"
+
+
+class PageSession:
+    """#289: the agent's tab as Chrome 158 answers a fresh session on it, measured in
+    evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_methods.txt and spike_shot.txt. The browser answers
+    Page.getNavigationHistory and Page.navigate, and a navigation loads a new document even in a crashed tab, closing
+    any JS dialog left open. Until then nothing in the page answers, but the browser refuses a crashed tab's
+    screenshot at once. After a navigation the new document answers as a plain page."""
+
+    def __init__(self, crashed):
+        self.crashed, self.url, self.sent = crashed, None, []
+
+    def answer(self, msg):
+        method, params = msg["method"], msg.get("params", {})
+        self.sent.append(method)
+        if method == "Page.getNavigationHistory":
+            return {"result": {"currentIndex": 0, "entries": [{"id": 1, "url": "http://127.0.0.1/"}]}}
+        if method == "Page.navigate":
+            self.url = params["url"]
+            return {"result": {"frameId": "T", "loaderId": "L"}}
+        if self.url is None:
+            if self.crashed and method == "Page.captureScreenshot":
+                return {"error": {"code": -32603, "message": "Internal error"}}
+            return None
+        if method == "Page.createIsolatedWorld":
+            return {"result": {"executionContextId": 1}}
+        if method != "Runtime.evaluate":
+            return {"result": {}}
+        value = {cli.DOC_JS: [2.0, 200], SETTLE_JS: [self.url, 4, "complete", 0],
+                 "[location.href, document.title]": [self.url, "Probe"]}.get(params["expression"], ["Probe", []])
+        return {"result": {"result": {"value": value}}}
 
 
 @pytest.fixture
@@ -22,6 +56,8 @@ def hung_page(monkeypatch, tmp_path):
             msg = json.loads(raw)
             if "sessionId" not in msg:
                 ws.send(json.dumps({"id": msg["id"], "result": BROWSER.get(msg["method"], {})}))
+            elif PAGE and (reply := PAGE.answer(msg)):
+                ws.send(json.dumps({"id": msg["id"], "sessionId": msg["sessionId"], **reply}))
 
     with serve(handler, "127.0.0.1", 0) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -58,3 +94,36 @@ def test_typed_text_stays_out_of_the_action_log(hung_page, capsys):
     assert "hunter2" not in log
     (row,) = map(json.loads, log.splitlines())
     assert row["args"]["text"] == "<10 chars>"
+
+
+@pytest.fixture
+def crashed_tab(hung_page, monkeypatch):
+    monkeypatch.setitem(globals(), "PAGE", PageSession(crashed=True))
+    return PAGE
+
+
+@pytest.fixture
+def dialog_tab(hung_page, monkeypatch):
+    monkeypatch.setitem(globals(), "PAGE", PageSession(crashed=False))
+    return PAGE
+
+
+def test_open_loads_the_url_in_a_crashed_tab(crashed_tab, capsys):
+    code, out = run_abx(["open", URL], capsys)
+    assert (code, out[0]) == (0, "ok")
+    assert f"url={URL} title=Probe" in out
+
+
+def test_a_command_on_a_crashed_tab_says_so_and_that_open_reloads_it(crashed_tab, capsys):
+    code, out = run_abx(["snapshot"], capsys)
+    assert code == 1
+    assert out[0].startswith('error: the tab crashed ("Aw, Snap!")')
+    assert "abx open" in out[0]
+    assert "Page.navigate" not in crashed_tab.sent
+
+
+def test_open_hands_off_a_tab_a_js_dialog_holds_and_leaves_the_dialog_up(dialog_tab, capsys):
+    code, out = run_abx(["open", URL], capsys)
+    assert code == 3
+    assert out[0].startswith("error: page not responding (JS dialog open, or page hung)")
+    assert "Page.navigate" not in dialog_tab.sent
