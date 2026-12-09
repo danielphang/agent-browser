@@ -1,0 +1,75 @@
+# #289 report: a crashed tab ("Aw, Snap!") is recovered by `abx open`, not handed off as a JS dialog
+
+## What changed
+
+On main, every command in a tab whose renderer had died waited 15 s and exited 3 with `page not responding (JS dialog
+open, or page hung)`, `open` included (`r1-coder/e2e-main.txt`). `Run.act` read the outgoing page (`doc_of`) and ran
+`ready_tab` before `cmd_open` sent `Page.navigate`. All of these need the renderer, though the browser answers
+`Page.navigate` alone and reloads the tab (`r1-coder/repro/spike_methods.txt`).
+
+- `Tab.crashed()` (`abx/abx/page.py`, +11) tells a dead renderer from a held page. Chrome 158 refuses
+  `Page.captureScreenshot` in about 15 ms only for a dead renderer. It never answers it for a page a JS dialog or a
+  busy script holds, in a normal or a minimized window (`r1-coder/repro/spike_shot.txt`). It is sent only after the
+  page failed to answer for 15 s.
+- `Run.act` (`abx/abx/cli.py`, +15 −3) reads the old page and readies the tab in one `try`. On a timeout, an `open`
+  goes on when the tab crashed, and `cmd_open` readies the tab right after `Page.navigate`. Without that, the new page
+  started hidden with a 0x0 window, a headless trait (TELLS A12) that integration run 1 caught
+  (`r1-coder/crashopen-probe.txt`, `repro/spike_outer.txt`).
+- `Run.main`: any other command in a crashed tab exits 1 with
+  `error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again`.
+- A tab a JS dialog holds keeps the exit-3 hand-off, `open` included. Chrome's navigation would close the dialog
+  unseen (`Page.javascriptDialogClosed` in `spike_methods.txt`).
+
+No new CDP method. Docs: `skills/browser/SKILL.md` (errors list, the loop's `open` rule), `DESIGN-abx.md` (`open`),
+`TELLS.md` A12, `DECISIONS.md`.
+
+## Proof (Done-when)
+
+| Done-when | result | evidence |
+|---|---|---|
+| Unit: a fake page session that answers like a crashed tab makes `abx open` print `ok` and `url=`; main exits 3 | pass | `r1-coder/proof-unit.txt`, `r1-coder/red.txt` |
+| t_abx.py: the harness crashes the agent tab's renderer, then `abx open <probe url>` prints `ok` and `url=` (check 212) | pass | `r1-coder/integration.txt` |
+| A real JS dialog still gives the exit-3 hand-off: unit (`open` never sends `Page.navigate`) and check 213 (alert up, tab not navigated, nothing sent) | pass | `r1-coder/proof-unit.txt`, `r1-coder/integration.txt` |
+| The crash is named, and SKILL.md says `abx open <url>` reloads a crashed tab (check 211) | pass | `r1-coder/integration.txt`, `skills/browser/SKILL.md` |
+| Main does better on no step of the same real-CLI run | pass | `r1-coder/main-vs-branch.txt` |
+
+## Unproven or not exercised
+
+- Focus checks: the screen was locked for both integration runs (`r1-coder/screen-state*.txt`). The diff touches no
+  launch or focus-restore code.
+- Check 213 changed after the tests commit. It awaits the r1 verifier's ruling (finding C289-1, `DECISIONS.md`).
+- Only `Page.crash` was used to kill the renderer, not an out-of-memory kill. Both end in Chrome's RenderProcessGone
+  and the sad tab. A SIGKILL of the renderer process was not run.
+- Measured on Chrome 158 only. If a later Chrome answers the screenshot of a dead renderer differently, `open` falls
+  back to main's exit-3 hand-off. It never navigates away from a dialog.
+
+## Decisions made without you
+
+See `DECISIONS.md`, "A crashed tab: `open` loads the URL there …". In short: crash and dialog are told apart before
+navigating, against the issue's "treat any timeout as unreadable". A crash gets its own error with exit 1, not a
+longer exit-3 text. The unit fake also refuses the screenshot, as Chrome does. `back` in a crashed tab is out of scope.
+
+## Checks by round
+
+### r1-coder — coder round 1
+
+gate: `{"gate": "fail", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["tests-untouched, stealth-check/t_abx.py: check 213 changed after the tests commit (d0450977: 8 lines removed or changed, 12 added)", "focus checks (launch frontmost restore, focus steal, new-tab focus restore)"], "blocking": 1, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| tests red before the fix: tests commit aa39b890 with main's abx code: the 2 crash tests fail for the bug (open in a crashed tab exits 3, snapshot exits 3 blaming a dialog); the dialog guard (open on a dialog-held tab exits 3 and never sends Page.navigate) passes, as on main; 757 pass | pass | `r1-coder/red.txt` |
+| full unit suite at d0450977: 760 passed | pass | `r1-coder/unit.txt` |
+| issue proof Done-when 1 (unit): a fake page session that answers like Chrome 158 on a crashed tab (browser answers Page.navigate and Page.getNavigationHistory and refuses Page.captureScreenshot; nothing in the page answers until a navigation) makes `abx open` print ok and url=, exit 0 (main: exit 3, red.txt); `snapshot` there exits 1 `the tab crashed`; focus emulation is the next message after Page.navigate | pass | `r1-coder/proof-unit.txt` |
+| issue proof Done-when 2 (integration check 212, run 2 at d0450977): the harness crashes the agent tab's renderer (Page.crash), then `abx open <probe url>` prints ok and url=http://127.0.0.1:8771/index.html?tag=crashopen (16.2 s), the server gets the request, the next snapshot reads that page | pass | `r1-coder/integration.txt` |
+| issue proof Done-when 3 (a real JS dialog still hands off): unit, `open` on a dialog-held tab exits 3 and never sends Page.navigate (proof-unit.txt); integration check 213 at d0450977: an alert latealert.html raises during `abx wait` stays up, the wait and the next `abx open` exit 3 `page not responding`, the tab keeps title 'Late alert' and url latealert.html, the server never gets /page2.html?tag=pastalert | pass | `r1-coder/integration.txt` |
+| integration check 211 at d0450977: `snapshot` in the crashed tab exits 1 with `error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again` (15.1 s), not the dialog hand-off | pass | `r1-coder/integration.txt` |
+| no new tell on the reloaded page: the probe-wide A4 (outer > inner) and B5 checks pass in run 2; the crashopen page reads outer 1200x1546 and visible from its first row (run 1, without readying after the navigation, read 0x0 and hidden: the A4 FAIL that led to the fix) | pass | `r1-coder/crashopen-probe.txt` |
+| integration t_abx.py, lane A, screen locked, run 2 at d0450977: 212 PASS, 1 FAIL, 5 not exercised. The one FAIL is #164 RV1 (custom select type-ahead): its key window caught the previous command's last keyup, the #209 mechanism, failing the same way on other branches (flakes.txt lists 10 prior evidence folders); this diff touches no typing or key code | pass | `r1-coder/flakes.txt` |
+| main-vs-branch regression run: repro/e2e.py on main's abx code (git archive a154b241) and on d0450977, headless Chrome 158: crashed tab, main exits 3 on snapshot/open/snapshot (15 s each, no request); branch says the tab crashed, then open loads the URL and the next snapshot reads it. Alert raised during wait: both exit 3 on wait and on the next open, alert up, no request (branch 1-2 s slower). Main does better on no step | pass | `r1-coder/main-vs-branch.txt` |
+| mutation: with cmd_open's post-navigation ready_tab disabled, the new unit test fails; restored, it passes | pass | `r1-coder/mutation-ready.txt` |
+| tests-untouched, abx/tests: only added lines after the tests commit aa39b890 (one new test, 8 lines) | pass | `r1-coder/tests-untouched.txt` |
+| tests-untouched, stealth-check/t_abx.py: check 213 changed after the tests commit (d0450977: 8 lines removed or changed, 12 added) | not-exercised | the coder may not rule a test change; the r1 verifier rules it in DECISIONS.md (finding C289-1; diff in tests-untouched.txt) |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restore) | not-exercised | screen locked: screen-state.txt and screen-state-1.txt show com.apple.loginwindow; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus-restore code; it adds focus emulation (ready_tab) after the navigation on the crash path only |
+
+Findings:
+- **C289-1** (blocking) A test changed after the tests commit, with no ruling yet (Severity e). The first form opened latealert.html, slept 5.5 s and ran `open`, expecting the page's alert (4 s after load) to hold the tab. With no DevTools session on the tab, Chrome 158 answers a background window's alert at once, so the page answered and `open` rightly loaded (run 1 FAIL). The check now raises the alert during `abx wait` (no act, so abx does not answer it), which leaves it up; it keeps every earlier condition and adds `w.code == 3`. abx/tests changed by added lines only. — tests-untouched.txt; repro/spike_late.txt (alert answered at once, 1 and 2 windows); repro/spike_late_wait.txt (alert during wait stays up, next open exits 3, tab not navigated); integration-1.txt (run 1 FAIL detail: open with the alert up exit=0 1.2 s); integration.txt (run 2 PASS)

@@ -2900,8 +2900,8 @@ Undo: revert 313acb1.
   or a hung page.
 - **Ready the tab right after the navigation on the crash path, as the issue proposed.** r1 first left it out, on
   `repro/spike_ready.txt` (the new page read `document.hasFocus()` true without it). The integration run's probe then
-  read `outerWidth`/`outerHeight` 0x0 on that page (`r1-coder/integration-1.txt`, A4 FAIL on `/index.html?tag=crashopen`,
-  `it-1/probe-abx.jsonl`), a headless trait (TELLS A12). `repro/spike_outer.txt` shows why: without focus emulation the
+  read `outerWidth`/`outerHeight` 0x0 on that page, a headless trait (TELLS A12): `r1-coder/integration-1.txt` (A4 FAIL
+  on `/index.html?tag=crashopen`), `crashopen-probe.txt`. `repro/spike_outer.txt` shows why: without focus emulation the
   new document starts hidden and reads 0x0. With `ready_tab` right after `Page.navigate` it reads 1200x1546 and
   `visible` at 0.3 s, as a normal load does. Readied 1.8 s later, it read 0x0 until then.
 - **Costs.** `open` in a crashed tab takes about 15 s more than a normal one, because the old page's read times out

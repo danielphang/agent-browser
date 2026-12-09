@@ -1,0 +1,24 @@
+# t_abx.py FAIL lines, both runs on this branch (lane A, screen locked: screen-state-1.txt, screen-state.txt)
+$ grep -H "^SUMMARY\|^FAIL" integration-1.txt integration.txt | cut -c1-330
+integration.txt:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+integration.txt:SUMMARY: 212 PASS, 1 FAIL, 5 not exercised, 663 INFO; exit 1
+integration-1.txt:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+integration-1.txt:FAIL crash: a JS alert a page opens on its own between commands still hands `abx open` off (exit 3, `page not responding`): the alert stays up, and the tab neither navigates nor sends the request (#289) — first open exit=0 out='ok\nurl=http://127.0.0.1:8771/latealert.html title=Late alert'; open with the alert 
+integration-1.txt:FAIL probe: no headless traits (A4): GPU WebGL renderer, screen != 800x600, outer > inner, notifications consistent — bad=[('/index.html', ['outer'])] hw=['{"gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)", "screen": [3840, 1620], "notif": "default", "notifQuery": "prompt"}', '{"gl
+integration-1.txt:SUMMARY: 210 PASS, 3 FAIL, 5 not exercised, 662 INFO; exit 1
+
+# Run 1 (at the tests commit aa39b890 plus the first fix, uncommitted):
+#  - check 213 failed on its own premise (Chrome answers a background window's alert at once when no DevTools session is attached: repro/spike_late.txt); the check changed in d0450977 and passes in run 2.
+#  - A4 failed on /index.html?tag=crashopen (outer 0x0, hidden): the crash path did not ready the tab; fixed in d0450977 (crashopen-probe.txt, repro/spike_outer.txt); passes in run 2.
+#  - #164 RV1 (custom select type-ahead): its key window caught the previous command's last keyup ('u','e','latefield2'), the mechanism of open flake #209; it fails the same way on other branches whose diffs do not touch typing:
+#    ../../167-frame-shadow-text/r1-verifier/flakes.txt
+#    ../../169-mac-editing-commands/r1-verifier/flakes.txt
+#    ../../172-port-profile-boundary/rvf1-verifier/flakes.txt
+#    ../../173-lsof-timeout/r1-coder/flakes.txt
+#    ../../174-sticky-bar-click/r1-verifier/flakes.txt
+#    ../../274-required-invalid-states/r2-verifier/flakes.txt
+#    ../../182-horizontal-strip-wheel/r2-verifier/flakes.txt
+#    ../../278-presentational-iframe/r1-coder/flakes.txt
+#    ../../174-sticky-bar-click/r1-coder/flakes.txt
+#    ../../183-mouse-path-viewport/r2-verifier/flakes.txt
+# Run 2 at d0450977: only #164 RV1 fails (same keyup). The diff touches no typing or key code. Not caused by this change.
