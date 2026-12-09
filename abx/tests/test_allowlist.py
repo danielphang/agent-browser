@@ -18,6 +18,9 @@ ALLOW = {
     "Page.fileChooserOpened",  # the event abx waits for (the scan sees event names too)
 }
 ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
+# #290: events Chrome sends a Page-enabled session when an act starts a download; abx only reads them (DECISIONS.md,
+# TELLS B15)
+ALLOW |= {"Page.downloadWillBegin", "Page.downloadProgress"}
 
 # All CDP domains (tip-of-tree protocol). A token `<Domain>.<lowercaseMethod>` is a CDP method reference.
 DOMAINS = """Accessibility Animation Audits Autofill BackgroundService BluetoothEmulation Browser CSS CacheStorage Cast

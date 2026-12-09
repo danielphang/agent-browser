@@ -61,11 +61,11 @@ class CDP:
             return True
         return False
 
-    async def event(self, method, *, session_id=None, timeout=None):
-        """Params of the first `method` event for the session (one already read, or the next to arrive); None after
-        `timeout`."""
+    async def event(self, method, *, session_id=None, timeout=None, where=lambda params: True):
+        """Params of the first `method` event for the session whose params pass `where` (one already read, or the next
+        to arrive); None after `timeout`."""
         def match(r):
-            return r.get("method") == method and r.get("sessionId") == session_id
+            return r.get("method") == method and r.get("sessionId") == session_id and where(r["params"])
         if not any(map(match, self.events)):
             with suppress(TimeoutError):
                 await self._read_until(match, timeout)

@@ -2935,3 +2935,73 @@ Undo: revert 313acb1.
   It passes at 29549565 (`r1-verifier/integration.txt` line 180). Main's code gives the same hand-off on that sequence,
   and so does the branch with the agent tab in the background of its window (`r1-verifier/main-vs-branch.txt`, P3).
 - **Undo.** None needed; reverting the #289 squash commit removes both versions.
+
+## #290: an act that downloads a file says so (2026-12-09, burn-down loop 4, r1 coder)
+- **What.** An act whose navigation becomes a download prints `download: <suggested name> (<state>)` before the url
+  line, and `open` of a URL Chrome saves as a file exits 0 with that line instead of `error: navigation failed:
+  net::ERR_ABORTED`. The tab keeps its page. Chrome 158 sends a Page-enabled session `Page.downloadWillBegin` (guid,
+  suggested name) before the call's answer, then `Page.downloadProgress` until `completed`, and answers
+  `Page.navigate` with `errorText: net::ERR_ABORTED, isDownload: true`; an HTTP 204 gets the same `errorText` with
+  `isDownload: false` (`evidence/issues/290-download-report/r1-coder/repro/spike_download.txt`).
+- **`open` reads `isDownload`, not "ERR_ABORTED plus any download event"** (the issue's proposal). The flag is
+  Chrome's answer for this navigation, in the same reply, so nothing waits and no unrelated download can turn a
+  failed `open` into `ok`. It is marked experimental in Chrome 158's protocol; if Chrome drops it, `open` fails as on
+  main (no worse).
+- **The events read are the Page ones, which Chrome 158 marks deprecated** ("Deprecated. Use
+  Browser.downloadWillBegin instead", the same for `downloadProgress`:
+  `evidence/issues/290-download-report/rvf1-coder/repro/protocol_download.txt`). Chrome sends the Browser events only
+  after `Browser.setDownloadBehavior` with `eventsEnabled` ("Whether to emit download events (defaults to false)"). That
+  command requires a `behavior` and sets it for a whole browser context, so for the user's own tabs in the agent Chrome
+  too. B15 keeps it off the allowlist. Without it the spike's browser-level connection got no Browser download event
+  while Chrome saved the file (`r1-coder/repro/spike_download.txt` line 92). If Chrome stops sending the Page events,
+  a click that downloads prints a plain `ok` as on main. `open` of an attachment exits 0 with a plain `ok` and no
+  `download:` line, though SKILL.md promises one. If only `downloadProgress` stops, each download waits 15 s and
+  prints `(inProgress)`. `t_abx.py` checks 214/215 fail on such a Chrome because they need the line. The unit tests
+  replay recorded messages and would not.
+- **The begun downloads are recorded by a `Page.downloadWillBegin` handler set in `Run.main`, next to the dialog
+  handler,** not by scanning `CDP.events` in `act`. The scan was the first version: 33 existing unit tests drive `act`
+  through fake CDP objects with no `events` list and failed with AttributeError, and the coder may not edit tests.
+  Progress stays in `CDP.events`; `CDP.event` gained a `where` filter on params so `act` waits for that guid's end.
+- **Wait for the end up to the CDP timeout (15 s).** A file not finished by then prints `(inProgress)`; SKILL.md
+  says to tell the user. Without the wait a file still arriving when the act ends read `inProgress`
+  (`r1-coder/mutation-wait.txt`: the unit test fails if the wait is cut to 0.01 s). Not measured: what Chrome sends
+  for a download it holds for the user to keep (a file Safe Browsing flags).
+- **Allowlist.** The two events join `test_allowlist.py` (added lines). No command joins: abx never sets a download
+  behaviour or path, so Chrome saves where and how it does for a person (TELLS B15).
+- **Harness.** `t_abx.py` writes the throwaway profile's `Default/Preferences` with `download.default_directory` in the
+  run dir before Chrome launches, so no run saves into the real ~/Downloads (the issue's scanner saved three files
+  there). `server.py` sends any `.csv` with `Content-Disposition: attachment`; `www/dl.html` links to `statement.csv`.
+  After the tests commit `server.py` also sends `Cache-Control: no-store` with it. Integration run 1 failed check 215
+  on its "one GET" condition only: `SimpleHTTPRequestHandler` sends `Last-Modified` and no `Cache-Control`, so Chrome
+  served the `open` from its cache, saved the file and sent nothing (`r1-coder/integration-1.txt`, one GET in
+  `it-1/headers.jsonl`; `repro/spike_cache.txt`: 1 then 0 GETs, with `no-store` 1 then 1). A statement is sent
+  `no-store` in life, and the check lines stay as committed: each command must now reach the server exactly once.
+- **Out of scope.** A download a page starts in a new tab (`target=_blank`): the new tab's session is not the agent's,
+  so no event reaches abx; the file is saved and the act prints a plain `ok`, as on main (`r1-coder/main-vs-branch.txt`
+  S3). SKILL.md tells the agent not to click again. The final on-disk name when Chrome adds ` (1)`: the events carry
+  only the suggested name.
+- **Tests.** In 54030360, added lines only: `abx/tests/test_download.py` (cli.main over abx's CDP class and a fake
+  websocket replaying the spike's messages), `test_allowlist.py` (two events), `t_abx.py` `ALL_CHECKS[214..215]` and
+  the Preferences lines.
+- **Undo.** Revert the #290 squash commit.
+
+## #290 r1 verifier: test-change ruling (2026-12-09, burn-down loop 4)
+- **What changed after the tests commit 54030360.** No line in `abx/tests` or `stealth-check/t_abx.py`: the
+  first-parent diff to HEAD is empty, the branch has no merge commits, and the tests commit removes 0 lines
+  (`evidence/issues/290-download-report/r1-verifier/tests-untouched.txt`). One fixture line outside those paths
+  changed in 29e81b30: `stealth-check/server.py` now sends `Cache-Control: no-store` with each `.csv`, next to the
+  `Content-Disposition: attachment` the tests commit added.
+- **Ruling.** Accepted. It does not loosen checks 214/215: they still need one GET and one new 26-byte file per
+  command. Without `no-store`, Chrome served the second fetch from its HTTP cache with 0 GETs
+  (`r1-coder/repro/spike_cache.txt`), so a duplicate request could hide behind the cache. With it, every fetch reaches
+  the server. The verifier's run at 1e40293a logs exactly two `/statement.csv` GETs, one per command
+  (`r1-verifier/it/headers.jsonl`), and checks 214/215 pass (`r1-verifier/integration.txt` lines 181-182).
+- **Undo.** Revert the server.py hunk of 29e81b30. Check 215's "one GET" condition then fails again on Chrome's cache.
+
+## #290 gatekeeper: merged with nits deferred (2026-12-09, burn-down loop 4)
+- **What.** PR #329 merges with no blocking or should-fix finding open and the loop cap not reached. The open nits
+  are filed as #332 (R2-290-1, R290-2, V290-2, RVF1-V1); the two out-of-scope problems the rounds found, both also on
+  main, are #330 (download through a new tab) and #331 (attachment answered after more than 15 s).
+- **Why.** Nits do not block under the merge rule, and another fix wave for them would cost more than it catches.
+  Evidence: `evidence/issues/290-download-report/gates.txt`, `REPORT.md` ("Deferred").
+- **Undo.** Work #332; nothing to revert.

@@ -238,6 +238,7 @@ class Run:
         self.lines, self.url, self.domain, self.waited, self.status = [], "", "", 0.0, None
         self.started = time.monotonic()  # a document begun before this was not fetched by this command (check_status)
         self.crashed = False  # the act found the tab's renderer gone, so it is readied after `open` navigates (#289)
+        self.downloads = []  # (Page.downloadWillBegin params, session id) of each file Chrome began to save (#290)
 
     async def main(self):
         with suppress(OSError, ValueError):
@@ -249,6 +250,7 @@ class Run:
             self.check_profile()
             self.cdp = await CDP.connect(url)
             self.cdp.handlers["Page.javascriptDialogOpening"] = self.on_dialog
+            self.cdp.handlers["Page.downloadWillBegin"] = self.on_download
             await self.attach()
             await getattr(self, "cmd_" + self.args.command)()
             return ["ok"] + self.lines, 0
@@ -332,6 +334,7 @@ class Run:
         try:
             await fn()
             await self.adopt_new_tab(before)
+            await self.report_downloads()
             self.url, title = await self.tab.location()
         finally:
             chrome.restore_front(front, self.port)
@@ -342,6 +345,18 @@ class Run:
         self.point_at_site_notes()
         await self.check_status(doc)
         await self.check_challenge()
+
+    async def on_download(self, d, session_id):
+        self.downloads.append((d, session_id))
+
+    async def report_downloads(self):
+        """`download: <name> (<state>)` for each file Chrome began to save during this act (a link to an attachment, or
+        `open` of one: the tab keeps its page). The state is the one it ended in, `completed` or `canceled`, or
+        `inProgress` if it has not ended within the CDP timeout (15 s). The name is the one the site suggested."""
+        for d, session_id in self.downloads:
+            end = await self.cdp.event("Page.downloadProgress", session_id=session_id,
+                                       where=lambda p: p["guid"] == d["guid"] and p["state"] != "inProgress")
+            self.lines.append(f"download: {d['suggestedFilename']} ({end['state'] if end else 'inProgress'})")
 
     def point_at_site_notes(self):
         told, host = self.state.setdefault("site_notes", []), pace.domain_of(self.url)
@@ -597,8 +612,9 @@ class Run:
             if self.crashed:  # unreadied, the new page would start hidden, its window 0x0 (#289, TELLS A12)
                 await self.ready_tab()
             # ERR_HTTP_RESPONSE_CODE_FAILURE: an error status with an empty body, shown as Chrome's own error page;
-            # it loaded, and the act's status check reports it (and backs off on 429/503)
-            if r.get("errorText") not in (None, "", "net::ERR_HTTP_RESPONSE_CODE_FAILURE"):
+            # it loaded, and the act's status check reports it (and backs off on 429/503). isDownload (with
+            # ERR_ABORTED): Chrome saves the URL as a file and the tab keeps its page; the act reports it (#290)
+            if r.get("errorText") not in (None, "", "net::ERR_HTTP_RESPONSE_CODE_FAILURE") and not r.get("isDownload"):
                 raise Fail(f"navigation failed: {r['errorText']}")
             await self.settle(max_s=20)
         await self.act("open", go, pace.domain_of(self.args.url))
