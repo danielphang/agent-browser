@@ -99,6 +99,7 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave
 |---|---|---|
 | tests red before the fix: test_move.py with the new parametrized case (page, focused, frame) on the r1 code 862c8680: those 3 fail on `assert moves` (scroll sent no mouseMoved, it wheeled where the hover left the pointer), 8 pass | pass | `rf1-coder/red-unit.txt` |
 | full unit suite with the fix (code as committed in eb635041): 756 passed | pass | `rf1-coder/unit.txt` |
+| full unit suite at 85779abf (the docs commit: abx/abx differs from eb635041 only by OFF_PANE_JS's comment): 756 passed | pass | `rf1-coder/unit-head.txt` |
 | full integration run at eb635041 (screen locked): 209 PASS, 0 FAIL, 5 not exercised (the focus/frontmost checks), exit 0 | pass | `rf1-coder/integration.txt` |
 | issue proof (Done-when) at eb635041: t_abx panes.html check, `hover <Result 3>` then `scroll down 1500`, 3 of 3 fresh loads: list 1500, rows 40, zoom 10, map 0 wheels; `scroll command: wheel steps` passes | pass | `rf1-coder/integration.txt` |
 | V288-1 fixed, integration at eb635041: longform.html `type 12`, `hover` Guests or the heading above it, `scroll down 600`: 12 kept and page 600 in 6 of 6; panefield.html `type 12` into Guests in the pane, `hover` Result 3, scroll: 12 kept 3 of 3; `type x` into Search outside the pane, same hover and scroll: list 600, map 0 wheels 3 of 3 | pass | `rf1-coder/integration.txt` |
