@@ -156,9 +156,9 @@ The last line counts each status, e.g. `SUMMARY: 49 PASS, 0 FAIL, 3 not exercise
 These scripts keep their throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
 temp dir).
 
-CI (`.github/workflows/test.yml`) runs only the unit tests, on Ubuntu, for every PR and push to main that changes
-more than Markdown or `evidence/`. It skips the one test that needs a Mac's everyday Chrome data dir
-(`test_profiles.py`), so run the unit tests locally too. The integration test needs a real Chrome and a display, so
+Tests run locally: the unit suite on macOS is the gate for every merge. `.github/workflows/test.yml` runs the unit
+tests on Ubuntu only when started by hand (`gh workflow run test`); it skips the one test that needs a Mac's everyday
+Chrome data dir (`test_profiles.py`). The integration test needs a real Chrome and a display, so
 run it locally before merging browser changes.
 
 Changes go through the project's build workflow — `/devel-workflow` in Claude Code
