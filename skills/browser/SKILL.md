@@ -62,8 +62,8 @@ Common page patterns:
   field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
   parts by keyboard: click the nearest text field (a `textbox` line) before it, then `abx press Tab` until
   `snapshot --all` shows one of the date's parts `(focused)`. With no text field before it, press `Tab` the same way
-  right after `abx open`, before you click anything. Set each part with `abx press ArrowUp`/`ArrowDown` (`Tab` to the
-  next), then check the value with `snapshot --all`.
+  before you click anything on the page (tested only on a page just opened). Set each part with
+  `abx press ArrowUp`/`ArrowDown` (`Tab` to the next), then check the value with `snapshot --all`.
   A field the snapshot marks `(readonly)` takes no typing (`cannot type into … (read-only input)`): click it and
   pick the date in the calendar.
 - **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
