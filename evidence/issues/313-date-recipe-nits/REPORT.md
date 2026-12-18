@@ -1,6 +1,6 @@
 # #313 report: date recipe without a text field before it, plus three readability nits
 
-Status after the rf1 coder (fix wave after the r1 verifier). The later verifier, reviewer and gatekeeper rounds add
+Status after the rvf1 coder (fix wave after the r1 review). The later verifier, reviewer and gatekeeper rounds add
 their sections below.
 
 ## What changed
@@ -11,7 +11,8 @@ their sections below.
 - `skills/browser/SKILL.md`, Date fields:
   - For a date covered by its own stretched calendar button, click the nearest text field (a `textbox` line) before
     it and press `Tab` until `snapshot --all` shows one of the date's parts `(focused)`. With no text field before
-    it, press `Tab` the same way right after `abx open`, before any click (#283 verifier RV1).
+    it, press `Tab` the same way before any click on the page. The text says this route was tested only on a page
+    just opened (#283 verifier RV1, r1 review R1).
   - "type every part in the order the field shows them" now ends with "then check the value with `snapshot --all`"
     (#283 review R2-1). Month and datetime-local fields stay with #311.
 - Comments only, both in the tests commit `8f8d785d`: the `DOM.describeNode` allowlist entry names #283's use next to
@@ -25,14 +26,21 @@ reached no part, so a 02/16/2029 recipe set 2041-01-03 (`evidence/issues/283-dat
 line 830). A bare `Tab` right after `abx open` replaces it, as measured on `edge.html`, where the covered date is the
 first field (`rvf1-coder/picker2.txt` lines 177-215). Raw excerpts: `rf1-coder/repro.txt`.
 
+The r1 review found that the rf1 text, "press `Tab` the same way right after `abx open`", read as an order to open
+the page, which the loop's rule 1 allows only for the start URL (R1). An agent that reached the page by a link, or
+had clicked on it, had no route it was allowed to follow. The rvf1 fix wave states only the condition (no click on
+the page yet) and says the route was tested only on a page just opened. Raw excerpts: this issue's
+`rvf1-coder/r1-closure.txt`.
+
 ## Proof
 
 - New test `test_date_field_rebuilt_while_the_act_waits_its_turn_is_still_pressed_in_its_first_part`: at the tests
   commit it fails with `stale ref, run snapshot` (`r1-coder/red.txt`, 1 failed, 770 passed); after the fix the full
   suite passes (`r1-coder/unit.txt`, `rf1-coder/unit.txt`, 771 passed). The r1 verifier ran the new test against
   main's code and got the same failure (`r1-verifier/main-vs-branch.txt`).
-- Tests untouched since the tests commit (`rf1-coder/tests-untouched.txt`). The tests commit itself changes 3 comment
-  lines (`r1-coder/tests-commit.txt`), which the r1 verifier ruled on in `DECISIONS.md`.
+- Tests untouched since the tests commit (`rf1-coder/tests-untouched.txt`, `rvf1-coder/tests-untouched.txt`). The
+  tests commit itself changes 3 comment lines (`r1-coder/tests-commit.txt`), which the r1 verifier ruled on in
+  `DECISIONS.md`.
 - Each keyboard route the recipe names ran in a browser in #283 (`rf1-coder/repro.txt`): a text field before the
   date, then `Tab` (`rvf1-verifier/recheck.txt` 6 of 6, `rvf1-coder/recipe.txt` 3 of 3), and a bare `Tab` after
   `abx open` on `edge.html` (`rvf1-coder/picker2.txt`, 1 run).
@@ -42,6 +50,8 @@ first field (`rvf1-coder/picker2.txt` lines 177-215). Raw excerpts: `rf1-coder/r
 - No new browser run in this issue. Lane B starts no Chrome. The routes the recipe names rest on #283's runs above.
 - Inferred, not run: on `trip.html`, `Tab` from the text field before Depart reaches Return after Depart's parts. The
   `(focused)` check shows any stop on no part along the way. Proposed as a follow-up for a lane A or A2 run.
+- Not run: a bare `Tab` with no text field before the date on a page reached by a link. #283's one run of that
+  route opened `edge.html` with `abx open` first.
 - No integration run (lane B). The `cli.py` change sends the same CDP methods and input events in the same order
   relative to each other (`r1-verifier/cdp-trace-diff.txt`); only the read-only part lookup moves after the pacer's
   wait.
@@ -94,3 +104,43 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave
 | tests untouched since the tests commit (git diff 8f8d785d -- abx/tests stealth-check/t_abx.py is empty); this wave changes only skills/browser/SKILL.md and DECISIONS.md | pass | `rf1-coder/tests-untouched.txt` |
 | integration run (stealth-check/t_abx.py) | not-exercised | Lane B runs no integration test and starts no Chrome (kickoff: unit tests only). This wave changes no code: SKILL.md and DECISIONS.md text only (skill-diff.txt). |
 | issue's proof for RV1: a new browser run of the recipe on edge.html and trip.html | not-exercised | Lane B starts no Chrome. The text now names only routes #283 ran in a browser (repro.txt): a text field before the date, then Tab (recheck.txt 6/6, recipe.txt 3/3), and on edge.html a bare Tab right after open (picker2.txt lines 177-215, 1/1). The trip.html Return route (Tab through another covered date) is inferred, not run; proposed as a follow-up for lane A or A2. |
+
+### r2-verifier — verifier (narrowed re-check after fix wave rf1) round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier (narrowed re-check after fix wave rf1)", "failed_checks": [], "not_exercised": ["issue's proof for RV1 in a browser: a new run of the shipped recipe on edge.html and trip.html (Return)", "integration run (stealth-check/t_abx.py)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on the branch HEAD 40798545 (cd abx && uv run pytest -q): 771 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| main-vs-branch regression: origin/main e1c12349 (fetched this round, still the branch base) full suite 770 passed vs branch 771; the issue's R3 reproduction (branch test_type.py + test_allowlist.py on main's code) fails on main with `stale ref, run snapshot` (1 failed, 37 passed) and passes on the branch (38 passed). Main does no better than the branch anywhere in the suite. | pass | `r2-verifier/main-vs-branch.txt` |
+| tests untouched since the tests commit 8f8d785d: no merge commits, git diff and first-parent log on abx/tests + stealth-check/t_abx.py both empty; the tests commit's 3 changed comment lines keep their r1 ruling in DECISIONS.md line 3114 (the fix wave's DECISIONS edit left it intact). The fix wave changed no test line, so nothing new to rule. | pass | `r2-verifier/tests-untouched.txt` |
+| fix wave's own diff: docs and evidence only (no abx/, stealth-check/, TELLS.md or allowlist change); the branch's only code change vs main stays abx/abx/cli.py 2+/2-; no new CDP method, no new tell | pass | `r2-verifier/fix-wave-diff.txt` |
+| issue's proof, unit-level parts (Done-when in INTENT.md): rebuilt-parts test red on main / green on branch, full suite green, tests untouched, SKILL.md carries RV1 (covered-date recipe with no text field before it) and R2-1 (`then check the value with snapshot --all`) | pass | `r2-verifier/main-vs-branch.txt` |
+| issue's proof for RV1 in a browser: a new run of the shipped recipe on edge.html and trip.html (Return) | not-exercised | Kickoff: lane B, unit tests only, no Chrome. The two routes the text now names rest on #283 raw runs, re-read in v1-v2-recheck.txt: text field before the date then Tab (recheck.txt 6/6 SET-AS-WANTED, recipe.txt 3/3) and bare Tab after `abx open` on edge.html (picker2.txt lines 177-215, n=1, screen locked at the time; a keyboard value check, not a focus check). trip.html Return was never a run target (the only `"Return"` hit is snapshot text in recheck.txt). Proposed as follow-up in new_issues. |
+| integration run (stealth-check/t_abx.py) | not-exercised | Kickoff: lane A owns its ports; unit tests only. The fix wave changed no code (fix-wave-diff.txt); the r1 verifier's CDP trace showed type's calls and input events identical main vs branch (r1-verifier/cdp-trace-diff.txt). |
+
+### r1-review — code reviewer (correctness, readability, docs; lenses: minimize reader load, test behavior not implementation) round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code reviewer (correctness, readability, docs; lenses: minimize reader load, test behavior not implementation)", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "issue's proof for RV1 in a browser: the shipped recipe run on edge.html and trip.html"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on the branch HEAD 23231f7c (cd abx && uv run pytest -q): 771 passed, exit 0 | pass | `r1-review/unit.txt` |
+| main-vs-branch: the new rebuilt-parts test on main's cli.py (origin/main e1c12349, scratch copy) fails with `stale ref, run snapshot`; on the branch it passes | pass | `r1-review/main-vs-branch.txt` |
+| tests untouched since the tests commit 8f8d785d (diff empty, no merge commits); the tests commit's 3 removed lines vs main are comments, ruled in DECISIONS.md; branch code change is abx/abx/cli.py 2+/2- only | pass | `r1-review/tests-untouched.txt` |
+| integration run (stealth-check/t_abx.py) | not-exercised | Kickoff: lane B, unit tests only; lane A owns the integration ports. |
+| issue's proof for RV1 in a browser: the shipped recipe run on edge.html and trip.html | not-exercised | Kickoff: no Chrome in this lane. The routes rest on #283 runs (picker2.txt lines 177-215, recheck.txt), which the r2 verifier re-read; trip.html Return was never run. |
+
+Findings:
+- **R1** (should-fix) The route for a covered date with no text field before it says to press Tab 'right after `abx open`, before you click anything'. Loop rule 1 (SKILL.md:36-37) allows `abx open` only for the start URL. An agent that reached the date's page by a click, or already clicked on it (filled a field after the date), has no sanctioned way to get back to that state: it either re-opens a URL the skill tells it not to open (and loses what it entered) or has no route. The only measured run opened the page with `abx open` as its first step (picker2.py line 22), so the text covers just the start-URL case while reading as an instruction to open. — findings.txt (SKILL.md lines 36-37 and 61-66; #283 rvf1-coder/picker2.txt lines 177-181, picker2.py line 22)
+
+### rvf1-coder — coder (fix wave 1 after the r1 review; folder rvf1-coder) round 2
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave 1 after the r1 review; folder rvf1-coder)", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "issue's proof for RV1: a new browser run of the recipe on edge.html and trip.html"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (cd abx && uv run pytest -q): 771 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+| tests untouched since the tests commit (git diff 8f8d785d -- abx/tests stealth-check/t_abx.py is empty, no merge commits); this wave changes only skills/browser/SKILL.md and DECISIONS.md | pass | `rvf1-coder/tests-untouched.txt` |
+| integration run (stealth-check/t_abx.py) | not-exercised | Kickoff: unit tests only; lane A owns the integration ports. This wave changes no code: SKILL.md and DECISIONS.md text only (skill-diff.txt). |
+| issue's proof for RV1: a new browser run of the recipe on edge.html and trip.html | not-exercised | Kickoff: no Chrome in this lane. The no-text-field route now states its condition (no click on the page yet) and its tested scope (a page just opened), which is the one #283 run (283-date-field-type/rvf1-coder/picker2.txt lines 177-215, opened with abx open). A bare Tab on a page reached by a link stays unrun. |

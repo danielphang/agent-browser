@@ -1,0 +1,57 @@
+$ git diff -- skills/browser/SKILL.md DECISIONS.md
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 17f1a455..6acc02a6 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -3089,13 +3089,16 @@ Undo: revert 313acb1.
+   wave. Evidence: `evidence/issues/233-prerender-frame-id/REPORT.md`, `gates.txt`, `rebased-tests.txt`.
+ - **Undo.** Fix the nits under #341, or revert the #233 squash commit.
+ 
+-## #313: the covered-date recipe names only routes #283 ran in a browser (2026-12-18, burn-down loop 5, lane B, r1, rf1)
++## #313: the covered-date recipe names only routes #283 ran in a browser (2026-12-18, burn-down loop 5, lane B, r1, rf1, rvf1)
+ - **What.** SKILL.md "Date fields" says how to reach the parts of a date field under its own stretched calendar
+   button: click the nearest text field (a `textbox` line) before it and press `Tab` until `snapshot --all` shows one
+-  of the date's parts `(focused)`. With no text field before it, press `Tab` the same way right after `abx open`,
+-  before any click. The sentence on typing every part now ends "then check the value with `snapshot --all`"; #311
+-  owns month and datetime-local. The r1 coder's text said "the nearest field before it that `click` does not refuse"
+-  and, with none, `Shift+Tab` from the field after it; the rf1 fix wave dropped both (r1 verifier findings V1, V2).
++  of the date's parts `(focused)`. With no text field before it, press `Tab` the same way before any click on the
++  page; the text says this route was tested only on a page just opened. The sentence on typing every part now ends
++  "then check the value with `snapshot --all`"; #311 owns month and datetime-local. The r1 coder's text said "the
++  nearest field before it that `click` does not refuse" and, with none, `Shift+Tab` from the field after it; the rf1
++  fix wave dropped both (r1 verifier findings V1, V2). The rf1 text said to press `Tab` "right after `abx open`",
++  which the loop's rule 1 allows only for the start URL. The rvf1 fix wave states only the condition (no click on
++  the page yet), so the text no longer tells an agent to open the page again (r1 review finding R1).
+ - **Why.** The issue asks for a run on `edge.html` (date first on the page) and `trip.html` (date right after another
+   date). Lane B starts no Chrome, so no new run happened here. Each route the text names ran in #283, under
+   `evidence/issues/283-date-field-type/`: a text field before the date, then `Tab`, lands in Month and `Tab` walks
+@@ -3106,10 +3109,11 @@ Undo: revert 313acb1.
+   Each measured run that started from a field started from a text field. A click toggles a checkbox or radio, may
+   submit from a button, and on a select opens a native menu on macOS that CDP keys cannot drive (`cmd_select`, V2).
+   Not run, inferred: from the text field before `trip.html`'s Depart, `Tab` reaches Return after Depart's parts, and
+-  the `(focused)` check shows any stop on no part along the way. Evidence:
+-  `evidence/issues/313-date-recipe-nits/rf1-coder/repro.txt`.
++  the `(focused)` check shows any stop on no part along the way. Not run: a bare `Tab` on a page reached by a link
++  instead of `abx open`. Evidence: `evidence/issues/313-date-recipe-nits/rf1-coder/repro.txt`,
++  `evidence/issues/313-date-recipe-nits/rvf1-coder/skill-diff.txt`.
+ - **Undo.** Revert the SKILL.md hunk of the #313 squash commit, or widen the recipe once a lane A or A2 run measures
+-  the `trip.html` Return route.
++  the `trip.html` Return route and a bare `Tab` on a page reached by a link.
+ 
+ ## #313: r1 verifier rules the tests commit's three changed test lines (2026-12-18, burn-down loop 5, lane B)
+ - **What.** Tests commit `8f8d785d` changes three lines that were on main, all comments: the `DOM.describeNode`
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 4cfeeb31..81b9726a 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -62,8 +62,8 @@ Common page patterns:
+   field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
+   parts by keyboard: click the nearest text field (a `textbox` line) before it, then `abx press Tab` until
+   `snapshot --all` shows one of the date's parts `(focused)`. With no text field before it, press `Tab` the same way
+-  right after `abx open`, before you click anything. Set each part with `abx press ArrowUp`/`ArrowDown` (`Tab` to the
+-  next), then check the value with `snapshot --all`.
++  before you click anything on the page (tested only on a page just opened). Set each part with
++  `abx press ArrowUp`/`ArrowDown` (`Tab` to the next), then check the value with `snapshot --all`.
+   A field the snapshot marks `(readonly)` takes no typing (`cannot type into … (read-only input)`): click it and
+   pick the date in the calendar.
+ - **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):

@@ -1,0 +1,37 @@
+# R1: the no-text-field route no longer names `abx open`; it states the condition and the tested scope
+$ sed -n 36,37p skills/browser/SKILL.md
+1. `abx open <url>` — only for the start URL the user gave you (or a list `back` could not return to, or the page
+   of a tab that crashed). Never guess URLs.
+$ sed -n 61,66p skills/browser/SKILL.md
+  `snapshot --all`. On such a field, `not clickable (covered by button "Show … picker …")` means the page laid the
+  field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
+  parts by keyboard: click the nearest text field (a `textbox` line) before it, then `abx press Tab` until
+  `snapshot --all` shows one of the date's parts `(focused)`. With no text field before it, press `Tab` the same way
+  before you click anything on the page (tested only on a page just opened). Set each part with
+  `abx press ArrowUp`/`ArrowDown` (`Tab` to the next), then check the value with `snapshot --all`.
+
+$ awk "/\*\*Date fields:\*\*/,/readonly/" skills/browser/SKILL.md | grep -c "abx open"
+0
+
+# The one measured run of this route (#283) opened the page first, which "a page just opened" names:
+$ sed -n 177,190p evidence/issues/283-date-field-type/rvf1-coder/picker2.txt
+### keyboard: Tab into the field from the page, ArrowUp on Month, Tab, ArrowUp on Day
+$ abx open http://127.0.0.1:8792/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8792/edge.html title=edge dates
+
+$ abx snapshot --all --find Stretch date
+[exit 0]
+ok
+http://127.0.0.1:8792/edge.html · edge dates
+- Date "Stretch date" = "2027-01-02" [e244]
+
+$ abx press Tab
+[exit 0]
+
+$ python3 dev-skills/crisp-writing/check.py <HEAD 4a1c4d65 skills/browser/SKILL.md>
+SKILL.md all not_x_but_y: ['instead of', ', not t', ', not s', ', not a', ', not t', ', not a', 'instead of', ', not C', 'instead of', 'rather than', 'instead of', 'instead of']
+$ python3 dev-skills/crisp-writing/check.py skills/browser/SKILL.md   (this wave)
+SKILL.md all not_x_but_y: ['instead of', ', not t', ', not s', ', not a', ', not t', ', not a', 'instead of', ', not C', 'instead of', 'rather than', 'instead of', 'instead of']
+# same hit list before and after: the rewritten sentence adds no crisp-writing candidate
