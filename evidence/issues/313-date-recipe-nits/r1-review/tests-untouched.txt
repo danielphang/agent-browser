@@ -1,0 +1,14 @@
+$ git diff 8f8d785d HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git log --merges --oneline 8f8d785d..HEAD
+$ git diff origin/main 8f8d785d --stat -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_allowlist.py |  4 +++-
+ abx/tests/test_type.py      | 43 +++++++++++++++++++++++++++++++++++++++++--
+ 2 files changed, 44 insertions(+), 3 deletions(-)
+$ git diff origin/main 8f8d785d -- abx/tests | grep '^-[^-]'   # removed/changed lines vs main
+-ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
+-# A fourth question to the page: is the node such a field (DATE_FIELD_JS)? Main asks none and presses 20-80% across
+-# the input's box, which here holds the Day and Year parts (or a separator), never the first part.
+$ git diff origin/main HEAD --stat -- abx/abx
+ abx/abx/cli.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
