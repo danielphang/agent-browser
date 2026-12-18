@@ -3125,3 +3125,15 @@ Undo: revert 313acb1.
   `stealth-check/t_abx.py` changed after the tests commit. Evidence:
   `evidence/issues/313-date-recipe-nits/r1-verifier/tests-untouched.txt` (script `test-lines.py` beside it).
 - **Undo.** Revert the comment hunks of `8f8d785d`.
+
+## #313: gatekeeper merges with three nits and the browser proof deferred to #370 and #371 (2026-12-18, burn-down loop 5, lane B)
+- **What.** PR #368 merges with no blocking or should-fix finding open. Open items move to two follow-ups: #370, the
+  browser run of the covered-date recipe (`trip.html` Return, after a refused `type`, after a click or a link; verifier
+  nit N1 and the not-exercised RV1 proof), and #371, test-comment nit RR1 and test-setup nit RR2. Proposed follow-ups
+  that named the `Shift+Tab` route or "any field `click` does not refuse" were not filed: rf1 removed both from the text.
+- **Why.** The merge rule holds: the last verifier (`rvf1-verifier`) and reviewer (`r2-review`) gates pass with no
+  failed check, the r2 reviewer read the final non-evidence diff, and the unit suite passes after `git merge
+  origin/main` (`evidence/issues/313-date-recipe-nits/rebased-tests.txt`, 771 passed). Lane B cannot run Chrome, so
+  the RV1 browser proof cannot be produced here; INTENT.md's Done-when names it not-exercised. Evidence:
+  `evidence/issues/313-date-recipe-nits/gates.txt`.
+- **Undo.** Revert the #313 squash commit; #370 and #371 stay valid either way.

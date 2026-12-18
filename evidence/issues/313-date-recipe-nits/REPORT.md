@@ -1,7 +1,7 @@
 # #313 report: date recipe without a text field before it, plus three readability nits
 
-Status after the rvf1 coder (fix wave after the r1 review). The later verifier, reviewer and gatekeeper rounds add
-their sections below.
+Final state at the gatekeeper: merged under the merge rule (`gates.txt`, `rebased-tests.txt`). Open nits and
+the browser proof are deferred to #370 and #371.
 
 ## What changed
 
@@ -44,17 +44,29 @@ the page yet) and says the route was tested only on a page just opened. Raw exce
 - Each keyboard route the recipe names ran in a browser in #283 (`rf1-coder/repro.txt`): a text field before the
   date, then `Tab` (`rvf1-verifier/recheck.txt` 6 of 6, `rvf1-coder/recipe.txt` 3 of 3), and a bare `Tab` after
   `abx open` on `edge.html` (`rvf1-coder/picker2.txt`, 1 run).
+- After `git merge origin/main` (already up to date, base `e1c12349`) the full unit suite passes: 771 passed, exit 0
+  (`rebased-tests.txt`). Every verdict's gate is in `gates.txt`: the last verifier (`rvf1-verifier`) and last
+  reviewer (`r2-review`) both pass, with no blocking finding and no failed check.
 
 ## Unproven
 
 - No new browser run in this issue. Lane B starts no Chrome. The routes the recipe names rest on #283's runs above.
 - Inferred, not run: on `trip.html`, `Tab` from the text field before Depart reaches Return after Depart's parts. The
-  `(focused)` check shows any stop on no part along the way. Proposed as a follow-up for a lane A or A2 run.
-- Not run: a bare `Tab` with no text field before the date on a page reached by a link. #283's one run of that
-  route opened `edge.html` with `abx open` first.
-- No integration run (lane B). The `cli.py` change sends the same CDP methods and input events in the same order
-  relative to each other (`r1-verifier/cdp-trace-diff.txt`); only the read-only part lookup moves after the pacer's
-  wait.
+  `(focused)` check shows any stop on no part along the way.
+- Not run: a bare `Tab` with no text field before the date on a page reached by a link, or after a click on the page
+  (rvf1 verifier N1). #283's one run of that route opened `edge.html` with `abx open` first and clicked nothing.
+- No integration run (lane B), so the focus checks are not exercised on this code. The `cli.py` change sends the same
+  CDP methods and input events in the same order relative to each other (`r1-verifier/cdp-trace-diff.txt`); only the
+  read-only part lookup moves after the pacer's wait. The diff does not touch launch or focus code.
+
+## Deferred
+
+- #370: the browser run of the covered-date recipe in a lane A or A2 throwaway Chrome (`trip.html` Return, after a
+  refused `type`, after a click or a link). Covers the not-exercised RV1 proof and verifier nit N1.
+- #371: test nits RR1 (a geometric clause in the `test_type.py` contract comment) and RR2 (the new test copies
+  `run_type`'s setup). Both change test lines, so they need a verifier ruling there.
+- Proposed follow-ups that named the `Shift+Tab` route or "any field `click` does not refuse" were not filed. The rf1
+  fix wave removed both from the text.
 
 ## Decisions made without you
 
@@ -62,6 +74,8 @@ the page yet) and says the route was tested only on a page just opened. Raw exce
   covered-date recipe names only routes #283 ran in a browser").
 - Appended the value check to the type-every-part sentence instead of narrowing it to date, time and week; #311 owns
   the narrowing.
+- Merged with three nits and the browser proof deferred to #370 and #371 (`DECISIONS.md`, "#313: gatekeeper merges
+  with three nits and the browser proof deferred").
 
 ## Checks
 
@@ -157,3 +171,15 @@ gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier (nar
 | main-vs-branch regression run | not-exercised | Not re-run: no abx/ file changed since 4a1c4d65 (fix-wave-diff.txt) and origin/main is still e1c12349, the base r2-verifier/main-vs-branch.txt and the r1 review compared against. The fix wave is SKILL.md/DECISIONS.md text. |
 | integration run (stealth-check/t_abx.py) | not-exercised | Kickoff: unit tests only, lane A owns the integration ports. The fix wave changes no code. |
 | issue's proof for RV1 in a browser: a new run of the shipped recipe on edge.html and trip.html | not-exercised | Kickoff: no Chrome in this lane. The text now names only the scope #283 ran (picker2.txt lines 177-197: abx open, snapshot, Tab, no click), checked in r1-check.txt section 2. |
+
+### r2-review — code reviewer (correctness, readability, docs; lenses: minimize reader load, test behavior not implementation) round 2
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 2, "role": "code reviewer (correctness, readability, docs; lenses: minimize reader load, test behavior not implementation)", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "issue's proof for RV1 in a browser: the shipped recipe run on edge.html and trip.html"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on branch HEAD 1d9db76d (cd abx && uv run pytest -q): 771 passed, exit 0 | pass | `r2-review/unit.txt` |
+| main-vs-branch: branch test_type.py + test_allowlist.py on origin/main e1c12349's code (git archive scratch copy) fail 1 (the rebuilt-parts test, `stale ref, run snapshot`), 37 passed; on the branch 38 passed. origin/main is still the merge base. | pass | `r2-review/main-vs-branch.txt` |
+| tests untouched since tests commit 8f8d785d: no merge commits, first-parent no-merges log on abx/tests + stealth-check/t_abx.py empty; the tests commit's 3 removed lines vs main are comments (the describeNode ALLOW line keeps its entry, loses only its trailing comment), ruled in DECISIONS.md line 3118 | pass | `r2-review/tests-untouched.txt` |
+| integration run (stealth-check/t_abx.py) | not-exercised | Kickoff: lane B, unit tests only; lane A owns the integration ports. |
+| issue's proof for RV1 in a browser: the shipped recipe run on edge.html and trip.html | not-exercised | Kickoff: no Chrome and no real or local browser run in this lane. The recipe names only routes #283 ran; spot-checked recheck.txt 95-101 ((focused) on a part in snapshot --all) and recipe.txt 830 (Shift+Tab 3 of 3 wrong, so dropping it was right), quoted in findings.txt. |
