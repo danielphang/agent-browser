@@ -38,9 +38,12 @@ number,headRefName,isDraft,title`. Build the order from `/devel-workflow` Burn-d
    reviewed negative-case design note before any code, else labelled `blocked`
 3. **new** — bugs, then cheap unproven checks, then small enhancements, then large ones
 
-Split into lanes: **lane A** owns `stealth-check/t_abx.py` (fixed ports; anything touching browser behaviour);
-**lane B** takes unit-only and docs issues. Look up every PR's real branch name (`gh pr view N --json headRefName`)
-rather than guessing it.
+Split into lanes: **lane A** takes anything touching browser behaviour; **lane B** takes unit-only and docs issues.
+Lanes A and A2 may each run one `stealth-check/t_abx.py` at a time, on their own ports and scratch folder
+(`ABX_IT_CDP_PORT`, `ABX_IT_WEB_PORT`, `ABX_IT_BASE`); lane B never runs it. Split lane-A items between lanes A and
+A2 so items touching the same files stay in one lane; every item touching abx/abx/page.py or abx/abx/cli.py goes to
+lane A. Lane A2 is a trial for loop 5 (`evidence/INDEX.md` row L5-P1). Look up every PR's real branch name
+(`gh pr view N --json headRefName`) rather than guessing it.
 
 ## 3. Run the burn-down
 
@@ -52,6 +55,7 @@ Run the Workflow tool with `scriptPath: ${CLAUDE_SKILL_DIR}/scripts/burn-down.js
   "laneA": [{"n": 81, "kind": "new", "labels": ["bug"]},
             {"n": 3, "kind": "carry", "pr": 37, "branch": "issue/3-snapshot-modal-first", "hint": "what is left", "labels": []},
             {"n": 1, "kind": "high", "pr": 35, "branch": "issue/1-settle-carousel", "related": [36], "labels": []}],
+  "laneA2": [{"n": 90, "kind": "new", "labels": ["bug"]}],
   "laneB": [{"n": 78, "kind": "new", "labels": []}] }
 ```
 
@@ -63,7 +67,7 @@ Optional `repo` and `worktrees` override the paths. Optional `pstack` (the plugi
 principles (see `/devel-workflow` "Agents (pstack)"). Optional `scan` (`[{unit, files, lane}]`) turns on
 self-repair: two scanners per unit (Opus, Fable) → one filer dedups, files `self-repair` issues and returns already-open issues the scanners rediscovered (no
 duplicate; never ones labelled `needs-user`/`blocked`, with an open PR, or already attempted this run) → the lanes fix them
-→ rescan main, up to `scanRounds` (default 4), until a round files nothing new or the cap is reached. The script runs: ready merges → both lanes in parallel (coder →
+→ rescan main, up to `scanRounds` (default 4), until a round files nothing new or the cap is reached. The script runs: ready merges → lanes A, A2 and B in parallel (coder →
 verifier loop → reviewer loop → gatekeeper per issue, the cap shared across lanes; `blocked` and `merge-refused`
 don't count) → a wrap-up agent that files leftover issues, files one `needs-user` issue for PRs merged without
 exercised focus checks, and appends the loop's rows to `evidence/INDEX.md` through a PR.
