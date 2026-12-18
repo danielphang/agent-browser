@@ -133,7 +133,7 @@ says so instead of working around it. Open work is tracked in
 
 | | |
 |---|---|
-| observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `wait --text "<s>" [--timeout S]` |
+| observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `tabs` (this task's tabs, the current one marked), `wait --text "<s>" [--timeout S]` |
 | act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear] [--settle]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
 | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
 | environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) · `ABX_MAX_WAIT` (540 s: longest pacing wait an act sleeps) |

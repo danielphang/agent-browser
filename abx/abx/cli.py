@@ -129,6 +129,7 @@ def parser():
                    help="only elements whose role, name or value has TEXT, plus their ancestors")
     sub.add_parser("text", help="visible text of the page").add_argument("--max", type=int, default=20000)
     sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
+    sub.add_parser("tabs", help="the agent's tabs: this one, the tabs that opened it, and the tabs those opened")
     sub.add_parser("open", help="navigate to a URL", parents=[act]).add_argument("url", type=url_arg)
     sub.add_parser("click", help="click a ref (e12; f2e5 inside an iframe) or a point (300,200)", parents=[act]).add_argument(
         "target", type=target_arg)
@@ -585,6 +586,25 @@ class Run:
         self.url, _ = await self.tab.location()
         path = Path(self.args.path or self.home / "shots" / f"{time.strftime('%Y%m%d-%H%M%S')}.png").expanduser()
         self.lines.append(str(await self.tab.screenshot(path)))
+
+    async def cmd_tabs(self):
+        """One `- <url> · <title>` line per tab, indented under its opener, root first: the current tab, its openers up
+        to the topmost one still open (where `back` goes once a tab has no previous page), and every tab one of those
+        opened (#350). Read from the browser's target list only, so no page sees it."""
+        pages = {t["targetId"]: t for t in (await self.cdp.send("Target.getTargets"))["targetInfos"]
+                 if t["type"] == "page"}
+        chain = [self.tab.target_id]
+        while (opener := pages[chain[-1]].get("openerId")) in pages:
+            chain.append(opener)
+
+        def tree(tid, depth):
+            t = pages[tid]
+            yield f"{'  ' * depth}- {t['url']} · {t['title']}" + (" (current)" if tid == chain[0] else "")
+            if tid in chain:
+                for child in [c for c, info in pages.items() if info.get("openerId") == tid]:
+                    yield from tree(child, depth + 1)
+        self.lines += tree(chain[-1], 0)
+        self.url = pages[chain[0]]["url"]
 
     async def cmd_wait(self):
         """Until the page's text or a listed frame's has the string. Once the page's own text misses, frames are
