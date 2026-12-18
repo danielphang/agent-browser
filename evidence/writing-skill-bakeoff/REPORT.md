@@ -1,6 +1,8 @@
-# Writing-skill bake-off (2026-12-17)
+# Writing-skill bake-off (round 1 2026-12-17, round 2 2026-12-18)
 
-Stage: tooling selection · Verdict: **humanizer** (blader/humanizer v5.0.0) chosen, installed at `dev-skills/humanizer/`.
+Stage: tooling selection · Verdict: **crisp-writing**, installed at `dev-skills/crisp-writing/`. Round 1 picked
+humanizer (blader/humanizer v5.0.0). Round 2 merged humanizer, both pstack skills and the Flutter style skill into
+crisp-writing, added a sentence-voicing pass, and beat humanizer in a second blind test. Round 2 is at the end.
 
 Question: which agent writing skill best turns our technical docs into crisp prose with no AI-writing tells, without
 changing what they say?
@@ -63,7 +65,48 @@ scaffolding ("Each usual route falls short", "Suppose… Then") and bold labels 
 - The originals already had almost no mechanical tells, so this tested editing restraint and clarity more than
   slop removal.
 - Humanizer's own text allows adding "a fact you know to be true". Every arm ran with "add no facts", and the
-  installed copy carries that as a local rule (`dev-skills/humanizer/SKILL.md`).
+  merged skill makes "add no facts" its first rule.
+
+## Round 2: merged skill with a voicing pass (2026-12-18)
+
+The owner found humanizer too light: it kept 65% of sentences word for word and left noun-heavy, "X is Y" sentences
+in place. Round 2 tested a merged skill built to change sentence voicing.
+
+**The skill.** `dev-skills/crisp-writing/SKILL.md` (about 1,900 words) merges humanizer, pstack unslop, pstack
+technical-writing and the core of flutter-google-style. The Flutter core is about 900 words, so it went in. Its 15,000
+words of reference files did not. The skill adds a voice pass that tests every sentence: actor first, verbs instead
+of nominalizations, no hidden-action copulas, the point first. It allows only actors the source names, because
+round 1 failed unslop for inventing one. `dev-skills/crisp-writing/SOURCE.md` lists what came from where.
+
+**Method.** Round 1's passages, rubric and arm brief, unchanged. New arms: two independent runs of crisp-writing
+(`crisp-a`, `crisp-b`) and a fresh run of humanizer (`humanizer-r2`), to measure run-to-run noise. Reused: round 1's
+humanizer text (`humanizer-r1`), control text and the original. Six versions per passage, blinded A–F with a new
+shuffle. Two new judge agents (Opus 5.5, Fable 5.2) scored them. `round-2/scripts/voice.py` measured edit depth.
+
+| arm | mean | Opus | Fable | gate fails | D2 front-load | D3 clarity | D4 concision | D7 AI tells | sentences kept verbatim | words changed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **crisp-b** | **95.4** | **96.0** | **94.8** | 0/12 | **4.75** | **4.83** | 4.67 | 4.58 | 35% | 19% |
+| **crisp-a** | 94.1 | 94.2 | 94.0 | 0/12 | 4.58 | 4.67 | 4.50 | 4.50 | 36% | 21% |
+| humanizer-r1 | 94.0 | 94.0 | 94.0 | 0/12 | 4.25 | 4.42 | **5.00** | 4.83 | 65% | 11% |
+| humanizer-r2 | 92.5 | 92.7 | 92.3 | 0/12 | 4.17 | 4.08 | 4.92 | **4.92** | 65% | 8% |
+| original | 89.6 | 89.3 | 89.8 | 0/12 | 3.75 | 3.50 | 5.00 | 4.92 | 100% | 0% |
+| control | 78.8 | 73.2 | 84.5 | 1/12 | 4.58 | 4.17 | 4.25 | 3.67 | 31% | 20% |
+
+- Crisp-writing averaged 94.75 over its two runs, against 93.25 for humanizer's two. It took 11 of the 12 per-passage
+  "best" picks: 7 for crisp-b, 4 for crisp-a, 1 for humanizer-r1 (P5, Opus judge).
+- The gain is in front-loading (D2) and clarity (D3), where the voicing pass works. The cost is a small loss in
+  concision (D4) and AI tells (D7). Both judges named the cause: counting or framing lead-ins ("The first proposal
+  needs six changes:", "for three reasons", "this happens:") and bold labels cut to one word ("**Done.** Done means
+  merged"). Crisp-b's weakest passage was P5 (82.5) for that reason.
+- Run-to-run noise is about 1.5 points for each skill, as large as the gap between the means. The best-pick count
+  (11 of 12) is the stronger signal.
+- The same texts scored differently across rounds. Control fell from 89.7 to 78.8 because the Opus judge failed its
+  P6 for an implied causal claim ("A GitHub issue avoids both:"), which the round-1 judges passed. Compare arms
+  within a round, not across rounds.
+
+**Change after the test (not re-tested).** The lead-ins came from the Google rule "introduce a list with a complete
+sentence". The installed skill now allows only a lead-in the source supports, and it says to keep a label's
+meaning. `round-2/crisp-writing.tested.md` is the exact text the judges scored.
 
 ## Rerun
 
@@ -72,4 +115,5 @@ B=<folder with passages.md, rubric.md, arms/>; K=<separate folder for the key>
 python3 scripts/blind.py $B $K        # writes $B/judge/packet.md and $K/key.json
 python3 scripts/score.py $B $K judge-a.json judge-b.json
 python3 scripts/tells.py passages.md arms/*.md
+python3 round-2/scripts/voice.py $B               # edit depth and voicing, per arm
 ```

@@ -8,4 +8,4 @@ Project layout and rules for working on abx itself: `WORKFLOW.md`, `DESIGN-abx.m
 (`cd abx && uv run pytest -q`) and `stealth-check/t_abx.py` (integration).
 
 Prose you write in this repo (docs, README and SKILL.md text, `REPORT.md`, PR descriptions, issue bodies) follows
-`dev-skills/humanizer/SKILL.md`, including its local rule: add no facts.
+`dev-skills/crisp-writing/SKILL.md`, starting with its first rule: add no facts.
