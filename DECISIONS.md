@@ -3088,3 +3088,52 @@ Undo: revert 313acb1.
 - **Why.** No blocking finding and no failed check in the last verifier and reviewer verdicts; nits do not take a fix
   wave. Evidence: `evidence/issues/233-prerender-frame-id/REPORT.md`, `gates.txt`, `rebased-tests.txt`.
 - **Undo.** Fix the nits under #341, or revert the #233 squash commit.
+
+## #313: the covered-date recipe names only routes #283 ran in a browser (2026-12-18, burn-down loop 5, lane B, r1, rf1, rvf1)
+- **What.** SKILL.md "Date fields" says how to reach the parts of a date field under its own stretched calendar
+  button: click the nearest text field (a `textbox` line) before it and press `Tab` until `snapshot --all` shows one
+  of the date's parts `(focused)`. With no text field before it, press `Tab` the same way before any click on the
+  page; the text says this route was tested only on a page just opened. The sentence on typing every part now ends
+  "then check the value with `snapshot --all`"; #311 owns month and datetime-local. The r1 coder's text said "the
+  nearest field before it that `click` does not refuse" and, with none, `Shift+Tab` from the field after it; the rf1
+  fix wave dropped both (r1 verifier findings V1, V2). The rf1 text said to press `Tab` "right after `abx open`",
+  which the loop's rule 1 allows only for the start URL. The rvf1 fix wave states only the condition (no click on
+  the page yet), so the text no longer tells an agent to open the page again (r1 review finding R1).
+- **Why.** The issue asks for a run on `edge.html` (date first on the page) and `trip.html` (date right after another
+  date). Lane B starts no Chrome, so no new run happened here. Each route the text names ran in #283, under
+  `evidence/issues/283-date-field-type/`: a text field before the date, then `Tab`, lands in Month and `Tab` walks
+  Month, Day, Year (`rvf1-verifier/recheck.txt` 6 of 6, `rvf1-coder/recipe.txt` 3 of 3); on `edge.html`, whose first
+  field is the covered date and which has no text field at all, a bare `Tab` right after `abx open` lands in Month
+  (`rvf1-coder/picker2.txt` lines 177-215). `Shift+Tab` from the text field after the date did run, and failed: its
+  first press reached no part, so a 02/16/2029 recipe set 2041-01-03, 3 of 3 (`rvf1-coder/recipe.txt` line 830).
+  Each measured run that started from a field started from a text field. A click toggles a checkbox or radio, may
+  submit from a button, and on a select opens a native menu on macOS that CDP keys cannot drive (`cmd_select`, V2).
+  Not run, inferred: from the text field before `trip.html`'s Depart, `Tab` reaches Return after Depart's parts, and
+  the `(focused)` check shows any stop on no part along the way. Not run: a bare `Tab` on a page reached by a link
+  instead of `abx open`. Evidence: `evidence/issues/313-date-recipe-nits/rf1-coder/repro.txt`,
+  `evidence/issues/313-date-recipe-nits/rvf1-coder/skill-diff.txt`.
+- **Undo.** Revert the SKILL.md hunk of the #313 squash commit, or widen the recipe once a lane A or A2 run measures
+  the `trip.html` Return route and a bare `Tab` on a page reached by a link.
+
+## #313: r1 verifier rules the tests commit's three changed test lines (2026-12-18, burn-down loop 5, lane B)
+- **What.** Tests commit `8f8d785d` changes three lines that were on main, all comments: the `DOM.describeNode`
+  allowlist comment in `abx/tests/test_allowlist.py` moves above its line and names #283's use next to #9's (#283
+  R2/V2), and two lines of the #283 block comment in `abx/tests/test_type.py` state the contract instead of what main
+  did (#283 R4). Accepted.
+- **Why.** With comments stripped, every top-level node of both files on main is unchanged on the branch; the branch
+  only adds `RebuiltPartsCDP` and one test. No assertion, fixture or allowlist entry changed. Nothing in `abx/tests` or
+  `stealth-check/t_abx.py` changed after the tests commit. Evidence:
+  `evidence/issues/313-date-recipe-nits/r1-verifier/tests-untouched.txt` (script `test-lines.py` beside it).
+- **Undo.** Revert the comment hunks of `8f8d785d`.
+
+## #313: gatekeeper merges with three nits and the browser proof deferred to #370 and #371 (2026-12-18, burn-down loop 5, lane B)
+- **What.** PR #368 merges with no blocking or should-fix finding open. Open items move to two follow-ups: #370, the
+  browser run of the covered-date recipe (`trip.html` Return, after a refused `type`, after a click or a link; verifier
+  nit N1 and the not-exercised RV1 proof), and #371, test-comment nit RR1 and test-setup nit RR2. Proposed follow-ups
+  that named the `Shift+Tab` route or "any field `click` does not refuse" were not filed: rf1 removed both from the text.
+- **Why.** The merge rule holds: the last verifier (`rvf1-verifier`) and reviewer (`r2-review`) gates pass with no
+  failed check, the r2 reviewer read the final non-evidence diff, and the unit suite passes after `git merge
+  origin/main` (`evidence/issues/313-date-recipe-nits/rebased-tests.txt`, 771 passed). Lane B cannot run Chrome, so
+  the RV1 browser proof cannot be produced here; INTENT.md's Done-when names it not-exercised. Evidence:
+  `evidence/issues/313-date-recipe-nits/gates.txt`.
+- **Undo.** Revert the #313 squash commit; #370 and #371 stay valid either way.

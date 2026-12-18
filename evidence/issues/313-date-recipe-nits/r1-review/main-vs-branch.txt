@@ -1,0 +1,10 @@
+# main's abx/abx/cli.py (origin/main e1c12349) + branch tests, in a scratch copy
+$ uv run pytest -q tests/test_type.py -k rebuilt   # main code
+            raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
+>               raise Fail("stale ref, run snapshot")
+E               abx.cli.Fail: stale ref, run snapshot
+abx/cli.py:505: Fail
+1 failed, 32 deselected in 0.12s
+$ uv run pytest -q tests/test_type.py -k rebuilt   # branch code
+.                                                                        [100%]
+1 passed, 32 deselected in 0.03s

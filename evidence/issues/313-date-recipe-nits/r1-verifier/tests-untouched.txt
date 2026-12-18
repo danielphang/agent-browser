@@ -1,0 +1,13 @@
+$ git diff origin/main..HEAD -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'  (removed/changed lines)
+-ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
+-# A fourth question to the page: is the node such a field (DATE_FIELD_JS)? Main asks none and presses 20-80% across
+-# the input's box, which here holds the Day and Year parts (or a separator), never the first part.
+$ python3 test-lines.py /Users/dphang/dev/agent-browser-wt/issue-313
+abx/tests/test_allowlist.py: main 18 top-level nodes, branch 18; main nodes missing or changed on branch: 0; added: 0
+abx/tests/test_type.py: main 37 top-level nodes, branch 39; main nodes missing or changed on branch: 0; added: 2
+  added: ClassDef(name='RebuiltPartsCDP', bases=[Name(id='DateFieldCDP', ctx=Load())], body=[Expr(value=Constant(value=
+  added: FunctionDef(name='test_date_field_rebuilt_while_the_act_waits_its_turn_is_still_pressed_in_its_first_part', ar
+RESULT: comment-only change to existing test code; additions only
+[exit 0]
+$ git diff 8f8d785d..HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty = untouched since the tests commit)
