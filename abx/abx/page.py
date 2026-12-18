@@ -263,12 +263,12 @@ def _url(node):
 
 
 def _parts(node, name, value):
-    """Backend ids of the elements whose attribute `name` is `value` in a DOM.describeNode tree, shadow roots included,
-    in order."""
-    attrs = node.get("attributes", [])
-    if dict(zip(attrs[::2], attrs[1::2])).get(name) == value:
-        yield node["backendNodeId"]
+    """Backend ids of the elements below `node` whose attribute `name` is `value` in its DOM.describeNode tree, shadow
+    roots included, in order. Never `node`: the page sets its attributes, as <input type=range id=thumb> (#346)."""
     for child in node.get("shadowRoots", []) + node.get("children", []):
+        attrs = child.get("attributes", [])
+        if dict(zip(attrs[::2], attrs[1::2])).get(name) == value:
+            yield child["backendNodeId"]
         yield from _parts(child, name, value)
 
 
