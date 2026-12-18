@@ -1,0 +1,18 @@
+# typesettle.html probe rows in run 1 (it/probe-abx.jsonl.gz), checks 217/218's three fresh loads; and the probe-wide checks of run 1 (integration.txt) that cover every page, this one included
+rows 40 tags ['settle0', 'settle1', 'settle2']
+webdriver ['False'] cdpNow/cdpEver ['False'] untrustedInput ['False'] globals ['[]']
+settle0 inputHidden 0 inputUnfocused 0 progFocus 0 scrollNoWheel 0 zeroMoves 0 clicks (moves, buttons, vis, focus) [(32, 1, 'visible', True)] keydowns San F input events [('input', 'S', True), ('input', 'a', True), ('input', 'n', True), ('input', ' ', True), ('input', 'F', True)]
+settle1 inputHidden 0 inputUnfocused 0 progFocus 0 scrollNoWheel 0 zeroMoves 0 clicks (moves, buttons, vis, focus) [(25, 1, 'visible', True)] keydowns San F input events [('input', 'S', True), ('input', 'a', True), ('input', 'n', True), ('input', ' ', True), ('input', 'F', True)]
+settle2 inputHidden 0 inputUnfocused 0 progFocus 0 scrollNoWheel 0 zeroMoves 0 clicks (moves, buttons, vis, focus) [(25, 1, 'visible', True)] keydowns San F input events [('input', 'S', True), ('input', 'a', True), ('input', 'n', True), ('input', ' ', True), ('input', 'F', True)]
+
+PASS probe: webdriver false everywhere — lines=1899  [A1]
+PASS probe: no cdpNow/cdpEver — hits=0  [B1]
+PASS probe: no untrusted input —   [C1]
+PASS probe: no automation globals —   [B2]
+PASS probe: no input while hidden/unfocused (B5) — [('/index.html', 101, 0, 0), ('/page2.html', 6, 0, 0), ('/index.html', 0, 0, 0), ('/index
+PASS probe: no scroll without wheel (C7/C11) — []  [C7/C11]
+PASS probe: every mousedown preceded by >=10 moves, buttons==1 — clicks=122 min moves=20 moves(events, excl. coalesced)=[42, 35, 25, 26, 116
+PASS probe: never a mousemove at (0,0) (C10) — first moves=[[324, 1068], [41, 281], None, None, None, [107, 706], None, None, None, None, [5
+PASS probe: no headless traits (A4): GPU WebGL renderer, screen != 800x600, outer > inner, notifications consistent — bad=[] hw=['{"gl": "AN
+PASS probe: iframe and worker agree with the main frame (A11) — pages=[('/index.html', 'it', []), ('/page2.html', 'p2', []), ('/index.html',
+PASS probe: no foreign stack frames in hooked DOM APIs (B3) — pages=[('/index.html', 'it', {'hooked': 13, 'foreign': 0, 'samples': []}), ('/

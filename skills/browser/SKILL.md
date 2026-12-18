@@ -57,7 +57,8 @@ Common page patterns:
 - **Suggestion boxes** (a "Where to?" or search box that lists matches as you type): `abx type <ref> "San F"
   --settle`, then `abx snapshot`. With `--settle`, `type` waits after the last key until the page stops changing
   (1.5 s or more), so the snapshot lists the suggestions (`option` lines under a `listbox`). Plain `type` returns at
-  its last key, and a snapshot taken at once can miss a list the page shows a moment later.
+  its last key, and a snapshot taken at once can miss a list the page shows a moment later. A list that shows more
+  than about 1.5 s after the last key can still be missing: `abx snapshot` again a moment later.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
   `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
   `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref

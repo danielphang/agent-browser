@@ -1,0 +1,55 @@
+$ git rev-parse HEAD (main's abx code; tests and fixture uncommitted on top)
+41c5f953a3c137b324108aee6ef1a9cddd1b9443
+$ cd abx && uv run pytest -q
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+........................................................................ [ 74%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+.......................F...........................                      [100%]
+=================================== FAILURES ===================================
+_ test_settle_reads_the_page_after_the_last_key_until_it_shows_the_suggestions _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108eff150>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2238/test_settle_reads_the_page_aft0')
+
+    def test_settle_reads_the_page_after_the_last_key_until_it_shows_the_suggestions(monkeypatch, tmp_path):
+        cdp = SuggestCDP()
+>       run_type_settling(monkeypatch, tmp_path, cdp, "San F", "--settle")
+
+tests/test_type.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_type.py:362: in run_type_settling
+    run_type_clocked(monkeypatch, tmp_path, cdp, *argv)
+tests/test_type.py:201: in run_type_clocked
+    run = cli.Run(cli.parser().parse_args(["type", "e7", *argv]), {"ABX_HOME": str(tmp_path)})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1930: in parse_args
+    self.error(msg)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2, message = 'abx: error: unrecognized arguments: --settle\n'
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: unrecognized arguments: --settle
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_settle_reads_the_page_after_the_last_key_until_it_shows_the_suggestions
+1 failed, 770 passed in 73.51s (0:01:13)
+exit 1
