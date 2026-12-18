@@ -1,0 +1,12 @@
+Same command, `uv run pytest -q` in abx/, on both trees.
+main a70bcc17 (git archive of the whole tree, main-unit.txt):
+769 passed in 74.16s (0:01:14)
+exit=0
+branch b8ea805d (worktree, unit.txt):
+770 passed in 73.73s (0:01:13)
+exit=0
+
+Collected test ids, branch minus main:
+$ comm -3 ids-main.txt ids-branch.txt   (left: main only, right: branch only)
+	tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
+main ids:      769  branch ids:      770
