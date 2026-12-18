@@ -1,0 +1,11 @@
+$ python3 evidence/issues/72-probe-key-location/loop5-r1-verifier/compare.py evidence/issues/72-probe-key-location/r2-verifier/main-integration-run/results.json evidence/issues/72-probe-key-location/r2-verifier/integration-run/results.json stealth-check/t_abx.py <origin/main 2c4ac47 t_abx.py>
+# main = origin/main 2c4ac47 (git archive), branch = HEAD 589b447a; both lane A2, same command, run back to back
+main: {'PASS': 215, 'NOT-EXERCISED': 6, 'INFO': 676}  branch: {'PASS': 216, 'NOT-EXERCISED': 6, 'INFO': 677}
+DIFF 'probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)': main=None branch=['PASS']
+regressions (PASS on main, not all PASS on branch): []
+main FAIL lines not lock-forced: []
+branch FAIL lines not lock-forced: []
+branch ALL_CHECKS names reported != once: [('snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)', 0)]
+main ALL_CHECKS names reported != once: [('snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)', 0)]
+C13 rows on branch: [["PASS", "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)", "modifier (type, key, location) seen=[('d', 'Alt', 1), ('d', 'Control', 1), ('d', 'Meta', 1), ('d', 'Shift', 1), ('u', 'Alt', 1), ('u', 'Control', 1), ('u', 'Meta', 1), ('u', 'Shift', 1)] bad=[] key events checked=258", "C13"]]
+exit=0
