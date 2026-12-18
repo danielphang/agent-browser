@@ -245,7 +245,9 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   may cover the element, and that is the hover working.
   Point: random inside inner 60 % of box. On a range `<input>` (`RANGE_JS`) the box is its thumb's, the DIV with id
   `thumb` in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce; Chrome 158): Chrome moves the thumb to
-  a press anywhere else on the range and sets a new value, and a press on the thumb only focuses it (#346). Every
+  a press anywhere else on the range and sets a new value, and a press on the thumb only focuses it (#346). The point
+  stays inside the input's own box: a custom thumb can overflow its range, and an `overflow:hidden` box around the
+  range can crop that part, where Chrome hit-tests what lies behind. With no overlap, the thumb's whole box. Every
   guard and hit test above still judges the input. A hit on the thumb counts as a hit on the input, and a cover's
   error names what covers the input. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
   random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms between moves,

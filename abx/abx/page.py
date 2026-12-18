@@ -272,6 +272,13 @@ def _parts(node, name, value):
         yield from _parts(child, name, value)
 
 
+def _overlap(box, within):
+    """The part of `box` inside `within` (each x, y, w, h), else `box` when they share no area."""
+    x, y = max(box[0], within[0]), max(box[1], within[1])
+    right, bottom = min(box[0] + box[2], within[0] + within[2]), min(box[1] + box[3], within[1] + within[3])
+    return (x, y, right - x, bottom - y) if x < right and y < bottom else box
+
+
 def iframe_line(node, sub):
     """The line a frame's content goes under in `snapshot` and `text`: `node` is its <iframe>'s AX node, `sub` the
     frame's own AX nodes."""
@@ -801,7 +808,8 @@ class Tab:
         approves, else `off-screen` (#287). `file_ok`
         (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
         (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
-        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        point comes from the part of `thumb`'s box inside the element's: a custom thumb can overflow its range, and a
+        box around the range can crop that part. Every check still judges the element (#346)."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
@@ -826,8 +834,9 @@ class Tab:
 
         for _ in range(30):
             vw, vh = (await top.viewport())[:2]
-            x, y, w, h = await self.box(part)
-            px, py = x + fx * w, y + fy * h
+            x, y, w, h = await self.box(backend_id)
+            ax, ay, aw, ah = (x, y, w, h) if part == backend_id else _overlap(await self.box(part), (x, y, w, h))
+            px, py = ax + fx * aw, ay + fy * ah
             clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
             cut = strip and not strip[0] <= px < strip[2]
@@ -839,7 +848,7 @@ class Tab:
                         raise NotClickable(reason)
                     held = cover
                     continue
-                await top.move_to(px, py, w)
+                await top.move_to(px, py, aw)
                 # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
                 # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
                 if reason := (await self.cover(backend_id, px, py, file_ok) if press
