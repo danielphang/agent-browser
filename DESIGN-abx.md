@@ -26,7 +26,7 @@ Consequences:
   `Page.getNavigationHistory`, `Page.navigateToHistoryEntry`, `Page.captureScreenshot`, `Page.getLayoutMetrics`,
   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
   `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`, `Page.close` (only `back` in an adopted tab with no
-  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9; a date or time input's parts, #283), `Page.enable` +
+  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9; a date or time input's parts, #283; a range input's thumb, #346), `Page.enable` +
   `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event); for `upload` only (#8,
   DECISIONS D-8): `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles` (+ the event `Page.fileChooserOpened`).
   Events read only, no command (#290): `Page.downloadWillBegin`, `Page.downloadProgress`. `Page.getFrameTree`: the
@@ -243,7 +243,11 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   which closes; then the same error, and nothing is pressed (#7). `hover` presses nothing, so after its move
   it only re-checks that the element is still rendered (`hidden` when a menu closed): what the hover reveals
   may cover the element, and that is the hover working.
-  Point: random inside inner 60 % of box. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
+  Point: random inside inner 60 % of box. On a range `<input>` (`RANGE_JS`) the box is its thumb's, the DIV with id
+  `thumb` in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce; Chrome 158): Chrome moves the thumb to
+  a press anywhere else on the range and sets a new value, and a press on the thumb only focuses it (#346). Every
+  guard and hit test above still judges the input. A hit on the thumb counts as a hit on the input, and a cover's
+  error names what covers the input. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
   random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms between moves,
   duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. The control points stay inside the viewport (the bow
   flips side, or flattens when neither side has room), so the path never leaves the document; no `mouseMoved` at all

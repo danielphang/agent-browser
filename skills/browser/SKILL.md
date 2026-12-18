@@ -209,6 +209,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   (about 1 s per screenful — for a target many screens away, `abx scroll` there first), and swipes a strip that
   scrolls sideways (dates, time slots, cards, a wide table) to an item scrolled out of it. A carousel that snaps
   slide by slide may not move for that swipe: if an item in one stays `(off-screen)`, use its next/previous buttons.
+  A `click` on a native range input, one kind of `slider` line, presses its thumb: the slider takes focus and keeps
+  its value.
   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
   `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`, `(disabled)` (a
