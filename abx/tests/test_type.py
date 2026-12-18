@@ -372,6 +372,16 @@ def test_settle_reads_the_page_after_the_last_key_until_it_shows_the_suggestions
     assert cdp.polls[-1] >= cdp.shown_at(), (cdp.polls, cdp.shown_at())
 
 
+@pytest.mark.parametrize("after_ms", [1250, 1500])
+def test_settle_waits_for_suggestions_shown_up_to_1_5_s_after_the_last_key(monkeypatch, tmp_path, after_ms):
+    class LateSuggestCDP(SuggestCDP):
+        def shown_at(self):
+            return self.keyed[-1][0] + after_ms
+    cdp = LateSuggestCDP()
+    run_type_settling(monkeypatch, tmp_path, cdp, "San F", "--settle")
+    assert cdp.polls[-1] >= cdp.shown_at(), ([round(p - cdp.keyed[-1][0]) for p in cdp.polls], after_ms)
+
+
 def test_without_settle_nothing_reaches_chrome_after_the_last_key(monkeypatch, tmp_path):
     cdp = SuggestCDP()
     run_type_settling(monkeypatch, tmp_path, cdp, "San F")
