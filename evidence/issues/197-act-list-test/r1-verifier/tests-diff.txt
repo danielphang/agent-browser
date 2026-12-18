@@ -1,0 +1,24 @@
+$ git show --numstat --format="%h %s" b8ea805d
+b8ea805d tests for #197
+
+17	0	abx/tests/test_skill_act_list.py
+$ git show b8ea805d -- abx/tests | grep -c "^-[^-]"  (removed lines in the tests commit)
+0
+$ git log -p --first-parent --no-merges b8ea805d..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (empty above = untouched)
+$ git log --merges --oneline b8ea805d..HEAD
+$ git diff --stat origin/main...HEAD -- abx/abx skills stealth-check abx/tests/test_allowlist.py DECISIONS.md TELLS.md  (production/doc/allowlist paths)
+exit=0 (empty above = no production, skill, allowlist or decision change)
+$ git diff --stat origin/main...HEAD
+ abx/tests/test_skill_act_list.py                   |  17 ++
+ evidence/issues/197-act-list-test/INTENT.md        |  23 ++
+ .../issues/197-act-list-test/r1-coder/gate.txt     |   2 +
+ .../197-act-list-test/r1-coder/main-unit.txt       |  19 ++
+ .../197-act-list-test/r1-coder/main-vs-branch.txt  |  12 +
+ .../issues/197-act-list-test/r1-coder/mutants.txt  | 313 +++++++++++++++++++++
+ .../issues/197-act-list-test/r1-coder/mutate.sh    |  38 +++
+ evidence/issues/197-act-list-test/r1-coder/red.txt |  59 ++++
+ .../197-act-list-test/r1-coder/tests-diff.txt      |   7 +
+ .../issues/197-act-list-test/r1-coder/unit.txt     |  14 +
+ .../issues/197-act-list-test/r1-coder/verdict.json |  30 ++
+ 11 files changed, 534 insertions(+)

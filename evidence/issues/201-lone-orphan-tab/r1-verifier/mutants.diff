@@ -1,0 +1,56 @@
+== main-m2: diff -u main/abx/abx/chrome.py main-m2/abx/abx/chrome.py
+--- main/abx/abx/chrome.py	2026-12-18 08:32:37
++++ main-m2/abx/abx/chrome.py	2026-12-18 08:55:32
+@@ -168,5 +168,9 @@
+ def pick_new_tab(before, after, current_target_id):
+     """A new page opened by our tab (Chrome sets openerId even for rel=noopener), else None."""
+     known = {t["targetId"] for t in before}
+-    return next((t["targetId"] for t in after if t["type"] == "page" and t["targetId"] not in known
+-                 and t.get("openerId") == current_target_id), None)
++    fresh = [t for t in after if t["type"] == "page" and t["targetId"] not in known]
++    mine = next((t["targetId"] for t in fresh if t.get("openerId") == current_target_id), None)
++    if mine:
++        return mine
++    orphans = [t["targetId"] for t in fresh if "openerId" not in t and t['targetId'] != current_target_id]
++    return orphans[0] if len(orphans) == 1 else None
+== branch-m1: diff -u main/abx/abx/chrome.py branch-m1/abx/abx/chrome.py
+--- main/abx/abx/chrome.py	2026-12-18 08:32:37
++++ branch-m1/abx/abx/chrome.py	2026-12-18 08:55:32
+@@ -168,5 +168,9 @@
+ def pick_new_tab(before, after, current_target_id):
+     """A new page opened by our tab (Chrome sets openerId even for rel=noopener), else None."""
+     known = {t["targetId"] for t in before}
+-    return next((t["targetId"] for t in after if t["type"] == "page" and t["targetId"] not in known
+-                 and t.get("openerId") == current_target_id), None)
++    fresh = [t for t in after if t["type"] == "page" and t["targetId"] not in known]
++    mine = next((t["targetId"] for t in fresh if t.get("openerId") == current_target_id), None)
++    if mine:
++        return mine
++    orphans = [t["targetId"] for t in fresh if "openerId" not in t ]
++    return orphans[0] if len(orphans) == 1 else None
+== branch-m2: diff -u main/abx/abx/chrome.py branch-m2/abx/abx/chrome.py
+--- main/abx/abx/chrome.py	2026-12-18 08:32:37
++++ branch-m2/abx/abx/chrome.py	2026-12-18 08:55:32
+@@ -168,5 +168,9 @@
+ def pick_new_tab(before, after, current_target_id):
+     """A new page opened by our tab (Chrome sets openerId even for rel=noopener), else None."""
+     known = {t["targetId"] for t in before}
+-    return next((t["targetId"] for t in after if t["type"] == "page" and t["targetId"] not in known
+-                 and t.get("openerId") == current_target_id), None)
++    fresh = [t for t in after if t["type"] == "page" and t["targetId"] not in known]
++    mine = next((t["targetId"] for t in fresh if t.get("openerId") == current_target_id), None)
++    if mine:
++        return mine
++    orphans = [t["targetId"] for t in fresh if "openerId" not in t and t['targetId'] != current_target_id]
++    return orphans[0] if len(orphans) == 1 else None
+== branch vs main, tests only:
+--- main/abx/tests/test_cdp.py	2026-12-18 08:32:37
++++ branch-m1/abx/tests/test_cdp.py	2026-12-18 08:48:00
+@@ -223,6 +223,7 @@
+ def test_pick_none_when_ambiguous_or_foreign():
+     before = [T("A")]
+     assert chrome.pick_new_tab(before, before, "A") is None
++    assert chrome.pick_new_tab(before, before + [T("N1")], "A") is None
+     assert chrome.pick_new_tab(before, before + [T("N1"), T("N2")], "A") is None
+     assert chrome.pick_new_tab(before, before + [T("X", opener="OTHER-AGENT")], "A") is None
+     assert chrome.pick_new_tab(before, before + [T("I", typ="iframe")], "A") is None

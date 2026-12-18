@@ -1,0 +1,8 @@
+$ git log --merges --oneline 8f8d785d..HEAD
+[exit 0]
+$ git diff --stat 8f8d785d HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0]
+$ git log -p --first-parent --no-merges 8f8d785d..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ grep -n "#313: r1 verifier rules the tests commit" DECISIONS.md
+3118:## #313: r1 verifier rules the tests commit's three changed test lines (2026-12-18, burn-down loop 5, lane B)
