@@ -207,24 +207,24 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
     <div class="copy">
       <div class="eyebrow">Proposal for the owner · before loop 5 · 13 Dec 2026</div>
       <h1>Short shifts over a durable record</h1>
-      <p class="lede">Keep the per-issue pipeline. Replace the ten-day orchestrator conversation and the 103-hour workflow call with short orchestrator sessions. Each one boots from GitHub, does one batch or one loop step, writes what it did, and stops.</p>
-      <p class="muted small">Independent design by Fable 5.2 (high effort, fresh context, given the skills, the scripts, the ledger and the run records, not my view). I checked its main measurements against the loop 4 run record and added my notes where I differ. Full proposal: <a href="factory-proposal-fable.md">fable-proposal.md</a> (452 lines).</p>
+      <p class="lede">Keep the per-issue pipeline. Replace the ten-day orchestrator conversation and the 103-hour workflow call with short orchestrator sessions. Each session boots from GitHub, does one batch or one loop step, writes what it did, and stops.</p>
+      <p class="muted small">Fable 5.2 wrote this design independently, at high effort in a fresh context. It had the skills, the scripts, the ledger and the run records, and it was not given my view. I checked its main measurements against the loop 4 run record and added notes where I differ. Full proposal: <a href="factory-proposal-fable.md">fable-proposal.md</a> (452 lines).</p>
     </div>
   </div>
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>103 h</b><span>one Workflow call for loop 4, checked only at the end</span></div>
-      <div class="stat"><b>45 : 6</b><span>issues in lane A vs lane B. Lane B sat idle after hour 5</span></div>
-      <div class="stat"><b>1.85 h</b><span>median per issue, against the skill's "~25 min"</span></div>
+      <div class="stat"><b>45 : 6</b><span>issues in lane A and lane B. Lane B sat idle after hour 5</span></div>
+      <div class="stat"><b>1.85 h</b><span>median per issue; the skill says "~25 min"</span></div>
       <div class="stat"><b>158 KB</b><span>result handed back into the orchestrator's context</span></div>
-      <div class="stat"><b>0</b><span>loop 4 ledger rows: the wrap-up died on the usage limit</span></div>
+      <div class="stat"><b>0</b><span>ledger rows for loop 4, because the wrap-up died on the usage limit</span></div>
     </div>
   </div>
 </div>
 
 <section id="verdict">
   <div class="wrap">
-    <h2>Verdict: the inside is right, the outside is wrong</h2>
+    <h2>Verdict: keep the per-issue pipeline, change the shape around it</h2>
     <div class="vs">
       <div class="card">
         <h3>Keep <span class="chip ok">load-bearing</span></h3>
@@ -232,9 +232,9 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
           <li>One issue, one branch, one PR; coder → verifier rounds → reviewer rounds → gatekeeper, each a fresh agent.</li>
           <li><code>verdict.json</code> per round, <code>gate.py</code>, the severity rules and the merge rule.</li>
           <li>Labels skipped by the script, the authority text in every brief, merge-not-rebase.</li>
-          <li>The learning step decided by a reviewer on another model; the walkthrough page.</li>
+          <li>The learning step, decided by a reviewer on another model, and the walkthrough page.</li>
         </ul>
-        <p class="proof">Of loop 4's 12 PRs left open, 5 were correct refusals on blocking findings. The pipeline did its job.</p>
+        <p class="proof">The pipeline did its job: of the 12 PRs that loop 4 left open, 5 were correct refusals on blocking findings.</p>
       </div>
       <div class="card">
         <h3>Change <span class="chip bad">caused by the shape</span></h3>
@@ -242,7 +242,7 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
           <li>Pending decisions lived in one conversation and a temp folder. Compaction reduced them to a summary.</li>
           <li>All bookkeeping ran in one agent at the end of a 103 h call, so the usage limit erased it.</li>
           <li>Workflow resume works only in the session that launched it; a crash loses the plan.</li>
-          <li>No checkpoint inside a loop. Loop 2 burned 5.2 h before anyone looked.</li>
+          <li>A loop has no checkpoint inside it. Loop 2 burned 5.2 h before anyone looked.</li>
           <li>The lane-A lock covers a whole issue (hours) to protect an integration run (minutes), so two lanes became one queue.</li>
         </ul>
       </div>
@@ -263,7 +263,7 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
 
 <section id="design">
   <div class="wrap">
-    <h2>The target design</h2>
+    <h2>Target design: GitHub and git hold the record</h2>
     <figure class="figure" style="margin:0">
       <svg viewBox="0 0 960 380" role="img" aria-labelledby="dT">
         <title id="dT">Before: one long session and one long workflow. After: short shifts that read and write a loop record issue and per-issue outcome files on GitHub.</title>
@@ -328,7 +328,7 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
         <path d="M823 270 V288" class="edge" marker-end="url(#m1)"/>
         <path d="M600 270 V288" class="edge" marker-end="url(#m1)"/>
       </svg>
-      <figcaption>The rule: GitHub and git are the record; conversations and local folders are caches. A boot never needs a conversation to be correct.</figcaption>
+      <figcaption>GitHub and git are the record. Conversations and local folders are caches. A boot never needs a conversation to be correct.</figcaption>
     </figure>
 
     <div class="tablewrap">
@@ -336,18 +336,18 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
         <thead><tr><th>Role</th><th>Lifetime</th><th>Holds state?</th></tr></thead>
         <tbody>
           <tr><td><b>Owner</b> (you)</td><td>permanent</td><td>Sets direction through issues and labels, answers <code>needs-user</code>, reads the walkthrough.</td></tr>
-          <tr><td><b>Runner</b></td><td>none</td><td>No. It starts shifts: you typing <code>/factory</code> in a fresh session, later a short shell loop.</td></tr>
-          <tr><td><b>Shift orchestrator</b></td><td>one batch or one loop step</td><td>No. It knows only what it read at boot and writes everything back. It should never reach compaction.</td></tr>
-          <tr><td><b>Batch</b></td><td>8 issue attempts</td><td>Only while running; each issue's outcome is pushed before the call returns.</td></tr>
-          <tr><td><b>Issue owner</b></td><td>one attempt</td><td>The script plus the gatekeeper, as today. Writes <code>outcome.json</code>.</td></tr>
+          <tr><td><b>Runner</b></td><td>none</td><td>No. It starts shifts. At first you type <code>/factory</code> in a fresh session; later a short shell loop does it.</td></tr>
+          <tr><td><b>Shift orchestrator</b></td><td>one batch or one loop step</td><td>No. It holds only what it read at boot and writes everything back. It should never reach compaction.</td></tr>
+          <tr><td><b>Batch</b></td><td>8 issue attempts</td><td>Only while it runs. Each issue's outcome is pushed before the call returns.</td></tr>
+          <tr><td><b>Issue owner</b></td><td>one attempt</td><td>The script plus the gatekeeper, as today. The issue owner writes <code>outcome.json</code>.</td></tr>
           <tr><td><b>Workers and reviewers</b></td><td>one round</td><td>Unchanged.</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="card">
-      <h3>Recovery is re-planning, not resuming</h3>
-      <p class="small">A script (<code>factory.py plan</code>) turns what GitHub and the branches show into the kinds the burn-down already understands. Since this works from any session, a crash mid-batch costs at most the in-flight issues, and those pick up at the stage they reached.</p>
+      <h3>Recovery re-plans from GitHub and the branches</h3>
+      <p class="small">A script (<code>factory.py plan</code>) maps what GitHub and the branches show onto the kinds the burn-down already handles. Recovery never resumes the interrupted run. The script works from any session, so a crash mid-batch costs at most the in-flight issues, and those pick up at the stage they reached.</p>
       <div class="tablewrap" style="border:0">
         <table>
           <thead><tr><th>GitHub and the branch show</th><th>Planned as</th></tr></thead>
@@ -356,7 +356,7 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
             <tr><td>open issue, no branch or PR</td><td><code>new</code></td></tr>
             <tr><td>PR open, outcome says merge was refused</td><td><code>ready</code> (gatekeeper only, free)</td></tr>
             <tr><td>PR open, outcome says fix wave</td><td><code>carry</code></td></tr>
-            <tr><td>PR open, no outcome at the branch head (interrupted)</td><td><code>verify</code> if a coder verdict exists, else <code>carry</code></td></tr>
+            <tr><td>PR open, no outcome at the branch head (interrupted)</td><td><code>verify</code> if a coder verdict exists, otherwise <code>carry</code></td></tr>
             <tr><td>draft with POSTMORTEM.md</td><td><code>high</code> (design note first)</td></tr>
           </tbody>
         </table>
@@ -373,18 +373,18 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
         <h3>A new <code>/factory</code> skill, one shift per run</h3>
         <ul>
           <li><b>Boot:</b> take a local lock; read the open <code>factory-run</code> issue and every event on it.</li>
-          <li><b>Reconcile:</b> close any batch that launched without a result, using its run record; list PRs, worktrees with unpushed work, label counts. Where GitHub and the last hand-off disagree, GitHub wins.</li>
-          <li><b>One step</b> by phase: a batch, or check, learn, walkthrough, report.</li>
-          <li><b>Hand-off:</b> post phase, attempts used, next step, <code>not_before</code> after a usage limit, every decision owed with a link, refused commands. Unlock. Stop.</li>
+          <li><b>Reconcile:</b> close any batch that launched without a result, using its run record; list PRs, worktrees with unpushed work, and label counts. If GitHub and the last hand-off disagree, GitHub wins.</li>
+          <li><b>One step</b> by phase: a batch, or one of check, learn, walkthrough and report.</li>
+          <li><b>Hand-off:</b> post the phase, attempts used, next step, <code>not_before</code> after a usage limit, every owed decision with a link, and refused commands. Then unlock and stop.</li>
         </ul>
-        <p class="proof">The hand-off is a convenience, not a dependency. Every earlier step posts its own event, so a session that dies without one costs the next boot a reconcile pass, not information.</p>
+        <p class="proof">The hand-off is a convenience, and the next boot can work without it. Every earlier step posts its own event. If a session dies before its hand-off, the next boot pays one reconcile pass and loses no information.</p>
       </div>
       <div class="card">
         <h3>Safety net for sessions that do compact</h3>
         <ul>
           <li>Three lines in <code>AGENTS.md</code> pointing at the loop record and <code>/factory</code>.</li>
-          <li>A <code>SessionStart</code> hook on <code>startup|resume|compact</code> that prints <code>factory.py status --brief</code>. Its output becomes context, and it runs again after compaction, so a compacted session is handed the record instead of trusting its summary.</li>
-          <li>Not a <code>PreCompact</code> rescue: that only improves the summary, and the summary is what failed.</li>
+          <li>A <code>SessionStart</code> hook on <code>startup|resume|compact</code> that prints <code>factory.py status --brief</code>. The hook's output becomes context, and the hook runs again after compaction. A compacted session therefore gets the record and does not have to trust its summary.</li>
+          <li>No <code>PreCompact</code> rescue: such a hook only improves the summary, and the summary itself failed.</li>
         </ul>
       </div>
     </div>
@@ -405,17 +405,17 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
       <div class="card">
         <h3>Batches of 8 attempts</h3>
         <ul>
-          <li>About 8–15 h unobserved at loop 4's median, so a systematic failure like loop 2 costs one batch, and checks run 4–6 times a loop.</li>
-          <li>Bounded by count because workflow scripts cannot read the clock.</li>
-          <li>The script returns about 1 KB (<code>{status, issues}</code>) instead of 158 KB; detail lives in <code>outcome.json</code>.</li>
-          <li>Not smaller than about 5: each shift pays a boot and a unit run.</li>
+          <li>At loop 4's median, a batch runs about 8–15 h unobserved. A systematic failure like loop 2 then costs one batch, and checks run 4–6 times a loop.</li>
+          <li>Batch size is a count because workflow scripts cannot read the clock.</li>
+          <li>The script returns about 1 KB (<code>{status, issues}</code>), down from 158 KB. Detail goes in <code>outcome.json</code>.</li>
+          <li>Don't go below about 5, because each shift pays for a boot and a unit run.</li>
         </ul>
       </div>
       <div class="card">
         <h3>Detect, record, never misread</h3>
         <ul>
-          <li>A null from a required role marks that issue <code>interrupted</code>, not unknown or empty. It does not count against the cap.</li>
-          <li>Two nulls in a row halt the batch: nothing new starts, status <code>interrupted</code>.</li>
+          <li>A null from a required role marks that issue <code>interrupted</code>. The issue does not read as unknown or empty, and it does not count against the cap.</li>
+          <li>Two nulls in a row halt the batch: nothing new starts, and the status is <code>interrupted</code>.</li>
           <li>The next boot reads the limit text and reset time from the run record's logs and writes <code>not_before</code>.</li>
           <li>Optional: refuse to launch a batch above 80% of the weekly limit. Loop 4 cost about 1.3 M tokens per attempt (65.1 M over 49).</li>
         </ul>
@@ -428,14 +428,14 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
   <div class="wrap">
     <h2>Migration, cheapest first</h2>
     <div class="card" style="gap:0">
-      <div class="step"><div class="k">0</div><div><h3>Close loop 4 from the record</h3><p>Write its ledger rows from the run record, recover the 16 round-3 scanner results from the journal, post the #193 ruling and every owed decision as PR comments, give each of the 13 open PRs a next step.</p><div class="meta">One shift, no new code. Proof: INDEX.md has a loop 4 section; no decision exists only in this conversation.</div></div></div>
-      <div class="step"><div class="k">1</div><div><h3>Fix the two script bugs, return a slim result</h3><p><code>capped</code> covers both limits; a null agent is <code>interrupted</code>; two nulls halt.</p><div class="meta">About 40 lines. Proof: skip two agents by hand in a 1-issue batch and it returns interrupted.</div></div></div>
-      <div class="step"><div class="k">2</div><div><h3><code>outcome.json</code> and <code>ledger.py</code>; delete the wrap-up agent</h3><p>The gatekeeper pushes the outcome before merging; the ledger is generated, never hand-written.</p><div class="meta">About 80 lines. Proof: running ledger.py twice gives the same file; kill a batch mid-issue and merged issues still have rows.</div></div></div>
-      <div class="step"><div class="k">3</div><div><h3><code>factory.py</code>, the loop record and the <code>/factory</code> skill</h3><p>Status, plan, lock and orphan close, plus the three-line pointer in AGENTS.md.</p><div class="meta">About 200 lines plus the skill. Proof, the crash drill: start a batch, kill the session, boot a fresh one, and its plan must match what you would derive from GitHub by hand.</div></div></div>
-      <div class="step"><div class="k">4</div><div><h3>Loops run as shifts</h3><p>Batches of 8; the loop skill's check, learn, walkthrough and report steps become phases.</p><div class="meta">Proof: loop 5 runs as six or more shifts, none of which compacts.</div></div></div>
-      <div class="step"><div class="k">5</div><div><h3>The SessionStart hook</h3><p>Touches <code>.claude/settings.json</code>, so it goes through the learning-step reviewer.</p><div class="meta">Proof: force a compaction in a test session and ask it what is pending.</div></div></div>
-      <div class="step"><div class="k">6</div><div><h3>Headless runner</h3><p><code>claude -p "/factory"</code> in a shell loop that honours <code>not_before</code>.</p><div class="meta">Only after a smoke test answers the unverified points below.</div></div></div>
-      <div class="step"><div class="k">7</div><div><h3>Throughput: where the hours are</h3><p>Product issues to key <code>t_abx.py</code> checks by name and make its port configurable, then narrow the lane-A lock to just the integration run.</p><div class="meta">Proof: lane overlap measured in the next run record. Watch that two throwaway Chromes do not disturb the focus checks.</div></div></div>
+      <div class="step"><div class="k">0</div><div><h3>Close loop 4 from the record</h3><p>Write its ledger rows from the run record, recover the 16 round-3 scanner results from the journal, post the #193 ruling and every owed decision as PR comments, and give each of the 13 open PRs a next step.</p><div class="meta">One shift, no new code. Proof: INDEX.md has a loop 4 section; no decision exists only in this conversation.</div></div></div>
+      <div class="step"><div class="k">1</div><div><h3>Fix the two script bugs, return a slim result</h3><p><code>capped</code> covers both limits, a null agent counts as <code>interrupted</code>, and two nulls halt the batch.</p><div class="meta">About 40 lines. Proof: skip two agents by hand in a 1-issue batch, and the batch returns interrupted.</div></div></div>
+      <div class="step"><div class="k">2</div><div><h3><code>outcome.json</code> and <code>ledger.py</code>; delete the wrap-up agent</h3><p>The gatekeeper pushes the outcome before merging. A script generates the ledger, and nobody writes it by hand.</p><div class="meta">About 80 lines. Proof: running ledger.py twice gives the same file; kill a batch mid-issue and merged issues still have rows.</div></div></div>
+      <div class="step"><div class="k">3</div><div><h3><code>factory.py</code>, the loop record and the <code>/factory</code> skill</h3><p><code>factory.py</code> covers status, plan, lock and orphan close. Add the three-line pointer in AGENTS.md.</p><div class="meta">About 200 lines plus the skill. Proof is the crash drill: start a batch, kill the session, and boot a fresh one. The fresh session's plan must match the plan you would derive from GitHub by hand.</div></div></div>
+      <div class="step"><div class="k">4</div><div><h3>Loops run as shifts</h3><p>Each batch holds 8 attempts, and the loop skill's check, learn, walkthrough and report steps become phases.</p><div class="meta">Proof: loop 5 runs as six or more shifts, and none of them compacts.</div></div></div>
+      <div class="step"><div class="k">5</div><div><h3>The SessionStart hook</h3><p>The hook touches <code>.claude/settings.json</code>, so it goes through the learning-step reviewer.</p><div class="meta">Proof: force a compaction in a test session and ask it what is pending.</div></div></div>
+      <div class="step"><div class="k">6</div><div><h3>Headless runner</h3><p>Run <code>claude -p "/factory"</code> in a shell loop that honours <code>not_before</code>.</p><div class="meta">Only after a smoke test answers the unverified points below.</div></div></div>
+      <div class="step"><div class="k">7</div><div><h3>Throughput: where the hours are</h3><p>File product issues to key <code>t_abx.py</code> checks by name and to make its port configurable. Then narrow the lane-A lock to the integration run alone.</p><div class="meta">Proof: measure lane overlap in the next run record. Check that two throwaway Chromes do not disturb the focus checks.</div></div></div>
     </div>
     <div class="grid2">
       <div class="card">
@@ -449,7 +449,7 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
         </ul>
       </div>
       <div class="card">
-        <h3>Unverified, test before relying on</h3>
+        <h3>Unverified: test these before relying on them</h3>
         <ul>
           <li>Whether <code>claude -p "/factory"</code> runs a skill marked not model-invocable.</li>
           <li>Whether a multi-hour workflow finishes inside one <code>-p</code> call.</li>
@@ -467,15 +467,15 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
     <div class="grid3">
       <div class="card">
         <h3>Prove steps 0–3 before loop 5</h3>
-        <p class="small">I agree with the order. The crash drill in step 3 is the real acceptance test of the design, and it costs one short batch. I would not start loop 5 until it passes.</p>
+        <p class="small">I agree with the order, and I would not start loop 5 until the crash drill in step 3 passes. That drill is the real acceptance test of the design, and it costs one short batch.</p>
       </div>
       <div class="card">
         <h3>The backlog is the bigger risk</h3>
-        <p class="small">The factory created 136 issues in loop 4 and landed 40. With 141 open, a cap spent in filer order means the factory picks its own work. I would turn scans off for loop 5 and have you pick or rank the top 10–15.</p>
+        <p class="small">The factory created 136 issues in loop 4 and landed 40. With 141 open, spending the cap in filer order lets the factory pick its own work. I would turn scans off for loop 5 and have you pick or rank the top 10–15.</p>
       </div>
       <div class="card">
         <h3>Measure the product, not the factory</h3>
-        <p class="small">Tests and merges are activity. Add a fixed set of naive-agent tasks on local pages, run at the start and end of each loop, plus cost per merge (loop 4: about 1.6 M tokens and 2.6 h) and an escape rate for issues filed against earlier factory code.</p>
+        <p class="small">Tests and merges count factory activity. Add a fixed set of naive-agent tasks on local pages and run them at the start and end of each loop. Also add cost per merge (loop 4: about 1.6 M tokens and 2.6 h) and an escape rate for issues filed against earlier factory code.</p>
       </div>
     </div>
   </div>
@@ -485,9 +485,9 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
   <div class="wrap">
     <h2>Decisions for you</h2>
     <div class="decide">
-      <div class="q"><b>1. Adopt short shifts over a durable record as the factory shape?</b><span class="rec">Yes. Run migration steps 0–3 as their own small PRs through the normal pipeline, then the crash drill.</span></div>
+      <div class="q"><b>1. Adopt short shifts over a durable record as the factory shape?</b><span class="rec">Yes. Run migration steps 0–3 as their own small PRs through the normal pipeline, then run the crash drill.</span></div>
       <div class="q"><b>2. Where does the loop record live?</b><span class="rec">A GitHub issue labelled <code>factory-run</code>: append-only, already allowed, readable on your phone. The alternative is a <code>factory-state</code> branch with one JSON file.</span></div>
-      <div class="q"><b>3. How is loop 5's work chosen?</b><span class="rec">You pick or rank 10–15 issues, scans off. Otherwise the factory spends the cap on issues it filed itself.</span></div>
+      <div class="q"><b>3. How is loop 5's work chosen?</b><span class="rec">You pick or rank 10–15 issues, and scans stay off. Otherwise the factory spends the cap on issues it filed itself.</span></div>
       <div class="q"><b>4. Who starts shifts at first?</b><span class="rec">You type <code>/factory</code> in a fresh session. Move to a headless runner only after the smoke test settles the unverified points.</span></div>
     </div>
   </div>
@@ -495,6 +495,6 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
 
 <footer>
   <div class="wrap" style="display:grid;gap:6px">
-    <p>Measurements are from the loop 4 run record (<code>wf_4958e083-a5c</code>), <code>gh</code> and the repository on 13 Dec 2026. Claude Code behaviour is cited from its documentation in the full proposal, section 7.</p>
+    <p>Measurements are from the loop 4 run record (<code>wf_4958e083-a5c</code>), <code>gh</code> and the repository on 13 Dec 2026. Section 7 of the full proposal cites Claude Code's documentation for its behaviour.</p>
   </div>
 </footer>

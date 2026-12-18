@@ -222,8 +222,8 @@ td.n { color: var(--muted); text-align: center; }
     <div class="copy">
       <div class="eyebrow">Product brief · as of 17 Dec 2026 · main at d2ab187</div>
       <h1>abx: a browser your agent uses the way you would</h1>
-      <p class="lede">You ask an AI agent a question that lives on a website. It opens its own visible Chrome on your Mac and moves a pointer along a curve, types key by key and scrolls with the wheel. It reads the page, answers you, and hands back anything that needs a human: captchas, bookings, payments.</p>
-      <p class="muted small">Two pieces ship together: <code>abx</code>, a small Python command-line tool that talks to Chrome over the DevTools protocol, and the <code>browser</code> skill, the operating manual an agent follows. Private repository: <code>danielphang/agent-browser</code>.</p>
+      <p class="lede">You ask an AI agent a question that a website can answer. The agent opens its own visible Chrome on your Mac, moves a pointer along a curve, types key by key and scrolls with the wheel. It reads the page, answers you, and hands back anything that needs a human: captchas, bookings and payments.</p>
+      <p class="muted small">Two pieces ship together: a small Python command-line tool (<code>abx</code>) that talks to Chrome over the DevTools protocol, and the operating manual an agent follows (the <code>browser</code> skill). The repository is private: <code>danielphang/agent-browser</code>.</p>
     </div>
     <svg viewBox="0 0 520 300" role="img" aria-labelledby="heroT">
       <title id="heroT">How abx clicks: a curved pointer path of many small moves, then a press held for a human-length time</title>
@@ -279,7 +279,7 @@ td.n { color: var(--muted); text-align: center; }
       <div class="card">
         <h3>It does</h3>
         <p>Opens the club's home page in the agent Chrome. Follows the site's own "Book tee times" link, types the date, scrolls the results and reads them, one shell command per step.</p>
-        <p class="muted small">You keep typing in your own app. Focus comes back after every command.</p>
+        <p class="muted small">You keep typing in your own app. Focus returns to it after every command.</p>
       </div>
       <div class="card">
         <h3>You get</h3>
@@ -298,7 +298,7 @@ td.n { color: var(--muted); text-align: center; }
         <h3>The problem</h3>
         <p>Agents can reason about "which Saturday slots are open?", but they struggle to reach the page that answers it. A plain HTTP fetch gets a stripped page or a block, and it can get your real account flagged. Automation frameworks such as Playwright and Puppeteer send DevTools calls that bot scripts look for, and they move the pointer and scroll in ways no hand does. They also tend to run in a separate headless browser without your logins. Cloud browsers come from a data-centre address that sites distrust.</p>
         <h3>The bet</h3>
-        <p>If the agent's browser is a real Chrome on your own machine, driven only through calls a page cannot observe, and every input looks like a hand, sites see what they would see from you. The remaining risk goes to a human on purpose: challenges and anything that commits.</p>
+        <p>Sites see what they would see from you, as long as the agent's browser is a real Chrome on your own machine, driven only through calls a page cannot observe, and every input looks like a hand. By design, a human handles the remaining risk: challenges and anything that commits.</p>
       </div>
       <div class="tablewrap">
         <table>
@@ -315,10 +315,10 @@ td.n { color: var(--muted); text-align: center; }
     <h3>Product principles</h3>
     <div class="principles">
       <div><b>Look like a person</b><span>Curved pointer paths, key-by-key typing, wheel scrolling, per-site pacing. No calls a page can detect.</span></div>
-      <div><b>Never more than a person could</b><span>Hidden or covered elements are refused. No URL guessing. No working around a refusal.</span></div>
+      <div><b>Never more than a person could</b><span>Hidden or covered elements get refused. No URL guessing. No working around a refusal.</span></div>
       <div><b>The human decides what commits</b><span>Booking, paying, posting, deleting and account changes wait for you. Captchas are yours to solve.</span></div>
       <div><b>A small surface you can audit</b><span>25 DevTools methods and 4 events. A unit test fails if any other method appears in the code.</span></div>
-      <div><b>Stateless between commands</b><span>Each command connects, acts, prints, exits. Refs come from the page itself, so a stale one is refused, not misused.</span></div>
+      <div><b>Stateless between commands</b><span>Each command connects, acts, prints and exits. Refs come from the page itself, so a stale one is refused and never used.</span></div>
       <div><b>Your Chrome stays yours</b><span>A separate profile in <code>~/.agent-chrome</code>. Your everyday Chrome is never started, attached to or read.</span></div>
     </div>
   </div>
@@ -330,9 +330,9 @@ td.n { color: var(--muted); text-align: center; }
     <div class="grid3">
       <div class="card persona">
         <span class="role">The person delegating</span>
-        <h3>Wants answers from sites, not a browser chore</h3>
+        <h3>Wants answers from sites without the browsing chore</h3>
         <ul>
-          <li>Looks up availability, prices, schedules, account pages they're logged into.</li>
+          <li>Looks up availability, prices, schedules and account pages they're logged into.</li>
           <li>Keeps working on the same Mac while the agent browses.</li>
           <li>Wants to approve anything that spends money or speaks for them.</li>
         </ul>
@@ -341,7 +341,7 @@ td.n { color: var(--muted); text-align: center; }
         <span class="role">The agent operating it</span>
         <h3>Needs a loop it can't misread</h3>
         <ul>
-          <li>An outline with refs (<code>e94</code>) instead of raw HTML.</li>
+          <li>An outline of the page with refs (<code>e94</code>). No raw HTML.</li>
           <li>Line 1 is <code>ok</code> or <code>error: reason</code>; exit codes 0–3 say what to do next.</li>
           <li>Clear stop rules: when to retry, when to change approach, when to ask.</li>
         </ul>
@@ -350,7 +350,7 @@ td.n { color: var(--muted); text-align: center; }
         <span class="role">The maintainer</span>
         <h3>Extends it without adding a tell</h3>
         <ul>
-          <li>Every DevTools call is allowlisted and every known tell is catalogued in <code>TELLS.md</code>.</li>
+          <li>Every DevTools call is on an allowlist. Every known tell is catalogued in <code>TELLS.md</code>.</li>
           <li>Unit tests run without Chrome; the integration test drives a throwaway Chrome against a local probe page.</li>
           <li>Changes go through a fixed build process with evidence per PR.</li>
         </ul>
@@ -364,7 +364,7 @@ td.n { color: var(--muted); text-align: center; }
 <section id="cujs">
   <div class="wrap">
     <h2>The flagship journey: look something up on a real site</h2>
-    <p class="prose">This is the journey the product was built around, and the only one run end to end against a live website. A fresh agent that had read only the skill file was asked for the next day's tee times at Baylands Golf Links. It was graded against 12 checks written before any code existed.</p>
+    <p class="prose">The product was built around this journey. It is also the only journey run end to end against a live website. A fresh agent that had read only the skill file was asked for the next day's tee times at Baylands Golf Links. It was graded against 12 checks written before any code existed.</p>
     <figure class="figure" style="margin:0">
       <svg viewBox="0 0 990 300" role="img" aria-label="Swimlane of the Baylands run: you ask, the agent reads the skill, abx opens the home page, clicks the booking link into a new tab, types the date, scrolls and reads 29 times, and the agent answers without booking">
         <defs>
@@ -436,7 +436,7 @@ td.n { color: var(--muted); text-align: center; }
         <text x="610" y="113" text-anchor="middle" class="tm">reads every output (ok, url=, new tab:) and picks the next ref</text>
         <text x="610" y="286" text-anchor="middle" class="lbl-hand">amber arrows: real pointer paths, key presses and wheel events the site receives</text>
       </svg>
-      <figcaption>The run on 3 Dec: 17 commands, 8 of them actions, about 4 minutes, graded pass on all 12 checks. The agent never typed the booking site's address. It reached it by clicking the club's own link, as a person would.</figcaption>
+      <figcaption>The run on 3 Dec: 17 commands, 8 of them actions, about 4 minutes, graded pass on all 12 checks. The agent never typed the booking site's address. It reached the site by clicking the club's own link, as a person would.</figcaption>
     </figure>
     <div class="cols">
       <pre class="term"><span class="c">$ abx open https://www.baylandsgolflinks.com/</span>
@@ -490,8 +490,8 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
 → press Enter → snapshot → stop at "Reserve"</pre>
         <dl>
           <dt>Success</dt><dd>Filters set, options listed, and the agent asks before anything that books, buys, pays, posts or changes an account.</dd>
-          <dt>If it fails</dt><dd>Required or disabled fields say so; a date widget falls back to typing into its text box.</dd>
-          <dt>Evidence</dt><dd>Integration checks for date fields, selects, required and disabled fields. The date step also ran on Baylands. The stop before committing is a rule in the skill that the agent follows, not something abx enforces.</dd>
+          <dt>If it fails</dt><dd>Required or disabled fields say so. For a date widget, the fallback is typing into its text box.</dd>
+          <dt>Evidence</dt><dd>Integration checks for date fields, selects, and required and disabled fields. The date step also ran on Baylands. The stop before committing is a rule in the skill that the agent follows. abx doesn't enforce it.</dd>
         </dl>
       </article>
       <article class="cuj">
@@ -503,7 +503,7 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
         <dl>
           <dt>Success</dt><dd>The summary covers everything the page rendered, including lazy-loaded items.</dd>
           <dt>If it fails</dt><dd>Output is capped and says <code>… truncated</code>; the agent raises <code>--max</code> or reads in parts.</dd>
-          <dt>Evidence</dt><dd>The Baylands list grew from a lazy load to 29 cards. Panes that scroll on their own are covered by local checks.</dd>
+          <dt>Evidence</dt><dd>The Baylands list grew from a lazy load to 29 cards. Local checks cover panes that scroll on their own.</dd>
         </dl>
       </article>
       <article class="cuj">
@@ -513,8 +513,8 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
         <pre class="cmds">click → exit 3: challenge → agent stops and asks
 → you solve it → "continue" → snapshot → carry on</pre>
         <dl>
-          <dt>Success</dt><dd>The agent stops on the first sign and names the window to use. Nothing tries to solve or dodge it.</dd>
-          <dt>If it fails</dt><dd>A hung JavaScript dialog also exits 3 with <code>page not responding</code>, and you close it.</dd>
+          <dt>Success</dt><dd>The agent stops on the first sign and names the window to use. Nothing tries to solve or dodge the challenge.</dd>
+          <dt>If it fails</dt><dd>A hung JavaScript dialog also ends the command with exit 3 and <code>page not responding</code>. You close the dialog.</dd>
           <dt>Evidence</dt><dd>Local checks for block pages, a challenge served with HTTP 429, and blocking alerts. No real captcha has appeared in a graded run yet.</dd>
         </dl>
       </article>
@@ -527,7 +527,7 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
         <dl>
           <dt>Success</dt><dd>Your keystrokes never land in the agent window. New tabs a page opens don't pull Chrome to the front.</dd>
           <dt>If it fails</dt><dd>A tab a page opens late can leave Chrome in front once; switching away fixes it.</dd>
-          <dt>Evidence</dt><dd>Focus checks exist in the integration test, but they need an unlocked screen. Several factory runs were locked, so they reported "not exercised".</dd>
+          <dt>Evidence</dt><dd>The integration test has focus checks, but they need an unlocked screen. Several factory runs were locked, so those runs reported "not exercised".</dd>
         </dl>
       </article>
       <article class="cuj">
@@ -537,9 +537,9 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
         <pre class="cmds">ABX_AGENT=baylands abx …     ABX_AGENT=shoreline abx …
 (one window per site; same-site agents take turns)</pre>
         <dl>
-          <dt>Success</dt><dd>Two sites in parallel, each paced on its own, with answers combined by the agent.</dd>
+          <dt>Success</dt><dd>Two sites in parallel, each paced on its own, and the agent combines the answers.</dd>
           <dt>If it fails</dt><dd>Two agents on one site slow each other down on purpose, so they look like one person.</dd>
-          <dt>Evidence</dt><dd>Pacing shared between two agents is tested. A real two-site comparison has not been run.</dd>
+          <dt>Evidence</dt><dd>Tests cover pacing shared between two agents. A real two-site comparison has not been run.</dd>
         </dl>
       </article>
       <article class="cuj">
@@ -549,7 +549,7 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
         <pre class="cmds">~/.abx/profiles.json: {"work": {"dir": "~/.agent-chrome-work", "port": 9223}}
 abx --profile work open …</pre>
         <dl>
-          <dt>Success</dt><dd>Each profile is its own Chrome, own port and own logins, which you set up once by hand.</dd>
+          <dt>Success</dt><dd>Each profile has its own Chrome, port and logins, which you set up once by hand.</dd>
           <dt>If it fails</dt><dd>A conflicting port or profile is a usage error that names the process holding it. The everyday Chrome's folder is always refused.</dd>
           <dt>Evidence</dt><dd><code>stealth-check/t_profiles.py</code>: two named profiles on throwaway Chromes.</dd>
         </dl>
@@ -561,7 +561,7 @@ abx --profile work open …</pre>
         <pre class="cmds">upload &lt;eN&gt; ~/Documents/form.pdf
 click &lt;download link&gt; → "download: statement.pdf (completed)"</pre>
         <dl>
-          <dt>Success</dt><dd>The file is attached with no native file dialog, and a click that starts a download says so.</dd>
+          <dt>Success</dt><dd>The file is attached with no native file dialog. A click that starts a download says so.</dd>
           <dt>If it fails</dt><dd>The output names what went wrong: no file input, or the page refused the file.</dd>
           <dt>Evidence</dt><dd>Local checks for upload (button and input flows) and download notices.</dd>
         </dl>
@@ -575,7 +575,7 @@ or launchd/cron → claude -p "…" for checks that outlive a session</pre>
         <dl>
           <dt>Success</dt><dd>Checks at irregular intervals, quiet overnight, a message when a slot opens.</dd>
           <dt>If it fails</dt><dd>Per-site pacing caps refuse a check that comes too soon.</dd>
-          <dt>Evidence</dt><dd>Rules are written in the skill and README. No end-to-end run yet.</dd>
+          <dt>Evidence</dt><dd>The skill and README state the rules. No end-to-end run yet.</dd>
         </dl>
       </article>
       <article class="cuj">
@@ -591,14 +591,14 @@ or launchd/cron → claude -p "…" for checks that outlive a session</pre>
         </dl>
       </article>
     </div>
-    <p class="small muted">There are nine journeys for the person delegating. CUJ 10 belongs to the maintainer and is shown because it keeps the other nine true.</p>
+    <p class="small muted">Nine journeys belong to the person delegating. The maintainer's journey (CUJ 10) is shown because it keeps the other nine true.</p>
   </div>
 </section>
 
 <section>
   <div class="wrap">
     <h2>The hand-off loop</h2>
-    <p class="prose">This is the journey where the product draws its line. abx detects that a page is checking for bots, and then it does nothing to that page. The person solves the check in the same agent window, so the cookies the site sets belong to that profile from then on.</p>
+    <p class="prose">This journey sets the product's limit. abx detects that a page is checking for bots, then does nothing to that page. The person solves the check in the same agent window, so from then on the cookies the site sets belong to that profile.</p>
     <figure class="figure" style="margin:0">
       <svg viewBox="0 0 960 220" role="img" aria-label="Hand-off loop: the agent acts, abx sees a challenge and exits with code 3, you solve it in the agent window and say continue, the agent snapshots and resumes the same task">
         <defs>
@@ -659,7 +659,7 @@ or launchd/cron → claude -p "…" for checks that outlive a session</pre>
         </tbody>
       </table>
     </div>
-    <p class="small muted">Real-site runs are limited on purpose. Development loops test only against local probe pages, and acceptance runs on live sites are capped at two per round, so the product doesn't train sites to block the profile.</p>
+    <p class="small muted">Real-site runs are limited on purpose, so the product doesn't train sites to block the profile. Development loops test only against local probe pages, and acceptance runs on live sites are capped at two per round.</p>
   </div>
 </section>
 
@@ -668,7 +668,7 @@ or launchd/cron → claude -p "…" for checks that outlive a session</pre>
 <section id="how">
   <div class="wrap">
     <h2>How it fits together</h2>
-    <p class="prose">Every step is one shell command. The agent runs <code>abx</code>, reads its plain-text answer, and decides the next step. abx connects to the agent Chrome, does one thing like a person would, prints <code>ok</code> or <code>error: …</code> on line 1, and exits. Between commands, only small state files remember where the pointer was, which window belongs to which agent, and how busy each site has been.</p>
+    <p class="prose">Every step is one shell command. The agent runs <code>abx</code>, reads its plain-text answer, and decides the next step. abx connects to the agent Chrome, does one thing the way a person would, prints <code>ok</code> or <code>error: …</code> on line 1, and exits. Between commands, the only state is a set of small files that record where the pointer was, which window belongs to which agent, and how busy each site has been.</p>
     <figure class="figure" style="margin:0">
       <svg viewBox="0 0 960 400" role="img" aria-labelledby="archT">
         <title id="archT">Architecture: person, agent with browser skill, abx CLI, CDP allowlist, agent Chrome, websites; state in ~/.abx; everyday Chrome never touched</title>
@@ -748,7 +748,7 @@ or launchd/cron → claude -p "…" for checks that outlive a session</pre>
         <text x="30" y="302" class="tm">Chrome 136+ also refuses a debug port on it.</text>
         <text x="14" y="372" class="tm">Keyboard focus goes back to the app you were in after every command (macOS lsappinfo + JXA).</text>
       </svg>
-      <figcaption>Blue boxes are the machine side, amber is what the website sees. The allowlist of DevTools calls is a unit test (<code>abx/tests/test_allowlist.py</code>): any call not on the list fails the build. By convention each addition is justified in DECISIONS.md.</figcaption>
+      <figcaption>Blue boxes are the machine side, and amber is what the website sees. A unit test (<code>abx/tests/test_allowlist.py</code>) holds the allowlist of DevTools calls: any call not on the list fails the build. By convention, each addition is justified in DECISIONS.md.</figcaption>
     </figure>
 
     <div class="grid3">
@@ -773,7 +773,7 @@ or launchd/cron → claude -p "…" for checks that outlive a session</pre>
       <div class="card">
         <h3>When to stop and ask</h3>
         <ul>
-          <li>Before anything that commits: book, buy, pay, add to cart, send, post, delete, change an account.</li>
+          <li>Before anything that commits: book, buy, pay, add to cart, send, post, delete or change an account.</li>
           <li>On any challenge. It never solves or bypasses one.</li>
           <li>When stuck: one retry, three different approaches, then a report with a screenshot.</li>
         </ul>
@@ -798,17 +798,17 @@ or launchd/cron → claude -p "…" for checks that outlive a session</pre>
           <tr><td><code>hover</code></td><td>act</td><td>Moves the pointer onto an element and stays there, for menus that open on hover.</td></tr>
           <tr><td><code>type</code></td><td>act</td><td>Clicks the field and types key by key with human timing; <code>--clear</code> selects all and deletes first.</td></tr>
           <tr><td><code>select</code></td><td>act</td><td>Picks an option in a dropdown the way a person would.</td></tr>
-          <tr><td><code>press</code></td><td>act</td><td>Enter, Tab, Escape, arrows, Page Up/Down and modifier combinations, sent to the focused element.</td></tr>
+          <tr><td><code>press</code></td><td>act</td><td>Sends Enter, Tab, Escape, arrows, Page Up/Down and modifier combinations to the focused element.</td></tr>
           <tr><td><code>scroll</code></td><td>act</td><td>Wheel-scrolls the page or the pane under the pointer.</td></tr>
           <tr><td><code>upload</code></td><td>act</td><td>Attaches files to a file input without opening a native dialog.</td></tr>
-          <tr><td><code>back</code></td><td>act</td><td>Previous page; in a tab a link opened, closes it and returns to the opener.</td></tr>
+          <tr><td><code>back</code></td><td>act</td><td>Goes to the previous page. In a tab that a link opened, it closes the tab and returns to the opener.</td></tr>
         </tbody>
       </table>
     </div>
     <div class="grid2">
       <div class="card">
         <h3>Pacing, per site</h3>
-        <p class="small">Default budgets per site: 5 acts per 10 s, 20 per minute, 120 per 10 minutes, 400 per hour, 2,000 per day. A full window makes the next act wait and prints <code>paced: waiting …s</code>. Past 540 s it refuses instead of sleeping. Override per site in <code>~/.abx/pacing.json</code>.</p>
+        <p class="small">Default budgets per site: 5 acts per 10 s, 20 per minute, 120 per 10 minutes, 400 per hour, 2,000 per day. When a window is full, the next act waits and prints <code>paced: waiting …s</code>. Past 540 s, it refuses the act and does not sleep. Override per site in <code>~/.abx/pacing.json</code>.</p>
       </div>
       <div class="card">
         <h3>Known tells, tested</h3>
@@ -848,7 +848,7 @@ or launchd/cron → claude -p "…" for checks that outlive a session</pre>
         <h3>Not supported yet</h3>
         <ul>
           <li>Linux and Windows (<a href="https://github.com/danielphang/agent-browser/issues/24">#24</a>). abx exits with <code>abx supports macOS only</code>.</li>
-          <li>Password-manager secrets. The agent says so instead of working around it.</li>
+          <li>Password-manager secrets. The agent says so and does not work around it.</li>
                   </ul>
       </div>
     </div>
@@ -873,7 +873,7 @@ or launchd/cron → claude -p "…" for checks that outlive a session</pre>
             </tbody>
           </table>
         </div>
-        <p class="small muted">The first two rest on one run. A fixed set of naive-agent tasks, run at the start and end of each development loop, is the proposed product measure.</p>
+        <p class="small muted">The first two measures rest on one run. The proposed product measure is a fixed set of naive-agent tasks, run at the start and end of each development loop.</p>
       </div>
       <div class="card">
         <h3>Open work on GitHub: 141 issues</h3>
@@ -886,7 +886,7 @@ or launchd/cron → claude -p "…" for checks that outlive a session</pre>
           <div class="tellrow"><span>unproven</span><div class="bar"><i style="width:21%;background:var(--warn-soft)"></i></div><span class="n">12</span></div>
           <div class="tellrow"><span>needs-user</span><div class="bar"><i style="width:18%;background:var(--warn-soft)"></i></div><span class="n">10</span></div>
         </div>
-        <p class="small muted">Labels overlap, so the counts sum to more than 141. Bar length is the count, with 56 as the full bar. 97 of the open issues were filed by the build factory itself during its last loop.</p>
+        <p class="small muted">Labels overlap, so the counts sum to more than 141. Bar length is the count, with 56 as the full bar. The build factory itself filed 97 of the open issues during its last loop.</p>
       </div>
     </div>
     <div class="now">
@@ -922,13 +922,13 @@ or launchd/cron → claude -p "…" for checks that outlive a session</pre>
 <section>
   <div class="wrap">
     <h2>How it is built</h2>
-    <p class="prose">abx was written almost entirely by AI agents working GitHub issues under a fixed process. Each issue gets a coder that writes tests first, an independent verifier, reviewers and a gatekeeper that merges only on evidence. Four development loops ran about 750 agents over about 131 hours and merged 81 PRs. The process itself is being redesigned. See the <a href="factory-outer-loop-options.html">outer-loop review</a> and the earlier <a href="build-review.html">build review</a>.</p>
+    <p class="prose">AI agents wrote almost all of abx, working GitHub issues under a fixed process. Each issue gets a coder that writes tests first, an independent verifier, reviewers and a gatekeeper that merges only on evidence. Four development loops ran about 750 agents over about 131 hours and merged 81 PRs. The process itself is being redesigned. See the <a href="factory-outer-loop-options.html">outer-loop review</a> and the earlier <a href="build-review.html">build review</a>.</p>
     <dl class="gloss">
       <dt>ref</dt><dd>An element handle such as <code>e94</code> from the latest snapshot. It is refused after the page changes.</dd>
       <dt>tell</dt><dd>Anything a site's bot script could use to tell automation from a person. All known tells are catalogued in <code>TELLS.md</code>.</dd>
       <dt>agent Chrome</dt><dd>The Chrome profile in <code>~/.agent-chrome</code> on port 9222, separate from your everyday Chrome.</dd>
       <dt>hand-off</dt><dd>Exit code 3. The agent stops and asks you to deal with the page.</dd>
-      <dt>CDP</dt><dd>Chrome DevTools Protocol, how abx talks to Chrome. Only 25 methods and 4 events are allowed.</dd>
+      <dt>CDP</dt><dd>Chrome DevTools Protocol, which abx uses to talk to Chrome. Only 25 methods and 4 events are allowed.</dd>
     </dl>
   </div>
 </section>
