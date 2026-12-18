@@ -6,6 +6,7 @@ per test: `refuse`, why the element itself cannot take text (asked before any in
 would go after the click. Main asks neither (getattr gives None), so there the click and every key go out. Which
 elements Chrome refuses, and what it focuses, is proven in real Chrome by stealth-check/t_abx.py (#164 checks)."""
 import asyncio
+import types
 
 import pytest
 
@@ -331,3 +332,48 @@ def test_date_field_with_no_part_is_pressed_in_its_box_then_typed(monkeypatch, t
     x, y, w, h = BOX
     assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
     assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+
+
+# ---- #345: `type --settle` waits for the page to settle after the last key, as `press` does --------------------------
+# The page shows its suggestions 900 ms after the last key Chrome got (a debounce, then a fetch), on a clock only abx's
+# sleeps move. Main has no --settle (usage error); without it, type ends at its last key, as on main.
+class SuggestCDP(ClockedCDP):
+    """ClockedCDP whose page answers settle's poll with more text once 900 ms have passed since the last key; `polls`
+    holds the clock time of each poll."""
+    def __init__(self):
+        super().__init__()
+        self.polls = []
+
+    def shown_at(self):
+        return self.keyed[-1][0] + 900
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if (params or {}).get("expression") == page.SETTLE_JS:
+            self.sent.append((method, params))
+            self.polls.append(self.ms)
+            shown = self.ms >= self.shown_at()
+            return {"result": {"value": [URL, 60 if shown else 20, "complete", 2 if shown else 1]}}
+        return await super().send(method, params, session_id, **kw)
+
+
+def run_type_settling(monkeypatch, tmp_path, cdp, *argv):
+    """run_type_clocked, with Tab.settle's clock on cdp's clock too."""
+    monkeypatch.setattr(page, "time", types.SimpleNamespace(monotonic=lambda: cdp.ms / 1000))
+    run_type_clocked(monkeypatch, tmp_path, cdp, *argv)
+
+
+def test_settle_reads_the_page_after_the_last_key_until_it_shows_the_suggestions(monkeypatch, tmp_path):
+    cdp = SuggestCDP()
+    run_type_settling(monkeypatch, tmp_path, cdp, "San F", "--settle")
+    assert "".join(k.get("text", "") for _, k in cdp.keyed) == "San F" and len(presses(cdp)) == 1
+    last_input = max(i for i, (m, _) in enumerate(cdp.sent) if m.startswith("Input."))
+    first_poll = next(i for i, (_, p) in enumerate(cdp.sent) if p.get("expression") == page.SETTLE_JS)
+    assert first_poll > last_input
+    assert cdp.polls[-1] >= cdp.shown_at(), (cdp.polls, cdp.shown_at())
+
+
+def test_without_settle_nothing_reaches_chrome_after_the_last_key(monkeypatch, tmp_path):
+    cdp = SuggestCDP()
+    run_type_settling(monkeypatch, tmp_path, cdp, "San F")
+    assert "".join(k.get("text", "") for _, k in cdp.keyed) == "San F"
+    assert cdp.sent[-1] == ("Input.dispatchKeyEvent", cdp.keyed[-1][1]) and cdp.polls == []
