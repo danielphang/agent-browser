@@ -5,10 +5,14 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
 
     uv run --project abx python stealth-check/t_abx.py [--out DIR]
 
-- Starts stealth-check/server.py on 127.0.0.1:8771 (the page POSTs its own measurements to the probe log; the server
-  logs every GET's request headers to headers.jsonl, for the B8 navigation-header checks).
-- Starts NO Chrome itself: the first `abx open` must launch one (ABX_PORT=9335, ABX_PROFILE/ABX_HOME in a scratch dir,
-  ABX_PACE=0, ABX_AGENT=it). Never touches 9222/9333/9334 or any real profile.
+- Three environment variables let two runs share one machine (defaults in brackets):
+  ABX_IT_CDP_PORT [9335] is the throwaway Chrome's CDP port; ABX_IT_WEB_PORT [8771] is the first of the local server
+  ports (the run uses it and up to six above it); ABX_IT_BASE [$TMPDIR/abx-it] is the scratch folder for runs.
+  The run refuses 9222/9333/9334, a CDP port inside its own web-port range, and a scratch folder inside a real profile.
+- Starts stealth-check/server.py on 127.0.0.1:ABX_IT_WEB_PORT (the page POSTs its own measurements to the probe log; the
+  server logs every GET's request headers to headers.jsonl, for the B8 navigation-header checks).
+- Starts NO Chrome itself: the first `abx open` must launch one (ABX_PORT=ABX_IT_CDP_PORT, ABX_PROFILE/ABX_HOME in the
+  scratch folder, ABX_PACE=0, ABX_AGENT=it). Never touches 9222/9333/9334 or any real profile.
 - Every abx command is `uv run --project abx abx ...`; its argv, exit code, stdout, stderr go to transcript.txt.
 - Prints one `PASS|FAIL|NOT-EXERCISED|INFO <check> — detail` line per check, then a SUMMARY line with the counts;
   exit 1 if any gating check fails, 2 on setup error. NOT-EXERCISED (focus/front-app checks on a locked screen, where
@@ -41,7 +45,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SC = ROOT / "stealth-check"
 ABX = ROOT / "abx"
 SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))
-CDP_PORT = 9335
+CDP_PORT = int(os.environ.get("ABX_IT_CDP_PORT", "9335"))
 WEB_PORT = int(os.environ.get("ABX_IT_WEB_PORT", "8771"))
 BASE = f"http://127.0.0.1:{WEB_PORT}"
 AGENT = "it"
@@ -50,6 +54,9 @@ FORBIDDEN_PORTS = {9222, 9333, 9334}
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", help="copy transcript, probe log, results here (e.g. evidence/03-verify-r1/)")
 args = ap.parse_args()
+# Refuse before writing anything: a forbidden CDP port, or a scratch folder inside a real Chrome profile
+assert CDP_PORT not in FORBIDDEN_PORTS and not WEB_PORT <= CDP_PORT <= WEB_PORT + 6, f"refusing CDP port {CDP_PORT}"
+assert not any(p in (Path("~/.agent-chrome").expanduser(), chrome.DEFAULT_DATA_DIR) for p in (SCRATCH.resolve(), *SCRATCH.resolve().parents)), "ABX_IT_BASE is inside a real profile"
 
 RUN = SCRATCH / time.strftime("run-%Y%m%d-%H%M%S")
 PROFILE = RUN / "profile"
@@ -67,7 +74,6 @@ for d in (PROFILE / "Default", DOWNLOADS):
     {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False}}))
 LOG.touch()
 HDRLOG.touch()
-assert CDP_PORT not in FORBIDDEN_PORTS
 
 ENV = dict(os.environ, ABX_PORT=str(CDP_PORT), ABX_PROFILE=str(PROFILE), ABX_HOME=str(HOME), ABX_PACE="0",
            ABX_AGENT=AGENT)
