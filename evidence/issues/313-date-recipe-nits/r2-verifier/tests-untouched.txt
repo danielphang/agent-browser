@@ -1,0 +1,15 @@
+# tests untouched since the tests commit 8f8d785d (no merge of origin/main on the branch yet)
+$ git log --merges --oneline 8f8d785d..HEAD
+[exit 0] (empty = no merge commits)
+$ git diff 8f8d785d HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git log -p --first-parent --no-merges 8f8d785d..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+
+# the tests commit itself: removed/changed lines (ruled by the r1 verifier in DECISIONS.md)
+$ git show 8f8d785d -- abx/tests | grep -E "^-[^-]"
+-ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
+-# A fourth question to the page: is the node such a field (DATE_FIELD_JS)? Main asks none and presses 20-80% across
+-# the input's box, which here holds the Day and Year parts (or a separator), never the first part.
+$ grep -n "#313: r1 verifier rules the tests commit" DECISIONS.md
+3114:## #313: r1 verifier rules the tests commit's three changed test lines (2026-12-18, burn-down loop 5, lane B)

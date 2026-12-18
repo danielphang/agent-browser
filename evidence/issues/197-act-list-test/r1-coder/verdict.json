@@ -1,0 +1,30 @@
+{
+  "stage": "issue-197-coder",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 197", "evidence/issues/184-skill-portable-path/r1-coder/check_act_list.py",
+    "abx/abx/cli.py (parser, act parent)", "skills/browser/SKILL.md (Every act command line 129)",
+    "abx/tests/test_it_coverage.py", "abx/tests/test_site_notes.py", "abx/tests/CONTRACT.md",
+    "evidence/issues/201-lone-orphan-tab (INTENT.md, r1-coder/verdict.json)", "abx/pyproject.toml"],
+  "checks": [
+    {"name": "unit suite on the branch at the tests commit b8ea805d: 770 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests diff: the tests commit adds 17 lines in one new file and removes none; nothing under abx/tests or stealth-check/t_abx.py changed after it", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof 1: the test passes on main's parser and SKILL.md (control copy of the branch: 1 passed; the branch adds no production or doc change)", "result": "pass", "evidence": "mutants.txt"},
+    {"name": "issue proof 2: the test fails when a name is removed from the SKILL.md list (drop-name) and when a subparser with parents=[act] is added with no doc update (new-act-command); it also fails on a reordered list (swap-order) and on a reworded sentence (reword, AttributeError)", "result": "pass", "evidence": "mutants.txt"},
+    {"name": "red for the right reason: against main at b4c1679 (SKILL.md without select and upload, the drift #184 fixed by hand) the test fails, naming select and upload", "result": "pass", "evidence": "red.txt"},
+    {"name": "main vs branch regression run, same command `uv run pytest -q`: main a70bcc17 769 passed, branch 770 passed; the only new test id is test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "test-only change (one new file under abx/tests); no browser behaviour can differ from main, and this lane may not run t_abx.py (lane A owns its ports)"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "issue #197 body (Evidence paragraph)",
+     "claim": "The issue places the list at SKILL.md line 105. On main a70bcc17 it is at line 129. The test finds the sentence by its text, so the line number does not matter. No change needed.",
+     "evidence": "mutants.txt (drop-name diff hunk @@ -126,7 +126,7 @@)", "reproduced": true},
+    {"id": "C2", "severity": "nit", "lens": "readability", "location": "abx/tests/test_skill_act_list.py:15-16",
+     "claim": "The test reads argparse internals (`_actions`, `_SubParsersAction`), as the #184 script did. argparse has no public way to list a subcommand's options. If a Python release renamed them, the test would error and fail; it cannot pass silently. No change proposed.",
+     "evidence": "abx/tests/test_skill_act_list.py:15-16", "reproduced": false}
+  ],
+  "summary": "Test-only change for #197. New abx/tests/test_skill_act_list.py: SKILL.md's \"Every act command (`…`)\" list must equal, in order, the cli.parser() subcommands that have a --dialog option (the act parent). It is the #184 script check_act_list.py as a pytest test. No production code, doc or decision changed. Proof: r1-coder/mutate.sh copies the repo per case and reruns the test. The control copy passes; the copy of main at b4c1679 (select and upload missing from the list) fails, naming both; removing a name, reordering the list, rewording the sentence and adding a parents=[act] subparser each fail it. Unit suite: branch 770 passed, main 769 passed. Skipped in Claude Code: the no-comments Comment Sicko spawn and /deslop (no agent-spawn tool or cursor-team-kit in this session); the new file has only its module docstring, as every test file here does. No DECISIONS.md entry: the tests commit adds lines only and no decision was made."
+}

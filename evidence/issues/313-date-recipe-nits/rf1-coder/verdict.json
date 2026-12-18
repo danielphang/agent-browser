@@ -1,0 +1,47 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave 1 after the r1 verifier; folder rf1-coder)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 313 (body, no comments)",
+    "evidence/issues/313-date-recipe-nits/{INTENT.md,REPORT.md}",
+    "evidence/issues/313-date-recipe-nits/r1-verifier/verdict.json",
+    "skills/browser/SKILL.md (Date fields)",
+    "DECISIONS.md (#313 entries)",
+    "abx/abx/page.py (click_node)",
+    "abx/abx/cli.py (cmd_select docstring)",
+    "evidence/issues/283-date-field-type/rvf1-verifier/{recheck.py,recheck.txt}",
+    "evidence/issues/283-date-field-type/rvf1-coder/{recipe.py,recipe.txt,recipe-click.txt,picker2.py,picker2.txt,picker3.py,picker3.txt,verdict.json,screen-state-picker2.txt}",
+    "evidence/issues/283-date-field-type/r1-verifier/edge/www/edge.html",
+    "evidence/issues/283-date-field-type/rvf1-verifier/www/trip.html"
+  ],
+  "checks": [
+    {
+      "name": "unit suite (cd abx && uv run pytest -q): 771 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched since the tests commit (git diff 8f8d785d -- abx/tests stealth-check/t_abx.py is empty); this wave changes only skills/browser/SKILL.md and DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration run (stealth-check/t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "Lane B runs no integration test and starts no Chrome (kickoff: unit tests only). This wave changes no code: SKILL.md and DECISIONS.md text only (skill-diff.txt)."
+    },
+    {
+      "name": "issue's proof for RV1: a new browser run of the recipe on edge.html and trip.html",
+      "result": "not-exercised",
+      "evidence": "Lane B starts no Chrome. The text now names only routes #283 ran in a browser (repro.txt): a text field before the date, then Tab (recheck.txt 6/6, recipe.txt 3/3), and on edge.html a bare Tab right after open (picker2.txt lines 177-215, 1/1). The trip.html Return route (Tab through another covered date) is inferred, not run; proposed as a follow-up for lane A or A2."
+    }
+  ],
+  "findings": [],
+  "summary": "V1 and V2 fixed in skills/browser/SKILL.md (Date fields), by deletion: the recipe starts from the nearest text field (a `textbox` line) before the covered date, then Tab until `snapshot --all` shows one of its parts `(focused)`; with no text field before it, Tab the same way right after `abx open`, before any click. Dropped: 'the nearest field that click does not refuse' (V2), the Shift+Tab route from the field after the date and 'Shift+Tab to the one before' (V1). V1 was half wrong: the Shift+Tab route did run in #283 (rvf1-coder/recipe.txt), and failed 3 of 3 (2041-01-03 for 2029-02-16: its first press reached no part); #283's coder dropped it for that reason (rvf1-coder/verdict.json). A date first on the page did run on edge.html with a bare Tab after open (picker2.txt 177-215), so that route replaces Shift+Tab. Only the trip.html Return route stays unmeasured (inferred; the `(focused)` check covers any stop on no part). DECISIONS.md entry rewritten to match. Unit suite 771 passed; tests untouched. No code changed, so no-comments had nothing in scope."
+}
