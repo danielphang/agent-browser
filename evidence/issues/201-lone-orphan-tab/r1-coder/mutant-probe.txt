@@ -1,7 +1,8 @@
 $ git rev-parse HEAD
-41c5f953a3c137b324108aee6ef1a9cddd1b9443
-$ PYTHONPATH=../evidence/issues/201-lone-orphan-tab/r1-coder uv run python -c <probe below>
+c186fbdf446a7ac65c44f4bf9b7e3d149955490a
+$ MUTANT=<variant> PYTHONPATH=../evidence/issues/201-lone-orphan-tab/r1-coder uv run python -c <probe below>
 
+import os
 from abx import chrome
 real = chrome.pick_new_tab
 import mutant_lone_orphan
@@ -13,12 +14,24 @@ cases = {
   "two orphans N1 N2": before + [{"targetId": "N1", "type": "page"}, {"targetId": "N2", "type": "page"}],
   "opened by A": before + [{"targetId": "N", "type": "page", "openerId": "A"}],
   "opened by OTHER": before + [{"targetId": "X", "type": "page", "openerId": "OTHER"}],
+  "first command, seen=[]": [{"targetId": "A", "type": "page"}],
 }
+print("MUTANT=" + os.environ["MUTANT"])
 for name, after in cases.items():
-    print(f"{name:20} real={real(before, after, me)!r:8} mutant={mutant(before, after, me)!r}")
+    b = [] if name.startswith("first") else before
+    print(f"{name:24} real={real(b, after, me)!r:8} mutant={mutant(b, after, me)!r}")
 
-lone orphan N1       real=None     mutant='N1'
-two orphans N1 N2    real=None     mutant=None
-opened by A          real='N'      mutant='N'
-opened by OTHER      real=None     mutant=None
+MUTANT=other-tab
+lone orphan N1           real=None     mutant='N1'
+two orphans N1 N2        real=None     mutant=None
+opened by A              real='N'      mutant='N'
+opened by OTHER          real=None     mutant=None
+first command, seen=[]   real=None     mutant=None
+exit=0
+MUTANT=old-contract
+lone orphan N1           real=None     mutant='N1'
+two orphans N1 N2        real=None     mutant=None
+opened by A              real='N'      mutant='N'
+opened by OTHER          real=None     mutant=None
+first command, seen=[]   real=None     mutant='A'
 exit=0
