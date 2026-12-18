@@ -196,7 +196,7 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
       <div class="eyebrow">Product brief · as of 13 Dec 2026</div>
       <h1>An AI agent that browses in your own Chrome, at a person's pace</h1>
       <p class="lede">You ask in plain English. The agent drives its own visible Chrome window with curved mouse paths, real key presses and wheel scrolling. It reads the page as an outline, stops to hand you captchas and anything that spends money, and gives your keyboard back after every step.</p>
-      <p class="muted small">Two pieces: <code>abx</code>, a small Python CLI that speaks to Chrome over the DevTools protocol, and the <code>browser</code> skill, the instructions an agent follows. Built in 11 days, almost entirely by AI agents working GitHub issues under a fixed process.</p>
+      <p class="muted small">The project has two pieces: <code>abx</code>, a small Python CLI that speaks to Chrome over the DevTools protocol, and the <code>browser</code> skill, the instructions an agent follows. AI agents built almost all of it in 11 days, working GitHub issues under a fixed process.</p>
     </div>
     <svg viewBox="0 0 520 300" role="img" aria-labelledby="heroT">
       <title id="heroT">How abx clicks: a curved pointer path of many small moves, then a press held for a human-length time</title>
@@ -246,7 +246,7 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
     <div class="cols">
       <div class="prose" style="display:grid;gap:14px">
         <h3>The problem</h3>
-        <p>Agents can reason about a task like "what tee times does Baylands have next Monday?", but the usual ways of reaching a website break down. A plain HTTP fetch gets a stripped page or a block. Browser automation frameworks such as Playwright and Puppeteer leave fingerprints that bot detection looks for, run in a separate headless browser with no logins, and grab focus from the person at the keyboard.</p>
+        <p>Agents can reason about a task like "what tee times does Baylands have next Monday?", but the usual ways of reaching a website fail. A plain HTTP fetch gets a stripped page or a block. Browser automation frameworks such as Playwright and Puppeteer leave fingerprints that bot detection looks for, run in a separate headless browser with no logins, and grab focus from the person at the keyboard.</p>
         <h3>The answer</h3>
         <p>Give the agent its own Chrome window on your Mac, with its own profile where you log in once by hand. Drive it the way a hand would. Send Chrome only a short list of DevTools calls that a page cannot observe. Pace actions per site like a person. When a site asks "are you human?", stop and ask the actual human.</p>
       </div>
@@ -257,12 +257,12 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
           <li><b>Agents</b> in Claude Code (through <code>/browser</code>) or any harness that reads <code>AGENTS.md</code>.</li>
           <li>Recurring checks ("tell me if a Saturday slot opens") through <code>/loop</code> or a local cron job, with jitter and no overnight polling.</li>
         </ul>
-        <h3>What it deliberately is not</h3>
+        <h3>Limits by design</h3>
         <ul>
-          <li>Not a scraper. No sweeps, no URL guessing, no parallel tabs on one site.</li>
-          <li>Not headless, and never your everyday Chrome or its profiles.</li>
-          <li>Never solves captchas, books, pays, posts or enters personal data without being told to.</li>
-          <li>macOS only, for now (<a href="https://github.com/danielphang/agent-browser/issues/24">#24</a>).</li>
+          <li>It doesn't scrape: no sweeps, no URL guessing, no parallel tabs on one site.</li>
+          <li>It never runs headless, and never uses your everyday Chrome or its profiles.</li>
+          <li>It never solves captchas, books, pays, posts or enters personal data without being told to.</li>
+          <li>It runs on macOS only, for now (<a href="https://github.com/danielphang/agent-browser/issues/24">#24</a>).</li>
         </ul>
       </div>
     </div>
@@ -272,7 +272,7 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
 <section id="how">
   <div class="wrap">
     <h2>How it fits together</h2>
-    <p class="prose">Every step is one shell command. The agent runs <code>abx</code>, reads its plain-text answer, and decides the next step. abx connects to the agent Chrome, does one thing like a person would, prints <code>ok</code> or <code>error: …</code> on line 1, and exits. Between commands, only small state files remember where the pointer was, which window belongs to which agent, and how busy each site has been.</p>
+    <p class="prose">Every step is one shell command. The agent runs <code>abx</code>, reads its plain-text answer, and decides the next step. abx connects to the agent Chrome, does one thing like a person would, prints <code>ok</code> or <code>error: …</code> on line 1, and exits. Between commands, abx keeps state only in small files: where the pointer was, which window belongs to which agent, and how busy each site has been.</p>
     <figure class="figure" style="margin:0">
       <svg viewBox="0 0 960 400" role="img" aria-labelledby="archT">
         <title id="archT">Architecture: person, agent with browser skill, abx CLI, CDP allowlist, agent Chrome, websites; state in ~/.abx; everyday Chrome never touched</title>
@@ -352,7 +352,7 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
         <text x="30" y="302" class="tm">Chrome 136+ also refuses a debug port on it.</text>
         <text x="14" y="372" class="tm">Keyboard focus goes back to the app you were in after every command (macOS lsappinfo + JXA).</text>
       </svg>
-      <figcaption>Blue boxes are the machine side, amber is what the website sees. The allowlist of DevTools calls is a unit test (<code>abx/tests/test_allowlist.py</code>): any call not on the list fails the build. By convention each addition is justified in DECISIONS.md.</figcaption>
+      <figcaption>Blue boxes show the machine side, and amber shows what the website sees. A unit test (<code>abx/tests/test_allowlist.py</code>) holds the allowlist of DevTools calls, so any call not on the list fails the build. By convention, DECISIONS.md justifies each addition.</figcaption>
     </figure>
 
     <div class="grid3">
@@ -389,7 +389,7 @@ footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
 <section id="run">
   <div class="wrap">
     <h2>A real run, start to finish</h2>
-    <p class="prose">On 3 Dec a fresh agent that had read only the skill file was asked for the next day's tee times at Baylands Golf Links. It used 17 abx commands, 8 of them acts. It started at the home page, followed the site's own booking link into a new tab on another domain, typed the date, scrolled the lazy list, and reported 29 times. The orchestrator graded it against 12 checks written before any code existed, including a line-by-line diff of the agent's transcript against abx's own action log. Verdict: pass.</p>
+    <p class="prose">On 3 Dec, a fresh agent that had read only the skill file was asked for the next day's tee times at Baylands Golf Links. It used 17 abx commands, 8 of them acts. It started at the home page, followed the site's own booking link into a new tab on another domain, typed the date, scrolled the lazy-loaded list, and reported 29 times. The orchestrator graded the run a pass against 12 checks written before any code existed. One check was a line-by-line diff of the agent's transcript against abx's own action log.</p>
     <div class="cols">
       <pre class="term"><span class="c">$ abx open https://www.baylandsgolflinks.com/</span>
 ok
@@ -416,11 +416,11 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
         </div>
         <div class="shot">
           <img src="img/times.jpg" alt="Grid of tee-time cards from 1:40 PM to 3:50 PM with prices and player counts" width="614" height="640">
-          <div class="cap">Part of the last screen the agent read its answer from. Screenshot taken by <code>abx screenshot</code>, image pixels equal CSS pixels.</div>
+          <div class="cap">Part of the last screen the agent read its answer from. <code>abx screenshot</code> took it, and image pixels equal CSS pixels.</div>
         </div>
       </div>
     </div>
-    <p class="small muted">Evidence: <code>evidence/05-acceptance-r1/</code> (commands.txt, answer.md, GRADE.md, four screenshots). This is the only run against a real site so far. By rule, development loops test against local probe pages only.</p>
+    <p class="small muted">The evidence is in <code>evidence/05-acceptance-r1/</code> (commands.txt, answer.md, GRADE.md, four screenshots). This run is the only one against a real site so far. By rule, development loops test only against local probe pages.</p>
   </div>
 </section>
 
@@ -433,19 +433,19 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
       <table>
         <thead><tr><th>Command</th><th>Kind</th><th>What it does, as a person would</th></tr></thead>
         <tbody>
-          <tr><td><code>snapshot [--all] [--find TEXT]</code></td><td><span class="chip acc">observe</span></td><td>An outline of the page from Chrome's accessibility tree, one line per element with a ref. Covers iframes (refs like <code>f2e5</code>), dialogs first, form state such as checked or required. Hidden elements are left out.</td></tr>
+          <tr><td><code>snapshot [--all] [--find TEXT]</code></td><td><span class="chip acc">observe</span></td><td>An outline of the page from Chrome's accessibility tree, one line per element with a ref. Covers iframes (refs like <code>f2e5</code>), lists dialogs first, and shows form state such as checked or required. Leaves out hidden elements.</td></tr>
           <tr><td><code>text</code></td><td><span class="chip acc">observe</span></td><td>The visible text of the page, for reading results and tables.</td></tr>
           <tr><td><code>screenshot</code></td><td><span class="chip acc">observe</span></td><td>A PNG of the viewport at CSS scale, so a point read off the image can be clicked directly.</td></tr>
           <tr><td><code>wait --text</code></td><td><span class="chip acc">observe</span></td><td>Waits for text to appear on app-like pages that render late.</td></tr>
           <tr><td><code>open</code></td><td><span class="chip hand">act</span></td><td>Navigates the agent's tab, sending the same request metadata as a typed URL.</td></tr>
-          <tr><td><code>click</code></td><td><span class="chip hand">act</span></td><td>Wheel-scrolls the target into view, moves along a curve, presses for a human time. Refuses hidden, covered and off-screen targets, which are often traps.</td></tr>
+          <tr><td><code>click</code></td><td><span class="chip hand">act</span></td><td>Wheel-scrolls the target into view, moves along a curve, presses for a human-length time. Refuses hidden, covered and off-screen targets, which are often traps.</td></tr>
           <tr><td><code>hover</code></td><td><span class="chip hand">act</span></td><td>Moves the pointer onto a menu or tooltip trigger without clicking.</td></tr>
-          <tr><td><code>type [--clear]</code></td><td><span class="chip hand">act</span></td><td>Clicks the field first, then types key by key with varied hold and gap times. Accents, CJK and single emoji included.</td></tr>
+          <tr><td><code>type [--clear]</code></td><td><span class="chip hand">act</span></td><td>Clicks the field first, then types key by key with varied hold and gap times. Handles accents, CJK and single emoji.</td></tr>
           <tr><td><code>select</code></td><td><span class="chip hand">act</span></td><td>Opens a native dropdown with a click, picks by typing ahead with real keys, closes it.</td></tr>
           <tr><td><code>press</code></td><td><span class="chip hand">act</span></td><td>Enter, Tab, arrows, Escape and Mac-style chords with correct modifier key locations.</td></tr>
-          <tr><td><code>scroll</code></td><td><span class="chip hand">act</span></td><td>Wheel steps of 80–120 px, also sideways for carousels. Never a jump.</td></tr>
+          <tr><td><code>scroll</code></td><td><span class="chip hand">act</span></td><td>Scrolls in wheel steps of 80–120 px, sideways too for carousels, and never jumps.</td></tr>
           <tr><td><code>upload</code></td><td><span class="chip hand">act</span></td><td>Clicks the visible control that opens the file chooser, then answers the chooser.</td></tr>
-          <tr><td><code>back</code></td><td><span class="chip hand">act</span></td><td>Previous page; in a tab a link opened, closes it and returns to the opener.</td></tr>
+          <tr><td><code>back</code></td><td><span class="chip hand">act</span></td><td>Goes to the previous page. In a tab that a link opened, it closes the tab and returns to the opener.</td></tr>
         </tbody>
       </table>
     </div>
@@ -454,16 +454,16 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
       <div class="card">
         <h3>Reading pages <span class="chip ok">tested</span></h3>
         <ul>
-          <li>Outline with refs that go stale when the page changes, so old refs are refused, not misused.</li>
-          <li>Iframes, open dialogs listed first, <code>--find</code> to reach elements far down a long page.</li>
-          <li>Says when a click opened a new tab, started a download, or the page is still loading.</li>
+          <li>Each ref in the outline goes stale when the page changes, so a stale ref is refused, not misused.</li>
+          <li>Covers iframes, lists open dialogs first, and offers <code>--find</code> to reach elements far down a long page.</li>
+          <li>Reports when a click opened a new tab or started a download, and when the page is still loading.</li>
         </ul>
         <div class="proof"><code>test_snapshot.py</code> (922 lines), <code>test_frames.py</code>, <code>test_stale_ref.py</code></div>
       </div>
       <div class="card">
         <h3>Acting like a hand <span class="chip ok">tested</span></h3>
         <ul>
-          <li>Pointer position remembered per agent, so paths never start from the corner.</li>
+          <li>Each agent's pointer position is remembered, so paths never start from the corner.</li>
           <li>Curved paths that stay inside the page, varied key timing, no programmatic focus or scroll.</li>
           <li>A click on a control inside a sticky header or strip lands on the visible part.</li>
         </ul>
@@ -472,7 +472,7 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
       <div class="card">
         <h3>Refusing traps <span class="chip ok">tested</span></h3>
         <ul>
-          <li>Hit test before every click: covered by a cookie bar or modal means <code>not clickable (covered by …)</code>.</li>
+          <li>A hit test runs before every click. A target covered by a cookie bar or modal gets <code>not clickable (covered by …)</code>.</li>
           <li>Hidden and off-screen elements are refused; the skill forbids reaching them another way.</li>
           <li>Typing into a disabled or read-only input is refused with the reason.</li>
         </ul>
@@ -481,18 +481,18 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
       <div class="card">
         <h3>Pacing per site <span class="chip ok">tested</span></h3>
         <ul>
-          <li>Budgets of 5 acts per 10 s up to 2,000 per day, per site, shared by every agent.</li>
-          <li>Log-normal gaps between acts. A full budget waits and says so on stderr.</li>
-          <li>After a 429 or 503 the site is held 2 min, doubling to a 30 min cap.</li>
+          <li>Each site has budgets from 5 acts per 10 s up to 2,000 per day, shared by every agent.</li>
+          <li>Gaps between acts follow a log-normal distribution. When a budget is full, the command waits and says so on stderr.</li>
+          <li>After a 429 or 503, the site is held for 2 min, doubling up to a 30 min cap.</li>
         </ul>
         <div class="proof"><code>pace.py</code>, <code>test_pace.py</code> (550 lines); TELLS D1, D12</div>
       </div>
       <div class="card">
         <h3>Hand-offs <span class="chip ok">tested</span></h3>
         <ul>
-          <li>Captcha and "checking your browser" pages exit 3 with a message naming the window.</li>
+          <li>On a captcha or "checking your browser" page, abx exits 3 with a message naming the window.</li>
           <li>JS alerts and confirms opened by an act are answered (dismiss by default) and reported.</li>
-          <li>A page that hangs exits 3 with "page not responding".</li>
+          <li>If a page hangs, abx exits 3 with "page not responding".</li>
         </ul>
         <div class="proof"><code>test_dialog.py</code>, <code>test_hung_page.py</code>, <code>test_challenge_count.py</code></div>
       </div>
@@ -500,8 +500,8 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
         <h3>Several agents, several profiles <span class="chip warn">partly proven</span></h3>
         <ul>
           <li><code>ABX_AGENT=name</code> gives each agent its own window; same-site agents take turns.</li>
-          <li>Named profiles in <code>~/.abx/profiles.json</code>, each its own Chrome and port.</li>
-          <li>Focus is returned to your app after each command. Proven once on an unlocked screen; most later runs could not exercise it.</li>
+          <li>Named profiles live in <code>~/.abx/profiles.json</code>, each with its own Chrome and port.</li>
+          <li>Focus goes back to your app after each command. One run on an unlocked screen proved it; most later runs could not exercise it.</li>
         </ul>
         <div class="proof"><code>test_profiles.py</code>, <code>stealth-check/t_profiles.py</code>, <code>t_focus2.py</code></div>
       </div>
@@ -512,7 +512,7 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
 <section id="stealth">
   <div class="wrap">
     <h2>The stealth model: a catalog of tells</h2>
-    <p class="prose"><code>TELLS.md</code> lists every known way a site can tell automation from a person, grouped in four families. Each tell gets a mitigation and a test. A tell is marked tested only when a gating check in the integration run (<code>stealth-check/t_abx.py</code>, 214 checks against a local probe page that records what a bot script would see) or a unit test proves it. Much of the rest passes for free because it is a real Chrome on your Mac on your home connection.</p>
+    <p class="prose"><code>TELLS.md</code> lists every known way a site can tell automation from a person, grouped in four families. Each tell gets a mitigation and a test. A tell is marked tested only when a gating check in the integration run (<code>stealth-check/t_abx.py</code>, 214 checks against a local probe page that records what a bot script would see) or a unit test proves it. Much of the rest passes with no extra work, because the browser is a real Chrome on your Mac on your home connection.</p>
     <div class="card" style="gap:14px">
       <div class="legend">
         <span style="--sw: var(--ok)">tested</span>
@@ -526,13 +526,13 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
         <div class="tellrow"><span>C · Input behaviour</span><div class="bar"><i style="width:70%;background:var(--ok)"></i><i style="width:5%;background:var(--accent)"></i><i style="width:15%;background:var(--warn)"></i><i style="width:10%;background:var(--muted)"></i></div><span class="n">20</span></div>
         <div class="tellrow"><span>D · Pacing and network</span><div class="bar"><i style="width:21.4%;background:var(--ok)"></i><i style="width:35.7%;background:var(--warn)"></i><i style="width:42.9%;background:var(--muted)"></i></div><span class="n">14</span></div>
       </div>
-      <p class="caption">Counted from the status column of TELLS.md on 13 Dec. 33 of 62 tells tested. The to-do items in D are mostly behaviour the agent controls (reading time after a page loads, parallel tabs), which the skill covers with rules rather than code.</p>
+      <p class="caption">Counts come from the status column of TELLS.md on 13 Dec: 33 of 62 tells are tested. Most to-do items in family D are behaviour the agent controls (reading time after a page loads, parallel tabs). The skill covers those with rules rather than code.</p>
     </div>
     <div class="never">
-      <div><b>Runtime.enable</b>The single most-detected CDP call. abx never sends it, nor Console.enable.</div>
-      <div><b>Framework globals</b>No Playwright or Puppeteer, so no <code>__playwright__</code>, <code>cdc_</code> or init scripts.</div>
-      <div><b>Untrusted events</b>No <code>el.click()</code>. Every input goes through Chrome's input pipeline as trusted events.</div>
-      <div><b>Emulation</b>No viewport, user agent, timezone or locale overrides. The page sees the real Mac.</div>
+      <div><b>Runtime.enable</b>The single most-detected CDP call. abx sends neither it nor Console.enable.</div>
+      <div><b>Framework globals</b>abx uses neither Playwright nor Puppeteer, so a page finds no <code>__playwright__</code>, <code>cdc_</code> or init scripts.</div>
+      <div><b>Untrusted events</b>Every input goes through Chrome's input pipeline as a trusted event. abx never calls <code>el.click()</code>.</div>
+      <div><b>Emulation</b>The page sees the real Mac. abx overrides no viewport, user agent, timezone or locale.</div>
       <div><b>Request tricks</b>No interception, no blocked assets, no side-channel curl to the site being browsed.</div>
     </div>
   </div>
@@ -567,10 +567,10 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
         <div class="card">
           <h3>Documents that carry the design</h3>
           <ul>
-            <li><code>DESIGN-abx.md</code> design spec, <code>TELLS.md</code> stealth catalog</li>
-            <li><code>DECISIONS.md</code> about 3,000 lines of decisions with evidence</li>
-            <li><code>skills/browser/SKILL.md</code> what the agent is told (365 lines)</li>
-            <li><code>evidence/</code> raw proof for every stage and PR; <code>INDEX.md</code> is the ledger</li>
+            <li><code>DESIGN-abx.md</code>, the design spec, and <code>TELLS.md</code>, the stealth catalog</li>
+            <li><code>DECISIONS.md</code>, about 3,000 lines of decisions with evidence</li>
+            <li><code>skills/browser/SKILL.md</code>, what the agent is told (365 lines)</li>
+            <li><code>evidence/</code>, raw proof for every stage and PR, with <code>INDEX.md</code> as the ledger</li>
           </ul>
         </div>
       </div>
@@ -651,9 +651,9 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
         <tbody>
           <tr><td>Build</td><td>3 Dec</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>Design spike, two design reviews, tests written red first, three code rounds, five verify rounds, review approval, the real-site acceptance run.</td></tr>
           <tr><td>Loop 1</td><td>3–4 Dec</td><td class="num">156</td><td class="num">~9</td><td class="num">10</td><td>Focus proof, CI, docs, non-ASCII typing, 429 backoff, profiles. Seven PRs stopped at the cap on failed checks; the permission system refused three merges.</td></tr>
-          <tr><td>Loop 2</td><td>4 Dec</td><td class="num">33</td><td class="num">5.2</td><td class="num">0</td><td>Launched from a turn about something else. Agents are briefed with the current user message, so 32 of 33 refused to merge as out of scope.</td></tr>
-          <tr><td>Loop 3</td><td>4–5 Dec</td><td class="num">160</td><td class="num">~14</td><td class="num">24</td><td>Iframes, dialogs, hover, select, upload, covered-element hit tests, modal-first snapshots. Main reached 474 tests. Force-pushes were refused, which led to merge-not-rebase.</td></tr>
-          <tr><td>Loop 4</td><td>5–9 Dec</td><td class="num">400</td><td class="num">~103</td><td class="num">40</td><td>Every role ran as a pstack worker; self-repair scans filed 45 issues. Main reached 769 tests. Stopped by the weekly usage limit before its wrap-up.</td></tr>
+          <tr><td>Loop 2</td><td>4 Dec</td><td class="num">33</td><td class="num">5.2</td><td class="num">0</td><td>The loop was launched from a turn about something else. Agents are briefed with the current user message, so 32 of 33 refused to merge as out of scope.</td></tr>
+          <tr><td>Loop 3</td><td>4–5 Dec</td><td class="num">160</td><td class="num">~14</td><td class="num">24</td><td>Iframes, dialogs, hover, select, upload, covered-element hit tests, modal-first snapshots. Main reached 474 tests. The refused force-pushes led to merge-not-rebase.</td></tr>
+          <tr><td>Loop 4</td><td>5–9 Dec</td><td class="num">400</td><td class="num">~103</td><td class="num">40</td><td>Every role ran as a pstack worker; self-repair scans filed 45 issues. Main reached 769 tests. The weekly usage limit stopped the loop before its wrap-up.</td></tr>
         </tbody>
       </table>
     </div>
@@ -665,15 +665,15 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
           <div class="row"><span>After loop 3, 5 Dec</span><div class="track"><div class="fill" style="width:61.6%">474</div></div></div>
           <div class="row"><span>After loop 4, 9 Dec</span><div class="track"><div class="fill" style="width:100%">769</div></div></div>
         </div>
-        <p class="caption">From evidence/INDEX.md and a run on main today (769 passed in 74 s).</p>
+        <p class="caption">Counts come from evidence/INDEX.md and from a run on main today (769 passed in 74 s).</p>
       </div>
       <div class="card">
         <h3>Rules that keep the agents honest</h3>
         <ul>
-          <li>No claim without a file: every verdict cites evidence, and a script recomputes the gate.</li>
+          <li>Every claim needs a file: each verdict cites evidence, and a script recomputes the gate.</li>
           <li>The verifier is a different agent from the coder, and rules on any test change.</li>
-          <li>Process changes are decided by a reviewer on a different model, recorded in the ledger.</li>
-          <li>Real sites at most twice per acceptance run, never during burn-down. No logins, bookings or personal data.</li>
+          <li>A reviewer on a different model decides process changes, and the ledger records them.</li>
+          <li>Real sites are used at most twice per acceptance run, and never during burn-down. No logins, bookings or personal data.</li>
         </ul>
       </div>
     </div>
@@ -687,8 +687,8 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
       <div class="card">
         <h3>Not proven yet <span class="chip warn">honest gaps</span></h3>
         <ul>
-          <li><b>Focus return</b> was proven on an unlocked screen once. Later loops ran with the screen locked, so those checks report not-exercised. One unlocked integration run is owed (needs-user issue).</li>
-          <li><b>Real sites:</b> one acceptance run, on 3 Dec. Features added since have been tested on local probe pages only.</li>
+          <li><b>Focus return</b> was proven on an unlocked screen once. Later loops ran with the screen locked, so those checks report not-exercised. One unlocked integration run is still owed (a needs-user issue).</li>
+          <li><b>Real sites:</b> one acceptance run, on 3 Dec. Features added since have been tested only on local probe pages.</li>
           <li><b>External bot checks</b> (CreepJS, Turnstile demo and others) are listed in TELLS.md but not yet recorded.</li>
           <li>12 issues carry the <code>unproven</code> label.</li>
         </ul>
@@ -699,7 +699,7 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
           <li>141 open issues: 56 bugs, 46 enhancements, 23 stealth, 15 filed by self-repair scans.</li>
           <li>10 need the owner (<code>needs-user</code>), 1 is <code>blocked</code> (#104, a closed shadow root defeated two designs).</li>
           <li>11 PRs from loop 4 are still open; two have blocking findings.</li>
-          <li>Not supported: password-manager secrets, Linux and Windows.</li>
+          <li>Password-manager secrets, Linux and Windows are not supported.</li>
         </ul>
       </div>
     </div>
@@ -711,15 +711,15 @@ new tab: https://baylandsbw.ezlinksgolf.com/search
   <div class="wrap">
     <h2>Words you will see</h2>
     <dl class="gloss">
-      <dt>agent window</dt><dd>The Chrome window abx gives one agent name (<code>ABX_AGENT</code>). Separate profile from your own Chrome.</dd>
-      <dt>ref</dt><dd>A short id like <code>e94</code> or <code>f2e5</code> from the latest snapshot. Refused once the page changes.</dd>
+      <dt>agent window</dt><dd>The Chrome window abx gives one agent name (<code>ABX_AGENT</code>). It uses a separate profile from your own Chrome.</dd>
+      <dt>ref</dt><dd>A short id like <code>e94</code> or <code>f2e5</code> from the latest snapshot. It is refused once the page changes.</dd>
       <dt>act / observe</dt><dd>Acts change the page and are paced. Observes only read and are never paced.</dd>
-      <dt>tell</dt><dd>Something a site can measure that gives automation away. Catalogued in TELLS.md with a test each.</dd>
+      <dt>tell</dt><dd>Something a site can measure that gives automation away. TELLS.md catalogues each one with a test.</dd>
       <dt>hand-off</dt><dd>Exit code 3: abx stops so the person can solve a captcha or close a dialog.</dd>
       <dt>pacing</dt><dd>Per-site action budgets over 10 s, 1 min, 10 min, 1 h and 24 h windows.</dd>
       <dt>CDP</dt><dd>Chrome DevTools Protocol, the socket abx uses to drive Chrome. Only 25 methods (plus 4 events it listens for) are allowed.</dd>
       <dt>loop / burn-down</dt><dd>One unattended run that works through GitHub issues up to a cap on attempts.</dd>
-      <dt>gatekeeper</dt><dd>The last agent on an issue. Applies the merge rule from the evidence, merges or leaves a draft.</dd>
+      <dt>gatekeeper</dt><dd>The last agent on an issue. It applies the merge rule from the evidence, then merges or leaves a draft.</dd>
       <dt>not-exercised</dt><dd>A check that could not run (usually a locked screen). Never counted as a pass.</dd>
     </dl>
   </div>
