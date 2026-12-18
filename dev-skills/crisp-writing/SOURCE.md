@@ -1,6 +1,6 @@
 # Source
 
-`crisp-writing` merges four skills from three authors into one and adds a voicing pass. Written 2026-12-18 for agent-browser.
+`crisp-writing` merges four skills from three authors into one and adds a voicing pass. Written 2026-12-18 for agent-browser. [`eval/README.md`](eval/README.md) tells how it was chosen, built and tested.
 
 | Source | Version | License | What it contributed |
 |---|---|---|---|

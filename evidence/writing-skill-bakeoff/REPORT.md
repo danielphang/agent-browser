@@ -5,6 +5,7 @@ humanizer (blader/humanizer v5.0.0). Round 2 merged humanizer, both pstack skill
 crisp-writing, added a sentence-voicing pass, and beat humanizer in a second blind test. Round 3 added the owner's
 house rules (clefts, "not X but Y" forms, false choices, plain description first, IDs kept secondary) and tested them
 on three held-out passages as well. Rounds 2 and 3 are at the end.
+The rubric, prompts, scripts and report pages are kept with the skill in `dev-skills/crisp-writing/eval/`.
 
 Question: which agent writing skill best turns our technical docs into crisp prose with no AI-writing tells, without
 changing what they say?

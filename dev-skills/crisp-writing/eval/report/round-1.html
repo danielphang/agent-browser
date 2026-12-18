@@ -1,0 +1,597 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Writing Skill Bake-off</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column (72ch) that widens to 1080px for diagrams, tables and card grids. Top-down first, bottom-up second. */
+:root {
+  --bg: #f4f6f5;
+  --surface: #ffffff;
+  --sunk: #e9eeec;
+  --fg: #16201d;
+  --muted: #55625e;
+  --line: #d3dbd8;
+  --accent: #0d6b87;      /* the agent / machine side */
+  --accent-soft: #d8eaf0;
+  --hand: #b5641a;        /* the human-like input side */
+  --hand-soft: #f6e6d6;
+  --ok: #2f7d4a; --ok-soft: #dcefe2;
+  --warn: #9a6a00; --warn-soft: #f6ecd0;
+  --bad: #a43a32; --bad-soft: #f5dedb;
+  --term-bg: #13201c; --term-fg: #d7e6e0; --term-dim: #86a199; --term-acc: #7cc7de;
+  --f-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1614; --surface: #16201d; --sunk: #1c2824; --fg: #e3ebe8; --muted: #9aaba6; --line: #2c3a36;
+  --accent: #6cc0dc; --accent-soft: #173640; --hand: #e3a160; --hand-soft: #3b2a1b;
+  --ok: #7cc893; --ok-soft: #1b3324; --warn: #e0be62; --warn-soft: #3a3118; --bad: #ec8c83; --bad-soft: #3d1f1c;
+  --term-bg: #0a110f; --term-fg: #d7e6e0; --term-dim: #7d968f; --term-acc: #7cc7de; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1614; --surface: #16201d; --sunk: #1c2824; --fg: #e3ebe8; --muted: #9aaba6; --line: #2c3a36;
+  --accent: #6cc0dc; --accent-soft: #173640; --hand: #e3a160; --hand-soft: #3b2a1b;
+  --ok: #7cc893; --ok-soft: #1b3324; --warn: #e0be62; --warn-soft: #3a3118; --bad: #ec8c83; --bad-soft: #3d1f1c;
+  --term-bg: #0a110f; --term-fg: #d7e6e0; --term-dim: #7d968f; --term-acc: #7cc7de; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0; }
+.prose { max-width: 72ch; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.3rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 1.12rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+code { background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.2rem; color: var(--fg); max-width: 60ch; }
+.muted { color: var(--muted); }
+.small { font-size: 0.88rem; }
+
+/* header */
+header.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+header.top .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; padding-block: 12px; }
+header.top .brand { font-family: var(--f-mono); font-weight: 500; font-size: 0.9rem; }
+header.top nav { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.86rem; }
+header.top nav a { color: var(--muted); text-decoration: none; }
+header.top nav a:hover { color: var(--accent); }
+
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: 48px 32px; }
+.hero .copy { display: grid; gap: 18px; min-width: 0; }
+.hero svg { width: 100%; height: auto; display: block; }
+@media (max-width: 820px) { .hero .wrap { grid-template-columns: 1fr; padding-block: 32px 16px; } }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.stat { background: var(--surface); padding: 16px 18px; display: grid; gap: 2px; align-content: start; }
+.stat b { font-family: var(--f-display); font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat span { font-size: 0.84rem; color: var(--muted); line-height: 1.35; }
+
+section { padding-block: 44px 8px; }
+section > .wrap { display: grid; gap: 20px; }
+.part { padding-block: 56px 0; }
+.part .wrap { border-top: 2px solid var(--fg); padding-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; }
+.part .wrap span { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); }
+
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; }
+.figure svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.figure figcaption, .caption { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+svg text { font-family: var(--f-body); }
+svg .t { fill: var(--fg); font-size: 13px; }
+svg .tb { fill: var(--fg); font-size: 14px; font-weight: 600; font-family: var(--f-display); }
+svg .tm { fill: var(--muted); font-size: 11.5px; }
+svg .tmono { fill: var(--muted); font-size: 11px; font-family: var(--f-mono); }
+svg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+svg .box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+svg .box-hand { fill: var(--hand-soft); stroke: var(--hand); stroke-width: 1.4; }
+svg .box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+svg .box-bad { fill: none; stroke: var(--bad); stroke-width: 1.2; stroke-dasharray: 5 4; }
+svg .box-sunk { fill: var(--sunk); stroke: var(--line); stroke-width: 1; }
+svg .edge { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+svg .edge-acc { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+svg .edge-hand { stroke: var(--hand); stroke-width: 1.6; fill: none; }
+svg .edge-bad { stroke: var(--bad); stroke-width: 1.4; fill: none; stroke-dasharray: 4 4; }
+svg .ah { fill: var(--muted); }
+svg .ah-acc { fill: var(--accent); }
+svg .ah-hand { fill: var(--hand); }
+svg .ah-bad { fill: var(--bad); }
+svg .lbl-acc { fill: var(--accent); font-size: 11.5px; font-weight: 600; }
+svg .lbl-hand { fill: var(--hand); font-size: 11.5px; font-weight: 600; }
+svg .lbl-bad { fill: var(--bad); font-size: 11.5px; font-weight: 600; }
+
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card h3 { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: 0.93rem; }
+.card .proof { font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+.card .proof code { font-size: 0.95em; }
+
+.chip { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 99px; white-space: nowrap; font-weight: 500; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.acc { background: var(--accent-soft); color: var(--accent); }
+.chip.hand { background: var(--hand-soft); color: var(--hand); }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+
+.term { background: var(--term-bg); color: var(--term-fg); font-family: var(--f-mono); font-size: 0.8rem; line-height: 1.55; border-radius: 10px; padding: 16px 18px; overflow-x: auto; white-space: pre; margin: 0; }
+.term .c { color: var(--term-acc); }
+.term .d { color: var(--term-dim); }
+
+.shot { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid; }
+.shot img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
+.shot .cap { padding: 10px 14px; font-size: 0.84rem; color: var(--muted); }
+
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--sunk); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td code { white-space: nowrap; }
+
+.never { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.never div { border: 1px dashed var(--bad); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; background: var(--surface); }
+.never div b { color: var(--bad); font-weight: 600; display: block; font-size: 0.8rem; font-family: var(--f-mono); }
+
+.tellbar { display: grid; gap: 10px; }
+.tellrow { display: grid; grid-template-columns: 190px minmax(0, 1fr) 40px; gap: 12px; align-items: center; font-size: 0.88rem; }
+.tellrow .bar { display: flex; height: 18px; border-radius: 4px; overflow: hidden; background: var(--sunk); }
+.tellrow .bar i { display: block; height: 100%; }
+.tellrow .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--sw); }
+@media (max-width: 560px) { .tellrow { grid-template-columns: 1fr 34px; } .tellrow .bar { grid-column: 1 / -1; grid-row: 2; } }
+
+.growth { display: grid; gap: 10px; }
+.growth .row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 0.88rem; }
+.growth .track { position: relative; height: 26px; }
+.growth .fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; color: var(--surface); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 0.85rem; min-width: 44px; }
+
+.callout { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.93rem; }
+.callout.acc { border-left-color: var(--accent); background: var(--accent-soft); }
+dl.gloss { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 0; font-size: 0.93rem; }
+dl.gloss dt { font-family: var(--f-mono); font-size: 0.85rem; font-weight: 500; }
+dl.gloss dd { margin: 0; color: var(--muted); }
+@media (max-width: 560px) { dl.gloss { grid-template-columns: 1fr; } dl.gloss dd { margin-bottom: 6px; } }
+footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero .pdot { animation: pop 0.5s ease-out both; }
+}
+@keyframes pop { from { opacity: 0.25; } to { opacity: 1; } }
+</style>
+
+<style>
+.bars { display: grid; gap: 8px; }
+.bars .row { display: grid; grid-template-columns: 170px minmax(0, 1fr) 52px; gap: 12px; align-items: center; font-size: 0.9rem; }
+.bars .track { height: 22px; background: var(--sunk); border-radius: 4px; overflow: hidden; }
+.bars .fill { height: 100%; background: var(--line); }
+.bars .row.win .fill { background: var(--accent); }
+.bars .row.base .fill { background: var(--hand-soft); border-right: 2px solid var(--hand); }
+.bars .row.dq .fill { background: var(--bad-soft); }
+.bars .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+@media (max-width: 560px) { .bars .row { grid-template-columns: 1fr 48px; } .bars .track { grid-column: 1 / -1; grid-row: 2; } }
+.cmp { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.cmp header { display: grid; gap: 6px; }
+.cmp .id { font-family: var(--f-mono); font-size: 0.74rem; color: var(--muted); letter-spacing: 0.06em; }
+.cmp .scores { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); }
+.cmp .scores b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.cmp .scores .win b { color: var(--accent); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+.col { border-radius: 8px; padding: 14px 16px; font-size: 0.92rem; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.col p, .col ul, .col ol { margin: 0; }
+.col ul, .col ol { padding-left: 1.2em; display: grid; gap: 4px; }
+.col .h { font-family: var(--f-display); font-weight: 600; }
+.col.ctl { background: var(--sunk); }
+.col.hum { background: var(--accent-soft); }
+.col .lab { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.col.hum .lab { color: var(--accent); }
+.col .notes { border-top: 1px solid var(--line); padding-top: 8px; font-size: 0.8rem; color: var(--muted); display: grid; gap: 4px; }
+details summary { cursor: pointer; font-size: 0.85rem; color: var(--muted); }
+details .orig { margin-top: 8px; font-size: 0.9rem; border-left: 3px solid var(--hand); padding-left: 12px; display: grid; gap: 8px; }
+details .orig p, details .orig ul, details .orig ol { margin: 0; }
+.cands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .cands { grid-template-columns: 1fr; } }
+.cands ul { font-size: 0.86rem; }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">agent-browser / writing skill</div>
+    <nav aria-label="Sections">
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#before-after">Before and after</a>
+      <a href="#getting">What you get</a>
+      <a href="#candidates">Candidates</a>
+      <a href="#caveats">Caveats</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap" style="grid-template-columns:1fr">
+    <div class="copy">
+      <div class="eyebrow">Bake-off report · 17 Dec 2026</div>
+      <h1>Humanizer won the writing-skill bake-off</h1>
+      <p class="lede">We tested five vetted writing skills and a no-skill control on six passages from the docs in PR #342. Two blind judges scored them against a technical-writing rubric. <b>blader/humanizer</b> scored highest and most consistently, and it is now installed in <code>dev-skills/humanizer</code>.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>24 → 5</b><span>skills vetted, finalists tested</span></div>
+      <div class="stat"><b>95.8</b><span>humanizer's mean rubric score (of 100)</span></div>
+      <div class="stat"><b>89.7</b><span>the no-skill control, below the untouched original (90.4)</span></div>
+      <div class="stat"><b>0 / 12</b><span>fidelity-gate failures for humanizer</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="method">
+  <div class="wrap">
+    <h2>How we tested</h2>
+    <figure class="figure" style="margin:0">
+      <svg viewBox="0 0 960 200" role="img" aria-label="Pipeline: 24 candidates vetted to 5; five skills plus a no-skill control each rewrite the same six passages; rewrites and the original are shuffled into blind labels; two judges score against the rubric; scores are unblinded">
+        <defs>
+          <marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker>
+        </defs>
+        <rect x="10" y="50" width="140" height="76" rx="8" class="box"/>
+        <text x="80" y="80" text-anchor="middle" class="tb">Researcher</text>
+        <text x="80" y="100" text-anchor="middle" class="tm">24 vetted → 5</text>
+        <text x="80" y="116" text-anchor="middle" class="tm">+ rubric</text>
+        <rect x="190" y="50" width="160" height="76" rx="8" class="box-acc"/>
+        <text x="270" y="80" text-anchor="middle" class="tb">6 rewriters</text>
+        <text x="270" y="100" text-anchor="middle" class="tm">5 skills + control</text>
+        <text x="270" y="116" text-anchor="middle" class="tm">same model, same brief</text>
+        <rect x="390" y="50" width="160" height="76" rx="8" class="box"/>
+        <text x="470" y="80" text-anchor="middle" class="tb">Blind packet</text>
+        <text x="470" y="100" text-anchor="middle" class="tm">7 versions per passage</text>
+        <text x="470" y="116" text-anchor="middle" class="tm">shuffled A–G</text>
+        <rect x="590" y="50" width="160" height="76" rx="8" class="box-hand"/>
+        <text x="670" y="80" text-anchor="middle" class="tb">2 judges</text>
+        <text x="670" y="100" text-anchor="middle" class="tm">Opus 5.5, Fable 5.2</text>
+        <text x="670" y="116" text-anchor="middle" class="tm">rubric only</text>
+        <rect x="790" y="50" width="160" height="76" rx="8" class="box"/>
+        <text x="870" y="80" text-anchor="middle" class="tb">Unblind, score</text>
+        <text x="870" y="100" text-anchor="middle" class="tm">gate, then weighted</text>
+        <text x="870" y="116" text-anchor="middle" class="tm">D1–D7</text>
+        <path d="M150 88 H188" class="edge" marker-end="url(#p1)"/>
+        <path d="M350 88 H388" class="edge" marker-end="url(#p1)"/>
+        <path d="M550 88 H588" class="edge" marker-end="url(#p1)"/>
+        <path d="M750 88 H788" class="edge" marker-end="url(#p1)"/>
+        <text x="270" y="152" text-anchor="middle" class="tmono">6 passages from PR #342</text>
+        <text x="470" y="152" text-anchor="middle" class="tmono">original included</text>
+        <text x="670" y="152" text-anchor="middle" class="tmono">key held elsewhere</text>
+        <text x="470" y="30" text-anchor="middle" class="tm">each step a separate agent; judges never saw which skill wrote what</text>
+      </svg>
+      <figcaption>The untouched original went into the blind packet as one of the seven versions, so every skill had to beat "leave it alone".</figcaption>
+    </figure>
+    <div class="grid2">
+      <div class="card">
+        <h3>The rubric</h3>
+        <ul>
+          <li><b>Gate:</b> no fact, number, name, path, condition or certainty added, dropped or changed. A failure scores 0.</li>
+          <li>D1 Reader and purpose fit (15) · D2 Front-loading, scannability (15) · D3 Plain-language clarity (15) · D4 Concision (15)</li>
+          <li>D5 Actionability (10) · D6 Consistency, mechanics (10) · D7 AI-writing tells, including overcorrection (20)</li>
+        </ul>
+        <p class="proof">Sources: Google developer documentation style guide, Microsoft Writing Style Guide, digital.gov plain language, Diátaxis, Write the Docs, Wikipedia "Signs of AI writing".</p>
+      </div>
+      <div class="card">
+        <h3>The passages</h3>
+        <ul>
+          <li>P1 product-brief prose · P2 a user-journey card · P3 the brief's opening</li>
+          <li>P4 a design verdict list · P5 a review list · P6 a design rationale</li>
+          <li>94 to 181 words each, 730 in total</li>
+        </ul>
+        <p class="proof">Every rewriter was told to add no facts. One finalist's own text allows adding true facts, and this kept the test fair.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <div class="card">
+      <h3>Mean rubric score, both judges, six passages</h3>
+      <div class="bars">
+        <div class="row win"><span>humanizer</span><div class="track"><div class="fill" style="width:95.8%"></div></div><span class="v">95.8</span></div>
+        <div class="row"><span>flutter-google-style</span><div class="track"><div class="fill" style="width:93.0%"></div></div><span class="v">93.0</span></div>
+        <div class="row"><span>pstack technical-writing</span><div class="track"><div class="fill" style="width:91.9%"></div></div><span class="v">91.9</span></div>
+        <div class="row base"><span>original, untouched</span><div class="track"><div class="fill" style="width:90.4%"></div></div><span class="v">90.4</span></div>
+        <div class="row base"><span>control, no skill</span><div class="track"><div class="fill" style="width:89.7%"></div></div><span class="v">89.7</span></div>
+        <div class="row"><span>simple-english</span><div class="track"><div class="fill" style="width:80.9%"></div></div><span class="v">80.9</span></div>
+        <div class="row dq"><span>pstack unslop</span><div class="track"><div class="fill" style="width:72.9%"></div></div><span class="v">72.9</span></div>
+      </div>
+      <div class="legend"><span style="--sw:var(--accent)">winner</span><span style="--sw:var(--hand-soft)">baselines</span><span style="--sw:var(--bad-soft)">failed the fidelity gate once (scored 0 on P1 with both judges)</span><span>bars drawn from 0 to 100</span></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Arm</th><th class="num">Opus judge</th><th class="num">Fable judge</th><th class="num">Worst passage</th><th class="num">Gate fails</th><th class="num">D3 clarity</th><th class="num">D7 AI tells</th><th class="num">Bold-label items</th></tr></thead>
+        <tbody>
+          <tr><td><b>humanizer</b></td><td class="num">94.5</td><td class="num"><b>97.0</b></td><td class="num"><b>93.5</b></td><td class="num">0/12</td><td class="num">4.50</td><td class="num"><b>5.00</b></td><td class="num">6</td></tr>
+          <tr><td>flutter-google-style</td><td class="num">93.0</td><td class="num">93.0</td><td class="num">76.5</td><td class="num">0/12</td><td class="num">4.58</td><td class="num">4.50</td><td class="num">12</td></tr>
+          <tr><td>pstack technical-writing</td><td class="num"><b>94.8</b></td><td class="num">89.0</td><td class="num">86.5</td><td class="num">0/12</td><td class="num">4.67</td><td class="num">4.17</td><td class="num">8</td></tr>
+          <tr><td>original, untouched</td><td class="num">89.3</td><td class="num">91.5</td><td class="num">86.5</td><td class="num">0/12</td><td class="num">3.42</td><td class="num">4.92</td><td class="num">6</td></tr>
+          <tr><td>control, no skill</td><td class="num">91.2</td><td class="num">88.2</td><td class="num">85.5</td><td class="num">0/12</td><td class="num">4.58</td><td class="num">4.08</td><td class="num">10</td></tr>
+          <tr><td>simple-english</td><td class="num">82.8</td><td class="num">79.0</td><td class="num">67.5</td><td class="num">0/12</td><td class="num">4.08</td><td class="num">4.00</td><td class="num">0</td></tr>
+          <tr><td>pstack unslop</td><td class="num">75.0</td><td class="num">70.8</td><td class="num">0</td><td class="num">2/12</td><td class="num">4.50</td><td class="num">4.25</td><td class="num">6</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Why humanizer</h3>
+        <ul>
+          <li>It had the highest mean, and it placed in the top two with both judges. The Opus judge had it 0.3 behind technical-writing, a tie. The Fable judge put it 4 points clear.</li>
+          <li>It was the most consistent: no passage below 93.5. Flutter won more individual passages (7 of 12 judge picks) but fell to 76.5 on P1.</li>
+          <li>It was the only arm to beat the original on AI tells (5.00 against 4.92) while also raising clarity (4.50 against 3.42).</li>
+          <li>It knows when to stop. It left P3 unchanged, and both judges scored that as well as the original.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What the judges saw</h3>
+        <ul>
+          <li>The strongest rewrites made targeted fixes, such as a buried verb, an unanchored "It" or a run-on list of reasons, and kept everything else.</li>
+          <li>The weakest overcorrected into short, choppy sentences, or added scaffolding and a bold label on every item.</li>
+          <li>The one gate failure, by both judges: unslop added an actor, "abx hands the remaining risk to a human". The source names none.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="before-after">
+  <div class="wrap">
+    <h2>Before and after: no skill against humanizer</h2>
+    <p class="prose">Five passages, both written by the same model from the same brief. The only difference is the skill. Scores are the mean of the two judges. Open "Original passage" to see the source text.</p>
+<article class="cmp">
+  <header><span class="id">Comparison 1 of 5 · P1</span><h3>Product brief: the problem and the bet</h3>
+  <div class="scores"><span>original <b>92.5</b></span><span>control <b>85.5</b></span><span class="win">humanizer <b>95.5</b></span></div></header>
+  <div class="pair">
+    <div class="col ctl"><div class="lab">Control, no skill</div><p class="h">The problem</p>
+<p>An agent can reason about "which Saturday slots are open?", but it struggles to reach the page that answers the question. Each usual route falls short:</p>
+<ul>
+<li><b>A plain HTTP fetch</b> gets a stripped page or a block, and it can get your real account flagged.</li>
+<li><b>Automation frameworks</b> such as Playwright and Puppeteer send DevTools calls that bot scripts look for, and they move the pointer and scroll in ways no hand does. They also tend to run in a separate headless browser that has none of your logins.</li>
+<li><b>Cloud browsers</b> come from a data-centre address, which sites distrust.</li>
+</ul>
+<p class="h">The bet</p>
+<p>Suppose the agent's browser is a real Chrome on your own machine, it is driven only through calls a page cannot observe, and every input looks like a hand. Then sites see what they would see from you.</p>
+<p>Whatever risk remains is handed to a human on purpose: challenges, and anything that commits.</p>
+      <div class="notes"><p><b>Opus judge:</b> Faithful list with bold subjects; &#x27;Suppose... Then&#x27; framing and passive &#x27;is handed&#x27; are slightly stiff.</p><p><b>Fable judge:</b> Faithful; &#x27;Each usual route falls short&#x27; and the Suppose/Then split add scaffolding, and &#x27;that sites distrust&#x27; became non-restrictive.</p></div></div>
+    <div class="col hum"><div class="lab">With humanizer</div><p class="h">The problem</p>
+<p>Agents can reason about "which Saturday slots are open?", but they struggle to reach the page that answers it:</p>
+<ul>
+<li>A plain HTTP fetch gets a stripped page or a block, and it can get your real account flagged.</li>
+<li>Automation frameworks such as Playwright and Puppeteer send DevTools calls that bot scripts look for, and they move the pointer and scroll in ways no hand does. They also tend to run in a separate headless browser without your logins.</li>
+<li>Cloud browsers come from a data-centre address that sites distrust.</li>
+</ul>
+<p class="h">The bet</p>
+<p>If the agent's browser is a real Chrome on your own machine, driven only through calls a page cannot observe, and every input looks like a hand, sites see what they would see from you. The remaining risk goes to a human on purpose: challenges, and anything that commits.</p>
+      <div class="notes"><p><b>Opus judge:</b> Light-touch edit: the three routes become a plain list with source wording intact; the bet stays one 37-word conditional sentence.</p><p><b>Fable judge:</b> Bullets only the three parallel routes and leaves the bet sentence intact; every fact and wording preserved.</p></div></div>
+  </div>
+  <details><summary>Original passage</summary><div class="orig"><p class="h">The problem</p>
+<p>Agents can reason about "which Saturday slots are open?", but they struggle to reach the page that answers it. A plain HTTP fetch gets a stripped page or a block, and it can get your real account flagged. Automation frameworks such as Playwright and Puppeteer send DevTools calls that bot scripts look for, and they move the pointer and scroll in ways no hand does. They also tend to run in a separate headless browser without your logins. Cloud browsers come from a data-centre address that sites distrust.</p>
+<p class="h">The bet</p>
+<p>If the agent's browser is a real Chrome on your own machine, driven only through calls a page cannot observe, and every input looks like a hand, sites see what they would see from you. The remaining risk goes to a human on purpose: challenges and anything that commits.</p></div></details>
+</article>
+<article class="cmp">
+  <header><span class="id">Comparison 2 of 5 · P4</span><h3>Factory proposal: the answer in five lines</h3>
+  <div class="scores"><span>original <b>91.0</b></span><span>control <b>85.5</b></span><span class="win">humanizer <b>97.0</b></span></div></header>
+  <div class="pair">
+    <div class="col ctl"><div class="lab">Control, no skill</div><ol>
+<li><b>Keep the inner shape.</b> The inner shape (issue → coder → verifier rounds → reviewer rounds → gatekeeper, raw evidence, mechanical gate, independent learning reviewer) is right, and it is the part that produced the 40 merges.</li>
+<li><b>Change the outer shape: yes, move to ephemeral orchestrators.</b> The outer shape is wrong. One long conversation is the only holder of loop state, and one Workflow call is the unit of a whole loop, with all the bookkeeping at the end.</li>
+<li><b>The pattern is stateless shifts over a durable ledger.</b> An orchestrator session lives for one batch. It boots from a skill, rebuilds its picture from GitHub plus per-issue files, and writes a handoff before it stops.</li>
+<li><b>Recover from a crash by re-planning from durable state, not by Workflow resume.</b> Resume stays only as a same-session optimisation.</li>
+<li><b>The biggest throughput fact, which nobody has acted on:</b> in loop 4, lane A ran 307 agents for 101.2 agent-hours, while lane B ran 39 agents and went idle at hour 5.3 of 103. The "two lanes" were one serial queue. That is why the run was long enough to meet a weekly limit.</li>
+</ol>
+      <div class="notes"><p><b>Opus judge:</b> Decision-first, but every item opens with a bold inline header, which is a clear structural tell.</p><p><b>Fable judge:</b> Bold verdict sentences aid skimming but every item now opens with a bold label, including an invented &#x27;Change the outer shape&#x27;.</p></div></div>
+    <div class="col hum"><div class="lab">With humanizer</div><ol>
+<li>The inner shape is right, and it is the part that produced the 40 merges. Keep it. That shape is issue → coder → verifier rounds → reviewer rounds → gatekeeper, with raw evidence, a mechanical gate and an independent learning reviewer.</li>
+<li>The outer shape is wrong. One long conversation is the only holder of loop state, and one Workflow call is the unit of a whole loop, with all bookkeeping at the end. Yes, move to ephemeral orchestrators.</li>
+<li>The pattern is <b>stateless shifts over a durable ledger</b>. An orchestrator session lives for one batch: it boots from a skill, rebuilds its picture from GitHub plus per-issue files, and writes a handoff before it stops.</li>
+<li>Crash recovery is <b>re-plan from durable state</b>, not Workflow resume. Resume stays, but only as a same-session optimisation.</li>
+<li>The biggest throughput fact nobody has acted on: in loop 4, lane A ran 307 agents for 101.2 agent-hours, while lane B ran 39 agents and went idle at hour 5.3 of 103. The "two lanes" were one serial queue, which is why the run was long enough to meet a weekly limit.</li>
+</ol>
+      <div class="notes"><p><b>Opus judge:</b> Moves the arrow chain out of the parenthetical and keeps the bold terms and the &#x27;while&#x27; contrast; natural rhythm.</p><p><b>Fable judge:</b> Fixes the buried verb in item 1 and keeps everything else, with natural &#x27;while&#x27;/&#x27;which is why&#x27; joins.</p></div></div>
+  </div>
+  <details><summary>Original passage</summary><div class="orig"><ol>
+<li>The inner shape (issue → coder → verifier rounds → reviewer rounds → gatekeeper, raw evidence, mechanical gate, independent learning reviewer) is right and is the part that produced the 40 merges. Keep it.</li>
+<li>The outer shape is wrong: one long conversation is the only holder of loop state, and one Workflow call is the unit of a whole loop with all bookkeeping at the end. Yes, move to ephemeral orchestrators.</li>
+<li>The pattern is <b>stateless shifts over a durable ledger</b>: an orchestrator session lives for one batch, boots from a skill, rebuilds its picture from GitHub plus per-issue files, and writes a handoff before it stops.</li>
+<li>Crash recovery is <b>re-plan from durable state</b>, not Workflow resume. Resume stays as a same-session optimisation only.</li>
+<li>The biggest throughput fact nobody has acted on: in loop 4, lane A ran 307 agents for 101.2 agent-hours and lane B ran 39 agents and went idle at hour 5.3 of 103. The "two lanes" were one serial queue. That is why the run was long enough to meet a weekly limit.</li>
+</ol></div></details>
+</article>
+<article class="cmp">
+  <header><span class="id">Comparison 3 of 5 · P6</span><h3>Factory proposal: where state lives</h3>
+  <div class="scores"><span>original <b>87.0</b></span><span>control <b>87.5</b></span><span class="win">humanizer <b>97.0</b></span></div></header>
+  <div class="pair">
+    <div class="col ctl"><div class="lab">Control, no skill</div><p><b>Rule: GitHub and git are the record. Local disk and conversations are caches.</b></p>
+<p>A boot never needs a conversation, a scratchpad, or a session directory to be correct. It may use them to be faster.</p>
+<p><b>Why the loop record is a GitHub issue, not a file</b></p>
+<ul>
+<li>A file in the repo on <code>main</code> needs a PR per update and a clean main checkout. A direct push to main is outside what the skill authorises.</li>
+<li>A file on local disk is what just failed.</li>
+</ul>
+<p>A GitHub issue avoids both:</p>
+<ul>
+<li><code>gh issue comment</code> and <code>gh issue view</code> are already in <code>.claude/settings.json</code>'s allow list.</li>
+<li>The log is append-only, so there is nothing to merge.</li>
+<li>The owner can read it from a phone.</li>
+</ul>
+<p><b>Alternative, if you prefer everything in git:</b> a <code>factory-state</code> branch with one JSON file, using plain pushes only. It costs a second worktree and buys little.</p>
+      <div class="notes"><p><b>Opus judge:</b> Good grouping, but bold is heavy: bold rule, a bold pseudo-heading, and a bold &#x27;Alternative&#x27; label.</p><p><b>Fable judge:</b> Bold pseudo-headings and a bold &#x27;Alternative&#x27; label over a short passage; &#x27;avoids both&#x27; is a mild inference.</p></div></div>
+    <div class="col hum"><div class="lab">With humanizer</div><p>Rule: <b>GitHub and git are the record. Local disk and conversations are caches.</b> A boot never needs a conversation, a scratchpad, or a session directory to be correct; it may use them to be faster.</p>
+<p>Why the loop record is a GitHub issue rather than a file in the repo:</p>
+<ul>
+<li>A file on <code>main</code> needs a PR per update and a clean main checkout, and a direct push to main is outside what the skill authorises.</li>
+<li>A file on local disk is what just failed.</li>
+<li><code>gh issue comment</code> and <code>gh issue view</code> are already in <code>.claude/settings.json</code>'s allow list.</li>
+<li>The log is append-only, so there is nothing to merge.</li>
+<li>The owner can read it from a phone.</li>
+</ul>
+<p>If you prefer everything in git, the alternative is a <code>factory-state</code> branch with one JSON file and plain pushes only. It costs a second worktree and buys little.</p>
+      <div class="notes"><p><b>Opus judge:</b> Minimal edit that lists the reasons; mixes file drawbacks and issue advantages in one list and keeps the semicolon sentence.</p><p><b>Fable judge:</b> Five reasons as a flat list, condition-first alternative, every literal and the &#x27;may&#x27; preserved.</p></div></div>
+  </div>
+  <details><summary>Original passage</summary><div class="orig"><p>Rule: <b>GitHub and git are the record. Local disk and conversations are caches.</b> A boot never needs a conversation, a scratchpad, or a session directory to be correct; it may use them to be faster.</p>
+<p>Why a GitHub issue for the loop record rather than a file in the repo: a file on <code>main</code> needs a PR per update and a clean main checkout, and a direct push to main is outside what the skill authorises. A file on local disk is what just failed. <code>gh issue comment</code> and <code>gh issue view</code> are already in <code>.claude/settings.json</code>'s allow list, the log is append-only so there is nothing to merge, and the owner can read it from a phone. Alternative if you prefer everything in git: a <code>factory-state</code> branch with one JSON file, plain pushes only. It costs a second worktree and buys little.</p></div></details>
+</article>
+<article class="cmp">
+  <header><span class="id">Comparison 4 of 5 · P5</span><h3>Outer-loop review: what to change</h3>
+  <div class="scores"><span>original <b>86.5</b></span><span>control <b>95.5</b></span><span class="win">humanizer <b>96.5</b></span></div></header>
+  <div class="pair">
+    <div class="col ctl"><div class="lab">Control, no skill</div><p class="h">Review of the first factory proposal: what to change</p>
+<ul>
+<li><b>The runner.</b> The proposal treated the headless runner as the goal and interactive shifts as the starting point. For limits, the docs reverse that: interactive pauses, headless fails. The proposal also missed the 10-minute <code>-p</code> wait cap.</li>
+<li><b>Less record.</b> Cut the event kinds from five to two. Phase and shift-start can be derived from artifacts that already exist.</li>
+<li><b>Owed decisions</b> move from <code>handoff.open_decisions</code> to inbox issues, so they have one home, and you can read it.</li>
+<li><b>Done means merged.</b> The ledger PR closes the loop issue.</li>
+<li><b>Budget and intake</b> move from optional extras to charter fields.</li>
+<li><b>Correction.</b> The proposal said AGENTS.md is re-read after compaction. The docs list only the project-root CLAUDE.md, so the hook carries that job.</li>
+</ul>
+      <div class="notes"><p><b>Opus judge:</b> Mixes one imperative (&#x27;Cut&#x27;) with descriptive items and keeps the source&#x27;s mixed label styles.</p><p><b>Fable judge:</b> Clear and tight; mixes one imperative (&#x27;Cut&#x27;) into descriptive items and keeps the source&#x27;s mixed label style.</p></div></div>
+    <div class="col hum"><div class="lab">With humanizer</div><p class="h">Review of the first factory proposal: what to change</p>
+<ul>
+<li><b>Runner.</b> The proposal treated the headless runner as the goal and interactive shifts as the start. For limits, the docs point the other way: an interactive session pauses at a limit, and a headless one fails. The proposal also missed the 10-minute <code>-p</code> wait cap.</li>
+<li><b>Less record.</b> Cut the event kinds from five to two. Phase and shift-start can be derived from artifacts that already exist.</li>
+<li><b>Owed decisions.</b> Move them from <code>handoff.open_decisions</code> to inbox issues, so they have one home you can read.</li>
+<li><b>Done means merged.</b> The ledger PR closes the loop issue.</li>
+<li><b>Budget and intake.</b> Make them charter fields instead of optional extras.</li>
+<li><b>Correction.</b> The proposal said AGENTS.md is re-read after compaction. The docs list only the project-root CLAUDE.md, so the hook carries that job.</li>
+</ul>
+      <div class="notes"><p><b>Opus judge:</b> Crisp, with an explicit &#x27;pauses at a limit&#x27;; some items turn imperative while others stay descriptive.</p><p><b>Fable judge:</b> Imperatives (&#x27;Move them&#x27;, &#x27;Make them charter fields&#x27;) suit a what-to-change list; label renamed to &#x27;Runner&#x27;.</p></div></div>
+  </div>
+  <details><summary>Original passage</summary><div class="orig"><p class="h">Review of the first factory proposal: what to change</p>
+<ul>
+<li><b>The runner.</b> It treated the headless runner as the goal and interactive shifts as the start. The docs reverse that for limits: interactive pauses, headless fails. It also missed the 10-minute <code>-p</code> wait cap.</li>
+<li><b>Less record.</b> Five event kinds become two. Phase and shift-start can be derived from artifacts that exist.</li>
+<li><b>Owed decisions</b> move from <code>handoff.open_decisions</code> to inbox issues. One home, which you can read.</li>
+<li><b>Done means merged.</b> The ledger PR closes the loop issue.</li>
+<li><b>Budget and intake</b> move from optional extras to charter fields.</li>
+<li><b>Correction:</b> it said AGENTS.md is re-read after compaction. The docs list only the project-root CLAUDE.md, so the hook carries that job.</li>
+</ul></div></details>
+</article>
+<article class="cmp">
+  <header><span class="id">Comparison 5 of 5 · P3</span><h3>Product brief: opening and purpose line</h3>
+  <div class="scores"><span>original <b>95.0</b></span><span>control <b>91.5</b></span><span class="win">humanizer <b>95.0</b></span></div></header>
+  <div class="pair">
+    <div class="col ctl"><div class="lab">Control, no skill</div><p class="h">abx: a browser your agent uses the way you would</p>
+<p>You ask an AI agent a question whose answer lives on a website. The agent opens its own visible Chrome on your Mac. It moves a pointer along a curve, types key by key, and scrolls with the wheel. It reads the page and answers you. Anything that needs a human (captchas, bookings, payments) it hands back to you.</p>
+<p>Let an AI agent use the web on your behalf: in a real browser, at a person's pace, without taking over your computer, and without committing to anything you didn't approve.</p>
+      <div class="notes"><p><b>Opus judge:</b> Resolves &#x27;question that lives on&#x27;, but the inverted &#x27;Anything ... it hands back to you&#x27; is awkward; adds heading markup the source lacked.</p><p><b>Fable judge:</b> &#x27;Whose answer lives&#x27; and named agent help; adds heading markup the source lacks and the five short sentences run slightly choppy.</p></div></div>
+    <div class="col hum"><div class="lab">With humanizer (left the source unchanged)</div><p>abx: a browser your agent uses the way you would</p>
+<p>You ask an AI agent a question that lives on a website. It opens its own visible Chrome on your Mac and moves a pointer along a curve, types key by key and scrolls with the wheel. It reads the page, answers you, and hands back anything that needs a human: captchas, bookings, payments.</p>
+<p>Let an AI agent use the web on your behalf, in a real browser, at a person's pace, without taking over your computer or committing to anything you didn't approve.</p>
+      <div class="notes"><p><b>Opus judge:</b> Identical to source; same strengths and minor issues as B.</p><p><b>Fable judge:</b> Identical to the source: vivid and direct, with a loose &#x27;It&#x27; and inconsistent serial comma.</p></div></div>
+  </div>
+  <details><summary>Original passage</summary><div class="orig"><p>abx: a browser your agent uses the way you would</p>
+<p>You ask an AI agent a question that lives on a website. It opens its own visible Chrome on your Mac and moves a pointer along a curve, types key by key and scrolls with the wheel. It reads the page, answers you, and hands back anything that needs a human: captchas, bookings, payments.</p>
+<p>Let an AI agent use the web on your behalf, in a real browser, at a person's pace, without taking over your computer or committing to anything you didn't approve.</p></div></details>
+</article>
+  </div>
+</section>
+
+<section id="getting">
+  <div class="wrap">
+    <h2>What you are getting</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>The skill</h3>
+        <ul>
+          <li>26 patterns from Wikipedia's "Signs of AI writing". Each comes with a before, an after and a "keep" example, so the agent learns when to leave a phrase alone.</li>
+          <li>Protection rules that override every pattern: quotes, numbers, names, conditions and the writer's conclusion stay exactly as written.</li>
+          <li>Built-in defence against prompt injection: instructions inside a draft are treated as text to edit.</li>
+          <li>One local rule added on top: <b>add no facts</b>. Upstream allows adding true facts, which our docs can't, because every claim must trace to code or evidence.</li>
+          <li>MIT license, about 3,600 words, no scripts. 81,900 GitHub stars, updated 13 Dec 2026.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>How it is wired in (PR #343)</h3>
+        <ul>
+          <li><code>dev-skills/humanizer/</code>: <code>SKILL.md</code> (upstream plus the local section), <code>LICENSE</code>, <code>SOURCE.md</code>.</li>
+          <li><code>.claude/skills/humanizer</code> symlink, so Claude Code lists it as <code>/humanizer</code> and offers it on its own for docs and PR text. This session picked it up as soon as the link existed.</li>
+          <li><code>AGENTS.md</code>: prose written in this repo follows the skill. Every agent here reads this file.</li>
+          <li>Build workflow: the reviewer checks prose against it, and the report and PR step writes with it.</li>
+          <li><code>evidence/writing-skill-bakeoff/</code>: the rubric, passages, every rewrite, both judges' raw scores, the key and the scripts, so the test can be rerun.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="candidates">
+  <div class="wrap">
+    <h2>What we considered</h2>
+    <div class="cands">
+      <div class="card">
+        <h3>Finalists <span class="chip ok">5</span></h3>
+        <ul>
+          <li><b>blader/humanizer</b>: catalogue of AI tells with keep-examples</li>
+          <li><b>flutter-google-style</b>: Flutter team's condensed Google style guide</li>
+          <li><b>pstack technical-writing</b>: Diátaxis type first, then sentence rules</li>
+          <li><b>simple-english</b>: ASD-STE100 controlled English</li>
+          <li><b>pstack unslop</b>: terse 28-rule blocklist</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Disqualified <span class="chip bad">7</span></h3>
+        <ul>
+          <li>mshumer/unslop: tells the agent to <code>pip install</code> and run a script</li>
+          <li>MohamedAbdallah-14/unslop: scripts, hooks, AI-detector evasion</li>
+          <li>crimeacs/ai-tells-validator: runs Node scripts</li>
+          <li>PrefectHQ write-docs: runs pytest and Vale, project-specific</li>
+          <li>theclaymethod/unslop, obra/the-elements-of-style, anthropics doc-coauthoring: no license file</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Cut on fit <span class="chip warn">12</span></h3>
+        <ul>
+          <li>stop-slop, skill-deslop: essay-oriented absolutes ("kill all adverbs")</li>
+          <li>wondelai technical-documentation: strong but built to audit whole doc sets (the alternate)</li>
+          <li>kdgbalmer ai-tells, JetBrains ai-tells: same approach as humanizer, weaker or repo-bound</li>
+          <li>iso-24495: bolds the first words of every bullet, itself a tell</li>
+          <li>two plain-language skills: a mandatory output shape, or no track record</li>
+          <li>awesome-copilot documentation-writer: a persona that stops to ask questions</li>
+          <li>anti-ai-writing-skill: aimed at copywriting</li>
+          <li>Aboudjem humanizer-skill: over 6,000 words, ships a CLI and a hook</li>
+          <li>diataxis-skill: works at document scale, not sentence scale</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="caveats">
+  <div class="wrap">
+    <h2>Caveats</h2>
+    <div class="card">
+      <ul>
+        <li>The sample is small: six passages and two judges. The 2.8-point lead over second place held across passages, but a larger test could narrow it.</li>
+        <li>Claude models wrote the original pages, every rewrite, and both judges' scores. No judge from another vendor was used.</li>
+        <li>The originals already had almost no countable tells: no em dashes, no stock phrases. So this test mostly measured restraint and clarity, which is the job our docs need.</li>
+        <li>The skill is guidance, not a gate. Nothing fails a build if prose ignores it. The reviewer step is the check.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Raw evidence: <code>evidence/writing-skill-bakeoff/</code> in the repo (REPORT.md, rubric.md, candidates.md, arms/, judge/, scripts/).</div>
+</footer>
