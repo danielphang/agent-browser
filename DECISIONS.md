@@ -3222,4 +3222,13 @@ Undo: revert 313acb1.
   is again somewhere main already relied on being shown. The wheel loop's "did the box move" bookkeeping reads the
   input's box again, as on main. Tests, added lines only (c0d1d2fc): `test_range_click.py`, 20 seeded clicks and 20
   seeded hovers on that cropped layout.
+- **Review fix wave 1: the input's own attributes never name a part** (r1-review finding R346-1). `_parts` tested
+  the input itself before its shadow tree, so `<input type=range id=thumb>` stood in for its own thumb: in real
+  Chrome `click` printed `ok` and moved the value in 9 of 10 fresh loads, as on main. `first_part` shares the walk,
+  so `type 01/15/2028` into `<input type=date role=spinbutton>` printed `ok` and left no date in 6 of 10 (main: 7 of
+  10). `_parts` now yields only the nodes below the one it is given, which fixes both callers in one place; after it,
+  10 of 10 kept the value and 10 of 10 set 2028-01-15
+  (`evidence/issues/346-range-thumb-click/rvf1-coder/repro/before-fix.txt`, `main.txt`, `after-fix.txt`). Tests,
+  added lines only (d568f582): `test_range_click.py`, 20 seeded clicks on a range whose own id is `thumb`, and
+  `test_type.py::test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part`.
 - **Undo.** Revert the #346 squash commit.
