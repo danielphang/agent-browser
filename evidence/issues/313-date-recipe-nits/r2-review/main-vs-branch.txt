@@ -1,0 +1,12 @@
+main: origin/main e1c1234988cff4d3d12bd72f7d43fba23f73620a code (git archive) + branch test_type.py/test_allowlist.py at 1d9db76d90357a8bd71bf348ad99c58d4d9b2038
+$ uv run pytest -q tests/test_type.py tests/test_allowlist.py  (in scratch copy of main)
+            raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
+>               raise Fail("stale ref, run snapshot")
+E               abx.cli.Fail: stale ref, run snapshot
+FAILED tests/test_type.py::test_date_field_rebuilt_while_the_act_waits_its_turn_is_still_pressed_in_its_first_part
+1 failed, 37 passed in 0.29s
+
+branch: 1d9db76d90357a8bd71bf348ad99c58d4d9b2038
+$ uv run pytest -q tests/test_type.py tests/test_allowlist.py
+......................................                                   [100%]
+38 passed in 0.20s
