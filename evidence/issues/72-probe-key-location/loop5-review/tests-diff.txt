@@ -1,0 +1,130 @@
+# HEAD 336a4d99; tests commit 9181a7c
+$ git log -p --first-parent --no-merges 9181a7c..HEAD -- abx/tests stealth-check/t_abx.py
+(end; exit=0)
+
+$ git show --remerge-diff 7004f078 -- abx/tests stealth-check/t_abx.py
+7004f078 Merge origin/main (2c4ac47) into issue/72-probe-key-location
+
+$ git show --remerge-diff dcd5722f -- abx/tests stealth-check/t_abx.py
+dcd5722f Merge origin/main (41c5f95) into issue/72-probe-key-location
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index 3109e65e..40ce9145 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -410,9 +410,6 @@ ALL_CHECKS = [
+     "nav headers: open and link click send the same header names in the same order, apart from Referer",
+     "screenshot: PNG size == innerWidth x innerHeight (CSS px, C14)",
+     "click x,y: point read off the screenshot lands on that button (C14)",
+-<<<<<<< 777bbb86 (evidence: #72 loop-4 gatekeeper - merged main, unruled C13 index change blocks merge)
+-    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+-=======
+     "cut emoji in the page text: open, snapshot, text, click each print ok, exit 0, log one row; one click (#163)",
+     "cut emoji in document.title: open, snapshot, text, click each print ok, exit 0, log one row; one click (#163)",
+     "type: on a button refused before any click (`cannot type into <ref> (button)`), no click, no key (#164)",
+@@ -590,7 +587,7 @@ ALL_CHECKS = [
+     "rules); `click` on that link prints the detail page's url and title with no `settle:` line, and the page says it "
+     "was prerendered and activated; then `text` prints its list, `snapshot` heads with its url and title, and `click` on "
+     "its Save button lands as a trusted click (#233; main: `settle: timeout`, `url=?`, empty text, `stale ref`)",
+->>>>>>> 41c5f953 (skills: a second browser lane (A2) with its own integration ports, trial for loop 5 (#365))
++    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -2744,7 +2741,7 @@ def run_checks():
+     every = [k for l in PG for k in l["x"]["keys"]]
+     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
+     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
+-    check(ALL_CHECKS[104], {k for _, k, _ in seen} == mod_names and not bad_loc,
++    check(ALL_CHECKS[217], {k for _, k, _ in seen} == mod_names and not bad_loc,
+           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+ 
+     # 13b upload (#8, #161): after the probe-wide checks, before the focus checks so they cover it ------------------------
+
+$ git show --remerge-diff 05e7715b -- abx/tests stealth-check/t_abx.py
+05e7715b Merge origin/main (b2feab3) into issue/72-probe-key-location
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index bd0479f5..b2f9047c 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -377,9 +377,6 @@ ALL_CHECKS = [
+     "snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1)",
+     "select: option chosen by trusted keys, trusted input+change", "select: multi-word option via type-ahead",
+     "select: unknown option refused, nothing changed",
+-<<<<<<< 74aaa3cd (Merge pushed PR head into the rebased #72 branch (no force-push))
+-    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+-=======
+     "back: no previous page in an adopted tab closes it, url= is its opener (#106)",
+     "back: click in the opener after the close lands visible and focused (#106)",
+     "back: closing an adopted tab runs its beforeunload first, as a person's close does (#106 V106-1)",
+@@ -403,7 +400,7 @@ ALL_CHECKS = [
+     "nav headers: open and link click send the same header names in the same order, apart from Referer",
+     "screenshot: PNG size == innerWidth x innerHeight (CSS px, C14)",
+     "click x,y: point read off the screenshot lands on that button (C14)",
+->>>>>>> b2feab33 (devel-loop: poteto-agent workers, self-repair scan mode, merge-not-rebase (#160))
++    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -1270,7 +1267,7 @@ def run_checks():
+     every = [k for l in PG for k in l["x"]["keys"]]
+     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
+     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
+-    check(ALL_CHECKS[75], {k for _, k, _ in seen} == mod_names and not bad_loc,
++    check(ALL_CHECKS[104], {k for _, k, _ in seen} == mod_names and not bad_loc,
+           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+ 
+     # 14 focus steal ----------------------------------------------------------------------------------------------------------
+
+$ git show --remerge-diff 74aaa3cd -- abx/tests stealth-check/t_abx.py
+74aaa3cd Merge pushed PR head into the rebased #72 branch (no force-push)
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index d61bb51f..0b1553a7 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -292,7 +292,6 @@ ALL_CHECKS = [
+     "probe control: main frame tampered -> A11 disagreement reported",
+     "probe: no foreign stack frames in hooked DOM APIs (B3)",
+     "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
+-<<<<<<< 4c65ed90 (evidence: #72 loop-3 gatekeeper (REPORT.md, gates, rebased tests, DECISIONS))
+     "caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap",
+     "caps: the server sees the third request >= 30 s after the first",
+     "StaticText: clicking a label's text clicks it (checkbox toggled)",
+@@ -315,8 +314,6 @@ ALL_CHECKS = [
+     "snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1)",
+     "select: option chosen by trusted keys, trusted input+change", "select: multi-word option via type-ahead",
+     "select: unknown option refused, nothing changed",
+-=======
+->>>>>>> 671dd405 (evidence: #72 r1 review - gate pass (1 nit))
+     "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+@@ -964,11 +961,7 @@ def run_checks():
+     every = [k for l in PG for k in l["x"]["keys"]]
+     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
+     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
+-<<<<<<< 4c65ed90 (evidence: #72 loop-3 gatekeeper (REPORT.md, gates, rebased tests, DECISIONS))
+     check(ALL_CHECKS[75], {k for _, k, _ in seen} == mod_names and not bad_loc,
+-=======
+-    check(ALL_CHECKS[51], {k for _, k, _ in seen} == mod_names and not bad_loc,
+->>>>>>> 671dd405 (evidence: #72 r1 review - gate pass (1 nit))
+           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+ 
+     # 14 focus steal ----------------------------------------------------------------------------------------------------------
+
+# pending: trial merge of origin/main 3ca93db0 (git merge-tree --write-tree HEAD origin/main), t_abx.py conflict region and main-side check() calls on [217]/[218]:
+$ git merge-tree --write-tree HEAD origin/main  -> exit 1, tree eb7979ab94eac59289cb16f8b615890e31420953, conflicts: DECISIONS.md, stealth-check/t_abx.py
+590:<<<<<<< HEAD
+591:    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+592:=======
+593:    "type --settle: `type <combobox ref> \"San F\" --settle` on typesettle.html, then `snapshot` at once, lists the three "
+595:    "type --settle: in those runs the page saw one mousedown and the keydowns of `San F` from `type`, no other input "
+597:>>>>>>> origin/main
+1443:    check(ALL_CHECKS[217], all(r["exits"] == [0, 0, 0, 0] and r["options"] == places for r in runs), f"runs={runs}",
+1445:    check(ALL_CHECKS[218], all(r["keys"] == "San F" and r["presses"] == 1 for r in runs), f"runs={runs}",
+2778:    check(ALL_CHECKS[217], {k for _, k, _ in seen} == mod_names and not bad_loc,
