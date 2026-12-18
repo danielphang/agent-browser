@@ -19,3 +19,26 @@
 - Dropped humanizer's guidance for personal and informal writing (samples, essays, rants), and Flutter's Dart- and Flutter-specific rules.
 - Wrote new examples. None comes from the bake-off passages.
 - **After the second bake-off (not re-tested):** both judges marked the merged skill down for counting and framing lead-ins ("The first proposal needs six changes:", "for three reasons") and for labels flattened to one word. The Google rule "introduce a list with a complete sentence" pushed the writer to invent those sentences. Section 4 now allows only a lead-in the source supports, and section 3 says to keep a label's meaning. `evidence/writing-skill-bakeoff/round-2/crisp-writing.tested.md` is the exact text the judges scored.
+
+## Round 3 (2026-12-18): the owner's house rules
+
+The owner found Claude habits that no tested skill fixed, and asked for five rules. Each is now in `SKILL.md`:
+
+- **Clefts** such as "is the part that" and "the one that" (section 3).
+- **"Not X but Y" in all its forms**, including "X, not Y", "X rather than Y" and "X instead of Y" (section 3).
+- **False choices**: two things presented as alternatives when both apply (section 3).
+- **A plain description first**, before names, codes and detail (section 2, rule 11).
+- **IDs kept secondary**: no bare issue number, hash or finding code as the subject or object of a sentence (section 2, rule 12).
+
+`check.py` counts candidates for the first two patterns and for bare IDs.
+
+A third blind test covered the six passages from rounds 1 and 2 plus three held-out passages from agent merge reports. Two judges scored seven versions. The new rules scored 96.2 and 94.3 over two runs, against 93.3 for the round-2 skill and 92.0 for humanizer. On the checker, the flagged patterns fell from 21 in the source (1 cleft, 7 "not X" forms, 13 bare IDs) to 1 or 2 per run.
+
+**Lines added after the test (not re-tested):**
+- "Copy each ID exactly; don't infer what it means." One run expanded "r2" to "round 2" and added an expectation the source only implied. One judge failed it on the first scoring.
+- The verdict-stacking example in the cleft item.
+- The pointer to `check.py`.
+
+A patch that allowed "X rather than Y" for two real options was tested and dropped: it brought back bare IDs and "instead of".
+
+Until round 3, the mode list's example "Keep the inner shape." came from a test passage. It now reads "Keep the retry queue." Runs with and without that example scored the same on that passage.

@@ -32,7 +32,7 @@ Light edits leave the draft's shape in place, and the shape is often the problem
 - **How-to and tutorial:** imperative commands to "you". Action only. Say what the reader sees after each step if the source says it.
 - **Reference:** dry, complete statements of fact. Mirror the structure of the thing described.
 - **Explanation and design notes:** reasons, constraints, trade-offs. A view is allowed here and nowhere else.
-- **Recommendation to a decision-maker:** lead with the decision as a direct statement or an imperative ("Keep the inner shape."), then the reason.
+- **Recommendation to a decision-maker:** lead with the decision as a direct statement or an imperative ("Keep the retry queue."), then the reason.
 
 **Then rewrite each sentence:**
 
@@ -44,8 +44,10 @@ Light edits leave the draft's shape in place, and the shape is often the problem
 6. **Put the point first.** The first sentence of a passage states the answer, outcome or decision. The first words of a paragraph or list item name its subject. Put the purpose or condition before the instruction: "To deploy, run…", "If the build fails, check the logs."
 7. **One idea per sentence.** Split a sentence that carries two thoughts. Keep a long sentence that carries one. Split instructions over about 20 words and other sentences over about 25. Vary sentence length: a run of same-length sentences reads as machine output.
 8. **Make every pointer point.** Each "it", "they" and "this" refers to one obvious noun. Never use "this" or "which" to point at a whole clause. Keep "only" and "not" next to the word they change. Break up noun stacks of four or more words.
-9. **One name per thing.** Pick a term and repeat it. Don't swap in synonyms for variety. Write the real symbol, file, flag or command, not a description of it.
+9. **One name per thing.** Pick a term and repeat it. Don't swap in synonyms for variety. Where the reader will type or search for a symbol, file, flag or command, write its real name in code font.
 10. **Say what it does, with the number.** Name the mechanism, component, count or condition the source gives. Cut a sentence that could appear unchanged in another project's docs.
+11. **Lead with a plain description.** Open each passage, item and sentence with what the thing is or does, in everyday words. Names, codes and detail come after. "The nightly export job failed three times" comes before "(JOB-114, runs 7 to 9)".
+12. **Keep IDs secondary.** A bare ID is never the subject or the object of a sentence. IDs include issue and PR numbers, commit hashes, ticket keys, review-finding codes ("R1-N2"), round and run labels ("r2", "rvf1") and step or lane codes. Say what the thing is in words, then give the ID in parentheses or after a comma. Test: delete every ID, and the sentence must still say who did what to what. Copy each ID exactly: "r2" stays "r2", never "round 2". Describe it only with words the source gives, and don't infer what it means or what should have happened. Code the reader types (a command, flag, path or field name) is not an ID; keep it in code font.
 
 **Example (recommendation to an owner)**
 
@@ -61,13 +63,23 @@ Light edits leave the draft's shape in place, and the shape is often the problem
 >
 > Right: A failed upload gets three retries. After the third, the job is marked failed.
 
+**Example (IDs as subjects)**
+
+> Before: R2-N1 is deferred to #88. 4f2c9e1 fixes R2-N3.
+>
+> After: The reviewer's note about log rotation is deferred to a follow-up issue (#88). Commit 4f2c9e1 fixes the stale-cache note (R2-N3).
+
+The source must say what each ID refers to. If it doesn't, keep the ID and name the kind of thing it is ("finding R2-N1"); don't guess its content.
+
 ## 3. Slop: cut these patterns
 
-Check the rewrite, not only the draft. One match proves little; clusters do. Each item says what to keep.
+Check the draft, then check your rewrite. One match proves little; clusters do. Each item says what to keep.
 
 **Staging instead of stating**
 
-- **Not X but Y.** Cut "not just X, but Y", "less X, more Y", "rather than simply" and a denial followed by a correction, when the negative half answers nobody. Keep a real contrast where both halves inform.
+- **Not X but Y.** This includes "not just X, but Y", "X, not Y", "X rather than Y", "X instead of Y", "less X, more Y", "refused, not slept" and a denial followed by a correction. State X alone. If the negative half carries a fact (an option the team considered and rejected, or a wrong assumption the reader is likely to hold), state that fact in its own positive sentence: "The notes were deferred rather than sent to a second fix round" becomes "The notes go to a follow-up issue. A second fix round was considered and not run."
+- **False choices.** Don't present two things as alternatives when both happen, both apply or they work at different times. "Instead of", "rather than", "X or Y?" and "not X but Y" often hide this. Say how they relate: order, scope or condition. "Use the cache instead of the database" becomes "Read from the cache. On a miss, read the database."
+- **"The part that" and other clefts.** "X is the part that produced Y", "the thing that", "the one that", "the reason is that", "what makes X work is", "it is X that". State it directly: "X produced Y". "The parser is the part that caused the outage" becomes "The parser caused the outage." Also merge a verdict stacked on its evidence: "It is right, and it handled every request" becomes "It handled every request, so keep it."
 - **Closers and verdicts.** Cut a final sentence that restates the paragraph ("That's the real win", "This matters because…", a closing "Overall" or "Ultimately"). After an example or number, don't add a moral. Keep a consequence the reader couldn't infer.
 - **Run-ups.** Cut announcements of the next sentence: "Here's the thing", "Let's dive in", "The part nobody tells you", "It's worth noting that", "Note that". Don't pre-announce what a list or section will say.
 - **Self-answered questions.** "The result? Faster builds." becomes "Builds are faster."
@@ -116,6 +128,7 @@ Before you return the text, read the source and the rewrite side by side.
 
 - Tick each fact, number, literal, condition and hedge. Restore anything lost.
 - Scan for sentences that point to nothing in the source, and for actors you named that the source didn't. Remove them.
+- Search the rewrite for "not", "instead of", "rather than", "the part that", "the one that" and every bare ID. Each hit must pass sections 2 and 3, or go. In this repo, `python3 dev-skills/crisp-writing/check.py FILE.md` lists these hits for you. It lists candidates: a real contrast or an ID in parentheses can stay.
 - Read the rewrite for the slop patterns above. Fixing one tell often creates another: a bold-label list, a staged reveal or a run of fragments.
 - Check that the rewrite changed the sentences that failed the voice rules. If most sentences are untouched, check them again against section 2.
 

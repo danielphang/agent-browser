@@ -2,7 +2,9 @@
 
 Stage: tooling selection · Verdict: **crisp-writing**, installed at `dev-skills/crisp-writing/`. Round 1 picked
 humanizer (blader/humanizer v5.0.0). Round 2 merged humanizer, both pstack skills and the Flutter style skill into
-crisp-writing, added a sentence-voicing pass, and beat humanizer in a second blind test. Round 2 is at the end.
+crisp-writing, added a sentence-voicing pass, and beat humanizer in a second blind test. Round 3 added the owner's
+house rules (clefts, "not X but Y" forms, false choices, plain description first, IDs kept secondary) and tested them
+on three held-out passages as well. Rounds 2 and 3 are at the end.
 
 Question: which agent writing skill best turns our technical docs into crisp prose with no AI-writing tells, without
 changing what they say?
@@ -108,6 +110,57 @@ shuffle. Two new judge agents (Opus 5.5, Fable 5.2) scored them. `round-2/script
 sentence". The installed skill now allows only a lead-in the source supports, and it says to keep a label's
 meaning. `round-2/crisp-writing.tested.md` is the exact text the judges scored.
 
+## Round 3: the owner's house rules (2026-12-18)
+
+The owner found Claude habits in round 2's best output that no skill fixed. One example is "It is right, and it is
+the part that produced the 40 merges." The owner asked for five rules: no clefts such as "the part that", no
+"not X but Y" in any form, no false choices, a plain description first, and IDs kept secondary. Round 3 added them to
+the skill (sections 2 and 3) and to the rubric (dimensions D2, D3 and D7, weights unchanged). `round-3/rubric.md`
+records the change.
+
+**Passages.** The six from rounds 1 and 2, plus three held-out passages from agent merge reports, which are dense
+with bare IDs: the status paragraph of the pacing-limit report, the deferred list of the close-tab report, and the
+decisions list of the contenteditable report. See `round-3/passages.md`.
+
+**Checker.** `round-3/scripts/check.py` (installed as `dev-skills/crisp-writing/check.py`) counts clefts, "not X"
+forms and bare IDs. It flags candidates. A reader decides whether each one stays.
+
+**First judging, 5 versions.** The new rules removed nearly every flagged pattern. One run lost a passage to the
+fact check: it expanded the round label "r2" to "round 2" and added "The next command should go to the opener".
+The judges' notes also flagged two-item lists, runs of short sentences, and an awkward rewrite of a real two-option
+comparison. Results are in `round-3/judge-first/`.
+
+**Patch, then a fresh judging of 7 versions.** A patch (`round-3/crisp-writing-v3.1.tested.md`) added four lines:
+copy IDs exactly, allow "X rather than Y" for two real options, join runs of short sentences, and use lists only for
+three or more items. Two new runs of the patched skill joined the packet. Two new judges scored all seven versions
+on a fresh shuffle (`round-3/judge/`).
+
+| version | mean | best picks (of 18) | held-out passages | gate fails | flagged patterns (checker) |
+|---|---|---|---|---|---|
+| **house rules, run A** | **96.2** | 5 | **97.3** | 0/18 | 1 |
+| **house rules, run B** | 94.3 | 4 | 95.5 | 0/18 | 2 |
+| patched, run A | 94.8 | 5 | 96.5 | 0/18 | 4 |
+| patched, run B | 94.4 | 3 | 90.8 | 0/18 | 10 |
+| round-2 skill | 93.3 | 1 | 92.0 | 0/18 | 9 |
+| humanizer | 92.0 | 0 | 93.7 | 0/18 | 9 |
+| original | 84.4 | 0 | 83.2 | 0/18 | 21 |
+
+- **The house rules won.** They led on both the rubric and the checker, and they did best on the held-out passages.
+- **The patch did not help.** Its allowance for "X rather than Y" brought back bare IDs and "instead of". It was dropped,
+  except for the line "copy each ID exactly", which guards against the one gate failure.
+- **The fact check is noisy on borderline calls.** The run that failed in the first judging passed in the second.
+- **The owner's example sentence is only partly fixed.** The house-rule runs wrote "It is right, and it produced the
+  40 merges." "The part that" is gone; the stacked verdict remains. A generic example for that pattern was added
+  after the test.
+
+**A leak, found and measured.** From round 2 until this round, the skill's mode list used "Keep the inner shape." as
+an example. That phrase names the subject of a test passage. The patched runs used a neutral example and scored
+98.5 and 96.5 on that passage, against 96.5 and 97.0 for the house-rule runs. The leak did not change the result.
+
+**Installed version.** The house-rule text, plus the "copy each ID exactly" line, the stacked-verdict example and a
+pointer to `check.py`. Those three additions are untested. `round-3/crisp-writing-v3.tested.md` is the exact text the
+judges scored.
+
 ## Rerun
 
 ```sh
@@ -116,4 +169,5 @@ python3 scripts/blind.py $B $K        # writes $B/judge/packet.md and $K/key.jso
 python3 scripts/score.py $B $K judge-a.json judge-b.json
 python3 scripts/tells.py passages.md arms/*.md
 python3 round-2/scripts/voice.py $B               # edit depth and voicing, per arm
+python3 round-3/scripts/check.py passages.md arms/*.md   # clefts, "not X" forms, bare IDs
 ```
