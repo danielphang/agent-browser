@@ -1,79 +1,85 @@
 # #346 `click` on a native range input presses its thumb, so the value stays
 
-State at the end of fix wave 1 (coder, after the round 1 verifier): PR open, waiting for the round 2 verifier and
-the reviewer.
+Final state, written by the gatekeeper at the branch head after the round 2 code review. The last verifier passed
+(`rvf1-verifier`), the last reviewer passed with one should-fix about this report (`r2-review`), and every gate is in
+`gates.txt`. The branch is up to date with `origin/main` (`3ca93db0`); after `git merge origin/main` the full unit
+suite passes, 841 tests (`rebased-tests.txt`).
 
 ## What changed
 
 `abx click` on a native `<input type=range>` now presses inside the range's thumb, so the range takes focus and
-keeps its value. On main the press went to a random point in the inner 60 % of the input's box, which lies on the
-track, and Chrome moved the thumb to it: the click set a value nobody asked for.
+keeps its value. On main the press went to a random point in the inner 60 % of the input's box. That point lies on
+the track, and Chrome moved the thumb to it, so the click set a value nobody asked for and still printed `ok`.
 
-`Tab.thumb` (`abx/abx/page.py`) finds the thumb the way `first_part` finds a date field's parts. A function run in
-abx's isolated world (`RANGE_JS`) asks whether the node is a range input. If it is, `DOM.describeNode` (depth -1,
-pierce) reads the input's user-agent shadow tree, where Chrome 158 draws the thumb as a DIV with id `thumb`
-(`r1-coder/describe-range.txt`). `click_node` takes only the press point from the thumb: from the part of the
-thumb's box inside the input's box (`_overlap`), or from the whole thumb box when the two share no area. A custom
-thumb can overflow its range, and an `overflow:hidden` box around the range can crop that part (fix wave 1). The
-hidden, inert and disabled guards, both hit tests and the name of a cover still judge the input, as on main. The
-`_spinbuttons` walker became `_parts(node, name, value)`, which both lookups share. No CDP method is added.
-
-Docs: `skills/browser/SKILL.md` (the `click` entry), `DESIGN-abx.md` (the click point and the `DOM.describeNode`
-allowlist note), `TELLS.md` C3 and `DECISIONS.md`.
+- `Tab.thumb` (`abx/abx/page.py`) finds the thumb the way `first_part` finds a date field's parts. A function in
+  abx's isolated world (`RANGE_JS`) asks whether the node is a range input. If it is, `DOM.describeNode` (depth -1,
+  pierce) reads the input's user-agent shadow tree, where Chrome 158 draws the thumb as a DIV with id `thumb`
+  (`r1-coder/describe-range.txt`).
+- `click_node` takes only the press point from the thumb. It draws the point from the part of the thumb's box inside
+  the input's box (`_overlap`), or from the whole thumb box when the two share no area. A custom thumb can overflow
+  its range, and an `overflow:hidden` box around the range can crop that part (fix wave 1, finding V346-1).
+- The hidden, inert and disabled guards, both hit tests and a cover's name still judge the input, as on main.
+- `_spinbuttons` became `_parts(node, name, value)`, shared by both lookups. It yields only nodes below the one it is
+  given, so a page's own attributes on the input never stand in for its part (review fix wave 1, finding R346-1).
+  This also changes `type`: on `<input type=date role=spinbutton>`, `type` now presses the date's first part and
+  sets the date, where main printed `ok` and left no date in 7 of 10 loads (`rvf1-coder/repro/main.txt`).
+- No CDP method is added. `DOM.describeNode` and `DOM.getContentQuads` are on the allowlist, and
+  `abx/tests/test_allowlist.py` is unchanged.
+- Docs: `skills/browser/SKILL.md` (the `click` entry), `DESIGN-abx.md`, `TELLS.md` C3 and `DECISIONS.md`.
 
 ## Proof
 
-- **Red on main, unit.** The tests commit `37b7043c` adds `abx/tests/test_range_click.py`. Its fake Chrome lays out
-  ranges as Chrome 158 does. Four tests check that the press lands inside the thumb's box: a thumb at the low end, at
-  the high end, at the far end of a vertical range, and a 44 px custom thumb that overflows its 12 px input. All four
-  fail on main (`r1-coder/red.txt`). A fifth test pins that a range under a cookie dialog is refused with the
-  dialog's name and close ref, and nothing is pressed. It passes on main and on the branch.
-- **Red on main, integration.** `t_abx.py` checks 219 to 221 (`check_range_thumb`, in the tests commit) use
-  `stealth-check/www/rangethumb.html`: five ranges on a 0-1000 scale, at 0, 500 and 1000, a vertical one at 250 and
-  a 44 px custom thumb at 750, with 5 fresh loads. `r1-coder/run_range_check.py` loads t_abx.py and runs that check
-  alone. With main's abx, the value changed in 23 of 25 clicks and each click printed `ok`
-  (`r1-coder/main-range-check.txt`, `main-range-summary.txt`). The two clicks that kept the value had landed inside
-  the thumb by chance.
-- **Green on the branch.** In the full integration run, all 25 clicks keep the value with no input or change event,
-  the next snapshot marks the range `(focused)`, and the page logs one trusted mousedown inside the thumb's box
-  (`r1-coder/integration.txt` lines 171-173). The harness reads that box from the shadow tree before the click. In
-  the r1 driver run, 3 of the 5 presses on the 44 px thumb landed outside the input's own box and were accepted
-  (`r1-coder/branch-range-check.txt`). Fix wave 1 keeps every press inside the input's box.
-- **Main vs branch on paths the tests miss.** `r1-coder/edge/main.txt` and `branch.txt` click each slider on
-  `edge/www/edge.html`, 3 fresh loads each. With a zero-width thumb, main changed the value 3 of 3 times and the
-  branch 0 of 3. An RTL range gave the same. One slider is two stacked ranges whose inputs take no pointer events and
-  whose thumbs do, as price-range sliders are built. Main refused 5 of 6 of its clicks as `covered by div`. The
-  branch clicked 6 of 6, focused the range and kept its value. With a thumb hidden by `display:none`, both refuse
-  `not clickable (hidden)`. Main does better on none of these.
-- **Fix wave 1: a custom thumb cropped by the box around its range** (finding V346-1). The verifier's edge page
-  puts a 44 px thumb on a 12 px range inside a 14 px `overflow:hidden` box (`r1-verifier/edge/www/edge2.html`).
-  Chrome hit-tests the cropped part of the thumb to `<body>` (`r1-verifier/edge/clip-geometry.txt`). Before the fix,
-  `click` failed `not clickable (covered by body)` in 4 of 10 fresh loads and `hover` in 6 of 10
-  (`rf1-coder/repro/before-fix.txt`).
-  After it, both succeed 10 of 10, and each click keeps the value and focuses the range
-  (`rf1-coder/repro/after-fix.txt`). On the same 10 loads, main's `click` changed the value every time and main's
-  `hover` succeeded every time (`rf1-coder/repro/main.txt`). New unit tests, added lines only in `c0d1d2fc`, run 20
-  seeded clicks and 20 seeded hovers on that layout in the fake Chrome. Before the fix 24 of the 40 failed with
-  `NotClickable: covered by body` (`rf1-coder/red.txt`); after it all pass (`rf1-coder/unit.txt`).
-- **Fix wave 1, the other edges.** On the verifier's edge page, `click` and `hover` succeed 5 of 5 and keep the
-  value on the cropped thumb, on a 1200 px range in a strip that scrolls sideways, on a range with datalist ticks and
-  on a range in an iframe (`rf1-coder/edge/edge2-branch.txt`; main: `r1-verifier/edge/main.txt`). On the r1 coder's
-  edge page, the zero-width thumb, the RTL range and both thumbs of the price slider succeed 3 of 3 for `click` and
-  for `hover` and keep the value. The `display:none` thumb is refused `hidden` (`rf1-coder/edge/edge1-branch.txt`).
-  Main's `hover` refuses that thumb `hidden` as well, and refuses 2 of 3 hovers on each price-slider thumb as
-  `covered by div` (`rf1-coder/repro/main.txt`).
-- **Everything else.** At the fix-wave head the full unit suite passes, 820 tests (`rf1-coder/unit.txt`). The full
-  integration run on lane A gives 219 PASS, 1 FAIL, 6 not exercised, exit 1 (`rf1-coder/integration.txt`). Checks 219
-  to 221 pass, and the five presses on the 44 px thumb all land inside the input's 12 px band
-  (`rf1-coder/budget-presses.txt`). The one FAIL is the #164 RV1 typing check: the previous command's last keyup fell
-  37 ms inside its 300 ms key window (`rf1-coder/key-window.txt`). That race is open issue #209, which predates this
-  branch, and the diff touches no typing code. In round 1 the coder's run had 220 PASS and 0 FAIL
-  (`r1-coder/integration.txt`). No test line changed after the tests commit (`rf1-coder/tests-untouched.txt`).
+- **Red on main.** The tests commit `37b7043c` adds `abx/tests/test_range_click.py`. Its four thumb-point tests fail
+  on main (`r1-coder/red.txt`). `t_abx.py` checks 219 to 221 run on `stealth-check/www/rangethumb.html`, five ranges
+  on a 0-1000 scale. On main's abx, the value changed in 23 of 25 clicks and each click printed `ok`
+  (`r1-coder/main-range-check.txt`). Later main runs changed it in 25 of 25 and 22 of 25
+  (`r1-verifier/regress/main-summary.txt`, `r2-verifier/regress/range-summary.txt`).
+- **Green on the branch.** In the full integration run at the final code, all 25 clicks keep the value with no input
+  or change event. The next snapshot marks the range `(focused)`, and the page logs one trusted mousedown inside the
+  thumb's box (`rvf1-verifier/integration.txt` lines 170-172). That run gives 220 PASS, 0 FAIL, 6 not exercised,
+  exit 0.
+- **Main vs branch on paths the tests miss.** Main does better on none. A zero-width thumb and an RTL range: main
+  changed the value 3 of 3 times, the branch 0 of 3. A dual-thumb price slider: main refused 5 of 6 clicks as
+  `covered by div`, the branch clicked 6 of 6 and kept the value (`r1-coder/edge/`). On the verifier's second edge
+  page (a cropped 44 px thumb, a 1200 px range in a strip that scrolls sideways, datalist ticks, a range in an
+  iframe), the branch passed 80 of 80 clicks and hovers with every value kept. Main's clicks changed the value in 33
+  of 40 (`r2-verifier/regress/`).
+- **Fix wave 1, the cropped thumb.** Before the fix `click` failed `covered by body` in 4 of 10 fresh loads and
+  `hover` in 6 of 10, where main's hover succeeded. After it both succeed 10 of 10 and each click keeps the value
+  (`rf1-coder/repro/before-fix.txt`, `after-fix.txt`).
+- **Review fix wave 1, the input's own attributes.** On `<input type=range id=thumb>` the branch now keeps the value
+  in 10 of 10 fresh loads, and on `<input type=date role=spinbutton>` `type` sets the date 10 of 10. Main managed 0 of
+  10 and 1 of 10 in the same run (`rvf1-verifier/repro/branch.txt`, `repro/main.txt`). The 21 new tests are red on
+  the unfixed `page.py` and green at the head (`rvf1-verifier/new-tests-red-green.txt`).
+- **Tests untouched.** Every test change after the tests commit adds lines only: 96 lines across
+  `test_range_click.py` and `test_type.py`. No line under `abx/tests` or in `stealth-check/t_abx.py` was removed or
+  changed, and the branch has no merge commits (`r2-review/tests-untouched.txt`, rechecked by the gatekeeper at
+  `ceee08d8`). Nothing needs a ruling in `DECISIONS.md`.
 
 ## Not exercised
 
-The screen was locked (`r1-coder/screen-state.txt`, `rf1-coder/screen-state.txt`), so the integration runs' focus
-checks and the #233 prerender check are not exercised. The diff touches no launch, focus or prerender code.
+The screen was locked for every integration run (`com.apple.loginwindow` in each round's `screen-state.txt`). The
+focus checks (launch frontmost restore, focus steal, new-tab focus restore) and the #233 prerender check are
+therefore not exercised. The diff touches no launch, focus or prerender code: it changes `abx/abx/page.py` only, and
+neither `chrome.py` nor `cli.py`.
+
+An integration FAIL in two earlier runs was the #164 RV1 typing check. The previous command's last keyup landed
+inside the check's 300 ms key window (`r1-verifier/key-window.txt`, `rf1-coder/key-window.txt`). Main has the same
+race, open issue #209, and the diff touches no typing code. The last two runs passed it.
+
+## Deferred
+
+Nothing is deferred to a follow-up issue: the loop ended before its cap with no open blocking or should-fix finding.
+One reviewer nit stays open as a note (R346-3): the fake Chrome in `test_range_click.py` answers only for the
+`RANGE_JS` constant, as the suite already does for `COVER_JS` and `SPANS_JS`. The reviewer asked for no change.
+
+## Decisions made without you
+
+- Only the press point comes from the thumb; every guard still judges the input, and `hover` on a range also ends
+  on its thumb (`DECISIONS.md`, #346 entry).
+- The round 2 reviewer's one should-fix (R2-346-1) said this report and the PR body were stale and omitted the
+  `type` change above. The gatekeeper fixed it by rewriting both at the final head, with no further coder round,
+  because the finding touches only evidence prose.
 
 ## Checks
 
@@ -131,3 +137,73 @@ gate: `{"gate": "fail", "stage": "06-code", "round": 2, "role": "coder (fix wave
 | integration t_abx.py full run at f8c89109, lane ports 9347/8780: 219 PASS, 1 FAIL (#164 RV1: latefield2's last keyup fell 37 ms inside the next command's 300 ms key-window pad, the race open issue #209 holds and the r1 verifier's 3 repeats classified as a finding, V346-2), 6 not exercised, exit 1. Not repeated: the diff touches no typing code | fail | `rf1-coder/integration.txt` |
 | stealth: no CDP method added (the fix reads one more DOM.getContentQuads box, allowlisted, only on a range); probe-wide checks A1, B1, C1, B2, B5, C2, C7/C11, C10, A4, A11, B3 pass in the full run | pass | `rf1-coder/integration.txt` |
 | focus checks (launch frontmost restore, focus steal, new-tab focus restore) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 6 NOT-EXERCISED. The diff touches no launch, focus or prerender code |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) and the #233 prerender check"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 9f1b76a5: 820 passed, exit 0 (test_allowlist.py among them, unchanged) | pass | `r2-verifier/unit.txt` |
+| tests-untouched: git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py adds 56 lines to test_range_click.py and removes or changes 0; no merge commits on the branch; the tests commit itself removes 0 lines. Nothing to rule in DECISIONS.md | pass | `r2-verifier/tests-untouched.txt` |
+| V346-1 re-check (the fix wave's finding), r1-verifier's own edge2.py on edge2.html, 10 fresh loads: branch click Clipped 10 of 10 exit 0 with the value kept and the range focused, hover Clipped 10 of 10; 0 `covered by body` lines. Before the fix it failed 4-6 of 10 (rf1-coder/repro/before-fix.txt), so 0 of 20 is well outside that rate | pass | `r2-verifier/regress/edge2-branch.txt` |
+| issue proof, integration: t_abx.py checks 219-221 pass at 9f1b76a5: 25 of 25 clicks on rangethumb.html keep the value with no input or change event, leave the range (focused), and are one trusted mousedown inside the thumb box; the 5 presses on the 44 px Budget thumb land 18-24 px below its top, inside the 12 px input's band (16-28 px) | pass | `r2-verifier/regress/range-summary.txt` |
+| main-vs-branch regression run, rangethumb.html (r1-coder/run_range_check.py, same branch harness, ports 9345/8785): main changed the value in 22 of 25 clicks with 3 of 25 presses inside the thumb (checks 219 and 221 FAIL, exit 1); branch 0 of 25 changed, 25 of 25 inside (3 PASS, exit 0) | pass | `r2-verifier/regress/range-summary.txt` |
+| main-vs-branch regression run, edge2.html (cropped thumb, 1200 px range in a sideways strip, datalist ticks, range in an iframe; click and hover, 10 loads each): branch 80 of 80 exit 0 with every value kept; main 80 of 80 exit 0 but its clicks changed the value in 33 of 40 (kept 1, 0, 4, 2 of 10); hover equal (10 of 10 on both). Main does better on none | pass | `r2-verifier/regress/main-vs-branch.txt` |
+| main-vs-branch regression run, r1 coder's edge.html (display:none, zero-width thumb, RTL, both thumbs of a dual price slider; click and hover, 3 loads each): branch 24 of 30 exit 0 with every value kept, display:none refused `hidden` 6 of 6; main refuses display:none the same, changes the value on zero-width and RTL clicks 6 of 6, and refuses both price thumbs `covered by div` 12 of 12 (click and hover). Main does better on none | pass | `r2-verifier/regress/main-vs-branch.txt` |
+| integration t_abx.py full run at 9f1b76a5, lane ports 9344/8784, load avg 3.04 at start: 220 PASS, 0 FAIL, 6 not exercised, exit 0 (the #209 key-window race did not fire this run) | pass | `r2-verifier/integration.txt` |
+| stealth: no CDP method added by the fix wave (one more DOM.getContentQuads box read, allowlisted, only on a range); probe-wide checks in the full run pass | pass | `r2-verifier/integration.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 6 NOT-EXERCISED. The fix wave touches no launch, focus or prerender code |
+
+### r1-review — code reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 91f5b48d: 820 passed, exit 0 (test_allowlist.py among them, unchanged) | pass | `r1-review/unit.txt` |
+| tests-untouched: git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py adds 56 lines to test_range_click.py and removes or changes 0; the tests commit 37b7043c removes 0 test lines; no merge commits on the branch. Nothing to rule in DECISIONS.md | pass | `r1-review/tests-untouched.txt` |
+
+Findings:
+- **R346-1** (should-fix) Tab.thumb walks the range input's describeNode tree with _parts, which tests the input node's own attributes first. A page's `<input type=range id="thumb">` therefore matches itself, thumb() returns the input, and click_node falls back to main's random point on the track, so the click moves the value and prints `ok`, the bug #346 fixes. Chrome lists the input's own id among its describeNode attributes (r1-coder/describe-range.txt: `INPUT id=7 attrs=['type', 'range', 'id', 'low', ...]`). In test_range_click.py's fake Chrome, adding only id=thumb to the input drops presses inside the thumb from 20 of 20 to 0 of 20, and thumb() returns 7 (the input) instead of 17. Not run against real Chrome. — repro-id-thumb.txt (driver repro_id_thumb.py)
+
+### rvf1-coder — coder (review fix wave 1, after the round 1 code review) round 3
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (review fix wave 1, after the round 1 code review)", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore) and the #233 prerender check"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| tests red before the fix: the 21 new tests (20 seeded clicks on a range whose own id is thumb, 1 date field whose own role is spinbutton) fail on the unfixed page.py, each because the press lands outside the thumb or the Month part | pass | `rvf1-coder/red.txt` |
+| full unit suite with the fix (tree of 2d6db984): 841 passed (820 before + 21 new), test_allowlist.py among them and unchanged | pass | `rvf1-coder/unit.txt` |
+| tests-untouched: git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py adds 96 lines and removes or changes 0; no merge commits on the branch; nothing to rule in DECISIONS.md | pass | `rvf1-coder/tests-untouched.txt` |
+| issue proof, integration: t_abx.py range checks (value kept with no input or change event, range focused, one trusted mousedown inside the thumb box, 5 ranges x 5 fresh loads) pass at 2d6db984 | pass | `rvf1-coder/integration.txt` |
+| integration t_abx.py full run at 2d6db984, lane ports 9343/8783: 220 PASS, 0 FAIL, 6 not exercised, exit 0; the #283 date checks, which share the changed _parts walk, pass | pass | `rvf1-coder/integration.txt` |
+| main-vs-branch regression run on the R346-1 reproduction in real Chrome (repro/www/ownattr.html, 10 fresh loads, ports 9342/8782): after the fix, click on <input type=range id=thumb> exits 0 with the value kept 10 of 10 and type 01/15/2028 into <input type=date role=spinbutton> sets 2028-01-15 10 of 10; before the fix 1 of 10 and 4 of 10 (repro/before-fix.txt); main 1 of 10 and 3 of 10 (repro/main.txt). Main does better on nothing | pass | `rvf1-coder/repro/after-fix.txt` |
+| stealth: no CDP method added; the fix changes which describeNode nodes count, not what is sent | pass | `rvf1-coder/tests-untouched.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restore) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 6 NOT-EXERCISED. The diff touches no launch, focus or prerender code |
+
+### rvf1-verifier — verifier (re-check after review fix wave 1) round 3
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier (re-check after review fix wave 1)", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) and the prerender check"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| R346-1 reviewer's own reproduction (unit fake Chrome) at HEAD 8d914cf2: with the input's own id=thumb, 20 of 20 seeded presses land inside the thumb and thumb() returns 17 (the thumb), against 0 of 20 and 7 (the input) in r1-review | pass | `rvf1-verifier/repro-id-thumb-at-head.txt` |
+| R346-1 in real Chrome (throwaway Chrome 9346, web 8786, ownattr.html, 10 fresh loads each): branch HEAD keeps <input type=range id=thumb> at 500 after click in 10 of 10 and types 2028-01-15 into <input type=date role=spinbutton> in 10 of 10; main 3ca93db0 on the same script 0 of 10 and 1 of 10 (repro/main.txt). Main does better on nothing | pass | `rvf1-verifier/repro/branch.txt` |
+| the 21 new tests are red on the unfixed page.py (b29c6ce5's, 21 failed, exit 1) and green on HEAD's (21 passed), in a scratch copy of HEAD's abx/ | pass | `rvf1-verifier/new-tests-red-green.txt` |
+| full unit suite at HEAD 8d914cf2: 841 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| tests-untouched: git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py adds 96 lines, removes or changes 0; no merge commits on the branch; test_allowlist.py unchanged; the fix wave changes only abx/abx/page.py (5+/5-) in code | pass | `rvf1-verifier/tests-untouched.txt` |
+| integration t_abx.py full run at HEAD 8d914cf2 (CDP 9344, web 8774): 220 PASS, 0 FAIL, 6 not exercised, exit 0; the #346 range checks and the #283 date checks, which share the changed _parts walk, pass | pass | `rvf1-verifier/integration.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) and the prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists the 6 NOT-EXERCISED lines. The fix wave touches no launch, focus or prerender code |
+
+### r2-review — code reviewer round 2
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 2, "role": "code reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at eb459472: 841 passed, exit 0 (test_allowlist.py among them, unchanged) | pass | `r2-review/unit.txt` |
+| tests-untouched: no merge commits on the branch; git log -p --first-parent --no-merges 37b7043c..HEAD -- abx/tests stealth-check/t_abx.py removes or changes 0 lines (adds 96: test_range_click.py 78, test_type.py 18); the tests commit 37b7043c removes 0 test lines; test_allowlist.py unchanged vs origin/main. Nothing to rule in DECISIONS.md | pass | `r2-review/tests-untouched.txt` |
+
+Findings:
+- **R2-346-1** (should-fix) REPORT.md and the PR body stop at fix wave 1. REPORT.md line 3 still says it waits for the round 2 verifier and the reviewer, quotes 820 unit tests and 219 PASS / 1 FAIL, and has no table for r2-verifier, r1-review, rvf1-coder or rvf1-verifier (0 mentions). The PR body cites only test commits 37b7043c and c0d1d2fc (not d568f582 or test_type.py), reports 820 passed and 219 PASS / 1 FAIL where HEAD has 841 passed and 220 PASS / 0 FAIL (rvf1-verifier), and its Blast Radius says only a range input reads its shadow tree, omitting that the review fix wave changed first_part: `type` on a date input whose own role is spinbutton now presses its first part. A reader of the PR misses a behaviour change to `type`. R346-2 in round 1 flagged the staleness as a nit; it grew with the next fix wave. — stale-report.txt (grep of REPORT.md and the PR body); ../rvf1-verifier/unit.txt (841 passed); ../rvf1-verifier/integration.txt:979 (220 PASS, 0 FAIL)
