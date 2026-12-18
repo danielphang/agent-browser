@@ -74,7 +74,7 @@ issue, continue. The final report lists these commands as one block.
 
 - Python via `uv` only; never pip. Unit tests: `cd abx && uv run pytest -q`. Integration:
   `uv run --project abx python stealth-check/t_abx.py` (throwaway Chrome on 9335 + local probe page on 8771).
-  Lane A2 runs it on its own ports and scratch folder: `ABX_IT_CDP_PORT=9336 ABX_IT_WEB_PORT=8871
+  Lane A2 runs it on its own ports and scratch folder: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871
   ABX_IT_BASE=$TMPDIR/abx-it-a2`. Lane B never runs it.
 - All iteration happens against the local probe (`stealth-check/`). A real website is used only in an acceptance
   run, at most 2 per task, never to "check something" mid-build. New external sites need the user's OK.

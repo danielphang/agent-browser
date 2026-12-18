@@ -49,8 +49,8 @@ const A = (prompt, opts = {}) => {
 // Lanes A and A2 both run the integration test, each on its own ports and scratch folder (loop 5 trial, INDEX.md L5-P1).
 const BROWSER = lane => lane === 'A' || lane === 'A2'
 const INTEGRATION = {
-  A: ' Integration: `uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9335, 9340-9349; web ports 8771-8799; never 9336, 9350-9359, 8871-8899.',
-  A2: ' Integration: `ABX_IT_CDP_PORT=9336 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9336, 9350-9359; web ports 8871-8899; never 9335, 9340-9349, 8771-8799.',
+  A: ' Integration: `uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9335, 9340-9349; web ports 8771-8799; never 9350-9359, 8871-8899. Only lane A runs stealth-check/t_profiles.py (it starts Chromes on 9336 and 9337).',
+  A2: ' Integration: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9350-9359; web ports 8871-8899; never 9335-9349, 8771-8799. Never run stealth-check/t_profiles.py (it uses 9336 and 9337).',
   B: ' Do NOT run stealth-check/t_abx.py (lane A owns its ports); unit tests only.',
 }
 const CTX = (n, lane) => `You are one agent in /devel-workflow burn-down loop ${LOOP} for ${REPO} (GitHub danielphang/agent-browser, private).

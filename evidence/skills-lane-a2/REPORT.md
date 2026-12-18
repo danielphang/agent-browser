@@ -67,5 +67,6 @@ not exercised.
   created folders inside a real profile before the refusal.
 - The load-average save sits in the shared brief, next to the `screen-state.txt` line, so coders and verifiers in
   both browser lanes see it. The verifier brief also carries the 3-repeat flake rule.
-- `stealth-check/t_profiles.py` launches its own Chromes on 9336 and 9337, so it clashes with lane A2's CDP port.
-  The lane briefs keep lane A off 9336, but they do not name `t_profiles.py`. This PR leaves the script unchanged.
+- `stealth-check/t_profiles.py` launches its own Chromes on 9336 and 9337, which clashed with lane A2's first CDP port
+  (9336). The coordinator moved lane A2 to CDP port 9350 (range 9350-9359) after these runs, and the briefs now say only
+  lane A runs `t_profiles.py`. The proof runs above used 9336; the port number is the only difference.
