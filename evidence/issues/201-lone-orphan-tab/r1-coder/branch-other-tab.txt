@@ -1,0 +1,13 @@
+$ git rev-parse HEAD  # tests commit
+06fbda813dc6af36d29ca37ee271ca1f89776302
+$ MUTANT=other-tab PYTHONPATH=../evidence/issues/201-lone-orphan-tab/r1-coder uv run pytest -q -p mutant_lone_orphan -rf
+.........................F.............................................. [  9%]
+=================================== FAILURES ===================================
+E   AssertionError: assert 'N1' is None
+     +  where 'N1' = <function adopts_lone_orphan at 0x10b4af7e0>([{'targetId': 'A', 'type': 'page', 'url': 'about:blank', 'title': '', ...}], ([{'targetId': 'A', 'type': 'page', 'url': 'about:blank', 'title': '', ...}] + [{'targetId': 'N1', 'type': 'page', 'url': 'about:blank', 'title': '', ...}]), 'A')
+     +    where <function adopts_lone_orphan at 0x10b4af7e0> = chrome.pick_new_tab
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_cdp.py:226: AssertionError: assert 'N1' is None
+=========================== short test summary info ============================
+FAILED tests/test_cdp.py::test_pick_none_when_ambiguous_or_foreign - Assertio...
+1 failed, 768 passed in 73.54s (0:01:13)
+exit=1

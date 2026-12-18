@@ -1,0 +1,79 @@
+$ git rev-parse HEAD  # origin/main, before the tests commit
+41c5f953a3c137b324108aee6ef1a9cddd1b9443
+$ MUTANT=old-contract PYTHONPATH=../evidence/issues/201-lone-orphan-tab/r1-coder uv run pytest -q -p mutant_lone_orphan --tb=line
+..........................................................FFF........... [ 18%]
+...................F..F................................................. [ 46%]
+F.F.FFF.............F................................................... [ 56%]
+...........................FF........................................... [ 65%]
+=================================== FAILURES ===================================
+E   AssertionError: assert ['ok', 'new t...le=Downloads'] == ['ok', 'downl...le=Downloads']
+      
+      At index 1 diff: 'new tab: http://127.0.0.1:8771/dl.html' != 'download: statement.csv (completed)'
+      Left contains one more item: 'url=http://127.0.0.1:8771/dl.html title=Downloads'
+      Use -v to get more diff
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_download.py:131: AssertionError: assert ['ok', 'new t...le=Downloads'] == ['ok', 'downl...le=Downloads']
+E   AssertionError: assert ['ok', 'new t...le=Downloads'] == ['ok', 'downl...le=Downloads']
+      
+      At index 1 diff: 'new tab: http://127.0.0.1:8771/dl.html' != 'download: statement.csv (completed)'
+      Left contains one more item: 'url=http://127.0.0.1:8771/dl.html title=Downloads'
+      Use -v to get more diff
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_download.py:131: AssertionError: assert ['ok', 'new t...le=Downloads'] == ['ok', 'downl...le=Downloads']
+E   AssertionError: ['ok', 'new tab: http://127.0.0.1:8771/dl.html', 'url=http://127.0.0.1:8771/dl.html title=Downloads']
+    assert (0 == 0 and ['ok', 'new t...le=Downloads'] == ['ok', 'url=h...le=Downloads']
+      
+      At index 1 diff: 'new tab: http://127.0.0.1:8771/dl.html' != 'url=http://127.0.0.1:8771/dl.html title=Downloads'
+      Left contains one more item: 'url=http://127.0.0.1:8771/dl.html title=Downloads'
+      Use -v to get more diff)
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_download.py:139: AssertionError: ['ok', 'new tab: http://127.0.0.1:8771/dl.html', 'url=http://127.0.0.1:8771/dl.html title=Downloads']
+E   AssertionError: assert (1, 'error: t...e page again') == (0, 'ok')
+      
+      At index 0 diff: 1 != 0
+      Use -v to get more diff
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_hung_page.py:113: AssertionError: assert (1, 'error: t...e page again') == (0, 'ok')
+E   ValueError: 'Page.navigate' is not in list
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_hung_page.py:136: ValueError: 'Page.navigate' is not in list
+E   AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+    assert 1 == 0
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_move.py:121: AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+E   AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+    assert 1 == 0
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_move.py:121: AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+E   AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+    assert 1 == 0
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_move.py:121: AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+E   AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+    assert 1 == 0
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_move.py:121: AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+E   AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+    assert 1 == 0
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_move.py:121: AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+E   AssertionError: assert False
+     +  where False = <built-in method startswith of str object at 0x10a004d50>('Loved the noodles ')
+     +    where <built-in method startswith of str object at 0x10a004d50> = 'new tab: http://127.0.0.1/review.html'.startswith
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_output.py:54: AssertionError: assert False
+E   AssertionError: ["error: KeyError: 'executionContextId'"]
+    assert None
+     +  where None = <function fullmatch at 0x103941e40>('error: paced: next act on example\\.com allowed in 3(599|600)s \\(backoff after HTTP 429/503\\); not waiting', "error: KeyError: 'executionContextId'")
+     +    where <function fullmatch at 0x103941e40> = re.fullmatch
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_paced_refusal.py:72: AssertionError: ["error: KeyError: 'executionContextId'"]
+E   AssertionError: ["error: KeyError: 'executionContextId'"]
+    assert None
+     +  where None = <function fullmatch at 0x103941e40>('error: paced: next act on example\\.com allowed in 1(19|20)s \\(backoff after HTTP 429/503\\); not waiting', "error: KeyError: 'executionContextId'")
+     +    where <function fullmatch at 0x103941e40> = re.fullmatch
+/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_paced_refusal.py:87: AssertionError: ["error: KeyError: 'executionContextId'"]
+=========================== short test summary info ============================
+FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[click]
+FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[open]
+FAILED tests/test_download.py::test_a_click_that_downloads_nothing_prints_no_download_line
+FAILED tests/test_hung_page.py::test_open_loads_the_url_in_a_crashed_tab - As...
+FAILED tests/test_hung_page.py::test_open_in_a_crashed_tab_turns_focus_emulation_on_right_after_navigating
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_where_hover_left_the_pointer
+FAILED tests/test_move.py::test_scroll_after_hover_on_a_page_loaded_since_wheels_mid_page
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[page]
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[focused]
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[frame]
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+FAILED tests/test_paced_refusal.py::test_open_on_a_site_held_for_an_hour_is_refused_at_once
+FAILED tests/test_paced_refusal.py::test_abx_max_wait_sets_the_limit - Assert...
+13 failed, 756 passed in 70.73s (0:01:10)
+exit=1

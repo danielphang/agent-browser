@@ -223,6 +223,7 @@ def test_pick_new_tab_by_opener():
 def test_pick_none_when_ambiguous_or_foreign():
     before = [T("A")]
     assert chrome.pick_new_tab(before, before, "A") is None
+    assert chrome.pick_new_tab(before, before + [T("N1")], "A") is None
     assert chrome.pick_new_tab(before, before + [T("N1"), T("N2")], "A") is None
     assert chrome.pick_new_tab(before, before + [T("X", opener="OTHER-AGENT")], "A") is None
     assert chrome.pick_new_tab(before, before + [T("I", typ="iframe")], "A") is None
