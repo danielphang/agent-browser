@@ -144,3 +144,16 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave
 | tests untouched since the tests commit (git diff 8f8d785d -- abx/tests stealth-check/t_abx.py is empty, no merge commits); this wave changes only skills/browser/SKILL.md and DECISIONS.md | pass | `rvf1-coder/tests-untouched.txt` |
 | integration run (stealth-check/t_abx.py) | not-exercised | Kickoff: unit tests only; lane A owns the integration ports. This wave changes no code: SKILL.md and DECISIONS.md text only (skill-diff.txt). |
 | issue's proof for RV1: a new browser run of the recipe on edge.html and trip.html | not-exercised | Kickoff: no Chrome in this lane. The no-text-field route now states its condition (no click on the page yet) and its tested scope (a page just opened), which is the one #283 run (283-date-field-type/rvf1-coder/picker2.txt lines 177-215, opened with abx open). A bare Tab on a page reached by a link stays unrun. |
+
+### rvf1-verifier — verifier (narrowed re-check after review fix wave 1; folder rvf1-verifier) round 3
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier (narrowed re-check after review fix wave 1; folder rvf1-verifier)", "failed_checks": [], "not_exercised": ["main-vs-branch regression run", "integration run (stealth-check/t_abx.py)", "issue's proof for RV1 in a browser: a new run of the shipped recipe on edge.html and trip.html"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on branch HEAD 4ecef701 (cd abx && uv run pytest -q): 771 passed, exit 0; origin/main e1c12349 fetched this round is still the branch base | pass | `rvf1-verifier/unit.txt` |
+| tests untouched since tests commit 8f8d785d: no merge commits, git diff and first-parent no-merges log on abx/tests + stealth-check/t_abx.py both empty; the tests commit's 3 changed comment lines keep their r1 verifier ruling (DECISIONS.md line 3118). The fix wave changed no test line, so nothing new to rule. | pass | `rvf1-verifier/tests-untouched.txt` |
+| fix wave's own diff (4a1c4d65..4ecef701): SKILL.md 2 lines, DECISIONS.md and evidence only; no abx/, stealth-check/, TELLS.md or allowlist change, so no new CDP method or tell; the branch's only code change vs main stays abx/abx/cli.py 2+/2- | pass | `rvf1-verifier/fix-wave-diff.txt` |
+| main-vs-branch regression run | not-exercised | Not re-run: no abx/ file changed since 4a1c4d65 (fix-wave-diff.txt) and origin/main is still e1c12349, the base r2-verifier/main-vs-branch.txt and the r1 review compared against. The fix wave is SKILL.md/DECISIONS.md text. |
+| integration run (stealth-check/t_abx.py) | not-exercised | Kickoff: unit tests only, lane A owns the integration ports. The fix wave changes no code. |
+| issue's proof for RV1 in a browser: a new run of the shipped recipe on edge.html and trip.html | not-exercised | Kickoff: no Chrome in this lane. The text now names only the scope #283 ran (picker2.txt lines 177-197: abx open, snapshot, Tab, no click), checked in r1-check.txt section 2. |
