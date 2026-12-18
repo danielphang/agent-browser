@@ -3104,3 +3104,14 @@ Undo: revert 313acb1.
   unmeasured. Evidence: `evidence/issues/313-date-recipe-nits/r1-coder/verdict.json` (check "recipe measured",
   not-exercised).
 - **Undo.** Revert the SKILL.md hunk of the #313 squash commit, or narrow the recipe once a lane-A run measures it.
+
+## #313: r1 verifier rules the tests commit's three changed test lines (2026-12-18, burn-down loop 5, lane B)
+- **What.** Tests commit `8f8d785d` changes three lines that were on main, all comments: the `DOM.describeNode`
+  allowlist comment in `abx/tests/test_allowlist.py` moves above its line and names #283's use next to #9's (#283
+  R2/V2), and two lines of the #283 block comment in `abx/tests/test_type.py` state the contract instead of what main
+  did (#283 R4). Accepted.
+- **Why.** With comments stripped, every top-level node of both files on main is unchanged on the branch; the branch
+  only adds `RebuiltPartsCDP` and one test. No assertion, fixture or allowlist entry changed. Nothing in `abx/tests` or
+  `stealth-check/t_abx.py` changed after the tests commit. Evidence:
+  `evidence/issues/313-date-recipe-nits/r1-verifier/tests-untouched.txt` (script `test-lines.py` beside it).
+- **Undo.** Revert the comment hunks of `8f8d785d`.
