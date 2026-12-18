@@ -171,3 +171,25 @@ def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(see
     asyncio.run(tab.hover_node(INPUT))
     last = [p for m, p in cdp.sent if m == "Input.dispatchMouseEvent"][-1]
     assert buttons(cdp) == [] and last["type"] == "mouseMoved" and on_shown_thumb(last["x"], last["y"]), last
+
+
+class IdThumbRangeCDP(RangeCDP):
+    """RangeCDP whose page gave the input itself the id "thumb" (a thumbnail-size slider, say). Chrome lists the
+    input's own attributes in its describeNode answer (describe-range.txt)."""
+
+    def described(self):
+        node = super().described()
+        node["attributes"] += ["id", "thumb"]
+        return node
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb(seed):
+    """r1-review R346-1: the input's own id must not stand in for its thumb."""
+    cdp = IdThumbRangeCDP(LAYOUTS["low"])
+    tab = Tab(cdp, "T", "S")
+    tab.rng = random.Random(seed)
+    asyncio.run(tab.click_node(INPUT))
+    x, y, w, h = LAYOUTS["low"][2]
+    assert [(p["type"], x <= p["x"] < x + w and y <= p["y"] < y + h) for p in buttons(cdp)] == [
+        ("mousePressed", True), ("mouseReleased", True)], buttons(cdp)
