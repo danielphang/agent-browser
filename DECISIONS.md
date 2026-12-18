@@ -3089,21 +3089,27 @@ Undo: revert 313acb1.
   wave. Evidence: `evidence/issues/233-prerender-frame-id/REPORT.md`, `gates.txt`, `rebased-tests.txt`.
 - **Undo.** Fix the nits under #341, or revert the #233 squash commit.
 
-## #313: the covered-date recipe ships without a browser run (2026-12-18, burn-down loop 5, lane B, r1 coder)
-- **What.** SKILL.md "Date fields" now says how to reach the parts of a date field under its own stretched calendar
-  button when no text field comes before it: click the nearest field before it that `click` does not refuse, press
-  `Tab` until `snapshot --all` shows one of the date's parts `(focused)`; with no such field, start after it and use
-  `Shift+Tab`. The sentence on typing every part now ends "then check the value with `snapshot --all`". It is not
-  narrowed to date, time and week fields; #311 owns month and datetime-local.
-- **Why.** The issue asks for the recipe to be measured on `edge.html` (date first on the page) and `trip.html`
-  (date right after another date). Lane B starts no Chrome, so that run did not happen here. The text rests on
-  measured runs: a click on the field before the date, then `Tab`, lands in Month, and `Tab` moves Month to Day to
-  Year (`evidence/issues/283-date-field-type/rvf1-coder/recipe-click.txt`, `rvf1-verifier/recheck.txt`, 6 of 6 set
-  as wanted); `snapshot --all` marks the focused part `(focused)` (`rvf1-verifier/recheck.txt` line 99). Pressing
-  until `(focused)` shows lets the agent see where focus went on any page. `Shift+Tab` from a field after the date is
-  unmeasured. Evidence: `evidence/issues/313-date-recipe-nits/r1-coder/verdict.json` (check "recipe measured",
-  not-exercised).
-- **Undo.** Revert the SKILL.md hunk of the #313 squash commit, or narrow the recipe once a lane-A run measures it.
+## #313: the covered-date recipe names only routes #283 ran in a browser (2026-12-18, burn-down loop 5, lane B, r1, rf1)
+- **What.** SKILL.md "Date fields" says how to reach the parts of a date field under its own stretched calendar
+  button: click the nearest text field (a `textbox` line) before it and press `Tab` until `snapshot --all` shows one
+  of the date's parts `(focused)`. With no text field before it, press `Tab` the same way right after `abx open`,
+  before any click. The sentence on typing every part now ends "then check the value with `snapshot --all`"; #311
+  owns month and datetime-local. The r1 coder's text said "the nearest field before it that `click` does not refuse"
+  and, with none, `Shift+Tab` from the field after it; the rf1 fix wave dropped both (r1 verifier findings V1, V2).
+- **Why.** The issue asks for a run on `edge.html` (date first on the page) and `trip.html` (date right after another
+  date). Lane B starts no Chrome, so no new run happened here. Each route the text names ran in #283, under
+  `evidence/issues/283-date-field-type/`: a text field before the date, then `Tab`, lands in Month and `Tab` walks
+  Month, Day, Year (`rvf1-verifier/recheck.txt` 6 of 6, `rvf1-coder/recipe.txt` 3 of 3); on `edge.html`, whose first
+  field is the covered date and which has no text field at all, a bare `Tab` right after `abx open` lands in Month
+  (`rvf1-coder/picker2.txt` lines 177-215). `Shift+Tab` from the text field after the date did run, and failed: its
+  first press reached no part, so a 02/16/2029 recipe set 2041-01-03, 3 of 3 (`rvf1-coder/recipe.txt` line 830).
+  Each measured run that started from a field started from a text field. A click toggles a checkbox or radio, may
+  submit from a button, and on a select opens a native menu on macOS that CDP keys cannot drive (`cmd_select`, V2).
+  Not run, inferred: from the text field before `trip.html`'s Depart, `Tab` reaches Return after Depart's parts, and
+  the `(focused)` check shows any stop on no part along the way. Evidence:
+  `evidence/issues/313-date-recipe-nits/rf1-coder/repro.txt`.
+- **Undo.** Revert the SKILL.md hunk of the #313 squash commit, or widen the recipe once a lane A or A2 run measures
+  the `trip.html` Return route.
 
 ## #313: r1 verifier rules the tests commit's three changed test lines (2026-12-18, burn-down loop 5, lane B)
 - **What.** Tests commit `8f8d785d` changes three lines that were on main, all comments: the `DOM.describeNode`
