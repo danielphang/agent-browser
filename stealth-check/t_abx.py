@@ -587,6 +587,10 @@ ALL_CHECKS = [
     "rules); `click` on that link prints the detail page's url and title with no `settle:` line, and the page says it "
     "was prerendered and activated; then `text` prints its list, `snapshot` heads with its url and title, and `click` on "
     "its Save button lands as a trusted click (#233; main: `settle: timeout`, `url=?`, empty text, `stale ref`)",
+    "type --settle: `type <combobox ref> \"San F\" --settle` on typesettle.html, then `snapshot` at once, lists the three "
+    "suggestions the page shows 900 ms after the last key, 3 of 3 fresh loads (#345)",
+    "type --settle: in those runs the page saw one mousedown and the keydowns of `San F` from `type`, no other input "
+    "during the settle (#345)",
     "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
@@ -1411,6 +1415,32 @@ def check_date_field():
         part.append((text, flags, [o.code, s.code, t.code, a.code], value(a.out)))
     check(ALL_CHECKS[191], all(codes == [0, 0, 0, 0] and got == iso(text) for text, _, codes, got in part),
           f"runs={part}", "abx type: a date field's Month part; #283")
+
+
+def check_type_settle():
+    """#345: typesettle.html's combobox lists three suggestions 900 ms after the last key (a 300 ms debounce, then a
+    600 ms fake fetch). `type --settle` returns once the page has settled, so a `snapshot` at once lists them; settle
+    only reads the page, so the page sees no input but the field's click and the typed keys. Main's `type` followed by
+    `snapshot` lists none (evidence/issues/345-type-settle/r1-coder/)."""
+    places = ["San Francisco, CA", "San Fernando, CA", "San Felipe, Baja California"]
+
+    def typed(r):
+        return "".join(k["key"] for k in keys_in(r) if k["ty"] == "d" and len(k["key"]) == 1)
+
+    runs = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/typesettle.html?tag=settle{i}")
+        s = abx("snapshot")
+        t = abx("type", ref(s.out, "combobox", "Where to?") or "e0", "San F", "--settle")
+        a = abx("snapshot")
+        wait_for(lambda: typed(t) == "San F")
+        runs.append({"exits": [o.code, s.code, t.code, a.code], "type_s": round(t.secs, 2),
+                     "options": [na for ro, na, _, _ in refs(a.out) if ro == "option"], "keys": typed(t),
+                     "presses": len(clicks_in(t))})
+    check(ALL_CHECKS[217], all(r["exits"] == [0, 0, 0, 0] and r["options"] == places for r in runs), f"runs={runs}",
+          "abx type --settle; #345")
+    check(ALL_CHECKS[218], all(r["keys"] == "San F" and r["presses"] == 1 for r in runs), f"runs={runs}",
+          "abx type --settle: settle sends no input; #345")
 
 
 def check_roles():
@@ -2654,6 +2684,7 @@ def run_checks():
     check_type_appends()
     check_editors()
     check_date_field()
+    check_type_settle()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
@@ -2741,7 +2772,7 @@ def run_checks():
     every = [k for l in PG for k in l["x"]["keys"]]
     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
-    check(ALL_CHECKS[217], {k for _, k, _ in seen} == mod_names and not bad_loc,
+    check(ALL_CHECKS[219], {k for _, k, _ in seen} == mod_names and not bad_loc,
           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
 
     # 13b upload (#8, #161): after the probe-wide checks, before the focus checks so they cover it ------------------------

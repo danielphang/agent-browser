@@ -1,0 +1,44 @@
+# HEAD 42908faf. Each mutation edits abx/abx/cli.py, runs tests/test_type.py, then git checkout restores it.
+
+## mutation 1: --settle parsed, no settle after the keys
+-                await self.settle(nav_s=1.5)
++                pass
+E       StopIteration
+FAILED tests/test_type.py::test_settle_reads_the_page_after_the_last_key_until_it_shows_the_suggestions
+1 failed, 33 passed in 0.10s
+
+## mutation 2: settle gives up after 0.6 s, before the page shows its suggestions
+-                await self.settle(nav_s=1.5)
++                await self.settle(max_s=0.6, nav_s=1.5)
+E       AssertionError: ([2372.799183744261, 2672.799183744261], 2811.475500747805)
+E       assert 2672.799183744261 >= 2811.475500747805
+E        +  where 2811.475500747805 = shown_at()
+E        +    where shown_at = <test_type.SuggestCDP object at 0x10917f0e0>.shown_at
+FAILED tests/test_type.py::test_settle_reads_the_page_after_the_last_key_until_it_shows_the_suggestions
+1 failed, 33 passed in 0.10s
+
+## mutation 3: settle always, the flag ignored (the default form the measurement ruled out)
+-            if self.args.settle:
++            if True:
+(rerun for the list of failing tests:)
+FAILED tests/test_type.py::test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key[body]
+FAILED tests/test_type.py::test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key[button]
+FAILED tests/test_type.py::test_field_that_takes_text_is_clicked_then_typed
+FAILED tests/test_type.py::test_field_holding_text_gets_the_chord_to_its_end_then_the_text[Meta+ArrowRight-ArrowRight-moveToRightEndOfLine]
+FAILED tests/test_type.py::test_field_holding_text_gets_the_chord_to_its_end_then_the_text[Meta+ArrowDown-ArrowDown-moveToEndOfDocument]
+FAILED tests/test_type.py::test_empty_field_gets_only_the_text_keys - IndexEr...
+FAILED tests/test_type.py::test_clear_selects_all_and_deletes_without_moving_to_the_end
+FAILED tests/test_type.py::test_keys_before_the_text_are_held_50_to_120_ms_like_press[argv0--codes0]
+FAILED tests/test_type.py::test_keys_before_the_text_are_held_50_to_120_ms_like_press[argv1-Meta+ArrowRight-codes1]
+FAILED tests/test_type.py::test_keys_before_the_text_are_held_50_to_120_ms_like_press[argv2-Meta+ArrowDown-codes2]
+FAILED tests/test_type.py::test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear0-date-parts0]
+FAILED tests/test_type.py::test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear0-time-parts1]
+FAILED tests/test_type.py::test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear1-date-parts0]
+FAILED tests/test_type.py::test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear1-time-parts1]
+FAILED tests/test_type.py::test_date_field_whose_first_part_is_hidden_is_pressed_in_its_first_shown_part
+FAILED tests/test_type.py::test_date_field_with_no_part_is_pressed_in_its_box_then_typed
+FAILED tests/test_type.py::test_without_settle_nothing_reaches_chrome_after_the_last_key
+17 failed, 17 passed in 0.54s
+
+## restored
+34 passed in 0.09s

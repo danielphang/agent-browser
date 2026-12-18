@@ -1,0 +1,24 @@
+# rvf1 coder: mutation rates of abx/tests/test_type.py's #345 settle tests, 500 runs per case per mutation.
+# Scratch clone of 1cccebcc with this round's test_type.py; test_zz_repeat345.py runs the new test (list 1250 / 1500 ms after
+# the last key) and the existing 900 ms test 500 times each; mutate.sh rewrites cli.py:668, clears __pycache__, runs, restores.
+# The run-to-run spread is the random pause after the last key (human.key_timings flight + 15-45 ms gap), which moves
+# where settle's 300 ms polls land relative to the list. No 'failed runs' line for a case = 0/500 failed.
+$ mutate.sh <clone>
+## cli.py:668 = await self.settle(nav_s=1.5)
+  summary: 1500 passed in 2.55s
+## cli.py:668 = await self.settle()
+  summary: 937 failed, 563 passed in 6.30s
+  failed runs: test_late 1250: 452/500
+  failed runs: test_late 1500: 485/500
+## cli.py:668 = await self.settle(nav_s=0.6)
+  summary: 949 failed, 551 passed in 6.52s
+  failed runs: test_late 1250: 466/500
+  failed runs: test_late 1500: 483/500
+## cli.py:668 = await self.settle(nav_s=1.0)
+  summary: 441 failed, 1059 passed in 4.44s
+  failed runs: test_late 1250: 2/500
+  failed runs: test_late 1500: 439/500
+## cli.py:668 = await self.settle(nav_s=1.2)
+  summary: 295 failed, 1205 passed in 3.89s
+  failed runs: test_late 1500: 295/500
+## restored: await self.settle(nav_s=1.5)

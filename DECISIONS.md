@@ -3138,6 +3138,49 @@ Undo: revert 313acb1.
   `evidence/issues/313-date-recipe-nits/gates.txt`.
 - **Undo.** Revert the #313 squash commit; #370 and #371 stay valid either way.
 
+## #345: `type --settle` waits for the page after the last key; plain `type` stays as on main (2026-12-18, burn-down loop 5, r1 coder)
+- **What.** `abx type <ref> "<text>" --settle` settles after the last key as `press` does (`settle(nav_s=1.5)`), so a
+  snapshot taken at once lists what the page shows after a debounce and a fetch. Plain `type` returns at its last
+  key, as on main.
+- **Why a flag.** The issue's rule: the settle is the default unless its median added time per `type` on the fixture
+  is over 1 s, and over 1 s it goes behind a flag. The fixture is `stealth-check/www/typesettle.html`: a combobox that
+  lists three suggestions 900 ms after the last key, and a plain field with no listener. Each run below is 10 `type`s
+  per field with main's abx and 10 with the branch's, on one throwaway Chrome
+  (`evidence/issues/345-type-settle/r1-coder/measure/measure.py`).
+  - A prototype that always settled (`r1-coder/measure/prototype-default.diff`) added +1.72 s to the median `type` on
+    the combobox and +1.65 s on the plain field (`r1-coder/measure/prototype-default.txt`).
+  - The shipped `type --settle` added +1.31 s and +1.32 s (`r1-coder/measure/settle-flag.txt`).
+  - A whole `type` also holds the pointer's path and the human key timing, both random, so main's median `type` moved
+    from 2.09 s to 2.43 s on the combobox between the two runs. The time from the last key the page logged to the end
+    of the command leaves both out. The settle added +1.57 s and +1.55 s to it in the prototype run, +1.52 s and
+    +1.52 s in the shipped run (`tails.txt` in each run folder, from `r1-coder/measure/tails.py`).
+  Every figure is over 1 s, so the flag form ships. The floor is in settle itself: with `nav_s=1.5` it returns no
+  sooner than 1.5 s while the URL stays the same, and typing does not change the URL.
+- **Main for comparison.** In both runs main's `snapshot` right after `type` listed none of the three suggestions
+  (0 of 10). The branch's listed all three after the prototype's `type` and after `type --settle` (10 of 10). Every
+  run on both sides logged the keydowns of `San F` and one mousedown: the settle sends no input.
+- **Stealth.** No new CDP method. Settle reads the page in abx's isolated world (`SETTLE_JS`), as after `press`.
+- **Tests.** In 39bb134d, added lines only: two tests in `abx/tests/test_type.py` (a fake Chrome on a fake clock),
+  `stealth-check/t_abx.py` `ALL_CHECKS[217..218]` with `check_type_settle`, and the page
+  `stealth-check/www/typesettle.html` (it loads the probe).
+- **Undo.** Revert the #345 squash commit. To make the settle the default instead, drop the flag; the older
+  `test_type.py` tests then need a settle stub, since their fake Chrome does not answer the settle poll (17 fail,
+  `r1-coder/mutation.txt` mutation 3).
+
+## #345: gatekeeper merges with two verifier nits deferred to #372 (2026-12-18, burn-down loop 5, lane A)
+- **What.** PR #369 merges with no blocking finding and no failed check open. The r2 review's one should-fix
+  (R2-345-1: REPORT.md and the PR body described round 1 only) is closed by the gatekeeper's REPORT.md and PR body.
+  Review nit R345-2 (REPORT.md wording) is closed by the same rewrite, and R345-3 by pointing INTENT.md at
+  `r1-coder/measure/prototype-default.txt`. Verifier nits V345-1 (settle cannot see a list in an iframe or shadow
+  root) and V345-2 (check 218 counts only keys and clicks) move to #372. Coder nits C345-1 (tracked flakes, #209 and
+  #149) and C345-3 (a list later than 1.5 s is missed; SKILL.md says to snapshot again) need no issue.
+- **Why.** The merge rule holds: the last verifier (`rvf1-verifier`) passes, the last reviewer (`r2-review`) passes
+  with fixes and its only should-fix was evidence prose, the r2 reviewer read the final code diff, no test line was
+  removed or changed (`tests-untouched.txt`, including the merge's `--remerge-diff`), and the unit suite passes after
+  `git merge origin/main` (`rebased-tests.txt`, 775 passed). The DECISIONS.md conflict was two appends; both kept.
+  Evidence: `evidence/issues/345-type-settle/gates.txt`, `REPORT.md`.
+- **Undo.** Revert the #345 squash commit; #372 stays valid either way.
+
 ## Probe KeyboardEvent.location check (2026-12-04, #72)
 - The probe logs `KeyboardEvent.location` and `t_abx.py` gates C13 probe-wide (left modifiers 1, everything else 0);
   `abx press Control+Alt+Meta+Shift+End` covers all four modifiers. No abx code or CDP change.
@@ -3195,3 +3238,13 @@ Undo: revert 313acb1.
   location fix removed).
 - Undo: revert the PR. The index has now moved three times (51, 75, 104, 217). Looking the check up by name would
   end that churn; proposed as a separate issue, not done here.
+
+## #72 rvf1 coder: merged main 3ca93db0, C13 moves to `ALL_CHECKS[219]`, not yet ruled (2026-12-18, burn-down loop 5)
+- **What.** The merge of origin/main 3ca93db0 (#345) conflicted in `ALL_CHECKS` and here. Both kept: #345's two
+  `type --settle` names, then the C13 name, which stays last; #345's entries, then #72's. The C13 call auto-merged at
+  `check(ALL_CHECKS[217], ...)`, the index of #345's first check, so this merge changes it to `[219]`.
+- **Why `[219]`, not a lookup by name.** It is the one-line fix every earlier merge made, and the other 200-odd checks
+  are still looked up by index. A lookup by name for C13 alone would be a second convention in one file.
+- **Not ruled.** It is a changed test line in a conflict resolution (Severity e). The next verifier rules on it here.
+  Evidence: `evidence/issues/72-probe-key-location/rvf1-coder/` (`tests-diff.txt`, `index-check.txt`,
+  `integration.txt`, `compare.txt`). Undo: revert the merge commit.
