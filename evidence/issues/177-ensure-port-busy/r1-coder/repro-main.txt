@@ -1,0 +1,45 @@
+# main e794d31 reproduction of #177 (finding evidence, not a check). Throwaway profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p177/main-repro/profile, port 9367.
+$ lsof -nP -iTCP:9367 -sTCP:LISTEN (before)
+lsof: WARNING: can't stat() smbfs file system /Volumes/.timemachine/home._smb._tcp.local./689BB91A-AC65-4C7C-BE63-3061C73ACD19/Shared
+      Output information may be incomplete.
+      assuming "dev=3600036c" from mount table
+exit=1
+$ http.server pid=41992 holds 9367
+$ ABX_PORT=9367 ABX_PROFILE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p177/main-repro/profile ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p177/main-repro/home abx snapshot   # run 1, server up
+error: RuntimeError: Chrome did not open port 9367 within 15 s
+exit=1
+elapsed=15.9s
+$ readlink /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p177/main-repro/profile/SingletonLock
+studio-42000
+exit=0
+$ ps -ww -o pid=,command= -p 42000
+42000 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p177/main-repro/profile --remote-debugging-port=9367 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check
+exit=0
+$ lsof -nP -iTCP:9367 -sTCP:LISTEN (Chrome holds no port; python does)
+lsof: WARNING: can't stat() smbfs file system /Volumes/.timemachine/home._smb._tcp.local./689BB91A-AC65-4C7C-BE63-3061C73ACD19/Shared
+      Output information may be incomplete.
+      assuming "dev=3600036c" from mount table
+COMMAND     PID   USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+Python    41992 dphang    3u  IPv4 0x6e0bc0a1502a06d4      0t0  TCP 127.0.0.1:9367 (LISTEN)
+Google    42000 dphang   48u  IPv6 0x3c665828f977befc      0t0  TCP [::1]:9367 (LISTEN)
+$ server stopped; lsof -nP -iTCP:9367 -sTCP:LISTEN
+lsof: WARNING: can't stat() smbfs file system /Volumes/.timemachine/home._smb._tcp.local./689BB91A-AC65-4C7C-BE63-3061C73ACD19/Shared
+      Output information may be incomplete.
+      assuming "dev=3600036c" from mount table
+COMMAND     PID   USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+Google    42000 dphang   48u  IPv6 0x3c665828f977befc      0t0  TCP [::1]:9367 (LISTEN)
+exit=0
+$ abx snapshot   # run 2, port free, port-less Chrome still on the profile
+error: RuntimeError: Chrome did not open port 9367 within 15 s
+exit=1
+elapsed=15.7s
+$ pgrep -f 'user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p177/main-repro/profile' | head -3
+42000
+42006
+42007
+$ cleanup: kill 42000 (our throwaway Chrome)
+pgrep exit=0
+
+$ pgrep -fl 'p177/main-repro/profile'   # after cleanup (the 'pgrep exit' line above is head's status)
+exit=1
+Note: lsof above shows the abx-launched Chrome listening on [::1]:9367 (IPv6) once 127.0.0.1:9367 was taken; abx probes only 127.0.0.1, so to abx it has no debugging port.

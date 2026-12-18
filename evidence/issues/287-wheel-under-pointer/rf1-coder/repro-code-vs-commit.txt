@@ -1,0 +1,8 @@
+$ diff <repro's frozen copy of the fix: page.py sha1 ab9037e0> <fix commit 1f216743 abx/abx/page.py>   (the repro ran on the copy; the only difference is moved()'s comment turned docstring)
+761c761,763
+<         async def moved():  # since the last step, within a burst's 0.3 s settle; else what took the step goes in `ate`
+---
+>         async def moved():
+>             """Whether the box left `seen` (re-read every 40 ms for a burst's 0.3 s settle); if not, the node under the
+>             pointer took the step and goes in `ate`."""
+exit=1

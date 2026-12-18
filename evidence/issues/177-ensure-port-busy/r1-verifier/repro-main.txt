@@ -1,0 +1,51 @@
+$ repro.sh <origin/main e794d31 abx via git archive>
+# abx from /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v177/main/abx; scratch /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v177.jyzo2t; Sun Dec  6 21:15:02 PST 2026
+# frontmost: bundleID="com.apple.loginwindow"
+
+## 1. port 9381 held by python3 -m http.server
+$ ABX_PORT=9381 ABX_PROFILE=$BASE/p1 abx snapshot   # http.server pid 72546
+error: RuntimeError: Chrome did not open port 9381 within 15 s
+exit=1
+elapsed=15.87s (includes uv startup)
+SingletonLock: studio-72558
+72558 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v177.jyzo2t/p1 --r
+chrome processes on profile: 11
+$ ABX_PORT=9381 ABX_PROFILE=$BASE/p1 abx snapshot   # server stopped
+error: RuntimeError: Chrome did not open port 9381 within 15 s
+exit=1
+elapsed=15.60s (includes uv startup)
+
+## 2. port 9382 held by a server answering {"webSocketDebuggerUrl": null}
+$ ABX_PORT=9382 ABX_PROFILE=$BASE/p2 abx snapshot   # server pid 72650
+error: InvalidURI: None isn't a valid URI: scheme isn't ws or wss
+warning: the Chrome on port 9382 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v177.jyzo2t/p2; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+exit=1
+elapsed=0.15s (includes uv startup)
+SingletonLock: none
+chrome processes on profile: 0
+
+## 3. a Chrome on the profile without the debugging port, abx on 9383
+SingletonLock -> studio-72670
+$ ABX_PORT=9383 ABX_PROFILE=$BASE/p3 abx snapshot
+error: RuntimeError: Chrome did not open port 9383 within 15 s
+exit=1
+elapsed=15.69s (includes uv startup)
+SingletonLock: studio-72670
+72670 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v177.jyzo2t/p3 --n
+chrome processes on profile: 11
+
+## 4. an abx-launched Chrome on 9384 paused 3 s
+ok
+pages before: ['about:blank', 'chrome://newtab/']
+$ ABX_PORT=9384 ABX_PROFILE=$BASE/p4 abx snapshot   # Chrome pid 72764 stopped for 3 s
+ok
+exit=0
+elapsed=5.27s (includes uv startup)
+pages after:  ['about:blank', 'chrome://newtab/', 'chrome://newtab/']
+
+## cleanup
+killed p1 browser pid 72558
+killed p3 browser pid 72670
+killed p4 browser pid 72764
+pgrep exit=1 (1 = nothing left)
+exit=0

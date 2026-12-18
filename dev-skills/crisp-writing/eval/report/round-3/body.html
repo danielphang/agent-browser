@@ -1,0 +1,229 @@
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">agent-browser / writing skill, round 3</div>
+    <nav aria-label="Sections">
+      <a href="#rules">Your rules</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#before-after">Before and after</a>
+      <a href="#getting">What you get</a>
+      <a href="#caveats">Caveats</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap" style="grid-template-columns:1fr">
+    <div class="copy">
+      <div class="eyebrow">Bake-off report, round 3 · 18 Dec 2026</div>
+      <h1>Your house rules cut the Claude habits and raised the score</h1>
+      <p class="lede">You named five habits that no skill fixed. We added a rule for each to <b>crisp-writing</b> and a checker that counts them. Then we tested the skill blind on the six earlier passages and on three held-out passages from agent merge reports. It beat the round-2 skill and humanizer, and it did best on the held-out passages. The update is in the writing-skill PR (#343).</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>96.2 / 94.3</b><span>house-rule skill, two runs, against 93.3 for the round-2 skill and 92.0 for humanizer</span></div>
+      <div class="stat"><b>21 → 1</b><span>flagged habits in the nine source passages, then in the better house-rule run (the other run: 2)</span></div>
+      <div class="stat"><b>97.3</b><span>house-rule score on the held-out merge-report passages, against 92.0 for the round-2 skill</span></div>
+      <div class="stat"><b>9 / 18</b><span>best-version picks that went to the house-rule runs</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="rules">
+  <div class="wrap">
+    <h2>The five rules you asked for</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Habit</th><th>Example</th><th>The rule now in the skill</th></tr></thead>
+        <tbody>
+          <tr><td>Cleft</td><td>"It is right, and it is the part that produced the 40 merges."</td><td>State it directly: "X produced Y". Merge a verdict stacked on its evidence.</td></tr>
+          <tr><td>"Not X but Y"</td><td>"deferred to #256, not sent to another fix wave"</td><td>Covers "X, not Y", "rather than" and "instead of". State X alone. If the negative half carries a fact, give it its own positive sentence.</td></tr>
+          <tr><td>False choice</td><td>"Use the cache instead of the database" (both are read)</td><td>Say how the two relate: order, scope or condition.</td></tr>
+          <tr><td>Name before description</td><td>"rf2 withdrew rf1's choice…"</td><td>Open with what the thing is or does in everyday words. Names and codes come after.</td></tr>
+          <tr><td>Bare ID as subject or object</td><td>"R106-3 was fixed", "deferred to #321"</td><td>Say what it is, then give the ID in parentheses. Deleting every ID must leave the sentence readable. Copy each ID exactly.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">The same rules went into the judges' rubric, inside the existing dimensions for front-loading, clarity and AI tells. The weights are unchanged. A new script, <code>check.py</code>, counts candidates for the first two habits and for bare IDs. It flags candidates. A reader decides which stay.</p>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>How we tested</h2>
+    <figure class="figure" style="margin:0">
+      <svg viewBox="0 0 960 190" role="img" aria-label="Round 3: four rewrites judged blind with the original; the judges' notes led to a patch; two patched rewrites joined, and two new judges scored all seven versions on a new shuffle">
+        <defs>
+          <marker id="p3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker>
+        </defs>
+        <rect x="10" y="40" width="170" height="90" rx="8" class="box-acc"/>
+        <text x="95" y="68" text-anchor="middle" class="tb">4 rewrites</text>
+        <text x="95" y="88" text-anchor="middle" class="tm">house rules ×2,</text>
+        <text x="95" y="104" text-anchor="middle" class="tm">round-2 skill, humanizer</text>
+        <text x="95" y="120" text-anchor="middle" class="tm">9 passages each</text>
+        <rect x="215" y="40" width="160" height="90" rx="8" class="box-hand"/>
+        <text x="295" y="68" text-anchor="middle" class="tb">First judging</text>
+        <text x="295" y="88" text-anchor="middle" class="tm">5 versions, blind</text>
+        <text x="295" y="104" text-anchor="middle" class="tm">1 fact-check fail</text>
+        <text x="295" y="120" text-anchor="middle" class="tm">notes on rhythm, lists</text>
+        <rect x="410" y="40" width="160" height="90" rx="8" class="box"/>
+        <text x="490" y="68" text-anchor="middle" class="tb">Patch</text>
+        <text x="490" y="88" text-anchor="middle" class="tm">4 lines added</text>
+        <text x="490" y="104" text-anchor="middle" class="tm">leaked example removed</text>
+        <text x="490" y="120" text-anchor="middle" class="tm">2 patched rewrites</text>
+        <rect x="605" y="40" width="160" height="90" rx="8" class="box-hand"/>
+        <text x="685" y="68" text-anchor="middle" class="tb">Second judging</text>
+        <text x="685" y="88" text-anchor="middle" class="tm">all 7 versions</text>
+        <text x="685" y="104" text-anchor="middle" class="tm">new judges,</text>
+        <text x="685" y="120" text-anchor="middle" class="tm">new shuffle</text>
+        <rect x="800" y="40" width="150" height="90" rx="8" class="box"/>
+        <text x="875" y="68" text-anchor="middle" class="tb">Decision</text>
+        <text x="875" y="88" text-anchor="middle" class="tm">house rules win;</text>
+        <text x="875" y="104" text-anchor="middle" class="tm">patch dropped,</text>
+        <text x="875" y="120" text-anchor="middle" class="tm">one line kept</text>
+        <path d="M180 85 H213" class="edge" marker-end="url(#p3)"/>
+        <path d="M375 85 H408" class="edge" marker-end="url(#p3)"/>
+        <path d="M570 85 H603" class="edge" marker-end="url(#p3)"/>
+        <path d="M765 85 H798" class="edge" marker-end="url(#p3)"/>
+        <text x="480" y="165" text-anchor="middle" class="tmono">6 earlier passages + 3 held-out passages from agent merge reports · original included every time</text>
+        <text x="480" y="22" text-anchor="middle" class="tm">each step a separate agent; judges never saw which skill wrote what</text>
+      </svg>
+      <figcaption>The second judging scored every version on one scale. All scores below come from it unless a line says otherwise.</figcaption>
+    </figure>
+    <div class="grid2">
+      <div class="card">
+        <h3>The held-out passages</h3>
+        <ul>
+          <li>The status paragraph of the pacing-limit merge report: commit hashes, round labels and finding codes as subjects.</li>
+          <li>The deferred list of the close-tab merge report: each item led by a finding code.</li>
+          <li>The decisions list of the contenteditable merge report: "renamed, not only generic", "rf2 withdrew rf1's choice".</li>
+        </ul>
+        <p class="proof">None of them shaped the rules. Agents wrote all three, and they hold 18 of the 21 flagged habits in the test set.</p>
+      </div>
+      <div class="card">
+        <h3>What the first judging found</h3>
+        <ul>
+          <li>The rules worked on the checker: the flagged habits nearly disappeared.</li>
+          <li>One run failed a fact check. Asked to describe IDs in words, it expanded "r2" to "round 2" and added "The next command should go to the opener", which the source only implies.</li>
+          <li>Both judges marked down two-item lists, runs of short sentences, and an awkward rewrite of a real two-option comparison.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <div class="card">
+      <h3>Mean rubric score, both judges, nine passages (second judging)</h3>
+      <div class="bars">
+        <div class="row win"><span>house rules, run A</span><div class="track"><div class="fill" style="width:96.2%"></div></div><span class="v">96.2</span></div>
+        <div class="row"><span>patched, run A</span><div class="track"><div class="fill" style="width:94.8%"></div></div><span class="v">94.8</span></div>
+        <div class="row"><span>patched, run B</span><div class="track"><div class="fill" style="width:94.4%"></div></div><span class="v">94.4</span></div>
+        <div class="row win"><span>house rules, run B</span><div class="track"><div class="fill" style="width:94.3%"></div></div><span class="v">94.3</span></div>
+        <div class="row prev"><span>round-2 skill</span><div class="track"><div class="fill" style="width:93.3%"></div></div><span class="v">93.3</span></div>
+        <div class="row prev"><span>humanizer</span><div class="track"><div class="fill" style="width:92.0%"></div></div><span class="v">92.0</span></div>
+        <div class="row base"><span>original, untouched</span><div class="track"><div class="fill" style="width:84.4%"></div></div><span class="v">84.4</span></div>
+      </div>
+      <div class="legend"><span style="--sw:var(--accent)">house rules (installed)</span><span style="--sw:var(--line)">patched (dropped)</span><span style="--sw:var(--hand)">earlier skills</span><span style="--sw:var(--hand-soft)">original</span><span>bars drawn from 0 to 100</span></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Version</th><th class="num">Mean</th><th class="num">Earlier passages</th><th class="num">Held-out passages</th><th class="num">Best picks (of 18)</th><th class="num">Worst passage</th><th class="num">Flagged habits</th></tr></thead>
+        <tbody>
+          <tr><td><b>house rules, run A</b></td><td class="num"><b>96.2</b></td><td class="num"><b>95.7</b></td><td class="num"><b>97.3</b></td><td class="num">5</td><td class="num"><b>93.0</b></td><td class="num"><b>1</b></td></tr>
+          <tr><td><b>house rules, run B</b></td><td class="num">94.3</td><td class="num">93.8</td><td class="num">95.5</td><td class="num">4</td><td class="num">87.0</td><td class="num">2</td></tr>
+          <tr><td>patched, run A</td><td class="num">94.8</td><td class="num">93.9</td><td class="num">96.5</td><td class="num">5</td><td class="num">88.5</td><td class="num">4</td></tr>
+          <tr><td>patched, run B</td><td class="num">94.4</td><td class="num"><b>96.2</b></td><td class="num">90.8</td><td class="num">3</td><td class="num">87.5</td><td class="num">10</td></tr>
+          <tr><td>round-2 skill</td><td class="num">93.3</td><td class="num">93.9</td><td class="num">92.0</td><td class="num">1</td><td class="num">88.0</td><td class="num">9</td></tr>
+          <tr><td>humanizer</td><td class="num">92.0</td><td class="num">91.2</td><td class="num">93.7</td><td class="num">0</td><td class="num">84.0</td><td class="num">9</td></tr>
+          <tr><td>original, untouched</td><td class="num">84.4</td><td class="num">85.0</td><td class="num">83.2</td><td class="num">0</td><td class="num">76.5</td><td class="num">21</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Flagged habits across the nine passages (lower is better)</h3>
+      <div class="bars">
+        <div class="row base"><span>original</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="v">21</span></div>
+        <div class="row prev"><span>humanizer</span><div class="track"><div class="fill" style="width:42.9%"></div></div><span class="v">9</span></div>
+        <div class="row prev"><span>round-2 skill</span><div class="track"><div class="fill" style="width:42.9%"></div></div><span class="v">9</span></div>
+        <div class="row"><span>patched, runs A / B</span><div class="track"><div class="fill" style="width:33.3%"></div></div><span class="v">4 / 10</span></div>
+        <div class="row win"><span>house rules, runs A / B</span><div class="track"><div class="fill" style="width:7.1%"></div></div><span class="v">1 / 2</span></div>
+      </div>
+      <div class="legend"><span>counted by <code>check.py</code>: clefts, "not X" forms ("X, not Y", "rather than", "instead of") and bare IDs; the patched bar shows the mean of its two runs</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Why the patch was dropped</h3>
+        <ul>
+          <li>It let the writer keep "X rather than Y" when two real options are compared. The writer then also kept "instead of" and bare IDs elsewhere: one patched run had 10 flagged habits, including "deferred to #256" and "filed as #145".</li>
+          <li>It scored no higher than the unpatched rules: 94.8 and 94.4, against 96.2 and 94.3.</li>
+          <li>One line survives: "copy each ID exactly, and don't infer what it means". It guards against the fact-check failure, and the patched runs passed every check with it.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What the judges rewarded</h3>
+        <ul>
+          <li>Both judges, independently: the best versions described each finding in plain words and put the ID in parentheses after it. The worst kept bare IDs as subjects.</li>
+          <li>The verdict or action came first in each item.</li>
+          <li>Lists held three or more parallel items. Two-item lists and runs of short, flat sentences lost points.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="before-after">
+  <div class="wrap">
+    <h2>Before and after: the round-2 skill against the house rules</h2>
+    <p class="prose">Five passages, including your example and all three held-out passages. The same model wrote both columns from the same brief. Scores are the mean of the two judges in the second judging. "Flagged" counts the checker's hits. The right column shows house-rule run A, the higher-scoring run, and each header also gives run B's score. The last comparison is a passage where the round-2 skill scored higher.</p>
+{{CMP}}
+  </div>
+</section>
+
+<section id="getting">
+  <div class="wrap">
+    <h2>What you are getting</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>The skill, about 2,400 words</h3>
+        <ul>
+          <li>The round-2 skill, plus two voice rules (a plain description first, IDs kept secondary) and three slop entries (clefts, every "not X" form, false choices).</li>
+          <li>A final check that searches the rewrite for "not", "instead of", "rather than", "the part that" and bare IDs.</li>
+          <li>Three lines added after the test, so untested: "copy each ID exactly", an example for a verdict stacked on its evidence, and the pointer to <code>check.py</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>In the writing-skill PR (#343)</h3>
+        <ul>
+          <li><code>dev-skills/crisp-writing/SKILL.md</code> and <code>check.py</code>. Run <code>python3 dev-skills/crisp-writing/check.py FILE.md</code> on any prose file.</li>
+          <li><code>SOURCE.md</code> lists every change by round, including the untested lines.</li>
+          <li><code>evidence/writing-skill-bakeoff/round-3/</code>: passages, rubric, every rewrite, both judgings, keys, scripts, and the exact skill text each run used.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="caveats">
+  <div class="wrap">
+    <h2>Caveats</h2>
+    <div class="card">
+      <ul>
+        <li><b>Your example sentence is only partly fixed.</b> The house-rule runs wrote "It is right, and it produced the 40 merges." The cleft is gone; the stacked verdict remains. The skill now has an example for that pattern, added after the test.</li>
+        <li><b>A leak, now removed.</b> From round 2 until this round, the skill's mode list used "Keep the inner shape." as an example, and that phrase names the subject of a test passage. The patched runs used a neutral example and scored 98.5 and 96.5 on that passage, against 96.5 and 97.0 with the leak, so the leak did not decide the result. It may have helped crisp-writing on that passage in round 2.</li>
+        <li><b>Fact-check calls on borderline cases are noisy.</b> The run that failed in the first judging passed in the second, so treat any single gate verdict with care.</li>
+        <li><b>The gaps between rewrites are small.</b> Two runs of the same skill differed by up to 1.9 points. The checker counts and the held-out scores are the clearer signals.</li>
+        <li><b>The checker is approximate.</b> It is a set of regular expressions. It misses some IDs (for example, lane names) and flags some legitimate uses of "instead of".</li>
+        <li>Claude models wrote the sources, the rewrites and the scores. The skill is guidance, and the reviewer step in the build workflow is the only check.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Raw evidence: <code>evidence/writing-skill-bakeoff/round-3/</code> in the repo. Earlier rounds: the round-1 and round-2 bake-off pages.</div>
+</footer>

@@ -1,0 +1,24 @@
+{
+  "stage": "issue-189-coder",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/gate.py",
+    "dev-skills/devel-workflow/scripts/report.py", "gh issue view 189 --comments", "abx/abx/pace.py",
+    "abx/abx/cli.py (Run.__init__, Run.main, Run.act, cmd_open, log_row, main)", "abx/tests/test_pace.py",
+    "abx/tests/test_status.py", "abx/tests/test_site_notes.py", "abx/tests/test_output.py",
+    "abx/tests/test_hung_page.py", "abx/tests/CONTRACT.md (pace.py)", "skills/browser/SKILL.md", "README.md",
+    "DESIGN-abx.md (Configuration, Pacing)", "TELLS.md (D1, D12)", "DECISIONS.md (#114, #163-#186 entries)",
+    "evidence/issues/114-pacer-turns/ (INTENT.md, r1-coder/verdict.json)"],
+  "checks": [
+    {"name": "red run: the 7 new #189 tests fail on main's code (8d4086f) for the reason they target: the 5 FakeTime tests have no max_wait/TooLong to call; both cli.main tests show abx sleeping the hold (`error: AssertionError: abx slept 3600s` / `120s`) instead of refusing; the other 73 pace tests pass", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green at cfd8f4b (507 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: nothing under abx/tests or stealth-check/t_abx.py changed after tests commit 9cc503a (empty diff); the tests commit itself changes two CONTRACT.md rows (Pacer, Pacer.before) for the r1 verifier to rule, and only adds lines to test_pace.py and the new test_paced_refusal.py (tests-commit.txt)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done when): a wait over the limit raises TooLong naming domain, seconds and reason (cap 1 per 1h / backoff after HTTP 429/503) with pacing.json byte-identical and no sleep; a wait at the limit sleeps as today; the killed-wait reproduction keeps hist at [t0] through 5 refused retries and acts at t0+3600; cli.main `open` on a held site prints the refusal on line 1, exit 1, no screenshot, no Page.navigate/Input/captureScreenshot sent, pacing.json unchanged; ABX_MAX_WAIT=60 refuses a 120 s hold", "result": "pass", "evidence": "unit.txt"},
+    {"name": "main-vs-branch regression run, killed_wait.py (cap 1 per 1h, a retry every 600 s, tool kill at 600 s): main asks 3600, 6600, 9600 ... 24600 s, hist grows by one slot per attempt and it never acts in 8 attempts (killed-wait-main.txt); the branch refuses at once with the remaining time, hist stays [0], and acts at +3600 s with hist [0, 3600]", "result": "pass", "evidence": "killed-wait-branch.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the brief reserves t_abx.py for lane A (fixed ports); unit tests only. The refusal happens before anything is sent to the page, and cli.main is driven end to end against a fake Chrome websocket in test_paced_refusal.py; no screen-state was recorded because no browser was launched."}
+  ],
+  "findings": [],
+  "summary": "Pacer.before computes the slot as before; if slot - now exceeds max_wait it raises pace.TooLong inside the locked block before anything is written, so a refused act holds no slot and adds nothing to hist. cli.Run passes max_wait from ABX_MAX_WAIT (default pace.MAX_WAIT_S = 540 s, under Claude Code's 600 s foreground cap) and Run.main prints `error: paced: next act on <domain> allowed in Ns (<cap N per W | backoff after HTTP 429/503>); not waiting`, exit 1, no screenshot. The `paced: waiting` line now also names a backoff during a 429/503 streak. Pacer's own default stays unlimited (math.inf), so the existing hour-long FakeTime tests run unchanged. SKILL.md (10-minute act timeout, what to do with the refusal, ABX_MAX_WAIT), README.md, DESIGN-abx.md and DECISIONS.md updated; no CDP method added, no state format change, TELLS unchanged. For the r1 verifier to rule: tests commit 9cc503a changes the Pacer and Pacer.before rows of abx/tests/CONTRACT.md. Seen on main and left alone: a non-numeric ABX_PORT (and now ABX_MAX_WAIT) ends in an uncaught ValueError traceback instead of an `error:` line (bad-env-value.txt); open issue #172 covers it for ABX_PORT, and its fix (catching parse errors from Run() in cli.main) covers ABX_MAX_WAIT too. Process note: no-comments was applied as a lens by the coder (this session has no agent-spawning tool); the diff adds one constant comment, one exception docstring, two docstring sentences and one inline comment, each stating a constraint or a why."
+}

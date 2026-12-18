@@ -1,0 +1,46 @@
+$ git log --oneline origin/main..HEAD
+13c2341 evidence(186): r1 verifier proof, main-vs-branch run, CONTRACT.md test-change ruling
+53e09ad docs: make README, DESIGN-abx.md, TELLS.md and tests/CONTRACT.md match the code (#186)
+$ git diff --stat origin/main...HEAD -- . ":!evidence"
+ DECISIONS.md          | 31 +++++++++++++++++++++++++++++++
+ DESIGN-abx.md         | 27 +++++++++++++++++----------
+ README.md             | 14 ++++++++------
+ TELLS.md              | 12 ++++++------
+ abx/tests/CONTRACT.md |  6 +++---
+ 5 files changed, 65 insertions(+), 25 deletions(-)
+$ git diff --numstat origin/main...HEAD -- "abx/tests/*.py" stealth-check abx/abx skills   (empty = no test code, shipped code or skill changed)
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index 82a2f49..183031c 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -34,13 +34,13 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
+ | `window_s` | `(key: str) -> int` | `"10s"`/`"1m"`/`"24h"` → seconds (units s, m, h; positive integer); else `ValueError` mentioning `pacing.json caps` |
+ | `Pacer.next_allowed` | `(domain: str) -> float` | epoch seconds, 0.0 if never set |
+ | `Pacer.challenge` | `() -> float` | multiplier ×2 (cap 4), records the time; returns new multiplier |
+-| `Pacer.response` | `(domain: str, status: int) -> float` | issue #13: HTTP status of a new document on `domain`. 429/503: n = consecutive count for the domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns wait. Other status: resets n, returns 0. 0 and nothing recorded when `pace_skipped` |
++| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issue #13: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (they differ after a redirect). 429/503: for each of the two that is not `pace_skipped`, n = its consecutive count (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n for both, returns 0. 0 and nothing recorded when both are `pace_skipped` |
+ | `Pacer.multiplier` | `() -> float` | current multiplier; 1.0 once 24 h have passed since the last challenge |
+ 
+ ## abx/page.py
+ | name | signature | returns |
+ |---|---|---|
+-| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; between name and ref, ` = "{value}"` when the AX `value` is non-empty (whitespace collapsed, > 100 chars cut to 100 + `…`) and ` ({states})` listing, in the order checked, selected, pressed, expanded, disabled, focused, the AX properties that are true (`checked`/`pressed` `"mixed"` prints as `mixed`; false states print nothing) (#105); indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node, which would repeat its name). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated` |
++| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = None, on_screen: set[int] \| None = None, frames: dict \| None = None) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; between name and ref, ` = "{value}"` when the AX `value` is non-empty (whitespace collapsed, > 100 chars cut to 100 + `…`) and ` ({states})` listing, in the order checked, selected, pressed, expanded, disabled, focused, the AX properties that are true (`checked`/`pressed` `"mixed"` prints as `mixed`; false states print nothing) (#105); indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node, which would repeat its name). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated`. `find`: only lines whose role or name contains it (case-insensitive), plus their ancestors. Modal dialogs (AX `modal`) whose backend id is in `on_screen` (`None`: every one) are listed first, then a `--- (dialog open: …) ---` line, then the page (#3). `frames` = `{(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}`, the page being key 0: each frame's content is listed under its `iframe` line with refs `f<key>e<id>` (#9) |
+ | `detect_challenge` | `(title: str, frames: list[dict]) -> str \| None` | `frames` = `[{"src", "width", "height"}]` from the isolated world. Non-empty kind string if the title is a block page (`Just a moment...`, `Attention Required`, `Access denied`, `Pardon Our Interruption`) or a frame src matches a challenge vendor (DESIGN list) **and** the frame is ≥ 30×30; else `None` |
+ 
+ ## abx/cdp.py
+@@ -57,7 +57,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
+ | name | signature | behaviour |
+ |---|---|---|
+ | `create_agent_target` | `async (send) -> str` | `send` is `async (method, params) -> result` (e.g. `cdp.send`). Exactly one call: `Target.createTarget {url:"about:blank", newWindow:true, focus:false}`; returns `targetId`. The only place in `abx/` that names `Target.createTarget` |
+-| `pick_new_tab` | `(before: list[dict], after: list[dict], current_target_id: str) -> str \| None` | lists are `Target.getTargets` `targetInfos`. Among `type=="page"` targets in `after` whose `targetId` is not in `before`: the one whose `openerId == current_target_id`; else, if exactly one new page has no `openerId`, that one; else `None` (never a page opened by another target) |
++| `pick_new_tab` | `(before: list[dict], after: list[dict], current_target_id: str) -> str \| None` | lists are `Target.getTargets` `targetInfos`. Among `type=="page"` targets in `after` whose `targetId` is not in `before`: the one whose `openerId == current_target_id`; else `None` (never an orphan page with no `openerId`, which may be the user's tab, nor a page opened by another target) |
+ 
+ ## Package-wide (static test)
+ Every string matching `<CDP Domain>.<method>` anywhere in `abx/abx/*.py` must be in the DESIGN allowlist. Don't name
+$ git show --stat 13c2341 -- . ":!evidence"   (verifier commit: only DECISIONS.md outside evidence)
+13c234126eb3991e5c64e241b6ea7e4b19f6bb8a
+
+ DECISIONS.md | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)

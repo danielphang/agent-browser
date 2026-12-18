@@ -1,0 +1,15 @@
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-170-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, restored after new-tab click)", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}
+exit=0
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-review/verdict.json
+{"gate": "pass", "stage": "issue-170-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}
+exit=0
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-170-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, front restored after new-tab click)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r2-verifier/verdict.json
+{"gate": "pass", "stage": "issue-170-verify (after fix wave rf1)", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, front restored after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rf1-coder/verdict.json
+{"gate": "pass", "stage": "issue-170-code (fix wave rf1)", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, front restored after new-tab click)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0

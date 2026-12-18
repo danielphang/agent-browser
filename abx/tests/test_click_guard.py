@@ -60,3 +60,33 @@ def test_unblocked_element_is_still_clicked():
     cdp = FakeCDP("")
     asyncio.run(Tab(cdp, "T", "S").click_node(5))
     assert cdp.sent.count("Input.dispatchMouseEvent") >= 3  # moves, press, release
+
+
+class DisabledCDP(FakeCDP):
+    """FakeCDP's element, natively disabled (#277): it matches `:disabled`, so a press reaches no page script. Records
+    the type of each mouse event sent."""
+
+    def __init__(self):
+        super().__init__("")
+        self.mouse = []
+
+    async def send(self, method, params=None, **kw):
+        if method == "Runtime.callFunctionOn" and ":disabled" in params["functionDeclaration"]:
+            return {"result": {"value": "disabled"}}
+        if method == "Input.dispatchMouseEvent":
+            self.mouse.append(params["type"])
+        return await super().send(method, params, **kw)
+
+
+def test_disabled_element_is_refused_before_any_pointer_input():
+    cdp = DisabledCDP()
+    with pytest.raises(NotClickable) as e:
+        asyncio.run(Tab(cdp, "T", "S").click_node(5))
+    assert str(e.value) == "disabled"
+    assert cdp.mouse == []
+
+
+def test_disabled_element_is_still_hovered():
+    cdp = DisabledCDP()
+    asyncio.run(Tab(cdp, "T", "S").hover_node(5))
+    assert "mouseMoved" in cdp.mouse and "mousePressed" not in cdp.mouse

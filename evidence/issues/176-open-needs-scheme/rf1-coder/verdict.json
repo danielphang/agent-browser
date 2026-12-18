@@ -1,0 +1,93 @@
+{
+  "stage": "issue-176-code-fix1",
+  "round": 2,
+  "role": "coder (fix wave rf1 after verify r1)",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "gh issue view 176 (Evidence, Proposed fix, Done when)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "evidence/issues/176-open-needs-scheme/r1-verifier/verdict.json, hostless-main-vs-branch.txt, real_repro.sh",
+    "evidence/issues/176-open-needs-scheme/INTENT.md, REPORT.md, r1-coder/verdict.json",
+    "abx/abx/cli.py (url_arg, parser, Run.act, check_challenge, check_status, cmd_open, log_row)",
+    "abx/abx/pace.py (domain_of, pace_skipped, Pacer.before/after/response)",
+    "abx/tests/test_open_url.py, abx/tests/test_pace.py (pace_skipped)",
+    "stealth-check/t_abx.py (in_window, keys_in, checks 112-113)",
+    "DECISIONS.md #176 entry, DESIGN-abx.md act list, skills/browser/SKILL.md open line",
+    "gh issue 209 (t_abx #164 V1 flake)"
+  ],
+  "checks": [
+    {
+      "name": "V1 reproduced before the fix: at e6a4c2e, abx open about:blank / file:///.../stealth-check/www/index.html / data:text/html,... each exit 2 at parse time with 'expected a full URL like https://example.com/'",
+      "result": "pass",
+      "evidence": "repro-v1-before.txt"
+    },
+    {
+      "name": "test first: the new test (commit 24fb096, added lines only) is red at e6a4c2e (url_arg refuses the 3 hostless URLs, SystemExit 2) and red again with only the url_arg half of the fix (each open from the held a.test sleeps its 1800 s: 'paced: waiting 1800.0s'), so it pins both halves",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite at f47fca9 (cd abx && uv run pytest -q): 635 passed (632 + the 3 new cases)",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "V1 fixed, real CLI + throwaway Chrome (ABX_PORT=9344, pacing on, local pages only), main 7f3c0e4 vs branch f47fca9: tab on http://[::1]:W/ with ::1 held 20 s; main opens about:blank, the file:/// probe page and a data: page each after 'paced: waiting 19.8-19.9s', a ::1 slot spent each time; the branch opens each in 1.5 s with no wait, the slot goes on '', and the ::1 hold is untouched (the next ::1 open waits it out). Branch still refuses example.com, localhost:8000, view-source:http://[::1]:W/..., javascript:void(0) with exit 2 in 0.1 s",
+      "result": "pass",
+      "evidence": "hostless-main-vs-branch.txt"
+    },
+    {
+      "name": "integration t_abx.py at f47fca9, run 3 of 3 (lane A, port 9335 free, screen locked): 133 PASS, 0 FAIL, 5 not exercised (lock-forced focus checks), exit 0. Runs 1 and 2 (integration.txt, integration-2.txt): 132 PASS, the only FAIL check 113 '#164 V1', the open harness flake #209; flake-209-timing.txt measures run 2: the counted stray key is check 112's last keyup at t0-256 ms, inside keys_in's 300 ms lead pad, and all 8 key events of check 113's own command land in latefield2",
+      "result": "pass",
+      "evidence": "integration-3.txt"
+    },
+    {
+      "name": "tests-untouched diff 0857d83..HEAD -- abx/tests stealth-check/t_abx.py: no merge commits; the only removed or changed line is test_site_notes.py:38, already ruled accepted by the r1 verifier in DECISIONS.md; this fix wave adds 23 lines to test_open_url.py and removes or changes none",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before all three integration runs; integration-3.txt NOT-EXERCISED lines 4, 142, 147-149. The diff does not touch launch or focus code."
+    },
+    {
+      "name": "main-vs-branch regression run on the full integration suite",
+      "result": "not-exercised",
+      "evidence": "The verifier's check (roles.md). The coder's main-vs-branch run covers V1's reproduction only (hostless-main-vs-branch.txt)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/cli.py Run.act; abx/abx/pace.py pace_skipped",
+      "claim": "Not taken from V1's suggested fix: an empty domain is still paced (on the shared '' bucket), not skipped. A hostless open no longer waits on or spends the current site (V1's test and hostless-main-vs-branch.txt show it). Skipping '' would have to go in pace_skipped or Pacer.before, which check_challenge's multiplier and every act on a page whose location is unreadable also go through. Main paces those on '' today, so skipping it would drop their pacing. '' is not a new bucket, since main paces every act on a page with no host there. Recorded in DECISIONS.md.",
+      "evidence": "hostless-main-vs-branch.txt (branch hist '' 1..3, ::1 hold untouched); abx/abx/cli.py:362 and pace.py:94",
+      "reproduced": true,
+      "fix": "None."
+    },
+    {
+      "id": "F2",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/cli.py url_arg",
+      "claim": "Hostless schemes other than about, data and file stay refused (view-source:, javascript:, mailto:). view-source:https://a.test/ loads a.test and javascript: runs in the current site, so either one would be paced on '' and not on the site it touches. Main took them, paced on the current site. Nobody uses them (SKILL.md has open only for the start URL the user gave). Undo for one: add its scheme to the tuple. Recorded in DECISIONS.md.",
+      "evidence": "hostless-main-vs-branch.txt (branch refusals)",
+      "reproduced": true,
+      "fix": "None."
+    },
+    {
+      "id": "F3",
+      "severity": "nit",
+      "lens": "usability",
+      "location": "abx/abx/cli.py url_arg",
+      "claim": "r1 verifier's V2 (nit) is left as is: a URL urlsplit cannot parse ('http://[::1') gets argparse's 'invalid url_arg value', still exit 2 with Chrome untouched.",
+      "evidence": "../r1-coder/cli-branch.txt",
+      "reproduced": true,
+      "fix": "Catch ValueError in url_arg and raise the same message."
+    }
+  ],
+  "summary": "V1 fixed. url_arg also accepts about:, data: and file: URLs, and act takes the issue's 'domain if domain is not None', so such an open is paced on the empty domain, never on the site the tab is on. On a real throwaway Chrome, main sleeps 19.8-19.9 s on the held ::1 for each of about:blank, file:/// and data: and spends ::1 slots. The branch loads each in 1.5 s with no wait and leaves ::1 untouched (hostless-main-vs-branch.txt). New test (added lines only) red before and green after: 635 passed. t_abx run 3: 133 PASS, 0 FAIL, 5 lock-forced not exercised. Runs 1-2 failed only on the open flake #209, measured in flake-209-timing.txt. Docs: SKILL.md, DESIGN-abx.md, DECISIONS.md."
+}

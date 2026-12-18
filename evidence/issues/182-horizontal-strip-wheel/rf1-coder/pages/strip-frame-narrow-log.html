@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>strip narrow frame log</title>
+<!-- #182 coder rf1 (V2): the verifier's strip-frame-narrow.html (strip.html's 700 px strip in a 400 px iframe), plus a
+     counter of the wheel input the outer page itself gets, so a wheel sent with the pointer beside the frame shows. -->
+<body style="margin:16px"><p id=outer>outer wheel dx=0 dy=0</p>
+<iframe id=f src="strip.html?tag=vn" style="width:400px;height:320px;border:1px solid #999"></iframe>
+<script>
+ let dx = 0, dy = 0;
+ addEventListener('wheel', e => { dx += e.deltaX; dy += e.deltaY; outer.textContent = `outer wheel dx=${Math.round(dx)} dy=${Math.round(dy)}`; },
+                  {passive: true});
+</script>
+</body>

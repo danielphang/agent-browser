@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>Cut review</title>
+<!-- issue #163: cutting by UTF-16 code units, as `s.slice(0, s.length - 1) + '…'` does, leaves half an emoji (a lone
+     surrogate). ?tag=cuttitle puts the cut review in document.title, any other tag in the page text. -->
+<body>
+<p id=review>No review yet</p>
+<button id=reply>Send reply</button>
+<script>
+const review = 'Loved the noodles 😋', cut = review.slice(0, review.length - 1) + '…';
+if (location.search.includes('tag=cuttitle')) document.title = cut;
+else document.getElementById('review').textContent = cut;
+</script>
+<script src=probe.js></script>
+</body>

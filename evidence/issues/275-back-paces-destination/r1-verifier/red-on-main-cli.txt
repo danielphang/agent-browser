@@ -1,0 +1,46 @@
+# HEAD tests (test_paced_refusal.py) against origin/main's abx/abx/cli.py (ca5653ea); everything else at HEAD 2f0ac6fc
+$ uv run pytest -q tests/test_paced_refusal.py
+......FF                                                                 [100%]
+=================================== FAILURES ===================================
+__ test_back_out_of_a_held_site_loads_the_free_one_at_once_and_keeps_the_hold __
+
+held_site = (<function held_site.<locals>.set_hold at 0x1094491c0>, [])
+back = <function back.<locals>.go at 0x10948a020>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1627/test_back_out_of_a_held_site_l0')
+
+    def test_back_out_of_a_held_site_loads_the_free_one_at_once_and_keeps_the_hold(held_site, back, tmp_path):
+        """Leaving a site sends it nothing: `back` paces on the page it loads, not on the one it leaves."""
+        set_hold, _ = held_site
+        set_hold(3600)
+        held = json.loads((tmp_path / "pacing.json").read_text())
+        code, out, sent = back("https://example.org/", "https://example.com/")
+        st = json.loads((tmp_path / "pacing.json").read_text())
+>       assert (code, out[0]) == (0, "ok"), out
+E       AssertionError: ['error: paced: next act on example.com allowed in 3600s (backoff after HTTP 429/503); not waiting']
+E       assert (1, 'error: p... not waiting') == (0, 'ok')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_paced_refusal.py:152: AssertionError
+______ test_back_into_a_site_held_over_the_limit_is_refused_and_names_it _______
+
+held_site = (<function held_site.<locals>.set_hold at 0x109448e00>, [])
+back = <function back.<locals>.go at 0x1094aca40>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1627/test_back_into_a_site_held_ove0')
+
+    def test_back_into_a_site_held_over_the_limit_is_refused_and_names_it(held_site, back, tmp_path):
+        """Going back to a held site is a retry there (TELLS D12): refused at once like `open`, nothing sent."""
+        set_hold, _ = held_site
+        set_hold(3600)
+        state = (tmp_path / "pacing.json").read_bytes()
+        code, out, sent = back("https://example.com/", "https://example.org/")
+>       assert code == 1
+E       assert 0 == 1
+
+tests/test_paced_refusal.py:165: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paced_refusal.py::test_back_out_of_a_held_site_loads_the_free_one_at_once_and_keeps_the_hold
+FAILED tests/test_paced_refusal.py::test_back_into_a_site_held_over_the_limit_is_refused_and_names_it
+2 failed, 6 passed in 1.00s
+exit=1

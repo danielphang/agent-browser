@@ -1,0 +1,84 @@
+{
+  "stage": "issue-185-coder",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 185",
+    "abx/abx/cli.py (Run.main, check_ref, error_shot, log_row, main, checked, parser)",
+    "abx/abx/cdp.py",
+    "abx/abx/page.py (Tab)",
+    "abx/tests/test_frames.py (log_row test)",
+    "abx/tests/test_dialog.py",
+    "abx/tests/test_output.py",
+    "abx/tests/test_platform.py",
+    "abx/tests/test_profiles.py",
+    "skills/browser/SKILL.md (exit codes, dialogs, exit-3 hand-off)",
+    "DECISIONS.md",
+    "gh issue view 150"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at the tests commit d183293 (production code = origin/main 8f0411c): 500 passed, both new tests among them; later commits add only DECISIONS.md and evidence",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof, green half: both new tests pass on main's code (the branch changes no file outside abx/tests, per the numstat)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, red half: deleting cli.py 661-662 (redaction) fails only test_typed_text_stays_out_of_the_action_log ('hunter2 pw' in the log row); deleting cli.py 213-215 (except TimeoutError) fails only test_hung_page_hands_off_with_exit_3 (exit 1, not 3); cli.py restored clean after each",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "tests untouched since the tests commit d183293 (empty diff); the tests commit only adds abx/tests/test_hung_page.py (60 lines, 0 removed)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration run (stealth-check/t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "no browser behaviour changed (tests-diff.txt: no production file in the diff) and the kickoff assigns t_abx.py to lane A; screen-state.txt also shows com.apple.loginwindow"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "the branch changes no production code (tests-diff.txt numstat lists only abx/tests/test_hung_page.py), so main and the branch run the same abx"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/tests/test_hung_page.py fixture (monkeypatch of cli.CDP.connect)",
+      "claim": "The fixture shortens the real CDP timeout by wrapping cli.CDP.connect with timeout=0.2, so a rename of CDP.connect's timeout keyword breaks the test though abx behaves the same. Chosen over a fake CDP object whose send raises TimeoutError, which would stop checking that a page that never answers actually yields TimeoutError (recorded in DECISIONS.md).",
+      "reproduced": true,
+      "evidence": "type-run-peek.txt"
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "issue #185 body, item 2",
+      "claim": "The filer saw a live late alert that did not block the next command, though SKILL.md:236-238 says every command times out until such a dialog is closed. Not investigated here (needs a real Chrome; t_abx.py is lane A's). Proposed as a follow-up issue in the coder output; no existing issue covers it (checked #150, #55, #11).",
+      "reproduced": false
+    },
+    {
+      "id": "C3",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "issue #185 Proposed fix",
+      "claim": "Not taken from the proposal: asserts appended to test_frames.py's log_row test and a fake CDP object. Both tests instead drive cli.main, so they check what abx writes and exits with whichever function redacts. The proposal's '\"secret\" not in' check would also go false-red if #20 adds `type --secret` as an option, because every option is logged under its name in args (type-run-peek.txt: dialog, ref, text, clear); the new test types 'hunter2 pw'. Recorded in DECISIONS.md.",
+      "reproduced": true,
+      "evidence": "type-run-peek.txt"
+    }
+  ],
+  "summary": "Tests only: abx/tests/test_hung_page.py (committed alone as d183293) drives cli.main against a fake Chrome on a local websocket whose page session never answers, with the real CDP client's timeout cut to 0.2 s. `abx snapshot` must exit 3 with line 1 'error: page not responding (JS dialog open, or page hung)' naming the agent's window; `abx type e12 'hunter2 pw'` (after a snapshot of the same tab, so it reaches the page and also hands off) must log args.text '<10 chars>' and no 'hunter2'. Both pass on main's code; each fails when its guarded block in cli.py is removed (red.txt, mutate.sh reruns it). No production code, no CDP method, no TELLS change; DECISIONS.md records the test shape. Skipped in Claude Code: the no-comments Comment Sicko spawn (no Agent tool in this session); the lens was applied by hand and the test file has no comments."
+}

@@ -1,0 +1,29 @@
+# t_abx.py at dde7c719, two runs back to back (lane A, screen locked: screen-state.txt, screen-state-2.txt)
+$ grep -H "^SUMMARY\|^FAIL" integration.txt integration-run2.txt | cut -c1-330
+integration.txt:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), 
+integration.txt:SUMMARY: 184 PASS, 1 FAIL, 5 not exercised, 347 INFO; exit 1
+integration-run2.txt:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield
+integration-run2.txt:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+integration-run2.txt:SUMMARY: 183 PASS, 2 FAIL, 5 not exercised, 347 INFO; exit 1
+
+# the four #278 checks (182-185) pass in both runs:
+$ grep -H "(#278)" integration.txt integration-run2.txt | cut -c1-150
+integration-run2.txt:PASS frames: wait --text finds the text inside a role=presentation iframe (Chrome role IframePresentational) (#278) — open exit=0
+integration-run2.txt:PASS frames: snapshot lists a role=presentation iframe's button with a frame ref under its `- iframe ""` line (#278) — exit=0 ref
+integration-run2.txt:PASS frames: text prints a role=presentation iframe's text under its `- iframe` line, not in the page's text (#278) — exit=0 sect
+integration-run2.txt:PASS frames: click on a role=presentation iframe's button lands in that frame, trusted (#278) — click exit=0 out='ok\nurl=http://
+integration.txt:PASS frames: wait --text finds the text inside a role=presentation iframe (Chrome role IframePresentational) (#278) — open exit=0 wait
+integration.txt:PASS frames: snapshot lists a role=presentation iframe's button with a frame ref under its `- iframe ""` line (#278) — exit=0 ref=f3e1
+integration.txt:PASS frames: text prints a role=presentation iframe's text under its `- iframe` line, not in the page's text (#278) — exit=0 sections=
+integration.txt:PASS frames: click on a role=presentation iframe's button lands in that frame, trusted (#278) — click exit=0 out='ok\nurl=http://127.0
+
+# the combobox check that failed in run 2 passed in run 1:
+$ grep -H "PASS type: a <button role=combobox>" integration.txt integration-run2.txt | cut -c1-140
+integration.txt:PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — ex
+
+# Every FAIL carries open issue #209's signature: the key list starts with the previous check's last keyup
+# (('u','e','latefield') before the focusable-icon check, ('u','e','latefield2') before the combobox check), caught
+# by keys_in()'s 300 ms lead pad; the command itself did the right thing (latefield2='late'; fruitpick='Banana' clicks=1).
+# Both checks type e-refs on index.html; read_frames, the only code this branch changes, runs only for snapshot,
+# text, wait --text and f-refs, so these commands run main's code. Main shows the same FAIL lines:
+# evidence/issues/173-lsof-timeout/r1-coder/flakes.txt, evidence/issues/174-sticky-bar-click/r1-verifier/flakes.txt, #209.

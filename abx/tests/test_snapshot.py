@@ -246,10 +246,14 @@ def test_cli_snapshot_find_filters_and_saves_snapshot_state(tmp_path):
         async def challenge(self):
             return None
 
+        async def read(self, expr, default, wait=5.0):
+            assert expr == cli.DOC_JS, expr
+            return [1.0, 200]
+
     run = cli.Run(cli.parser().parse_args(["snapshot", "--find", "search"]), {"ABX_HOME": str(tmp_path)})
     run.tab = FakeTab()
     asyncio.run(run.cmd_snapshot())
-    assert run.state["snapshot"] == {"targetId": "T1", "url": URL}, "refs printed by --find stay valid"
+    assert run.state["snapshot"] == {"targetId": "T1", "doc": 1.0}, "refs printed by --find stay valid"
     out = "\n".join(run.lines)
     assert len(find(out, "button", "Search")) == 1 and "Book Now" not in out
     assert cli.parser().parse_args(["snapshot"]).find is None
@@ -435,6 +439,10 @@ def test_cli_snapshot_moves_only_modals_on_screen(tmp_path):
         async def challenge(self):
             return None
 
+        async def read(self, expr, default, wait=5.0):
+            assert expr == cli.DOC_JS, expr
+            return [1.0, 200]
+
     run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
     run.tab = FakeTab()
     asyncio.run(run.cmd_snapshot())
@@ -473,6 +481,29 @@ def test_block_page_titles():
     for t in ["Just a moment...", "Attention Required! | Cloudflare", "Access denied", "Pardon Our Interruption"]:
         assert page.detect_challenge(t, [])
     assert page.detect_challenge("Tee Times - Baylands Golf Links", []) is None
+
+
+def test_a_title_that_only_mentions_a_block_phrase_is_not_a_block_page():
+    for t in ["mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflow",
+              "Git push: Access denied · Issue #42 · acme/tool",
+              "Jury duty: Attention Required for all summoned residents"]:
+        assert page.detect_challenge(t, []) is None, t
+
+
+def test_akamai_and_perimeterx_block_titles():
+    for t in ["Access Denied", "Access to this page has been denied."]:
+        kind = page.detect_challenge(t, [])
+        assert isinstance(kind, str) and kind.startswith("block page"), t
+
+
+def test_cloudflare_access_denied_with_its_site_suffix():
+    kind = page.detect_challenge("Access denied | shop.test used Cloudflare to restrict access", [])
+    assert isinstance(kind, str) and kind.startswith("block page")
+
+
+def test_a_site_page_titled_access_denied_then_its_name_is_not_a_block_page():
+    for t in ["Access Denied | Example Docs", "Access denied | Troubleshooting sign-in | Example Help Center"]:
+        assert page.detect_challenge(t, []) is None, t
 
 
 def test_visible_vendor_iframes_trigger():
@@ -575,6 +606,39 @@ def test_false_states_print_nothing():
     assert lines(out)[1] == '- button "Go" [e9]'
 
 
+def test_read_only_field_is_marked():
+    """#164: `type` refuses a read-only field; the snapshot says so first (Chrome's AX `readonly` property)."""
+    node = n(2, "textbox", "Readonly field", 3, parent=1)
+    node["value"] = {"type": "string", "value": "fixed"}
+    node["properties"] = [prop("readonly", "boolean", True), prop("editable", "token", "plaintext")]
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+    assert lines(out)[1] == '- textbox "Readonly field" = "fixed" (readonly) [e3]'
+
+
+def test_required_and_invalid_fields_are_marked():
+    """#274: a submit Chrome refuses leaves the page where it was; the snapshot says which fields stopped it. Shapes as
+    Chrome gives them on stealth-check/www/required.html: `required` is a boolean, `invalid` a token whose default is
+    "false"; a required checkbox carries only `invalid`."""
+    name = n(2, "textbox", "Name", 3, parent=1)
+    name["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", True)]
+    agree = n(3, "checkbox", "I agree", 4, parent=1)
+    agree["properties"] = [prop("invalid", "token", "true")]
+    phone = n(4, "textbox", "Phone", 5, parent=1)
+    phone["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", False)]
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2, 3, 4]), name, agree, phone], URL, TITLE)
+    assert lines(out)[1:] == ['- textbox "Name" (required) [e3]', '- checkbox "I agree" (invalid) [e4]',
+                              '- textbox "Phone" [e5]']
+
+
+def test_required_and_invalid_come_before_focused():
+    node = n(2, "textbox", "Email", 3, parent=1)
+    node["value"] = {"type": "string", "value": "abc"}
+    node["properties"] = [prop("focused", "booleanOrUndefined", True), prop("invalid", "token", "true"),
+                          prop("required", "boolean", True)]
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+    assert lines(out)[1] == '- textbox "Email" = "abc" (required, invalid, focused) [e3]'
+
+
 def test_long_value_is_cut():
     node = n(2, "textbox", "Comment", 9, parent=1)
     node["value"] = {"type": "string", "value": "word " * 100}
@@ -639,3 +703,220 @@ def test_tab_on_screen_judges_a_zero_area_modal_by_its_first_descendant_box():
 
     modals = {1: [11, 12], 2: [21, 22, 23], 3: [31]}
     assert asyncio.run(page.Tab(FakeCDP(), "T", "S").on_screen(modals)) == {2, 3}
+
+
+# ---- issue #178: what tells controls apart ------------------------------------------------------------------------
+# ax_roles.json: Accessibility.getFullAXTree of stealth-check/www/roles.html, captured from real Chrome 158 (headless,
+# throwaway profile; evidence/issues/178-snapshot-control-states/r1-coder/capture.py).
+def roles():
+    import json
+    from pathlib import Path
+    return json.loads((Path(__file__).parent / "ax_roles.json").read_text())
+
+
+def test_grid_menu_tree_and_summary_list_their_states():
+    nodes = roles()
+    out = page.format_snapshot(nodes, URL, "roles")
+    want = {
+        ("gridcell", "8"): "(disabled)",
+        ("gridcell", "9"): "(selected)",
+        ("gridcell", "10"): None,
+        ("menuitemcheckbox", "Show carts"): "(checked)",
+        ("menuitemcheckbox", "Show walkers"): None,
+        ("menuitemradio", "Sort by price"): None,
+        ("menuitemradio", "Sort by time"): "(checked)",
+        ("treeitem", "Courses"): None,
+        ("treeitem", "Lessons"): "(expanded)",
+        ("DisclosureTriangle", "More filters"): None,  # a closed <details>' <summary>
+        ("DisclosureTriangle", "Price"): "(expanded)",
+    }
+    for (role, name), extra in want.items():
+        ref = f"[e{backend(nodes, role, name)}]"
+        assert line_for(out, role, name) == " ".join(p for p in (f'- {role} "{name}"', extra, ref) if p), (role, name)
+        assert not any(ln.strip().startswith(f'- StaticText "{name}" ') for ln in lines(out)[1:]), (role, name)
+
+
+def test_aria_labelled_link_keeps_its_visible_text_under_it():
+    body = lines(page.format_snapshot(roles(), URL, "roles"))[1:]
+    for text in ["$45 · 2:30 PM · 4 spots", "$52 · 3:10 PM · 2 spots"]:
+        at = [i for i, ln in enumerate(body) if ln.startswith(f'  - StaticText "{text}" [e')]
+        assert len(at) == 1 and body[at[0] - 1].startswith('- link "View details" [e'), (text, body)
+
+
+def test_text_a_controls_line_already_says_is_not_listed_again():
+    """The name says it ("Read more" in "Read more about Baylands"; the "×" of a button labelled "Close", a glyph with
+    no letter or digit), or the value does: Chrome puts a filled field's text in a StaticText under it, already shown
+    as ` = "<value>"`."""
+    out = page.format_snapshot(roles(), URL, "roles")
+    assert not any(t in ln for ln in lines(out)[1:]
+                   for t in ['StaticText "Read more"', 'StaticText "×"', 'StaticText "Hello there"'])
+    assert line_for(out, "textbox", "Message").startswith('- textbox "Message" = "Hello there" [')
+    texts = [m.group(1) for m in (re.match(r' *- StaticText "(.*)" \[', ln) for ln in lines(
+        page.format_snapshot(fields(), URL, "fields"))) if m]
+    assert texts == ["Date", "Empty box", "Password", "Notes", "Course"], "only the labels; no field's value"
+
+
+def test_text_under_a_control_is_judged_by_the_nearest_one():
+    nodes = [n(1, "RootWebArea", "T", 1, [2]), n(2, "link", "View details", 2, [3, 5], parent=1),
+             n(3, "heading", "7:00 AM", 3, [4], parent=2), n(4, "StaticText", "7:00 AM", 4, [], parent=3),
+             n(5, "StaticText", "4 spots", 5, [], parent=2)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        '- link "View details" [e2]', '  - heading "7:00 AM" [e3]', '  - StaticText "4 spots" [e5]']
+
+
+def test_a_glyph_is_left_out_only_inside_a_control():
+    nodes = [n(1, "RootWebArea", "T", 1, [2, 4, 6]), n(2, "button", "Cart", 2, [3], parent=1),
+             n(3, "StaticText", "3", 3, [], parent=2), n(4, "button", "Next page", 4, [5], parent=1),
+             n(5, "StaticText", "›", 5, [], parent=4), n(6, "StaticText", "·", 6, [], parent=1)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        '- button "Cart" [e2]', '  - StaticText "3" [e3]', '- button "Next page" [e4]', '- StaticText "·" [e6]']
+
+
+# ax_dates.json: Accessibility.getFullAXTree of stealth-check/www/dates.html, captured from real Chrome 158 (headless,
+# throwaway profile; evidence/issues/178-snapshot-control-states/rf1-coder/capture-dates.txt).
+def test_a_date_or_time_fields_parts_list_their_value_once():
+    """Chrome draws each part's value as text under the part: "01" for a month of 1, "January", the "mm" of an empty
+    field. The part's line already holds its value, so that text gets no line of its own."""
+    import json
+    from pathlib import Path
+    out = page.format_snapshot(json.loads((Path(__file__).parent / "ax_dates.json").read_text()), URL, "dates")
+    drawn = ["01", "02", "mm", "dd", "yyyy", "07", "05", "January"]
+    assert not [ln for ln in lines(out) if any(f'StaticText "{t}"' in ln for t in drawn)], out
+    assert '- spinbutton "Month Month" = "1" [e' in out and '- spinbutton "Hours Hours" = "7" [e' in out, out
+
+
+# ax_editors.json: Accessibility.getFullAXTree of stealth-check/www/fields.html with the #286 editors, and of its
+# editor iframe, captured from real Chrome 158 (headless, throwaway profile;
+# evidence/issues/286-contenteditable-textbox/r1-coder/capture.py).
+def test_an_editor_with_no_aria_role_is_a_textbox():
+    """#286: Chrome gives an editing host with no ARIA role the role `generic`: a bare contenteditable div, Quill's
+    empty editor, the body of a TinyMCE or CKEditor 4 iframe. Each is a textbox, with what it holds as the value, and
+    the text it holds gets no line of its own."""
+    import json
+    from pathlib import Path
+    cap = json.loads((Path(__file__).parent / "ax_editors.json").read_text())
+    frame = cap["frames"][0]
+    body = lines(page.format_snapshot(cap["page"], URL, "fields", frames={(0, frame["owner"]): (1, frame["nodes"])}))
+    assert '- textbox "" = "has text" [e109]' in body
+    assert '- textbox "" [e138]' in body
+    i = body.index('- iframe "Rich Text Area" -> about:srcdoc')
+    assert body[i + 1] == '  - textbox "Rich Text Area" [f1e141]'
+    assert not [ln for ln in body if 'StaticText "has text"' in ln]
+
+
+def test_only_the_editing_host_is_a_textbox():
+    """#286, shapes Chrome 158 gives (evidence/issues/286-contenteditable-textbox/r1-coder/ax_shapes.json): a
+    `<p contenteditable>` is a textbox too. What is inside an editor is editable but not focusable, so it is never a
+    textbox of its own. A designMode document's root is editable and focusable as well, but its body is the editor."""
+    editable, focusable = prop("editable", "token", "richtext"), prop("focusable", "booleanOrUndefined", True)
+    root = n(1, "RootWebArea", "T", 1, [4])
+    root["properties"] = [focusable]
+    para = n(4, "paragraph", "", 4, [5], parent=1)
+    para["value"] = {"type": "string", "value": "para editable"}
+    para["properties"] = [focusable, editable]
+    text = n(5, "StaticText", "para editable", 5, parent=4)
+    text["properties"] = [editable]
+    assert lines(page.format_snapshot([root, para, text], URL, TITLE))[1:] == ['- textbox "" = "para editable" [e4]']
+
+    doc = n(3, "RootWebArea", "", 3, [21])
+    doc["properties"] = [focusable, editable]
+    host = n(21, "generic", "", 21, [12], parent=3)
+    host["properties"] = [focusable, editable]
+    block = n(12, "paragraph", "", 12, [13], parent=21)
+    block["properties"] = [editable]
+    line = n(13, "StaticText", "design mode text", 13, parent=12)
+    line["properties"] = [editable]
+    assert lines(page.format_snapshot([doc, host, block, line], URL, TITLE))[1:] == [
+        '- textbox "" [e21]', '  - StaticText "design mode text" [e13]']
+
+
+EDITABLE, FOCUSABLE = prop("editable", "token", "richtext"), prop("focusable", "booleanOrUndefined", True)
+
+
+def with_props(node, *props, value=None):
+    node["properties"] = list(props)
+    if value is not None:
+        node["value"] = {"type": "string", "value": value}
+    return node
+
+
+def test_an_editor_holding_more_than_its_line_shows_keeps_its_text_lines():
+    """#286 V1: an editor's line cuts its value at 100 chars, so the text inside it keeps its own lines and `--find`
+    still reaches a word past the cut. Chrome 158's shape for a contenteditable div holding two paragraphs
+    (evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_long.html.json)."""
+    first = ("Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a "
+             "value.")
+    last = "The bare div ends with the word zebra."
+    nodes = [n(1, "RootWebArea", TITLE, 1, [19]),
+             with_props(n(19, "generic", "", 19, [14, 16], parent=1), FOCUSABLE, EDITABLE, value=f"{first}\n\n{last}"),
+             with_props(n(14, "paragraph", "", 14, [15], parent=19), EDITABLE),
+             with_props(n(15, "StaticText", first, 15, parent=14), EDITABLE),
+             with_props(n(16, "paragraph", "", 16, [17], parent=19), EDITABLE),
+             with_props(n(17, "StaticText", last, 17, parent=16), EDITABLE)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        '- textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character '
+        'cut o…" [e19]',
+        f'  - StaticText "{first}" [e15]',
+        f'  - StaticText "{last}" [e17]']
+    assert f'StaticText "{last}" [e17]' in page.format_snapshot(nodes, URL, TITLE, find="zebra")
+
+
+def test_a_focusable_element_inside_an_editor_is_part_of_it():
+    """#286 V2: Chrome 158 marks a focusable element inside an editor (a tabindex child, also one under a wrapper it
+    ignores) editable and focusable, like the editor itself. It belongs to the editor's one textbox line, also when the
+    page gave the editor role=textbox, and its text is not listed again. An editor inside a heading is still a textbox
+    of its own (evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_nested.html.json)."""
+    nodes = [n(1, "RootWebArea", TITLE, 1, [31, 32, 29, 27]),
+             with_props(n(31, "generic", "", 31, [48], parent=1), FOCUSABLE, EDITABLE, value="tab child"),
+             with_props(n(48, "generic", "", 48, [3], parent=31), FOCUSABLE, EDITABLE),
+             with_props(n(3, "StaticText", "tab child", 3, parent=48), EDITABLE),
+             with_props(n(32, "generic", "", 32, [49], parent=1), FOCUSABLE, EDITABLE, value="deep tab"),
+             n(49, "none", "", 49, [50], ignored=True, parent=32),
+             with_props(n(50, "generic", "", 50, [4], parent=49), FOCUSABLE, EDITABLE),
+             with_props(n(4, "StaticText", "deep tab", 4, parent=50), EDITABLE),
+             with_props(n(29, "textbox", "Role box", 29, [67], parent=1), FOCUSABLE, EDITABLE, value="tab in role box"),
+             with_props(n(67, "generic", "", 67, [30], parent=29), FOCUSABLE, EDITABLE),
+             with_props(n(30, "StaticText", "tab in role box", 30, parent=67), EDITABLE),
+             n(27, "heading", "editable title", 27, [45], parent=1),
+             with_props(n(45, "generic", "", 45, [28], parent=27), FOCUSABLE, EDITABLE, value="editable title"),
+             with_props(n(28, "StaticText", "editable title", 28, parent=45), EDITABLE)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        '- textbox "" = "tab child" [e31]',
+        '- textbox "" = "deep tab" [e32]',
+        '- textbox "Role box" = "tab in role box" [e29]',
+        '- heading "editable title" [e27]',
+        '  - textbox "" = "editable title" [e45]']
+
+
+def test_find_reads_a_value():
+    """#286: a short editor's text is its line's value, with no text line under it, so `--find` reads values too, as
+    main found that text in its own line. A filled field is found by its value the same way."""
+    city = n(2, "textbox", "City", 2, parent=1)
+    city["value"] = {"type": "string", "value": "San Jose"}
+    nodes = [n(1, "RootWebArea", TITLE, 1, [19, 2, 3]),
+             with_props(n(19, "generic", "", 19, [18], parent=1), FOCUSABLE, EDITABLE, value="has text"),
+             with_props(n(18, "StaticText", "has text", 18, parent=19), EDITABLE),
+             city, n(3, "button", "Go", 3, parent=1)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE, find="HAS TEXT"))[1:] == ['- textbox "" = "has text" [e19]']
+    assert lines(page.format_snapshot(nodes, URL, TITLE, find="san jose"))[1:] == ['- textbox "City" = "San Jose" [e2]']
+
+
+def test_a_long_field_with_a_role_of_its_own_lists_only_its_cut_value():
+    """#286 R2V1: a textarea or a role=textbox editor holding more than its line shows lists only its cut value, as
+    main did, so a long one cannot fill the snapshot and push out the form's buttons. Only an editor the snapshot
+    calls a textbox itself keeps its text lines. Chrome 158's shapes
+    (evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_long.html.json)."""
+    notes = ("Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a "
+             "value. The textarea ends with the word walrus.")
+    reply = notes.replace("textarea", "role box")
+    nodes = [n(1, "RootWebArea", TITLE, 1, [2, 12, 30]),
+             with_props(n(2, "textbox", "Notes", 2, [23], parent=1), FOCUSABLE, prop("editable", "token", "plaintext"),
+                        value=notes),
+             with_props(n(23, "generic", "", 23, [7], parent=2), prop("editable", "token", "plaintext")),
+             with_props(n(7, "StaticText", notes, 7, parent=23), prop("editable", "token", "plaintext")),
+             with_props(n(12, "textbox", "Role box", 12, [13], parent=1), FOCUSABLE, EDITABLE, value=reply),
+             with_props(n(13, "StaticText", reply, 13, parent=12), EDITABLE),
+             n(30, "button", "Send", 30, parent=1)]
+    cut = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…"
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        f'- textbox "Notes" = "{cut}" [e2]', f'- textbox "Role box" = "{cut}" [e12]', '- button "Send" [e30]']

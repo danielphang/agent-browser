@@ -1,0 +1,98 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/devel-workflow/scripts/gate.py",
+    "gh issue view 278",
+    "gh issue view 218",
+    "gh issue view 209",
+    "abx/abx/cli.py (read_frames, listed_frames, cmd_snapshot, cmd_text, cmd_wait, frame_tab, ref_tab)",
+    "abx/abx/page.py (FRAMES_SEEN_JS, iframe_line, format_snapshot)",
+    "abx/abx/chrome.py (launch, ensure)",
+    "abx/abx/cdp.py",
+    "abx/tests/test_frames.py",
+    "abx/tests/test_allowlist.py",
+    "abx/tests/test_it_coverage.py",
+    "stealth-check/t_abx.py (harness, ALL_CHECKS, check_frames, run_checks order)",
+    "stealth-check/www/frames.html, frame.html",
+    "stealth-check/server.py",
+    "DESIGN-abx.md (Iframes #9)",
+    "TELLS.md (B13, B14)",
+    "DECISIONS.md (Iframes #9)",
+    "skills/browser/SKILL.md (snapshot, text, wait: iframes)",
+    "evidence/issues/277-disabled-click-refuse (verdict.json, REPORT.md, tests-untouched.txt: conventions)",
+    "evidence/issues/173-lsof-timeout/r1-coder/flakes.txt",
+    "gh pr view 299 (PR body convention)",
+    "git diff origin/main...origin/issue/179-challenge-frame-visibility -- abx/abx/cli.py (overlap with read_frames)"
+  ],
+  "checks": [
+    {
+      "name": "tests red before the fix: tests commit 6a48fc9b with main's cli.py, test_presentational_iframe_is_listed_read_and_waited_on fails (snapshot lists no `same frame button` under the IframePresentational node), 698 others pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "unit suite on the branch (699 passed)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (unit): test_frames.py case with an IframePresentational node: snapshot lists the frame's button as f1e9 under `- iframe \"\" -> <url>`, text prints its text under that line, wait --text finds it",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (integration, checks 182-185 on frames.html's role=presentation iframe): wait --text 'pres frame button' exit 0 in 0.1 s; snapshot lists `- iframe \"\" -> .../frame.html?name=pres` with `button \"pres frame button\" [f3e134]`; text prints its text under that line and not in the page's; click f3e134 exit 0 and the next snapshot shows `pres clicked trusted=true`. PASS in both runs (integration.txt lines 133-136; integration/transcript.txt lines 2854-2947)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration t_abx.py at dde7c719 (lane A, screen locked), two runs back to back: 184 and 183 PASS, 5 not exercised (focus only). The only FAILs are #164 V1 (both runs) and #164 RV1 (run 2), each with open issue #209's signature (the previous command's keyup caught by keys_in's 300 ms lead pad; the typed values are right) on index.html e-ref typing, which never reaches read_frames; main shows the same FAIL lines (flakes.txt). Every probe-wide tell check passes, with the presentational frame's own probe rows included",
+      "result": "pass",
+      "evidence": "flakes.txt"
+    },
+    {
+      "name": "integration run 2 (same code, exit 1): 183 PASS, 5 not exercised; the 2 FAILs are #164 V1 and #164 RV1 with #209's keyup signature (flakes.txt); the four #278 checks pass",
+      "result": "pass",
+      "evidence": "integration-run2.txt"
+    },
+    {
+      "name": "same page, main vs branch, real Chrome 158 headless: main lists no presentational frame in snapshot/text and `wait --text \"pres frame button\" --timeout 3` exits 1 (repro-main.txt); the branch lists it, wait exits 0, click f3e53 exits 0 and the frame shows `pres clicked trusted=true` (repro-branch.txt)",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "tests-untouched: git diff 6a48fc9b -- abx/tests stealth-check/t_abx.py is empty; the tests commit only adds lines there (14 + 30 added, 0 removed)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt and screen-state-2.txt show com.apple.loginwindow; integration.txt and integration-run2.txt list the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."
+    },
+    {
+      "name": "main-vs-branch regression run (full t_abx.py on main)",
+      "result": "not-exercised",
+      "evidence": "left to the verifier. The coder ran the full integration on the branch only; repro-main.txt vs repro-branch.txt compares the issue's page only."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "abx/abx/cli.py read_frames (role filter)",
+      "claim": "Out of the issue's scope, by its proposed fix: an iframe with any other ARIA role (region, application, document, group, button, img) and an <object>/<embed> page are still not listed by snapshot, text or wait --text. Chrome reports them under that role (or PluginObject/EmbeddedObject) and their AX node carries nothing that marks a frame owner, so no role list can find them; finding them needs frame owners from the DOM (close to #218's proposal). Proposed as a new issue in this agent's output.",
+      "evidence": "ax-roles.txt, ax-raw.txt, roles-branch.txt",
+      "reproduced": true
+    }
+  ],
+  "summary": "read_frames (abx/abx/cli.py) now keeps AX nodes with role Iframe or IframePresentational, the role Chrome 158 gives <iframe role=presentation> and role=none (ax-roles.txt). snapshot, text and wait --text all list frames through it, so all three now see inside such a frame, and its f-refs click like any frame's. One condition changed, no new CDP method, no new tell (every probe-wide check passes with the presentational frame's probe rows). DESIGN-abx.md names both roles; SKILL.md already promises iframe content is listed, so it needs no change. Tests first (6a48fc9b, added lines only in abx/tests and t_abx.py): one test_frames.py case and t_abx checks 182-185 on a role=presentation iframe added to www/frames.html. Unit 699 passed; t_abx two runs, the #278 checks pass in both, the only FAILs are #209's known keyup flake (#164 V1/RV1). Out of scope and proposed as a new issue: iframes with other ARIA roles and <object>/<embed> pages (C1). Comment Sicko (no-comments) was not spawned: this agent has no subagent tool; the diff adds no code comment, only a test docstring and one fixture comment line in frames.html's existing per-issue style. Housekeeping: both runs' probe-abx.jsonl gzipped (lossless)."
+}

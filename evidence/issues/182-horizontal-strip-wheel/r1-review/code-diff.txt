@@ -1,0 +1,701 @@
+$ git diff origin/main...HEAD -- . ':!evidence'  (origin/main f69465b2, HEAD c8dc8d2a)
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 18a38bd0..b8e356c4 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -1951,3 +1951,76 @@ Undo: revert 313acb1.
+   after tests commit 9cc503a, and the merge's remerge-diff on the test paths is empty
+   (`gatekeeper/tests-untouched-merged.txt`).
+ - **Undo.** Revert the squash commit on main, or work #256 to close RR1.
++
++## An item scrolled out of a sideways strip is wheeled across it (2026-12-07, #182, burn-down loop 4, r1 coder)
++- `Tab.click_node`: a click point outside the on-screen part of the element's strip (its nearest ancestor with
++  `overflow-x` auto|scroll and more to scroll, found by the new isolated-world `STRIP_JS`) is no longer hit-tested.
++  Once nothing cuts the point off vertically (the viewport and every rect `clips` returns hold its y),
++  `_wheel_across` moves the pointer onto the strip on the point's row, unless it is already over the strip, and
++  wheels the strip with deltaX steps from `human.scroll_steps` (deltaY 0) toward the middle of the strip's on-screen
++  part, at most 0.7 of that width per gesture, then re-measures, as a person swipes a date strip. Main refused these
++  items with `covered by body` (past the strip's edge, inside the viewport) or `off-screen` (past the viewport's
++  edge); branch clicks them: `evidence/issues/182-horizontal-strip-wheel/r1-coder/repro-main.txt` vs
++  `repro-branch.txt` (also a strip below a pane's fold, a scroll-snap carousel and a right-to-left strip). No new CDP
++  method: `Input.dispatchMouseEvent` mouseWheel already carried `deltaX` (always 0). TELLS.md C7 records the deltaX
++  steps and the residual (momentum or stray deltaY in a person's sideways input is not imitated; unmeasured).
++- Conservative choices, made without asking:
++  (1) The page itself is never wheeled sideways: an element off screen with no strip around it keeps main's
++  `off-screen` (D9), as the issue proposes. (2) Only ancestors on the element's containing-block chain count as its
++  strip (an absolute box skips static ancestors, a fixed one escapes them all), so a menu that escapes a strip and
++  sits beside it is clicked as on main, with no sideways wheel (t_abx "strip: a position:fixed menu item …";
++  `repro-branch.txt` C, an absolute dropdown). Residual: a static ancestor that is a containing block only through
++  `transform`, `filter` or `contain` is skipped for an absolute box, which then keeps main's behaviour. (3) The
++  vertical wheel runs first when the point is also cut off vertically; a strip with no part on screen on the point's
++  row is refused `off-screen` with no pointer move and no wheel. (4) Only the strip in the element's own frame
++  counts (a strip inside an iframe works, unit test); a strip around an `<iframe>` keeps main's behaviour.
++  `SCROLLER_JS`, the vertical walk, is unchanged. (5) An item more than 30 gestures away still ends `off-screen` at
++  the existing 30-pass cap.
++- Fixture fix after the tests commit (`stealth-check/www/strip.html`, its own commit): the status paragraph's id
++  `status` is shadowed by `window.status`, so the page never showed `picked N`, and the fixed menu sat over the spot
++  where `Dec 8` is hidden, so main's refusal named the menu (`r1-coder/repro-main-fixture-bug.txt`). Neither
++  `abx/tests` nor `t_abx.py` changed; the tests diff since the tests commit is added lines only
++  (`r1-coder/tests-untouched.txt`).
++- Overlap with #181 (draft PR #258): a button partly shown at a strip's edge whose click point falls on its hidden
++  part is now wheeled into the strip rather than refused; #258's clipped-box click point edits the same loop in
++  `click_node`, so whichever lands second resolves a textual conflict.
++- Undo: revert the `fix(click)` commit of #182; `STRIP_JS`, `Tab.strip`, `_wheel_across` and `wheel(sideways=)` go
++  with it (the #182 tests then fail again).
++- **Test-change ruling (verifier r1, #182).** `git diff c5bfaa9 HEAD -- abx/tests stealth-check/t_abx.py` is empty
++  (`r1-verifier/tests-untouched.txt`), so no test line in those paths changed after the tests commits. The fixture
++  `stealth-check/www/strip.html`, added in tests commit 24f540f, changed in f73fc05 (5 lines). Ruling: **accepted**.
++  (1) `id=status` → `id=picked`: `status` resolves to `window.status`, not the paragraph, so the page never showed
++  `picked N` even after a real click (`r1-coder/repro-main-fixture-bug.txt`: mousedown on `d3`, page still
++  `picked=none`); t_abx.py's `strip:` checks read `picked N` and could not pass on any code before the fix.
++  (2) `#menu` `top:16px` → `top:200px`: at y 16 the fixed menu sat over the spot where `Dec 8` is hidden, so main's
++  refusal named the menu rather than the issue's `covered by body`. The fixed-menu check keeps its power: with
++  STRIP_JS's `fixed` rule removed, the menu at y 200 is cut off on x and `_wheel_across` refuses it (`py` outside the
++  strip's row), so `strip: a position:fixed menu item …` (exit 0 required) still fails (inferred from the code, not
++  run as a mutant). Neither change makes a check easier to pass for a wrong reason. Undo: revert f73fc05 (the five
++  `strip:` checks then fail on every build).
++- **Fix wave rf1 (coder, after verifier r1), V2: a strip wider than its iframe.** `Tab.strip` now returns the strip's
++  on-screen part as `[left, top, right, bottom]` inside the viewport and every frame clip around the element's frame
++  (each `<iframe>` content box and what clips it, `Tab.frame_clips`, the same rects `clips` ends with). The `cut` test
++  and `_wheel_across` both use it, so a point past the frame's edge is swiped toward the middle of the part that
++  shows, and the pointer lands inside the frame, never on the page beside it. Before, the strip was bounded by the
++  viewport only: `Dec 5` (inside the strip's box, past the frame) took the vertical branch and stopped, and a pointer
++  left beside the frame sent the wheel to the page (`rf1-coder/repro-before.txt` N2: 8 of 8 refused, `wheels=0` in
++  the frame). Choice made without asking: the element's own vertical scroll container (`clips[0]`) does not bound
++  the strip, because it may sit inside the strip and scroll with it (a board's lists). Bounding by it, as V2 suggested,
++  would refuse a card whose list is off screen (unit `test_card_in_a_list_that_scrolls_with_its_board…`; mutant M2 in
++  `rf1-coder/mutants-v2.txt`). Residual: an ancestor in the strip's own document that is narrower than the strip and
++  clips it (overflow hidden, a pane) is not counted, as `clips` does not count it for the vertical path either. (4)
++  above now holds for a frame narrower than its strip. Undo: revert the rf1 `fix(click)` commit.
++- **Fix wave rf1, V1: a full-width scroll-snap carousel. No code change.** Measured cause
++  (`rf1-coder/snap-before.txt`, the page's own wheel/scroll/scrollend log): each wheel step abx sends ends its own
++  scroll gesture, and Chrome snaps the strip to the nearest slide before the next step arrives. A gesture advances one
++  slide only when the steps add up to more than half a slide before the snap pulls them back. The refusal comes after
++  the snap has settled at the start (scrollend at the old offset before the 0.3 s re-measure), so waiting longer does
++  not help. Wheeling a larger total does not fix it either (`rf1-coder/snap-proto.txt`, abx's own
++  `Tab.wheel(sideways=True)`, 10 fresh tries each): a 300 px strip moved one slide 10/10 at 0.7 width, 9/10 at 1.0 and
++  10/10 at 1.5, but a 900 px strip moved 0/30 at every size. A trackpad-like 8-16 ms cadence also gives 0/30
++  (`snap-proto-fast.txt`). Main's vertical wheel has the same limit on a y-mandatory container (0/30,
++  `snap-proto-vertical.txt`). The fix would need input that Chrome treats as one gesture, which is a stealth design
++  question beyond this issue (proposed as a follow-up). Instead `skills/browser/SKILL.md` tells agents that a
++  snapping carousel may not move for the swipe and to use its next/previous buttons when an item stays
++  `(off-screen)`. Undo: revert that sentence.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index ebd53fea..d65f358e 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -161,7 +161,12 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` /
+   80–120 px, 30–90 ms apart, re-measure each step, ≤30 steps). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
+   and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
+   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
+-  (D9); a guard script that throws fails the command and nothing is pressed (#108). A point covered inside the
++  (D9); a guard script that throws fails the command and nothing is pressed (#108). A point outside the on-screen
++  part of a strip that scrolls sideways (the element's nearest ancestor with overflow-x auto|scroll and more to
++  scroll, on its containing-block chain, #182) is wheeled across that strip once nothing cuts it off vertically:
++  deltaX steps (same shape as the vertical ones), the pointer over the strip on the point's row, toward the middle of
++  the strip's on-screen part (inside the viewport and every frame around the element's). The page itself is never
++  wheeled sideways, so an element off screen with no such strip stays `off-screen`. A point covered inside the
+   viewport (a fixed or sticky header or footer, #174) is wheeled toward the middle of the innermost scroll container
+   or frame around the element (else the page), with the pointer first on that area's middle row, and hit-tested
+   again; a cover in a frame around the element's is judged there and wheeled with the pointer over it, so that frame
+diff --git a/TELLS.md b/TELLS.md
+index 88e014c8..64eb042b 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -47,10 +47,10 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | C4 | Zero mousedown→mouseup time | 40–140 ms hold | log down→up Δt; t_abx.py "click: mousedown buttons==1, mouseup buttons==0, hold>=30ms" | TESTED |
+ | C5 | Text inserted with no key events (`fill`/`insertText`) | `keyboard.type` per key | probe keydown count vs chars; t_abx.py "type: value and keydowns == chars typed" | TESTED (fill=0 keys, type=5) |
+ | C6 | Uniform keystroke timing — both flight (between keys) and dwell (down→up); rule fires at sd < 5 ms (`beh.key.uniform`). Playwright `keyboard.type` sends down/up back-to-back | own loop: `keyboard.down`, 50–120 ms dwell, `up`, log-normal flight, occasional pauses; chord keys (`press`, `type --clear`, `type`'s chord to a field's end) go out 50–120 ms apart (#170: `--clear` was 15–45 ms) | log dwell + flight Δt sd; t_abx.py "type: key timing sd > 5 ms (dwell, flight)"; unit `test_type.py::test_keys_before_the_text_are_held_50_to_120_ms_like_press` (#170) | TESTED |
+-| C7 | Instant `scrollTo` jumps | mouse-wheel steps of 80–120 px, 30–90 ms apart (uniform, no easing) | log wheel events vs scroll jumps; t_abx.py "scroll command: wheel steps", "probe: no scroll without wheel (C7/C11)" | TESTED |
++| C7 | Instant `scrollTo` jumps | mouse-wheel steps of 80–120 px, 30–90 ms apart (uniform, no easing). A strip that scrolls sideways gets the same steps as deltaX with deltaY 0, the pointer over the strip (#182). Residual, unmeasured: a person's sideways input (a trackpad swipe, Shift+wheel) may carry momentum or some deltaY, which abx does not imitate; whether a detector scores that is unknown | log wheel events vs scroll jumps; t_abx.py "scroll command: wheel steps", "strip: `Dec 8` … / `Dec 25` … saw wheel input on x only (#182)", "probe: no scroll without wheel (C7/C11)" | TESTED |
+ | C9 | Mouse-move timing: Playwright `mouse.move(steps=n)` sends a straight line with **no delay** between steps [SOURCE: patchright coreBundle `Mouse.move`] → burst of moves, constant speed (`speed_sd`, `sample_interval_sd_ms`) | own move loop: 8–16 ms jittered intervals, Fitts-like total duration, ease-in/out velocity | probe logs move intervals, speed sd, straight-segment ratio — not yet: t_abx.py counts moves only. Unit tests `test_human.py::test_path_intervals_8_to_16_ms_and_at_least_10_moves`, `…duration_within_formula_25pct`, `…eases_in_and_out` | TODO (unit only) |
+ | C10 | Mouse position resets to (0,0) on every reconnect [SOURCE: `Mouse` ctor `_x = 0`] → since abx reconnects per command, every path would start at the top-left corner | persist last pointer position per agent in `~/.abx`; dispatch `Input.dispatchMouseEvent` ourselves from that point | probe logs first mousemove of each command; t_abx.py "probe: never a mousemove at (0,0) (C10)" (every abx command is a new process) | TESTED |
+-| C11 | Programmatic scroll before click: `locator.click/hover/fill` call `DOM.scrollIntoViewIfNeeded` / `scrollIntoView` [SOURCE] → scroll with no wheel (`wheel_vs_programmatic_ratio`) | never use locator actions; resolve ref → box, wheel-scroll into view, mouse-click at coordinates | probe counts scrolls not preceded by wheel; t_abx.py "scroll container: inner button clicked via wheel", "far target: page wheel-scrolled then clicked", "sticky: a row under the sticky header … / fixed footer … is clicked after abx's own wheel (#174)", "probe: no scroll without wheel (C7/C11)" | TESTED |
++| C11 | Programmatic scroll before click: `locator.click/hover/fill` call `DOM.scrollIntoViewIfNeeded` / `scrollIntoView` [SOURCE] → scroll with no wheel (`wheel_vs_programmatic_ratio`) | never use locator actions; resolve ref → box, wheel-scroll into view, mouse-click at coordinates | probe counts scrolls not preceded by wheel; t_abx.py "scroll container: inner button clicked via wheel", "far target: page wheel-scrolled then clicked", "sticky: a row under the sticky header … / fixed footer … is clicked after abx's own wheel (#174)", "strip: `Dec 8` / `Dec 25` / `Dec 3` … is clicked after abx wheels the strip sideways (#182)", "probe: no scroll without wheel (C7/C11)" | TESTED |
+ | C12 | Programmatic focus: typing into a field that was never clicked (`locator.type`/`press_sequentially` focus via script) | click the field (C2–C4) before typing | probe: focus with no pointerdown/Tab; t_abx.py "type: field clicked before typing (no programmatic focus)" | TESTED |
+ | C13 | Modifier key events with `KeyboardEvent.location` 0 (a real left Shift/Meta reports 1) — found by verifier r1 | send `location:1` for left modifiers (done) | probe logs `location` on keydown — not yet; unit test `test_focus.py::test_left_modifiers_carry_location_1` only | TODO (unit only) |
+ | C14 | Screenshot coordinates in device px vs CSS px → clicks at 2× offsets (reliability, and clicks landing on wrong elements) | screenshots captured at CSS scale (clip scale 1/devicePixelRatio); bounds-check click points | t_abx.py "screenshot: PNG size == innerWidth x innerHeight (CSS px, C14)" and "click x,y: point read off the screenshot lands on that button (C14)" (`www/shot.html`: PNG size checked against innerWidth x innerHeight, then `abx click X,Y` at the button's CSS centre, probe logs the click on it). A device-px mutant fails the size check on a 2× display (the click check uses the CSS centre, so it does not) | TESTED locally (`evidence/issues/73-screenshot-css-px/r2-verifier/integration.txt`; device-px mutant `r2-verifier/mutant-integration.txt`) |
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index 8339a7db..5de6990d 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -105,6 +105,23 @@ SCROLLER_JS = """function () {
+   }
+   return null;
+ }"""
++# Run on the element: rect of its nearest ancestor (crossing shadow roots) that scrolls sideways and carries it, or
++# null. Only its containing-block chain counts: an absolute box skips static ancestors and a fixed one escapes them
++# all, so a menu that escapes a strip, which neither clips nor scrolls it, is not swiped at.
++STRIP_JS = """function () {
++  let pos = this.nodeType === 1 ? getComputedStyle(this).position : 'static';
++  for (let c = this.parentElement || this.getRootNode().host; c && pos !== 'fixed' && c !== document.body
++       && c !== document.documentElement; c = c.parentElement || c.getRootNode().host) {
++    const s = getComputedStyle(c);
++    if (pos === 'absolute' && s.position === 'static') continue;
++    pos = s.position;
++    if (/auto|scroll/.test(s.overflowX) && c.scrollWidth > c.clientWidth) {
++      const r = c.getBoundingClientRect();
++      return [r.x, r.y, r.width, r.height];
++    }
++  }
++  return null;
++}"""
+ # Run on an <iframe>: its content box (where the frame's viewport sits) in its own frame's viewport; null if it or an
+ # element around it is scaled, rotated or skewed, since the frame's points would then not map by an offset alone.
+ FRAME_BOX_JS = """function () {
+@@ -572,9 +589,10 @@ class Tab:
+             await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
+         self.mouse = (x, y)
+ 
+-    async def wheel(self, total_px):
++    async def wheel(self, total_px, sideways=False):
+         for d, ms in human.scroll_steps(total_px, self.rng):
+-            await self.mouse_event(type="mouseWheel", x=self.mouse[0], y=self.mouse[1], deltaX=0, deltaY=d)
++            await self.mouse_event(type="mouseWheel", x=self.mouse[0], y=self.mouse[1], deltaX=d if sideways else 0,
++                                   deltaY=0 if sideways else d)
+             await asyncio.sleep(ms / 1000)
+ 
+     async def click_at(self, x, y, target_width=40):
+@@ -634,9 +652,22 @@ class Tab:
+         if sc := await self.call(backend_id, SCROLLER_JS):
+             ox, oy = await self.origin()
+             out.append([sc[0] + ox, sc[1] + oy, sc[2], sc[3]])
+-        if self.parent:
+-            out += [await self.frame_box(), *await self.parent.clips(self.owner)]
+-        return out
++        return out + await self.frame_clips()
++
++    async def frame_clips(self):
++        """`clips` around this frame's viewport: its <iframe>'s content box, then what clips that <iframe>."""
++        return [await self.frame_box(), *await self.parent.clips(self.owner)] if self.parent else []
++
++    async def strip(self, backend_id, vw, vh):
++        """[left, top, right, bottom] of the on-screen part of the strip around the element (STRIP_JS): inside the
++        viewport and every frame around the element's, and what clips those frames. None: no strip. The element's own
++        scroll container does not bound it: that may sit inside the strip and scroll with it (a board's lists)."""
++        if not (sc := await self.call(backend_id, STRIP_JS)):
++            return None
++        ox, oy = await self.origin()
++        rects = [[sc[0] + ox, sc[1] + oy, sc[2], sc[3]], [0, 0, vw, vh], *await self.frame_clips()]
++        return [max(r[0] for r in rects), max(r[1] for r in rects),
++                min(r[0] + r[2] for r in rects), min(r[1] + r[3] for r in rects)]
+ 
+     async def hover_node(self, backend_id):
+         """click_node's guarded path to the element, then leave the pointer there (no press)."""
+@@ -647,7 +678,8 @@ class Tab:
+         until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+         toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+         point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+-        (#174). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
++        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
++        vertically (#182). `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+         if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+             raise NotClickable(reason)
+         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+@@ -656,9 +688,10 @@ class Tab:
+             vw, vh = (await top.viewport())[:2]
+             x, y, w, h = await self.box(backend_id)
+             px, py = x + fx * w, y + fy * h
+-            clips = await self.clips(backend_id)
++            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+-            if 0 <= px < vw and 0 <= py < vh and not out:
++            cut = strip and not strip[0] <= px < strip[2]
++            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                 reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                 if reason:
+                     if not cover or cover == held or not await top._wheel_toward(
+@@ -676,7 +709,11 @@ class Tab:
+             if (x, y) == last:
+                 raise NotClickable("off-screen")
+             last = (x, y)
+-            await top._wheel_toward(py, out, vw, vh)
++            if cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips):
++                if not await top._wheel_across(px, py, strip):
++                    raise NotClickable("off-screen")
++            else:
++                await top._wheel_toward(py, out, vw, vh)
+         raise NotClickable("off-screen")
+ 
+     async def cover(self, backend_id, x, y, file_ok=False):
+@@ -758,6 +795,21 @@ class Tab:
+         await asyncio.sleep(0.3)
+         return True
+ 
++    async def _wheel_across(self, px, py, strip):
++        """Wheel the strip whose on-screen part is `strip` ([left, top, right, bottom], `Tab.strip`) sideways (deltaX
++        steps, as a trackpad swipe), bringing `px` to the middle of that part, the pointer first going to a random point
++        of it on row `py` unless already over it. False, and no input, when no part of it is on screen on that row."""
++        left, top, right, bottom = strip
++        if right - left <= 10 or not top <= py < bottom:
++            return False
++        mx, my = self.mouse or (-1, -1)
++        if not (left <= mx < right and top <= my < bottom):
++            await self.move_to(*human.click_point((left, py, right - left, 0), self.rng), right - left)
++        limit = 0.7 * (right - left)
++        await self.wheel(max(-limit, min(limit, px - (left + right) / 2)), sideways=True)
++        await asyncio.sleep(0.3)
++        return True
++
+     # ---- keyboard -----------------------------------------------------------------------------------------------
+     async def keys(self, events, gap_ms=(50, 120)):
+         for e in events:
+diff --git a/abx/tests/test_strip_click.py b/abx/tests/test_strip_click.py
+new file mode 100644
+index 00000000..3d0dc1c3
+--- /dev/null
++++ b/abx/tests/test_strip_click.py
+@@ -0,0 +1,320 @@
++"""#182: an item scrolled out of a container that scrolls sideways (a date strip, a card carousel) is clicked after abx
++wheels that strip sideways with the pointer over it, as a person swipes it. The page itself is never wheeled sideways:
++an element off screen with no strip around it, a strip that cannot bring the item in, or a strip with no part on
++screen is still refused `off-screen`, nothing pressed. A fake page stands in for Chrome; the real-Chrome proof is
++stealth-check/t_abx.py "strip: ..." on www/strip.html."""
++import asyncio
++
++import pytest
++
++from abx import page
++from abx.page import NotClickable, Tab
++
++VW, VH = 800, 600
++STRIP_JS = getattr(page, "STRIP_JS", None)
++
++
++class FakeStrip:
++    """An 800x600 viewport on a page scrolled to `scroll` (0..`max_scroll`) that holds a 400x40 strip at page x `sx`,
++    y `top`, scrolled to `inner` (0..`max_inner`). Element 5, 80x30, sits at content x `left` in the strip. A wheel's
++    deltaX scrolls the strip only with the pointer over its on-screen part; its deltaY scrolls the page. The hit test
++    lands on the element where it shows (inside its box and the strip), else on node 30, a body that spans the
++    viewport. `strip=False`: no scroller is reported around the element. `pane`: the rect reported as the element's
++    vertical scroll container."""
++
++    def __init__(self, left, *, inner=0, max_inner=3000, sx=50, top=100, scroll=0, max_scroll=3000, strip=True,
++                 pane=None):
++        self.left, self.inner, self.max_inner, self.sx, self.top = left, inner, max_inner, sx, top
++        self.scroll, self.max_scroll, self.strip, self.pane = scroll, max_scroll, strip, pane
++        self.at, self.moves, self.wheels, self.presses = (400.0, 300.0), [], [], []
++
++    def strip_rect(self):
++        return [self.sx, self.top - self.scroll, 400, 40]
++
++    def el_box(self):
++        return [self.sx + self.left - self.inner, self.top - self.scroll + 5, 80, 30]
++
++    def shows(self, vx, vy):
++        (x, y, w, h), (sx, sy, sw, sh) = self.el_box(), self.strip_rect()
++        return x <= vx < x + w and y <= vy < y + h and sx <= vx < sx + sw and sy <= vy < sy + sh
++
++    def over_strip(self, vx, vy):
++        sx, sy, sw, sh = self.strip_rect()
++        return 0 <= vx < VW and 0 <= vy < VH and sx <= vx < sx + sw and sy <= vy < sy + sh
++
++    async def send(self, method, params=None, **kw):
++        if method == "Page.createIsolatedWorld":
++            return {"executionContextId": 7}
++        if method == "DOM.resolveNode":
++            return {"object": {"objectId": f"obj{params['backendNodeId']}"}}
++        if method == "Page.getLayoutMetrics":
++            return {"cssVisualViewport": {"clientWidth": VW, "clientHeight": VH, "pageX": 0, "pageY": self.scroll}}
++        if method == "DOM.getContentQuads":
++            x, y, w, h = self.el_box()
++            return {"quads": [[x, y, x + w, y, x + w, y + h, x, y + h]]}
++        if method == "DOM.getNodeForLocation":
++            return {"backendNodeId": 5 if self.shows(params["x"], params["y"] - self.scroll) else 30, "frameId": "T"}
++        if method == "Accessibility.getFullAXTree":
++            return {"nodes": []}
++        if method == "Runtime.callFunctionOn":
++            fn = params["functionDeclaration"]
++            if fn == STRIP_JS:
++                return {"result": {"value": self.strip_rect() if self.strip else None}}
++            if fn == page.SCROLLER_JS:
++                return {"result": {"value": self.pane}}
++            if fn == page.COVER_JS:
++                return {"result": {"value": "covered by body"}}
++            if fn == page.SPANS_JS:
++                return {"result": {"value": True}}
++            return {"result": {"value": ""}}  # STYLE_JS, BLOCKED_JS: shown and reachable
++        if method == "Input.dispatchMouseEvent":
++            if params["type"] == "mouseMoved":
++                self.at = (params["x"], params["y"])
++                self.moves.append(self.at)
++            if params["type"] == "mouseWheel":
++                self.wheels.append((params["deltaX"], params["deltaY"]))
++                if self.over_strip(*self.at):
++                    self.inner = max(0, min(self.max_inner, self.inner + params["deltaX"]))
++                self.scroll = max(0, min(self.max_scroll, self.scroll + params["deltaY"]))
++            if params["type"] == "mousePressed":
++                self.presses.append((params["x"], params["y"]))
++            return {}
++        raise AssertionError(method)
++
++
++@pytest.fixture(autouse=True)
++def no_sleep(monkeypatch):
++    async def instant(_):
++        pass
++    monkeypatch.setattr(page.asyncio, "sleep", instant)
++
++
++def click(fake):
++    asyncio.run(Tab(fake, "T", "S", mouse=(400.0, 300.0)).click_node(5))
++
++
++def pressed_where_it_shows(fake):
++    return len(fake.presses) == 1 and fake.shows(*fake.presses[0])
++
++
++def test_date_past_the_strips_edge_inside_the_viewport_is_wheeled_sideways_then_clicked():
++    """The issue's `Dec 8`: page x 550..630, past the strip's right edge (450), inside the 800 px viewport."""
++    fake = FakeStrip(500)
++    click(fake)
++    assert pressed_where_it_shows(fake)
++    assert fake.inner > 0 and fake.scroll == 0
++
++
++def test_date_past_the_viewports_edge_is_wheeled_sideways_then_clicked():
++    """The issue's `Dec 25`: page x 2450, far past the viewport's right edge: several sideways gestures."""
++    fake = FakeStrip(2400)
++    click(fake)
++    assert pressed_where_it_shows(fake)
++    assert fake.inner > 1500 and fake.scroll == 0
++
++
++def test_date_left_of_the_strip_is_wheeled_back_to_the_left_then_clicked():
++    fake = FakeStrip(300, inner=2000)
++    click(fake)
++    assert pressed_where_it_shows(fake)
++    assert fake.inner < 2000 and fake.scroll == 0
++
++
++def test_strip_below_the_fold_is_wheeled_down_first_then_sideways():
++    """The page brings the strip on screen before the strip is swiped: no sideways wheel while it is off screen."""
++    fake = FakeStrip(2400, top=1000)
++    click(fake)
++    assert pressed_where_it_shows(fake)
++    first_sideways = next(i for i, (dx, _) in enumerate(fake.wheels) if dx)
++    assert all(dy == 0 for _, dy in fake.wheels[first_sideways:])
++    assert any(dy > 0 for _, dy in fake.wheels[:first_sideways]) and fake.scroll > 0 and fake.inner > 0
++
++
++def test_strip_inside_a_pane_that_also_cuts_the_point_off_sideways_is_wheeled_sideways():
++    """The strip sits in a 500 px wide pane (its vertical scroll container): the item at page x 550 is outside both
++    on the x axis, which only the strip can change."""
++    fake = FakeStrip(500, max_scroll=0, pane=[0, 0, 500, 600])
++    click(fake)
++    assert pressed_where_it_shows(fake)
++    assert fake.inner > 0
++
++
++def test_element_off_screen_with_no_scroller_around_it_is_refused():
++    """D9: `left:-400px` with nothing that scrolls sideways around it: never a sideways wheel, nothing pressed."""
++    fake = FakeStrip(-450, strip=False)
++    with pytest.raises(NotClickable) as e:
++        click(fake)
++    assert str(e.value) == "off-screen"
++    assert fake.presses == [] and all(dx == 0 for dx, _ in fake.wheels)
++
++
++def test_item_the_strip_cannot_bring_in_is_refused():
++    """The strip scrolls only to 1000, so the item stays at page x 1450: refused once the box stops moving."""
++    fake = FakeStrip(2400, max_inner=1000)
++    with pytest.raises(NotClickable) as e:
++        click(fake)
++    assert str(e.value) == "off-screen"
++    assert fake.presses == []
++
++
++def test_strip_with_no_part_on_screen_is_refused_without_moving_the_pointer_off_the_page():
++    """A strip at page x -5000 (a hidden strip): nothing on screen to swipe, so no sideways wheel and no pointer move
++    outside the viewport."""
++    fake = FakeStrip(600, sx=-5000)
++    with pytest.raises(NotClickable) as e:
++        click(fake)
++    assert str(e.value) == "off-screen"
++    assert fake.presses == [] and all(dx == 0 for dx, _ in fake.wheels)
++    assert all(0 <= x < VW and 0 <= y < VH for x, y in fake.moves)
++
++
++class WideStrip(FakeStrip):
++    """FakeStrip whose strip is 1000 px wide, wider than the 800 px viewport."""
++
++    def strip_rect(self):
++        return [self.sx, self.top - self.scroll, 1000, 40]
++
++
++def test_item_past_the_viewports_edge_inside_a_strip_wider_than_the_viewport_is_wheeled_sideways():
++    """Page x 850..930: still inside the strip's box, but past the part of it a person can see."""
++    fake = WideStrip(850, sx=0)
++    click(fake)
++    assert pressed_where_it_shows(fake)
++    assert fake.inner > 0 and fake.scroll == 0
++
++
++class FakeFrameStrip:
++    """An in-process iframe (owner node 14, frame FA) whose content box sits at page x 100..700, y 50..450, holding a
++    300x40 strip at frame x 20, y 40 (page x 120..420, y 90..130) scrolled to `inner`; element 9, 80x30, at content x
++    `left` in it. Quads and hit tests are in the page's viewport, as for a frame that shares the page's session. A
++    wheel's deltaX scrolls the strip only with the pointer over it."""
++
++    def __init__(self, left):
++        self.left, self.inner, self.at, self.presses = left, 0, (400.0, 300.0), []
++
++    def el_box(self):
++        return [120 + self.left - self.inner, 95, 80, 30]
++
++    def shows(self, vx, vy):
++        x, y, w, h = self.el_box()
++        return x <= vx < x + w and y <= vy < y + h and 120 <= vx < 420 and 90 <= vy < 130
++
++    async def send(self, method, params=None, **kw):
++        if method == "Page.createIsolatedWorld":
++            return {"executionContextId": params["frameId"]}
++        if method == "DOM.resolveNode":
++            return {"object": {"objectId": str(params["backendNodeId"])}}
++        if method == "Page.getLayoutMetrics":
++            return {"cssVisualViewport": {"clientWidth": VW, "clientHeight": VH, "pageX": 0, "pageY": 0}}
++        if method == "DOM.getContentQuads":
++            x, y, w, h = self.el_box()
++            return {"quads": [[x, y, x + w, y, x + w, y + h, x, y + h]]}
++        if method == "DOM.getNodeForLocation":
++            x, y = params["x"], params["y"]
++            if self.shows(x, y):
++                return {"backendNodeId": 9, "frameId": "FA"}
++            if 100 <= x < 700 and 50 <= y < 450:
++                return {"backendNodeId": 40, "frameId": "FA"}
++            return {"backendNodeId": 30, "frameId": "T"}
++        if method == "Accessibility.getFullAXTree":
++            return {"nodes": []}
++        if method == "Runtime.callFunctionOn":
++            fn, node = params["functionDeclaration"], int(params["objectId"])
++            if fn == page.FRAME_BOX_JS and node == 14:
++                return {"result": {"value": [100, 50, 600, 400]}}
++            if fn == STRIP_JS and node == 9:
++                return {"result": {"value": [20, 40, 300, 40]}}
++            if fn in (page.SCROLLER_JS, STRIP_JS):
++                return {"result": {"value": None}}
++            if fn == page.COVER_JS:
++                return {"result": {"value": "covered by div"}}
++            if fn == page.SPANS_JS:
++                return {"result": {"value": True}}
++            return {"result": {"value": ""}}
++        if method == "Input.dispatchMouseEvent":
++            if params["type"] == "mouseMoved":
++                self.at = (params["x"], params["y"])
++            if params["type"] == "mouseWheel" and 120 <= self.at[0] < 420 and 90 <= self.at[1] < 130:
++                self.inner = max(0, min(3000, self.inner + params["deltaX"]))
++            if params["type"] == "mousePressed":
++                self.presses.append((params["x"], params["y"]))
++            return {}
++        raise AssertionError(method)
++
++
++def test_item_scrolled_out_of_a_strip_inside_an_iframe_is_wheeled_sideways_then_clicked():
++    """A booking widget in an iframe with its own date strip: the item at page x 620 is inside the frame and the
++    viewport but past the strip's right edge (420)."""
++    fake = FakeFrameStrip(500)
++    top = Tab(fake, "T", "S", mouse=fake.at)
++    asyncio.run(Tab(fake, "FA", "S", parent=top, owner=14, key=1).click_node(9))
++    assert len(fake.presses) == 1 and fake.shows(*fake.presses[0]) and fake.inner > 0
++
++
++class NarrowFrameStrip(FakeFrameStrip):
++    """FakeFrameStrip whose iframe content box is only 250 px wide (page x 100..350): the strip (page x 120..420) runs
++    past the frame's right edge, where the page beside the frame shows instead. The strip shows, and gets a wheel, only
++    inside the frame; a wheel with the pointer beside the frame goes to the page and is kept in `page_wheels`."""
++
++    def __init__(self, left):
++        super().__init__(left)
++        self.page_wheels = []
++
++    def shows(self, vx, vy):
++        return super().shows(vx, vy) and vx < 350
++
++    async def send(self, method, params=None, **kw):
++        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.FRAME_BOX_JS:
++            return {"result": {"value": [100, 50, 250, 400]}}
++        if method == "DOM.getNodeForLocation" and params["x"] >= 350:
++            return {"backendNodeId": 30, "frameId": "T"}
++        if method == "Input.dispatchMouseEvent" and params["type"] == "mouseWheel" and self.at[0] >= 350:
++            self.page_wheels.append((params["deltaX"], params["deltaY"]))
++            return {}
++        return await super().send(method, params, **kw)
++
++
++def click_in_narrow_frame(fake):
++    top = Tab(fake, "T", "S", mouse=(400.0, 110.0))  # on the strip's row, beside the frame: the page shows there
++    asyncio.run(Tab(fake, "FA", "S", parent=top, owner=14, key=1).click_node(9))
++
++
++def test_item_inside_a_strip_but_past_the_edge_of_a_frame_narrower_than_the_strip_is_wheeled_sideways():
++    """The verifier's `Dec 5` (#182 V2): page x 360..440 is inside the strip's box and the viewport, but past the
++    frame's right edge (350), so it does not show; the strip is wheeled with the pointer inside the frame."""
++    fake = NarrowFrameStrip(240)
++    click_in_narrow_frame(fake)
++    assert len(fake.presses) == 1 and fake.shows(*fake.presses[0]) and fake.inner > 0
++    assert fake.page_wheels == []
++
++
++def test_item_far_along_a_strip_wider_than_its_frame_is_wheeled_with_the_pointer_inside_the_frame():
++    """The verifier's `Dec 20` (#182 V2): many gestures away; the page beside the frame never gets a wheel, so the
++    page itself is never wheeled sideways."""
++    fake = NarrowFrameStrip(1500)
++    click_in_narrow_frame(fake)
++    assert len(fake.presses) == 1 and fake.shows(*fake.presses[0]) and fake.inner > 1000
++    assert fake.page_wheels == []
++
++
++class BoardStrip(FakeStrip):
++    """FakeStrip whose element sits in a list that scrolls vertically inside the strip (a board's column): the
++    element's vertical scroll container is that list, which moves with the strip and is off screen with the item."""
++
++    @property
++    def pane(self):
++        x, y, _, _ = self.el_box()
++        return [x - 10, y - 5, 100, 40]
++
++    @pane.setter
++    def pane(self, _):
++        pass
++
++
++def test_card_in_a_list_that_scrolls_with_its_board_is_wheeled_sideways_then_clicked():
++    """The list holding the card is off screen with it, so it cannot bound the strip's on-screen part: the board is
++    wheeled sideways until the card shows."""
++    fake = BoardStrip(2400)
++    click(fake)
++    assert pressed_where_it_shows(fake)
++    assert fake.inner > 1500 and fake.scroll == 0
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 748fd397..85f978df 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -168,7 +168,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ - `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s). The URL needs
+   its scheme (`https://example.com/`, not `example.com`); without it `open` is a usage error (exit 2).
+ - `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
+-  (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
++  (about 1 s per screenful — for a target many screens away, `abx scroll` there first), and swipes a strip that
++  scrolls sideways (dates, time slots, cards, a wide table) to an item scrolled out of it. A carousel that snaps
++  slide by slide may not move for that swipe: if an item in one stays `(off-screen)`, use its next/previous buttons.
+   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
+   `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
+   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`;
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 2113d724..823f92fa 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -437,6 +437,15 @@ ALL_CHECKS = [
+     "checked, expanded) (#178)",
+     "snapshot: links named by aria-label keep their visible text on a line under them (#178)",
+     "snapshot: after a click on a closed <details> summary the next snapshot shows it (expanded) (#178)",
++    "strip: `Dec 8`, past the right edge of a 700 px overflow-x:auto strip inside the viewport, is clicked after abx "
++    "wheels the strip sideways: the page shows `picked 8` and saw wheel input on x only (#182)",
++    "strip: `Dec 25`, past the viewport's right edge, is clicked after a sideways wheel: the page shows `picked 25` and "
++    "saw wheel input on x only (#182)",
++    "strip: `Dec 3`, by then past the strip's left edge, is clicked after a leftward sideways wheel: the page shows "
++    "`picked 3` (#182)",
++    "strip: a button pushed off screen (left:-400px) with no scroller around it is refused (`off-screen`): no mousedown, "
++    "no sideways wheel (#182)",
++    "strip: a position:fixed menu item inside the strip, shown past its edge, is clicked with no sideways wheel (#182)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -745,6 +754,49 @@ def check_sticky():
+           f"mousedowns={pl['x'].get('clicks')}", "#174; D9")
+ 
+ 
++def check_strip():
++    """#182: strip.html has a 700 px overflow-x:auto strip of 30 date buttons and counts the page's wheel input per
++    axis. `Dec 8` (past the strip's right edge, inside the viewport), `Dec 25` (past the viewport's right edge), then
++    `Dec 3` (by then past the strip's left edge) are clicked after abx wheels the strip sideways itself: the page shows
++    `picked N`, its wheel count moved on x only, the mousedown is on the button. `Away button`, off screen with no
++    scroller around it, is refused with no sideways wheel and no mousedown; `Menu item`, position:fixed inside the strip
++    and shown beside it, is clicked with no sideways wheel."""
++    def read():
++        t = abx("text")
++        m, picked = re.search(r"wheel dx=(-?\d+) dy=(-?\d+)", t.out), re.search(r"picked (\S+)", t.out)
++        return (int(m[1]), int(m[2])) if m else (None, None), picked[1] if picked else None
++
++    o = abx("open", BASE + "/strip.html?tag=strip")
++    s = abx("snapshot")
++    (dx, dy), _ = read()
++    for i, n, sign in ((137, 8, 1), (138, 25, 1), (139, 3, -1)):
++        r = abx("click", ref(s.out, "button", f"Dec {n}") or "e0")
++        cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == f"d{n}"])
++        (dx2, dy2), picked = read()
++        check(ALL_CHECKS[i], o.code == 0 and s.code == 0 and r.code == 0 and picked == str(n) and len(cl) == 1
++              and None not in (dx, dx2) and (dx2 - dx) * sign > 0 and dy2 == dy,
++              f"exits open/snapshot/click={o.code}/{s.code}/{r.code} line1={r.line1!r} picked={picked!r} "
++              f"wheel dx {dx} -> {dx2}, dy {dy} -> {dy2} mousedowns={[c['el'] for c in clicks_in(r)]}",
++              "#182; C7/C11")
++        dx, dy = dx2, dy2
++
++    r = abx("click", ref(s.out, "button", "Away button") or "e0")
++    time.sleep(1.2)
++    (dx2, dy2), picked = read()
++    check(ALL_CHECKS[140], r.code == 1 and r.line1 == "error: not clickable (off-screen)" and dx2 == dx
++          and picked == "3" and not clicks_in(r),
++          f"exit={r.code} line1={r.line1!r} picked={picked!r} wheel dx {dx} -> {dx2}, dy {dy} -> {dy2} "
++          f"mousedowns={[c['el'] for c in clicks_in(r)]}", "#182; D9")
++    dx, dy = dx2, dy2
++
++    r = abx("click", ref(s.out, "button", "Menu item") or "e0")
++    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "menuitem"])
++    (dx2, dy2), picked = read()
++    check(ALL_CHECKS[141], r.code == 0 and picked == "menuitem" and len(cl) == 1 and dx2 == dx,
++          f"exit={r.code} line1={r.line1!r} picked={picked!r} wheel dx {dx} -> {dx2}, dy {dy} -> {dy2} "
++          f"mousedowns={[c['el'] for c in clicks_in(r)]}", "#182")
++
++
+ def check_roles():
+     """#178: roles.html has a date grid, a menu of checkbox and radio items, a tree, a closed and an open <details>,
+     and two links named "View details" by aria-label whose visible text differs. The default snapshot lists each
+@@ -1567,6 +1619,8 @@ def run_checks():
+     check_sticky()
+     # 10h states and visible text the default snapshot lists (#178) ---------------------------------------------------
+     check_roles()
++    # 10i an item scrolled out of a strip that scrolls sideways (#182) ---------------------------------------------------
++    check_strip()
+ 
+     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")
+diff --git a/stealth-check/www/strip.html b/stealth-check/www/strip.html
+new file mode 100644
+index 00000000..45c3570b
+--- /dev/null
++++ b/stealth-check/www/strip.html
+@@ -0,0 +1,33 @@
++<!doctype html><meta charset=utf-8><title>strip</title>
++<style>
++ /* Issue #182: a 700 px overflow-x:auto strip of 30 date buttons, 100 px wide and 10 px apart. On load `Dec 8`
++    (x 786..886) sits past the strip's right edge (716) inside the viewport and `Dec 25` (x 2656) past the right edge
++    of a 1200 px viewport. `Away button` is pushed off screen with nothing that scrolls sideways around it. `Menu item`
++    is position:fixed inside the strip and shown beside it (x 760, y 200), so the strip neither clips nor scrolls it.
++    The page counts every wheel event's deltaX and deltaY in #wheel. */
++ body{font-family:-apple-system,sans-serif;margin:16px}
++ #strip{width:700px;display:flex;gap:10px;overflow-x:auto;padding:4px 0}
++ #strip>button{flex:0 0 100px;height:40px}
++ #menu{position:fixed;left:760px;top:200px}
++ #away{position:absolute;left:-400px;top:160px}
++</style>
++<body>
++<div id=strip><div id=menu><button id=menuitem>Menu item</button></div></div>
++<p id=picked>picked none</p>
++<p id=wheel>wheel dx=0 dy=0</p>
++<button id=away>Away button</button>
++<script>
++ for (let i = 1; i <= 30; i++) strip.insertAdjacentHTML('beforeend', `<button id=d${i}>Dec ${i}</button>`);
++ let dx = 0, dy = 0;
++ addEventListener('wheel', e => {
++   dx += e.deltaX;
++   dy += e.deltaY;
++   wheel.textContent = `wheel dx=${Math.round(dx)} dy=${Math.round(dy)}`;
++ }, {passive: true});
++ addEventListener('click', e => {
++   const b = e.target.closest('button');
++   if (b) picked.textContent = 'picked ' + (/^d\d+$/.test(b.id) ? b.id.slice(1) : b.id);
++ });
++</script>
++<script src=probe.js></script>
++</body>

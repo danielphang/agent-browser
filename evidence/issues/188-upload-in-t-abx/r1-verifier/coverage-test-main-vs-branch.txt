@@ -1,0 +1,33 @@
+# branch's abx/tests/test_it_coverage.py run against origin/main 340a2ec95aab33fe783c48f04ea363c8c96e51e1 (t_abx.py of main)
+$ cd abx && uv run pytest -q tests/test_it_coverage.py
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v188/redtree/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v188/redtree/abx
+Installed 7 packages in 7ms
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_t_abx_runs_every_abx_command _______________________
+
+    def test_t_abx_runs_every_abx_command():
+        commands = set(re.search(r"\{(.+?)\}", cli.parser().format_usage()).group(1).split(","))
+        run = {node.args[0].value for node in ast.walk(ast.parse(HARNESS.read_text()))
+               if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "abx" and node.args
+               and isinstance(node.args[0], ast.Constant)}
+        assert {"open", "upload"} <= commands
+>       assert sorted(commands - run) == []
+E       AssertionError: assert ['upload'] == []
+E         
+E         Left contains one more item: 'upload'
+E         Use -v to get more diff
+
+tests/test_it_coverage.py:18: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_it_coverage.py::test_t_abx_runs_every_abx_command - Asserti...
+1 failed in 0.10s
+[exit 1]
+
+# same test on the branch e2abe17bfb99bc5f100057f66aa1f84680d31015
+.                                                                        [100%]
+1 passed in 0.04s
+[exit 0]

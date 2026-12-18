@@ -1,0 +1,77 @@
+# ref=origin/main (b4c1679) copy=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser
+
+## 1. grep -n '/Users/' SKILL.md
+19:this checkout: `/Users/dphang/dev/agent-browser`).
+22:- Otherwise run it through uv: `uv run --project /Users/dphang/dev/agent-browser/abx abx …`
+24:- To put it on PATH permanently (ask the user first): `uv tool install --editable /Users/dphang/dev/agent-browser/abx`.
+FAIL 1 grep not empty (exit 0)
+
+## 2. documented setup line
+18:The `abx` project lives in `abx/` at the root of this repository (the directory two levels above this file;
+19-this checkout: `/Users/dphang/dev/agent-browser`).
+20-
+21-- If `command -v abx` finds it, use `abx …`.
+
+## 3. root from each skill directory a harness may report, then uv run --project <root>/abx (from /)
+skill dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/.claude/skills/browser
+root     : /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/.claude/skills/browser/../..
+$ cd / && uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/.claude/skills/browser/../../abx" abx --help   -> exit 2
+warning: Project directory `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/.claude/skills/browser/../../abx` does not exist. This will become an error in a future release. Use `--preview-features project-directory-must-exist` to error on this now.
+error: Failed to spawn: `abx`
+$ cd / && uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/.claude/skills/browser/../../abx" python -c 'import abx; print(abx.__file__)'   -> exit 1: warning: Project directory `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/.claude/skills/browser/../../abx` does not exist. This will become an error in a future release. Use `--preview-features project-directory-must-exist` to error on this now.
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import abx; print(abx.__file__)
+    ^^^^^^^^^^
+ModuleNotFoundError: No module named 'abx'
+FAIL 3 root-from:main copy/agent-browser/.claude/skills/browser
+
+skill dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/skills/browser
+root     : /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/skills/browser/../..
+$ cd / && uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/skills/browser/../../abx" abx --help   -> exit 0
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/abx/.venv
+$ cd / && uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/skills/browser/../../abx" python -c 'import abx; print(abx.__file__)'   -> exit 0: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/abx/abx/__init__.py
+PASS 3 root-from:main copy/agent-browser/skills/browser
+
+skill dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main home/.claude/skills/browser
+root     : /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main home/.claude/skills/browser/../..
+$ cd / && uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main home/.claude/skills/browser/../../abx" abx --help   -> exit 2
+warning: Project directory `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main home/.claude/skills/browser/../../abx` does not exist. This will become an error in a future release. Use `--preview-features project-directory-must-exist` to error on this now.
+error: Failed to spawn: `abx`
+$ cd / && uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main home/.claude/skills/browser/../../abx" python -c 'import abx; print(abx.__file__)'   -> exit 1: warning: Project directory `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main home/.claude/skills/browser/../../abx` does not exist. This will become an error in a future release. Use `--preview-features project-directory-must-exist` to error on this now.
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import abx; print(abx.__file__)
+    ^^^^^^^^^^
+ModuleNotFoundError: No module named 'abx'
+FAIL 3 root-from:main home/.claude/skills/browser
+
+## 3b. main's primary command, verbatim (absolute path)
+$ cd / && uv run --project "/Users/dphang/dev/agent-browser/abx" abx --help   -> exit 0
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+$ cd / && uv run --project "/Users/dphang/dev/agent-browser/abx" python -c 'import abx; print(abx.__file__)'   -> exit 0: /Users/dphang/dev/agent-browser/abx/abx/__init__.py
+FAIL 3b main-absolute-path
+
+## 4. from the repo root: uv run --project abx abx --help
+exit 0
+PASS 4
+
+## 5. the line exactly as written, unquoted, on a path with a space
+$ uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/abx abx --help   -> exit 2
+warning: Project directory `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184` does not exist. This will become an error in a future release. Use `--preview-features project-directory-must-exist` to error on this now.
+error: Failed to spawn: `work/main`
+INFO 5 unquoted fails (needs quotes)
+
+## 6. act list vs parser (r1-coder/check_act_list.py)
+abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/main copy/agent-browser/abx/abx/cli.py
+SKILL.md   : open click hover type press scroll back
+parser act : open click hover type select press scroll upload back
+missing from SKILL.md: ['select', 'upload']
+not act commands     : none
+FAIL 6 act list (exit 1)
+$ grep -n 'parents=\[act\]' abx/abx/cli.py | wc -l
+       9
+$ grep -n 'await self.act(' abx/abx/cli.py | wc -l
+       9

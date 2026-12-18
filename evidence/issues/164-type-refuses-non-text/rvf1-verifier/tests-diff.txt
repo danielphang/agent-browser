@@ -1,0 +1,161 @@
+# tests-untouched diff, HEAD 0b21dee, tests commit 078441f
+$ git log -p --first-parent --no-merges 078441f..HEAD -- abx/tests stealth-check/t_abx.py
+commit 18509783f73814b47e04af0ebc9bd72644cc8771
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 11:50:44 2026 -0800
+
+    fix(abx): type lets a <button role=combobox> through; docs for button/link refusals (#164 RV1-RV3)
+    
+    RV1: NO_TEXT_JS matches button:not([role=combobox]), so a custom select's trigger is clicked and its
+    type-ahead gets the keys, as on main and as DECISIONS.md says. FOCUS_JS reuses it.
+    RV2: DECISIONS.md records that native <button>/<a href> search icons are refused before the click
+    (the issue's Done-when); SKILL.md tells the agent to click it, snapshot, then type into the textbox.
+    RV3: abx/tests/CONTRACT.md lists readonly among the snapshot states (needs a verifier ruling).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index 183031c..fe27d8a 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -40,7 +40,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
+ ## abx/page.py
+ | name | signature | returns |
+ |---|---|---|
+-| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = None, on_screen: set[int] \| None = None, frames: dict \| None = None) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; between name and ref, ` = "{value}"` when the AX `value` is non-empty (whitespace collapsed, > 100 chars cut to 100 + `…`) and ` ({states})` listing, in the order checked, selected, pressed, expanded, disabled, focused, the AX properties that are true (`checked`/`pressed` `"mixed"` prints as `mixed`; false states print nothing) (#105); indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node, which would repeat its name). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated`. `find`: only lines whose role or name contains it (case-insensitive), plus their ancestors. Modal dialogs (AX `modal`) whose backend id is in `on_screen` (`None`: every one) are listed first, then a `--- (dialog open: …) ---` line, then the page (#3). `frames` = `{(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}`, the page being key 0: each frame's content is listed under its `iframe` line with refs `f<key>e<id>` (#9) |
++| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = None, on_screen: set[int] \| None = None, frames: dict \| None = None) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; between name and ref, ` = "{value}"` when the AX `value` is non-empty (whitespace collapsed, > 100 chars cut to 100 + `…`) and ` ({states})` listing, in the order checked, selected, pressed, expanded, disabled, readonly, focused, the AX properties that are true (`checked`/`pressed` `"mixed"` prints as `mixed`; false states print nothing) (#105); indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node, which would repeat its name). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated`. `find`: only lines whose role or name contains it (case-insensitive), plus their ancestors. Modal dialogs (AX `modal`) whose backend id is in `on_screen` (`None`: every one) are listed first, then a `--- (dialog open: …) ---` line, then the page (#3). `frames` = `{(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}`, the page being key 0: each frame's content is listed under its `iframe` line with refs `f<key>e<id>` (#9) |
+ | `detect_challenge` | `(title: str, frames: list[dict]) -> str \| None` | `frames` = `[{"src", "width", "height"}]` from the isolated world. Non-empty kind string if the title is a block page (`Just a moment...`, `Attention Required`, `Access denied`, `Pardon Our Interruption`) or a frame src matches a challenge vendor (DESIGN list) **and** the frame is ≥ 30×30; else `None` |
+ 
+ ## abx/cdp.py
+
+commit f79983943483575247bed98c4da5ad97955a4573
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 11:45:08 2026 -0800
+
+    test(abx): type clicks a <button role=combobox> and its type-ahead gets the keys (#164 RV1)
+    
+    A custom select's trigger is often a <button role=combobox> (the snapshot says combobox). The branch
+    refused it before the click as (button), unlike main and unlike what DECISIONS.md says. Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index d3c1bde..019e537 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -410,6 +410,7 @@ ALL_CHECKS = [
+     "type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164)",
+     "type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1)",
+     "type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)",
++    "type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -884,6 +885,14 @@ def run_checks():
+               f"exit={r.code} line1={r.line1!r} {field}="
+               f"{(page_line('index.html', 'it') or {'fields': {}})['fields'].get(field)!r} "
+               f"keys={[(k['ty'], k['key'], k['el']) for k in ks][:10]}", "Issue #164 V1")
++    r = abx("type", ref(s.out, "combobox", "Fruit picker") or "e0", "b")
++    picked = wait_for(lambda: (page_line("index.html", "it") or {"fields": {}})["fields"].get("fruitpick") == "Banana")
++    cl, ks = [c for c in clicks_in(r) if c["el"] == "fruitbtn"], keys_in(r)
++    check(ALL_CHECKS[114], r.code == 0 and picked and len(cl) == 1 and bool(ks)
++          and all(k["el"] == "fruitbtn" for k in ks),
++          f"exit={r.code} line1={r.line1!r} fruitpick="
++          f"{(page_line('index.html', 'it') or {'fields': {}})['fields'].get('fruitpick')!r} clicks={len(cl)} "
++          f"keys={[(k['ty'], k['key'], k['el']) for k in ks][:10]}", "Issue #164 RV1")
+ 
+     # 6 scrolling ---------------------------------------------------------------------------------------------------
+     r = abx("click", ref(s.out, "button", "Inner button") or "e0")
+
+commit 7c23a1c7fde8dfc2e5157363de81bd8282229f60
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 10:59:50 2026 -0800
+
+    test(abx): type gets every key when focus reaches the field after the click (#164 V1)
+    
+    A search icon may focus its field from a timer or after an animation. The
+    r1 verifier saw `abx type` refuse such icons as `nothing typed (focus is on
+    body)`; a focusable icon is refused as `(focus is on button)` the same way.
+    Unit: LateFocusCDP answers body/button for three focus reads, then the field.
+    t_abx: two icons on index.html that focus their field 100 ms after the click.
+    Added lines only; no existing test line changes.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_type.py b/abx/tests/test_type.py
+index 4d88fa3..c1fc008 100644
+--- a/abx/tests/test_type.py
++++ b/abx/tests/test_type.py
+@@ -92,6 +92,32 @@ def test_no_key_when_the_click_leaves_focus_where_text_cannot_go(monkeypatch, tm
+     assert len(presses(cdp)) == 1 and keys(cdp) == []
+ 
+ 
++class LateFocusCDP(FakeCDP):
++    """Focus reads `focus` for the first `reads` reads after the click, then is in the field: an icon that focuses its
++    field from a timer or after an animation (#164 V1)."""
++    def __init__(self, focus, reads):
++        super().__init__(focus=focus)
++        self.reads = reads
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        if (params or {}).get("functionDeclaration") == page.FOCUS_JS:
++            self.reads -= 1
++            if self.reads < 0:
++                self.answers[page.FOCUS_JS] = ""
++        return await super().send(method, params, session_id, **kw)
++
++
++@pytest.mark.parametrize("focus", ["body", "button"])
++def test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key(monkeypatch, tmp_path, focus):
++    cdp = LateFocusCDP(focus, reads=3)
++    run_type(monkeypatch, tmp_path, cdp, "cats")
++    assert len(presses(cdp)) == 1
++    assert "".join(k.get("text", "") for k in keys(cdp)) == "cats"
++    focus_reads = [i for i, (_, p) in enumerate(cdp.sent) if p.get("functionDeclaration") == page.FOCUS_JS]
++    first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
++    assert len(focus_reads) > 3 and first_key > focus_reads[3]
++
++
+ def test_field_that_takes_text_is_clicked_then_typed(monkeypatch, tmp_path):
+     cdp = FakeCDP()
+     run_type(monkeypatch, tmp_path, cdp, "Hi there")
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index f0341f7..d3c1bde 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -408,6 +408,8 @@ ALL_CHECKS = [
+     "snapshot: a read-only field is marked (readonly) (#164)",
+     "type: a ref whose click leaves focus on <body> is clicked once, then `nothing typed`, no key (#164)",
+     "type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164)",
++    "type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1)",
++    "type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -874,6 +876,14 @@ def run_checks():
+         check(ALL_CHECKS[110 + i], bool(rf) and r.code == 1 and len(cl) == 1 and not ks
+               and r.line1 == f"error: nothing typed (focus is on {where})",
+               f"ref={rf} exit={r.code} line1={r.line1!r} clicks={cl} keys={ks[:3]}", "Issue #164")
++    for i, (name, field) in enumerate([("Late icon", "latefield"), ("Late tab icon", "latefield2")]):
++        r = abx("type", ref(s.out, "button", name) or "e0", "late")
++        typed = wait_for(lambda: (page_line("index.html", "it") or {"fields": {}})["fields"].get(field) == "late")
++        ks = keys_in(r)
++        check(ALL_CHECKS[112 + i], r.code == 0 and typed and bool(ks) and all(k["el"] == field for k in ks),
++              f"exit={r.code} line1={r.line1!r} {field}="
++              f"{(page_line('index.html', 'it') or {'fields': {}})['fields'].get(field)!r} "
++              f"keys={[(k['ty'], k['key'], k['el']) for k in ks][:10]}", "Issue #164 V1")
+ 
+     # 6 scrolling ---------------------------------------------------------------------------------------------------
+     r = abx("click", ref(s.out, "button", "Inner button") or "e0")
+
+# merges on the first-parent chain since the tests commit
+e61116e Merge origin/main into issue/164-type-refuses-non-text
+$ git show --remerge-diff e61116e -- abx/tests stealth-check/t_abx.py
+e61116e Merge origin/main into issue/164-type-refuses-non-text
+[end e61116e]
+
+# removed or changed lines (lines starting with a single "-" in the per-commit diffs)
+24:-| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = None, on_screen: set[int] \| None = None, frames: dict \| None = None) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; between name and ref, ` = "{value}"` when the AX `value` is non-empty (whitespace collapsed, > 100 chars cut to 100 + `…`) and ` ({states})` listing, in the order checked, selected, pressed, expanded, disabled, focused, the AX properties that are true (`checked`/`pressed` `"mixed"` prints as `mixed`; false states print nothing) (#105); indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node, which would repeat its name). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated`. `find`: only lines whose role or name contains it (case-insensitive), plus their ancestors. Modal dialogs (AX `modal`) whose backend id is in `on_screen` (`None`: every one) are listed first, then a `--- (dialog open: …) ---` line, then the page (#3). `frames` = `{(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}`, the page being key 0: each frame's content is listed under its `iframe` line with refs `f<key>e<id>` (#9) |

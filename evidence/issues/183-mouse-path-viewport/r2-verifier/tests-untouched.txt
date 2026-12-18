@@ -1,0 +1,20 @@
+$ git log --merges --oneline b9314fc4..HEAD
+(end merges)
+
+$ git log -p --first-parent --no-merges b9314fc4..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^(commit|[-+][^-+])" ; removed/changed lines:
+       0
+added lines:
+     102
+
+$ git show --stat 285de1ab (fix-wave tests commit)
+285de1ab test: a click at rest on a page loaded under the pointer must show it arrive (#183)
+
+ abx/tests/test_move.py | 94 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py | 19 ++++++++++
+ 2 files changed, 113 insertions(+)
+$ git diff --stat 70609b8d..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+ abx/tests/test_move.py | 94 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py | 19 ++++++++++
+ 2 files changed, 113 insertions(+)
+$ removed lines in fix wave (70609b8d..HEAD) under abx/tests stealth-check:
+       0

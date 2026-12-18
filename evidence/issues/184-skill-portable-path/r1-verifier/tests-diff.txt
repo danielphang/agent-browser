@@ -1,0 +1,29 @@
+$ git merge-base origin/main HEAD
+b4c1679d98dbcbfde453c2a973b3060717501544
+$ git rev-parse origin/main HEAD
+b4c1679d98dbcbfde453c2a973b3060717501544
+2a4946620b7dd4043cf0d698b9d00ef6223c7ff3
+$ git log --oneline origin/main..HEAD
+2a49466 evidence(#184): r1 coder proof, main-vs-branch run, REPORT.md
+fd8322f docs(skill): find the abx project from the skill's own location; list all nine act commands (#184)
+$ git diff --stat origin/main...HEAD -- abx stealth-check
+exit=0
+$ git log -p --first-parent --no-merges origin/main..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git diff --stat origin/main...HEAD
+ DECISIONS.md                                       |  10 ++
+ evidence/issues/184-skill-portable-path/INTENT.md  |  29 +++++
+ evidence/issues/184-skill-portable-path/REPORT.md  |  42 ++++++
+ .../184-skill-portable-path/r1-coder/act-list.txt  |  19 +++
+ .../r1-coder/check_act_list.py                     |  23 ++++
+ .../184-skill-portable-path/r1-coder/fix.diff      |  32 +++++
+ .../184-skill-portable-path/r1-coder/gate.txt      |   1 +
+ .../r1-coder/main-repro.txt                        |  36 ++++++
+ .../r1-coder/main-vs-branch.txt                    |  64 ++++++++++
+ .../r1-coder/proof-copy.txt                        | 142 +++++++++++++++++++++
+ .../r1-coder/skill-base-dir.txt                    |   4 +
+ .../r1-coder/tests-diff.txt                        |   7 +
+ .../184-skill-portable-path/r1-coder/unit.txt      |  15 +++
+ .../184-skill-portable-path/r1-coder/verdict.json  |  30 +++++
+ skills/browser/SKILL.md                            |  11 +-
+ 15 files changed, 460 insertions(+), 5 deletions(-)

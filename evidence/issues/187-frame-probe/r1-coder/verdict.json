@@ -1,0 +1,106 @@
+{
+ "stage": "06-code",
+ "round": 1,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "gh issue view 187 (body, no comments)",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/scripts/report.py, gate.py",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, playbooks/bug-fix.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/docs/harness/claude-code.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/architect/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-laziness-protocol, principle-subtract-before-you-add, principle-fix-root-causes, principle-test-behavior-not-implementation, no-comments (SKILL.md each)",
+  "stealth-check/www/frame.html, frames.html, probe.js, index.html (probe tag); stealth-check/server.py",
+  "stealth-check/t_abx.py (header, check, lines/latest_per_page/page_line, ALL_CHECKS, CONTROL_TAGS, check_frames, probe-wide section 13)",
+  "abx/abx/page.py (Tab, _world, eval, _object, call, read, location, settle, SETTLE_JS, TEXT_JS), abx/abx/cli.py (Run.act, ready_tab, settle, frame_tab, ref_tab, cmd_open, cmd_type), abx/abx/cdp.py",
+  "abx/tests/test_frames.py (FakeChrome, world-once test), test_open_url.py, test_page.py, test_it_scripts.py; grep of every test fake answering Page.createIsolatedWorld",
+  "TELLS.md (A4, A11, B3, B5, B13, C2, C10), DECISIONS.md (#167 world-per-frame entry, #183 entries), DESIGN-abx.md (allowlist, settle)",
+  "evidence/issues/183-mouse-path-viewport/INTENT.md, r1-coder/verdict.json, repro.py; evidence/issues/167-frame-shadow-text/REPORT.md (V2)",
+  "904 saved t_abx transcripts under /Users/dphang/dev/agent-browser-wt/*/evidence and /Users/dphang/dev/agent-browser/evidence (url= line after the frames.html open)"
+ ],
+ "checks": [
+  {
+   "name": "tests first: d2c9bb08 adds the gating t_abx check 'frames: the same-origin and the cross-site iframe documents each post probe rows ...' (red on main's fixtures: {'same': None, 'cross': None}, 0 /frame.html rows in the probe log). eb8f97e6 adds abx/tests/test_world.py (red at main's code: url=https://b.test/frame.html title=Frame). eec52ded adds t_abx check 145 (frames.html open after a cross-site page reports its own url; main prints the iframe's url there, repro-main.txt)",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "full unit suite (cd abx && uv run pytest -q) at 612e3bf4: 688 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py (lane A, screen locked) at 612e3bf4: 145 PASS, 0 FAIL, 5 not exercised, exit 0",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue proof (Done-when): the t_abx run shows probe rows from both frame documents (78 /frame.html rows; the same-origin and the cross-site frame each with clicks on b and f and 10/11 keydowns) and every probe-wide gate passes with them included: webdriver, cdpNow/cdpEver, untrusted, globals, hidden/unfocused (frames 0/0), scroll without wheel, mousedown buttons==1, (0,0) moves, A4 (cross-site frame notif denied/denied, same-origin default/prompt), A11 (ctx diff []), B3 (foreign 0); frame move counts INFO [35, 55, 8, 12]",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression run: the same t_abx.py run on main's abx and www (red-full.txt) vs the branch (integration.txt): 3 checks differ, all main FAIL/absent -> branch PASS (the two #187 checks; #164 V1 is main's known flake #209); main does better on none. Same repro.py on the same local pages: main's abx prints url=.../frame.html?tag=same&name=same for the frames.html open after a cross-site page and the same-origin frame logs 9 foreign B3 frames; the branch prints frames.html and 0",
+   "result": "pass",
+   "evidence": "main-vs-branch.txt"
+  },
+  {
+   "name": "branch repro: after a cross-site page, open of frames.html reports frames.html, both frames log foreign 0 through open, snapshot, click, type, wait --text and text, inputUnfocused 0",
+   "result": "pass",
+   "evidence": "repro-branch.txt"
+  },
+  {
+   "name": "probe rule needed: the same run with main's probe.js rule put back (--main-probe) logs inputUnfocused 2 in each frame, one per mousedown that entered it; with the branch rule 0",
+   "result": "pass",
+   "evidence": "repro-main-probe.txt"
+  },
+  {
+   "name": "tests-untouched diff vs d2c9bb08: added lines only (test_world.py, t_abx check 145) except abx/tests/test_frames.py's last two lines of the world-once test, changed in 612e3bf4: needs the r1 verifier's ruling (DECISIONS.md #187, finding C1). The tests commit itself changes the four lines of t_abx's >=10-moves check (frame clicks: buttons gated, moves INFO)",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every run; t_abx.py printed NOT-EXERCISED for these checks. The diff does not touch launch or focus code."
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "should-fix",
+   "lens": "process",
+   "location": "abx/tests/test_frames.py:585-586",
+   "claim": "Two test lines changed after the tests commit, for the r1 verifier to rule (never the coder). test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists counted Page.createIsolatedWorld calls (['FA','FB','T']), which pinned the id cache this PR deletes; it now asserts the set of (session, frame) pairs the calls went to, [('S','FA'),('S','T'),('S-FB','FB')], plus the unchanged attached == ['FB']. Chrome keeps one world per frame per session (mechanism.txt step 5: 9, 9, 9), so one pair per frame is still one world per frame. Unruled at the gatekeeper it is blocking (Severity e)",
+   "evidence": "tests-untouched.txt; DECISIONS.md '## The probe runs inside frames; abx asks for its isolated world's id ...' Tests bullet",
+   "fix": "Verifier rules in DECISIONS.md: accept, or ask for another shape that does not pin the call count"
+  },
+  {
+   "id": "C2",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "abx/abx/page.py:464-469 (Tab._world)",
+   "claim": "Scope grew from the harness to abx: the new frame rows failed B3 because Tab._world kept its isolated world's execution context id across open to another site, where Chrome's per-process numbering made it name the same-origin iframe's main world (settle polled there; open printed the iframe's url, as in 541 of 904 saved main transcripts). Fixed inline, since #187's Done-when cannot hold without it and the fix is a deletion: the id is asked for before every call. Tier raised to high; the design note is in INTENT.md and DECISIONS.md. No fresh-agent design review ran before the code (this role has no subagent tool), so the verifier and reviewer should read the note",
+   "evidence": "mechanism.txt; repro-main.txt vs repro-branch.txt; integration-probe-only.txt (the B3 FAIL that found it)"
+  },
+  {
+   "id": "C3",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/page.py:468-469",
+   "claim": "Residual, not observed: a cross-process commit landing between the createIsolatedWorld answer and the call it serves (one local round trip) would still send an id from the old process. Closing it needs uniqueContextId (only from Runtime.executionContextCreated, i.e. Runtime.enable, TELLS B1) or calls by object id (V8 object ids carry the isolate id); both larger designs, recorded in DECISIONS.md and TELLS B3, not built",
+   "reproduced": false
+  },
+  {
+   "id": "C4",
+   "severity": "nit",
+   "lens": "process",
+   "location": "evidence/issues/187-frame-probe/",
+   "claim": "Comment Sicko (no-comments) and /deslop not run: this role has no subagent tool and cursor-team-kit is not installed. Self-check: no code comment added; Tab._world's docstring states the constraint (ids are per renderer process)"
+  }
+ ],
+ "summary": "Coder r1, #187. frame.html loads probe.js, so the same-origin and cross-site iframe documents on frames.html post their own rows and every probe-wide t_abx check judges them; probe.js no longer counts a frame's entering mousedown as unfocused (main's rule: 2 per frame; a person's click does the same). t_abx's >=10-moves check keeps buttons==1 for frame clicks and prints their move count as INFO. The new rows caught an abx B3 tell: Tab._world kept its isolated world's context id across a cross-site open, and Chrome's per-process numbering made it name the new page's same-origin iframe's main world (settle polled there 9 times; open printed the iframe's url in 541 of 904 saved main transcripts). _world now asks for the id before every call; the cache is deleted. Tests first (d2c9bb08, eb8f97e6, eec52ded), fix 612e3bf4. Unit 688 passed; t_abx 145 PASS 0 FAIL 5 not exercised (screen locked); main does better on nothing. One test line pair in test_frames.py changed for the verifier to rule (C1)."
+}

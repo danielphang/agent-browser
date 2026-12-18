@@ -1,0 +1,26 @@
+# #283 r1 verifier: main (origin/main ce0d3197, git archive) vs branch (b86aa140, fix e38c3137), same pages, same texts.
+# Throwaway Chrome :9346, fresh profile per side; local server stealth-check/server.py :8791. Screen locked (screen-state).
+# "right" = the field's value afterwards is the date/time typed. abx printed `ok`, exit 0, in every main run below.
+
+## Issue reproduction: dates.html Tee date, `type <Date ref from snapshot --all> MM/DD/YYYY --clear`, 5 fresh loads
+## (main-repro.txt, branch-repro.txt; the coder's repro.py, rerun)
+main   1/5 right (152028-01-02, 172030-01-02, 182031-01-04, 192032-01-02 wrong, each `ok`)
+branch 5/5 right
+
+## Edge pages, 3 fresh loads each (edge/main/edge.txt, edge/branch/edge.txt; pages edge/www/*.html)
+case                                      main                         branch
+Stretch date (picker icon over the box)   0/3: `ok`, value unchanged   0/3: refused `not clickable (covered by button "Show date picker ...")`, no key
+Nomonth date (month part display:none)    3/3 right (2029-01-16)       0/3: refused `not clickable (hidden)`   <- main better (V1)
+Season (type=month) "03/2028"             0/3 (32028-01, 2027-03 x2)   0/3 (2027-03 x3)   text never reaches the year (V3)
+Local when (datetime-local)               0/3                          0/3 (202910-02-16T03:00 x3)          (V3)
+Week no (type=week) "05/2028"             2/3                          3/3
+Rtl date (dir=rtl)                        1/3                          3/3
+Narrow date (width 90px)                  2/3                          3/3
+Tee date in same-origin iframe            0/3                          3/3
+Tee date in cross-site iframe (OOPIF)     1/3                          3/3
+Tee time "10:30 PM" (no --clear)          1/3                          3/3
+Probe date (page loads probe.js)          0/3                          3/3
+Probe time (page loads probe.js)          1/3                          3/3
+
+## Probe rows on edgeprobe.html (edge/*/probe-summary.txt): 6 page loads per side, no detection flag on either side
+## (webdriver, cdpNow, cdpEver, legacyEver, untrustedInput, inputHidden, inputUnfocused, b3.foreign, globals, progFocus).

@@ -15,7 +15,7 @@ let events = [];
 function cdpProbe(){ const f=document.createElement('iframe'); f.style.display='none'; document.body.appendChild(f);
   try{ const w=f.contentWindow; let hit=false; const e=new w.Error(); w.Error.prepareStackTrace=(x)=>{ if(x===e) hit=true; return ''}; w.console.debug(e); return hit } finally { f.remove() } }
 function legacyProbe(){ let hit=false; const e=new Error(); Object.defineProperty(e,'stack',{get(){hit=true;return ''}}); console.debug(e); return hit }
-['mousedown','mouseup','click','keydown','mousemove'].forEach(t=>addEventListener(t,ev=>{ if(!ev.isTrusted) sticky.untrusted=true; if(t!=='mousemove'){sticky.inputs++; if(document.visibilityState!=='visible') sticky.inputHidden++; if(!document.hasFocus()) sticky.inputUnfocused++;} if(t!=='mousemove'||events.length<200) events.push(t[0]+(ev.isTrusted?'':'!')) },true));
+['mousedown','mouseup','click','keydown','mousemove'].forEach(t=>addEventListener(t,ev=>{ if(!ev.isTrusted) sticky.untrusted=true; if(t!=='mousemove'){sticky.inputs++; if(document.visibilityState!=='visible') sticky.inputHidden++; if(!document.hasFocus() && !(t==='mousedown' && window!==top)) sticky.inputUnfocused++;} if(t!=='mousemove'||events.length<200) events.push(t[0]+(ev.isTrusted?'':'!')) },true));
 
 // ---- abx additions -----------------------------------------------------------------------------------------------
 const X = {mmEv:0, mmRaw:0, sinceUpEv:0, sinceUpRaw:0, firstMove:null, zeroMoves:0, clicks:[], keys:[], inputEv:[], wheels:0,
@@ -29,6 +29,13 @@ addEventListener('mousemove', ev => {
   if (!X.firstMove) X.firstMove = [ev.clientX, ev.clientY];
   if (ev.clientX === 0 && ev.clientY === 0) X.zeroMoves++;
   kick(); }, true);
+// #183: the pointer leaving the document as an exit-intent script sees it: a mouseleave of the document or <html>, a
+// mouseout to no element.
+X.leaves = [];
+const left = (ty, ev) => { if (X.leaves.length < 100) X.leaves.push({ty, x: ev.clientX, y: ev.clientY, wall: Date.now()}); kick(); };
+document.addEventListener('mouseleave', ev => {
+  if (ev.target === document || ev.target === document.documentElement) left('mouseleave', ev); }, true);
+document.addEventListener('mouseout', ev => { if (!ev.relatedTarget) left('mouseout', ev); }, true);
 addEventListener('mousedown', ev => {
   const el = ev.target, r = el.getBoundingClientRect ? el.getBoundingClientRect() : {x:0,y:0,width:1,height:1};
   X.lastDown = {t: now(), el};
@@ -141,7 +148,7 @@ function build(){
     ua:navigator.userAgent.includes('Headless'), vis:document.visibilityState, focus:document.hasFocus(), inputs:sticky.inputs, inputHidden:sticky.inputHidden, inputUnfocused:sticky.inputUnfocused, brands, plugins:navigator.plugins.length, langs:navigator.languages.join(','), outer:[outerWidth,outerHeight], ev:events.join('').slice(-60),
     // abx additions
     pid, page: location.pathname, wall: Date.now(), inner: [innerWidth, innerHeight], scrollY: Math.round(scrollY),
-    sdivTop: sdiv(), fields: fields(), x: X, hw: HW, ctx: CTX, b3: B3};
+    sdivTop: sdiv(), fields: fields(), x: X, hw: HW, ctx: CTX, b3: B3, up: window.UP || null};  // up: upload.html (#8)
 }
 function show(r){ const o = document.getElementById('out'); if (!o) return;
   o.textContent = JSON.stringify({webdriver:r.webdriver, cdpEver:r.cdpEver, untrustedInput:r.untrustedInput, inputs:r.inputs, clicks:X.clicks.length, keys:X.keys.length}); }

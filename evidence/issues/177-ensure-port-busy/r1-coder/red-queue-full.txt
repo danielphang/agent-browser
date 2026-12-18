@@ -1,0 +1,19 @@
+# red run 2: the added queue-full test against the r1 code before its fix (chrome.py at the working tree, ws_url without ConnectionError in the wait set), and against main e794d31
+$ cd abx && uv run pytest -q tests/test_launch.py -k stopped_accepting   # branch code
+            raise URLError('no host given')
+E           BrokenPipeError: [Errno 32] Broken pipe
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/http/client.py:1077: BrokenPipeError
+            with suppress(OSError):
+                with suppress(OSError):
+            raise URLError('no host given')
+            except OSError as err: # timeout error
+>               raise URLError(err)
+exit=1
+
+$ cd abx && uv run pytest -q tests/test_launch.py -k stopped_accepting   # main's chrome.py/cli.py (src changes stashed)
+E       AssertionError: assert [['open', '-n...=59667', ...]] == []
+E         
+E         Left contains one more item: ['open', '-na', 'Google Chrome', '--args', '--user-data-dir=/no/such/profile', '--remote-debugging-port=59667', ...]
+E         Use -v to get more diff
+1 failed, 6 deselected in 3.97s
+exit=1

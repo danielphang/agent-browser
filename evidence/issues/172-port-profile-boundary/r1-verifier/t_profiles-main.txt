@@ -1,0 +1,19 @@
+$ uv run --project abx python stealth-check/t_profiles.py   # main 826c34a (git archive)
+PASS work: `abx --profile work open` ok — ['ok', 'url=http://127.0.0.1:8781/page2.html title=Page two']
+PASS play: `ABX_PROFILE_NAME=play abx open` ok — ['ok', 'url=http://127.0.0.1:8781/index.html title=probe']
+PASS both Chromes running side by side — {'work': 35188, 'play': 35260}
+PASS work: Chrome on 9336 runs /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130807/work — /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130807/work --remote-debugging-port=9336 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check
+PASS play: Chrome on 9337 runs /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130807/play — /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130807/play --remote-debugging-port=9337 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check
+PASS work agent is in the work Chrome (page two) — ['ok', 'Page two', '{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}']
+PASS play agent is in the play Chrome (probe page) — ['ok', 'Probe page', '{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}']
+PASS separate agent state per profile — {'work': '2CD9675BD66F9C04A764E2127AC8F7FD', 'play': '89E6EB3589CCE462F4801AD2F47ACE11'}
+PASS work: no mismatch warning — ['ok', 'http://127.0.0.1:8781/page2.html · Page two']
+PASS play: no mismatch warning — ['ok', 'http://127.0.0.1:8781/index.html · probe']
+PASS stale entry on work's port: warning names both dirs — ['ok', 'warning: the Chrome on port 9336 runs profile /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130807/work, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130807/stale; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json']
+PASS stale: no Chrome launched for its dir — /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130807/stale
+PASS ABX_PORT alone (a Chrome started by hand): no warning — ['ok', 'about:blank · ']
+PASS default Chrome data dir '~/Library/Application Support/Google/Chrome' refused, exit 2, nothing on 9338 — error: /Users/dphang/Library/Application Support/Google/Chrome is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir
+PASS default Chrome data dir '~/library/application support/google/chrome' refused, exit 2, nothing on 9338 — error: /Users/dphang/library/application support/google/chrome is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir
+PASS ABX_PORT contradicting the profile refused, exit 2 — error: ABX_PORT=9337 contradicts profile 'work' (port 9336); unset it
+16/16 passed; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130807
+exit=0

@@ -1,0 +1,15 @@
+$ (export of origin/main 10e374c1 abx/, with the branch's abx/tests/test_status.py copied in) uv run pytest -q tests/test_status.py
+>       assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+E       AssertionError: assert ({'busy.test'...usy.test': 2}) == ({'busy.test'...usy.test': 1})
+>       assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+E       AssertionError: assert ({'busy.test'...000000.0}, {}) == ({'busy.test'...usy.test': 1})
+>       assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+E       AssertionError: assert ({'busy.test'...000000.0}, {}) == ({'busy.test'...usy.test': 1})
+FAILED tests/test_status.py::test_back_to_a_429_page_chrome_took_from_its_cache_changes_no_hold
+FAILED tests/test_status.py::test_a_page_restored_from_the_back_forward_cache_keeps_the_streak[argv0]
+FAILED tests/test_status.py::test_a_page_restored_from_the_back_forward_cache_keeps_the_streak[argv1]
+3 failed, 13 passed in 0.19s
+exit 1
+
+$ same, on the branch HEAD 5cb75b88
+============================== 16 passed in 0.05s ==============================

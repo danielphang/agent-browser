@@ -1,0 +1,35 @@
+$ git log -p --first-parent --no-merges 6791b76..HEAD -- abx/tests stealth-check/t_abx.py   # HEAD aeeeaf4; merges on branch: 0
+commit facfe0003c56bc28d685842e254bc92e44f17b6d
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 13:12:12 2026 -0800
+
+    test(abx): an empty ABX_PROFILE or profiles.json dir is a usage error (#172 V1)
+    
+    Red before the fix: Path('') is '.', so .absolute() made abx's working
+    directory the Chrome profile (rf1-coder/red.txt, repro-before.txt).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_profiles.py b/abx/tests/test_profiles.py
+index 2a0cb44..5c1cc83 100644
+--- a/abx/tests/test_profiles.py
++++ b/abx/tests/test_profiles.py
+@@ -142,6 +142,13 @@ def test_relative_dir_is_taken_from_the_working_directory(tmp_path, monkeypatch,
+     assert run_with(tmp_path, env).profile == tmp_path / "rel"
+ 
+ 
++@pytest.mark.parametrize("env", [{"ABX_PROFILE": ""}, {"ABX_PROFILE_NAME": "blank"}])
++def test_empty_profile_dir_is_a_usage_error(tmp_path, env):
++    """Path('') is '.', which would make abx's working directory the Chrome profile."""
++    registry(tmp_path, blank={"dir": "", "port": 9336})
++    assert "profile dir is empty" in usage_error(tmp_path, env)
++
++
+ def test_default_chrome_data_dir_is_refused_relative_to_the_working_directory(tmp_path, monkeypatch):
+     monkeypatch.chdir("/")
+     assert "default Chrome data dir" in usage_error(tmp_path, {"ABX_PROFILE": str(DEFAULT_DIR.relative_to("/"))})
+exit=0
+
+$ removed or changed test lines (diff lines starting with '-' other than the '---' header):
+0

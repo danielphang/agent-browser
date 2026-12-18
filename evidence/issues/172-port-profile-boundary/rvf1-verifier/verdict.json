@@ -1,0 +1,60 @@
+{
+  "stage": "issue-172-verify",
+  "round": 3,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "evidence/issues/172-port-profile-boundary/r1-review/verdict.json, named-relative.txt, named_relative.py",
+    "evidence/issues/172-port-profile-boundary/rvf1-coder/verdict.json, real_cli_named.sh, real-cli-named.txt, red.txt, tests-diff.txt",
+    "git show c470954 6c2620b (abx/tests/test_profiles.py, abx/abx/cli.py, README.md, DESIGN-abx.md, DECISIONS.md)",
+    "abx/abx/cli.py (resolved, is_default_data_dir, profile_settings, Run.__init__)",
+    "README.md (Using a different Chrome profile)",
+    "gh issue view 209, gh issue list --state all --limit 200 (flake dedup)"
+  ],
+  "checks": [
+    {
+      "name": "RV1 re-check through the real cli.profile_settings (named_cases.py, no Chrome) on main 826c34a, pre-fix b6ffcbc and branch c98dada: on the branch {\"dir\": \"work-chrome\"} gives <home>/work-chrome from both repoA and repoB; ABX_PROFILE=<home>/work-chrome is accepted from both; ABX_PROFILE=<repoA>/work-chrome is now the contradiction (exit 2); absolute and ~ dirs are identical on all three codes; empty dir still exit 2; repoA/repoB stay empty. The r1 review's own named_relative.py, unchanged, now prints one dir for both cwds",
+      "result": "pass",
+      "evidence": "named-cases.txt"
+    },
+    {
+      "name": "the fix wave's test pins RV1: test_relative_registry_dir_is_taken_from_the_folder_of_profiles_json fails on the pre-fix code (b6ffcbc tree + c470954 test file: profile is repoA/work-chrome) and passes at c98dada",
+      "result": "pass",
+      "evidence": "red-green.txt"
+    },
+    {
+      "name": "RV1 end to end, real abx CLI and a real throwaway Chrome on 9335 (rvf1-coder's real_cli_named.sh rerun by the verifier, local stealth-check page): from repoA `abx --profile work open` exit 0 and ps shows --user-data-dir=<scratch>/home/work-chrome; from repoB `snapshot` exit 0, same Chrome pid, no warning: line; nothing written into repoA, repoB or /work-chrome; Chrome killed after",
+      "result": "pass",
+      "evidence": "real-cli-named.txt"
+    },
+    {
+      "name": "full unit suite at c98dada (cd abx && uv run pytest -q): 609 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff: no merge commits, merge base origin/main 826c34a; 6791b76..HEAD touches abx/tests only in facfe00 and c470954, 18 added lines and 0 removed; this fix wave adds 11 and removes 0. No DECISIONS.md ruling needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py at c98dada: rerun 130 PASS, 0 FAIL, 5 not exercised, exit 0. Run 1 (integration.txt) had 2 FAILs, both known flakes main already has (#209 keyup lead pad, #149 wait popup); t_abx.py uses no named profile, the only code this wave changed (run 1 in integration.txt, flake analysis in flakes.txt)",
+      "result": "pass",
+      "evidence": "integration-rerun.txt"
+    },
+    {
+      "name": "main-vs-branch regression run (named_cases.py, same cases on main's and the branch's profile_settings): no case where main does better. Relative dir: main hands Chrome the bare 'work-chrome' (Chrome resolves it from /), branch <home>/work-chrome; absolute and ~ identical; empty dir: main '.', branch exit 2 (the V1 fix)",
+      "result": "pass",
+      "evidence": "named-cases.txt"
+    },
+    {
+      "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every run; integration-rerun.txt lists the 5 NOT-EXERCISED lines, all focus checks"
+    }
+  ],
+  "findings": [],
+  "summary": "RV1 is fixed at c98dada. In profile_settings' named branch a non-empty profiles.json dir is now joined to $ABX_HOME (cli.py +2 lines) before the ABX_PROFILE contradiction check. So {\"dir\": \"work-chrome\"} is <home>/work-chrome from any cwd, and an ABX_PROFILE of that path is accepted (named-cases.txt, on main, pre-fix and branch code). The new test is red on the pre-fix code and green here (red-green.txt). A real throwaway Chrome on 9335 got --user-data-dir=<home>/work-chrome from repoA and was reused from repoB with no warning (real-cli-named.txt). Absolute, ~ and empty dirs behave as before the wave. README, DESIGN-abx and DECISIONS state the new rule. Regression: 609 unit tests pass; tests diff adds 11 lines and removes none; t_abx.py rerun 130/0/5. Run 1 had 2 FAILs, both known flakes on main (#209, #149), in checks that use no named profile. Focus checks not exercised: screen locked. No new findings. The coder's C1 nit (an existing test's name now fits only its ABX_PROFILE case) needs no ruling because the test is unchanged."
+}

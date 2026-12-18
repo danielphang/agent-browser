@@ -73,7 +73,9 @@ issue, continue. The final report lists these commands as one block.
 ## Project rules (every agent's brief includes these)
 
 - Python via `uv` only; never pip. Unit tests: `cd abx && uv run pytest -q`. Integration:
-  `uv run --project abx python stealth-check/t_abx.py` (throwaway Chrome on 9335 + local probe page).
+  `uv run --project abx python stealth-check/t_abx.py` (throwaway Chrome on 9335 + local probe page on 8771).
+  Lane A2 runs it on its own ports and scratch folder: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871
+  ABX_IT_BASE=$TMPDIR/abx-it-a2`. Lane B never runs it.
 - All iteration happens against the local probe (`stealth-check/`). A real website is used only in an acceptance
   run, at most 2 per task, never to "check something" mid-build. New external sites need the user's OK.
 - Never touch the user's everyday Chrome or its profiles. The agent Chrome (`~/.agent-chrome`, port 9222) is for
@@ -133,11 +135,15 @@ commits) plus `git show --remerge-diff <merge-commit> -- abx/tests stealth-check
 resolution). Test lines main changed are not this PR's changes; a removed or changed test line in a conflict
 resolution is ruled like any other.
 
+**Integration flakes.** Save `sysctl -n vm.loadavg` beside `screen-state.txt` for each integration run. Repeat a FAIL
+that the diff does not explain 3 times with the same command. 0 of 3 failing is a flake: comment on #340 with the
+check, lane and load average; it is not a finding. Otherwise it is a finding.
+
 **Merge rule.** Squash-merge when all hold: (1) no open `blocking` finding and no failed check in the last verifier
 and last reviewer verdicts; (2) a reviewer has read the final diff — if the verify loop reached its cap with only
 `should-fix` open, run one reviewer round before deciding; (3) the full unit suite is green on the branch after `git merge origin/main` (conflicts resolved keeping both
 intents; non-trivial conflict → left open),
-run locally on macOS, saved as `rebased-tests.txt` (CI on Ubuntu is advisory; one safety test only runs on macOS);
+run locally on macOS, saved as `rebased-tests.txt` (this local run is the only test gate; GitHub Actions runs only when started by hand);
 (4) `REPORT.md` exists and its table proves the Done-when. Before a loop cap, `should-fix` goes to a fix wave. At
 the cap, open `should-fix`, `nit` and `not-exercised` items do not stop the merge: first file ONE follow-up issue
 (`Follow-up to #N: …`; each finding's id, claim, evidence path, suggested fix), cite its number under "Deferred" in
@@ -160,12 +166,13 @@ the cap, open `should-fix`, `nit` and `not-exercised` items do not stop the merg
    the given findings, a regression run and the fix wave's own diff; anything new and non-blocking they find goes
    on the follow-up list and does not fail the round. Fail → back to 4 (loop cap 3).
 6. **Reviewer** (fresh agent) reads the diff: correctness, readability, deletions preferred, docs (`SKILL.md`,
-   `README.md`) updated when behaviour changed. `blocking`/`should-fix` → coder fixes, verifier re-checks only those
+   `README.md`) updated when behaviour changed, prose written per `dev-skills/crisp-writing/SKILL.md`. `blocking`/`should-fix` → coder fixes, verifier re-checks only those
    findings plus a regression run.
 7. **Acceptance** only when the issue changes what an agent using the skill experiences on real sites, and only with
    the real-site budget: a naive agent that reads only `skills/browser/SKILL.md` runs a task from `ACCEPTANCE.md`.
 8. **Report, PR, merge.** Write `REPORT.md`, commit evidence with the change, push, open the PR: title,
-   `Closes #N`, the report, and "Decisions made without you". Merge under the merge rule (Gates); the user reviews
+   `Closes #N`, the report, and "Decisions made without you". Write the report and PR text per
+   `dev-skills/crisp-writing/SKILL.md` (add no facts). Merge under the merge rule (Gates); the user reviews
    merged PRs afterwards and can revert any.
 
 Tier scaling: *small* = coder (test first) → verifier → one reviewer. *standard* adds the test-writer.
@@ -195,8 +202,9 @@ runs) → 9 outcome → 10 retro. Role briefs: `references/roles.md` (read its `
    then large ones. Post the planned order to the user (step 0).
 2. Run Issue mode for each, one PR per issue, until `--max` issue attempts (default 20, carry-overs included;
    `merge-refused` and `blocked` outcomes don't count) or the backlog is empty. Work issues one at a time on `main`
-   unless two touch disjoint files — then they may run in parallel worktrees. Only one lane may run
-   `stealth-check/t_abx.py` at a time (fixed ports).
+   unless two touch disjoint files — then they may run in parallel worktrees. Lanes A and A2 may each run one
+   `stealth-check/t_abx.py` at a time, on their own ports and scratch folder (`ABX_IT_CDP_PORT`, `ABX_IT_WEB_PORT`,
+   `ABX_IT_BASE`); lane B never runs it.
 3. Merging follows the merge rule under Gates; it keeps later PRs from conflicting.
 4. **New problems found along the way:** fix inline only if it is inside the current issue's scope and small
    (it would have been part of a correct fix anyway). Otherwise it becomes a new issue (title, what you saw, evidence

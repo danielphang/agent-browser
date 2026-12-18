@@ -1,0 +1,57 @@
+# Runtime facts behind the new doc text, read from the code at HEAD (abx/abx identical to origin/main)
+
+== DESIGN-abx.md type: accented Latin on base key; other printables code "" keyCode 0; non-printable is a usage error
+'é' KeyE 69 shift False
+'É' KeyE 69 shift True
+'ñ' KeyN 78 shift False
+'中'  0 shift False
+'😀'  0 shift False
+'€'  0 shift False
+'\xa0'  0 shift False
+'\u3000'  0 shift False
+'\t' ValueError: '\t' is not a single printable character
+'\n' ValueError: '\n' is not a single printable character
+'\x00' ValueError: '\x00' is not a single printable character
+'\u200b' ValueError: '\u200b' is not a single printable character
+'\xad' ValueError: '\xad' is not a single printable character
+exit=0
+
+$ ABX_HOME=<scratch> ABX_PORT=9399 uv run --project abx abx type e1 $'a\tb'   # argparse rejects before cli.main touches Chrome (cli.py:673)
+usage: abx type [-h] [--dialog {accept,dismiss}] [--clear] ref text
+abx type: error: argument text: cannot type: '\t' is not a single printable character
+exit=2
+
+== TELLS C7: scroll_steps magnitudes and delays (uniform, no easing): 2000 px, seed 7
+steps 21
+px [93, 106, 101, 82, 81, 83, 97, 85, 105, 103, 119, 114, 86, 92, 87, 106, 102, 82, 107, 93, 74]
+ms [39, 34, 52, 60, 56, 35, 80, 43, 87, 54, 33, 47, 37, 79, 65, 52, 34, 42, 56, 65, 48]
+min/max px (excl. last) 81.5 119.1 min/max ms 32.8 86.9
+exit=0
+
+== TELLS A7: default port when neither ABX_PORT nor a named profile is set
+(PosixPath('/Users/dphang/.agent-chrome'), 9222, 'main')
+(PosixPath('/Users/dphang/.agent-chrome'), 9555, 'main')
+exit=0
+
+== README: CI runner and paths-ignore (.github/workflows/test.yml)
+7:    paths-ignore: ['evidence/**', '**/*.md']
+10:    paths-ignore: ['evidence/**', '**/*.md']
+18:    runs-on: ubuntu-latest
+
+== README: the only skip in the unit suite
+abx/tests/test_profiles.py:95:@pytest.mark.skipif(not DEFAULT_DIR.exists(), reason="no everyday Chrome data dir on this Mac")
+
+== README: These scripts -> each integration script reads ABX_IT_BASE
+stealth-check/t_abx.py:41:SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))
+stealth-check/t_profiles.py:25:SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))
+stealth-check/t_upload.py:25:SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))  # as t_abx.py (#64)
+
+== TELLS A1: no bin/ dir; chrome.ensure launches with open -na
+ls: bin: No such file or directory
+83:        subprocess.run(["open", "-na", "Google Chrome", "--args", f"--user-data-dir={profile}",
+
+== DESIGN/TELLS D9: click hit test
+abx/abx/page.py:44:# (showModal() dialog, :modal). Hit-testing cannot see a modal: DOM.getNodeForLocation does not report its ::backdrop
+abx/abx/page.py:45:# as a cover (#42, #124). A modal under another is blocked too: elementFromPoint at its centre lands on the top modal
+abx/abx/page.py:50:                      return inside(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2), m); };
+abx/abx/page.py:590:        r = await self.send("DOM.getNodeForLocation", {"x": int(x - ox + sx), "y": int(y - oy + sy),

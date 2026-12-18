@@ -1,0 +1,42 @@
+$ uv run --project abx python evidence/issues/186-docs-drift/r1-coder/check_contract.py <origin/main:abx/tests/CONTRACT.md>   # main 14bb58a
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-186/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-186/abx
+Installed 7 packages in 5ms
+ok    human.initial_pointer: contract ['viewport_w', 'viewport_h', 'rng']
+ok    human.click_point: contract ['box', 'rng']
+ok    human.mouse_path: contract ['start', 'end', 'target_width', 'rng']
+ok    human.hold_ms: contract ['rng']
+ok    human.key_for_char: contract ['ch']
+ok    human.char_key_events: contract ['ch']
+ok    human.press_key_events: contract ['spec']
+ok    human.clear_key_events: contract []
+ok    human.key_timings: contract ['n', 'rng']
+ok    human.scroll_steps: contract ['total_px', 'rng']
+ok    human.dialog_ms: contract ['chars', 'rng']
+ok    pace.domain_of: contract ['url']
+ok    pace.pace_skipped: contract ['domain', 'env']
+ok    pace.sample_gap: contract ['kind', 'multiplier', 'rng']
+ok    pace.Pacer: contract ['state_path', '*', 'clock', 'sleep', 'rng', 'env']
+ok    pace.Pacer.before: contract ['domain']
+ok    pace.Pacer.after: contract ['kind', 'domain', 'landed_domain']
+ok    pace.Pacer.caps: contract ['domain']
+ok    pace.window_s: contract ['key']
+ok    pace.Pacer.next_allowed: contract ['domain']
+ok    pace.Pacer.challenge: contract []
+FAIL  pace.Pacer.response: contract ['domain', 'status'] != code ['domain', 'status', 'landed_domain']
+ok    pace.Pacer.multiplier: contract []
+FAIL  page.format_snapshot: contract ['nodes', 'url', 'title', '*', 'all_nodes', 'max_chars'] != code ['nodes', 'url', 'title', '*', 'all_nodes', 'max_chars', 'find', 'on_screen', 'frames']
+ok    page.detect_challenge: contract ['title', 'frames']
+skip  cdp.CDPError: 'Exception' has no parameter list
+ok    cdp.CDP.connect: contract ['ws_url', '*', 'timeout']
+ok    cdp.CDP.send: contract ['method', 'params', '*', 'session_id', 'timeout']
+ok    cdp.CDP.event: contract ['method', '*', 'session_id', 'timeout']
+ok    cdp.CDP.attach: contract ['target_id']
+ok    cdp.CDP.close: contract []
+ok    chrome.create_agent_target: contract ['send']
+ok    chrome.pick_new_tab: contract ['before', 'after', 'current_target_id']
+FAIL  chrome.pick_new_tab lone orphan: code adopts=False, contract row adopts=True
+3 failure(s)
+exit=1

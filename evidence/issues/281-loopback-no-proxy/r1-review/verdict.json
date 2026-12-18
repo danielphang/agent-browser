@@ -1,0 +1,57 @@
+{
+  "stage": "issue-281-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 281 (body; no comments)",
+    "gh pr view 306, gh pr diff 306 (whole diff; code/doc part: abx/abx/chrome.py, abx/abx/cdp.py, abx/pyproject.toml, abx/uv.lock, abx/tests/test_launch.py, README.md, DESIGN-abx.md, DECISIONS.md)",
+    "abx/abx/chrome.py ws_url (lines 103-124) at HEAD",
+    "websockets 17.4 asyncio/client.py (proxy parameter, lines 183-186, 276, 348-358)",
+    "rg urlopen|urllib|connect( over abx/abx: only chrome.ws_url and cdp.CDP.connect (called from cli.py:229) reach the debugging port",
+    "evidence: REPORT.md, INTENT.md, r1-coder/verdict.json, r1-coder/gate.txt, r1-coder/proof-branch.txt, r1-verifier/verdict.json, r1-verifier/gate.txt, r1-verifier/red-on-main.txt, r1-verifier/websockets-floor.txt, r1-verifier/tests-diff.txt, r1-verifier/real-chrome-403.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD e2a5cb5f (cd abx && uv run pytest -q): 707 passed; branch is level with origin/main a30e58b1 (merge-base = origin/main), so this is also the after-merge run",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue's proof, reviewer's own run: the 4 #281 cases in a scratch copy of HEAD's abx; pass as is; chrome.py alone reverted to origin/main -> the 2 ensure cases fail (launch while Chrome answers; port-in-use); cdp.py alone reverted -> the 2 websocket cases fail (ConnectionRefused at the proxy port; InvalidProxyStatus); both reverted (code identical to origin/main) -> 4 failed. The closed-proxy ensure case launches on main, as the Done-when asks",
+      "result": "pass",
+      "evidence": "mutants.txt"
+    },
+    {
+      "name": "tests-untouched diff: git log -p --first-parent --no-merges 0aad8021..HEAD -- abx/tests stealth-check/t_abx.py is empty, no merge commits; the one changed line vs main (import widened to cdp) is inside the tests commit and ruled in DECISIONS.md (#281 ruling entry)",
+      "result": "pass",
+      "evidence": "diff-checks.txt"
+    },
+    {
+      "name": "no CDP method string added in abx/abx (allowlist unaffected)",
+      "result": "pass",
+      "evidence": "diff-checks.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD (reviewer did not rerun; HEAD e2a5cb5f differs from the verifier's 4f1fc982 only in evidence files and the DECISIONS.md test-change ruling (no code), and the verifier's run there was 186 PASS, 0 FAIL in ../r1-verifier/integration.txt)",
+      "result": "not-exercised",
+      "evidence": "reviewer role; one integration lane at a time; screen locked (screen-state.txt: com.apple.loginwindow). Verifier's run: ../r1-verifier/integration.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/chrome.py:107-108",
+      "claim": "The new docstring sentence \"Asked directly: a proxy named in the environment or by macOS would answer for Chrome (#281).\" reads as if a proxy still would answer; the missing 'otherwise' makes the reader reconstruct why the opener has an empty ProxyHandler.",
+      "evidence": "abx/abx/chrome.py:107-108 at HEAD e2a5cb5f",
+      "reproduced": true,
+      "fix": "\"It asks Chrome directly, never through a proxy from the environment or macOS, which would answer in Chrome's place (#281).\""
+    }
+  ],
+  "summary": "Approve. The code change is the smallest one that meets #281: two call sites (chrome.ws_url opens /json/version through build_opener(ProxyHandler({})), which keeps urlopen's default handlers so HTTPError/URLError sorting is unchanged; CDP.connect passes proxy=None, which websockets 17.4 documents as 'disable the proxy') plus the websockets>=15 floor the kwarg needs. These are the only two connections to the debugging port in abx/abx. No CDP method, flag, allowlist or tell change. The tests drive the public interface (chrome.ensure returns the ws URL with no launch; CDP.connect answers a CDP call) under a closed and a refusing proxy, fail on main for the issue's reasons and pass here; my own mutant run shows each call site is pinned by its own pair (mutants.txt). Docs updated where behaviour changed (README, DESIGN-abx.md, DECISIONS.md); skills/browser/SKILL.md needs no change since the agent-facing errors are unchanged, only no longer false. Evidence holds the Done-when: red-on-main.txt, websockets-floor.txt, real-chrome-403.txt and proof-branch.txt say what the verdicts claim. Unit 707 passed at HEAD. One readability nit (R1). The harness's own proxy exposure (stealth-check/t_abx.py) is already proposed as a new issue by r1-verifier V1 / r1-coder C4; not repeated here. REPORT.md's tables cover only r1-coder so far; regenerate with report.py before merge."
+}

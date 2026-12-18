@@ -1,0 +1,6 @@
+$ git diff --stat origin/main...HEAD -- TELLS.md abx/tests/test_allowlist.py
+exit=0
+$ git diff origin/main...HEAD -- abx/abx | grep -E '^\+.*"[A-Z][a-zA-Z]+\.[a-z][a-zA-Z]+"'   (CDP method literals added)
+matches=1  (1 = none)
+$ uv run pytest -q tests/test_allowlist.py
+5 passed in 0.03s

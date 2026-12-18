@@ -1,0 +1,137 @@
+$ uv run --project abx python evidence/issues/178-snapshot-control-states/r1-coder/render_diff.py evidence/issues/178-snapshot-control-states/r2-verifier/ver/page-main-ae01769.py evidence/issues/178-snapshot-control-states/r2-verifier/hunt/all   # new = HEAD 126e065 abx.page
+== r1-hunt.json default: 36 -> 49 lines
+   @@ -5,10 +5,17 @@
+    - button "Close" [e16]
+   +  - StaticText "close" [e17]
+    - button "Open menu" [e18]
+    - button "Show more" [e20]
+   -- button "1" [e27]
+   -- button "2" [e30]
+   -- button "3" (disabled) [e33]
+   -- StaticText "Courses" [e37]
+   -- StaticText "Front 9" [e40]
+   -- StaticText "Back 9" [e42]
+   +  - StaticText "expand_more" [e21]
+   +- gridcell "" [e24]
+   +- gridcell "" [e25]
+   +- gridcell "1" [e26]
+   +  - button "1" [e27]
+   +- gridcell "2" (selected) [e29]
+   +  - button "2" [e30]
+   +- gridcell "3" (disabled) [e32]
+   +  - button "3" (disabled) [e33]
+   +- treeitem "Courses" (expanded) [e36]
+   +  - treeitem "Front 9" [e39]
+   +  - treeitem "Back 9" [e41]
+    - button "Scorecard" = "No file chosen" [e44]
+   @@ -16,2 +23,5 @@
+    - link "View details" [e52] -> http://127.0.0.1:8791/hunt.html#g
+   +  - StaticText "$45" [e53]
+   +  - StaticText "2:30 PM" [e55]
+   +  - StaticText "4 spots" [e57]
+    - button "Rentals New" [e59]
+   @@ -29,6 +39,9 @@
+    - heading "Results" [e75]
+   +  - StaticText "Showing 12 tee times" [e76]
+    - link "Baylands logo Baylands" [e78] -> http://127.0.0.1:8791/hunt.html#m
+    - link "view details" [e83] -> http://127.0.0.1:8791/hunt.html#n
+   +  - StaticText "View Details" [e84]
+    - link "Edit booking 12" [e86] -> http://127.0.0.1:8791/hunt.html#o
+    - tab "Inbox" (selected) [e90]
+   +  - StaticText "12" [e92]
+    - textbox "Body" = "Para one. Para two." [e93]
+== r1-hunt.json --all: 47 -> 54 lines
+   @@ -5,6 +5,10 @@
+    - button "Close" [e16]
+   +  - StaticText "close" [e17]
+    - button "Open menu" [e18]
+    - button "Show more" [e20]
+   +  - StaticText "expand_more" [e21]
+    - grid "January 2027" [e22]
+      - row "1 2 3" [e23]
+   +    - gridcell "" [e24]
+   +    - gridcell "" [e25]
+        - gridcell "1" [e26]
+   @@ -17,7 +21,4 @@
+      - treeitem "Courses" (expanded) [e36]
+   -    - StaticText "Courses" [e37]
+        - treeitem "Front 9" [e39]
+   -      - StaticText "Front 9" [e40]
+        - treeitem "Back 9" [e41]
+   -      - StaticText "Back 9" [e42]
+    - button "Scorecard" = "No file chosen" [e44]
+   @@ -25,2 +26,5 @@
+    - link "View details" [e52] -> http://127.0.0.1:8791/hunt.html#g
+   +  - StaticText "$45" [e53]
+   +  - StaticText "2:30 PM" [e55]
+   +  - StaticText "4 spots" [e57]
+    - button "Rentals New" [e59]
+   @@ -39,2 +43,3 @@
+    - heading "Results" [e75]
+   +  - StaticText "Showing 12 tee times" [e76]
+    - link "Baylands logo Baylands" [e78] -> http://127.0.0.1:8791/hunt.html#m
+   @@ -42,4 +47,6 @@
+    - link "view details" [e83] -> http://127.0.0.1:8791/hunt.html#n
+   +  - StaticText "View Details" [e84]
+    - link "Edit booking 12" [e86] -> http://127.0.0.1:8791/hunt.html#o
+    - tab "Inbox" (selected) [e90]
+   +  - StaticText "12" [e92]
+    - textbox "Body" = "Para one. Para two." [e93]
+== r2.json default: 19 -> 25 lines
+   @@ -3,3 +3,5 @@
+    - link "View details" [e7] -> http://127.0.0.1:8791/slot/1
+   +  - StaticText "$45 · 2:30 PM · 4 spots" [e8]
+    - button "Book" [e10]
+   +  - StaticText "2:30 PM tee" [e11]
+    - combobox "Party" = "2 players 2 players" (expanded) [e56]
+   @@ -13,7 +15,11 @@
+    - slider "Tee time" = "14" [e63]
+   -- StaticText "8 Sold out" [e38]
+   -- StaticText "9" [e40]
+   -- StaticText "$45" [e41]
+   -- StaticText "Courses (3)" [e44]
+   -- StaticText "Price: low to high" [e46]
+   -- StaticText "More filters (2 active)" [e48]
+   +- gridcell "March 8, sold out" (disabled) [e37]
+   +  - StaticText "8 Sold out" [e38]
+   +- gridcell "March 9" [e39]
+   +  - StaticText "$45" [e41]
+   +- treeitem "Courses" [e43]
+   +  - StaticText "Courses (3)" [e44]
+   +- menuitemradio "Sort by price" (checked) [e45]
+   +  - StaticText "Price: low to high" [e46]
+   +- DisclosureTriangle "Filters" [e47]
+   +  - StaticText "More filters (2 active)" [e48]
+== r2.json --all: 27 -> 28 lines
+   @@ -3,3 +3,5 @@
+    - link "View details" [e7] -> http://127.0.0.1:8791/slot/1
+   +  - StaticText "$45 · 2:30 PM · 4 spots" [e8]
+    - button "Book" [e10]
+   +  - StaticText "2:30 PM tee" [e11]
+    - combobox "Party" = "2 players 2 players" (expanded) [e56]
+   @@ -19,3 +21,2 @@
+        - gridcell "March 9" [e39]
+   -      - StaticText "9" [e40]
+          - StaticText "$45" [e41]
+== rf1-values.json default: 59 -> 62 lines
+   @@ -52,5 +52,8 @@
+    - button "Pick" [e83]
+   +  - StaticText "Morning" [e84]
+    - button "Go" [e85]
+   +  - StaticText "Search now" [e86]
+    - button "Send form" [e88]
+    - button "Reset all" [e90]
+   +  - StaticText "Clear" [e91]
+    - button "Scorecard" = "No file chosen" [e93]
+== rf1-values.json --all: 66 -> 69 lines
+   @@ -59,5 +59,8 @@
+    - button "Pick" [e83]
+   +  - StaticText "Morning" [e84]
+    - button "Go" [e85]
+   +  - StaticText "Search now" [e86]
+    - button "Send form" [e88]
+    - button "Reset all" [e90]
+   +  - StaticText "Clear" [e91]
+    - button "Scorecard" = "No file chosen" [e93]
+6 renders differ
+exit=0

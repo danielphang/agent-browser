@@ -1,0 +1,77 @@
+# main vs branch, r3 verifier (HEAD d944f3b; main 8495ad2 = origin/main = merge-base 8495ad2, so no merge needed)
+
+## 1. S6 frame probe (r2-verifier/probe-frame.py, real Chrome 9335, local pages): main / round 1 fix (98e159b) / branch
+probe-frame-main.txt:   RESULT S6 second snapshot exit=3 mult=4.0 (the frame check never left the page)
+probe-frame-round1.txt:   RESULT S6 second snapshot exit=3 mult=4.0 (the frame check never left the page)
+probe-frame-branch.txt:   RESULT S6 second snapshot exit=3 mult=2.0 (the frame check never left the page)
+
+## 2. Same issue reproduction on real Chrome (r1-verifier/repro.py, S1-S5): repro-main.txt vs repro-branch.txt
+main:   RESULT S1 mult=4.0 (Done-when wants 2.0)
+branch: RESULT S1 mult=2.0 (Done-when wants 2.0)
+main:   RESULT S2 mult=4.0 (Done-when wants 1.0: None means pacing.json holds no mult)
+branch: RESULT S2 mult=None (Done-when wants 1.0: None means pacing.json holds no mult)
+main:   RESULT S3 mult=4.0 (want 1.0/None)
+branch: RESULT S3 mult=None (want 1.0/None)
+main:   RESULT S4 mult=4.0 (two documents: want 4.0)
+branch: RESULT S4 mult=4.0 (two documents: want 4.0)
+main:   RESULT S5 second challenge exit=3 mult=4.0 (main's rule 'challenge seen -> x2' gives 4.0)
+branch: RESULT S5 second challenge exit=3 mult=4.0 (main's rule 'challenge seen -> x2' gives 4.0)
+
+## 3. Same t_abx.py (HEAD's), main code vs branch code
+$ python3 ../r1-verifier/compare.py integration-main.txt integration.txt
+main:   integration-main.txt  (119 gating checks)
+branch: integration.txt  (119 gating checks)
+
+PASS on main, not PASS on branch (1):
+  PASS -> FAIL  type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+
+not PASS on main, PASS on branch (3):
+  FAIL -> PASS  challenge: a block page where pacing is off (127.0.0.1, ABX_PACE=0), opened then snapshotted, hands off both times and leaves the multiplier at 1 (#166)
+  FAIL -> PASS  challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts once: pacing.json mult 2.0 (#166)
+  FAIL -> PASS  challenge: multiplier bumped + screenshot
+
+same non-PASS result on both (3):
+  NOT-EXERCISED  launch: frontmost app restored after launch
+  NOT-EXERCISED  focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED  focus: frontmost app restored after new-tab click
+
+in one run only (0):
+  none
+
+$ python3 ../r1-verifier/compare.py integration-main.txt integration-rerun.txt
+main:   integration-main.txt  (119 gating checks)
+branch: integration-rerun.txt  (119 gating checks)
+
+PASS on main, not PASS on branch (0):
+  none
+
+not PASS on main, PASS on branch (3):
+  FAIL -> PASS  challenge: a block page where pacing is off (127.0.0.1, ABX_PACE=0), opened then snapshotted, hands off both times and leaves the multiplier at 1 (#166)
+  FAIL -> PASS  challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts once: pacing.json mult 2.0 (#166)
+  FAIL -> PASS  challenge: multiplier bumped + screenshot
+
+same non-PASS result on both (3):
+  NOT-EXERCISED  launch: frontmost app restored after launch
+  NOT-EXERCISED  focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED  focus: frontmost app restored after new-tab click
+
+in one run only (0):
+  none
+
+$ python3 ../r1-verifier/compare.py integration.txt integration-rerun.txt   (branch run 1 vs branch run 2)
+main:   integration.txt  (119 gating checks)
+branch: integration-rerun.txt  (119 gating checks)
+
+PASS on main, not PASS on branch (0):
+  none
+
+not PASS on main, PASS on branch (1):
+  FAIL -> PASS  type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+
+same non-PASS result on both (3):
+  NOT-EXERCISED  launch: frontmost app restored after launch
+  NOT-EXERCISED  focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED  focus: frontmost app restored after new-tab click
+
+in one run only (0):
+  none

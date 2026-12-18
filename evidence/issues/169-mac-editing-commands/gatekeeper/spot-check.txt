@@ -1,0 +1,9 @@
+Gatekeeper spot-check of raw files cited by the last verifier (r2-verifier) and last reviewer (r1-review) verdicts.
+
+r2-verifier/pytest.txt: last lines "589 passed in 37.36s" / "[exit 0]". Matches the verdict's unit check.
+r2-verifier/integration2.txt:115-117: three PASS lines for #169 (Meta+ArrowUp scrollY 2000 -> 0; Meta+ArrowLeft caret (11, 11) -> (0, 0); Meta+Enter chord keydown/keyup with meta, no keypress). Line 332: "SUMMARY: 124 PASS, 0 FAIL, 5 not exercised, 199 INFO; exit 0". Matches.
+r2-verifier/screen-state-integration2.txt: bundleID="com.apple.loginwindow" (screen locked). Matches the focus checks recorded not-exercised; integration2.txt lines 133-140 are NOT-EXERCISED focus lines.
+r2-verifier/compare.txt: first row "CHANGED issue Done-when on keys.html": main scrollY stays 2000, caret stays 11, chord has keypress:Enter+meta; branch scrollY 0, caret 0, no keypress. Matches.
+r2-verifier/tests-diff.txt: no merge commits; the first-parent log after 4e2a186 over abx/tests and t_abx.py is empty; 4e2a186 numstat 4/0, 48/0, 37/0. Matches.
+r1-review/backspace-compare.txt: "equal except commands: True" (clear_key_events Backspace pair lacks only commands ['deleteBackward']). Matches finding R1.
+r1-review/pytest.txt: "589 passed in 38.41s", exit=0. Matches.

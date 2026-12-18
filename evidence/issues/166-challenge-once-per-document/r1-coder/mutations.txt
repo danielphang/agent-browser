@@ -1,0 +1,34 @@
+Mutation check: each line of the fix in abx/abx/cli.py check_challenge is undone in turn; tests/test_challenge_count.py must fail.
+
+== new = doc is None or doc != self.state.get("challenge_doc")|new = doc != self.state.get("challenge_doc")
+E       AssertionError: assert 1.0 == 2.0
+E        +  where 1.0 = multiplier(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-979/test_a_challenge_whose_documen0'))
+FAILED tests/test_challenge_count.py::test_a_challenge_whose_document_cannot_be_read_counts
+1 failed, 4 passed in 4.62s
+
+== if new and not pace.pace_skipped(pace.domain_of(self.url), self.env):|if new:
+E       AssertionError: assert 2.0 == 1.0
+E        +  where 2.0 = multiplier(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-980/test_a_challenge_where_pacing_0'))
+E       AssertionError: assert 2.0 == 1.0
+E        +  where 2.0 = multiplier(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-980/test_a_challenge_where_pacing_1'))
+FAILED tests/test_challenge_count.py::test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone[127.0.0.1]
+FAILED tests/test_challenge_count.py::test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone[ABX_PACE=0]
+2 failed, 3 passed in 4.63s
+
+== self.state["challenge_doc"] = doc|self.last_doc = doc
+E       AssertionError: assert 4.0 == 2.0
+E        +  where 4.0 = multiplier(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-981/test_looking_again_at_the_same0'))
+FAILED tests/test_challenge_count.py::test_looking_again_at_the_same_challenge_does_not_count_it_again
+1 failed, 4 passed in 4.62s
+
+== new = doc is None or doc != self.state.get("challenge_doc")|new = "challenge_doc" not in self.state
+E       AssertionError: assert 2.0 == 4.0
+E        +  where 2.0 = multiplier(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-982/test_a_new_challenge_document_0'))
+FAILED tests/test_challenge_count.py::test_a_new_challenge_document_counts_again
+1 failed, 4 passed in 4.61s
+
+== new = doc is None or doc != self.state.get("challenge_doc")|new = True
+E       AssertionError: assert 4.0 == 2.0
+E        +  where 4.0 = multiplier(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-983/test_looking_again_at_the_same0'))
+FAILED tests/test_challenge_count.py::test_looking_again_at_the_same_challenge_does_not_count_it_again
+1 failed, 4 passed in 4.60s

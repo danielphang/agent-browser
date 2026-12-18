@@ -1,0 +1,63 @@
+{
+  "stage": "issue-288-verify",
+  "round": 3,
+  "role": "verifier (narrowed: V288-2 fix wave rf2, regression run, the fix wave's own diff)",
+  "model": "opus",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 288 (title, body, Done when)",
+    "evidence/issues/288-scroll-keep-pointer/REPORT.md, r2-verifier/{verdict.json, vrepro.sh, vup.sh, compare.py, regression-main-vs-branch.txt, integration.txt}, rf2-coder/verdict.json",
+    "git diff 65ff853f d60740b6 (abx/abx/cli.py, abx/abx/page.py OFF_PANE_JS and Tab.off_pane, stealth-check/t_abx.py check_scroll_after_click and ALL_CHECKS[210], DECISIONS.md #288 rf2, DESIGN-abx.md, TELLS.md C7, skills/browser/SKILL.md)",
+    "stealth-check/www/panes.html"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on branch HEAD d60740b6 (cd abx && uv run pytest -q): 756 passed, exit 0 (includes test_allowlist.py)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www: commits 0159e996 and cb350365, 0 removed or changed lines, 121 added; tests commit cd129630 removes 0 lines; no merge commits on the branch. No DECISIONS.md ruling needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration run on branch HEAD d60740b6 (t_abx.py, port 9335, screen locked): 210 PASS, 0 FAIL, 5 not exercised, exit 0; the four #288 checks pass, ALL_CHECKS[210] (V288-2) among them: Result 5 focused, list 1500, rows 40, zoom 10, mapwheels 0, 3 of 3",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (Done-when), integration: panes.html `hover <Result 3>` then `scroll down 1500`, 3 of 3 fresh loads: list 1500, rows 40, zoom 10, mapwheels 0; `scroll command: wheel steps` passes (plain scroll moves the page). On main's code this pane check FAILs (r1-verifier/it-main, see regression-main-vs-branch.txt)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (Done-when) and V288-2, headless Chrome 9393, vrepro.sh (r2's script, own ports, plus case K2): A hover Result 3, scroll 1500 twice: list 1500/3000, rows 40/60, mapwheels 0, 3 of 3. K click Result 5 (snapshot shows it focused), hover Result 3, scroll 1500: list 1500, rows 40, mapwheels 0, 3 of 3. K2 click Result 5, hover that same focused button, scroll 1500: list 1500, mapwheels 0, 3 of 3. F no saved pointer, keys.html scroll 2000: scrollY=2000. Every exit 0",
+      "result": "pass",
+      "evidence": "vrepro-summary.txt"
+    },
+    {
+      "name": "V288-1 still fixed after rf2 narrowed the rule: E, G (longform.html), P1, P2 (panefield.html): guests=12 in 12 of 12 runs, page=600 in E and G, the same as main",
+      "result": "pass",
+      "evidence": "vrepro-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression, integration: of 212 gating checks run on both (main 9ca14741 code from the r1 verifier run; origin/main is still 9ca14741; branch d60740b6 this round), none passes on main and not on the branch; the #288 pane check goes FAIL -> PASS; the 3 checks added since (V288-1 x2, V288-2) pass",
+      "result": "pass",
+      "evidence": "regression-main-vs-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression, headless (same vrepro.sh, main 9ca14741 abx via git archive, 3 runs each): every case equals main or beats it. A: branch list 1500/3000 map 0, main list 0 map 15-16/31-32. K: branch list 1500 map 0, main list 0 map 15-16. K2: branch list 1500 map 0, main list 0 map 15-16. P3: branch list 600 map 0, main list 0 map 7. E, G, P1, P2: guests=12 on both (P1/P2 map 6-7 wheels on both: the mid-page fallback, unchanged). F: scrollY=2000 on both",
+      "result": "pass",
+      "evidence": "vrepro-summary.txt"
+    },
+    {
+      "name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click x3)",
+      "result": "not-exercised",
+      "evidence": "screen locked: frontmost com.apple.loginwindow before the integration run (screen-state.txt); t_abx.py reports them NOT-EXERCISED. The fix wave touches no launch or focus code"
+    }
+  ],
+  "findings": [],
+  "summary": "V288-2 is fixed. After `click <Result 5>` (the snapshot shows it focused), `hover <Result 3>` then `scroll down 1500` scrolls the list (1500, 40 rows) with 0 map wheels, 3 of 3 in t_abx.py ALL_CHECKS[210] and 3 of 3 headless; main gives list 0 and 15-16 map wheels. Hovering the focused button itself (new case K2) also scrolls the list. V288-1 still holds after the rule was narrowed to a focused input[type=number]: 12 kept in 12 of 12 runs, as on main. Done-when holds: hover a pane row then scroll scrolls the list and loads rows with 0 map wheels, and a plain scroll moves the page. Unit 756 passed; integration 210 PASS, 0 FAIL, 5 not exercised (locked screen); no gating check and no headless case does worse than main. The fix wave's diff only changes the OFF_PANE_JS test (one matches() line, the loop start) plus docs and an additions-only t_abx check; no new CDP method or input event, so no new tell. Tests after cd129630 only add lines, so no ruling. No findings."
+}

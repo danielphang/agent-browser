@@ -1,0 +1,64 @@
+$ python3 compare.py integration-main.txt integration-branch.txt
+main: 184 checks ['NOT-EXERCISED', 'PASS']; branch: 188 checks
+PASS on main, not PASS on branch: none
+only on branch: 
+  PASS frames: wait --text finds the text inside a role=presentation iframe (Chrome role IframePresentational) (#278) 
+  PASS frames: snapshot lists a role=presentation iframe's button with a frame ref under its `- iframe ""` line (#278) 
+  PASS frames: text prints a role=presentation iframe's text under its `- iframe` line, not in the page's text (#278) 
+  PASS frames: click on a role=presentation iframe's button lands in that frame, trusted (#278)
+only on main: none
+result differs (both present): none
+exit=0
+
+$ grep -H '^SUMMARY' integration-main.txt integration-branch.txt
+integration-branch.txt:SUMMARY: 185 PASS, 0 FAIL, 5 not exercised, 347 INFO; exit 0
+integration-main.txt:SUMMARY: 181 PASS, 0 FAIL, 5 not exercised, 341 INFO; exit 0
+# branch = main's 181 + the four #278 checks. The 6 extra INFO lines are B6 (non-gating focus/blur per command), one per extra command of check_presentational_frame (open, wait, snapshot, text, click, snapshot).
+# frame documents 8 -> 14: frames.html is opened 5 times on the branch vs 4 on main (grep -c "abx open .*frames.html" in the two transcripts), and each open now also loads its role=presentation frame.html; none of the 14 sets a tell flag.
+
+$ diff <(grep -o '^INFO [A-Z0-9]*' main | sort | uniq -c) <(... branch)
+1c1
+<  329 INFO B6
+---
+>  335 INFO B6
+
+$ python3 frame_tells.py integration-main/probe.jsonl.gz integration-branch/probe.jsonl.gz
+integration-main/probe.jsonl.gz: 8 frame documents, 79 rows, 4 distinct click records; documents with a tell flag set: none
+integration-branch/probe.jsonl.gz: 14 frame documents, 116 rows, 6 distinct click records; documents with a tell flag set: none
+--- compare.py
+"""main-vs-branch: the result (PASS/FAIL/NOT EXERCISED) of every check name in two t_abx.py outputs."""
+import re, sys
+def results(path):
+    out = {}
+    for line in open(path):
+        m = re.match(r"(PASS|FAIL|NOT[- ]EXERCISED:?|NOT EXERCISED) (.*?) — ", line)
+        if m:
+            out[m.group(2)] = m.group(1).rstrip(":")
+    return out
+m, b = results(sys.argv[1]), results(sys.argv[2])
+print(f"main: {len(m)} checks {sorted(set(m.values()))}; branch: {len(b)} checks")
+worse = [k for k in m if m[k] == "PASS" and b.get(k) != "PASS"]
+print("PASS on main, not PASS on branch:", worse or "none")
+print("only on branch:", *[f"\n  {b[k]} {k}" for k in b if k not in m])
+print("only on main:", [k for k in m if k not in b] or "none")
+print("result differs (both present):", [(k, m[k], b[k]) for k in m if k in b and m[k] != b[k]] or "none")
+--- frame_tells.py
+"""Tell flags over every probe row posted by a frame document (page /frame.html, /e-nest.html) in a probe log.
+usage: frame_tells.py <probe.jsonl[.gz]> ...  Prints per log: frame docs, rows, and the docs where any flag is set."""
+import gzip, json, sys
+FLAGS = ("webdriver", "cdpEver", "cdpNow", "legacyEver", "untrustedInput")
+for path in sys.argv[1:]:
+    op = gzip.open if path.endswith(".gz") else open
+    rows = [json.loads(l) for l in op(path, "rt") if l.strip()]
+    fr = [r for r in rows if r.get("page") in ("/frame.html", "/e-nest.html")]
+    bad = {}
+    for r in fr:
+        hits = [k for k in FLAGS if r.get(k)] + (["globals"] if r.get("globals") else []) + \
+               (["b3.foreign"] if (r.get("b3") or {}).get("foreign") else []) + \
+               (["inputHidden"] if r.get("inputHidden") else []) + (["inputUnfocused"] if r.get("inputUnfocused") else [])
+        if hits:
+            bad.setdefault(r["pid"], set()).update(hits)
+    clicks = [(c.get("clicked"), c.get("moves")) for r in fr for c in (r.get("x") or {}).get("clicks", [])]
+    print(f"{path}: {len({r['pid'] for r in fr})} frame documents, {len(fr)} rows, "
+          f"{len(set(map(str, clicks)))} distinct click records; documents with a tell flag set: "
+          f"{ {p: sorted(h) for p, h in bad.items()} or 'none'}")

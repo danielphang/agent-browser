@@ -139,6 +139,59 @@ def test_zero_length_move_does_not_crash():
     assert p[0][2] == 0 and math.hypot(p[-1][0] - 400, p[-1][1] - 300) <= 0.5
 
 
+# ---- viewport (#183) -------------------------------------------------------
+VIEW = (1280, 800)
+
+
+def near_edge(edge, r):
+    """A random point 1-45 px in from one edge of VIEW (0 top, 1 right, 2 bottom, 3 left), anywhere along it."""
+    w, h = VIEW
+    d = r.uniform(1, 45)
+    return [(r.uniform(1, w - 1), d), (w - d, r.uniform(1, h - 1)), (r.uniform(1, w - 1), h - d),
+            (d, r.uniform(1, h - 1))][edge]
+
+
+def test_paths_between_edge_points_stay_inside_viewport():
+    r = random.Random(183)
+    for i in range(2000):
+        edge = i % 4
+        a, b = near_edge(edge, r), near_edge(edge if r.random() < 0.75 else r.randrange(4), r)
+        for x, y, _ in human.mouse_path(a, b, r.uniform(20, 200), r, viewport=VIEW):
+            assert 0 <= x < VIEW[0] and 0 <= y < VIEW[1], (i, a, b, (x, y))
+
+
+def test_top_bar_path_still_curves_inside_viewport():
+    a, b = (180, 30), (1080, 30)
+    devs = []
+    for r in rngs():
+        p = human.mouse_path(a, b, 60, r, viewport=VIEW)
+        assert all(0 <= y < VIEW[1] for _, y, _ in p)
+        devs.append(max(perp_dev((x, y), a, b) for x, y, _ in p))
+    assert min(devs) >= 2 and statistics.median(devs) >= 0.02 * math.dist(a, b), "the bow flips, it is not dropped"
+    assert len({round(v, 1) for v in devs}) > 30
+
+
+def test_zero_length_move_is_one_point():
+    for r in rngs():
+        assert human.mouse_path((400, 300), (400, 300), 50, r) == [(400, 300, 0.0)]
+        assert human.mouse_path((400, 300), (400, 300), 50, r, viewport=VIEW) == [(400, 300, 0.0)]
+
+
+def test_top_bar_bow_as_large_as_mid_screen():
+    def median_bow(row):
+        a, b = (180, row), (1080, row)
+        return statistics.median(max(perp_dev((x, y), a, b) for x, y, _ in human.mouse_path(a, b, 60, r, viewport=VIEW))
+                                 for r in rngs())
+    assert median_bow(30) >= 0.9 * median_bow(400), "near an edge the bow changes side, not size"
+
+
+def test_path_in_a_short_viewport_flattens_to_stay_inside():
+    short = (1400, 200)
+    for r in rngs():
+        for x, y, _ in human.mouse_path((50, 100), (1350, 100), 60, r, viewport=short):
+            assert 0 <= x < short[0] and 0 <= y < short[1], (x, y)
+
+
 def test_hold_40_to_140_ms():
     hs = [human.hold_ms(r) for r in rngs()]
     assert all(40 <= h <= 140 for h in hs)
@@ -313,6 +366,54 @@ def test_press_with_modifiers():
 def test_press_unknown_raises(bad):
     with pytest.raises(ValueError):
         human.press_key_events(bad)
+
+
+# #169: Chrome on a Mac sends, with a key's down, the editing commands macOS binds to the chord (Cocoa's standard key
+# bindings, as Playwright's macEditingCommands lists them); Blink scrolls and moves the caret by them, so a Cmd chord
+# sent without them does nothing.
+def _main_down(spec):
+    code = PRESS[spec.split("+")[-1]][1]
+    return next(e for e in human.press_key_events(spec) if e["code"] == code and e["type"] != "keyUp")
+
+
+@pytest.mark.parametrize("spec, commands", [
+    ("Meta+ArrowUp", ["moveToBeginningOfDocument"]), ("Meta+ArrowDown", ["moveToEndOfDocument"]),
+    ("Meta+ArrowLeft", ["moveToLeftEndOfLine"]), ("Meta+ArrowRight", ["moveToRightEndOfLine"]),
+    ("Meta+Backspace", ["deleteToBeginningOfLine"]),
+    ("Shift+Meta+ArrowUp", ["moveToBeginningOfDocumentAndModifySelection"]),
+    ("Meta+Shift+ArrowUp", ["moveToBeginningOfDocumentAndModifySelection"]),
+    ("Alt+ArrowLeft", ["moveWordLeft"]), ("Alt+Backspace", ["deleteWordBackward"]),
+    ("Alt+ArrowUp", ["moveBackward", "moveToBeginningOfParagraph"]),
+    ("Alt+Shift+ArrowRight", ["moveWordRightAndModifySelection"]),
+    ("Control+ArrowLeft", ["moveToLeftEndOfLine"]), ("Alt+Control+Backspace", ["deleteWordBackward"]),
+    ("ArrowUp", ["moveUp"]), ("Backspace", ["deleteBackward"]), ("Home", ["scrollToBeginningOfDocument"]),
+    ("End", ["scrollToEndOfDocument"]), ("PageDown", ["scrollPageDown"]),
+    ("Shift+Home", ["moveToBeginningOfDocumentAndModifySelection"]),
+])
+def test_press_sends_the_mac_editing_commands_with_the_main_down(spec, commands):
+    down = _main_down(spec)
+    assert down["commands"] == commands
+    assert [e for e in human.press_key_events(spec) if e.get("commands")] == [down]
+
+
+@pytest.mark.parametrize("spec", ["Enter", "Shift+Enter", "Meta+Enter", "Control+Enter", "Alt+Enter", "Space",
+                                  "Meta+Space", "Tab", "Shift+Tab", "Control+Alt+ArrowLeft"])
+def test_press_chord_with_no_editing_command_sends_none(spec):
+    assert not any(e.get("commands") for e in human.press_key_events(spec))
+
+
+@pytest.mark.parametrize("spec, bits", [("Meta+Enter", 4), ("Control+Enter", 2), ("Alt+Enter", 1), ("Meta+Space", 4),
+                                        ("Control+Space", 2), ("Alt+Space", 1), ("Shift+Meta+Enter", 12)])
+def test_press_with_alt_control_or_meta_sends_no_text(spec, bits):
+    assert not any("text" in e for e in human.press_key_events(spec))
+    down = _main_down(spec)
+    assert down["type"] == "rawKeyDown" and down["modifiers"] == bits
+
+
+@pytest.mark.parametrize("spec, text", [("Shift+Enter", "\r"), ("Shift+Space", " ")])
+def test_press_with_shift_alone_keeps_the_text(spec, text):
+    down = _main_down(spec)
+    assert down["type"] == "keyDown" and down["text"] == text and down["modifiers"] == 8
 
 
 def test_clear_sequence_select_all_without_text():

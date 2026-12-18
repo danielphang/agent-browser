@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><title>sticky</title>
+<style>
+ /* Issue #174: a 120 px sticky header and a 90 px fixed footer over scrolling rows. "Row under footer" and "Footer
+    link" sit at viewport y = 100vh-75..100vh-45 on load, inside the footer. "Row under header" sits at page y
+    340..370, inside the header after `abx scroll down 300`. With ?backdrop a full-page backdrop covers everything. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ header{position:sticky;top:0;height:120px;background:#ddd;z-index:5}
+ #out{height:60px;margin:0;overflow:hidden;font-size:11px}
+ footer{position:fixed;left:0;right:0;bottom:0;height:90px;background:#ccc;z-index:5}
+ #lead{height:calc(100vh - 195px);position:relative}
+ #hdrrow{position:absolute;top:220px;left:20px}
+ .row{height:30px;margin:0 0 30px;padding-left:20px}
+ button,.row a{height:30px;font-size:16px;vertical-align:top}
+ #rows{padding-bottom:120px}
+ #backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10}
+</style>
+<body>
+<header><pre id=out>running</pre>Sticky header</header>
+<div id=lead><button id=hdrrow>Row under header</button></div>
+<div class=row><button id=ftrrow>Row under footer</button> <a id=ftrlink href="#footer-link">Footer link</a></div>
+<div id=rows></div>
+<footer>Fixed footer: Continue</footer>
+<div id=backdrop hidden></div>
+<script>
+ for (let i = 1; i <= 30; i++)
+   rows.insertAdjacentHTML('beforeend', `<div class=row><button id=row${i}>Row ${i}</button></div>`);
+ backdrop.hidden = !new URLSearchParams(location.search).has('backdrop');
+</script>
+<script src=probe.js></script>
+</body>

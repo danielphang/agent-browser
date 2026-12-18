@@ -9,12 +9,15 @@ from itertools import accumulate, takewhile
 from . import human
 from .cdp import CDPError
 
-INTERACTIVE = {"link", "button", "textbox", "searchbox", "combobox", "checkbox", "radio", "menuitem", "tab", "option",
-               "listbox", "switch", "slider", "spinbutton"}
+INTERACTIVE = {"link", "button", "textbox", "searchbox", "combobox", "checkbox", "radio", "menuitem", "menuitemcheckbox",
+               "menuitemradio", "tab", "option", "listbox", "switch", "slider", "spinbutton", "gridcell", "treeitem",
+               "DisclosureTriangle"}
 NEVER_LISTED = {"InlineTextBox", "RootWebArea"}
 DIALOGS = {"dialog", "alertdialog"}
 BEHIND_NOTE = "--- (dialog open: the rest of the page is behind it) ---"
-BLOCK_TITLES = re.compile(r"Just a moment\.\.\.|Attention Required|Access denied|Pardon Our Interruption")
+BLOCK_TITLES = re.compile(r"Just a moment\.\.\.|Attention Required! \| Cloudflare|"
+                          r"Access denied(?: \| .* used Cloudflare to restrict access)?|"
+                          r"Access to this page has been denied\.?|Pardon Our Interruption", re.I)
 VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptcha\.net|hcaptcha\.com|"
                      r"captcha-delivery\.com|px-cdn|perimeterx")
 FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
@@ -24,10 +27,48 @@ FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.ge
 SETTLE_JS = ("(t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;"
              " return [location.href, document.body ? t.length : -1, document.readyState, h]; })"
              "(document.body ? document.body.innerText : '')")
+# What `text` prints and `wait --text` matches in one document (#167): the body's innerText, then the text of each open
+# shadow root, nested ones too, which innerText leaves out. In a shadow root an element with a box gives its innerText
+# (a block on its own line; an <svg> has none), a display:contents one (a <slot>, a wrapper) its children's text, a text
+# node with a box its text; anything without a box (<style>, a hidden host's content, a filled slot's fallback) gives
+# nothing.
+TEXT_JS = """(() => {
+  const range = document.createRange(), out = [document.body ? document.body.innerText : ''];
+  const text = nodes => [...nodes].map(n => {
+    if (n.nodeType === 3) {
+      range.selectNodeContents(n);
+      return range.getClientRects().length ? n.data.replace(/\\s+/g, ' ') : '';
+    }
+    if (n.nodeType !== 1) return '';
+    const display = getComputedStyle(n).display;
+    if (!n.checkVisibility()) return display === 'contents' ? text(n.childNodes) : '';
+    const t = n.innerText ?? '';
+    return display.startsWith('inline') ? t : '\\n' + t + '\\n';
+  }).join('');
+  const visit = root => root.querySelectorAll('*').forEach(el => {
+    if (el.shadowRoot) {
+      out.push(text(el.shadowRoot.childNodes).trim());
+      visit(el.shadowRoot);
+    }
+  });
+  visit(document);
+  return out.filter(Boolean).join('\\n');
+})()"""
+# The page's frames as `text` and `wait --text` check them before listing any (#167): one character per rendered
+# <iframe>/<frame> in the document or an open shadow root (AX leaves hidden ones out, so `snapshot` never lists them),
+# "1" while its document is readable from here (same origin, or the initial about:blank) and "0" once it is not (a
+# cross-site page committed and may have moved out of process). Empty: nothing to list, short of a frame inside a
+# closed shadow root, which page script cannot reach.
+FRAMES_SEEN_JS = """(function frames(root) {
+  return [...root.querySelectorAll('iframe, frame')].filter(f => f.checkVisibility({visibilityProperty: true}))
+    .map(f => f.contentDocument ? 1 : 0).join('')
+    + [...root.querySelectorAll('*')].map(e => e.shadowRoot ? frames(e.shadowRoot) : '').join('');
+})(document)"""
 
 # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
-# parent element's. Returns '' when it may be clicked, else why not.
-STYLE_JS = """function (text) {
+# parent element's. Returns '' when it may be clicked, else why not. `fileOk` (upload): a file input's own opacity does
+# not count (the usual upload widget is an opacity:0 <input type=file> laid over a styled button); its ancestors' does.
+STYLE_JS = """function (text, fileOk) {
   if (this.nodeType !== 1 && !(text && this.nodeType === 3)) return 'not an element';
   const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
   if (!this.isConnected || !el) return 'detached';
@@ -35,7 +76,8 @@ STYLE_JS = """function (text) {
   g.selectNodeContents(this);
   const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect(), s = getComputedStyle(el);
   let o = 1;
-  for (let e = el; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+  const own = fileOk && el.type === 'file' ? el.parentElement || el.getRootNode().host : el;
+  for (let e = own; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
   return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
 }"""
 # Run on the element: '' unless the page made it unreachable — inside an `inert` subtree, or outside an open modal
@@ -53,12 +95,59 @@ BLOCKED_JS = """function () {
                 || m.querySelector('h1,h2,h3,h4,h5,h6')?.textContent || '').split(/\\s+/).join(' ').trim();
   return 'covered by ' + m.localName + (name ? ` "${name.slice(0, 60)}"` : '');
 }"""
-# Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
-SCROLLER_JS = """function () {
-  for (let c = this.parentElement || this.getRootNode().host; c && c !== document.body && c !== document.documentElement;
-       c = c.parentElement || c.getRootNode().host) {
+DISABLED_JS = "function () { return this.matches?.(':disabled') ? 'disabled' : ''; }"
+# Run on the element: its nearest scrolling ancestor (crossing shadow roots), or null; with `own`, the element itself
+# counts (a hit-tested node may be a shadow root or text, which do not).
+SCROLL_BOX_JS = """function (own) {
+  for (let c = own && this.nodeType === 1 ? this : this.parentElement || this.getRootNode().host;
+       c && c !== document.body && c !== document.documentElement; c = c.parentElement || c.getRootNode().host) {
     const s = getComputedStyle(c);
-    if (/auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight) {
+    if (/auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight) return c;
+  }
+  return null;
+}"""
+# Run on the element: rect of SCROLL_BOX_JS's container, or null.
+SCROLLER_JS = """function (own) {
+  const c = (%s).call(this, own);
+  if (!c) return null;
+  const r = c.getBoundingClientRect();
+  return [r.x, r.y, r.width, r.height];
+}""" % SCROLL_BOX_JS
+# Run on the node hit where `hover` left the pointer, for `scroll` (#288): why a wheel there is not for a pane the
+# agent pointed at, else ''. 'page': it scrolls the page itself (no SCROLL_BOX_JS container around the node, the node
+# included). 'focused': that container holds a focused number field (open shadow roots crossed), which the wheel can
+# carry under the pointer, and Chrome steps it instead of scrolling. No other focused element takes the wheel, a clicked
+# result button included (evidence/issues/288-scroll-keep-pointer/rf2-coder/wheel-kinds.txt).
+OFF_PANE_JS = """function () {
+  const box = (%s).call(this, true);
+  if (!box) return 'page';
+  let a = document.activeElement;
+  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+  if (!a?.matches('input[type=number]')) return '';
+  for (let e = a.parentNode; e; e = e.parentNode || e.host) if (e === box) return 'focused';
+  return '';
+}""" % SCROLL_BOX_JS
+# Run on the node hit at a point the pointer may wheel from (#287), with the act's target (or the <iframe> holding it):
+# 'focused' inside a focused element that does not hold the target (open shadow roots crossed: a focused number field
+# steps its value on a wheel over it; a focused <main> the target is in does not), else the rect of the scroll
+# container a wheel there moves, the node included (SCROLLER_JS), or null for the page.
+WHEEL_JS = """function (t) {
+  let a = document.activeElement;
+  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+  const holds = e => { for (; e; e = e.parentNode || e.host) if (e === a) return true; return false; };
+  return a !== document.body && holds(this) && !holds(t) ? 'focused' : (%s).call(this, true);
+}""" % SCROLLER_JS
+# Run on the element: rect of its nearest ancestor (crossing shadow roots) that scrolls sideways and carries it, or
+# null. Only its containing-block chain counts: an absolute box skips static ancestors and a fixed one escapes them
+# all, so a menu that escapes a strip, which neither clips nor scrolls it, is not swiped at.
+STRIP_JS = """function () {
+  let pos = this.nodeType === 1 ? getComputedStyle(this).position : 'static';
+  for (let c = this.parentElement || this.getRootNode().host; c && pos !== 'fixed' && c !== document.body
+       && c !== document.documentElement; c = c.parentElement || c.getRootNode().host) {
+    const s = getComputedStyle(c);
+    if (pos === 'absolute' && s.position === 'static') continue;
+    pos = s.position;
+    if (/auto|scroll/.test(s.overflowX) && c.scrollWidth > c.clientWidth) {
       const r = c.getBoundingClientRect();
       return [r.x, r.y, r.width, r.height];
     }
@@ -79,9 +168,15 @@ FRAME_BOX_JS = """function () {
 }"""
 # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
 # The hit is never a text node: for a text node (a StaticText ref) a hit on its parent (element or shadow root) counts.
-COVER_JS = """function (h) {
+# `fileOk` (upload): a hit inside a file input counts too when the element is not itself one (a person clicking the
+# button under a see-through file input opens that input's chooser); a file input under another one is covered, and so
+# is a <label> (or its text) under a file input that is not the label's own (#8 R1-2: the file would go elsewhere).
+COVER_JS = """function (h, fileOk) {
   if (this.nodeType === 3 && h === this.parentNode) return '';
-  for (let e = h; e; e = e.parentNode || e.host) if (e === this) return '';
+  const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
+  const own = el?.closest?.('label')?.control, over = fileOk && this.type !== 'file';
+  for (let e = h; e; e = e.parentNode || e.host)
+    if (e === this || over && e.type === 'file' && (!own || e === own)) return '';
   return 'covered by ' + h.nodeName.toLowerCase();
 }"""
 # Run on the node hit at a refused click point: true if its box covers this frame's whole viewport (a backdrop), the
@@ -114,31 +209,115 @@ SELECT_JS = """function () {
 # The selected index, or null once a change handler has replaced the select (re-render) without choosing `want`.
 SELECTED_JS = "function (want) { return this.isConnected || this.selectedIndex === want ? this.selectedIndex : null; }"
 
+# Run on a node `type` would click (#164): why a native control cannot take typed text (a disabled or read-only field,
+# a button, link, checkbox, select...), else ''. Any other node may be a widget that focuses a field when clicked; a
+# <button role=combobox> is a custom select's trigger, whose type-ahead takes keys.
+NO_TEXT_JS = """function () {
+  if (!this.matches?.('input, textarea, select, button, a[href]')
+      || this.matches(':read-write, button[role=combobox]:enabled')) return '';
+  if (this.matches(':disabled')) return 'disabled ' + this.localName;
+  if (this.readOnly) return 'read-only ' + this.localName;
+  return this.localName === 'a' ? 'link' : this.localName === 'input' ? this.type : this.localName;
+}"""
+# Run on a node `type` would click: true for a date or time <input>, whose keys fill its parts from the one focused.
+DATE_FIELD_JS = """function () {
+  return this.localName === 'input' && ['date', 'time', 'month', 'week', 'datetime-local'].includes(this.type);
+}"""
+# Run on the clicked node: where keys would go in its document, if not somewhere that may take them: 'body' when
+# nothing editable has focus (page shortcuts listen there), the role of a custom control a key would activate, else
+# NO_TEXT_JS's reason for the focused element, open shadow roots crossed.
+FOCUS_JS = """function () {
+  const doc = this.ownerDocument;
+  let el = doc.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  if (!el || el === doc.body || el === doc.documentElement) return el?.isContentEditable ? '' : 'body';
+  if (el.matches(':read-write')) return '';
+  const role = el.getAttribute('role')?.trim().split(/\\s+/)[0];
+  return ['button', 'checkbox', 'link', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'radio', 'switch', 'tab']
+    .includes(role) ? role : (%s).call(el);
+}""" % NO_TEXT_JS
+# Run on the clicked node once FOCUS_JS passes: the chord that puts the caret after the text the focused field holds
+# (the click may have put it anywhere inside), '' when it holds none. A one-line field, or any combobox, gets
+# Cmd+Right, Cmd+Left when its CSS direction is rtl: a combobox may take ArrowDown, with any modifier, to pick a
+# suggestion, and Chrome moves to the line's visual end. Date/time inputs get none: an arrow changes their value.
+END_KEY_JS = """function () {
+  let el = this.ownerDocument.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  if (!el?.matches(':read-write')) return '';
+  const line = el.localName === 'input';
+  if (line && !['text', 'search', 'url', 'tel', 'email', 'password', 'number'].includes(el.type)) return '';
+  if (!(line || el.localName === 'textarea' ? el.value : el.textContent)) return '';
+  if (!line && el.getAttribute('role') !== 'combobox') return 'Meta+ArrowDown';
+  return getComputedStyle(el).direction === 'rtl' ? 'Meta+ArrowLeft' : 'Meta+ArrowRight';
+}"""
 
-def _name(node):
-    return " ".join(str(node.get("name", {}).get("value", "")).split())
+
+def _name(node, field="name"):
+    return " ".join(str(node.get(field, {}).get("value", "")).split())
 
 
 def _url(node):
     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
 
 
-STATES = ("checked", "selected", "pressed", "expanded", "disabled", "focused")  # printed in this order, only when set
+def _spinbuttons(node):
+    """Backend ids of the role=spinbutton elements in a DOM.describeNode tree, shadow roots included, in order."""
+    attrs = node.get("attributes", [])
+    if dict(zip(attrs[::2], attrs[1::2])).get("role") == "spinbutton":
+        yield node["backendNodeId"]
+    for child in node.get("shadowRoots", []) + node.get("children", []):
+        yield from _spinbuttons(child)
+
+
+def iframe_line(node, sub):
+    """The line a frame's content goes under in `snapshot` and `text`: `node` is its <iframe>'s AX node, `sub` the
+    frame's own AX nodes."""
+    return f'- iframe "{_name(node)}" -> {_url(sub[0])}'
+
+
+STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly", "required", "invalid",
+          "focused")  # in this order, when set
+VALUE_CUT = 100
+
+
+def _props(node):
+    return {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
 
 
 def _extra(node):
-    """' = "value" (checked, focused)' for a line: the AX value (whitespace collapsed, cut at 100 chars; Chrome masks
-    passwords) and the states that are set. Checked/pressed are tristate strings: "mixed" prints as itself."""
+    """' = "value" (checked, focused)' for a line: the AX value (whitespace collapsed, cut at VALUE_CUT chars; Chrome
+    masks passwords) and the states that are set. Checked/pressed are tristate strings: "mixed" prints as itself."""
     out = ""
-    if value := " ".join(str(node.get("value", {}).get("value", "")).split()):
-        out = f' = "{value[:100]}…"' if len(value) > 100 else f' = "{value}"'
-    props = {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
+    if value := _name(node, "value"):
+        out = f' = "{value[:VALUE_CUT]}…"' if len(value) > VALUE_CUT else f' = "{value}"'
+    props = _props(node)
     states = ["mixed" if props.get(s) == "mixed" else s for s in STATES if props.get(s) in (True, "true", "mixed")]
     return out + (f' ({", ".join(states)})' if states else "")
 
 
+def _repeats(text, control):
+    """Whether a StaticText inside the kept `control` node (None outside one) adds nothing to the control's line: the
+    control has a value, which the text only draws (a date part's "01" for 1, an empty one's "mm"), its name already
+    says it, or it has no letter or digit (a glyph such as "×" by an aria-label) (#178). An editor Chrome gives no
+    control role keeps its text lines when its line cuts the value, so the text past the cut is still listed (#286)."""
+    if control is None:
+        return False
+    value = _name(control, "value")
+    drawn = value and (len(value) <= VALUE_CUT or control.get("role", {}).get("value") in INTERACTIVE)
+    return bool(drawn or text in _name(control) or not re.search(r"\w", text))
+
+
 def _rendered(node):
     return not node.get("ignored") and "backendDOMNodeId" in node
+
+
+def _editing_host(node, inside):
+    """Whether `node` is where an editor starts: a contenteditable element, a designMode document's body. Chrome marks
+    it editable and focusable, and what is inside it editable; something focusable in there (a tabindex child) is both
+    too, but the control it is listed under, `inside`, is editable (#286)."""
+    props = _props(node)
+    return bool(props.get("editable") and props.get("focusable")) and not (
+        inside is not None and _props(inside).get("editable"))
 
 
 def _modal(node):
@@ -223,22 +402,24 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
     """The outline. Modal dialogs (AX modal: aria-modal, showModal()) whose backend id is in `on_screen` (None: every
     one) are listed first, then BEHIND_NOTE, then the page, so the cap cannot cut them off (#3). A modal off screen (a
     closed drawer that keeps aria-modal) and non-modal dialogs keep their place in the page.
-    With `find`, only lines whose role or name contains it (case-insensitive), plus their ancestors.
+    With `find`, only lines whose role, name or value contains it (case-insensitive), plus their ancestors.
     `frames` = {(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}; the page is key 0. A
     frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first."""
     frames = frames or {}
-    moved, rows = [], []  # (depth, role, name, line)
+    moved, rows = [], []  # (depth, role, name and value: what `find` reads, line)
 
-    def walk(key, by_id, nid, depth, in_control, out):
+    def walk(key, by_id, nid, depth, inside, out):
         node = by_id.get(nid)
         if node is None:
             return
         role, name = node.get("role", {}).get("value", ""), _name(node)
+        if role not in INTERACTIVE | NEVER_LISTED and _editing_host(node, inside):
+            role = "textbox"
         if (key, node.get("backendDOMNodeId")) in frames:
             sub_key, sub = frames[key, node["backendDOMNodeId"]]
-            out.append((depth, "iframe", name, f'{"  " * depth}- iframe "{name}" -> {_url(sub[0])}'))
+            out.append((depth, "iframe", name, "  " * depth + iframe_line(node, sub)))
             n = len(out)
-            walk(sub_key, {s["nodeId"]: s for s in sub}, sub[0]["nodeId"], depth + 1, False, out)
+            walk(sub_key, {s["nodeId"]: s for s in sub}, sub[0]["nodeId"], depth + 1, None, out)
             if len(out) == n:  # nothing listed inside: no line for the frame either
                 out.pop()
             return
@@ -247,24 +428,24 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
             out, depth = moved, 0
         control = role in INTERACTIVE or role == "heading"
         keep = bool(_rendered(node) and role not in NEVER_LISTED and (role in DIALOGS or modal or control or (
-            name and (all_nodes or role == "StaticText") and not (role == "StaticText" and in_control))))
+            name and (all_nodes or role == "StaticText") and not (role == "StaticText" and _repeats(name, inside)))))
         if keep:
             link = _url(node) if role == "link" else None
             ref = f'{f"f{key}" if key else ""}e{node["backendDOMNodeId"]}'
             line = (f'{"  " * depth}- {role} "{name}"{_extra(node)} [{ref}]'
                     + (f" -> {link}" if link else ""))
-            out.append((depth, role, name, line))
+            out.append((depth, role, f"{name}\n{_name(node, 'value')}", line))
         for c in node.get("childIds", []):
-            walk(key, by_id, c, depth + int(keep), in_control or (keep and control), out)
+            walk(key, by_id, c, depth + int(keep), node if keep and control else inside, out)
 
     if nodes:
-        walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, False, rows)
+        walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, None, rows)
     rows, k = moved + rows, len(moved)  # the first k rows are the moved ones
     if find is not None:
         needle, path, hits = find.casefold(), [], set()
-        for i, (depth, role, name, _) in enumerate(rows):
+        for i, (depth, role, words, _) in enumerate(rows):
             path[depth:] = [i]  # this row and its kept ancestors
-            if needle in role.casefold() or needle in name.casefold():
+            if needle in role.casefold() or needle in words.casefold():
                 hits.update(path)
         k = sum(i < k for i in hits)
         rows = [r for i, r in enumerate(rows) if i in hits] or [(0, "", "", f'(nothing matches "{find}")')]
@@ -302,7 +483,7 @@ def type_ahead_target(options, before, keys):
 
 
 def detect_challenge(title, frames):
-    if BLOCK_TITLES.search(title or ""):
+    if BLOCK_TITLES.fullmatch(title or ""):
         return f"block page ({title})"
     for f in frames:
         m = VENDORS.search(f.get("src") or "")
@@ -326,33 +507,43 @@ def _value(r):
 class Tab:
     """The agent's page, or (with `parent`) one of its iframes: `target_id` is then the frame id, `owner` the backend
     id of its <iframe> element in `parent`, and `session_id` the frame's own session if it is out of process (`oopif`),
-    else its parent's. Input always goes to the page (`top`); Chrome routes it into the frame."""
+    else its parent's. Input always goes to the page (`top`); Chrome routes it into the frame. `new_doc`: the page has
+    not seen the pointer rest at `mouse` (it loaded under it, #183), so a move to that point arrives from nearby.
+    `frame_id`: the id Chrome gives this frame. The page's main frame has the target's id until Chrome shows a page it
+    prerendered in the tab, whose main frame keeps its own id (#233); `_world` then reads the new one."""
 
     def __init__(self, cdp, target_id, session_id, mouse=None, *, parent=None, owner=None, oopif=False, key=0):
-        self.cdp, self.target_id, self.sid, self.ctx = cdp, target_id, session_id, None
-        self.mouse, self.rng = mouse, random.Random()
+        self.cdp, self.target_id, self.frame_id, self.sid = cdp, target_id, target_id, session_id
+        self.mouse, self.rng, self.new_doc = mouse, random.Random(), False
         self.parent, self.owner, self.oopif, self.key = parent, owner, oopif, key
         self.top = parent.top if parent else self
 
     async def send(self, method, params=None, **kw):
         return await self.cdp.send(method, params, session_id=self.sid, **kw)
 
+    async def event(self, method, timeout=None):
+        return await self.cdp.event(method, session_id=self.sid, timeout=timeout)
+
     async def ax_tree(self):
         """This frame's AX nodes: an in-process iframe shares its parent's session, so it is named by frame id."""
-        params = {"frameId": self.target_id} if self.parent and not self.oopif else {}
+        params = {"frameId": self.frame_id} if self.parent and not self.oopif else {}
         return (await self.send("Accessibility.getFullAXTree", params))["nodes"]
 
     # ---- isolated world ---------------------------------------------------------------------------------------
     async def _world(self, method, params, ctx_key):
-        """Send a call that runs in the abx isolated world (created on demand; forgotten when a call fails)."""
+        """Send a call that runs in the abx isolated world. Its id is asked for before every call (Chrome answers with
+        the world it already made for the document): ids are numbered per renderer process, so one kept across a
+        navigation to another site can name a page's own context there (#187). When Chrome knows no frame by the
+        page's `frame_id`, the main frame changed id (Chrome showed a page it prerendered, or went back from one, #233):
+        its id is read and the world asked again."""
         try:
-            if self.ctx is None:
-                r = await self.send("Page.createIsolatedWorld", {"frameId": self.target_id, "worldName": "abx"})
-                self.ctx = r["executionContextId"]
-            return await self.send(method, {**params, ctx_key: self.ctx})
-        except CDPError:
-            self.ctx = None
-            raise
+            r = await self.send("Page.createIsolatedWorld", {"frameId": self.frame_id, "worldName": "abx"})
+        except CDPError as e:
+            if self.parent or "No frame for given id" not in str(e):
+                raise
+            self.frame_id = (await self.send("Page.getFrameTree"))["frameTree"]["frame"]["id"]
+            r = await self.send("Page.createIsolatedWorld", {"frameId": self.frame_id, "worldName": "abx"})
+        return await self.send(method, {**params, ctx_key: r["executionContextId"]})
 
     async def eval(self, expr):
         return _value(await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId"))
@@ -393,6 +584,17 @@ class Tab:
     async def challenge(self):
         title, frames = await self.read(f"[document.title, {FRAMES_JS}]", ["", []])
         return detect_challenge(title, frames)
+
+    async def crashed(self):
+        """Whether the tab's renderer is gone ("Aw, Snap!"): Chrome then refuses a screenshot at once, while a page that
+        a JS dialog or a busy script holds never answers it (#289)."""
+        try:
+            await self.send("Page.captureScreenshot", timeout=1)
+        except CDPError:
+            return True
+        except TimeoutError:
+            pass
+        return False
 
     async def viewport(self):
         """(width, height, scroll x, scroll y) of the visible page, CSS px."""
@@ -464,18 +666,27 @@ class Tab:
         await self.send("Input.dispatchMouseEvent", p)
 
     async def move_to(self, x, y, target_width=40):
+        size = (await self.viewport())[:2]
         if self.mouse is None:
-            self.mouse = human.initial_pointer(*(await self.viewport())[:2], self.rng)
+            self.mouse = human.initial_pointer(*size, self.rng)
+        start = self.mouse
+        if self.new_doc and start == (x, y):
+            start = human.approach_start(start, size, self.rng)
         t0 = time.monotonic()
-        for px, py, t in human.mouse_path(self.mouse, (x, y), target_width, self.rng)[1:]:
+        for px, py, t in human.mouse_path(start, (x, y), target_width, self.rng, size)[1:]:
             await asyncio.sleep(max(0.0, t0 + t / 1000 - time.monotonic()))
             await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
-        self.mouse = (x, y)
+        self.mouse, self.new_doc = (x, y), False
 
-    async def wheel(self, total_px):
+    async def wheel(self, total_px, sideways=False, moved=None):
+        """`moved` (async, no args): asked after each step; when false, the rest is not sent (#287). Each step waits its
+        gap before it goes out, so it never follows at once a read or ack the page held until its long task ended."""
         for d, ms in human.scroll_steps(total_px, self.rng):
-            await self.mouse_event(type="mouseWheel", x=self.mouse[0], y=self.mouse[1], deltaX=0, deltaY=d)
             await asyncio.sleep(ms / 1000)
+            await self.mouse_event(type="mouseWheel", x=self.mouse[0], y=self.mouse[1], deltaX=d if sideways else 0,
+                                   deltaY=0 if sideways else d)
+            if moved and not await moved():
+                return
 
     async def click_at(self, x, y, target_width=40):
         await self.move_to(x, y, target_width)
@@ -516,9 +727,10 @@ class Tab:
     async def scroll(self):
         return (await self.viewport())[2:] if self.parent is None else await self.eval("[scrollX, scrollY]")
 
-    async def hidden(self, backend_id, text=True):
+    async def hidden(self, backend_id, text=True, file_ok=False):
         """'' if neither the element nor any <iframe> around it is hidden, else why not (STYLE_JS)."""
-        return (await self.call(backend_id, STYLE_JS, {"value": text})
+        file_arg = [{"value": True}] if file_ok else []  # only `upload` passes it
+        return (await self.call(backend_id, STYLE_JS, {"value": text}, *file_arg)
                 or (self.parent and await self.parent.hidden(self.owner, False)) or "")
 
     async def blocked(self, backend_id):
@@ -533,91 +745,246 @@ class Tab:
         if sc := await self.call(backend_id, SCROLLER_JS):
             ox, oy = await self.origin()
             out.append([sc[0] + ox, sc[1] + oy, sc[2], sc[3]])
-        if self.parent:
-            out += [await self.frame_box(), *await self.parent.clips(self.owner)]
-        return out
+        return out + await self.frame_clips()
+
+    async def frame_clips(self):
+        """`clips` around this frame's viewport: its <iframe>'s content box, then what clips that <iframe>."""
+        return [await self.frame_box(), *await self.parent.clips(self.owner)] if self.parent else []
+
+    async def strip(self, backend_id, vw, vh):
+        """[left, top, right, bottom] of the on-screen part of the strip around the element (STRIP_JS): inside the
+        viewport and every frame around the element's, and what clips those frames. None: no strip. The element's own
+        scroll container does not bound it: that may sit inside the strip and scroll with it (a board's lists)."""
+        if not (sc := await self.call(backend_id, STRIP_JS)):
+            return None
+        ox, oy = await self.origin()
+        rects = [[sc[0] + ox, sc[1] + oy, sc[2], sc[3]], [0, 0, vw, vh], *await self.frame_clips()]
+        return [max(r[0] for r in rects), max(r[1] for r in rects),
+                min(r[0] + r[2] for r in rects), min(r[1] + r[3] for r in rects)]
+
+    async def first_part(self, backend_id):
+        """The node `type` clicks: a date or time <input>'s first shown part (Month, Hours; Day when the page hides
+        Month), the first spinbutton in its user-agent shadow tree that is not hidden, else the node. Keys go to the
+        part a click lands on, and a click elsewhere in the box lands on a later part or the picker (#283)."""
+        if not await self.call(backend_id, DATE_FIELD_JS):
+            return backend_id
+        node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
+        for part in _spinbuttons(node):
+            if not await self.hidden(part):
+                return part
+        return backend_id
 
     async def hover_node(self, backend_id):
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
         await self.click_node(backend_id, press=False)
 
-    async def click_node(self, backend_id, text=True, press=True):
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
-        until the point is hittable."""
-        if reason := await self.hidden(backend_id, text) or await self.blocked(backend_id):
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
-        top, last = self.top, None
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+
         for _ in range(30):
             vw, vh = (await top.viewport())[:2]
             x, y, w, h = await self.box(backend_id)
             px, py = x + fx * w, y + fy * h
-            out = next((r for r in await self.clips(backend_id)
-                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
-            if 0 <= px < vw and 0 <= py < vh and not out:
-                if reason := await self.cover(backend_id, px, py):
-                    raise NotClickable(reason)
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+                        raise NotClickable(reason)
+                    held = cover
+                    continue
                 await top.move_to(px, py, w)
                 # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
                 # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
-                if reason := (await self.cover(backend_id, px, py) if press else await self.hidden(backend_id, text)):
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
                     raise NotClickable(reason)
                 return await top.press(px, py) if press else None
-            if (x, y) == last:
+            across = cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips)
+            if (x, y) == last and (across or stuck):
                 raise NotClickable("off-screen")
-            last = (x, y)
-            await top._wheel_toward(py, out, vw, vh)
+            stuck, last = (x, y) == last, (x, y)
+            seen = last
+            if not await (top._wheel_across(px, py, strip) if across
+                          else top._wheel_toward(py, out, vw, vh, px, anchor, avoid=ate, moved=moved)):
+                raise NotClickable("off-screen")
         raise NotClickable("off-screen")
 
-    async def cover(self, backend_id, x, y):
+    async def cover(self, backend_id, x, y, file_ok=False):
         """'' if the node the browser hit-tests at page viewport point (x, y) is the element or inside it, and (in a
         frame) each <iframe> around it is what its parent hit-tests there; else why not."""
+        return (await self.hit_cover(backend_id, x, y, file_ok))[0]
+
+    async def hit_at(self, x, y):
+        """(backend id, frame id) of the node the browser hit-tests at page viewport point (x, y) in this frame's
+        local root, in-process frames inside it included."""
         root = self.root()
         (ox, oy), (sx, sy) = await root.origin(), await root.scroll()
         r = await self.send("DOM.getNodeForLocation", {"x": int(x - ox + sx), "y": int(y - oy + sy),
                                                        "includeUserAgentShadowDOM": True,
                                                        "ignorePointerEventsNone": False})
-        if r.get("frameId", self.target_id) != self.target_id:
-            return "covered by iframe" if self.parent is None else "covered (by something outside its frame)"
-        if r["backendNodeId"] != backend_id and (
-                reason := await self.call(backend_id, COVER_JS, {"objectId": await self._object(r["backendNodeId"])})):
-            return await self.name_cover(r["backendNodeId"], backend_id) or reason
-        return await root.parent.cover(root.owner, x, y) if root.parent else ""
+        return r["backendNodeId"], r.get("frameId", self.frame_id)
+
+    async def off_pane(self, x, y):
+        """'' when a wheel at page viewport point (x, y) scrolls a pane of this frame's that holds no focused number
+        field, else why not (OFF_PANE_JS); 'frame' for a point in another frame, which is not judged (#288)."""
+        node, frame = await self.hit_at(x, y)
+        return "frame" if frame != self.frame_id else await self.call(node, OFF_PANE_JS)
+
+    async def hit_cover(self, backend_id, x, y, file_ok=False, around=False):
+        """(`cover`'s answer, a hit in a frame around this one judged there as a cover of the <iframe> this frame sits
+        in; for a cover a wheel might move the element out from under, (the frame that hit-tested it, its `hit_at`
+        there, whether that frame is around the element's: `around`), else None: the cover spans its frame's viewport,
+        is in a frame neither this one nor around it, or could not be read)."""
+        node, frame = hit = await self.hit_at(x, y)
+        if frame != self.frame_id:
+            f = self
+            while f.parent and f.parent.frame_id != frame:
+                f = f.parent
+            reason, cover = await f.parent.hit_cover(f.owner, x, y, around=True) if f.parent else ("", None)
+            return reason or ("covered by iframe" if self.parent is None
+                              else "covered (by something outside its frame)"), cover
+        if node != backend_id and (
+                reason := await self.call(backend_id, COVER_JS, {"objectId": await self._object(node)},
+                                          {"value": file_ok})):
+            label, spans = await self.name_cover(node, backend_id)
+            return label or reason, None if spans else (self, hit, around)
+        root = self.root()
+        return await root.parent.hit_cover(root.owner, x, y, around=True) if root.parent else ("", None)
 
     async def name_cover(self, hit, target):
-        """`covered by <role> "<name>" (close: <ref>)` for what `describe_cover` names over `target` at hit node `hit`,
-        with the ref `snapshot` printed; '' when unsure. Only on the error path: one AX read, and when the hit node
-        spans the viewport, the named dialogs' boxes."""
+        """(`covered by <role> "<name>" (close: <ref>)` for what `describe_cover` names over `target` at hit node `hit`,
+        with the ref `snapshot` printed, '' when unsure; whether `hit` spans the viewport, true when unreadable).
+        Only on the error path: one AX read, and when the hit node spans the viewport, the named dialogs' boxes."""
         try:
             nodes = await self.ax_tree()
             spans = bool(await self.call(hit, SPANS_JS))
             shown = await self.on_screen(modal_ids(nodes, _named_dialog), seen=True) if spans else set()
         except CDPError:  # a node gone meanwhile: keep main's message
-            return ""
+            return "", True
         if (found := describe_cover(nodes, hit, target, spans=spans, shown=shown)) is None:
-            return ""
+            return "", spans
         label, close = found
-        return f"covered by {label}" + (f' (close: {"f%d" % self.key if self.key else ""}e{close})' if close else "")
+        ref = f' (close: {"f%d" % self.key if self.key else ""}e{close})' if close else ""
+        return f"covered by {label}{ref}", spans
 
-    async def _wheel_toward(self, py, sc, vw, vh):
-        """Wheel over the scroll container `sc` (if on screen) or the page centre, bringing `py` to its middle."""
-        area = (0, 0, vw, vh)
+    async def _wheel_toward(self, py, sc, vw, vh, px, target, cover=None, avoid=(), moved=None):
+        """Wheel over the scroll container `sc` (if on screen) or the page, bringing `py` to its middle, the pointer at
+        a point where the wheel moves that container (`_wheel_point`, #287; `target`: the act's target or the <iframe>
+        here that holds it): where it rests, else in the target's column `px` (a few px off it, so the wheel's x is
+        never the click's) on the middle row, then on rows further out, then just inside the container's top and
+        bottom edges in that column and its left and right edges on the middle row. Each is tried first with the
+        points whose content the wheel will carry under it, then alone. With no such point (one in a frame is not
+        judged), where it rests if inside the container's on-screen part, else a random point of it; but once a step
+        has moved nothing in this act (`avoid`: what took it, never wheeled from again), False and no input.
+        `moved`: `wheel`'s, so what takes the wheel unseen (a map that zooms) gets one step, not a burst.
+        For a point (`px`, `py`) covered in place, `cover` is `hit_cover`'s: False, and no input, when its frame hits
+        the same node at (`px`, middle), where the wheel would bring the point. Else the pointer first goes where the
+        frame that scrolls gets the wheel itself: over the cover when that is in a frame around the element's (over the
+        element's frame the wheel would chain to it unseen), else to a point on the middle row, off the strip under a
+        bar."""
+        at, area, moves = (px, py), (0, 0, vw, vh), None
         if sc:
             top, bottom = max(sc[1], 0), min(sc[1] + sc[3], vh)
             if bottom - top > 10:
-                area = (max(sc[0], 0), top, min(sc[0] + sc[2], vw) - max(sc[0], 0), bottom - top)
+                area, moves = (max(sc[0], 0), top, min(sc[0] + sc[2], vw) - max(sc[0], 0), bottom - top), sc
             else:
                 py = sc[1] + sc[3] / 2  # container itself is off-screen: scroll the page to it first
-        mx, my = self.mouse or (-1, -1)
-        if not (area[0] <= mx < area[0] + area[2] and area[1] <= my < area[1] + area[3]):
-            await self.move_to(*human.click_point(area, self.rng), area[2])
-        delta = py - (area[1] + area[3] / 2)
-        limit = 0.7 * vh
-        await self.wheel(max(-limit, min(limit, delta)))
+        (left, top, w, h), rest = area, self.mouse or (-1, -1)
+        mid, inset, limit = top + h / 2, lambda: self.rng.uniform(2, 10), 0.7 * vh
+        delta = max(-limit, min(limit, py - mid))
+
+        def column():
+            return min(max(px + self.rng.uniform(-12, 12), left), left + w - 1)
+
+        def path(x, y):
+            return [(x, y)] + [(x, y + delta * f) for f in (0.5, 1) if top <= y + delta * f < top + h]
+
+        if cover:
+            frame, hit, around = cover
+            if await frame.hit_at(px, mid) == hit:
+                return False
+            to = at if around else (await self._wheel_point(moves, [path(column(), mid)], target)
+                                    or human.click_point((left, mid, w, 0), self.rng))
+        else:
+            keep = left <= rest[0] < left + w and top <= rest[1] < top + h
+            rows = [top + h * (f + self.rng.uniform(-0.05, 0.05)) for f in (0.5, 0.7, 0.3, 0.9, 0.1)]
+            points = ([rest] if keep else []) + [(column(), y) for y in rows] + [
+                (column(), top + inset()), (column(), top + h - inset()), (left + inset(), rows[0]),
+                (left + w - inset(), rows[0])]
+            to = await self._wheel_point(moves, [path(*p) for p in points] + [[p] for p in points], target, avoid)
+            if not to and avoid:
+                return False
+            to = to or (rest if keep else human.click_point(area, self.rng))
+        if to != self.mouse:
+            await self.move_to(*to, area[2])
+        await self.wheel(delta, moved=moved)
         await asyncio.sleep(0.3)
+        return True
+
+    async def _wheel_point(self, sc, paths, target, avoid=()):
+        """The first point of the first of `paths` at every point of which a wheel moves the scroll container `sc`
+        (None: the page), else None: the node the browser hits there is in this frame, not in `avoid`, and WHEEL_JS
+        finds it outside a focused element that does not hold `target`, with `sc` as its scroll container (#287)."""
+        t = {"objectId": await self._object(target)}
+        for path in paths:
+            for x, y in path:
+                node, frame = await self.hit_at(x, y)
+                if frame != self.frame_id or node in avoid or await self.call(node, WHEEL_JS, t) != sc:
+                    break
+            else:
+                return path[0]
+        return None
+
+    async def _wheel_across(self, px, py, strip):
+        """Wheel the strip whose on-screen part is `strip` ([left, top, right, bottom], `Tab.strip`) sideways (deltaX
+        steps, as a trackpad swipe), bringing `px` to the middle of that part, the pointer first going to a random point
+        of it on row `py` unless already over it. False, and no input, when no part of it is on screen on that row."""
+        left, top, right, bottom = strip
+        if right - left <= 10 or not top <= py < bottom:
+            return False
+        mx, my = self.mouse or (-1, -1)
+        if not (left <= mx < right and top <= my < bottom):
+            await self.move_to(*human.click_point((left, py, right - left, 0), self.rng), right - left)
+        limit = 0.7 * (right - left)
+        await self.wheel(max(-limit, min(limit, px - (left + right) / 2)), sideways=True)
+        await asyncio.sleep(0.3)
+        return True
 
     # ---- keyboard -----------------------------------------------------------------------------------------------
-    async def keys(self, events, gap_ms=(15, 45)):
+    async def keys(self, events, gap_ms=(50, 120)):
         for e in events:
             await self.send("Input.dispatchKeyEvent", e)
             await asyncio.sleep(self.rng.uniform(*gap_ms) / 1000)
@@ -629,10 +996,10 @@ class Tab:
         for ch, (dwell, flight) in zip(text, human.key_timings(len(text), self.rng)):
             ev = human.char_key_events(ch)
             down = next(i for i, e in enumerate(ev) if e.get("text"))
-            await self.keys(ev[:down])
+            await self.keys(ev[:down], gap_ms=(15, 45))
             await self.send("Input.dispatchKeyEvent", ev[down])
             await asyncio.sleep(dwell / 1000)
-            await self.keys(ev[down + 1:])
+            await self.keys(ev[down + 1:], gap_ms=(15, 45))
             if until:
                 if await until():
                     return True

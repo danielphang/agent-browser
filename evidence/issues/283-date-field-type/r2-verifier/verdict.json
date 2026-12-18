@@ -1,0 +1,24 @@
+{
+  "stage": "issue-283-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue 283 (body; no comments)",
+    "evidence/issues/283-date-field-type/INTENT.md, r1-verifier/verdict.json, main-vs-branch.txt, edge/edge.py, repro.py, edge/www/*.html; rf1-coder/verdict.json, main-vs-branch.txt, compare.py, mutants.txt",
+    "git diff 9f9d150f..8044f652 (fix wave): abx/abx/page.py Tab.first_part, abx/tests/test_type.py, DECISIONS.md, DESIGN-abx.md; git log -p 1cdfdd9a..HEAD on the tests",
+    "abx/abx/page.py STYLE_JS, Tab.hidden, _spinbuttons, click_node; stealth-check/server.py"
+  ],
+  "checks": [
+    {"name": "unit suite at 8044f652 (cd abx && uv run pytest -q): 724 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 8044f652: 191 PASS, 0 FAIL, 5 not exercised (focus, screen locked), exit 0; #283 checks (lines 151-152) PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests-untouched: git diff 1cdfdd9a HEAD on abx/tests + t_abx.py is 43 added, 0 removed; no merge commits. Per commit, b18d4c88 changes 2 lines 880e3fe8 added after the tests commit: ruled accepted in DECISIONS.md (r2 verifier ruling) with a mutant run showing the test got stricter (box-click mutant caught 15/20 before, 20/20 after)", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof: t_abx check `type <Date \"Tee date\" ref> MM/DD/YYYY --clear` sets 5/5 dates on fresh loads; Month part ref sets the full date with and without --clear; repro.py rerun on the branch 5/5", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main vs branch, same reproductions back to back: issue repro main 3/5 right (2 wrong, each ok) vs branch 5/5; 15 edge cases x 3 loads (12 from r1 + 3 new for the fix wave's skip-hidden rule): branch right as often as main or more in every case, including V1's Nomonth (main 1/3, branch 3/3) and visibility:hidden Month (main 1/3, branch 3/3); probe rows show no detection flag on either side (6 loads each)", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "focus/frontmost checks of t_abx.py (launch restore, no steal, new-tab restore)", "result": "not-exercised", "evidence": "screen-state-integration.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines 4, 203, 208-210. The fix wave touches no launch or focus code."}
+  ],
+  "findings": [],
+  "summary": "V1 (blocking in r1) is fixed: Tab.first_part now skips parts STYLE_JS calls hidden and falls back to the input. On V1's page (Month display:none) the branch sets 2029-01-16 3/3 where main gets 1/3 (edge/branch/edge.txt, edge/main/edge.txt). The fix wave's own rule holds on three new pages: Month visibility:hidden (branch 3/3, main 1/3), every part hidden (both leave the value unchanged and print ok, same as main), Hours display:none (both 3/3). No case where main does better across 15 edge cases and the issue reproduction (main 3/5, branch 5/5). Unit 724 passed; t_abx.py 191 PASS 0 FAIL, focus checks not exercised (screen locked). No new CDP method; the extra STYLE_JS call per part is the same isolated-world call click_node already makes, and probe rows show no flag. The fix wave changed 2 test lines added after the tests commit (b18d4c88); ruled accepted in DECISIONS.md: the change makes the test stricter (box-click mutant caught 20/20 vs 15/20, test-ruling-mutant.txt). r1 nits V2, V3 not re-checked (narrowed round). New, pre-existing on main: `type` prints ok when a date field with every part hidden takes no keys (Noedit date), proposed as an issue."
+}

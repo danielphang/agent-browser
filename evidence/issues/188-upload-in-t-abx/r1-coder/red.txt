@@ -1,0 +1,25 @@
+$ cd abx && uv run pytest -q tests/test_it_coverage.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_t_abx_runs_every_abx_command _______________________
+
+    def test_t_abx_runs_every_abx_command():
+        commands = set(re.search(r"\{(.+?)\}", cli.parser().format_usage()).group(1).split(","))
+        run = {node.args[0].value for node in ast.walk(ast.parse(HARNESS.read_text()))
+               if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "abx" and node.args
+               and isinstance(node.args[0], ast.Constant)}
+        assert {"open", "upload"} <= commands
+>       assert sorted(commands - run) == []
+E       AssertionError: assert ['upload'] == []
+E         
+E         Left contains one more item: 'upload'
+E         Use -v to get more diff
+
+tests/test_it_coverage.py:18: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_it_coverage.py::test_t_abx_runs_every_abx_command - Asserti...
+1 failed in 0.05s
+[exit 1]
+
+$ git rev-parse HEAD
+340a2ec95aab33fe783c48f04ea363c8c96e51e1

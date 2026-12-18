@@ -1,0 +1,90 @@
+$ /Users/dphang/dev/agent-browser-wt/issue-166/evidence/issues/166-challenge-once-per-document/r1-verifier/repro.py /Users/dphang/dev/agent-browser-wt/issue-166 branch-r3
+code root: /Users/dphang/dev/agent-browser-wt/issue-166 (branch-r3) git: d944f3b
+started 2026-12-05 21:11:53
+
+== S1 Done-when: [::1] block page (paced), open then snapshot
+   ABX_HOME=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-branch-r3-14hkadkb/S1-Done-when-1-block-page-paced-open-the
+  $ abx open http://[::1]:8781/challenge.html
+    exit=3 4.2s pacing.json mult=2.0
+    error: challenge
+    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+    url=http://[::1]:8781/challenge.html title=Just a moment...
+  $ abx snapshot
+    exit=3 0.2s pacing.json mult=2.0
+    error: challenge
+    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+  RESULT S1 mult=2.0 (Done-when wants 2.0)
+
+== S2 127.0.0.1 block page (pace_skipped), open then snapshot
+   ABX_HOME=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-branch-r3-14hkadkb/S2-127-0-0-1-block-page-pace_skipped-ope
+  $ abx open http://127.0.0.1:8781/challenge.html
+    exit=3 1.7s pacing.json mult=None
+    error: challenge
+    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+    url=http://127.0.0.1:8781/challenge.html title=Just a moment...
+  $ abx snapshot
+    exit=3 0.2s pacing.json mult=None
+    error: challenge
+    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+  RESULT S2 mult=None (Done-when wants 1.0: None means pacing.json holds no mult)
+
+== S3 ABX_PACE=0 on [::1] block page, open then snapshot
+   ABX_HOME=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-branch-r3-14hkadkb/S3-ABX_PACE-0-on-1-block-page-open-then-
+  $ abx open http://[::1]:8781/challenge.html   {'ABX_PACE': '0'}
+    exit=3 1.7s pacing.json mult=None
+    error: challenge
+    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+    url=http://[::1]:8781/challenge.html title=Just a moment...
+  $ abx snapshot   {'ABX_PACE': '0'}
+    exit=3 0.2s pacing.json mult=None
+    error: challenge
+    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+  RESULT S3 mult=None (want 1.0/None)
+
+== S4 new document: [::1] block page opened twice (second open = new document), then snapshot
+   ABX_HOME=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-branch-r3-14hkadkb/S4-new-document-1-block-page-opened-twic
+  $ abx open http://[::1]:8781/challenge.html
+    exit=3 1.7s pacing.json mult=2.0
+    error: challenge
+    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+    url=http://[::1]:8781/challenge.html title=Just a moment...
+  $ abx open http://[::1]:8781/challenge.html?again
+    exit=3 7.1s pacing.json mult=4.0
+    error: challenge
+    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+    url=http://[::1]:8781/challenge.html?again title=Just a moment...
+    stderr: paced: waiting 5.5s
+  $ abx snapshot
+    exit=3 0.2s pacing.json mult=4.0
+    error: challenge
+    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+  RESULT S4 mult=4.0 (two documents: want 4.0)
+
+== S5 one document challenged twice (SPA-style, title set by script), solved in between
+   ABX_HOME=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-branch-r3-14hkadkb/S5-one-document-challenged-twice-SPA-sty
+  $ abx open http://[::1]:8781/rechallenge.html
+    exit=0 1.6s pacing.json mult=None
+    ok
+    url=http://[::1]:8781/rechallenge.html title=Shop
+  $ abx snapshot
+    exit=0 0.1s pacing.json mult=None
+    ok
+  $ abx click e7
+    exit=3 5.2s pacing.json mult=2.0
+    error: challenge
+    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+    url=http://[::1]:8781/rechallenge.html title=Just a moment...
+    stderr: paced: waiting 2.5s
+  $ abx snapshot
+    exit=0 0.2s pacing.json mult=2.0
+    ok
+    snapshot body: - StaticText "Clicking Checkout shows a block-page title in this same document, the way a single-page app can show a check after an in-page request. After 4 s the title goes back, standing in for the user solving it." [e6] | - button "Checkout" (focused) [e7]
+  $ abx click e7
+    exit=3 2.3s pacing.json mult=4.0
+    error: challenge
+    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+    url=http://[::1]:8781/rechallenge.html title=Just a moment...
+  RESULT S5 second challenge exit=3 mult=4.0 (main's rule 'challenge seen -> x2' gives 4.0)
+
+finished 2026-12-05 21:12:27; Chrome on 9335 with /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-branch-r3-14hkadkb/profile killed
+[exit 0]

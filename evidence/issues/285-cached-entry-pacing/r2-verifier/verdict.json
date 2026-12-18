@@ -1,0 +1,74 @@
+{
+ "stage": "06-verify",
+ "round": 2,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+  "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+  "gh issue view 285 (body and comments); gh issue view 149",
+  "evidence/issues/285-cached-entry-pacing/INTENT.md, r1-verifier/verdict.json, rf1-coder/verdict.json, rf1-coder/tests-diff.txt, rf1-coder/repro/age.txt, r1-coder/repro/e2e.py, r1-verifier/extra.py, r1-verifier/main-vs-branch.txt, rf1-coder/main-vs-branch.txt",
+  "git diff e355b704..HEAD (fix wave rf1): abx/abx/cli.py, abx/tests/test_status.py, DECISIONS.md, DESIGN-abx.md",
+  "abx/abx/cli.py (Run.__init__, check_status, doc_of, main: Run made per command at line 807), abx/abx/page.py (Tab.read)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at HEAD c19571e9: 733 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "V285-1 fix, unit: HEAD's test_status.py on the pre-fix code e355b704 fails only the new lagging-clock case (streak 1, no hold); on main's code 3 fail (the #285 bugs); at HEAD all 17 pass",
+   "result": "pass",
+   "evidence": "red-green.txt"
+  },
+  {
+   "name": "V285-1 fix, real Chrome + real CLI: a fresh no-store 429 the server answered (hits ['/busy-skew-ns']), reading 1 h older than the page the click left (DOC_JS skew patch, same in all three trees): pre-fix e355b704 prints `HTTP 429 (from Chrome's cache; nothing was sent)`, streak stays 1, ::1 not held (the D12 tell V285-1 predicted); HEAD and main print `backoff:`, streak 2, ::1 held (raw: skew-prefix.txt, skew-head.txt, skew-main.txt; script skew.py)",
+   "result": "pass",
+   "evidence": "skew-prefix.txt"
+  },
+  {
+   "name": "own-clock margin, instrumented HEAD: fresh documents begin after the command does (command minus age 17.4 to 21 ms on open/back, 882 to 990 ms on the skewed click, 16 samples); restores began long before (age 7.3 s vs command 1.0 s, 10.9 s vs 2.6 s). Causal: an act's navigation starts after Run.__init__, and both clocks are mach_absolute_time",
+   "result": "pass",
+   "evidence": "age-margin.txt"
+  },
+  {
+   "name": "issue proof (integration, Done-when): t_abx.py check 194 (`back` to the cached [::1] 429: no request, `HTTP 429 (from Chrome's cache; nothing was sent)`, no backoff line, {::1: 1} kept), 195 (bfcache restore, pageshow says restored, no request, streak kept; this is the path the AGE_JS read decides) and 196 (fresh empty-body 429 still holds, streak 1 -> 2, 245 s) all PASS",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "integration t_abx.py full run, lane A, screen locked. Rerun alone (no other Chrome running): 196 PASS, 0 FAIL, 5 not exercised. The first run, which overlapped my headless regression runs, had 195 PASS and 1 FAIL: the #34 wait-popup check, open flake #149 (wait took 5.7 s, past Chrome's ~5 s user-activation window, as #149 describes). It passes in the rerun, and the diff touches no tab-adoption code (rerun raw: integration-2.txt, artifacts it/; first run: integration.txt)",
+   "result": "pass",
+   "evidence": "integration-2.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, same scripts this round: e2e.py S1-S4, extra.py P1-P4 (bfcache on and off), skew.py K1. Branch better on S1, S2, S3, P1, P2; same on S4, P3, P4, K1; main better on no step (raw: e2e-*.txt, extra-*.txt, skew-*.txt)",
+   "result": "pass",
+   "evidence": "main-vs-branch.txt"
+  },
+  {
+   "name": "tests-untouched: abx/tests has 3 changed lines since the tests commit 35334b98 (5cdb075c, fix wave), now ruled accepted in DECISIONS.md by this verifier; the changed age=60_000 line is load-bearing (with age=0 both restore cases fail at HEAD); t_abx.py's a9027aa2 lines were ruled by the r1 verifier; no merge commits (mutation: test-change-mutation.txt)",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore x3)",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state.txt and screen-state-2.txt show com.apple.loginwindow; integration.txt lists them NOT-EXERCISED. The diff touches no launch or focus code."
+  }
+ ],
+ "findings": [
+  {
+   "id": "V285-2",
+   "severity": "nit",
+   "lens": "correctness / simplicity",
+   "location": "abx/abx/cli.py Run.check_status (DOC_JS, AGE_JS, TRANSFER_JS read separately)",
+   "claim": "Still open from r1, not in this wave's scope: status, age and transferSize come from up to three Runtime.evaluate calls, so a document swap between them judges one document by another's entry. The wave added a third read on the restore path.",
+   "evidence": "abx/abx/cli.py check_status: tab.read(DOC_JS), tab.read(AGE_JS), tab.read(TRANSFER_JS)",
+   "reproduced": false,
+   "fix": "Read all three in one expression local to check_status."
+  }
+ ],
+ "summary": "Narrowed round 2 for #285, at HEAD c19571e9. V285-1 is fixed, on the real thing. I injected the clock lag V285-1 feared by patching only DOC_JS to read a page's timeOrigin 1 h early. A fresh 429 the server answered then made the pre-fix code print `from Chrome's cache; nothing was sent` and set no hold. HEAD and main both hold ::1 with streak 2. HEAD's own-clock rule has causal margin: fresh documents began 17 to 990 ms after the command did, and restores 6 to 8 s before. The unit suite passes (733), and the new case is red on the pre-fix code. Regression run, same scripts on main and HEAD: the branch is better on 5 steps and the same on 4. Main is better on none. The issue's Done-when holds: t_abx.py checks 194, 195 and 196 pass. I ruled the 3 test lines the wave changed as accepted in DECISIONS.md. The age=60_000 line is load-bearing. A rerun alone gives 196 PASS and 0 FAIL. The first run's one FAIL, the #34 wait-popup check, is open flake #149, a problem main already has. One nit carried from r1 (V285-2). No blocking or should-fix finding."
+}

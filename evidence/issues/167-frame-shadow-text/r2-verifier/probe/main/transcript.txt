@@ -1,0 +1,229 @@
+$ abx open http://127.0.0.1:8773/index.html?tag=r2
+[exit 0] [4.41s] [t0=1796542859.566 t1=1796542863.973]
+--- stdout
+ok
+url=http://127.0.0.1:8773/index.html?tag=r2 title=probe
+--- stderr
+
+$ abx open http://127.0.0.1:8773/v-framenav.html?tag=ss&at=2500
+[exit 0] [1.51s] [t0=1796542863.973 t1=1796542865.485]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-framenav.html?tag=ss&at=2500 title=Frame nav
+--- stderr
+
+$ abx wait --text 'ssnew frame button' --timeout 10
+[exit 1] [10.30s] [t0=1796542865.486 t1=1796542875.783]
+--- stdout
+error: timeout: text 'ssnew frame button' not on the page after 10 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167r2/r2v167-a_qvv45p/home/runs/2026-12-05/234115-wait.png
+--- stderr
+
+$ abx text --max 4000
+[exit 0] [0.16s] [t0=1796542875.783 t1=1796542875.947]
+--- stdout
+ok
+frames navigated 1796542866832
+--- stderr
+
+$ abx open http://127.0.0.1:8773/v-framenav.html?tag=xx&at=2500
+[exit 0] [1.50s] [t0=1796542875.947 t1=1796542877.446]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-framenav.html?tag=xx&at=2500 title=Frame nav
+--- stderr
+
+$ abx wait --text 'xxnew frame button' --timeout 10
+[exit 1] [10.31s] [t0=1796542877.446 t1=1796542887.753]
+--- stdout
+error: timeout: text 'xxnew frame button' not on the page after 10 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167r2/r2v167-a_qvv45p/home/runs/2026-12-05/234127-wait.png
+--- stderr
+
+$ abx text --max 4000
+[exit 0] [0.15s] [t0=1796542887.753 t1=1796542887.906]
+--- stdout
+ok
+frames navigated 1796542878791
+--- stderr
+
+$ abx open http://127.0.0.1:8773/v-framenav.html?tag=sx&at=2500
+[exit 0] [1.51s] [t0=1796542887.906 t1=1796542889.420]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-framenav.html?tag=sx&at=2500 title=Frame nav
+--- stderr
+
+$ abx wait --text 'sxnew frame button' --timeout 10
+[exit 1] [10.32s] [t0=1796542889.420 t1=1796542899.739]
+--- stdout
+error: timeout: text 'sxnew frame button' not on the page after 10 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167r2/r2v167-a_qvv45p/home/runs/2026-12-05/234139-wait.png
+--- stderr
+
+$ abx text --max 4000
+[exit 0] [0.16s] [t0=1796542899.739 t1=1796542899.896]
+--- stdout
+ok
+frames navigated 1796542890766
+--- stderr
+
+$ abx open http://127.0.0.1:8773/v-framenav.html?tag=xs&at=2500
+[exit 0] [1.51s] [t0=1796542899.896 t1=1796542901.402]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-framenav.html?tag=xs&at=2500 title=Frame nav
+--- stderr
+
+$ abx wait --text 'xsnew frame button' --timeout 10
+[exit 1] [10.35s] [t0=1796542901.402 t1=1796542911.751]
+--- stdout
+error: timeout: text 'xsnew frame button' not on the page after 10 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167r2/r2v167-a_qvv45p/home/runs/2026-12-05/234151-wait.png
+--- stderr
+
+$ abx text --max 4000
+[exit 0] [0.18s] [t0=1796542911.751 t1=1796542911.934]
+--- stdout
+ok
+frames navigated 1796542902753
+--- stderr
+
+$ abx open http://127.0.0.1:8773/v-heavynest.html?tag=n10&heavy=1&nest=2500
+[exit 0] [1.53s] [t0=1796542911.934 t1=1796542913.463]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavynest.html?tag=n10&heavy=1&nest=2500 title=Heavy nest
+--- stderr
+
+$ abx wait --text 'nested frame button' --timeout 20
+[exit 1] [20.57s] [t0=1796542913.463 t1=1796542934.038]
+--- stdout
+error: timeout: text 'nested frame button' not on the page after 20 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167r2/r2v167-a_qvv45p/home/runs/2026-12-05/234213-wait.png
+--- stderr
+
+$ abx text --max 300
+[exit 0] [0.17s] [t0=1796542934.038 t1=1796542934.204]
+--- stdout
+ok
+nested added 1796542914838
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b1
+… truncated (96397 more chars; use --max)
+--- stderr
+
+$ abx open http://127.0.0.1:8773/v-heavynest.html?tag=n11&heavy=1&nest=2800
+[exit 0] [1.52s] [t0=1796542934.205 t1=1796542935.726]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavynest.html?tag=n11&heavy=1&nest=2800 title=Heavy nest
+--- stderr
+
+$ abx wait --text 'nested frame button' --timeout 20
+[exit 1] [20.46s] [t0=1796542935.726 t1=1796542956.185]
+--- stdout
+error: timeout: text 'nested frame button' not on the page after 20 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167r2/r2v167-a_qvv45p/home/runs/2026-12-05/234236-wait.png
+--- stderr
+
+$ abx text --max 300
+[exit 0] [0.17s] [t0=1796542956.185 t1=1796542956.352]
+--- stdout
+ok
+nested added 1796542937714
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b1
+… truncated (96397 more chars; use --max)
+--- stderr
+
+$ abx open http://127.0.0.1:8773/v-heavynest.html?tag=n12&heavy=1&nest=3100
+[exit 0] [1.51s] [t0=1796542956.352 t1=1796542957.864]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavynest.html?tag=n12&heavy=1&nest=3100 title=Heavy nest
+--- stderr
+
+$ abx wait --text 'nested frame button' --timeout 20
+[exit 1] [20.32s] [t0=1796542957.864 t1=1796542978.183]
+--- stdout
+error: timeout: text 'nested frame button' not on the page after 20 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167r2/r2v167-a_qvv45p/home/runs/2026-12-05/234258-wait.png
+--- stderr
+
+$ abx text --max 300
+[exit 0] [0.17s] [t0=1796542978.183 t1=1796542978.355]
+--- stdout
+ok
+nested added 1796542959844
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b1
+… truncated (96397 more chars; use --max)
+--- stderr
+
+$ abx open http://127.0.0.1:8773/v-heavynest.html?tag=n00&heavy=0&nest=2500
+[exit 0] [1.50s] [t0=1796542978.355 t1=1796542979.858]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavynest.html?tag=n00&heavy=0&nest=2500 title=Heavy nest
+--- stderr
+
+$ abx wait --text 'nested frame button' --timeout 20
+[exit 1] [20.43s] [t0=1796542979.858 t1=1796543000.291]
+--- stdout
+error: timeout: text 'nested frame button' not on the page after 20 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v167r2/r2v167-a_qvv45p/home/runs/2026-12-05/234320-wait.png
+--- stderr
+
+$ abx text --max 300
+[exit 0] [0.16s] [t0=1796543000.291 t1=1796543000.449]
+--- stdout
+ok
+nested added 1796542981841
+--- stderr
+

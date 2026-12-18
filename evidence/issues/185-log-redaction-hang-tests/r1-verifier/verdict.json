@@ -1,0 +1,53 @@
+{
+  "stage": "issue-185-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 185 (title, body, comments)",
+    "abx/tests/test_hung_page.py",
+    "abx/abx/cli.py (Run.__init__, Run.main, attach, act, check_ref, cmd_snapshot, cmd_type, log_row, main, parser)",
+    "abx/abx/cdp.py",
+    "DECISIONS.md (#185 entry)",
+    "evidence/issues/185-log-redaction-hang-tests/INTENT.md",
+    "evidence/issues/185-log-redaction-hang-tests/REPORT.md",
+    "evidence/issues/185-log-redaction-hang-tests/r1-coder/* (verdict.json, red.txt, mutate.sh, unit.txt, tests-diff.txt, type-run-peek.txt)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD 74de0c9, run by the verifier: 500 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff: the tests commit d183293 only adds abx/tests/test_hung_page.py (60/0); no test change after it; 0 removed test lines vs origin/main; no production, skill, allowlist or TELLS file in the branch diff, so no ruling is needed in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof, green half: both new tests pass on main's code (origin/main 8f0411c exported with git archive, test file copied in: 2 passed; full suite 500 passed); main and branch production code byte-identical (diff -r exit 0)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "issue proof, red half: deleting the redaction (issue's cli.py:661-662) fails only the log test; deleting the except TimeoutError branch (issue's cli.py:213-215) fails only the hand-off test; plus 6 more text-anchored mutations (wrong length, text kept under another key or as a prefix, exit 1, agent name dropped, message reworded) all killed: 8/8; unmutated control 2 passed; cli.py restored",
+      "result": "pass",
+      "evidence": "mutations.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: main 498 passed, branch 500 passed (498 + the 2 new tests); main code + the new test file also 500 passed",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "integration run (stealth-check/t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "kickoff restricts this lane to unit tests (lane A owns t_abx.py's ports); the branch changes no browser behaviour (tests-untouched.txt, main-vs-branch.txt diff -r exit 0); screen locked (screen-state.txt: com.apple.loginwindow)"
+    }
+  ],
+  "findings": [],
+  "summary": "The issue's Done-when holds. Both new tests pass on main's code and on the branch, and each fails when its guarded block is removed. I re-proved the red half with my own text-anchored mutation script on a git-archive export (mutate.py, 8/8 mutations killed, unmutated control green), so no checkout was edited. Probe (probe.txt, probe_test_185.py run in the export, reusing the fixture): the timeout comes from a page-session call (sessionId S: Accessibility.getFullAXTree for snapshot, Page.createIsolatedWorld for type), not a browser call. No helper process (lsappinfo/osascript/open) starts. The typed text appears in no file under ABX_HOME, including the state and lock files, and the real ~/.abx/runs is untouched. Timing (repeat.txt): 30/30 green. Each test takes 0.21 to 0.23 s, bounded by the fixture's 0.2 s CDP timeout. A browser-level timeout under load would still end in exit 3 with a redacted row, so the 0.2 s cut can at worst make a test pass for a neighbouring reason; it cannot make it go red. CI (Ubuntu, sys.platform patched to darwin) is green at 74de0c9 (ci.txt). Not covered by the tests: the redaction is only exercised on an error row. log_row (cli.py:658-668) has no success/error branch, so the same code writes a successful type's row (code reading, not run). Coder claims checked against raw files: 500 passed, only-that-test red runs and the tests-only diff all match. No new CDP method, no production change, no new tell, no test line to rule."
+}

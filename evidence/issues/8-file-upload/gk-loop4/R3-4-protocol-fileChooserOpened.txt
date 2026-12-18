@@ -1,0 +1,15 @@
+$ grep -A13 'export type fileChooserOpenedPayload' playwright-core/types/protocol.d.ts  (generated from the Chromium DevTools protocol; local copy, @playwright/cli under fnm node v24.15.0)
+    export type fileChooserOpenedPayload = {
+      /**
+       * Id of the frame containing input node.
+       */
+      frameId: FrameId;
+      /**
+       * Input mode.
+       */
+      mode: "selectSingle"|"selectMultiple";
+      /**
+       * Input node id. Only present for file choosers opened via an `<input type="file">` element.
+       */
+      backendNodeId?: DOM.BackendNodeId;
+    }

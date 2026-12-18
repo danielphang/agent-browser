@@ -1,0 +1,301 @@
+# BEFORE 917b801 (code 7b33f02): abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i164rf1/before/abx; page http://127.0.0.1:8779/late-focus.html; 3 rounds; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2
+
+===== round 1 CASE: focus in setTimeout 0
+snapshot line before: '- button "Icon timeout 0" [e37]'
+$ abx type e37 cats
+[exit 0] [2.30s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/late-focus.html title=v164 late focus rf1
+--- stderr
+
+page LOG: click(t0) key(q0:c) key(q0:a) key(q0:t) key(q0:s)
+snapshot after [Field 0]: '- textbox "Field 0" = "cats" (focused) [e2]'
+
+===== round 1 CASE: focus in requestAnimationFrame
+snapshot line before: '- button "Icon raf" [e85]'
+$ abx type e85 cats
+[exit 0] [1.94s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/late-focus.html title=v164 late focus rf1
+--- stderr
+
+page LOG: click(traf) key(qraf:c) key(qraf:a) key(qraf:t) key(qraf:s)
+snapshot after [Field raf]: '- textbox "Field raf" = "cats" (focused) [e50]'
+
+===== round 1 CASE: focus in setTimeout 30
+snapshot line before: '- button "Icon timeout 30" [e133]'
+$ abx type e133 cats
+[exit 1] [0.79s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105446-type.png
+--- stderr
+
+page LOG: click(t30)
+snapshot after [Field 30]: '- textbox "Field 30" (focused) [e98]'
+
+===== round 1 CASE: focus in setTimeout 150
+snapshot line before: '- button "Icon timeout 150" [e180]'
+$ abx type e180 cats
+[exit 1] [0.67s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105450-type.png
+--- stderr
+
+page LOG: click(t150)
+snapshot after [Field 150]: '- textbox "Field 150" (focused) [e145]'
+
+===== round 1 CASE: focus on mouseup + setTimeout 0
+snapshot line before: '- button "Icon mouseup" [e227]'
+$ abx type e227 cats
+[exit 0] [1.93s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/late-focus.html title=v164 late focus rf1
+--- stderr
+
+page LOG: click(tmd) key(qmd:c) key(qmd:a) key(qmd:t) key(qmd:s)
+snapshot after [Field mouseup]: '- textbox "Field mouseup" = "cats" (focused) [e192]'
+
+===== round 1 CASE: focusable icon, field focus in setTimeout 30
+snapshot line before: '- button "Tab icon timeout 30" [e275]'
+$ abx type e275 cats
+[exit 1] [0.72s]
+--- stdout
+error: nothing typed (focus is on button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105458-type.png
+--- stderr
+
+page LOG: click(f30)
+snapshot after [Field tab 30]: '- textbox "Field tab 30" (focused) [e240]'
+
+===== round 1 CASE: focusable icon, field focus in setTimeout 150
+snapshot line before: '- button "Tab icon timeout 150" [e322]'
+$ abx type e322 cats
+[exit 1] [0.77s]
+--- stdout
+error: nothing typed (focus is on button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105502-type.png
+--- stderr
+
+page LOG: click(f150)
+snapshot after [Field tab 150]: '- textbox "Field tab 150" (focused) [e287]'
+
+===== round 1 CASE: icon that focuses nothing
+snapshot line before: '- button "Dead icon" [e369]'
+$ abx type e369 cats
+[exit 1] [0.71s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105506-type.png
+--- stderr
+
+page LOG: click(dead)
+snapshot after [Field dead]: '- textbox "Field dead" [e334]'
+
+===== round 2 CASE: focus in setTimeout 0
+snapshot line before: '- button "Icon timeout 0" [e408]'
+$ abx type e408 cats
+[exit 0] [2.75s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/late-focus.html title=v164 late focus rf1
+--- stderr
+
+page LOG: click(t0) key(q0:c) key(q0:a) key(q0:t) key(q0:s)
+snapshot after [Field 0]: '- textbox "Field 0" = "cats" (focused) [e373]'
+
+===== round 2 CASE: focus in requestAnimationFrame
+snapshot line before: '- button "Icon raf" [e456]'
+$ abx type e456 cats
+[exit 0] [1.54s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/late-focus.html title=v164 late focus rf1
+--- stderr
+
+page LOG: click(traf) key(qraf:c) key(qraf:a) key(qraf:t) key(qraf:s)
+snapshot after [Field raf]: '- textbox "Field raf" = "cats" (focused) [e421]'
+
+===== round 2 CASE: focus in setTimeout 30
+snapshot line before: '- button "Icon timeout 30" [e504]'
+$ abx type e504 cats
+[exit 1] [0.75s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105520-type.png
+--- stderr
+
+page LOG: click(t30)
+snapshot after [Field 30]: '- textbox "Field 30" (focused) [e469]'
+
+===== round 2 CASE: focus in setTimeout 150
+snapshot line before: '- button "Icon timeout 150" [e551]'
+$ abx type e551 cats
+[exit 1] [0.77s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105523-type.png
+--- stderr
+
+page LOG: click(t150)
+snapshot after [Field 150]: '- textbox "Field 150" (focused) [e516]'
+
+===== round 2 CASE: focus on mouseup + setTimeout 0
+snapshot line before: '- button "Icon mouseup" [e598]'
+$ abx type e598 cats
+[exit 0] [1.62s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/late-focus.html title=v164 late focus rf1
+--- stderr
+
+page LOG: click(tmd) key(qmd:c) key(qmd:a) key(qmd:t) key(qmd:s)
+snapshot after [Field mouseup]: '- textbox "Field mouseup" = "cats" (focused) [e563]'
+
+===== round 2 CASE: focusable icon, field focus in setTimeout 30
+snapshot line before: '- button "Tab icon timeout 30" [e646]'
+$ abx type e646 cats
+[exit 1] [0.82s]
+--- stdout
+error: nothing typed (focus is on button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105532-type.png
+--- stderr
+
+page LOG: click(f30)
+snapshot after [Field tab 30]: '- textbox "Field tab 30" (focused) [e611]'
+
+===== round 2 CASE: focusable icon, field focus in setTimeout 150
+snapshot line before: '- button "Tab icon timeout 150" [e693]'
+$ abx type e693 cats
+[exit 1] [0.59s]
+--- stdout
+error: nothing typed (focus is on button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105535-type.png
+--- stderr
+
+page LOG: click(f150)
+snapshot after [Field tab 150]: '- textbox "Field tab 150" (focused) [e658]'
+
+===== round 2 CASE: icon that focuses nothing
+snapshot line before: '- button "Dead icon" [e740]'
+$ abx type e740 cats
+[exit 1] [0.77s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105539-type.png
+--- stderr
+
+page LOG: click(dead)
+snapshot after [Field dead]: '- textbox "Field dead" [e705]'
+
+===== round 3 CASE: focus in setTimeout 0
+snapshot line before: '- button "Icon timeout 0" [e779]'
+$ abx type e779 cats
+[exit 0] [2.44s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/late-focus.html title=v164 late focus rf1
+--- stderr
+
+page LOG: click(t0) key(q0:c) key(q0:a) key(q0:t) key(q0:s)
+snapshot after [Field 0]: '- textbox "Field 0" = "cats" (focused) [e744]'
+
+===== round 3 CASE: focus in requestAnimationFrame
+snapshot line before: '- button "Icon raf" [e827]'
+$ abx type e827 cats
+[exit 0] [2.04s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/late-focus.html title=v164 late focus rf1
+--- stderr
+
+page LOG: click(traf) key(qraf:c) key(qraf:a) key(qraf:t) key(qraf:s)
+snapshot after [Field raf]: '- textbox "Field raf" = "cats" (focused) [e792]'
+
+===== round 3 CASE: focus in setTimeout 30
+snapshot line before: '- button "Icon timeout 30" [e875]'
+$ abx type e875 cats
+[exit 1] [0.71s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105553-type.png
+--- stderr
+
+page LOG: click(t30)
+snapshot after [Field 30]: '- textbox "Field 30" (focused) [e840]'
+
+===== round 3 CASE: focus in setTimeout 150
+snapshot line before: '- button "Icon timeout 150" [e922]'
+$ abx type e922 cats
+[exit 1] [0.69s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105557-type.png
+--- stderr
+
+page LOG: click(t150)
+snapshot after [Field 150]: '- textbox "Field 150" (focused) [e887]'
+
+===== round 3 CASE: focus on mouseup + setTimeout 0
+snapshot line before: '- button "Icon mouseup" [e969]'
+$ abx type e969 cats
+[exit 0] [1.63s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/late-focus.html title=v164 late focus rf1
+--- stderr
+
+page LOG: click(tmd) key(qmd:c) key(qmd:a) key(qmd:t) key(qmd:s)
+snapshot after [Field mouseup]: '- textbox "Field mouseup" = "cats" (focused) [e934]'
+
+===== round 3 CASE: focusable icon, field focus in setTimeout 30
+snapshot line before: '- button "Tab icon timeout 30" [e1017]'
+$ abx type e1017 cats
+[exit 1] [0.82s]
+--- stdout
+error: nothing typed (focus is on button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105605-type.png
+--- stderr
+
+page LOG: click(f30)
+snapshot after [Field tab 30]: '- textbox "Field tab 30" (focused) [e982]'
+
+===== round 3 CASE: focusable icon, field focus in setTimeout 150
+snapshot line before: '- button "Tab icon timeout 150" [e1064]'
+$ abx type e1064 cats
+[exit 1] [0.74s]
+--- stdout
+error: nothing typed (focus is on button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105609-type.png
+--- stderr
+
+page LOG: click(f150)
+snapshot after [Field tab 150]: '- textbox "Field tab 150" (focused) [e1029]'
+
+===== round 3 CASE: icon that focuses nothing
+snapshot line before: '- button "Dead icon" [e1111]'
+$ abx type e1111 cats
+[exit 1] [0.79s]
+--- stdout
+error: nothing typed (focus is on body)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/late164-y6dg7hb2/home/runs/2026-12-05/105613-type.png
+--- stderr
+
+page LOG: click(dead)
+snapshot after [Field dead]: '- textbox "Field dead" [e1076]'
+
+# tally BEFORE 917b801 (code 7b33f02) (full = exit 0, field == 'cats'; partial = exit 0, field != 'cats'; refused = nothing typed)
+  focus in setTimeout 0                            n= 3  full=3
+  focus in requestAnimationFrame                   n= 3  full=3
+  focus in setTimeout 30                           n= 3  refused=3
+  focus in setTimeout 150                          n= 3  refused=3
+  focus on mouseup + setTimeout 0                  n= 3  full=3
+  focusable icon, field focus in setTimeout 30     n= 3  refused=3
+  focusable icon, field focus in setTimeout 150    n= 3  refused=3
+  icon that focuses nothing                        n= 3  refused=3
+
+# done BEFORE 917b801 (code 7b33f02)

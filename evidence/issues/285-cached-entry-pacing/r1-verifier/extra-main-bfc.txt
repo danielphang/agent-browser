@@ -1,0 +1,67 @@
+$ uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-285/evidence/issues/285-cached-entry-pacing/r1-verifier/extra.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v285/main bfc   (main)
+tree: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v285/main | cli.py sha1: a20728bb6b89 | chrome flags: []
+
+# P2 open of a max-age 200 page Chrome already holds
+$ abx open http://[::1]:8852/page-max   [exit 0, 1.2s]
+   out: ok
+   out: url=http://[::1]:8852/page-max title=page
+$ abx open http://[::1]:8852/busy-ns   [exit 0, 11.3s]
+   out: ok
+   out: url=http://[::1]:8852/busy-ns title=busy
+   out: backoff: HTTP 429 from ::1; the next act there waits 136s
+   err: paced: waiting 10.2s
+$ abx open http://[::1]:8852/page-max   [exit 0, 1.1s]
+   out: ok
+   out: url=http://[::1]:8852/page-max title=page
+   [P2 open cached] server hits: []  backoff after: {}
+
+# P3 open of a no-store 200 page (fetched): the streak must end
+$ abx open http://[::1]:8852/busy-ns   [exit 0, 7.5s]
+   out: ok
+   out: url=http://[::1]:8852/busy-ns title=busy
+   out: backoff: HTTP 429 from ::1; the next act there waits 141s
+   err: paced: waiting 6.4s
+$ abx open http://[::1]:8852/page-ns   [exit 0, 1.1s]
+   out: ok
+   out: url=http://[::1]:8852/page-ns title=page
+   [P3 open fetched] server hits: ['/page-ns']  backoff after: {}
+
+# P4 page script history.forward() restoring a newer 200 page (out of scope, as on main)
+$ abx open http://[::1]:8852/start-fwd   [exit 0, 6.8s]
+   out: ok
+   out: url=http://[::1]:8852/start-fwd title=page
+   err: paced: waiting 5.7s
+$ abx open http://[::1]:8852/later   [exit 0, 5.5s]
+   out: ok
+   out: url=http://[::1]:8852/later title=page
+   err: paced: waiting 4.4s
+$ abx back   [exit 0, 6.6s]
+   out: ok
+   out: url=http://[::1]:8852/start-fwd title=page
+   err: paced: waiting 5.5s
+$ abx open http://[::1]:8852/busy-ns   [exit 0, 4.2s]
+   out: ok
+   out: url=http://[::1]:8852/busy-ns title=busy
+   out: backoff: HTTP 429 from ::1; the next act there waits 143s
+   err: paced: waiting 3.1s
+$ abx open http://[::1]:8852/a-fwd   [exit 0, 1.1s]
+   out: ok
+   out: url=http://[::1]:8852/a-fwd title=page
+$ abx open http://[::1]:8852/b   [exit 0, 11.2s]
+   out: ok
+   out: url=http://[::1]:8852/b title=page
+   err: paced: waiting 10.1s
+$ abx back   [exit 0, 1.1s]
+   out: ok
+   out: url=http://[::1]:8852/a-fwd title=page
+   (test) streak set to {'::1': 1} before the forward click
+$ abx snapshot   [exit 0, 0.1s]
+   out: ok
+   out: http://[::1]:8852/a-fwd · page
+   out: - StaticText "page" [e39]
+   out: - button "Go forward" [e40]
+$ abx click e40   [exit 0, 2.7s]
+   out: ok
+   out: url=http://[::1]:8852/b title=page
+   [P4 history.forward()] server hits: []  backoff after: {}
+exit 0

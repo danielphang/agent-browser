@@ -1,0 +1,34 @@
+{
+  "stage": "issue-8-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 8", "abx/abx/cli.py", "abx/abx/page.py", "abx/abx/cdp.py", "abx/abx/chrome.py",
+    "abx/tests/test_allowlist.py", "abx/tests/test_cdp.py", "abx/tests/test_status.py", "abx/tests/CONTRACT.md",
+    "stealth-check/t_abx.py", "stealth-check/t_profiles.py", "stealth-check/server.py", "stealth-check/www/probe.js",
+    "stealth-check/www/index.html", "DECISIONS.md", "TELLS.md", "DESIGN-abx.md", "skills/browser/SKILL.md", "README.md"],
+  "checks": [
+    {"name": "red run on the tests commit 552fead: 9 new tests fail (no upload subcommand, no CDP.event, no cmd_upload)", "result": "pass", "evidence": "red.txt"},
+    {"name": "spike: Page.setInterceptFileChooserDialog without Page.enable sends no Page.fileChooserOpened", "result": "pass", "evidence": "spike-intercept.txt"},
+    {"name": "spike: with Page.enable the event names the input (backendNodeId, mode)", "result": "pass", "evidence": "spike-intercept-2.txt"},
+    {"name": "spike: DOM.setFileInputFiles alone = trusted change with no mousedown and no user activation (rejected approach)", "result": "pass", "evidence": "spike-probe.jsonl"},
+    {"name": "unit suite: 204 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_upload.py: 16/16 (file received with exact name/size/contents; button->hidden multiple input; trusted click->input->change; clean probe; refusals)", "result": "pass", "evidence": "integration-upload.txt"},
+    {"name": "screenshot after upload shows `chosen: resume.txt`", "result": "pass", "evidence": "upload-run/after-upload.png"},
+    {"name": "focus: frontmost app unchanged by upload", "result": "not-exercised", "evidence": "screen locked (frontmost com.apple.loginwindow); see integration-upload.txt INFO line"},
+    {"name": "full integration stealth-check/t_abx.py (regression for the CDP.send event-keeping change)", "result": "not-exercised", "evidence": "lane constraint: only lane A runs t_abx.py (port 9335); this coder ran t_upload.py on 9339 instead"},
+    {"name": "tests changed after the tests commit", "result": "pass", "evidence": "test-diff.txt"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "process", "location": "abx/tests/test_allowlist.py ALLOW",
+      "claim": "After the tests commit, `Page.fileChooserOpened` (an event name the static scan also matches) was added to ALLOW; an addition covered by DECISIONS D-8, nothing loosened. CONTRACT.md gained a CDP.event row.",
+      "evidence": "test-diff.txt"},
+    {"id": "C2", "severity": "nit", "lens": "process", "location": "stealth-check/t_upload.py",
+      "claim": "The integration proof script was written after the implementation, not in the tests commit (try 1 failed only because the test picked the label's StaticText ref instead of the input's button ref).",
+      "evidence": "integration-upload-try1.txt"},
+    {"id": "C3", "severity": "nit", "lens": "stealth", "location": "abx/abx/cli.py cmd_upload",
+      "claim": "Residual tells, unmeasured: no window blur/focus around the choice (a real macOS file sheet takes focus); a refused upload leaves a trusted click with no `cancel` event. Recorded as TELLS C16 residuals.",
+      "evidence": "integration-upload.txt (INFO window focus/blur line; refusals line)"}
+  ],
+  "summary": "abx upload <eN> <file>...: guarded human click on the ref with the file chooser intercepted (Page.enable scoped to the command), then DOM.setFileInputFiles on the input Chrome names after 1-3 s. Local proof: the page receives the exact files via a plain input and via a button that opens a hidden multiple input, after a trusted click; probe clean. Decision D-8 and tells C16/B11 recorded. Full t_abx.py not run (lane)."
+}

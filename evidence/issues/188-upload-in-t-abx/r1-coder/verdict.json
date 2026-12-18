@@ -1,0 +1,62 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 188 (and 161)",
+    "stealth-check/t_upload.py",
+    "stealth-check/t_abx.py",
+    "stealth-check/www/upload.html",
+    "stealth-check/www/probe.js",
+    "stealth-check/www/frames.html",
+    "stealth-check/www/frame.html",
+    "stealth-check/server.py",
+    "abx/abx/cli.py (parser, cmd_upload)",
+    "abx/abx/page.py (STYLE_JS, COVER_JS)",
+    "abx/tests/test_upload.py",
+    "abx/tests/test_it_scripts.py",
+    "abx/tests/test_it_focus.py",
+    "abx/tests/test_it_status.py",
+    "evidence/issues/8-file-upload/c2-verifier/extra/verify8c2.py, upframes.html, upframe.html",
+    "evidence/issues/8-file-upload/rvf2-verifier/extra/nested_oopif.py, nest-*.html",
+    "evidence/issues/8-file-upload/rvf2-coder/integration-upload.txt and t_upload-run/probe.jsonl",
+    "evidence/issues/187-frame-probe/INTENT.md, REPORT.md",
+    "README.md, TELLS.md (C18), DECISIONS.md, DESIGN-abx.md (Tests)"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch (689 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration run t_abx.py on the branch at f357c1a2 (175 PASS, 0 FAIL, 5 not exercised, exit 0)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: the t_abx.py run prints the 30 upload checks, each PASS (27 moved from t_upload.py, 3 iframe cases from #161)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: stealth-check/t_upload.py is gone and nothing outside evidence/ and DECISIONS.md names it", "result": "pass", "evidence": "t_upload-gone.txt"},
+    {"name": "issue proof: COVER_JS fileOk branch broken in a scratch tree makes t_abx.py fail (exit 1, the two overlay upload checks FAIL, nothing else)", "result": "pass", "evidence": "mutation-cover-fileok.txt"},
+    {"name": "tests-untouched: git diff 57aecf45 -- abx/tests stealth-check/t_abx.py has only added lines (188 added, 0 removed)", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "focus checks, including the focus-steal check over the upload commands", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-mutation.txt show com.apple.loginwindow; integration.txt lists the 5 focus checks as NOT-EXERCISED"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "left to the verifier. The coder ran the branch only; main's last full run is evidence/issues/187-frame-probe/r2-verifier/integration.txt (145 PASS, 0 FAIL). The branch run has the same 145 plus the 30 upload checks."}
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "coverage",
+      "location": "stealth-check/t_abx.py run_checks step 13b (check_upload after the probe-wide checks)",
+      "claim": "The upload pages (upload.html, upframe.html) are outside the probe-wide checks (A1/B1/C1/B2/B5/C7/C2/C10/A4/A11/B3), as they were in t_upload.py. Only the plain-input page gets its own webdriver/CDP/untrusted/globals check. Including them needs an exemption for upload.html?tag=up2, where the page calls its hidden input's click() itself (untrustedInput true). That is a changed line in an existing check and needs a verifier ruling. Proposed as a follow-up issue.",
+      "evidence": "evidence/issues/8-file-upload/rvf2-coder/t_upload-run/probe.jsonl (up2 untrustedInput true; up1, up3-up8 false)",
+      "reproduced": true,
+      "fix": "Follow-up: run check_upload before step 13 and exempt only the up2 load from 'probe: no untrusted input', with check_upload asserting that up2's only untrusted event is the page's own click on #hidden-file."
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py step 15 (B6 INFO lines)",
+      "claim": "B6 prints focus/blur per command from page rows read before check_upload, so its INFO lines for the upload commands say `none`. This is non-gating. check_upload prints its own INFO line with the real focus log of the plain-input upload.",
+      "evidence": "integration.txt: the `INFO B6 focus/blur during `abx upload ...`` lines",
+      "reproduced": true,
+      "fix": "None in this PR. Fixing it would change B6's existing line (`for l in P`), which needs a ruling."
+    }
+  ],
+  "summary": "t_upload.py's eight upload cases now run in the gated t_abx.py as check_upload(), 27 gating checks on t_abx's own helpers. #161's three iframe upload cases are 3 more, on new www/upframes.html and www/upframe.html. t_upload.py and its README line are deleted, and TELLS C18 and the test_upload.py docstring point at t_abx.py. Tests first: abx/tests/test_it_coverage.py (every abx subcommand is run by t_abx.py) was red on main for `upload` only (red.txt, tests commit 57aecf45) and is green now. Branch run: 175 PASS, 0 FAIL (was 145 on main), and every upload check passes on page-observed events. Breaking COVER_JS's fileOk branch fails t_abx.py on the two overlay checks. check_upload runs after the probe-wide checks, with its own agent. Reason and limits in DECISIONS.md (#188 entry) and findings C1 and C2 (nits). No abx code and no CDP method changed. The screen was locked, so the focus checks were not exercised."
+}

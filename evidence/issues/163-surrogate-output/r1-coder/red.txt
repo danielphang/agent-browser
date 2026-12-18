@@ -1,0 +1,54 @@
+$ git rev-parse HEAD  # tests commit, main code
+3bae051da426e7540c8863371d5aa8c3ded2f4cc
+$ cd abx && uv run pytest -q tests/test_output.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row _________
+
+fake_chrome = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-705/test_text_ending_in_half_an_em0')
+capsys = <_pytest.capture.CaptureFixture object at 0x109b6e7b0>
+
+    def test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row(fake_chrome, capsys):
+        with pytest.raises(SystemExit) as e:
+>           cli.main(["text"])
+
+tests/test_output.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+argv = ['text']
+
+    def main(argv=None):
+        args = parser().parse_args(argv)
+        if sys.platform != "darwin":  # launch and focus restore use open/lsappinfo/lsof/JXA (#24)
+            print(f"error: abx supports macOS only (this is {sys.platform}); see issue #24")
+            sys.exit(1)
+        try:
+            t0, run = time.time(), Run(args, os.environ)
+        except Fail as e:  # bad profile settings: a usage error, Chrome untouched
+            print(f"error: {e}")
+            sys.exit(e.code)
+        run.state_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(run.state_path.with_suffix(".lock"), "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)  # one command at a time per agent
+    
+            async def go():
+                try:
+                    return await run.main()
+                finally:
+                    await run.close()
+            out, code = asyncio.run(go())
+>       print("\n".join(out))
+E       UnicodeEncodeError: 'utf-8' codec can't encode character '\ud83d' in position 21: surrogates not allowed
+
+abx/cli.py:692: UnicodeEncodeError
+=========================== short test summary info ============================
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+1 failed in 0.05s
+[exit 1]
+
+$ cd abx && uv run pytest -q   # full suite at the tests commit
+abx/cli.py:692: UnicodeEncodeError
+=========================== short test summary info ============================
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+1 failed, 494 passed in 13.81s
+[exit 1]

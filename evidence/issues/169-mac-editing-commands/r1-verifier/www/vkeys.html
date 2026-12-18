@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf-8><title>vkeys</title>
+<!-- #169 verifier page. Query: f=ta|in|ce focuses that field on load, prefilled, caret at c (default: end);
+     pd=1 cancels every keydown (preventDefault). The status line is ST{json}TS with scrollY, each field's
+     selection and value, the keypress count and the key events of the last chord. -->
+<style>body{margin:16px;font-family:-apple-system,sans-serif;min-height:6000px} textarea{font-size:18px;width:400px;height:90px}
+#ce{border:1px solid #888;width:400px;min-height:30px}</style>
+<body>
+<h1>Verifier keys page</h1>
+<p id=st></p>
+<p><label>Area <textarea id=ta></textarea></label></p>
+<p><label>Line <input id=in></label></p>
+<div id=ce contenteditable role=textbox aria-label=Edit></div>
+<script>
+const q = new URLSearchParams(location.search), held = new Set();
+const ta = document.getElementById('ta'), inp = document.getElementById('in'), ce = document.getElementById('ce'),
+      st = document.getElementById('st');
+let chord = [], kp = 0;
+ta.value = 'first line\nsecond line'; inp.value = 'hello world'; ce.textContent = 'hello world';
+const show = () => {
+  const s = getSelection();
+  st.textContent = 'ST' + JSON.stringify({y: Math.round(scrollY), ta: [ta.selectionStart, ta.selectionEnd, ta.value],
+    in: [inp.selectionStart, inp.selectionEnd, inp.value], ce: [ce.textContent, ce.contains(s.anchorNode) ? s.anchorOffset : -1,
+    ce.contains(s.focusNode) ? s.focusOffset : -1], kp, pd: q.has('pd'), chord}) + 'TS';
+};
+for (const t of ['keydown', 'keypress', 'keyup']) addEventListener(t, e => {
+  if (t === 'keydown' && !held.size) chord = [];
+  if (t === 'keydown') held.add(e.code); else if (t === 'keyup') held.delete(e.code);
+  if (t === 'keypress') kp++;
+  if (t === 'keydown' && q.has('pd')) e.preventDefault();
+  chord.push(`${t}:${e.code}` + ['meta', 'ctrl', 'alt', 'shift'].filter(m => e[m + 'Key']).map(m => '+' + m).join(''));
+  show(); }, true);
+for (const t of ['scroll', 'selectionchange', 'input']) document.addEventListener(t, show, true);
+const f = {ta, in: inp, ce}[q.get('f')];
+if (f) {
+  f.focus();
+  const c = q.has('c') ? +q.get('c') : (f === ce ? ce.textContent.length : f.value.length);
+  if (f === ce) getSelection().collapse(ce.firstChild, c); else f.setSelectionRange(c, c);
+}
+show();
+</script>
+</body>

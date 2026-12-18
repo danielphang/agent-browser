@@ -1,0 +1,56 @@
+$ uv run --project abx python max_wait_values.py abx   (branch HEAD f3ecfe1)
+--- ABX_MAX_WAIT='10m' abx snapshot: exit=2
+  stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not '10m'
+  traceback: False | CDP methods sent: 0 | pacing.json written: False
+--- ABX_MAX_WAIT='10m' abx open http://127.0.0.1:1/: exit=2
+  stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not '10m'
+  traceback: False | CDP methods sent: 0 | pacing.json written: False
+--- ABX_MAX_WAIT='abc' abx snapshot: exit=2
+  stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not 'abc'
+  traceback: False | CDP methods sent: 0 | pacing.json written: False
+--- ABX_MAX_WAIT='abc' abx open http://127.0.0.1:1/: exit=2
+  stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not 'abc'
+  traceback: False | CDP methods sent: 0 | pacing.json written: False
+--- ABX_MAX_WAIT='nan' abx snapshot: exit=2
+  stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not 'nan'
+  traceback: False | CDP methods sent: 0 | pacing.json written: False
+--- ABX_MAX_WAIT='nan' abx open http://127.0.0.1:1/: exit=2
+  stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not 'nan'
+  traceback: False | CDP methods sent: 0 | pacing.json written: False
+--- ABX_MAX_WAIT='-1' abx snapshot: exit=2
+  stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not '-1'
+  traceback: False | CDP methods sent: 0 | pacing.json written: False
+--- ABX_MAX_WAIT='-1' abx open http://127.0.0.1:1/: exit=2
+  stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not '-1'
+  traceback: False | CDP methods sent: 0 | pacing.json written: False
+--- ABX_MAX_WAIT='' abx snapshot: exit=2
+  stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not ''
+  traceback: False | CDP methods sent: 0 | pacing.json written: False
+--- ABX_MAX_WAIT='' abx open http://127.0.0.1:1/: exit=2
+  stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not ''
+  traceback: False | CDP methods sent: 0 | pacing.json written: False
+--- ABX_MAX_WAIT='0' abx snapshot: exit=1
+  stdout line 1: error: KeyError: 'nodes'
+  traceback: False | CDP methods sent: 4 | pacing.json written: False
+--- ABX_MAX_WAIT='0' abx open http://127.0.0.1:1/: exit=1
+  stdout line 1: error: KeyError: 'executionContextId'
+  traceback: False | CDP methods sent: 4 | pacing.json written: False
+--- ABX_MAX_WAIT='30' abx snapshot: exit=1
+  stdout line 1: error: KeyError: 'nodes'
+  traceback: False | CDP methods sent: 4 | pacing.json written: False
+--- ABX_MAX_WAIT='30' abx open http://127.0.0.1:1/: exit=1
+  stdout line 1: error: KeyError: 'executionContextId'
+  traceback: False | CDP methods sent: 4 | pacing.json written: False
+--- ABX_MAX_WAIT='inf' abx snapshot: exit=1
+  stdout line 1: error: KeyError: 'nodes'
+  traceback: False | CDP methods sent: 4 | pacing.json written: False
+--- ABX_MAX_WAIT='inf' abx open http://127.0.0.1:1/: exit=1
+  stdout line 1: error: KeyError: 'executionContextId'
+  traceback: False | CDP methods sent: 4 | pacing.json written: False
+--- ABX_MAX_WAIT=(unset) abx snapshot: exit=1
+  stdout line 1: error: KeyError: 'nodes'
+  traceback: False | CDP methods sent: 4 | pacing.json written: False
+--- ABX_MAX_WAIT=(unset) abx open http://127.0.0.1:1/: exit=1
+  stdout line 1: error: KeyError: 'executionContextId'
+  traceback: False | CDP methods sent: 4 | pacing.json written: False
+exit=0

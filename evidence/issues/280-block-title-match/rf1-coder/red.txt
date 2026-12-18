@@ -1,0 +1,20 @@
+# red: new test with the r1 regex (page.py unchanged since 3e2f57d5)
+$ git diff --stat HEAD -- abx/page.py
+$ uv run pytest -q tests/test_snapshot.py -k 'challenge or block or title or access'
+.....F                                                                   [100%]
+=================================== FAILURES ===================================
+___ test_a_site_page_titled_access_denied_then_its_name_is_not_a_block_page ____
+
+    def test_a_site_page_titled_access_denied_then_its_name_is_not_a_block_page():
+        for t in ["Access Denied | Example Docs", "Access denied | Troubleshooting sign-in | Example Help Center"]:
+>           assert page.detect_challenge(t, []) is None, t
+E           AssertionError: Access Denied | Example Docs
+E           assert 'block page (Access Denied | Example Docs)' is None
+E            +  where 'block page (Access Denied | Example Docs)' = <function detect_challenge at 0x10ba37240>('Access Denied | Example Docs', [])
+E            +    where <function detect_challenge at 0x10ba37240> = page.detect_challenge
+
+tests/test_snapshot.py:498: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_a_site_page_titled_access_denied_then_its_name_is_not_a_block_page
+1 failed, 5 passed, 53 deselected in 0.07s
+[exit 1]

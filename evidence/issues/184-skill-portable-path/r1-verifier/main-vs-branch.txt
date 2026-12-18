@@ -1,0 +1,20 @@
+# main (origin/main b4c1679) vs branch (HEAD 2a49466): same verify.sh, copies at paths with a space
+## main-run.txt
+FAIL 1 grep not empty (exit 0)
+FAIL 3 root-from:main copy/agent-browser/.claude/skills/browser
+PASS 3 root-from:main copy/agent-browser/skills/browser
+FAIL 3 root-from:main home/.claude/skills/browser
+FAIL 3b main-absolute-path
+PASS 4
+INFO 5 unquoted fails (needs quotes)
+FAIL 6 act list (exit 1)
+## branch-run.txt
+PASS 1 grep empty (exit 1)
+PASS 3 root-from:branch copy/agent-browser/.claude/skills/browser
+PASS 3 root-from:branch copy/agent-browser/skills/browser
+PASS 3 root-from:branch home/.claude/skills/browser
+PASS 4
+INFO 5 unquoted fails (needs quotes)
+PASS 6 act list (exit 0)
+## rows main PASS and branch FAIL (regressions)
+(end; empty above = none)

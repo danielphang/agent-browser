@@ -1,0 +1,28 @@
+$ uv run --project abx python stealth-check/t_upload.py --out /Users/dphang/dev/agent-browser-wt/issue-8/evidence/issues/8-file-upload/r3-verifier/t_upload-run
+PASS open upload.html — ['ok', 'url=http://127.0.0.1:8783/upload.html?tag=up1 title=Upload probe']
+PASS snapshot lists the file input, the chooser button and the decoy — {'resume': 'e9', 'pick': 'e14', 'noop': 'e24', 'honeypot': 'e33'}
+INFO snapshot: how a file input is listed — - button "Resume" [e9]
+PASS upload <input type=file>: exit 0, `uploaded: resume.txt` — ['ok', 'uploaded: resume.txt', 'url=http://127.0.0.1:8783/upload.html?tag=up1 title=Upload probe']
+PASS page received the file (name, size, contents) — [{'name': 'resume.txt', 'size': 22, 'type': 'text/plain', 'text': 'hello-from-abx resume\n'}]
+PASS page saw trusted click -> input -> change on the input, all isTrusted — [('click', True), ('input', True), ('change', True)]
+PASS change follows a mousedown on that input — downEl=plain sinceDown=2729ms act=False
+PASS the click was a human click (>=10 moves, buttons==1) — [{'el': 'plain', 'moves': 41, 'movesEv': 41, 'buttons': 1, 'button': 0, 'x': 266, 'y': 169, 'dx': 0.237, 'dy': 0.203, 't': 2139, 'wall': 1796401066241, 'hold': 96, 'upButtons': 0, 'clicked': 'plain', 'vis': 'visible', 'focus': True}]
+PASS probe: webdriver false, no cdpNow/cdpEver, no untrusted input, no automation globals — {'webdriver': False, 'cdpNow': False, 'cdpEver': False, 'untrustedInput': False, 'globals': []}
+INFO window focus/blur during upload (a native dialog would blur the page; intercepted, none) — [{'ty': 'vis:visible', 'wall': 1796401065735, 'hf': False, 'vis': 'visible'}, {'ty': 'focus', 'wall': 1796401065736, 'hf': True, 'vis': 'visible'}]
+INFO focus: frontmost app unchanged by upload — NOT EXERCISED: screen locked
+PASS upload via a button that opens a hidden multiple input: exit 0, both names — ['ok', 'uploaded: resume.txt, notes two.txt', 'url=http://127.0.0.1:8783/upload.html?tag=up2 title=Upload probe']
+PASS page received both files in the hidden input — [{'name': 'resume.txt', 'size': 22, 'type': 'text/plain', 'text': 'hello-from-abx resume\n'}, {'name': 'notes two.txt', 'size': 12, 'type': 'text/plain', 'text': 'second file\n'}]
+INFO button flow: the page's own input.click() is untrusted (as for a person); change trusted — [('click', 'hidden-file', False), ('input', 'hidden-file', True), ('change', 'hidden-file', True)]
+PASS two files into a single-file input: exit 1, `takes one file` — ['error: this input takes one file, got 2']
+PASS ref that opens no chooser: exit 1, `no file chooser opened` — ['error: no file chooser opened; upload needs the file input, or the button/label that opens it']
+PASS off-screen honeypot file input refused (not clickable) — ['error: not clickable (off-screen)']
+PASS folder (webkitdirectory) input: exit 1, `takes a folder`, no false `uploaded:` — ['error: this input takes a folder; upload sends files only']
+PASS missing file: usage error exit 2 — df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740/files/missing.pdf
+PASS refusals delivered no file to the page — [{'ty': 'click', 'el': 'plain', 'tr': True, 'act': True, 'sinceDown': 128, 'downEl': 'plain', 'wall': 1796401079578, 'files': []}, {'ty': 'click', 'el': 'dir', 'tr': True, 'act': True, 'sinceDown': 47, 'downEl': 'dir', 'wall': 1796401085222, 'files': []}]
+PASS a later click works normally — ['url=http://127.0.0.1:8783/upload.html?tag=up3 title=Upload probe']
+PASS opacity:0 input over a button, ref 'Upload photo': exit 0, `uploaded: resume.txt` — ['ok']
+PASS overlay (Upload photo): trusted click -> input -> change on the overlay input with the file — [('click', 'overlay', True), ('input', 'overlay', True), ('change', 'overlay', True)]
+PASS opacity:0 input over a button, ref 'Photo overlay': exit 0, `uploaded: resume.txt` — ['ok']
+PASS overlay (Photo overlay): trusted click -> input -> change on the overlay input with the file — [('click', 'overlay', True), ('input', 'overlay', True), ('change', 'overlay', True)]
+21/21 passed; run dir /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-081740
+[exit 0]

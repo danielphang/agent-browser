@@ -1,0 +1,28 @@
+# tests commit 189d3845 BEFORE it was amended to 0aad8021 (unpushed; the amend is tests-amend.diff, added lines and the fixture docstring only). Whole file on main's code: earlier tests call urlopen first with no proxy in the env, urllib caches that opener for the process, so the ensure cases pass for the wrong reason.
+$ cd abx && uv run pytest -q tests/test_launch.py --tb=line -rfp
+...............FF                                                        [100%]
+=================================== FAILURES ===================================
+E   ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 63718)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/selector_events.py:685: ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 63718)
+E   websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+/Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/lib/python3.13/site-packages/websockets/asyncio/client.py:790: websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+=========================== short test summary info ============================
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[closed]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[refusing]
+PASSED tests/test_launch.py::test_a_port_held_by_another_program_fails_at_once_and_launches_nothing[404-File not found]
+PASSED tests/test_launch.py::test_a_port_held_by_another_program_fails_at_once_and_launches_nothing[200-<html>someone's dev server</html>]
+PASSED tests/test_launch.py::test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program[{"webSocketDebuggerUrl": null}]
+PASSED tests/test_launch.py::test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program[{"webSocketDebuggerUrl": ""}]
+PASSED tests/test_launch.py::test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program[[]]
+PASSED tests/test_launch.py::test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program["x"]
+PASSED tests/test_launch.py::test_a_chrome_slow_to_answer_is_waited_for_and_not_launched_again
+PASSED tests/test_launch.py::test_a_chrome_that_stopped_accepting_is_waited_for_and_not_launched_again
+PASSED tests/test_launch.py::test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched
+PASSED tests/test_launch.py::test_a_chrome_already_on_the_profile_fails_at_once_and_launches_nothing
+PASSED tests/test_launch.py::test_a_stale_profile_lock_does_not_stop_the_launch[exited]
+PASSED tests/test_launch.py::test_a_stale_profile_lock_does_not_stop_the_launch[another program]
+PASSED tests/test_launch.py::test_a_chrome_still_starting_is_launched_once
+PASSED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[closed]
+PASSED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[refusing]
+2 failed, 15 passed in 16.80s
+exit=0

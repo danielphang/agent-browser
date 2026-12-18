@@ -1,0 +1,9 @@
+$ uv run --project abx python evidence/issues/187-frame-probe/r1-coder/mechanism.py
+$ abx open http://localhost:8787/page2.html -> exit 0: 'ok\nurl=http://localhost:8787/page2.html title=Page two'
+1. on page2.html: createIsolatedWorld -> X=4; evaluate in X -> ['http://localhost:8787/page2.html', 'Page two', True]
+2. navigated to http://127.0.0.1:8787/frames.html
+3. evaluate in the kept X=4 -> ['http://127.0.0.1:8787/frame.html?name=same', 'Frame', False]
+4. createIsolatedWorld again -> Y=9; evaluate in Y -> ['http://127.0.0.1:8787/frames.html', 'Frames', True]
+5. createIsolatedWorld three more times -> [9, 9, 9]
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-187m-6l3ik43k
+[exit 0]

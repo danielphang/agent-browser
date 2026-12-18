@@ -1,0 +1,12 @@
+$ git status --porcelain   (this wave, before commit)
+ M skills/browser/SKILL.md
+?? evidence/issues/288-scroll-keep-pointer/rvf1-coder/
+
+$ git diff HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www   (this wave: empty)
+exit=0
+
+$ git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www | grep -E "^-[^-]" | wc -l   (removed or changed test lines since the tests commit)
+0
+$ ... | grep -E "^\+[^+]" | wc -l   (added)
+121
+$ git log --merges --oneline cd129630..HEAD   (merge commits: none)

@@ -1,0 +1,20 @@
+{
+  "stage": "issue-163-coder",
+  "round": 1,
+  "role": "coder (review fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/gate.py",
+    "gh issue view 163", "abx/tests/test_output.py", "git show 44b6762 (cli.py, SKILL.md)",
+    "evidence/issues/163-surrogate-output/r1-review/verdict.json", "evidence/issues/163-surrogate-output/r1-review/mutation-replace.txt",
+    "evidence/issues/163-surrogate-output/r1-coder/verdict.json", "evidence/issues/163-surrogate-output/REPORT.md"
+  ],
+  "checks": [
+    {"name": "unit suite on e12417b + the R1 line (the tree committed as 55ea6bf): 495 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof (Done-when: the new unit test passes): test_output.py passes on e12417b + the R1 line (committed as 55ea6bf), now asserting the whole line 'Loved the noodles \\ud83d…'", "result": "pass", "evidence": "new-test.txt"},
+    {"name": "tests-untouched diff b70ed0f..HEAD (no merge commits): one added line in abx/tests/test_output.py, 0 removed or changed test lines, so no ruling is needed", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [],
+  "summary": "R1 fixed by one added line after test_output.py:53: `assert out[1] == \"Loved the noodles \\\\ud83d…\"`. The expected value is the literal SKILL.md documents, not computed by the code under test. Rerun of the reviewer's mutations on a scratch copy (mutation.txt): errors=\"replace\" now fails at test_output.py:54 with 'Loved the noodles ?…' != 'Loved the noodles \\\\ud83d…', errors=\"ignore\" fails with 'Loved the noodles …', and the committed backslashreplace passes. Line 53 (startswith) is now implied by line 54, but I kept it because removing it would be a changed test line that needs a verifier ruling. This wave changes nothing outside that test line and evidence (wave-diff.txt), so abx code, t_abx.py, the probe pages and the docs are the tree r1-verifier ran integration on (r1-verifier/integration-2.txt). I did not rerun the integration test because it would exercise identical code and only one lane can run it at a time. Not touched: the R2 and R3 nits (not in this wave's list), and REPORT.md, which the gatekeeper regenerates. The Comment Sicko spawn is skipped because the diff is one assert with no comments."
+}

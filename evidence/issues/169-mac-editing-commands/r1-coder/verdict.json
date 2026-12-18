@@ -1,0 +1,114 @@
+{
+ "stage": "issue-169-code",
+ "round": 1,
+ "role": "coder",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 169",
+  "gh issue view 209",
+  "abx/abx/human.py",
+  "abx/abx/cli.py (cmd_press, cmd_type, cmd_wait, cmd_text)",
+  "abx/abx/page.py (keys, type_text)",
+  "abx/tests/test_human.py",
+  "abx/tests/test_focus.py",
+  "abx/tests/CONTRACT.md",
+  "abx/tests/test_it_scripts.py",
+  "stealth-check/t_abx.py",
+  "stealth-check/www/probe.js",
+  "stealth-check/www/fields.html",
+  "stealth-check/server.py",
+  "skills/browser/SKILL.md",
+  "DESIGN-abx.md",
+  "TELLS.md",
+  "DECISIONS.md",
+  "patchright 1.64.4 driver/package/lib/coreBundle.js (macEditingCommands, _commandsForCode, keydown text rule)",
+  "evidence/issues/169-mac-editing-commands/r1-coder/repro-main.txt"
+ ],
+ "checks": [
+  {
+   "name": "tests first: commit 4e2a186 holds only tests (test_human.py, CONTRACT.md paragraph, t_abx.py checks, www/keys.html); 26 new unit tests red at it for the issue's reasons (KeyError 'commands'; text present with Alt/Control/Meta)",
+   "result": "pass",
+   "evidence": "red-reasons.txt"
+  },
+  {
+   "name": "full unit suite at 03a5f67 (cd abx && uv run pytest -q): 589 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "issue proof, unit: Meta+ArrowUp main down commands == ['moveToBeginningOfDocument'] (and 18 other rows, only that event carries commands); Meta/Control/Alt + Enter and Space send no text, main down rawKeyDown; Shift+Enter keeps '\\r'",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "issue proof, local page via the real CLI (t_abx.py on www/keys.html, both runs): scroll down 2000 then press Meta+ArrowUp -> scrollY 2000 -> 0; type 'hello world' then press Meta+ArrowLeft -> caret (11,11) -> (0,0); press Meta+Enter -> keydown/keyup with metaKey, no keypress",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue repro, main's human.py vs the branch's on the same page (headless Chrome 158): main Meta chords move nothing and Meta/Control/Alt+Enter/Space fire keypress; branch Meta+ArrowUp scrolls 2000->0, Meta+ArrowLeft caret 11->0, Meta+Backspace empties the line, no keypress; 13 specs identical incl. every plain key, 10 changed, all Meta/Control chords or keypress",
+   "result": "pass",
+   "evidence": "repro-compare.txt"
+  },
+  {
+   "name": "table check: _MAC_COMMANDS equals Playwright's macEditingCommands rows for Backspace, arrows, Home, End, PageUp, PageDown (insert* dropped) plus Meta+KeyA: 55 rows, MATCH",
+   "result": "pass",
+   "evidence": "table-check.txt"
+  },
+  {
+   "name": "tests-untouched diff: nothing under abx/tests or in stealth-check/t_abx.py changed after the tests commit 4e2a186; the tests commit adds lines only (0 removed or changed)",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "integration t_abx.py at 03a5f67 (lane A, screen locked), two runs: 123 and 122 PASS; every other gating check passes in at least one run; the FAILs carry known flake signatures, #34 popup never requested (#149) in run 1, previous command's keyup in the key window (#209) for #164 V1/RV1 in run 2, in commands that send only type's char events",
+   "result": "pass",
+   "evidence": "flakes.txt"
+  },
+  {
+   "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt, screen-state-run2.txt: frontmost com.apple.loginwindow (screen locked)"
+  },
+  {
+   "name": "main-vs-branch regression run",
+   "result": "not-exercised",
+   "evidence": "The verifier's check; the coder ran main's human.py only in the headless repro (repro-main.txt)"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "workflow",
+   "location": "evidence/issues/169-mac-editing-commands/INTENT.md",
+   "claim": "Tier high (input behaviour), but no fresh agent reviewed the design note before code: this role has no subagent tool. The r1 verifier and reviewer are its first independent readers.",
+   "evidence": "INTENT.md (Tier, Design)",
+   "reproduced": true,
+   "fix": "Reviewer reads INTENT.md's Design section with the diff."
+  },
+  {
+   "id": "C2",
+   "severity": "nit",
+   "lens": "stealth",
+   "location": "abx/abx/human.py press_key_events; TELLS.md C19",
+   "claim": "Option chords follow the issue and Playwright (no text for Alt+Enter/Alt+Space). On a real Mac Option+Space types a no-break space; abx sends no text. Also unmeasured: whether a real Mac shows the page the keyup of a key released while Cmd is held. Both need a physical keyboard.",
+   "evidence": "TELLS.md C19 residual; DECISIONS.md #169 entry",
+   "reproduced": false,
+   "fix": "Proposed needs-user issue (new_issues) to measure on a real keyboard."
+  },
+  {
+   "id": "C3",
+   "severity": "nit",
+   "lens": "scope",
+   "location": "abx/abx/human.py _MAC_COMMANDS",
+   "claim": "Escape and Tab rows of the Playwright table (cancelOperation, complete, selectNext/PreviousKeyView) are left out; Control rows for the listed keys are included though the issue named plain/Shift/Alt/Meta. Recorded in DECISIONS.md.",
+   "evidence": "table-check.txt (left out on purpose line)",
+   "reproduced": true,
+   "fix": "Add the rows if a measurement shows Blink acts on them."
+  }
+ ],
+ "summary": "abx/abx/human.py: one table _MAC_COMMANDS (Playwright's macEditingCommands rows for Backspace, arrows, Home, End, PageUp, PageDown, insert* dropped; checked mechanically, 55 rows MATCH). press_key_events puts the chord's commands on the main key's down (modifiers in any order) and sends text only with no modifier but Shift (rawKeyDown otherwise); clear_key_events reads selectAll from the table. Tests first (4e2a186, additions only), 26 red for the issue's reasons, 589 green at 03a5f67. Real CLI on the new www/keys.html: Meta+ArrowUp scrolls 2000->0, Meta+ArrowLeft caret 11->0, Meta+Enter no keypress, in both integration runs; other FAILs are known flakes #149/#209. Headless repro main vs branch saved. Docs: SKILL.md, DESIGN-abx.md, TELLS C19, DECISIONS.md. Focus checks not exercised (screen locked). Not done: Comment Sicko and /deslop passes (no subagent tool, no cursor-team-kit here); no-comments applied by hand."
+}

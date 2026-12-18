@@ -18,6 +18,13 @@ BACKOFF_STATUS, BACKOFF_S, BACKOFF_MAX_S = (429, 503), 120.0, 1800.0
 # "caps": {"*": {...}, "<domain>": {...}}; a domain's entry beats "*", which beats these; null turns a window off.
 DEFAULT_CAPS = {"10s": 5, "1m": 20, "10m": 120, "1h": 400, "24h": 2000}
 UNIT_S = {"s": 1, "m": 60, "h": 3600}
+# Longest wait the CLI lets an act sleep unless ABX_MAX_WAIT says otherwise (#189): under the agent's tool timeout
+# (Claude Code kills a foreground command at 600 s) with time left to launch Chrome and run the act.
+MAX_WAIT_S = 540.0
+
+
+class TooLong(Exception):
+    """Pacer.before refused to wait past max_wait; pacing.json is unchanged."""
 
 
 def domain_of(url):
@@ -42,10 +49,11 @@ def sample_gap(kind, multiplier, rng):
 
 
 class Pacer:
-    def __init__(self, state_path, *, clock=time.time, sleep=time.sleep, rng=None, env=None):
+    def __init__(self, state_path, *, clock=time.time, sleep=time.sleep, rng=None, env=None, max_wait=math.inf):
         self.path, self.clock, self.sleep = Path(state_path), clock, sleep
-        self.rng, self.env = rng or random.Random(), env
+        self.rng, self.env, self.max_wait = rng or random.Random(), env, max_wait
         self.cap = None  # the cap that made the last before() wait, e.g. "20/1m"
+        self._reserved = None
 
     @contextmanager
     def _state(self):
@@ -88,8 +96,9 @@ class Pacer:
 
     def before(self, domain):
         """Wait for this domain's next slot: its gap, and room in every capped window. The slot is reserved under the
-        lock, so agents on one domain take turns."""
-        self.cap = None
+        lock, so agents on one domain take turns. A wait over max_wait raises TooLong before anything is written: a
+        killed wait would keep its slot for an act that never happened (#189)."""
+        self.cap = self._reserved = None
         if pace_skipped(domain, self.env):
             return 0
         with self._state() as st:
@@ -100,24 +109,30 @@ class Pacer:
                 # the cap-th most recent slot must have left the window (counts later slots too: errs toward waiting)
                 if len(hist) >= cap and (free := hist[-cap] + window_s(key)) > slot:
                     slot, self.cap = free, f"{cap}/{key}"
+            why = (f"cap {self.cap.replace('/', ' per ')}" if self.cap
+                   else "backoff after HTTP 429/503" if st.get("backoff", {}).get(domain) else "")
+            if slot - now > self.max_wait:
+                raise TooLong(f"paced: next act on {domain} allowed in {slot - now:.0f}s{f' ({why})' if why else ''}; "
+                              "not waiting")
             st["next"][domain] = slot + sample_gap("act", self._mult(st), self.rng)
+            self._reserved = (domain, st["next"][domain])
             self._record(st, domain, slot)
         if slot <= now:
             return 0
-        why = f" (cap {self.cap.replace('/', ' per ')} on {domain})" if self.cap else ""
-        print(f"paced: waiting {slot - now:.1f}s{why}", file=sys.stderr, flush=True)
+        print(f"paced: waiting {slot - now:.1f}s{f' ({why} on {domain})' if why else ''}", file=sys.stderr, flush=True)
         self.sleep(slot - now)
         return slot - now
 
     def after(self, kind, domain, landed_domain=None):
+        """The next slot is the gap after this act. It replaces only what this Pacer's before() reserved; a later slot
+        another agent put there meanwhile (its turn, a 429/503 hold) is kept (#108, #114)."""
         with self._state() as st:
             gap, now = sample_gap(kind, self._mult(st), self.rng), self.clock()
-            st["next"][domain] = now + gap
-            if landed_domain and landed_domain != domain:
-                # never shorten a later slot there, e.g. a 429/503 hold (#108)
-                st["next"][landed_domain] = max(float(st["next"].get(landed_domain, 0.0)), now + gap)
-                if not pace_skipped(landed_domain, self.env):
-                    self._record(st, landed_domain, now)  # the act loaded a page there too
+            for d in dict.fromkeys((domain, landed_domain or domain)):
+                slot = float(st["next"].get(d, 0.0))
+                st["next"][d] = now + gap if (d, slot) == self._reserved else max(slot, now + gap)
+                if d != domain and not pace_skipped(d, self.env):
+                    self._record(st, d, now)  # the act loaded a page there too
         return gap
 
     def response(self, domain, status, landed_domain=None):

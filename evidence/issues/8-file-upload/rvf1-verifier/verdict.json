@@ -1,0 +1,29 @@
+{
+  "stage": "issue-8-review-fix-verify",
+  "round": 1,
+  "role": "verifier (re-check after review fix wave 1, burn-down loop 3)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 8 --comments",
+    "git show 9c94bab (abx/abx/cdp.py, abx/abx/page.py, abx/tests/test_cdp.py, stealth-check/t_upload.py, stealth-check/www/upload.html, skills/browser/SKILL.md)",
+    "evidence/issues/8-file-upload/rvf1-coder/verdict.json", "evidence/issues/8-file-upload/REPORT.md",
+    "evidence/issues/8-file-upload/c2-verifier/branch-repro.txt", "evidence/issues/8-file-upload/c2-verifier/extra/upload5.html",
+    "evidence/issues/8-file-upload/c2-verifier/extra/verify8c2.py", "abx/tests/test_allowlist.py", "TELLS.md (B11, C16, C18 rows)"
+  ],
+  "checks": [
+    {"name": "unit suite on branch HEAD 3610dcd (macOS): 492 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof: stealth-check/t_upload.py on throwaway Chrome 9339: 28/28 PASS, exit 0 (incl. case 8, R1-2)", "result": "pass", "evidence": "integration-upload.txt"},
+    {"name": "full integration regression stealth-check/t_abx.py (9335): 98 PASS, 0 FAIL, 3 not exercised, exit 0", "result": "pass", "evidence": "integration-t_abx.txt"},
+    {"name": "tests-untouched diff for this wave (4921d4f..HEAD): only added lines (test_cdp.py +25, t_upload.py +12), 0 removed/changed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "pre-fix (4921d4f) vs branch on the same reproduction pages: branch refuses L2 (pre-fix uploads into #decoy2 with `uploaded:`), equal on every other case; pre-fix does better on none", "result": "pass", "evidence": "prefix-recheck.txt"},
+    {"name": "focus: frontmost app unchanged / t_abx focus checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow on all three reads"}
+  ],
+  "findings": [
+    {"id": "RVF1-V1", "severity": "nit", "lens": "docs", "location": "evidence/issues/8-file-upload/REPORT.md (Unproven section)",
+     "claim": "REPORT.md still says 'The R1-1 and R1-2 fixes have not yet been re-checked by an independent verifier' and 'Next: a narrowed re-verify'. True when written; regenerate with report.py and update the prose after this round so merge rule (4) reads current state.",
+     "evidence": "evidence/issues/8-file-upload/REPORT.md lines 3-7 and the Unproven list"},
+    {"id": "RVF1-V2", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py COVER_JS (`own = el?.closest?.('label')?.control`)",
+     "claim": "When the ref sits in a <label> that has no associated control (control null), `!own` holds and any file input over it is accepted, as before R1-2. That is the 'button under a see-through file input' case the design accepts, so not a defect; noted for the follow-up list only.",
+     "evidence": "code read of fix-wave-diff.txt; not reproduced", "reproduced": false}
+  ],
+  "summary": "R1-1 FIXED: CDP.send()/event() share _read_until, where only ws.recv() is under the timeout and handler time extends the deadline (cap 2x). The new unit test fails on the pre-fix tree (event() returns None) and passes on the branch (R1-1-unit-red-green.txt). End to end (branch-recheck.txt, extra/upload6.html): a page that alerts 100 ms after the click and only then opens the chooser gives exit 0, `dialog: alert ... -> dismissed`, `uploaded: a.txt`, trusted input/change with a.txt on the right input, and the next snapshot answers (3/3). The pre-fix tree also passed this e2e page 3/3 because the random dialog pause stayed under the 3 s timeout, so the e2e is a positive check, not a red/green. R1-2 FIXED: the c2 verifier's CASE L2 (label text ref under foreign #decoy2) is now refused `not clickable (covered by input)` with no page events; on pre-fix 4921d4f the same run prints `uploaded: a.txt` (prefix-recheck.txt). Positive controls still upload: a label whose OWN transparent input covers its text, and a plain label text ref. R1-3 FIXED: REPORT.md no longer says draft, lists Page.disable, cites B11/C16, reports 205 units in its summary, or has a V3-1 FAIL row; it names TELLS C18 and 492 units, and its verdict tables are byte-identical to a fresh report.py run (the 205 counts left are in historical round tables). Regression: units 492 pass, t_upload 28/28, t_abx 98/0/3 not exercised (screen locked). Two nits only, for the follow-up list."
+}

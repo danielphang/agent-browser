@@ -1,0 +1,21 @@
+=== mutant: replace 'stuck or ' with '' in click_node
+11c11
+<                     if stuck or (x, y) == last or not await top._wheel_toward(
+---
+>                     if (x, y) == last or not await top._wheel_toward(
+FAILED tests/test_sticky_click.py::test_element_under_a_full_page_backdrop_is_refused_at_once
+1 failed, 6 passed in 0.08s
+=== mutant: replace 'near=0.25' with 'near=0.0' in click_node
+12c12
+<                             py, clips[0] if clips else None, vw, vh, near=0.25):
+---
+>                             py, clips[0] if clips else None, vw, vh, near=0.0):
+FAILED tests/test_sticky_click.py::test_element_covered_mid_screen_is_refused_without_a_wheel
+1 failed, 6 passed in 0.07s
+=== mutant: replace '(x, y) == last or ' with '' in click_node
+11c11
+<                     if stuck or (x, y) == last or not await top._wheel_toward(
+---
+>                     if stuck or not await top._wheel_toward(
+FAILED tests/test_sticky_click.py::test_element_under_the_footer_at_the_end_of_the_page_keeps_the_covers_reason
+1 failed, 6 passed in 0.08s

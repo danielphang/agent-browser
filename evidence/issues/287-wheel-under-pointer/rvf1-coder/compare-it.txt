@@ -1,0 +1,43 @@
+$ python3 ../r2-verifier/compare_it.py ../r1-coder/it-red/results.json it/results.json ../r2-verifier/it/results.json   (main = r1-coder/it-red: the r1 tests commit on main's code; this wave at 9625e1e4; r2 verifier at 4cc60df5)
+== main ../r1-coder/it-red/results.json vs branch it/results.json
+main: {'PASS': 198, 'NOT-EXERCISED': 5, 'FAIL': 4}  branch: {'PASS': 205, 'NOT-EXERCISED': 5, 'FAIL': 1}
+PASS on main, not PASS on branch: 1
+   ['PASS'] -> ['FAIL'] :: type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)
+differ otherwise (branch better or new): 8
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on a row inside a 70vh data grid mid-page (grid.html), `Export all` 150vh below is clicked in one command, the page scr
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on a section in a fixed scrolling sidebar (sidenav.html), `Next page: Install` 220vh down the article is clicked in one
+   ['FAIL'] -> ['PASS'] :: wheel: `type` 12 into a number field, then `type` Ana into a text field 150vh below it (longform.html): both exit 0, the page scrolled and t
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` 200vh below is clicked in one comm
+   None -> ['PASS'] :: wheel: after a click on a row of a data grid inside a focused `<main tabindex=-1>` that also holds the target (skipmain.html), `Export all` 
+   None -> ['PASS'] :: wheel: after a click on a row of a data grid 88vh tall across the width (grid90.html), `Export all` below is clicked in one command, the pag
+   None -> ['PASS'] :: wheel: after a click on `Zoom in` of a map 80vh tall that zooms on a wheel (map.html?tall), `Show all stores` below is clicked in one comman
+   None -> ['PASS'] :: wheel: after a click on a row of a data grid that fills the viewport (gridfull.html), `Export all` below is refused `off-screen`, as on main
+== main ../r1-coder/it-red/results.json vs branch ../r2-verifier/it/results.json
+main: {'PASS': 198, 'NOT-EXERCISED': 5, 'FAIL': 4}  branch: {'PASS': 205, 'NOT-EXERCISED': 5, 'FAIL': 1}
+PASS on main, not PASS on branch: 1
+   ['PASS'] -> ['FAIL'] :: type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+differ otherwise (branch better or new): 8
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on a row inside a 70vh data grid mid-page (grid.html), `Export all` 150vh below is clicked in one command, the page scr
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on a section in a fixed scrolling sidebar (sidenav.html), `Next page: Install` 220vh down the article is clicked in one
+   ['FAIL'] -> ['PASS'] :: wheel: `type` 12 into a number field, then `type` Ana into a text field 150vh below it (longform.html): both exit 0, the page scrolled and t
+   ['FAIL'] -> ['PASS'] :: wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` 200vh below is clicked in one comm
+   None -> ['PASS'] :: wheel: after a click on a row of a data grid inside a focused `<main tabindex=-1>` that also holds the target (skipmain.html), `Export all` 
+   None -> ['PASS'] :: wheel: after a click on a row of a data grid 88vh tall across the width (grid90.html), `Export all` below is clicked in one command, the pag
+   None -> ['PASS'] :: wheel: after a click on `Zoom in` of a map 80vh tall that zooms on a wheel (map.html?tall), `Show all stores` below is clicked in one comman
+   None -> ['PASS'] :: wheel: after a click on a row of a data grid that fills the viewport (gridfull.html), `Export all` below is refused `off-screen`, as on main
+exit=0
+
+$ grep -E "#287|#164 RV1|#164 V1" integration.txt ../r2-verifier/integration.txt ../rf1-coder/integration.txt ../r1-coder/it-red/transcript.txt (status + check name)
+this wave: PASS type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1) — exit=0 line1='ok' latefield='late' keys=[('d', 'l', 'l
+this wave: PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 
+this wave: FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 ke
+this wave: PASS wheel: after a click on a row inside a 70vh data grid mid-page (grid.html), `Export all` 150vh below is clicked in one command, the page scrolled and the grid's scro
+this wave: PASS wheel: after a click on a section in a fixed scrolling sidebar (sidenav.html), `Next page: Install` 220vh down the article is clicked in one command, the page scroll
+this wave: PASS wheel: `type` 12 into a number field, then `type` Ana into a text field 150vh below it (longform.html): both exit 0, the page scrolled and the number field still hol
+this wave: PASS wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` 200vh below is clicked in one command and the page scrolled
+this wave: PASS wheel: after a click on a row of a data grid inside a focused `<main tabindex=-1>` that also holds the target (skipmain.html), `Export all` below is clicked in one c
+this wave: PASS wheel: after a click on a row of a data grid 88vh tall across the width (grid90.html), `Export all` below is clicked in one command, the page scrolled and the grid's
+this wave: PASS wheel: after a click on `Zoom in` of a map 80vh tall that zooms on a wheel (map.html?tall), `Show all stores` below is clicked in one command, the page scrolled and 
+this wave: PASS wheel: after a click on a row of a data grid that fills the viewport (gridfull.html), `Export all` below is refused `off-screen`, as on main, and the grid's scrollTo
+r2 or rf1: PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys
+r2 or rf1: PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys

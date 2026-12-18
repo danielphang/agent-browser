@@ -1,0 +1,159 @@
+$ git rev-parse --short HEAD   # tests commit, main's code
+694f6d7
+$ cd abx && uv run pytest -q
+........................................................................ [ 13%]
+........................................................................ [ 26%]
+.........FFFFFFF.F...................................................... [ 40%]
+........................................................................ [ 53%]
+........................................................................ [ 67%]
+........................................................................ [ 80%]
+........................................................................ [ 94%]
+................................                                         [100%]
+=================================== FAILURES ===================================
+___________ test_text_prints_each_frames_text_under_its_iframe_line ____________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1023/test_text_prints_each_frames_t0')
+
+    def test_text_prints_each_frames_text_under_its_iframe_line(tmp_path):
+        fake = FakeChrome()
+        fake.texts = dict(TEXTS)
+>       assert observe(tmp_path, ["text"], fake) == (0, TEXT_OUT)
+E       assert (0, ['Frames', 'Top button']) == (0, ['Frames'... frame text'])
+E         
+E         At index 1 diff: ['Frames', 'Top button'] != ['Frames', 'Top button', '- iframe "Same-origin frame" -> http://127.0.0.1:8771/frame.html?name=same', 'same frame text', '- iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=cross', 'cross frame text']
+E         Use -v to get more diff
+
+tests/test_frames.py:437: AssertionError
+_______________ test_text_gives_no_line_to_a_frame_with_no_text ________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1023/test_text_gives_no_line_to_a_f0')
+
+    def test_text_gives_no_line_to_a_frame_with_no_text(tmp_path):
+        fake = FakeChrome()
+        fake.texts = {"T": "Frames", "FB": "cross frame text"}
+>       assert observe(tmp_path, ["text"], fake) == (0, ["Frames", f'- iframe "Cross-site frame" -> {CROSS_URL}',
+                                                         "cross frame text"])
+E       assert (0, ['Frames']) == (0, ['Frames'... frame text'])
+E         
+E         At index 1 diff: ['Frames'] != ['Frames', '- iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=cross', 'cross frame text']
+E         Use -v to get more diff
+
+tests/test_frames.py:443: AssertionError
+____________________ test_text_max_caps_the_frames_text_too ____________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1023/test_text_max_caps_the_frames_0')
+
+    def test_text_max_caps_the_frames_text_too(tmp_path):
+        fake = FakeChrome()
+        fake.texts = dict(TEXTS)
+        full = "\n".join(TEXT_OUT)
+>       assert observe(tmp_path, ["text", "--max", "40"], fake) == (
+            0, (full[:40] + f"\n… truncated ({len(full) - 40} more chars; use --max)").split("\n"))
+E       assert (0, ['Frames', 'Top button']) == (0, ['Frames'... use --max)'])
+E         
+E         At index 1 diff: ['Frames', 'Top button'] != ['Frames', 'Top button', '- iframe "Same-origin ', '… truncated (160 more chars; use --max)']
+E         Use -v to get more diff
+
+tests/test_frames.py:451: AssertionError
+____________________ test_text_never_reads_a_captcha_frame _____________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1023/test_text_never_reads_a_captch0')
+
+    def test_text_never_reads_a_captcha_frame(tmp_path):
+        fake = FakeChrome(captcha=True)
+        fake.texts = dict(TEXTS, FC="I'm not a robot")
+        code, out = observe(tmp_path, ["text"], fake)
+>       assert code == 0 and out == TEXT_OUT
+E       assert (0 == 0 and ['Frames', 'Top button'] == ['Frames', 'T...s frame text']
+E         
+E         Right contains 4 more items, first extra item: '- iframe "Same-origin frame" -> http://127.0.0.1:8771/frame.html?name=same'
+E         Use -v to get more diff)
+
+tests/test_frames.py:459: AssertionError
+____________ test_wait_finds_text_only_in_a_frame[same frame text] _____________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1023/test_wait_finds_text_only_in_a0')
+needle = 'same frame text'
+
+    @pytest.mark.parametrize("needle", ["same frame text", "cross frame text"])
+    def test_wait_finds_text_only_in_a_frame(tmp_path, needle):
+        fake = FakeChrome()
+        fake.texts = dict(TEXTS)
+>       assert observe(tmp_path, ["wait", "--text", needle, "--timeout", "3"], fake) == (
+            0, [f"url={MAIN_URL} title=Frames"])
+E       AssertionError: assert (1, ['error: ...e after 3 s']) == (0, ['url=htt...itle=Frames'])
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_frames.py:467: AssertionError
+____________ test_wait_finds_text_only_in_a_frame[cross frame text] ____________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1023/test_wait_finds_text_only_in_a1')
+needle = 'cross frame text'
+
+    @pytest.mark.parametrize("needle", ["same frame text", "cross frame text"])
+    def test_wait_finds_text_only_in_a_frame(tmp_path, needle):
+        fake = FakeChrome()
+        fake.texts = dict(TEXTS)
+>       assert observe(tmp_path, ["wait", "--text", needle, "--timeout", "3"], fake) == (
+            0, [f"url={MAIN_URL} title=Frames"])
+E       AssertionError: assert (1, ['error: ...e after 3 s']) == (0, ['url=htt...itle=Frames'])
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_frames.py:467: AssertionError
+__________________ test_wait_finds_a_frame_the_page_adds_late __________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1023/test_wait_finds_a_frame_the_pa0')
+
+    def test_wait_finds_a_frame_the_page_adds_late(tmp_path):
+        """A booking widget's iframe often comes after the page has loaded: the frames are listed again while waiting."""
+        fake = FakeChrome()
+        fake.texts = dict(TEXTS)
+        with_frames = fake.frames["S"][None]
+        fake.frames["S"][None] = [n(1, "RootWebArea", "Frames", 2, [2], MAIN_URL), n(2, "button", "Top button", 7)]
+        orig = fake.send
+    
+        async def send(method, params=None, *, session_id=None, timeout=None):
+            r = await orig(method, params, session_id=session_id, timeout=timeout)
+            if method == "Accessibility.getFullAXTree" and session_id == "S" and not params:
+                fake.frames["S"][None] = with_frames  # the iframes are in the page from the next listing on
+            return r
+        fake.send = send
+        t0 = time.monotonic()
+>       assert observe(tmp_path, ["wait", "--text", "cross frame text", "--timeout", "5"], fake) == (
+            0, [f"url={MAIN_URL} title=Frames"])
+E       AssertionError: assert (1, ['error: ...e after 5 s']) == (0, ['url=htt...itle=Frames'])
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_frames.py:486: AssertionError
+__________ test_wait_lists_frames_about_once_a_second_then_times_out ___________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1023/test_wait_lists_frames_about_o0')
+
+    def test_wait_lists_frames_about_once_a_second_then_times_out(tmp_path):
+        fake = FakeChrome()
+        fake.texts = dict(TEXTS)
+        assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake) == (
+            1, ["error: timeout: text 'nowhere' not on the page after 2.5 s"])
+>       assert 2 <= len(listings(fake)) <= 4
+E       assert 2 <= 0
+E        +  where 0 = len([])
+E        +    where [] = listings(<test_frames.FakeChrome object at 0x109348ad0>)
+
+tests/test_frames.py:504: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_frames.py::test_text_prints_each_frames_text_under_its_iframe_line
+FAILED tests/test_frames.py::test_text_gives_no_line_to_a_frame_with_no_text
+FAILED tests/test_frames.py::test_text_max_caps_the_frames_text_too - assert ...
+FAILED tests/test_frames.py::test_text_never_reads_a_captcha_frame - assert (...
+FAILED tests/test_frames.py::test_wait_finds_text_only_in_a_frame[same frame text]
+FAILED tests/test_frames.py::test_wait_finds_text_only_in_a_frame[cross frame text]
+FAILED tests/test_frames.py::test_wait_finds_a_frame_the_page_adds_late - Ass...
+FAILED tests/test_frames.py::test_wait_lists_frames_about_once_a_second_then_times_out
+8 failed, 528 passed in 35.64s
+[exit 1]

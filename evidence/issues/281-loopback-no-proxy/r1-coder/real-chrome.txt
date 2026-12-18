@@ -1,0 +1,23 @@
+# screen before real-chrome.sh: bundleID="com.apple.loginwindow"
+$ evidence/issues/281-loopback-no-proxy/r1-coder/real-chrome.sh <scratch>
+# http_proxy=http://127.0.0.1:50255 (closed port) https_proxy=http://127.0.0.1:50255 no_proxy unset; ABX_PORT=9347; profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r281/profile
+# branch code: 566143ef; main code: a30e58b1
+$ [branch] abx branch open http://127.0.0.1:8793/index.html
+ok
+url=http://127.0.0.1:8793/index.html title=probe
+exit=0 after 4.0s
+$ [branch] abx branch snapshot
+ok
+exit=0 after 0.1s
+# Chromes on the profile after the branch: 98724 98730 98731 98733 98734 98735 98738 98739 98743 98744 98745 98746 98773 
+$ [main] abx main_abx snapshot
+# main code: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r281/main/abx/abx/__init__.py
+error: Chrome pid 98724 already runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r281/profile but does not answer on port 9347; quit it and retry
+exit=1 after 0.1s
+# Chromes on the profile after main: 98724 98730 98731 98733 98734 98735 98738 98739 98743 98744 98745 98746 98773 
+$ [branch] abx branch snapshot
+ok
+exit=0 after 0.1s
+./real-chrome.sh: line 29: 98712 Terminated: 15          python3 -m http.server "$WWW" --bind 127.0.0.1 --directory stealth-check/www > /dev/null 2>&1
+# cleanup: Chrome processes left on the profile: 0
+exit=0

@@ -1,0 +1,45 @@
+$ cd abx && uv run pytest -q   # at tests commit 17f31ba, no fix (code = main 363e48b)
+........................................................................ [ 11%]
+..........................................................FF............ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 82%]
+........................................................................ [ 94%]
+...................................                                      [100%]
+=================================== FAILURES ===================================
+__________________ test_chrome_pid_gives_up_on_a_stalled_lsof __________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1203/test_chrome_pid_gives_up_on_a_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108f787c0>
+
+    def test_chrome_pid_gives_up_on_a_stalled_lsof(tmp_path, monkeypatch):
+        """#173: lsof stalled for minutes while a network mount did not answer, and every abx command waited on it."""
+        fake_lsof(tmp_path, monkeypatch, "exec sleep 20\n")
+        start = time.monotonic()
+        assert chrome.chrome_pid(9351) is None
+>       assert time.monotonic() - start < 3
+E       assert (927935.816940291 - 927915.711285583) < 3
+E        +  where 927935.816940291 = <built-in function monotonic>()
+E        +    where <built-in function monotonic> = time.monotonic
+
+tests/test_focus.py:124: AssertionError
+____________ test_chrome_pid_asks_lsof_to_skip_blocking_stat_calls _____________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1203/test_chrome_pid_asks_lsof_to_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108bfbd20>
+
+    def test_chrome_pid_asks_lsof_to_skip_blocking_stat_calls(tmp_path, monkeypatch):
+        fake_lsof(tmp_path, monkeypatch, f'echo "$@" > "{tmp_path}/argv"\necho 4242\n')
+        assert chrome.chrome_pid(9351) == 4242
+        argv = (tmp_path / "argv").read_text().split()
+>       assert "-b" in argv and "-iTCP:9351" in argv
+E       AssertionError: assert ('-b' in ['-nP', '-t', '-iTCP:9351', '-sTCP:LISTEN'])
+
+tests/test_focus.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_focus.py::test_chrome_pid_gives_up_on_a_stalled_lsof - asse...
+FAILED tests/test_focus.py::test_chrome_pid_asks_lsof_to_skip_blocking_stat_calls
+2 failed, 609 passed in 58.89s
+exit=1

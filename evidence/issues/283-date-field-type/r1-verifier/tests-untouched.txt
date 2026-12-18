@@ -1,0 +1,7 @@
+$ git diff 1cdfdd9a HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git diff --stat ce0d3197 1cdfdd9a
+73	0	abx/tests/test_type.py
+37	0	stealth-check/t_abx.py
+$ git diff ce0d3197 1cdfdd9a | grep -c "^-[^-]"
+0

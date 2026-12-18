@@ -1,0 +1,32 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "correctness-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (SKILL.md each, used as review lenses)",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 187 (body, no comments); gh pr view 266 (open, ready, head a0d1a7a8; body 33 lines); gh pr diff 266",
+    "git diff origin/main..HEAD (merge-base == origin/main 5cf7abb8) of abx/abx/page.py, abx/tests/test_frames.py, abx/tests/test_world.py, stealth-check/t_abx.py, stealth-check/www/frame.html, stealth-check/www/probe.js, TELLS.md, DESIGN-abx.md, DECISIONS.md",
+    "abx/abx/page.py:438-520 (Tab, _world, eval, _object, call, read); grep for any other user of the deleted Tab.ctx (none); abx/tests/test_allowlist.py (Page.createIsolatedWorld already listed)",
+    "stealth-check/t_abx.py latest_per_page, wait_for, check_frames, run_checks check 40",
+    "evidence/issues/187-frame-probe/REPORT.md, r2-verifier/verdict.json, r2-verifier/integration.txt (checks 144/145 PASS, B3 foreign 0 on all 8 /frame.html rows, SUMMARY 145 PASS 0 FAIL), r2-verifier/main-abx-integration.txt (FAIL check 145 url=.../frame.html?name=same, FAIL B3 foreign 9 on the same-origin frame), r2-verifier/unit.txt, r2-verifier/head.txt, r1-verifier/cmd-times.txt (no slowdown: total 407.7 s branch vs 419.2 s main)"
+  ],
+  "checks": [
+    {"name": "full unit suite (cd abx && uv run pytest -q) at a0d1a7a8: 688 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched since tests commit d2c9bb08 (no merge commits on the branch): the only removed test lines are test_frames.py's two world-once lines from 612e3bf4, ruled accepted by the r1 verifier in DECISIONS.md '### #187 r1 verifier ruling on the test changes'", "result": "pass", "evidence": "tests-untouched.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "test-behavior-not-implementation",
+      "location": "abx/tests/test_frames.py:576,585-586",
+      "claim": "The test is still named '..._makes_its_world_once_however_often_it_lists', but its new assertion deduplicates (session, frame) pairs with a set, so it would pass if abx asked for the world on every listing on the same session (which the branch now does on every call). 'Once' is now Chrome's guarantee (mechanism.txt 9, 9, 9), not something this test observes; what it does pin is one attach for FB and that each world call goes to its own frame's session. A reader who trusts the name will think the call count is pinned.",
+      "evidence": "abx/tests/test_frames.py:585 `worlds = sorted({(s, p[\"frameId\"]) for s, m, p in fake.sent if m == \"Page.createIsolatedWorld\"})`; abx/abx/page.py:468 calls Page.createIsolatedWorld before every evaluate/resolve",
+      "reproduced": true,
+      "fix": "Add a one-line docstring (an added line, no ruling needed) saying what it now pins: one attach for the frame however often wait lists, and every abx-world call on that frame's own (session, frame) pair. A rename would be a changed test line and need a ruling, so prefer the docstring."
+    }
+  ],
+  "summary": "Reviewer r1, #187, PR #266 at a0d1a7a8 (branch level with origin/main). No blocking or should-fix findings. The abx change is a deletion: Tab._world drops its cached execution-context id and the reset-on-error, and asks Page.createIsolatedWorld (already on the allowlist, so no new CDP method and no new tell) before every call; no other code read Tab.ctx. The probe change is one condition (an in-frame mousedown is not counted as unfocused; mouseup, click and keys still are) plus the script tag, exactly the issue's proposed fix; the check-40 split keeps buttons==1 for every click and gates the move count only outside frames, where frames had no rows before, so nothing main judged is dropped. TELLS B3/B5/B13/C2, DESIGN-abx.md (the settle note no longer says the world is recreated) and DECISIONS.md match the code; SKILL.md needs no change (the agent-visible effect is open printing the right url). test_world.py drives `open` through cli.Run against a fake Chrome and asserts the printed url line and the worlds Chrome was asked to run code in, both observable; the verifier's mutation run shows it red at main's page.py. Evidence proves the Done-when: r2-verifier/integration.txt shows rows from both frame documents (check 144 PASS) and every probe-wide gate PASS with them, and main's abx FAILs check 145 and B3 on the same harness. My own unit run: 688 passed. One nit (R1, a stale test name). Proposed follow-up issue (not filed, gatekeeper files): the other local pages t_abx drives that load no probe.js."
+}

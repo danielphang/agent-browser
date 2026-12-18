@@ -1,0 +1,33 @@
+$ git rev-parse HEAD  # code under test (fix not applied); the new test is in the working tree
+b6ffcbcbce056abf2d3339a35e25439dbc81d235
+$ cd abx && uv run pytest -q tests/test_profiles.py -k relative
+..F.                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_relative_registry_dir_is_taken_from_the_folder_of_profiles_json _____
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1193/test_relative_registry_dir_is_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b02a330>
+
+    def test_relative_registry_dir_is_taken_from_the_folder_of_profiles_json(tmp_path, monkeypatch):
+        home = tmp_path / "home"
+        home.mkdir()
+        registry(home, work={"dir": "work-chrome", "port": 9336})
+        for cwd in ("repoA", "repoB"):
+            (tmp_path / cwd).mkdir()
+            monkeypatch.chdir(tmp_path / cwd)
+            for env in ({}, {"ABX_PROFILE": str(home / "work-chrome")}):
+>               assert run_with(home, {"ABX_PROFILE_NAME": "work", **env}).profile == home / "work-chrome"
+E               AssertionError: assert PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1193/test_relative_registry_dir_is_0/repoA/work-chrome') == (PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1193/test_relative_registry_dir_is_0/home') / 'work-chrome')
+E                +  where PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1193/test_relative_registry_dir_is_0/repoA/work-chrome') = <abx.cli.Run object at 0x10b001a90>.profile
+E                +    where <abx.cli.Run object at 0x10b001a90> = run_with(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1193/test_relative_registry_dir_is_0/home'), {'ABX_PROFILE_NAME': 'work'})
+
+/Users/dphang/dev/agent-browser-wt/issue-172/abx/tests/test_profiles.py:153: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_profiles.py::test_relative_registry_dir_is_taken_from_the_folder_of_profiles_json
+1 failed, 3 passed, 40 deselected in 0.09s
+exit=1
+
+=== second assert of the new test, pre-fix code b6ffcbc: ABX_PROFILE=<home>/work-chrome with {"dir": "work-chrome"}, cwd <scratch>/repoA
+$ uv run --project abx python contradiction.py <scratch>/home <scratch>/repoA
+Fail code 2: ABX_PROFILE=<scratch>/home/work-chrome contradicts profile 'work' (work-chrome); unset it
+exit=0

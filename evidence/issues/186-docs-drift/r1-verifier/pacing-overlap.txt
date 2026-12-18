@@ -1,0 +1,13 @@
+# TELLS B6/D4 new text: pacing staggers act starts on a domain, but a slow act can overlap the next.
+# Two Pacers (two agents) on one pacing.json, shared fake clock; agent A act lasts 20 s; 5 seeds.
+paced: waiting 2.2s
+paced: waiting 3.1s
+paced: waiting 5.9s
+paced: waiting 1.6s
+paced: waiting 1.9s
+seed 0: A act 0.00-20.00s; B.before waited 2.22s, B act starts 2.32s; staggered=True; overlaps A=True
+seed 1: A act 0.00-20.00s; B.before waited 3.09s, B act starts 3.19s; staggered=True; overlaps A=True
+seed 2: A act 0.00-20.00s; B.before waited 5.88s, B act starts 5.98s; staggered=True; overlaps A=True
+seed 3: A act 0.00-20.00s; B.before waited 1.59s, B act starts 1.69s; staggered=True; overlaps A=True
+seed 4: A act 0.00-20.00s; B.before waited 1.94s, B act starts 2.04s; staggered=True; overlaps A=True
+exit=0

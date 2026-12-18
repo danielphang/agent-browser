@@ -1,0 +1,89 @@
+{
+  "stage": "issue-283-code",
+  "round": 1,
+  "role": "coder",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md",
+    "principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "gh issue view 283 (body; no comments)",
+    "abx/abx/cli.py (cmd_type, check_ref, frame_tab, ref_tab, on_ref, click_ref), abx/abx/page.py (NO_TEXT_JS, FOCUS_JS, END_KEY_JS, Tab.ax_tree/call/box/click_node/hit_cover), abx/abx/human.py (click_point, clear_key_events), abx/abx/cdp.py",
+    "abx/tests/test_type.py, test_allowlist.py, test_it_coverage.py, ax_dates.json; test_snapshot.py #178 dates test",
+    "stealth-check/t_abx.py (runner, snapshot helpers, ALL_CHECKS, check_type_appends, check_stale_refs, #164 checks), stealth-check/server.py, stealth-check/www/dates.html, index.html (#164 late icons)",
+    "skills/browser/SKILL.md (date fields, type), DESIGN-abx.md (allowlist, type), TELLS.md B13, DECISIONS.md (#9 describeNode, #282 entries), evidence/issues/173-lsof-timeout/r1-coder/flakes.txt, open issue #209"
+  ],
+  "checks": [
+    {
+      "name": "tests first: 1cdfdd9a adds test_type.py's fake date and time field (parts with their own boxes, Chrome 158's describeNode shape) and two t_abx.py checks; at main's code the 4 new unit cases fail on the press position (outside the first part), the rest pass: 4 failed, 718 passed",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite with the fix (content of e38c3137; cd abx && uv run pytest -q): 722 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff: git diff 1cdfdd9a -- abx/tests stealth-check/t_abx.py at e38c3137 is empty (the tests commit only adds lines: 73 in test_type.py, 37 in t_abx.py)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, integration t_abx.py at e38c3137 run 1: check 190 `type <Date \"Tee date\" ref> MM/DD/YYYY --clear` 5 of 5 dates set (2028-01-15 .. 2032-05-19), each `ok`; check 191 the Month part ref sets 2029-06-20 (--clear) and 2030-07-21 (no --clear)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration t_abx.py at e38c3137, run 1, all checks: 190 PASS, 5 not exercised (focus checks, screen locked), 1 FAIL = #164 V1 'a focusable icon ...' with open issue #209's signature (its key list starts with the previous command's keyup ('u','e','latefield') caught by keys_in's 300 ms lead pad; latefield2='late', every key of this command in latefield2). Run 2 (integration-run2.txt): 191 PASS, 0 FAIL, 5 not exercised (focus checks), exit 0, checks 190/191 PASS again; flakes.txt",
+      "result": "pass",
+      "evidence": "flakes.txt"
+    },
+    {
+      "name": "main vs branch, same reproduction (throwaway Chrome :9346, dates.html, type <Date ref> MM/DD/YYYY --clear, 5 fresh loads): main ce0d3197 sets 162029-01-02 and 192032-01-02 for 02/16/2029 and 05/19/2032 and prints ok (2 of 5 wrong); branch sets all 5 dates. Branch better on 2 runs, equal on 3, worse on none",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "time field on the branch (not in the issue's proof): type <InputTime \"Tee time\" ref> \"hh:mm AM|PM\" --clear sets 21:30, 11:45, 15:20, 22:10, 06:55 in 5 of 5 runs",
+      "result": "pass",
+      "evidence": "branch-repro-time.txt"
+    },
+    {
+      "name": "the unit test pins the behaviour: mutants (first_part picks the last spinbutton; the shadow-root walk skipped) each fail all 4 new cases; file restored",
+      "result": "pass",
+      "evidence": "mutants.txt"
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py (launch restore, no steal, new-tab restore)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every Chrome run; integration.txt NOT-EXERCISED lines. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "process",
+      "location": "abx/abx/page.py:193, 234, 690",
+      "claim": "no-comments was applied by hand, not by a Comment Sicko subagent: this session has no Agent tool. The three new comments follow the file's convention (each *_JS constant and helper says what it answers and why).",
+      "fix": "Run /no-comments in a session that can spawn agents if the reviewer wants it."
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py Tab.first_part",
+      "claim": "Assumption, not reproduced: a page that hides the first part with CSS (display:none on ::-webkit-datetime-edit-month-field) now gets `not clickable (hidden)` where main clicked the box and typed into another part. An honest error instead of a wrong date; no fallback added (no speculative guard).",
+      "reproduced": false
+    },
+    {
+      "id": "C3",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "evidence/issues/283-date-field-type/INTENT.md Tier",
+      "claim": "By the workflow's rule this is tier high (it changes where an input command clicks), which asks for a reviewed design note before code. The design note is INTENT.md's Data shape section, written before the code but reviewed by no one yet; the orchestrator decides whether the reviewer round covers it."
+    }
+  ],
+  "summary": "Fixed #283: `type` on a date or time <input> clicks its first part (the first role=spinbutton in its user-agent shadow tree, via the already allowlisted DOM.describeNode), so keys fill the parts in order. Tests first (1cdfdd9a, red on main for the press position), fix e38c3137. Unit 722 passed. Issue proof: t_abx.py checks 190/191 PASS (5 of 5 dates, Month part with and without --clear); same local reproduction on main sets 2 of 5 wrong dates with ok. Integration run 1 had one FAIL, the known #209 flake in a #164 check. Focus checks not exercised (screen locked). No new CDP method; DECISIONS.md, TELLS B13, DESIGN, SKILL updated."
+}

@@ -1,0 +1,18 @@
+# The one FAIL in r1-verifier/integration.txt, and the same FAIL line in t_abx runs of other branches made before #169's change (none of them touch press or type). Signature of #209: the key list starts with the previous check's last keyup ('u','e','latefield2'); fruitbtn got its keydown/keyup and 'Banana' was picked.
+
+$ grep -rh "^FAIL type: a <button role=combobox>" <file>  (first line of each file = its command and HEAD)
+== evidence/issues/169-mac-editing-commands/r1-verifier/integration.txt
+$ uv run --project abx python stealth-check/t_abx.py --out evidence/issues/169-mac-editing-commands/r1-verifier/integration   (HEAD 168ef68, Sun Dec  6 02:26:27 PST 2026)
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+== evidence/issues/167-frame-shadow-text/r1-verifier/integration.txt
+$ uv run --project abx python stealth-check/t_abx.py --out evidence/issues/167-frame-shadow-text/r1-verifier/integration  (HEAD d52c862)
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+== evidence/issues/166-challenge-once-per-document/rf2-coder/integration.txt
+$ uv run --project abx python stealth-check/t_abx.py --out /Users/dphang/dev/agent-browser-wt/issue-166/evidence/issues/166-challenge-once-per-document/rf2-coder/integration   (HEAD 8273993)
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+== evidence/issues/169-mac-editing-commands/r1-coder/integration-run2.txt
+$ uv run --project abx python stealth-check/t_abx.py --out evidence/issues/169-mac-editing-commands/r1-coder/integration-run2   (HEAD 03a5f67; screen: screen-state-run2.txt)
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'late
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+
+type's per-character events are byte-identical on main and the branch: type-events-same.txt

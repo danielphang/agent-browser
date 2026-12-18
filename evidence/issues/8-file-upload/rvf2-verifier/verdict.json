@@ -1,0 +1,44 @@
+{
+  "stage": "issue-8-review-fix-verify",
+  "round": 2,
+  "role": "verifier (narrowed re-check after review fix wave 2, burn-down loop 4; kickoff calls it round 4 / r4-verifier, written to rvf2-verifier/ because r4-verifier/ holds the loop-2 round-4 verdict that DECISIONS.md D-8 cites)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/gate.py",
+    "gh issue view 8 (body + comments)", "gh pr view 65 (head ef7fd01, ready, MERGEABLE)",
+    "evidence/issues/8-file-upload/INTENT.md", "evidence/issues/8-file-upload/gates.txt",
+    "evidence/issues/8-file-upload/r2-review/verdict.json", "evidence/issues/8-file-upload/rvf1-verifier/verdict.json",
+    "evidence/issues/8-file-upload/rvf2-coder/verdict.json", "evidence/issues/8-file-upload/rvf2-coder/red-R2-1-e2e.txt",
+    "evidence/issues/8-file-upload/rvf2-coder/green-R2-1-e2e.txt", "evidence/issues/8-file-upload/rvf2-coder/extra/nested_oopif.py",
+    "evidence/issues/8-file-upload/rvf2-coder/integration-t_abx.txt (tail)",
+    "evidence/issues/8-file-upload/c2-verifier/regression-main-vs-branch.txt", "evidence/issues/8-file-upload/c2-verifier/cover-wording-main-vs-branch.txt",
+    "git show 055fef1 46e1579 (the fix wave's diff)", "git show --remerge-diff ebe3997",
+    "abx/abx/cli.py (frame_tab, ref_tab, on_ref, cmd_upload)", "abx/abx/page.py (Tab.root)",
+    "DECISIONS.md D-8 (loop-2 r4, c2, rvf1, gatekeeper and rvf2 bullets)"
+  ],
+  "checks": [
+    {"name": "unit suite on branch HEAD ef7fd01 (macOS, after merge of origin/main b2feab3): 494 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "R2-1 unit case red on the test-only commit 055fef1 (`no file chooser opened`, pytest exit 1), green on HEAD", "result": "pass", "evidence": "R2-1-unit-red-green.txt"},
+    {"name": "issue proof: stealth-check/t_upload.py on a throwaway Chrome (9339), local pages: 28/28 PASS, exit 0 (resume.txt name/size/contents received; trusted click -> input -> change; >=10 moves; clean probe; refusals)", "result": "pass", "evidence": "integration-upload.txt"},
+    {"name": "R2-1 end to end (local nest-top -> cross-site nest-mid -> same-site nest-in): branch refuses `upload inside a cross-site iframe is not supported` in 0.2 s with no page event; pre-fix 055fef1 clicks, page gets trusted click+cancel, `no file chooser opened` after 4.0 s; main has no upload (exit 2)", "result": "pass", "evidence": "R2-1-e2e-branch-prefix-main.txt"},
+    {"name": "main-vs-branch regression run (c2-verifier's verify8c2.py, same pages, b2feab3 vs ef7fd01): click cases K1-K4/KF identical in outcome (refused / trusted iframe clicks); same-site iframe upload UF1 still uploads; cross-site UF2 refused before any click; main does better on no case", "result": "pass", "evidence": "regression-main-vs-branch.txt"},
+    {"name": "full integration stealth-check/t_abx.py (9335) on HEAD: 103 PASS, 0 FAIL, 3 not exercised (screen locked), exit 0", "result": "pass", "evidence": "integration-t_abx.txt"},
+    {"name": "tests-untouched diff: fix wave adds lines only (0 removed); merge ebe3997 drops the branch's own duplicate \"Page.enable\" and rewords a comment (same 26 ALLOW members as the tag); 0 lines of main's tests removed or changed at HEAD; ruled in DECISIONS.md D-8 (rvf2-verifier bullet)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "focus: frontmost app unchanged by upload / t_abx focus checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt, screen-state-upload.txt, screen-state-t_abx.txt show com.apple.loginwindow; t_abx lists its 3 focus checks NOT-EXERCISED, t_upload its focus INFO as NOT EXERCISED"}
+  ],
+  "findings": [
+    {"id": "RVF2-V1", "severity": "nit", "lens": "test coverage",
+     "location": "stealth-check/t_upload.py (no iframe case)",
+     "claim": "The committed integration proof has no iframe case. Same-site upload, the cross-site refusal and the R2-1 nested refusal are proven end to end only by verifier/coder scripts under evidence/ (verify8c2.py, nested_oopif.py), so a later change to frame_tab or Tab.root could regress them with t_upload still 28/28. The unit cases cover the guard against a fake.",
+     "evidence": "regression-main-vs-branch.txt (UF1/UF2), R2-1-e2e-branch-prefix-main.txt; `grep -i frame stealth-check/t_upload.py` finds nothing",
+     "reproduced": true,
+     "fix": "Move the upframes.html and nest-*.html cases into t_upload.py (follow-up, not this PR)."},
+    {"id": "RVF2-V2", "severity": "nit", "lens": "noise check",
+     "location": "regression-main-vs-branch.txt K1/K4",
+     "claim": "In this run branch `click` names the cover `#document-fragment` where main names `span` for K1/K4. Not a regression: the outcome (refused, no page event) is identical, and c2-verifier's 8-run sample shows both trees give the same mix of button/input/span/#document-fragment, driven by the random click point inside the file input's UA shadow. The naming gap itself is #152 (R2-3).",
+     "evidence": "regression-main-vs-branch.txt; c2-verifier/cover-wording-main-vs-branch.txt",
+     "reproduced": true}
+  ],
+  "summary": "R2-1 FIXED: cmd_upload now checks el.root().oopif, so a ref in a same-site frame nested inside a cross-site (out-of-process) frame is refused before any click. Unit: red on the test-only commit 055fef1, green on HEAD. End to end on local pages: branch refuses in 0.2 s with no page event; pre-fix clicks (trusted click + cancel on the nested input) and fails after 4.0 s with `no file chooser opened`. The guard does not over-refuse: a same-site iframe upload (UF1) still lands a.txt with a trusted change, and a direct cross-site frame (UF2) is still refused. Issue Done-when holds: t_upload 28/28 (resume.txt name, size 22, contents received after a trusted click -> input -> change with 49 moves; probe clean; refusals). Regression: units 494 passed, t_abx 103/0/3 not exercised, main-vs-branch on the c2 reproduction pages shows main better on no case. The fix wave is one line in cli.py and one added unit test; no new CDP method, no new tell. Test lines: the merge ebe3997 drops only the branch's own duplicate Page.enable entry and rewords its comment; ALLOW is unchanged as a set; ruled accepted in DECISIONS.md D-8. Focus checks not exercised (screen locked). Two nits, neither fails the round."
+}

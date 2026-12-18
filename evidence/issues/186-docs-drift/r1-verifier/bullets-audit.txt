@@ -1,0 +1,98 @@
+# Verifier line-by-line audit of every #186 bullet at HEAD 53e09ad. Code facts: runtime-facts.txt, pacing-overlap.txt, contract-main-vs-branch.txt
+
+== README :10-11 line count / 19 CDP methods
+$ grep -n "one dependency\|short CDP allowlist" README.md
+10:- **`abx`** — a small Python CLI (`abx/`, one dependency) that drives Chrome over the DevTools protocol directly. No
+11:  Playwright/Puppeteer/patchright: it uses a short CDP allowlist, enforced by a unit test, and none of the methods
+verdict: fixed: numbers dropped (wc -l now 1842 lines; ALLOW has 24 methods + 2 events)
+
+== README :152 Both scripts
+$ grep -n "These scripts" README.md
+152:These scripts keep their throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
+verdict: fixed: t_abx/t_profiles/t_upload all read ABX_IT_BASE (runtime-facts.txt)
+
+== README :155 macOS runner
+$ grep -n "on Ubuntu\|more than Markdown\|test_profiles.py" README.md
+155:CI (`.github/workflows/test.yml`) runs only the unit tests, on Ubuntu, for every PR and push to main that changes
+156:more than Markdown or `evidence/`. It skips the one test that needs a Mac's everyday Chrome data dir
+157:(`test_profiles.py`), so run the unit tests locally too. The integration test needs a real Chrome and a display, so
+verdict: fixed: runs-on ubuntu-latest, paths-ignore evidence/** **/*.md, the only skipif is test_profiles.py:95 (runtime-facts.txt)
+
+== DESIGN :5 upload out of scope
+$ grep -n "^Later steps" DESIGN-abx.md
+5:Later steps (1Password, batch, full stealth probe suite) are out of scope unless the acceptance task needs them.
+verdict: fixed
+
+== DESIGN non-goals upload + per-window caps
+$ grep -n "^1Password\|dwell scaled by page length" DESIGN-abx.md
+262:1Password `--secret`, `batch`, `tabs`, `js`, console/network
+263:reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2).
+verdict: fixed: neither listed; tabs/js/batch are indeed not subcommands
+
+== DESIGN :63-66 launch restore
+$ grep -n "restore_front\|-only pid -only bundleid\|TESTED #4" DESIGN-abx.md
+66:  `lsappinfo info -only pid -only bundleid`), run `open -na "Google Chrome" --args --user-data-dir=$ABX_PROFILE
+69:  (`restore_front`: `open -b <bundleid>`, or by pid through JXA when that app is another Chrome) [TESTED #4: brief
+verdict: fixed: matches chrome.py frontmost/activate_cmd/restore_front/ensure 2 s loop (JXA also when bundle is unknown; omitted, harmless)
+
+== DESIGN :39 cdp.py event handlers / event()
+$ grep -n "event handlers that run\|event()" DESIGN-abx.md
+40:                           attach; event handlers that run while a call waits (JS dialogs, #11); `event()` returns an
+verdict: fixed: cdp.py handlers/events/_on_event/event
+
+== DESIGN :134 hit test
+$ grep -n "getNodeForLocation" DESIGN-abx.md
+23:  `Accessibility.getFullAXTree`, `DOM.getContentQuads`, `DOM.getNodeForLocation` (hit test, v2.3), `DOM.resolveNode`, `Page.createIsolatedWorld`, `Page.navigate`,
+138:  and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
+verdict: fixed: page.py:590
+
+== DESIGN :161 characters outside the table
+$ grep -n "Other printable characters\|not printable" DESIGN-abx.md
+166:  keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Other printable characters (#10,
+168:  `code ""` and keyCode 0. A character that is not printable (tab, newline, a control or format character) is a usage
+verdict: fixed: key_for_char runs and abx type exit 2 in runtime-facts.txt
+
+== TELLS A1 bin/agent-chrome
+$ grep -n "^| A1 " TELLS.md
+10:| A1 | `navigator.webdriver === true` (from `--enable-automation`) | Chrome launched by abx (`chrome.ensure`: `open -na` with exact flags), never by a framework | probe `webdriver`; t_abx.py "probe: webdriver false everywhere",
+verdict: fixed: no bin/, chrome.ensure open -na
+
+== TELLS A7 non-default port
+$ grep -n "^| A7 " TELLS.md
+16:| A7 | Debug port discoverable from the page (page probes `ws://127.0.0.1:9222`, a known port-scan technique) | bind 127.0.0.1; rely on Chrome Local Network Access gating. The port is the well-known default 9222 unless `ABX_POR
+verdict: fixed: default 9222 (profile_settings in runtime-facts.txt)
+
+== TELLS B6 one in-flight
+$ grep -n "^| B6 " TELLS.md
+31:| B6 | Focus emulation side-effect: several tabs report `visible`+`hasFocus()` simultaneously (impossible for a human); detectable by a site comparing its own tabs (BroadcastChannel/localStorage) | never run 2 tabs of the same 
+verdict: fixed: overlap reproduced over 5 seeds (pacing-overlap.txt); SKILL.md one agent per site
+
+== TELLS D4 (grep match, not listed)
+$ grep -n "^| D4 " TELLS.md
+68:| D4 | Parallel tabs hitting one domain | one agent per site (skill); pacing starts acts on a domain a sampled gap apart, but a slow act can overlap the next | — | TODO |
+verdict: fixed, same as B6
+
+== TELLS C7 easing
+$ grep -n "^| C7 " TELLS.md
+49:| C7 | Instant `scrollTo` jumps | mouse-wheel steps of 80–120 px, 30–90 ms apart (uniform, no easing) | log wheel events vs scroll jumps; t_abx.py "scroll command: wheel steps", "probe: no scroll without wheel (C7/C11)" | TESTE
+verdict: fixed: scroll_steps uniform 80-120 px / 30-90 ms (runtime-facts.txt)
+
+== TELLS D9 elementFromPoint in isolated world
+$ grep -n "^| D9 " TELLS.md
+73:| D9 | Honeypots: hidden links/fields (`display:none`, off-screen, opacity 0, `email_confirm`-style inputs, robots-Disallow paths) — hard override ≥80 (`beh.nav.honeypot`). An a11y snapshot can list visually hidden elements | s
+verdict: fixed: DOM.getNodeForLocation
+
+== CONTRACT :37 Pacer.response
+$ grep -n "^| .Pacer.response" abx/tests/CONTRACT.md
+37:| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issue #13: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (they differ after a redirec
+verdict: fixed (contract-main-vs-branch.txt)
+
+== CONTRACT :60 pick_new_tab orphan
+$ grep -n "^| .pick_new_tab" abx/tests/CONTRACT.md
+60:| `pick_new_tab` | `(before: list[dict], after: list[dict], current_target_id: str) -> str \| None` | lists are `Target.getTargets` `targetInfos`. Among `type=="page"` targets in `after` whose `targetId` is not in `before`: the
+verdict: fixed (contract-main-vs-branch.txt)
+
+== CONTRACT :43 format_snapshot keywords
+$ grep -n "^| .format_snapshot" abx/tests/CONTRACT.md
+43:| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = None, on_screen: set[int] \| None = None, frames: dict \| None = None) -> str` | `nodes` =
+verdict: fixed (contract-main-vs-branch.txt)

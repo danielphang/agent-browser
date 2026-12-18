@@ -1,0 +1,46 @@
+== R289-1 part 1: stale lines in REPORT.md at HEAD (outside the quoted R289-1 finding text) ==
+$ grep -n "awaits the r1 verifier" REPORT.md | grep -v "R289-1"
+matches above (none = gone)
+$ grep -n "SIGKILL of the renderer process was not run" REPORT.md | grep -v "R289-1"
+matches above (none = gone)
+
+== same greps at f2240a23 (before the wave) ==
+40:- Check 213 changed after the tests commit. It awaits the r1 verifier's ruling (finding C289-1, `DECISIONS.md`).
+42:  and the sad tab. A SIGKILL of the renderer process was not run.
+
+== SIGKILL proof row now in REPORT.md, and the evidence it cites ==
+32:| The issue's own kill, a SIGKILL of every renderer process: `snapshot` says the tab crashed, `open` loads the URL, the next snapshot reads it; main exits 3 on each step | pass | `r1-verifier/e2e-branch.txt` (P4), `r1-verifier/main-vs-branch.txt` |
+87:| issue proof Done-when 2, real CLI on a headed Chrome: same-host reopen after Page.crash (P1) and after SIGKILL of every renderer process (P4, an OOM-style kill the coder did not run): open ok url=, request sent, snapshot reads it; probe outer 1200x1546 > inner, visible, cdpEver false | pass | `r1-verifier/e2e-branch.txt` |
+$ grep -n "P4" r1-verifier/main-vs-branch.txt
+23:P4 SIGKILL all renderer pids; screenshot          Internal error                         Internal error
+24:P4 snapshot                                       exit 3, 15.1 s                         exit 1 crashed, 15.1 s
+25:P4 open index.html?tag=v4after                    exit 3, 15.1 s, no request             ok url=...v4after 16.2 s, request sent
+26:P4 snapshot                                       exit 3, 15.1 s                         ok 0.1 s
+27:P4 probe rows of v4after                          (none)                                 outer 1200x1546, visible at t=240
+
+== ruling cited by REPORT.md exists in DECISIONS.md ==
+49:Check 213 changed after the tests commit. The r1 verifier ruled it Accepted (`DECISIONS.md`, "Ruling: #289 test lines
+92:| tests-untouched since aa39b890: abx/tests added lines only; stealth-check/t_abx.py check 213 changed (8 removed/changed, 12 added), ruled Accepted by this verifier in DECISIONS.md ('Ruling: #289 test lines changed after the tests commit') | pass | `r1-verifier/tests-untouched.txt` |
+102:| tests-untouched since the tests commit aa39b890 (branch's own commits, no merges): abx/tests added lines only; stealth-check/t_abx.py check 213 changed (8 lines), ruled Accepted by the r1 verifier in DECISIONS.md ('Ruling: #289 test lines changed after the tests commit') | pass | `r1-review/tests-untouched.txt` |
+105:- **R289-1** (should-fix) REPORT.md and the PR body are stale against the round they now describe. REPORT.md:40 and the PR body say check 213 'awaits the r1 verifier's ruling'; the ruling exists (DECISIONS.md 'Ruling: #289 test lines changed after the tests commit', Accepted). REPORT.md:42 says a SIGKILL of the renderer was not run; r1-verifier ran it (P4) and it passed. 'Checks by round' has only r1-coder (REPORT.md:54), so the table shows the coder's gate 'fail' with C289-1 blocking and no r1-verifier round. A cold reader of the merge artifact sees an open blocking finding that is closed. — REPORT.md:40 '- Check 213 changed after the tests commit. It awaits the r1 verifier's ruling (finding C289-1, `DECISIONS.md`).'; REPORT.md:42 'A SIGKILL of the renderer process was not run.'; r1-verifier/main-vs-branch.txt P4 rows; r1-verifier/verdict.json finding V289-1
+2922:## Ruling: #289 test lines changed after the tests commit (2026-12-09, burn-down loop 4, r1 verifier)
+2923-- **Lines.** `stealth-check/t_abx.py` in `d0450977`, after the tests commit `aa39b890`: check 213 (`ALL_CHECKS[213]`
+2924-  and `check_alert_blocks_open`), 8 lines removed or changed, 12 added. `time.sleep(5.5)` between the two commands
+2925-  becomes `abx wait --text "never on this page" --timeout 8`, the check gains `w.code == 3`, and the label, docstring and
+2926-  detail text say so. `abx/tests` gained one test, added lines only. No merge commits
+2927-  (`evidence/issues/289-crashed-tab-open/r1-verifier/tests-untouched.txt`).
+2928-- **Ruling.** Accepted. The first form asked for a state Chrome 158 did not produce. With no DevTools session on the
+
+== Checks by round: sections at HEAD vs before ==
+HEAD:
+54:### r1-coder — coder round 1
+77:### r1-verifier — verifier round 1
+95:### r1-review — code-reviewer round 1
+107:### rvf1-coder — coder round 1
+f2240a23:
+54:### r1-coder — coder round 1
+
+== report.py regeneration: generated tables vs REPORT.md's 'Checks by round' section ==
+report.py exit=0
+$ diff <(python3 report.py evidence/issues/289-crashed-tab-open) <(sed -n "/^### r1-coder/,\$p" REPORT.md)
+diff exit=0 (0 = REPORT.md's 'Checks by round' is exactly report.py's output at HEAD)

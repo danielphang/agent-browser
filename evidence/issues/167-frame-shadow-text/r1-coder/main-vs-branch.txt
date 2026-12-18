@@ -1,0 +1,14 @@
+$ python3 evidence/issues/167-frame-shadow-text/r1-coder/compare.py evidence/issues/167-frame-shadow-text/r1-coder/integration-red.txt evidence/issues/167-frame-shadow-text/r1-coder/integration.txt   # same t_abx.py (tests commit 694f6d7): main's code vs the fix 1964824
+checks: main 124, branch 124
+PASS on main, not PASS on the branch (0):
+not PASS on main, PASS on the branch (6):
+  FAIL -> PASS  type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)
+  FAIL -> PASS  frames: wait --text finds each iframe's click result, which only that iframe shows (#167)
+  FAIL -> PASS  frames: wait --text finds an iframe the page adds 1.5 s after loading, and late text in another (#167)
+  FAIL -> PASS  frames: text prints each iframe's text under its `- iframe` line, not in the page's text (#167)
+  FAIL -> PASS  shadow: wait --text finds text an open shadow root renders 1.5 s after loading, a nested one's too (#167)
+  FAIL -> PASS  shadow: text prints the open shadow roots' text, not their <style> or the text they replaced (#167)
+not PASS on both:
+  NOT-EXERCISED / NOT-EXERCISED  launch: frontmost app restored after launch
+  NOT-EXERCISED / NOT-EXERCISED  focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED / NOT-EXERCISED  focus: frontmost app restored after new-tab click

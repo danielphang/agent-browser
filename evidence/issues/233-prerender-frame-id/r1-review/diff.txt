@@ -1,0 +1,487 @@
+$ git diff origin/main...HEAD -- . ':!evidence'   (origin/main ec78c30a147a21654daba8fba8f1356f7a4beef1, HEAD 5c49690b53d790b091bdbfb84befb7cb2b9c67a3)
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 08d77f62..104a0d5e 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -3005,3 +3005,78 @@ Undo: revert 313acb1.
+ - **Why.** Nits do not block under the merge rule, and another fix wave for them would cost more than it catches.
+   Evidence: `evidence/issues/290-download-report/gates.txt`, `REPORT.md` ("Deferred").
+ - **Undo.** Work #332; nothing to revert.
++
++## #233: abx uses the main frame id Chrome reports after it shows a prerendered page (2026-12-09, burn-down loop 4, r1 coder)
++- **What.** `Tab.frame_id` holds the id Chrome gives a Tab's frame. For the page it starts as the target id. When
++  Chrome answers `Page.createIsolatedWorld` for the page with `No frame for given id found`, `Tab._world` reads the
++  main frame's id with `Page.getFrameTree`, keeps it in `frame_id` and asks for the world again. `hit_at`, `off_pane`,
++  `hit_cover` and `_wheel_point` compare a hit test's frame id with `frame_id`, no longer with the target id.
++- **Why.** A page can prerender its next page with `<script type="speculationrules">`. When a click shows that page,
++  Chrome keeps the tab's target id, and its main frame keeps the prerendered page's id. It keeps that id across later
++  `open`s. abx assumed the main frame's id is the target id (DESIGN-abx.md, now corrected), so every isolated-world
++  call failed. On main, the click printed `settle: timeout` and `url=?` after 26 s. Every later command read an empty
++  url, title and text, a click on a fresh ref said `stale ref`, and the action log rows carried url ''
++  (`evidence/issues/233-prerender-frame-id/r1-coder/repro/e2e-main.txt`, `main-vs-branch.txt`). Inferred from the code, not run: an act there paces on
++  domain '', and a captcha on such a page is not handed off. The issue's hypothesis (a target swap read
++  as a closed tab, #146) does not hold: the target id stays the same.
++- **New CDP method: `Page.getFrameTree`** (allowlisted, TELLS B16). It is read-only: Chrome answers it from its own
++  frame data, runs no page script and enables no domain. abx sends it only on the page, only after Chrome refused the
++  main frame's id, at most once per refusal. The issue's other candidate, the root node of `Accessibility.getFullAXTree`
++  (already allowlisted), was rejected: an AX read stalls a big page's main thread (TELLS B14).
++- **Decided without the user: read the id again on Chrome's refusal, not once per command.** The issue proposed reading
++  the main frame id once per command. But the click that shows the prerendered page changes the id during that
++  command, so a once-per-command read would leave that click with `settle: timeout` and `url=?`
++  (`test_prerender.py::test_the_click_that_shows_a_prerendered_page_reports_that_page`). A `back` to a page loaded in
++  the tab brings the target id back, and the re-read handles that too (`repro/e2e-branch.txt`, rows 10-11 of
++  `main-vs-branch.txt`). Reading the id before every world call was also rejected: it adds a round trip to every call,
++  and a page that was never prerendered gains nothing from it.
++- **Decided without the user: match Chrome's error text.** Only `No frame for given id found` leads to the re-read.
++  Any other error, a closed session for example, reaches the caller unchanged, as on main, so `stale ref` and
++  `page not responding` keep their meaning. An iframe's refusal is never re-read: there it means the frame is gone
++  (`test_frames.py::test_ref_into_missing_frame_is_stale`; mutation M3 in `r1-coder/mutation.txt`).
++- **Decided without the user: tier high, no separate design-review agent.** A new CDP method makes this tier high,
++  which calls for a reviewed design note before code. The note is in `INTENT.md`, and the r1 reviewer reviews it with
++  the diff. The coder session had no subagent tool to start a separate reviewer.
++- **Out of scope.** Chrome does not prerender for a tab with a DevTools session (`PrerenderingDisabledByDevTools`), so
++  a page that loads during an abx command is never prerendered, while a person's Chrome would prerender it. This may be
++  a tell (TELLS B16 residual), proposed as its own issue.
++- **Check 216 changed after the tests commit; the r1 verifier rules on it.** Integration run 1 ran with the screen
++  locked (`r1-coder/integration-1.txt`) and failed 216. The headful window was hidden, Chrome started no prerender (no
++  prerender target, no GET of the detail page), and the click on that link did not navigate. main's code does the same
++  there (`r1-coder/repro/spike_headful_main_first.txt`). A plain link click in that window navigates
++  (`spike_headful_branch_second.txt`). Check 216 now passes `locked_out` when the detail page's GET carried no
++  `Sec-Purpose: prefetch;prerender`. `t_abx.check()` then reports it NOT-EXERCISED, but only with the screen locked, as
++  it already does for focus checks (`repro/check_locked_out.txt`). Every pass condition stays. With the screen unlocked,
++  a missing prerender still fails the check. The real-Chrome proof with the screen locked is the headless run in
++  `main-vs-branch.txt`.
++- **Out of scope (proposed issue): a click in a hidden window on a link that a speculation rule names does not
++  navigate.** abx prints `ok` and the old url, on main's code and on this branch (`spike_headful_main_first.txt`,
++  `spike_headful_branch_first.txt`). A person's window is visible when they click, but an agent's window can be
++  hidden (screen locked, or covered, TELLS A10).
++- **Tests.** In b87c3c7d, added lines only: `abx/tests/test_prerender.py` (a fake Chrome whose main frame id is not
++  the target id: `text`, `snapshot`, a `click` on a ref, and the click that shows the page; a control for a page never
++  prerendered), `test_allowlist.py` (`Page.getFrameTree`), t_abx.py `ALL_CHECKS[216]` and `check_prerender`, and the
++  pages `stealth-check/www/prerender.html`, `prerender-list.html`, `prerender-detail.html` (they do not load the
++  probe).
++- **Undo.** Revert the #233 squash commit.
++
++## Ruling: #233 test lines changed after the tests commit (2026-12-09, burn-down loop 4, r1 verifier)
++- **Lines.** `stealth-check/t_abx.py` in `c77505d6`, after the tests commit `b87c3c7d`: 5 lines removed or changed, 9
++  added. `check()` gains `locked_out=False`, and its lock condition becomes `locked_out or name.startswith("focus:") or
++  "frontmost" in name` (2 lines that predate #233). `check_prerender` reads the detail page's first GET's
++  `Sec-Purpose` once, puts it in the detail text as before, and passes `locked_out="prerender" not in purpose`; its
++  docstring says why. `abx/tests` is unchanged since the tests commit (it added lines only), and there are no merge
++  commits (`evidence/issues/233-prerender-frame-id/r1-verifier/tests-untouched.txt`).
++- **Ruling.** Accepted. Every pass condition of check 216 is unchanged, and no other check's call changed. The new
++  path turns a check into NOT-EXERCISED only when two things hold: the screen was locked at run start
++  (`PRE_FRONT` is loginwindow), and the detail page's first GET was not a prerender. With the screen unlocked, a
++  missing prerender still fails 216. With it locked and a prerender made, 216 is still judged. NOT-EXERCISED counts as
++  not passed under the workflow's lock rule, so this can only hide a failure on a locked run, as for focus checks.
++  It is needed because a hidden window starts no prerender, on main's code too
++  (`r1-coder/repro/spike_headful_main_first.txt`, `r1-coder/integration-1.txt`), so the old form failed every locked
++  run for a reason that is not abx's. The real-Chrome proof on a locked screen is the headless main-vs-branch run
++  (`r1-verifier/main-vs-branch.txt`); one unlocked t_abx.py run is still owed for 216. The verifier's locked run at
++  253159b0 shows the same: no prerender GET (`Sec-Purpose=''`), the link click stayed on the list page, and 216 reads
++  NOT-EXERCISED (`r1-verifier/integration.txt` line 183).
++- **Residual (nit).** t_abx.py's header still says NOT-EXERCISED covers focus/front-app checks only.
++- **Undo.** Revert the t_abx.py hunk of c77505d6. Check 216 then fails on every locked run.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index d3024b2a..6ce73bc7 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -29,11 +29,19 @@ Consequences:
+   previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9; a date or time input's parts, #283), `Page.enable` +
+   `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event); for `upload` only (#8,
+   DECISIONS D-8): `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles` (+ the event `Page.fileChooserOpened`).
+-  Events read only, no command (#290): `Page.downloadWillBegin`, `Page.downloadProgress`.
++  Events read only, no command (#290): `Page.downloadWillBegin`, `Page.downloadProgress`. `Page.getFrameTree`: the
++  page's main frame id, read only after Chrome refused the one abx had (#233, below).
+   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
+   `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`,
+   `Target.closeTarget` (closes without the page's `beforeunload`, unlike a person's close: #106 V106-1).
+-- The main frame's `frameId` == its `targetId` [TESTED in spike]. Isolated world name is fixed (`abx`).
++- The main frame's `frameId` is its `targetId` [TESTED in spike] until Chrome shows a page it prerendered in the tab
++  (`<script type="speculationrules">`, then a click on the link). The tab keeps its target id, and its main frame
++  keeps the prerendered page's id, also across later `open`s; a `back` to a page loaded in the tab brings the target
++  id back [TESTED, #233]. Chrome then makes no isolated world for the old id (`No frame for given id found`), so
++  `Tab._world` reads the main frame's id with `Page.getFrameTree` and asks again; `Tab.frame_id` holds it for the
++  command, and hit tests compare with it. Chrome prerenders only for a tab with no DevTools session
++  (`PrerenderingDisabledByDevTools`), so only a page that loads between abx commands is prerendered.
++  Isolated world name is fixed (`abx`).
+ 
+ ## Layout
+ ```
+diff --git a/TELLS.md b/TELLS.md
+index ec169c16..ae150c89 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -38,6 +38,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | B7 | Emulation overrides patchright may send (`setDeviceMetricsOverride` when a viewport is set, `setEmulatedMedia`) | connect with no viewport (`no_viewport`), never set media/locale/tz | probe inner/outer size, matchMedia vs OS settings | PROBE |
+ | B11 | Tab closed by `Page.close` on its own session (#106: `abx back` in an adopted tab with no previous page). Chrome runs the same path as a person's tab close: `beforeunload` first, then `pagehide`/`visibilitychange`/`unload`; nothing runs in any page and no domain is enabled. `Target.closeTarget` (r1) skipped `beforeunload` (pagehide only), a sequence a person's close never makes, and silently discarded leave-guarded pages (V106-1, `evidence/issues/106-close-tab-opener/r1-verifier/repro-branch.txt`); it is now on the never list. A page that cancels `beforeunload` after user activation gets Chrome's "Leave site?" and stays open: abx exits 3 and leaves the choice to the user. Residuals: (a) Chrome picks the tab it shows next by its own rules (the opener, or another tab the opener opened earlier); abx cannot show the opener without a forbidden method, and `visibilityState` cannot tell (it follows focus emulation and occlusion: `evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`), so in that case the next act goes to a tab that is not the shown one, under focus emulation (B6 class); (b) Chrome's own UI close paths were not driven side by side (no allowed way to send a browser Cmd+W); the match rests on `Page.close` being documented to run `beforeunload` hooks and on the observed sequence | only for tabs the agent's own tab opened; never the agent window; never `Target.activateTarget` / `Page.bringToFront` / `Target.closeTarget` | unit `test_back_close.py`, `test_allowlist.py` NEVER; t_abx.py "back: no previous page in an adopted tab closes it…", "back: click in the opener after the close lands visible and focused (#106)", "back: closing an adopted tab runs its beforeunload first…", "back: a tab kept open by "Leave site?" is handed to the user…"; probe-wide B5 check covers the opener after the close | PROBE (local) |
+ | B15 | Download events (#290): when an act's navigation turns into a download (a link to an attachment, or `open` of its URL), abx reads the `Page.downloadWillBegin` and `Page.downloadProgress` events Chrome sends a session that enabled Page (every act does, B12) and reads `isDownload` from `Page.navigate`'s answer. Reading an event sends nothing, and no page sees it. abx sends no download command (`Browser.setDownloadBehavior`, `Page.setDownloadBehavior` stay off the allowlist), so Chrome saves the file as it does for a person: the profile's download folder, its own naming (` (1)` for a second copy), its download bubble. The site gets one request, the same as a person's click or typed URL. Residuals: (a) a download that a page starts in a new tab is saved with no event on the agent's session, so abx does not report it; (b) Chrome 158 marks both Page events deprecated in favour of `Browser.downloadWillBegin`/`downloadProgress`, which it sends only after `Browser.setDownloadBehavior` with `eventsEnabled`, a command abx never sends. If Chrome stops sending the Page events, abx reports no download: a click prints a plain `ok` as on main, and `open` of an attachment exits 0 with no `download:` line. The two t_abx.py download checks then fail (DECISIONS #290, `evidence/issues/290-download-report/rvf1-coder/repro/protocol_download.txt`) | read the events only; never set a download behaviour or path | unit `test_download.py`; t_abx.py "download: a click on dl.html's link to statement.csv …" and "download: `abx open` of statement.csv …" (one GET and one file per command, none in ~/Downloads); dl.html loads the probe, so the probe-wide checks judge the click there | TESTED locally (`evidence/issues/290-download-report/r1-coder/integration.txt`) |
++| B16 | Main frame id lookup (#233): `Page.getFrameTree` on the page's own session, sent only when Chrome answers `No frame for given id found` to `Page.createIsolatedWorld` for the main frame. That happens after Chrome shows a page it prerendered (speculation rules) in the agent tab: the tab keeps its target id and its main frame keeps the prerendered page's id (`evidence/issues/233-prerender-frame-id/r1-coder/repro/e2e-main.txt`). The call is answered by Chrome's DevTools agent from its own frame data: no page script runs, no domain is enabled, and nothing in the page changes, so no page sees it. Residual (not caused by this method, noted for #233's follow-up): Chrome does not prerender for a tab with a DevTools session (`PrerenderingDisabledByDevTools`), so a page that loads during an abx command is never prerendered, while a person's Chrome would prerender it; the site sees no `Sec-Purpose: prefetch;prerender` request for it | only on the page (never an iframe: a frame Chrome no longer knows is gone, and the ref is stale), only after Chrome refused the main frame's id, at most once per refusal; no other Page method, no `Preload` domain | unit `test_prerender.py`, `test_allowlist.py`; t_abx.py "prerender: prerender-list.html loads while no abx command runs …" (the prerender pages do not load the probe, so no probe-wide check judges them) | TESTED locally (`evidence/issues/233-prerender-frame-id/r1-coder/`) |
+ 
+ ## C. Input behaviour
+ | # | Tell | Mitigation | Test | Status |
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index 19cd3f32..b1ef6667 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -508,10 +508,12 @@ class Tab:
+     """The agent's page, or (with `parent`) one of its iframes: `target_id` is then the frame id, `owner` the backend
+     id of its <iframe> element in `parent`, and `session_id` the frame's own session if it is out of process (`oopif`),
+     else its parent's. Input always goes to the page (`top`); Chrome routes it into the frame. `new_doc`: the page has
+-    not seen the pointer rest at `mouse` (it loaded under it, #183), so a move to that point arrives from nearby."""
++    not seen the pointer rest at `mouse` (it loaded under it, #183), so a move to that point arrives from nearby.
++    `frame_id`: the id Chrome gives this frame. The page's main frame has the target's id until Chrome shows a page it
++    prerendered in the tab, whose main frame keeps its own id (#233); `_world` then reads the new one."""
+ 
+     def __init__(self, cdp, target_id, session_id, mouse=None, *, parent=None, owner=None, oopif=False, key=0):
+-        self.cdp, self.target_id, self.sid = cdp, target_id, session_id
++        self.cdp, self.target_id, self.frame_id, self.sid = cdp, target_id, target_id, session_id
+         self.mouse, self.rng, self.new_doc = mouse, random.Random(), False
+         self.parent, self.owner, self.oopif, self.key = parent, owner, oopif, key
+         self.top = parent.top if parent else self
+@@ -524,15 +526,23 @@ class Tab:
+ 
+     async def ax_tree(self):
+         """This frame's AX nodes: an in-process iframe shares its parent's session, so it is named by frame id."""
+-        params = {"frameId": self.target_id} if self.parent and not self.oopif else {}
++        params = {"frameId": self.frame_id} if self.parent and not self.oopif else {}
+         return (await self.send("Accessibility.getFullAXTree", params))["nodes"]
+ 
+     # ---- isolated world ---------------------------------------------------------------------------------------
+     async def _world(self, method, params, ctx_key):
+         """Send a call that runs in the abx isolated world. Its id is asked for before every call (Chrome answers with
+         the world it already made for the document): ids are numbered per renderer process, so one kept across a
+-        navigation to another site can name a page's own context there (#187)."""
+-        r = await self.send("Page.createIsolatedWorld", {"frameId": self.target_id, "worldName": "abx"})
++        navigation to another site can name a page's own context there (#187). When Chrome knows no frame by the
++        page's `frame_id`, the main frame changed id (Chrome showed a page it prerendered, or went back from one, #233):
++        its id is read and the world asked again."""
++        try:
++            r = await self.send("Page.createIsolatedWorld", {"frameId": self.frame_id, "worldName": "abx"})
++        except CDPError as e:
++            if self.parent or "No frame for given id" not in str(e):
++                raise
++            self.frame_id = (await self.send("Page.getFrameTree"))["frameTree"]["frame"]["id"]
++            r = await self.send("Page.createIsolatedWorld", {"frameId": self.frame_id, "worldName": "abx"})
+         return await self.send(method, {**params, ctx_key: r["executionContextId"]})
+ 
+     async def eval(self, expr):
+@@ -845,13 +855,13 @@ class Tab:
+         r = await self.send("DOM.getNodeForLocation", {"x": int(x - ox + sx), "y": int(y - oy + sy),
+                                                        "includeUserAgentShadowDOM": True,
+                                                        "ignorePointerEventsNone": False})
+-        return r["backendNodeId"], r.get("frameId", self.target_id)
++        return r["backendNodeId"], r.get("frameId", self.frame_id)
+ 
+     async def off_pane(self, x, y):
+         """'' when a wheel at page viewport point (x, y) scrolls a pane of this frame's that holds no focused number
+         field, else why not (OFF_PANE_JS); 'frame' for a point in another frame, which is not judged (#288)."""
+         node, frame = await self.hit_at(x, y)
+-        return "frame" if frame != self.target_id else await self.call(node, OFF_PANE_JS)
++        return "frame" if frame != self.frame_id else await self.call(node, OFF_PANE_JS)
+ 
+     async def hit_cover(self, backend_id, x, y, file_ok=False, around=False):
+         """(`cover`'s answer, a hit in a frame around this one judged there as a cover of the <iframe> this frame sits
+@@ -859,9 +869,9 @@ class Tab:
+         there, whether that frame is around the element's: `around`), else None: the cover spans its frame's viewport,
+         is in a frame neither this one nor around it, or could not be read)."""
+         node, frame = hit = await self.hit_at(x, y)
+-        if frame != self.target_id:
++        if frame != self.frame_id:
+             f = self
+-            while f.parent and f.parent.target_id != frame:
++            while f.parent and f.parent.frame_id != frame:
+                 f = f.parent
+             reason, cover = await f.parent.hit_cover(f.owner, x, y, around=True) if f.parent else ("", None)
+             return reason or ("covered by iframe" if self.parent is None
+@@ -952,7 +962,7 @@ class Tab:
+         for path in paths:
+             for x, y in path:
+                 node, frame = await self.hit_at(x, y)
+-                if frame != self.target_id or node in avoid or await self.call(node, WHEEL_JS, t) != sc:
++                if frame != self.frame_id or node in avoid or await self.call(node, WHEEL_JS, t) != sc:
+                     break
+             else:
+                 return path[0]
+diff --git a/abx/tests/test_allowlist.py b/abx/tests/test_allowlist.py
+index 55b1e03e..339a4771 100644
+--- a/abx/tests/test_allowlist.py
++++ b/abx/tests/test_allowlist.py
+@@ -21,6 +21,9 @@ ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, n
+ # #290: events Chrome sends a Page-enabled session when an act starts a download; abx only reads them (DECISIONS.md,
+ # TELLS B15)
+ ALLOW |= {"Page.downloadWillBegin", "Page.downloadProgress"}
++# #233: the page's main frame id once Chrome refused its old one (a prerendered page shown in the tab): read-only, not
++# page-visible (DECISIONS.md, TELLS B16)
++ALLOW |= {"Page.getFrameTree"}
+ 
+ # All CDP domains (tip-of-tree protocol). A token `<Domain>.<lowercaseMethod>` is a CDP method reference.
+ DOMAINS = """Accessibility Animation Audits Autofill BackgroundService BluetoothEmulation Browser CSS CacheStorage Cast
+diff --git a/abx/tests/test_prerender.py b/abx/tests/test_prerender.py
+new file mode 100644
+index 00000000..43e1c39c
+--- /dev/null
++++ b/abx/tests/test_prerender.py
+@@ -0,0 +1,145 @@
++"""#233: Chrome can show a page it prerendered (`<script type="speculationrules">`) in the agent tab. The tab keeps its
++target id, and its main frame keeps the prerendered page's id, which is not the target id. Chrome then makes no
++isolated world for the target id ("No frame for given id found"). On main the click that showed the page printed
++`settle: timeout` and `url=?`, and every later command read an empty page
++(evidence/issues/233-prerender-frame-id/r1-coder/repro/e2e-main.txt). A fake Chrome stands in, shaped as Chrome 158
++answered there."""
++import asyncio
++import types
++
++import pytest
++
++from abx import chrome, cli, page
++from abx.cdp import CDPError
++from abx.page import Tab
++
++LIST, DETAIL = "http://127.0.0.1:8771/prerender-list.html", "http://127.0.0.1:8771/prerender-detail.html"
++BOX = (100.0, 200.0, 80.0, 30.0)  # x, y, w, h of every element, CSS px, in view
++PAGES = {
++    "list": {"url": LIST, "title": "Prerender results", "doc": 1.0, "text": "Results\nFirst result",
++             "nodes": [("heading", "Results", 11, None), ("link", "First result", 14, DETAIL)]},
++    "detail": {"url": DETAIL, "title": "Prerender detail", "doc": 2.0,
++               "text": "Flight AB 123\nprerendered: true, activated\nDeparts 08:15\nArrives 11:40\nFare 210 EUR",
++               "nodes": [("heading", "Flight AB 123", 2, None), ("StaticText", "prerendered: true, activated", 5, None),
++                         ("button", "Save", 13, None)]},
++}
++
++
++class Chrome:
++    """One tab: target "T", session "S". The page shown has main frame id `frame`: "T" for a page loaded in the tab,
++    "M" for a prerendered page Chrome showed there. Chrome makes an isolated world only for the shown page's main frame
++    id and reports that id for the main frame and for hit tests. With `activate`, the list page is shown and the press
++    of a click shows the prerendered detail page."""
++
++    def __init__(self, shown="detail", activate=False):
++        self.page, self.frame, self.activate = PAGES[shown], "T" if shown == "list" else "M", activate
++        self.mouse = []
++
++    def ax(self):
++        p = self.page
++        root = {"nodeId": "1", "role": {"value": "RootWebArea"}, "name": {"value": p["title"]}, "backendDOMNodeId": 1,
++                "frameId": self.frame, "childIds": [str(n) for _, _, n, _ in p["nodes"]]}
++        return [root] + [{"nodeId": str(n), "role": {"value": role}, "name": {"value": name}, "backendDOMNodeId": n,
++                          "childIds": [], "properties": [{"name": "url", "value": {"value": url}}] if url else []}
++                         for role, name, n, url in p["nodes"]]
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        params, p = params or {}, self.page
++        if method == "Page.createIsolatedWorld":
++            if params["frameId"] != self.frame:
++                raise CDPError("Page.createIsolatedWorld: No frame for given id found")
++            return {"executionContextId": 7}
++        if method == "Page.getFrameTree":
++            return {"frameTree": {"frame": {"id": self.frame, "loaderId": "L", "url": p["url"], "domainAndRegistry": "",
++                                            "securityOrigin": "http://127.0.0.1:8771", "mimeType": "text/html"}}}
++        if method == "Runtime.evaluate":
++            expr = params["expression"]
++            value = {cli.DOC_JS: [p["doc"], 200], "[location.href, document.title]": [p["url"], p["title"]],
++                     page.SETTLE_JS: [p["url"], len(p["text"]), "complete", 0], page.TEXT_JS: p["text"],
++                     page.FRAMES_SEEN_JS: "", cli.TRANSFER_JS: 900, cli.AGE_JS: 50.0}.get(expr, [p["title"], []])
++            return {"result": {"value": value}}
++        if method == "Accessibility.getFullAXTree":
++            return {"nodes": self.ax()}
++        if method == "Target.getTargets":
++            return {"targetInfos": [{"targetId": "T", "type": "page", "url": p["url"]}]}
++        if method in ("Emulation.setFocusEmulationEnabled", "Page.enable"):
++            return {}
++        if method == "DOM.resolveNode":
++            return {"object": {"objectId": f"obj-{params['backendNodeId']}"}}
++        if method == "Runtime.callFunctionOn":  # visible, not blocked, not disabled, no scroller or strip around it
++            return {"result": {"value": None}}
++        if method == "Page.getLayoutMetrics":
++            return {"cssVisualViewport": {"clientWidth": 1000, "clientHeight": 700, "pageX": 0, "pageY": 0}}
++        if method == "DOM.getContentQuads":
++            x, y, w, h = BOX
++            return {"quads": [[x, y, x + w, y, x + w, y + h, x, y + h]]}
++        if method == "DOM.getNodeForLocation":
++            return {"backendNodeId": p["nodes"][-1][2], "frameId": self.frame}
++        if method == "Input.dispatchMouseEvent":
++            self.mouse.append(params)
++            if params["type"] == "mousePressed" and self.activate:
++                self.page, self.frame = PAGES["detail"], "M"
++            return {}
++        raise AssertionError(f"unexpected {method}")
++
++
++@pytest.fixture(autouse=True)
++def fake_clock(monkeypatch):
++    now = [0.0]
++
++    async def sleep(s):
++        now[0] += s
++
++    monkeypatch.setattr(page, "asyncio", types.SimpleNamespace(sleep=sleep))
++    monkeypatch.setattr(page, "time", types.SimpleNamespace(monotonic=lambda: now[0]))
++    monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
++    monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
++
++
++def command(fake, argv, tmp_path, state=None):
++    """Run one abx command against `fake`, as `cli.main` would after attaching to the agent tab "T"."""
++    run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(tmp_path)})
++    run.cdp, run.tab, run.state = fake, Tab(fake, "T", "S"), dict(state or {})
++    run.pacer.sleep = lambda s: None
++    asyncio.run(getattr(run, "cmd_" + argv[0])())
++    return run
++
++
++def test_text_reads_the_page_chrome_showed_from_a_prerender(tmp_path):
++    run = command(Chrome(), ["text"], tmp_path)
++    assert run.lines == [PAGES["detail"]["text"]]
++    assert run.url == DETAIL
++
++
++def test_snapshot_heads_with_the_shown_pages_url_and_title(tmp_path):
++    run = command(Chrome(), ["snapshot"], tmp_path)
++    lines = run.lines[0].splitlines()
++    assert lines[0] == f"{DETAIL} · Prerender detail"
++    assert '- button "Save" [e13]' in lines
++
++
++def test_click_on_a_ref_of_the_shown_page_presses_it(tmp_path):
++    fake = Chrome()
++    snap = command(fake, ["snapshot"], tmp_path)
++    run = command(fake, ["click", "e13"], tmp_path, snap.state)
++    presses = [e for e in fake.mouse if e["type"] == "mousePressed"]
++    x, y, w, h = BOX
++    assert len(presses) == 1 and x <= presses[0]["x"] <= x + w and y <= presses[0]["y"] <= y + h
++    assert f"url={DETAIL} title=Prerender detail" in run.lines, run.lines
++
++
++def test_the_click_that_shows_a_prerendered_page_reports_that_page(tmp_path):
++    """The click itself makes Chrome show the prerendered page: the main frame's id changes during the command."""
++    fake = Chrome("list", activate=True)
++    snap = command(fake, ["snapshot"], tmp_path)
++    assert snap.lines[0].splitlines()[0] == f"{LIST} · Prerender results"
++    run = command(fake, ["click", "e14"], tmp_path, snap.state)
++    assert [e["type"] for e in fake.mouse].count("mousePressed") == 1
++    assert run.lines == [f"url={DETAIL} title=Prerender detail"], run.lines
++
++
++def test_a_page_never_prerendered_keeps_its_target_id_as_frame_id(tmp_path):
++    """Control: a page loaded in the tab answers for the target id, as before #233."""
++    fake = Chrome("list")
++    run = command(fake, ["text"], tmp_path)
++    assert run.lines == [PAGES["list"]["text"]]
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 95499f22..4bf09658 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -76,9 +76,11 @@ ENV = dict(os.environ, ABX_PORT=str(CDP_PORT), ABX_PROFILE=str(PROFILE), ABX_HOM
+ RESULTS = []  # (status, name, detail, design)
+ 
+ 
+-def check(name, ok, detail="", design="", gating=True):
++def check(name, ok, detail="", design="", gating=True, locked_out=False):
+     # Focus checks pass vacuously while the screen is locked (Chrome can't come forward): not exercised, never a pass.
+-    if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (name.startswith("focus:") or "frontmost" in name):
++    # `locked_out`: the lock kept the check's precondition from holding (#233: a hidden window prerenders nothing).
++    if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (
++            locked_out or name.startswith("focus:") or "frontmost" in name):
+         ok, status, detail = False, "NOT-EXERCISED", f"screen locked (frontmost=loginwindow); {detail}"
+     else:
+         status = ("PASS" if ok else "FAIL") if gating else "INFO"
+@@ -575,6 +577,10 @@ ALL_CHECKS = [
+     "download: `abx open` of statement.csv prints ok, `download: statement.csv (completed)` and the url of dl.html, exit "
+     "0 (main: `navigation failed: net::ERR_ABORTED`, exit 1); the server gets one request and exactly one 26-byte file "
+     "is saved, in the run's download folder, none in ~/Downloads (#290)",
++    "prerender: prerender-list.html loads while no abx command runs and Chrome prerenders its first link (speculation "
++    "rules); `click` on that link prints the detail page's url and title with no `settle:` line, and the page says it "
++    "was prerendered and activated; then `text` prints its list, `snapshot` heads with its url and title, and `click` on "
++    "its Save button lands as a trusted click (#233; main: `settle: timeout`, `url=?`, empty text, `stale ref`)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1103,6 +1109,40 @@ def check_download():
+         urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+ 
+ 
++def check_prerender():
++    """#233: Chrome shows a page it prerendered (speculation rules) in the agent tab. The tab keeps its target id, and its
++    main frame keeps the prerendered page's id. Chrome prerenders only for a tab with no DevTools session, so the start
++    page goes to the results 4 s after the click, between commands. Nor does it for a hidden window: with the screen
++    locked it starts no prerender, and the check is not exercised (`evidence/issues/233-prerender-frame-id/r1-coder/
++    repro/spike_headful_*.txt`). Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
++    home = RUN / "home-pre"
++    env = dict(ENV, ABX_AGENT="pre", ABX_HOME=str(home))
++    detail = BASE + "/prerender-detail.html"
++    abx("open", BASE + "/prerender.html", env=env)
++    abx("click", ref(abx("snapshot", env=env).out, "button", "Search") or "e0", env=env)
++    time.sleep(8)  # the page goes to the results 4 s after the click, while no abx command runs
++    s = abx("snapshot", env=env)
++    c = abx("click", ref(s.out, "link", "First result") or "e0", env=env)
++    t = abx("text", env=env)
++    s2 = abx("snapshot", env=env)
++    k = abx("click", ref(s2.out, "button", "Save") or "e0", env=env)
++    t2 = abx("text", env=env)
++    tid = json.loads((home / "agents" / "pre.json").read_text())["targetId"]
++    head = s2.out.splitlines()[1:2]
++    purpose = hget(doc_request("/prerender-detail.html"), "Sec-Purpose") or ""
++    check(ALL_CHECKS[216], s.code == 0 and "/prerender-list.html · Prerender results" in s.out and c.code == 0
++          and f"url={detail} title=Prerender detail" in c.out.splitlines() and "settle:" not in c.out
++          and t.code == 0 and "prerendered: true, activated" in t.out and "Fare 210 EUR" in t.out
++          and s2.code == 0 and head == [f"{detail} · Prerender detail"] and k.code == 0 and k.line1 == "ok"
++          and "Saved (trusted)" in t2.out,
++          f"results snapshot exit={s.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:200]!r}; "
++          f"text exit={t.code} out={t.out.strip()[:160]!r}; snapshot exit={s2.code} head={head}; Save click "
++          f"exit={k.code} line1={k.line1!r}; text after it={t2.out.strip()[-60:]!r}; detail GET Sec-Purpose="
++          f"{purpose!r}", "#233", locked_out="prerender" not in purpose)
++    with suppress(OSError):  # test cleanup only
++        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
++
++
+ def check_cut_emoji():
+     """#163: cutemoji.html cuts a review between the two halves of an emoji (a lone surrogate), in the page text, then
+     in the title. Every command there must still print ok, exit 0 and log one row, and the click land once."""
+@@ -2640,6 +2680,8 @@ def run_checks():
+     check_alert_blocks_open()
+     # 12h a click or open that downloads a file says so (#290): own agent and ABX_HOME, after the action-log check
+     check_download()
++    # 12i a page Chrome prerendered and then showed in the agent tab is read and acted on (#233): own agent and ABX_HOME
++    check_prerender()
+ 
+     # 13 probe-wide --------------------------------------------------------------------------------------------------------
+     time.sleep(1.5)
+diff --git a/stealth-check/www/prerender-detail.html b/stealth-check/www/prerender-detail.html
+new file mode 100644
+index 00000000..b007ef06
+--- /dev/null
++++ b/stealth-check/www/prerender-detail.html
+@@ -0,0 +1,10 @@
++<!doctype html><meta charset="utf-8"><title>Prerender detail</title>
++<h1>Flight AB 123</h1>
++<p id="state"></p>
++<ul><li>Departs 08:15</li><li>Arrives 11:40</li><li>Fare 210 EUR</li></ul>
++<button onclick="this.textContent = event.isTrusted ? 'Saved (trusted)' : 'Saved (untrusted)'">Save</button>
++<script>
++  const state = document.getElementById('state'), at_load = document.prerendering;
++  state.textContent = `prerendered: ${at_load}`;
++  document.addEventListener('prerenderingchange', () => state.textContent = `prerendered: ${at_load}, activated`);
++</script>
+diff --git a/stealth-check/www/prerender-list.html b/stealth-check/www/prerender-list.html
+new file mode 100644
+index 00000000..8aa6ff53
+--- /dev/null
++++ b/stealth-check/www/prerender-list.html
+@@ -0,0 +1,5 @@
++<!doctype html><meta charset="utf-8"><title>Prerender results</title>
++<script type="speculationrules">{"prerender": [{"source": "list", "urls": ["prerender-detail.html"]}]}</script>
++<h1>Results</h1>
++<p><a href="prerender-detail.html">First result</a></p>
++<p><a href="page2.html?tag=prerender-other">Second result</a></p>
+diff --git a/stealth-check/www/prerender.html b/stealth-check/www/prerender.html
+new file mode 100644
+index 00000000..4da44381
+--- /dev/null
++++ b/stealth-check/www/prerender.html
+@@ -0,0 +1,5 @@
++<!doctype html><meta charset="utf-8"><title>Prerender start</title>
++<!-- #233: the page goes to the results 4 s after the click, so they load while no abx command runs. Chrome does not
++     prerender for a tab with a DevTools session (PrerenderingDisabledByDevTools). -->
++<h1>Find a flight</h1>
++<button onclick="this.textContent = 'Searching…'; setTimeout(() => location.href = 'prerender-list.html', 4000)">Search</button>

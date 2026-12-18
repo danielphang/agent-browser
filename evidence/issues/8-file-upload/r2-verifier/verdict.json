@@ -1,0 +1,43 @@
+{
+  "stage": "issue-8-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 8",
+    "git diff origin/main...HEAD (abx/abx/cdp.py, cli.py, page.py, abx/tests/*, DECISIONS.md, TELLS.md, DESIGN-abx.md, README.md, skills/browser/SKILL.md, stealth-check/t_upload.py, stealth-check/www/upload.html, probe.js)",
+    "abx/abx/page.py (STYLE_JS, COVER_JS, click_node, cover)", "abx/abx/cli.py act()",
+    "evidence/issues/8-file-upload/r1-verifier/verdict.json", "evidence/issues/8-file-upload/r1-verifier/extra/verify8.py",
+    "evidence/issues/8-file-upload/r2-coder/verdict.json", "evidence/issues/8-file-upload/r2-coder/test-diff-r2.txt"
+  ],
+  "checks": [
+    {"name": "unit suite re-run: 205 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff vs tests commit 552fead: CONTRACT.md row, one ALLOW entry (event name), test_upload.py FakeCDP answers the isolated-world calls + one new folder test + docstring fix; no assertion removed or loosened", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration t_upload.py on throwaway Chrome 9339: 17/17 (page receives exact name/size/contents; trusted click->input->change; hidden multiple input via button; refusals incl. webkitdirectory now exit 1 with no `uploaded:`; probe webdriver/cdpNow/cdpEver/untrustedInput/globals clean)", "result": "pass", "evidence": "integration-upload.txt"},
+    {"name": "screenshot after upload shows `resume.txt` in the input and `chosen: resume.txt`", "result": "pass", "evidence": "t_upload-run/after-upload.png"},
+    {"name": "r1 V-1 re-check: folder input refused (exit 1 `takes a folder`), page gets click only, no change; a plain upload on the SAME page load right after still lands (orphaned intercepted chooser does not block) [extra-run.txt CASE R7, R1-R7 page events]", "result": "pass", "evidence": "extra-run.txt"},
+    {"name": "R3 opener using input.showPicker(): file lands, trusted input/change [extra-run.txt CASE R3]", "result": "pass", "evidence": "extra-run.txt"},
+    {"name": "R4 disabled file input: exit 1 `no file chooser opened` [extra-run.txt CASE R4]", "result": "pass", "evidence": "extra-run.txt"},
+    {"name": "R5 change handler submits the form: exit 0, `uploaded: a.txt`, url= reports the navigated page [extra-run.txt CASE R5]", "result": "pass", "evidence": "extra-run.txt"},
+    {"name": "R6 relative file path from another cwd resolves and lands [extra-run.txt CASE R7 plain]", "result": "pass", "evidence": "extra-run.txt"},
+    {"name": "R2 widget replaces its input 300 ms after the click: file goes to the original (now detached) input, as a real chooser would; exit 0 [extra-run.txt CASE R2] — same as human behaviour, not a defect", "result": "pass", "evidence": "extra-run.txt"},
+    {"name": "R1 transparent <input type=file> laid over a styled button (opacity:0 overlay): upload via the button ref and via the input ref both refused [extra-run.txt CASE R1]", "result": "fail", "evidence": "extra-run.txt"},
+    {"name": "regression smoke for CDP.send now buffering events: snapshot/type/press/scroll/click(new tab)/screenshot/wait all exit 0 on index.html; back exit 1 is correct (link opened a new tab); probe clean [extra-run.txt CASE REG*]", "result": "pass", "evidence": "extra-run.txt"},
+    {"name": "full integration stealth-check/t_abx.py (port 9335)", "result": "not-exercised", "evidence": "lane constraint: only lane A runs t_abx.py and other issue worktrees are active; replaced by the REG smoke in extra-run.txt"},
+    {"name": "focus: frontmost app unchanged by upload", "result": "not-exercised", "evidence": "screen locked (frontmost com.apple.loginwindow), see INFO line in integration-upload.txt"},
+    {"name": "residual tells with a real native dialog (window blur/focus, cancel on dismissal)", "result": "not-exercised", "evidence": "needs a real dialog on an unlocked screen; documented as residual in TELLS C16"}
+  ],
+  "findings": [
+    {"id": "V2-1", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/cli.py cmd_upload -> page.py click_node (STYLE_JS opacity<=0.1 => 'hidden'; cover() => 'covered by input')",
+     "claim": "The very common upload widget where a transparent <input type=file> (opacity:0) is laid over a styled button cannot be served: `abx upload <button ref>` exits 1 `not clickable (covered by input)` and `abx upload <input ref>` exits 1 `not clickable (hidden)`. A person clicking the visible button clicks the input and gets the dialog. SKILL.md tells the agent the ref may be the input or the button that opens it, so the agent is stuck with both candidates refused.",
+     "evidence": "extra-run.txt CASE R1 (both exit 1); page extra/upload3.html section 1; screenshot extra/run/r1-overlay-button-refused.png (button visible); script extra/verify8r2.py",
+     "reproduced": true,
+     "fix": "In cmd_upload only, accept the click when the guard's only objection is a file input: 'covered by input' where the hit node is an <input type=file> (the chooser event then names it), or 'hidden' by opacity on a file input that hit-tests to itself. Keep off-screen/zero-size refusals (honeypot test). Add an overlay case to upload.html/t_upload.py."},
+    {"id": "V2-2", "severity": "nit", "lens": "stealth", "location": "abx/abx/cli.py cmd_upload refusals (folder, too many files)",
+     "claim": "Refusals after the chooser opened leave the intercepted chooser unanswered: the page sees a trusted click and then neither change nor cancel (extra-run CASE R1-R7 page events: click on #dir only). Documented as residual in TELLS C16; a later upload still works.",
+     "evidence": "extra-run.txt CASE R1-R7 page events"},
+    {"id": "V2-3", "severity": "nit", "lens": "stealth", "location": "abx/abx/cli.py cmd_upload (accept attribute)",
+     "claim": "r1 V-2 still open and deferred by the coder but no issue exists for it (gh issue list): files not matching accept= are set without warning. Proposed as a new issue.",
+     "evidence": "r1-verifier/extra-run.txt CASE V8; r2-coder/verify8-rerun.txt"}
+  ],
+  "summary": "Issue #8 proof holds on a throwaway Chrome: a local <input type=file> receives the exact file after a human trusted click (t_upload.py 17/17, screenshot), probe clean, folder inputs now refused (r1 V-1 fixed), plus showPicker, disabled, auto-submit, relative-path and same-load retry paths all behave. Tests only extended, not weakened. One should-fix: the common opacity:0 file-input-over-a-button widget is refused for both refs (V2-1). t_abx.py not run (lane constraint), replaced by a regression smoke."
+}

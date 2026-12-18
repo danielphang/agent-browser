@@ -1,0 +1,8 @@
+$ git diff d049d8a HEAD -- abx/abx | grep '^[+-]' | grep -oE '"[A-Z][A-Za-z]+\.[a-zA-Z]+"' | sort | uniq -c   (CDP method names on added/removed lines of abx/abx since verifier r1)
+
+$ git diff d049d8a HEAD --stat -- abx/tests/test_allowlist.py   (allowlist file unchanged when empty)
+
+$ grep -n 'DOM.getNodeForLocation\|Input.dispatchMouseEvent' abx/tests/test_allowlist.py
+9:    "Accessibility.getFullAXTree", "DOM.getContentQuads", "DOM.getNodeForLocation", "DOM.resolveNode", "Page.createIsolatedWorld",
+11:    "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
+67:    for m in ["Accessibility.getFullAXTree", "Input.dispatchMouseEvent", "Input.dispatchKeyEvent",

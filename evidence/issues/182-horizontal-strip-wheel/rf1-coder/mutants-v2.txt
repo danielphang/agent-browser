@@ -1,0 +1,10 @@
+$ python3 evidence/issues/182-horizontal-strip-wheel/rf1-coder/mutants_v2.py   # Mon Dec  7 12:10:03 PST 2026
+M1 strip bounded by the viewport only (r1 code: frames ignored): exit=1 KILLED
+  FAILED tests/test_strip_click.py::test_item_inside_a_strip_but_past_the_edge_of_a_frame_narrower_than_the_strip_is_wheeled_sideways
+  FAILED tests/test_strip_click.py::test_item_far_along_a_strip_wider_than_its_frame_is_wheeled_with_the_pointer_inside_the_frame
+  2 failed, 11 passed in 0.07s
+M2 strip bounded by every rect in clips, the element's own scroll container included (V2's suggested fix): exit=1 KILLED
+  FAILED tests/test_strip_click.py::test_card_in_a_list_that_scrolls_with_its_board_is_wheeled_sideways_then_clicked
+  1 failed, 12 passed in 0.05s
+page.py restored: True
+exit=0

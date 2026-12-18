@@ -1,0 +1,8 @@
+Per-check status, gating checks only (INFO rows skipped): main = it-red/results.json (tests commit 92289a1d, main's code),
+branch = it/results.json (fix commit 3c1bbd51). Same t_abx.py, same throwaway Chrome setup, screen locked for both.
+gating checks: 205; differing: 4; PASS on main but not on branch: 0
+  main=FAIL branch=PASS :: wheel: after a click on a row inside a 70vh data grid mid-page (grid.html), `Export all` 150vh below is clicked in one command, the page scrolled and the grid's scrollTop still 0, 3 of 3 runs, a fresh load each (#287)
+  main=FAIL branch=PASS :: wheel: after a click on a section in a fixed scrolling sidebar (sidenav.html), `Next page: Install` 220vh down the article is clicked in one command, the page scrolled and the sidebar's scrollTop still 0, 3 of 3 runs (#287)
+  main=FAIL branch=PASS :: wheel: `type` 12 into a number field, then `type` Ana into a text field 150vh below it (longform.html): both exit 0, the page scrolled and the number field still holds 12, 3 of 3 runs (#287)
+  main=FAIL branch=PASS :: wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` 200vh below is clicked in one command and the page scrolled, 3 of 3 runs (#287)
+main: {'PASS': 198, 'NOT-EXERCISED': 3, 'FAIL': 4}  branch: {'PASS': 202, 'NOT-EXERCISED': 3}

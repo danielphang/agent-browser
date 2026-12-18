@@ -1,0 +1,98 @@
+$ cd abx && uv run pytest -q   # at the tests commit: tests staged, abx/abx/page.py as on origin/main
+........................................................................ [ 11%]
+........................................................................ [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 66%]
+........................................................................ [ 77%]
+........................................................................ [ 88%]
+...FF.FF................................................................ [ 99%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+______________ test_grid_menu_tree_and_summary_list_their_states _______________
+
+    def test_grid_menu_tree_and_summary_list_their_states():
+        nodes = roles()
+        out = page.format_snapshot(nodes, URL, "roles")
+        want = {
+            ("gridcell", "8"): "(disabled)",
+            ("gridcell", "9"): "(selected)",
+            ("gridcell", "10"): None,
+            ("menuitemcheckbox", "Show carts"): "(checked)",
+            ("menuitemcheckbox", "Show walkers"): None,
+            ("menuitemradio", "Sort by price"): None,
+            ("menuitemradio", "Sort by time"): "(checked)",
+            ("treeitem", "Courses"): None,
+            ("treeitem", "Lessons"): "(expanded)",
+            ("DisclosureTriangle", "More filters"): None,  # a closed <details>' <summary>
+            ("DisclosureTriangle", "Price"): "(expanded)",
+        }
+        for (role, name), extra in want.items():
+            ref = f"[e{backend(nodes, role, name)}]"
+>           assert line_for(out, role, name) == " ".join(p for p in (f'- {role} "{name}"', extra, ref) if p), (role, name)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_snapshot.py:680: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+out = 'https://example.com/tee · roles\n- heading "Roles page" [e5]\n- StaticText "8" [e10]\n- StaticText "9" [e12]\n- Stati...:8791/roles.html#more\n- button "Close" [e46]\n- textbox "Player name" [e2]\n- textbox "Message" = "Hello there" [e52]'
+role = 'gridcell', name = '8'
+
+    def line_for(out, role, name):
+        """The one snapshot line for `role "name"`, without its indentation."""
+        hits = [ln.strip() for ln in lines(out)[1:] if ln.strip().startswith(f'- {role} "{name}"')]
+>       assert len(hits) == 1, (role, name, hits)
+E       AssertionError: ('gridcell', '8', [])
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_snapshot.py:507: AssertionError
+___________ test_aria_labelled_link_keeps_its_visible_text_under_it ____________
+
+    def test_aria_labelled_link_keeps_its_visible_text_under_it():
+        body = lines(page.format_snapshot(roles(), URL, "roles"))[1:]
+        for text in ["$45 · 2:30 PM · 4 spots", "$52 · 3:10 PM · 2 spots"]:
+            at = [i for i, ln in enumerate(body) if ln.startswith(f'  - StaticText "{text}" [e')]
+>           assert len(at) == 1 and body[at[0] - 1].startswith('- link "View details" [e'), (text, body)
+E           AssertionError: ('$45 · 2:30 PM · 4 spots', ['- heading "Roles page" [e5]', '- StaticText "8" [e10]', '- StaticText "9" [e12]', '- StaticText "10" [e14]', '- StaticText "Show carts" [e16]', '- StaticText "Show walkers" [e18]', ...])
+E           assert (0 == 1)
+E            +  where 0 = len([])
+
+tests/test_snapshot.py:688: AssertionError
+____________ test_text_under_a_control_is_judged_by_the_nearest_one ____________
+
+    def test_text_under_a_control_is_judged_by_the_nearest_one():
+        nodes = [n(1, "RootWebArea", "T", 1, [2]), n(2, "link", "View details", 2, [3, 5], parent=1),
+                 n(3, "heading", "7:00 AM", 3, [4], parent=2), n(4, "StaticText", "7:00 AM", 4, [], parent=3),
+                 n(5, "StaticText", "4 spots", 5, [], parent=2)]
+>       assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+            '- link "View details" [e2]', '  - heading "7:00 AM" [e3]', '  - StaticText "4 spots" [e5]']
+E       assert ['- link "Vie...:00 AM" [e3]'] == ['- link "Vie... spots" [e5]']
+E         
+E         Right contains one more item: '  - StaticText "4 spots" [e5]'
+E         Use -v to get more diff
+
+tests/test_snapshot.py:708: AssertionError
+________________ test_a_glyph_is_left_out_only_inside_a_control ________________
+
+    def test_a_glyph_is_left_out_only_inside_a_control():
+        nodes = [n(1, "RootWebArea", "T", 1, [2, 4, 6]), n(2, "button", "Cart", 2, [3], parent=1),
+                 n(3, "StaticText", "3", 3, [], parent=2), n(4, "button", "Next page", 4, [5], parent=1),
+                 n(5, "StaticText", "›", 5, [], parent=4), n(6, "StaticText", "·", 6, [], parent=1)]
+>       assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+            '- button "Cart" [e2]', '  - StaticText "3" [e3]', '- button "Next page" [e4]', '- StaticText "·" [e6]']
+E       assert ['- button "C...ext "·" [e6]'] == ['- button "C...ext "·" [e6]']
+E         
+E         At index 1 diff: '- button "Next page" [e4]' != '  - StaticText "3" [e3]'
+E         Right contains one more item: '- StaticText "·" [e6]'
+E         Use -v to get more diff
+
+tests/test_snapshot.py:716: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_grid_menu_tree_and_summary_list_their_states
+FAILED tests/test_snapshot.py::test_aria_labelled_link_keeps_its_visible_text_under_it
+FAILED tests/test_snapshot.py::test_text_under_a_control_is_judged_by_the_nearest_one
+FAILED tests/test_snapshot.py::test_a_glyph_is_left_out_only_inside_a_control
+4 failed, 649 passed in 55.96s
+exit=1

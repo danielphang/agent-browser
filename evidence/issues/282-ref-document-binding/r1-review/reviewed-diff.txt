@@ -1,0 +1,818 @@
+# git diff origin/main...HEAD (origin/main f988e02ebaa5ced509aefa1a678f2e40dd3df470), code, docs and tests; evidence excluded
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 72b11edd..1575b243 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -2369,3 +2369,53 @@ Undo: revert 313acb1.
+   assertion, fixture or existing case changed, and every pre-existing `test_launch.py` case still runs and passes
+   (`r1-verifier/unit.txt`, 707 passed; `r1-verifier/red-on-main.txt`, 13 old cases pass on main's code).
+ - **Undo.** None needed; reverting the #281 squash commit restores the old import.
++
++## Refs bind to the document a snapshot read, not to its URL (2026-12-08, #282, burn-down loop 4, r1 coder)
++- **What.** `snapshot` saves `snapshot: {targetId, doc, frames}`. `doc` is the page document's identity,
++  `performance.timeOrigin` (`DOC_JS[0]`, which `act` already reads), read before its AX tree; each out-of-process
++  frame's entry gains its own `doc`, also read before its AX tree. `check_ref` refuses a ref when the tab now reads
++  another document, or none; `frame_tab` does the same for each out-of-process frame on a frame ref's way to its node.
++  The URL compare and the saved `url` are gone.
++- **Why.** Backend node ids restart in each renderer process, so the same URL loaded in another process gave an old ref
++  to another node, and abx pressed it and printed ok: `Cancel 9:20 AM` pressed `Cancel 8:10 AM`, and step 1's `Help`
++  pressed step 2's `Pay $450 now` in a booking frame
++  (`evidence/issues/282-ref-document-binding/r1-coder/repro-main.txt`).
++  A click whose handler only called `history.replaceState` made the next ref on the same live document read as stale.
++- **Choices made without you.** (1) `timeOrigin` as the identity: one per document; unchanged by `pushState`,
++  `replaceState`, `#hash` and a back/forward-cache restore, which brings back the same document
++  (`r1-coder/repro-branch.txt`, back case: the old ref still clicks its own row). (2) Read before the AX tree, so a load
++  in between makes the refs stale, never wrong (`test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused`).
++  (3) An in-process frame is not bound itself: its nodes are numbered in its parent's process, which never reuses a
++  number, and the parent is checked; reading its identity before its AX tree would run script in an in-process
++  vendor frame before the vendor check, which needs that AX tree (TELLS B13). (4) A document whose identity cannot be
++  read binds nothing: its refs are refused. (5) An agent state saved by an older abx (`url`, no `doc`) refuses its
++  refs once; the agent takes a new snapshot.
++- **Not a tell.** No new CDP method: the identity read is the abx isolated-world eval (`Page.createIsolatedWorld`,
++  `Runtime.evaluate`) that `snapshot` already ran in every listed frame for its challenge check. `text` and
++  `wait --text` listings now read each out-of-process frame's identity too: one more eval per such frame per listing.
++- **Residual (inferred, not run).** As on main, the page check runs before the act's pacing wait; a load of the same
++  URL in a new process during that wait is not caught for the page. Proposed as a follow-up.
++- **Test change (needs the r1 verifier's ruling).** Tests commit `1b72c51b` changes seven existing lines. After it,
++  `test_stale_ref.py` only gains lines (a fake page whose identity cannot be read, and the test that its refs are
++  refused, which pins the `doc is not None` guard: `r1-coder/mutants.txt`).
++  `test_frames.py:189` and `test_snapshot.py:256` asserted the saved `url` and now assert the saved `doc` (the
++  snapshot stores the identity instead). `test_frames.py:214,216` (`STATE`), `test_select.py:141` and
++  `test_type.py:64,201` hand-build a snapshot state for an act and gain `"doc": 1.0`, the identity their fake tabs now
++  answer (their `url` is kept, so they still pass on main's code: `r1-coder/red.txt`). The fake tabs that could not
++  answer the read gain lines only (`test_select.py` `FakeTab.eval`, `test_type.py` `answers[cli.DOC_JS]`, two
++  `test_snapshot.py` `FakeTab.read`).
++- **Undo.** Revert the #282 squash commit; agents' next refs are then checked by URL again.
++
++## Ruling: #282 test lines changed (2026-12-08, burn-down loop 4, r1 verifier)
++- **Lines.** Seven existing lines, all inside the tests commit `1b72c51b`; after it the branch only adds lines
++  (`5d1719ff`: 14 added to `test_stale_ref.py`, 0 removed; no merge commits:
++  `evidence/issues/282-ref-document-binding/r1-verifier/tests-diff.txt`). Two assertions on the saved snapshot state
++  (`test_frames.py:189`, `test_snapshot.py:256`) read `doc` where they read `url`; five hand-built snapshot states
++  (`test_frames.py` `STATE`, two lines; `test_select.py:141`; `test_type.py:64,201`) gain `"doc": 1.0` and keep `url`.
++- **Ruling.** Accepted. The state the two assertions pin changed shape by design (the identity replaces the URL), and
++  each still pins the same contract with the same strength: the snapshot saves what later acts check, and `--find`
++  saves it too. The five fixtures only add the field the new check reads; nothing is removed from them, no case is
++  skipped or loosened. On main's code the branch's versions of the four touched files pass except the two state
++  assertions, which fail on the missing `doc` as expected (`r1-verifier/changed-tests-on-main.txt`: 160 passed; the
++  other 10 failures are the new `test_stale_ref.py` cases), so the fixture edits hide no behaviour main had.
++- **Undo.** None needed; reverting the #282 squash commit restores the old lines.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index bc5fd0ae..c369eff5 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -15,6 +15,8 @@ Spike 2026-12-03 (`scratchpad/spike_ax.py`, against the stealth-check page) [TES
+ - `Input.dispatchMouseEvent` / `dispatchKeyEvent` → trusted events; probe: webdriver=false, cdpNow/cdpEver=false.
+ Consequences:
+ - **Refs are `e<backendDOMNodeId>`**: stateless, no refs file. After navigation they go stale → abx says "stale ref, run snapshot".
++  Backend ids are numbered per renderer process (from 1 in a new one), so a ref is bound to the document the snapshot
++  read, never to its URL (#282).
+ - Every CDP method abx sends is in our ~100-line client, so the tells audit is a grep. patchright's hidden behaviours
+   (focus emulation on every frame, programmatic scroll, (0,0) mouse origin, zero-delay moves — TELLS C9–C11) disappear.
+ - Dependency: `websockets` only (15 or later: its `connect` takes `proxy=`, #281).
+@@ -120,7 +122,8 @@ Observe (never paced):
+   `--- (dialog open: the rest of the page is behind it) ---` line and the page, so the cap never cuts them off (#3).
+   An off-screen modal (a closed drawer that keeps aria-modal) and non-modal `dialog`/`alertdialog` nodes keep their
+   place in the page.
+-  Cap (default 12000 chars) with a truncation note. Saves `{url}` of the snapshot in the agent state (stale-ref guard).
++  Cap (default 12000 chars) with a truncation note. Saves the identity of the document it read (`DOC_JS`'s
++  `performance.timeOrigin`, read before that document's AX tree) in the agent state (stale-ref guard).
+ - `abx text [--max N]` → `TEXT_JS` from the isolated world (#167): `document.body.innerText`, then the text of
+   each open shadow root, nested ones too; then the same for each frame `read_frames` lists (as `snapshot` would),
+   each under its `- iframe "<name>" -> <url>` line (none for a frame with no text). Capped as a whole. No frame
+@@ -129,15 +132,20 @@ Observe (never paced):
+ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant, and
+ `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
+ `site_notes` list does not have that host yet — #109):
+-- Refs `eN` are refused with `error: stale ref, run snapshot` if the current target or its main-frame URL differs from the
+-  last snapshot's (agent state stores `snapshot: {targetId, url, frames}`).
++- Refs `eN` are refused with `error: stale ref, run snapshot` if the current target differs from the last snapshot's,
++  or the page, or an out-of-process frame on a frame ref's way to its node, now shows another document than the one
++  the snapshot read there, or one that cannot be read (agent state stores `snapshot: {targetId, doc, frames}`, each
++  frame `{frame, owner, parent, oopif, doc}`). The same URL loaded in another renderer process gets new node numbers,
++  so an old ref would name another node (#282: it pressed another row's Cancel button and printed ok); a change of
++  URL alone (`history.pushState`/`replaceState`, `#hash`) keeps the document and its refs. An in-process frame is
++  not bound itself: its nodes are numbered in its parent's process, which never gives an old number to a new node.
+ - **Iframes (#9).** An AX `Iframe` node (`IframePresentational` for `role="presentation"` or `"none"`, #278) →
+   `DOM.describeNode` gives its `frameId`. If `Target.getTargets` has an `iframe` target with that id the frame is out
+   of process: `Target.attachToTarget` it (no auto-attach) and read its AX tree on that session; otherwise
+   `Accessibility.getFullAXTree {frameId}` on the parent's session. Breadth first, nested
+   frames too; captcha/vendor frames (`VENDORS`, by target or document URL) are never read. Frame K's content is listed
+   under `- iframe "<name>" -> <url>` with refs `fKeN` (OOPIF backend ids collide with the main frame's); the snapshot
+-  stores `frames: [{frame, owner, parent, oopif}]` (only when there are frames) and each act re-attaches. Frame
++  stores `frames: [{frame, owner, parent, oopif, doc}]` (only when there are frames) and each act re-attaches. Frame
+   content's challenge check (`FRAMES_JS` + title) runs on snapshot. Only the page's own modals are moved first.
+   Every command that takes a ref (`click`, `type`, `hover`, `select`) sends it only to the Tab of its frame
+   (`Run.ref_tab`); the Tab is given the plain backend id. Points: everything in `Tab.click_node` is in the page's
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index c3511371..32ea49e9 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -27,6 +27,16 @@ LOAD_ERROR_JS = ("location.protocol == 'chrome-error:' && "
+ SITES = Path(__file__).resolve().parents[2] / "skills" / "browser" / "sites"
+ 
+ 
++async def doc_of(tab):
++    """The identity of the document `tab` shows now (DOC_JS: its performance.timeOrigin), None while unreadable."""
++    return (await tab.read(DOC_JS, [None, 0], 0))[0]
++
++
++async def shows(tab, doc):
++    """Whether `tab` still shows the document a snapshot read there as `doc`; never when either is unknown."""
++    return doc is not None and await doc_of(tab) == doc
++
++
+ class Fail(Exception):
+     def __init__(self, msg, code=1, shot=True):
+         super().__init__(msg)
+@@ -293,7 +303,7 @@ class Run:
+         challenge. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183)."""
+         self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
+         self.waited = self.pacer.before(self.domain)
+-        doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
++        doc = await doc_of(self.tab)
+         tab = self.tab
+         tab.new_doc = doc is None or doc != self.state.get("mouse_doc")
+         await self.ready_tab()
+@@ -375,7 +385,7 @@ class Run:
+             if kind := await tab.challenge():
+                 break
+         if kind:
+-            doc = (await tab.read(DOC_JS, [None, 0], 0))[0]
++            doc = await doc_of(tab)
+             new = doc is None or doc != self.state.get("challenge_doc")
+             if new and not pace.pace_skipped(pace.domain_of(self.url), self.env):
+                 self.pacer.challenge()
+@@ -385,7 +395,7 @@ class Run:
+             raise Fail("challenge", 3)
+         if counted := self.state.get("challenge_doc"):
+             for tab in looked:
+-                if (await tab.read(DOC_JS, [None, 0], 0))[0] == counted:
++                if await doc_of(tab) == counted:
+                     del self.state["challenge_doc"]
+                     break
+ 
+@@ -407,13 +417,16 @@ class Run:
+             self.lines.append(f"HTTP {status}")
+ 
+     async def check_ref(self):
++        """A ref names a node of the document the last snapshot read, not of its URL: backend ids are numbered per
++        renderer process, so the same URL loaded in another one gives an old id to another node (#282). A frame ref's
++        frames are checked the same way by `frame_tab`."""
+         snap = self.state.get("snapshot") or {}
+-        if snap.get("targetId") != self.tab.target_id or snap.get("url") != (await self.tab.location())[0]:
++        if snap.get("targetId") != self.tab.target_id or not await shows(self.tab, snap.get("doc")):
+             raise Fail("stale ref, run snapshot")
+ 
+     async def frame_tab(self, key):
+         """The Tab for frame `key` of the last snapshot (0 = the page); an out-of-process frame's session is attached
+-        anew in each command, once."""
++        anew in each command, once, and is stale unless it still shows the document the snapshot read (`check_ref`)."""
+         if key == 0:
+             return self.tab
+         if key not in self.frame_tabs:
+@@ -423,8 +436,10 @@ class Run:
+             f = frames[key - 1]
+             parent = await self.frame_tab(f["parent"])
+             sid = await self.cdp.attach(f["frame"]) if f["oopif"] else parent.sid
+-            self.frame_tabs[key] = Tab(self.cdp, f["frame"], sid, parent=parent, owner=f["owner"], oopif=f["oopif"],
+-                                       key=key)
++            tab = Tab(self.cdp, f["frame"], sid, parent=parent, owner=f["owner"], oopif=f["oopif"], key=key)
++            if f["oopif"] and not await shows(tab, f.get("doc")):
++                raise Fail("stale ref, run snapshot")
++            self.frame_tabs[key] = tab
+         return self.frame_tabs[key]
+ 
+     async def ref_tab(self, ref):
+@@ -447,8 +462,11 @@ class Run:
+         await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
+ 
+     async def read_frames(self, nodes):
+-        """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif}], format_snapshot `frames`,
+-        [(its `- iframe` line, its Tab)]). Captcha/vendor frames are left out, so never listed, read or acted on
++        """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif, doc}], format_snapshot `frames`,
++        [(its `- iframe` line, its Tab)]). `doc` is an out-of-process frame's identity, read before its AX tree as the
++        page's is (cmd_snapshot): a load can move such a frame to a process that numbers nodes afresh. In process it is
++        None: the parent's process numbers the frame's nodes, and a vendor's frame there shows only in its AX tree, so
++        no script runs in it first. Captcha/vendor frames are left out, so never listed, read or acted on
+         (third-party ones are out of process and not even attached to). A frame that vanishes meanwhile is skipped.
+         A frame listed earlier in this command keeps its Tab, so `wait` attaches and makes its isolated world once."""
+         frames, trees, tabs, targets, queue = [], {}, [], None, [(0, self.tab, nodes)]
+@@ -469,11 +487,12 @@ class Run:
+                     child = self.listed.pop((fid, oopif), None) or Tab(
+                         self.cdp, fid, await self.cdp.attach(fid) if oopif else tab.sid, parent=tab, owner=owner,
+                         oopif=oopif)
++                    doc = await doc_of(child) if oopif else None
+                     sub = await child.ax_tree()
+                     self.listed[fid, oopif] = child
+                     if VENDORS.search(_url(sub[0]) or ""):
+                         continue
+-                    frames.append({"frame": fid, "owner": owner, "parent": key, "oopif": oopif})
++                    frames.append({"frame": fid, "owner": owner, "parent": key, "oopif": oopif, "doc": doc})
+                     trees[key, owner] = (len(frames), sub)
+                     tabs.append((iframe_line(node, sub), child))
+                     queue.append((len(frames), child, sub))
+@@ -488,10 +507,12 @@ class Run:
+ 
+     # ---- observe ------------------------------------------------------------------------------------------------
+     async def cmd_snapshot(self):
++        # Each document's identity is read before its AX tree: a load in between makes the refs stale, never wrong.
++        doc = await doc_of(self.tab)
+         nodes = (await self.tab.send("Accessibility.getFullAXTree"))["nodes"]
+         self.url, title = await self.tab.location()
+         frames, trees, tabs = await self.read_frames(nodes)
+-        self.state["snapshot"] = {"targetId": self.tab.target_id, "url": self.url}
++        self.state["snapshot"] = {"targetId": self.tab.target_id, "doc": doc}
+         if frames:
+             self.state["snapshot"]["frames"] = frames
+         shown = await self.tab.on_screen(ids) if (ids := modal_ids(nodes)) else set()
+diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
+index b519c5af..e4a5af0d 100644
+--- a/abx/tests/test_frames.py
++++ b/abx/tests/test_frames.py
+@@ -186,7 +186,7 @@ def test_snapshot_lists_in_process_and_out_of_process_frames(tmp_path):
+ def test_snapshot_records_frames_for_later_acts(tmp_path):
+     run, code, _ = snapshot(tmp_path, FakeChrome())
+     snap = run.state["snapshot"]
+-    assert snap["targetId"] == "T" and snap["url"] == MAIN_URL
++    assert snap["targetId"] == "T" and snap["doc"] == 1.0
+     frames = snap["frames"]
+     assert [(f["frame"], f["owner"], f["parent"], f["oopif"]) for f in frames] == [("FA", 14, 0, False),
+                                                                                   ("FB", 15, 0, True)]
+@@ -211,9 +211,9 @@ def test_captcha_frame_never_listed_and_hands_off(tmp_path):
+ 
+ 
+ # ---- act ----------------------------------------------------------------------------------------------------------
+-STATE = {"targetId": "T", "snapshot": {"targetId": "T", "url": MAIN_URL, "frames": [
++STATE = {"targetId": "T", "snapshot": {"targetId": "T", "url": MAIN_URL, "doc": 1.0, "frames": [
+     {"frame": "FA", "owner": 14, "parent": 0, "oopif": False},
+-    {"frame": "FB", "owner": 15, "parent": 0, "oopif": True}]}}
++    {"frame": "FB", "owner": 15, "parent": 0, "oopif": True, "doc": 1.0}]}}
+ 
+ 
+ def pressed(fake):
+diff --git a/abx/tests/test_select.py b/abx/tests/test_select.py
+index 3c525494..f3bd012b 100644
+--- a/abx/tests/test_select.py
++++ b/abx/tests/test_select.py
+@@ -90,6 +90,10 @@ class FakeTab(page.Tab):
+     async def location(self):
+         return URL, "Select page"
+ 
++    async def eval(self, expr):
++        assert expr == cli.DOC_JS, expr
++        return [1.0, 200]
++
+ 
+ class ChromeTab(FakeTab):
+     """Blink's type-ahead (third_party/blink/renderer/core/html/forms/type_ahead.cc), on a clock advanced by sleeps:
+@@ -134,7 +138,7 @@ def run_select(monkeypatch, tab, option):
+     monkeypatch.setattr(cli.Run, "settle", settle)
+     monkeypatch.setattr(page.asyncio, "sleep", tab.sleep if isinstance(tab, ChromeTab) else no_sleep)
+     run = cli.Run(cli.parser().parse_args(["select", "e4", option]), {"ABX_HOME": "/nonexistent"})
+-    run.tab, run.state = tab, {"snapshot": {"targetId": "T", "url": URL}}
++    run.tab, run.state = tab, {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
+     try:
+         asyncio.run(run.cmd_select())
+         return run.lines, None
+diff --git a/abx/tests/test_snapshot.py b/abx/tests/test_snapshot.py
+index 2ae905c1..7fb23a2c 100644
+--- a/abx/tests/test_snapshot.py
++++ b/abx/tests/test_snapshot.py
+@@ -246,10 +246,14 @@ def test_cli_snapshot_find_filters_and_saves_snapshot_state(tmp_path):
+         async def challenge(self):
+             return None
+ 
++        async def read(self, expr, default, wait=5.0):
++            assert expr == cli.DOC_JS, expr
++            return [1.0, 200]
++
+     run = cli.Run(cli.parser().parse_args(["snapshot", "--find", "search"]), {"ABX_HOME": str(tmp_path)})
+     run.tab = FakeTab()
+     asyncio.run(run.cmd_snapshot())
+-    assert run.state["snapshot"] == {"targetId": "T1", "url": URL}, "refs printed by --find stay valid"
++    assert run.state["snapshot"] == {"targetId": "T1", "doc": 1.0}, "refs printed by --find stay valid"
+     out = "\n".join(run.lines)
+     assert len(find(out, "button", "Search")) == 1 and "Book Now" not in out
+     assert cli.parser().parse_args(["snapshot"]).find is None
+@@ -435,6 +439,10 @@ def test_cli_snapshot_moves_only_modals_on_screen(tmp_path):
+         async def challenge(self):
+             return None
+ 
++        async def read(self, expr, default, wait=5.0):
++            assert expr == cli.DOC_JS, expr
++            return [1.0, 200]
++
+     run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
+     run.tab = FakeTab()
+     asyncio.run(run.cmd_snapshot())
+diff --git a/abx/tests/test_stale_ref.py b/abx/tests/test_stale_ref.py
+new file mode 100644
+index 00000000..302c7069
+--- /dev/null
++++ b/abx/tests/test_stale_ref.py
+@@ -0,0 +1,291 @@
++"""#282: a ref names a node of the document the last snapshot read, not of its URL. Chrome numbers backend node ids
++per renderer process, from 1 in a new one (evidence/issues/282-ref-document-binding/r1-coder/repro-main.txt), so
++once the same URL loads in another process an old ref can name another node there; abx pressed it and said ok. The
++fake Chrome below numbers each process's nodes the same way. Each command is a new Run on the state the last one
++left, through JSON, as `abx` keeps it in the agent state file."""
++import asyncio
++import json
++
++import pytest
++
++from abx import cli, page
++from abx.cdp import CDPError
++from abx.page import Tab
++
++LIST = "http://a.localhost:8771/rows.html"
++TOP = "http://127.0.0.1:8771/booking.html"
++STEP1 = "http://c.localhost:8771/step.html?n=1"
++STEP2 = "http://d.localhost:8771/step.html?n=2"
++ROWS = ["8:10 AM", "9:20 AM", "10:30 AM"]
++FRAME_BOX = [10, 200, 400, 300]  # the <iframe>'s content box in the page's viewport, below the page's rows
++
++
++def rows(times):
++    return [("heading", "Your tee times")] + [c for t in times for c in (("link", f"{t} details"),
++                                                                         ("button", f"Cancel {t}"))]
++
++
++class Process:
++    """A renderer process: it numbers the nodes of the documents it loads from 1 up."""
++
++    def __init__(self):
++        self.last = 0
++
++    def number(self):
++        self.last += 1
++        return self.last
++
++
++class Document:
++    """A loaded document: its url (replaceState may change it) and a new performance.timeOrigin; under the root, its
++    controls [(role, name)], each a backend id in `process`, one per 40 px row (local to the document's viewport)."""
++    origin = 1765200000000.0
++
++    def __init__(self, url, controls, process):
++        Document.origin += 731.125
++        self.url, self.time_origin, self.root = url, Document.origin, process.number()
++        self.controls = [(role, name, process.number()) for role, name in controls]
++
++    def box(self, backend_id):
++        i = next(i for i, (_, _, b) in enumerate(self.controls) if b == backend_id)
++        return [8, 8 + 40 * i, 200, 30]
++
++    def at(self, x, y):
++        for _, _, b in self.controls:
++            bx, by, bw, bh = self.box(b)
++            if bx <= x < bx + bw and by <= y < by + bh:
++                return b
++        return self.root
++
++    def name(self, backend_id):
++        return next((n for _, n, b in self.controls if b == backend_id), "(no control)")
++
++    def ax(self):
++        kids = [{"nodeId": str(b), "ignored": False, "role": {"value": r}, "name": {"value": n},
++                 "backendDOMNodeId": b, "childIds": []} for r, n, b in self.controls]
++        root = {"nodeId": "root", "ignored": False, "role": {"value": "RootWebArea"}, "name": {"value": "Page"},
++                "backendDOMNodeId": self.root, "childIds": [k["nodeId"] for k in kids],
++                "properties": [{"name": "url", "value": {"value": self.url}}]}
++        return [root] + kids
++
++
++class FakeChrome:
++    """One tab (target T, session S); its page may hold one cross-site iframe (frame F: its own target and session S-F,
++    its <iframe> the page's "Iframe" control). `pressed` names what each mousePressed landed on; `inputs` counts every
++    input event. `swap`, if set, runs once right after the next AX read of that session (a load that commits then)."""
++
++    def __init__(self):
++        self.page = self.frame = None
++        self.pressed, self.inputs, self.swap = [], 0, {}
++        self.unreadable = False  # the page's identity cannot be read (its isolated-world eval fails)
++
++    def doc(self, session_id):
++        return self.frame if session_id == "S-F" else self.page
++
++    async def attach(self, tid):
++        if tid == "F" and self.frame:
++            return "S-F"
++        raise CDPError("Target.attachToTarget: No target with given id found")
++
++    async def close(self):
++        pass
++
++    async def send(self, method, params=None, *, session_id=None, timeout=None):
++        params, doc = params or {}, self.doc(session_id)
++        if method == "Target.getTargets":
++            frames = [{"targetId": "F", "type": "iframe", "url": self.frame.url}] if self.frame else []
++            return {"targetInfos": [{"targetId": "T", "type": "page", "url": self.page.url}] + frames}
++        if method == "Accessibility.getFullAXTree":
++            nodes = doc.ax()
++            if then := self.swap.pop(session_id, None):
++                then()
++            return {"nodes": nodes}
++        if method == "DOM.describeNode":
++            return {"node": {"backendNodeId": params["backendNodeId"], "nodeName": "IFRAME", "frameId": "F"}}
++        if method == "Page.createIsolatedWorld":
++            return {"executionContextId": f"{session_id}/{doc.time_origin}"}
++        if method == "Runtime.evaluate":
++            expr = params["expression"]
++            if expr == cli.DOC_JS:
++                if self.unreadable and session_id == "S":
++                    raise CDPError("Runtime.evaluate: Cannot find context with specified id")
++                return {"result": {"value": [doc.time_origin, 200]}}
++            if expr == "[location.href, document.title]":
++                return {"result": {"value": [doc.url, "Page"]}}
++            if expr == page.FRAMES_SEEN_JS:
++                return {"result": {"value": "0" if self.frame else ""}}
++            if expr == "[scrollX, scrollY]":
++                return {"result": {"value": [0, 0]}}
++            return {"result": {"value": ["Page", []]}}  # the challenge check: [title, frames]
++        if method == "DOM.resolveNode":
++            if params["backendNodeId"] not in [doc.root] + [b for _, _, b in doc.controls]:
++                raise CDPError("DOM.resolveNode: No node with given id found")
++            return {"object": {"objectId": f"{session_id}|{params['backendNodeId']}"}}
++        if method == "Runtime.callFunctionOn":
++            fn = params["functionDeclaration"]
++            if fn == page.FRAME_BOX_JS:
++                return {"result": {"value": FRAME_BOX}}
++            return {"result": {"value": None if fn in (page.SCROLLER_JS, page.STRIP_JS) else ""}}
++        if method == "Page.getLayoutMetrics":
++            return {"cssVisualViewport": {"clientWidth": 1200, "clientHeight": 800, "pageX": 0, "pageY": 0}}
++        if method == "DOM.getContentQuads":
++            x, y, w, h = doc.box(params["backendNodeId"])
++            return {"quads": [[x, y, x + w, y, x + w, y + h, x, y + h]]}
++        if method == "DOM.getNodeForLocation":
++            x, y = params["x"], params["y"]
++            if session_id == "S" and self.frame and self.in_frame(x, y):
++                return {"backendNodeId": self.owner(), "frameId": "T"}
++            return {"backendNodeId": doc.at(x, y), "frameId": "F" if session_id == "S-F" else "T"}
++        if method in ("Input.dispatchMouseEvent", "Input.dispatchKeyEvent"):
++            self.inputs += 1
++            if params.get("type") == "mousePressed":
++                x, y = params["x"], params["y"]
++                if self.frame and self.in_frame(x, y):
++                    self.pressed.append(self.frame.name(self.frame.at(x - FRAME_BOX[0], y - FRAME_BOX[1])))
++                else:
++                    self.pressed.append(self.page.name(self.page.at(x, y)))
++            return {}
++        raise AssertionError(f"unexpected {method} on {session_id}")
++
++    def in_frame(self, x, y):
++        fx, fy, fw, fh = FRAME_BOX
++        return fx <= x < fx + fw and fy <= y < fy + fh
++
++    def owner(self):
++        return next(b for r, _, b in self.page.controls if r == "Iframe")
++
++
++def command(monkeypatch, tmp_path, fake, state, argv):
++    """Run one abx command on `fake` from `state`: (its error or None, its output, the state it leaves). The act is
++    just its function (pacing, focus and settle are tested elsewhere)."""
++    async def act(self, kind, fn, domain=None):
++        await fn()
++
++    async def nothing(*a, **k):
++        pass
++
++    monkeypatch.setattr(cli.Run, "act", act)
++    monkeypatch.setattr(cli.Run, "settle", nothing)
++    monkeypatch.setattr(page.asyncio, "sleep", nothing)
++    run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(tmp_path)})
++    run.cdp, run.tab, run.state = fake, Tab(fake, "T", "S", mouse=(600.0, 700.0)), json.loads(json.dumps(state))
++    try:
++        asyncio.run(getattr(run, "cmd_" + argv[0])())
++    except cli.Fail as e:
++        return e, "\n".join(run.lines), run.state
++    return None, "\n".join(run.lines), run.state
++
++
++def snapshot(monkeypatch, tmp_path, fake):
++    """`abx snapshot`: (its outline, the state it leaves)."""
++    err, out, state = command(monkeypatch, tmp_path, fake, {"targetId": "T"}, ["snapshot"])
++    assert err is None, err
++    return out, state
++
++
++def ref_to(out, role, name):
++    """The ref `snapshot` printed for the control `name`."""
++    line = next(ln for ln in out.split("\n") if f'- {role} "{name}"' in ln)
++    return line.split("[")[-1].split("]")[0]
++
++
++ACTS = [["click", "{}"], ["hover", "{}"], ["type", "{}", "hi"]]  # a press, a pointer move alone, keys
++
++
++def act_on(argv, ref):
++    return [a.format(ref) for a in argv]
++
++
++@pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
++def test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process(monkeypatch, tmp_path, argv):
++    """The issue's page case: the list, a link to another site, `open` of the list's own URL (in a new process, with
++    one more row at the top), then the old ref of "Cancel 9:20 AM", which there names "Cancel 8:10 AM"."""
++    fake = FakeChrome()
++    fake.page = Document(LIST, rows(ROWS), Process())
++    out, state = snapshot(monkeypatch, tmp_path, fake)
++    old = ref_to(out, "button", "Cancel 9:20 AM")
++    fake.page = Document(LIST, rows(["7:00 AM"] + ROWS), Process())
++    assert fake.page.name(int(old[1:])) == "Cancel 8:10 AM", "the fake renumbers as Chrome does"
++    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
++    assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
++
++
++def booking(fake):
++    """booking.html: the page (and a button of its own), and in its cross-site iframe step 1 of the widget."""
++    fake.page = Document(TOP, [("heading", "Book a tee time"), ("button", "Top button"), ("Iframe", "Booking")],
++                         Process())
++    fake.frame = Document(STEP1, [("heading", "Step 1: your details"), ("link", "Continue to payment"),
++                                  ("button", "Help")], Process())
++
++
++def step2():
++    return Document(STEP2, [("heading", "Step 2: payment"), ("button", "Pay $450 now"), ("button", "Cancel booking")],
++                    Process())
++
++
++@pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
++def test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process(monkeypatch, tmp_path, argv):
++    """The issue's iframe case: the widget's frame (same frame id, same page) goes to step 2 on another site; the old
++    ref of step 1's "Help" names step 2's "Cancel booking" there."""
++    fake = FakeChrome()
++    booking(fake)
++    out, state = snapshot(monkeypatch, tmp_path, fake)
++    old = ref_to(out, "button", "Help")
++    assert old.startswith("f1e")
++    fake.frame = step2()
++    assert fake.frame.name(int(old[3:])) == "Cancel booking", "the fake renumbers as Chrome does"
++    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
++    assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
++
++
++@pytest.mark.parametrize("where", ["page", "frame"])
++def test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused(monkeypatch, tmp_path, where):
++    """A load that commits right after the snapshot read a document's AX tree: the refs it printed are that old
++    document's, so they must be refused, never sent to the new one (where their numbers name other controls)."""
++    fake = FakeChrome()
++    if where == "page":
++        fake.page = Document(LIST, rows(ROWS), Process())
++        fake.swap["S"] = lambda: setattr(fake, "page", Document(LIST, rows(["7:00 AM"] + ROWS), Process()))
++        name, prefix = "Cancel 9:20 AM", "e"
++    else:
++        booking(fake)
++        fake.swap["S-F"] = lambda: setattr(fake, "frame", step2())
++        name, prefix = "Help", "f1e"
++    out, state = snapshot(monkeypatch, tmp_path, fake)
++    old = ref_to(out, "button", name)
++    assert old.startswith(prefix)
++    err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", old])
++    assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
++
++
++def test_ref_still_clicks_after_a_click_that_only_replaced_the_url(monkeypatch, tmp_path):
++    """history.replaceState changes the URL, not the document: its refs still name its nodes."""
++    fake = FakeChrome()
++    fake.page = Document(LIST, rows(ROWS), Process())
++    out, state = snapshot(monkeypatch, tmp_path, fake)
++    fake.page.url = LIST + "?only=920"
++    err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", ref_to(out, "button", "Cancel 9:20 AM")])
++    assert err is None, err
++    assert fake.pressed == ["Cancel 9:20 AM"]
++
++
++def test_page_ref_still_clicks_when_only_a_frame_loaded_a_new_document(monkeypatch, tmp_path):
++    """A frame that reloads (an ad, a widget's next step) does not stale the page's own refs."""
++    fake = FakeChrome()
++    booking(fake)
++    out, state = snapshot(monkeypatch, tmp_path, fake)
++    fake.frame = step2()
++    err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", ref_to(out, "button", "Top button")])
++    assert err is None, err
++    assert fake.pressed == ["Top button"]
++
++
++def test_refs_are_refused_while_the_page_identity_cannot_be_read(monkeypatch, tmp_path):
++    """A snapshot that could not read its document's identity binds its refs to nothing: they are refused, even when
++    the act cannot read the identity either (two unknowns are not the same document)."""
++    fake = FakeChrome()
++    fake.page, fake.unreadable = Document(LIST, rows(ROWS), Process()), True
++    out, state = snapshot(monkeypatch, tmp_path, fake)
++    fake.page = Document(LIST, rows(["7:00 AM"] + ROWS), Process())
++    err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", ref_to(out, "button", "Cancel 9:20 AM")])
++    assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
+diff --git a/abx/tests/test_type.py b/abx/tests/test_type.py
+index 1d3e817f..1e4ed734 100644
+--- a/abx/tests/test_type.py
++++ b/abx/tests/test_type.py
+@@ -20,6 +20,7 @@ class FakeCDP:
+     def __init__(self, refuse="", focus=""):
+         self.answers = {getattr(page, "NO_TEXT_JS", None): refuse, getattr(page, "FOCUS_JS", None): focus,
+                         page.SCROLLER_JS: None}
++        self.answers[cli.DOC_JS] = [1.0, 200]
+         self.sent = []
+ 
+     async def send(self, method, params=None, session_id=None, **kw):
+@@ -60,7 +61,7 @@ def run_type(monkeypatch, tmp_path, cdp, *argv):
+     monkeypatch.setattr(cli.Run, "act", act)
+     monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+     run = cli.Run(cli.parser().parse_args(["type", "e7", *argv]), {"ABX_HOME": str(tmp_path)})
+-    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}
++    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
+     asyncio.run(run.cmd_type())
+ 
+ 
+@@ -197,7 +198,7 @@ def run_type_clocked(monkeypatch, tmp_path, cdp, *argv):
+     monkeypatch.setattr(cli.Run, "act", act)
+     monkeypatch.setattr(page.asyncio, "sleep", sleep)
+     run = cli.Run(cli.parser().parse_args(["type", "e7", *argv]), {"ABX_HOME": str(tmp_path)})
+-    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}
++    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
+     asyncio.run(run.cmd_type())
+ 
+ 
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 4f94ca28..803aa57f 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -38,7 +38,9 @@ output before the next one.
+ 2. `abx snapshot` — read the outline; pick the element's ref (`e123`).
+ 3. Act on that ref: `abx click e123`, `abx type e45 "text"`, `abx press Enter`.
+ 4. Verify: read the act's output (`url=… title=…`, `new tab: …`), then `abx snapshot` (or `abx text`) again.
+-   Refs from an older snapshot are refused after the page changes — take a new snapshot after every navigation.
++   Refs name elements of the page your snapshot read. Once a new page loads in the tab, or in the iframe a ref is in
++   (a link, `open`, a reload, even of the same URL), they are refused; a script that only changes the address (a
++   filter, a `#section`) keeps them. Take a new snapshot after every navigation.
+ 5. Repeat. On app-like pages that render after load (booking widgets, search results, "Loading…"),
+    use `abx wait --text "<something you expect>"` before the snapshot.
+    Some buttons navigate only after a script delay: `click`/`press` wait 1.5 s for the URL to change, but if the
+@@ -252,7 +254,7 @@ A dialog that a page in a **new tab** shows while it loads (e.g. a link that ope
+ closed: you get `page not responding` (exit 3) — hand off as below. So does a page that asks again every time it is
+ answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still open).
+ 
+-Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
++Errors you will see: `error: stale ref, run snapshot` (a new page loaded since your snapshot — take a new one),
+ `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
+ these), `error: navigation failed: net::ERR_…`.
+ 
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index e905af8c..636b841d 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -503,6 +503,11 @@ ALL_CHECKS = [
+     "frames: click on a role=presentation iframe's button lands in that frame, trusted (#278)",
+     "challenge: a paced [::1] page titled `mysql - Access denied for user ... - Stack Overflow` is not a block page: "
+     "open prints ok (exit 0), snapshot exits 0, pacing.json mult stays 1 (#280)",
++    "stale ref: a ref from rows.html is refused (`stale ref, run snapshot`, exit 1) after a link to the other site and "
++    "an `open` of the same URL in a new renderer process, and the page shows nothing clicked (#282)",
++    "stale ref: a ref from before a click that only calls history.replaceState still clicks its button (#282)",
++    "stale ref: a ref from step 1 of booking.html's cross-site widget is refused after the frame goes to step 2 on "
++    "another site, and step 2 shows nothing clicked (#282)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1020,6 +1025,43 @@ def check_disabled():
+           f"exit={c.code} line1={c.line1!r} out_tail={c.out.strip()[-120:]!r}", "abx click: aria-disabled; #277")
+ 
+ 
++def check_stale_refs():
++    """#282: a ref names a node of the document the snapshot read, not of its URL. Each *.localhost host here is used by
++    no other check, so each load below starts a renderer process that numbers its nodes from 1 again, and an old
++    number names another control (evidence/issues/282-ref-document-binding/r1-coder/repro-main.txt)."""
++    rows = f"http://a.localhost:{WEB_PORT}/rows.html"
++    o = abx("open", rows)
++    s = abx("snapshot")
++    away = abx("click", ref(s.out, "link", "8:10 AM details") or "e0")
++    again = abx("open", rows)
++    r = abx("click", ref(s.out, "button", "Cancel 9:20 AM") or "e0")
++    t = abx("text")
++    check(ALL_CHECKS[187], o.code == 0 and s.code == 0 and away.code == 0 and "url=http://b.localhost:" in away.out
++          and again.code == 0 and r.code == 1 and r.line1 == "error: stale ref, run snapshot"
++          and "clicked: nothing" in t.out,
++          f"away={away.out.strip()[-80:]!r} open exit={again.code} click exit={r.code} line1={r.line1!r} "
++          f"text={t.out.strip()[-60:]!r}", "#282 stale ref: same URL, new process")
++    s = abx("snapshot")
++    only = abx("click", ref(s.out, "button", "Show 9:20 AM only") or "e0")
++    r = abx("click", ref(s.out, "button", "Cancel 9:20 AM") or "e0")
++    t = abx("text")
++    check(ALL_CHECKS[188], only.code == 0 and f"url={rows}?only=920 " in only.out and r.code == 0
++          and "clicked: Cancel 9:20 AM" in t.out,
++          f"replaceState click={only.out.strip()[-80:]!r} click exit={r.code} line1={r.line1!r} "
++          f"text={t.out.strip()[-60:]!r}", "#282 stale ref: same document, new URL")
++    o = abx("open", BASE + "/booking.html")
++    w = abx("wait", "--text", "Step 1: your details", "--timeout", "10")
++    s = abx("snapshot")
++    go = abx("click", fref(s.out, "link", "Continue to payment") or "e0")
++    w2 = abx("wait", "--text", "Step 2: payment", "--timeout", "10")  # reads step 2's AX tree: its nodes get numbers
++    r = abx("click", fref(s.out, "button", "Help") or "e0")
++    t = abx("text")
++    check(ALL_CHECKS[189], o.code == 0 and w.code == 0 and go.code == 0 and w2.code == 0 and r.code == 1
++          and r.line1 == "error: stale ref, run snapshot" and "Step 2: payment" in t.out and "clicked: nothing" in t.out,
++          f"waits={w.code},{w2.code} continue exit={go.code} click exit={r.code} line1={r.line1!r} "
++          f"text={t.out.strip()[-80:]!r}", "#282 stale ref: frame, new document in a new process")
++
++
+ def check_roles():
+     """#178: roles.html has a date grid, a menu of checkbox and radio items, a tree, a closed and an open <details>,
+     and two links named "View details" by aria-label whose visible text differs. The default snapshot lists each
+@@ -2055,6 +2097,8 @@ def run_checks():
+     check_required()
+     # 10m a click on a natively disabled control is refused before any pointer input; hover still reaches it (#277)
+     check_disabled()
++    # 10n a ref from an older document is refused even at the same URL; one from the same document is not (#282)
++    check_stale_refs()
+ 
+     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")
+diff --git a/stealth-check/www/booking.html b/stealth-check/www/booking.html
+new file mode 100644
+index 00000000..8ff6c1c1
+--- /dev/null
++++ b/stealth-check/www/booking.html
+@@ -0,0 +1,12 @@
++<!doctype html><meta charset=utf-8><title>Book a tee time</title>
++<style>body{font-family:-apple-system,sans-serif;margin:16px} iframe{width:480px;height:260px;border:1px solid #888}</style>
++<body>
++<h1>Book a tee time</h1>
++<iframe id=widget title="Booking"></iframe>
++<script>
++// #282: a booking widget on another site (an out-of-process iframe). Its "Continue to payment" link takes the frame to
++// step 2 on a third site: the frame keeps its id while its document, and the process numbering its nodes, change.
++// Hosts no other page uses, so each step starts a fresh renderer process.
++document.getElementById("widget").src = `${location.protocol}//c.localhost:${location.port}/step.html?n=1`;
++</script>
++</body>
+diff --git a/stealth-check/www/rows.html b/stealth-check/www/rows.html
+new file mode 100644
+index 00000000..460761bb
+--- /dev/null
++++ b/stealth-check/www/rows.html
+@@ -0,0 +1,29 @@
++<!doctype html><meta charset=utf-8><title>Tee times</title>
++<style>body{font-family:-apple-system,sans-serif;margin:16px} li{margin:6px 0}</style>
++<body>
++<h1>Your tee times</h1>
++<ul id=rows></ul>
++<button id=only>Show 9:20 AM only</button>
++<p id=clicked>clicked: nothing</p>
++<script>
++// #282: refs from a snapshot of this list must not outlive its document. Each row's details link goes to this page on
++// the other loopback site, so the next load of this same URL runs in a new renderer process, which numbers its nodes
++// afresh; every load after the first in this tab adds a row at the top, so an old number lands on another row's control.
++// "Show 9:20 AM only" changes only the URL (history.replaceState): the document, and so its refs, stay.
++const loads = +(sessionStorage.getItem("rowsLoads") || 0) + 1;
++sessionStorage.setItem("rowsLoads", loads);
++const other = location.hostname === "a.localhost" ? "b.localhost" : "a.localhost";
++const times = [...(loads > 1 ? ["7:00 AM"] : []), "8:10 AM", "9:20 AM", "10:30 AM"];
++const rows = document.getElementById("rows"), clicked = document.getElementById("clicked");
++for (const t of times) {
++  const li = document.createElement("li"), a = document.createElement("a"), b = document.createElement("button");
++  a.href = `${location.protocol}//${other}:${location.port}/rows.html`;
++  a.textContent = `${t} details`;
++  b.textContent = `Cancel ${t}`;
++  b.addEventListener("click", () => { clicked.textContent = `clicked: Cancel ${t}`; });
++  li.append(a, " ", b);
++  rows.append(li);
++}
++document.getElementById("only").addEventListener("click", () => history.replaceState(null, "", "?only=920"));
++</script>
++</body>
+diff --git a/stealth-check/www/step.html b/stealth-check/www/step.html
+new file mode 100644
+index 00000000..b623f679
+--- /dev/null
++++ b/stealth-check/www/step.html
+@@ -0,0 +1,31 @@
++<!doctype html><meta charset=utf-8><title>Booking step</title>
++<style>body{font-family:-apple-system,sans-serif;margin:8px} button{margin:2px}</style>
++<body>
++<script>
++// #282 booking.html's widget. Step 1 (?n=1, on c.localhost) links to step 2 on d.localhost. Both steps are built the
++// same way, with no id attributes (Chrome numbers elements with an id first), so a node number from step 1 names the
++// control in the same place in step 2's process. Every button shows its click.
++const step = new URLSearchParams(location.search).get("n") === "2" ? 2 : 1;
++const head = document.createElement("h2"), clicked = document.createElement("p");
++head.textContent = step === 1 ? "Step 1: your details" : "Step 2: payment";
++clicked.textContent = "clicked: nothing";
++document.body.append(head);
++const button = name => {
++  const b = document.createElement("button");
++  b.textContent = name;
++  b.addEventListener("click", () => { clicked.textContent = `clicked: ${name}`; });
++  document.body.append(b, " ");
++};
++if (step === 1) {
++  const a = document.createElement("a");
++  a.href = `${location.protocol}//d.localhost:${location.port}/step.html?n=2`;
++  a.textContent = "Continue to payment";
++  document.body.append(a, " ");
++  button("Help");
++} else {
++  button("Pay $450 now");
++  button("Cancel booking");
++}
++document.body.append(clicked);
++</script>
++</body>

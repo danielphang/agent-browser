@@ -1,0 +1,57 @@
+# ref=HEAD (2a49466) copy=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser
+
+## 1. grep -n '/Users/' SKILL.md
+PASS 1 grep empty (exit 1)
+
+## 2. documented setup line
+18:The `abx` project lives in `abx/` at the root of this repository. `realpath <this skill's directory>/../..` prints
+19-that root; `<root>` below stands for it. Use `realpath`, not the bare `../..`: this skill is often loaded through the
+20-`.claude/skills/browser` link, and two levels above the link is `.claude/`.
+21-
+
+## 3. root from each skill directory a harness may report, then uv run --project <root>/abx (from /)
+skill dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/.claude/skills/browser
+root     : /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser
+$ cd / && uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx" abx --help   -> exit 0
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx/.venv
+$ cd / && uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx" python -c 'import abx; print(abx.__file__)'   -> exit 0: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx/abx/__init__.py
+PASS 3 root-from:branch copy/agent-browser/.claude/skills/browser
+
+skill dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/skills/browser
+root     : /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser
+$ cd / && uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx" abx --help   -> exit 0
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+$ cd / && uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx" python -c 'import abx; print(abx.__file__)'   -> exit 0: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx/abx/__init__.py
+PASS 3 root-from:branch copy/agent-browser/skills/browser
+
+skill dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch home/.claude/skills/browser
+root     : /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser
+$ cd / && uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx" abx --help   -> exit 0
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+$ cd / && uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx" python -c 'import abx; print(abx.__file__)'   -> exit 0: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx/abx/__init__.py
+PASS 3 root-from:branch home/.claude/skills/browser
+
+## 4. from the repo root: uv run --project abx abx --help
+exit 0
+PASS 4
+
+## 5. the line exactly as written, unquoted, on a path with a space
+$ uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx abx --help   -> exit 2
+warning: Project directory `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184` does not exist. This will become an error in a future release. Use `--preview-features project-directory-must-exist` to error on this now.
+error: Failed to spawn: `work/branch`
+INFO 5 unquoted fails (needs quotes)
+
+## 6. act list vs parser (r1-coder/check_act_list.py)
+abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v184 work/branch copy/agent-browser/abx/abx/cli.py
+SKILL.md   : open click hover type select press scroll upload back
+parser act : open click hover type select press scroll upload back
+missing from SKILL.md: none
+not act commands     : none
+PASS 6 act list (exit 0)
+$ grep -n 'parents=\[act\]' abx/abx/cli.py | wc -l
+       9
+$ grep -n 'await self.act(' abx/abx/cli.py | wc -l
+       9

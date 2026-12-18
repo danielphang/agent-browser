@@ -1,0 +1,16 @@
+$ git log --oneline --merges 4e2a186..HEAD   (merge commits on the branch)
+[exit 0]
+
+$ git log -p --first-parent --no-merges 4e2a186..HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty = no test line touched after the tests commit)
+
+$ git show --numstat --format=%H%n%s 4e2a186 -- abx/tests stealth-check/t_abx.py   (tests commit: added/removed per file)
+4e2a186d7cba654d49a6d2373976391df71a63a3
+test(abx): tests for #169, Mac editing commands and no text with Cmd/Ctrl/Alt on press
+
+4	0	abx/tests/CONTRACT.md
+48	0	abx/tests/test_human.py
+37	0	stealth-check/t_abx.py
+
+$ git diff 4e2a186^ 4e2a186 -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   (removed lines in the tests commit)
+0

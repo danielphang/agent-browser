@@ -1,0 +1,72 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 276",
+    "scan4 scratch repro: repro_429_challenge.py and out/429-challenge-fake.txt (named in the issue)",
+    "abx/abx/cli.py (Run.act, check_challenge, check_status, Run.main, cmd_open, log_row, main; every raise Fail)",
+    "abx/abx/pace.py (Pacer.before, after, response, challenge)",
+    "abx/abx/page.py (Tab.read, location, challenge, settle)",
+    "abx/tests/test_challenge_count.py, test_status.py, test_paced_refusal.py, test_it_coverage.py, test_it_status.py, CONTRACT.md",
+    "stealth-check/t_abx.py (header, check, abx runner, ALL_CHECKS, check_429, check_back_into_hold, check_caps, check_challenge_once, check_leave_guard, run order)",
+    "DESIGN-abx.md (Pacing 429/503 and challenge bullets, Challenge / block detection, Exit codes and logging)",
+    "skills/browser/SKILL.md (Output and exit codes, Exit 3 = stop)",
+    "TELLS.md (D12)",
+    "DECISIONS.md (format, recent entries)",
+    "evidence/issues/275-back-paces-destination (INTENT, r1-coder verdict, REPORT: convention)"
+  ],
+  "checks": [
+    {
+      "name": "tests red before the fix: tests commit afd9036e with main's abx/abx; the 3 new tests fail for the bug itself (429 and 503 block pages print no `backoff:` line; the 403 block page prints no `HTTP 403` line: the status is never read); 693 others pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "unit suite with the fix (the diff in its header is HEAD 116d2c25's abx/abx change): 696 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (unit): cli.main `open` onto a new document titled `Just a moment...` with status 429 and with 503 exits 3, line 1 `error: challenge`, line 2 the `challenge: block page` hand-off, prints `backoff: HTTP <status> from shop.test; the next act there waits`, pacing.json backoff == {shop.test: 1} with the next slot >= 115 s away, one log row with that status; a 403 block page logs status 403 and prints `HTTP 403`",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "main vs branch on a fake Chrome (main: proof-fake-main.txt, branch: the evidence file), `abx open` through cli.main for 5 pages (429 `Too Many Requests` control; 429 `Just a moment...`; 429 `Access denied | ... Cloudflare ...`; 503 and 403 `Just a moment...`): main gives the block pages no backoff line, no backoff entry, next slot 1-8 s away and status null; the branch gives 429/503 block pages the backoff line under the hand-off, backoff {shop.test: 1}, next slot 122-126 s away, status logged; the control is the same on both",
+      "result": "pass",
+      "evidence": "proof-fake-branch.txt"
+    },
+    {
+      "name": "integration t_abx.py (afd9036e plus the fix, identical to HEAD 116d2c25 per it-tree.txt): 178 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (integration, check 178): a [::1] server answering 429 with title `Just a moment...`, opened with pacing on under its own agent and ABX_HOME: exit 3, `challenge:` line first, `backoff: HTTP 429 from ::1; the next act there waits 143s`, pacing.json backoff {'::1': 1}, ::1 held 143 s after exit, log statuses [429]",
+      "result": "pass",
+      "evidence": "it/transcript.txt"
+    },
+    {
+      "name": "tests-untouched: git diff afd9036e -- abx/tests stealth-check/t_abx.py is empty at HEAD 116d2c25; the tests commit adds 102 lines and removes none",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore x3)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."
+    },
+    {
+      "name": "main-vs-branch integration run (t_abx.py check 178 on main)",
+      "result": "not-exercised",
+      "evidence": "left to the verifier; the coder ran the branch only. Main's behaviour on the same pages is in red.txt and proof-fake-main.txt."
+    }
+  ],
+  "findings": [],
+  "summary": "Run.act ran check_challenge(), which raises Fail('challenge', 3), before check_status(doc), so a block page's HTTP status was never read: a 429/503 block page got no backoff hold (next slot seconds away, not 2 min) and the log row had status null. The fix swaps the two calls (abx/abx/cli.py, 2 lines moved, docstring order updated). check_status never raises and the challenge line is inserted at index 0, so the hand-off stays first and gains the backoff line. DESIGN-abx.md and SKILL.md say a block page's status counts; DECISIONS.md records the side effect that a non-429/503 block page now ends the backoff streak, per DESIGN's existing rule, with the one sequence where main holds longer and how to undo. Tests first (afd9036e, added lines only): three cli.main tests in test_challenge_count.py and t_abx check 178 (own agent and ABX_HOME, pacing on, after the action-log check, window closed after). No new CDP method, no new tell. no-comments: no Agent tool in this session, so Comment Sicko was not spawned; the lens was applied by hand (the only new code comments are in t_abx.py, explaining why check 178 runs where it does, and `# test cleanup only`, copied from check_leave_guard). Proposed follow-up (not filed): an act whose fn raises after a navigation (type `nothing typed`, upload `no file chooser opened`, select `the page changed`) also skips the status read; not reproduced."
+}

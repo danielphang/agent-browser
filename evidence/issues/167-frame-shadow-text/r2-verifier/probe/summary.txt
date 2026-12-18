@@ -1,0 +1,20 @@
+#167 r2 verifier: harness/r2probe.py, main's code (9a22d50) vs branch HEAD 9ed4cf1, one Chrome 158 throwaway profile per tree;
+screen locked (../screen-state-probe.txt). AX = page+frame Accessibility.getFullAXTree posts; ax_ms = their round trips.
+main:
+  N ss: frame navigates 2.5 s after load: exit=1 secs=10.3 returned 8.951s after the change text shows new page=False | AX=0 attach=1 isoWorld=1 ax_ms=[] (reads >100 ms)
+  N xx: frame navigates 2.5 s after load: exit=1 secs=10.31 returned 8.962s after the change text shows new page=False | AX=0 attach=1 isoWorld=1 ax_ms=[] (reads >100 ms)
+  N sx: frame navigates 2.5 s after load: exit=1 secs=10.32 returned 8.973s after the change text shows new page=False | AX=0 attach=1 isoWorld=1 ax_ms=[] (reads >100 ms)
+  N xs: frame navigates 2.5 s after load: exit=1 secs=10.35 returned 8.998s after the change text shows new page=False | AX=0 attach=1 isoWorld=1 ax_ms=[] (reads >100 ms)
+  N5 nested late frame, heavy page: exit=1 secs=20.57 returned 19.2s after the change | AX=0 attach=1 isoWorld=1 ax_ms=[] (reads >100 ms)
+  N5 nested late frame, heavy page: exit=1 secs=20.46 returned 18.471s after the change | AX=0 attach=1 isoWorld=1 ax_ms=[] (reads >100 ms)
+  N5 nested late frame, heavy page: exit=1 secs=20.32 returned 18.339s after the change | AX=0 attach=1 isoWorld=1 ax_ms=[] (reads >100 ms)
+  N5 nested late frame, light page: exit=1 secs=20.43 returned 18.45s after the change | AX=0 attach=1 isoWorld=1 ax_ms=[] (reads >100 ms)
+branch:
+  N ss: frame navigates 2.5 s after load: exit=0 secs=2.15 returned 0.411s after the change text shows new page=True | AX=15 attach=4 isoWorld=9 ax_ms=[] (reads >100 ms)
+  N xx: frame navigates 2.5 s after load: exit=0 secs=2.55 returned 0.479s after the change text shows new page=True | AX=15 attach=4 isoWorld=9 ax_ms=[] (reads >100 ms)
+  N sx: frame navigates 2.5 s after load: exit=0 secs=2.24 returned 0.461s after the change text shows new page=True | AX=15 attach=4 isoWorld=9 ax_ms=[] (reads >100 ms)
+  N xs: frame navigates 2.5 s after load: exit=0 secs=2.19 returned 0.443s after the change text shows new page=True | AX=15 attach=4 isoWorld=9 ax_ms=[] (reads >100 ms)
+  N5 nested late frame, heavy page: exit=0 secs=12.0 returned 10.153s after the change | AX=5 attach=2 isoWorld=3 ax_ms=[1030, 1041] (reads >100 ms)
+  N5 nested late frame, heavy page: exit=0 secs=11.67 returned 9.552s after the change | AX=5 attach=2 isoWorld=3 ax_ms=[1015, 1045] (reads >100 ms)
+  N5 nested late frame, heavy page: exit=0 secs=12.03 returned 9.213s after the change | AX=5 attach=2 isoWorld=3 ax_ms=[1043, 1057] (reads >100 ms)
+  N5 nested late frame, light page: exit=0 secs=2.69 returned 0.741s after the change | AX=7 attach=2 isoWorld=3 ax_ms=[] (reads >100 ms)

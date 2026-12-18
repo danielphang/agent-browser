@@ -1,0 +1,49 @@
+{
+  "stage": "issue-189-verify",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/189-paced-wait-limit/REPORT.md",
+    "evidence/issues/189-paced-wait-limit/rvf1-coder/gate.txt",
+    "evidence/issues/189-paced-wait-limit/rvf1-coder/unit.txt",
+    "git show --stat fd298f9",
+    "gh pr view 204"
+  ],
+  "checks": [
+    {
+      "name": "RV1 fixed: REPORT.md's status prose (lines 3-7) no longer says verifier round 1 failed or 'awaiting the round 2 re-verify'; it states the current state (V1/V3 closed by r2, review r1 pass-with-fixes, RV1 fixed in rvf1). A gate section exists for every round folder with a verdict.json, r2-verifier, r1-review and rvf1-coder included",
+      "result": "pass",
+      "evidence": "report-status.txt"
+    },
+    {
+      "name": "RV1 fixed: REPORT.md's Gates section is byte-identical to a fresh `report.py` run at HEAD fd298f9 (diff exit 0), so the tables were regenerated, not hand-edited",
+      "result": "pass",
+      "evidence": "report-tables-diff.txt"
+    },
+    {
+      "name": "RV1 fixed: every evidence path REPORT.md cites exists on disk (globs expanded in the trailing block); the PR body links REPORT.md on the issue branch, whose head is fd298f9 = this checkout",
+      "result": "pass",
+      "evidence": "report-paths.txt"
+    },
+    {
+      "name": "full unit suite at fd298f9 (the PR head), re-run by the verifier: 511 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: no merge commits in 9cc503a..HEAD; git log -p --first-parent --no-merges 9cc503a..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed lines (only rf1's added parametrized test). The fix wave 2cd6073..fd298f9 touches 0 files outside evidence/",
+      "result": "pass",
+      "evidence": "test-diff.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Not run: the brief reserves t_abx.py for lane A (fixed ports), unit tests only. This fix wave changes only evidence files (test-diff.txt), so no browser behaviour could change."
+    }
+  ],
+  "findings": [],
+  "summary": "RV1 is fixed. REPORT.md's status prose describes the state at rvf1 (no 'round 1 fail' or 'awaiting round 2' text), it carries gate sections for all six round folders including r2-verifier and r1-review, and its Gates section matches a fresh report.py run byte for byte. All cited evidence paths exist and the PR body links the file at head fd298f9. The fix wave touched evidence only; 511 unit tests pass and no test line was removed or changed. This rvf1-verifier round is not yet in REPORT.md; whoever writes the final report reruns report.py."
+}

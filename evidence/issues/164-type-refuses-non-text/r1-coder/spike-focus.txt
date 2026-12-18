@@ -1,0 +1,21 @@
+$ "Google Chrome" --headless=new --disable-gpu --user-data-dir=<scratch>/prof --virtual-time-budget=3000 --dump-dom file://.../spike-focus.html | sed -n "/<pre id=out>/,/<\/pre>/p"
+[exit 0]
+<pre id="out">initial: "body"
+pre b="button" focus-after-b="button" active=b
+pre l="link" focus-after-l="link" active=l
+pre cb="checkbox" focus-after-cb="checkbox" active=cb
+pre ro="read-only input" focus-after-ro="read-only input" active=ro
+pre t="" focus-after-t="" active=t
+pre d="" focus-after-d="" active=d
+pre ta="" focus-after-ta="" active=ta
+pre ce="" focus-after-ce="" active=ce
+pre tab="" focus-after-tab="" active=tab
+pre s="select" focus-after-s="select" active=s
+pre dis="disabled input" focus-after-dis="body" active=body
+pre sub="submit" focus-after-sub="submit" active=sub
+shadow input focus=""
+f1 body: ce=true rw=true design=off focus=""
+f2 body: ce=true rw=true design=on focus=""
+f3 body: ce=false rw=false design=off focus="body"
+top focus with iframe active: active=iframe focus=""
+text node: ""</pre>

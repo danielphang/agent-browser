@@ -1,0 +1,37 @@
+{
+  "stage": "issue-163-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 163", "gh pr view 192",
+    "git diff origin/main...HEAD (eb74eca..4a4d6d2): DECISIONS.md, abx/abx/cli.py, abx/tests/test_output.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/cutemoji.html",
+    "abx/abx/cli.py:658-695 (log_row, main) and every print site in abx/abx/*.py",
+    "stealth-check/t_abx.py (clicks_in, wait_for, ref, check_caps, check_cut_emoji, ALL_CHECKS[104..105])",
+    "abx/tests/test_dialog.py (existing fake-CDP servers)",
+    "evidence/issues/163-surrogate-output/REPORT.md", "r1-coder/integration.txt", "r1-coder/main-vs-branch.txt",
+    "r1-coder/action-rows.txt", "r1-verifier/verdict.json", "r1-verifier/main-vs-branch.txt",
+    "r1-verifier/main-integration.txt", "r1-verifier/integration-2.txt", "r1-verifier/extra-paths-branch.txt",
+    "r1-verifier/transform-edges.txt", "r1-verifier/tests-diff.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 4a4d6d2: 495 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after the tests commit b70ed0f (empty first-parent diff to HEAD 4a4d6d2, no merge commits); the tests commit adds lines only", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "should-fix", "lens": "test-behavior", "location": "abx/tests/test_output.py:53",
+     "claim": "No test asserts the output this PR documents. skills/browser/SKILL.md now tells agents that half an emoji prints as `\\ud83d`, but the unit test only checks `out[1].startswith(\"Loved the noodles \")`, and t_abx.py checks 104/105 only check `\"Loved the noodles\" in s.out`. With the fix changed to errors=\"replace\" (prints `?`, the option DECISIONS.md rejected) or errors=\"ignore\" (drops it), the new unit test still passes. A later edit could silently break the documented contract.",
+     "evidence": "mutation-replace.txt", "reproduced": true,
+     "fix": "Add one line after line 53 (an added line, so no ruling needed): `assert out[1] == \"Loved the noodles \\\\ud83d…\"`."},
+    {"id": "R2", "severity": "nit", "lens": "readability", "location": "stealth-check/t_abx.py:605",
+     "claim": "`def check_cut_emoji()` starts on the line right after check_caps's last statement, with no blank lines. Every other top-level def in the file has two (PEP 8 E302). At a glance it reads as part of check_caps's finally block.",
+     "evidence": "blank-lines.txt", "reproduced": true,
+     "fix": "Insert two blank lines before line 605 (added lines only)."},
+    {"id": "R3", "severity": "nit", "lens": "test-behavior", "location": "stealth-check/t_abx.py:620",
+     "claim": "`rows == 4` counts the rows of all 4 commands together, so it does not prove 'one row each'. One command logging 2 and another logging 0 would also pass. The branch evidence shows one row per command (r1-coder/action-rows.txt), so the Done-when is still proven. Only the check itself is loose.",
+     "evidence": "../r1-coder/action-rows.txt", "reproduced": false,
+     "fix": "Optional: count rows per command (for example, by the `command` field of the new rows) and compare with {open, snapshot, text, click} each 1. That changes a test line, so it needs a verifier ruling in DECISIONS.md."}
+  ],
+  "summary": "The fix is correct, minimal and in the right place. Every page-derived output line goes through the one print in cli.main:693. backslashreplace there turns a lone surrogate into `\\ud83d` and leaves all other text unchanged (r1-verifier/transform-edges.txt). The action-log row was already safe because json.dumps uses ensure_ascii. The change has no CDP method, no input or stealth behaviour and no new tell. SKILL.md and DECISIONS.md are updated, and choosing not to move the log row before the print is sound and recorded. The tests commit adds lines only, and no test changed after it (tests-diff.txt). Evidence proves the Done-when. In the raw files, checks 104/105 PASS with line 1 ok, exit 0, 4 rows and 1 click, and the cut prints as `\\ud83d` (r1-coder/integration.txt:89-90, r1-verifier/integration-2.txt). Main FAILs the same checks and the branch FAILs nothing main passes (r1-verifier/main-vs-branch.txt). One row per command is shown in r1-coder/action-rows.txt. One should-fix (R1): no test pins the documented `\\ud83d` output, and a mutation to errors=replace or errors=ignore still passes the new unit test (mutation-replace.txt). The fix is one added assert line. Two nits: a missing blank line in t_abx.py (R2) and a loose total-rows assertion (R3). Pre-existing on main and already reported by the verifier as V1: the bad-profile print at cli.py:680 still uses the strict encoder. Heads-up for the merge step: the branch is behind origin/main 8027dd3, and DECISIONS.md conflicts as a two-sided append (per r1-verifier). The PR body is exactly 40 lines."
+}

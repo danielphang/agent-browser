@@ -1,0 +1,12 @@
+$ git fetch origin; git rev-parse --short origin/main   (main moved during this round)
+8f0411c
+$ git log --oneline b4c1679..origin/main
+8f0411c docs(skill): find abx from the skill's own location; list all nine act commands (#184) (#196)
+$ git merge-tree --write-tree --name-only HEAD origin/main
+6c2a6c913c2228688ab44047e52f7beace6ecf91
+DECISIONS.md
+
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+Auto-merging skills/browser/SKILL.md
+[exit 1] (1 = conflict; DECISIONS.md only, both sides append a section at the end; SKILL.md auto-merges)

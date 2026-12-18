@@ -1,0 +1,61 @@
+$ cd abx && uv run pytest -q tests/test_pace.py  (main's pace.py eb74eca, tests for #114 added)
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-114/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-114/abx
+Installed 7 packages in 5ms
+......................................................................FF [ 98%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_agents_on_one_domain_keep_a_sampled_gap_between_turns __________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-701/test_agents_on_one_domain_keep0')
+
+    def test_agents_on_one_domain_keep_a_sampled_gap_between_turns(tmp_path):
+        """A acts; B asks for its turn while A's act runs; A's next command must come after B's turn and the gap B drew
+        after it, never at the same moment as B."""
+        for seed in range(50):
+            ft = FakeTime()
+            a, b = agents(tmp_path / f"{seed}.json", ft, seed)
+            a.before("example.com")
+            ft.t += 0.1
+            slot_b = ft.t + b.before("example.com")
+            b_gap_end = b.next_allowed("example.com")
+            ft.t += 0.2
+            a.after("act", "example.com")
+            ft.t += 0.1
+            slot_a = ft.t + a.before("example.com")
+>           assert slot_a >= b_gap_end - 1e-6, (seed, slot_a - slot_b, b_gap_end - slot_b)
+E           AssertionError: (0, 0.5099856853485107, 3.187615394592285)
+E           assert 1800000002.8327162 >= (1800000005.510346 - 1e-06)
+
+tests/test_pace.py:449: AssertionError
+----------------------------- Captured stderr call -----------------------------
+paced: waiting 2.2s
+paced: waiting 2.4s
+________________ test_hold_set_during_an_act_survives_its_after ________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-701/test_hold_set_during_an_act_su0')
+
+    def test_hold_set_during_an_act_survives_its_after(tmp_path):
+        """Another agent's 429 on the domain while this act runs must not be cut to an act gap by after() (DECISIONS #13)."""
+        ft = FakeTime()
+        a, b = agents(tmp_path / "pacing.json", ft)
+        a.before("example.com")
+        ft.t += 0.3
+        held_until = ft.t + b.response("example.com", 429)
+        ft.t += 0.3
+        a.after("act", "example.com")
+>       assert a.next_allowed("example.com") == pytest.approx(held_until, abs=1e-6)
+E       assert 1800000003.1327162 == 1800000123.524742 ± 1.0e-06
+E         
+E         comparison failed
+E         Obtained: 1800000003.1327162
+E         Expected: 1800000123.524742 ± 1.0e-06
+
+tests/test_pace.py:461: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pace.py::test_agents_on_one_domain_keep_a_sampled_gap_between_turns
+FAILED tests/test_pace.py::test_hold_set_during_an_act_survives_its_after - a...
+2 failed, 71 passed in 0.40s
+exit=1

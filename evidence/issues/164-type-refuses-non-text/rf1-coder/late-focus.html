@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset=utf-8><title>v164 late focus rf1</title>
+<style>body{font:14px sans-serif;margin:16px} section{margin:6px 0} [role=button]{padding:4px 8px;border:1px solid #888;display:inline-block}</style>
+</head><body>
+<!-- rf1 coder repro for #164 V1: icons that focus their field after the click. The first five are the r1 verifier's
+     v164late.html (div role=button, not focusable). The "Tab icon" cases are focusable (tabindex=0), so the click
+     first focuses the icon itself. "Dead icon" focuses nothing (must still be refused). -->
+<div id=log>LOG:</div>
+<section><div id=t0 role=button onclick="setTimeout(()=>q0.focus(),0)">Icon timeout 0</div> <input id=q0 aria-label="Field 0"></section>
+<section><div id=traf role=button onclick="requestAnimationFrame(()=>qraf.focus())">Icon raf</div> <input id=qraf aria-label="Field raf"></section>
+<section><div id=t30 role=button onclick="setTimeout(()=>q30.focus(),30)">Icon timeout 30</div> <input id=q30 aria-label="Field 30"></section>
+<section><div id=t150 role=button onclick="setTimeout(()=>q150.focus(),150)">Icon timeout 150</div> <input id=q150 aria-label="Field 150"></section>
+<section><div id=tmd role=button onmousedown="event.preventDefault()" onmouseup="setTimeout(()=>qmd.focus(),0)">Icon mouseup</div> <input id=qmd aria-label="Field mouseup"></section>
+<section><div id=f30 role=button tabindex=0 onclick="setTimeout(()=>qf30.focus(),30)">Tab icon timeout 30</div> <input id=qf30 aria-label="Field tab 30"></section>
+<section><div id=f150 role=button tabindex=0 onclick="setTimeout(()=>qf150.focus(),150)">Tab icon timeout 150</div> <input id=qf150 aria-label="Field tab 150"></section>
+<section><div id=dead role=button>Dead icon</div> <input id=qdead aria-label="Field dead"></section>
+<script>
+const L = [];
+const say = s => { L.push(s); log.textContent = 'LOG: ' + L.join(' '); };
+document.addEventListener('click', e => say('click(' + (e.target.id || e.target.localName) + ')'), true);
+document.addEventListener('keydown', e => say('key(' + (document.activeElement.id || document.activeElement.localName) + ':' + e.key + ')'), true);
+</script>
+</body></html>

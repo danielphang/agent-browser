@@ -1,0 +1,68 @@
+{
+ "stage": "06-code",
+ "round": 2,
+ "role": "coder (fix wave 1 after verify r1)",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/playbooks/bug-fix.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/architect/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/docs/harness/claude-code.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-laziness-protocol/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-subtract-before-you-add/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-fix-root-causes/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/no-comments/SKILL.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 183 (body, no comments); gh pr view 264",
+  "evidence/issues/183-mouse-path-viewport/r1-verifier/verdict.json, rest_nav.py, rest-nav-branch.txt, rest-nav-main.txt, verify.py",
+  "abx/abx/page.py (Tab.__init__, _world/eval/read, viewport, move_to, wheel, click_at, press, _wheel_toward, _wheel_across)",
+  "abx/abx/cli.py (DOC_JS, Run.close, attach, act, switch_to, cmd_open, cmd_click, cmd_scroll, target_arg)",
+  "abx/abx/human.py (initial_pointer, click_point, _room, mouse_path)",
+  "abx/tests/test_allowlist.py, test_move.py, test_challenge_count.py, test_status.py, test_frames.py (frame_cmd), test_select.py (run_select)",
+  "stealth-check/t_abx.py (abx, latest_per_page, page_line, check_topbar, ALL_CHECKS, run_checks, probe-wide checks), stealth-check/www/probe.js, topbar.html",
+  "DECISIONS.md (#183 entry, #166 challenge_doc), TELLS.md (C2, C20), DESIGN-abx.md (click path)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite (cd abx && uv run pytest -q) at dc49d80c: 687 passed (685 + 2 added), exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py at dc49d80c (screen locked): 143 PASS, 0 FAIL, 5 not exercised, exit 0. New gating `rest:` check (ALL_CHECKS[143]) passes: mousedowns=[('rest', 350, 255, 26)] firstMove=[330, 240]; topbar: leaves=0; probe C2 `every mousedown preceded by >=10 moves`: 52 clicks, min 19",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "tests-untouched diff since tests commit b9314fc4: no merge commits; 0 removed or changed lines in abx/tests and stealth-check/t_abx.py (285de1ab adds 113 lines: test_move.py +94, t_abx.py +19), so no ruling needed",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "issue Done-when on the real CLI after the fix (verifier's verify.py): A ten alternating top-bar link clicks land, 0 document leaves; B `click 350,255` x3 in one document: moves before mousedown [67, 0, 0]; C four edges, anti-diagonal and hovers: 0 leaves; all exits 0",
+   "result": "pass",
+   "evidence": "verify-after.txt"
+  },
+  {
+   "name": "main-vs-branch regression on V1's reproduction (verifier's rest_nav.py, `click 350,255`, `open` new document, `click 350,255`, x3): main bd5117fe 23/23/22 moves all at [350,255] (repro-main.txt); branch before the fix 0/0/0, firstMove=None (repro-before.txt); branch after 26/29/36 moves, firstMove [337,283]/[330,284]/[341,282] (repro-after.txt)",
+   "result": "pass",
+   "evidence": "repro-after.txt"
+  },
+  {
+   "name": "new unit test red without the fix: production code stashed at 70609b8d, test_move.py from the working tree: test_click_where_pointer_rests_on_a_page_loaded_under_it_arrives_first fails (no mouseMoved on the new page, IndexError on moves[-1]); the 3 others pass",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every run; t_abx.py printed NOT-EXERCISED for these 5 checks (integration.txt lines 4, 152, 157-159). The diff does not touch launch or focus code."
+  }
+ ],
+ "findings": [],
+ "summary": "Fix wave 1 for r1 verifier V1 (blocking): reproduced at 70609b8d (repro-before.txt: new documents got a mousedown with 0 moves, firstMove=None). Root cause: the rest rule (no moves when the pointer already rests on the point) assumed every document had seen the pointer rest; the agent state kept the position but not the document. Fix (dc49d80c, +21/-5 in abx/abx, docstrings included): Run.act compares the document's performance.timeOrigin, from the DOC_JS read it already makes, with state['mouse_doc'] (the document the pointer last moved in) and sets Tab.new_doc; move_to then starts a move to the resting point from human.approach_start (20-40 px away, mirrored inside the viewport). Same document: no move, as r1. No new CDP method and no new call. Tests first (285de1ab, added lines only): a whole-command unit test and the t_abx `rest:` check. After: new documents see 26/29/36 moves from 25-35 px away (main: 23/23/22 at one position); same-document rest still 0; 0 leaves everywhere; unit 687 passed; integration 143 PASS 0 FAIL. Docs: TELLS C2/C20, DESIGN-abx.md, DECISIONS.md (fix-wave entry; V2 nit reworded in passing). Choices made without asking are in DECISIONS.md: only the top document's identity is kept (an iframe navigating under the resting pointer is not tracked); an unreadable identity counts as new. Comment Sicko was not spawned (no Agent tool in this session); the diff adds no inline comments."
+}

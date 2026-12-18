@@ -1,0 +1,31 @@
+{
+  "stage": "05-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 280",
+    "evidence/issues/280-block-title-match/INTENT.md",
+    "evidence/issues/280-block-title-match/REPORT.md",
+    "evidence/issues/280-block-title-match/r1-verifier/verdict.json, gate.txt, e2e_probe.py, titles_probe.py",
+    "evidence/issues/280-block-title-match/rf1-coder/verdict.json, gate.txt, red.txt, v1-repro-titles.txt, regression-e2e.txt, compare_e2e.py",
+    "git diff c2fc5eb6..4f0442ff (fix wave: abx/abx/page.py, abx/tests/test_snapshot.py, abx/tests/CONTRACT.md, DESIGN-abx.md, DECISIONS.md)",
+    "abx/abx/page.py:18-20, 422-429 (BLOCK_TITLES, detect_challenge)",
+    "abx/tests/test_snapshot.py:470-499 (challenge title tests)",
+    "DECISIONS.md #280 entries"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch at HEAD 4f0442ff, clean tracked tree: 703 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at HEAD 4f0442ff: rerun 186 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0; #280 Stack Overflow check and every challenge/429 check pass. The first run's only FAIL was the #164 V1 late-focus typing check, the known flake #209 (its key window caught the previous command's keyup `('u','e','latefield')`), which passed on the rerun (integration.txt)", "result": "pass", "evidence": "integration-rerun.txt"},
+    {"name": "tests-untouched since tests commit f5a8ad4c, no merge commits: test_snapshot.py only gains the fix wave's new test; the one changed line is CONTRACT.md:51 (spec row narrowed per V1), ruled accepted in DECISIONS.md by this round", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "V1 re-check through the real CLI (throwaway Chrome on 9347, local [::1] pages): `Access Denied | Example Docs` opens and snapshots with exit 0 `ok`, mult 1.0, the same as main; `Access denied | Troubleshooting sign-in | Example Help Center` also exit 0, mult 1.0 (main hands it off)", "result": "pass", "evidence": "e2e-branch.txt"},
+    {"name": "issue's Done-when: the three ordinary titles return None; `Access Denied` and `Access to this page has been denied.` return a block page; the four old vendor titles still match (detect_challenge on the branch tree) and the e2e so/gh/jury pages exit 0 mult 1.0, akamai/px exit 3 mult 2.0", "result": "pass", "evidence": "titles-branch.txt"},
+    {"name": "main-vs-branch regression run, same e2e_probe.py on git archive origin/main a36d9e70 and the branch: 15 pages; the branch differs from main only where the issue asks (so/gh/jury/help/shop no longer hand off; Akamai, PerimeterX, upper-case, padded, script-set and lower-case Cloudflare 1020 titles now hand off); cf, cf1020, `Attention Required! | Cloudflare` and docs match main. No page main handles better (shop is the recorded DECISIONS.md tradeoff, a site's own deny page, same shape as the help row)", "result": "pass", "evidence": "regression-e2e.txt"},
+    {"name": "fix wave's regex has no backtracking blow-up: detect_challenge on titles that enter the Cloudflare suffix branch and fail, 1 KB to 1 MB, scales linearly (1 MB: 0.45 ms and 1.5 ms min of 5)", "result": "pass", "evidence": "regex-cost.txt"},
+    {"name": "focus/frontmost checks (5 in t_abx.py)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the unit/e2e run, the integration run and the rerun. The diff touches no launch or focus code."}
+  ],
+  "findings": [],
+  "summary": "V1 is fixed. The fix wave narrows the Cloudflare suffix to `Access denied(?: \\| .* used Cloudflare to restrict access)?` (abx/abx/page.py:19), and an ordinary `Access Denied | Example Docs` page now opens ok with mult 1.0 through the real CLI, as on main. The Cloudflare 1020 title still hands off in either case. Unit 703 passed. Integration 186 PASS / 0 FAIL on the rerun. The first run's only FAIL was the known #164 V1 flake (#209), which main already has. In the main-vs-branch run over 15 local pages, every difference is the issue's intended direction or the recorded tradeoff, and main does better on none. The fix wave adds no CDP method and no page-side expression, so it adds no new tell. Its only changed test line, CONTRACT.md:51, is ruled accepted in DECISIONS.md. The regex scales linearly on 1 MB titles. Focus checks are not exercised because the screen was locked. No new issues."
+}

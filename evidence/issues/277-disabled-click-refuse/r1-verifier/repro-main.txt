@@ -1,0 +1,487 @@
+$ cd <scratch> && uv run --project <abx-root>/abx python repro_v277.py <abx-root> <www> 9339 8783 doc.txt
+abx-root = git archive of origin/main b846c6473d77d78cbd5c4d5045ba8015c59eddea; www = branch stealth-check/www + repro/v277.html, repro/v277f.html; server = stealth-check/server.py (unchanged on the branch)
+Using CPython 3.13.13
+Creating virtual environment at: main/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v277/main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v277/main/abx
+Installed 7 packages in 6ms
+abx root /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v277/main (sha b846c6473d77d78cbd5c4d5045ba8015c59eddea)
+$ abx open http://127.0.0.1:8783/v277.html?tag=v277
+[exit 0]
+ok
+url=http://127.0.0.1:8783/v277.html?tag=v277 title=v277
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" [e23]
+  - option "Alpha" [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "fnone" [f1e38]
+- StaticText "none" [e41]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: none | FRAME-LOG: fnone 
+
+STEP click e9
+$ abx click e9
+[exit 0]
+ok
+url=http://127.0.0.1:8783/v277.html?tag=v277 title=v277
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" [e23]
+  - option "Alpha" [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":5}" [f1e63]
+- StaticText "EV {"pointermove":52,"mousemove":52,"pointerdown":1,"pointerup":1} T pointerdown:cont pointerup:cont" [e62]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":52,"mousemove":52,"pointerdown":1,"pointerup":1} T pointerdown:cont pointerup:cont | FRAME-LOG: FEV {"mousemove":5} 
+
+STEP click e6
+$ abx click e6
+[exit 0]
+ok
+url=http://127.0.0.1:8783/v277.html?tag=v277 title=v277
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" [e23]
+  - option "Alpha" [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":5}" [f1e63]
+- StaticText "EV {"pointermove":96,"mousemove":96,"pointerdown":2,"pointerup":2} T pointerdown:cont pointerup:cont pointerdown:agree pointerup:agree" [e64]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":96,"mousemove":96,"pointerdown":2,"pointerup":2} T pointerdown:cont pointerup:cont pointerdown:agree pointerup:agree | FRAME-LOG: FEV {"mousemove":5} 
+
+STEP click e19
+$ abx click e19
+[exit 0]
+ok
+url=http://127.0.0.1:8783/v277.html?tag=v277 title=v277
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" [e23]
+  - option "Alpha" [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":5}" [f1e63]
+- StaticText "EV {"pointermove":135,"mousemove":135,"pointerdown":3,"pointerup":3} T pointerdown:cont pointerup:cont pointerdown:agree pointerup:agree pointerdown:fs pointerup:fs" [e65]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":135,"mousemove":135,"pointerdown":3,"pointerup":3} T pointerdown:cont pointerup:cont pointerdown:agree pointerup:agree pointerdown:fs pointerup:fs | FRAME-LOG: FEV {"mousemove":5} 
+
+STEP click e17
+$ abx click e17
+[exit 0]
+ok
+url=http://127.0.0.1:8783/v277.html?tag=v277 title=v277+leg
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277+leg
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" (focused) [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" [e23]
+  - option "Alpha" [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":5}" [f1e63]
+- StaticText "EV {"pointermove":162,"mousemove":162,"pointerdown":4,"pointerup":4,"mousedown":1,"mouseup":1,"click":1} T pointerup:agree pointerdown:fs pointerup:fs pointerdown:leg mousedown:leg pointerup:leg mouseup:leg click:leg" [e66]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":162,"mousemove":162,"pointerdown":4,"pointerup":4,"mousedown":1,"mouseup":1,"click":1} T pointerup:agree pointerdown:fs pointerup:fs pointerdown:leg mousedown:leg pointerup:leg mouseup:leg click:leg | FRAME-LOG: FEV {"mousemove":5} 
+
+STEP click e12
+$ abx click e12
+[exit 0]
+ok
+url=http://127.0.0.1:8783/v277.html?tag=v277 title=v277+leg+aria
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277+leg+aria
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled, focused) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" [e23]
+  - option "Alpha" [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":5}" [f1e63]
+- StaticText "EV {"pointermove":204,"mousemove":204,"pointerdown":5,"pointerup":5,"mousedown":2,"mouseup":2,"click":2} T pointerup:leg mouseup:leg click:leg pointerdown:aria mousedown:aria pointerup:aria mouseup:aria click:aria" [e67]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":204,"mousemove":204,"pointerdown":5,"pointerup":5,"mousedown":2,"mouseup":2,"click":2} T pointerup:leg mouseup:leg click:leg pointerdown:aria mousedown:aria pointerup:aria mouseup:aria click:aria | FRAME-LOG: FEV {"mousemove":5} 
+
+STEP click e56
+$ abx click e56
+[exit 0]
+ok
+url=http://127.0.0.1:8783/v277.html?tag=v277 title=v277+leg+aria
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277+leg+aria
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" (focused) [e23]
+  - option "Alpha" [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":5}" [f1e63]
+- StaticText "EV {"pointermove":247,"mousemove":247,"pointerdown":6,"pointerup":6,"mousedown":2,"mouseup":2,"click":2} T click:leg pointerdown:aria mousedown:aria pointerup:aria mouseup:aria click:aria pointerdown:option pointerup:option" [e68]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":247,"mousemove":247,"pointerdown":6,"pointerup":6,"mousedown":2,"mouseup":2,"click":2} T click:leg pointerdown:aria mousedown:aria pointerup:aria mouseup:aria click:aria pointerdown:option pointerup:option | FRAME-LOG: FEV {"mousemove":5} 
+
+STEP click e59
+$ abx click e59
+[exit 0]
+ok
+url=http://127.0.0.1:8783/v277.html?tag=v277 title=v277+leg+aria
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277+leg+aria
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" (focused) [e23]
+  - option "Alpha" [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":5}" [f1e63]
+- StaticText "EV {"pointermove":278,"mousemove":278,"pointerdown":7,"pointerup":7,"mousedown":2,"mouseup":2,"click":2,"wheel":1} T mousedown:aria pointerup:aria mouseup:aria click:aria pointerdown:option pointerup:option pointerdown:option pointerup:option" [e70]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":278,"mousemove":278,"pointerdown":7,"pointerup":7,"mousedown":2,"mouseup":2,"click":2,"wheel":1} T mousedown:aria pointerup:aria mouseup:aria click:aria pointerdown:option pointerup:option pointerdown:option pointerup:option | FRAME-LOG: FEV {"mousemove":5} 
+
+STEP click e55
+$ abx click e55
+[exit 0]
+ok
+url=http://127.0.0.1:8783/v277.html?tag=v277 title=v277+leg+aria
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277+leg+aria
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" (focused) [e23]
+  - option "Alpha" (selected) [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":5}" [f1e63]
+- StaticText "EV {"pointermove":300,"mousemove":300,"pointerdown":8,"pointerup":8,"mousedown":3,"mouseup":3,"click":3,"wheel":2,"input":1,"change":1} T pointerup:option pointerdown:option mousedown:option pointerup:option mouseup:option input:lb change:lb click:option" [e72]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":300,"mousemove":300,"pointerdown":8,"pointerup":8,"mousedown":3,"mouseup":3,"click":3,"wheel":2,"input":1,"change":1} T pointerup:option pointerdown:option mousedown:option pointerup:option mouseup:option input:lb change:lb click:option | FRAME-LOG: FEV {"mousemove":5} 
+
+STEP select e4 Two
+$ abx select e4 Two
+[exit 1]
+error: cannot select (disabled)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v277-no3ixj_2/home/runs/2026-12-08/031212-select.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277+leg+aria
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" (focused) [e23]
+  - option "Alpha" (selected) [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":5}" [f1e63]
+- StaticText "EV {"pointermove":300,"mousemove":300,"pointerdown":8,"pointerup":8,"mousedown":3,"mouseup":3,"click":3,"wheel":2,"input":1,"change":1} T pointerup:option pointerdown:option mousedown:option pointerup:option mouseup:option input:lb change:lb click:option" [e72]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":300,"mousemove":300,"pointerdown":8,"pointerup":8,"mousedown":3,"mouseup":3,"click":3,"wheel":2,"input":1,"change":1} T pointerup:option pointerdown:option mousedown:option pointerup:option mouseup:option input:lb change:lb click:option | FRAME-LOG: FEV {"mousemove":5} 
+
+STEP type e5 x
+$ abx type e5 x
+[exit 1]
+error: cannot type into e5 (disabled input)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v277-no3ixj_2/home/runs/2026-12-08/031213-type.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277+leg+aria
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" (focused) [e23]
+  - option "Alpha" (selected) [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":5}" [f1e63]
+- StaticText "EV {"pointermove":300,"mousemove":300,"pointerdown":8,"pointerup":8,"mousedown":3,"mouseup":3,"click":3,"wheel":2,"input":1,"change":1} T pointerup:option pointerdown:option mousedown:option pointerup:option mouseup:option input:lb change:lb click:option" [e72]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":300,"mousemove":300,"pointerdown":8,"pointerup":8,"mousedown":3,"mouseup":3,"click":3,"wheel":2,"input":1,"change":1} T pointerup:option pointerdown:option mousedown:option pointerup:option mouseup:option input:lb change:lb click:option | FRAME-LOG: FEV {"mousemove":5} 
+
+STEP upload e29 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v277/doc.txt
+$ abx upload e29 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v277/doc.txt
+[exit 1]
+error: no file chooser opened; upload needs the file input, or the button/label that opens it
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v277-no3ixj_2/home/runs/2026-12-08/031218-upload.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277+leg+aria
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" [e23]
+  - option "Alpha" (selected) [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":5}" [f1e63]
+- StaticText "EV {"pointermove":326,"mousemove":326,"pointerdown":9,"pointerup":9,"mousedown":3,"mouseup":3,"click":3,"wheel":2,"input":1,"change":1} T mousedown:option pointerup:option mouseup:option input:lb change:lb click:option pointerdown:f pointerup:f" [e74]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":326,"mousemove":326,"pointerdown":9,"pointerup":9,"mousedown":3,"mouseup":3,"click":3,"wheel":2,"input":1,"change":1} T mousedown:option pointerup:option mouseup:option input:lb change:lb click:option pointerdown:f pointerup:f | FRAME-LOG: FEV {"mousemove":5} 
+
+STEP click f1e35
+$ abx click f1e35
+[exit 0]
+ok
+url=http://127.0.0.1:8783/v277.html?tag=v277 title=v277+leg+aria
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277+leg+aria
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" [e23]
+  - option "Alpha" (selected) [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":24}" [f1e76]
+- StaticText "EV {"pointermove":344,"mousemove":344,"pointerdown":9,"pointerup":9,"mousedown":3,"mouseup":3,"click":3,"wheel":2,"input":1,"change":1} T mousedown:option pointerup:option mouseup:option input:lb change:lb click:option pointerdown:f pointerup:f" [e75]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":344,"mousemove":344,"pointerdown":9,"pointerup":9,"mousedown":3,"mouseup":3,"click":3,"wheel":2,"input":1,"change":1} T mousedown:option pointerup:option mouseup:option input:lb change:lb click:option pointerdown:f pointerup:f | FRAME-LOG: FEV {"mousemove":24} 
+
+STEP click e43
+$ abx click e43
+[exit 0]
+ok
+url=http://127.0.0.1:8783/v277.html?tag=v277 title=v277+leg+aria
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277+leg+aria
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" [e23]
+  - option "Alpha" (selected) [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":24,"wheel":1}" [f1e78]
+- StaticText "EV {"pointermove":410,"mousemove":410,"pointerdown":10,"pointerup":10,"mousedown":3,"mouseup":3,"click":3,"wheel":12,"input":1,"change":1} T mouseup:option input:lb change:lb click:option pointerdown:f pointerup:f pointerdown:far pointerup:far" [e77]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":410,"mousemove":410,"pointerdown":10,"pointerup":10,"mousedown":3,"mouseup":3,"click":3,"wheel":12,"input":1,"change":1} T mouseup:option input:lb change:lb click:option pointerdown:f pointerup:f pointerdown:far pointerup:far | FRAME-LOG: FEV {"mousemove":24,"wheel":1} 
+
+STEP hover e9
+$ abx hover e9
+[exit 0]
+ok
+url=http://127.0.0.1:8783/v277.html?tag=v277 title=v277+leg+aria
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8783/v277.html?tag=v277 · v277+leg+aria
+- button "Continue now" (disabled) [e9]
+- button "Aria Go" (disabled) [e12]
+- checkbox "Agree terms" (disabled) [e6]
+- button "In legend" [e17]
+- button "In body" (disabled) [e19]
+- combobox "" = "One" (disabled) [e4]
+  - option "One" (disabled) [e53]
+  - option "Two" (disabled) [e54]
+- listbox "Pick" [e23]
+  - option "Alpha" (selected) [e55]
+  - option "Beta" (disabled) [e56]
+  - option "Gamma" (disabled) [e59]
+- button "Doc file" = "No file chosen" (disabled) [e29]
+- textbox "Name" (disabled) [e5]
+- iframe "" -> http://127.0.0.1:8783/v277f.html
+  - button "Frame buy" (disabled) [f1e35]
+  - StaticText "FEV {"mousemove":27,"wheel":1}" [f1e80]
+- StaticText "EV {"pointermove":463,"mousemove":463,"pointerdown":10,"pointerup":10,"mousedown":3,"mouseup":3,"click":3,"wheel":23,"input":1,"change":1} T mouseup:option input:lb change:lb click:option pointerdown:f pointerup:f pointerdown:far pointerup:far" [e79]
+- button "Far away" (disabled) [e43]
+
+PAGE-LOG: EV {"pointermove":463,"mousemove":463,"pointerdown":10,"pointerup":10,"mousedown":3,"mouseup":3,"click":3,"wheel":23,"input":1,"change":1} T mouseup:option input:lb change:lb click:option pointerdown:f pointerup:f pointerdown:far pointerup:far | FRAME-LOG: FEV {"mousemove":27,"wheel":1} 
+

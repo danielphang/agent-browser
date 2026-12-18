@@ -1,0 +1,37 @@
+{
+  "stage": "issue-8-code",
+  "round": 5,
+  "role": "coder (c2, fresh; burn-down loop 3 carry-over)",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 8 --comments",
+    "evidence/issues/8-file-upload/REPORT.md", "evidence/issues/8-file-upload/gates.txt",
+    "evidence/issues/8-file-upload/r4-verifier/verdict.json", "evidence/issues/8-file-upload/r4-verifier/extra/upload4.html",
+    "abx/abx/cdp.py", "abx/abx/cli.py", "abx/abx/page.py", "abx/tests/test_upload.py", "abx/tests/test_allowlist.py",
+    "stealth-check/t_upload.py", "stealth-check/www/upload.html", "DECISIONS.md", "TELLS.md", "DESIGN-abx.md",
+    "README.md", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "rebased onto origin/main 9260b74: code commits r1-r3 squashed to e5b2dff and replayed by hand over #9/#11/#66/#42/#2; branch = tests 5937e99, port e5b2dff, evidence f43bce2, then the c2 fix commit", "result": "pass", "evidence": "rebase-state.txt"},
+    {"name": "unit suite on the rebased branch (macOS): 491 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof stealth-check/t_upload.py on throwaway Chrome 9339: 26/26 PASS, exit 0 (incl. new case 6 V3-1/V3-2 refusals and case 7 dialog after upload)", "result": "pass", "evidence": "integration-upload.txt"},
+    {"name": "red run: same c2 t_upload.py/upload.html against the rebased r3 port e5b2dff: 21/26, the 5 new checks FAIL (V3-1 file lands in #decoy with `ok`; V3-2 #ghost filled; dialog after upload hangs abx `page not responding`)", "result": "pass", "evidence": "red-port.txt"},
+    {"name": "full integration stealth-check/t_abx.py (port 9335) on the branch: 98 PASS, 0 FAIL, 3 not exercised (screen locked), exit 0", "result": "pass", "evidence": "integration-t_abx.txt"},
+    {"name": "tests-untouched diff vs tests commit 5937e99: changed lines listed in DECISIONS.md D-8 c2 bullet, awaiting the verifier's ruling (coder does not rule)", "result": "not-exercised", "evidence": "test-diff.txt; ruling belongs to the next verifier per SKILL.md test-change rule"},
+    {"name": "focus: frontmost app unchanged by upload / t_abx focus checks", "result": "not-exercised", "evidence": "screen-state.txt: com.apple.loginwindow (screen locked)"},
+    {"name": "upload through a same-site / cross-site iframe on a real page", "result": "not-exercised", "evidence": "no frame case in upload.html; covered by unit tests test_upload_in_a_same_site_iframe_uses_the_frame_world / test_upload_in_a_cross_site_iframe_is_refused_before_any_click (unit.txt)"}
+  ],
+  "findings": [
+    {"id": "C5-1", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py cmd_upload (rebase)",
+      "claim": "Found and fixed during the rebase: with main's #11, the branch's `finally: Page.disable` turned off the Page domain the act enabled for dialogs, so an alert the page shows after the file lands hung abx (exit 3, dialog left open). cmd_upload no longer sends Page.enable/Page.disable; Page.disable removed from the allowlist.",
+      "evidence": "red-port.txt (case 7 FAIL) vs integration-upload.txt (case 7 PASS)", "reproduced": true},
+    {"id": "C5-2", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py COVER_JS",
+      "claim": "V3-1 fixed: a hit inside a file input counts as the target only when the ref is not itself a file input; a file input under another file input is refused before any click.",
+      "evidence": "red-port.txt vs integration-upload.txt case 6", "reproduced": true},
+    {"id": "C5-3", "severity": "nit", "lens": "stealth", "location": "abx/abx/page.py STYLE_JS",
+      "claim": "V3-2 fixed: fileOk skips only the file input's own opacity; an opacity:0 ancestor still makes it `hidden`, as for click.",
+      "evidence": "red-port.txt vs integration-upload.txt case 6", "reproduced": true},
+    {"id": "C5-4", "severity": "nit", "lens": "readability", "location": "abx/abx/page.py name_cover (main #2)",
+      "claim": "The V3-1 refusal reads `not clickable (covered by span)`: main's name_cover names the wrapper, not the transparent input. Accurate enough to refuse; wording is main's #2 code, left as is.",
+      "evidence": "integration-upload.txt case 6"}
+  ],
+  "summary": "Rebased onto main (squashed r1-r3 code, replayed by hand onto iframes/dialogs/click-guard changes). Fixed V3-1 (blocking) in COVER_JS and V3-2 in STYLE_JS; fixed a rebase defect (Page.disable would break #11 dialog answering) by deleting Page.enable/disable from upload; upload now goes through the ref's frame Tab and refuses cross-site iframes. Units 491 passed; t_upload 26/26 (red run on the pre-fix port shows the 5 new checks failing); t_abx 98/0. Changed test lines recorded in D-8 for the verifier to rule. Focus not exercised (screen locked)."
+}

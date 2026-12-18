@@ -1,0 +1,48 @@
+$ git log --oneline -1: e6869f75 evidence(#280): coder round 1 - INTENT, red/unit/integration runs, main-vs-branch e2e, REPORT
+main tree = git archive a36d9e70 abx; BLOCK_TITLES = re.compile(r"Just a moment\.\.\.|Attention Required|Access denied|Pardon Our Interruption")
+$ python3 /Users/dphang/dev/agent-browser-wt/issue-280/evidence/issues/280-block-title-match/r1-verifier/e2e_probe.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v280/main-tree/abx $S/run-main   (main)
+so
+  open exit=3 line1='error: challenge' line2="challenge: block page (mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflo"
+  snapshot exit=3 line1='error: challenge' line2="challenge: block page (mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflo"
+  mult=2.0
+gh
+  open exit=3 line1='error: challenge' line2='challenge: block page (Git push: Access denied · Issue #42 · acme/tool) — ask the user to solve it in the "vgh'
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (Git push: Access denied · Issue #42 · acme/tool) — ask the user to solve it in the "vgh'
+  mult=2.0
+jury
+  open exit=3 line1='error: challenge' line2='challenge: block page (Jury duty: Attention Required for all summoned residents) — ask the user to solve it in'
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (Jury duty: Attention Required for all summoned residents) — ask the user to solve it in'
+  mult=2.0
+akamai
+  open exit=0 line1='ok' line2='url=http://[::1]:8813/akamai title=Access Denied'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8813/akamai · Access Denied'
+  mult=1.0
+px
+  open exit=0 line1='ok' line2='url=http://[::1]:8813/px title=Access to this page has been denied.'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8813/px · Access to this page has been denied.'
+  mult=1.0
+cf
+  open exit=3 line1='error: challenge' line2='challenge: block page (Just a moment...) — ask the user to solve it in the "vcf" window, then continue'
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (Just a moment...) — ask the user to solve it in the "vcf" window, then continue'
+  mult=2.0
+cf1020
+  open exit=3 line1='error: challenge' line2='challenge: block page (Access denied | www.shop.test used Cloudflare to restrict access) — ask the user to sol'
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (Access denied | www.shop.test used Cloudflare to restrict access) — ask the user to sol'
+  mult=2.0
+upper
+  open exit=0 line1='ok' line2='url=http://[::1]:8813/upper title=ACCESS DENIED'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8813/upper · ACCESS DENIED'
+  mult=1.0
+padded
+  open exit=0 line1='ok' line2='url=http://[::1]:8813/padded title=Access Denied'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8813/padded · Access Denied'
+  mult=1.0
+scripted
+  open exit=0 line1='ok' line2='url=http://[::1]:8813/scripted title=Access to this page has been denied.'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8813/scripted · Access to this page has been denied.'
+  mult=1.0
+docs
+  open exit=0 line1='ok' line2='url=http://[::1]:8813/docs title=Access Denied | Example Docs'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8813/docs · Access Denied | Example Docs'
+  mult=1.0
+[exit 0]

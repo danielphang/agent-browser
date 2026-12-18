@@ -11,19 +11,37 @@ import sys
 import time
 from contextlib import suppress
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (SELECT_JS, SELECTED_JS, VENDORS, NotClickable, Tab, _url, format_snapshot, modal_ids, pick_option,
-                   type_ahead_target)
+from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS,
+                   NotClickable, Tab, _url, format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
+# Bytes the site sent for the current document: 0 when it came from Chrome's cache (#285). Chrome's own error page for
+# an error status with an empty body reads 0 even when fetched, so there it is true instead.
+TRANSFER_JS = ("location.protocol == 'chrome-error:' || "
+               "(performance.getEntriesByType('navigation')[0] || {}).transferSize")
+# How long ago the current document's navigation began: ms on its own renderer's monotonic clock. performance.timeOrigin
+# carries a wall-clock offset each renderer process fixes once, so two processes' values need not agree (#285).
+AGE_JS = "performance.now()"
 # On Chrome's own error page for a load that got no HTTP response (refused, DNS, unsafe port): its net error code.
 LOAD_ERROR_JS = ("location.protocol == 'chrome-error:' && "
                  "((document.querySelector('.error-code') || {}).textContent || 'unknown error').trim()")
 # Per-host notes the skill keeps (skills/browser/SKILL.md "Site notes"); an act points at the file once per agent+host.
 SITES = Path(__file__).resolve().parents[2] / "skills" / "browser" / "sites"
+
+
+async def doc_of(tab):
+    """The identity of the document `tab` shows now (DOC_JS: its performance.timeOrigin), None while unreadable."""
+    return (await tab.read(DOC_JS, [None, 0], 0))[0]
+
+
+async def shows(tab, doc):
+    """Whether `tab` still shows the document a snapshot read there as `doc`; never when either is unknown."""
+    return doc is not None and await doc_of(tab) == doc
 
 
 class Fail(Exception):
@@ -73,6 +91,18 @@ def ref_arg(s):
     raise argparse.ArgumentTypeError(f"expected a ref like e12 or f2e5, got {s!r}")
 
 
+def file_arg(s):
+    if not (p := resolved(s)).is_file():
+        raise argparse.ArgumentTypeError(f"no such file: {s}")
+    return str(p)
+
+
+def url_arg(s):
+    if (scheme := urlsplit(s).scheme) and (pace.domain_of(s) or scheme in ("about", "data", "file")):
+        return s
+    raise argparse.ArgumentTypeError(f"expected a full URL like https://example.com/, got {s!r}")
+
+
 def checked(validate, prefix=""):
     """argparse type that runs `validate` on the string, so bad input is a usage error before Chrome is touched."""
     def convert(s):
@@ -95,10 +125,11 @@ def parser():
     s = sub.add_parser("snapshot", help="outline of the page with refs")
     s.add_argument("--all", action="store_true", help="every named node, not just interactive ones")
     s.add_argument("--max", type=int, default=12000)
-    s.add_argument("--find", metavar="TEXT", help="only elements whose role or name has TEXT, plus their ancestors")
+    s.add_argument("--find", metavar="TEXT",
+                   help="only elements whose role, name or value has TEXT, plus their ancestors")
     sub.add_parser("text", help="visible text of the page").add_argument("--max", type=int, default=20000)
     sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
-    sub.add_parser("open", help="navigate to a URL", parents=[act]).add_argument("url")
+    sub.add_parser("open", help="navigate to a URL", parents=[act]).add_argument("url", type=url_arg)
     sub.add_parser("click", help="click a ref (e12; f2e5 inside an iframe) or a point (300,200)", parents=[act]).add_argument(
         "target", type=target_arg)
     sub.add_parser("hover", help="move the pointer onto a ref and leave it there (opens hover menus)", parents=[act]).add_argument(
@@ -111,9 +142,14 @@ def parser():
     s.add_argument("ref", type=ref_arg)
     s.add_argument("option")
     sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab", parents=[act]).add_argument("key", type=checked(human.press_key_events))
-    s = sub.add_parser("scroll", help="wheel-scroll the page", parents=[act])
+    s = sub.add_parser("scroll", help="wheel-scroll the page (after hover: the pane under the hovered element)",
+                       parents=[act])
     s.add_argument("direction", choices=["down", "up"])
     s.add_argument("px", nargs="?", type=int, default=600)
+    s = sub.add_parser("upload", help="click a file input (or the button/label that opens the file chooser) and "
+                                      "choose files in it", parents=[act])
+    s.add_argument("ref", type=ref_arg)
+    s.add_argument("files", nargs="+", type=file_arg, metavar="file")
     sub.add_parser("back", help="go back one page", parents=[act])
     s = sub.add_parser("wait", help="wait until the page text contains a string")
     s.add_argument("--text", required=True)
@@ -137,9 +173,12 @@ def is_default_data_dir(path):
 
 
 def profile_settings(env, name, home):
-    """(profile dir, port, default agent name): from ABX_PROFILE / ABX_PORT, or from entry `name` in
-    $ABX_HOME/profiles.json = {"<name>": {"dir": "<path>", "port": <n>}} (#19). Fail(code 2) on a bad name or entry,
-    an ABX_PROFILE / ABX_PORT that contradicts the entry, or the everyday Chrome's data dir."""
+    """(absolute profile dir, port, default agent name): from ABX_PROFILE / ABX_PORT, or from entry `name` in
+    $ABX_HOME/profiles.json = {"<name>": {"dir": "<path>", "port": <n>}} (#19). Fail(code 2) on a non-numeric
+    ABX_PORT, a bad name or entry, an ABX_PROFILE / ABX_PORT that contradicts the entry, an empty profile dir, or
+    the everyday Chrome's data dir."""
+    if "ABX_PORT" in env and not env["ABX_PORT"].isdecimal():
+        raise Fail(f"ABX_PORT={env['ABX_PORT']} is not a port number", 2)
     if not name:
         profile, port, agent = env.get("ABX_PROFILE", "~/.agent-chrome"), int(env.get("ABX_PORT", "9222")), "main"
     else:
@@ -156,14 +195,28 @@ def profile_settings(env, name, home):
         if not (isinstance(entry, dict) and isinstance(entry.get("dir"), str) and type(entry.get("port")) is int):
             raise Fail(f'profile {name!r} in {path} must look like {{"dir": "<path>", "port": <number>}}', 2)
         profile, port, agent = entry["dir"], entry["port"], name
-        if "ABX_PORT" in env and (not env["ABX_PORT"].isdigit() or int(env["ABX_PORT"]) != port):
+        if profile:
+            profile = home / Path(profile).expanduser()
+        if "ABX_PORT" in env and int(env["ABX_PORT"]) != port:
             raise Fail(f"ABX_PORT={env['ABX_PORT']} contradicts profile {name!r} (port {port}); unset it", 2)
         if "ABX_PROFILE" in env and resolved(env["ABX_PROFILE"]) != resolved(profile):
             raise Fail(f"ABX_PROFILE={env['ABX_PROFILE']} contradicts profile {name!r} ({profile}); unset it", 2)
-    profile = Path(profile).expanduser()
+    if not profile:
+        raise Fail('the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path', 2)
+    profile = Path(profile).expanduser().absolute()
     if is_default_data_dir(profile):
         raise Fail(f"{profile} is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir", 2)
     return profile, port, agent
+
+
+def max_wait(env):
+    """ABX_MAX_WAIT, the longest pacing wait an act sleeps (#189). Fail(code 2) on anything but a number of seconds
+    >= 0, such as 10m, nan or -1."""
+    value = env.get("ABX_MAX_WAIT", str(pace.MAX_WAIT_S))
+    with suppress(ValueError):
+        if (seconds := float(value)) >= 0:
+            return seconds
+    raise Fail(f"ABX_MAX_WAIT must be a number of seconds, 0 or more, not {value!r}", 2)
 
 
 class Run:
@@ -177,11 +230,15 @@ class Run:
         self.agent = env.get("ABX_AGENT", agent)
         self.state_path = self.home / "agents" / f"{self.agent}.json"
         self.state = {}
-        self.pacer = pace.Pacer(self.home / "pacing.json", env=env)
+        self.pacer = pace.Pacer(self.home / "pacing.json", env=env, max_wait=max_wait(env))
         self.cdp = self.tab = None
         self.frame_tabs = {}  # frame key of the last snapshot -> its Tab, this command (Run.frame_tab)
+        self.listed = {}  # (frame id, out of process) -> its Tab, kept across this command's listings (read_frames)
         self.known = []  # page targets open when this command attached; with the current tab they become `seen`
         self.lines, self.url, self.domain, self.waited, self.status = [], "", "", 0.0, None
+        self.started = time.monotonic()  # a document begun before this was not fetched by this command (check_status)
+        self.crashed = False  # the act found the tab's renderer gone, so it is readied after `open` navigates (#289)
+        self.downloads = []  # (Page.downloadWillBegin params, session id) of each file Chrome began to save (#290)
 
     async def main(self):
         with suppress(OSError, ValueError):
@@ -193,6 +250,7 @@ class Run:
             self.check_profile()
             self.cdp = await CDP.connect(url)
             self.cdp.handlers["Page.javascriptDialogOpening"] = self.on_dialog
+            self.cdp.handlers["Page.downloadWillBegin"] = self.on_download
             await self.attach()
             await getattr(self, "cmd_" + self.args.command)()
             return ["ok"] + self.lines, 0
@@ -200,7 +258,13 @@ class Run:
             code, msg = e.code, str(e)
             if not e.shot:
                 return [f"error: {msg}"] + self.lines, code
+        except pace.TooLong as e:  # nothing reached the page, so no screenshot
+            return [f"error: {e}"] + self.lines, 1
+        except chrome.Unavailable as e:
+            code, msg = 1, str(e)
         except TimeoutError:  # e.g. a JS dialog opened while no action was running (abx only answers its own, #11)
+            if self.tab and await self.tab.crashed():
+                return ['error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again'] + self.lines, 1
             return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
                     f'"{self.agent}" window, then continue'] + self.lines, 3
         except Exception as e:  # anything unexpected still gets an `error:` line, exit 1 and a log row
@@ -250,25 +314,49 @@ class Run:
 
     # ---- shared act machinery -------------------------------------------------------------------------------------
     async def act(self, kind, fn, domain=None):
-        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge or a
-        429/503."""
-        self.domain = domain or pace.domain_of((await self.tab.location())[0])
+        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a 429/503, then for a
+        challenge. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183).
+        In a crashed tab ("Aw, Snap!") nothing in the page answers, but the browser still navigates it, so `open` goes
+        on there without the old page (#289)."""
+        self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
-        doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
-        await self.ready_tab()
+        tab = self.tab
+        try:
+            doc = await doc_of(tab)
+            await self.ready_tab()
+        except TimeoutError:
+            if kind != "open" or not await tab.crashed():
+                raise
+            doc, self.crashed = None, True
+        tab.new_doc = doc is None or doc != self.state.get("mouse_doc")
         front = chrome.frontmost()
         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
         try:
             await fn()
             await self.adopt_new_tab(before)
+            await self.report_downloads()
             self.url, title = await self.tab.location()
         finally:
             chrome.restore_front(front, self.port)
             self.pacer.after(kind, self.domain, pace.domain_of(self.url))
+            if not tab.new_doc:
+                self.state["mouse_doc"] = doc
         self.lines.append(f"url={self.url} title={title}" if self.url else "url=? (page still loading; run snapshot)")
         self.point_at_site_notes()
-        await self.check_challenge()
         await self.check_status(doc)
+        await self.check_challenge()
+
+    async def on_download(self, d, session_id):
+        self.downloads.append((d, session_id))
+
+    async def report_downloads(self):
+        """`download: <name> (<state>)` for each file Chrome began to save during this act (a link to an attachment, or
+        `open` of one: the tab keeps its page). The state is the one it ended in, `completed` or `canceled`, or
+        `inProgress` if it has not ended within the CDP timeout (15 s). The name is the one the site suggested."""
+        for d, session_id in self.downloads:
+            end = await self.cdp.event("Page.downloadProgress", session_id=session_id,
+                                       where=lambda p: p["guid"] == d["guid"] and p["state"] != "inProgress")
+            self.lines.append(f"download: {d['suggestedFilename']} ({end['state'] if end else 'inProgress'})")
 
     def point_at_site_notes(self):
         told, host = self.state.setdefault("site_notes", []), pace.domain_of(self.url)
@@ -282,16 +370,21 @@ class Run:
         await self.tab.send("Page.enable")
 
     async def on_dialog(self, d, session_id):
-        """Answer a JS dialog after a human pause (the page can time it), per --dialog; report it."""
+        """Answer a JS dialog after a human pause (the page can time it), per --dialog; report it. A dismissed "Leave
+        site?" keeps the page, and leaving would drop what it holds, so the act ends in the user's hand-off (#284)."""
         await asyncio.sleep(human.dialog_ms(len(d["message"]), random.Random()) / 1000)
         accept = getattr(self.args, "dialog", "dismiss") == "accept"
         params = {"accept": accept}
         if accept and d["type"] == "prompt":
             params["promptText"] = d.get("defaultPrompt", "")
         await self.cdp.post("Page.handleJavaScriptDialog", params, session_id=session_id)
-        hint = "" if accept or d["type"] == "alert" else " (to answer OK instead, rerun with --dialog accept)"
+        hint = "" if accept or d["type"] in ("alert", "beforeunload") else \
+            " (to answer OK instead, rerun with --dialog accept)"
         self.lines.append(f"dialog: {d['type']} {json.dumps(d['message'], ensure_ascii=False)} -> "
                           f"{'accepted' if accept else 'dismissed'}{hint}")
+        if d["type"] == "beforeunload" and not accept:
+            raise Fail('this page asks before leaving ("Leave site?") and abx stayed on it — ask the user whether to '
+                       'leave (changes made there may not be saved), then continue', 3)
 
     async def adopt_new_tab(self, before):
         for _ in range(10):  # a new tab may sit at about:blank briefly before its first navigation/redirect
@@ -322,40 +415,65 @@ class Run:
             self.lines.append("settle: timeout")
 
     async def check_challenge(self, tabs=()):
-        for tab in (self.tab, *tabs):
+        """A challenge in the page or `tabs` is handed to the user (exit 3) on every look. It raises the pacing
+        multiplier once per showing (#166): more looks at the same document while it still shows do not count; a new
+        document, a check that cleared and came back, and a document whose identity cannot be read do. A showing ends
+        only on a look that reads the counted document and finds no challenge: an act's look, which does not see into
+        frames, or a look at another tab leaves it open. Never where pacing is off."""
+        looked = (self.tab, *tabs)
+        for tab in looked:
             if kind := await tab.challenge():
                 break
         if kind:
-            self.pacer.challenge()
+            doc = await doc_of(tab)
+            new = doc is None or doc != self.state.get("challenge_doc")
+            if new and not pace.pace_skipped(pace.domain_of(self.url), self.env):
+                self.pacer.challenge()
+            self.state["challenge_doc"] = doc
             self.lines.insert(0, f'challenge: {kind} — ask the user to solve it in the "{self.agent}" window, '
                                  f'then continue')
             raise Fail("challenge", 3)
+        if counted := self.state.get("challenge_doc"):
+            for tab in looked:
+                if await doc_of(tab) == counted:
+                    del self.state["challenge_doc"]
+                    break
 
     async def check_status(self, doc_before):
         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
         may sit between them; pace.Pacer.response),
-        print any other error status, or that the load failed with no response (Tab.location shows the URL tried)."""
+        print any other error status, or that the load failed with no response (Tab.location shows the URL tried).
+        A document the site did not send for this act is no answer from it (#285): one from Chrome's cache, or one the
+        back/forward cache restored. A restore reads older than the document the act left; as that order spans two
+        renderer processes, the document's own clock confirms it began before this command. Holds and streaks stay as
+        they were."""
         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
         if doc == doc_before:
             return
         # act's url read may have timed out mid-load ("url=?"); never hold domain ""
         url = self.url or (await self.tab.location())[0]
         self.status, domain = status, pace.domain_of(url) or self.domain
+        restored = (doc_before is not None and doc < doc_before
+                    and await self.tab.read(AGE_JS, 0) > 1000 * (time.monotonic() - self.started))
+        sent = not restored and await self.tab.read(TRANSFER_JS, None) != 0
         if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
             self.lines.append(f"load failed: {err}")
-        elif wait := self.pacer.response(self.domain, status, domain):
+        elif sent and (wait := self.pacer.response(self.domain, status, domain)):
             self.lines.append(f"backoff: HTTP {status} from {domain}; the next act there waits {wait:.0f}s")
         elif status >= 400:
-            self.lines.append(f"HTTP {status}")
+            self.lines.append(f"HTTP {status}" + ("" if sent else " (from Chrome's cache; nothing was sent)"))
 
     async def check_ref(self):
+        """A ref names a node of the document the last snapshot read, not of its URL: backend ids are numbered per
+        renderer process, so the same URL loaded in another one gives an old id to another node (#282). A frame ref's
+        frames are checked the same way by `frame_tab`."""
         snap = self.state.get("snapshot") or {}
-        if snap.get("targetId") != self.tab.target_id or snap.get("url") != (await self.tab.location())[0]:
+        if snap.get("targetId") != self.tab.target_id or not await shows(self.tab, snap.get("doc")):
             raise Fail("stale ref, run snapshot")
 
     async def frame_tab(self, key):
         """The Tab for frame `key` of the last snapshot (0 = the page); an out-of-process frame's session is attached
-        anew in each command, once."""
+        anew in each command, once, and is stale unless it still shows the document the snapshot read (`check_ref`)."""
         if key == 0:
             return self.tab
         if key not in self.frame_tabs:
@@ -365,8 +483,10 @@ class Run:
             f = frames[key - 1]
             parent = await self.frame_tab(f["parent"])
             sid = await self.cdp.attach(f["frame"]) if f["oopif"] else parent.sid
-            self.frame_tabs[key] = Tab(self.cdp, f["frame"], sid, parent=parent, owner=f["owner"], oopif=f["oopif"],
-                                       key=key)
+            tab = Tab(self.cdp, f["frame"], sid, parent=parent, owner=f["owner"], oopif=f["oopif"], key=key)
+            if f["oopif"] and not await shows(tab, f.get("doc")):
+                raise Fail("stale ref, run snapshot")
+            self.frame_tabs[key] = tab
         return self.frame_tabs[key]
 
     async def ref_tab(self, ref):
@@ -389,14 +509,18 @@ class Run:
         await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
 
     async def read_frames(self, nodes):
-        """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif}], format_snapshot `frames`,
-        their Tabs). Captcha/vendor frames are left out, so never listed or acted on (third-party ones are out of
-        process and not even attached to). A frame that vanishes meanwhile is skipped."""
+        """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif, doc}], format_snapshot `frames`,
+        [(its `- iframe` line, its Tab)]). `doc` is an out-of-process frame's identity, read before its AX tree as the
+        page's is (cmd_snapshot): a load can move such a frame to a process that numbers nodes afresh. In process it is
+        None: the parent's process numbers the frame's nodes, and a vendor's frame there shows only in its AX tree, so
+        no script runs in it first. Captcha/vendor frames are left out, so never listed, read or acted on
+        (third-party ones are out of process and not even attached to). A frame that vanishes meanwhile is skipped.
+        A frame listed earlier in this command keeps its Tab, so `wait` attaches and makes its isolated world once."""
         frames, trees, tabs, targets, queue = [], {}, [], None, [(0, self.tab, nodes)]
         for key, tab, ns in queue:
             for node in ns:
-                if node.get("role", {}).get("value") != "Iframe" or node.get("ignored") or \
-                        "backendDOMNodeId" not in node:
+                if node.get("role", {}).get("value") not in ("Iframe", "IframePresentational") or \
+                        node.get("ignored") or "backendDOMNodeId" not in node:
                     continue
                 owner = node["backendDOMNodeId"]
                 with suppress(CDPError, KeyError, IndexError):
@@ -407,33 +531,50 @@ class Run:
                     oopif = fid in targets
                     if oopif and VENDORS.search(targets[fid]):
                         continue
-                    child = Tab(self.cdp, fid, await self.cdp.attach(fid) if oopif else tab.sid, parent=tab,
-                                owner=owner, oopif=oopif)
+                    child = self.listed.pop((fid, oopif), None) or Tab(
+                        self.cdp, fid, await self.cdp.attach(fid) if oopif else tab.sid, parent=tab, owner=owner,
+                        oopif=oopif)
+                    doc = await doc_of(child) if oopif else None
                     sub = await child.ax_tree()
+                    self.listed[fid, oopif] = child
                     if VENDORS.search(_url(sub[0]) or ""):
                         continue
-                    frames.append({"frame": fid, "owner": owner, "parent": key, "oopif": oopif})
+                    frames.append({"frame": fid, "owner": owner, "parent": key, "oopif": oopif, "doc": doc})
                     trees[key, owner] = (len(frames), sub)
-                    tabs.append(child)
+                    tabs.append((iframe_line(node, sub), child))
                     queue.append((len(frames), child, sub))
         return frames, trees, tabs
 
+    async def listed_frames(self):
+        """[(`- iframe` line, Tab)] of the frames `snapshot` would list now; none, and no AX read (it stalls a big
+        page, TELLS B14), when the page shows no frame (FRAMES_SEEN_JS)."""
+        if not await self.tab.read(FRAMES_SEEN_JS, "", 0):
+            return []
+        return (await self.read_frames((await self.tab.send("Accessibility.getFullAXTree"))["nodes"]))[2]
+
     # ---- observe ------------------------------------------------------------------------------------------------
     async def cmd_snapshot(self):
+        # Each document's identity is read before its AX tree: a load in between makes the refs stale, never wrong.
+        doc = await doc_of(self.tab)
         nodes = (await self.tab.send("Accessibility.getFullAXTree"))["nodes"]
         self.url, title = await self.tab.location()
         frames, trees, tabs = await self.read_frames(nodes)
-        self.state["snapshot"] = {"targetId": self.tab.target_id, "url": self.url}
+        self.state["snapshot"] = {"targetId": self.tab.target_id, "doc": doc}
         if frames:
             self.state["snapshot"]["frames"] = frames
         shown = await self.tab.on_screen(ids) if (ids := modal_ids(nodes)) else set()
         self.lines.append(format_snapshot(nodes, self.url, title, all_nodes=self.args.all, max_chars=self.args.max,
                                          find=self.args.find, on_screen=shown, frames=trees))
-        await self.check_challenge(tabs)
+        await self.check_challenge([tab for _, tab in tabs])
 
     async def cmd_text(self):
+        """The page's text, then each listed frame's under its `- iframe` line (none for a frame with no text)."""
         self.url, _ = await self.tab.location()
-        text = await self.tab.read("document.body ? document.body.innerText : ''", "")
+        parts = [await self.tab.read(TEXT_JS, "")]
+        for line, tab in await self.listed_frames():
+            if inner := await tab.read(TEXT_JS, "", 0):
+                parts += [line, inner]
+        text = "\n".join(filter(None, parts))
         self.lines.append(text[:self.args.max])
         if len(text) > self.args.max:
             self.lines.append(f"… truncated ({len(text) - self.args.max} more chars; use --max)")
@@ -444,8 +585,19 @@ class Run:
         self.lines.append(str(await self.tab.screenshot(path)))
 
     async def cmd_wait(self):
-        end, needle = time.monotonic() + self.args.timeout, json.dumps(self.args.text)
-        while not await self.tab.read(f"!!document.body && document.body.innerText.includes({needle})", False, 0):
+        """Until the page's text or a listed frame's has the string. Once the page's own text misses, frames are
+        listed, then again as soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after
+        max(1 s, 9 × the last listing's time) for what it cannot see (a frame inside a frame), so on a big page the AX
+        reads take at most about a tenth of the wait."""
+        has = f"({TEXT_JS}).includes({json.dumps(self.args.text)})"
+        end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
+        while not await self.tab.read(has, False, 0):
+            shown, start = await self.tab.read(FRAMES_SEEN_JS, "", 0), time.monotonic()
+            if shown != seen or start >= relist:
+                frames, seen = await self.listed_frames(), shown
+                relist = time.monotonic() + max(1, 9 * (time.monotonic() - start))
+            if any([await tab.read(has, False, 0) for _, tab in frames]):
+                break
             if time.monotonic() > end:
                 raise Fail(f"timeout: text {self.args.text!r} not on the page after {self.args.timeout:g} s")
             await asyncio.sleep(0.3)
@@ -457,9 +609,12 @@ class Run:
         async def go():
             # transitionType=typed is load-bearing: link/address_bar drop Sec-Fetch-User (TELLS B8, t_abx "nav headers")
             r = await self.tab.send("Page.navigate", {"url": self.args.url, "transitionType": "typed"}, timeout=30)
+            if self.crashed:  # unreadied, the new page would start hidden, its window 0x0 (#289, TELLS A12)
+                await self.ready_tab()
             # ERR_HTTP_RESPONSE_CODE_FAILURE: an error status with an empty body, shown as Chrome's own error page;
-            # it loaded, and the act's status check reports it (and backs off on 429/503)
-            if r.get("errorText") not in (None, "", "net::ERR_HTTP_RESPONSE_CODE_FAILURE"):
+            # it loaded, and the act's status check reports it (and backs off on 429/503). isDownload (with
+            # ERR_ABORTED): Chrome saves the URL as a file and the tab keeps its page; the act reports it (#290)
+            if r.get("errorText") not in (None, "", "net::ERR_HTTP_RESPONSE_CODE_FAILURE") and not r.get("isDownload"):
                 raise Fail(f"navigation failed: {r['errorText']}")
             await self.settle(max_s=20)
         await self.act("open", go, pace.domain_of(self.args.url))
@@ -482,16 +637,30 @@ class Run:
         async def go():
             ref = self.args.ref
             await self.on_ref((await self.ref_tab(ref)).hover_node(ref.node))
+            self.state["hovered"] = list(self.tab.mouse)
             await self.settle()  # a menu that opens on hover (maybe after a delay) is in the page before we return
         await self.act("act", go)
 
     async def cmd_type(self):
         await self.check_ref()
+        ref = self.args.ref
+        el = await self.ref_tab(ref)
+        if why := await self.on_ref(el.call(ref.node, NO_TEXT_JS)):
+            raise Fail(f"cannot type into {ref} ({why})")
+        node = await self.on_ref(el.first_part(ref.node))
 
         async def go():
-            await self.click_ref(self.args.ref, text=False)  # keys need a focusable element, not its text
+            await self.on_ref(el.click_node(node, text=False))  # keys need a focusable element, not its text
+            for _ in range(10):  # an icon may focus its field a moment after the click (a timer, an animation)
+                if not (where := await self.on_ref(el.call(ref.node, FOCUS_JS))):
+                    break
+                await asyncio.sleep(0.05)
+            if where:
+                raise Fail(f"nothing typed (focus is on {where})")
             if self.args.clear:
                 await self.tab.keys(human.clear_key_events())
+            elif chord := await self.on_ref(el.call(ref.node, END_KEY_JS)):
+                await self.tab.keys(human.press_key_events(chord))
             await self.tab.type_text(self.args.text)
         await self.act("act", go)
 
@@ -561,26 +730,61 @@ class Run:
 
     async def cmd_press(self):
         async def go():
-            await self.tab.keys(human.press_key_events(self.args.key), gap_ms=(50, 120))
+            await self.tab.keys(human.press_key_events(self.args.key))
             await self.settle(nav_s=1.5)
         await self.act("act", go)
 
     async def cmd_scroll(self):
+        """Wheel where `hover` left the pointer on this document if a wheel there scrolls a pane that holds no focused
+        number field, so a list in its own pane scrolls (#288); else from mid-page, never where a click left it (a
+        sidebar item, a focused number field that steps on a wheel)."""
         async def go():
-            await self.tab.move_to(*human.initial_pointer(*(await self.tab.viewport())[:2], self.tab.rng))
+            if (self.tab.new_doc or list(self.tab.mouse or ()) != self.state.get("hovered")
+                    or await self.tab.off_pane(*self.tab.mouse)):
+                await self.tab.move_to(*human.initial_pointer(*(await self.tab.viewport())[:2], self.tab.rng))
             await self.tab.wheel(self.args.px if self.args.direction == "down" else -self.args.px)
             await asyncio.sleep(0.3)
+        await self.act("act", go)
+
+    async def cmd_upload(self):
+        """Click the ref like a person; the chooser it opens is intercepted (no native dialog) and answered with the
+        files, so the page sees a trusted click, then input/change on the input Chrome names (DECISIONS.md D-8).
+        Page is already enabled by the act (#11), which Page.fileChooserOpened needs; it stays on for dialogs."""
+        await self.check_ref()
+        ref, files = self.args.ref, self.args.files
+        el = await self.ref_tab(ref)
+        if el.root().oopif:  # an out-of-process frame's session, where Page is not enabled: no chooser event comes
+            raise Fail("upload inside a cross-site iframe is not supported")
+
+        async def go():
+            await el.send("Page.setInterceptFileChooserDialog", {"enabled": True})
+            try:
+                await self.click_ref(ref, file_ok=True)
+                chooser = await el.event("Page.fileChooserOpened", timeout=3)
+                if chooser is None:
+                    raise Fail("no file chooser opened; upload needs the file input, or the button/label that opens it")
+                if chooser["mode"] == "selectSingle" and len(files) > 1:
+                    raise Fail(f"this input takes one file, got {len(files)}")
+                if await el.call(chooser["backendNodeId"], "function() { return this.webkitdirectory }"):
+                    raise Fail("this input takes a folder; upload sends files only")  # Chrome drops files there
+                await asyncio.sleep(self.tab.rng.uniform(1.0, 3.0))  # a person picking the file in the dialog
+                await el.send("DOM.setFileInputFiles", {"files": files, "backendNodeId": chooser["backendNodeId"]})
+            finally:
+                await el.send("Page.setInterceptFileChooserDialog", {"enabled": False})
+            self.lines.append("uploaded: " + ", ".join(Path(f).name for f in files))
+            await self.settle(nav_s=1.5)
         await self.act("act", go)
 
     async def cmd_back(self):
         h = await self.tab.send("Page.getNavigationHistory")
         if h["currentIndex"] == 0:
             return await self.close_to_opener()
+        prev = h["entries"][h["currentIndex"] - 1]
 
         async def go():
-            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
+            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": prev["id"]})
             await self.settle()
-        await self.act("act", go)
+        await self.act("act", go, pace.domain_of(prev["url"]))
 
     async def close_to_opener(self):
         """No previous page in this tab: if the tab that opened it is still open, close this one as a person would
@@ -650,6 +854,7 @@ def main(argv=None):
             finally:
                 await run.close()
         out, code = asyncio.run(go())
-    print("\n".join(out))
+    # half an emoji the page cut off (a lone surrogate) has no UTF-8 form: it prints as \ud83d instead of raising (#163)
+    print("\n".join(out).encode(errors="backslashreplace").decode())
     log_row(run, out[0], t0)
     sys.exit(code)

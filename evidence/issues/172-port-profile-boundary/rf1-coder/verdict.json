@@ -1,0 +1,60 @@
+{
+  "stage": "issue-172-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 172 (body; no comments)",
+    "evidence/issues/172-port-profile-boundary/r1-verifier/verdict.json",
+    "evidence/issues/172-port-profile-boundary/r1-verifier/real-chrome-branch.txt",
+    "evidence/issues/172-port-profile-boundary/r1-verifier/real_chrome.sh",
+    "evidence/issues/172-port-profile-boundary/r1-coder/out-of-scope-edges.txt",
+    "evidence/issues/172-port-profile-boundary/REPORT.md",
+    "abx/abx/cli.py (resolved, is_default_data_dir, profile_settings, Run.__init__, Run.main, check_profile)",
+    "abx/tests/test_profiles.py (helpers, #172 tests)",
+    "stealth-check/t_abx.py (ROOT, PROFILE, ENV)",
+    "evidence/issues/167-frame-shadow-text/r1-verifier/flakes.txt, r2-verifier/flakes.txt",
+    "gh issue view 149"
+  ],
+  "checks": [
+    {
+      "name": "tests first (fix wave rf1): facfe00 adds test_empty_profile_dir_is_a_usage_error (ABX_PROFILE='' and a profiles.json dir ''); both cases red before the fix with 'DID NOT RAISE Fail'",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) with the fix: 608 passed, exit 0 (606 from r1 plus the 2 new cases)",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "V1 fix, real CLI from an empty scratch cwd with ABX_PORT=9335: ABX_PROFILE='', --profile blank ({\"dir\": \"\"}) and ABX_PROFILE_NAME=blank with ABX_PROFILE='' each print 'error: the profile dir is empty; set ABX_PROFILE or the profiles.json \"dir\" to a path', exit 2; nothing listens on 9335 before or after; the cwd has 0 entries after. Before the fix Run.profile equalled the cwd for both spellings (repro-before.txt)",
+      "result": "pass",
+      "evidence": "repro-after-cli.txt"
+    },
+    {
+      "name": "tests-untouched diff: git log -p --first-parent --no-merges 6791b76..HEAD -- abx/tests stealth-check/t_abx.py shows only facfe00, 7 added lines, 0 removed or changed; no merge commits. No DECISIONS.md ruling needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py (lane A, screen locked), run 3 at committed aeeeaf4: 130 PASS, 0 FAIL, 5 not exercised, exit 0. Runs 1 and 2 on the same abx/ content had FAILs that are open-issue flakes with matching signatures: #164 RV1 (#209, previous keyup in the key window) once and #34 (#149, no ?popup=1 request) twice; #34 tracks abx wait duration (>= 5.5 s fail, <= 5.1 s pass), and the pre-fix tree passed it in the same session at 4.8 s (integration-prefix.txt, 130 PASS). See flakes.txt",
+      "result": "pass",
+      "evidence": "integration-3.txt"
+    },
+    {
+      "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every integration run; integration-3.txt lists 5 not exercised"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "The verifier's check (r1-verifier/main-vs-branch.txt covers r1). Main passed '.' to a Chrome in / for an empty profile; not launched from main, since Chrome may fall back to the everyday data dir."
+    }
+  ],
+  "findings": [],
+  "summary": "V1 fixed. profile_settings raises Fail(code 2) when the profile dir is empty, after both branches and before Path(...).absolute(), so ABX_PROFILE='' and a profiles.json dir '' print 'error: the profile dir is empty; set ABX_PROFILE or the profiles.json \"dir\" to a path' and exit 2 with Chrome untouched. Before, Path('') was '.', which .absolute() made abx's cwd, and a real Chrome wrote Default/ there (r1-verifier/real-chrome-branch.txt). One parametrized test added (red, then green); 608 unit tests pass; t_abx.py 130/0 at aeeeaf4. Docs: README.md, DESIGN-abx.md, the DECISIONS.md #172 entry (the 'out of scope: empty ABX_PROFILE' clause now records the fix; port range stays proposed as a new issue). Exit 2, not a fallback to ~/.agent-chrome: an empty value is a mistake to report. Nits V2-V4 left as judged (no fix required). no-comments applied as a lens only: this session has no Agent tool, so Comment Sicko was not spawned; the diff adds no code comments and one test docstring stating a stdlib fact (Path('') is '.')."
+}

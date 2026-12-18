@@ -1,0 +1,34 @@
+$ uv run python -I hangup_kind.py
+50 http.client.RemoteDisconnected isOSError=True isHTTPException=True
+OSError subclasses also in ws_url's caught tuple (loaded modules): ['http.client.RemoteDisconnected', 'io.UnsupportedOperation', 'ssl.SSLCertVerificationError']
+exit=0
+
+# script:
+"""What a listener that reads the request and closes (the R2 test's listener) makes urlopen raise, 50 times;
+and which loaded exception classes are both an OSError and in ws_url's caught tuple."""
+import collections, http.client, json, socket, ssl, threading, urllib.request, urllib.error, io
+from contextlib import suppress
+with socket.socket() as server:
+    server.bind(("127.0.0.1", 0)); server.listen(); port = server.getsockname()[1]
+    def hang_up():
+        with suppress(OSError):
+            while True:
+                conn, _ = server.accept()
+                with conn:
+                    conn.recv(65536)
+    threading.Thread(target=hang_up, daemon=True).start()
+    kinds = collections.Counter()
+    for _ in range(50):
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=1)
+            kinds["answered"] += 1
+        except Exception as e:
+            kinds[f"{type(e).__module__}.{type(e).__qualname__} isOSError={isinstance(e, OSError)} isHTTPException={isinstance(e, http.client.HTTPException)}"] += 1
+for k, n in kinds.items():
+    print(n, k)
+caught = (ValueError, KeyError, TypeError, http.client.HTTPException)
+def subclasses(c):
+    for s in c.__subclasses__():
+        yield s; yield from subclasses(s)
+both = sorted({f"{c.__module__}.{c.__qualname__}" for c in subclasses(OSError) if issubclass(c, caught)})
+print("OSError subclasses also in ws_url's caught tuple (loaded modules):", both)

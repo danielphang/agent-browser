@@ -1,0 +1,50 @@
+$ cd abx && uv run pytest -q tests/test_snapshot.py   # rf1 tests added, page.py still at b239916
+....................................................F                    [100%]
+=================================== FAILURES ===================================
+____________ test_a_date_or_time_fields_parts_list_their_value_once ____________
+
+    def test_a_date_or_time_fields_parts_list_their_value_once():
+        """Chrome draws each part's value as text under the part: "01" for a month of 1, "January", the "mm" of an empty
+        field. The part's line already holds its value, so that text gets no line of its own."""
+        import json
+        from pathlib import Path
+        out = page.format_snapshot(json.loads((Path(__file__).parent / "ax_dates.json").read_text()), URL, "dates")
+        drawn = ["01", "02", "mm", "dd", "yyyy", "07", "05", "January"]
+>       assert not [ln for ln in lines(out) if any(f'StaticText "{t}"' in ln for t in drawn)], out
+E       AssertionError: https://example.com/tee · dates
+E         - heading "Dates page" [e8]
+E         - spinbutton "Month Month" = "1" [e43]
+E           - StaticText "01" [e11]
+E         - StaticText "/" [e12]
+E         - spinbutton "Day Day" = "2" [e45]
+E           - StaticText "02" [e13]
+E         - StaticText "/" [e14]
+E         - spinbutton "Year Year" = "2027" [e47]
+E         - button "Show date picker Show date picker" [e32]
+E         - spinbutton "Month Month" = "0" [e50]
+E           - StaticText "mm" [e16]
+E         - StaticText "/" [e17]
+E         - spinbutton "Day Day" = "0" [e52]
+E           - StaticText "dd" [e18]
+E         - StaticText "/" [e19]
+E         - spinbutton "Year Year" = "0" [e54]
+E           - StaticText "yyyy" [e20]
+E         - button "Show date picker Show date picker" [e34]
+E         - spinbutton "Hours Hours" = "7" [e57]
+E           - StaticText "07" [e23]
+E         - StaticText ":" [e24]
+E         - spinbutton "Minutes Minutes" = "5" [e59]
+E           - StaticText "05" [e25]
+E         - spinbutton "AM/PM AM/PM" = "1" [e61]
+E         - button "Show time picker Show time picker" [e36]
+E         - spinbutton "Month Month" = "1" [e64]
+E           - StaticText "January" [e28]
+E         - spinbutton "Year Year" = "2027" [e66]
+E         - button "Show month picker Show month picker" [e38]
+E       assert not ['  - StaticText "01" [e11]', '  - StaticText "02" [e13]', '  - StaticText "mm" [e16]', '  - StaticText "dd" [e18]', '  - StaticText "yyyy" [e20]', '  - StaticText "07" [e23]', ...]
+
+tests/test_snapshot.py:729: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_a_date_or_time_fields_parts_list_their_value_once
+1 failed, 52 passed in 0.17s
+exit=1

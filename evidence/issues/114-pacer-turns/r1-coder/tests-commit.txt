@@ -1,0 +1,90 @@
+$ git show 4a9ec69 -- abx/tests stealth-check/t_abx.py
+commit 4a9ec694992115d4c422180d78154c2e94e5f5ef
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 08:49:13 2026 -0800
+
+    tests for #114: agents on one domain take turns; a hold set mid-act survives after()
+    
+    Two Pacers on one pacing.json with a shared fake clock: A's next slot must come at or after the gap B reserved
+    after its turn (50 seeds), and another agent's 429 hold set while A acts must survive A's after(). A guard test
+    keeps the single-agent rule: the next slot is the sampled gap after the act ends (no D1 skew). CONTRACT.md's
+    Pacer.after row states the new rule.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index b538ffa..82a2f49 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -29,7 +29,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
+ | `sample_gap` | `(kind: str, multiplier: float, rng) -> float` | seconds; `kind` `"open"` (median 5) or `"act"` (median 2.5), log-normal σ 0.4, × multiplier |
+ | `Pacer` | `(state_path, *, clock=time.time, sleep=time.sleep, rng=None, env=None)` | state persisted in `state_path` (JSON, `fcntl` lock); every instance on the same path sees the same state |
+ | `Pacer.before` | `(domain: str) -> float` | sleeps (via `sleep`) until `next_allowed(domain)` and until every window in `caps(domain)` holds fewer than its cap of recorded slots newer than `slot − window`; records the slot; prints `paced: waiting {s:.1f}s` to stderr first (plus ` (cap {n} per {w} on {domain})` when a cap set it; `Pacer.cap` = `"{n}/{w}"`, else None); returns seconds waited; 0 and no sleep call when `pace_skipped` |
+-| `Pacer.after` | `(kind: str, domain: str, landed_domain: str \| None = None) -> float` | samples gap × `multiplier()`, sets `next_allowed = clock() + gap` for `domain` and, if different, `landed_domain` without shortening a later slot already there, e.g. a 429/503 hold (also recorded as a slot there); returns gap |
++| `Pacer.after` | `(kind: str, domain: str, landed_domain: str \| None = None) -> float` | samples gap × `multiplier()`, sets `next_allowed = clock() + gap` for `domain` and, if different, `landed_domain` (also recorded as a slot there) without shortening a later slot already there, e.g. a 429/503 hold or another agent's turn; the one value it may shorten is the `next_allowed` this Pacer's last `before(domain)` left (issue #114); returns gap |
+ | `Pacer.caps` | `(domain: str) -> dict[str, int]` | issue #12: `DEFAULT_CAPS` ← `pacing.json` `caps["*"]` ← `caps[domain]`, `null` entries dropped; a value that is not a positive int → `ValueError` mentioning `pacing.json caps` |
+ | `window_s` | `(key: str) -> int` | `"10s"`/`"1m"`/`"24h"` → seconds (units s, m, h; positive integer); else `ValueError` mentioning `pacing.json caps` |
+ | `Pacer.next_allowed` | `(domain: str) -> float` | epoch seconds, 0.0 if never set |
+diff --git a/abx/tests/test_pace.py b/abx/tests/test_pace.py
+index 2fa7691..bf0db1f 100644
+--- a/abx/tests/test_pace.py
++++ b/abx/tests/test_pace.py
+@@ -422,3 +422,57 @@ def test_landing_on_a_free_domain_still_sets_its_gap(tmp_path):
+     gap = p.after("act", "a.com", landed_domain="b.com")
+     assert p.next_allowed("b.com") == pytest.approx(ft.t + gap, abs=1e-6)
+     assert p.next_allowed("a.com") == pytest.approx(ft.t + gap, abs=1e-6)
++
++
++# ---- #114: agents on one domain take turns; after() keeps a slot another agent put there --------------------------
++def agents(path, ft, seed=0, n=2):
++    """n agents' Pacers on one pacing.json. Each agent sleeps in its own process, so a wait does not move the shared
++    clock: the test moves it, and an agent's slot is the time it called before() plus what before() returned."""
++    return [pace.Pacer(path, clock=ft.clock, sleep=lambda s: None, rng=random.Random(seed * n + i), env={})
++            for i in range(n)]
++
++
++def test_agents_on_one_domain_keep_a_sampled_gap_between_turns(tmp_path):
++    """A acts; B asks for its turn while A's act runs; A's next command must come after B's turn and the gap B drew
++    after it, never at the same moment as B."""
++    for seed in range(50):
++        ft = FakeTime()
++        a, b = agents(tmp_path / f"{seed}.json", ft, seed)
++        a.before("example.com")
++        ft.t += 0.1
++        slot_b = ft.t + b.before("example.com")
++        b_gap_end = b.next_allowed("example.com")
++        ft.t += 0.2
++        a.after("act", "example.com")
++        ft.t += 0.1
++        slot_a = ft.t + a.before("example.com")
++        assert slot_a >= b_gap_end - 1e-6, (seed, slot_a - slot_b, b_gap_end - slot_b)
++
++
++def test_hold_set_during_an_act_survives_its_after(tmp_path):
++    """Another agent's 429 on the domain while this act runs must not be cut to an act gap by after() (DECISIONS #13)."""
++    ft = FakeTime()
++    a, b = agents(tmp_path / "pacing.json", ft)
++    a.before("example.com")
++    ft.t += 0.3
++    held_until = ft.t + b.response("example.com", 429)
++    ft.t += 0.3
++    a.after("act", "example.com")
++    assert a.next_allowed("example.com") == pytest.approx(held_until, abs=1e-6)
++    assert a.before("example.com") == pytest.approx(held_until - ft.t, abs=1e-6)
++
++
++def test_single_agent_next_slot_is_the_gap_after_its_act(tmp_path):
++    """after() replaces the slot its own before() reserved: the next slot is the sampled gap after the act ends, not
++    the later of that and the reservation (which would skew D1's lognormal gaps upward)."""
++    reservation_was_later = 0
++    for seed in range(50):
++        ft = FakeTime()
++        p = mk(tmp_path / str(seed), ft, seed=seed)
++        p.before("example.com")
++        reserved = p.next_allowed("example.com")
++        ft.t += 0.3
++        gap = p.after("act", "example.com")
++        reservation_was_later += reserved > ft.t + gap
++        assert p.next_allowed("example.com") == pytest.approx(ft.t + gap, abs=1e-6), seed
++    assert reservation_was_later > 0

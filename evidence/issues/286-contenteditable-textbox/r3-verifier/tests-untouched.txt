@@ -1,0 +1,18 @@
+tests commit: b0b017f0 (test(snapshot): tests for #286)
+$ git log --merges --oneline b0b017f0..HEAD
+(no output = no merges)
+
+$ git log -p --first-parent --no-merges b0b017f0..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+]" | grep -vE "^(\+\+\+|---) "| cut -c1 | sort | uniq -c
+  92 +
+
+$ git log -p --first-parent --no-merges b0b017f0..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]|^-$" (removed or changed lines)
+grep exit=1 (1 = no removed or changed test line)
+
+$ git log --oneline b0b017f0..HEAD -- abx/tests stealth-check/t_abx.py
+7d2192db test(snapshot): a long textarea or role=textbox editor lists only its cut value (#286)
+32f80877 test(snapshot): --find reads a line's value, where a short editor's text now is (#286)
+e19dc592 test(snapshot): an editor over 100 chars keeps its text, a focusable child is part of its editor (#286)
+
+$ git diff --stat 7b6a8406 HEAD -- abx/tests stealth-check/t_abx.py   (this fix wave)
+ abx/tests/test_snapshot.py | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)

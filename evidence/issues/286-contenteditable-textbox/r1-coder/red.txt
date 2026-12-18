@@ -1,0 +1,54 @@
+$ cd abx && uv run pytest -q   (tests commit, before the fix)
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 48%]
+........................................................................ [ 58%]
+........................................................................ [ 68%]
+........................................................................ [ 78%]
+....................................................FF.................. [ 88%]
+........................................................................ [ 97%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+________________ test_an_editor_with_no_aria_role_is_a_textbox _________________
+
+    def test_an_editor_with_no_aria_role_is_a_textbox():
+        """#286: Chrome gives an editing host with no ARIA role the role `generic`: a bare contenteditable div, Quill's
+        empty editor, the body of a TinyMCE or CKEditor 4 iframe. Each is a textbox, with what it holds as the value, and
+        the text it holds gets no line of its own."""
+        import json
+        from pathlib import Path
+        cap = json.loads((Path(__file__).parent / "ax_editors.json").read_text())
+        frame = cap["frames"][0]
+        body = lines(page.format_snapshot(cap["page"], URL, "fields", frames={(0, frame["owner"]): (1, frame["nodes"])}))
+>       assert '- textbox "" = "has text" [e109]' in body
+E       assert '- textbox "" = "has text" [e109]' in ['https://example.com/tee · fields', '- heading "Fields page" [e22]', '- StaticText "Date" [e25]', '- textbox "Date" = "12/07/2026" [e2]', '- StaticText "Empty box" [e29]', '- textbox "Empty box" [e3]', ...]
+
+tests/test_snapshot.py:800: AssertionError
+___________________ test_only_the_editing_host_is_a_textbox ____________________
+
+    def test_only_the_editing_host_is_a_textbox():
+        """#286, shapes Chrome 158 gives (evidence/issues/286-contenteditable-textbox/r1-coder/ax_shapes.json): a
+        `<p contenteditable>` is a textbox too. What is inside an editor is editable but not focusable, so it is never a
+        textbox of its own. A designMode document's root is editable and focusable as well, but its body is the editor."""
+        editable, focusable = prop("editable", "token", "richtext"), prop("focusable", "booleanOrUndefined", True)
+        root = n(1, "RootWebArea", "T", 1, [4])
+        root["properties"] = [focusable]
+        para = n(4, "paragraph", "", 4, [5], parent=1)
+        para["value"] = {"type": "string", "value": "para editable"}
+        para["properties"] = [focusable, editable]
+        text = n(5, "StaticText", "para editable", 5, parent=4)
+        text["properties"] = [editable]
+>       assert lines(page.format_snapshot([root, para, text], URL, TITLE))[1:] == ['- textbox "" = "para editable" [e4]']
+E       assert ['- StaticTex...itable" [e5]'] == ['- textbox "...itable" [e4]']
+E         
+E         At index 0 diff: '- StaticText "para editable" [e5]' != '- textbox "" = "para editable" [e4]'
+E         Use -v to get more diff
+
+tests/test_snapshot.py:819: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_an_editor_with_no_aria_role_is_a_textbox
+FAILED tests/test_snapshot.py::test_only_the_editing_host_is_a_textbox - asse...
+2 failed, 733 passed in 67.94s (0:01:07)
+exit 1

@@ -1,0 +1,47 @@
+$ uv run --project abx python evidence/issues/183-mouse-path-viewport/r1-coder/repro.py   (abx = this worktree, branch HEAD 76cbbbaf + uncommitted fixture fix: topbar.html links keep the URL)
+abx project: /Users/dphang/dev/agent-browser-wt/issue-183/abx (git HEAD 76cbbbaf)
+worktree HEAD (page + probe): 76cbbbaf
+
+== A: ten clicks alternating between two top-bar links
+$ abx open http://127.0.0.1:8783/topbar.html?tag=alt
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e3
+  exit=0 line1='ok'
+$ abx click e7
+  exit=0 line1='ok'
+$ abx click e3
+  exit=0 line1='ok'
+$ abx click e7
+  exit=0 line1='ok'
+$ abx click e3
+  exit=0 line1='ok'
+$ abx click e7
+  exit=0 line1='ok'
+$ abx click e3
+  exit=0 line1='ok'
+$ abx click e7
+  exit=0 line1='ok'
+$ abx click e3
+  exit=0 line1='ok'
+$ abx click e7
+  exit=0 line1='ok'
+  mousedowns=['home', 'acct', 'home', 'acct', 'home', 'acct', 'home', 'acct', 'home', 'acct']
+  moves before each mousedown=[72, 79, 73, 68, 74, 73, 72, 56, 60, 61]
+  document leaves while clicking: 0 (mouseleave 0, mouseout to nothing 0) at []
+
+== B: `click 350,255` three times on one point
+$ abx open http://127.0.0.1:8783/topbar.html?tag=rest
+  exit=0 line1='ok'
+$ abx click 350,255
+  exit=0 line1='ok'
+$ abx click 350,255
+  exit=0 line1='ok'
+$ abx click 350,255
+  exit=0 line1='ok'
+  mousedowns=[('rest', 350, 255), ('rest', 350, 255), ('rest', 350, 255)]
+  moves before each mousedown=[72, 0, 0] (DOM events, coalesced excluded: [72, 0, 0])
+
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-183-327as31j
+[exit 0]

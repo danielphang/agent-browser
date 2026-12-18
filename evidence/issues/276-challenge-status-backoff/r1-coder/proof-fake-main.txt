@@ -1,0 +1,49 @@
+$ git archive origin/main (eace4515) abx/abx -> /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/276-main-src; PYTHONPATH=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/276-main-src/abx uv run --project abx python evidence/issues/276-challenge-status-backoff/r1-coder/proof_fake.py
+abx source: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/276-main-src/abx/abx/cli.py
+
+--- HTTP 429, title 'Too Many Requests'
+exit=0
+stdout:
+  ok
+  url=https://shop.test/ title=Too Many Requests
+  backoff: HTTP 429 from shop.test; the next act there waits 122s
+pacing.json backoff={'shop.test': 1} mult=None next slot on shop.test 122s after exit
+actions.jsonl status=[429]
+
+--- HTTP 429, title 'Just a moment...'
+exit=3
+stdout:
+  error: challenge
+  challenge: block page (Just a moment...) — ask the user to solve it in the "main" window, then continue
+  url=https://shop.test/ title=Just a moment...
+pacing.json backoff=None mult=2.0 next slot on shop.test 8s after exit
+actions.jsonl status=[None]
+
+--- HTTP 429, title 'Access denied | shop.test used Cloudflare to restrict access'
+exit=3
+stdout:
+  error: challenge
+  challenge: block page (Access denied | shop.test used Cloudflare to restrict access) — ask the user to solve it in the "main" window, then continue
+  url=https://shop.test/ title=Access denied | shop.test used Cloudflare to restrict access
+pacing.json backoff=None mult=2.0 next slot on shop.test 4s after exit
+actions.jsonl status=[None]
+
+--- HTTP 503, title 'Just a moment...'
+exit=3
+stdout:
+  error: challenge
+  challenge: block page (Just a moment...) — ask the user to solve it in the "main" window, then continue
+  url=https://shop.test/ title=Just a moment...
+pacing.json backoff=None mult=2.0 next slot on shop.test 1s after exit
+actions.jsonl status=[None]
+
+--- HTTP 403, title 'Just a moment...'
+exit=3
+stdout:
+  error: challenge
+  challenge: block page (Just a moment...) — ask the user to solve it in the "main" window, then continue
+  url=https://shop.test/ title=Just a moment...
+pacing.json backoff=None mult=2.0 next slot on shop.test 7s after exit
+actions.jsonl status=[None]
+
+[exit 0]
