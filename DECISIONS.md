@@ -3088,6 +3088,7 @@ Undo: revert 313acb1.
 - **Why.** No blocking finding and no failed check in the last verifier and reviewer verdicts; nits do not take a fix
   wave. Evidence: `evidence/issues/233-prerender-frame-id/REPORT.md`, `gates.txt`, `rebased-tests.txt`.
 - **Undo.** Fix the nits under #341, or revert the #233 squash commit.
+
 ## Probe KeyboardEvent.location check (2026-12-04, #72)
 - The probe logs `KeyboardEvent.location` and `t_abx.py` gates C13 probe-wide (left modifiers 1, everything else 0);
   `abx press Control+Alt+Meta+Shift+End` covers all four modifiers. No abx code or CDP change.
@@ -3130,3 +3131,18 @@ Undo: revert 313acb1.
   cannot rule on it. The same class was accepted in loop 3 ([51] to [75]). Next: one fresh verifier round that rules on
   the change here and runs `t_abx.py` at 05e7715+ (C13 PASS under its own name, main-vs-branch run). Then merge.
 - Unit suite 474 passed after the merge (`loop4-gatekeeper/rebased-tests.txt`). PR #91 turned back to draft.
+
+## #72 test-line rulings for the loop-4 and loop-5 merges of main (2026-12-18, loop-5 verifier, without the user)
+- **Ruled: accepted, both.** Merge 05e7715 (main b2feab3) changed C13's `check(ALL_CHECKS[75], ...)` to
+  `check(ALL_CHECKS[104], ...)`. Merge dcd5722 (main 41c5f95, made by this verifier) changed it to
+  `check(ALL_CHECKS[217], ...)`. Each time, main had appended checks to `ALL_CHECKS` ahead of the C13 name, which
+  stays the last entry. The check's text, its condition and the `press Control+Alt+Meta+Shift+End` step are unchanged.
+  Left at the old index, C13 would report under main's #106 `back:` check (`[75]`) or #163 `cut emoji` check (`[104]`).
+- Evidence (`evidence/issues/72-probe-key-location/loop5-r1-verifier/`): `tests-diff.txt` (each merge's
+  `--remerge-diff`: the only changed test line is that index; the branch's own commits after the tests commit 9181a7c
+  touch no test file); `compare.txt` (every branch `ALL_CHECKS` name is reported exactly once, apart from one name that
+  main also never reports, tracked in #270; no check PASSes on main and fails on the branch); `integration.txt` and
+  `repeat1-3.txt` (C13 PASS under its own name, 258 key events, `bad=[]`); `mutation-run.txt` (C13 FAILs with abx's
+  location fix removed).
+- Undo: revert the PR. The index has now moved three times (51, 75, 104, 217). Looking the check up by name would
+  end that churn; proposed as a separate issue, not done here.

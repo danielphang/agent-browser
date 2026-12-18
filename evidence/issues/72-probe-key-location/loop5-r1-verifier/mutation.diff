@@ -1,0 +1,11 @@
+--- abx/abx/human.py	2026-12-18 08:37:16
++++ /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut-tree/abx/abx/human.py	2026-12-18 09:16:28
+@@ -147,7 +147,7 @@
+ 
+ def _ev(type_, key, code, kc, modifiers=0, **extra):
+     if code in _LEFT_MODIFIERS:
+-        extra["location"] = 1  # left-hand key, as a real keyboard reports it
++        pass  # MUTATION (verifier #72 loop 5): location removed
+     return {"type": type_, "key": key, "code": code, "windowsVirtualKeyCode": kc, "modifiers": modifiers, **extra}
+ 
+ 
