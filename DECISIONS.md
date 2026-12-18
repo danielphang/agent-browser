@@ -3166,3 +3166,17 @@ Undo: revert 313acb1.
 - **Undo.** Revert the #345 squash commit. To make the settle the default instead, drop the flag; the older
   `test_type.py` tests then need a settle stub, since their fake Chrome does not answer the settle poll (17 fail,
   `r1-coder/mutation.txt` mutation 3).
+
+## #345: gatekeeper merges with two verifier nits deferred to #372 (2026-12-18, burn-down loop 5, lane A)
+- **What.** PR #369 merges with no blocking finding and no failed check open. The r2 review's one should-fix
+  (R2-345-1: REPORT.md and the PR body described round 1 only) is closed by the gatekeeper's REPORT.md and PR body.
+  Review nit R345-2 (REPORT.md wording) is closed by the same rewrite, and R345-3 by pointing INTENT.md at
+  `r1-coder/measure/prototype-default.txt`. Verifier nits V345-1 (settle cannot see a list in an iframe or shadow
+  root) and V345-2 (check 218 counts only keys and clicks) move to #372. Coder nits C345-1 (tracked flakes, #209 and
+  #149) and C345-3 (a list later than 1.5 s is missed; SKILL.md says to snapshot again) need no issue.
+- **Why.** The merge rule holds: the last verifier (`rvf1-verifier`) passes, the last reviewer (`r2-review`) passes
+  with fixes and its only should-fix was evidence prose, the r2 reviewer read the final code diff, no test line was
+  removed or changed (`tests-untouched.txt`, including the merge's `--remerge-diff`), and the unit suite passes after
+  `git merge origin/main` (`rebased-tests.txt`, 775 passed). The DECISIONS.md conflict was two appends; both kept.
+  Evidence: `evidence/issues/345-type-settle/gates.txt`, `REPORT.md`.
+- **Undo.** Revert the #345 squash commit; #372 stays valid either way.

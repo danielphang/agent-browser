@@ -8,7 +8,7 @@ misses the list. After this change `type` can wait for the page to settle, the w
 **Default or flag.** The issue decides this by a measurement. If the settle adds more than 1 s per `type` (median, on
 the fixture), the settle sits behind a flag and plain `type` stays as on main. A prototype that always settled added
 +1.72 s on the combobox and +1.65 s on the plain field, 10 runs each, so the flag form ships: `type --settle`
-(`r1-coder/prototype-default.txt`). The floor comes from `nav_s=1.5`: settle never returns sooner while the URL stays
+(`r1-coder/measure/prototype-default.txt`). The floor comes from `nav_s=1.5`: settle never returns sooner while the URL stays
 the same, and typing does not change it.
 
 **Out of scope.** Changes to `settle` itself (its poll, its rules, `nav_s`). Picking a suggestion (`click` on the
