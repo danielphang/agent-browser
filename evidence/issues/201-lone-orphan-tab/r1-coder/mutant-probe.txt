@@ -1,0 +1,24 @@
+$ git rev-parse HEAD
+41c5f953a3c137b324108aee6ef1a9cddd1b9443
+$ PYTHONPATH=../evidence/issues/201-lone-orphan-tab/r1-coder uv run python -c <probe below>
+
+from abx import chrome
+real = chrome.pick_new_tab
+import mutant_lone_orphan
+mutant = chrome.pick_new_tab
+me = "A"
+before = [{"targetId": "A", "type": "page"}]
+cases = {
+  "lone orphan N1": before + [{"targetId": "N1", "type": "page"}],
+  "two orphans N1 N2": before + [{"targetId": "N1", "type": "page"}, {"targetId": "N2", "type": "page"}],
+  "opened by A": before + [{"targetId": "N", "type": "page", "openerId": "A"}],
+  "opened by OTHER": before + [{"targetId": "X", "type": "page", "openerId": "OTHER"}],
+}
+for name, after in cases.items():
+    print(f"{name:20} real={real(before, after, me)!r:8} mutant={mutant(before, after, me)!r}")
+
+lone orphan N1       real=None     mutant='N1'
+two orphans N1 N2    real=None     mutant=None
+opened by A          real='N'      mutant='N'
+opened by OTHER      real=None     mutant=None
+exit=0
