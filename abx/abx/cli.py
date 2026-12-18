@@ -138,6 +138,8 @@ def parser():
     s.add_argument("ref", type=ref_arg)
     s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
     s.add_argument("--clear", action="store_true", help="select all and delete first")
+    s.add_argument("--settle", action="store_true", help="then wait for the page to settle (1.5 s or more), so the "
+                                                         "next snapshot shows the suggestions it lists")
     s = sub.add_parser("select", help="choose an option of a dropdown (<select>) by its text", parents=[act])
     s.add_argument("ref", type=ref_arg)
     s.add_argument("option")
@@ -662,6 +664,8 @@ class Run:
             elif chord := await self.on_ref(el.call(ref.node, END_KEY_JS)):
                 await self.tab.keys(human.press_key_events(chord))
             await self.tab.type_text(self.args.text)
+            if self.args.settle:
+                await self.settle(nav_s=1.5)
         await self.act("act", go)
 
     async def cmd_select(self):
