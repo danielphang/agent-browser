@@ -1,0 +1,20 @@
+# Does PR #91 touch the #34 wait-popup path? (HEAD 7004f078, origin/main 2c4ac472)
+
+$ git diff --stat origin/main HEAD -- . ':!evidence'
+ DECISIONS.md               | 58 ++++++++++++++++++++++++++++++++++++++++++++++
+ TELLS.md                   |  2 +-
+ stealth-check/t_abx.py     | 10 ++++++++
+ stealth-check/www/probe.js |  3 ++-
+ 4 files changed, 71 insertions(+), 2 deletions(-)
+
+$ git diff --stat origin/main HEAD -- abx skills stealth-check/www/waitpopup.html   (empty = no abx code, skill or #34 page change)
+
+$ diff <(git show origin/main:stealth-check/t_abx.py | sed -n '/^def check_wait_popup/,/^def /p') <(sed -n '/^def check_wait_popup/,/^def /p' stealth-check/t_abx.py)   (empty = check_wait_popup identical)
+diff exit=0
+
+$ grep -c 'probe.js' stealth-check/www/waitpopup.html   (0 = the #34 page does not load the probe whose logging #72 changed)
+0
+
+$ grep -n 'Control+Alt+Meta+Shift+End\|^    check_wait_popup()' stealth-check/t_abx.py   (the one step #72 adds runs on the probe page, long before the #34 check)
+2157:    r = abx("press", "Control+Alt+Meta+Shift+End")
+2658:    check_wait_popup()
