@@ -54,6 +54,11 @@ Common page patterns:
   then retry the original click. A bare `(covered by div)` means abx could not tell: take a `snapshot` or a
   screenshot. abx scrolls a target out from under a sticky header or a fixed bottom bar by itself, so a
   `covered by …` error is usually a popup or banner to close, not something to scroll away.
+- **Suggestion boxes** (a "Where to?" or search box that lists matches as you type): `abx type <ref> "San F"
+  --settle`, then `abx snapshot`. With `--settle`, `type` waits after the last key until the page stops changing
+  (1.5 s or more), so the snapshot lists the suggestions (`option` lines under a `listbox`). Plain `type` returns at
+  its last key, and a snapshot taken at once can miss a list the page shows a moment later. A list that shows more
+  than about 1.5 s after the last key can still be missing: `abx snapshot` again a moment later.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
   `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
   `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref
@@ -216,7 +221,7 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   hovered) and leave it there, no click. For menus that open on mouseover: `hover` the menu, `snapshot` again to see
   its items, then `click` one.
   Any other pointer command (click elsewhere, scroll) moves the pointer away and the menu may close.
-- `abx type <eN> "<text>" [--clear]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
+- `abx type <eN> "<text>" [--clear] [--settle]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
   A control that takes no text is refused before anything is clicked: `error: cannot type into e8 (button)`,
   `(disabled input)`, `(read-only input)`, `(checkbox)`, `(link)`, `(select)` (use `abx select`). A `(button)` or
   `(link)` that opens a field, such as a search icon: `click` it, `snapshot`, then type into the textbox ref.
@@ -230,6 +235,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   zero-width joiners (joined emoji such as 👨‍👩‍👧 or 🏳️‍🌈), direction marks (U+200E/U+200F, often in text copied
   from right-to-left pages) and soft hyphens (U+00AD). Remove them from the text first.
   Typing does not submit: follow with `abx press Enter` or click the submit button.
+  `--settle` waits for the page to settle after the last key, as `press` does (1.5 s or more, at most 10 s), so the
+  next `snapshot` shows what the page lists or says a moment after typing: suggestions, a validation message.
 - `abx select <eN> "<option>"` — choose an option of a dropdown (a `combobox` in the snapshot, with its `option`
   lines under it) by the option's text as the snapshot shows it (case doesn't matter). Prints `selected: "<option>"`.
   Works like a keyboard user: clicks the dropdown, types the option's text until it is selected, clicks again to close

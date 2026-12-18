@@ -256,7 +256,7 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   no press; the pointer position is saved as for a click, and as `"hovered"` for `scroll` (#288). Then settle (a
   hover menu that renders late is in the page before the command returns). Refusals reuse the click wording
   (`not clickable (…)`).
-- `abx type <eN> "<text>" [--clear]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
+- `abx type <eN> "<text>" [--clear] [--settle]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
   input/textarea/select/button/link not matching `:read-write`, except an enabled `<button role=combobox>` (a custom
   select's trigger) → `cannot type into <ref> (<why>)`, #164); click the
   field, or for a date or time `<input>` (`DATE_FIELD_JS`: date, time, month, week, datetime-local) its first shown
@@ -278,7 +278,9 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Other printable characters (#10,
   TELLS C15): an accented Latin letter goes on its base letter's key; anything else (CJK, emoji, €, NBSP) is sent with
   `code ""` and keyCode 0. A character that is not printable (tab, newline, a control or format character) is a usage
-  error (exit 2).
+  error (exit 2). With `--settle`, settle after the last key as `press` does (`nav_s` 1.5 s), so the next snapshot
+  shows the suggestions a page lists after a debounce and a fetch (#345). Plain `type` does not settle: the settle adds
+  about 1.5 s per `type` (DECISIONS.md, #345).
 - `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, ArrowUp/Down/Left/Right, PageDown/Up,
   Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle. As Chrome on a Mac sends a
   chord (#169, TELLS C19): the main key's down carries `commands`, the editing commands macOS binds to it
