@@ -3088,3 +3088,19 @@ Undo: revert 313acb1.
 - **Why.** No blocking finding and no failed check in the last verifier and reviewer verdicts; nits do not take a fix
   wave. Evidence: `evidence/issues/233-prerender-frame-id/REPORT.md`, `gates.txt`, `rebased-tests.txt`.
 - **Undo.** Fix the nits under #341, or revert the #233 squash commit.
+
+## #313: the covered-date recipe ships without a browser run (2026-12-18, burn-down loop 5, lane B, r1 coder)
+- **What.** SKILL.md "Date fields" now says how to reach the parts of a date field under its own stretched calendar
+  button when no text field comes before it: click the nearest field before it that `click` does not refuse, press
+  `Tab` until `snapshot --all` shows one of the date's parts `(focused)`; with no such field, start after it and use
+  `Shift+Tab`. The sentence on typing every part now ends "then check the value with `snapshot --all`". It is not
+  narrowed to date, time and week fields; #311 owns month and datetime-local.
+- **Why.** The issue asks for the recipe to be measured on `edge.html` (date first on the page) and `trip.html`
+  (date right after another date). Lane B starts no Chrome, so that run did not happen here. The text rests on
+  measured runs: a click on the field before the date, then `Tab`, lands in Month, and `Tab` moves Month to Day to
+  Year (`evidence/issues/283-date-field-type/rvf1-coder/recipe-click.txt`, `rvf1-verifier/recheck.txt`, 6 of 6 set
+  as wanted); `snapshot --all` marks the focused part `(focused)` (`rvf1-verifier/recheck.txt` line 99). Pressing
+  until `(focused)` shows lets the agent see where focus went on any page. `Shift+Tab` from a field after the date is
+  unmeasured. Evidence: `evidence/issues/313-date-recipe-nits/r1-coder/verdict.json` (check "recipe measured",
+  not-exercised).
+- **Undo.** Revert the SKILL.md hunk of the #313 squash commit, or narrow the recipe once a lane-A run measures it.
