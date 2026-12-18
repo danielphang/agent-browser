@@ -1,0 +1,31 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 346 --json (plain --comments view printed nothing); gh pr view 373 (body, commits, head eb459472)",
+    "git diff origin/main...HEAD (merge base 3ca93db0 = origin/main): abx/abx/page.py, abx/tests/test_range_click.py, abx/tests/test_type.py, stealth-check/t_abx.py, stealth-check/www/probe.js, stealth-check/www/rangethumb.html, DESIGN-abx.md, TELLS.md, DECISIONS.md, skills/browser/SKILL.md",
+    "abx/abx/page.py at HEAD: _parts, _overlap, first_part, thumb, click_node, box",
+    "REPORT.md; r1-review/verdict.json; rvf1-verifier/verdict.json, integration.txt (lines 170-172, summary line 979), unit.txt, repro/branch.txt, screen-state.txt"
+  ],
+  "checks": [
+    {"name": "full unit suite at eb459472: 841 passed, exit 0 (test_allowlist.py among them, unchanged)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: no merge commits on the branch; git log -p --first-parent --no-merges 37b7043c..HEAD -- abx/tests stealth-check/t_abx.py removes or changes 0 lines (adds 96: test_range_click.py 78, test_type.py 18); the tests commit 37b7043c removes 0 test lines; test_allowlist.py unchanged vs origin/main. Nothing to rule in DECISIONS.md", "result": "pass", "evidence": "tests-untouched.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R2-346-1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "evidence/issues/346-range-thumb-click/REPORT.md:3, :65-66; PR #373 body lines 11, 20, 24-25",
+      "claim": "REPORT.md and the PR body stop at fix wave 1. REPORT.md line 3 still says it waits for the round 2 verifier and the reviewer, quotes 820 unit tests and 219 PASS / 1 FAIL, and has no table for r2-verifier, r1-review, rvf1-coder or rvf1-verifier (0 mentions). The PR body cites only test commits 37b7043c and c0d1d2fc (not d568f582 or test_type.py), reports 820 passed and 219 PASS / 1 FAIL where HEAD has 841 passed and 220 PASS / 0 FAIL (rvf1-verifier), and its Blast Radius says only a range input reads its shadow tree, omitting that the review fix wave changed first_part: `type` on a date input whose own role is spinbutton now presses its first part. A reader of the PR misses a behaviour change to `type`. R346-2 in round 1 flagged the staleness as a nit; it grew with the next fix wave.",
+      "evidence": "stale-report.txt (grep of REPORT.md and the PR body); ../rvf1-verifier/unit.txt (841 passed); ../rvf1-verifier/integration.txt:979 (220 PASS, 0 FAIL)",
+      "reproduced": true,
+      "fix": "Rerun report.py at the final head, rewrite REPORT.md's prose (state, counts, a line for the R346-1 fix wave and its first_part effect), and refresh the PR body's What changed, Blast Radius and Verification lines."
+    }
+  ],
+  "summary": "The final diff is correct and small. Tab.thumb finds a range input's thumb through the allowlisted DOM.describeNode, the way first_part finds date parts, and click_node only takes the press point from it (clipped to the input's box by _overlap); every guard and hit test still judges the input. The R346-1 fix makes _parts skip the node it is given, which also fixes first_part for a date input with its own role=spinbutton; pre-order is unchanged. No CDP method added, test_allowlist.py unchanged, the tests diff is added lines only, and DESIGN-abx.md, TELLS.md C3, SKILL.md and DECISIONS.md match the code. The tests assert what Chrome receives (press coordinates, typed keys), so they catch a wrong point and survive internal changes, apart from the RANGE_JS-keyed fake already noted as R346-3. The Done-when holds in the raw files: rvf1-verifier/integration.txt 170-172 show 25 of 25 clicks keep the value, focus the range and press inside the thumb; r1-coder/main-range-check.txt is the red run on main; unit tests pin the thumb point. Unit 841 passed at eb459472 (my run). One should-fix: REPORT.md and the PR body are stale and omit the first_part behaviour change. Not blocking under Severity."
+}

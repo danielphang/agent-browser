@@ -1,0 +1,68 @@
+$ git log --oneline --merges 37b7043c..HEAD   (merge commits on the branch since the tests commit)
+(none listed above = no merges)
+$ git diff --stat 37b7043c HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_range_click.py | 78 +++++++++++++++++++++++++++++++++++++++++++
+ abx/tests/test_type.py        | 18 ++++++++++
+ 2 files changed, 96 insertions(+)
+$ git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed or changed test lines)
+0
+$ git diff b29c6ce5 HEAD -- abx/tests stealth-check/t_abx.py   (this fix wave)
+diff --git a/abx/tests/test_range_click.py b/abx/tests/test_range_click.py
+index fdbd1be4..67acd092 100644
+--- a/abx/tests/test_range_click.py
++++ b/abx/tests/test_range_click.py
+@@ -171,3 +171,25 @@ def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(see
+     asyncio.run(tab.hover_node(INPUT))
+     last = [p for m, p in cdp.sent if m == "Input.dispatchMouseEvent"][-1]
+     assert buttons(cdp) == [] and last["type"] == "mouseMoved" and on_shown_thumb(last["x"], last["y"]), last
++
++
++class IdThumbRangeCDP(RangeCDP):
++    """RangeCDP whose page gave the input itself the id "thumb" (a thumbnail-size slider, say). Chrome lists the
++    input's own attributes in its describeNode answer (describe-range.txt)."""
++
++    def described(self):
++        node = super().described()
++        node["attributes"] += ["id", "thumb"]
++        return node
++
++
++@pytest.mark.parametrize("seed", range(20))
++def test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb(seed):
++    """r1-review R346-1: the input's own id must not stand in for its thumb."""
++    cdp = IdThumbRangeCDP(LAYOUTS["low"])
++    tab = Tab(cdp, "T", "S")
++    tab.rng = random.Random(seed)
++    asyncio.run(tab.click_node(INPUT))
++    x, y, w, h = LAYOUTS["low"][2]
++    assert [(p["type"], x <= p["x"] < x + w and y <= p["y"] < y + h) for p in buttons(cdp)] == [
++        ("mousePressed", True), ("mouseReleased", True)], buttons(cdp)
+diff --git a/abx/tests/test_type.py b/abx/tests/test_type.py
+index 14f57e71..e46e3eaf 100644
+--- a/abx/tests/test_type.py
++++ b/abx/tests/test_type.py
+@@ -373,6 +373,24 @@ def test_date_field_with_no_part_is_pressed_in_its_box_then_typed(monkeypatch, t
+     assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+ 
+ 
++class SpinbuttonDateFieldCDP(DateFieldCDP):
++    """DateFieldCDP whose page gave the input itself role=spinbutton. Chrome lists the input's own attributes in its
++    describeNode answer (evidence/issues/346-range-thumb-click/r1-coder/describe-range.txt)."""
++    def described(self):
++        node = super().described()
++        node["attributes"] += ["role", "spinbutton"]
++        return node
++
++
++def test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part(monkeypatch, tmp_path):
++    """#346 r1-review R346-1, the same walk as a range's thumb: the input's own role must not stand in for a part."""
++    cdp = SpinbuttonDateFieldCDP("date", DATE_PARTS)
++    run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
++    x, y, w, h = DATE_PARTS[0][2]
++    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
++    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
++
++
+ # ---- #345: `type --settle` waits for the page to settle after the last key, as `press` does --------------------------
+ # The page shows its suggestions 900 ms after the last key Chrome got (a debounce, then a fetch), on a clock only abx's
+ # sleeps move. Main has no --settle (usage error); without it, type ends at its last key, as on main.

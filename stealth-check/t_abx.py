@@ -591,6 +591,12 @@ ALL_CHECKS = [
     "suggestions the page shows 900 ms after the last key, 3 of 3 fresh loads (#345)",
     "type --settle: in those runs the page saw one mousedown and the keydowns of `San F` from `type`, no other input "
     "during the settle (#345)",
+    "range: `click <slider ref>` on each of rangethumb.html's five ranges (0-1000: at 0, 500 and 1000, a vertical one at "
+    "250, a 44 px custom thumb at 750) exits 0, and the next snapshot shows the value it had, with no input or change "
+    "event, 5 of 5 fresh loads (#346)",
+    "range: in those runs the snapshot right after each click marks the clicked range (focused) (#346)",
+    "range: in those runs each click is one trusted mousedown whose point lies inside the range's thumb box, read from "
+    "its user-agent shadow tree before the click (#346)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -676,6 +682,35 @@ def cdp_main_world_eval(url_part, expr):
     with connect(ws, max_size=None) as c:
         c.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": expr, "returnByValue": True}}))
         return json.loads(c.recv())
+
+
+def thumb_boxes(url_part):
+    """#346 (test code, not abx): {input id: [x, y, w, h]} of each range's thumb on the page, read over the harness's own
+    CDP connection from the input's user-agent shadow tree, where Chrome draws the thumb as a DIV with id "thumb"."""
+    from websockets.sync.client import connect
+    tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+    ws = next(t["webSocketDebuggerUrl"] for t in tabs if t.get("type") == "page" and url_part in t.get("url", ""))
+
+    def thumbs(node, host=None):
+        attrs = dict(zip(node.get("attributes", [])[::2], node.get("attributes", [])[1::2]))
+        host = attrs.get("id") if node.get("nodeName") == "INPUT" else host
+        if host and attrs.get("id") == "thumb":
+            yield host, node["backendNodeId"]
+        for child in node.get("shadowRoots", []) + node.get("children", []):
+            yield from thumbs(child, host)
+
+    with connect(ws, max_size=None) as c:
+        def send(i, method, params):
+            c.send(json.dumps({"id": i, "method": method, "params": params}))
+            while (m := json.loads(c.recv())).get("id") != i:
+                pass
+            return m["result"]
+
+        out = {}
+        for i, (host, thumb) in enumerate(thumbs(send(1, "DOM.getDocument", {"depth": -1, "pierce": True})["root"]), 2):
+            q = send(i, "DOM.getContentQuads", {"backendNodeId": thumb})["quads"][0]
+            out[host] = [q[0], q[1], q[2] - q[0], q[5] - q[1]]
+        return out
 
 
 WAIT_POPUP = {}  # the `wait` command during which the page opened a tab (#34); Chrome activates itself for it
@@ -1440,6 +1475,49 @@ def check_type_settle():
           "abx type --settle; #345")
     check(ALL_CHECKS[218], all(r["keys"] == "San F" and r["presses"] == 1 for r in runs), f"runs={runs}",
           "abx type --settle: settle sends no input; #345")
+
+
+def check_range_thumb():
+    """#346: rangethumb.html's ranges (0-1000) hold 0, 500 and 1000, 250 on a vertical one and 750 under a 44 px custom
+    thumb, on each load. Chrome moves the thumb to a press anywhere else on the range, which sets a new value, so
+    `click` must press inside the thumb: the value stays, the range takes focus, and the page sees one trusted
+    mousedown inside the thumb's box."""
+    ranges = [("low", "Min price", "0"), ("mid", "Mid price", "500"), ("high", "Max price", "1000"),
+              ("vol", "Volume", "250"), ("big", "Budget", "750")]
+
+    def slider(out, name):
+        m = re.search(rf'^\s*- slider "{name}" = "(.*?)"(?: \(([a-z, ]+)\))? \[', out, re.M)
+        return m and [m[1], m[2] or ""]
+
+    runs = []
+    for i in range(5):
+        o = abx("open", f"{BASE}/rangethumb.html?tag=range{i}")
+        s = abx("snapshot")
+        thumbs = thumb_boxes("rangethumb.html")
+        for rid, name, start in ranges:
+            c = abx("click", ref(s.out, "slider", name) or "e0")
+            a = abx("snapshot")
+            runs.append({"load": i, "range": name, "start": start, "exits": [o.code, s.code, c.code, a.code],
+                         "after": slider(a.out, name), "thumb": [round(v, 1) for v in thumbs.get(rid, [])], "cmd": c})
+    time.sleep(1.5)  # the last load's probe post
+    for r in runs:
+        c = r.pop("cmd")
+        r["downs"] = [[d["x"], d["y"], d.get("tr")] for d in clicks_in(c) if d["page"].endswith("/rangethumb.html")]
+        r["events"] = [[e["ty"], e["value"]] for l in latest_per_page() if l["page"].endswith("/rangethumb.html")
+                       for e in in_window(l["x"]["changes"], c)]
+
+    def inside(r):
+        (x, y, tr), (bx, by, bw, bh) = (r["downs"] or [[None] * 3])[0], r["thumb"] or [0, 0, 0, 0]
+        return len(r["downs"]) == 1 and tr is True and bx <= x < bx + bw and by <= y < by + bh
+
+    check(ALL_CHECKS[219], all(r["exits"] == [0, 0, 0, 0] and r["after"] and r["after"][0] == r["start"]
+                               and not r["events"] for r in runs),
+          f"runs={[(r['load'], r['range'], r['exits'], r['after'], r['events']) for r in runs]}",
+          "abx click: a range's thumb; #346")
+    check(ALL_CHECKS[220], all(r["after"] and "focused" in r["after"][1].split(", ") for r in runs),
+          f"runs={[(r['load'], r['range'], r['after']) for r in runs]}", "abx click: a range's thumb; #346")
+    check(ALL_CHECKS[221], all(inside(r) for r in runs),
+          f"runs={[(r['load'], r['range'], r['thumb'], r['downs']) for r in runs]}", "abx click: a range's thumb; #346")
 
 
 def check_roles():
@@ -2681,6 +2759,7 @@ def run_checks():
     check_editors()
     check_date_field()
     check_type_settle()
+    check_range_thumb()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
