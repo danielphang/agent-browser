@@ -3378,3 +3378,20 @@ Undo: revert 313acb1.
   hold a merge. The unit suite passes on the branch after `git merge origin/main`
   (`evidence/issues/270-unreported-checks/rebased-tests.txt`).
 - **Undo.** Close #380, or revert the #270 squash commit.
+
+## #271: t_abx.py takes the test Chrome's pid from the browser binary only (2026-12-18, burn-down loop 5, r1 coder)
+- **What.** `chrome_main_pid()` in `stealth-check/t_abx.py` runs `pgrep -f` with
+  `MacOS/Google Chrome --.*user-data-dir=<profile>`, which needs a flag right after the browser binary. The old
+  pattern, `MacOS/Google Chrome .*--user-data-dir=<profile>`, also matched every helper, because helpers carry the
+  browser's `--user-data-dir` and their binaries are named `Google Chrome Helper (...)`. The function returns the
+  first pid `pgrep` lists, so a helper with a lower pid stood in for the test Chrome: "launch: exact Chrome flags"
+  read a renderer's argv (`evidence/issues/188-upload-in-t-abx/r1-verifier/mutation-cover-fileok.txt`), and the focus
+  monitor and the harness's front restore compare the front app with that pid.
+- **Evidence.** On a throwaway Chrome (port 9350, three local pages), the old pattern matched the browser and 11
+  helpers. The new one matches one pid, which is also the CDP listener and the SingletonLock pid
+  (`evidence/issues/271-chrome-main-pid/r1-coder/real-chrome-pids.txt`).
+- **Kept.** The new pattern accepts the flags in any order, as the old one did. The cleanup `pkill -f
+  user-data-dir=<profile>` still matches the helpers, which it is meant to kill.
+- **Test lines.** After the tests commit 82eb6233, `stealth-check/t_abx.py` changes one existing line, the `pgrep`
+  pattern above. It needs the r1 verifier's ruling.
+- **Undo.** Revert the #271 squash commit.
