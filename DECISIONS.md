@@ -4038,3 +4038,31 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   names, each used once (`r2-verifier/check-ids.txt`). The unit suite passes 919 and both pairs pass in the full
   `t_abx.py` run at 503c3243 (`r2-verifier/unit.txt`, `r2-verifier/integration.txt` lines 136-137 and 175-176).
 - **Undo.** Revert the #363 squash commit.
+
+## #360: how `press` reads a character chord, and which chords it refuses (2026-12-19, #360, burn-down loop 5, r1 coder)
+- **What.** (1) After Meta, Control or Alt a letter names its key: `Meta+K` sends Cmd with the K key (`key` "k"),
+  and Shift comes only from `Shift+` in the chord. A lone `K` or `?` is pressed with Shift, as `type` types it. With
+  Shift in the chord a key reports its shifted character: `Shift+k` sends `K`, `Shift+/` sends `?`. (2) The chord
+  name that keys `human._MAC_COMMANDS` and `human._RESERVED` ends in the main key's `code` (`Meta+KeyA`), so
+  `press Meta+a` sends the `selectAll` that `type --clear` sends. No row is added. (3) `_RESERVED` holds the issue's
+  eight chords and nothing else: Cmd+Shift+W, Cmd+Shift+N and Cmd+1 go out. (4) A `+` with nothing after it is the
+  key itself (`+`, `Meta++`). (5) Delete sends no editing command.
+- **Why.** (1) The issue lists `Meta+T` and `Meta+Shift+T` as two different chords, which holds only when a letter's
+  case after Meta says nothing about Shift. If a capital letter added Shift there, `Meta+W` would send Cmd+Shift+W
+  and `Meta+A` Cmd+Shift+A. (2) One chord name serves both tables, and Cmd+A selects all in a Mac text field.
+  (3) On a throwaway Chrome with the screen locked, raw `Input.dispatchKeyEvent` chords Cmd+T, Cmd+N, Cmd+R,
+  Cmd+Shift+T, Cmd+1, Cmd+Shift+W and Cmd+W left the tab list as it was, and the page saw each keydown and keyup;
+  after Cmd+R the page still showed the chord, so it had not reloaded. The refusal guards against something that did
+  not happen here, so the list stays as the issue wrote it. (4) The issue asks for any one printable character, and
+  splitting on every `+` cannot express `+`. (5) The issue asks for no new editing command. With the caret between
+  `a` and `b` in `abc`, `press Delete` left `ac`, so Delete deletes forward in a text field without one.
+- **Test change, awaiting the r1 verifier's ruling.** After tests commit 33361a38, commit c460f8c4 changes one line
+  of `abx/tests/test_human.py`: the pair (`Meta+Shift+t`, `Meta+Shift+T`) in
+  `test_press_letter_case_and_shift_follow_the_keyboard` becomes (`Meta+Shift+k`, `Meta+Shift+K`). Meta+Shift+T is
+  one of the eight refused chords, so both sides of the first pair raised (`r1-coder/wrong-test-pair.txt`).
+  `test_press_refuses_browser_shortcuts_as_a_usage_error` still covers `Meta+Shift+t` and `Meta+Shift+T`.
+- **Evidence.** `evidence/issues/360-press-chords/r1-coder/chord-reach.txt` (both measurements; the script is
+  `chord_reach.py` beside it), `r1-coder/green-check.txt`, `r1-coder/unit.txt`.
+- **Undo.** (1) Drop the `name.lower()` step in `human.press_key_events`, so a capital letter adds Shift in every
+  chord, and refuse the Shift forms of the reserved letters. (3) Add chords to `human._RESERVED`. Or revert the #360
+  squash commit.
