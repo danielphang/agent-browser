@@ -4125,3 +4125,27 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   test keeps its assertions, and removing the same-URL gate from `cmd_back` makes it fail (`c2-coder/mutants.txt`).
   The four added lines answer reads main's `check_status` makes.
 - **Undo.** Revert the #171 squash commit.
+
+## `back` settles again only when the back commits or drops within 10 s (2026-12-19, burn-down loop 5, #171 review fix wave 1)
+- **What.** `Run.settle` returns the note it printed (`settle: cycling …` or `settle: timeout`), or None. If the wait
+  sees the page leave, or Chrome drop the back, before 10 s from the back, `back` removes the first settle's note and
+  settles again. If the 10 s pass with the back still pending, `back` stops waiting and settles no more: it prints
+  the page being left with that note. The same-URL gate moves from `pending()` to its one caller, and the wait reads
+  `pending()` once per 0.2 s poll. The other callers of `Run.settle` ignore its return value.
+- **Why.** The r3 reviewer found two faults (`evidence/issues/171-back-slow-url/r3-review/verdict.json`). First, the
+  first settle's note about the page being left stayed beside the url= of the page gone back to: a carousel's
+  `settle: cycling` hint printed for a static page in 2 of 3 runs on Chrome (RV3-1, `r3-review/carousel-branch.txt`).
+  Second, when that settle used up 10 s on a page that never calms, a second settle ran on the same page: `back`
+  took 20.6 s and printed `settle: timeout` twice, where main takes 10.3 s and prints it once (RV3-2,
+  `r3-review/never-calm.txt`).
+- **Evidence.** In `rvf1-coder-loop5/`: both review tests fail at `51d0b06` (`red.txt`), and each condition of the
+  wait fails a test without it (`mutants.txt`). The reviewer's harnesses at `20b3d15`: the carousel back prints `url=`
+  of the page gone back to with no note in 3 of 3 runs (`carousel-branch.txt`); the fake never-calm back takes
+  10.29 s with one timeout line (`never-calm.txt`). The 10 s bound case (row M) takes 10.24 s, down from 11.13 s at
+  `51d0b06` (`regress/main-vs-branch.txt`, `../r4-verifier/regress/main-vs-branch.txt`).
+- **Not chosen.** The reviewer's fix, deleting every line printed after the first settle (`7577dcf`), also deletes a
+  `dialog:` line: `on_dialog` runs inside any CDP call, so a dialog abx answers during the first settle or the wait
+  prints its line there. A test of that fails at `7577dcf` and passes at `51d0b06` (`red-dialog.txt`,
+  `dialog-at-51d0b06.txt`).
+- **Tests.** `test_back_commit.py` gains three tests, added lines only, so no ruling is needed (`tests-diff.txt`).
+- **Undo.** Revert the two fix commits; the three new tests then fail.

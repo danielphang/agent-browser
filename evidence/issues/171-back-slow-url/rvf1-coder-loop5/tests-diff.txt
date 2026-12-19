@@ -1,0 +1,101 @@
+# This wave's test changes: f53456b (the r3 review head) .. HEAD 20b3d15d
+$ git diff --stat f53456b HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_back_commit.py | 66 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 66 insertions(+)
+$ git diff f53456b HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed or changed lines)
+0
+
+# Commits since the tests commit f97a3a2 that touch tests (first parent, no merges); lines before f53456b are ruled in DECISIONS.md ('Ruling: the #171 c2 fix wave changes five test lines')
+$ git log --oneline --first-parent --no-merges f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py
+f8632a13 test(#171): back keeps the line for a dialog abx answered while the back waited
+201a908d test(#171): back prints no note about the page it left, and gives up 10 s after the back (RV3-1, RV3-2)
+5cc7bda2 test(#171): back to a sign-in page that sends the user on to the page left prints it when it commits
+9f7e722a test(#171): back without a fragment on an opaque origin, and back that changes nothing the page shows, are not slowed
+7b7c5e48 test(#171): back gives up after 10 s when Chrome neither commits nor drops the back
+9c7a99b6 tests for #171 V1: back from a page whose cross-site iframe has a slow beforeunload prints the page it went back to
+$ git log --oneline --merges f97a3a2..HEAD
+e33022bd Merge origin/main into issue/171-back-slow-url
+
+# The diff of this wave's tests
+$ git diff f53456b HEAD -- abx/tests
+diff --git a/abx/tests/test_back_commit.py b/abx/tests/test_back_commit.py
+index dd8b6714..49d4131c 100644
+--- a/abx/tests/test_back_commit.py
++++ b/abx/tests/test_back_commit.py
+@@ -4,6 +4,7 @@ for every frame's beforeunload (a cross-site iframe's can hold it for seconds wh
+ the previous page's server (r1-verifier/repro-iframe-*.jsonl, rf1-coder/entry-probe.jsonl). Drives the real
+ Run.attach()/cmd_back() and a real Tab on a fake Chrome and a fake clock; no Chrome needed."""
+ import asyncio
++import itertools
+ import json
+ import sys
+ import time
+@@ -186,3 +187,68 @@ def test_back_to_a_page_that_sends_the_user_on_to_the_page_left_prints_it_when_i
+     lines, secs = back(commit_s=1.5)
+     assert f"url={L} title=Page S" in lines, lines
+     assert 1.5 <= secs < 3.0
++
++
++def test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left(back, monkeypatch):
++    """RV3-1: the page being left is a carousel, so settle stops on it with "cycling". The back commits 3 s later to a
++    calm page. A note about the page left, printed beside the url= of the page gone back to, sends the agent to wait
++    for content that page never lacked (r3-review/carousel-branch.txt)."""
++    slides = itertools.cycle([7, 8])
++
++    class Carousel(Chrome):
++        def value(self, expr):
++            if expr == page.SETTLE_JS and self.shown[0] == L:
++                h = next(slides)
++                return [L, 500 + h, "complete", h]
++            return super().value(expr)
++    monkeypatch.setattr(sys.modules[__name__], "Chrome", Carousel)
++    lines, secs = back(commit_s=3.0)
++    assert f"url={S} title=Page S" in lines, lines
++    assert not any(line.startswith("settle:") for line in lines), lines
++
++
++def test_back_from_a_page_that_never_calms_gives_up_10s_after_the_back(back, monkeypatch):
++    """RV3-2: the page being left never calms, so settle stops at its own 10 s limit, and the back neither commits nor
++    drops. The 10 s bound counts from the back, so back ends there with one timeout note, as main does
++    (r3-review/never-calm.txt: main 10.3 s and one 'settle: timeout'; the branch at 51d0b06 20.6 s and two)."""
++    polls = itertools.count(500)
++
++    class NeverCalm(Chrome):
++        def value(self, expr):
++            if expr == page.SETTLE_JS:
++                n = next(polls)
++                return [L, n, "complete", n]
++            return super().value(expr)
++    monkeypatch.setattr(sys.modules[__name__], "Chrome", NeverCalm)
++    lines, secs = back()
++    assert f"url={L} title=Page L" in lines, lines
++    assert lines.count("settle: timeout") == 1, lines
++    assert 10 <= secs < 11
++
++
++def test_back_keeps_the_line_for_a_dialog_abx_answered_while_the_back_waited(back, monkeypatch):
++    """While the back waits, the page being left opens a dialog, and abx answers it (`abx back --dialog accept`). The
++    back then commits. The dialog line reports what abx did, so it stays in the output; only the first settle's note
++    was about the page left."""
++    class Asks(Chrome):
++        asked = False
++
++        async def send(self, method, params=None, *, session_id=None, timeout=None):
++            if self.taken is not None and self.now[0] - self.taken >= 1.5 and not self.asked:
++                self.asked = True
++                await self.handlers["Page.javascriptDialogOpening"]({"type": "beforeunload", "message": ""}, "S1")
++            return await super().send(method, params, session_id=session_id, timeout=timeout)
++
++        async def post(self, method, params=None, *, session_id=None):
++            assert (method, params) == ("Page.handleJavaScriptDialog", {"accept": True})
++    attach = cli.Run.attach
++
++    async def wired(run):
++        run.args.dialog = "accept"
++        run.cdp.handlers = {"Page.javascriptDialogOpening": run.on_dialog}
++        await attach(run)
++    monkeypatch.setattr(cli.Run, "attach", wired)
++    monkeypatch.setattr(sys.modules[__name__], "Chrome", Asks)
++    lines, secs = back(commit_s=3.0)
++    assert f"url={S} title=Page S" in lines, lines
++    assert 'dialog: beforeunload "" -> accepted' in lines, lines
