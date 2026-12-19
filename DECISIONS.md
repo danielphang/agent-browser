@@ -3743,3 +3743,32 @@ Undo: restore that line from `3d15ce5`.
   #383 rather than a fix round of their own.
 - **Evidence.** `evidence/issues/271-chrome-main-pid/r1-verifier/verdict.json`, `r1-review/verdict.json`, `gates.txt`.
 - **Undo.** Take #383 into a fix wave.
+
+## #146 c2 coder: merge with main, the opener's old HTTP status (2026-12-19, burn-down loop 5)
+- **Merge.** `origin/main` (`c83809f`, 43 commits) was merged into the branch (`b1ef044`); eight files conflicted.
+  Each resolution keeps both sides:
+  - `act` keeps main's crash and slow-load handling, downloads and start status (#289, #235, #290, #175) and the
+    branch's `TabClosed` handling.
+  - `cmd_back` paces on the previous entry's domain, as main does (#275). It re-reads the history inside the act after
+    the pacer's wait, as the branch does (R106-1). Both sets of tests pass.
+  - `Tab.send` maps -32001 on the page's session to `TabClosed`, and maps an unanswered call to `Loading` or `Crashed`.
+  - SKILL.md, DESIGN-abx.md, TELLS.md and this file keep both texts.
+- **Test lines changed in the conflict resolution (ruling pending: the next verifier rules them).** Five lines:
+  - `abx/tests/test_tabs.py`: the branch's fake `class Browser(FakeCDP)` is renamed `NewWindowCDP`, and so is its one
+    use in `step`. Main added another `class Browser` to the same module for `abx tabs` (#350), so the later definition
+    would replace the earlier one for both sets of tests.
+  - `stealth-check/t_abx.py`: `check_self_close` uses `ALL_CHECKS[231]` and `[232]`, not `[131]` and `[132]`. Main's
+    new checks took positions 131 onward, so the branch's two names moved to the end of the list unchanged. The call
+    moved after main's 12c-12k calls, and its comment label changed from 12c to 12l.
+  - Evidence: `evidence/issues/146-closed-tab-opener/c2-coder/tests-diff.txt` (`git show --remerge-diff b1ef044`).
+- **R2-1 fixed.** `act` runs `check_status` only when it ends in its own tab or a tab it opened. An opener that a
+  closed tab hands back to existed before the act, and abx did not read its document then. The challenge check still
+  runs there. At the merge, main's cache check (#285) turned the same comparison into
+  `HTTP 404 (from Chrome's cache; nothing was sent)` and, on the fake Chrome, a `TypeError` in the existing
+  closing-press test. Evidence: `c2-coder/merge-red-trace.txt`, `red-r2-1.txt`, `unit.txt`,
+  `repro-status-after-fix.txt`. Undo: revert the fix commit `8924abb`.
+- **R2-2 fixed** in SKILL.md: `error: this tab closed; …` after an act means the action may have happened.
+- **R2-3 left open (nit).** Passing the caller's target info into `switch_to` changes its signature, and an existing
+  test line calls it (`test_tabs.py:76`, `run.switch_to("B")`). That change needs a ruling for one saved round trip.
+- **Not changed.** After a close, `Pacer.after` still records a slot on the opener's site as where the act landed. That
+  counts one extra act there, which makes abx wait more, never less.
