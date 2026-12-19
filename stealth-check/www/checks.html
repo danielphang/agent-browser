@@ -8,6 +8,9 @@
     over nothing, and a visually hidden checkbox whose only label holds a link. */
  /* Also refused: what abx presses for a ref is guarded too: a sr-only checkbox whose label is under an overlay, and
     a display:contents link whose only box is opacity:0. */
+ /* #emaillbl: the sr-only toggle as Rails' check_box writes it, a hidden input (the unchecked value) first in the
+    label; it is clicked through its label. #locked: a disabled sr-only toggle; a press on its label ticks nothing, so
+    it is refused with nothing pressed. */
  body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
  #out{height:30px;margin:0;overflow:hidden;font-size:11px}
  section{margin:0 0 12px}
@@ -41,6 +44,8 @@
 </section>
 <section>
  <label id=darklbl><input type=checkbox id=dark class=sr-only><span class=track></span> Dark mode</label>
+ <label id=emaillbl><input type=hidden name=email value=0><input type=checkbox id=email name=email value=1
+   class=sr-only><span class=track></span> Email alerts</label>
 </section>
 <section>
  <div class=btn-group role=group aria-label=Players>
@@ -61,6 +66,8 @@
  <div class=hp><input type=checkbox id=hpbeside aria-label="Send me offers" style="opacity:0"><span>Send me offers</span></div>
  <label id=termslbl><input type=checkbox id=terms class=sr-only><span class=track></span> I agree to the
    <a id=termslink href="#terms">terms</a></label>
+ <label id=lockedlbl><input type=checkbox id=locked class=sr-only disabled><span class=track></span> Locked
+   alerts</label>
 </section>
 <section style="position:relative">
  <label id=covlbl><input type=checkbox id=cov class=sr-only><span class=track></span> Covered toggle</label>

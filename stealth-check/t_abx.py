@@ -643,6 +643,11 @@ ALL_CHECKS = [
     "hidden guard: what abx presses for a ref takes the guard: a sr-only checkbox whose label is under an overlay is "
     "refused (`covered by ...`), a display:contents link whose only box is opacity:0 is refused (`hidden`), nothing "
     "pressed or changed (#180 V2)",
+    "hidden guard: a sr-only toggle whose label also holds Rails' hidden input (the unchecked value) is clicked through "
+    "its label (`clicked its label`); the page logs the press on the label, a trusted change and the box ticked "
+    "(#180 C1)",
+    "hidden guard: a disabled sr-only toggle is refused (`not clickable (hidden)`) with nothing pressed, its label "
+    "included, and nothing changed (#180, #277)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1854,6 +1859,11 @@ def check_hidden_guard():
           and got["lnkhp"]["out"][:1] == ["error: not clickable (hidden)"] and got["cov"]["value"] == "unchecked"
           and all(r["exit"] == 1 and not r["downs"] and not r["changes"] for r in got.values()),
           " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180 V2")
+    r = click("checkbox", "Email alerts", "email")
+    check(ALL_CHECKS[238], ticked(r, "email", "emaillbl"), f"email={r}", "abx click guard D9; #180 C1")
+    r = click("checkbox", "Locked alerts", "locked")
+    check(ALL_CHECKS[239], r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+          and not r["changes"] and r["value"] == "unchecked", f"locked={r}", "abx click guard D9; #180, #277")
 
 
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
