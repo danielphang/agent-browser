@@ -5,14 +5,17 @@ W = pathlib.Path(sys.argv[1]); SP = pathlib.Path(sys.argv[2])
 LOOP = ("                while time.monotonic() < end:\n"
         "                    await asyncio.sleep(0.2)\n"
         "                    if not await pending():\n"
-        "                        del self.lines[n:]\n"
+        "                        if note:\n"
+        "                            self.lines.remove(note)\n"
         "                        return await self.settle()\n")
 MUTANTS = {
-    "RV3-1: the first settle's note kept": ("                        del self.lines[n:]\n", ""),
+    "RV3-1: the first settle's note kept": ("                        if note:\n"
+                                            "                            self.lines.remove(note)\n", ""),
     "RV3-2: settle again when the wait runs out (the loop as at 51d0b06, notes still dropped)": (
         LOOP, "                while time.monotonic() < end and await pending():\n"
               "                    await asyncio.sleep(0.2)\n"
-              "                del self.lines[n:]\n"
+              "                if note:\n"
+              "                    self.lines.remove(note)\n"
               "                await self.settle()\n"),
     "same-URL gate removed": ("if new_url and await pending():", "if await pending():"),
     "10 s bound removed": ("while time.monotonic() < end:", "while True:"),

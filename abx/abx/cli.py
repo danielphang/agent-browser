@@ -450,8 +450,9 @@ class Run:
         await self.switch_to(self.state["opener"], announce=False)
 
     async def settle(self, max_s=10.0, nav_s=0.0):
-        """Wait for the page to stop changing after an action. A tab that closes meanwhile was closed by what the action
-        sent, as a picker's window.close() does once you pick: continue in its opener (#146)."""
+        """Wait for the page to stop changing after an action, and return the note printed when it did not stop cleanly.
+        A tab that closes meanwhile was closed by what the action sent, as a picker's window.close() does once you pick:
+        continue in its opener (#146)."""
         try:
             done = await self.tab.settle(max_s, nav_s)
         except TabClosed:
@@ -461,6 +462,9 @@ class Run:
                               'if content is missing, abx wait --text "<expected>"')
         elif not done:
             self.lines.append("settle: timeout")
+        else:
+            return None
+        return self.lines[-1]
 
     async def check_challenge(self, tabs=()):
         """A challenge in the page or `tabs` is handed to the user (exit 3) on every look. It raises the pacing
@@ -876,13 +880,13 @@ class Run:
                         and (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == back)
             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][back]["id"]})
             end = time.monotonic() + 10
-            n = len(self.lines)
-            await self.settle()
+            note = await self.settle()
             if new_url and await pending():
                 while time.monotonic() < end:
                     await asyncio.sleep(0.2)
                     if not await pending():
-                        del self.lines[n:]
+                        if note:
+                            self.lines.remove(note)
                         return await self.settle()
         await self.act("act", go, pace.domain_of(prev["url"]))
 
