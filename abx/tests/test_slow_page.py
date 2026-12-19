@@ -204,3 +204,20 @@ def test_open_leaves_a_page_whose_site_never_answers(fake_chrome, capsys):
     code, out = run_abx(["open", NEXT], capsys)
     assert (code, out[0]) == (0, "ok"), out
     assert f"url={NEXT} title=Next page" in out
+
+
+def test_open_turns_focus_emulation_on_right_after_navigating_away_from_a_page_still_on_its_way(fake_chrome, capsys):
+    """#235 R2-235-2: a tab Chrome holds for a pending navigation cannot be readied before `open`, so `open` readies it
+    right after Page.navigate. Unreadied, the new page starts hidden and reads a 0x0 window, a headless trait (TELLS
+    A12). The crashed tab's twin is in test_hung_page.py."""
+    tab, sent = Leaving(START, SLOW, commit_s=None, pending=True), []
+    handle = tab.handle
+
+    def recorded(ws, msg):
+        sent.append(msg["method"])
+        return handle(ws, msg)
+    tab.handle = recorded
+    fake_chrome(tab)
+    code, out = run_abx(["open", NEXT], capsys)
+    assert (code, out[0]) == (0, "ok"), out
+    assert sent[sent.index("Page.navigate") + 1] == "Emulation.setFocusEmulationEnabled"
