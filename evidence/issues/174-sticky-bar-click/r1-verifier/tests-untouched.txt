@@ -1,0 +1,48 @@
+43b9ef2 test(abx): tests for #174, a sticky header inside a scroll container
+ abx/tests/test_sticky_click.py | 31 +++++++++++++++++++++++++++++++
+ 1 file changed, 31 insertions(+)
+ad0030e test(abx): tests for #174
+ abx/tests/test_sticky_click.py | 131 +++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py         |  55 +++++++++++++++++
+ 2 files changed, 186 insertions(+)
+--- git diff ad0030e..HEAD -- abx/tests stealth-check/t_abx.py (removed/changed lines count):
+       0
+diff --git a/abx/tests/test_sticky_click.py b/abx/tests/test_sticky_click.py
+index c4c65a2..8081dce 100644
+--- a/abx/tests/test_sticky_click.py
++++ b/abx/tests/test_sticky_click.py
+@@ -129,3 +129,34 @@ def test_element_under_the_footer_at_the_end_of_the_page_keeps_the_covers_reason
+         click(fake)
+     assert str(e.value) == "covered by footer"
+     assert fake.presses == []
++
++
++class FakeScroller(FakePage):
++    """FakePage's element in a scroll container at viewport x 0..300, y 300..600 (off the page centre) scrolled to
++    `inner`: content y `top` sits at viewport y 300 + `top` - `inner`. A wheel scrolls the container only with the
++    pointer over it; the page itself does not scroll."""
++
++    def __init__(self, top, covered, inner):
++        super().__init__(top, covered, max_scroll=0)
++        self.inner, self.at = inner, (400.0, 300.0)
++
++    @property
++    def el_vy(self):
++        return 300 + self.top - self.inner
++
++    async def send(self, method, params=None, **kw):
++        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
++            return {"result": {"value": [0, 300, 300, 300]}}
++        if method == "Input.dispatchMouseEvent" and params["type"] == "mouseMoved":
++            self.at = (params["x"], params["y"])
++        if method == "Input.dispatchMouseEvent" and params["type"] == "mouseWheel" and self.at[0] < 300 <= self.at[1]:
++            self.inner = max(0, self.inner + params["deltaY"])
++        return await super().send(method, params, **kw)
++
++
++def test_element_under_a_scroll_containers_sticky_header_is_wheeled_over_that_container():
++    """A results pane with its own 40 px sticky header, off the page centre: the wheel has to go over the pane."""
++    fake = FakeScroller(210, lambda vy, el_vy: 300 <= vy < 340, inner=200)
++    click(fake)
++    [(py, el_vy)] = fake.presses
++    assert fake.inner < 200 and el_vy <= py < el_vy + 30 and py >= 340

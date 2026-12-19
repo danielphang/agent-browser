@@ -1,0 +1,54 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 346",
+    "evidence/issues/346-range-thumb-click/INTENT.md",
+    "evidence/issues/346-range-thumb-click/REPORT.md",
+    "evidence/issues/346-range-thumb-click/r1-coder/verdict.json",
+    "evidence/issues/346-range-thumb-click/r1-coder/branch-range-check.txt",
+    "evidence/issues/346-range-thumb-click/r1-coder/main-range-check.txt",
+    "evidence/issues/346-range-thumb-click/r1-coder/run_range_check.py",
+    "evidence/issues/346-range-thumb-click/r1-coder/edge/edge.py",
+    "evidence/issues/346-range-thumb-click/r1-coder/edge/branch.txt",
+    "git diff origin/main...HEAD (abx/abx/page.py, abx/tests/test_range_click.py, stealth-check/t_abx.py, stealth-check/www/*, DESIGN-abx.md, TELLS.md, DECISIONS.md, skills/browser/SKILL.md)",
+    "abx/abx/page.py (click_node, box, clips, SCROLL_BOX_JS, hit_cover)",
+    "gh issue view 209, gh issue view 340"
+  ],
+  "checks": [
+    {"name": "full unit suite at b52c5c4a: 780 passed (test_allowlist.py among them; its diff vs origin/main is 0 lines)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py is empty, no merges, the tests commit removes 0 lines; nothing to rule in DECISIONS.md", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof, integration: t_abx.py checks 219-221 in 4 full branch runs (run 1 + 3 repeats): 100 of 100 clicks exit 0, keep the value with no input/change event, leave the range (focused), and are one trusted mousedown inside the thumb box", "result": "pass", "evidence": "regress/integration-range-summary.txt"},
+    {"name": "main-vs-branch regression run, rangethumb.html (same run_range_check.py, ports 9343/8783): main changed the value in 25 of 25 clicks with 0 presses inside the thumb; branch 0 of 25 changed, 25 of 25 inside", "result": "pass", "evidence": "regress/main-summary.txt"},
+    {"name": "main-vs-branch regression run, branch side of rangethumb.html", "result": "pass", "evidence": "regress/branch-summary.txt"},
+    {"name": "main-vs-branch regression run, verifier edge page edge2.html (clipped big thumb, 1200 px range in a sideways strip, datalist ticks, same-origin iframe; click and hover, 5 loads each): main does better on hover of the clipped thumb (5 of 5 ok vs 3 of 5)", "result": "fail", "evidence": "edge/branch.txt"},
+    {"name": "integration t_abx.py full run at b52c5c4a, lane ports 9342/8782: 218 PASS, 2 FAIL (#164 V1 latefield2 and RV1: the previous command's last keyup inside the 300 ms key-window pad, open issue #209), 6 not exercised, exit 1; repeats 220/0, 219/1 (RV1 again), 220/0", "result": "fail", "evidence": "integration.txt"},
+    {"name": "stealth: no new CDP method; probe-wide checks A1, B1, C1, B2, B5, C7/C11, C2 (>=10 moves, buttons==1), C10, A4, A11, B3 pass in the full run", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore) and the #233 prerender check", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 6 NOT-EXERCISED. The diff touches no launch, focus or prerender code"}
+  ],
+  "findings": [
+    {
+      "id": "V346-1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:829-835 (click_node: x, y, w, h = await self.box(part); hit_cover at that point)",
+      "claim": "Severity (a): main does better than the branch on the same reproduction. A custom thumb larger than its range, cropped by an overflow:hidden ancestor (a 44 px thumb on a 12 px range in a 14 px box), gets its press point from the whole thumb box, including the cropped-off part. Chrome hit-tests that part to <body>, so `hover` fails `not clickable (covered by body)` in 2 of 5 loads where main succeeds 5 of 5, and `click` fails the same way in 3 of 5 loads, naming a cover that does not exist. The geometry run shows why: the clip box spans y 124.9-138.9, the thumb y 111.9-155.9, so the inner-60% band (y 120.7-147.1) is hittable on only 14 of its 26.4 px (about 53% of points refused, 5 of 10 observed). Overflow:hidden is not a SCROLL_BOX_JS container, so `clips` does not bound the point.",
+      "evidence": "edge/branch.txt (click Clipped exit 0 in 2 of 5, hover Clipped 3 of 5), edge/main.txt (hover Clipped 5 of 5, click Clipped 5 of 5 ok with the value changed), edge/clip-geometry.txt (thumb points at fy 0.2/0.7/0.8 hit BODY), fixture edge/www/edge2.html, driver edge/edge2.py",
+      "reproduced": true,
+      "fix": "Take the press box from the part of the thumb that is inside the input's own box (intersect the two boxes; fall back to the thumb box when they do not overlap, e.g. a zero-size thumb). The cropped thumb then gets a point that hits it, and every other case keeps a point on the thumb. Add a unit layout whose thumb overflows its input and a hit test that returns <body> outside a clip box, for both click and hover (press=False), and an edge row like edge2.html's Clipped in t_abx.py or the coder's edge run."
+    },
+    {
+      "id": "V346-2",
+      "severity": "nit",
+      "lens": "test-harness",
+      "location": "stealth-check/t_abx.py:207 (in_window pad_ms=300) via keys_in for the #164 V1/RV1 checks",
+      "claim": "Pre-existing on main, open issue #209: the 300 ms lead pad of keys_in catches the previous `type`'s last keyup when abx exits under about 230 ms after it. It failed 2 checks in run 1 and RV1 in repeat 2 (1 of 3 repeats), so per the flake rule it is a finding, not a #340 flake. Every FAIL coincides with the keyup inside the pad (15-44 ms) and every PASS with it outside (15-317 ms). The diff does not touch typing or what runs after the last key. Not this PR's to fix; #209 holds it.",
+      "evidence": "key-window.txt, key-window-repeats.txt, integration.txt, repeat1/integration.txt, repeat2/integration.txt, repeat3/integration.txt",
+      "reproduced": true,
+      "fix": "Fix under #209 (count only keys on the check's own field, or drop the lead pad for keys); add this evidence there."
+    }
+  ],
+  "summary": "The issue's Done-when holds on the plain fixture: on rangethumb.html main changed the value in 25 of 25 clicks, the branch in 0 of 100 across 4 full runs, every click focused and pressed once inside the thumb (trusted). Unit 780 passed, tests untouched, no new CDP method, probe stealth checks pass. Blocking V346-1: a custom thumb larger than its input and cropped by an overflow:hidden ancestor makes hover fail 2 of 5 where main succeeds 5 of 5, and click fail 3 of 5 with `covered by body`; intersecting the thumb box with the input box fixes it. The full integration run's 2 FAILs are #209's key-window race (pre-existing, 1 of 3 repeats failed again). Focus checks not exercised (screen locked)."
+}

@@ -1,0 +1,72 @@
+{
+  "stage": "issue-176-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "opus",
+  "inputs_read": [
+    "gh issue view 176 (body: Evidence, User impact, Proposed fix, Done when)",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "git diff origin/main..HEAD (7f3c0e4..3673733): abx/abx/cli.py, abx/tests/test_open_url.py, abx/tests/test_site_notes.py, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md",
+    "abx/abx/pace.py (domain_of, pace_skipped, Pacer.before)",
+    "abx/abx/cli.py (parser, Run.act, cmd_open)",
+    "abx/tests/test_site_notes.py",
+    "stealth-check/t_abx.py (every open call site)",
+    "evidence/issues/176-open-needs-scheme/INTENT.md, REPORT.md, r1-coder/verdict.json, repro_open.py, repro-main.txt, repro-branch.txt, cli-branch.txt, integration-2.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 3673733 (cd abx && uv run pytest -q): 632 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "integration t_abx.py at 3673733 (lane A, port 9335 free before the run): 133 PASS, 0 FAIL, 5 NOT-EXERCISED (all lock-forced focus checks), exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched diff 0857d83..HEAD -- abx/tests stealth-check/t_abx.py: one changed line (test_site_notes.py:38), no merge commits; ruled accepted in DECISIONS.md (#176 entry, 'Ruling, r1 verifier') with the old line's failure saved",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof (Done-when), real CLI + real throwaway Chrome on local pages: branch `abx open b.test/index.html` with the tab on held ::1 exits 2 in 0.1 s, stderr 'abx open: error: argument url: expected a full URL like https://example.com/, got ...', stdout empty, no slot recorded; `abx open example.com` / `www.example.com` / `localhost:8000` the same; `abx open http://a.localhost:8763/...` with ::1 held for 30 s waits 0 s (1.5 s total), slot on a.localhost, ::1 hold untouched. Unit half: test_open_url.py green inside pytest.txt",
+      "result": "pass",
+      "evidence": "real-repro.txt"
+    },
+    {
+      "name": "main-vs-branch regression run on the issue's reproduction (same script, same throwaway Chrome, main 7f3c0e4 vs branch 3673733): main waits 29.8 s ('paced: waiting 29.8s' = the 30 s hold on ::1), records the slot on ::1 (hist ::1: 2), then 'error: CDPError: Page.navigate: Cannot navigate to invalid URL' + error screenshot, exit 1; branch exit 2 in 0.1 s, hist ::1: 1. Full-URL open on another site identical on both (1.5 s, no wait)",
+      "result": "pass",
+      "evidence": "real-repro.txt"
+    },
+    {
+      "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) at start and before the integration run; integration.txt lines 7, 145, 150-152 NOT-EXERCISED. The diff touches only the open argument's parser, not launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "regression (Severity a: main does better than the branch on the same reproduction)",
+      "location": "abx/abx/cli.py:83-86 (url_arg requires a non-empty pace.domain_of)",
+      "claim": "The branch refuses every hostless URL with a scheme, and main loads them. Same throwaway Chrome, same commands: main `abx open file:///.../stealth-check/www/index.html?tag=v176file` prints ok, url=file:///... title=probe, exit 0, and `abx open about:blank` prints ok, url=about:blank, exit 0; the branch exits 2 with 'expected a full URL like https://example.com/' for both. The issue asked only to reject a URL with no scheme; refusing file://, about: and data: goes past it and removes something that works today (an agent told to open a local HTML file the user gave now gets a usage error). The coder recorded this as a nit (C3) and in DECISIONS.md, but the Severity definition has no exemption for a recorded choice.",
+      "evidence": "hostless-main-vs-branch.txt",
+      "reproduced": true,
+      "fix": "Accept a URL whose scheme is one Chrome loads without a host: in url_arg keep `pace.domain_of(s) or urlsplit(s).scheme in (\"file\", \"about\", \"data\")` (note `localhost:8000` parses with scheme 'localhost', so a bare scheme check is not enough). Then take the issue's second change: `act` uses `domain if domain is not None else pace.domain_of(<current page>)`, and an empty domain is not paced (nothing reaches a site; add '' to pace_skipped or skip before() for it), so a hostless open neither waits out nor spends the current site's slots. Add a test: `open about:blank` with the tab on a held a.test parses, sleeps 0 and leaves a.test's hist and hold unchanged."
+    },
+    {
+      "id": "V2",
+      "severity": "nit",
+      "lens": "usability",
+      "location": "abx/abx/cli.py:84 (urlsplit raises ValueError for e.g. 'http://[::1')",
+      "claim": "A URL urlsplit cannot parse gets argparse's generic 'invalid url_arg value: ...' with no https:// hint, still exit 2 and Chrome untouched.",
+      "evidence": "../r1-coder/cli-branch.txt ('abx open: error: argument url: invalid url_arg value: 'http://[::1'')",
+      "reproduced": true,
+      "fix": "Catch ValueError in url_arg and raise the same ArgumentTypeError message."
+    }
+  ],
+  "summary": "The issue's own bug is fixed and proven on a real throwaway Chrome: a schemeless open is exit 2 in 0.1 s with a message naming https://, no wait and no slot, where main waited out the current site's 29.8 s hold, spent its slot and died on CDPError (real-repro.txt). Unit 632 passed, t_abx 133 PASS / 0 FAIL / 5 lock-forced not exercised. The one changed test line is ruled accepted in DECISIONS.md. No CDP change, no new tell. Blocking V1: the parser also refuses file://, about: and data: URLs, which main loads (hostless-main-vs-branch.txt); the issue asked only for the scheme check, and its proposed act change gives a clean way to keep them without pacing them on the current site."
+}

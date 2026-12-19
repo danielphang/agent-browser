@@ -1,0 +1,23 @@
+$ gh pr view 291 --json body,isDraft,headRefOid,title,state  (saved as pr-body-live.txt)
+title: fix(wait): match --text with any run of whitespace as one space (#273)
+state: OPEN draft: false head: e4c80db4706dd6530a1d7aad004f87b752c1bc5b
+body lines: 35
+$ grep -n -E "ruling|ruled|wait for|pending" body
+11:- Tests: `abx/tests/test_wait_text.py`, `stealth-check/www/spaces.html` and one t_abx.py check, added lines. Changed test lines: `test_frames.py`'s fake regex (`2a11bfc2`, ruled accepted); `test_slow_page.py`'s fake (`d8783c10`) and the `ALL_CHECKS[230]` renumbering (`eca30258`), ruled accepted.
+
+$ grep -n REPORT.md body
+17:Decisions made without you, recorded in DECISIONS.md and REPORT.md:
+26:Full evidence: [REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/273-wait-text-whitespace/evidence/issues/273-wait-text-whitespace/REPORT.md).
+
+$ grep -n "^## " body
+3:## Why
+6:## What changed
+13:## Scope
+16:## Tradeoffs
+22:## Blast Radius
+25:## Verification
+
+$ diff rvf3-coder/pr-body-after.md <live body>
+34a35
+> 
+diff exit 1

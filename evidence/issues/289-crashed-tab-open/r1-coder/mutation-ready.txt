@@ -1,0 +1,7 @@
+# mutation: cmd_open's 'if self.crashed: await self.ready_tab()' disabled ('if False:'); the new unit test must fail
+597:            if False:  # unreadied, the new page would start hidden, its window 0x0 (#289, TELLS A12)
+=========================== short test summary info ============================
+FAILED tests/test_hung_page.py::test_open_in_a_crashed_tab_turns_focus_emulation_on_right_after_navigating
+1 failed, 5 passed in 6.47s
+# restored
+6 passed in 6.45s

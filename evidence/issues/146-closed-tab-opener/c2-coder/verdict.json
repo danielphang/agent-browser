@@ -1,0 +1,76 @@
+{
+ "stage": "issue-146-code",
+ "round": 4,
+ "role": "coder (c2, burn-down loop 5 carry-over: merge origin/main, fix wave on R2-1)",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md",
+  "principle-laziness-protocol, principle-subtract-before-you-add, principle-fix-root-causes, principle-test-behavior-not-implementation, no-comments",
+  "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, dev-skills/crisp-writing/SKILL.md",
+  "gh issue view 146 --comments; gh pr view 232 (body, isDraft false)",
+  "evidence/issues/146-closed-tab-opener/REPORT.md, gates.txt, r2-review/verdict.json, r2-review/repro_status.py, repro-status-branch.txt, repro-status-main.txt",
+  "evidence/issues/106-close-tab-opener/r1-review/verdict.json (R106-1)",
+  "abx/abx/cli.py (act, check_status, switch_to, remember, to_opener, settle, cmd_back, close_to_opener, cmd_tabs, Run.main), abx/abx/page.py (TabClosed, Loading, Crashed, Tab.send), abx/abx/cdp.py, abx/abx/pace.py (before, after, response)",
+  "abx/tests/test_tab_closes.py, test_tabs.py, test_back_close.py; stealth-check/t_abx.py (ALL_CHECKS, check_self_close, call order)",
+  "DECISIONS.md #146 entries, DESIGN-abx.md, TELLS.md B11/B15/B16, skills/browser/SKILL.md; git log 826c34a..origin/main (43 commits) and the 8 conflicted files"
+ ],
+ "checks": [
+  {
+   "name": "unit suite at 8924abb (merge b1ef044 + R2-1 test e751399 + fix): 903 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py at 8924abb on 9335/8771: 230 PASS, 0 FAIL, 11 not exercised, exit 0; #146 checks pass: the closing click returns in 1.0 s with `closed tab:` and the opener's url=, the next snapshot is the opener with the picked seat and notes, no page added; a close 6 s after the click continues in the opener at the next command",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus/frontmost checks of t_abx.py (10) and the prerender check, all lock-forced",
+   "result": "not-exercised",
+   "evidence": "screen locked (com.apple.loginwindow): screen-state.txt; loadavg.txt; the NOT-EXERCISED lines in integration.txt"
+  },
+  {
+   "name": "issue Done-when proof: t_abx.py #146 checks (ALL_CHECKS 231, 232) PASS; unit cases opener / opener gone / chain and the fake-Chrome closing press green",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "tests-untouched diff, the branch's own commits since tests commit 3d15ce5 (first-parent, no merges): e751399 adds 28 lines only; the one changed line is t_abx.py check 132 (3fc62ab), already ruled in DECISIONS.md '#146 test-change ruling'",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "test lines changed in the conflict resolution (git show --remerge-diff b1ef044): 5 lines (test_tabs.py `Browser` -> `NewWindowCDP` x2; t_abx.py ALL_CHECKS[131]/[132] -> [231]/[232]; call label 12c -> 12l), listed in DECISIONS.md '#146 c2 coder'; the coder may not rule them",
+   "result": "not-exercised",
+   "evidence": "ruling pending: the next verifier rules these lines (devel-workflow test-change rule); tests-diff.txt shows them"
+  },
+  {
+   "name": "main-vs-branch regression run",
+   "result": "not-exercised",
+   "evidence": "verifier's job in the narrowed re-verify; main's side of R2-1 is r2-review/repro-status-main.txt (no HTTP line)"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C2-1",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/page.py Tab.send (merge of #146 TabClosed with #289/#235 Crashed/Loading)",
+   "claim": "Assumption, not reproduced: if a call on the page's session is left unanswered until its timeout and the tab is closed by then, the 1 s screenshot gets -32001, a CDPError, so Tab.send raises Crashed and the command says the tab crashed. The earlier rounds saw Chrome answer every call on a closed session with -32001 at once (r1-coder/repro-main.txt), which goes to TabClosed; whether a call already pending when the tab closes is ever left unanswered was not tested.",
+   "reproduced": false,
+   "fix": "If a repro shows it: in the screenshot's `except CDPError as e`, raise TabClosed when e.code == SESSION_GONE."
+  },
+  {
+   "id": "R2-3",
+   "severity": "nit",
+   "lens": "minimize-reader-load",
+   "location": "abx/abx/cli.py switch_to",
+   "claim": "Carried over, left open: switch_to still fetches Target.getTargets although its callers hold the list. Passing the info changes switch_to's signature, which an existing test line calls (test_tabs.py:76 `run.switch_to(\"B\")`), so it needs a test-change ruling for one round trip saved.",
+   "evidence": "DECISIONS.md '#146 c2 coder' R2-3 bullet",
+   "reproduced": true,
+   "fix": "Follow-up: pass the caller's info dict into switch_to and update test_tabs.py:76 with a ruling."
+  }
+ ],
+ "summary": "Merged origin/main c83809f (43 commits) into the branch as b1ef044; 8 files conflicted, each resolved keeping both sides (act keeps main's crash/loading/downloads/start-status code and the branch's TabClosed path; cmd_back paces on the previous entry's domain per #275 and re-reads history after the pacer's wait per R106-1; Tab.send maps -32001 to TabClosed and timeouts to Loading/Crashed; docs keep both texts). 5 test lines changed in the resolution (a class rename forced by main's second `Browser` in test_tabs.py, and t_abx.py's moved ALL_CHECKS indices and label) and await the verifier's ruling. R2-1 (should-fix) fixed: act runs check_status only when it ends in its own tab or one it opened, not in an opener its closed tab handed back to. At the merge, main's #285 cache check turned the same cross-tab comparison into `HTTP 404 (from Chrome's cache; nothing was sent)` and a TypeError in the existing closing-press test (merge-red-trace.txt). Test first: e751399 adds a fake-Chrome case with the opener served 404, red at the merge (red-r2-1.txt), green after 8924abb; the reviewer's own repro_status.py now sees no HTTP line and status null (repro-status-after-fix.txt). R2-2 (nit) fixed in SKILL.md; DESIGN-abx.md says where the status check runs. R2-3 (nit) left open. Unit 903 passed; integration 230 PASS / 0 FAIL / 11 not exercised (screen locked). Comment Sicko (no-comments) and /deslop could not run: this session has no subagent tool; the diff adds one guarded call, docstring text and no inline comment."
+}

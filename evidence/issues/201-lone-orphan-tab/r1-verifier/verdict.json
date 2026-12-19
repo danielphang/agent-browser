@@ -1,0 +1,23 @@
+{
+  "stage": "issue-201-verifier",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 201", "gh pr view 366",
+    "abx/abx/chrome.py (pick_new_tab)", "abx/abx/cli.py (attach late-adopt path, adopt_new_tab)",
+    "abx/tests/test_cdp.py (pick_new_tab tests)", "abx/tests/CONTRACT.md (pick_new_tab row)",
+    "evidence/issues/201-lone-orphan-tab/INTENT.md", "evidence/issues/201-lone-orphan-tab/REPORT.md",
+    "evidence/issues/201-lone-orphan-tab/r1-coder/verdict.json", "evidence/issues/201-lone-orphan-tab/r1-coder/mutant_lone_orphan.py"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch HEAD e121dde6: 769 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff: tests commit 06fbda81 adds 1 line and removes 0; nothing under abx/tests or stealth-check/t_abx.py after it; no merge commits; no diff under abx/abx, test_allowlist.py, skills, TELLS.md or DECISIONS.md, so no ruling is needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue Done-when: the new assertion passes on main's production code (branch has no abx/abx diff; unit.txt) and fails once pick_new_tab is edited in source to adopt a lone orphan. Independent source mutants (mutate.py, not the coder's plugin): m2 (lone orphan other than our own tab) passes main's whole suite, 769 passed, and fails the branch's on test_cdp.py:226 only, 1 failed 768 passed, AssertionError 'N1' is None; m1 (old wording, own tab counts) fails the branch's at that line plus 13 cli tests. mutant-behaviour.txt confirms each tree imports its own mutated chrome.py", "result": "pass", "evidence": "mutation-summary.txt"},
+    {"name": "main vs branch regression run, same command cd abx && uv run pytest -q: main 41c5f953 769 passed, branch e121dde6 769 passed", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "integration stealth-check/t_abx.py and an end-to-end run on local pages", "result": "not-exercised", "evidence": "kickoff restricts this lane to unit tests (lane A owns the integration ports); the branch changes no file under abx/abx (tests-diff.txt), so no browser behaviour can differ from main"}
+  ],
+  "findings": [],
+  "summary": "Verified #201 independently. The branch adds one assertion to test_cdp.py::test_pick_none_when_ambiguous_or_foreign and changes no production code. The branch unit suite gives 769 passed (unit.txt), the same as main (suite-main.txt). For the Done-when I wrote my own mutation in source (mutate.py) instead of reusing the coder's monkeypatch plugin, and ran it against whole-repo copies from git archive. The m2 mutant adopts a lone orphan that is not our own tab, the user's Cmd+T case. Main's suite passes it, 769 of 769, so main cannot catch it. The branch's suite fails 1 test under it, at test_cdp.py:226 with 'N1' is None. The m1 mutant, the old wording read literally, fails 14 tests on the branch: the new line plus 13 cli tests. That matches the coder's count of 13. mutant-behaviour.txt rules out the case where a pass came from code that never ran: main-m2 imports its own mutated chrome.py, which returns N1 for a lone orphan. The coder's and the PR's claims all match these raw files. A path the tests miss: no cli-level test, in either the attach late-adopt path or adopt_new_tab, sends a lone orphan through (main-m2 passes every cli test). Both callers go through chrome.pick_new_tab, which this assertion now pins, so I filed no finding. No new tell: nothing changed in abx/abx or the CDP allowlist. No test line was removed or changed, so DECISIONS.md needs no ruling. My first suite attempt used an abx-only archive and failed 4 tests and errored 21 on missing stealth-check/ and skills/ files. That was my setup error, not a defect. Those runs are kept in the scratchpad only."
+}

@@ -1,0 +1,130 @@
+{
+ "stage": "06-verify",
+ "round": 1,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 286",
+  "gh pr view 319",
+  "git diff f1447eba..52c1c0ef (abx/abx/page.py, abx/tests/test_snapshot.py, stealth-check/t_abx.py, stealth-check/www/fields.html, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md)",
+  "abx/abx/page.py (format_snapshot, _extra, _repeats, NO_TEXT_JS, FOCUS_JS, END_KEY_JS)",
+  "abx/abx/cli.py (cmd_type)",
+  "evidence/issues/286-contenteditable-textbox/INTENT.md",
+  "evidence/issues/286-contenteditable-textbox/REPORT.md",
+  "evidence/issues/286-contenteditable-textbox/r1-coder/verdict.json and its raw files (ax-editable-nodes.txt, render-diff-main-vs-branch.txt, capture.py, render_diff.py, integration.txt)",
+  "gh issue view 228, 209"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at 52c1c0ef: 735 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests untouched: git diff b0b017f0 HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit itself only adds lines (0 removed), so no DECISIONS.md ruling is needed",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "issue proof, Done-when 1+2 (integration, t_abx checks 197 and 198, my run 2 at 52c1c0ef): the bare div, the Quill editor and the iframe body each get a textbox line (iframe one under its iframe line); type 'hello' into each exits 0 with ok and the next snapshot shows 'has text hello', 'hello', 'hello' on the same refs, 3 of 3 runs. Also PASS in my run 1 (integration.txt lines 152-153)",
+   "result": "pass",
+   "evidence": "integration-2.txt"
+  },
+  {
+   "name": "issue proof, Done-when 3 (unit): the 2 new test_snapshot.py cases pass at HEAD",
+   "result": "pass",
+   "evidence": "proof-unit.txt"
+  },
+  {
+   "name": "issue proof, Done-when 3 (unit): the same 2 cases fail with origin/main's page.py (red for the right reason: no textbox lines)",
+   "result": "pass",
+   "evidence": "red-on-main.txt"
+  },
+  {
+   "name": "issue proof, Done-when 3: existing fixtures ax_dates, ax_fields, ax_roles render identically on main and the branch, default and --all (only ax_editors.json differs, by the editor lines)",
+   "result": "pass",
+   "evidence": "render-diff-fixtures.txt"
+  },
+  {
+   "name": "full integration run 2 at 52c1c0ef: 198 PASS, 0 FAIL, 5 not exercised (focus checks, screen locked), exit 0. Run 1 (same head) was 197 PASS, 1 FAIL: the #164 RV1 check caught the previous command's stale keyup ('u','e','latefield2'), the open #209 mechanism, which main also shows (evidence/issues/173-lsof-timeout/r1-verifier/integration-main-1.txt line 38)",
+   "result": "pass",
+   "evidence": "integration-2.txt"
+  },
+  {
+   "name": "full integration run 1 at 52c1c0ef: 197 PASS, 1 FAIL; the one FAIL is the #164 RV1 check catching the previous command's stale keyup ('u','e','latefield2'), the open #209 flake main also shows; checks 197/198 PASS. Recorded as a pass because run 2 at the same head is clean and the failing check covers code this PR does not touch",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, main side: the issue's reproduction with the real abx CLI (throwaway Chrome 9388, local fields.html): no editor line; `type <StaticText ref>` fails 'not clickable (not an element)'; raw commands in e2e/main-transcript.txt",
+   "result": "pass",
+   "evidence": "e2e/main-summary.json"
+  },
+  {
+   "name": "main-vs-branch regression run, branch side: 3 textbox lines; type into each is ok; the next snapshot and `text` show the text; `type --clear` replaces it; raw commands in e2e/branch-transcript.txt",
+   "result": "pass",
+   "evidence": "e2e/branch-summary.json"
+  },
+  {
+   "name": "main-vs-branch regression run, an editor that holds more than 100 characters (TinyMCE-shaped iframe body, a bare div, a contenteditable <body>): main's snapshot lists all the text and `snapshot --find` finds it; the branch cuts it to a 100-char value and drops the text lines (finding V1)",
+   "result": "fail",
+   "evidence": "rte-long-render.txt"
+  },
+  {
+   "name": "no new automation tell: the diff adds no CDP call (abx/abx/page.py +9, pure formatting); test_allowlist.py passes; probe-wide stealth checks pass in integration-2.txt",
+   "result": "pass",
+   "evidence": "tells-allowlist.txt"
+  },
+  {
+   "name": "focus and frontmost checks in t_abx.py",
+   "result": "not-exercised",
+   "evidence": "screen locked (frontmost com.apple.loginwindow in screen-state.txt and screen-state-2.txt); 5 checks reported NOT-EXERCISED in integration.txt and integration-2.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "V1",
+   "severity": "blocking",
+   "lens": "regression (Severity a: main does better than the branch on the same reproduction)",
+   "location": "abx/abx/page.py:375-376 with _extra (100-char cut) and _repeats (drops every StaticText inside a control that has a value)",
+   "claim": "Renaming an editing host to textbox gives it the host's whole text as a value, which _extra cuts at 100 chars, and _repeats then drops every text line inside it. An editor that already holds content loses that content from `snapshot`: in the issue's own target shape (TinyMCE/CKEditor 4 iframe body holding a post) main lists the heading and both paragraphs in full, the branch shows `textbox \"Rich Text Area\" = \"Opening hours We are open ... ten unti…\"` and the rest of the post is gone. A contenteditable <body> loses the whole page's text the same way. `snapshot --find zebra` / `--find walrus` matches on main and prints `(nothing matches ...)` on the branch, because --find reads role and name, not value. An agent editing or proofreading existing content in these editors reads less on the branch than on main (`text` still has it).",
+   "evidence": "rte-long-render.txt (main 3 text lines, branch 100-char value); edges-render.txt (edges.html #long, bodyce.html); e2e/main-transcript.txt line 368 vs e2e/branch-transcript.txt line 620 (--find walrus); e2e/branch-transcript.txt line 347 (--find zebra)",
+   "reproduced": true,
+   "fix": "Keep the text lines when the value is cut: in _repeats, a control's value only stands in for the text under it when it is shown whole (len <= 100), e.g. `value = _name(control, \"value\"); return control is not None and bool((value and len(value) <= 100) or text in _name(control) or not re.search(r\"\\w\", text))`. Add a unit case on a long editor (main-capture shape in edges/ax_rte-long.html.json) and confirm ax_fields/ax_roles/ax_dates still render identically."
+  },
+  {
+   "id": "V2",
+   "severity": "should-fix",
+   "lens": "correctness / claim not supported by the raw files",
+   "location": "abx/abx/page.py:275-279 (_editing_host); DECISIONS.md '#286' entry ('the pair picks exactly one node per editor'); DESIGN-abx.md:118-120 ('what is inside it is editable only'); REPORT.md 'What changed'",
+   "claim": "editable+focusable is not only the editing host: a focusable element inside an editor (`<div contenteditable><div tabindex=0>tab child</div></div>`, e.g. a mention chip or widget with tabindex) is editable and focusable too, so the snapshot prints a second, nested `textbox \"\" [e65]` with no value under the host, and its text again as a StaticText line. The coder's ax-editable-nodes.txt had no such node, so the claim that the pair marks exactly one node per editor was never tested. In every capture I made the real hosts (20 on edges.html, the designMode body, the contenteditable <body>, fields.html's 3) have a parent AX node that is not editable; the tabindex child is the only one whose parent is editable.",
+   "evidence": "edges-render.txt (edges.html diff: `- textbox \"\" = \"tab child\" [e44]` then `  - textbox \"\" [e65]` then `    - StaticText \"tab child\" [e18]`); host-parents.txt line 19 (backend 65, parent backend 44 editable=richtext)",
+   "reproduced": true,
+   "fix": "Treat a node as an editing host only when its parent AX node is not editable (the DOM definition of an editing host), and correct the DECISIONS.md / DESIGN-abx.md / REPORT.md sentences. Add the tabindex child to test_only_the_editing_host_is_a_textbox."
+  },
+  {
+   "id": "V3",
+   "severity": "nit",
+   "lens": "pre-existing type-path defect, now reachable on more editors",
+   "location": "abx/abx/cli.py:613-634 (cmd_type: FOCUS_JS / END_KEY_JS, unchanged by this PR)",
+   "claim": "`type <ref> Q` on a contenteditable <table> host, or on a host whose only content is a contenteditable=false island, exits 0 with ok and changes nothing in the DOM. Main does exactly the same for the role=textbox versions (t2, d6), so this is the open #228 class (type ok when the text does not land in a contenteditable), not something this PR introduced; the branch only makes role-less hosts of these shapes reachable (t1). Not filed as a new issue: #228's suggested fix (read back textContent after typing) covers these shapes; the gatekeeper may add these pages to #228.",
+   "evidence": "e2e/dom-branch-table.html.txt (type e4 Q: ok, t1 unchanged; type e27 Q: ok, d6 unchanged); e2e/dom-main-table.html.txt (type e8 Q and e27 Q on main: ok, t2 and d6 unchanged); pages/table.html",
+   "reproduced": true,
+   "fix": "Out of scope here; #228."
+  },
+  {
+   "id": "V4",
+   "severity": "nit",
+   "lens": "noise",
+   "location": "abx/abx/page.py:375",
+   "claim": "An off-screen, opacity-0, 1x1 contenteditable (a hidden input sink) now gets a `textbox \"\"` line; `type` into it refuses honestly with `not clickable (hidden)`, exit 1, so it only costs the agent one failed command.",
+   "evidence": "e2e/branch-summary.json edges_type_Q row e191; pages/edges.html #tiny",
+   "reproduced": true,
+   "fix": "None required; optionally skip editing hosts with a zero/1px box if a later issue shows it matters."
+  }
+ ],
+ "summary": "The issue's Done-when holds end to end: on fields.html the bare div, Quill editor and iframe-body editor each get a textbox line, type 'hello' lands in each and the next snapshot shows it (t_abx 197/198 PASS in both my runs, 3 of 3; real-CLI main-vs-branch run: main has no ref and fails, branch types into all three; unit cases red on main, green here; fixture renders unchanged). Unit 735 passed; integration run 2 198 PASS 0 FAIL (run 1's single FAIL is the pre-existing #209 key-window flake). No new CDP method, no new tell, no test line changed. But the change makes main better than the branch on a second reproduction (V1, blocking): an editor that already holds more than 100 chars (the issue's own TinyMCE/CKEditor iframe shape with a post in it, a bare div, a contenteditable body) loses its text from the snapshot and from --find, because the new textbox line's cut value replaces every text line under it. V2 (should-fix): editable+focusable also marks a focusable element inside an editor, giving a nested duplicate textbox, so the DECISIONS/DESIGN claim of 'exactly one node per editor' is not supported; a parent-not-editable test fixes it. V3/V4 nits: the #228 type-ok-without-text class reaches role-less table/island hosts (same on main for role=textbox), and a hidden 1px editor is listed but type refuses it honestly. Focus checks not exercised (screen locked)."
+}

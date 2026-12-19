@@ -1,0 +1,16 @@
+$ git rev-parse HEAD origin/issue/290-download-report origin/main
+01d4e88bf3e50ab8873db61919dee9f7b4abd367
+01d4e88bf3e50ab8873db61919dee9f7b4abd367
+8c9f07af84af46acf43f75fc660bd450669d7437
+$ git merge-base --is-ancestor origin/main HEAD
+exit=0
+$ git diff --stat 1e40293a..HEAD -- . ':!evidence'   (since the head r1-verifier ran unit+integration on)
+ DECISIONS.md | 24 ++++++++++++++++++++++++
+ TELLS.md     |  2 +-
+ 2 files changed, 25 insertions(+), 1 deletion(-)
+$ git diff --stat 36df1449..HEAD -- . ':!evidence'   (the fix wave: since the r1-review commit)
+ DECISIONS.md | 11 +++++++++++
+ TELLS.md     |  2 +-
+ 2 files changed, 12 insertions(+), 1 deletion(-)
+$ git diff --stat 29e81b30..HEAD -- abx stealth-check skills   (code, tests, fixtures, shipped skill since the head r1-coder's main-vs-branch run and r1 integration run 2 used)
+exit=0 (empty = unchanged)

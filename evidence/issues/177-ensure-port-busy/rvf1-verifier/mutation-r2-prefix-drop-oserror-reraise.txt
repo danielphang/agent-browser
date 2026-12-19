@@ -1,0 +1,17 @@
+# tree: git archive a6db451 abx into scratch/r2pre; mutation: r2pre
+--- /dev/fd/11	2026-12-06 22:51:20
++++ abx/chrome.py	2026-12-06 22:50:24
+@@ -115,8 +115,6 @@
+         if isinstance(e.reason, ConnectionRefusedError):
+             return None
+         raise
+-    except OSError:
+-        raise
+     except (ValueError, KeyError, TypeError, http.client.HTTPException):
+         pass
+     raise Unavailable(f"port {port} is in use by another program{listener(port)}; free it or use another port")
+$ uv run pytest -q tests/test_launch.py -p no:cacheprovider
+E       abx.chrome.Unavailable: port 63014 is in use by another program (pid 52362: <scratch>/r2pre/abx/.venv/bin/python <scratch>/r2pre/abx/.venv/bin/pytest -q tests/test_launch.py -p no:cacheprovider); free it or use another port
+FAILED tests/test_launch.py::test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched
+1 failed, 12 passed in 15.21s
+exit=1

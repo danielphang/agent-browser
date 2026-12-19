@@ -1,0 +1,53 @@
+$ cd abx && uv run pytest -q   (HEAD d530ed1f = tests commit on main's code)
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 28%]
+........................................................................ [ 38%]
+................................................................FF...... [ 47%]
+........................................................................ [ 57%]
+........................................................................ [ 66%]
+........................................................................ [ 76%]
+........................................................................ [ 86%]
+........................................................................ [ 95%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+_________ test_scroll_wheels_where_the_pointer_rests_without_moving_it _________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1884/test_scroll_wheels_where_the_p0')
+tab = <test_move.Chrome object at 0x10a36d810>
+
+    def test_scroll_wheels_where_the_pointer_rests_without_moving_it(tmp_path, tab):
+        """`hover` a row of a list in its own pane, then `scroll`: the wheel goes over that row, so the pane scrolls and a
+        map beside it is not wheeled (evidence/issues/288-scroll-keep-pointer). `click 300,200` leaves the pointer there."""
+        pointer_input(tmp_path, tab, "click", "300,200")
+        moves, wheels = wheel_input(tmp_path, tab, "scroll", "down", "600")
+>       assert moves == []
+E       assert [(300.1788168...4841856), ...] == []
+E         
+E         Left contains 50 more items, first extra item: (300.1788168920193, 200.05516841067936)
+E         Use -v to get more diff
+
+tests/test_move.py:160: AssertionError
+_ test_scroll_on_a_page_loaded_under_the_pointer_arrives_there_then_wheels_there _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1884/test_scroll_on_a_page_loaded_u0')
+tab = <test_move.Chrome object at 0x10a0f9480>
+
+    def test_scroll_on_a_page_loaded_under_the_pointer_arrives_there_then_wheels_there(tmp_path, tab):
+        """The new page never saw the pointer (#183): it arrives at its resting point from nearby, then wheels there."""
+        pointer_input(tmp_path, tab, "click", "300,200")
+        tab.doc = 2.0
+        pointer_input(tmp_path, tab, "open", URL)
+        moves, wheels = wheel_input(tmp_path, tab, "scroll", "up", "600")
+>       assert moves and moves[-1] == (300, 200)
+E       assert ([(299.89396886830247, 200.30420329224694), (299.6783107794339, 200.92482586491425), (299.24389919934976, 202.182653529...12515880014, 203.9443952757043), (297.86391495622405, 206.24521323708396), (296.4280472631383, 210.5778341908983), ...] and (268.81206701...8758629300394) == (300, 200)
+E         
+E         At index 0 diff: 268.812067015906 != 300
+E         Use -v to get more diff)
+
+tests/test_move.py:170: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_move.py::test_scroll_wheels_where_the_pointer_rests_without_moving_it
+FAILED tests/test_move.py::test_scroll_on_a_page_loaded_under_the_pointer_arrives_there_then_wheels_there
+2 failed, 751 passed in 68.14s (0:01:08)
+exit 1

@@ -1,0 +1,27 @@
+$ mutants.sh <scratch>/v4-175   (branch tree = git archive c1deefd9)
+## mutant M0-unmutated-branch
+imports <scratch>/v4-175/mut/abx/abx/cli.py
+lines ['self.status, domain = status, pace.domain_of(url) if url else self.domain', 'sent = domain and not restored and await self.tab.read(TRANSFER_JS, None) != 0']
+106 passed in 0.50s
+
+## mutant M1-old-fallback-only
+imports <scratch>/v4-175/mut/abx/abx/cli.py
+lines ['self.status, domain = status, pace.domain_of(url) or self.domain', 'sent = domain and not restored and await self.tab.read(TRANSFER_JS, None) != 0']
+        assert run.status == doc[1] and not any(l.startswith(("backoff:", "load failed")) for l in run.lines)
+FAILED tests/test_status.py::test_a_page_with_no_host_ends_no_streak[file] - ...
+1 failed, 105 passed in 0.51s
+
+## mutant M2-sent-without-domain-only
+imports <scratch>/v4-175/mut/abx/abx/cli.py
+lines ['self.status, domain = status, pace.domain_of(url) if url else self.domain', 'sent = not restored and await self.tab.read(TRANSFER_JS, None) != 0']
+        assert run.status == doc[1] and not any(l.startswith(("backoff:", "load failed")) for l in run.lines)
+FAILED tests/test_status.py::test_a_page_with_no_host_ends_no_streak[file] - ...
+1 failed, 105 passed in 0.51s
+
+## mutant M3-both-lines-as-main
+imports <scratch>/v4-175/mut/abx/abx/cli.py
+lines ['self.status, domain = status, pace.domain_of(url) or self.domain', 'sent = not restored and await self.tab.read(TRANSFER_JS, None) != 0']
+        assert run.status == doc[1] and not any(l.startswith(("backoff:", "load failed")) for l in run.lines)
+FAILED tests/test_status.py::test_a_page_with_no_host_ends_no_streak[file] - ...
+1 failed, 105 passed in 0.52s
+

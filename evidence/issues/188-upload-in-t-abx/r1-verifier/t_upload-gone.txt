@@ -1,0 +1,38 @@
+$ git grep -n "t_upload" -- . ":!evidence"
+DECISIONS.md:1102:- Test-line ruling (r4-verifier, 2026-12-04): the changed lines in `abx/tests/test_upload.py` since the tests commit
+DECISIONS.md:1103:  552fead are (1) the module docstring, which now cites TELLS C16 and `stealth-check/t_upload.py` (the entry and the
+DECISIONS.md:1134:    `test_upload.py`: the expected call order drops `Page.enable`/`Page.disable` and failure paths assert the
+DECISIONS.md:1136:    (cmd_upload passes `file_ok=True`); docstring cites C18. (3) `stealth-check/t_upload.py`: the ref regex accepts
+DECISIONS.md:1141:  `git diff 5937e99 HEAD -- abx/tests stealth-check/t_abx.py stealth-check/t_upload.py stealth-check/www/upload.html`
+DECISIONS.md:1147:  `"Page.disable"` leaving `ALLOW` makes the allowlist stricter. (2) `test_upload.py` call-order and failure-path
+DECISIONS.md:1149:  `DOM.setFileInputFiles` on refusal, and `test_upload_never_disables_the_page_domain` is added. The fake
+DECISIONS.md:1151:  (3) `t_upload.py`: the ref regex only widens to the `= "value"` suffix #105 prints (names and roles still exact); the
+DECISIONS.md:1153:  units 491 passed, `t_upload.py` 26/26, `t_abx.py` 98/0 (`c2-verifier/`). Undo: revert those lines.
+DECISIONS.md:1168:    `t_upload.py` case 8 and its `upload.html` section). Undo: revert the rvf1 commit.
+DECISIONS.md:2198:## `abx upload` runs in the gated t_abx.py; t_upload.py deleted (2026-12-07, #188 and #161, burn-down loop 4, r1 coder)
+DECISIONS.md:2199:- **What.** t_upload.py's eight upload cases move into `stealth-check/t_abx.py` as `check_upload()` on t_abx's own
+DECISIONS.md:2203:  `www/upframes.html` and `www/upframe.html`. `stealth-check/t_upload.py` and its README line are deleted.
+DECISIONS.md:2208:  that page (`evidence/issues/8-file-upload/rvf2-coder/t_upload-run/probe.jsonl`, tag up2: `untrustedInput` true, the
+DECISIONS.md:2210:  As a result the upload pages stay outside the probe-wide checks, as they were in t_upload.py. The plain-input page
+DECISIONS.md:2211:  keeps t_upload's own probe check (webdriver, CDP, untrusted input, globals). Covering every upload page is proposed as a
+DECISIONS.md:2212:  follow-up. The focus-steal check samples every command, uploads included, so t_upload's "focus: frontmost app
+DECISIONS.md:2215:- **Tightened.** The off-screen honeypot refusal now always runs (t_upload skipped it when the snapshot did not list the
+DECISIONS.md:2217:- **Tests commit.** `57aecf45` adds the coverage test and changes one docstring line in `abx/tests/test_upload.py` (it
+DECISIONS.md:2218:  named t_upload.py). After that commit, `abx/tests` and t_abx.py change only by added lines.
+DECISIONS.md:2219:- Undo: revert the #188 squash commit. That restores t_upload.py, which still runs on its own ports, 9339 and 8783.
+abx/tests/test_it_coverage.py:2:proof is a side script that no workflow step runs, as stealth-check/t_upload.py was for `upload`."""
+abx/tests/test_upload.py:85:def test_upload_clicks_then_sets_the_files_on_the_input_chrome_names(tmp_path, monkeypatch, two_files):
+abx/tests/test_upload.py:102:def test_upload_without_a_chooser_fails_and_undoes_the_interception(tmp_path, monkeypatch, two_files):
+abx/tests/test_upload.py:111:def test_upload_two_files_into_a_single_file_input_is_refused(tmp_path, monkeypatch, two_files):
+abx/tests/test_upload.py:120:def test_upload_one_file_into_a_single_file_input(tmp_path, monkeypatch, two_files):
+abx/tests/test_upload.py:127:def test_upload_into_a_folder_input_is_refused(tmp_path, monkeypatch, two_files):
+abx/tests/test_upload.py:140:def test_upload_clicks_with_the_see_through_file_input_guard(tmp_path, monkeypatch, two_files):
+abx/tests/test_upload.py:148:def test_upload_never_disables_the_page_domain(tmp_path, monkeypatch, two_files):
+abx/tests/test_upload.py:156:def test_upload_in_a_cross_site_iframe_is_refused_before_any_click(tmp_path, monkeypatch, two_files):
+abx/tests/test_upload.py:166:def test_upload_in_a_frame_nested_in_a_cross_site_iframe_is_refused_before_any_click(tmp_path, monkeypatch,
+abx/tests/test_upload.py:178:def test_upload_in_a_same_site_iframe_uses_the_frame_world(tmp_path, monkeypatch, two_files):
+[exit 0]
+$ ls stealth-check/t_upload.py
+ls: stealth-check/t_upload.py: No such file or directory
+$ grep -rn t_upload dev-skills .claude 2>/dev/null
+[exit 1]

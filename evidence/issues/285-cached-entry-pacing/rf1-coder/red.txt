@@ -1,0 +1,31 @@
+$ git -C .. rev-parse HEAD  # abx/abx code under test (fix not applied yet)
+e355b7048e03725548c25b32a3d0d868b1cae81a
+$ cd abx && uv run pytest -q tests/test_status.py
+................F                                                        [100%]
+=================================== FAILURES ===================================
+___ test_a_429_fetched_into_a_renderer_whose_clock_lags_still_holds_the_site ___
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1830/test_a_429_fetched_into_a_rend0')
+
+    def test_a_429_fetched_into_a_renderer_whose_clock_lags_still_holds_the_site(tmp_path):
+        """V285-1: each renderer process fixes its wall-clock offset once, so the performance.timeOrigin values of two
+        processes disagree by however far the wall clock moved against the monotonic clock between their starts (NTP slew,
+        or a machine sleep: evidence/issues/285-cached-entry-pacing/rf1-coder/repro/skew-short.txt). A 429 fetched into an
+        older process can then read older than the page the act left. On its own clock it began during the act (age 0), so
+        the site did answer 429 and is held again."""
+        held_once(tmp_path)
+        run = run_in(tmp_path, ["click", "e1"], EntryCDP("http://busy.test/x", doc=(1.0, 429), transfer=324, age=0))
+        run.url, run.domain = "http://busy.test/x", "busy.test"
+        asyncio.run(run.check_status(2.0))
+>       assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"busy.test": 2}
+E       AssertionError: assert {'busy.test': 1} == {'busy.test': 2}
+E         
+E         Differing items:
+E         {'busy.test': 1} != {'busy.test': 2}
+E         Use -v to get more diff
+
+tests/test_status.py:257: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_status.py::test_a_429_fetched_into_a_renderer_whose_clock_lags_still_holds_the_site
+1 failed, 16 passed in 0.06s
+exit 1

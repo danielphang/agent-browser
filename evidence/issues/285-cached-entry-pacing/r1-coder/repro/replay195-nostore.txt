@@ -1,0 +1,11 @@
+$ abx open http://[::1]:8843/busy [exit 0] ok | url=http://[::1]:8843/busy title=Too Many Requests | backoff: HTTP 429 from ::1; the next act there waits 132s
+$ abx open http://127.0.0.1:8844/step.html [exit 0] ok | url=http://127.0.0.1:8844/step.html title=step
+$ abx back [exit 0] ok | url=http://[::1]:8843/busy title=Too Many Requests | HTTP 429 (from Chrome's cache; nothing was sent)
+   hits so far ['/busy']
+$ abx open http://[::1]:8843/ok-ns [exit 0] ok | url=http://[::1]:8843/ok-ns title=ok
+$ abx open http://[::1]:8843/busy-ns [exit 0] ok | url=http://[::1]:8843/busy-ns title=Too Many Requests | backoff: HTTP 429 from ::1; the next act there waits 128s
+$ abx back [exit 0] ok | url=http://[::1]:8843/ok-ns title=ok
+   server hits during back ['/ok-ns']
+   notRestoredReasons of the document  loaded: {"src":null,"id":null,"url":"http://[::1]:8843/ok-ns","name":null,"reasons":[{"reason":"masked"},{"reason":"response-cache-control-no-store"},{"reason":"response-cache-control-no-store-with-js-network-request"}],"children":[]}
+   backForwardCacheNotUsed: [["Circumstantial", "MainResourceHasCacheControlNoStore"], ["Circumstantial", "JsNetworkRequestReceivedCacheControlNoStoreResource"], ["Circumstantial", "BrowsingInstanceNotSwapped"]]
+   backoff: {}

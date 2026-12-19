@@ -1,0 +1,545 @@
+branch = 52c1c0efad34171bbcaffc49d9ea84bbf9e5571b; www = branch stealth-check/www + r1-verifier/pages
+$ python3 e2e.py branch abx <www> e2e/
+127.0.0.1 - - [08/Dec/2026 15:54:01] "GET /fields.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:54:01] code 404, message File not found
+127.0.0.1 - - [08/Dec/2026 15:54:01] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [08/Dec/2026 15:54:14] "GET /edges.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:54:42] "GET /bodyce.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:54:45] "GET /designmode.html HTTP/1.1" 200 -
+{
+ "fields_editor_lines_before": [
+  [
+   "",
+   "has text",
+   "e110"
+  ],
+  [
+   "",
+   "",
+   "e138"
+  ],
+  [
+   "Rich Text Area",
+   "",
+   "f1e141"
+  ]
+ ],
+ "fields_statictext_has_text_refs": [],
+ "fields_type": [
+  [
+   "e110",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "e138",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "f1e141",
+   0,
+   [
+    "ok"
+   ]
+  ]
+ ],
+ "fields_editor_lines_after": [
+  [
+   "",
+   "has text hello",
+   "e110"
+  ],
+  [
+   "",
+   "hello",
+   "e138"
+  ],
+  [
+   "Rich Text Area",
+   "hello",
+   "f1e141"
+  ]
+ ],
+ "fields_text_has_hello": 3,
+ "fields_clear": [
+  0,
+  [
+   "ok"
+  ]
+ ],
+ "fields_after_clear": [
+  [
+   "",
+   "new words",
+   "e110"
+  ],
+  [
+   "",
+   "hello",
+   "e138"
+  ],
+  [
+   "Rich Text Area",
+   "hello",
+   "f1e141"
+  ]
+ ],
+ "edges_textbox_lines": [
+  [
+   "",
+   "Paragraph one is long enough that, together with the next one, it passes the hundred character cut. …",
+   "e186"
+  ],
+  [
+   "",
+   "Before link inside link after. Inner heading Widget button",
+   "e187"
+  ],
+  [
+   "",
+   "tab child",
+   "e188"
+  ],
+  [
+   "",
+   "",
+   "e209"
+  ],
+  [
+   "",
+   "plain only",
+   "e189"
+  ],
+  [
+   "",
+   "inline span",
+   "e190"
+  ],
+  [
+   "",
+   "",
+   "e191"
+  ],
+  [
+   "",
+   "island nested editable",
+   "e192"
+  ],
+  [
+   "",
+   "nested editable",
+   "e211"
+  ],
+  [
+   "Message body",
+   "",
+   "e212"
+  ],
+  [
+   "",
+   "readonly ce",
+   "e193"
+  ],
+  [
+   "",
+   "role none ce",
+   "e194"
+  ],
+  [
+   "Doc role",
+   "doc role",
+   "e195"
+  ],
+  [
+   "App role",
+   "app role",
+   "e196"
+  ],
+  [
+   "Group role",
+   "group role",
+   "e197"
+  ],
+  [
+   "",
+   "item one",
+   "e198"
+  ],
+  [
+   "",
+   "cell one",
+   "e176"
+  ],
+  [
+   "Comment",
+   "",
+   "e201"
+  ],
+  [
+   "Write a comment",
+   "",
+   "e203"
+  ],
+  [
+   "",
+   "tabindex minus one",
+   "e204"
+  ],
+  [
+   "",
+   "bold and italic",
+   "e205"
+  ]
+ ],
+ "edges_type_Q": [
+  [
+   "",
+   "Paragraph one is long enough that, together with the next one, it passes the hundred character cut. …",
+   "e186",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "Before link inside link after. Inner heading Widget button",
+   "e187",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "tab child",
+   "e188",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "",
+   "e209",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "plain only",
+   "e189",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "inline span",
+   "e190",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "",
+   "e191",
+   1,
+   [
+    "error: not clickable (hidden)"
+   ]
+  ],
+  [
+   "",
+   "island nested editable",
+   "e192",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "nested editable",
+   "e211",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "Message body",
+   "",
+   "e212",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "readonly ce",
+   "e193",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "role none ce",
+   "e194",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "Doc role",
+   "doc role",
+   "e195",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "App role",
+   "app role",
+   "e196",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "Group role",
+   "group role",
+   "e197",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "item one",
+   "e198",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "cell one",
+   "e176",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "Comment",
+   "",
+   "e201",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "Write a comment",
+   "",
+   "e203",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "tabindex minus one",
+   "e204",
+   0,
+   [
+    "ok"
+   ]
+  ],
+  [
+   "",
+   "bold and italic",
+   "e205",
+   0,
+   [
+    "ok"
+   ]
+  ]
+ ],
+ "edges_after": [
+  [
+   "",
+   "Paragraph one is long enough that, together with the next one, it passes the hundred character cut. …",
+   "e186"
+  ],
+  [
+   "",
+   "Before link inside link after. Inner heading Widget buttonQ",
+   "e187"
+  ],
+  [
+   "",
+   "tab childQQ",
+   "e188"
+  ],
+  [
+   "",
+   "",
+   "e209"
+  ],
+  [
+   "",
+   "plain onlyQ",
+   "e189"
+  ],
+  [
+   "",
+   "inline spanQ",
+   "e190"
+  ],
+  [
+   "",
+   "",
+   "e191"
+  ],
+  [
+   "",
+   "island nested editableQQ",
+   "e192"
+  ],
+  [
+   "",
+   "nested editableQQ",
+   "e211"
+  ],
+  [
+   "Message body",
+   "Q",
+   "e212"
+  ],
+  [
+   "",
+   "readonly ceQ",
+   "e193"
+  ],
+  [
+   "",
+   "role none ceQ",
+   "e194"
+  ],
+  [
+   "Doc role",
+   "doc roleQ",
+   "e195"
+  ],
+  [
+   "App role",
+   "app roleQ",
+   "e196"
+  ],
+  [
+   "Group role",
+   "group roleQ",
+   "e197"
+  ],
+  [
+   "",
+   "item oneQ",
+   "e198"
+  ],
+  [
+   "",
+   "cell one",
+   "e176"
+  ],
+  [
+   "Comment",
+   "Q",
+   "e201"
+  ],
+  [
+   "Write a comment",
+   "Q",
+   "e203"
+  ],
+  [
+   "",
+   "tabindex minus oneQ",
+   "e204"
+  ],
+  [
+   "",
+   "bold and italicQ",
+   "e205"
+  ]
+ ],
+ "bodyce_snapshot": [
+  "ok",
+  "http://127.0.0.1:8838/bodyce.html · bodyce",
+  "- textbox \"\" = \"Article title First paragraph of an article that the agent wants to read in full, well past the hund…\" [e238]",
+  "  - heading \"Article title\" [e225]",
+  "  - link \"A link\" [e232] -> http://127.0.0.1:8838/page2.html",
+  "  - button \"A button\" [e235]"
+ ],
+ "bodyce_text_has_walrus": true,
+ "bodyce_type": [
+  "e238",
+  0,
+  [
+   "ok"
+  ]
+ ],
+ "bodyce_after": [
+  "ok",
+  "http://127.0.0.1:8838/bodyce.html · bodyce",
+  "- textbox \"\" = \"Article title First paragraph of an article that the agent wants to read in full, well past the hund…\" (focused) [e238]",
+  "  - heading \"Article title\" [e225]",
+  "  - link \"A link\" [e232] -> http://127.0.0.1:8838/page2.html",
+  "  - button \"A button Q\" [e235]"
+ ],
+ "designmode_snapshot": [
+  "ok",
+  "http://127.0.0.1:8838/designmode.html · designmode",
+  "- StaticText \"Top text outside.\" [e242]",
+  "- iframe \"Design mode\" -> about:srcdoc",
+  "  - textbox \"\" [f1e249]",
+  "    - StaticText \"design mode text\" [f1e244]"
+ ],
+ "designmode_type": [
+  "f1e249",
+  0,
+  [
+   "ok"
+  ]
+ ],
+ "designmode_after": [
+  "ok",
+  "http://127.0.0.1:8838/designmode.html · designmode",
+  "- StaticText \"Top text outside.\" [e242]",
+  "- iframe \"Design mode\" -> about:srcdoc",
+  "  - textbox \"\" (focused) [f1e249]",
+  "    - StaticText \"design mode text Q\" [f1e244]"
+ ]
+}
+exit 0

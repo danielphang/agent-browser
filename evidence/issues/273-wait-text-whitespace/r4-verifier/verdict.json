@@ -1,0 +1,66 @@
+{
+  "stage": "06-verify",
+  "round": 4,
+  "role": "verifier (narrowed: RV2-1 fix wave c2, its diff incl. the merge of origin/main, regression run)",
+  "model": "opus-5.5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 273 with comments (loop 4 gatekeeper comment)",
+    "gh pr 291 (body, ready, head fbb7c19e)",
+    "evidence/issues/273-wait-text-whitespace/INTENT.md",
+    "evidence/issues/273-wait-text-whitespace/r2-review/verdict.json",
+    "evidence/issues/273-wait-text-whitespace/c2-coder/verdict.json, repro.py, compare.py, compare.txt, spots.html, test-change-slow-page.txt",
+    "git show cda09b30 b04b7bb4 d8783c10; git show --remerge-diff eca30258 -- abx/tests stealth-check/t_abx.py",
+    "abx/abx/cli.py cmd_wait; abx/abx/page.py TEXT_JS, Tab.read",
+    "abx/tests/test_slow_page.py fake Chrome and wait tests",
+    "DECISIONS.md #273 entry",
+    "gh issue 340 comments"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD fbb7c19e (origin/main 4b17a7a6 is the merge base, branch up to date), run by the verifier: 893 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD, lane A (CDP 9335, web 8771): first run 227 PASS, 1 FAIL (#164 V1 type check: a stray keyup of the previous check's last key on 'latefield'); the diff changes only wait's JS expression and does not explain it; the same command 3 more times: that check PASS 3 of 3 (0 of 3 failing = flake, commented on #340). Repeats 1 and 2: 228 PASS, 0 FAIL. Repeat 3 (load 9.36): 2 other FAILs, #164 RV1 (same stray-keyup shape) and #287 grid90 V287-3 (1 of 3 loads off-screen), both already on #340 with earlier 0-of-3 repeats, not repeated again here. The #273 check PASS in all 4 runs",
+      "result": "pass",
+      "evidence": "integration-flake.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration runs (launch restore, prerender #233, tabs #350, no focus steal, 5 new-tab restores)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state-integration.txt and screen-state-repeat1..3.txt show com.apple.loginwindow; 9 NOT-EXERCISED lines per run (integration.txt lines 4, 189, 193, 242, 249-253). The diff touches no launch or focus code."
+    },
+    {
+      "name": "tests-untouched since tests commit 67ce3d98 (branch commits plus the remerge diff of merge eca30258): b04b7bb4 adds lines only; d8783c10 (3 changed lines of main's #235 fake in test_slow_page.py) and the eca30258 conflict resolution in t_abx.py (#273 name moved to the end, ALL_CHECKS[176] -> [230]) are ruled accepted in DECISIONS.md by this verifier; 2a11bfc2 was ruled in r2. Ruling evidence: old fake fails the wait test at the head, new fake passes 9/9 on main's code, new fake fails when the wanted string is absent (ruling-mutations.txt A/B/C); index 230 is the #273 name, 176 main's #274 name (t_abx-index-ruling.txt)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof in real Chrome (throwaway Chrome on 9341, local pages on 8781): the names snapshot prints on spaces.html ('Tee times Monday', 'Price: $45 · 4 spots', 'Book now') exit 0 in 0.12 s at the head and 1 after about 3.2 s on main; the #273 t_abx check PASS",
+      "result": "pass",
+      "evidence": "compare.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same repro.py on both sides (73 waits on spaces.html, edges.html incl. its iframe, literal.html, spots.html): 0 worse than main, 21 better, 52 the same; all 12 negative cases (incl. RV2-1's ' 4 spots', 'Total: $45 ', '$4 ', ' 45' and the new frame cases 'Seat 12 ', ' eat 12A') time out at the head as on main. RV2-1 re-check: with .trim() put back the two new RV2-1 tests fail, without the pad the two RV1 edge tests fail (ruling-mutations.txt D, F)",
+      "result": "pass",
+      "evidence": "compare.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R4-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:621",
+      "claim": "A wanted string that is only whitespace matches at once on any page: it collapses to ' ', which the padded page text always holds, even a page with no text. On edges.html `wait --text '   '` exits 0 in 0.14 s at the head and 1 on main. The trimmed version before this fix wave did the same (it became ''), and the DECISIONS.md rule (an edge space matches the page's start or end) covers it, so this fix wave changes nothing here. Not a request an agent makes on purpose.",
+      "evidence": "compare.txt row 'edges.html hand-blank' (main=1, head=0)",
+      "reproduced": true,
+      "fix": "Optional: refuse a blank --text as a usage error (exit 2). Proposed as a new issue, not for this PR."
+    }
+  ],
+  "summary": "Narrowed round 4 on PR 291 at fbb7c19e. RV2-1 is fixed: the wanted string keeps its edges and the page text is padded, so ' 4 spots', 'Total: $45 ', '$4 ' and ' 45' time out in real Chrome as on main, and putting the trim back fails the two new tests. The pad is load-bearing for RV1 (removing it fails the two line-break-at-edge tests). Regression run, 73 waits main vs head in real Chrome: 0 worse, 21 better, 52 the same, every negative case times out. Unit 893 passed. Integration: the one FAIL (#164 V1, a type check the diff cannot reach) passed 3 of 3 repeats, a flake reported on #340; repeat 3 under load 9.36 showed two FAILs already tracked on #340. The fix wave's test changes are ruled accepted in DECISIONS.md: d8783c10 (main's #235 fake now finds wait's string in #273's expression; moves no result on main's code and still decides by the string) and the t_abx.py index move in merge eca30258. No new CDP method or tell; the code diff is one JS expression. Open nits: R4-1 (blank wanted string), C2-1 (coder's: fakes parse wait's expression). Screen locked throughout: focus checks not exercised."
+}

@@ -1,0 +1,74 @@
+$ python3 .../gate.py r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-17-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration: new 'pacing:' checks on pace.localhost (waits > 0, >= FLOOR_S apart in log and page keydowns)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py r1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-17-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore): screen locked, frontmost=com.apple.loginwindow; t_abx.py marks them FAIL 'NOT EXERCISED' - unrelated to this change"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py r1-review/verdict.json
+{"gate": "pass", "stage": "issue-17-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["integration re-run by reviewer"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=0
+
+
+## Re-check, loop 4 gatekeeper (2026-12-05T14:40:35Z), branch at origin 3e304ab, origin/main b2feab3
+$ python3 .../gate.py r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-17-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration: new 'pacing:' checks on pace.localhost (waits > 0, >= FLOOR_S apart in log and page keydowns)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py r1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-17-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore): screen locked, frontmost=com.apple.loginwindow; t_abx.py marks them FAIL 'NOT EXERCISED' - unrelated to this change"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py r1-review/verdict.json
+{"gate": "pass", "stage": "issue-17-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["integration re-run by reviewer"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py loop4-gatekeeper/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-17-gatekeeper-loop4", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["full unit suite after git merge origin/main (rebased-tests.txt)"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit=10
+
+## Re-check, loop 5 gatekeeper (2026-12-19T18:23:24Z), branch at 66d3d44d
+$ python3 .../gate.py c2-coder/verdict.json
+{"gate": "pass", "stage": "issue-17-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks (launch restore, focus steal, new-tab restore, tabs frontmost, prerender)", "tests-untouched diff since tests commit 8ad7668 (first-parent log plus merge remerge-diff)", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py loop4-gatekeeper/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-17-gatekeeper-loop4", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["full unit suite after git merge origin/main (rebased-tests.txt)"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit=10
+
+$ python3 .../gate.py r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-17-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration: new 'pacing:' checks on pace.localhost (waits > 0, >= FLOOR_S apart in log and page keydowns)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py r1-review/verdict.json
+{"gate": "pass", "stage": "issue-17-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["integration re-run by reviewer"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py r1-review2/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-17-review", "round": 2, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["integration re-run by reviewer"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+
+$ python3 .../gate.py r1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-17-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore): screen locked, frontmost=com.apple.loginwindow; t_abx.py marks them FAIL 'NOT EXERCISED' - unrelated to this change"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py r2-review/verdict.json
+{"gate": "pass", "stage": "issue-17-review", "round": 2, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["integration re-run by reviewer"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py r4-verifier/verdict.json
+{"gate": "pass", "stage": "issue-17-verify", "round": 4, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks (launch restore, focus steal, new-tab restore, tabs frontmost, prerender)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py rvf1-coder/verdict.json
+{"gate": "pass", "stage": "issue-17-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["integration run (t_abx.py)", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-17-verify", "round": 5, "role": "verifier", "failed_checks": [], "not_exercised": ["integration run (t_abx.py)", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+
+$ python3 .../gate.py loop5-gatekeeper/verdict.json   # head 963b5445 after merging origin/main 68cbe694
+{"gate": "pass", "stage": "issue-17-gatekeeper-loop5", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks on the final code"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0

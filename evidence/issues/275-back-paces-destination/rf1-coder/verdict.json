@@ -1,0 +1,38 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 275",
+    "gh pr view 294",
+    "evidence/issues/275-back-paces-destination/INTENT.md, REPORT.md",
+    "evidence/issues/275-back-paces-destination/r1-verifier/verdict.json, integration-main.txt, it-main/transcript.txt:2575-2600, e2e_back.py, e2e-main.txt",
+    "stealth-check/t_abx.py (Busy, check_429, check_back_into_hold, Ok, Chal, in_window/keys_in, the #164 V1/RV1 checks, run order)",
+    "git diff origin/main..HEAD -- abx/abx/",
+    "gh issue view 209; gh issue list --search (found #149)"
+  ],
+  "checks": [
+    {"name": "unit suite on 5ffa5052 plus the one t_abx.py line, the same tree as commit 0412da5c: 693 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests changed since the tests commit 9b1e7a94 by added lines only: git log -p --first-parent --no-merges 9b1e7a94..HEAD shows the one added `Cache-Control: no-store` line (numstat 1 0), no merge commits, so no ruling is needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof, integration check 177 at 0412da5c with the 429 page no-store: `abx back` into the [::1] hold with ABX_MAX_WAIT=5 exits 1 with `error: paced: next act on ::1 allowed in 139s (backoff after HTTP 429/503); not waiting`, server hits ['/first'] (run 1); the same in run 2 at 115s", "result": "pass", "evidence": "integration.txt"},
+    {"name": "fix proof, main-vs-branch: the same t_abx.py (0412da5c) on a git archive of origin/main ca5653ea fails only check 177, now on both clauses: back exit=0 line1='ok' and server hits=['/first', '/first'] (main re-requested /first inside the hold); checks 44 and 45 still pass on main with no-store", "result": "pass", "evidence": "integration-main.txt"},
+    {"name": "integration t_abx.py at 0412da5c, two runs: every check that requests the Busy server (44, 45, 177) passes in both; the other FAILs are tracked main flakes on checks that run before the Busy server starts and never request it: run 1 #164 RV1 (176 PASS, 1 FAIL; previous command's last keyup inside the 300 ms lead pad, #209's mechanism), run 2 #164 V1 (#209) and #34 wait-popup (#149) (175 PASS, 2 FAIL); 5 focus checks not exercised in each", "result": "pass", "evidence": "integration-fails.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore x3)", "result": "not-exercised", "evidence": "screen locked: rf1-coder/screen-state.txt, screen-state-rerun.txt, screen-state-main-run.txt show com.apple.loginwindow; each integration file lists the 5 focus checks as NOT-EXERCISED. The fix wave touches only the 429 test server."}
+  ],
+  "findings": [
+    {
+      "id": "C2-209-rv1",
+      "severity": "nit",
+      "lens": "test flake",
+      "location": "stealth-check/t_abx.py:1537-1544 (#164 RV1 check) and :193-194 (in_window pad_ms=300)",
+      "claim": "#209's mechanism also hits the #164 RV1 check that follows the two V1 checks: run 1's key list starts with ('u', 'e', 'latefield2'), the previous command's last keyup, while the page result (fruitpick='Banana', one click) is right. #209 names only checks 112/113.",
+      "evidence": "integration.txt:37; it/transcript.txt:177-190 (e75 ran 2.05s from t0 ...12.227, e47 started at ...14.346)",
+      "reproduced": true,
+      "fix": "Add check 114 to #209's fix (count only keys on the check's own element, or no lead pad for keys)."
+    }
+  ],
+  "summary": "Fixed V1-check177-cache with one added test-server line: Busy.do_GET now sends `Cache-Control: no-store`. Reproduced first with repro_cache.py (check 177's steps, real abx CLI, headless throwaway Chrome on 9345): on main with t_abx.py's old 429 shape, `back` exits 0 into the hold and the server still sees only ['/first'] (repro-main-cacheable.txt); with no-store, main's back re-requests /first (repro-main-no-store.txt); the branch refuses with no request in both shapes (repro-branch-*.txt). After the fix the real check 177 fails on main on both clauses, back exit 0 and hits ['/first', '/first'] (integration-main.txt), and passes on the branch in two runs. Checks 44 and 45 pass on branch and main; Ok and Chal subclass Busy but override do_GET, so the header reaches only the 429 replies. Unit 693 passed. Tests diff is one added line. The integration FAILs outside the 429 checks are tracked main flakes (#209, #149) on checks that run before the Busy server starts. V2 (SKILL.md referent nit) was not in this wave's findings and is untouched."
+}

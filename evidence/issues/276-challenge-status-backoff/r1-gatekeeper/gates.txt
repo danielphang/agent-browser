@@ -1,0 +1,15 @@
+Tue Dec  8 02:40:26 PST 2026
+HEAD 4b298cd7e9889ff546defa946602b5df56d3367b
+$ python3 gate.py evidence/issues/276-challenge-status-backoff/r1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore x3)", "main-vs-branch integration run (t_abx.py check 178 on main)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 gate.py evidence/issues/276-challenge-status-backoff/r1-review/verdict.json
+{"gate": "pass", "stage": "07-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+[exit 0]
+$ python3 gate.py evidence/issues/276-challenge-status-backoff/r1-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) in both integration runs"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+[exit 0]
+
+$ python3 gate.py r1-gatekeeper/verdict.json
+{"gate": "pass", "stage": "09-gate", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) on the final code"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]

@@ -1,0 +1,45 @@
+# per branch run (HEAD 244fbc45, lane A2 9350/8871, screen locked): SUMMARY, 'launch: exact Chrome flags', lines holding '--type=', the test Chrome pid from the launch line, every FAIL
+== integration.txt (load at start: { 3.40 3.65 4.02 })
+  SUMMARY: 225 PASS, 2 FAIL, 9 not exercised, 768 INFO; exit 1
+  PASS launch: exact Chrome flags
+  lines with --type=: 0
+  test chrome=52173
+  FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+  FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34)
+== integration-repeat1.txt (load at start: { 2.86 3.48 3.83 })
+  SUMMARY: 227 PASS, 0 FAIL, 9 not exercised, 768 INFO; exit 0
+  PASS launch: exact Chrome flags
+  lines with --type=: 0
+  test chrome=14725
+== integration-repeat2.txt (load at start: { 3.29 3.89 4.02 })
+  SUMMARY: 224 PASS, 3 FAIL, 9 not exercised, 768 INFO; exit 1
+  PASS launch: exact Chrome flags
+  lines with --type=: 0
+  test chrome=71871
+  FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+  FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)
+  FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34)
+== integration-repeat3.txt (load at start: { 20.73 14.14 8.67 })
+  SUMMARY: 226 PASS, 1 FAIL, 9 not exercised, 768 INFO; exit 1
+  PASS launch: exact Chrome flags
+  lines with --type=: 0
+  test chrome=29809
+  FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)
+run 1 focus samples by chrome pid: {None: 5, 52173: 10082}
+
+# origin/main 5d0b1f89 (git archive scratch tree), same command, same lane, screen locked
+== integration-main.txt (load at start: { 7.49 5.74 5.84 })
+  SUMMARY: 227 PASS, 0 FAIL, 9 not exercised, 768 INFO; exit 0
+  PASS launch: exact Chrome flags
+== integration-main2.txt (load at start: { 2.67 3.01 3.70 })
+  SUMMARY: 226 PASS, 1 FAIL, 9 not exercised, 768 INFO; exit 1
+  PASS launch: exact Chrome flags
+  FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34)
+== integration-main3.txt (load at start: { 4.70 4.02 4.05 })
+  SUMMARY: 227 PASS, 0 FAIL, 9 not exercised, 768 INFO; exit 0
+  PASS launch: exact Chrome flags
+
+# FAIL counts, branch (4 runs) vs main (3 runs)
+  #164 V1: branch 2/4, main 0/3
+  #164 RV1: branch 2/4, main 0/3
+  #34 wait-tab: branch 2/4, main 1/3

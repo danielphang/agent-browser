@@ -1,0 +1,33 @@
+$ (cd abx && uv run pytest -q)  # merge of origin/main c83809f4 into 32f6428e, conflicts resolved, before commit
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 39%]
+........................................................................ [ 47%]
+........................................................................ [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 79%]
+........................................................................ [ 87%]
+...........F............................................................ [ 95%]
+......................................                                   [100%]
+=================================== FAILURES ===================================
+_______ test_act_whose_tab_closes_itself_continues_in_the_opener_at_once _______
+
+browser = <test_tab_closes.FakeChrome object at 0x10c01ef90>
+capsys = <_pytest.capture.CaptureFixture object at 0x10c203450>
+
+    def test_act_whose_tab_closes_itself_continues_in_the_opener_at_once(browser, capsys):
+        code, out, _ = run_abx(["text"], capsys)
+        assert code == 0 and out[1] == "new tab: http://site.test/picker"  # A opened B: B is the agent's tab now
+    
+        code, out, secs = run_abx(["press", "Enter"], capsys)  # B's Enter handler calls window.close()
+>       assert code == 0 and out[0] == "ok"
+E       assert (1 == 0)
+
+tests/test_tab_closes.py:118: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tab_closes.py::test_act_whose_tab_closes_itself_continues_in_the_opener_at_once
+1 failed, 901 passed in 95.51s (0:01:35)
+exit=1

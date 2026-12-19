@@ -1,0 +1,44 @@
+$ cd abx && uv run pytest -q tests/test_focus.py -k chrome_pid --durations=0 -vv   # branch 605531e
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dphang/dev/agent-browser-wt/issue-173/abx/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-173/abx
+configfile: pyproject.toml
+collecting ... collected 7 items / 5 deselected / 2 selected
+tests/test_focus.py::test_chrome_pid_gives_up_on_a_stalled_lsof PASSED   [ 50%]
+tests/test_focus.py::test_chrome_pid_asks_lsof_to_skip_blocking_stat_calls PASSED [100%]
+============================== slowest durations ===============================
+2.01s call     tests/test_focus.py::test_chrome_pid_gives_up_on_a_stalled_lsof
+0.13s call     tests/test_focus.py::test_chrome_pid_asks_lsof_to_skip_blocking_stat_calls
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+======================= 2 passed, 5 deselected in 2.23s ========================
+exit=0
+$ (git archive 17f31ba = tests commit, pre-fix chrome.py) cd abx && uv run pytest -q tests/test_focus.py -k chrome_pid --durations=0
+        start = time.monotonic()
+        assert chrome.chrome_pid(9351) is None
+>       assert time.monotonic() - start < 3
+E       assert (931114.815920625 - 931094.777381833) < 3
+E        +  where 931114.815920625 = <built-in function monotonic>()
+E        +    where <built-in function monotonic> = time.monotonic
+tests/test_focus.py:124: AssertionError
+____________ test_chrome_pid_asks_lsof_to_skip_blocking_stat_calls _____________
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1210/test_chrome_pid_asks_lsof_to_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109526060>
+    def test_chrome_pid_asks_lsof_to_skip_blocking_stat_calls(tmp_path, monkeypatch):
+        fake_lsof(tmp_path, monkeypatch, f'echo "$@" > "{tmp_path}/argv"\necho 4242\n')
+        assert chrome.chrome_pid(9351) == 4242
+        argv = (tmp_path / "argv").read_text().split()
+>       assert "-b" in argv and "-iTCP:9351" in argv
+E       AssertionError: assert ('-b' in ['-nP', '-t', '-iTCP:9351', '-sTCP:LISTEN'])
+tests/test_focus.py:131: AssertionError
+============================== slowest durations ===============================
+20.04s call     tests/test_focus.py::test_chrome_pid_gives_up_on_a_stalled_lsof
+0.11s call     tests/test_focus.py::test_chrome_pid_asks_lsof_to_skip_blocking_stat_calls
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/test_focus.py::test_chrome_pid_gives_up_on_a_stalled_lsof - asse...
+FAILED tests/test_focus.py::test_chrome_pid_asks_lsof_to_skip_blocking_stat_calls
+2 failed, 5 deselected in 20.28s
+exit=0
+
+note: the exit= lines above are the exit codes of the grep/tail pipelines, not of pytest; read the pytest summary lines (2 passed on the branch, 2 failed at 17f31ba).

@@ -1,0 +1,10 @@
+$ grep -o "in the order checked[^(]*" abx/tests/CONTRACT.md
+in the order checked, selected, pressed, expanded, disabled, readonly, focused, the AX properties that are true 
+exit 0
+$ grep -n "^STATES" -A1 abx/abx/page.py
+233:STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly", "required", "invalid",
+234-          "focused")  # in this order, when set
+$ git diff ce6ca774 HEAD --stat -- abx/tests/CONTRACT.md
+(empty = CONTRACT.md not touched by the branch)
+$ grep -n "Test-change ruling: abx/tests/CONTRACT.md:43 in #164" DECISIONS.md
+1364:## Test-change ruling: abx/tests/CONTRACT.md:43 in #164 (2026-12-05, burn-down loop 4, rvf1 verifier)

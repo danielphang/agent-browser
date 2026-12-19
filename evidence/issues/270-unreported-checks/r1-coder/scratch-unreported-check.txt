@@ -1,0 +1,10 @@
+$ python3 -I evidence/issues/270-unreported-checks/r1-coder/unreported.py <scratch tree>/stealth-check/t_abx.py evidence/issues/270-unreported-checks/r1-coder/scratch-it/results.json
+statuses: {'PASS': 190, 'NOT-EXERCISED': 2, 'INFO': 706, 'FAIL': 31}
+FAIL rows: 31 of which `not reported`: 31
+other FAIL rows: []
+expected (ALL_CHECKS[146:176] + [42]): 31
+unreported == expected: True
+missing from unreported: []
+unexpected in unreported: []
+ALL_CHECKS[42] row: [('FAIL', 'not reported: nothing in the run checked it')]
+[exit 0]

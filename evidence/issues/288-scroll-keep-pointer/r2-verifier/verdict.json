@@ -1,0 +1,76 @@
+{
+  "stage": "issue-288-verify",
+  "round": 2,
+  "role": "verifier (narrowed: V288-1 fix wave rf1, regression run, the fix wave's own diff)",
+  "model": "opus",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 288 (title, body, Done when)",
+    "evidence/issues/288-scroll-keep-pointer/INTENT.md, r1-verifier/verdict.json, r1-verifier/vrepro.sh, rf1-coder/verdict.json, rf1-coder/repro.sh, rf1-coder/compare.py, rf1-coder/regression-main-vs-branch.txt, r1-verifier/integration-main.txt",
+    "git diff 862c8680 07a60246 (abx/abx/cli.py, abx/abx/page.py, DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md)",
+    "git show 0159e996 (test_move.py parametrized case, t_abx.py check_scroll_focused_field), stealth-check/www/panefield.html",
+    "abx/abx/page.py (Tab._world, _object, call, hit_at, off_pane)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on branch HEAD 07a60246 (cd abx && uv run pytest -q): 756 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www: one commit (0159e996), 0 removed or changed lines, only additions; the tests commit cd129630 itself removes 0 lines; no merge commits on the branch. No DECISIONS.md ruling needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration run on branch HEAD 07a60246 (t_abx.py, port 9335, screen locked): 209 PASS, 0 FAIL, 5 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (Done-when), integration: panes.html `hover <Result 3>` then `scroll down 1500`, 3 of 3 fresh loads: list 1500, rows 40, zoom 10, mapwheels 0; `scroll command: wheel steps` passes (plain scroll moves the page)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (Done-when), headless Chrome 9391, my own script: case A hover Result 3 then scroll down 1500 twice: branch list 1500/3000, rows 40/60, mapwheels 0, 3 of 3; main list 0, mapwheels 15-16 then 31-32, 3 of 3. Case F (no saved pointer, keys.html, scroll down 2000): scrollY=2000 on both",
+      "result": "pass",
+      "evidence": "vrepro-branch.txt"
+    },
+    {
+      "name": "V288-1 fixed: headless cases E (type 12 into Guests, hover Guests, scroll 600), G (hover the heading above it), P1 (panefield.html, hover Result 3 above the focused field), P2 (hover the field in the pane): the branch keeps guests=12 in 12 of 12 runs and scrolls the page 600 in E and G, exactly as main (12 of 12); every exit 0. Integration checks for the same sequences (ALL_CHECKS[208], [209]) pass",
+      "result": "pass",
+      "evidence": "vrepro-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression, integration: of 212 gating checks run on both (main 9ca14741 code from the r1 verifier run, branch 07a60246 this round), none passes on main and not on the branch; the #288 pane check goes FAIL -> PASS; the 2 checks added in rf1 pass. origin/main is still 9ca14741, the merge base",
+      "result": "pass",
+      "evidence": "regression-main-vs-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression, headless (same script, main 9ca14741 abx via git archive): in every case (A, E, G, P1, P2, P3, K, F; 3 runs each) the branch's end state equals main's or improves it (A: list scrolls, map 0 wheels; P3: list 600, map 0 against list 0, map 6-7)",
+      "result": "pass",
+      "evidence": "vrepro-main.txt"
+    },
+    {
+      "name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click x3)",
+      "result": "not-exercised",
+      "evidence": "screen locked: frontmost com.apple.loginwindow (screen-state.txt); t_abx.py reports them NOT-EXERCISED. The fix wave touches no launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V288-2",
+      "severity": "should-fix",
+      "lens": "correctness / docs (the fix wave's own diff)",
+      "location": "abx/abx/page.py:126 (OFF_PANE_JS counts any focused element inside the pane); skills/browser/SKILL.md:247",
+      "claim": "The rf1 rule 'any focused element inside the pane counts' also fires on a result button the agent clicked: Chrome focuses a clicked <button>. On panes.html, `click <Result 5>` (snapshot then shows it `(focused)`), `hover <Result 3>`, `scroll down 1500` wheels mid-page as on main: list 0, rows 20, map zoomed -5/-6 with 15-16 wheels, every exit 0, 3 of 3 runs. Click a result, then scroll the list for more is the common flow on a list-beside-a-map page, so after any click in the pane the feature is off and the map is zoomed. Not a regression (main gives the same, vrepro-main.txt case K) and the Done-when flow (no prior click) holds. SKILL.md tells agents only 'If a field inside that pane has focus, it wheels mid-page', so an agent that clicked a result is not told why its hover-then-scroll zoomed the map. DECISIONS.md #288 rf1 weighed only a focused filter box inside the pane, not a clicked result.",
+      "evidence": "vrepro-branch.txt lines 89-103, 189-203, 289-303 (case K: focused button Result 5, list=0 zoom=-5/-6 mapwheels=15/16); vrepro-main.txt case K (same end state); script vrepro.sh",
+      "reproduced": true,
+      "fix": "Count only a focused element that takes the wheel itself, e.g. `a.matches('input[type=number]')` (the one Chrome steps), or at least exclude buttons and links, in OFF_PANE_JS; add a t_abx.py/unit case 'click a result, hover another, scroll: the list scrolls, map 0 wheels'. Or, if the broad rule stays, say in SKILL.md that after clicking anything inside the pane, `hover` then `scroll` wheels mid-page, and record the tradeoff in DECISIONS.md."
+    }
+  ],
+  "summary": "V288-1 is fixed: after `type 12` into a focused number field, hover on the field, on the heading above it, or on a result above it in a pane, then scroll, the field keeps 12 in every run (12 of 12 headless, plus the two new t_abx.py checks), as on main. The Done-when holds: hover on a pane row then scroll down 1500 scrolls the list and loads rows with 0 map wheels (3 of 3 in t_abx.py and headless; main 0 of 3), and a plain scroll still moves the page. Unit 756 passed; integration 209 PASS, 0 FAIL, 5 not exercised (locked screen); no gating check regresses against main and no headless case does worse than main. Tests after cd129630 only add lines, so no ruling. The fix wave adds no CDP method (DOM.getNodeForLocation and Runtime.callFunctionOn in the abx isolated world were already used). One should-fix on the fix wave's own diff, V288-2: a clicked result button in the pane counts as focused, so click-a-result then hover-and-scroll zooms the map as on main, and SKILL.md does not say so."
+}

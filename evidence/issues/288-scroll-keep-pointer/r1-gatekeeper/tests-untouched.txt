@@ -1,0 +1,8 @@
+# branch HEAD c12e6752, tests commit cd129630, origin/main 9ca14741
+$ git log --merges --oneline cd129630..HEAD
+$ git show cd129630 -- abx/tests stealth-check/t_abx.py | grep -cE "^-[^-]"   (lines the tests commit removes)
+0
+$ git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+]" | grep -vE "^(\+\+\+|---) " | cut -c1 | sort | uniq -c
+  91 +
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" | wc -l   (lines removed vs main, whole branch)
+       0

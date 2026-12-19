@@ -1,0 +1,7 @@
+$ grep -n -i deprecated= evidence/issues/290-download-report/r1-coder/repro/spike_download.txt  (Chrome 158 protocol dump from the coder spike)
+79:Page.downloadWillBegin: deprecated=True experimental=True params=[{"name": "frameId", "description": "Id of the frame
+80:Page.downloadProgress: deprecated=True experimental=True params=[{"name": "guid", "description": "Global unique ident
+$ git diff origin/main...HEAD -- DECISIONS.md TELLS.md DESIGN-abx.md skills | grep -ci deprecat
+0
+$ gh pr view 329 --json body | grep -ci deprecat
+0

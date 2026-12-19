@@ -1,0 +1,79 @@
+$ ABX_AGENT=s10 abx open http://127.0.0.1:8773/chain.html?d=60
+[exit 0] [4.38s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html?d=60 title=Chain 60
+--- stderr
+
+$ ABX_AGENT=s10 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=60 · Chain 60
+- heading "Chain 60" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" [e2]
+- textbox "Code" [e3]
+- button "Open next" [e13]
+- button "Close me" [e15]
+- button "Open next and close" [e17]
+- button "Close me later" [e19]
+- StaticText "clicks: 0" [e22]
+- StaticText "got: none" [e24]
+--- stderr
+
+$ ABX_AGENT=s10 abx click e13
+[exit 0] [3.52s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/chain.html?d=61
+url=http://127.0.0.1:8773/chain.html?d=61 title=Chain 61
+--- stderr
+
+$ ABX_AGENT=s10 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=61 · Chain 61
+- heading "Chain 61" [e30]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e33]
+- textbox "Note" [e27]
+- textbox "Code" [e28]
+- button "Open next" [e38]
+- button "Close me" [e40]
+- button "Open next and close" [e42]
+- button "Close me later" [e44]
+- StaticText "clicks: 0" [e47]
+- StaticText "got: none" [e49]
+--- stderr
+
+# /json/list pages (3): [('1BC7355A3E5173A90C1293853853DEFD', 'http://127.0.0.1:8773/chain.html?d=61'), ('0B88B670EC0D20FACDFD5C5CEAC865CF', 'http://127.0.0.1:8773/chain.html?d=60'), ('10E81635AC9645EE36F4F22E06AC24CE', 'chrome://newtab/')]
+$ ABX_AGENT=s10 abx click e42
+[exit 0] [2.10s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8773/chain.html?d=61
+new tab: http://127.0.0.1:8773/chain.html?d=62
+url=http://127.0.0.1:8773/chain.html?d=62 title=Chain 62
+--- stderr
+
+# /json/list pages (3): [('9F19BB4905692207C14187A0F57E27BE', 'http://127.0.0.1:8773/chain.html?d=62'), ('0B88B670EC0D20FACDFD5C5CEAC865CF', 'http://127.0.0.1:8773/chain.html?d=60'), ('10E81635AC9645EE36F4F22E06AC24CE', 'chrome://newtab/')]
+$ ABX_AGENT=s10 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=62 · Chain 62
+- heading "Chain 62" [e56]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e59]
+- textbox "Note" [e52]
+- textbox "Code" [e53]
+- button "Open next" [e64]
+- button "Close me" [e66]
+- button "Open next and close" [e68]
+- button "Close me later" [e70]
+- StaticText "clicks: 0" [e73]
+- StaticText "got: none" [e75]
+--- stderr
+
+# /json/list pages (3): [('9F19BB4905692207C14187A0F57E27BE', 'http://127.0.0.1:8773/chain.html?d=62'), ('0B88B670EC0D20FACDFD5C5CEAC865CF', 'http://127.0.0.1:8773/chain.html?d=60'), ('10E81635AC9645EE36F4F22E06AC24CE', 'chrome://newtab/')]
+# RESULT S10: {"click": [0, 2.1, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=61", "new tab: http://127.0.0.1:8773/chain.html?d=62", "url=http://127.0.0.1:8773/chain.html?d=62 title=Chain 62"], "next_snap": [0, "ok", "http://127.0.0.1:8773/chain.html?d=62 \u00b7 Chain 62", "- heading \"Chain 62\" [e56]"], "pages": [3, 3, 3], "d62_open": true}

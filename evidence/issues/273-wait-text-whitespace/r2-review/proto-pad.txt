@@ -1,0 +1,28 @@
+# prototype (scratch export of HEAD c3da07c4, worktree untouched): pad the page text with a space at each end instead of trimming the wanted string
+$ diff -u <head>/abx/abx/cli.py <proto>/abx/abx/cli.py
+--- /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273rv2/head/abx/abx/cli.py	2026-12-07 22:07:55
++++ /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273rv2/proto/abx/abx/cli.py	2026-12-07 22:11:24
+@@ -522,7 +522,7 @@
+         soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after max(1 s, 9 × the last
+         listing's time) for what it cannot see (a frame inside a frame), so on a big page the AX reads take at most
+         about a tenth of the wait."""
+-        has = f"({TEXT_JS}).replace(/\\s+/g, ' ').includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' ').trim())"
++        has = f"(' ' + {TEXT_JS} + ' ').replace(/\\s+/g, ' ').includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' '))"
+         end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
+         while not await self.tab.read(has, False, 0):
+             shown, start = await self.tab.read(FRAMES_SEEN_JS, "", 0), time.monotonic()
+
+$ cd <proto>/abx && uv run pytest -q tests/test_wait_text.py tests/test_frames.py
+.....................................................                    [100%]
+53 passed in 25.58s
+
+$ uv run --project <proto>/abx python trim-repro.py proto
+label: proto  abx: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273rv2/proto/abx/abx/cli.py
+page innerText: 'Price: $45 · 14 spots\n\nTotal: $450\n\nBook now'
+wait --text ' 4 spots': exit 1  error: timeout: text ' 4 spots' not on the page after 1 s
+wait --text 'Total: $45 ': exit 1  error: timeout: text 'Total: $45 ' not on the page after 1 s
+wait --text '$45 ': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+wait --text '14 spots': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+wait --text ' 14 spots': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+wait --text 'Book now': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+[exit 0]

@@ -1,0 +1,90 @@
+$ (compare) vrepro-main.jsonl vs vrepro-branch.jsonl, vrepro2-main.jsonl vs vrepro2-branch.jsonl
+main = git archive of origin/main ec78c30a; branch = issue/235-slow-page-not-hung 9453e6b2; same script vrepro.py, same local server, throwaway Chrome 9561
+Done-when: open S's start page
+    main:   exit 0   4.01s 'ok' url=http://127.0.0.1:8913/start title=/start
+    branch: exit 0   3.87s 'ok' url=http://127.0.0.1:8913/start title=/start
+Done-when: snapshot
+    main:   exit 0   0.12s 'ok' None
+    branch: exit 0   0.12s 'ok' None
+Done-when: click the link to S (answers after 17 s)
+    main:   exit 3  16.40s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "iss' None
+    branch: exit 0  18.13s 'ok' url=http://127.0.0.1:8913/slow17 title=/slow17
+Done-when: snapshot
+    main:   exit 0   1.59s 'ok' None
+    branch: exit 0   0.12s 'ok' None
+Done-when: click T (sets a cookie)
+    main:   exit 0   2.21s 'ok' url=http://127.0.0.1:8913/next title=/next
+    branch: exit 0   2.21s 'ok' url=http://127.0.0.1:8913/next title=/next
+Done-when: back to S (fetched again)
+    main:   exit 3  15.61s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "iss' None
+    branch: exit 0  17.25s 'ok' url=http://127.0.0.1:8913/slow17 title=/slow17
+jsnav: open a page that navigates itself to a 25 s page after 1 s
+    main:   exit 3  16.37s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "jsn' url=http://127.0.0.1:8913/jsnav title=/jsnav
+    branch: exit 0  26.31s 'ok' url=http://127.0.0.1:8913/jsnav title=/jsnav
+jsnav: snapshot while the page's own navigation is pending
+    main:   exit 0   7.94s 'ok' None
+    branch: exit 0   0.16s 'ok' None
+jsnav: wait for the slow page's text
+    main:   exit 0   0.14s 'ok' url=http://127.0.0.1:8913/slow25 title=/slow25
+    branch: exit 0   0.11s 'ok' url=http://127.0.0.1:8913/slow25 title=/slow25
+newtab: open a page with a target=_blank link to a 20 s page
+    main:   exit 0   1.26s 'ok' url=http://127.0.0.1:8913/blank title=/blank
+    branch: exit 0   1.26s 'ok' url=http://127.0.0.1:8913/blank title=/blank
+newtab: snapshot
+    main:   exit 0   0.12s 'ok' None
+    branch: exit 0   0.12s 'ok' None
+newtab: click the link (new tab, still loading)
+    main:   exit 0   3.57s 'ok' url=about:blank title=
+    branch: exit 0   3.38s 'ok' url=about:blank title=
+newtab: snapshot after
+    main:   exit 0   0.13s 'ok' None
+    branch: exit 0   0.13s 'ok' None
+open33: open a page that answers after 33 s
+    main:   exit 3  30.41s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "ope' None
+    branch: exit 1  30.41s 'error: the page is still loading (the site has not answered yet) — run abx snapshot in a m' None
+open33: wait for its text
+    main:   exit 0   2.88s 'ok' url=http://127.0.0.1:8913/slow33 title=/slow33
+    branch: exit 0   2.87s 'ok' url=http://127.0.0.1:8913/slow33 title=/slow33
+alert: open a page that alerts 4 s after load
+    main:   exit 0   1.28s 'ok' url=http://127.0.0.1:8913/alert title=/alert
+    branch: exit 0   1.27s 'ok' url=http://127.0.0.1:8913/alert title=/alert
+alert: wait while the alert is up (no act running)
+    main:   exit 3  20.16s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "ale' None
+    branch: exit 3  20.84s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "ale' None
+alert: snapshot while the alert is up
+    main:   exit 3  16.17s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "ale' None
+    branch: exit 3  17.17s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "ale' None
+busy: open a page that runs a 90 s busy loop 2 s after load
+    main:   exit 0   1.28s 'ok' url=http://localhost:8913/busy title=/busy
+    branch: exit 0   1.28s 'ok' url=http://localhost:8913/busy title=/busy
+busy: wait while the busy loop runs (a hung page)
+    main:   exit 3  16.19s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "bus' None
+    branch: exit 3  17.18s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "bus' None
+busy: snapshot while the busy loop runs
+    main:   exit 3  16.14s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "bus' None
+    branch: exit 3  17.14s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "bus' None
+busyanim: open a page that runs a 90 s busy loop 2 s after load
+    main:   exit 0   1.20s 'ok' url=http://localhost:8913/busyanim title=/busyanim
+    branch: exit 0   1.23s 'ok' url=http://localhost:8913/busyanim title=/busyanim
+busyanim: wait while the busy loop runs (a hung page)
+    main:   exit 3  16.19s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "bus' None
+    branch: exit 3  17.16s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "bus' None
+busyanim: snapshot while the busy loop runs
+    main:   exit 3  16.15s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "bus' None
+    branch: exit 3  17.15s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "bus' None
+server GETs main:   ['/start', '/slow17', '/next', '/slow17', '/jsnav', '/slow25', '/blank', '/slow20', '/slow33', '/alert', '/busy', '/busyanim']
+server GETs branch: ['/start', '/slow17', '/next', '/slow17', '/jsnav', '/slow25', '/blank', '/slow20', '/slow33', '/alert', '/busy', '/busyanim']
+jsnav6: open a page that navigates itself to a 25 s page after 6 s
+    main:   exit 0   3.86s 'ok' url=http://127.0.0.1:8913/jsnav6 title=/jsnav6
+    branch: exit 0   3.81s 'ok' url=http://127.0.0.1:8913/jsnav6 title=/jsnav6
+jsnav6: snapshot while the page's own navigation is pending
+    main:   exit 3  15.24s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "jsn' None
+    branch: exit 0  23.28s 'ok' None
+jsnav6: text while it is still pending
+    main:   exit 0   8.29s 'ok' None
+    branch: exit 0   0.13s 'ok' None
+jsnav6: wait for the slow page's text
+    main:   exit 0   0.14s 'ok' url=http://127.0.0.1:8913/slow25 title=/slow25
+    branch: exit 0   0.11s 'ok' url=http://127.0.0.1:8913/slow25 title=/slow25
+server GETs main:   ['/jsnav6', '/slow25']
+server GETs branch: ['/jsnav6', '/slow25']

@@ -49,6 +49,10 @@ class Chrome:
             return [href, doc["title"]]
         if expr.startswith("[document.title, "):
             return [doc["title"], []]
+        if expr == cli.AGE_JS:
+            return 50.0
+        if expr == cli.TRANSFER_JS:
+            return 900
         entry = None if self.opaque else key
         identity = [v for k, v in (("timeOrigin", doc["origin"]), ("location.href", href), ("currentEntry", entry))
                     if k in expr]

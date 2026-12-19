@@ -1,0 +1,14 @@
+$ python3 -I r2-verifier/newtab_growth.py <main 8027dd3 git-archive>/abx
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v175r2/main/abx: 429 waits per cycle = [140, 130, 132, 139, 134, 142, 138]; backoff after 7 cycles = {'busy0.com': 1, 'busy1.com': 1, 'busy2.com': 1, 'busy3.com': 1, 'busy4.com': 1, 'busy5.com': 1, 'busy6.com': 1}
+exit=0
+$ python3 -I r2-verifier/newtab_growth.py <worktree>/abx  # at ba193f1
+/Users/dphang/dev/agent-browser-wt/issue-175/abx: 429 waits per cycle = [140, 260, 529, 1110, 1972, 2127, 1901]; backoff after 7 cycles = {'list.com': 7, 'busy0.com': 1, 'busy1.com': 1, 'busy2.com': 1, 'busy3.com': 1, 'busy4.com': 1, 'busy5.com': 1, 'busy6.com': 1}
+exit=0
+
+# regression rerun of V1's fake-clock script (r1-verifier/redirect_growth.py, kind as open now passes it: rf1-coder/redirect_growth_open.py)
+$ python3 -I r1-verifier/redirect_growth.py <main 8027dd3 git-archive>/abx  (main has no kind argument; this is the r1 script, same calls)
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v175r2/main/abx: 429 waits per cycle = [140, 130, 132, 139, 134, 142, 138]; backoff after 7 cycles = {}
+exit=0
+$ python3 -I rf1-coder/redirect_growth_open.py <worktree>/abx
+/Users/dphang/dev/agent-browser-wt/issue-175/abx: 429 waits per cycle = [140, 130, 132, 139, 134, 142, 138]; backoff after 7 cycles = {}
+exit=0

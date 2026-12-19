@@ -1,0 +1,59 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-minimize-reader-load/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 183 (body; no comments); gh pr view 264 (title, body, commits, files)",
+    "git diff origin/main...HEAD (c8933bc3) for abx/abx/{cli,human,page}.py, abx/tests/{test_human,test_move}.py, abx/tests/CONTRACT.md, stealth-check/{t_abx.py,www/probe.js,www/topbar.html}, DESIGN-abx.md, TELLS.md, DECISIONS.md",
+    "abx/abx/cli.py Run.close/attach/act/ready_tab/adopt_new_tab/switch_to/check_status, cmd_open/click/hover/scroll/back/close_to_opener; abx/abx/page.py Tab.__init__/move_to/click_at/press, reach loop 690-715, _wheel_toward/_wheel_across 780-815; abx/abx/human.py 55-115",
+    "evidence/issues/183-mouse-path-viewport: r2-verifier/verdict.json, gate.txt, head.txt, integration.txt (topbar:/rest:/FAIL/SUMMARY lines), leaves-all.txt, rest-nav-branch.txt, rest-nav-main.txt, verify-branch.txt; r1-coder/repro-main.txt, repro-branch.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at c8933bc3 (cd abx && uv run pytest -q): 687 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit b9314fc4: no merge commits, 0 removed or changed lines in abx/tests and stealth-check/t_abx.py (added only: b7dba9da +15, 285de1ab +113); the topbar.html fixture change is ruled in DECISIONS.md (#183 r1 verifier ruling)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "no CDP method on any added line of abx/abx; test_allowlist.py unchanged; Page.getLayoutMetrics (now read on every move) is already allowlisted",
+      "result": "pass",
+      "evidence": "cdp-methods.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/human.py:99-101 and :110",
+      "claim": "In mouse_path, `s` is the side multiplier at :100-101 and the eased time at :110, two meanings in one function. The rule DECISIONS.md states (keep the drawn side when it fits) rests on max()'s first-wins tie-break over the dict's insertion order {1, -1}, which a reader must know to see that s == 1 when both sides fit. Behaviour is correct.",
+      "evidence": "human.py:99 `room = {s: min(_room(q, (s * o * nx, s * o * ny), viewport) for q, o in zip(chord, (o1, o2))) for s in (1, -1)}`; :100 `s = max(room, key=room.get)`; :110 `s = u * u * (3 - 2 * u)  # ease-in-out`",
+      "reproduced": true,
+      "fix": "Name the tie-break and the variable, e.g. `keep, flip = (room_for(1), room_for(-1)); flip_sign, k = (1, keep) if keep >= flip else (-1, flip); o1, o2 = flip_sign * k * o1, flip_sign * k * o2`."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/cli.py:297-310, abx/abx/page.py:448,589,595",
+      "claim": "`Tab.new_doc` is written by Run.act (cli.py:298), cleared by Tab.move_to (page.py:595) and read back in act's finally (cli.py:309) to mean 'a move happened in this document this act'. Answering 'what can change new_doc?' takes both files. The alias `tab = self.tab` (cli.py:297) exists because adopt_new_tab can replace self.tab mid-act, which nothing says. Behaviour is correct, including the new-tab and close_to_opener paths (traced).",
+      "evidence": "cli.py:297 `tab = self.tab`; :298 `tab.new_doc = doc is None or doc != self.state.get(\"mouse_doc\")`; :309-310 `if not tab.new_doc: self.state[\"mouse_doc\"] = doc`; page.py:595 `self.mouse, self.new_doc = (x, y), False`",
+      "reproduced": true,
+      "fix": "Say in act's docstring that the move clears new_doc and that `tab` is the tab the act started on (a tab the act adopts is a new document anyway)."
+    }
+  ],
+  "summary": "Code review r1 of PR #264 at c8933bc3 (#183). No blocking or should-fix finding. Correct: with a viewport, mouse_path keeps both Bezier control points in [0,w]x[0,h] (keeps the drawn side when it fits, else the side with more room, scaled), so every point stays strictly inside; start == end returns one point; Run.act's mouse_doc/new_doc gives a 20-40 px approach only for a click at the resting point in a document that has not seen the pointer, and every act caller of move_to goes through Tab.top, where the flag lives. No new CDP method (cdp-methods.txt), tests added-lines only (tests-untouched.txt), unit 687 passed (unit.txt). Docs updated: DESIGN-abx.md click path, TELLS.md C2/C20, CONTRACT.md, DECISIONS.md with choices made without asking; skills/browser/SKILL.md needs no change (no agent-visible behaviour change). Tests (behaviour lens): test_move.py drives Tab.move_to and whole commands through Run.main/Run.close and asserts what Chrome receives (dispatched mouse events), so it survives internal changes and fails on the defects (red runs in r1-coder/red.txt, rf1-coder/red.txt). The Done-when is proven in raw files: 0 document leaves on the branch vs 15/18/63 on main (r1-coder/repro-*.txt, r2-verifier/verify-*.txt, leaves-all.txt 0 over 30 page loads per run), repeated click x,y [72,0,0] vs main [76,18,22], new document under the resting pointer 25-35 moves starting 26-35 px away vs main all at [350,255] (r2-verifier/rest-nav-*.txt), t_abx topbar:/rest: PASS. Two readability nits (R1, R2). Main already has: the integration FAILs #164 RV1 (#209) and #34 (#149) are known main flakes, one per run, neither in both runs. Integration not re-run by this reviewer (verifier r2 ran it twice at db277e02; c8933bc3 adds evidence only)."
+}

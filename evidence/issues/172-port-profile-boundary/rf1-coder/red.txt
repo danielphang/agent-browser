@@ -1,0 +1,56 @@
+$ cd abx && uv run pytest -q tests/test_profiles.py -k empty_profile_dir   # HEAD d0f15b9 + the new test, before the fix
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________________ test_empty_profile_dir_is_a_usage_error[env0] _________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1188/test_empty_profile_dir_is_a_us0')
+env = {'ABX_PROFILE': ''}
+
+    @pytest.mark.parametrize("env", [{"ABX_PROFILE": ""}, {"ABX_PROFILE_NAME": "blank"}])
+    def test_empty_profile_dir_is_a_usage_error(tmp_path, env):
+        """Path('') is '.', which would make abx's working directory the Chrome profile."""
+        registry(tmp_path, blank={"dir": "", "port": 9336})
+>       assert "profile dir is empty" in usage_error(tmp_path, env)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_profiles.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1188/test_empty_profile_dir_is_a_us0')
+env = {'ABX_PROFILE': ''}, argv = ('snapshot',)
+
+    def usage_error(home, env=None, argv=("snapshot",)):
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_profiles.py:57: Failed
+________________ test_empty_profile_dir_is_a_usage_error[env1] _________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1188/test_empty_profile_dir_is_a_us1')
+env = {'ABX_PROFILE_NAME': 'blank'}
+
+    @pytest.mark.parametrize("env", [{"ABX_PROFILE": ""}, {"ABX_PROFILE_NAME": "blank"}])
+    def test_empty_profile_dir_is_a_usage_error(tmp_path, env):
+        """Path('') is '.', which would make abx's working directory the Chrome profile."""
+        registry(tmp_path, blank={"dir": "", "port": 9336})
+>       assert "profile dir is empty" in usage_error(tmp_path, env)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_profiles.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1188/test_empty_profile_dir_is_a_us1')
+env = {'ABX_PROFILE_NAME': 'blank'}, argv = ('snapshot',)
+
+    def usage_error(home, env=None, argv=("snapshot",)):
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_profiles.py:57: Failed
+=========================== short test summary info ============================
+FAILED tests/test_profiles.py::test_empty_profile_dir_is_a_usage_error[env0]
+FAILED tests/test_profiles.py::test_empty_profile_dir_is_a_usage_error[env1]
+2 failed, 41 deselected in 0.09s
+exit=1

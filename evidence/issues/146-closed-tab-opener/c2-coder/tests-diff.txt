@@ -1,0 +1,344 @@
+$ git log -p --first-parent --no-merges 3d15ce5..HEAD -- abx/tests stealth-check/t_abx.py
+commit e751399d59252768c11c24a5f2888e1dfafd86b2
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 01:41:53 2026 -0800
+
+    tests for #146 R2-1: an act whose tab closes reports no HTTP status of the opener
+    
+    The opener was served with HTTP 404 a minute before the act; the press only
+    closes the picker. The act must print no `HTTP` line and log no status for
+    it. Red at the merge: `HTTP 404 (from Chrome's cache; nothing was sent)`.
+    Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_tab_closes.py b/abx/tests/test_tab_closes.py
+index cc9f801e..312b9673 100644
+--- a/abx/tests/test_tab_closes.py
++++ b/abx/tests/test_tab_closes.py
+@@ -204,3 +204,31 @@ def test_read_command_whose_tab_closes_says_so_and_the_next_command_continues_in
+ 
+     code, out, _ = run_abx(["text"], capsys)
+     assert out == ["ok", "closed tab: http://site.test/picker", "text of Seat"]
++
++
++class OpenerServed404(FakeChrome):
++    """A, the opener, is a page the site sent with HTTP 404 a minute before the act, as a "no seats left" page can be.
++    Each tab answers how long ago its page began loading (60 s) and how many bytes the site sent for it."""
++
++    def page(self, tid, method, params):
++        expr = params.get("expression")
++        if tid == "A" and expr == cli.DOC_JS:
++            return {"result": {"type": "list", "value": [65.0, 404]}}
++        if expr == cli.AGE_JS:
++            return {"result": {"type": "number", "value": 60000.0}}
++        if expr == cli.TRANSFER_JS:
++            return {"result": {"type": "number", "value": 2048}}
++        return super().page(tid, method, params)
++
++
++def test_act_whose_tab_closes_reports_no_http_status_of_the_opener(browser, capsys, tmp_path):
++    """R2-1: the press only closed the picker, so it loaded no page. The opener's 404 came before it and is no answer
++    to it: no `HTTP` line, and the action log records no status for the press."""
++    browser.__class__ = OpenerServed404
++    run_abx(["text"], capsys)
++
++    code, out, _ = run_abx(["press", "Enter"], capsys)
++    assert code == 0 and out[0] == "ok" and "closed tab: http://site.test/picker" in out
++    assert not any("HTTP" in line for line in out)
++    rows = [json.loads(line) for p in (tmp_path / "runs").rglob("actions.jsonl") for line in p.read_text().splitlines()]
++    assert [row["status"] for row in rows if row["command"] == "press"] == [None]
+
+commit a406ec41543e541aa50106e4b8aaa8e4e285f9c8
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 08:17:30 2026 -0800
+
+    tests for #146 V146-1, V146-2: an act cut off by its tab closing is not ok; a read command says the tab closed
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_tab_closes.py b/abx/tests/test_tab_closes.py
+index 618172de..cc9f801e 100644
+--- a/abx/tests/test_tab_closes.py
++++ b/abx/tests/test_tab_closes.py
+@@ -123,3 +123,84 @@ def test_act_whose_tab_closes_itself_continues_in_the_opener_at_once(browser, ca
+     code, out, _ = run_abx(["text"], capsys)
+     assert code == 0 and out == ["ok", "text of Seat"]
+     assert "Target.createTarget" not in browser.methods
++
++
++class CodeField(FakeChrome):
++    """B, the picker, is a one-time-code field that closes its tab once it holds two characters, as the r1 verifier's
++    chain.html Code input does, so `type` is cut off mid-text. Every question abx asks about the field answers "": it
++    takes text, is shown and not covered, and has the focus."""
++    typed = ""
++
++    def page(self, tid, method, params):
++        if method == "Accessibility.getFullAXTree":
++            return {"nodes": [{"nodeId": "1", "role": {"value": "RootWebArea"}, "name": {"value": "Pick"},
++                               "childIds": ["7"], "backendDOMNodeId": 1},
++                              {"nodeId": "7", "parentId": "1", "role": {"value": "textbox"}, "name": {"value": "Code"},
++                               "backendDOMNodeId": 7}]}
++        if method == "DOM.resolveNode":
++            return {"object": {"objectId": "code"}}
++        if method == "Runtime.callFunctionOn":
++            return {"result": {"type": "string", "value": ""}}
++        if method == "Page.getLayoutMetrics":
++            return {"cssVisualViewport": {"clientWidth": 800, "clientHeight": 600, "pageX": 0, "pageY": 0}}
++        if method == "DOM.getContentQuads":
++            return {"quads": [[100, 100, 300, 100, 300, 130, 100, 130]]}
++        if method == "DOM.getNodeForLocation":
++            return {"backendNodeId": 7}
++        return super().page(tid, method, params)
++
++    def closing(self, msg):
++        if self.sessions.get(msg.get("sessionId")) == "B" and "B" in self.pages \
++                and msg["method"] == "Input.dispatchKeyEvent":
++            self.typed += msg["params"].get("text", "")
++            return "B" if len(self.typed) == 2 else None
++        return None
++
++
++def test_type_cut_off_by_its_tab_closing_ends_in_an_error_not_ok(browser, capsys):
++    """V146-1: the tab closed while abx was still typing; the page got "he" of "hello". `ok` would tell the agent the
++    text was typed. The act ends with an error instead, already in the opener, and the next command runs there."""
++    browser.__class__ = CodeField
++    run_abx(["text"], capsys)
++    code, out, _ = run_abx(["snapshot"], capsys)
++    assert code == 0 and '- textbox "Code" [e7]' in out
++
++    code, out, _ = run_abx(["type", "e7", "hello"], capsys)
++    assert browser.typed == "he"
++    assert code == 1 and out[0].startswith("error: the tab closed before type finished")
++    assert "closed tab: http://site.test/picker" in out
++
++    code, out, _ = run_abx(["text"], capsys)
++    assert code == 0 and out == ["ok", "text of Seat"]
++    assert "Target.createTarget" not in browser.methods
++
++
++class ClosesWhileWaiting(FakeChrome):
++    """B never shows the awaited text and closes itself right after `wait` first looks for it, as a picker's timer
++    does."""
++
++    def page(self, tid, method, params):
++        if ".includes(" in params.get("expression", ""):
++            return {"result": {"type": "boolean", "value": False}}
++        return super().page(tid, method, params)
++
++    def closing(self, msg):
++        if self.sessions.get(msg.get("sessionId")) == "B" and "B" in self.pages \
++                and ".includes(" in msg["params"].get("expression", ""):
++            return "B"
++        return None
++
++
++def test_read_command_whose_tab_closes_says_so_and_the_next_command_continues_in_the_opener(browser, capsys):
++    """V146-2: `wait` (likewise `snapshot`, `text`) whose tab closes while it runs. The error says what happened in
++    words SKILL.md lists, not abx's internal exception, and the next command continues in the opener."""
++    browser.__class__ = ClosesWhileWaiting
++    run_abx(["text"], capsys)
++
++    code, out, secs = run_abx(["wait", "--text", "never appears", "--timeout", "10"], capsys)
++    assert code == 1 and out[0].startswith("error: this tab closed")
++    assert not any("TabClosed" in line or "Session with given id" in line for line in out)
++    assert secs < 5
++
++    code, out, _ = run_abx(["text"], capsys)
++    assert out == ["ok", "closed tab: http://site.test/picker", "text of Seat"]
+
+commit 3fc62abef9261ffa94d26486ca4cb374774bff5f
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 07:38:24 2026 -0800
+
+    test(harness): check 132 reads the snapshot header after `closed tab:` (#146)
+    
+    The late-close check read output line 1 as the snapshot header, but the
+    `closed tab:` line attach prints comes first (as `new tab:` does). Assert
+    the two lines in order. A test line changed after the tests commit:
+    needs the r1 verifier's ruling (DECISIONS.md, #146 r1 coder).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 5d5b2cc5..b0557b97 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -604,7 +604,7 @@ def check_self_close():
+     n = abx("snapshot", env=env)
+     after = page_ids()
+     check(ALL_CHECKS[132], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
+-          and f"closed tab: {popup}" in n.out and header(n).startswith(opener) and "picked: 14C" in n.out
++          and n.out.splitlines()[1:3] == [f"closed tab: {popup}", f"{opener} · Seat"] and "picked: 14C" in n.out
+           and after == before,
+           f"click exit={c.code} ({c.secs:.1f}s) closed in click={'closed tab:' in c.out}; popup gone={gone}; next "
+           f"snapshot exit={n.code} out={n.out.strip()[:200]!r}; added={sorted(after - before)}",
+
+$ git show --remerge-diff b1ef044 -- abx/tests stealth-check/t_abx.py
+commit b1ef044db54b48767a46bd763ec69188615ceec3
+Merge: 32f6428e c83809f4
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 01:41:17 2026 -0800
+
+    Merge origin/main into issue/146-closed-tab-opener
+    
+    Conflicts resolved keeping both sides:
+    - cli.py: act keeps main's crash/loading handling, downloads and start
+      status, and the branch's TabClosed handling; both docstrings joined.
+      cmd_back paces on the previous entry's domain (main, #275) and re-reads
+      the history inside the act after the pacer's wait (branch, R106-1).
+    - page.py: TabClosed, Loading and Crashed; Tab.send maps -32001 on the
+      page's session to TabClosed and an unanswered call to Loading/Crashed.
+    - test_tabs.py: both blocks kept; the branch's own `Browser` fake is
+      renamed `NewWindowCDP` (2 changed test lines), as main added another
+      `Browser` class to the same module.
+    - t_abx.py: main's checks keep their ALL_CHECKS positions; the branch's two
+      #146 entries move to the end of the list (231, 232), check_self_close
+      uses those indices and runs after main's 12c-12k (labelled 12l): 3
+      changed test lines.
+    - SKILL.md, DESIGN-abx.md, TELLS.md, DECISIONS.md: both sides' text.
+    
+    One unit test is red at this commit
+    (test_act_whose_tab_closes_itself_continues_in_the_opener_at_once):
+    main's #285 check in check_status now reads the opener's document age
+    because the act compares the closed tab's document with the opener's
+    (R2-1). Fixed in the next commits.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_tabs.py b/abx/tests/test_tabs.py
+remerge CONFLICT (content): Merge conflict in abx/tests/test_tabs.py
+index a564a4c2..66beb714 100644
+--- a/abx/tests/test_tabs.py
++++ b/abx/tests/test_tabs.py
+@@ -81,8 +81,7 @@ def test_adopted_tab_and_known_tabs_are_not_adopted_again(home):
+     assert set(json.loads(nxt.state_path.read_text())["seen"]) >= {"A", "U", "B"}
+ 
+ 
+-<<<<<<< 32f6428e (evidence for #146 gatekeeper: REPORT.md, gates, unit 604 pass; left open for a fix wave on R2-1)
+-class Browser(FakeCDP):
++class NewWindowCDP(FakeCDP):
+     """Also opens a new agent window on Target.createTarget, and records each method sent."""
+ 
+     def __init__(self, pages):
+@@ -101,7 +100,7 @@ def step(home, pages):
+     """One `snapshot` command's tab handling against `pages`: attach, then close (which saves the agent state)."""
+     run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(home)})
+     run.state = json.loads(run.state_path.read_text())
+-    run.cdp = Browser(pages)
++    run.cdp = NewWindowCDP(pages)
+     asyncio.run(run.attach())
+     asyncio.run(run.close())
+     return run
+@@ -152,7 +151,8 @@ def test_tabs_closing_one_by_one_go_back_up_the_chain_of_openers(home):
+     run = step(home, pages)
+     assert run.tab.target_id == "A" and run.lines == ["closed tab: http://x/B"]
+     assert "Target.createTarget" not in run.cdp.methods
+-=======
++
++
+ class Browser:
+     """#350: a Chrome with these page targets for `abx tabs`. Every call gets them back, and each method sent is
+     recorded."""
+@@ -239,4 +239,3 @@ def test_tabs_is_not_paced_and_sends_nothing_to_any_page(tabs, tmp_path):
+     assert (lines[0], code) == ("ok", 0)
+     assert (tmp_path / "pacing.json").read_text() == held
+     assert set(browser.sent) == {"Target.getTargets", "Target.attachToTarget"}
+->>>>>>> c83809f4 (fix(wait): match --text with any run of whitespace as one space (#273) (#291))
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index 856f371d..04f1a384 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -454,12 +454,6 @@ ALL_CHECKS = [
+     "type: `hello` then ` world` into one empty field reads back `hello world` (#170)",
+     "type: three runs of ` ok` into right-to-left inputs (dir=rtl, CSS direction:rtl) each append after the text, "
+     "not before it (#170)",
+-<<<<<<< 32f6428e (evidence for #146 gatekeeper: REPORT.md, gates, unit 604 pass; left open for a fix wave on R2-1)
+-    "close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of its "
+-    "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
+-    "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
+-    "opener with the picked seat, and no page was added (#146)",
+-=======
+     "sticky: a row under the sticky header (after `scroll down 300`) is clicked after abx's own wheel, the press below "
+     "the header (#174)",
+     "sticky: a row under the fixed footer (fresh load) is clicked after abx's own wheel, the press above the footer "
+@@ -634,7 +628,10 @@ ALL_CHECKS = [
+     "loading`), `abx open` of another page leaves it: exit 0 with that page's url= line (#235)",
+     "wait: --text finds within 1 s each name `snapshot` prints for words a no-break space or a <br> keeps apart, and two "
+     "table cells' text joined by a space (#273)",
+->>>>>>> c83809f4 (fix(wait): match --text with any run of whitespace as one space (#273) (#291))
++    "close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of its "
++    "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
++    "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
++    "opener with the picked seat, and no page was added (#146)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -809,7 +806,6 @@ def check_leave_guard():
+             urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+ 
+ 
+-<<<<<<< 32f6428e (evidence for #146 gatekeeper: REPORT.md, gates, unit 604 pass; left open for a fix wave on R2-1)
+ def check_self_close():
+     """#146: a tab that closes itself, as a seat or sign-in picker does with window.close(). On the click that closes it,
+     abx must continue in the tab that opened it at once, not wait out settle on the dead tab and then open a new window
+@@ -836,7 +832,7 @@ def check_self_close():
+     n = abx("snapshot", env=env)
+     after = page_ids()
+     last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
+-    check(ALL_CHECKS[131], r.code == 0 and r.secs < 5 and f"closed tab: {popup}" in r.out
++    check(ALL_CHECKS[231], r.code == 0 and r.secs < 5 and f"closed tab: {popup}" in r.out
+           and last.startswith(f"url={opener}") and n.code == 0 and header(n).startswith(opener)
+           and "picked: 12A" in n.out and '"aisle please"' in n.out and after < before and len(after) == len(before) - 1,
+           f"click exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[-200:]!r}; next snapshot exit={n.code} "
+@@ -851,13 +847,14 @@ def check_self_close():
+     before = page_ids()
+     n = abx("snapshot", env=env)
+     after = page_ids()
+-    check(ALL_CHECKS[132], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
++    check(ALL_CHECKS[232], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
+           and n.out.splitlines()[1:3] == [f"closed tab: {popup}", f"{opener} · Seat"] and "picked: 14C" in n.out
+           and after == before,
+           f"click exit={c.code} ({c.secs:.1f}s) closed in click={'closed tab:' in c.out}; popup gone={gone}; next "
+           f"snapshot exit={n.code} out={n.out.strip()[:200]!r}; added={sorted(after - before)}",
+           "#146 attach continues in the opener")
+-=======
++
++
+ def check_leave_site_stays():
+     """#284: in the agent's own window (no tab to close), `back` through history and `open` on a page whose beforeunload
+     asks "Leave site?" (after a click on it) each end in the user's hand-off, exit 3 and no `ok`, and the next snapshot
+@@ -876,7 +873,6 @@ def check_leave_site_stays():
+     with suppress(OSError, ValueError, KeyError):  # test cleanup only
+         tid = json.loads((RUN / "home-ls" / "agents" / "ls.json").read_text())["targetId"]
+         urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+->>>>>>> c83809f4 (fix(wait): match --text with any run of whitespace as one space (#273) (#291))
+ 
+ 
+ def check_probe_controls():
+@@ -3051,10 +3047,6 @@ def run_checks():
+ 
+     # 12b back closes a tab with a leave guard (#106 V106-1): own agent, after the action-log check ---------------------
+     check_leave_guard()
+-<<<<<<< 32f6428e (evidence for #146 gatekeeper: REPORT.md, gates, unit 604 pass; left open for a fix wave on R2-1)
+-    # 12c a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
+-    check_self_close()
+-=======
+     # 12c a block page served with 429 (#276): own agent and ABX_HOME, after the action-log check -------------------------
+     check_429_challenge()
+     # 12d a page whose title only mentions "Access denied" (#280): own agent and ABX_HOME, after the action-log check ----
+@@ -3076,7 +3068,8 @@ def run_checks():
+     # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
+     check_slow_page()
+     check_leave_loading()
+->>>>>>> c83809f4 (fix(wait): match --text with any run of whitespace as one space (#273) (#291))
++    # 12l a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
++    check_self_close()
+ 
+     # 13 probe-wide --------------------------------------------------------------------------------------------------------
+     time.sleep(1.5)

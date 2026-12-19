@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><title>panes</title>
+<style>
+ /* Issue #288: a search page that does not scroll itself: a results list in its own pane on the left (22vw,
+    overflow:auto, 20 rows of 10vh, so it overflows in any window; 20 more load as it nears its end) beside a map that
+    zooms on a wheel over it and cancels it. `hover` on a result then `scroll` must scroll the list, and the map must
+    see no wheel. #st shows the list's scrollTop, its row count, the map's zoom and the wheel events the map saw. */
+ html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,sans-serif}
+ #st{margin:0;padding:8px 16px;height:24px}
+ #list{position:fixed;left:0;top:40px;bottom:0;width:22vw;overflow-y:auto;border-right:1px solid #999}
+ #list button{display:block;width:100%;height:10vh}
+ #map{position:fixed;left:22vw;right:0;top:40px;bottom:0;background:#cde}
+</style>
+<body>
+<p id=st>list=0 rows=20 zoom=10 mapwheels=0</p>
+<div id=list></div>
+<div id=map></div>
+<script>
+ let rows = 0, zoom = 10, wheels = 0;
+ const add = () => { for (let i = 0; i < 20; i++) list.insertAdjacentHTML('beforeend', `<button>Result ${++rows}</button>`); };
+ const show = () => st.textContent = `list=${Math.round(list.scrollTop)} rows=${rows} zoom=${zoom} mapwheels=${wheels}`;
+ add();
+ list.addEventListener('scroll', () => {
+   if (list.scrollTop + list.clientHeight > list.scrollHeight - 200 && rows < 200) add();
+   show();
+ });
+ map.addEventListener('wheel', e => { e.preventDefault(); wheels++; zoom += e.deltaY > 0 ? -1 : 1; show(); },
+                      {passive: false});
+</script>
+<script src=probe.js></script>
+</body>

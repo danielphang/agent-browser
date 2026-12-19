@@ -1,0 +1,118 @@
+{
+ "stage": "issue-172-code",
+ "round": 1,
+ "role": "coder",
+ "model": "opus (claude-opus-5-5)",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 172",
+  "abx/abx/cli.py (resolved, is_default_data_dir, profile_settings, Run.__init__, Run.main, check_profile, main)",
+  "abx/abx/chrome.py (ensure, user_data_dir, parse_user_data_dir, ws_url)",
+  "abx/tests/test_profiles.py",
+  "stealth-check/t_abx.py (PROFILE, argv check)",
+  "stealth-check/t_profiles.py",
+  "README.md (profiles section)",
+  "DESIGN-abx.md (Configuration, Chrome lifecycle)",
+  "skills/browser/SKILL.md (Configuration)",
+  "DECISIONS.md (#170 entry, format)",
+  "gh issue view 177",
+  "evidence/issues/170-type-appends (INTENT.md, r1-coder/verdict.json)"
+ ],
+ "checks": [
+  {
+   "name": "tests first: commit 6791b76 adds 33 lines to abx/tests/test_profiles.py and removes none; 7 cases red at it for the issue's reasons (ValueError from int() for ABX_PORT '92x2', '' and '9²22' without a name and '9²22' with one; cli.main raises ValueError instead of printing the error line; Run.profile stays PosixPath('rel') for ABX_PROFILE and for a profiles.json dir)",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "full unit suite (cd abx && uv run pytest -q): 606 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "issue proof, unit (test_profiles.py): ABX_PORT '92x2', '' and '9²22' raise Fail code 2 with and without a name; cli.main(['snapshot']) with ABX_PORT=92x2 prints exactly 'error: ABX_PORT=92x2 is not a port number', exits 2, chrome.ensure not called; ABX_PROFILE='rel' and a profiles.json dir 'rel' give Run.profile == <cwd>/rel; the default data dir spelled relative to cwd / is refused with exit 2",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "issue proof, real CLI: ABX_HOME=<scratch> ABX_PORT=92x2 abx snapshot prints 'error: ABX_PORT=92x2 is not a port number', exit 2 (also '' and '9²22'); main code prints a ValueError traceback, exit 1 (repro-main-cli.txt)",
+   "result": "pass",
+   "evidence": "repro-branch-cli.txt"
+  },
+  {
+   "name": "issue proof, real Chrome (throwaway, port 9335, branch only): abx snapshot with ABX_PROFILE=relprof from a scratch cwd launches Chrome whose ps command line holds --user-data-dir=<scratch cwd>/relprof; that Chrome's cwd is / (lsof); the profile is created under the scratch cwd and /relprof does not exist; Chrome killed after",
+   "result": "pass",
+   "evidence": "real-chrome-relative.txt"
+  },
+  {
+   "name": "issue proof, guard and launch agree: from a scratch cwd the default data dir spelled relative to / passes the guard and Run.profile is <scratch cwd>/Users/.../Chrome, not the everyday dir; from cwd / the same spelling is refused, exit 2. Main code: the guard passed and the relative path named the everyday dir from Chrome's cwd / (repro-main-relative.txt)",
+   "result": "pass",
+   "evidence": "repro-branch-relative.txt"
+  },
+  {
+   "name": "tests-untouched diff: git diff 6791b76 -- abx/tests stealth-check/t_abx.py is empty at HEAD; the tests commit adds lines only",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "integration t_abx.py at 26d322e (lane A, screen locked): 130 PASS, 0 FAIL, 5 not exercised (focus checks only), exit 0; 'launch: exact Chrome flags' passes with the absolute run dir unchanged",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before both Chrome runs; integration.txt NOT EXERCISED lines"
+  },
+  {
+   "name": "main-vs-branch regression run",
+   "result": "not-exercised",
+   "evidence": "The verifier's check. The coder ran main only on the issue's scenarios (repro-main-cli.txt, repro-main-relative.txt) and never launched Chrome from main with a relative profile: from Chrome's cwd / it could name the everyday data dir."
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "abx/abx/cli.py Run.check_profile",
+   "claim": "Deviation from the issue's proposed fix: check_profile keeps its resolved() calls. They also make a symlinked or firmlinked dir equal to its target, not only a relative one; dropping them on top of the fix fails test_match_prints_nothing[symlink]. Recorded in DECISIONS.md.",
+   "evidence": "deviation-check-profile.txt",
+   "reproduced": true,
+   "fix": "None."
+  },
+  {
+   "id": "C2",
+   "severity": "nit",
+   "lens": "scope",
+   "location": "abx/abx/cli.py profile_settings",
+   "claim": "The ABX_PORT check now runs before the name branch for both branches, with str.isdecimal instead of the named branch's isdigit (isdigit accepts '9²22', which int rejects, so a named profile with that port crashed on main too). A non-numeric ABX_PORT with a name now says 'is not a port number' instead of 'contradicts profile'; both exit 2. No existing test pinned the old message.",
+   "evidence": "red.txt (test_non_numeric_port_is_a_usage_error[work-9\\xb222] red with ValueError); pytest.txt",
+   "reproduced": true,
+   "fix": "None."
+  },
+  {
+   "id": "C3",
+   "severity": "nit",
+   "lens": "scope",
+   "location": "abx/abx/cli.py profile_settings; abx/abx/chrome.py ensure",
+   "claim": "Out of scope, proposed as a new issue: an empty ABX_PROFILE or profiles.json dir becomes abx's cwd as the Chrome profile (main passed '.' to a Chrome running in /); a port outside 1-65535 passes the check and ws_url(99999) raises URLError, an OSError, so ensure launches Chrome (inferred, not run: that Chrome never answers on the port).",
+   "evidence": "out-of-scope-edges.txt",
+   "reproduced": true,
+   "fix": "new_issues entry in the coder's output"
+  },
+  {
+   "id": "C4",
+   "severity": "nit",
+   "lens": "workflow",
+   "location": "r1-coder",
+   "claim": "Comment Sicko (no-comments) and /deslop not run: this role has no subagent tool and cursor-team-kit is not installed. no-comments applied by hand: the diff adds no comment; it extends one docstring with the contract (absolute dir, non-numeric ABX_PORT) and its tests carry two one-line docstrings saying why the case exists.",
+   "evidence": "git show 26d322e -- abx/abx/cli.py; git show 6791b76",
+   "reproduced": true,
+   "fix": "Reviewer reads the docstrings with the diff."
+  }
+ ],
+ "summary": "profile_settings now checks ABX_PORT once, before the name branch, with str.isdecimal: a non-numeric value prints 'error: ABX_PORT=<v> is not a port number' and exits 2 with Chrome untouched (main: ValueError traceback, exit 1). The profile dir is Path(...).expanduser().absolute(), so the everyday-Chrome guard, check_profile and the --user-data-dir handed to Chrome (which open starts in /) name one dir; absolute dirs reach Chrome unchanged. Tests first (6791b76, additions only, 7 red for the issue's reasons); 606 unit tests pass. Real CLI and a throwaway Chrome on 9335 show the error line and an absolute --user-data-dir with Chrome's cwd at /. Deviation from the issue: check_profile keeps resolved() (symlink test). Docs: README.md, DESIGN-abx.md, DECISIONS.md. Focus checks not exercised (screen locked). Two out-of-scope edges proposed as a new issue."
+}

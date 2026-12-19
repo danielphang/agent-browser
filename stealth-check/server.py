@@ -9,7 +9,9 @@ class H(http.server.SimpleHTTPRequestHandler):
         if 'nostore' in s.path:
             time.sleep(2)
         super().do_GET()
-    def end_headers(s):
+    def end_headers(s):  # #290: a .csv is a file to save, never from Chrome's cache, as a bank statement is
+        if s.path.split('?')[0].endswith('.csv'):
+            s.send_header('Content-Disposition','attachment'); s.send_header('Cache-Control','no-store')
         if 'nostore' in s.path: s.send_header('Cache-Control','no-store')
         super().end_headers()
     def do_POST(s):

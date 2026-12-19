@@ -1,0 +1,10 @@
+$ [main] uv run --project <main>/abx python tilde_user.py <home>   # profiles.json: {"work": {"dir": "~agent-chrome", ...}}
+{'ABX_PROFILE': '~agent-chrome'} None -> uncaught RuntimeError Could not determine home directory.
+{} work -> uncaught RuntimeError Could not determine home directory.
+exit=0
+$ [branch] uv run --project <branch>/abx python tilde_user.py <home>   # profiles.json: {"work": {"dir": "~agent-chrome", ...}}
+{'ABX_PROFILE': '~agent-chrome'} None -> uncaught RuntimeError Could not determine home directory.
+{} work -> uncaught RuntimeError Could not determine home directory.
+exit=0
+$ grep -n 'except Fail' abx/abx/cli.py   # cli.main catches only Fail around Run(...)
+740:    except Fail as e:  # bad profile settings: a usage error, Chrome untouched

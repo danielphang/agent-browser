@@ -1,0 +1,33 @@
+{
+  "stage": "issue-17-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 17", "git diff origin/main...HEAD",
+    "abx/abx/pace.py", "abx/abx/cli.py", "stealth-check/t_abx.py", "ACCEPTANCE.md", "DECISIONS.md", "DESIGN-abx.md",
+    "evidence/issues/17-pacing-check/INTENT.md", "evidence/issues/17-pacing-check/r1-coder/*",
+    "evidence/05-acceptance-r1/GRADE.md", "~/.abx/runs/2026-12-03/actions.jsonl (copied as acceptance-r1-actions.jsonl)"],
+  "checks": [
+    {"name": "unit suite re-run by verifier: 115 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched since tests commit 8ad7668 (abx/tests, stealth-check/t_abx.py)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration (throwaway Chrome 9335): pacing: back-to-back acts on pace.localhost wait (press waited 7.515 s, 2.807 s; 'paced: waited' on stderr)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: pacing: act starts >= FLOOR_S apart in action log (8.664, 4.753 s) and in page keydown wall times (4.755 s)", "result": "pass", "evidence": "integration-actions.jsonl"},
+    {"name": "integration: all other non-focus checks (stealth probes, honeypots, new tab, challenge, action log) pass - no regression", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore): screen locked, frontmost=com.apple.loginwindow; t_abx.py marks them FAIL 'NOT EXERCISED' - unrelated to this change", "result": "not-exercised", "evidence": "frontmost-before.txt (screen locked; see integration.txt lines 4, 49, 51)"},
+    {"name": "floor holds for every kind x multiplier (200k draws each): min == FLOOR_S*mult, CV 0.415-0.416, ~1.1 % of act draws clamped (matches analytic P(LN<1))", "result": "pass", "evidence": "floor-distribution.txt"},
+    {"name": "reworded check 11 is gradable: acceptance r1's real log now PASSes (min start gap 7.155 s, waited_s>0 on only 2/15), a synthetic 0.5 s pair FAILs", "result": "pass", "evidence": "check11-regrade.txt"},
+    {"name": "no new CDP method / no abx code change beyond the pace.py clamp", "result": "pass", "evidence": "code-diff.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "docs", "location": "ACCEPTANCE.md:70 (check 11); ACCEPTANCE.md:11",
+     "claim": "Check 11 points the grader at `abx/pace.py`, which does not exist; the constant is in `abx/abx/pace.py`. Line 11 (Part A) was left unwrapped at 168 chars where the surrounding prose wraps at 120.",
+     "evidence": "acceptance-doc-checks.txt", "reproduced": true,
+     "fix": "Write `abx/abx/pace.py`; rewrap line 11."},
+    {"id": "V2", "severity": "nit", "lens": "correctness", "location": "ACCEPTANCE.md:70 vs abx/abx/cli.py:226-254",
+     "claim": "Check 11 says 'acts', and Part A / check 10 count `wait` as an act, but `wait` and acts refused before pacing (stale ref, point outside viewport) are never paced yet are logged with a domain. A grader applying the letter could fail check 11 on e.g. `abx click eN && abx wait --text X` or a fast stale-ref refusal - the same letter-fail class this issue fixes. Unlikely with LLM think times (acceptance r1 still passes with wait included).",
+     "evidence": "unpaced-logged-acts.txt; check11-regrade.txt (synthetic wait row 0.7 s after press counted only when wait is included)",
+     "reproduced": true,
+     "fix": "Say 'paced acts (open/click/type/press/scroll/back) that did not exit 1/2'."}
+  ],
+  "summary": "Fix verified. pace.sample_gap now floors gaps at FLOOR_S=1 s (times the challenge multiplier); unit suite 115 passed and the tests are unchanged since the tests commit. The new integration pacing checks pass on a real throwaway Chrome: back-to-back presses on pace.localhost waited 7.5 s and 2.8 s, and act starts were 8.7 s and 4.8 s apart in the log and 4.8 s apart in the page's own keydown times. The other non-focus integration checks pass. The three focus checks are not-exercised because the screen is locked. The reworded check 11 grades acceptance r1's real log as PASS and a synthetic violation as FAIL. Only nits remain: a wrong path in the doc, and 'acts' is ambiguous for unpaced wait or refused commands. No new CDP methods were added."
+}

@@ -1,0 +1,32 @@
+{
+  "stage": "issue-189-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/gate.py",
+    "gh issue view 189 (body; no comments)", "evidence/issues/189-paced-wait-limit/INTENT.md",
+    "evidence/issues/189-paced-wait-limit/REPORT.md",
+    "evidence/issues/189-paced-wait-limit/r1-verifier/verdict.json (V1-V4)",
+    "evidence/issues/189-paced-wait-limit/rf1-coder/verdict.json",
+    "evidence/issues/189-paced-wait-limit/r1-verifier/{abx_child.py,killed_cli.py,bad_max_wait.py,bad-max-wait-main.txt}",
+    "evidence/issues/189-paced-wait-limit/r1-coder/killed_wait.py",
+    "git diff 9d90c82 f3ecfe1 -- . ':!evidence' (fix wave rf1: abx/abx/cli.py, abx/tests/test_paced_refusal.py, DECISIONS.md)",
+    "abx/abx/cli.py (profile_settings, max_wait, Run.__init__, Run.main, main)",
+    "skills/browser/SKILL.md:289, README.md:134-135, DESIGN-abx.md:57,216 (ABX_MAX_WAIT mentions)"],
+  "checks": [
+    {"name": "full unit suite at f3ecfe1, re-run by the verifier: 511 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: no merge commits in 9cc503a..HEAD; git log -p --first-parent --no-merges 9cc503a..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines (only the rf1 parametrized bad-value test, added), so no new ruling is needed; the tests commit's CONTRACT.md rows were ruled in r1", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done when), end to end at f3ecfe1: three real `abx open https://paced.test/` processes against a fake Chrome (cap 1 per 1h, last act 10 s ago) each print `error: paced: next act on paced.test allowed in 3590s (cap 1 per 1h); not waiting`, exit 1 in 0.1 s, only Target.getTargets/attachToTarget sent, pacing.json unchanged, hist stays [-10]; the fake-clock killed-wait repro keeps hist [0] through 6 refusals and acts at +3600 s (killed-wait-fakeclock-branch.txt); a valid ABX_MAX_WAIT=4000 still reaches the Pacer, so the 3590 s wait under it is slept as on main (killed-cli-branch-under-limit.txt)", "result": "pass", "evidence": "killed-cli-branch.txt"},
+    {"name": "main-vs-branch regression run, same reproductions: main (8d4086f) sleeps each attempt until SIGKILL and hist grows [-10, 3590, 7190, 10790] with asked waits 3590/7185/10780 s (killed-cli-main.txt); fake clock: main never acts in 8 attempts, hist grows to 9 slots (killed-wait-fakeclock-main.txt). ABX_MAX_WAIT values unset/0/30/inf behave on the branch as on main (reach Chrome, 4 CDP methods, same error lines from the fake Chrome) (max-wait-values-branch.txt vs max-wait-values-main.txt)", "result": "pass", "evidence": "killed-cli-main.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the brief reserves t_abx.py for lane A (fixed ports), unit tests only. Screen was locked (screen-state.txt: com.apple.loginwindow), so focus checks would be not-exercised anyway. The rf1 change only parses an environment variable before Chrome is touched; max-wait-values-branch.txt drives the real CLI in its own process against a fake Chrome."}
+  ],
+  "findings": [
+    {"id": "R2-1", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py:179-186 (max_wait)",
+     "claim": "An empty ABX_MAX_WAIT (e.g. `export ABX_MAX_WAIT=` to clear it) is a usage error, exit 2, rather than meaning the 540 s default. The message names the variable and the bad value, so the user is told exactly what to fix; not a regression (main has no such variable).",
+     "evidence": "max-wait-values-branch.txt: `ABX_MAX_WAIT='' abx snapshot: exit=2`, `error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not ''`",
+     "reproduced": true,
+     "fix": "Optional: `env.get(\"ABX_MAX_WAIT\") or str(pace.MAX_WAIT_S)` to treat empty as unset."}
+  ],
+  "summary": "Narrowed round 2. V1 (blocking in r1: a mistyped ABX_MAX_WAIT crashed every command with a traceback) is fixed: at f3ecfe1, ABX_MAX_WAIT=10m/abc/nan/-1/'' on both `snapshot` and an act (`open`) prints `error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not '<value>'` on line 1, exit 2, no traceback, 0 CDP methods, no pacing.json (max-wait-values-branch.txt). V3 (nan turned the limit off, -1 refused every act) is closed by the same parse. Valid values (unset, 0, 30, inf) reach Chrome exactly as on main, and ABX_MAX_WAIT=4000 flows through to the Pacer (the 3590 s wait under it is slept). The branch now refuses a bad value where main ignores the variable it does not have; that is the fail-loud fix r1 asked for, consistent with bad profile settings, not a Severity (a) regression. Regression run: the issue's killed-wait reproduction still refuses at once on the branch with pacing.json byte-identical, while main grows hist by one window per killed attempt and never acts. Fix-wave diff: cli.max_wait (8 lines) replaces a bare float(), one parametrized test added (added lines only, no ruling needed), DECISIONS.md entry updated; no CDP method, allowlist or TELLS.md change (fix-wave-diff.txt). 511 unit tests pass. V2 and V4 stay nits, outside this round's scope. One new nit: an empty ABX_MAX_WAIT is a usage error rather than the default. Integration t_abx.py not-exercised (lane A; screen locked)."
+}

@@ -1,0 +1,19 @@
+# t_abx.py at 71ac208, two runs back to back (lane A, screen locked: screen-state.txt)
+$ grep -H "^SUMMARY\|^FAIL" integration.txt integration-run2.txt | cut -c1-330
+integration.txt:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+integration.txt:SUMMARY: 129 PASS, 1 FAIL, 5 not exercised, 242 INFO; exit 1
+integration-run2.txt:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield
+integration-run2.txt:SUMMARY: 129 PASS, 1 FAIL, 5 not exercised, 242 INFO; exit 1
+
+# each FAIL check passed in the other run:
+$ grep -H "PASS type: a <button role=combobox>\|PASS type: a focusable icon" integration.txt integration-run2.txt | cut -c1-140
+integration.txt:PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 
+integration-run2.txt:PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)
+
+# Both FAILs carry open issue #209's signature: the key list starts with the previous check's last keyup
+# (('u','e','latefield2') before the combobox check, ('u','e','latefield') before the focusable-icon check), caught by
+# keys_in()'s 300 ms lead pad; the command itself did the right thing (fruitpick='Banana' clicks=1; latefield2='late').
+# Main has the same FAIL lines: evidence/issues/172-port-profile-boundary/rvf1-verifier/flakes.txt,
+# evidence/issues/169-mac-editing-commands/r1-verifier/flakes.txt, #209 comments (main 8495ad2, 9a22d50).
+# An earlier run at 3a9e0f5 (same code plus the redundant -w) printed 'SUMMARY: 130 PASS, 0 FAIL, 5 not exercised';
+# its stdout was overwritten by the 71ac208 run, so that line is not backed by a file here.

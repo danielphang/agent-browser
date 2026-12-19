@@ -1,0 +1,22 @@
+# #283 rf1: main (origin/main ce0d3197, git archive) vs branch (fe603298, fix for V1), same pages, same texts, 3 fresh loads
+# per case. Throwaway Chrome :9346, fresh profile per side, local server :8791 serving stealth-check/www + r1-verifier/edge/www.
+# Raw runs: edge/main/edge.txt, edge/branch/edge.txt (r1 verifier's edge.py). Screen locked (edge/*/screen-state.txt).
+# Stretch date: main printed ok 3/3 and the value stayed 2027-01-02 (edge/main/edge.txt); the branch refuses.
+# Season, Local when: wrong on both sides (r1 verifier V3, pre-existing, not this fix).
+
+$ python3 compare.py .
+case                                   main right branch right  branch outputs
+Stretch date                                 0/3         0/3  error: not clickable (covered by button "Show date picker Show date picker") -> 2027-01-02
+Nomonth date                                 2/3         3/3  ok -> 2029-01-16
+Season                                       0/3         0/3  ok -> 2027-03
+Local when                                   0/3         0/3  ok -> 202910-02-16T03:00
+Week no                                      3/3         3/3  ok -> 2028-W05
+Rtl date                                     1/3         3/3  ok -> 2029-02-16
+Narrow date                                  2/3         3/3  ok -> 2029-02-16
+Tee date, same-origin iframe                 1/3         3/3  ok -> 2029-02-16
+Tee date, cross-site iframe (OOPIF)          0/3         3/3  ok -> 2029-02-16
+Tee time                                     1/3         3/3  ok -> 22:30
+Probe date                                   0/3         3/3  ok -> 2029-02-16
+Probe time                                   2/3         3/3  ok -> 22:30
+cases where main sets the right value more often than the branch: none
+exit=0

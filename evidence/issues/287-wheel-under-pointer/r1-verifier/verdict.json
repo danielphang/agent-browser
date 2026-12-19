@@ -1,0 +1,116 @@
+{
+ "stage": "06-verify",
+ "round": 1,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 287 (body; no comments), gh issue view 209",
+  "git diff origin/main...HEAD (abx/abx/page.py, DECISIONS.md, DESIGN-abx.md, TELLS.md, stealth-check/t_abx.py, stealth-check/www/{grid,sidenav,longform,map}.html)",
+  "abx/abx/page.py (Tab.call/_object/_world, hit_at, hit_cover, click_node, _wheel_toward, _wheel_point, SCROLLER_JS, WHEEL_JS), abx/abx/human.py click_point",
+  "abx/tests/test_wheel_point.py, abx/tests/test_allowlist.py",
+  "evidence/issues/287-wheel-under-pointer/{INTENT.md,REPORT.md} and r1-coder/{verdict.json,integration.txt,integration-red.txt,repro-main.txt,repro-branch.txt,regression-main-vs-branch.txt,unit.txt,tests-diff.txt,screen-state.txt,repro.sh,up.sh,abx.sh}",
+  "evidence/issues/174-sticky-bar-click/r1-verifier/flakes.txt, 173-lsof-timeout/r1-verifier/verdict.json (precedent for the #209 flake)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite on branch HEAD 030ab4d9 (clean tree under abx/): 743 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py at 030ab4d9 (lane A, screen locked), two runs: run 1 200 PASS 2 FAIL, run 2 201 PASS 1 FAIL, 5 not exercised each. Every FAIL is #164 V1/RV1 with open issue #209's signature (the key list starts with the previous command's keyup ('u','e','latefield'/'latefield2')); RV1 passes in run 2, both pass in the coder's run at the same code. Checks 199-202 (#287) PASS in both runs, map zoom 11 in 6 of 6; 'probe: no scroll without wheel' and C10 PASS in both",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "integration run 2 (same HEAD, alone), for the #209 flake",
+   "result": "pass",
+   "evidence": "integration-run2.txt"
+  },
+  {
+   "name": "focus and frontmost checks in t_abx.py",
+   "result": "not-exercised",
+   "evidence": "screen locked: frontmost com.apple.loginwindow before both runs (screen-state.txt); 5 checks NOT-EXERCISED in integration.txt and integration-run2.txt"
+  },
+  {
+   "name": "tests untouched: git log -p --first-parent --no-merges 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py is empty (no merges); the tests commit itself only adds lines (117+49, 0 removed), so no DECISIONS.md ruling is due",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "issue proof, unit (Done-when): test_wheel_point.py 4 passed on the branch; the same file against main debea4a4's abx: 3 failed (side pane, focused number field, map) with NotClickable off-screen, 1 passed (the keep-the-pointer guard)",
+   "result": "pass",
+   "evidence": "proof-unit.txt"
+  },
+  {
+   "name": "issue proof, end to end (Done-when): real abx CLI, throwaway headless Chrome 158, local pages, 1200x800 and 1440x900, 3 fresh loads each: grid, sidenav, longform, map far acts ok 24 of 24 on the branch (grid=0, nav=0, guests=12 name=Ana) vs 0 of 24 on main (off-screen; grid/nav 499 or 569, guests 12 -> 5..7, zoom 11 -> 5 or 6)",
+   "result": "pass",
+   "evidence": "regression-main-vs-branch.txt"
+  },
+  {
+   "name": "main vs branch regression on the issue's reproduction and on t_abx.py: no gating check PASS on main (r1-coder/it-red) is lost on the branch except the #209 flake lines; the 4 #287 checks go FAIL -> PASS; the common far click (far.html, no inner scroller) is ok 6 of 6 on both, 4.79-5.59 s main vs 5.20-5.45 s branch (n=6 each, within main's own spread)",
+   "result": "pass",
+   "evidence": "regression-main-vs-branch.txt"
+  },
+  {
+   "name": "no new automation tell: no added or removed line names a CDP method or input event; the new path calls DOM.getNodeForLocation, DOM.resolveNode, Runtime.callFunctionOn (all on the allowlist) and runs WHEEL_JS in the abx isolated world; input stays mouseMoved/mouseWheel",
+   "result": "pass",
+   "evidence": "tells.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "V287-1",
+   "severity": "blocking",
+   "lens": "correctness (Severity a: main does better on the same reproduction)",
+   "location": "abx/abx/page.py Tab._wheel_toward (fallback `rest if keep else human.click_point(area, self.rng)` when `away`), Tab.click_node (`if (x, y) == last and (across or stuck)`)",
+   "claim": "When no candidate point passes _wheel_point, the new one-more-try after a stalled wheel wheels again from main's unjudged fallback: with `away`, keep is False, so the pointer goes to human.click_point(area), the middle 60% of the viewport, which is over the same wrong scroller. On a page where a far act fails on both, the branch scrolls the wrong box twice as far as main. skipmain.html (grid.html inside the common `<main tabindex=-1>` skip-link target; a click on a role=button row with no tabindex focuses <main>): main off-screen with grid=499 (1200x800) / 569 (1440x900), branch off-screen with grid=998 / 1138, 6 of 6 runs. grid90.html failures show the same doubling (998 vs 499).",
+   "evidence": "regression-main-vs-branch.txt rows 'skipmain' and 'grid90'; raw runs in repro.jsonl and repro-{main,branch}-{1200x800,1440x900}.txt; page www-extra/skipmain.html, www-extra/grid90.html",
+   "reproduced": true,
+   "fix": "Wheel on an `away` retry only from a point _wheel_point approves: if it finds none, return False from _wheel_toward and let click_node raise off-screen, as main does. map.html should keep passing (inferred from the code path, not run: a row below the map is approved once the map node is avoided)."
+  },
+  {
+   "id": "V287-2",
+   "severity": "should-fix",
+   "lens": "correctness (path the tests miss)",
+   "location": "abx/abx/page.py WHEEL_JS (`if (e === a) return 'focused'` for any focused ancestor)",
+   "claim": "Any focused element counts as taking the wheel, so a focused container rejects every point inside it. The skip-link pattern `<main tabindex=-1>` gets focus from any click on non-focusable content inside it (a clickable div row), and then no point qualifies: the fix does not apply and the far act stays off-screen, 0 of 6 on the branch (as on main), with the grid scrolled (see V287-1).",
+   "evidence": "regression-main-vs-branch.txt row 'skipmain' (state shows focus=main); www-extra/skipmain.html",
+   "reproduced": true,
+   "fix": "Count the focused element only when it does not contain the target (pass the target to WHEEL_JS), or only for controls a wheel changes (input). The number field, a focused map with tabindex and the existing checks still hold under the first rule."
+  },
+  {
+   "id": "V287-3",
+   "severity": "should-fix",
+   "lens": "correctness (path the tests miss)",
+   "location": "abx/abx/page.py Tab._wheel_toward `rows` (candidates only in the target's column, rows 0.1..0.9)",
+   "claim": "Candidates are only in the target's column. A full-width scroller that covers rows 0.1..0.9 of the viewport (a data grid 88vh tall, grid90.html) leaves no approved point, so the fallback wheels the grid: the far click lands 1 of 3 at 1200x800 (3 of 3 at 1440x900, where row 0.1 falls above the grid); main 0 of 6.",
+   "evidence": "regression-main-vs-branch.txt row 'grid90'; www-extra/grid90.html",
+   "reproduced": true,
+   "fix": "When the column yields nothing, try a few points across the area's rows at other x (the margins beside the scroller, the area's top and bottom bands) before the fallback."
+  },
+  {
+   "id": "V287-4",
+   "severity": "should-fix",
+   "lens": "fit (Done-when)",
+   "location": "stealth-check/t_abx.py check_wheel_point (ALL_CHECKS[202] asserts no zoom); DECISIONS.md '#287' 'the map's zoom'",
+   "claim": "The issue's Done-when says the map's zoom stays unchanged. It holds in the t_abx Chrome (zoom 11 in 6 of 6 across both runs) only by geometry: in a headless 1200x800 or 1440x900 window the middle row lies over the map and the branch zooms it 11 -> 5 or 6 in 6 of 6 runs, as main does. Not blocking under Severity (c): the Done-when's enumerated t_abx pages are the three others, the coder recorded the limit in DECISIONS.md, and the t_abx check passes. The issue names store locators in its user impact, so the map still takes a full wheel burst before the retry.",
+   "evidence": "regression-main-vs-branch.txt rows 'map' (branch zoom=5/6, clicked=allstores); integration.txt and integration-run2.txt check 202 detail (zoom 11)",
+   "reproduced": true,
+   "fix": "Either assert the zoom in check 202 and make it hold (for example wheel one step and re-measure before the rest of the burst, so a node that eats the wheel costs one step), or have the orchestrator amend the Done-when to 'the zoom is recorded' in the issue."
+  },
+  {
+   "id": "V287-5",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/page.py Tab._wheel_point (`await self.call(node, WHEEL_JS)` on a freshly hit node)",
+   "claim": "A hit node removed between DOM.getNodeForLocation and DOM.resolveNode (a virtualised list recycling rows during the previous wheel) raises CDPError('node is detached') out of _wheel_point and fails the act, where main never resolved that node. hit_cover already has the same window on main.",
+   "reproduced": false,
+   "fix": "Treat a CDPError for a candidate as 'not this point' and try the next."
+  }
+ ],
+ "summary": "The issue's four reproductions work on the branch and fail on main: 24 of 24 far acts land on the branch vs 0 of 24 on main (headless 1200x800 and 1440x900), with the grid and sidebar at scrollTop 0 and the number field at 12. The unit proof passes on the branch and 3 of 4 fail on main. Unit suite 743 passed. Two t_abx runs pass every #287 check; their only FAILs carry open #209's flake signature (pre-existing). No new CDP method, input type or page-world script. Paths the tests miss: (V287-1, blocking under Severity a) when no candidate point qualifies, the new retry after a stalled wheel wheels again from the old fallback point, so on skipmain.html (`<main tabindex=-1>` focused) the branch scrolls the wrong grid twice as far as main (998 vs 499, 1138 vs 569, 6 of 6). Fix: on an `away` retry, wheel only from an approved point, else off-screen as on main. (V287-2) Any focused container rejects every point, so the fix does not apply under the skip-link pattern. (V287-3) Candidates only in the target's column miss a full-width 88vh grid (1 of 3 at 1200x800). (V287-4) The map zoom clause holds in t_abx only by viewport geometry (11 -> 5 or 6 headless, as on main). Coder claims checked against raw files: integration.txt, repro-main.txt and repro-branch.txt say what the coder's verdict says. No test line was removed or changed, so no DECISIONS.md ruling is due. Focus checks were not exercised (screen locked)."
+}

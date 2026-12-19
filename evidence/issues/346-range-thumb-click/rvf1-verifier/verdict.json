@@ -1,0 +1,24 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier (re-check after review fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 346 --comments (printed nothing)",
+    "commits d568f582 (tests) and 2d6db984 (fix); abx/abx/page.py _parts, first_part, thumb; DECISIONS.md #346 fix-wave entry",
+    "r1-review/repro_id_thumb.py, r1-review/repro-id-thumb.txt; rvf1-coder/verdict.json, red.txt, repro/own_attr.py, repro/www/ownattr.html, repro/after-fix.txt, repro/main.txt"
+  ],
+  "checks": [
+    {"name": "R346-1 reviewer's own reproduction (unit fake Chrome) at HEAD 8d914cf2: with the input's own id=thumb, 20 of 20 seeded presses land inside the thumb and thumb() returns 17 (the thumb), against 0 of 20 and 7 (the input) in r1-review", "result": "pass", "evidence": "repro-id-thumb-at-head.txt"},
+    {"name": "R346-1 in real Chrome (throwaway Chrome 9346, web 8786, ownattr.html, 10 fresh loads each): branch HEAD keeps <input type=range id=thumb> at 500 after click in 10 of 10 and types 2028-01-15 into <input type=date role=spinbutton> in 10 of 10; main 3ca93db0 on the same script 0 of 10 and 1 of 10 (repro/main.txt). Main does better on nothing", "result": "pass", "evidence": "repro/branch.txt"},
+    {"name": "the 21 new tests are red on the unfixed page.py (b29c6ce5's, 21 failed, exit 1) and green on HEAD's (21 passed), in a scratch copy of HEAD's abx/", "result": "pass", "evidence": "new-tests-red-green.txt"},
+    {"name": "full unit suite at HEAD 8d914cf2: 841 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py adds 96 lines, removes or changes 0; no merge commits on the branch; test_allowlist.py unchanged; the fix wave changes only abx/abx/page.py (5+/5-) in code", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration t_abx.py full run at HEAD 8d914cf2 (CDP 9344, web 8774): 220 PASS, 0 FAIL, 6 not exercised, exit 0; the #346 range checks and the #283 date checks, which share the changed _parts walk, pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) and the prerender check", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists the 6 NOT-EXERCISED lines. The fix wave touches no launch, focus or prerender code"}
+  ],
+  "findings": [],
+  "summary": "R346-1 is fixed. _parts now yields only nodes below the one it is given, in the same pre-order as before, so the input's own id=thumb or role=spinbutton no longer stands in for its part. Reviewer's fake-Chrome repro: 20 of 20 presses inside the thumb (was 0 of 20). Real Chrome, 10 fresh loads: branch keeps the range value 10 of 10 and sets the date 10 of 10; main 0 of 10 and 1 of 10 (main's misses are its random track press, as in the coder's 1/10 and 3/10 run). New tests red on the unfixed code, green at HEAD. Unit 841 passed; integration 220 PASS, 0 FAIL, 6 not exercised (screen locked). Tests diff is added lines only; no CDP method added. Nothing new found."
+}

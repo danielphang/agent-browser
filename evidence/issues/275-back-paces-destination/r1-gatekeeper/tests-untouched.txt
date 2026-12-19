@@ -1,0 +1,22 @@
+$ git log --oneline 9b1e7a94^..HEAD
+8fa5fb9c evidence(#275): code review round 1
+0dae40db evidence(#275): verifier round 2
+e1bea3ae evidence(#275): coder fix wave rf1 (429 test page no-store)
+0412da5c test(stealth-check): serve the 429 page no-store so check 177 can see a re-request (#275)
+5ffa5052 evidence(#275): verifier round 1
+2f0ac6fc evidence(#275): coder round 1
+f16916b8 fix(pace): pace `abx back` on the page it loads (#275)
+9b1e7a94 tests for #275
+
+$ git log --merges --oneline 9b1e7a94..HEAD  (merge commits; none means no --remerge-diff to rule)
+exit=0
+
+$ git diff --numstat origin/main HEAD -- abx/tests stealth-check/t_abx.py
+68	0	abx/tests/test_paced_refusal.py
+15	0	stealth-check/t_abx.py
+
+$ git log -p --first-parent --no-merges 9b1e7a94..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^-[^-]'  (removed/changed test lines after the tests commit)
+grep exit=1 (1 = none)
+
+$ git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^-[^-]'  (removed lines vs main, tests commit included)
+grep exit=1 (1 = none)

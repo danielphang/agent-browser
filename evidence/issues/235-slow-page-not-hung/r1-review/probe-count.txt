@@ -1,0 +1,10 @@
+$ cd abx && uv run pytest -q -s ../evidence/issues/235-slow-page-not-hung/r1-review/probe_count.py -p no:cacheprovider --rootdir=.
+
+snapshot dialog=True: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=2
+.
+open http://127.0.0.1:8771/next.html dialog=True: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=3
+.
+snapshot dialog=False: exit=1 line1='error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment' screenshot probes=2
+.
+3 passed in 5.93s
+exit 0

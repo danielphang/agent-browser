@@ -1,0 +1,46 @@
+# $ git diff --stat d60740b6 HEAD -- . ':!evidence'   (code at HEAD vs the r3-verified head)
+ skills/browser/SKILL.md | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+# $ git diff --stat d60740b6 HEAD -- abx stealth-check   (empty = code, tests, pages identical to the r3 verifier's runs)
+# $ grep -n '#288\|wheel steps\|^SUMMARY' ../r3-verifier/integration.txt
+41:PASS scroll command: wheel steps — exit=0 scrolled up 400px wheels 79->83  [abx scroll; C7]
+129:PASS scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288) — runs (exits open/snapshot/hover/scroll, state)=[([0, 0, 0, 0], {'list': '1500', 'rows': '40', 'zoom': '10', 'mapwheels': '0'}), ([0, 0, 0, 0], {'list': '1500', 'rows': '40', 'zoom': 
+130:PASS scroll: `type` 12 into a number field (longform.html), `hover` that field or the heading above it, then `scroll down 600`: all exit 0, the field still holds 12 and the page scrolled, 3 of 3 runs each, a fresh load each (#288 V288-1) — runs (exits open/snapshot/type/hover/scroll, state; hover Guests x3, then the heading x3)=[([0, 0, 0, 0, 0], {'guests': '12', 'name': '', 'page': '600'}), (
+131:PASS scroll: in a results pane holding a number field (panefield.html), `type` 12 into the field, `hover` a result above it, `scroll down 600`: all exit 0 and the field still holds 12; after `type` into Search, outside the pane, the same `hover` and `scroll` scroll the list and the map sees no wheel, 3 of 3 runs each (#288 V288-1) — runs (exits open/snapshot/type/hover/scroll, state; Guests x3
+132:PASS scroll: on panes.html, `click` a result (Chrome focuses the clicked button), `hover` another result, then `scroll down 1500`: all exit 0, the list scrolls and loads more rows, and the map sees no wheel, 3 of 3 runs, a fresh load each (#288 V288-2) — runs (exits open/snapshot/click/snapshot/hover/scroll, Result 5 focused, state)=[([0, 0, 0, 0, 0, 0], True, {'list': '1500', 'rows': '40', 'z
+876:SUMMARY: 210 PASS, 0 FAIL, 5 not exercised, 656 INFO; exit 0
+# $ sed -n 1,12p ../r3-verifier/regression-main-vs-branch.txt
+# $ python3 r2-verifier/compare.py r1-verifier/it-main/results.json r3-verifier/it/results.json   (main 9ca14741 code, r1 verifier run; origin/main is still 9ca14741; branch HEAD d60740b6, this round)
+# main=r1-verifier/it-main/results.json branch=r3-verifier/it/results.json
+# gating checks: main 212, branch 215
+# main: {'PASS': 206, 'NOT-EXERCISED': 5, 'FAIL': 1}  branch: {'PASS': 210, 'NOT-EXERCISED': 5}
+
+PASS on main, not PASS on branch (0):
+
+not PASS on main, PASS on branch (1):
+  FAIL -> PASS: scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288)
+
+FAIL on both (0):
+
+# $ grep 'panes.html' ../r1-verifier/integration-main.txt (main's code)
+1:$ cd <scratch export of tests commit cd129630: main 9ca14741's abx code + #288 tests and panes.html> && uv run --project abx python stealth-check/t_abx.py --out /Users/dphang/dev/agent-browser-wt/issue-288/evidence/issues/288-scroll-keep-pointer/r1-verifier/it-main
+134:FAIL scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288) — runs (exits open/snapshot/hover/scroll, state)=[([0, 0, 0, 0], {'list': '0', 'rows': '20', 'mapwheels': '15'}), ([0, 0, 0, 0], {'list': '0', 'rows': '20', 'mapwheels': '16'}), ([0, 0
+185:PASS probe: no input while hidden/unfocused (B5) — [('/index.html', 101, 0, 0), ('/page2.html', 6, 0, 0), ('/index.html', 0, 0, 0), ('/index.html', 0, 0, 0), ('/slow.html', 0, 0, 0), ('/carousel.html', 3, 0, 0), ('/ticker.html', 0, 0, 0), ('/dialog.html', 0, 0, 0), ('/drawermodal.html', 0, 0, 0), ('/headlessmodal.html', 0, 0, 0), ('/select.html', 20, 0, 0), ('/shot.html', 3, 0, 0), ('/index.ht
+191:PASS probe: iframe and worker agree with the main frame (A11) — pages=[('/index.html', 'it', []), ('/page2.html', 'p2', []), ('/index.html', 'stale', []), ('/index.html', 'p2link', []), ('/slow.html', 'slow', []), ('/carousel.html', 'car', []), ('/ticker.html', 'tick', []), ('/dialog.html', 'dialog', []), ('/drawermodal.html', 'drawermodal', []), ('/headlessmodal.html', 'headlessmodal', []), (
+192:PASS probe: no foreign stack frames in hooked DOM APIs (B3) — pages=[('/index.html', 'it', {'hooked': 13, 'foreign': 0, 'samples': []}), ('/page2.html', 'p2', {'hooked': 13, 'foreign': 0, 'samples': []}), ('/index.html', 'stale', {'hooked': 13, 'foreign': 0, 'samples': []}), ('/index.html', 'p2link', {'hooked': 13, 'foreign': 0, 'samples': []}), ('/slow.html', 'slow', {'hooked': 13, 'foreign':
+560:INFO B6 focus/blur during `abx open http://127.0.0.1:8771/panes.html?tag=panes0` — gridfull.html:vis:visible(hf=True), panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+561:INFO B6 focus/blur during `abx snapshot` — panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+562:INFO B6 focus/blur during `abx hover e5507` — panes.html:vis:visible(hf=True), panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+563:INFO B6 focus/blur during `abx scroll down 1500` — panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True), panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+564:INFO B6 focus/blur during `abx text` — panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+565:INFO B6 focus/blur during `abx open http://127.0.0.1:8771/panes.html?tag=panes1` — panes.html:vis:visible(hf=True), panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+566:INFO B6 focus/blur during `abx snapshot` — panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+567:INFO B6 focus/blur during `abx hover e5554` — panes.html:vis:visible(hf=True), panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+568:INFO B6 focus/blur during `abx scroll down 1500` — panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True), panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+569:INFO B6 focus/blur during `abx text` — panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+570:INFO B6 focus/blur during `abx open http://127.0.0.1:8771/panes.html?tag=panes2` — panes.html:vis:visible(hf=True), panes.html:vis:hidden(hf=True)  [B6 (non-gating)]
+571:INFO B6 focus/blur during `abx snapshot` — panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+572:INFO B6 focus/blur during `abx hover e5601` — panes.html:vis:visible(hf=True), panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+573:INFO B6 focus/blur during `abx scroll down 1500` — panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True), panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+574:INFO B6 focus/blur during `abx text` — panes.html:vis:hidden(hf=True), panes.html:vis:visible(hf=True)  [B6 (non-gating)]
+575:INFO B6 focus/blur during `abx open http://127.0.0.1:8771/challenge.html?tag=chal` — panes.html:vis:visible(hf=True), challenge.html:vis:hidden(hf=True)  [B6 (non-gating)]

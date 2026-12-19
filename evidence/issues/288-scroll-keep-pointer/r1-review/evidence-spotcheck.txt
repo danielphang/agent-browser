@@ -1,0 +1,31 @@
+$ git diff --stat d60740b6 HEAD -- . ':!evidence'   (r3 verifier verified d60740b6; HEAD 9264e79c)
+exit=0 (empty = same code, tests and docs)
+
+$ git merge-base HEAD origin/main; git rev-parse --short origin/main
+9ca14741
+9ca14741
+
+$ grep '#288)' and SUMMARY in r3-verifier/integration.txt (branch d60740b6)
+129:PASS scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288) — runs (exits open/snapshot/hover/scroll, state)=[([0, 0, 0, 0], {'list': '1500', 'rows': '40', 'zoom': '10', 'mapwheels': '0'}), ([0, 0, 0, 0], {'list': '1500', 'rows': '40', 'zoom': 
+876:SUMMARY: 210 PASS, 0 FAIL, 5 not exercised, 656 INFO; exit 0
+
+$ grep '(#288)' in r1-verifier/integration-main.txt (main 9ca14741 code + #288 tests)
+134:FAIL scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288) — runs (exits open/snapshot/hover/scroll, state)=[([0, 0, 0, 0], {'list': '0', 'rows': '20', 'mapwheels': '15'}), ([0, 0, 0, 0], {'list': '0', 'rows': '20', 'mapwheels': '16'}), ([0, 0
+
+$ grep 'scroll command: wheel steps' (plain scroll still moves the page)
+evidence/issues/288-scroll-keep-pointer/r3-verifier/integration.txt:41:PASS scroll command: wheel steps — exit=0 scrolled up 400px wheels 79->83  [abx scroll; C7]
+evidence/issues/288-scroll-keep-pointer/r1-verifier/integration-main.txt:46:PASS scroll command: wheel steps — exit=0 scrolled up 400px wheels 77->82  [abx scroll; C7]
+
+$ sed -n 1,12p r3-verifier/regression-main-vs-branch.txt
+# $ python3 r2-verifier/compare.py r1-verifier/it-main/results.json r3-verifier/it/results.json   (main 9ca14741 code, r1 verifier run; origin/main is still 9ca14741; branch HEAD d60740b6, this round)
+# main=r1-verifier/it-main/results.json branch=r3-verifier/it/results.json
+# gating checks: main 212, branch 215
+# main: {'PASS': 206, 'NOT-EXERCISED': 5, 'FAIL': 1}  branch: {'PASS': 210, 'NOT-EXERCISED': 5}
+
+PASS on main, not PASS on branch (0):
+
+not PASS on main, PASS on branch (1):
+  FAIL -> PASS: scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288)
+
+FAIL on both (0):
+

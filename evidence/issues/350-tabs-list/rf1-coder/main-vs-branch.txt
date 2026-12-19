@@ -1,0 +1,15 @@
+# main = the #346 rvf1 verifier's integration run at 8d914cf2, whose abx/abx and stealth-check equal origin/main dd3b3f3b (empty diffstat below); branch = this rf1 run at 11327f3f
+$ git diff --stat 8d914cf2 dd3b3f3b -- abx/abx stealth-check
+[end]
+$ git diff --stat c5f32e66 11327f3f -- abx stealth-check   (code at the r1 verifier's run vs this run)
+[end]
+$ python3 evidence/issues/350-tabs-list/r1-coder/compare.py evidence/issues/346-range-thumb-click/rvf1-verifier/integration.txt evidence/issues/350-tabs-list/rf1-coder/integration.txt
+main: 226 gating lines, 224 names; branch: 232 gating lines, 228 names
+differs: 'focus: frontmost app restored after new-tab click': main=['NOT-EXERCISED', 'NOT-EXERCISED', 'NOT-EXERCISED'] branch=['NOT-EXERCISED', 'NOT-EXERCISED', 'NOT-EXERCISED', 'NOT-EXERCISED', 'NOT-EXERCISED']
+differs: "tabs: a page the harness opened through Chrome's /json/new (no opener) is open during both listings and in neither (#350)": main=[] branch=['PASS']
+differs: 'tabs: after `click` on target=_blank links through tabs.html, tabs2.html and tabs3.html, `abx tabs` prints three lines, tabs.html first and ': main=[] branch=['PASS']
+differs: 'tabs: the frontmost app stays the same app, never the test Chrome, during each `abx tabs` (#350)': main=[] branch=['NOT-EXERCISED']
+differs: 'tabs: the probe on tabs3.html counts no mousedown, mouseup, click, key, mousemove or wheel during `abx tabs` (#350)': main=[] branch=['PASS']
+differs: 'type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)': main=['PASS'] branch=['FAIL']
+main passes, branch does not: ['type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)']
+exit 0

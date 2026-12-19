@@ -1,0 +1,81 @@
+{
+  "stage": "issue-177-code",
+  "round": 3,
+  "role": "coder (review fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 177 (body, Proposed fix, Done when)",
+    "gh pr view 247 (body)",
+    "evidence/issues/177-ensure-port-busy/r1-review/verdict.json, mutation-launch-once.txt, mutation-oserror-reraise.txt",
+    "evidence/issues/177-ensure-port-busy/r1-coder/startup-probe.txt, ws-url-kinds.txt",
+    "evidence/issues/177-ensure-port-busy/r1-verifier/edge_probe.py, verdict.json",
+    "evidence/issues/177-ensure-port-busy/r2-verifier/edge_probe2.py, edge-branch.txt",
+    "evidence/issues/177-ensure-port-busy/rf1-coder/verdict.json",
+    "evidence/issues/177-ensure-port-busy/REPORT.md",
+    "abx/abx/chrome.py",
+    "abx/tests/test_launch.py",
+    "DECISIONS.md (#177 section), DESIGN-abx.md (Chrome lifecycle), README.md:112-124"
+  ],
+  "checks": [
+    {
+      "name": "R1 and R2 tests first: a6db451 adds test_a_chrome_still_starting_is_launched_once and test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched (added lines only) before any code change. Both pass at the unchanged code eae0bd8 (13 passed)",
+      "result": "pass",
+      "evidence": "new-tests-at-head.txt"
+    },
+    {
+      "name": "R1 pinned: the reviewer's mutation (`if before is None:` -> `if True:`) now fails test_a_chrome_still_starting_is_launched_once with `assert 3 == 1` launches; the other 12 launch tests stay green, as in the review",
+      "result": "pass",
+      "evidence": "mutation-launch-every-refusal.txt"
+    },
+    {
+      "name": "R2 pinned: the reviewer's mutation on the pre-fix code (delete `except OSError: raise`) now fails test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched with `Unavailable: port N is in use by another program`; the other 12 launch tests stay green",
+      "result": "pass",
+      "evidence": "mutation-drop-oserror-reraise.txt"
+    },
+    {
+      "name": "R2 pinned after the fix: deleting `except http.client.RemoteDisconnected: raise` at c176bde fails test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched (1 failed, 12 passed)",
+      "result": "pass",
+      "evidence": "mutation-drop-hangup-reraise.txt"
+    },
+    {
+      "name": "the new tests are not flaky at the code: each passes 30 of 30 runs (a6db451 tests, eae0bd8 code)",
+      "result": "pass",
+      "evidence": "repeat-green.txt"
+    },
+    {
+      "name": "the new tests fail every time under their mutations (20 of 20 each), so the kill is not timing luck",
+      "result": "pass",
+      "evidence": "repeat-red.txt"
+    },
+    {
+      "name": "the rename changes no reachable behaviour: of loaded exception classes, only RemoteDisconnected, io.UnsupportedOperation and ssl.SSLCertVerificationError are both an OSError and in ws_url's caught tuple; the last two cannot come from the plain-HTTP probe after connect (a connect-time TLS error is wrapped in URLError). The class list is measured; the reachability is inferred",
+      "result": "pass",
+      "evidence": "oserror-overlap.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at the content of c176bde: 648 passed (646 + the 2 new tests), exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff: git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py: 0 removed or changed lines, 0 merge commits; a6db451 only adds 37 lines, so nothing to rule",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py (lane A) at c176bde, 2 runs, screen locked: 132 PASS, 1 FAIL, 5 not exercised in each. Each FAIL is an open flake that main has and PASSes in the other run: #209 in run 1 (the key window caught the previous command's keyup ('u','e','latefield'); the command typed 'late' into latefield2, exit 0), #149 in run 2 (wait popup not adopted in time). Same pattern as rf1-coder at bcd4ccb. `launch: abx open launches Chrome` and `launch: exact Chrome flags` PASS in both runs",
+      "result": "pass",
+      "evidence": "flakes.txt"
+    },
+    {
+      "name": "focus checks (front restored after launch, no focus steal); the launch path changed in r1, unchanged in this wave",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the integration run; integration.txt NOT-EXERCISED lines"
+    }
+  ],
+  "findings": [],
+  "summary": "R1 and R2 fixed with added tests and a one-line rename. R1: test_a_chrome_still_starting_is_launched_once makes the fake Chrome answer 0.5 s after `open`, as a real one does (r1-coder/startup-probe.txt, about 0.4 s), so ensure sees refusals after its launch; the reviewer's mutation (launch on every refusal) now fails it with 3 launches. R2: test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched has a listener read the request and close twice, then answer; that raises RemoteDisconnected (an OSError and an HTTPException), and the reviewer's mutation (drop the re-raise) now fails it with the port-in-use error. `except OSError: raise` is now `except http.client.RemoteDisconnected: raise`, and the docstring names the hang-up. Deleting that renamed clause fails the same test. Each new test passes 30 of 30 and fails 20 of 20 under its mutation. The rename is inferred to change no reachable behaviour: the only other classes that are both an OSError and in the caught tuple are io.UnsupportedOperation and ssl.SSLCertVerificationError, which a plain-HTTP probe cannot raise after connect (oserror-overlap.txt). Tests commit a6db451 only adds lines; nothing to rule. Unit 648 passed. Integration: 2 runs, each with one FAIL from open main flakes #209/#149 that passes in the other run. Focus checks not exercised (screen locked). DECISIONS.md and REPORT.md updated. The hang-up test checks the wait by a later answer, not by the 15 s timeout, to keep the suite fast (recorded in DECISIONS.md). Not in this wave's list and left open: review nits R3, R4 and verifier nit V3 (README.md:118-119 says 'at once' for a holder, but one that hangs up waits 15 s). Comment Sicko (no-comments) not spawned: this agent has no Task tool; the wave adds no code comments (checked with grep on the abx diff). No CDP method, flag or allowlist change, so no new tell."
+}

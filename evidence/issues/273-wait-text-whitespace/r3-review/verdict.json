@@ -1,0 +1,53 @@
+{
+  "stage": "07-review",
+  "round": 3,
+  "role": "correctness-reviewer (burn-down loop 5, review round 1 of this loop; folder r3-review because r1-review and r2-review exist from loop 4)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 273 (body, Done-when, loop 4 gatekeeper comment)",
+    "gh pr 291 (title, body, commits, files) at head 9d7be764",
+    "git diff origin/main...HEAD excluding evidence/: abx/abx/cli.py, abx/tests/test_wait_text.py, abx/tests/test_frames.py, abx/tests/test_slow_page.py, stealth-check/t_abx.py, stealth-check/www/spaces.html, skills/browser/SKILL.md, DESIGN-abx.md, README.md, DECISIONS.md",
+    "abx/abx/page.py TEXT_JS, Tab.read",
+    "evidence/issues/273-wait-text-whitespace/REPORT.md",
+    "evidence/issues/273-wait-text-whitespace/r4-verifier/verdict.json, compare.txt, unit.txt, head.txt",
+    "evidence/issues/273-wait-text-whitespace/ folder listing (rf1-coder, rvf1-*, c2-coder, r4-verifier present)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at head 9d7be764 (code equal to fbb7c19e, which r4-verifier tested), run by the reviewer: 893 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since the tests commit 67ce3d98: branch commits (git log -p --first-parent --no-merges) plus the remerge diff of eca30258. Added lines only in b04b7bb4, 4543af71, 4914be1e; the changed lines in 2a11bfc2 (test_frames.py), d8783c10 (test_slow_page.py) and the eca30258 resolution (ALL_CHECKS[176] -> [230]) are each ruled accepted in DECISIONS.md (lines 2257, 2266, 2276)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV3-1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "evidence/issues/273-wait-text-whitespace/REPORT.md:7,13,39,67; PR 291 body line 11",
+      "claim": "REPORT.md and the PR body still say the two test changes from loop 5 (d8783c10 in test_slow_page.py, the ALL_CHECKS[230] move in merge eca30258) wait for a verifier ruling, and REPORT.md's status line says it is waiting for the re-verify. The r4 verifier ruled both accepted in DECISIONS.md:2266 and :2276, and REPORT.md has no r4-verifier section in its checks table. A gatekeeper or user reading REPORT.md or the PR would count those test changes as unruled, which the Severity rule makes blocking (e).",
+      "evidence": "stale-status.txt",
+      "reproduced": true,
+      "fix": "Regenerate the tables with scripts/report.py, replace the status line and the three 'ruling pending' phrases with the r4-verifier rulings (DECISIONS.md:2266, :2276), and change PR body line 11 to 'ruled accepted'."
+    },
+    {
+      "id": "RV3-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_wait_text.py:17,50",
+      "claim": "PAGE and the 'Price:\\xa0$45' case hold a raw U+00A0 in the source. It renders as a space, so line 50's 'Price: $45' reads the same as line 45's 'Price: $45' (an ASCII space), and a reader cannot tell which case covers the no-break space without a hex view.",
+      "evidence": "nbsp-in-source.txt",
+      "reproduced": true,
+      "fix": "Write the escape: 'Price:\\u00a0$45' on line 50 and '\\u00a0' twice in PAGE on line 17."
+    }
+  ],
+  "summary": "Reviewed PR 291 at 9d7be764 against #273. The code change is one JS expression in cmd_wait (cli.py:621-622): the page text gets a space at each end, both sides collapse whitespace runs with the same JS rule, and listed frames use the same expression. TEXT_JS is an IIFE that always returns a string, so the padding cannot turn a null read into ' null '. RV2-1 is fixed: the wanted string keeps its edges, and the r4 verifier's real-Chrome run (r4-verifier/compare.txt, opened) shows 73 waits, 0 worse than main, every negative case including ' 4 spots', '$4 ' and ' 45' timing out. The Done-when holds: the snapshot names on spaces.html exit 0 in 0.12 s at the head and 1 after about 3.2 s on main; the unit test, the t_abx.py check and the SKILL.md sentence are present. No new CDP method (only Runtime.evaluate, already used); no new tell. Tests drive cmd_wait through its interface and run the real expression in node; removing the wanted-side collapse fails 7 of 20 cases (mutation-no-wanted-collapse.txt), and earlier rounds showed the pad and the edge-keeping are each caught. Every changed test line is ruled in DECISIONS.md. Docs: SKILL.md, DESIGN-abx.md, README updated. Open: RV3-1 (REPORT.md and PR body say the rulings are pending; should-fix, prose only), RV3-2 (nit, raw U+00A0 in test source). Already-open nits not repeated: R4-1 (blank --text), RV2 and C2-1 (fakes parse wait's expression). Main moved one commit (b99fa780, #271) since the merge; it merges cleanly (git merge-tree)."
+}

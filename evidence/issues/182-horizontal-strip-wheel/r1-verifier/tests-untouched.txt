@@ -1,0 +1,58 @@
+$ git diff c5bfaa9 HEAD -- abx/tests stealth-check/t_abx.py   (empty above = no test line changed after the tests commits)
+$ git diff 24f540f HEAD --stat -- abx/tests stealth-check/t_abx.py stealth-check/www
+ abx/tests/test_strip_click.py | 83 +++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/www/strip.html  | 10 +++---
+ 2 files changed, 88 insertions(+), 5 deletions(-)
+$ git diff 24f540f HEAD -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'
+0
+$ git show f73fc05 -- stealth-check/www/strip.html
+commit f73fc053f2356ab6864076e099a14d55c24482bb
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 11:08:24 2026 -0800
+
+    test: strip.html shows the picked button and keeps its menu off the strip's row (#182)
+    
+    The status paragraph's id was `status`, which window.status shadows, so the
+    page never showed `picked N`; the fixed menu sat at y 16 over where Dec 8
+    is hidden, so main's refusal named it instead of the body
+    (evidence/issues/182-horizontal-strip-wheel/r1-coder/repro-main.txt, first run).
+    Fixture only; abx/tests and t_abx.py unchanged.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/www/strip.html b/stealth-check/www/strip.html
+index f8e0971..45c3570 100644
+--- a/stealth-check/www/strip.html
++++ b/stealth-check/www/strip.html
+@@ -3,17 +3,17 @@
+  /* Issue #182: a 700 px overflow-x:auto strip of 30 date buttons, 100 px wide and 10 px apart. On load `Dec 8`
+     (x 786..886) sits past the strip's right edge (716) inside the viewport and `Dec 25` (x 2656) past the right edge
+     of a 1200 px viewport. `Away button` is pushed off screen with nothing that scrolls sideways around it. `Menu item`
+-    is position:fixed inside the strip and shown beside it (x 760), so the strip neither clips nor scrolls it. The
+-    page counts every wheel event's deltaX and deltaY in #wheel. */
++    is position:fixed inside the strip and shown beside it (x 760, y 200), so the strip neither clips nor scrolls it.
++    The page counts every wheel event's deltaX and deltaY in #wheel. */
+  body{font-family:-apple-system,sans-serif;margin:16px}
+  #strip{width:700px;display:flex;gap:10px;overflow-x:auto;padding:4px 0}
+  #strip>button{flex:0 0 100px;height:40px}
+- #menu{position:fixed;left:760px;top:16px}
++ #menu{position:fixed;left:760px;top:200px}
+  #away{position:absolute;left:-400px;top:160px}
+ </style>
+ <body>
+ <div id=strip><div id=menu><button id=menuitem>Menu item</button></div></div>
+-<p id=status>picked none</p>
++<p id=picked>picked none</p>
+ <p id=wheel>wheel dx=0 dy=0</p>
+ <button id=away>Away button</button>
+ <script>
+@@ -26,7 +26,7 @@
+  }, {passive: true});
+  addEventListener('click', e => {
+    const b = e.target.closest('button');
+-   if (b) status.textContent = 'picked ' + (/^d\d+$/.test(b.id) ? b.id.slice(1) : b.id);
++   if (b) picked.textContent = 'picked ' + (/^d\d+$/.test(b.id) ? b.id.slice(1) : b.id);
+  });
+ </script>
+ <script src=probe.js></script>

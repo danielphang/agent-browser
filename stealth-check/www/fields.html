@@ -34,6 +34,13 @@ line two</textarea></label></p>
 <p><input type=range id=vol aria-label="Volume" min=0 max=10 value=3></p>
 <p><a id=lnk href="page2.html">Page two</a></p>
 <p><input id=focusme aria-label="Focus box" value="typed" autofocus></p>
+<!-- Issue #286: rich-text editors with no ARIA role, which Chrome lists as `generic`. A bare contenteditable div that
+     holds text, Quill's empty editor, and an iframe whose body is the editor, as TinyMCE and CKEditor 4 build it. -->
+<div id=bare contenteditable style="border:1px solid #888;min-height:2em;width:14em;font-size:20px">has text</div>
+<div class=ql-container style="border:1px solid #888;width:14em;margin-top:8px;font-size:20px"><div class=ql-editor
+  contenteditable=true style="min-height:2em"><p><br></p></div></div>
+<iframe id=rte title="Rich Text Area" style="width:14em;height:4em;margin-top:8px;font-size:20px" srcdoc="<!doctype html>
+  <body contenteditable aria-label='Rich Text Area' style='margin:4px;min-height:2em'><p><br></p></body>"></iframe>
 <script>document.getElementById('mixed').indeterminate = true;</script>
 <script>
 const city = document.getElementById('city'), cities = ['Santa Clara', 'Sunnyvale'];

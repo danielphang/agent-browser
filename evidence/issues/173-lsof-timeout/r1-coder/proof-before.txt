@@ -1,0 +1,141 @@
+code at: 17f31ba tests for #173: chrome_pid gives up on a stalled lsof and passes -b
+scratch: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173.tsqEaX
+
+$ /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173.tsqEaX/bin/abx open http://127.0.0.1:8793/index.html
+ok
+url=http://127.0.0.1:8793/index.html title=probe
+real 4.51
+user 0.55
+sys 0.59
+exit=0
+
+real lsof -b -w finds the throwaway Chrome:
+pid=14549
+--user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173.tsqEaX/prof
+
+$ /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173.tsqEaX/bin/abx snapshot
+ok
+http://127.0.0.1:8793/index.html · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e14]
+- button "Click me" [e15]
+- textbox "type here" [e4]
+- StaticText "Name field" [e20]
+- textbox "Name field" [e5]
+- link "Open page two" [e23] -> http://127.0.0.1:8793/page2.html?tag=p2
+- link "Special offers" [e26] -> http://127.0.0.1:8793/trap.html
+- textbox "Email confirm" [e6]
+- button "Covered button" [e29]
+- StaticText "overlay" [e31]
+- checkbox "Agree" [e11]
+- StaticText "I agree to terms" [e33]
+- StaticText "Covered text" [e34]
+- StaticText "Free gift" [e35]
+- StaticText "Shadow root text" [e36]
+- textbox "Disabled field" (disabled) [e7]
+- textbox "Readonly field" = "fixed" (readonly) [e8]
+- button "Span button" [e72]
+- button "Div button" [e73]
+- button "Late icon" [e74]
+- textbox "Late field" [e9]
+- button "Late tab icon" [e75]
+- textbox "Late tab field" [e10]
+- combobox "Fruit picker" = "Fruit" [e47]
+- button "Load more" [e50]
+- StaticText "Scrollable box" [e55]
+- button "Inner button" [e56]
+- button "Far button" [e58]
+real 0.14
+user 0.07
+sys 0.05
+exit=0
+
+fake lsof first on PATH: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173.tsqEaX/fake/lsof
+
+$ /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173.tsqEaX/bin/abx snapshot
+ok
+http://127.0.0.1:8793/index.html · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e88]
+- button "Click me" [e15]
+- textbox "type here" [e4]
+- StaticText "Name field" [e20]
+- textbox "Name field" [e5]
+- link "Open page two" [e23] -> http://127.0.0.1:8793/page2.html?tag=p2
+- link "Special offers" [e26] -> http://127.0.0.1:8793/trap.html
+- textbox "Email confirm" [e6]
+- button "Covered button" [e29]
+- StaticText "overlay" [e31]
+- checkbox "Agree" [e11]
+- StaticText "I agree to terms" [e33]
+- StaticText "Covered text" [e34]
+- StaticText "Free gift" [e35]
+- StaticText "Shadow root text" [e36]
+- textbox "Disabled field" (disabled) [e7]
+- textbox "Readonly field" = "fixed" (readonly) [e8]
+- button "Span button" [e72]
+- button "Div button" [e73]
+- button "Late icon" [e74]
+- textbox "Late field" [e9]
+- button "Late tab icon" [e75]
+- textbox "Late tab field" [e10]
+- combobox "Fruit picker" = "Fruit" [e47]
+- button "Load more" [e50]
+- StaticText "Scrollable box" [e55]
+- button "Inner button" [e56]
+- button "Far button" [e58]
+real 20.17
+user 0.08
+sys 0.03
+exit=0
+
+$ /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173.tsqEaX/bin/abx scroll down 100
+ok
+url=http://127.0.0.1:8793/index.html title=probe
+real 41.24
+user 0.13
+sys 0.09
+exit=0
+
+real lsof again, ABX_PROFILE set to another dir: check_profile must warn
+
+$ env ABX_PROFILE=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173.tsqEaX/other /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173.tsqEaX/bin/abx snapshot
+ok
+warning: the Chrome on port 9351 runs profile /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173.tsqEaX/prof, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173.tsqEaX/other; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1:8793/index.html · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e89]
+- button "Click me" [e15]
+- textbox "type here" [e4]
+- StaticText "Name field" [e20]
+- textbox "Name field" [e5]
+- link "Open page two" [e23] -> http://127.0.0.1:8793/page2.html?tag=p2
+- link "Special offers" [e26] -> http://127.0.0.1:8793/trap.html
+- textbox "Email confirm" [e6]
+- button "Covered button" [e29]
+- StaticText "overlay" [e31]
+- checkbox "Agree" [e11]
+- StaticText "I agree to terms" [e33]
+- StaticText "Covered text" [e34]
+- StaticText "Free gift" [e35]
+- StaticText "Shadow root text" [e36]
+- textbox "Disabled field" (disabled) [e7]
+- textbox "Readonly field" = "fixed" (readonly) [e8]
+- button "Span button" [e72]
+- button "Div button" [e73]
+- button "Late icon" [e74]
+- textbox "Late field" [e9]
+- button "Late tab icon" [e75]
+- textbox "Late tab field" [e10]
+- combobox "Fruit picker" = "Fruit" [e47]
+- button "Load more" [e50]
+- StaticText "Scrollable box" [e55]
+- button "Inner button" [e56]
+- button "Far button" [e58]
+real 0.15
+user 0.08
+sys 0.05
+exit=0
+evidence/issues/173-lsof-timeout/r1-coder/proof.sh: line 38: 14538 Terminated: 15          python3 "$WT/stealth-check/server.py" "$WT/stealth-check/www" "$S/probe.log" "$WEB"
+
+cleanup: chrome left=0 server left=0

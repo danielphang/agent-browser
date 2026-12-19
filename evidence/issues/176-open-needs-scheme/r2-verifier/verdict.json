@@ -1,0 +1,70 @@
+{
+  "stage": "issue-176-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 176 (Evidence, Proposed fix, Done when; no comments)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "evidence/issues/176-open-needs-scheme/INTENT.md, REPORT.md, r1-verifier/verdict.json, rf1-coder/verdict.json, rf1-coder/hostless_repro.sh, rf1-coder/hostless-main-vs-branch.txt, r1-verifier/real_repro.sh",
+    "git diff e6a4c2e..f47fca9 (fix wave rf1: abx/abx/cli.py url_arg and Run.act, abx/tests/test_open_url.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, INTENT.md)",
+    "abx/abx/cli.py (every act() call site: only cmd_open passes a domain; check_status; log_row)",
+    "abx/abx/pace.py (domain_of, pace_skipped, Pacer.before/after/response)",
+    "abx/tests/test_site_notes.py act_on and DECISIONS.md #176 ruling by the r1 verifier"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 0a3936f (code = f47fca9), cd abx && uv run pytest -q: 635 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "integration t_abx.py at 0a3936f (lane A, port 9335 free before the run, screen locked): SUMMARY 133 PASS, 0 FAIL, 5 not exercised (all lock-forced focus checks), exit 0, first run",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched diff, git log -p --first-parent --no-merges 0857d83..HEAD -- abx/tests stealth-check/t_abx.py (no merge commits on the branch): the only removed or changed line is test_site_notes.py:38, ruled accepted by the r1 verifier in DECISIONS.md; the ruling still holds after rf1 because act_on passes the domain 'example.com' explicitly, so the act change does not touch it; the fix wave e6a4c2e..HEAD removes or changes 0 test lines (adds 23 in test_open_url.py)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof (Done-when), real CLI + throwaway Chrome (ABX_PORT=9346, pacing on, local stealth-check/www only): branch `abx open example.com` and `abx open b.test/index.html` with the tab on a held ::1 print 'abx open: error: argument url: expected a full URL like https://example.com/, got ...', exit 2 in 0.1 s, ::1 hist unchanged (no slot spent); `abx open http://a.localhost:8765/...` (another site, full URL) from the held ::1 waits 0 s (1.5 s total), slot on a.localhost. Unit half (test_open_url.py: exit 2 with no chrome.ensure call; open https://b.test/ from a held a.test does not wait) green inside pytest.txt",
+      "result": "pass",
+      "evidence": "regression-main-vs-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same script and Chrome, main 7f3c0e4 vs branch 0a3936f, ::1 held 20 s before each probe: schemeless (b.test/index.html, example.com) main waits 19.8-19.9 s, spends a ::1 slot, then CDPError exit 1; branch exit 2 in 0.1 s. Hostless (about:blank, file:/// probe page, data: page; V1 re-check) main loads each after 'paced: waiting 19.9s' and a ::1 slot; branch loads each (same url= and title= lines) in 1.5 s, slot on '', ::1 hold untouched (the next ::1 open waits 18.3 s of it). Full URL to a.localhost: 1.5 s, no wait, on both. Branch is never worse than main on any probe",
+      "result": "pass",
+      "evidence": "regression-main-vs-branch.txt"
+    },
+    {
+      "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the integration run; integration.txt NOT-EXERCISED lines. The fix wave touches only url_arg and one line of Run.act, not launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "nit",
+      "lens": "usability (r1 V2 / rf1 F3, carried forward, not addressed by the fix wave)",
+      "location": "abx/abx/cli.py:84 url_arg (urlsplit raises ValueError)",
+      "claim": "A URL urlsplit cannot parse still gets argparse's generic 'invalid url_arg value' with no https:// hint. Exit 2 and Chrome untouched, so nothing waits and nothing is reported as done.",
+      "evidence": "regression-main-vs-branch.txt: '$ [branch] abx open http://[::1' -> '[exit 2] ... abx open: error: argument url: invalid url_arg value: 'http://[::1''",
+      "reproduced": true,
+      "fix": "Catch ValueError in url_arg and raise the same ArgumentTypeError message."
+    },
+    {
+      "id": "R2-2",
+      "severity": "nit",
+      "lens": "docs (fix wave's own diff)",
+      "location": "skills/browser/SKILL.md:157-158 (abx open line)",
+      "claim": "rf1 shortened the doc to 'The URL needs its scheme'. view-source: and javascript: URLs have a scheme and are refused with exit 2 (DECISIONS.md records why), so the shipped skill no longer says which URLs open takes. Low impact: SKILL.md only uses open for the start URL the user gave.",
+      "evidence": "regression-main-vs-branch.txt: branch 'view-source:http://[::1]:8765/index.html' and 'javascript:void(0)' -> exit 2 'expected a full URL like https://example.com/'",
+      "reproduced": true,
+      "fix": "Say 'a full URL (https://example.com/), or an about:, data: or file: URL'."
+    }
+  ],
+  "summary": "The fix wave closes V1 (blocking, Severity a). On one throwaway Chrome with local pages only, main loads about:blank, a file:/// probe page and a data: page each after waiting out the held ::1 (19.9 s) and spending a ::1 slot. The branch loads each in 1.5 s, paces them on '', and leaves the ::1 hold alone. The issue's own proof holds at this head: a schemeless open exits 2 in 0.1 s with a message naming https://, with no wait and no slot, where main waits 19.8 s, spends the slot and fails with CDPError. Branch is never worse than main on any probe (regression-main-vs-branch.txt). Unit suite 635 passed. t_abx 133 PASS, 0 FAIL, 5 focus checks not exercised (screen locked), passed on the first run. The fix wave adds test lines only. The r1 ruling on test_site_notes.py:38 still holds. The act change (`domain if domain is not None`) affects only cmd_open, the one caller that passes a domain. Upper-case FILE:// and file://localhost/ both load (the latter is paced on localhost, which is skipped). Back-to-back hostless opens wait the normal act gap on '' (3.3 s, 6.7 s), as main already does once the tab is on a hostless page. Two nits left: V2 (still open) and the SKILL.md wording. No CDP change, no new tell."
+}

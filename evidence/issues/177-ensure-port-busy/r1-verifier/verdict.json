@@ -1,0 +1,98 @@
+{
+  "stage": "issue-177-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 177 (body, Done when)",
+    "git diff origin/main...HEAD (abx/abx/chrome.py, abx/abx/cli.py, DECISIONS.md, DESIGN-abx.md, README.md, skills/browser/SKILL.md)",
+    "abx/abx/chrome.py (whole file at d46cdcf)",
+    "abx/abx/cli.py (profile_settings, Run.main, check_profile)",
+    "abx/tests/test_launch.py",
+    "evidence/issues/177-ensure-port-busy/INTENT.md, REPORT.md",
+    "evidence/issues/177-ensure-port-busy/r1-coder/verdict.json, proof.sh, proof-branch.txt, red.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at d46cdcf (cd abx && uv run pytest -q): 642 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py (lane A) at d46cdcf, screen locked: 133 PASS, 0 FAIL, 5 not exercised, exit 0; `launch: abx open launches Chrome` and `launch: exact Chrome flags` PASS (launch flags unchanged, no new tell)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched diff: da92cb3..HEAD touches abx/tests only in 921563a, 0 removed or changed lines (origin/main..HEAD: test_launch.py +196 -0); no merge commits; nothing to rule in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue Done-when, real run (repro.sh case 1, throwaway profile, local only): python3 -m http.server on 9381 -> branch prints `error: port 9381 is in use by another program (pid 72903: ... -m http.server 9381 ...)` in 0.15 s incl. uv startup, exit 1, no SingletonLock and 0 Chrome processes on the profile; with the server stopped the next snapshot launches and prints ok (2.79 s)",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "issue Done-when, unit part (404 holder, slow answer, live SingletonLock, no `open` call) covered by test_launch.py inside the green suite; red at main for the issue's reasons in the coder's raw run (4 failed, 2 passed)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same script (repro.sh), main = origin/main e794d31: case 1 main 15.87 s RuntimeError + Chrome left (lock studio-72558), then 15.60 s again with the port free, branch 0.15 s error + nothing left, then ok; case 3 (Chrome on profile without port) main 15.69 s, branch 0.14 s profile error; case 4 (Chrome SIGSTOPped 3 s) main 5.27 s and a second chrome://newtab/ page, branch 3.12 s and pages unchanged. Branch better on all three issue cases. Case 2 of the same script is V1's defect reproduction (finding evidence, not this check): there main is better",
+      "result": "pass",
+      "evidence": "repro-main.txt"
+    },
+    {
+      "name": "focus checks (front restored after launch, no focus steal); the launch path changed",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the integration run and the repro runs; integration.txt NOT-EXERCISED lines"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/chrome.py ws_url (return json.load(r)[\"webSocketDebuggerUrl\"]) and ensure (`if url := ws_url(port)` ... `else: launch`)",
+      "claim": "Severity (a), main does better on the same reproduction. ws_url uses None to mean 'nothing listens', but a listener that answers 200 JSON with a null (or empty) webSocketDebuggerUrl also returns a falsy value, so ensure treats a held port as a free one: it launches Chrome onto the profile while another program holds 127.0.0.1:N, waits 15 s, prints `nothing answered on port N` (something did answer), and leaves a Chrome on the profile, which is the exact symptom #177 removes. Main fails in 0.15 s (`InvalidURI`) and launches nothing. The trigger is contrived (real Chrome always sends a ws URL), but the rule is mechanical and the fix is one line.",
+      "evidence": "repro-main.txt case 2 (0.15 s, `SingletonLock: none`, 0 Chrome processes) vs repro-branch.txt case 2 (15.21 s, `SingletonLock: studio-72994`, 11 Chrome processes on the profile); in-process: edge-branch.txt `case=json-null-url ... open_calls=1` vs edge-main.txt `open_calls=0`",
+      "reproduced": true,
+      "fix": "In ws_url, return the URL only when it is a non-empty string (e.g. `if isinstance(url := json.load(r)[\"webSocketDebuggerUrl\"], str) and url: return url`) and fall through to Unavailable otherwise; add TypeError to the caught tuple (closes V2 too). Add a test (added lines only): a holder answering {\"webSocketDebuggerUrl\": null} gives the port-in-use error with no `open` call."
+    },
+    {
+      "id": "V2",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/chrome.py ws_url, `except (ValueError, KeyError, http.client.HTTPException)`",
+      "claim": "A 200 answer whose JSON is not an object (`[]`, `\"x\"`) raises TypeError, which ws_url does not catch, so the user sees `error: TypeError: list indices must be integers ...` instead of the port-in-use line that names the holder. Main does the same (not a regression), but it contradicts the branch's own contract in REPORT.md/DESIGN-abx.md that any answer that is not Chrome's /json/version fails with the port-in-use error.",
+      "evidence": "edge-branch.txt and edge-main.txt: `case=json-array ... raised builtins.TypeError: list indices must be integers or slices, not str`, `case=json-string ... TypeError`",
+      "reproduced": true,
+      "fix": "Add TypeError to the caught tuple (or the isinstance check in V1's fix)."
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "README.md profiles paragraph (`If another program holds it ... the command fails at once`)",
+      "claim": "A program that accepts and closes (or never answers) waits the full 15 s before it is named (edge-branch.txt accept-close: 15.11 s, no launch). DECISIONS.md records this cost; README's 'at once' overstates it. Branch is still better than main here (main: 15.49 s and a launch).",
+      "evidence": "edge-branch.txt `case=accept-close ... elapsed=15.11s open_calls=0`; edge-main.txt `case=accept-close ... elapsed=15.49s open_calls=1`",
+      "reproduced": true,
+      "fix": "Say 'fails and names the pid' (or 'at once when it answers') instead of 'at once'."
+    },
+    {
+      "id": "V4",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/chrome.py ws_url, `except OSError: raise`",
+      "claim": "The clause looks redundant but is load-bearing: http.client.RemoteDisconnected is both ConnectionResetError and BadStatusLine, so without it a listener that hangs up (a full listen queue) would be reported as 'in use by another program'. A reader is likely to delete it. Same for the `listener()` text, which prints a multi-line command with octal escapes (`\\012`) in repro-branch.txt case 2.",
+      "evidence": "repro-branch.txt case 2 error line; Python http.client: `class RemoteDisconnected(ConnectionResetError, BadStatusLine)`",
+      "reproduced": true,
+      "fix": "Catch `http.client.RemoteDisconnected` explicitly before HTTPException (re-raise), or name it in the docstring."
+    }
+  ],
+  "summary": "The issue's Done-when holds end to end: the http.server reproduction prints the port-in-use error naming the python pid in 0.15 s and leaves no Chrome, and the unit tests with a recording subprocess.run cover 404, slow answer and live lock. Unit 642 passed, integration 133 PASS 0 FAIL (focus checks not exercised: screen locked), tests only added. Branch beats main on 3 of 4 reproduction cases, but on a listener answering {\"webSocketDebuggerUrl\": null} main fails in 0.15 s with no launch while the branch launches Chrome onto the profile and leaves it (V1, blocking by Severity (a); one-line fix). Non-object JSON gives a TypeError (V2, should-fix, same on main). No new CDP method, launch flags unchanged."
+}

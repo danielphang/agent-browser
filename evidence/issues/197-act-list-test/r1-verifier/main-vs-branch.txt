@@ -1,0 +1,7 @@
+Same command `uv run pytest -q` in abx/ on both trees (unit.txt: branch 2aae58b3; main-unit.txt: git archive of origin/main a70bcc17).
+  unit.txt:770 passed in 73.61s (0:01:13)
+  main-unit.txt:769 passed in 73.61s (0:01:13)
+Collected ids: main 769, branch 770
+$ comm -3 ids-main.txt ids-branch.txt   (left: main only; right: branch only)
+	tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
+Same act-list test on main's tree (cases.txt case main): passes; on b4c1679's tree: fails naming select and upload.

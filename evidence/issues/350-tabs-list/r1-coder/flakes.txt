@@ -1,0 +1,23 @@
+# Integration runs for #350, lane A (CDP 9335, web 8771), screen locked in both (screen-state.txt, proto/screen-state.txt: loginwindow)
+
+run                         file                     summary                                        load at start
+validation (before commits) proto/integration.txt    223 PASS, 0 FAIL, 9 not exercised, exit 0      { 4.15 6.97 6.07 }
+final, HEAD 108be077        integration.txt          222 PASS, 1 FAIL, 9 not exercised, exit 1      { 14.92 8.03 6.14 }
+
+The validation run used the uncommitted tests, fixtures and cmd_tabs. cmd_tabs's docstring was reworded while it
+ran, and its inner helper was renamed (under -> tree) after it; nothing else in abx/ or stealth-check/ changed.
+
+Checks 222-224 (#350) PASS in both runs; 225 (frontmost unchanged during `abx tabs`) is NOT-EXERCISED in both
+(screen locked), and its detail shows the frontmost pid before and during each `abx tabs` was the same (633,
+loginwindow) and never the test Chrome.
+
+The 9 not exercised: launch frontmost restore, the #233 prerender check, focus steal, five "frontmost app restored
+after new-tab click" (three from main's checks, two from check_tabs's target=_blank clicks), and check 225.
+
+The one FAIL, final run: check 63 (#34, a tab the page opens during `wait --text`): click 2.4 s, wait 5.3 s, no popup,
+the next snapshot without `new tab:`. Tracked in #149 (the page opens the tab 4 s after the click, inside Chrome's
+~5 s user-activation window). Load at the run's start was { 14.92 8.03 6.14 }. The diff adds the `tabs` subcommand
+and a check that runs after check 63 (12j vs 11d) and touches no wait or adoption code. It passed in the validation
+run. Repeated 3 times with the check's own commands on a throwaway Chrome (flake63/repro.py, flake63/repeats.txt):
+0 of 3 fail, so a flake by the workflow's rule. Commented on #340:
+https://github.com/danielphang/agent-browser/issues/340#issuecomment-7857044060

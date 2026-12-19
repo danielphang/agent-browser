@@ -1,0 +1,16 @@
+$ git log -p --first-parent --no-merges 4f572f5c..HEAD -- abx/tests stealth-check/t_abx.py
+exit 0
+$ git log --merges --oneline 4f572f5c..HEAD
+exit 0
+$ git show --numstat --format=%H%n%s 4f572f5c -- abx/tests stealth-check/t_abx.py stealth-check/www
+4f572f5c2607c4df409cb401b95baaf32fa8fa31
+tests for #274: snapshot marks required and invalid fields
+
+26	0	abx/tests/test_snapshot.py
+23	0	stealth-check/t_abx.py
+20	0	stealth-check/www/required.html
+$ git diff ce6ca774 HEAD --numstat -- abx/tests stealth-check/t_abx.py
+26	0	abx/tests/test_snapshot.py
+23	0	stealth-check/t_abx.py
+$ git diff ce6ca774 HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0

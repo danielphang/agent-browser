@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 DAY = 24 * 3600
+FLOOR_S = 1.0  # no gap is shorter (before the challenge multiplier); ACCEPTANCE check 11 grades against it
 # HTTP 429/503 (TELLS D12). Retry-After is not readable without the Network domain, so back off conservatively:
 # BACKOFF_S x 2^(n-1) for the n-th consecutive one on a domain, at most BACKOFF_MAX_S, +0-20 % jitter.
 BACKOFF_STATUS, BACKOFF_S, BACKOFF_MAX_S = (429, 503), 120.0, 1800.0
@@ -18,6 +19,13 @@ BACKOFF_STATUS, BACKOFF_S, BACKOFF_MAX_S = (429, 503), 120.0, 1800.0
 # "caps": {"*": {...}, "<domain>": {...}}; a domain's entry beats "*", which beats these; null turns a window off.
 DEFAULT_CAPS = {"10s": 5, "1m": 20, "10m": 120, "1h": 400, "24h": 2000}
 UNIT_S = {"s": 1, "m": 60, "h": 3600}
+# Longest wait the CLI lets an act sleep unless ABX_MAX_WAIT says otherwise (#189): under the agent's tool timeout
+# (Claude Code kills a foreground command at 600 s) with time left to launch Chrome and run the act.
+MAX_WAIT_S = 540.0
+
+
+class TooLong(Exception):
+    """Pacer.before refused to wait past max_wait; pacing.json is unchanged."""
 
 
 def domain_of(url):
@@ -38,13 +46,13 @@ def window_s(key):
 
 
 def sample_gap(kind, multiplier, rng):
-    return rng.lognormvariate(math.log(5.0 if kind == "open" else 2.5), 0.4) * multiplier
+    return max(FLOOR_S, rng.lognormvariate(math.log(5.0 if kind == "open" else 2.5), 0.4)) * multiplier
 
 
 class Pacer:
-    def __init__(self, state_path, *, clock=time.time, sleep=time.sleep, rng=None, env=None):
+    def __init__(self, state_path, *, clock=time.time, sleep=time.sleep, rng=None, env=None, max_wait=math.inf):
         self.path, self.clock, self.sleep = Path(state_path), clock, sleep
-        self.rng, self.env = rng or random.Random(), env
+        self.rng, self.env, self.max_wait = rng or random.Random(), env, max_wait
         self.cap = None  # the cap that made the last before() wait, e.g. "20/1m"
         self._reserved = None
 
@@ -89,7 +97,8 @@ class Pacer:
 
     def before(self, domain):
         """Wait for this domain's next slot: its gap, and room in every capped window. The slot is reserved under the
-        lock, so agents on one domain take turns."""
+        lock, so agents on one domain take turns. A wait over max_wait raises TooLong before anything is written: a
+        killed wait would keep its slot for an act that never happened (#189)."""
         self.cap = self._reserved = None
         if pace_skipped(domain, self.env):
             return 0
@@ -101,13 +110,17 @@ class Pacer:
                 # the cap-th most recent slot must have left the window (counts later slots too: errs toward waiting)
                 if len(hist) >= cap and (free := hist[-cap] + window_s(key)) > slot:
                     slot, self.cap = free, f"{cap}/{key}"
+            why = (f"cap {self.cap.replace('/', ' per ')}" if self.cap
+                   else "backoff after HTTP 429/503" if st.get("backoff", {}).get(domain) else "")
+            if slot - now > self.max_wait:
+                raise TooLong(f"paced: next act on {domain} allowed in {slot - now:.0f}s{f' ({why})' if why else ''}; "
+                              "not waiting")
             st["next"][domain] = slot + sample_gap("act", self._mult(st), self.rng)
             self._reserved = (domain, st["next"][domain])
             self._record(st, domain, slot)
         if slot <= now:
             return 0
-        why = f" (cap {self.cap.replace('/', ' per ')} on {domain})" if self.cap else ""
-        print(f"paced: waiting {slot - now:.1f}s{why}", file=sys.stderr, flush=True)
+        print(f"paced: waiting {slot - now:.1f}s{f' ({why} on {domain})' if why else ''}", file=sys.stderr, flush=True)
         self.sleep(slot - now)
         return slot - now
 
@@ -123,20 +136,26 @@ class Pacer:
                     self._record(st, d, now)  # the act loaded a page there too
         return gap
 
-    def response(self, domain, status, landed_domain=None):
-        """A new document came with HTTP `status` after an act paced on `domain` that landed on `landed_domain` (they
-        differ after a redirect). 429/503: hold both (never shortening a later slot) and return the longest wait;
-        anything else ends their backoff streaks and returns 0."""
+    def response(self, domain, status, landed_domain=None, kind="act", start_status=0):
+        """A new document came with HTTP `status` after an act of `kind` paced on `domain` that started on a page with
+        HTTP status `start_status` (0: none) and landed on `landed_domain` (they differ after a redirect or a cross-site
+        click). 429/503: hold both (never shortening a later slot) and return the longest wait. Anything else returns 0
+        and ends the backoff streak of `landed_domain or domain`, and of `domain` too unless an act other than `open`
+        started on a page with no normal answer (`start_status` 0, 429 or 503), such as a click on `domain`'s own 429
+        page, which asked `domain` nothing (#175). An `open` asked `domain`, and a link on a page it answered may lead
+        through its redirect, as a 429 hold of it assumes (#175 V1, V2)."""
         domains = [d for d in dict.fromkeys((domain, landed_domain)) if d and not pace_skipped(d, self.env)]
         if not domains:
             return 0
         wait = 0
         with self._state() as st:
             streak = st.setdefault("backoff", {})
+            if status not in BACKOFF_STATUS:
+                streak.pop(landed_domain or domain, None)
+                if kind == "open" or start_status not in (0, *BACKOFF_STATUS):
+                    streak.pop(domain, None)
+                return 0
             for d in domains:
-                if status not in BACKOFF_STATUS:
-                    streak.pop(d, None)
-                    continue
                 streak[d] = n = streak.get(d, 0) + 1
                 w = min(BACKOFF_S * 2 ** (n - 1), BACKOFF_MAX_S) * self.rng.uniform(1.0, 1.2)
                 st["next"][d] = max(float(st["next"].get(d, 0.0)), self.clock() + w)

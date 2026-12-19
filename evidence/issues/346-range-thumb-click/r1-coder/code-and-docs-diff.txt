@@ -1,0 +1,176 @@
+$ git diff 37b7043c..51929195 --stat
+ DECISIONS.md            | 31 +++++++++++++++++++++++++++++++
+ DESIGN-abx.md           |  8 ++++++--
+ TELLS.md                |  2 +-
+ abx/abx/page.py         | 28 +++++++++++++++++++++-------
+ skills/browser/SKILL.md |  2 ++
+ 5 files changed, 61 insertions(+), 10 deletions(-)
+$ git diff 37b7043c..51929195
+diff --git a/DECISIONS.md b/DECISIONS.md
+index aec9eac2..253b95aa 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -3180,3 +3180,34 @@ Undo: revert 313acb1.
+   `git merge origin/main` (`rebased-tests.txt`, 775 passed). The DECISIONS.md conflict was two appends; both kept.
+   Evidence: `evidence/issues/345-type-settle/gates.txt`, `REPORT.md`.
+ - **Undo.** Revert the #345 squash commit; #372 stays valid either way.
++
++## #346: `click` on a native range input presses its thumb; every guard still judges the input (2026-12-18, burn-down loop 5, r1 coder)
++- **What.** `click_node` takes its press point from the box `Tab.thumb` returns. For a range `<input>` (`RANGE_JS`)
++  that is its thumb, the DIV with id `thumb` in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce);
++  for any other element it is the element. Main pressed a random point in the inner 60 % of the input's box, which
++  lies on the track, and Chrome moved the thumb there. On `stealth-check/www/rangethumb.html` main changed the value
++  in 23 of 25 clicks and printed `ok` for each (`evidence/issues/346-range-thumb-click/r1-coder/main-range-summary.txt`).
++  The branch kept the value in 25 of 25, the range took focus each time, and each click was one trusted mousedown
++  inside the thumb's box (`r1-coder/branch-range-check.txt`).
++- **The input stays the target.** The hidden, inert and disabled guards, the hit test before and after the move,
++  and a cover's name all still judge the input. Only the point comes from the thumb. A hit on the thumb is inside the
++  input (`COVER_JS` crosses shadow roots), so a press on a custom thumb larger than its input is accepted: in the
++  branch run, 3 of 5 presses on the 44 px thumb landed outside the 12 px input's own box and kept the value. Judging
++  the thumb instead would lose the cover's name, because the thumb has no AX node: a range under a cookie dialog
++  would print `covered by div` where main prints `covered by dialog "…" (close: eN)`.
++  `abx/tests/test_range_click.py::test_covered_range_is_refused_naming_its_cover_before_any_press` pins this.
++- **Hover too.** `click_node` looks the thumb up whether or not it presses, so `hover` on a range also ends on its
++  thumb. One path serves both, and a pointer over the thumb changes no value.
++- **Edges, main vs branch** (`r1-coder/edge/main.txt`, `branch.txt`, 3 fresh loads each). A zero-width thumb and an
++  RTL range: main changed the value 3 of 3, the branch 0 of 3. Two stacked ranges whose inputs take no pointer events
++  and whose thumbs do (a price-range slider): main refused 5 of 6 clicks as `covered by div`, the branch clicked 6 of
++  6 and kept both values. A thumb hidden with `display:none`: both refuse `not clickable (hidden)`.
++- **Stealth.** No new CDP method: `DOM.describeNode` is on the allowlist (#283), and `RANGE_JS` runs in the isolated
++  world. The events, their count and their timing are as on main. Only the point inside the element moves. TELLS C3
++  (offset from the centre) stays logged, not gated. A press on a thumb at either end of a range lies up to half the
++  input's width from the input's centre.
++- **Tests.** In 37b7043c, added lines only under `abx/tests` and in `stealth-check/t_abx.py`:
++  `abx/tests/test_range_click.py` (5 tests, 4 red on main), `t_abx.py` `ALL_CHECKS[219..221]` with
++  `check_range_thumb` and the harness-side `thumb_boxes`, and the page `stealth-check/www/rangethumb.html`.
++  `stealth-check/www/probe.js` changes one line to log each mousedown's `isTrusted`.
++- **Undo.** Revert the #346 squash commit.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index e2f10c4c..934e2cc6 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -26,7 +26,7 @@ Consequences:
+   `Page.getNavigationHistory`, `Page.navigateToHistoryEntry`, `Page.captureScreenshot`, `Page.getLayoutMetrics`,
+   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
+   `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`, `Page.close` (only `back` in an adopted tab with no
+-  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9; a date or time input's parts, #283), `Page.enable` +
++  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9; a date or time input's parts, #283; a range input's thumb, #346), `Page.enable` +
+   `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event); for `upload` only (#8,
+   DECISIONS D-8): `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles` (+ the event `Page.fileChooserOpened`).
+   Events read only, no command (#290): `Page.downloadWillBegin`, `Page.downloadProgress`. `Page.getFrameTree`: the
+@@ -243,7 +243,11 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
+   which closes; then the same error, and nothing is pressed (#7). `hover` presses nothing, so after its move
+   it only re-checks that the element is still rendered (`hidden` when a menu closed): what the hover reveals
+   may cover the element, and that is the hover working.
+-  Point: random inside inner 60 % of box. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
++  Point: random inside inner 60 % of box. On a range `<input>` (`RANGE_JS`) the box is its thumb's, the DIV with id
++  `thumb` in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce; Chrome 158): Chrome moves the thumb to
++  a press anywhere else on the range and sets a new value, and a press on the thumb only focuses it (#346). Every
++  guard and hit test above still judges the input. A hit on the thumb counts as a hit on the input, and a cover's
++  error names what covers the input. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
+   random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms between moves,
+   duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. The control points stay inside the viewport (the bow
+   flips side, or flattens when neither side has room), so the path never leaves the document; no `mouseMoved` at all
+diff --git a/TELLS.md b/TELLS.md
+index ae150c89..d5939478 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -45,7 +45,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ |---|---|---|---|---|
+ | C1 | Untrusted events (`isTrusted=false`, JS `el.click()`) | CDP Input only | probe `untrustedInput`; t_abx.py "probe: no untrusted input" | TESTED (zendriver `.click()` fails) |
+ | C2 | Click without preceding mouse movement / pointer teleport / straight line (`beh.pointer.teleport`, `beh.pointer.linear`) | curved path (Bezier + jitter), 10–40 moves; none for a click where the pointer already rests in a document that has seen it there (a mouse at rest sends no move); on a document that loaded under the resting pointer, which has seen no move, the click arrives from 20-40 px away (#183) | count `mousemove` before each click; t_abx.py "click: >=10 mousemoves before the click", "probe: every mousedown preceded by >=10 moves, buttons==1" (inside an iframe only `buttons` is gated, the move count is INFO, #187), "rest: `click 350,255`, then `open` a new page and `click 350,255` again …" (#183); unit `test_move.py::test_click_where_pointer_rests_on_a_page_loaded_under_it_arrives_first`. Path straightness: unit test only (`test_human.py::test_long_path_is_not_a_straight_line`) | TESTED (teleport); linear: unit only |
+-| C3 | Click at exact element centre | random point inside inner 60% of box | log offset from centre; t_abx.py prints "click: offset from centre (C3)" as INFO only (no assertion); unit test `test_human.py::test_click_point_inside_inner_60_percent_and_not_fixed` | TODO (harness logs, does not gate) |
++| C3 | Click at exact element centre | random point inside inner 60% of box (of the thumb's box on a range `<input>`, #346) | log offset from centre; t_abx.py prints "click: offset from centre (C3)" as INFO only (no assertion); unit test `test_human.py::test_click_point_inside_inner_60_percent_and_not_fixed` | TODO (harness logs, does not gate) |
+ | C4 | Zero mousedown→mouseup time | 40–140 ms hold | log down→up Δt; t_abx.py "click: mousedown buttons==1, mouseup buttons==0, hold>=30ms" | TESTED |
+ | C5 | Text inserted with no key events (`fill`/`insertText`) | `keyboard.type` per key | probe keydown count vs chars; t_abx.py "type: value and keydowns == chars typed" | TESTED (fill=0 keys, type=5) |
+ | C6 | Uniform keystroke timing — both flight (between keys) and dwell (down→up); rule fires at sd < 5 ms (`beh.key.uniform`). Playwright `keyboard.type` sends down/up back-to-back | own loop: `keyboard.down`, 50–120 ms dwell, `up`, log-normal flight, occasional pauses; chord keys (`press`, `type --clear`, `type`'s chord to a field's end) go out 50–120 ms apart (#170: `--clear` was 15–45 ms) | log dwell + flight Δt sd; t_abx.py "type: key timing sd > 5 ms (dwell, flight)"; unit `test_type.py::test_keys_before_the_text_are_held_50_to_120_ms_like_press` (#170) | TESTED |
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index b1ef6667..193f7134 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -223,6 +223,8 @@ NO_TEXT_JS = """function () {
+ DATE_FIELD_JS = """function () {
+   return this.localName === 'input' && ['date', 'time', 'month', 'week', 'datetime-local'].includes(this.type);
+ }"""
++# Run on a node a pointer goes to: true for a range <input>, whose thumb Chrome moves to a press anywhere else on it.
++RANGE_JS = "function () { return this.localName === 'input' && this.type === 'range'; }"
+ # Run on the clicked node: where keys would go in its document, if not somewhere that may take them: 'body' when
+ # nothing editable has focus (page shortcuts listen there), the role of a custom control a key would activate, else
+ # NO_TEXT_JS's reason for the focused element, open shadow roots crossed.
+@@ -260,13 +262,14 @@ def _url(node):
+     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
+ 
+ 
+-def _spinbuttons(node):
+-    """Backend ids of the role=spinbutton elements in a DOM.describeNode tree, shadow roots included, in order."""
++def _parts(node, name, value):
++    """Backend ids of the elements whose attribute `name` is `value` in a DOM.describeNode tree, shadow roots included,
++    in order."""
+     attrs = node.get("attributes", [])
+-    if dict(zip(attrs[::2], attrs[1::2])).get("role") == "spinbutton":
++    if dict(zip(attrs[::2], attrs[1::2])).get(name) == value:
+         yield node["backendNodeId"]
+     for child in node.get("shadowRoots", []) + node.get("children", []):
+-        yield from _spinbuttons(child)
++        yield from _parts(child, name, value)
+ 
+ 
+ def iframe_line(node, sub):
+@@ -769,11 +772,20 @@ class Tab:
+         if not await self.call(backend_id, DATE_FIELD_JS):
+             return backend_id
+         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
+-        for part in _spinbuttons(node):
++        for part in _parts(node, "role", "spinbutton"):
+             if not await self.hidden(part):
+                 return part
+         return backend_id
+ 
++    async def thumb(self, backend_id):
++        """The node whose box the pointer goes to on `backend_id`: a range <input>'s thumb, a DIV with id "thumb" in its
++        user-agent shadow tree, else the node. A press elsewhere on a range moves the thumb there and sets a new value;
++        a press on the thumb only focuses the range (#346)."""
++        if not await self.call(backend_id, RANGE_JS):
++            return backend_id
++        node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
++        return next(_parts(node, "id", "thumb"), backend_id)
++
+     async def hover_node(self, backend_id):
+         """click_node's guarded path to the element, then leave the pointer there (no press)."""
+         await self.click_node(backend_id, press=False)
+@@ -788,10 +800,12 @@ class Tab:
+         is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+         approves, else `off-screen` (#287). `file_ok`
+         (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+-        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277)."""
++        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
++        point comes from `thumb`'s box; every check still judges the element (#346)."""
+         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                       or press and await self.call(backend_id, DISABLED_JS)):
+             raise NotClickable(reason)
++        part = await self.thumb(backend_id)
+         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+         top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+         anchor, f = backend_id, self
+@@ -812,7 +826,7 @@ class Tab:
+ 
+         for _ in range(30):
+             vw, vh = (await top.viewport())[:2]
+-            x, y, w, h = await self.box(backend_id)
++            x, y, w, h = await self.box(part)
+             px, py = x + fx * w, y + fy * h
+             clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 43d63a67..eaaa873b 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -209,6 +209,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+   (about 1 s per screenful — for a target many screens away, `abx scroll` there first), and swipes a strip that
+   scrolls sideways (dates, time slots, cards, a wide table) to an item scrolled out of it. A carousel that snaps
+   slide by slide may not move for that swipe: if an item in one stays `(off-screen)`, use its next/previous buttons.
++  A `click` on a native range input, one kind of `slider` line, presses its thumb: the slider takes focus and keeps
++  its value.
+   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
+   `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
+   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`, `(disabled)` (a

@@ -1,0 +1,18 @@
+$ git show --stat --format='%H %s' 35f8ac9a -- abx/tests stealth-check/t_abx.py
+35f8ac9aa3f699376f1f85760d442ec7615ff1c9 tests for #284: a "Leave site?" on back (history) or open hands off with exit 3, never ok
+
+ abx/tests/test_leave_site.py | 122 +++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py       |  26 +++++++++
+ 2 files changed, 148 insertions(+)
+
+$ git show 35f8ac9a -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   # removed test lines in the tests commit
+0
+
+$ git log -p --first-parent --no-merges 35f8ac9a..HEAD -- abx/tests stealth-check/t_abx.py   # at 5810c5260eb76d50b20f6b3aa33f44c5dea9fa0a
+(end; empty = untouched)
+
+$ git log --merges 35f8ac9a..HEAD --oneline
+(end; no merges)
+
+$ git merge-base --is-ancestor origin/main 35f8ac9a && echo tests commit sits on origin/main 09d71e7f
+tests commit sits on origin/main 09d71e7f

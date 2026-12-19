@@ -1,0 +1,105 @@
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-290/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-290/abx
+Installed 7 packages in 6ms
+run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-290-spike/run-20261209-062812
+~/Downloads statement* before: []
+$ abx open http://127.0.0.1:8862/dl.html
+[exit 0]
+ok
+url=http://127.0.0.1:8862/dl.html title=Downloads
+
+downloads: []
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8862/dl.html · Downloads
+- heading "Downloads" [e3]
+- link "Download statement" [e6] -> http://127.0.0.1:8862/statement.csv
+- link "Statement in a new tab" [e9] -> http://127.0.0.1:8862/statement.csv
+- link "No content" [e12] -> http://127.0.0.1:8862/empty.txt
+
+$ abx click e6] -> http://127.0.0.1:8862/statement.csv
+[exit 2]
+usage: abx click [-h] [--dialog {accept,dismiss}] target
+abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'e6] -> http://127.0.0.1:8862/statement.csv'
+
+downloads after click: []
+$ abx open http://127.0.0.1:8862/statement.csv
+[exit 1]
+error: navigation failed: net::ERR_ABORTED
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-290-spike/run-20261209-062812/home/runs/2026-12-09/062817-open.png
+
+downloads after open: ['statement.csv']
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8862/dl.html · Downloads
+- heading "Downloads" [e3]
+- link "Download statement" [e6] -> http://127.0.0.1:8862/statement.csv
+- link "Statement in a new tab" [e9] -> http://127.0.0.1:8862/statement.csv
+- link "No content" [e12] -> http://127.0.0.1:8862/empty.txt
+
+$ abx click e9] -> http://127.0.0.1:8862/statement.csv
+[exit 2]
+usage: abx click [-h] [--dialog {accept,dismiss}] target
+abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'e9] -> http://127.0.0.1:8862/statement.csv'
+
+downloads after new-tab click: ['statement.csv']
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8862/dl.html · Downloads
+- heading "Downloads" [e3]
+- link "Download statement" [e6] -> http://127.0.0.1:8862/statement.csv
+- link "Statement in a new tab" [e9] -> http://127.0.0.1:8862/statement.csv
+- link "No content" [e12] -> http://127.0.0.1:8862/empty.txt
+
+$ abx open http://127.0.0.1:8862/dl.html
+[exit 0]
+ok
+url=http://127.0.0.1:8862/dl.html title=Downloads
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8862/dl.html · Downloads
+- heading "Downloads" [e17]
+- link "Download statement" [e20] -> http://127.0.0.1:8862/statement.csv
+- link "Statement in a new tab" [e23] -> http://127.0.0.1:8862/statement.csv
+- link "No content" [e26] -> http://127.0.0.1:8862/empty.txt
+
+$ abx click e26] -> http://127.0.0.1:8862/empty.txt
+[exit 2]
+usage: abx click [-h] [--dialog {accept,dismiss}] target
+abx click: error: argument target: expected a ref like e12 or a point like 300,200, got 'e26] -> http://127.0.0.1:8862/empty.txt'
+
+$ abx open http://127.0.0.1:8862/empty.txt
+[exit 1]
+error: navigation failed: net::ERR_ABORTED
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-290-spike/run-20261209-062812/home/runs/2026-12-09/062819-open.png
+
+Page.navigate returns: [{"name": "frameId", "description": "Frame id that has navigated (or failed to navigate)", "$ref": "FrameId"}, {"name": "loaderId", "description": "Loader identifier. This is omitted in case of same-document navigation,\nas the previously committed loaderId would not change.", "optional": true, "$ref": "Network.LoaderId"}, {"name": "errorText", "description": "User friendly error message, present if and only if navigation has failed.", "optional": true, "type": "string"}, {"name": "isDownload", "description": "Whether the navigation resulted in a download.", "experimental": true, "optional": true, "type": "boolean"}]
+Page.downloadWillBegin: deprecated=True experimental=True params=[{"name": "frameId", "description": "Id of the frame that caused download to begin.", "$ref": "FrameId"}, {"name": "guid", "description": "Global unique identifier of the download.", "type": "string"}, {"name": "url", "description": "URL of the resource being downloaded.", "type": "string"}, {"name": "suggestedFilename", "description": "Suggested file name of the resource (the actual name of the file saved on disk may differ).", "type": "string"}]
+Page.downloadProgress: deprecated=True experimental=True params=[{"name": "guid", "description": "Global unique identifier of the download.", "type": "string"}, {"name": "totalBytes", "description": "Total expected bytes to download.", "type": "number"}, {"name": "receivedBytes", "description": "Total bytes received.", "type": "number"}, {"name": "state", "description": "Download status.", "type": "string", "enum": ["inProgress", "completed", "canceled"]}]
+Browser events: ['downloadWillBegin', 'downloadProgress']
+raw Page.navigate /statement.csv -> {"frameId": "B20DC669C1C406BC22772DD060DFBEE1", "loaderId": "15AA50F5961502AB26BF1742EB1EA2FA", "errorText": "net::ERR_ABORTED", "isDownload": true}
+  downloadWillBegin after the answer: True (0.001s)
+  Page.downloadWillBegin session=agent {"frameId": "B20DC669C1C406BC22772DD060DFBEE1", "guid": "7ac247b0-07f9-4d4d-93de-85d230e9d51c", "url": "http://127.0.0.1:8862/statement.csv", "suggestedFilename": "statement.csv"}
+  Page.downloadProgress session=agent {"guid": "7ac247b0-07f9-4d4d-93de-85d230e9d51c", "totalBytes": 26, "receivedBytes": 0, "state": "inProgress"}
+  Page.downloadProgress session=agent {"guid": "7ac247b0-07f9-4d4d-93de-85d230e9d51c", "totalBytes": 26, "receivedBytes": 26, "state": "inProgress"}
+  Page.downloadProgress session=agent {"guid": "7ac247b0-07f9-4d4d-93de-85d230e9d51c", "totalBytes": 26, "receivedBytes": 26, "state": "inProgress"}
+  Page.downloadProgress session=agent {"guid": "7ac247b0-07f9-4d4d-93de-85d230e9d51c", "totalBytes": 26, "receivedBytes": 26, "state": "inProgress"}
+  Page.downloadProgress session=agent {"guid": "7ac247b0-07f9-4d4d-93de-85d230e9d51c", "totalBytes": 26, "receivedBytes": 26, "state": "inProgress"}
+  Page.downloadProgress session=agent {"guid": "7ac247b0-07f9-4d4d-93de-85d230e9d51c", "totalBytes": 26, "receivedBytes": 26, "state": "inProgress"}
+  Page.downloadProgress session=agent {"guid": "7ac247b0-07f9-4d4d-93de-85d230e9d51c", "totalBytes": 26, "receivedBytes": 26, "state": "completed"}
+  all event methods: ['Page.downloadProgress', 'Page.downloadWillBegin', 'Page.frameStartedLoading', 'Page.frameStartedNavigating', 'Page.frameStoppedLoading', 'Target.attachedToTarget']
+downloads after raw navigate: ['statement (1).csv', 'statement.csv']
+raw Page.navigate /empty.txt -> {"frameId": "B20DC669C1C406BC22772DD060DFBEE1", "loaderId": "D96AE3904A6858514AF525939A275D98", "errorText": "net::ERR_ABORTED", "isDownload": false}
+  downloadWillBegin after the answer: False (3.002s)
+  all event methods: ['Page.frameStartedLoading', 'Page.frameStartedNavigating', 'Page.frameStoppedLoading', 'Target.attachedToTarget']
+server hits: ['/dl.html', '/favicon.ico', '/statement.csv', '/dl.html', '/empty.txt', '/statement.csv', '/empty.txt']
+~/Downloads statement* after: [] (unchanged: True)
+downloads final: ['statement (1).csv', 'statement.csv'] [26, 26]
+exit=0

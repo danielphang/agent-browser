@@ -1,0 +1,82 @@
+{
+ "stage": "06-code",
+ "round": 2,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/playbooks/bug-fix.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/architect/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-laziness-protocol/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-subtract-before-you-add/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-fix-root-causes/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/no-comments/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/docs/harness/claude-code.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 174 (body; no comments)",
+  "gh pr view 243",
+  "evidence/issues/174-sticky-bar-click/INTENT.md",
+  "evidence/issues/174-sticky-bar-click/r1-verifier/verdict.json, repro.py, repro-branch.txt, repro-main.txt, www/*.html",
+  "git diff a8e123e..7b8b2ce (r1 code, DECISIONS.md, DESIGN-abx.md, TELLS.md, SKILL.md)",
+  "abx/abx/page.py (SCROLLER_JS, FRAME_BOX_JS, COVER_JS, SPANS_JS, Tab: move_to, wheel, box, root, frame_box, origin, scroll, clips, click_node, cover, hit_cover, name_cover, _wheel_toward)",
+  "abx/abx/human.py (click_point, mouse_path, scroll_steps)",
+  "abx/abx/cdp.py",
+  "abx/abx/cli.py (cmd_scroll)",
+  "abx/tests/test_sticky_click.py",
+  "abx/tests/test_frames.py (FakeChrome, frame tests)",
+  "abx/tests/test_allowlist.py",
+  "stealth-check/t_abx.py (check_sticky, probe-wide checks)",
+  "stealth-check/www/probe.js",
+  "stealth-check/www/sticky.html",
+  "gh issue list --state all --limit 200 (dedup for the proposed issue)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at e830fdf: cd abx && uv run pytest -q -> 622 passed (618 + 4 rf1 tests; test_allowlist included)",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py at e830fdf (screen locked): 133 PASS, 0 FAIL, 5 not exercised, exit 0; all 3 sticky: checks pass and every probe-wide tell check passes (no scroll without wheel, >=10 moves before each mousedown, no untrusted input, webdriver false)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "integration focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow before the run; t_abx.py printed NOT-EXERCISED for these 5. The rf1 diff does not touch launch or focus code."
+  },
+  {
+   "name": "tests-untouched: git diff ad0030e HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines (151 added, in test_sticky_click.py: r1 43b9ef2 plus rf1 407f7e4 and 878ac28); neither rf1 fix commit touches a test file; no DECISIONS.md ruling needed",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "issue proof (Done-when) at e830fdf, real abx on sticky.html in a throwaway Chrome: row under the sticky header clicked after abx's own wheel (A1, press clientY 347, below the 120 px header), row under the fixed footer clicked on the first try (A2, clientY 729 of 1459), backdrop link refused `covered by div` with 0 wheels and 0 mousedowns (A3); hover takes the same path (B1); t_abx sticky: checks pass",
+   "result": "pass",
+   "evidence": "repro-branch.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, verifier r1's repro.py unchanged: branch e830fdf (repro-branch.txt) vs main a8e123e (../r1-verifier/repro-main.txt). Main refuses A1, A2, B1, B2, B3, B4, B5; the branch clicks or hovers all seven. A3 and B6 refused on both with the same message, and on the branch B6 now sends no wheel (scrollY stays 600). scrollNoWheel 0 on every branch page. No case where main does better",
+   "result": "pass",
+   "evidence": "repro-branch.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/page.py:742 (_wheel_toward, same-frame cover) with click_node:654",
+   "claim": "Not reproduced, inferred from the code. Take an element in an iframe under that frame's OWN fixed bar, where the frame's document cannot scroll in the wheel's direction (content under a bar at its scroll end, a layout a person cannot click either). The pointer goes onto the frame's middle row and the wheel chains to the page. The frame, the element and the bar then move together, so the box keeps moving and the landing point stays clear. abx would wheel trip after trip until the page stops, the page scrolling with no wheel of its own, then refuse with the bar's reason. Main refuses at once. r1 (7b8b2ce) had the same path, since the quarter band does not stop it. rf1 neither adds nor changes it.",
+   "evidence": "inferred from page.py:654 (`(x, y) == last` only catches a box that did not move) and :742 (middle row inside the element's frame); the chaining itself was measured at e8ddcee, repro-branch-e8ddcee.txt B2",
+   "reproduced": false,
+   "fix": "Stop after a covered wheel that leaves the point no closer to the middle of its area. That catches a frame that moves with its own bar after one trip, and it subsumes `(x, y) == last` for the covered branch."
+  }
+ ],
+ "summary": "rf1 fixes verifier r1's V1-V3 and a chaining tell the V1 fix first produced. V3: the quarter band is gone. abx hit-tests (click x, middle row of the wheel area), where the wheel would bring the point, and refuses with no wheel only when the same node is there. V2: before each covered wheel the pointer goes to a point on that middle row, never onto the strip under a page-level bar over a pane. V1: a hit in a frame around the element's frame is judged there, as a cover of its <iframe>, as the out-of-process path already was. The first V1 fix (e8ddcee) put the pointer over the frame. The frame could not scroll, so the page scrolled with no wheel of its own (repro-branch-e8ddcee.txt B2, scrollNoWheel=2), the C7/C11 probe signature, and r1's out-of-process path had the same shape. e830fdf wheels a frame-around cover with the pointer over the cover, so the frame that scrolls gets the wheel. Measured with verifier r1's repro.py at e830fdf: B2, B4 and B5 click, B6 refuses with no wheel (V4 resolved too), and scrollNoWheel is 0 on every page. Unit: 622 passed. Integration: 133 PASS, 0 FAIL, 5 not exercised (screen locked). Tests came first, with added lines only, and each red run is saved (red.txt, red-chaining.txt). Each rule has a mutant that fails only its own test (mutants.txt), and 2000 runs of each sticky test gave 0 failures (flakes.txt). No new CDP method (cdp-methods.txt). V5 handled: every run used committed code. One unreproduced nit (C1) for the verifier."
+}

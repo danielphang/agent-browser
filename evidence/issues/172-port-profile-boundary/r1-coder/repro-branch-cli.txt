@@ -1,0 +1,10 @@
+# branch: tests commit 6791b76 + fix in the working tree
+$ ABX_HOME=<scratch>/home ABX_PORT='92x2' uv run --project abx abx snapshot
+error: ABX_PORT=92x2 is not a port number
+exit=2
+$ ABX_HOME=<scratch>/home ABX_PORT='' uv run --project abx abx snapshot
+error: ABX_PORT= is not a port number
+exit=2
+$ ABX_HOME=<scratch>/home ABX_PORT='9²22' uv run --project abx abx snapshot
+error: ABX_PORT=9²22 is not a port number
+exit=2

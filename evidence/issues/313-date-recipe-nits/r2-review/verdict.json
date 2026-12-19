@@ -1,0 +1,75 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code reviewer (correctness, readability, docs; lenses: minimize reader load, test behavior not implementation)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 313 (body, no comments)",
+    "gh pr view 368 (title, body, files, head 1d9db76d)",
+    "git diff origin/main...HEAD -- DECISIONS.md abx skills (whole non-evidence diff)",
+    "abx/abx/cli.py Run.act (316-347), on_ref (496-506), cmd_type (644-665)",
+    "abx/abx/page.py first_part, click_node (765-795), STATES/_extra (278-298)",
+    "abx/abx/human.py click_point",
+    "abx/tests/test_type.py 53-65, 190-202, 219-365",
+    "skills/browser/SKILL.md 55-70",
+    "TELLS.md B13",
+    "evidence/issues/313-date-recipe-nits/{INTENT.md,REPORT.md}",
+    "evidence/issues/313-date-recipe-nits/{r1-review,rvf1-verifier}/verdict.json, rvf1-{coder,verifier}/gate.txt",
+    "evidence/issues/283-date-field-type/rvf1-coder/picker2.txt lines 170-216, recipe.txt lines 825-832",
+    "evidence/issues/283-date-field-type/rvf1-verifier/recheck.txt lines 95-101",
+    "evidence/issues/283-date-field-type/r2-verifier/repro-main.txt lines 40-60"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on branch HEAD 1d9db76d (cd abx && uv run pytest -q): 771 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "main-vs-branch: branch test_type.py + test_allowlist.py on origin/main e1c12349's code (git archive scratch copy) fail 1 (the rebuilt-parts test, `stale ref, run snapshot`), 37 passed; on the branch 38 passed. origin/main is still the merge base.",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests untouched since tests commit 8f8d785d: no merge commits, first-parent no-merges log on abx/tests + stealth-check/t_abx.py empty; the tests commit's 3 removed lines vs main are comments (the describeNode ALLOW line keeps its entry, loses only its trailing comment), ruled in DECISIONS.md line 3118",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration run (stealth-check/t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "Kickoff: lane B, unit tests only; lane A owns the integration ports."
+    },
+    {
+      "name": "issue's proof for RV1 in a browser: the shipped recipe run on edge.html and trip.html",
+      "result": "not-exercised",
+      "evidence": "Kickoff: no Chrome and no real or local browser run in this lane. The recipe names only routes #283 ran; spot-checked recheck.txt 95-101 ((focused) on a part in snapshot --all) and recipe.txt 830 (Shift+Tab 3 of 3 wrong, so dropping it was right), quoted in findings.txt."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RR1",
+      "severity": "nit",
+      "lens": "readability, test behavior not implementation",
+      "location": "abx/tests/test_type.py:225-226",
+      "claim": "Carried from r1 review R2, still open at HEAD: the R4 rewrite states the contract ('Then the press lands in its first shown part') and then adds 'left of the 20-80% band of the input's box that a press on the whole box lands in', a geometric claim about human.click_point that no test asserts and that need not hold for every box. Changing it now is a test-line change that needs a verifier ruling, so it belongs on the follow-up.",
+      "evidence": "findings.txt section RR1 (test_type.py lines 225-226, human.py click_point)",
+      "reproduced": true,
+      "fix": "End the sentence at 'Then the press lands in its first shown part.' in the follow-up issue."
+    },
+    {
+      "id": "RR2",
+      "severity": "nit",
+      "lens": "minimize reader load",
+      "location": "abx/tests/test_type.py:345-361",
+      "claim": "The new test copies run_type's body (test_type.py:53-65: fake act, no_sleep, two monkeypatches, Run construction, tab/state setup, asyncio.run) and changes one line (cdp.rebuild() before fn()). It is the third copy, after run_type_clocked (190-202). A reader has to diff the test against run_type to find the one line that matters. Behaviour is fine: the test drives cmd_type through its interface, asserts the press point and the typed text, fails on main (main-vs-branch.txt) and survives internal moves.",
+      "evidence": "findings.txt section RR2 (both bodies quoted)",
+      "reproduced": true,
+      "fix": "In the follow-up: give run_type an optional `before` callable that the fake act runs before fn, and call run_type(monkeypatch, tmp_path, cdp, '01/15/2028', '--clear', before=cdp.rebuild) here."
+    }
+  ],
+  "summary": "No blocking or should-fix finding at 1d9db76d. The code change is correct and smaller to read: cmd_type looks up the date's first part inside go() as `part` (cli.py:652-653), after the pacer's wait, so a page that rebuilds a date's parts during that wait no longer turns a good ref into `stale ref`; failures there still map through on_ref, as the click already did. Reproduced: the new test fails on main's code with `stale ref, run snapshot` and passes on the branch; full suite 771 passed. No CDP method added (allowlist entry unchanged, TELLS B13 already names #283's use). Tests untouched since 8f8d785d; its three comment-line changes are ruled in DECISIONS.md. SKILL.md Date fields (57-67) now names only routes #283 ran, with the condition (no click on the page yet) instead of an `abx open`, which closes r1 review R1; the `(focused)` marker and the Shift+Tab failure it cites are in the raw #283 files. PR body is 30 lines with the required headings and links REPORT.md. Two nits for the follow-up list: RR1 (r1 R2's geometric clause in a test comment, still open) and RR2 (the new test repeats run_type's setup). The browser proof of RV1 and the integration run stay not-exercised in this lane, as the PR says."
+}

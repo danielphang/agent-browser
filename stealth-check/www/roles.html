@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>roles</title>
+<!-- Issue #178: controls the default snapshot must list with their states (a date grid, a menu of checkbox and radio
+     items, a tree, <details>), and links whose aria-label hides their visible text. -->
+<style>body{margin:16px;font-family:-apple-system,sans-serif} td{padding:4px 8px} [role=menu] div{padding:2px}</style>
+<body>
+<h1>Roles page</h1>
+<table role=grid aria-label="December 2026">
+  <tr><td aria-disabled=true>8</td><td aria-selected=true>9</td><td>10</td></tr>
+</table>
+<div role=menu aria-label="View">
+  <div role=menuitemcheckbox aria-checked=true tabindex=-1>Show carts</div>
+  <div role=menuitemcheckbox aria-checked=false tabindex=-1>Show walkers</div>
+  <div role=menuitemradio aria-checked=false tabindex=-1>Sort by price</div>
+  <div role=menuitemradio aria-checked=true tabindex=-1>Sort by time</div>
+</div>
+<ul role=tree aria-label="Catalog">
+  <li role=treeitem aria-expanded=false>Courses</li>
+  <li role=treeitem aria-expanded=true>Lessons</li>
+</ul>
+<details><summary>More filters</summary><label><input type=checkbox> Walking only</label></details>
+<details open><summary>Price</summary><p>Under $50</p></details>
+<p><a href="#slot1" aria-label="View details">$45 · 2:30 PM · 4 spots</a></p>
+<p><a href="#slot2" aria-label="View details">$52 · 3:10 PM · 2 spots</a></p>
+<p><a href="#more" aria-label="Read more about Baylands">Read more</a></p>
+<p><button aria-label="Close">×</button></p>
+<p><input aria-label="Player name" placeholder="First and last name"></p>
+<p><span contenteditable role=textbox aria-label="Message" style="display:inline-block">Hello there</span></p>
+</body>

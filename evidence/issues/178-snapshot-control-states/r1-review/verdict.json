@@ -1,0 +1,60 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 178 (body, Done-when)",
+    "gh pr view 249 (body)",
+    "git diff origin/main...HEAD (all non-evidence files: abx/abx/page.py, abx/tests/test_snapshot.py, abx/tests/CONTRACT.md, stealth-check/t_abx.py, stealth-check/www/roles.html, stealth-check/www/dates.html, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md)",
+    "abx/abx/page.py:195-400 at HEAD 6c7d378",
+    "evidence/issues/178-snapshot-control-states/INTENT.md",
+    "evidence/issues/178-snapshot-control-states/REPORT.md",
+    "evidence/issues/178-snapshot-control-states/{r1-coder,r1-verifier,rf1-coder,r2-verifier}/verdict.json",
+    "evidence/issues/178-snapshot-control-states/r2-verifier/live/diff.txt",
+    "evidence/issues/178-snapshot-control-states/r2-verifier/tests-diff.txt",
+    "evidence/issues/178-snapshot-control-states/r2-verifier/render-head-r2.txt",
+    "evidence/issues/178-snapshot-control-states/r2-verifier/integration.txt (SUMMARY line)",
+    "evidence/issues/178-snapshot-control-states/r1-verifier/hunt/www/hunt.html, r2-verifier/hunt/www/r2.html, rf1-coder/hunt/www/values.html",
+    "evidence/issues/178-snapshot-control-states/r1-coder/capture.py, render_diff.py; r1-verifier/hunt/render.py"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch at 6c7d378: 654 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: since tests commit 800ea71 the only removed/changed line under abx/tests and t_abx.py is the CONTRACT.md format_snapshot prose row (ruled accepted by r1 and r2 verifiers in DECISIONS.md); no merge on the branch; 0 removed lines vs main in test_snapshot.py and t_abx.py", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof, unit level, re-rendered at HEAD: ax_roles.json (real Chrome 158 capture of roles.html) prints gridcell 8 (disabled), 9 (selected), menuitemcheckbox Show carts (checked), menuitemradio Sort by time (checked), treeitem Lessons (expanded), DisclosureTriangle Price (expanded), collapsed ones on their own lines with no state, and both View details links' visible text under them", "result": "pass", "evidence": "render-head.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/page.py:202, 223, 234",
+      "claim": "`_name(node, field=\"name\")` now also reads the AX value, so `_name(control, \"value\")` reads as 'the name of the value'. A reader asking where a control's value comes from lands in a function named for names. Cosmetic; behaviour is right.",
+      "evidence": "page.py:202 `def _name(node, field=\"name\"):`; page.py:234 `bool(_name(control, \"value\") or text in _name(control) ...)`",
+      "reproduced": true,
+      "fix": "Rename the helper to something field-neutral (e.g. `_text(node, field=\"name\")`) or leave as is; not worth a fix wave on its own."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:138-139",
+      "claim": "The shipped skill says 'Text inside an element that its name does not say is listed under it'. Text under an element that has a value is never listed (page.py:234), e.g. a textbox's own text, or `Afternoon slot` under a custom slider (r2-verifier R2-N1). An agent sees the ` = \"...\"` value instead, so the gap is harmless, but the sentence is broader than the rule DESIGN-abx.md and CONTRACT.md state.",
+      "evidence": "render-head.txt: `- textbox \"Message\" = \"Hello there\" [e52]` with no StaticText line under it although \"Hello there\" is not in the name \"Message\"",
+      "reproduced": true,
+      "fix": "Add 'unless the element shows a value' to the SKILL.md sentence."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/178-snapshot-control-states/REPORT.md:3-4; PR #249 body, Verification",
+      "claim": "REPORT.md still says 'Verifier round 2 and the reviewer round have not run yet' and has no r2-verifier section; the PR body cites only the rf1 integration run (136 PASS at 7201245), not r2's at 126e065 (134 PASS, 2 FAIL: the open flakes #209 and #149, which main fails too). Both are stale, not wrong, and the merge rule needs REPORT.md to prove the Done-when at the final head.",
+      "evidence": "REPORT.md:3 `**Status: verifier round 1 found two should-fix gaps (V1, V2); fix wave rf1 done. Verifier round 2 and the reviewer`; r2-verifier/integration.txt:401 `SUMMARY: 134 PASS, 2 FAIL, 5 not exercised`",
+      "reproduced": true,
+      "fix": "Regenerate REPORT.md tables with scripts/report.py, update the status line and the PR body's Verification bullet before merge."
+    }
+  ],
+  "summary": "Reviewed the whole PR #249 diff at 6c7d378 against #178. Correct, small and readable: the code change is +18/-10 in abx/abx/page.py (five roles join INTERACTIVE; walk carries the nearest kept control instead of a flag; _repeats drops text under a control that has a value, whose name contains it, or that has no letter or digit), INTERACTIVE has no other user, and the AX roles that carry a value in every capture on this branch are form fields only (textbox, combobox, slider, spinbutton, date/time parts, file-input button), so the value rule cannot hide a link's or menu item's text. No CDP method, allowlist, TELLS.md or probe change (no-cdp-change.txt). Docs updated in SKILL.md, DESIGN-abx.md, CONTRACT.md and DECISIONS.md. Tests assert observable lines from a real Chrome capture and synthetic trees (they would fail on a dropped state or a missing text line and survive an internal rewrite). The Done-when holds: the unit proof re-renders at HEAD (render-head.txt), the live CLI proof in r2-verifier/live/diff.txt shows main printing bare StaticText where the branch prints the states and link texts, and the existing not-duplicated test runs unchanged. A collapsed treeitem/summary printing no state follows #105's 'false states print nothing' rule, which the issue's own --all example for the closed summary also shows; the wider aria-expanded=false gap (V2) has no issue yet and is proposed below. No blocking or should-fix finding; three nits (helper name, one SKILL.md sentence, stale REPORT.md/PR body). Earlier rounds' V3 (empty gridcell lines, date grids of buttons printed twice) and V4 (icon-ligature text under aria-labelled buttons) remain open nits.",
+  "deviations": []
+}

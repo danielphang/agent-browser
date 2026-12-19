@@ -1,0 +1,27 @@
+{
+  "stage": "09-gate",
+  "round": 1,
+  "role": "gatekeeper",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 280 (json; no comments)",
+    "gh pr view 304",
+    "every verdict.json under evidence/issues/280-block-title-match/",
+    "r2-verifier/integration-rerun.txt, regression-e2e.txt, screen-state.txt",
+    "r1-review/unit.txt",
+    "git diff origin/main...HEAD -- abx/abx (page.py only)",
+    "DECISIONS.md #280 entry and both CONTRACT.md:51 test-change rulings",
+    "gh issue list --state all --limit 200 (dedup)"
+  ],
+  "checks": [
+    {"name": "gate.py on every verdict: r1-coder pass, r1-verifier fail (V1 blocking, fixed in rf1), rf1-coder pass, r2-verifier pass, r1-review pass (2 nits); no blocking finding and no failed check in the last verifier (r2) or last reviewer (r1)", "result": "pass", "evidence": "gates.txt"},
+    {"name": "spot check: r2-verifier integration-rerun.txt check 186 (#280 Stack Overflow page, open exit 0, mult 1.0) PASS and SUMMARY 186 PASS 0 FAIL; regression-e2e.txt 15 pages, branch differs from main only on the issue's pages and the recorded tradeoffs; r1-review unit.txt 703 passed; the reviewer's head 8d084bc1 differs from HEAD only in evidence/", "result": "pass", "evidence": "spot-check.txt"},
+    {"name": "tests-untouched, whole branch: test_snapshot.py +23/-0, t_abx.py +38/-0; the only changed test line is CONTRACT.md:51 (tests commit and fix wave), both ruled accepted in DECISIONS.md; no merge commits", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "unit suite after git merge origin/main (already up to date, merge base a36d9e70 = origin/main) at HEAD 8bb851a2, macOS: 703 passed, exit 0", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) on the final code", "result": "not-exercised", "evidence": "screen locked in every integration run (r2-verifier/screen-state.txt: com.apple.loginwindow). The diff changes only BLOCK_TITLES and detect_challenge in page.py; no launch or focus code."}
+  ],
+  "findings": [],
+  "summary": "Merge rule holds: no blocking finding or failed check in r2-verifier or r1-review; the reviewer read the final code diff (HEAD differs only in evidence/ and this gatekeeper's DECISIONS.md deferral note); unit suite green after merging origin/main (no-op); REPORT.md proves the Done-when (unit rows, t_abx check 186, main-vs-branch e2e). Both CONTRACT.md:51 test changes are ruled. Open nits only, not at the loop cap: R1-N1 fixed in REPORT.md and the PR body, R1-N2 filed as #305."
+}

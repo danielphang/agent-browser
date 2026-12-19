@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><title>required</title>
+<!-- Issue #274: a form Chrome refuses to submit. Name is required and empty, Email is required and holds `abc`, the
+     box is required and unticked. A click on Book leaves the page where it is; the snapshot must say which fields
+     stopped it. -->
+<style>body{margin:16px;font-family:-apple-system,sans-serif} input,button{font-size:20px;margin:4px}</style>
+<body>
+<h1>Required page</h1>
+<form action=page2.html>
+  <p><label>Name <input name=name required></label></p>
+  <p><label>Email <input name=email type=email required value=abc></label></p>
+  <p><label>Phone <input name=phone></label></p>
+  <p><label><input name=agree type=checkbox required> I agree</label></p>
+  <p><button>Book</button></p>
+</form>
+<p id=out></p>
+<script>
+const out = document.getElementById('out');
+document.forms[0].addEventListener('invalid', e => { out.textContent = (out.textContent || 'Refused:') + ' ' + e.target.name; }, true);
+</script>
+</body>

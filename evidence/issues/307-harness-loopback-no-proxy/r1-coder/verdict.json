@@ -1,0 +1,85 @@
+{
+  "stage": "issue-307-code",
+  "round": 1,
+  "role": "coder",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 307 (body; no comments)",
+    "stealth-check/t_abx.py (docstring, constants, main(), every urlopen and connect call site with its function)",
+    "stealth-check/t_profiles.py (readiness wait), stealth-check/rt_enable.py",
+    "abx/abx/chrome.py (ws_url), abx/abx/cdp.py (connect)",
+    "abx/tests/test_launch.py (#281 proxied_chrome fixture and tests), abx/tests/test_it_status.py, abx/tests/test_it_scripts.py",
+    "websockets 17.4 sync/client.py (proxy argument, get_proxy)",
+    "DECISIONS.md (#281 entry, tail), DESIGN-abx.md (Chrome lifecycle, integration), README.md (integration, profiles)",
+    "evidence/issues/281-loopback-no-proxy (INTENT.md, REPORT.md, r1-coder/verdict.json), evidence/issues/271-chrome-main-pid/r1-coder/verdict.json, evidence/issues/270-unreported-checks/r1-coder/verdict.json",
+    "gh issue 340 and 209 (integration flake trackers)"
+  ],
+  "checks": [
+    {
+      "name": "tests first: 2b79b0a9 adds abx/tests/test_it_proxy.py alone. At main's harness all 6 cases are red at the proxy: closed proxy -> URLError connection refused from /json/list (cdp_main_world_eval, thumb_boxes) and ConnectionRefusedError from the page websocket (crash_renderer); refusing proxy -> HTTPError 403 from /json/list and InvalidProxyStatus 403 from the websocket",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "each part of the fix pinned: every DIRECT.open reverted to urlopen -> the 4 cases of the two helpers that read /json/list fail; every proxy=None dropped -> all 6 fail; proxy=None dropped at one connect site at a time -> exactly that helper's 2 cases fail; file restored afterwards",
+      "result": "pass",
+      "evidence": "mutants.txt"
+    },
+    {
+      "name": "the lever: swap.py run on main b99fa780's t_abx.py gives the branch file byte for byte (24 urlopen -> DIRECT.open, 3 connect + proxy=None); no urllib.request.urlopen left in t_abx.py",
+      "result": "pass",
+      "evidence": "swap-check.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) with the fix: 880 passed, exit 0 (main: 874 + the 6 new cases)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (Done-when), integration t_abx.py at d53625bb on lane A2 (9350/8871) with http_proxy and https_proxy on a closed port (127.0.0.1:8899) and no no_proxy, 4 runs of the same command (run 1 plus 3 repeats of its FAIL): 226, 227, 226 and 226 PASS, 9 not exercised and 768 INFO each. In every run each check that goes through the harness's own loopback calls passes: the B3 probe control (cdp_main_world_eval), the #346 range checks (thumb_boxes), the #289 crash checks (crash_renderer, page_target), the #350 tabs checks (/json/new, /json/list) and the #106 leave-guard checks (/json/list, /json/close). Each FAIL is #164 V1 or #164 RV1, the flake #209 tracks (finding PREEXISTING-209)",
+      "result": "pass",
+      "evidence": "integration-proxied.txt"
+    },
+    {
+      "name": "issue proof for every loopback call, including the cleanup calls whose errors suppress() swallows and the readiness wait: integration at d53625bb behind a logging proxy that answers 403 to every request (http_proxy and https_proxy on 127.0.0.1:8898, no no_proxy): 227 PASS, 0 FAIL, 9 not exercised, 768 INFO, exit 0, and the proxy logged 0 requests from the harness, abx or Chrome",
+      "result": "pass",
+      "evidence": "integration-logged-proxy.txt"
+    },
+    {
+      "name": "control for the logging proxy: with the same environment, urllib.request.urlopen and websockets connect on their default proxy settings (main's harness code) each reach the proxy, which logs `GET http://127.0.0.1:9350/json/list` and `CONNECT 127.0.0.1:9350`",
+      "result": "pass",
+      "evidence": "proxy-control.txt"
+    },
+    {
+      "name": "tests diff after the tests commit 2b79b0a9 (git diff 2b79b0a9 -- abx/tests stealth-check/t_abx.py): abx/tests untouched; stealth-check/t_abx.py 32 added, 30 removed = 2 added lines (DIRECT, a docstring line) and 30 changed (24 urlopen -> DIRECT.open, 3 connect + proxy=None, 3 continuation lines re-indented)",
+      "result": "not-exercised",
+      "evidence": "tests-diff.txt and tests-diff-words.txt show the 30 changed t_abx.py lines; they await the r1 verifier's ruling (the coder may not rule). Reason: DECISIONS.md #307 entry"
+    },
+    {
+      "name": "focus and frontmost checks of every integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before each run; each run lists 9 lock NOT-EXERCISED rows. The diff does not touch launch or focus code"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "left to the verifier; the coder ran the branch only"
+    }
+  ],
+  "findings": [
+    {
+      "id": "PREEXISTING-209",
+      "severity": "nit",
+      "lens": "integration",
+      "location": "stealth-check/t_abx.py, checks '#164 V1' and '#164 RV1' (key window with pad_ms=300)",
+      "claim": "Main already has this. #164 V1 failed in 2 of 5 branch runs (run 1 and repeat 3) and #164 RV1 in 1 of 5 (repeat 2), so neither is a flake under the 0-of-3 rule. Each FAIL's key list starts with the previous type's last keyup (('u', 'e', 'latefield') or ('u', 'e', 'latefield2')), the mechanism #209 tracks; #209's comments record main failing the same way: 7 of 10 and 4 of 6 repeats of the check's own commands on main dd3b3f3b and 84774172. The #307 diff does not touch typing or the key window.",
+      "evidence": "flake-tally.txt",
+      "reproduced": true,
+      "fix": "None in this PR; #209 tracks it (sighting added there)."
+    }
+  ],
+  "summary": "The integration harness now reaches its test Chrome and probe server directly: 24 urlopen calls go through one opener with no proxy handler (DIRECT) and 3 websockets connect calls pass proxy=None. Tests first (2b79b0a9, 6 cases) are red on main at the proxy and green here, with each part of the fix pinned by mutants. Unit suite 880 passed. Under a closed proxy the integration run passes every check that uses the harness's loopback calls in 4 of 4 runs, and behind a logging refusing proxy it passes with 0 FAIL and 0 requests to the proxy. The only FAILs are the pre-existing #209 flake (nit PREEXISTING-209). The 30 changed t_abx.py lines after the tests commit await the verifier's ruling; focus checks were not exercised (screen locked)."
+}

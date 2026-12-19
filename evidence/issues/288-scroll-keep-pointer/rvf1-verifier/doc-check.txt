@@ -1,0 +1,51 @@
+$ git show HEAD -- skills/browser/SKILL.md (the fix wave's whole non-evidence diff)
+commit bbd5824a docs(scroll): #288 R288-1 say hover-then-scroll does not reach a list in an iframe
+
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 8655c21f..63dead21 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -74,6 +74,8 @@ Common page patterns:
+ - **Long or lazy-loaded lists:** `text` returns only what is rendered so far. `abx scroll down 20000`, run `text`
+   again, and repeat until the number of results stops changing. For a list in its own pane (results beside a map,
+   a mail-style list), `abx hover` one of its rows first, then scroll: a plain scroll wheels mid-page, not there.
++  This does not work for a list inside an iframe (refs like `f2e5`), where scroll still wheels mid-page: if the count
++  stops changing there, say the list may be incomplete.
+ 
+ Example (illustrative refs):
+ ```
+@@ -244,8 +246,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
+   bottom of a long page quickly. Right after `abx hover <ref>` on an item of a list or pane that scrolls on its own,
+   it wheels over that item instead, scrolling that list or pane, until the pointer moves (`click`, `type`, `select`)
+-  or the page changes. If a number field inside that pane has focus, it wheels mid-page as usual. Not needed for
+-  targets a few screens away — `click` scrolls by itself.
++  or the page changes. If a number field inside that pane has focus, or the item is inside an iframe, it wheels
++  mid-page as usual. Not needed for targets a few screens away — `click` scrolls by itself.
+ - `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it
+   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
+   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
+
+$ grep -n -i 'iframe' skills/browser/SKILL.md | grep -n -i 'scroll\|mid-page\|wheel'  (both R288-1 places state the exception)
+77:  This does not work for a list inside an iframe (refs like `f2e5`), where scroll still wheels mid-page: if the count
+249:  or the page changes. If a number field inside that pane has focus, or the item is inside an iframe, it wheels
+
+$ grep -n 'f2e5' skills/browser/SKILL.md  (the ref form the new sentence cites is the documented iframe ref form)
+77:  This does not work for a list inside an iframe (refs like `f2e5`), where scroll still wheels mid-page: if the count
+174:  widgets) is listed under an `- iframe "<name>" -> <url>` line, one level deeper, with refs like `[f2e5]`; use them
+175:  exactly like `eN` refs (`abx click f2e5`, `abx type f2e7 "text"`, `hover`, `select`). Captcha frames are never
+
+$ sed -n 839,843p abx/abx/page.py  (code the claim rests on)
+    async def off_pane(self, x, y):
+        """'' when a wheel at page viewport point (x, y) scrolls a pane of this frame's that holds no focused number
+        field, else why not (OFF_PANE_JS); 'frame' for a point in another frame, which is not judged (#288)."""
+        node, frame = await self.hit_at(x, y)
+        return "frame" if frame != self.target_id else await self.call(node, OFF_PANE_JS)
+
+$ grep -c 'kept=False' in rf1-coder/repro-after.txt cases H and X (3 runs each, 2 hovers per run)
+  12 kept=False
+
+$ grep -rn -i 'hover.*scroll\|scroll.*hover' README.md skills/browser/*.md abx/abx/cli.py | grep -v '^skills/browser/SKILL.md'  (other shipped docs of hover-then-scroll)
+README.md:137:| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
+abx/abx/cli.py:145:    s = sub.add_parser("scroll", help="wheel-scroll the page (after hover: the pane under the hovered element)",
+abx/abx/cli.py:710:        """Wheel where `hover` left the pointer on this document if a wheel there scrolls a pane that holds no focused

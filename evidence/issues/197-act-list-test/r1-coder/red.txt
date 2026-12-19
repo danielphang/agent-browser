@@ -1,0 +1,59 @@
+$ bash r1-coder/mutate.sh /Users/dphang/dev/agent-browser-wt/issue-197 $WORK b4c1679
+== case b4c1679: git archive b4c1679 (b4c1679d) + abx/tests/test_skill_act_list.py from the working tree
+abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut197b/b4c1679.2HUd/abx/abx/cli.py
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut197b/b4c1679.2HUd/abx/.venv/bin/python
+rootdir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut197b/b4c1679.2HUd/abx
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_skill_lists_every_act_command_in_parser_order ______________
+
+    def test_skill_lists_every_act_command_in_parser_order():
+        documented = re.search(r"Every act command \(`([^`]*)`\)", SKILL.read_text()).group(1).split()
+        subs = next(a for a in cli.parser()._actions if isinstance(a, argparse._SubParsersAction))
+        acts = [name for name, sp in subs.choices.items() if any("--dialog" in a.option_strings for a in sp._actions)]
+>       assert documented == acts
+E       AssertionError: assert ['open', 'click', 'hover', 'type', 'press', 'scroll', 'back'] == ['open', 'click', 'hover', 'type', 'select', 'press', 'scroll', 'upload', 'back']
+E         
+E         At index 4 diff: 'press' != 'select'
+E         Right contains 2 more items, first extra item: 'upload'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               'open',
+E               'click',
+E               'hover',
+E               'type',
+E         -     'select',
+E               'press',
+E               'scroll',
+E         -     'upload',
+E               'back',
+E           ]
+
+tests/test_skill_act_list.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order - AssertionError: assert ['open', 'click', 'hover', 'type', 'press', 'scroll', 'back'] == ['open', 'click', 'hover', 'type', 'select', 'press', 'scroll', 'upload', 'back']
+  
+  At index 4 diff: 'press' != 'select'
+  Right contains 2 more items, first extra item: 'upload'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+        'open',
+        'click',
+        'hover',
+        'type',
+  -     'select',
+        'press',
+        'scroll',
+  -     'upload',
+        'back',
+    ]
+============================== 1 failed in 0.03s ===============================
+exit=1
+

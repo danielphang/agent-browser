@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>Sandboxed widget</title>
+<body>
+<h1>Page with a sandboxed widget</h1>
+<iframe id=w title="Widget" sandbox style="width:420px;height:200px"></iframe>
+<script>
+// verifier #282: a cross-site iframe with the sandbox attribute and no allow-scripts: its document runs no script.
+const same = new URLSearchParams(location.search).get("same");
+document.getElementById("w").src = same ? "/sbx-in.html" : `${location.protocol}//f.localhost:${location.port}/sbx-in.html`;
+</script>
+</body>

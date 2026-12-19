@@ -1,0 +1,24 @@
+# branch 05a6b225 abx against the throwaway headless Chrome on 9431 (ABX_PORT only, ABX_HOME=<scratch>/home, ABX_PACE=0)
+$ abx open http://127.0.0.1:8796/spelling.html
+ok
+url=http://127.0.0.1:8796/spelling.html title=spelling274
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8796/spelling.html · spelling274
+- heading "Spelling page" [e12]
+- StaticText "Plain" [e15]
+- textbox "Plain" = "ok" [e4]
+- StaticText "False" [e19]
+- textbox "False" = "ok" [e5]
+- StaticText "True" [e23]
+- textbox "True" = "bad" (invalid) [e6]
+- StaticText "Spelling" [e27]
+- textbox "Spelling" = "teh" (invalid) [e7]
+- StaticText "Grammar" [e30]
+- textbox "Grammar" = "he go" (invalid) [e8]
+- StaticText "Bogus" [e34]
+- textbox "Bogus" = "x" (invalid) [e9]
+- StaticText "Edit" [e38]
+- textbox "Edit" = "teh" (invalid) [e39]
+[exit 0]

@@ -1,0 +1,16 @@
+# Mutant: the gap after the box read instead of before the step (dispatch, read, sleep). The steps a read held now wait their gap,
+# but the first step of each burst still goes out the moment the hit tests before it answer. 10 repeats of the new test.
+$ (worktree abx with Tab.wheel as dispatch; moved(); sleep(ms)) for i in 1..10: uv run pytest -q tests/test_wheel_point.py -k long_tasks
+1 failed, 9 deselected
+1 failed, 9 deselected
+1 failed, 9 deselected
+1 failed, 9 deselected
+1 failed, 9 deselected
+1 failed, 9 deselected
+1 failed, 9 deselected
+1 failed, 9 deselected
+1 failed, 9 deselected
+1 failed, 9 deselected
+$ (same mutant) uv run pytest -q tests/test_wheel_point.py -k long_tasks  # one run, assertion line
+E       assert [400, 2200, 3550, 4900] == []
+E         

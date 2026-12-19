@@ -1,0 +1,12 @@
+Tue Dec  8 07:17:54 PST 2026; HEAD 8bb851a2; tests commit f5a8ad4c; merges on branch: 0
+$ git diff --numstat origin/main...HEAD -- abx/tests stealth-check/t_abx.py
+1	1	abx/tests/CONTRACT.md
+23	0	abx/tests/test_snapshot.py
+38	0	stealth-check/t_abx.py
+$ removed/changed test lines in the tests commit:
+24:-| `detect_challenge` | `(title: str, frames: list[dict]) -> str \| None` | `frames` = `[{"src", "width", "height"}]` from the isolated world. Non-empty kind string if the title is a block page (`Just a moment...`, `Attention Required`, `Access denied`, `Pardon Our Interruption`) or a frame src matches a challenge vendor (DESIGN list) **and** the frame is ≥ 30×30; else `None` |
+$ git log -p --first-parent --no-merges f5a8ad4c..HEAD -- abx/tests stealth-check/t_abx.py | removed lines:
+1:commit cc623e2046a1cc7b38dc4cee446ffa148066c197
+24:-| `detect_challenge` | `(title: str, frames: list[dict]) -> str \| None` | `frames` = `[{"src", "width", "height"}]` from the isolated world. Non-empty kind string if the whole title, in any letter case, is a block page's (`Just a moment...`, `Attention Required! \| Cloudflare`, `Access denied` alone or followed by ` \| …`, `Access to this page has been denied` with or without its final `.`, `Pardon Our Interruption`; a title that only contains one of them is not, #280) or a frame src matches a challenge vendor (DESIGN list) **and** the frame is ≥ 30×30; else `None` |
+30:commit 66f9b6f3ffda812c0df9c688223978492c53bfc9
+Both removed lines are abx/tests/CONTRACT.md:51 (spec row), ruled accepted in DECISIONS.md:2313 (r1 verifier) and DECISIONS.md:2327 (r2 verifier).

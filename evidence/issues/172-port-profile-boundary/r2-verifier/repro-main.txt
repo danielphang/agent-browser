@@ -1,0 +1,80 @@
+$ uv run --project <main tree>/abx python repro.py <main tree>   # main=826c34a branch=b3561c1
+tree=<scratch>/main
+ABX_PORT='92x2' (no name)
+    cwd=<scratch cwd> -> CRASH ValueError: invalid literal for int() with base 10: '92x2'
+ABX_PORT='' (no name)
+    cwd=<scratch cwd> -> CRASH ValueError: invalid literal for int() with base 10: ''
+ABX_PORT='9²22' (no name)
+    cwd=<scratch cwd> -> CRASH ValueError: invalid literal for int() with base 10: '9²22'
+ABX_PORT=' 9222' (no name)
+    cwd=<scratch cwd> -> guard passed; port=9222 agent=main; argv --user-data-dir=<scratch cwd>/p
+    dir Chrome opens (from cwd /): <scratch cwd>/p; everyday data dir: False
+ABX_PORT='9222\n' (no name)
+    cwd=<scratch cwd> -> guard passed; port=9222 agent=main; argv --user-data-dir=<scratch cwd>/p
+    dir Chrome opens (from cwd /): <scratch cwd>/p; everyday data dir: False
+ABX_PORT='+9222' (no name)
+    cwd=<scratch cwd> -> guard passed; port=9222 agent=main; argv --user-data-dir=<scratch cwd>/p
+    dir Chrome opens (from cwd /): <scratch cwd>/p; everyday data dir: False
+ABX_PORT='9_222' (no name)
+    cwd=<scratch cwd> -> guard passed; port=9222 agent=main; argv --user-data-dir=<scratch cwd>/p
+    dir Chrome opens (from cwd /): <scratch cwd>/p; everyday data dir: False
+ABX_PORT='٩٢٢٢' (no name)
+    cwd=<scratch cwd> -> guard passed; port=9222 agent=main; argv --user-data-dir=<scratch cwd>/p
+    dir Chrome opens (from cwd /): <scratch cwd>/p; everyday data dir: False
+ABX_PORT='0' (no name)
+    cwd=<scratch cwd> -> guard passed; port=0 agent=main; argv --user-data-dir=<scratch cwd>/p
+    dir Chrome opens (from cwd /): <scratch cwd>/p; everyday data dir: False
+ABX_PORT='99999' (no name)
+    cwd=<scratch cwd> -> guard passed; port=99999 agent=main; argv --user-data-dir=<scratch cwd>/p
+    dir Chrome opens (from cwd /): <scratch cwd>/p; everyday data dir: False
+ABX_PORT='92x2' with --profile work
+    cwd=<scratch cwd> -> Fail(code 2): ABX_PORT=92x2 contradicts profile 'work' (port 9336); unset it
+ABX_PORT='9²22' with --profile work
+    cwd=<scratch cwd> -> CRASH ValueError: invalid literal for int() with base 10: '9²22'
+ABX_PORT='9336' with --profile work
+    cwd=<scratch cwd> -> guard passed; port=9336 agent=work; argv --user-data-dir=rel
+    dir Chrome opens (from cwd /): /rel; everyday data dir: False
+ABX_PORT=' 9336' with --profile work
+    cwd=<scratch cwd> -> Fail(code 2): ABX_PORT= 9336 contradicts profile 'work' (port 9336); unset it
+ABX_PROFILE='rel'
+    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir=rel
+    dir Chrome opens (from cwd /): /rel; everyday data dir: False
+profiles.json work.dir='rel'
+    cwd=<scratch cwd> -> guard passed; port=9336 agent=work; argv --user-data-dir=rel
+    dir Chrome opens (from cwd /): /rel; everyday data dir: False
+ABX_PROFILE=<default data dir relative to />, cwd scratch
+    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir=Users/<user>/Library/Application Support/Google/Chrome
+    dir Chrome opens (from cwd /): /Users/<user>/Library/Application Support/Google/Chrome; everyday data dir: True
+ABX_PROFILE=<default data dir relative to />, cwd /
+    cwd=/ -> Fail(code 2): Users/<user>/Library/Application Support/Google/Chrome is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir
+ABX_PROFILE='../x'
+    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir=../x
+    dir Chrome opens (from cwd /): /x; everyday data dir: False
+ABX_PROFILE=''
+    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir=.
+    dir Chrome opens (from cwd /): /; everyday data dir: False
+ABX_PROFILE='~/.agent-chrome-x' (home-relative, unchanged)
+    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir=/Users/<user>/.agent-chrome-x
+    dir Chrome opens (from cwd /): /Users/<user>/.agent-chrome-x; everyday data dir: False
+ABX_PROFILE=absolute with '..' (must reach Chrome byte for byte)
+    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir=<scratch cwd>/a/../b
+    dir Chrome opens (from cwd /): <scratch cwd>/b; everyday data dir: False
+defaults (no env)
+    cwd=<scratch cwd> -> guard passed; port=9222 agent=main; argv --user-data-dir=/Users/<user>/.agent-chrome
+    dir Chrome opens (from cwd /): /Users/<user>/.agent-chrome; everyday data dir: False
+profiles.json blank.dir='' (--profile blank)
+    cwd=<scratch cwd> -> guard passed; port=9337 agent=blank; argv --user-data-dir=.
+    dir Chrome opens (from cwd /): /; everyday data dir: False
+profiles.json blank.dir='' with ABX_PROFILE=''
+    cwd=<scratch cwd> -> guard passed; port=9337 agent=blank; argv --user-data-dir=.
+    dir Chrome opens (from cwd /): /; everyday data dir: False
+profiles.json blank.dir='' with ABX_PROFILE='.' (resolves equal)
+    cwd=<scratch cwd> -> guard passed; port=9337 agent=blank; argv --user-data-dir=.
+    dir Chrome opens (from cwd /): /; everyday data dir: False
+ABX_PROFILE=' ' (whitespace, not empty)
+    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir= 
+    dir Chrome opens (from cwd /): / ; everyday data dir: False
+ABX_PROFILE='.' (explicit cwd)
+    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir=.
+    dir Chrome opens (from cwd /): /; everyday data dir: False
+exit=0

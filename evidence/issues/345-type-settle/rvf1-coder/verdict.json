@@ -1,0 +1,44 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (review fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py, scripts/report.py",
+    "evidence/issues/345-type-settle/r1-review/verdict.json, navs-probe.txt, test_zz_probe345.py",
+    "evidence/issues/345-type-settle/r1-coder/verdict.json, REPORT.md",
+    "abx/tests/test_type.py (ClockedCDP, run_type_clocked, SuggestCDP, run_type_settling, the #345 tests)",
+    "abx/abx/page.py (Tab.__init__ rng, Tab.settle, Tab.keys, Tab.type_text); abx/abx/human.py key_timings; abx/abx/cli.py (Run.settle, cmd_type)",
+    "skills/browser/SKILL.md (suggestion-box pattern, type entry); DECISIONS.md #345 entry"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite with this round's test (test_type.py as committed in 24ff1bdf): 773 passed (771 + the two new cases)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof, unit, R345-1 fix: the new test passes on the shipped settle(nav_s=1.5) in 1000 of 1000 runs. With cli.py:668 mutated, the 1250 ms case fails in 452/500 (settle()), 466/500 (nav_s=0.6), 2/500 (nav_s=1.0) runs and the 1500 ms case in 485/500, 483/500, 439/500, 295/500 (nav_s=1.2). The existing 900 ms test fails 0 of 500 runs under every mutation",
+      "result": "pass",
+      "evidence": "mutation-rates.txt"
+    },
+    {
+      "name": "the new test and the three other settle tests by name: 4 passed",
+      "result": "pass",
+      "evidence": "new-test.txt"
+    },
+    {
+      "name": "tests-untouched: the branch's commits after the tests commit 39bb134d change abx/tests and stealth-check/t_abx.py only in 24ff1bdf, 10 added and 0 removed lines; no merge commits",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration run and main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "Not rerun: this round adds test lines only. code-unchanged.txt shows `git diff fb8d2ed6 HEAD` outside evidence/ and abx/tests is empty, so r1-verifier/integration.txt and r1-coder/measure/settle-flag.txt ran the same code, docs and t_abx.py"
+    }
+  ],
+  "findings": [],
+  "summary": "R345-1 fixed with added lines only. A new test, parametrized at 1250 and 1500 ms, has the fake page show its suggestions that long after the last key and asserts that `type --settle` polls the page at or after that time. 1500 ms is the edge SKILL.md promises ('1.5 s or more'). Settle starts after the last key, so the shipped settle(nav_s=1.5) always reads the page at or after the list appears (1000 of 1000 runs). The mutation run (mutation-rates.txt, lever mutate.sh + test_zz_repeat345.py) shows each case catches nav_s 0 or 0.6 in 90-97% of runs, not every run. The spread comes from the random pause after the last key (Tab's unseeded rng in human.key_timings), which moves where the 300 ms polls land. With both cases in one suite run, nav_s 0 slips past both in about 0.3% of runs (inferred: 48/500 x 15/500). The 1500 ms case also catches nav_s 1.0 in 88% and 1.2 in 59% of runs. Seeding the rng would make detection certain but would tie the test to how Tab builds its rng, so it was not done. No production code, docs or t_abx.py changed, so the integration and main-vs-branch runs were not repeated. The review nits R345-2 (REPORT.md wording) and R345-3 (INTENT.md path) were not in this wave's list and remain open."
+}

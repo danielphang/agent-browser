@@ -1,0 +1,50 @@
+{
+ "stage": "issue-146-code",
+ "round": 2,
+ "role": "coder (rf1 fix wave after r1 verifier)",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 146 --comments",
+  "evidence/issues/146-closed-tab-opener/r1-verifier/verdict.json",
+  "evidence/issues/146-closed-tab-opener/r1-verifier/repro_v.py",
+  "evidence/issues/146-closed-tab-opener/r1-verifier/repro-branch.txt",
+  "evidence/issues/146-closed-tab-opener/r1-verifier/repro-main.txt",
+  "evidence/issues/146-closed-tab-opener/r1-verifier/probe-origin.txt",
+  "evidence/issues/146-closed-tab-opener/r1-verifier/www-extra/chain.html",
+  "abx/abx/cli.py",
+  "abx/abx/page.py",
+  "abx/abx/chrome.py",
+  "abx/tests/test_tab_closes.py",
+  "abx/tests/test_tabs.py",
+  "abx/tests/test_back_close.py",
+  "abx/tests/test_type.py",
+  "abx/tests/test_hung_page.py",
+  "abx/tests/test_cover.py",
+  "skills/browser/SKILL.md",
+  "DESIGN-abx.md",
+  "DECISIONS.md"
+ ],
+ "checks": [
+  {"name": "red run on tests commit a406ec4 (adds lines only) with r1's code: V146-1 test fails (type exits 0 after the page got `he`), V146-2 test fails (`error: TabClosed: Runtime.evaluate: Session with given id not found.`); the r1 press test passes", "result": "pass", "evidence": "red.txt"},
+  {"name": "unit suite at 03e490d (604 passed in 38.84s, exit 0)", "result": "pass", "evidence": "unit.txt"},
+  {"name": "integration t_abx.py at 03e490d: 132 PASS, 0 FAIL, 7 not exercised, exit 0; #146 checks 131 (closing click 0.9 s, `closed tab:` + opener url=) and 132 pass", "result": "pass", "evidence": "integration.txt"},
+  {"name": "focus/frontmost checks of t_abx.py", "result": "not-exercised", "evidence": "screen locked (com.apple.loginwindow) before the integration and repro runs: screen-state.txt, screen-state-repro-before.txt, screen-state-repro-after.txt"},
+  {"name": "tests-untouched diff vs tests commit 3d15ce5: rf1 commits a406ec4 (tests, 81 added lines, 0 removed) and 03e490d (0 test lines); the only changed test line is 3fc62ab's check 132, already ruled Accepted by the r1 verifier in DECISIONS.md; no merges", "result": "pass", "evidence": "tests-diff.txt"},
+  {"name": "issue Done-when at 03e490d, same repro_v.py: closing click 10/10 exit 0 in 0.89-1.09 s with `closed tab:` and the opener's url=, next snapshot the opener with pick and notes, pages -1 (S1.0-S1.9); late close continues in the opener, no page added (S2)", "result": "pass", "evidence": "repro-after.txt"},
+  {"name": "main-vs-branch regression run, same repro_v.py S1-S9 (main 826c34a = origin/main now, run by r1 verifier): after rf1 the branch is better than main on S1-S8 and equal on S9; S7 (tab closes mid-type) is now exit 1 on both, the branch with `error: the tab closed before type finished …` + `closed tab:` and the next command in the opener, main with a CDPError and the next command in a blank page; S8 `wait` 2.6 s readable error vs main's 17.4 s timeout + new window", "result": "pass", "evidence": "main-vs-branch.txt"}
+ ],
+ "findings": [
+  {
+   "id": "C146-rf1-1",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/cli.py Run.act (location/check_challenge/check_status after fn); cmd_type, cmd_scroll (no settle)",
+   "claim": "Conservative residual, never a false ok: `type` and `scroll` have no settle, so a tab that closes after their last input was acknowledged but before act's url/challenge/status reads ends with `error: this tab closed; …` (exit 1) although all input arrived; the next command continues in the opener. Same path before this round, then printed `error: TabClosed: …`. Recorded in DECISIONS.md (#146 rf1). Not reproduced on a real page.",
+   "reproduced": false,
+   "fix": "Leave as is, or wrap act's post-fn reads with to_opener and report ok; not worth the extra code until seen."
+  }
+ ],
+ "summary": "V146-1 (blocking) fixed: the act's settle is the line between still sending and sent. TabClosed caught in Run.settle continues in the opener and ends ok, as before (picker click 10/10 ok, 0.89-1.09 s). TabClosed that escapes fn before its settle switches to the opener, prints `closed tab:` and exits 1 `error: the tab closed before <command> finished: it may have happened in part or not at all; snapshot to check` (S7: page got `he`, abx no longer says ok). V146-2 (should-fix) fixed: TabClosed reaching Run.main prints `error: this tab closed; the next command continues in the tab that opened it (a new window if that is closed too)`, exit 1 (S8, 2.59 s). Both errors added to SKILL.md; DESIGN-abx.md and DECISIONS.md (#146 rf1) updated. Diff: cli.py +14/-3 lines. Tests first in a406ec4 (added lines only), red then green. Unit 604 pass; integration 132 PASS / 0 FAIL / 7 not exercised (screen locked). Comment Sicko (no-comments) and /deslop could not run: this role has no subagent or skill tool for them; the diff adds docstrings and no inline comments. V146-3 (nit, not assigned) unchanged."
+}

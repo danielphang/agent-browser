@@ -1,0 +1,68 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 274",
+    "gh pr view 292 and gh pr diff 292 (code part: DECISIONS.md, DESIGN-abx.md, abx/abx/page.py, abx/tests/CONTRACT.md, abx/tests/test_snapshot.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/required.html)",
+    "abx/abx/page.py:233-245 (STATES, _extra)",
+    "evidence/issues/274-required-invalid-states/REPORT.md",
+    "evidence/issues/274-required-invalid-states/INTENT.md",
+    "evidence/issues/274-required-invalid-states/{r1-coder,r1-verifier,rf1-coder,r2-verifier}/verdict.json",
+    "evidence/issues/274-required-invalid-states/r2-verifier/integration-run3.txt (line 114, check 176; line 517 summary)",
+    "evidence/issues/274-required-invalid-states/r2-verifier/repro-branch.txt",
+    "evidence/issues/274-required-invalid-states/r2-verifier/tests-untouched.txt",
+    "evidence/issues/274-required-invalid-states/rf1-coder/v1-ax-raw.txt"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch at HEAD 7696b6d6: 691 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched since tests commit 4f572f5c: no merge commits; the tests commit only adds lines; one changed line after it (abx/tests/CONTRACT.md:50), ruled accepted in DECISIONS.md:2235", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration t_abx.py and the issue's integration proof (check 176)", "result": "not-exercised", "evidence": "reviewer role does not take the integration lane; read instead from r2-verifier/integration-run3.txt line 114 (PASS, Name (required, focused), Email = \"abc\" (required, invalid), I agree (invalid), Phone unmarked, page logs Refused: name email agree) and line 517 (176 PASS, 0 FAIL, exit 0)"}
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:136",
+      "claim": "The shipped skill still says \"an unticked box shows none\". With this PR an unticked required checkbox prints `(invalid)` on every snapshot, before any submit: the first snapshot of required.html shows `- checkbox \"I agree\" (invalid)` and `- textbox \"Email\" = \"abc\" (required, invalid)` before the click. An agent that reads the skill and sees `(invalid)` on a box it never touched can take it as a broken page or as proof its last click did something. The new sentence at :138-140 only talks about `(invalid)` after a submit.",
+      "evidence": "findings-quotes.txt (SKILL.md 132-141 and r2-verifier/repro-branch.txt lines 8-20, the pre-click snapshot)",
+      "reproduced": true,
+      "fix": "Reword the parenthetical, e.g. \"an unticked box shows no state, or `(invalid)` when it is required; a closed tree item shows none either\", and say `invalid` can show before any submit (Chrome marks a field invalid as soon as its value fails the form's rules, except an empty required text field)."
+    },
+    {
+      "id": "RV2",
+      "severity": "should-fix",
+      "lens": "test-behavior-not-implementation",
+      "location": "abx/tests/test_snapshot.py:590,597-598,601",
+      "claim": "The test's docstring says \"A spelling mark is not a refusal\" and feeds a node with `invalid: \"spelling\"` that prints nothing. Chrome 158 never sends that token: aria-invalid=spelling arrives as `invalid: \"true\"` and prints `(invalid)` (rf1-coder/v1-ax-raw.txt:7-8, v1-snapshot-branch.txt:17,19), which DESIGN-abx.md:111-112 now documents. The Notes case asserts on input the test built and Chrome does not produce, so it pins `_extra`'s literal filter, not anything a user observes, and the docstring tells the next reader the opposite of the documented behaviour (the same misreading V1 caught in the docs). V1 named the node; the fix wave left it.",
+      "evidence": "findings-quotes.txt (test lines 587-602; v1-ax-raw.txt and v1-snapshot-branch.txt Spelling/Grammar lines; DESIGN-abx.md 108-114)",
+      "reproduced": true,
+      "fix": "Drop the last docstring sentence and the Notes node (or give it `invalid: \"false\"` with a value, a shape Chrome sends). This changes test lines after the tests commit, so the round's verifier rules it in DECISIONS.md."
+    },
+    {
+      "id": "RV3",
+      "severity": "should-fix",
+      "lens": "evidence",
+      "location": "evidence/issues/274-required-invalid-states/REPORT.md:9,37,85; PR #292 body line 9",
+      "claim": "REPORT.md and the PR body still say the CONTRACT.md:50 change awaits the next verifier's ruling, but r2-verifier ruled it (DECISIONS.md:2235). REPORT.md has no r2-verifier table (headings stop at rf1-coder), so the report the merge rule reads omits the round that ruled the test change and ran the latest main-vs-branch run.",
+      "evidence": "findings-quotes.txt (REPORT.md grep lines 9, 37, 85; '### ' headings; PR body line 9)",
+      "reproduced": true,
+      "fix": "Regenerate the tables with scripts/report.py, change the three lines to \"ruled accepted in DECISIONS.md (r2-verifier)\", and update the PR body bullet to match."
+    },
+    {
+      "id": "RV4",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "DESIGN-abx.md:112-113",
+      "claim": "\"a submit Chrome's form check refuses leaves the url and shows only in `required` and `invalid`\" is hard to parse (leaves the url where? what shows?).",
+      "evidence": "findings-quotes.txt (DESIGN-abx.md 108-114)",
+      "reproduced": true,
+      "fix": "e.g. \"#274: when Chrome's form check refuses a submit, the url stays and only `required` and `invalid` say why\"."
+    }
+  ],
+  "summary": "The change is one tuple in abx/abx/page.py (STATES gains required, invalid before focused); _extra already prints only True/\"true\"/\"mixed\", so it adds no layer and no state. No CDP method is added (the properties come from the existing Accessibility.getFullAXTree call), so no new tell. The Done-when holds in the raw files: the unit case prints (required) and (invalid) on the first two lines only (green at HEAD, r1-review/unit.txt), t_abx check 176 passes after a refused submit (r2-verifier/integration-run3.txt:114), and fixture outputs are byte-identical to main (r2-verifier/fixtures-main-vs-branch.txt). The only changed test line (CONTRACT.md:50) is ruled in DECISIONS.md. The branch is 0 commits behind origin/main and merges cleanly. Three should-fix: RV1 SKILL.md still says an unticked box shows no state, though a required one now prints (invalid) before any submit; RV2 the unit test's spelling node and docstring contradict measured Chrome behaviour; RV3 REPORT.md and the PR body still call the CONTRACT.md line unruled and REPORT.md lacks the r2-verifier table. One nit RV4 on DESIGN-abx.md wording. r1-verifier's V3 (disabled required field) stays open as filed. No blocking finding."
+}

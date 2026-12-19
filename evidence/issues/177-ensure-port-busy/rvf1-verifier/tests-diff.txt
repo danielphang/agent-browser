@@ -1,0 +1,14 @@
+# HEAD e1ce9e3; tests commit da92cb3
+$ git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py
+commits touching tests:
+a6db451 test(abx): pin one launch while Chrome starts and a wait on a hang-up (#177 rvf1)
+3ef1d53 test(abx): JSON that is not Chrome's /json/version is a held port (#177 rf1)
+921563a test(abx): tests for #177: a Chrome that stopped accepting is waited for
+removed/changed lines (^- excluding ^---): 0
+added lines (^+ excluding ^+++): 72
+merge commits da92cb3..HEAD: 0
+
+# this wave: git show a6db451 --numstat -- abx/tests
+37	0	abx/tests/test_launch.py
+# removed lines in a6db451: 0
+# test changes after a6db451 (c176bde, e1ce9e3): 0 diff lines

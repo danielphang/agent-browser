@@ -1,0 +1,91 @@
+$ git log -p --first-parent --no-merges 093d37ae..HEAD -- abx/tests stealth-check/t_abx.py  (removed lines only, with commit headers)
+COMMIT 14e4c7d6 tests for #175 RW1: a page with no host ends no backoff streak
+--- a/abx/tests/test_status.py
++++ b/abx/tests/test_status.py
+COMMIT 09e69192 tests for #175 V2: a click from a normal page ends the paced domain's streak
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+-| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None, kind: str = "act") -> float` | issue #13: HTTP status of a new document after an act of `kind` (`"open"` or `"act"`, as in `after`) paced on `domain` that landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n for each domain that answered, `landed_domain or domain`, and `domain` too when `kind == "open"` (it answered with the page or a redirect) (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
+--- a/abx/tests/test_pace.py
++++ b/abx/tests/test_pace.py
+--- a/abx/tests/test_status.py
++++ b/abx/tests/test_status.py
+-@pytest.mark.parametrize("kind,domain,left", [("open", "twitter.test", {}), ("act", None, {"twitter.test": 1})],
+-                         ids=["open-redirects", "click-lands-elsewhere"])
+-def test_a_200_ends_the_streak_of_each_domain_that_answered(tmp_path, monkeypatch, kind, domain, left):
+-    which answers 200; twitter.test answered too, with the redirect, so its streak ends. A click on twitter.test's
+-    page that lands on x.test got no answer from twitter.test, so its streak goes on."""
+-    cdp = ActCDP("http://twitter.test/")
+COMMIT 3d9856d2 fix(pace): an open also ends its own domain's backoff streak (#175 V1)
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+-| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issue #13: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n only for the domain that answered, `landed_domain or domain` (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
+COMMIT 0b7ce24b tests for #175 V1: an open's own domain answered, so a 200 ends its streak
+--- a/abx/tests/test_pace.py
++++ b/abx/tests/test_pace.py
+--- a/abx/tests/test_status.py
++++ b/abx/tests/test_status.py
+$ git show --remerge-diff 7683f3fef1a8bf700082a1ab41d1cb42bb4e9c6f -- abx/tests stealth-check/t_abx.py
+MERGE 7683f3fe
+$ git show --remerge-diff 6bbc86978b431c9eeb3c821f7124558bd1d01738 -- abx/tests stealth-check/t_abx.py
+MERGE 6bbc8697
+
+diff --git a/abx/tests/test_status.py b/abx/tests/test_status.py
+remerge CONFLICT (content): Merge conflict in abx/tests/test_status.py
+index f989a8ca..b4f5e2b2 100644
+--- a/abx/tests/test_status.py
++++ b/abx/tests/test_status.py
+@@ -6,10 +6,7 @@ import json
+ 
+ import pytest
+ 
+-<<<<<<< 8df2d85f (Merge remote-tracking branch 'origin/main' into issue/175-landed-domain-reset)
+ from abx import chrome
+-=======
+->>>>>>> 149e4ccf (fix(abx): a page still loading from a slow site is not handed off as hung (#235) (#333))
+ from abx import cli
+ from abx.page import Tab
+ 
+@@ -179,7 +176,6 @@ def test_status_0_on_a_normal_page_prints_nothing(tmp_path):
+     assert run.status == 0 and run.lines == []
+ 
+ 
+-<<<<<<< 8df2d85f (Merge remote-tracking branch 'origin/main' into issue/175-landed-domain-reset)
+ class ActCDP(FakeCDP):
+     """Enough of Chrome for Run.act on one tab at `href`, with no challenge on the page."""
+ 
+@@ -215,7 +211,8 @@ def test_a_200_ends_the_streak_of_each_domain_that_answered(tmp_path, monkeypatc
+     asyncio.run(run.act(kind, go, domain))
+     assert run.status == 200
+     assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == left
+-=======
++
++
+ class EntryCDP(FakeCDP):
+     """#285: also answers a read of the navigation entry's transferSize: 0 when Chrome took the document from its cache
+     and sent nothing (evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt). And a read of the document's
+@@ -297,4 +294,3 @@ def test_a_429_fetched_into_a_renderer_whose_clock_lags_still_holds_the_site(tmp
+     asyncio.run(run.check_status(2.0))
+     assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"busy.test": 2}
+     assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)
+->>>>>>> 149e4ccf (fix(abx): a page still loading from a slow site is not handed off as hung (#235) (#333))
+$ git show --remerge-diff 8df2d85f5e1380cbeba7ad531a756200fe362c50 -- abx/tests stealth-check/t_abx.py
+MERGE 8df2d85f
+
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+remerge CONFLICT (content): Merge conflict in abx/tests/CONTRACT.md
+index 18c0faf3..a2809b2d 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -38,11 +38,7 @@ is held, otherwise its down is `"rawKeyDown"` with no `text`.
+ | `window_s` | `(key: str) -> int` | `"10s"`/`"1m"`/`"24h"` → seconds (units s, m, h; positive integer); else `ValueError` mentioning `pacing.json caps` |
+ | `Pacer.next_allowed` | `(domain: str) -> float` | epoch seconds, 0.0 if never set |
+ | `Pacer.challenge` | `() -> float` | multiplier ×2 (cap 4), records the time; returns new multiplier |
+-<<<<<<< 36abbb98 (evidence for #175: gatekeeper (gates, test-change check, REPORT.md; left open for RW1 fix wave))
+ | `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None, kind: str = "act", start_status: int = 0) -> float` | issue #13: HTTP status of a new document after an act of `kind` (`"open"` or `"act"`, as in `after`) paced on `domain` that started on a page with HTTP status `start_status` (0: none) and landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n for `landed_domain or domain`, and for `domain` too when `kind == "open"` or `start_status` is not 0, 429 or 503, so only a `back` or click from `domain`'s own error page keeps its n (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
+-=======
+-| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issue #13: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (they differ after a redirect). 429/503: for each of the two that is not `pace_skipped`, n = its consecutive count (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n for both, returns 0. 0 and nothing recorded when both are `pace_skipped` |
+->>>>>>> 53960dac (fix(abx): snapshot shows grid, menu, tree and summary states, and text an aria-label hides (#178) (#249))
+ | `Pacer.multiplier` | `() -> float` | current multiplier; 1.0 once 24 h have passed since the last challenge |
+ 
+ ## abx/page.py

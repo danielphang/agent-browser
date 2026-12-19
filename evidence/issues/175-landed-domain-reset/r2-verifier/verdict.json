@@ -1,0 +1,63 @@
+{
+  "stage": "issue-175-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 175 (json)",
+    "gh pr view 193",
+    "abx/abx/pace.py (pace_skipped, Pacer.after, Pacer.response)",
+    "abx/abx/cli.py (Run.act, adopt_new_tab, switch_to, check_status, cmd_open, cmd_back, close_to_opener)",
+    "abx/abx/chrome.py (pick_new_tab)",
+    "skills/browser/SKILL.md (new tab, abx back)",
+    "abx/tests/test_pace.py, abx/tests/test_status.py, abx/tests/CONTRACT.md (fix-wave diff e3c713c..3d9856d)",
+    "DESIGN-abx.md, DECISIONS.md (#175 entries)",
+    "evidence/issues/175-landed-domain-reset/INTENT.md",
+    "evidence/issues/175-landed-domain-reset/REPORT.md",
+    "evidence/issues/175-landed-domain-reset/r1-verifier/ (verdict.json, e2e.py, e2e_redirect.py, redirect_growth.py, e2e-branch.txt, redirect-branch.txt)",
+    "evidence/issues/175-landed-domain-reset/rf1-coder/ (verdict.json, repro-after-open.txt, redirect_growth_open.py)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at ba193f1, re-run by the verifier (503 passed, exit 0)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit 093d37a: no merge commits; test_pace.py +11/-0 and test_status.py +36/-0 (added only); t_abx.py untouched; the one changed line (abx/tests/CONTRACT.md Pacer.response row, fix commit 3d9856d) is ruled accepted in DECISIONS.md ('Ruling: the Pacer.response row of abx/tests/CONTRACT.md, again')",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof at ba193f1, end to end with real abx on a throwaway Chrome (CDP 9363), local a.localhost and [::1], pacing on: click path b's second 429 after back waits 275 s, open path 259 s, both in 240-288 s, ::1 held 275.0 s / 259.1 s; V1 fixed with real abx (r1-verifier/e2e_redirect.py: third redirected open waits 142 s, in 120-144 s, redirect-branch.txt); 5 of 5 mutants of the fix wave killed by the unit tests (mutants.txt)",
+      "result": "pass",
+      "evidence": "e2e-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same scripts on main 8027dd3 (git-archive copy): issue repro main 138 s / 132 s (FAIL, streak {} after back) vs branch 275 s / 259 s; V1 redirect repro main 141 s vs branch 142 s (both PASS, branch no longer worse); fake clock seven V1 cycles identical on main and branch (growth.txt). The new-tab reproduction where main does better is finding V2, not this check",
+      "result": "pass",
+      "evidence": "e2e-main.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Not run: the kickoff reserves t_abx.py for lane A (fixed ports). The fix wave touches pace.py and one argument in cli.py, no CDP, launch or focus code. Screen locked (screen-state.txt: com.apple.loginwindow), so no focus check could have been exercised."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V2",
+      "severity": "blocking",
+      "lens": "correctness (Severity a: main does better than the branch on the same reproduction)",
+      "location": "abx/abx/pace.py:139-141 (Pacer.response, kind != 'open'), caller abx/abx/cli.py:265,356; DECISIONS.md fix-wave residual",
+      "claim": "V1's defect class survives for a click. A results list whose links open in a new tab, worked as skills/browser/SKILL.md documents (click a result, `abx back` closes the tab without an act, click the next): each click is paced on the list site, a result's 429 holds and escalates the list site too (#13 R2-1), and on the branch a later result's 200 ends only the result site's streak. The list site never lands again, so its streak never ends and every non-consecutive 429 from any result doubles its hold, up to the 30-min cap. The fix wave's DECISIONS.md residual says the streak 'ends at that domain's next landed normal status'; in this flow that status never comes. Real abx, local only: open x.localhost list; click r1 (new tab, 429), back, click r2 (new tab, 200), back, click r3 (new tab, 429): branch third wait 252 s with backoff {'x.localhost': 2}; main 126 s with backoff {} after the 200. Fake clock, seven 429/200 cycles from different result sites: main 140,130,132,139,134,142,138 s; branch 140,260,529,1110,1972,2127,1901 s with {'list.com': 7}.",
+      "evidence": "newtab-branch.txt vs newtab-main.txt (e2e_newtab.py, real abx, CDP 9365/9366); growth.txt (newtab_growth.py)",
+      "reproduced": true,
+      "fix": "Attack the premise of the kind=='open' clause: the paced domain 'answered nothing' only when the act started on that domain's own 429/503 page. Suggested rule: on a normal status pop the landed domain, and the paced domain too unless the act started on a document whose status was 429/503 on that domain (Run.act already reads DOC_JS = [timeOrigin, status] before the act; keep the status and pass it, or a boolean, to check_status/Pacer.response). This keeps the #175 back/click-from-error-page cases, covers V1 (open from any page) and V2 (click from a normal list page), and lets the kind=='open' clause go. Add a FakeTime/Run.act test for the new-tab cycle; keep the #175 and V1 tests green; update CONTRACT.md row, DESIGN-abx.md bullet and the DECISIONS.md residual."
+    }
+  ],
+  "summary": "Narrowed round 2 at ba193f1. V1 is fixed: real abx third redirected open waits 142 s on the branch vs 141 s on main (r1: 275 s), 5 of 5 fix-wave mutants are killed, unit suite 503 passed, the issue's Done-when still holds end to end (275 s click / 259 s open vs main 138 s / 132 s). The fix wave's one changed test line (CONTRACT.md Pacer.response row) is ruled accepted in DECISIONS.md. Blocking V2: the fix wave closed V1 for `open` only; a click from a normal page whose result opens in a new tab (the documented results-list workflow, `abx back` closes the tab without an act) leaves the list site's streak running, so main does better on the same real-abx reproduction (126 s vs 252 s) and the streak compounds to the 30-min cap (fake clock 140 ... 1901 s). Suggested fix: keep the paced domain's streak only when the act started on that domain's own 429/503 page, which also removes the kind=='open' special case. t_abx.py not exercised (lane A owns the ports; screen locked)."
+}

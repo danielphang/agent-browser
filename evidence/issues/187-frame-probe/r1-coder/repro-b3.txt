@@ -1,0 +1,44 @@
+$ uv run --project abx python evidence/issues/187-frame-probe/r1-coder/repro.py   # branch: frame.html with probe.js, abx = main's code
+abx project: /Users/dphang/dev/agent-browser-wt/issue-187/abx (git HEAD d2c9bb08)
+$ abx open http://127.0.0.1:8787/frames.html
+  exit=0 line1='ok'
+  same: foreign=0 hooked=13 samples=[]
+  cross: foreign=0 hooked=13 samples=[]
+$ abx snapshot
+  exit=0 line1='ok'
+  same: foreign=0 hooked=13 samples=[]
+  cross: foreign=0 hooked=13 samples=[]
+$ abx click f1e10
+  exit=0 line1='ok'
+  same: foreign=0 hooked=13 samples=[]
+  cross: foreign=0 hooked=13 samples=[]
+$ abx click f2e3
+  exit=0 line1='ok'
+  same: foreign=0 hooked=13 samples=[]
+  cross: foreign=0 hooked=13 samples=[]
+$ abx type f1e4 sameTyped
+  exit=0 line1='ok'
+  same: foreign=0 hooked=13 samples=[]
+  cross: foreign=0 hooked=13 samples=[]
+$ abx type f2e1 crossTyped
+  exit=0 line1='ok'
+  same: foreign=0 hooked=13 samples=[]
+  cross: foreign=0 hooked=13 samples=[]
+$ abx snapshot
+  exit=0 line1='ok'
+  same: foreign=0 hooked=13 samples=[]
+  cross: foreign=0 hooked=13 samples=[]
+$ abx wait --text same clicked trusted=true --timeout 5
+  exit=0 line1='ok'
+  same: foreign=0 hooked=13 samples=[]
+  cross: foreign=0 hooked=13 samples=[]
+$ abx wait --text cross clicked trusted=true --timeout 5
+  exit=0 line1='ok'
+  same: foreign=0 hooked=13 samples=[]
+  cross: foreign=0 hooked=13 samples=[]
+$ abx text
+  exit=0 line1='ok'
+  same: foreign=0 hooked=13 samples=[]
+  cross: foreign=0 hooked=13 samples=[]
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-187-gryr_g_b
+[exit 0]

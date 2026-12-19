@@ -1,0 +1,77 @@
+{
+  "stage": "issue-175-review",
+  "round": 3,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load and test-behavior-not-implementation (as review lenses)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 175 --comments; gh pr view 193 (body, commits, files); gh pr diff 193",
+    "git diff origin/main...HEAD -- abx DESIGN-abx.md skills README.md TELLS.md (origin/main 5d0b1f89 = merge base)",
+    "abx/abx/cli.py (DOC_JS, doc_of, Run.act, check_status, cmd_back); abx/abx/pace.py (domain_of, Pacer.after, Pacer.response)",
+    "abx/tests/test_pace.py and abx/tests/test_status.py (#175 tests); abx/tests/CONTRACT.md Pacer.response row",
+    "skills/browser/SKILL.md 429/503 paragraph; TELLS.md D12",
+    "DECISIONS.md #175 entries and rulings (lines 3382-3540)",
+    "evidence: INTENT.md, REPORT.md, r2-review/verdict.json, r4-verifier/verdict.json, r4-verifier/flows.txt, r4-verifier/merge-main.txt, r1-verifier/redirect-branch.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 37a89a24 (origin/main 5d0b1f89 already merged), macOS: 873 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: first-parent non-merge commits since tests commit 093d37ae remove or change test lines only in 09e69192 (test_status.py Run.act test, CONTRACT.md row) and 3d9856d2 (CONTRACT.md row); merge 6bbc869 keeps both sides of test_status.py, 7683f3f's remerge diff is empty, 8df2d85 keeps the branch's CONTRACT.md row. Each is ruled in DECISIONS.md (r1, r2, r3 verifier rulings; r4 ruling of merge 8df2d85)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof: the 11 #175 tests pass on the branch; with main 5d0b1f89's abx/abx the Done-when test (test_a_normal_status_on_another_domain_keeps_the_streak, both params) and the RW1 file:// case fail",
+      "result": "pass",
+      "evidence": "donewhen.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py at this head",
+      "result": "not-exercised",
+      "evidence": "Reviewer role. The only non-evidence change after c1deefd9 is DECISIONS.md (code-since-c1deefd9.txt); the r4 verifier ran t_abx.py 4 times at c1deefd9 (../r4-verifier/integration-summary.txt)."
+    },
+    {
+      "name": "main-vs-branch regression run, real abx",
+      "result": "not-exercised",
+      "evidence": "Reviewer role; not rerun. Spot-checked ../r4-verifier/flows.txt and merge-main.txt: click-home main 139 s with b's streak ended, branch 270 s with it kept; issue-back and the three hostless paths pass on both. Same code as this head (code-since-c1deefd9.txt)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV5-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/175-landed-domain-reset/REPORT.md:3; PR #193 body, Verification",
+      "claim": "REPORT.md's status line is 'Status at 7683f3f (coder wave c2 ...)' and ends 'Next: the narrowed re-verify ..., and one reviewer round'; the report cites no r4-verifier file. The PR body still says 'Needs the verifier's ruling: merge 8df2d85 kept the branch's Pacer.response row', which the r4 verifier has since ruled accepted (DECISIONS.md, 'Ruling: merge 8df2d85's Pacer.response row'). A cold reader gets the state before r4.",
+      "evidence": "REPORT.md:3-8; grep for r4-verifier in REPORT.md finds nothing; gh pr view 193 body",
+      "reproduced": true,
+      "fix": "Gatekeeper: regenerate the tables with scripts/report.py, update the status line to r4 + this review, and drop the 'Needs the verifier's ruling' line from the PR body."
+    },
+    {
+      "id": "RV5-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/CONTRACT.md:44; abx/tests/test_pace.py:245",
+      "claim": "Both describe `back` as it was before #275. The CONTRACT row's gloss 'so only a `back` or click from `domain`'s own error page keeps its n' is narrower than its own formula: any act other than `open` from a status-0 start page (about:blank, an unreadable page) keeps it too. And since #275, cmd_back paces on the entry it loads (cli.py:819), so `domain` is rarely the error page's site. test_pace.py:245's docstring says '`back` to a.com is paced on b.com (its error page)', which main no longer does. The assertions are right; the prose misleads a reader.",
+      "evidence": "abx/tests/CONTRACT.md:44; abx/tests/test_pace.py:245; abx/abx/cli.py:819 `await self.act(\"act\", go, pace.domain_of(prev[\"url\"]))`; abx/abx/pace.py:154",
+      "reproduced": true,
+      "fix": "Say 'a click' (or 'an act other than open') from a 429/503 or status-0 page. These are test-file lines, so the change needs a verifier ruling; fold it into the next change that touches these files rather than a wave of its own."
+    },
+    {
+      "id": "RV5-3",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "abx/abx/pace.py:154; abx/tests/test_status.py (test_a_200_ends_the_streak_of_each_domain_that_answered params)",
+      "claim": "No test pins the 503 half of the start-status rule. Mutating `start_status not in (0, *BACKOFF_STATUS)` to `(0, 429)` keeps every #175 test green, so a click that leaves a site's 503 page could end its streak again unnoticed. The code reads the shared BACKOFF_STATUS constant, so the regression would take a deliberate edit.",
+      "evidence": "mutant-start-503.txt (872 passed; the one failure is test_docs_list_both_integration_scripts, which reads README.md/DESIGN-abx.md the archive left out)",
+      "reproduced": true,
+      "fix": "Add one param row, added lines only: (\"act\", None, 503, {\"twitter.test\": 1}) with id act-from-its-503-page."
+    }
+  ],
+  "summary": "Review of the whole PR #193 diff at 37a89a24 against #175. The change is correct and only lengthens waits: the branch pops a subset of what main pops (the landed domain, plus the paced domain unless an act other than open started on a 429/503/status-0 page), and a page with no host now counts as not sent, so it holds and ends nothing. A 429 on a hostless page cannot happen, so no hold is lost. The start-status read reuses doc_of's DOC_JS expression with the same 0 s wait; no CDP method is added or removed (cdp-methods.txt, test_allowlist.py untouched), so no new tell. `back` reads the start page's status but paces on the entry it loads, so a `back` from a 429 page to an entry that redirects keeps the entry site's streak; that errs toward waiting and is the PR's stated tradeoff. Docs: DESIGN-abx.md and the CONTRACT.md row state the rule; skills/browser/SKILL.md's 'doubling ... if it happens again' needs no change. Unit 873 passed. The Done-when tests are red on main and green here. Every removed or changed test line is ruled in DECISIONS.md. The r4 verifier's real-abx runs show branch 270 s vs main 139 s on the click-home path. RW2 (two cli concepts in Pacer.response) was declined with a recorded reason and is not reopened. Three nits: a stale REPORT.md status line and PR body line, test prose that describes pre-#275 `back`, and no test for a 503 start page. Nothing blocking or should-fix. Folder is r3-review because r1-review and r2-review exist from loop 4."
+}

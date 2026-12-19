@@ -1,0 +1,31 @@
+$ git diff origin/main...HEAD -- abx/abx | grep -nE '^[+-].*(send\(|_world\(|mouse_event\(|dispatch|"[A-Z][a-zA-Z]+\.[a-zA-Z]+")'
+exit 1 (1 = no added/removed line names a CDP method or input event)
+
+$ CDP methods the new code path calls, by function:
+"DOM.getNodeForLocation"
+"DOM.resolveNode"
+"Runtime.callFunctionOn"
+
+$ each on the allowlist (abx/tests/test_allowlist.py):
+DOM.getNodeForLocation: 1
+DOM.resolveNode: 1
+Runtime.callFunctionOn: 1
+Page.createIsolatedWorld: 1
+Input.dispatchMouseEvent: 2
+
+$ grep -n 'test_allowlist' evidence/issues/287-wheel-under-pointer/r1-verifier/unit.txt || unit suite (743 passed) includes it:
+87
+
+$ new page-world script? WHEEL_JS runs via Tab.call -> _object -> Page.createIsolatedWorld 'abx' world (page.py _world/_object/call): no page-visible global, event or DOM write. WHEEL_JS body:
+WHEEL_JS = """function () {
+  let a = document.activeElement;
+  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+  for (let e = this; e && a !== document.body; e = e.parentNode || e.host) if (e === a) return 'focused';
+  return (%s).call(this, true);
+}""" % SCROLLER_JS
+
+$ probe: integration 'probe: no scroll without wheel (C7/C11)' and C10 lines, both runs:
+PASS probe: no scroll without wheel (C7/C11) — []  [C7/C11]
+PASS probe: never a mousemove at (0,0) (C10) — first moves=[[826, 745], [40, 288], None, None, None, [112, 703], None, None, None, None, [44, 155], [204, 156], None, None, [379, 209], [302, 253], [282
+PASS probe: no scroll without wheel (C7/C11) — []  [C7/C11]
+PASS probe: never a mousemove at (0,0) (C10) — first moves=[[611, 968], [49, 285], None, None, None, [111, 699], None, None, None, None, [48, 163], [185, 157], None, None, [378, 209], [300, 266], [276

@@ -1,0 +1,9 @@
+$ evidence/issues/177-ensure-port-busy/r2-review/done-when.sh
+# abx at 4d065e4; scratch /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx177r2.oXYRbr
+$ ABX_PORT=9383 ABX_PROFILE=$BASE/p abx snapshot   # http.server pid 72573 holds the port
+error: port 9383 is in use by another program (pid 72573: /opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -m http.server 9383 --bind 127.0.0.1); free it or use another port
+exit=1
+elapsed=0.14s (includes uv startup)
+readlink exit=1 (1 = no lock)
+pgrep exit=1 (1 = no Chrome on the profile)
+exit=0

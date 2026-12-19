@@ -1,0 +1,55 @@
+# branch 0857d83 + uncommitted fix (abx/abx/cli.py url_arg); scratch ABX_HOME/ABX_PROFILE, ABX_PORT=9398 (nothing listens there; a launch would show in ps below)
+$ ABX_HOME=<scratch>/home ABX_PROFILE=<scratch>/prof ABX_PORT=9398 abx open 'example.com'
+[exit 2]
+--- stdout
+--- stderr
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got 'example.com'
+$ ABX_HOME=<scratch>/home ABX_PROFILE=<scratch>/prof ABX_PORT=9398 abx open 'www.example.com'
+[exit 2]
+--- stdout
+--- stderr
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got 'www.example.com'
+$ ABX_HOME=<scratch>/home ABX_PROFILE=<scratch>/prof ABX_PORT=9398 abx open 'localhost:8000'
+[exit 2]
+--- stdout
+--- stderr
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got 'localhost:8000'
+$ ABX_HOME=<scratch>/home ABX_PROFILE=<scratch>/prof ABX_PORT=9398 abx open '127.0.0.1:8000/x'
+[exit 2]
+--- stdout
+--- stderr
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got '127.0.0.1:8000/x'
+$ ABX_HOME=<scratch>/home ABX_PROFILE=<scratch>/prof ABX_PORT=9398 abx open '//example.com'
+[exit 2]
+--- stdout
+--- stderr
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got '//example.com'
+$ ABX_HOME=<scratch>/home ABX_PROFILE=<scratch>/prof ABX_PORT=9398 abx open 'https:example.com'
+[exit 2]
+--- stdout
+--- stderr
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got 'https:example.com'
+$ ABX_HOME=<scratch>/home ABX_PROFILE=<scratch>/prof ABX_PORT=9398 abx open 'http://[::1'
+[exit 2]
+--- stdout
+--- stderr
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: invalid url_arg value: 'http://[::1'
+$ ABX_HOME=<scratch>/home ABX_PROFILE=<scratch>/prof ABX_PORT=9398 abx open 'about:blank'
+[exit 2]
+--- stdout
+--- stderr
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got 'about:blank'
+$ ps -axo pid,command | grep -c 'remote-debugging-port=9398' (Chrome processes on 9398, excluding grep)
+0
+$ ls <scratch>/prof (profile dir a launch would create)
+ls: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i176/prof: No such file or directory
+$ ls <scratch>/home
+ls: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i176/home: No such file or directory

@@ -1,0 +1,107 @@
+branch abx = worktree /Users/dphang/dev/agent-browser-wt/issue-174/abx at aec104d79ae5dd52b8cc68e67e32f126d3f574f8 (abx/abx/page.py sha1 780fe417a69f58baf3b9039d2ab5361be9511fd9; code commit 7b8b2ce)
+$ uv run --project abx python evidence/issues/174-sticky-bar-click/r1-verifier/repro.py /Users/dphang/dev/agent-browser-wt/issue-174/abx branch
+abx project: /Users/dphang/dev/agent-browser-wt/issue-174/abx label=branch git=aec104d
+abx.page loaded: /Users/dphang/dev/agent-browser-wt/issue-174/abx/abx/page.py 780fe417a69f58baf3b9039d2ab5361be9511fd9
+
+== A1 issue: row under the sticky header, after `abx scroll down 300`
+$ abx open http://127.0.0.1:8783/sticky.html?tag=hdr
+  exit=0 line1='ok'
+$ abx scroll down 300
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e7
+  exit=0 line1='ok'
+  probe[hdr]: inner=[1200, 1459] scrollY=0 wheels=11 scrollNoWheel=0 untrustedInput=False mousedowns(el,clientY)=[('hdrrow', 351)] target 'hdrrow' pressed=True
+
+== A2 issue: row under the fixed footer, fresh load; the one retry SKILL.md allows
+$ abx open http://127.0.0.1:8783/sticky.html?tag=ftr
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e132
+  exit=0 line1='ok'
+  probe[ftr]: inner=[1200, 1459] scrollY=673 wheels=8 scrollNoWheel=0 untrustedInput=False mousedowns(el,clientY)=[('ftrrow', 729)] target 'ftrrow' pressed=True
+
+== A3 issue: link in the footer band under a full-page backdrop
+$ abx open http://127.0.0.1:8783/sticky.html?tag=bd&backdrop=1
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e253
+  exit=1 line1='error: not clickable (covered by div)'
+  probe[bd]: inner=[1200, 1459] scrollY=0 wheels=0 scrollNoWheel=0 untrustedInput=False mousedowns(el,clientY)=[] target 'ftrlink' pressed=False
+
+== B1 hover: row under the fixed footer, fresh load (press=False path)
+$ abx open http://127.0.0.1:8783/sticky.html?tag=hov
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx hover e361
+  exit=0 line1='ok'
+  probe[hov]: inner=[1200, 1459] scrollY=661 wheels=7 scrollNoWheel=0 untrustedInput=False mousedowns(el,clientY)=[] target 'ftrrow' pressed=False
+
+== B2 iframe: button in a same-origin frame under the parent's sticky header, after `scroll down 400`
+$ abx open http://127.0.0.1:8783/v-iframe.html?tag=ifr
+  exit=0 line1='ok'
+$ abx scroll down 400
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click f1e479
+  exit=1 line1='error: not clickable (covered (by something outside its frame))'
+  probe[ifr]: inner=[1200, 1459] scrollY=400 wheels=4 scrollNoWheel=0 untrustedInput=False mousedowns(el,clientY)=[] target '-' pressed=False
+  probe[ifr-in]: inner=[600, 400] scrollY=0 wheels=0 scrollNoWheel=0 untrustedInput=False mousedowns(el,clientY)=[] target 'ftarget' pressed=False
+
+== B3 pane under a page header, pointer parked beside the pane (`hover Side link`)
+$ abx open http://127.0.0.1:8783/v-pane-header.html?tag=pside
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx hover e501
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e499
+  exit=0 line1='ok'
+  probe[pside]: inner=[1200, 1459] scrollY=0 wheels=3 scrollNoWheel=0 untrustedInput=False mousedowns(el,clientY)=[('target', 389)] target 'target' pressed=True
+
+== B4 pane under a page header, pointer parked on the header inside the pane's box (`hover Header link`)
+$ abx open http://127.0.0.1:8783/v-pane-header.html?tag=phdr
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx hover e521
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e526
+  exit=1 line1='error: not clickable (covered by header)'
+  probe[phdr]: inner=[1200, 1459] scrollY=0 wheels=4 scrollNoWheel=0 untrustedInput=False mousedowns(el,clientY)=[] target 'target' pressed=False
+
+== B5 header taller than a quarter of the viewport, after `scroll down 300`
+$ abx open http://127.0.0.1:8783/v-tall-header.html?tag=tall
+  exit=0 line1='ok'
+$ abx scroll down 300
+  exit=0 line1='ok'
+  before click: scrollY=300 wheels=4
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e542
+  exit=1 line1='error: not clickable (covered by header)'
+  probe[tall]: inner=[1200, 1459] scrollY=300 wheels=4 scrollNoWheel=0 untrustedInput=False mousedowns(el,clientY)=[] target 'target' pressed=False
+
+== B6 non-modal dialog (not spanning) over a row, after `scroll down 600`
+$ abx open http://127.0.0.1:8783/v-dialog.html?tag=dlg
+  exit=0 line1='ok'
+$ abx scroll down 600
+  exit=0 line1='ok'
+  before click: scrollY=600 wheels=7
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e553
+  exit=1 line1='error: not clickable (covered by dialog "Promo" (close: e556))'
+  probe[dlg]: inner=[1200, 1459] scrollY=132 wheels=12 scrollNoWheel=0 untrustedInput=False mousedowns(el,clientY)=[] target 'target' pressed=False
+
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-174v-branch-fyf6ctuf
+exit=0

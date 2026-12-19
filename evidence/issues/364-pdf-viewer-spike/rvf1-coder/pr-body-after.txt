@@ -1,0 +1,37 @@
+Closes #364
+
+## Why
+To read "the total on this statement" from a PDF in Chrome's viewer, an agent needs the PDF's text. This spike measures whether abx can read it with allowlisted CDP calls only. Full findings: [REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/364-pdf-viewer-spike/evidence/issues/364-pdf-viewer-spike/REPORT.md).
+
+## What changed
+- `stealth-check/make_pdf.py` writes `stealth-check/www/doc.pdf`, two pages with one known sentence each. `stealth-check/www/pdflink.html` links to it in the same tab and in a new tab.
+- On Chrome 159.0.8154.112, after either click, `abx snapshot` lists only the viewer's toolbar, `abx text` prints nothing, and `abx wait --text` times out on both sentences.
+- No allowlisted read on the tab's session or the viewer frame's session returns the PDF's text. `abx screenshot` shows both sentences as pixels.
+- The text sits in the PDF content frame behind the viewer's `<embed>`, which abx never attaches to. The spike stopped there, as the issue rules, and a follow-up asks the owner to rule on that attach (#393, `needs-user`).
+- `DECISIONS.md` records where the spike stopped. The spike script and its raw output are in `evidence/issues/364-pdf-viewer-spike/`.
+
+## Scope
+No change to `abx/abx`, `abx/tests` or `stealth-check/t_abx.py`.
+
+## Tradeoffs
+Decisions made without you:
+- TELLS.md stays as it is. `abx snapshot` of a PDF already attaches to the viewer's `chrome-extension://` frame, which TELLS.md B13 does not name. The follow-up asks whether B13 should record it.
+- `stealth-check/t_abx.py` gets no PDF check until the owner rules on the follow-up.
+
+## Blast Radius
+New files in `stealth-check/` and `evidence/`, and one `DECISIONS.md` entry. abx behaves as on main.
+
+## Verification
+- Unit suite: 915 passed (`rvf1-coder/unit.txt`).
+- The diff of `abx/tests`, `stealth-check/t_abx.py` and `abx/abx` against main is empty (`r1-coder/tests-untouched.txt`).
+- macOS PDFKit reads the fixture as two pages with both sentences (`r1-coder/fixture-check.txt`).
+- The spike's raw reads sent only allowlisted CDP methods (`r1-coder/run-stdout.txt`).
+- Integration run: 230 PASS, 0 FAIL (`r1-verifier/integration/t_abx.txt`). The locked screen left 11 focus, frontmost and prerender checks not exercised (`r1-verifier/integration/screen-state.txt`).
+- The spike gives the same output on main plus the fixture as on the branch, line for line after normalizing ports, ids, refs and paths (`r1-verifier/main-vs-branch.txt`).
+- `abx open` straight to `doc.pdf` gives the same result as the clicks (`r1-verifier/direct/direct-transcript.txt`).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+

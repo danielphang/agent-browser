@@ -1,0 +1,15 @@
+$ cd abx && uv run pytest -v tests/test_pace.py -k 'normal_status or normal_response_resets'  (branch e3f55bf)
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dphang/dev/agent-browser-wt/issue-175/abx/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-175/abx
+configfile: pyproject.toml
+collecting ... collected 76 items / 72 deselected / 4 selected
+
+tests/test_pace.py::test_normal_response_resets_backoff PASSED           [ 25%]
+tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com] PASSED [ 50%]
+tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com] PASSED [ 75%]
+tests/test_pace.py::test_a_normal_status_ends_the_landed_domains_streak PASSED [100%]
+
+======================= 4 passed, 72 deselected in 0.03s =======================
+exit=0

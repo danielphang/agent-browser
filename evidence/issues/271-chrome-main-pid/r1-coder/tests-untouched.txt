@@ -1,0 +1,21 @@
+$ git diff 82eb6233 -- abx/tests stealth-check/t_abx.py   (tests commit 82eb6233 .. fix commit 6b4244c8)
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 6975a828..9069ad81 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -125,7 +125,7 @@ def port_open(port):
+ 
+ # ---- focus monitor (lsappinfo), as in t_focus2.py ---------------------------------------------------------------
+ def chrome_main_pid():
+-    out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome .*--user-data-dir={PROFILE}"], capture_output=True,
++    out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome --.*user-data-dir={PROFILE}"], capture_output=True,
+                          text=True).stdout.split()
+     return int(out[0]) if out else None
+ 
+exit=0
+
+$ git diff --numstat 82eb6233 6b4244c8 -- abx/tests stealth-check/t_abx.py
+1	1	stealth-check/t_abx.py
+
+$ git diff --numstat 5d0b1f89 82eb6233 -- abx/tests stealth-check/t_abx.py   (the tests commit itself: added lines only)
+25	0	abx/tests/test_it_focus.py

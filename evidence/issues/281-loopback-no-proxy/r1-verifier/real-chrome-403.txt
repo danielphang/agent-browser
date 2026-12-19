@@ -1,0 +1,57 @@
+# screen before real-chrome-403.sh: bundleID="com.apple.loginwindow"
+$ evidence/issues/281-loopback-no-proxy/r1-verifier/real-chrome-403.sh <scratch>/rc403
+# proxy check (curl through it, expect 403 and one logged line): 403
+# http_proxy=http://127.0.0.1:51260 https_proxy=http://127.0.0.1:51260 (live, refuses all); no_proxy unset; ABX_PORT=9348; profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/rc403/profile
+# branch code: 4f1fc982; main code: a30e58b1 at /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/rc403/main
+$ [branch] branch open http://127.0.0.1:8794/index.html
+ok
+url=http://127.0.0.1:8794/index.html title=probe
+exit=0 after 3.9s
+# proxy log lines so far: 0
+$ [branch] branch snapshot
+ok
+http://127.0.0.1:8794/index.html · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e14]
+exit=0 after 0.1s
+# proxy log lines so far: 0
+$ [branch] branch text
+ok
+Probe page
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+Click me
+exit=0 after 0.1s
+# proxy log lines so far: 0
+# first link ref on index.html: e23
+$ [branch] branch click e23
+ok
+new tab: http://127.0.0.1:8794/page2.html?tag=p2
+url=http://127.0.0.1:8794/page2.html?tag=p2 title=Page two
+exit=0 after 3.5s
+# proxy log lines so far: 0
+$ [branch] branch back
+ok
+closed tab: http://127.0.0.1:8794/page2.html?tag=p2
+url=http://127.0.0.1:8794/index.html title=probe
+exit=0 after 0.3s
+# proxy log lines so far: 0
+# Chromes on the profile after the branch: 99821 99827 99828 99829 99830 99831 99833 99834 99839 99840 99841 99842 99945 99946 99947 
+$ [main] main_abx snapshot
+# main code: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/rc403/main/abx/abx/__init__.py
+error: port 9348 is in use by another program (pid 99821: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v281/rc403/profile --remote-debugging-port=9348 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check); free it or use another port
+exit=1 after 0.1s
+# proxy log lines so far: 1
+# Chromes on the profile after main: 99821 99827 99828 99829 99830 99831 99833 99834 99839 99840 99841 99842 99945 99946 99947 
+$ [branch] branch snapshot
+ok
+http://127.0.0.1:8794/index.html · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e88]
+exit=0 after 0.1s
+# proxy log lines so far: 1
+# proxy log (every request the proxy received since the curl check):
+    GET http://127.0.0.1:9348/json/version
+evidence/issues/281-loopback-no-proxy/r1-verifier/real-chrome-403.sh: line 43: 99808 Terminated: 15          python3 "$here/refusing_proxy.py" "$PROXY" "$plog"
+evidence/issues/281-loopback-no-proxy/r1-verifier/real-chrome-403.sh: line 43: 99809 Terminated: 15          python3 -m http.server "$WWW" --bind 127.0.0.1 --directory stealth-check/www > /dev/null 2>&1
+# cleanup: Chrome processes left on the profile: 0
+exit=0

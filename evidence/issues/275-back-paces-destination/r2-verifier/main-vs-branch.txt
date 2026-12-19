@@ -1,0 +1,9 @@
+# main-vs-branch: same t_abx.py (branch HEAD e1bea3ae) on the branch worktree and on a git archive of origin/main ca5653ea
+# rows compared by (status, check name) in run order; INFO rows excluded
+branch counts {'PASS': 177, 'NOT-EXERCISED': 5}
+main   counts {'PASS': 176, 'NOT-EXERCISED': 5, 'FAIL': 1}
+same check names and multiplicities: True
+checks where the branch FAILs and main does not: []
+checks where main FAILs and the branch does not: ['429: back from a 127.0.0.1 page into the held ::1 page paces on ::1: past ABX_MAX_WAIT=5 it is refused naming ::1, and the server sees no second /first (#275)']
+ main: ["open exit=0 back exit=0 line1='ok' server hits=['/first', '/first']"]
+ branch: ["open exit=0 back exit=1 line1='error: paced: next act on ::1 allowed in 128s (backoff after HTTP 429/503); not waiting' server hits=['/first']"]
