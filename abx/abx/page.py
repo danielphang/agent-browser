@@ -223,6 +223,8 @@ NO_TEXT_JS = """function () {
 DATE_FIELD_JS = """function () {
   return this.localName === 'input' && ['date', 'time', 'month', 'week', 'datetime-local'].includes(this.type);
 }"""
+# Run on a node a pointer goes to: true for a range <input>, whose thumb Chrome moves to a press anywhere else on it.
+RANGE_JS = "function () { return this.localName === 'input' && this.type === 'range'; }"
 # Run on the clicked node: where keys would go in its document, if not somewhere that may take them: 'body' when
 # nothing editable has focus (page shortcuts listen there), the role of a custom control a key would activate, else
 # NO_TEXT_JS's reason for the focused element, open shadow roots crossed.
@@ -260,13 +262,21 @@ def _url(node):
     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
 
 
-def _spinbuttons(node):
-    """Backend ids of the role=spinbutton elements in a DOM.describeNode tree, shadow roots included, in order."""
-    attrs = node.get("attributes", [])
-    if dict(zip(attrs[::2], attrs[1::2])).get("role") == "spinbutton":
-        yield node["backendNodeId"]
+def _parts(node, name, value):
+    """Backend ids of the elements below `node` whose attribute `name` is `value` in its DOM.describeNode tree, shadow
+    roots included, in order. Never `node`: the page sets its attributes, as <input type=range id=thumb> (#346)."""
     for child in node.get("shadowRoots", []) + node.get("children", []):
-        yield from _spinbuttons(child)
+        attrs = child.get("attributes", [])
+        if dict(zip(attrs[::2], attrs[1::2])).get(name) == value:
+            yield child["backendNodeId"]
+        yield from _parts(child, name, value)
+
+
+def _overlap(box, within):
+    """The part of `box` inside `within` (each x, y, w, h), else `box` when they share no area."""
+    x, y = max(box[0], within[0]), max(box[1], within[1])
+    right, bottom = min(box[0] + box[2], within[0] + within[2]), min(box[1] + box[3], within[1] + within[3])
+    return (x, y, right - x, bottom - y) if x < right and y < bottom else box
 
 
 def iframe_line(node, sub):
@@ -769,10 +779,19 @@ class Tab:
         if not await self.call(backend_id, DATE_FIELD_JS):
             return backend_id
         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
-        for part in _spinbuttons(node):
+        for part in _parts(node, "role", "spinbutton"):
             if not await self.hidden(part):
                 return part
         return backend_id
+
+    async def thumb(self, backend_id):
+        """The node whose box the pointer goes to on `backend_id`: a range <input>'s thumb, a DIV with id "thumb" in its
+        user-agent shadow tree, else the node. A press elsewhere on a range moves the thumb there and sets a new value;
+        a press on the thumb only focuses the range (#346)."""
+        if not await self.call(backend_id, RANGE_JS):
+            return backend_id
+        node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
+        return next(_parts(node, "id", "thumb"), backend_id)
 
     async def hover_node(self, backend_id):
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
@@ -788,10 +807,13 @@ class Tab:
         is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
         approves, else `off-screen` (#287). `file_ok`
         (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
-        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277)."""
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from the part of `thumb`'s box inside the element's: a custom thumb can overflow its range, and a
+        box around the range can crop that part. Every check still judges the element (#346)."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
+        part = await self.thumb(backend_id)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
         top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
         anchor, f = backend_id, self
@@ -813,7 +835,8 @@ class Tab:
         for _ in range(30):
             vw, vh = (await top.viewport())[:2]
             x, y, w, h = await self.box(backend_id)
-            px, py = x + fx * w, y + fy * h
+            ax, ay, aw, ah = (x, y, w, h) if part == backend_id else _overlap(await self.box(part), (x, y, w, h))
+            px, py = ax + fx * aw, ay + fy * ah
             clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
             cut = strip and not strip[0] <= px < strip[2]
@@ -825,7 +848,7 @@ class Tab:
                         raise NotClickable(reason)
                     held = cover
                     continue
-                await top.move_to(px, py, w)
+                await top.move_to(px, py, aw)
                 # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
                 # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
                 if reason := (await self.cover(backend_id, px, py, file_ok) if press

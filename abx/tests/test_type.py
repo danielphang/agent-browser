@@ -373,6 +373,24 @@ def test_date_field_with_no_part_is_pressed_in_its_box_then_typed(monkeypatch, t
     assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
 
 
+class SpinbuttonDateFieldCDP(DateFieldCDP):
+    """DateFieldCDP whose page gave the input itself role=spinbutton. Chrome lists the input's own attributes in its
+    describeNode answer (evidence/issues/346-range-thumb-click/r1-coder/describe-range.txt)."""
+    def described(self):
+        node = super().described()
+        node["attributes"] += ["role", "spinbutton"]
+        return node
+
+
+def test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part(monkeypatch, tmp_path):
+    """#346 r1-review R346-1, the same walk as a range's thumb: the input's own role must not stand in for a part."""
+    cdp = SpinbuttonDateFieldCDP("date", DATE_PARTS)
+    run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
+    x, y, w, h = DATE_PARTS[0][2]
+    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+
+
 # ---- #345: `type --settle` waits for the page to settle after the last key, as `press` does --------------------------
 # The page shows its suggestions 900 ms after the last key Chrome got (a debounce, then a fetch), on a clock only abx's
 # sleeps move. Main has no --settle (usage error); without it, type ends at its last key, as on main.

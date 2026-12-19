@@ -40,7 +40,7 @@ addEventListener('mousedown', ev => {
   const el = ev.target, r = el.getBoundingClientRect ? el.getBoundingClientRect() : {x:0,y:0,width:1,height:1};
   X.lastDown = {t: now(), el};
   if (X.clicks.length < 100) X.clicks.push({el: desc(el), moves: X.sinceUpRaw, movesEv: X.sinceUpEv, buttons: ev.buttons,
-    button: ev.button, x: ev.clientX, y: ev.clientY,
+    button: ev.button, tr: ev.isTrusted, x: ev.clientX, y: ev.clientY,
     dx: +((ev.clientX - (r.x + r.width/2)) / (r.width || 1)).toFixed(3), dy: +((ev.clientY - (r.y + r.height/2)) / (r.height || 1)).toFixed(3),
     t: Math.round(now()), wall: Date.now(), hold: null, upButtons: null, clicked: false, vis: document.visibilityState, focus: document.hasFocus()});
   if (el.closest && el.closest('#hp-link')) X.hp.link++;

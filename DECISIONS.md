@@ -3181,6 +3181,58 @@ Undo: revert 313acb1.
   Evidence: `evidence/issues/345-type-settle/gates.txt`, `REPORT.md`.
 - **Undo.** Revert the #345 squash commit; #372 stays valid either way.
 
+## #346: `click` on a native range input presses its thumb; every guard still judges the input (2026-12-18, burn-down loop 5, r1 coder)
+- **What.** `click_node` takes its press point from the box `Tab.thumb` returns. For a range `<input>` (`RANGE_JS`)
+  that is its thumb, the DIV with id `thumb` in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce);
+  for any other element it is the element. Main pressed a random point in the inner 60 % of the input's box, which
+  lies on the track, and Chrome moved the thumb there. On `stealth-check/www/rangethumb.html` main changed the value
+  in 23 of 25 clicks and printed `ok` for each (`evidence/issues/346-range-thumb-click/r1-coder/main-range-summary.txt`).
+  The branch kept the value in 25 of 25, the range took focus each time, and each click was one trusted mousedown
+  inside the thumb's box (`r1-coder/branch-range-check.txt`).
+- **The input stays the target.** The hidden, inert and disabled guards, the hit test before and after the move,
+  and a cover's name all still judge the input. Only the point comes from the thumb. A hit on the thumb is inside the
+  input (`COVER_JS` crosses shadow roots), so a press on a custom thumb larger than its input is accepted: in the
+  r1 branch run, 3 of 5 presses on the 44 px thumb landed outside the 12 px input's own box and kept the value (fix
+  wave 1 below keeps the point inside that box). Judging the thumb instead would lose the cover's name, because the
+  thumb has no AX node: a range under a cookie dialog would print `covered by div` where main prints
+  `covered by dialog "…" (close: eN)`.
+  `abx/tests/test_range_click.py::test_covered_range_is_refused_naming_its_cover_before_any_press` pins this.
+- **Hover too.** `click_node` looks the thumb up whether or not it presses, so `hover` on a range also ends on its
+  thumb. One path serves both, and a pointer over the thumb changes no value.
+- **Edges, main vs branch** (`r1-coder/edge/main.txt`, `branch.txt`, 3 fresh loads each). A zero-width thumb and an
+  RTL range: main changed the value 3 of 3, the branch 0 of 3. Two stacked ranges whose inputs take no pointer events
+  and whose thumbs do (a price-range slider): main refused 5 of 6 clicks as `covered by div`, the branch clicked 6 of
+  6 and kept both values. A thumb hidden with `display:none`: both refuse `not clickable (hidden)`.
+- **Stealth.** No new CDP method: `DOM.describeNode` is on the allowlist (#283), and `RANGE_JS` runs in the isolated
+  world. The events, their count and their timing are as on main, except that the path's duration follows the width
+  of the box the point comes from. Only the point inside the element moves. TELLS C3 (offset from the centre) stays
+  logged, not gated. A press on a thumb at either end of a range lies up to half the input's width from the input's
+  centre.
+- **Tests.** In 37b7043c, added lines only under `abx/tests` and in `stealth-check/t_abx.py`:
+  `abx/tests/test_range_click.py` (5 tests, 4 red on main), `t_abx.py` `ALL_CHECKS[219..221]` with
+  `check_range_thumb` and the harness-side `thumb_boxes`, and the page `stealth-check/www/rangethumb.html`.
+  `stealth-check/www/probe.js` changes one line to log each mousedown's `isTrusted`.
+- **Fix wave 1: the point stays inside the input's box** (r1-verifier finding V346-1). A 44 px thumb on a 12 px range
+  inside a 14 px `overflow:hidden` box showed only its middle strip. The r1 code drew the point from the whole thumb
+  box, and Chrome hit-tested the cropped part to `<body>`: `click` failed `not clickable (covered by body)` in 4 of
+  10 fresh loads and `hover` in 6 of 10, where main's hover succeeds 5 of 5
+  (`evidence/issues/346-range-thumb-click/rf1-coder/repro/before-fix.txt`, `r1-verifier/edge/main.txt`). `click_node`
+  now draws the point from the part of the thumb's box inside the input's box (`_overlap`), and from the whole thumb
+  box when the two share no area (a zero-size thumb). Main's point always lay inside the input's box, so the point
+  is again somewhere main already relied on being shown. The wheel loop's "did the box move" bookkeeping reads the
+  input's box again, as on main. Tests, added lines only (c0d1d2fc): `test_range_click.py`, 20 seeded clicks and 20
+  seeded hovers on that cropped layout.
+- **Review fix wave 1: the input's own attributes never name a part** (r1-review finding R346-1). `_parts` tested
+  the input itself before its shadow tree, so `<input type=range id=thumb>` stood in for its own thumb: in real
+  Chrome `click` printed `ok` and moved the value in 9 of 10 fresh loads, as on main. `first_part` shares the walk,
+  so `type 01/15/2028` into `<input type=date role=spinbutton>` printed `ok` and left no date in 6 of 10 (main: 7 of
+  10). `_parts` now yields only the nodes below the one it is given, which fixes both callers in one place; after it,
+  10 of 10 kept the value and 10 of 10 set 2028-01-15
+  (`evidence/issues/346-range-thumb-click/rvf1-coder/repro/before-fix.txt`, `main.txt`, `after-fix.txt`). Tests,
+  added lines only (d568f582): `test_range_click.py`, 20 seeded clicks on a range whose own id is `thumb`, and
+  `test_type.py::test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part`.
+- **Undo.** Revert the #346 squash commit.
+
 ## Probe KeyboardEvent.location check (2026-12-04, #72)
 - The probe logs `KeyboardEvent.location` and `t_abx.py` gates C13 probe-wide (left modifiers 1, everything else 0);
   `abx press Control+Alt+Meta+Shift+End` covers all four modifiers. No abx code or CDP change.
