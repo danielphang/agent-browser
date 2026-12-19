@@ -1,0 +1,19 @@
+### mutation: branch harness, mutated: the pop also clears hist["::1"] (the cap history the check must keep)
+929c929
+<             st.get("next", {}).pop("::1", None)
+---
+>             st.get("next", {}).pop("::1", None); st.get("hist", {}).pop("::1", None)
+$ cd abx && uv run pytest -q tests/test_it_caps.py
+FAILED tests/test_it_caps.py::test_caps_checks_pass_whatever_gap_pacing_draws[5.0]
+FAILED tests/test_it_caps.py::test_caps_checks_pass_whatever_gap_pacing_draws[26.0]
+2 failed, 1 passed in 0.16s
+
+### mutation: branch harness, mutated: pops the wrong domain (127.0.0.1) instead of ::1
+929c929
+<             st.get("next", {}).pop("::1", None)
+---
+>             st.get("next", {}).pop("127.0.0.1", None)
+$ cd abx && uv run pytest -q tests/test_it_caps.py
+FAILED tests/test_it_caps.py::test_caps_checks_pass_whatever_gap_pacing_draws[26.0]
+1 failed, 2 passed in 0.06s
+

@@ -1,0 +1,44 @@
+# main's harness (origin/main 7d09915b9ac1c72d0df73790616a7de76a17b631, git archive) + the branch's abx/tests/test_it_caps.py
+$ cd abx && uv run pytest -q tests/test_it_caps.py -rA
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main140/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main140/abx
+Installed 7 packages in 6ms
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_caps_checks_pass_whatever_gap_pacing_draws[26.0] _____________
+
+t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main140/stealth-check/t_abx.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109223100>
+gap = 26.0
+
+    @pytest.mark.parametrize("gap", [5.0, 26.0])
+    def test_caps_checks_pass_whatever_gap_pacing_draws(t, monkeypatch, gap):
+        monkeypatch.setattr(t, "abx", abx_open(t, gap))
+        t.check_caps()
+>       assert caps_lines(t) == ["PASS", "PASS"]
+E       AssertionError: assert ['FAIL', 'PASS'] == ['PASS', 'PASS']
+E         
+E         At index 0 diff: 'FAIL' != 'PASS'
+E         Use -v to get more diff
+
+tests/test_it_caps.py:83: AssertionError
+----------------------------- Captured stdout call -----------------------------
+FAIL caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap — exits=[0, 0, 0] stderr3='paced: waiting 26.0s' log=[('cap1', 0, None), ('cap2', 26.0, None), ('cap3', 26.0, None)]  [Issue #12; TELLS D1]
+PASS caps: the server sees the third request >= 30 s after the first — server hits=[('/cap1', 0.0), ('/cap2', 27.0), ('/cap3', 54.0)] first->third 54.0s  [Issue #12; TELLS D1]
+==================================== PASSES ====================================
+_____________ test_caps_checks_pass_whatever_gap_pacing_draws[5.0] _____________
+----------------------------- Captured stdout call -----------------------------
+PASS caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap — exits=[0, 0, 0] stderr3='paced: waiting 23.0s (cap 2 per 30s on ::1)' log=[('cap1', 0, None), ('cap2', 5.0, None), ('cap3', 23.0, '2/30s')]  [Issue #12; TELLS D1]
+PASS caps: the server sees the third request >= 30 s after the first — server hits=[('/cap1', 0.0), ('/cap2', 6.0), ('/cap3', 30.0)] first->third 30.0s  [Issue #12; TELLS D1]
+_________________ test_caps_checks_fail_when_abx_paces_nothing _________________
+----------------------------- Captured stdout call -----------------------------
+FAIL caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap — exits=[0, 0, 0] stderr3='' log=[('cap1', 0, None), ('cap2', 0, None), ('cap3', 0, None)]  [Issue #12; TELLS D1]
+FAIL caps: the server sees the third request >= 30 s after the first — server hits=[('/cap1', 0.0), ('/cap2', 1.0), ('/cap3', 2.0)] first->third 2.0s  [Issue #12; TELLS D1]
+=========================== short test summary info ============================
+PASSED tests/test_it_caps.py::test_caps_checks_pass_whatever_gap_pacing_draws[5.0]
+PASSED tests/test_it_caps.py::test_caps_checks_fail_when_abx_paces_nothing
+FAILED tests/test_it_caps.py::test_caps_checks_pass_whatever_gap_pacing_draws[26.0]
+1 failed, 2 passed in 0.17s
+exit=1

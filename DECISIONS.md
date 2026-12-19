@@ -3917,6 +3917,70 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `r1-review/verdict.json`.
 - **Undo.** Close #391 and make the two edits on a branch of their own.
 
+## #140: before each open, the caps check drops the open gap, so only the cap can make an open wait (2026-12-19, #140, burn-down loop 5, r1 coder)
+- **What.** Before each of its three opens, `check_caps` in `stealth-check/t_abx.py` removes `::1` from the `next`
+  entries in `pacing.json`. The act history the cap counts and the 2/30s cap stay. Neither caps check changes its
+  conditions.
+- **Why.** Before an act, `Pacer.before` waits for the later of two times: the end of the previous act's open gap
+  (log-normal, median 5 s) and the moment the cap frees a slot. The check assumed the gaps end inside 30 s. In the
+  loop-3 mutation run for the key-location fix (#72), cap2 drew a 26 s gap. The third open then waited for its own
+  gap, logged no cap, and the check failed. The same race failed the check under a 2/20s window while it was being
+  built (#12, `evidence/issues/12-pacing-window-caps/r1-coder/integration-flaky-20s-window.txt`). With the gap at zero, only the
+  cap can make the third open wait (`evidence/issues/140-caps-check-gap/r1-coder/red.txt`).
+- **Why not the issue's suggestions.** `ABX_PACE=0` makes `Pacer.before` return before it reads caps
+  (`pace_skipped`; `abx/tests/test_pace.py::test_caps_skipped_where_pacing_is`), so the cap would never fire. A
+  2/60s cap keeps the race at lower odds, and the third open would wait 30 s longer in every run.
+- **Not a tell.** Only the harness changes. abx, its pacing and the CDP allowlist stay as they are.
+- **Test-file change.** The fix edits `stealth-check/t_abx.py` after the tests commit. One line (the three opens)
+  becomes a 5-line loop, and 3 comment lines change (the check's header comment and the `10c` section line). It
+  needs a verifier's ruling.
+- **Undo.** Revert the #140 squash commit.
+
+## Ruling: the #140 fix's changed lines in stealth-check/t_abx.py (2026-12-19, #140, burn-down loop 5, r1 verifier)
+- **What.** After tests commit 0c754754, fix commit 9d44d9fa removes 4 lines of `stealth-check/t_abx.py` and adds 9.
+  The line that ran `check_caps`'s three opens becomes a loop that removes `::1` from `pacing.json`'s `next` before
+  each open. Two lines of the check's header comment and the `10c` section line change. `abx/tests` is untouched after
+  the tests commit, the tests commit only adds lines, and the branch has no merge commits
+  (`evidence/issues/140-caps-check-gap/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** Both caps checks keep their conditions, expectations and names, and so do the cap, the act
+  history and the three opens. The change removes the open gap pacing draws, which the check does not test and which
+  could outlast the cap. The check still fails for an abx that ignores the cap: the no-pacing control fails both caps
+  checks, and a harness that also clears `hist["::1"]` fails the new tests (`r1-verifier/green-branch.txt`,
+  `mutation-unit.txt`). Live, with the 26 s gap that the #72 mutation run drew written after cap1, main's harness
+  fails the first caps check (cap2 waits 25.9 s and cap3 6.4 s, neither under the cap) and the branch's harness
+  passes both (cap3 waits 27.7 s under cap `2/30s`, server span 30.0 s) (`r1-verifier/repro-main.txt`,
+  `repro-branch.txt`). Nothing is loosened.
+- **Undo.** Revert the #140 squash commit.
+
+## #364: the PDF spike stops at the attach to the viewer's PDF content frame and asks the owner to rule (2026-12-19, #364, burn-down loop 5, r1 coder)
+- **What.** The spike measured a PDF in Chrome 159's viewer on local pages (`stealth-check/www/pdflink.html` and
+  `doc.pdf`, written by `stealth-check/make_pdf.py`). Its raw reads attached only to targets abx attaches to today: the
+  agent's tab, and the viewer's `chrome-extension://` frame, which `abx snapshot` attaches to. Neither holds the PDF's
+  text. The text sits in a third frame, the PDF content frame owned by the viewer's `<embed>`. The spike reported that
+  frame and did not attach to it, as the issue rules. The follow-up asks the owner to rule on the attach and carries
+  the `needs-user` label (#393).
+- **Why.** The issue's decision: anything that needs a new target attach stops, and its follow-up is labelled
+  `needs-user`.
+- **TELLS.md unchanged.** `abx snapshot` of a PDF already attaches to the viewer's `chrome-extension://` frame, a kind
+  of frame TELLS.md B13 does not name. The spike changes no abx behaviour, so the follow-up asks the owner whether B13
+  should record it.
+- **No integration check for the fixture.** `stealth-check/t_abx.py` gets no PDF check until the owner rules; the
+  follow-up's Done-when names the checks.
+- **Evidence.** `evidence/issues/364-pdf-viewer-spike/REPORT.md`, `r1-coder/run/`.
+- **Undo.** Revert the #364 squash commit, and close #393.
+
+## #364 gatekeeper: merged below the loop cap with four review nits deferred to #397 (2026-12-19, burn-down loop 5, lane A2)
+- **What.** PR #394 merges after one coder round, one verifier round, a review fix wave with its verifier re-check,
+  and two review rounds. Four nits stay open in follow-up #397: a load average in the report that no raw file holds
+  (V1), "the text sits in a third frame" stated as measured in `REPORT.md` and the #364 entry above (R2-1), unescaped
+  page text in `stealth-check/make_pdf.py` (R3), and six copies of the viewer AX and DOM dumps (R2). The fifth nit
+  (R2-2, report tables missing two rounds) is fixed by regenerating the tables.
+- **Why.** The merge rule holds: no verdict has a blocking finding or a failed check, a reviewer read the final
+  diff, and the unit suite passes after merging `origin/main`. A nit gets no fix wave.
+- **Evidence.** `evidence/issues/364-pdf-viewer-spike/gates.txt`, `spot-check.txt`, `rebased-tests.txt`,
+  `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
+- **Undo.** Close #397 and make the edits on a branch of their own.
+
 ## Ruling: the #17 merge with main changes four test lines (2026-12-19, burn-down loop 5, r4 verifier)
 - **What.** After tests commit 8ad7668c, the branch changes test lines in two places
   (`evidence/issues/17-pacing-check/r4-verifier/tests-diff.txt`). (1) Commit 51c3d8c2 rewrites the `sample_gap` row of
