@@ -1,0 +1,213 @@
+$ python3 /Users/dphang/dev/agent-browser-wt/issue-180/evidence/issues/180-hidden-guard-visible-controls/r2-review2/repro.py <git archive of origin/main 7d09915b abx> (abx/ identical to ee5afb3d), 2026-12-19 08:25:12
+# abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-ee5afb3/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r2rev2-t6yuzquy
+$ abx open http://127.0.0.1:8791/own-clip.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/own-clip.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/own-clip.html · start
+- link "Free round O1" [e22] -> http://127.0.0.1:8791/own-clip.html#o1
+- StaticText "After O1, visible text" [e6]
+- link "Free round O2" [e23] -> http://127.0.0.1:8791/own-clip.html#o2
+- StaticText "After O2, visible text" [e10]
+- checkbox "Clipped alerts O3" [e12]
+- StaticText "Clipped alerts O3" [e13]
+- StaticText "After O3, visible text" [e15]
+- checkbox "Plain toggle T" [e17]
+- StaticText "Plain toggle T" [e18]
+- link "Normal link K" [e20] -> http://127.0.0.1:8791/own-clip.html#k
+
+# target link 'Free round O1': snapshot line '- link "Free round O1" [e22] -> http://127.0.0.1:8791/own-clip.html#o1'
+$ abx click e22
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r2rev2-t6yuzquy/home/runs/2026-12-19/082517-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/own-clip.html · start
+- link "Free round O1" [e22] -> http://127.0.0.1:8791/own-clip.html#o1
+- StaticText "After O1, visible text" [e6]
+- link "Free round O2" [e23] -> http://127.0.0.1:8791/own-clip.html#o2
+- StaticText "After O2, visible text" [e10]
+- checkbox "Clipped alerts O3" [e12]
+- StaticText "Clipped alerts O3" [e13]
+- StaticText "After O3, visible text" [e15]
+- checkbox "Plain toggle T" [e17]
+- StaticText "Plain toggle T" [e18]
+- link "Normal link K" [e20] -> http://127.0.0.1:8791/own-clip.html#k
+
+$ abx open http://127.0.0.1:8791/own-clip.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/own-clip.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/own-clip.html · start
+- link "Free round O1" [e50] -> http://127.0.0.1:8791/own-clip.html#o1
+- StaticText "After O1, visible text" [e34]
+- link "Free round O2" [e51] -> http://127.0.0.1:8791/own-clip.html#o2
+- StaticText "After O2, visible text" [e38]
+- checkbox "Clipped alerts O3" [e40]
+- StaticText "Clipped alerts O3" [e41]
+- StaticText "After O3, visible text" [e43]
+- checkbox "Plain toggle T" [e45]
+- StaticText "Plain toggle T" [e46]
+- link "Normal link K" [e48] -> http://127.0.0.1:8791/own-clip.html#k
+
+# target link 'Free round O2': snapshot line '- link "Free round O2" [e51] -> http://127.0.0.1:8791/own-clip.html#o2'
+$ abx click e51
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r2rev2-t6yuzquy/home/runs/2026-12-19/082519-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/own-clip.html · start
+- link "Free round O1" [e50] -> http://127.0.0.1:8791/own-clip.html#o1
+- StaticText "After O1, visible text" [e34]
+- link "Free round O2" [e51] -> http://127.0.0.1:8791/own-clip.html#o2
+- StaticText "After O2, visible text" [e38]
+- checkbox "Clipped alerts O3" [e40]
+- StaticText "Clipped alerts O3" [e41]
+- StaticText "After O3, visible text" [e43]
+- checkbox "Plain toggle T" [e45]
+- StaticText "Plain toggle T" [e46]
+- link "Normal link K" [e48] -> http://127.0.0.1:8791/own-clip.html#k
+
+$ abx open http://127.0.0.1:8791/own-clip.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/own-clip.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/own-clip.html · start
+- link "Free round O1" [e78] -> http://127.0.0.1:8791/own-clip.html#o1
+- StaticText "After O1, visible text" [e62]
+- link "Free round O2" [e79] -> http://127.0.0.1:8791/own-clip.html#o2
+- StaticText "After O2, visible text" [e66]
+- checkbox "Clipped alerts O3" [e68]
+- StaticText "Clipped alerts O3" [e69]
+- StaticText "After O3, visible text" [e71]
+- checkbox "Plain toggle T" [e73]
+- StaticText "Plain toggle T" [e74]
+- link "Normal link K" [e76] -> http://127.0.0.1:8791/own-clip.html#k
+
+# target checkbox 'Clipped alerts O3': snapshot line '- checkbox "Clipped alerts O3" [e68]'
+$ abx click e68
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r2rev2-t6yuzquy/home/runs/2026-12-19/082522-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/own-clip.html · start
+- link "Free round O1" [e78] -> http://127.0.0.1:8791/own-clip.html#o1
+- StaticText "After O1, visible text" [e62]
+- link "Free round O2" [e79] -> http://127.0.0.1:8791/own-clip.html#o2
+- StaticText "After O2, visible text" [e66]
+- checkbox "Clipped alerts O3" [e68]
+- StaticText "Clipped alerts O3" [e69]
+- StaticText "After O3, visible text" [e71]
+- checkbox "Plain toggle T" [e73]
+- StaticText "Plain toggle T" [e74]
+- link "Normal link K" [e76] -> http://127.0.0.1:8791/own-clip.html#k
+
+$ abx open http://127.0.0.1:8791/own-clip.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/own-clip.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/own-clip.html · start
+- link "Free round O1" [e106] -> http://127.0.0.1:8791/own-clip.html#o1
+- StaticText "After O1, visible text" [e90]
+- link "Free round O2" [e107] -> http://127.0.0.1:8791/own-clip.html#o2
+- StaticText "After O2, visible text" [e94]
+- checkbox "Clipped alerts O3" [e96]
+- StaticText "Clipped alerts O3" [e97]
+- StaticText "After O3, visible text" [e99]
+- checkbox "Plain toggle T" [e101]
+- StaticText "Plain toggle T" [e102]
+- link "Normal link K" [e104] -> http://127.0.0.1:8791/own-clip.html#k
+
+# target checkbox 'Plain toggle T': snapshot line '- checkbox "Plain toggle T" [e101]'
+$ abx click e101
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r2rev2-t6yuzquy/home/runs/2026-12-19/082524-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/own-clip.html · start
+- link "Free round O1" [e106] -> http://127.0.0.1:8791/own-clip.html#o1
+- StaticText "After O1, visible text" [e90]
+- link "Free round O2" [e107] -> http://127.0.0.1:8791/own-clip.html#o2
+- StaticText "After O2, visible text" [e94]
+- checkbox "Clipped alerts O3" [e96]
+- StaticText "Clipped alerts O3" [e97]
+- StaticText "After O3, visible text" [e99]
+- checkbox "Plain toggle T" [e101]
+- StaticText "Plain toggle T" [e102]
+- link "Normal link K" [e104] -> http://127.0.0.1:8791/own-clip.html#k
+
+$ abx open http://127.0.0.1:8791/own-clip.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/own-clip.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/own-clip.html · start
+- link "Free round O1" [e134] -> http://127.0.0.1:8791/own-clip.html#o1
+- StaticText "After O1, visible text" [e118]
+- link "Free round O2" [e135] -> http://127.0.0.1:8791/own-clip.html#o2
+- StaticText "After O2, visible text" [e122]
+- checkbox "Clipped alerts O3" [e124]
+- StaticText "Clipped alerts O3" [e125]
+- StaticText "After O3, visible text" [e127]
+- checkbox "Plain toggle T" [e129]
+- StaticText "Plain toggle T" [e130]
+- link "Normal link K" [e132] -> http://127.0.0.1:8791/own-clip.html#k
+
+# target link 'Normal link K': snapshot line '- link "Normal link K" [e132] -> http://127.0.0.1:8791/own-clip.html#k'
+$ abx click e132
+[exit 0]
+ok
+url=http://127.0.0.1:8791/own-clip.html#k title=down:k click:k hash:#k
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/own-clip.html#k · down:k click:k hash:#k
+- link "Free round O1" [e134] -> http://127.0.0.1:8791/own-clip.html#o1
+- StaticText "After O1, visible text" [e118]
+- link "Free round O2" [e135] -> http://127.0.0.1:8791/own-clip.html#o2
+- StaticText "After O2, visible text" [e122]
+- checkbox "Clipped alerts O3" [e124]
+- StaticText "Clipped alerts O3" [e125]
+- StaticText "After O3, visible text" [e127]
+- checkbox "Plain toggle T" [e129]
+- StaticText "Plain toggle T" [e130]
+- link "Normal link K" (focused) [e132] -> http://127.0.0.1:8791/own-clip.html#k
+
+RESULT 'Free round O1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8791/own-clip.html · start']
+RESULT 'Free round O2': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8791/own-clip.html · start']
+RESULT 'Clipped alerts O3': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8791/own-clip.html · start']
+RESULT 'Plain toggle T': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8791/own-clip.html · start']
+RESULT 'Normal link K': exit=0 line1=['ok'] page=['http://127.0.0.1:8791/own-clip.html#k · down:k click:k hash:#k']
+[script exit 0]
