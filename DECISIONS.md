@@ -3908,3 +3908,38 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/209-key-window-prev-keyup/gates.txt`, `spot-check.txt`, `rebased-tests.txt`,
   `r1-review/verdict.json`.
 - **Undo.** Close #391 and make the two edits on a branch of their own.
+
+## #140: before each open, the caps check drops the open gap, so only the cap can make an open wait (2026-12-19, #140, burn-down loop 5, r1 coder)
+- **What.** Before each of its three opens, `check_caps` in `stealth-check/t_abx.py` removes `::1` from the `next`
+  entries in `pacing.json`. The act history the cap counts and the 2/30s cap stay. Neither caps check changes its
+  conditions.
+- **Why.** Before an act, `Pacer.before` waits for the later of two times: the end of the previous act's open gap
+  (log-normal, median 5 s) and the moment the cap frees a slot. The check assumed the gaps end inside 30 s. In the
+  loop-3 mutation run for the key-location fix (#72), cap2 drew a 26 s gap. The third open then waited for its own
+  gap, logged no cap, and the check failed. The same race failed the check under a 2/20s window while it was being
+  built (#12, `evidence/issues/12-pacing-window-caps/r1-coder/integration-flaky-20s-window.txt`). With the gap at zero, only the
+  cap can make the third open wait (`evidence/issues/140-caps-check-gap/r1-coder/red.txt`).
+- **Why not the issue's suggestions.** `ABX_PACE=0` makes `Pacer.before` return before it reads caps
+  (`pace_skipped`; `abx/tests/test_pace.py::test_caps_skipped_where_pacing_is`), so the cap would never fire. A
+  2/60s cap keeps the race at lower odds, and the third open would wait 30 s longer in every run.
+- **Not a tell.** Only the harness changes. abx, its pacing and the CDP allowlist stay as they are.
+- **Test-file change.** The fix edits `stealth-check/t_abx.py` after the tests commit. One line (the three opens)
+  becomes a 5-line loop, and 3 comment lines change (the check's header comment and the `10c` section line). It
+  needs a verifier's ruling.
+- **Undo.** Revert the #140 squash commit.
+
+## Ruling: the #140 fix's changed lines in stealth-check/t_abx.py (2026-12-19, #140, burn-down loop 5, r1 verifier)
+- **What.** After tests commit 0c754754, fix commit 9d44d9fa removes 4 lines of `stealth-check/t_abx.py` and adds 9.
+  The line that ran `check_caps`'s three opens becomes a loop that removes `::1` from `pacing.json`'s `next` before
+  each open. Two lines of the check's header comment and the `10c` section line change. `abx/tests` is untouched after
+  the tests commit, the tests commit only adds lines, and the branch has no merge commits
+  (`evidence/issues/140-caps-check-gap/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** Both caps checks keep their conditions, expectations and names, and so do the cap, the act
+  history and the three opens. The change removes the open gap pacing draws, which the check does not test and which
+  could outlast the cap. The check still fails for an abx that ignores the cap: the no-pacing control fails both caps
+  checks, and a harness that also clears `hist["::1"]` fails the new tests (`r1-verifier/green-branch.txt`,
+  `mutation-unit.txt`). Live, with the 26 s gap that the #72 mutation run drew written after cap1, main's harness
+  fails the first caps check (cap2 waits 25.9 s and cap3 6.4 s, neither under the cap) and the branch's harness
+  passes both (cap3 waits 27.7 s under cap `2/30s`, server span 30.0 s) (`r1-verifier/repro-main.txt`,
+  `repro-branch.txt`). Nothing is loosened.
+- **Undo.** Revert the #140 squash commit.
