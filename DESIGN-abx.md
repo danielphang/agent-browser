@@ -346,10 +346,11 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
 - `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, then settle once the page has left; the
   entry is taken from a history read after the pacer's wait (R106-1: a page may push entries meanwhile). Chrome
   answers when it takes the back, and the page being left stays readable, calm and complete until the back commits
-  (a cross-site iframe's slow `beforeunload` delays the start, #171). So first, max 10 s, wait while the page still
-  answers `[performance.timeOrigin, navigation.currentEntry.key]` as before the back and the history still points at
-  the previous entry (it points at the page being left again when Chrome drops the back: "Leave site?" dismissed).
-  With no previous page (#106): if
+  (a cross-site iframe's slow `beforeunload` delays the start, #171). So when the previous entry's URL differs from
+  the current one's, first, max 10 s, wait while the page still answers `[performance.timeOrigin, location.href]` as
+  before the back and the history still points at the previous entry (it points at the page being left again when
+  Chrome drops the back: the previous page answered 204). A back to an entry with the same URL (one the page pushed,
+  or an iframe's) prints the same url= either way and skips the wait. With no previous page (#106): if
   the tab's `openerId` (`Target.getTargets`) is an open page, `Page.close` it on its own session (runs its
   `beforeunload` first, as Cmd+W does; frontmost app restored) and wait up to 2 s for it to leave `Target.getTargets`.
   Gone → make the opener the current target, print `closed tab: <url>` and `url=`/`title=` of the opener. Still open

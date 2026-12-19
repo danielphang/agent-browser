@@ -21,9 +21,9 @@ from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, 
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
-# Which document and which history entry the page shows: a back that commits changes the entry, even to one with the
-# same URL in the same document, or, where an opaque origin hides the entry (null), the document (#171).
-ENTRY_JS = "[performance.timeOrigin, navigation.currentEntry && navigation.currentEntry.key]"
+# Which document and URL the page shows: a back to another URL changes the URL when it commits, and the document when
+# it leaves it, also where the new document is at the URL left (a sign-in page that sends a signed-in user on; #171).
+ENTRY_JS = "[performance.timeOrigin, location.href]"
 # Bytes the site sent for the current document: 0 when it came from Chrome's cache (#285). Chrome's own error page for
 # an error status with an empty body reads 0 even when fetched, so there it is true instead.
 TRANSFER_JS = ("location.protocol == 'chrome-error:' || "
@@ -853,9 +853,11 @@ class Run:
     async def cmd_back(self):
         """Chrome answers Page.navigateToHistoryEntry when it takes the back, but the page being left stays live, calm
         and complete until the back commits: Chrome first runs every frame's beforeunload (a cross-site iframe's can
-        take seconds while this page answers), then waits for the server (#171). So settle only once the page no longer
-        answers as the entry it was (a read that fails: the document is gone), or Chrome has dropped the back ("Leave
-        site?" answered Cancel: its history points at the page being left again)."""
+        take seconds while this page answers), then waits for the server (#171). So a back to another URL settles only
+        once the page no longer answers as the document and URL it was (a read that fails: the document is gone), or
+        Chrome has dropped the back (the previous page answered 204: its history points at the page being left again).
+        A back to an entry with the same URL (one the page pushed, or an iframe's) prints the same url= either way and
+        may change nothing the page shows, so it goes straight to the settle."""
         h = await self.tab.send("Page.getNavigationHistory")
         if h["currentIndex"] == 0:
             return await self.close_to_opener()
@@ -865,9 +867,10 @@ class Run:
             left = await self.tab.read(ENTRY_JS, None, 0)
             h = await self.tab.send("Page.getNavigationHistory")
             back = h["currentIndex"] - 1
+            new_url = h["entries"][back]["url"] != h["entries"][back + 1]["url"]
             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][back]["id"]})
             end = time.monotonic() + 10
-            while (time.monotonic() < end and await self.tab.read(ENTRY_JS, None, 0) == left
+            while (new_url and time.monotonic() < end and await self.tab.read(ENTRY_JS, None, 0) == left
                    and (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == back):
                 await asyncio.sleep(0.2)
             await self.settle()

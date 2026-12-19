@@ -4011,6 +4011,9 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Undo.** Close #398 and make the edits on a branch of their own.
 
 ## `back` waits until the page being left stops answering as itself, then settles (2026-12-06, #171, burn-down loop 4; r1 coder, rewritten in fix wave 1)
+- Changed in burn-down loop 5 (the c2 coder entry below): the wait reads `[performance.timeOrigin, location.href]`
+  and runs only for a back to another URL. The claim below that every other case takes about main's time did not hold
+  for an opaque-origin `#below` back, an entry an opaque-origin page pushed with its own URL, or an iframe's entry.
 - What: `cmd_back` reads `[performance.timeOrigin, navigation.currentEntry.key]` in the isolated world before
   `Page.navigateToHistoryEntry`. Then, for at most 10 s, it waits while the page still answers with that value and
   `Page.getNavigationHistory` still points at the previous entry, and then runs the normal settle. No new CDP method and
@@ -4056,3 +4059,40 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   was removed or changed after the tests commit. The one later change to a test fixture, `stealth-check/server.py` in
   54f8966, moves the `nostore` route's inline comment to the usage line; the code is byte-for-byte the same
   (`evidence/issues/171-back-slow-url/r1-verifier/tests-diff.txt`). Ruled: accepted, nothing weakened.
+
+## #171 c2 coder: merge with main; `back` waits only for a back to another URL (2026-12-19, burn-down loop 5)
+- **Merge.** `origin/main` (`7b34b0c`) was merged into the branch (`e33022b`). Five files conflicted, and each
+  resolution keeps both sides. `cmd_back` paces on the previous entry's domain and reads the history again inside the
+  act (#275, R106-1), then waits for the back to commit (#171). `t_abx.py` keeps main's checks in place. The two #171
+  check names move to the end of `ALL_CHECKS` (235 and 236), and their calls run after main's. `server.py` sends the
+  `nostore` header beside main's `.csv` headers. `DESIGN-abx.md` and this file keep both texts. The unit suite passed
+  927 on the merge (`evidence/issues/171-back-slow-url/c2-coder/pytest-merge.txt`).
+- **What changed (RV2-1).** The wait now reads `ENTRY_JS = [performance.timeOrigin, location.href]` (the issue's
+  proposed fix) and runs only when Chrome's history lists the previous entry under another URL than the current one.
+  The navigation API key is no longer read.
+- **Why.** The r2 reviewer found that a same-page `#below` back on an opaque-origin page (`Content-Security-Policy:
+  sandbox`) waited out the 10 s bound: there `navigation.currentEntry` is null and the document stays, so the old
+  `ENTRY_JS` read the same value after the commit. The c2 coder found two more backs that waited out the bound for the
+  same reason: an entry an opaque-origin page pushed with its own URL, and an iframe's entry after a click inside the
+  iframe on a normal origin. Main printed the right url= in 1.1 s in all three. The branch at `e33022b` took
+  11.1-11.2 s (`c2-coder/repro-main.jsonl`, `c2-coder/repro-before.jsonl`, rows P, Q and F). A back to an entry with
+  the same URL prints the same url= whether it has committed or not, so it skips the wait. Any other back changes the
+  URL the page shows when it commits. `timeOrigin` stays for a back that lands on a new document at the URL it left:
+  a sign-in page that sends the signed-in user on to the page being left (row R; main and the branch print the
+  account page in 1.1-1.2 s).
+- **Not chosen.** The reviewer's fix, adding `location.href` to the old `ENTRY_JS`, ends the wait for the opaque-origin
+  `#below` back only; the same-URL and iframe backs still wait out the bound.
+- **Tests.** `test_back_commit.py` gains three tests: the opaque-origin `#below` back, a back that changes nothing the
+  page shows, and the sign-in back. The first two failed at `e33022b` (`c2-coder/red.txt`, 11.07 s each). Each
+  condition of the wait has a test that fails without it (`c2-coder/mutants.txt`).
+- **Test lines changed (ruling pending: the next verifier rules them).**
+  - The merge `e33022b` changes two lines of `stealth-check/t_abx.py`: `ALL_CHECKS[131]` and `[132]` become `[235]` and
+    `[236]`, because main's new checks took positions 131 onward. The two names moved to the end of the list unchanged.
+    The merge also adds four lines to the fake Chrome in `test_back_commit.py`: it answers `cli.AGE_JS` and
+    `cli.TRANSFER_JS`, which main's `check_status` reads (#285). Evidence: `c2-coder/remerge-diff-tests.txt`.
+  - Commit `9f7e722` changes the fake's history in `test_back_commit.py`: with `same_doc` it lists the previous entry
+    under L's URL, as Chrome lists an entry the page pushed with its own URL (`rf1-coder/entry-probe.jsonl`, case
+    `samepush`, entries 5 and 6). One code line changed (split over two) and one docstring line changed. The existing
+    same-URL test keeps its assertions and passes before and after the fix.
+- **Undo.** Revert the fix commit; the opaque-origin `#below` test and the test of a back that changes nothing the
+  page shows then fail.
