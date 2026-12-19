@@ -4011,8 +4011,8 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Undo.** Close #398 and make the edits on a branch of their own.
 
 ## `back` waits until the page being left stops answering as itself, then settles (2026-12-06, #171, burn-down loop 4; r1 coder, rewritten in fix wave 1)
-- Changed in burn-down loop 5 (the c2 coder entry below): the wait reads `[performance.timeOrigin, location.href]`
-  and runs only for a back to another URL. The claim below that every other case takes about main's time did not hold
+- Changed in burn-down loop 5 (the c2 coder entry below): the wait reads `[performance.timeOrigin, location.href]`,
+  runs only for a back to another URL, and comes after a first settle. The claim below that every other case takes about main's time did not hold
   for an opaque-origin `#below` back, an entry an opaque-origin page pushed with its own URL, or an iframe's entry.
 - What: `cmd_back` reads `[performance.timeOrigin, navigation.currentEntry.key]` in the isolated world before
   `Page.navigateToHistoryEntry`. Then, for at most 10 s, it waits while the page still answers with that value and
@@ -4060,7 +4060,7 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   54f8966, moves the `nostore` route's inline comment to the usage line; the code is byte-for-byte the same
   (`evidence/issues/171-back-slow-url/r1-verifier/tests-diff.txt`). Ruled: accepted, nothing weakened.
 
-## #171 c2 coder: merge with main; `back` waits only for a back to another URL (2026-12-19, burn-down loop 5)
+## #171 c2 coder: merge with main; `back` settles first and waits only for a back to another URL (2026-12-19, burn-down loop 5)
 - **Merge.** `origin/main` (`7b34b0c`) was merged into the branch (`e33022b`). Five files conflicted, and each
   resolution keeps both sides. `cmd_back` paces on the previous entry's domain and reads the history again inside the
   act (#275, R106-1), then waits for the back to commit (#171). `t_abx.py` keeps main's checks in place. The two #171
@@ -4069,7 +4069,8 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   927 on the merge (`evidence/issues/171-back-slow-url/c2-coder/pytest-merge.txt`).
 - **What changed (RV2-1).** The wait now reads `ENTRY_JS = [performance.timeOrigin, location.href]` (the issue's
   proposed fix) and runs only when Chrome's history lists the previous entry under another URL than the current one.
-  The navigation API key is no longer read.
+  The navigation API key is no longer read. `back` settles first and waits only if the page still answers as before
+  and the back is still pending; after the wait it settles again. The 10 s bound counts from the back.
 - **Why.** The r2 reviewer found that a same-page `#below` back on an opaque-origin page (`Content-Security-Policy:
   sandbox`) waited out the 10 s bound: there `navigation.currentEntry` is null and the document stays, so the old
   `ENTRY_JS` read the same value after the commit. The c2 coder found two more backs that waited out the bound for the
@@ -4080,8 +4081,20 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   URL the page shows when it commits. `timeOrigin` stays for a back that lands on a new document at the URL it left:
   a sign-in page that sends the signed-in user on to the page being left (row R; main and the branch print the
   account page in 1.1-1.2 s).
+- **Why settle first.** On the issue's own route the branch at `e33022b` took 3.16-3.18 s and main `7b34b0c`
+  2.86-2.87 s (`c2-coder/repro-before.jsonl`, `c2-coder/repro-main.jsonl`, rows A). At the r3 verifier's run both took
+  about 3.2 s. A trace of each CDP call of `back` shows why (`c2-coder/trace-a/`). Chrome holds the first read until
+  the back commits, 2.03-2.04 s after it starts, on every tree (`trace-a/summary.txt`). On main that read is settle's
+  first poll, and `back` ends 0.68-0.69 s after the commit. At `86fc4b9` it was the wait's read, and settle then
+  started with its 0.3 s sleep, so `back` ended 1.01-1.02 s after the commit. With settle first, the held read is
+  settle's poll again: 0.71 s after the commit, and `back` takes 2.86-2.88 s (`trace-a/settle-first.jsonl`).
 - **Not chosen.** The reviewer's fix, adding `location.href` to the old `ENTRY_JS`, ends the wait for the opaque-origin
-  `#below` back only; the same-URL and iframe backs still wait out the bound.
+  `#below` back only; the same-URL and iframe backs still wait out the bound. A `gone` hook in `Tab.settle`, under
+  which a poll counts only once the page has left, gives the same timing. It needs a new argument through
+  `Run.settle` and changes the `settle` fakes in `test_back_close.py` and `test_settle.py`.
+- **Residual.** If Chrome starts holding the page's calls in the few milliseconds between settle's last poll on the
+  page being left and the next read, that read returns the new page once the back commits, and `back` prints its url=
+  without a second settle. Main prints the same url= in that case without settling the new page either. Not observed.
 - **Tests.** `test_back_commit.py` gains three tests: the opaque-origin `#below` back, a back that changes nothing the
   page shows, and the sign-in back. The first two failed at `e33022b` (`c2-coder/red.txt`, 11.07 s each). Each
   condition of the wait has a test that fails without it (`c2-coder/mutants.txt`).

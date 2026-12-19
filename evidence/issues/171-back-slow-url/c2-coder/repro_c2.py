@@ -1,6 +1,6 @@
 """#171 c2 coder: `abx back` through the real CLI on local pages, once per abx tree (main, branch before, branch after).
 
-Usage: python3 repro_c2.py <abx project dir> <label> <out.jsonl>
+Usage: python3 repro_c2.py <abx project dir> <label> <out.jsonl> [scenario letters, default all]
 Throwaway Chrome on CDP 9343 (ABX_PACE=0), this worktree's stealth-check/server.py on 8793 serving a copy of
 stealth-check/www (every GET logged), and a second server on 8794 for the pages below. Each scenario runs twice; each
 run opens its own start page, makes one history entry, then runs `abx back`, which must print the start page's url=.
@@ -31,6 +31,7 @@ import threading
 import time
 
 TREE, LABEL, OUT = sys.argv[1:4]
+ONLY = sys.argv[4] if len(sys.argv) > 4 else "AVHPQFR"
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 PORT, WEB, EXTRA = 9343, 8793, 8794
 RUN = pathlib.Path(tempfile.mkdtemp(prefix=f"c2-171-{LABEL}-"))
@@ -122,6 +123,8 @@ def emit(row):
 
 
 def run(name, i, start, step, want=None):
+    if name[0] not in ONLY:
+        return
     o, _ = abx("open", start)
     c = step()
     after_step, _ = abx("text")
