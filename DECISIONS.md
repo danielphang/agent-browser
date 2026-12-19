@@ -3844,3 +3844,15 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   line. It needs a verifier's ruling.
 - **Evidence.** `evidence/issues/307-harness-loopback-no-proxy/rvf1-coder/`.
 - **Undo.** Revert the #307 squash commit.
+
+## Ruling: the #307 review fix wave's 3 changed lines in stealth-check/t_abx.py (2026-12-19, #307, burn-down loop 5, rvf1 verifier)
+- **What.** After tests commit 2b79b0a9, fix commit 24fd4204 changes 3 lines of `stealth-check/t_abx.py` in #232's
+  `check_self_close`. The merge with main (`1f337dd9`) changes no test line in its conflict resolution
+  (`git show --remerge-diff`, `evidence/issues/307-harness-loopback-no-proxy/rvf1-verifier/tests-diff.txt`). Each of the 3
+  removed lines equals its added line once `urllib.request.urlopen(` reads `DIRECT.open(` and whitespace is ignored
+  (`rvf1-verifier/tests-diff-pairing.txt`).
+- **Ruling: accepted.** The lines change how `check_self_close` lists Chrome's pages, and no check's condition,
+  expectation or name. Without a proxy, the head's harness reports 230 PASS and 0 FAIL, and both #146 closing-tab checks
+  pass (`rvf1-verifier/it-branch-noproxy.txt`). Behind a refusing proxy, the proxy receives nothing and both checks pass
+  (`rvf1-coder/it-branch-proxied.txt`). Nothing is loosened.
+- **Undo.** Revert the #307 squash commit.
