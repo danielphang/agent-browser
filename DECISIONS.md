@@ -3232,3 +3232,22 @@ Undo: revert 313acb1.
   added lines only (d568f582): `test_range_click.py`, 20 seeded clicks on a range whose own id is `thumb`, and
   `test_type.py::test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part`.
 - **Undo.** Revert the #346 squash commit.
+
+## #270: t_abx.py fails each `ALL_CHECKS` name the run never reported, matched exactly (2026-12-18, burn-down loop 5, r1 coder)
+- **What.** At the end of `run_checks`, `fail_unreported()` adds a `FAIL` row for each `ALL_CHECKS` name that no row
+  in `RESULTS` carries. A `check_*` call dropped from `run_checks`, or any other path that skips a check, now ends the
+  run with exit 1 and names each check it skipped. Before, the run printed fewer `PASS` lines and exited 0.
+- **Exact names, not the issue's prefix match.** `ALL_CHECKS` holds names that start other names: `back` starts five
+  `back: …` names, `screenshot` starts the C14 size check, and `delayed render: wait --text` starts its timeout check.
+  With prefix matching, a reported `back: …` row would count for an unreported `back`. The one name that was not
+  reported verbatim, `ALL_CHECKS[70]`, now reports under its own name with `--max 12000` or `--max 4000` at the head
+  of its detail. Its condition and its two rows per run are as on main.
+- **A lock does not excuse a check that never ran.** `check()` turns a focus or `frontmost` row into `NOT-EXERCISED`
+  on a locked screen. `fail_unreported()` writes its rows through `record()`, the half of `check()` that appends and
+  prints, so they stay `FAIL`. A dropped `check_focus` call fails the run on a locked screen too.
+- **Out of scope.** One gating name lives outside `ALL_CHECKS`: `focus: frontmost app restored after new-tab click`.
+  `check_focus` reports it next to `ALL_CHECKS[42]`, so a dropped `check_focus` still fails the run through `[42]`.
+- **Test lines.** After the tests commit 69d1b061, `stealth-check/t_abx.py` changes three existing lines: `return ok`
+  moves below the new `record(...)` call in `check()`, and the `ALL_CHECKS[70]` call drops the ` --max {cap}` name
+  suffix and puts `--max {cap}` at the head of its detail. They need the r1 verifier's ruling.
+- **Undo.** Revert the #270 squash commit.
