@@ -4127,3 +4127,33 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
     branch before 6 of 9 and after 9 of 9 (`extra-*.txt`). t_abx.py check 145 clicks the four buttons in real Chrome.
   - Test lines: added only (t_abx.py check 145 and clipped.html's four boxes), in tests commit 235e1b7.
   - Undo: revert ababa3f.
+- **Coder round c2 (burn-down loop 5, 2026-12-19): merge of origin/main d5b01e1 and the mirrored-clip fix (R2-1 =
+  RVF1V-1).** Evidence: `evidence/issues/181-clipped-click-point/c2-coder/`.
+  - Merge (2f0d73d). Main now uses `SCROLLER_JS` in `WHEEL_JS` (#287) and adds a sideways wheel (`STRIP_JS`,
+    `Tab.strip`, #182), so `SCROLLER_JS` stays and so does main's `Tab.clips`, which feeds the wheel path. The
+    branch's rows moved to a new `Tab.cuts`, and `_shown` cuts the box before main's loop draws the point. Main's
+    `_wheel_point` approves a wheel point only when `WHEEL_JS` returns the same rect it was given, and a `CLIPS_JS`
+    row (padding box plus a flag) never equals `SCROLLER_JS`'s bounding rect, so handing rows to the wheel path would
+    have dropped that check.
+  - Decision made without the user: when every clip together shows none of the box's width and a strip scrolls
+    sideways around the element, `_shown` keeps the width whole, and main's loop wheels the strip across (#182).
+    Without this, main's two narrow-frame strip tests fail and a strip item past the edge is refused where main
+    clicks it (`c2-coder/red-merge-strip.txt`). A width the clips show part of is still cut, so a button partly shown
+    at a strip's end is pressed on that part with no wheel (`c2-coder/mirror-green.txt`, Edge 3 of 3, 0 wheels).
+  - Test lines in the merge: the fakes in `test_click_guard.py`, `test_frames.py`, `test_sticky_click.py` and
+    `test_type.py` are main's text again (the seven `CLIPS_JS` renames ruled in r1 are undone), since main's
+    `Tab.clips` asks `SCROLLER_JS`. The nine #181 checks follow main's 237 checks: `t_abx.py` indices 137-145 became
+    237-245. Both need the c2 verifier's ruling.
+  - Test lines changed after the merge (f6e43c2, needs the c2 verifier's ruling): check 239 asked that Beyond, past
+    the end of clipped.html's strip, be refused with no wheel. Main's #182 wheels that strip, which scrolls, to
+    Beyond, and `c2-coder/mirror-main.txt` shows main clicking Beyond 3 of 3. Check 239 now asks the same refusal
+    of Past end, in a new strip that clips and does not scroll (`#flat`, `overflow:hidden`). Its assertion is
+    unchanged. Four existing lines changed: the two lines of the `ALL_CHECKS[239]` text, one line of the
+    `check_clipped` docstring (now two) and the ref name. Every other test line in that commit is added.
+  - Fix (8e5aeba): `tilted` in `CLIPS_JS` also catches a mirror (`m.a < 0`, `m.d < 0`, a negative `scale`), so a
+    mirrored box, or one inside it, gives its bounding rect, as a rotated or skewed one does. Red at f6e43c2: the
+    three mirrored cards on clipped.html are refused 3 of 3 (`c2-coder/mirror-red.txt`). After the fix they land 3
+    of 3, as on main (`mirror-green.txt`, `mirror-main.txt`), and the reviewer's and verifier's own pages land every
+    try (`rv2-mirror-fix.txt`, `vf-extra-fix.txt`). `t_abx.py` check 246 covers it in real Chrome. The fix is page
+    JS, which the unit fakes stand in for, so it has no unit test.
+  - Undo: revert 8e5aeba for the mirror fix; the merge is undone with the squash commit.

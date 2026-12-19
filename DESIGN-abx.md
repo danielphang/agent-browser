@@ -283,11 +283,14 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   Point: random inside inner 60 % of the part of the box its clipping ancestors show (#181, `CLIPS_JS`): each
   ancestor on its containing-block chain (an absolute box skips static ones, a fixed box escapes all) clips the axes
   whose overflow is not `visible`, as does each frame's viewport. A clip is its padding box as rendered: scaled by its
-  rendered over its layout size, so scale and zoom on it or around it count; a rotated or skewed one, or one inside
-  such a box, or an `<svg>`, is its bounding rect, which holds all it shows. Every clip cuts the box's width. Only the
-  clips inside the innermost vertical scroller or frame viewport cut its height: the wheel moves the element past that
-  one and the clips around it (that axis is wheeled as above). Nothing left → `not clickable (scrolled out of its
-  container)` before any pointer input. On a range `<input>` (`RANGE_JS`) the box is its thumb's, the DIV with id
+  rendered over its layout size, so scale and zoom on it or around it count; a rotated, skewed or mirrored one (a
+  negative scale, `rotateY(180deg)`), or one inside such a box, or an `<svg>`, is its bounding rect, which holds all
+  it shows. Every clip cuts the box's width; when that leaves nothing and a strip scrolls sideways around the element
+  (`STRIP_JS`), the width stays whole and the strip is wheeled across as above (#182). Only the clips inside the
+  innermost vertical scroller or frame viewport cut its height: the wheel moves the element past that one and the
+  clips around it (that axis is wheeled as above). Nothing left → `not clickable (scrolled out of its container)`
+  before any pointer input. The wheel path keeps `clips` (`SCROLLER_JS`'s container and the frames); the cut comes
+  from `Tab.cuts`. On a range `<input>` (`RANGE_JS`) the box is its thumb's, the DIV with id
   `thumb` in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce; Chrome 158): Chrome moves the thumb to
   a press anywhere else on the range and sets a new value, and a press on the thumb only focuses it (#346). The point
   stays inside the shown part of the input's own box: a custom thumb can overflow its range, and an `overflow:hidden`
