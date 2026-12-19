@@ -449,7 +449,7 @@ def test_press_printable_characters_and_delete(spec, sent):
     assert _sent(spec) == sent
 
 
-@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+t", "Meta+Shift+T"),
+@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+k", "Meta+Shift+K"),
                                         ("Control+Shift+t", "Control+Shift+T"), ("Shift+k", "K"), ("Shift+/", "?"),
                                         ("Shift+1", "!"), ("Shift+?", "?")])
 def test_press_letter_case_and_shift_follow_the_keyboard(spec, same):
