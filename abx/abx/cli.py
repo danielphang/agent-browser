@@ -618,7 +618,8 @@ class Run:
         about a tenth of the wait. A page that cannot be read (between two documents, or held while a slow site's page
         is on its way: each read then takes the whole call timeout, #235) has no frames to read, nor a screenshot to
         take if the wait ends there."""
-        has = f"({TEXT_JS}).replace(/\\s+/g, ' ').includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' ').trim())"
+        has = (f"(' ' + {TEXT_JS} + ' ').replace(/\\s+/g, ' ')"
+               f".includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' '))")
         end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
         while not (found := await self.tab.read(has, None, 0)):
             if found is not None:

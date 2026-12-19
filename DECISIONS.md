@@ -2234,15 +2234,22 @@ Undo: revert 313acb1.
 
 ## #273 `wait --text` and whitespace (burn-down loop 4, 2026-12-07)
 - **Any run of whitespace matches one space, on both sides, by one rule.** The page text and the wanted string are
-  both collapsed in the isolated world with `.replace(/\s+/g, ' ')`, and the wanted string is trimmed. Why: a name
-  `snapshot` prints with one space (a no-break space, a `<br>`, two table cells in the page) timed out. One rule on
-  both sides keeps every match main made, since a substring of the raw text is still a substring once both are
-  collapsed the same way. Round 1 collapsed the wanted string with Python `split()`, which disagrees with JS `\s` on
-  U+FEFF and U+001C–U+001F, and three waits that pass on main timed out (`r1-verifier/compare.txt`). Edges accepted:
-  a string's leading and trailing whitespace is dropped; text now matches across a line or cell boundary
-  (`spots Book`); a string copied from `snapshot` across U+0085 or U+001C–U+001F still misses, as on main (`snapshot`
-  splits names on them, JS `\s` does not). `abx text` output is unchanged. Evidence:
-  `evidence/issues/273-wait-text-whitespace/rf1-coder/compare.txt` (raw `repro-main.txt`, `repro-fix.txt`).
+  both collapsed in the isolated world with `.replace(/\s+/g, ' ')`, the page text with a space added at each end
+  first. Why: a name `snapshot` prints with one space (a no-break space, a `<br>`, two table cells in the page) timed
+  out. One rule on both sides keeps every match main made, since a substring of the raw text is still a substring once
+  both are collapsed the same way. Round 1 collapsed the wanted string with Python `split()`, which disagrees with JS
+  `\s` on U+FEFF and U+001C–U+001F, and three waits that pass on main timed out (`r1-verifier/compare.txt`). Edges
+  accepted: text now matches across a line or cell boundary (`spots Book`); a string copied from `snapshot` across
+  U+0085 or U+001C–U+001F still misses, as on main (`snapshot` splits names on them, JS `\s` does not). `abx text`
+  output is unchanged. Evidence: `evidence/issues/273-wait-text-whitespace/rf1-coder/compare.txt` (raw
+  `repro-main.txt`, `repro-fix.txt`).
+- **A space at an edge of the wanted string is kept (RV2-1, burn-down loop 5, 2026-12-18).** Review round 1 had the
+  wanted string trimmed, so that a string copied with a line break at the page's start or end still matched (RV1).
+  Review round 2 found that the trim also dropped a space the agent typed at an edge: `wait --text ' 4 spots'` exited
+  0 on a page with only `14 spots`, where main times out (`r2-review/trim-repro.txt`). Now the wanted string keeps its
+  edges, and the page text gets a space at each end instead: a space at an edge matches whitespace on the page or the
+  page's start or end, never the middle of a word. Evidence: `evidence/issues/273-wait-text-whitespace/c2-coder/`
+  (`red.txt`, `unit.txt`). Undo: revert the #273 squash commit.
 - **A unit test runs page JS in node (decided without the user).** `abx/tests/test_wait_text.py` answers each
   `Runtime.evaluate` by running the expression abx sends in `node`, so the test checks what JS's `\s` really matches
   rather than a Python model of it. The unit suite now needs `node` on PATH (README "Development"; GitHub's
