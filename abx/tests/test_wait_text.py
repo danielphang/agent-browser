@@ -71,3 +71,13 @@ EDGES = "Gift\ufeffcard\n\nUnit\x1fsep"
 def test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f(tmp_path, monkeypatch, text):
     monkeypatch.setitem(globals(), "PAGE", EDGES)
     assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
+
+
+@pytest.mark.parametrize("text", ["$4 ", " 45"])
+def test_wait_keeps_a_space_typed_at_the_edge_so_a_longer_word_does_not_match(tmp_path, text):
+    assert wait(tmp_path, text) == (1, f"error: timeout: text {text!r} not on the page after 1 s")
+
+
+@pytest.mark.parametrize("text", ["Book now ", " Price: $45 "])
+def test_wait_finds_text_with_a_space_typed_at_the_edge_where_the_page_has_one(tmp_path, text):
+    assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
