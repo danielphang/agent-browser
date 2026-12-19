@@ -1,0 +1,11 @@
+# mutation: report_downloads waits 0.01 s instead of the CDP timeout (reports the state seen when the act ends)
++                                       where=lambda p: p["guid"] == d["guid"] and p["state"] != "inProgress", timeout=0.01)
+
+tests/test_download.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[click]
+FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[open]
+2 failed, 2 passed in 0.08s
+# restored
+....                                                                     [100%]
+4 passed in 0.76s

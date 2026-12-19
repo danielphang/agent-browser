@@ -1,0 +1,7 @@
+# gatekeeper spot-check (burn-down loop 5, 2026-12-19), branch head before the merge 53596f7b
+- Last verifier rvf3-verifier/verdict.json cites code-unchanged.txt: `git diff --stat 9d7be764 HEAD -- . ":!evidence"` and `git diff --stat fbb7c19e HEAD -- abx stealth-check skills` both print nothing, exit 0. Opened: says exactly that. Confirmed.
+- Last reviewer review2/verdict.json cites unit.txt: "893 passed in 94.01s", [exit 0], HEAD 01058f38 (head.txt). Opened. Confirmed.
+- review2 cites tests-untouched.txt: the removed lines are d8783c10's 3 HAS lines, 2a11bfc2's regex line and the eca30258 conflict lines; each is ruled in DECISIONS.md (2a11bfc2 at :2258, d8783c10 at :2267, eca30258 at :2277). Re-derived here in gatekeeper-l5/tests-untouched.txt. Confirmed.
+- r4-verifier (last verifier that ran the code) cites compare.txt: "counts: {'better than main': 21, 'same as main': 52} total: 73", "negative cases that did not time out at head: []", exit 0. Confirmed.
+- r4-verifier integration-flake.txt: first run 227 PASS 1 FAIL (#164 V1), repeats 1-2 228 PASS 0 FAIL, repeat 3 (load 9.36) 226 PASS 2 FAIL (#164 RV1, #287 grid90); the #273 check PASS in all 4 runs. Matches the verdict's integration check. Confirmed.
+- Code since the reviewed head 01058f38: only evidence (53596f7b adds review2/). `git diff --stat 01058f38 53596f7b -- . ':!evidence'` is empty.

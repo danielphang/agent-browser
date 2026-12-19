@@ -1,0 +1,18 @@
+# fix-wave tests (HEAD 6473831 abx/tests/test_strip_click.py) run against the pre-fix code (git archive dca15f4a abx), Mon Dec  7 12:40:21 PST 2026
+$ uv run pytest -q tests/test_strip_click.py
+            raise NotClickable(reason)
+                        raise NotClickable(reason)
+                    raise NotClickable(reason)
+>               raise NotClickable("off-screen")
+E               abx.page.NotClickable: off-screen
+abx/page.py:705: NotClickable
+            raise NotClickable(reason)
+                        raise NotClickable(reason)
+                    raise NotClickable(reason)
+>               raise NotClickable("off-screen")
+E               abx.page.NotClickable: off-screen
+abx/page.py:705: NotClickable
+FAILED tests/test_strip_click.py::test_item_inside_a_strip_but_past_the_edge_of_a_frame_narrower_than_the_strip_is_wheeled_sideways
+FAILED tests/test_strip_click.py::test_item_far_along_a_strip_wider_than_its_frame_is_wheeled_with_the_pointer_inside_the_frame
+2 failed, 11 passed in 0.12s
+exit=1

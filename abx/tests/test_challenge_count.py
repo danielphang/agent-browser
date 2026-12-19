@@ -3,6 +3,8 @@ check is still showing, that look must not double the pacing multiplier again. A
 each command runs as cli.main runs it (Run.main, then Run.close), so the agent state file carries what one command saw
 to the next."""
 import asyncio
+import json
+import time
 
 import pytest
 
@@ -156,3 +158,63 @@ def test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it(tmp_path
     assert command(tmp_path, "press", "Escape")[1] == 0
     assert captcha_handed_off(command(tmp_path, "snapshot"))
     assert multiplier(tmp_path) == 2.0
+
+
+class StatusChrome(FakeChrome):
+    """#276: `open` loads a new document (a new performance.timeOrigin) that came with HTTP `status`."""
+
+    def __init__(self, href, status):
+        super().__init__(href)
+        self.status = status
+
+    async def send(self, method, params=None, **kw):
+        if method == "Page.navigate":
+            self.doc += 1
+        if method == "Runtime.evaluate" and params["expression"] == cli.DOC_JS:
+            return {"result": {"value": [self.doc, self.status]}}
+        return await super().send(method, params, **kw)
+
+
+@pytest.fixture
+def abx_open(tmp_path, tab, monkeypatch, capsys):
+    """`abx open <tab.href>` through cli.main, pacing on, the page answering with `status`: (exit code, stdout lines,
+    pacing.json, actions.jsonl rows)."""
+    monkeypatch.setattr(cli.sys, "platform", "darwin")
+    for name in ("ABX_PROFILE", "ABX_PROFILE_NAME", "ABX_AGENT", "ABX_PACE", "ABX_MAX_WAIT"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("ABX_HOME", str(tmp_path))
+    monkeypatch.setenv("ABX_PORT", "9399")
+
+    def go(status):
+        fake = StatusChrome(tab.href, status)
+
+        async def connect(url, **kw):
+            return fake
+        monkeypatch.setattr(cli.CDP, "connect", connect)
+        with pytest.raises(SystemExit) as e:
+            cli.main(["open", tab.href])
+        rows = [json.loads(line) for f in tmp_path.glob("runs/*/actions.jsonl") for line in f.read_text().splitlines()]
+        pacing = json.loads((tmp_path / "pacing.json").read_text())
+        return e.value.code, capsys.readouterr().out.splitlines(), pacing, rows
+    return go
+
+
+@pytest.mark.parametrize("status", [429, 503])
+def test_a_block_page_served_with_429_or_503_hands_off_and_holds_the_site(abx_open, status):
+    """The hand-off still comes first; the site is held as for any 429/503, so the agent's next act there after the user
+    clears the check waits out the hold instead of retrying seconds later, and the log row keeps the status."""
+    code, out, pacing, rows = abx_open(status)
+    assert code == 3
+    assert out[0] == "error: challenge" and out[1].startswith("challenge: block page"), out
+    assert any(line.startswith(f"backoff: HTTP {status} from shop.test; the next act there waits") for line in out), out
+    assert pacing["backoff"] == {"shop.test": 1}
+    assert pacing["next"]["shop.test"] - time.time() >= 115
+    assert [row["status"] for row in rows] == [status]
+
+
+def test_a_block_page_served_with_403_logs_its_status(abx_open):
+    """actions.jsonl tells a 403 block from a 429 one."""
+    code, out, pacing, rows = abx_open(403)
+    assert code == 3 and out[0] == "error: challenge"
+    assert "HTTP 403" in out and not pacing.get("backoff")
+    assert [row["status"] for row in rows] == [403]

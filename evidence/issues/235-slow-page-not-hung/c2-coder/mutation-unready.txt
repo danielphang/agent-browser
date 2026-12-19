@@ -1,0 +1,42 @@
+# scratch copy of the worktree's abx/ (merge 483e43fe + the two new tests, uncommitted) with the r2-review mutation unready:
+#   abx/cli.py Run.act: a loading tab is no longer readied after Page.navigate (only a crashed one is)
+334:        except (Crashed, Loading) as e:
+337:            doc, self.unready = None, isinstance(e, Crashed)
+$ uv run pytest -q -p no:cacheprovider tests/test_frames.py tests/test_slow_page.py -k "stops_answering or focus_emulation_on_right_after_navigating_away"
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2-235/unready
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2-235/unready
+Installed 7 packages in 7ms
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_open_turns_focus_emulation_on_right_after_navigating_away_from_a_page_still_on_its_way _
+
+fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x107168040>
+capsys = <_pytest.capture.CaptureFixture object at 0x107269550>
+
+    def test_open_turns_focus_emulation_on_right_after_navigating_away_from_a_page_still_on_its_way(fake_chrome, capsys):
+        """#235 R2-235-2: a tab Chrome holds for a pending navigation cannot be readied before `open`, so `open` readies it
+        right after Page.navigate. Unreadied, the new page starts hidden and reads a 0x0 window, a headless trait (TELLS
+        A12). The crashed tab's twin is in test_hung_page.py."""
+        tab, sent = Leaving(START, SLOW, commit_s=None, pending=True), []
+        handle = tab.handle
+    
+        def recorded(ws, msg):
+            sent.append(msg["method"])
+            return handle(ws, msg)
+        tab.handle = recorded
+        fake_chrome(tab)
+        code, out = run_abx(["open", NEXT], capsys)
+        assert (code, out[0]) == (0, "ok"), out
+>       assert sent[sent.index("Page.navigate") + 1] == "Emulation.setFocusEmulationEnabled"
+E       AssertionError: assert 'Page.createIsolatedWorld' == 'Emulation.se...lationEnabled'
+E         
+E         - Emulation.setFocusEmulationEnabled
+E         + Page.createIsolatedWorld
+
+tests/test_slow_page.py:223: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_slow_page.py::test_open_turns_focus_emulation_on_right_after_navigating_away_from_a_page_still_on_its_way
+1 failed, 1 passed, 46 deselected in 1.63s
+exit 1

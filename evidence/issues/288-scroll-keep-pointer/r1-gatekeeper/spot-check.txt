@@ -1,0 +1,38 @@
+# Gatekeeper spot-check: raw files the last verifier (rvf1-verifier) and last reviewer (r2-review) cite
+$ tail -2 rvf1-verifier/unit.txt
+756 passed in 66.83s (0:01:06)
+exit=0
+$ grep -n "iframe" skills/browser/SKILL.md (worktree HEAD)
+77:  This does not work for a list inside an iframe (refs like `f2e5`), where scroll still wheels mid-page: if the count
+162:  DisclosureTriangle), headings and text. A rich-text editor (a comment box, a CMS body, one inside an iframe) is a
+249:  or the page changes. If a number field inside that pane has focus, or the item is inside an iframe, it wheels
+$ tail -2 r2-review/unit.txt
+756 passed in 67.75s (0:01:07)
+exit=0
+$ grep -c "^FAIL" r3-verifier/integration.txt
+0
+$ grep -n "(#288\|^SUMMARY\|wheel steps" r3-verifier/integration.txt | cut -c1-260
+41:PASS scroll command: wheel steps — exit=0 scrolled up 400px wheels 79->83  [abx scroll; C7]
+129:PASS scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288) — runs (exits open/snapshot/hover/scroll, st
+130:PASS scroll: `type` 12 into a number field (longform.html), `hover` that field or the heading above it, then `scroll down 600`: all exit 0, the field still holds 12 and the page scrolled, 3 of 3 runs each, a fresh load each (#288 V288-1) — runs (exits open
+131:PASS scroll: in a results pane holding a number field (panefield.html), `type` 12 into the field, `hover` a result above it, `scroll down 600`: all exit 0 and the field still holds 12; after `type` into Search, outside the pane, the same `hover` and `scrol
+132:PASS scroll: on panes.html, `click` a result (Chrome focuses the clicked button), `hover` another result, then `scroll down 1500`: all exit 0, the list scrolls and loads more rows, and the map sees no wheel, 3 of 3 runs, a fresh load each (#288 V288-2) — r
+876:SUMMARY: 210 PASS, 0 FAIL, 5 not exercised, 656 INFO; exit 0
+$ grep -n "panes.html" r1-verifier/integration-main.txt | grep ^134 | cut -c1-260   (main code)
+134:FAIL scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288) — runs (exits open/snapshot/hover/scroll, st
+$ sed -n 1,12p r3-verifier/regression-main-vs-branch.txt
+# $ python3 r2-verifier/compare.py r1-verifier/it-main/results.json r3-verifier/it/results.json   (main 9ca14741 code, r1 verifier run; origin/main is still 9ca14741; branch HEAD d60740b6, this round)
+# main=r1-verifier/it-main/results.json branch=r3-verifier/it/results.json
+# gating checks: main 212, branch 215
+# main: {'PASS': 206, 'NOT-EXERCISED': 5, 'FAIL': 1}  branch: {'PASS': 210, 'NOT-EXERCISED': 5}
+
+PASS on main, not PASS on branch (0):
+
+not PASS on main, PASS on branch (1):
+  FAIL -> PASS: scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288)
+
+FAIL on both (0):
+
+$ grep bundleID r3-verifier/screen-state.txt
+    bundleID="com.apple.loginwindow"
+$ git diff --stat d60740b6 HEAD -- abx stealth-check   (empty: code, tests, pages at HEAD equal the r3-verified head)

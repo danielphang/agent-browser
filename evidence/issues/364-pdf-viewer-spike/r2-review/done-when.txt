@@ -1,0 +1,86 @@
+$ grep -c Browser r1-coder/run/chrome-version.txt; grep Browser r1-coder/run/chrome-version.txt
+ "Browser": "Chrome/159.0.8154.112",
+
+$ grep -n "^\$ abx\|^\[exit\|title=\|kiwis\|(current)" r1-coder/run/transcript.txt (Done-when 1: snapshot/text/wait --text after each click)
+1:$ abx open http://127.0.0.1:8872/pdflink.html
+2:[exit 0]
+5:url=http://127.0.0.1:8872/pdflink.html title=PDF links
+8:$ abx snapshot
+9:[exit 0]
+19:$ abx click e8
+20:[exit 0]
+23:url=http://127.0.0.1:8872/doc.pdf title=
+26:$ abx screenshot /Users/dphang/dev/agent-browser-wt/issue-364/evidence/issues/364-pdf-viewer-spike/r1-coder/run/same-tab.png
+27:[exit 0]
+33:$ abx snapshot
+34:[exit 0]
+63:$ abx snapshot --all
+64:[exit 0]
+93:$ abx text
+94:[exit 0]
+100:$ abx wait --text 'The second page holds 4217 blue kiwis.' --timeout 10
+101:[exit 1]
+103:error: timeout: text 'The second page holds 4217 blue kiwis.' not on the page after 10 s
+107:$ abx wait --text 'The first page of the abx PDF fixture.' --timeout 5
+108:[exit 1]
+110:error: timeout: text 'The first page of the abx PDF fixture.' not on the page after 5 s
+114:$ abx tabs
+115:[exit 0]
+118:- http://127.0.0.1:8872/doc.pdf · abx PDF fixture (current)
+121:$ abx back
+122:[exit 0]
+125:url=http://127.0.0.1:8872/pdflink.html title=PDF links
+128:$ abx snapshot
+129:[exit 0]
+139:$ abx click e34
+140:[exit 0]
+144:url=http://127.0.0.1:8872/doc.pdf title=
+147:$ abx screenshot /Users/dphang/dev/agent-browser-wt/issue-364/evidence/issues/364-pdf-viewer-spike/r1-coder/run/new-tab.png
+148:[exit 0]
+154:$ abx snapshot
+155:[exit 0]
+184:$ abx snapshot --all
+185:[exit 0]
+214:$ abx text
+215:[exit 0]
+221:$ abx wait --text 'The second page holds 4217 blue kiwis.' --timeout 10
+222:[exit 1]
+224:error: timeout: text 'The second page holds 4217 blue kiwis.' not on the page after 10 s
+228:$ abx wait --text 'The first page of the abx PDF fixture.' --timeout 5
+229:[exit 1]
+231:error: timeout: text 'The first page of the abx PDF fixture.' not on the page after 5 s
+235:$ abx tabs
+236:[exit 0]
+240:  - http://127.0.0.1:8872/doc.pdf · abx PDF fixture (current)
+
+$ grep -n "AX tree\|not attached\|type=iframe" r1-coder/run/new-tab-raw.txt | cut -c1-220 (Done-when 2 and 3)
+3:target: type=iframe url=chrome-untrusted://new-tab-page/one-google-bar?paramsencoded= id=42D0870D9AA55A51A1A86055ECCC29A2 opener=None parentFrame=ACD0CE1BAC09EAD3ACBB20600BC766A0
+10:target: type=iframe url=chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html id=799762E059A098CCA659BF3CA9C8C51D opener=None parentFrame=648CBA298A15DED39852BFBCCF67E1F4
+11:target: type=iframe url=http://127.0.0.1:8872/doc.pdf id=FE25548FE99FD677D50C638A19792FF3 opener=None parentFrame=799762E059A098CCA659BF3CA9C8C51D
+13:tab AX tree (first): 5 nodes, sentences {'page 1': False, 'page 2': False, 'page 2 word': False}, roles ['RootWebArea', 'none', 'generic', 'Iframe', 'none']
+14:tab AX tree (after 3 s): 5 nodes, sentences {'page 1': False, 'page 2': False, 'page 2 word': False}, roles ['RootWebArea', 'none', 'generic', 'Iframe', 'none']
+18:tab frame owner: role=Iframe <iframe> attributes=['name', '969C1B8D7338265F7879AC9883086570', 'src', 'about:blank', 'type', 'application/pdf', 'internalid', '969C1B8D7338265F7879AC9883086570', 'style', 'border:0;posit
+19:  tab session AX tree for frameId 799762E059A098CCA659BF3CA9C8C51D: error Accessibility.getFullAXTree: Frame with the given frameId is not found. (code -32602)
+21:viewer AX tree (first): 158 nodes, sentences {'page 1': False, 'page 2': False, 'page 2 word': False}, roles ['RootWebArea', 'none', 'none', 'generic', 'generic', 'generic', 'none', 'none', 'none', 'none', 'none', 'no
+22:viewer AX tree (after 3 s): 158 nodes, sentences {'page 1': False, 'page 2': False, 'page 2 word': False}, roles ['RootWebArea', 'none', 'none', 'generic', 'generic', 'generic', 'none', 'none', 'none', 'none', 'none',
+26:viewer frame owner: role=EmbeddedObject <embed> attributes=['id', 'plugin', 'type', 'application/x-google-chrome-pdf', 'original-url', 'http://127.0.0.1:8872/doc.pdf', 'src', 'chrome-extension://mhjfbmdgcfjbbpaeojofoh
+27:  viewer session AX tree for frameId FE25548FE99FD677D50C638A19792FF3: error Accessibility.getFullAXTree: Frame with the given frameId is not found. (code -32602)
+28:  not attached: abx attaches to no frame whose owner has role EmbeddedObject; reading this frame needs that new attach, where the spike stops (#364)
+
+$ grep -rlI -e kiwi -e 4217 r1-coder/run r1-verifier/branch-run r1-verifier/main-run --exclude=transcript.txt (expect none)
+[grep exit 1]
+
+$ sed -n 1,9p REPORT.md (findings note)
+# Reading a PDF in Chrome's viewer: spike report (#364)
+
+## Findings
+
+No allowlisted call on a session abx attaches to today returns the PDF's text. The text sits in a third frame, the PDF
+content frame inside the viewer's `<embed>`, and abx has never attached to such a frame. The spike stopped at that
+attach, as the issue rules, so whether that frame's AX tree holds the text is not measured. The follow-up issue asks
+the owner to rule on the attach (#393, labels `enhancement`, `cuj`, `needs-user`). Today an agent sees the PDF's words
+only in `abx screenshot`, as pixels: both screenshots show both sentences.
+$ gh issue view 393 --json title,labels,state
+title: Let abx read a PDF's text in Chrome's viewer by attaching to the viewer's PDF content frame (owner to rule)
+state: OPEN
+labels: enhancement, needs-user, cuj

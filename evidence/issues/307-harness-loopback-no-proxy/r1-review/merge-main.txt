@@ -1,0 +1,57 @@
+# reviewer r1: branch HEAD merged with current origin/main, in a scratch copy (worktree untouched)
+$ git rev-parse HEAD origin/main
+af8334b4775b2669a8dabbdb8b89863fb9afb9f1
+ee5afb3d50f3764bbc7c981454b232f65ce10b47
+$ git log --oneline b99fa7800ebb602b3692d6acb6503fb2086d3fa8..origin/main
+ee5afb3d fix(abx): a tab that closes continues in its opener (#146) (#232)
+c83809f4 fix(wait): match --text with any run of whitespace as one space (#273) (#291)
+$ git merge-tree --write-tree --name-only HEAD origin/main
+02ad6c25bcfbc32746d0516d0265be716923f989
+DECISIONS.md
+
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+Auto-merging stealth-check/t_abx.py
+exit=1
+$ git archive 02ad6c25bcfbc32746d0516d0265be716923f989 | tar -x -C $SCRATCH/merge307
+$ grep -n urlopen $SCRATCH/merge307/stealth-check/t_abx.py
+820:        return {t["id"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+847:    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(urllib.request.urlopen(
+$ git show origin/main:stealth-check/t_abx.py | grep -n urlopen   # main's own copies, from #232 (ee5afb3d)
+      26
+$ cd $SCRATCH/merge307/abx && uv run pytest -q   (full unit suite on the merge)
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+..............................................F......................... [ 39%]
+........................................................................ [ 47%]
+........................................................................ [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 79%]
+........................................................................ [ 87%]
+........................................................................ [ 94%]
+..............................................                           [100%]
+=================================== FAILURES ===================================
+_________________ test_no_harness_call_takes_the_default_proxy _________________
+
+    def test_no_harness_call_takes_the_default_proxy():
+        """urlopen and websockets' connect go through http_proxy and https_proxy unless told otherwise. The cases above
+        reach three helpers; this case reads every call in the harness."""
+        calls = [(n, getattr(n.func, "attr", getattr(n.func, "id", None)))
+                 for n in ast.walk(ast.parse(HARNESS.read_text())) if isinstance(n, ast.Call)]
+        urlopen = [c.lineno for c, name in calls if name == "urlopen"]
+        proxied_connect = [c.lineno for c, name in calls if name == "connect" and not any(
+            k.arg == "proxy" and isinstance(k.value, ast.Constant) and k.value.value is None for k in c.keywords)]
+>       assert (urlopen, proxied_connect) == ([], [])
+E       assert ([820, 847], []) == ([], [])
+E         
+E         At index 0 diff: [820, 847] != []
+E         Use -v to get more diff
+
+tests/test_it_proxy.py:108: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_it_proxy.py::test_no_harness_call_takes_the_default_proxy
+1 failed, 909 passed in 99.34s (0:01:39)
+exit=1

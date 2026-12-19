@@ -1,0 +1,40 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 235 (body and the self-repair comment); gh issue view 331",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cdp.py, abx/abx/cli.py, abx/abx/page.py (whole files), abx/abx/chrome.py",
+    "abx/tests/test_hung_page.py, test_cdp.py, test_dialog.py (TimeoutError tests), test_it_coverage.py",
+    "stealth-check/t_abx.py (header, check, abx, ALL_CHECKS tail, Busy/Ok servers, check_crashed_tab, check_alert_blocks_open, check_download, run_checks), server.py, www/latealert.html, www/jsdialog.html",
+    "skills/browser/SKILL.md (loop, output and exit codes, commands, JS dialogs, errors, rules)",
+    "DESIGN-abx.md (settle, open, wait, exit codes), DECISIONS.md (#289 and #290 entries)",
+    "evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_shot.txt and spike_shot.py",
+    "evidence/issues/171-back-slow-url/r1-coder/repro.py (on branch issue/171-back-slow-url)"
+  ],
+  "checks": [
+    {"name": "unit suite at a9b7c62f: 772 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests red before the fix: tests commit b6c6578e on main's code, 5 of the 6 new unit tests fail with exit 3 `page not responding` (back, click, wait found, wait timeout, snapshot while loading); the dialog guard passes, as on main", "result": "pass", "evidence": "red.txt"},
+    {"name": "wait timing test red before its fix: 23c6eab0 on 603b1331, `wait --timeout 0` on a held page took 5.9 s against a 2.5 s bound", "result": "pass", "evidence": "red-wait.txt"},
+    {"name": "open-while-loading test red before its fix: 8a0ecce0 on 3a1281e3, `open` of another URL exits 1 `the page is still loading`", "result": "pass", "evidence": "red-open.txt"},
+    {"name": "issue proof (unit) at a9b7c62f: the 8 tests in test_slow_page.py and the 6 in test_hung_page.py (#185's hand-off test among them) pass", "result": "pass", "evidence": "green.txt"},
+    {"name": "integration run at a9b7c62f: 219 PASS, 0 FAIL, 5 not exercised (focus checks, screen locked), exit 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof Done-when (integration checks 216, 217): `click` to a page answering after 17 s exits 0 in 18.1 s with url=/slow17; `click` the cookie-setting next page, then `back` exits 0 in 17.2 s with `settle: timeout` and url=/slow17, and the server saw /slow17 twice", "result": "pass", "evidence": "integration.txt"},
+    {"name": "comment widening (integration checks 218, 219): `open` of a page answering after 33 s exits 1 `the page is still loading` at 30.3 s and `wait --text` then exits 0; `open` of another page leaves a never-answering one, exit 0 with its url=", "result": "pass", "evidence": "integration.txt"},
+    {"name": "a JS dialog still hands off: integration check 213 (an alert the page opens while `wait` reads: wait and the next open exit 3)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus and frontmost checks of the integration run (5)", "result": "not-exercised", "evidence": "screen locked: frontmost app com.apple.loginwindow (screen-state.txt); t_abx records them as NOT-EXERCISED"},
+    {"name": "tests untouched after the tests commit: b6c6578e..a9b7c62f adds 36 + 44 test lines and removes none; only the three tests commits touch abx/tests or t_abx.py", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "main-vs-branch regression run through the real CLI (main ec78c30a): main exits 3 on every slow-page step; the branch exits 0 for click and back, 1 `still loading` for open past 30 s, wait gets the page, open leaves a never-answering site; the dialog control exits 3 on both", "result": "pass", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [
+    {"id": "C235-1", "severity": "nit", "lens": "performance", "location": "abx/abx/page.py Tab.send / Tab.read", "claim": "abx learns a page is loading only after a held call has used its whole 15 s timeout. An act on a site that answers after 35 s returns after 35.6 s with `url=?`, and `open` of a tab that is still loading navigates after about 31 s, where main gave up (exit 3) after 15-16 s. Both outcomes are now right, but they are slow.", "evidence": "main-vs-branch.txt (comment 1 click; run 3, never: open another page)", "reproduced": true, "fix": "Follow-up: once a call raised Loading in a command, wait for the commit (Page.frameNavigated on an act's session) rather than sending more calls Chrome will hold. A shorter per-call timeout is not the fix: it would hand off a busy page that answers in 2-15 s."},
+    {"id": "C235-2", "severity": "nit", "lens": "scope", "location": "abx/abx/cli.py Run.act", "claim": "`back` (or any act but `open`) started while a page is still loading waits for the held old-page read and the held ready_tab (about 30 s) and exits 1 `the page is still loading`. Main exits 3 there after about 15 s. Neither navigates.", "evidence": "inferred from the code path: these are the same calls `open` made before a9b7c62f, measured at 30.4 s in main-vs-branch.txt (run 2, never: open another page)", "reproduced": false, "fix": "Follow-up: decide what `back` means while a navigation is pending (Chrome goes back from the last committed entry), then treat it like open."}
+  ],
+  "summary": "Fixed #235 at its root. Once a navigation has started, Chrome holds every call to the page until the new page commits, but still answers a screenshot; a JS dialog, a busy script or a crash do not (repro/spike_held.txt, spike_calls.txt, spike_order.txt, spike_sequence.txt). Tab.why_silent (replacing Tab.crashed) reads that from one Page.captureScreenshot; Tab.send raises Loading for a held page-session call while the page draws; Tab.read rides it out; Run.main makes a Loading exit 1 `the page is still loading`; held keeps exit 3. cmd_wait reads no frames and takes no error screenshot while the page can't be read (wait --timeout 5 on a site that never answers: 75.5 s before, 15.2 s after). `open` goes on in a loading tab, like a crashed one, so an agent can leave a site that never answers. No new CDP method. Integration at a9b7c62f: 219 PASS, 0 FAIL, 5 not exercised (screen locked). Earlier runs kept: integration-1.txt (603b1331 content: 218 PASS, 0 FAIL; a cosmetic cli.py edit that kept the same output landed mid-run), integration-2-stopped.txt (stopped after 22 checks, 0 FAIL, to make the open change). #331 shares the mechanism: its exit 3 is likely gone, inferred and not run; its missing download line is untouched. Two nits proposed as follow-ups."
+}

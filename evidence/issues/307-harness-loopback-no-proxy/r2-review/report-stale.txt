@@ -1,0 +1,28 @@
+$ git log --format="%h %s" -1 -- evidence/issues/307-harness-loopback-no-proxy/REPORT.md
+f6b06369 evidence(#307): rf1 coder, source-level case red on main and on the merge with PR #232, unit 881 passed
+$ grep -n "### " REPORT.md   (gate blocks present)
+53:### r1-coder — coder round 1
+70:### r1-verifier — verifier round 1
+87:### rf1-coder — coder (fix wave rf1, after r1 verifier) round 2
+$ ls -d evidence/issues/307-harness-loopback-no-proxy/*/   (rounds on disk)
+evidence/issues/307-harness-loopback-no-proxy/r1-coder/
+evidence/issues/307-harness-loopback-no-proxy/r1-review/
+evidence/issues/307-harness-loopback-no-proxy/r1-verifier/
+evidence/issues/307-harness-loopback-no-proxy/r2-review/
+evidence/issues/307-harness-loopback-no-proxy/r2-verifier/
+evidence/issues/307-harness-loopback-no-proxy/rf1-coder/
+evidence/issues/307-harness-loopback-no-proxy/rvf1-coder/
+evidence/issues/307-harness-loopback-no-proxy/rvf1-verifier/
+$ grep -n -E "open PR|not repeated|881 passed|880 passed|910" REPORT.md
+16:  cases reach three helpers only (finding V1). Another open PR, which makes a closing tab continue in its opener
+27:| Full unit suite before the source-level case: 880 passed | `r1-coder/unit.txt` |
+30:| Full unit suite with the source-level case: 881 passed | `rf1-coder/unit.txt` |
+37:- The integration run was not repeated after the source-level case. The case changes no code the run executes, and
+62:| full unit suite (cd abx && uv run pytest -q) with the fix: 880 passed, exit 0 (main: 874 + the 6 new cases) | pass | `r1-coder/unit.txt` |
+76:| full unit suite on the branch (cd abx && uv run pytest -q) at 47cbd76e: 880 passed, exit 0 | pass | `r1-verifier/unit.txt` |
+93:| finding V1 reproduced, then fixed: new case test_no_harness_call_takes_the_default_proxy (commit 807bf57a) reads every call in stealth-check/t_abx.py with ast and fails on a urlopen call or a connect call without proxy=None. It passes on the branch's t_abx.py; it fails on origin/main c83809f4's (24 urlopen lines and the 3 connect lines), on the merge of this branch with open PR #232's head 4abde457 (its 2 urlopen calls, merged lines 820 and 847, the lines reintroduction-232.txt names), and on a mutant that drops proxy=None from crash_renderer's connect only (line 1092); t_abx.py restored afterwards | pass | `rf1-coder/red.txt` |
+94:| full unit suite (cd abx && uv run pytest -q) at 807bf57a: 881 passed, exit 0 (880 before this wave + the new case) | pass | `rf1-coder/unit.txt` |
+$ gh pr view 232 --json state,mergedAt,mergeCommit
+#232 state=MERGED mergedAt=2026-12-19T10:55:44Z mergeCommit=ee5afb3d50f3764bbc7c981454b232f65ce10b47
+pr-body.txt:21:- The closing-tab PR (#232) merged first, so this branch swaps its two calls after merging main. The swap changes 3 more lines of `t_abx.py` (the two calls and one re-indented continuation line), which need the next verifier's ruling.
+pr-body.txt:27:Full evidence: [REPORT.md](https://github.com/danielphang/agent-browser/blob/f6b06369/evidence/issues/307-harness-loopback-no-proxy/REPORT.md)

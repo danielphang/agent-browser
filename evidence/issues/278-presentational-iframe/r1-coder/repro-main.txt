@@ -1,0 +1,46 @@
+# main 424462d6 + fixture only (no fix); headless Chrome 158 on 9347, server on 8783
+$ abx open http://127.0.0.1:8783/frames.html?tag=repro
+ok
+url=http://127.0.0.1:8783/frames.html?tag=repro title=Frames
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8783/frames.html?tag=repro · Frames
+- heading "Frames" [e10]
+- button "Top button" [e12]
+- iframe "Same-origin frame" -> http://127.0.0.1:8783/frame.html?name=same
+  - button "same frame button" [f1e14]
+  - textbox "same frame field" [f1e8]
+  - StaticText "not clicked" [f1e18]
+  - StaticText "nothing typed" [f1e20]
+- iframe "Cross-site frame" -> http://localhost:8783/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+exit=0
+$ abx text
+ok
+Frames
+Top button
+- iframe "Same-origin frame" -> http://127.0.0.1:8783/frame.html?name=same
+same frame button 
+
+not clicked
+
+nothing typed
+- iframe "Cross-site frame" -> http://localhost:8783/frame.html?name=cross
+cross frame button 
+
+not clicked
+
+nothing typed
+exit=0
+$ abx wait --text pres frame button --timeout 3
+error: timeout: text 'pres frame button' not on the page after 3 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r278/home/runs/2026-12-08/033938-wait.png
+exit=1
+$ abx wait --text same frame button --timeout 3
+ok
+url=http://127.0.0.1:8783/frames.html?tag=repro title=Frames
+exit=0

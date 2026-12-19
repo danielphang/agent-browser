@@ -1,0 +1,22 @@
+$ git log --oneline origin/main..HEAD
+c1d925c3 evidence for #282: coder round 1
+6ec5c9af fix(refs): bind refs to the document a snapshot read, not to its URL (#282)
+5d1719ff test for #282: refs are refused while the page's identity cannot be read
+1b72c51b tests for #282: refs bind to the document a snapshot read
+
+$ git log -p --first-parent --no-merges 1b72c51b..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+][^-+]' | grep -c '^-'   # removed/changed lines after the tests commit
+       0
+$ git diff --numstat 1b72c51b HEAD -- abx/tests stealth-check
+14	0	abx/tests/test_stale_ref.py
+
+$ git diff -U0 origin/main 1b72c51b -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'   # existing lines the tests commit changes
+-    assert snap["targetId"] == "T" and snap["url"] == MAIN_URL
+-STATE = {"targetId": "T", "snapshot": {"targetId": "T", "url": MAIN_URL, "frames": [
+-    {"frame": "FB", "owner": 15, "parent": 0, "oopif": True}]}}
+-    run.tab, run.state = tab, {"snapshot": {"targetId": "T", "url": URL}}
+-    assert run.state["snapshot"] == {"targetId": "T1", "url": URL}, "refs printed by --find stay valid"
+-    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}
+-    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}
+$ git merge-base --is-ancestor origin/main HEAD; echo $?   # branch contains main, no merge commits
+0
+       0

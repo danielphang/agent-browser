@@ -1,0 +1,89 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 363 (body, no comments); gh issue view 348 (state: open); gh issue view 124 and 125 (pseudo-element hit bugs)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cli.py (cmd_wait, settle, Fail printing), abx/abx/page.py (INTERACTIVE, STATES, _extra, Tab.settle, click_node, cover, hit_at, hit_cover, COVER_JS)",
+    "abx/tests/test_it_coverage.py",
+    "stealth-check/t_abx.py (header, helpers, ALL_CHECKS, check_type_settle, check_range_thumb, check_wait_spaces, run_checks, probe-wide section), www/typesettle.html, www/spaces.html, www/rangethumb.html",
+    "skills/browser/SKILL.md (the loop, page patterns, wait entry), DECISIONS.md (format, last entries)",
+    "evidence/issues/346-range-thumb-click (INTENT.md, r1-coder/verdict.json, run_range_check.py, red.txt, REPORT.md head)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite: 915 passed, at tests commit 25ff6544 with the fixture and docs of 731b4e3b uncommitted on top; abx/ has no diff against origin/main",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A2 (CDP 9350, web 8871) at 731b4e3b, screen locked: 232 PASS, 0 FAIL, 11 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, journey (check 233): for each switch (checkbox input, button, div, each role=switch) on 3 of 3 fresh loads, click it, snapshot marks it (checked), click Save, wait --text \"Saved\" prints ok in 0.12-0.13 s, and text shows the change in #saved",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, no Save (check 234): after a click on a switch and none on Save, wait --text \"Saved\" --timeout 3 exits 1 with `error: timeout`",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, probe-wide gates: A1, B1, C1, B2, B5, C7/C11, C2, C10, A4, A11 and B3 pass with all 10 settings.html loads among the pages they read",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, SKILL.md: a page pattern tells the agent to confirm a save by its message with `abx wait --text \"Saved\"` as the next command after the click on Save",
+      "result": "pass",
+      "evidence": "code-and-docs-diff.txt"
+    },
+    {
+      "name": "issue proof, wait --gone returns after the message is removed",
+      "result": "not-exercised",
+      "evidence": "wait --gone (#348) is still open (gh issue view 348: OPEN), and the issue says to skip this part until it lands"
+    },
+    {
+      "name": "tests-untouched: `git diff 25ff6544 -- abx/tests stealth-check/t_abx.py` is empty; the tests commit removes or changes 0 test lines; no merge commits",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "the branch changes no file under abx/ (abx-vs-main.txt: 0 diff lines), so main and the branch run the same abx; the branch's full integration run runs every check main has, and the 2 new checks need the new fixture"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, 7 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 11 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C363-1",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "stealth-check/www/settings.html (div switch knob); abx/abx/page.py COVER_JS",
+      "claim": "Pre-existing on main, already filed as #124: on a draft of the fixture whose div switch drew its knob with ::after, `abx click` on that switch exited 1 with `error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')` in 2 of 6 fresh loads, when the random click point fell on the knob. The committed fixture draws the knob with a child <span>, so the gating checks test the settings journey and stay green; DECISIONS.md records the choice and how to undo it. A fix changes the click guard (tier high) and is out of this issue's scope.",
+      "evidence": "after-knob/after-knob.txt, after-knob/settings-after.html",
+      "reproduced": true,
+      "fix": "Fix #124 (map a pseudo-element hit to its originating element), then draw the knob with .toggle::after again and rerun t_abx.py."
+    },
+    {
+      "id": "C363-2",
+      "severity": "nit",
+      "lens": "process",
+      "location": "whole diff",
+      "claim": "Comment Sicko (no-comments) was not spawned: this session has no subagent tool. no-comments was applied by hand: the diff adds one docstring (check_settings, in t_abx.py's style) and no code comments; settings.html has none."
+    }
+  ],
+  "summary": "Tests first (25ff6544, 42 added lines in t_abx.py, none removed): checks 233 and 234 drive the settings journey and fail with no fixture in the tree (red.txt). The fixture (731b4e3b) is stealth-check/www/settings.html: a checkbox input, a button and a div, each role=switch, and a Save button that writes #saved after a 400 ms fake request and shows \"Saved\" in a role=status element for 3 s. No abx code changes. Proof: checks 233-234 pass alone (green-check.txt) and in the full run (232 PASS, 0 FAIL, 11 not exercised on a locked screen, exit 0); 9 of 9 waits print ok in 0.11-0.13 s across both runs, and in a timing run `text` still shows \"Saved\" 2.24 s after the click on Save returns and no longer at 2.94 s (fixture-timing.txt). A mutation that shows the message for 300 ms fails check 233 with 9 of 9 waits timing out while #saved shows the change (mutation.txt). wait --gone is skipped (#348 open). SKILL.md gets a page pattern for saving settings; DECISIONS.md records why the div switch's knob is a child element: a ::after knob hits the open pseudo-element bug (#124) in 2 of 6 loads (after-knob/after-knob.txt). Unit suite 915 passed."
+}

@@ -1,0 +1,13 @@
+$ python3 evidence/issues/350-tabs-list/r1-coder/compare.py evidence/issues/346-range-thumb-click/rvf1-verifier/integration.txt evidence/issues/350-tabs-list/r1-coder/integration.txt
+# main = the #346 rvf1 verifier's run at 8d914cf2, whose abx/abx and stealth-check equal main dd3b3f3b's (git diff --stat 8d914cf2 dd3b3f3b -- abx/abx stealth-check is empty); branch = this run at 108be077
+main: 226 gating lines, 224 names; branch: 232 gating lines, 228 names
+differs: 'focus: frontmost app restored after new-tab click': main=['NOT-EXERCISED', 'NOT-EXERCISED', 'NOT-EXERCISED'] branch=['NOT-EXERCISED', 'NOT-EXERCISED', 'NOT-EXERCISED', 'NOT-EXERCISED', 'NOT-EXERCISED']
+differs: "tabs: a page the harness opened through Chrome's /json/new (no opener) is open during both listings and in neither (#350)": main=[] branch=['PASS']
+differs: 'tabs: after `click` on target=_blank links through tabs.html, tabs2.html and tabs3.html, `abx tabs` prints three lines, tabs.html first and ': main=[] branch=['PASS']
+differs: 'tabs: the frontmost app stays the same app, never the test Chrome, during each `abx tabs` (#350)': main=[] branch=['NOT-EXERCISED']
+differs: 'tabs: the probe on tabs3.html counts no mousedown, mouseup, click, key, mousemove or wheel during `abx tabs` (#350)': main=[] branch=['PASS']
+differs: 'wait: tab the page opened during `wait --text` is adopted by the next command (#34)': main=['PASS'] branch=['FAIL']
+main passes, branch does not: ['wait: tab the page opened during `wait --text` is adopted by the next command (#34)']
+
+# the same against this PR's validation run (proto/, same code before the helper rename)
+main passes, branch does not: none

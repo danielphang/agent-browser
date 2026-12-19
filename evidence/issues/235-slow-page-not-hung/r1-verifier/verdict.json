@@ -1,0 +1,37 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 235 --comments", "evidence/issues/235-slow-page-not-hung/INTENT.md",
+    "evidence/issues/235-slow-page-not-hung/REPORT.md", "r1-coder/repro/spike_held.txt", "r1-coder/repro/spike_calls.txt",
+    "r1-coder/repro/spike_order.txt", "r1-coder/repro/spike_sequence.txt", "r1-coder/repro/repro.py",
+    "r1-coder/integration.txt", "git diff origin/main..HEAD (abx/abx/cli.py, abx/abx/page.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md)",
+    "abx/tests/test_slow_page.py", "git diff origin/main..HEAD -- stealth-check/t_abx.py", "abx/abx/cdp.py"
+  ],
+  "checks": [
+    {"name": "unit suite at 9453e6b2: 772 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "integration run at 9453e6b2: 219 PASS, 0 FAIL, exit 0; #235 checks 216-219 and dialog check 213 pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus and frontmost checks of the integration run (5)", "result": "not-exercised", "evidence": "screen locked: frontmost app com.apple.loginwindow (screen-state.txt); t_abx records them NOT-EXERCISED"},
+    {"name": "tests untouched after the tests commit b6c6578e: 0 removed or changed test lines, added lines only (36 + 44), no merge commits", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue Done-when, real CLI on local pages: open /start, click to /slow17 (17 s) exit 0 url=/slow17, click /next (cookie), back exit 0 in 17.2 s with settle: timeout and url=/slow17; server saw /slow17 twice", "result": "pass", "evidence": "vrepro-branch.jsonl"},
+    {"name": "issue Done-when, dialog still hands off: an alert the page opens with no act running gives exit 3 for wait and snapshot; #185's test_hung_page.py passes with test_slow_page.py (14 passed)", "result": "pass", "evidence": "issue-proof-unit.txt"},
+    {"name": "issue proof unit tests red on main: branch's test_slow_page.py on main's code, 7 of 8 fail (the dialog guard passes, as intended)", "result": "pass", "evidence": "issue-proof-unit-main.txt"},
+    {"name": "main-vs-branch regression run, same script and pages (Done-when flow, page-initiated slow navigation at 1 s and 6 s, target=_blank to a slow page, open past 30 s + wait, alert, 90 s busy loop with and without a compositor animation): no step where main exits 0 and the branch does not; dialog and busy-loop controls exit 3 on both", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "no new CDP method or tell: the only CDP method in the production diff is Page.captureScreenshot, already allowlisted; test_allowlist.py and TELLS.md unchanged", "result": "pass", "evidence": "stealth-check.txt"}
+  ],
+  "findings": [
+    {
+      "id": "V235-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:560-563 (cmd_snapshot reads doc_of before the AX tree)",
+      "claim": "A snapshot that rides out a held read (new on this branch; main exits 3 there) prints the new page correctly but stores doc=None, because doc_of's held read returned its default. Every ref it printed is then refused with `error: stale ref, run snapshot`. Safe direction (never the wrong element) and self-correcting in one more command, so not worth a fix wave.",
+      "evidence": "vrepro3-branch.jsonl: snapshot exit 0 in 23.4 s shows StaticText \"took 25 s\" [e10] on /slow25; the next `click e10` exits 1 `error: stale ref, run snapshot` in 0.2 s",
+      "reproduced": true,
+      "fix": "When doc_of returned None, say so on the snapshot (e.g. a line telling the agent to snapshot again before using refs), or re-read doc before the AX read once the hold is over."
+    }
+  ],
+  "summary": "The Done-when holds end to end on local pages. On the branch `back` to a page that answers after 17 s exits 0 in 17.2 s with `settle: timeout` and url=/slow17. The server saw /slow17 twice. Main exits 3 at 15.6 s on the same steps. An alert outside an act still gets exit 3 on both trees. The coder's spikes never tested the claim that a busy script also gets the hand-off. I tested it with a 90 s busy loop, with and without a compositor-only animation: wait and snapshot exit 3 on both trees, so the claim now has evidence. The main-vs-branch run covered 27 steps and found no step where the branch does worse. Page-initiated slow navigations go from exit 3 on main to exit 0 on the branch. A hand-off now takes 1 s longer than on main (17.2 s vs 16.2 s), which matches the one extra 1 s screenshot probe in Tab.send. Unit suite: 772 passed. Integration: 219 PASS, 0 FAIL; the 5 focus checks were not exercised because the screen was locked. No test line was removed or changed, so nothing needed a DECISIONS ruling. No new CDP method. One nit, V235-1. A problem main already has: a click that opens a target=_blank tab to a slow site reports url=about:blank, and the next snapshot shows the empty about:blank page (proposed as a new issue). vrepro.py gained the jsnav6 and jsnav6ref segments after the first run. They run only when named, so the default run is unchanged."
+}

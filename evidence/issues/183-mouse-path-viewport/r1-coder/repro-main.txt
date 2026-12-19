@@ -1,0 +1,47 @@
+$ uv run --project abx python evidence/issues/183-mouse-path-viewport/r1-coder/repro.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-src/abx   (abx = origin/main bd5117fe, git archive; page + probe from the worktree, links keep the URL)
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-src/abx (git HEAD (not a git checkout))
+worktree HEAD (page + probe): 76cbbbaf
+
+== A: ten clicks alternating between two top-bar links
+$ abx open http://127.0.0.1:8783/topbar.html?tag=alt
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e5
+  exit=0 line1='ok'
+$ abx click e7
+  exit=0 line1='ok'
+$ abx click e5
+  exit=0 line1='ok'
+$ abx click e7
+  exit=0 line1='ok'
+$ abx click e5
+  exit=0 line1='ok'
+$ abx click e7
+  exit=0 line1='ok'
+$ abx click e5
+  exit=0 line1='ok'
+$ abx click e7
+  exit=0 line1='ok'
+$ abx click e5
+  exit=0 line1='ok'
+$ abx click e7
+  exit=0 line1='ok'
+  mousedowns=['home', 'acct', 'home', 'acct', 'home', 'acct', 'home', 'acct', 'home', 'acct']
+  moves before each mousedown=[59, 22, 57, 23, 60, 22, 24, 63, 19, 72]
+  document leaves while clicking: 15 (mouseleave 10, mouseout to nothing 5) at [('mouseout', 95, -4), ('mouseleave', 95, -4), ('mouseleave', 95, -4), ('mouseout', 85, -3), ('mouseleave', 85, -3), ('mouseleave', 85, -3), ('mouseout', 159, -4), ('mouseleave', 159, -4), ('mouseleave', 159, -4), ('mouseout', 1025, -2), ('mouseleave', 1025, -2), ('mouseleave', 1025, -2), ('mouseout', 1093, -6), ('mouseleave', 1093, -6), ('mouseleave', 1093, -6)]
+
+== B: `click 350,255` three times on one point
+$ abx open http://127.0.0.1:8783/topbar.html?tag=rest
+  exit=0 line1='ok'
+$ abx click 350,255
+  exit=0 line1='ok'
+$ abx click 350,255
+  exit=0 line1='ok'
+$ abx click 350,255
+  exit=0 line1='ok'
+  mousedowns=[('rest', 350, 255), ('rest', 350, 255), ('rest', 350, 255)]
+  moves before each mousedown=[76, 18, 22] (DOM events, coalesced excluded: [76, 18, 22])
+
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-183-xhki6oeg
+[exit 0]

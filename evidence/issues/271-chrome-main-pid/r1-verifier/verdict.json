@@ -1,0 +1,93 @@
+{
+ "stage": "06-verify",
+ "round": 1,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 271",
+  "gh issue view 340 (comments)",
+  "gh issue view 149, 209 (titles, state)",
+  "git diff origin/main..HEAD (DECISIONS.md, abx/tests/test_it_focus.py, stealth-check/t_abx.py)",
+  "stealth-check/t_abx.py (chrome_main_pid, monitor, restore_front_if_chrome, launch checks, import-time setup)",
+  "stealth-check/t_focus2.py, stealth-check/t_launch.py (pgrep lines)",
+  "abx/abx/chrome.py (chrome_pid, command_line, profile_pid, launch)",
+  "abx/tests/test_it_focus.py",
+  "../INTENT.md",
+  "../REPORT.md",
+  "../r1-coder/verdict.json",
+  "../r1-coder/red.txt",
+  "../r1-coder/mutations.txt",
+  "../r1-coder/pgrep-order.txt",
+  "../r1-coder/real_chrome_pids.py",
+  "../r1-coder/real-chrome-pids.txt",
+  "../r1-coder/integration.txt (launch lines, SUMMARY)",
+  "evidence/issues/270-unreported-checks/r1-verifier/verdict.json, r2-verifier/verdict.json (precedent for #209 FAILs)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at branch HEAD 244fbc45 (cd abx && uv run pytest -q): 863 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests diff after the tests commit 82eb6233: no merge commits; the tests commit adds 25 lines to abx/tests/test_it_focus.py and removes none; after it one stealth-check/t_abx.py line changes (the pgrep pattern in chrome_main_pid). Ruled accepted by this verifier in DECISIONS.md ('#271 r1 verifier: test-change ruling')",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "issue proof (Done-when), unit: the new test passes at HEAD (11 passed, exit 0) and fails on origin/main 5d0b1f89's t_abx.py (chrome_main_pid() returned the stand-in renderer 59510, not the browser 59511; 1 failed, exit 1)",
+   "result": "pass",
+   "evidence": "new-test-main-vs-branch.txt"
+  },
+  {
+   "name": "issue proof (Done-when), real Chrome: phase 1, a throwaway Chrome on ad hoc port 9351 with three local pages runs the browser and 12 helpers; the old pattern matches all 13, the new one only the browser 12463 (= CDP listener = SingletonLock pid). Phase 2, a stand-in carrying a real renderer's copied command line starts before a second Chrome, so it holds a lower pid (13512 < 13543): main's chrome_main_pid() returns the stand-in and 'launch: exact Chrome flags' FAILs with --type=renderer among 18 flags; the branch's returns the browser and PASSes with the five launch flags",
+   "result": "pass",
+   "evidence": "repro-main-vs-branch.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, same reproduction: the phase-2 run above calls main's and the branch's chrome_main_pid() on the same processes; only main returns a non-browser pid (script exit 1 because main failed, as expected)",
+   "result": "pass",
+   "evidence": "repro-main-vs-branch.txt"
+  },
+  {
+   "name": "integration run t_abx.py at HEAD 244fbc45, lane A2 (9350/8871), screen locked, 4 runs (run 1 plus 3 repeats of its FAILs): 'launch: exact Chrome flags' PASS in 4 of 4 with exactly the five launch flags, 0 lines print --type=, run 1's focus monitor sampled only the browser pid 52173 (10082 samples, 5 None before launch). Exit 1 in 3 of 4 runs, every FAIL in the #164 V1, #164 RV1 or #34 wait-tab checks, which this diff does not reach (finding V1-PREEXISTING); the other 224-227 checks PASS",
+   "result": "pass",
+   "evidence": "fail-tally.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, unmodified trees: origin/main 5d0b1f89 scratch tree, same command and lane, 3 runs: 227/226/227 PASS; main's only FAIL is the #34 wait-tab check (1 of 3); 'launch: exact Chrome flags' PASS in 3 of 3. No check PASSes on main in every run while failing on the branch outside the three tracked flaky checks",
+   "result": "pass",
+   "evidence": "fail-tally.txt"
+  },
+  {
+   "name": "focus and frontmost checks of every run",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state.txt, screen-state-repeat1..3.txt, screen-state-main*.txt all show com.apple.loginwindow; the 9 lock rows are NOT-EXERCISED in each integration file"
+  }
+ ],
+ "findings": [
+  {
+   "id": "V1-PREEXISTING",
+   "severity": "nit",
+   "lens": "regression",
+   "location": "stealth-check/t_abx.py checks '#164 V1', '#164 RV1', '#34 wait-tab'",
+   "claim": "Main already has this. Three tracked flaky checks failed in branch runs and are not flakes under the 0-of-3 rule: #164 V1 2/4, #164 RV1 2/4, #34 wait-tab 2/4 on the branch; 0/3, 0/3, 1/3 on main's tree in the same lane. Each #164 FAIL shows the previous field's last keyup (('u','e','latefield') or ('u','e','latefield2')) inside the key window, the mechanism #209 tracks; #34 is tracked in #149, and earlier main runs failed #164 V1 and RV1 (#340 comments, evidence/issues/270-unreported-checks/r1-verifier). The diff cannot reach these checks: under the locked screen the front pid is loginwindow (633) in every sample, so restore_front_if_chrome() never acts, and the new pattern costs the same per call as the old one (median 23 vs 24 ms over 50 calls). The 2/4 vs 0/3 gap is within noise (one-sided Fisher p = 0.29). Not this PR's to fix.",
+   "evidence": "fail-tally.txt, integration.txt, integration-repeat2.txt, integration-repeat3.txt, integration-main2.txt, pgrep-timing.txt",
+   "reproduced": true,
+   "fix": "None in this PR; #209 and #149 stay the trackers."
+  },
+  {
+   "id": "DOCSTRING-CLAIM",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/tests/test_it_focus.py:137-138",
+   "claim": "The new test's docstring says 'Stand-in processes carry a real run's browser and renderer command lines', but the stand-ins carry two flags each (--type=renderer and --user-data-dir; --user-data-dir and --remote-debugging-port), not a real run's command lines. The assertion is sound; the sentence overstates the fixture.",
+   "evidence": "abx/tests/test_it_focus.py lines 137-148 (git diff origin/main..HEAD)",
+   "reproduced": true,
+   "fix": "Say 'Stand-in processes carry the binary names and the --user-data-dir of a real browser and renderer'. A changed test line needs a ruling in that round."
+  }
+ ],
+ "summary": "The fix holds. chrome_main_pid() at HEAD returns the browser process among real Chrome helpers (new pattern matches 1 of 13 processes, the CDP listener), and with a helper-shaped process on a lower pid main's function returns that process and fails 'launch: exact Chrome flags' with --type=renderer while the branch's returns the browser and passes (repro-main-vs-branch.txt). The new unit test fails on main's harness and passes at HEAD. Unit suite 863 passed. Integration at HEAD, 4 runs: exact flags PASS 4/4, no --type= anywhere, focus monitor on the browser pid; FAILs only in the tracked flaky #164 V1/RV1 (#209) and #34 (#149) checks, which main also fails and the diff cannot reach (nit). The one changed t_abx.py line is ruled accepted in DECISIONS.md. No abx code, no CDP method, no new tell. Focus checks not exercised: screen locked."
+}

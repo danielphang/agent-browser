@@ -1,0 +1,41 @@
+$ git log --merges --oneline 82eb6233..HEAD
+$ git show --stat 82eb6233 -- abx/tests stealth-check/t_abx.py
+82eb6233ab7207cc600db3ec07b73246ab201235 tests for #271
+
+ abx/tests/test_it_focus.py | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+$ git log -p --first-parent --no-merges 82eb6233..HEAD -- abx/tests stealth-check/t_abx.py
+commit 6b4244c86ebc983127d28d6accc24ea2dac3ea9b
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 18 21:02:32 2026 -0800
+
+    fix(t_abx): take the test Chrome's pid from the browser binary only (#271)
+    
+    chrome_main_pid() ran pgrep -f 'MacOS/Google Chrome .*--user-data-dir=<profile>',
+    which also matches every helper (Google Chrome Helper (Renderer) ...) because
+    helpers carry the browser's --user-data-dir. pgrep lists pids in ascending
+    order, so after a pid wrap a helper could stand in for the test Chrome:
+    "launch: exact Chrome flags" read a renderer's argv, and the focus monitor
+    and the harness's front restore used its pid. The pattern now needs a flag
+    right after the browser binary: 'MacOS/Google Chrome --.*user-data-dir=<profile>'.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 6975a828..9069ad81 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -125,7 +125,7 @@ def port_open(port):
+ 
+ # ---- focus monitor (lsappinfo), as in t_focus2.py ---------------------------------------------------------------
+ def chrome_main_pid():
+-    out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome .*--user-data-dir={PROFILE}"], capture_output=True,
++    out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome --.*user-data-dir={PROFILE}"], capture_output=True,
+                          text=True).stdout.split()
+     return int(out[0]) if out else None
+ 
+$ git diff --numstat 82eb6233 HEAD -- abx/tests stealth-check/t_abx.py
+1	1	stealth-check/t_abx.py
+$ git diff --numstat origin/main 82eb6233 -- abx/tests stealth-check/t_abx.py
+25	0	abx/tests/test_it_focus.py

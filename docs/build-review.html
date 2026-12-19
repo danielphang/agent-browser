@@ -1,0 +1,733 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>abx Product Brief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column (72ch) that widens to 1080px for diagrams, tables and card grids. Top-down first, bottom-up second. */
+:root {
+  --bg: #f4f6f5;
+  --surface: #ffffff;
+  --sunk: #e9eeec;
+  --fg: #16201d;
+  --muted: #55625e;
+  --line: #d3dbd8;
+  --accent: #0d6b87;      /* the agent / machine side */
+  --accent-soft: #d8eaf0;
+  --hand: #b5641a;        /* the human-like input side */
+  --hand-soft: #f6e6d6;
+  --ok: #2f7d4a; --ok-soft: #dcefe2;
+  --warn: #9a6a00; --warn-soft: #f6ecd0;
+  --bad: #a43a32; --bad-soft: #f5dedb;
+  --term-bg: #13201c; --term-fg: #d7e6e0; --term-dim: #86a199; --term-acc: #7cc7de;
+  --f-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1614; --surface: #16201d; --sunk: #1c2824; --fg: #e3ebe8; --muted: #9aaba6; --line: #2c3a36;
+  --accent: #6cc0dc; --accent-soft: #173640; --hand: #e3a160; --hand-soft: #3b2a1b;
+  --ok: #7cc893; --ok-soft: #1b3324; --warn: #e0be62; --warn-soft: #3a3118; --bad: #ec8c83; --bad-soft: #3d1f1c;
+  --term-bg: #0a110f; --term-fg: #d7e6e0; --term-dim: #7d968f; --term-acc: #7cc7de; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1614; --surface: #16201d; --sunk: #1c2824; --fg: #e3ebe8; --muted: #9aaba6; --line: #2c3a36;
+  --accent: #6cc0dc; --accent-soft: #173640; --hand: #e3a160; --hand-soft: #3b2a1b;
+  --ok: #7cc893; --ok-soft: #1b3324; --warn: #e0be62; --warn-soft: #3a3118; --bad: #ec8c83; --bad-soft: #3d1f1c;
+  --term-bg: #0a110f; --term-fg: #d7e6e0; --term-dim: #7d968f; --term-acc: #7cc7de; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0; }
+.prose { max-width: 72ch; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.3rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 1.12rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+code { background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.2rem; color: var(--fg); max-width: 60ch; }
+.muted { color: var(--muted); }
+.small { font-size: 0.88rem; }
+
+/* header */
+header.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+header.top .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; padding-block: 12px; }
+header.top .brand { font-family: var(--f-mono); font-weight: 500; font-size: 0.9rem; }
+header.top nav { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.86rem; }
+header.top nav a { color: var(--muted); text-decoration: none; }
+header.top nav a:hover { color: var(--accent); }
+
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: 48px 32px; }
+.hero .copy { display: grid; gap: 18px; min-width: 0; }
+.hero svg { width: 100%; height: auto; display: block; }
+@media (max-width: 820px) { .hero .wrap { grid-template-columns: 1fr; padding-block: 32px 16px; } }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.stat { background: var(--surface); padding: 16px 18px; display: grid; gap: 2px; align-content: start; }
+.stat b { font-family: var(--f-display); font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat span { font-size: 0.84rem; color: var(--muted); line-height: 1.35; }
+
+section { padding-block: 44px 8px; }
+section > .wrap { display: grid; gap: 20px; }
+.part { padding-block: 56px 0; }
+.part .wrap { border-top: 2px solid var(--fg); padding-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; }
+.part .wrap span { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); }
+
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; }
+.figure svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.figure figcaption, .caption { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+svg text { font-family: var(--f-body); }
+svg .t { fill: var(--fg); font-size: 13px; }
+svg .tb { fill: var(--fg); font-size: 14px; font-weight: 600; font-family: var(--f-display); }
+svg .tm { fill: var(--muted); font-size: 11.5px; }
+svg .tmono { fill: var(--muted); font-size: 11px; font-family: var(--f-mono); }
+svg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+svg .box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+svg .box-hand { fill: var(--hand-soft); stroke: var(--hand); stroke-width: 1.4; }
+svg .box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+svg .box-bad { fill: none; stroke: var(--bad); stroke-width: 1.2; stroke-dasharray: 5 4; }
+svg .box-sunk { fill: var(--sunk); stroke: var(--line); stroke-width: 1; }
+svg .edge { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+svg .edge-acc { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+svg .edge-hand { stroke: var(--hand); stroke-width: 1.6; fill: none; }
+svg .edge-bad { stroke: var(--bad); stroke-width: 1.4; fill: none; stroke-dasharray: 4 4; }
+svg .ah { fill: var(--muted); }
+svg .ah-acc { fill: var(--accent); }
+svg .ah-hand { fill: var(--hand); }
+svg .ah-bad { fill: var(--bad); }
+svg .lbl-acc { fill: var(--accent); font-size: 11.5px; font-weight: 600; }
+svg .lbl-hand { fill: var(--hand); font-size: 11.5px; font-weight: 600; }
+svg .lbl-bad { fill: var(--bad); font-size: 11.5px; font-weight: 600; }
+
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card h3 { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: 0.93rem; }
+.card .proof { font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+.card .proof code { font-size: 0.95em; }
+
+.chip { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 99px; white-space: nowrap; font-weight: 500; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.acc { background: var(--accent-soft); color: var(--accent); }
+.chip.hand { background: var(--hand-soft); color: var(--hand); }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+
+.term { background: var(--term-bg); color: var(--term-fg); font-family: var(--f-mono); font-size: 0.8rem; line-height: 1.55; border-radius: 10px; padding: 16px 18px; overflow-x: auto; white-space: pre; margin: 0; }
+.term .c { color: var(--term-acc); }
+.term .d { color: var(--term-dim); }
+
+.shot { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid; }
+.shot img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
+.shot .cap { padding: 10px 14px; font-size: 0.84rem; color: var(--muted); }
+
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--sunk); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td code { white-space: nowrap; }
+
+.never { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.never div { border: 1px dashed var(--bad); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; background: var(--surface); }
+.never div b { color: var(--bad); font-weight: 600; display: block; font-size: 0.8rem; font-family: var(--f-mono); }
+
+.tellbar { display: grid; gap: 10px; }
+.tellrow { display: grid; grid-template-columns: 190px minmax(0, 1fr) 40px; gap: 12px; align-items: center; font-size: 0.88rem; }
+.tellrow .bar { display: flex; height: 18px; border-radius: 4px; overflow: hidden; background: var(--sunk); }
+.tellrow .bar i { display: block; height: 100%; }
+.tellrow .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--sw); }
+@media (max-width: 560px) { .tellrow { grid-template-columns: 1fr 34px; } .tellrow .bar { grid-column: 1 / -1; grid-row: 2; } }
+
+.growth { display: grid; gap: 10px; }
+.growth .row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 0.88rem; }
+.growth .track { position: relative; height: 26px; }
+.growth .fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; color: var(--surface); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 0.85rem; min-width: 44px; }
+
+.callout { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.93rem; }
+.callout.acc { border-left-color: var(--accent); background: var(--accent-soft); }
+dl.gloss { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 0; font-size: 0.93rem; }
+dl.gloss dt { font-family: var(--f-mono); font-size: 0.85rem; font-weight: 500; }
+dl.gloss dd { margin: 0; color: var(--muted); }
+@media (max-width: 560px) { dl.gloss { grid-template-columns: 1fr; } dl.gloss dd { margin-bottom: 6px; } }
+footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero .pdot { animation: pop 0.5s ease-out both; }
+}
+@keyframes pop { from { opacity: 0.25; } to { opacity: 1; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">agent-browser / abx</div>
+    <nav aria-label="Sections">
+      <a href="#what">What it is</a>
+      <a href="#how">How it works</a>
+      <a href="#run">A real run</a>
+      <a href="#can">Capabilities</a>
+      <a href="#stealth">Stealth</a>
+      <a href="#code">Code map</a>
+      <a href="#factory">How it's built</a>
+      <a href="#open">Open</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="copy">
+      <div class="eyebrow">Product brief · as of 13 Dec 2026</div>
+      <h1>An AI agent that browses in your own Chrome, at a person's pace</h1>
+      <p class="lede">You ask in plain English. The agent drives its own visible Chrome window with curved mouse paths, real key presses and wheel scrolling. It reads the page as an outline, stops to hand you captchas and anything that spends money, and gives your keyboard back after every step.</p>
+      <p class="muted small">Two pieces: <code>abx</code>, a small Python CLI that speaks to Chrome over the DevTools protocol, and the <code>browser</code> skill, the instructions an agent follows. Built in 11 days, almost entirely by AI agents working GitHub issues under a fixed process.</p>
+    </div>
+    <svg viewBox="0 0 520 300" role="img" aria-labelledby="heroT">
+      <title id="heroT">How abx clicks: a curved pointer path of many small moves, then a press held for a human-length time</title>
+      <rect x="1" y="1" width="518" height="298" rx="12" class="box"/>
+      <rect x="1" y="1" width="518" height="30" rx="12" class="box-sunk"/>
+      <circle cx="22" cy="16" r="5" class="box"/><circle cx="40" cy="16" r="5" class="box"/><circle cx="58" cy="16" r="5" class="box"/>
+      <text x="84" y="20" class="tmono">baylandsgolflinks.com · agent window "main"</text>
+      <rect x="318" y="196" width="168" height="44" rx="6" class="box-acc"/>
+      <text x="402" y="223" text-anchor="middle" class="tb">BOOK TEE TIMES</text>
+      <path d="M48 92 C 140 60, 230 120, 270 170 S 360 214, 392 217" class="edge-hand" stroke-dasharray="2 5"/>
+      <g fill="var(--hand)">
+        <circle class="pdot" cx="48" cy="92" r="4"/>
+        <circle class="pdot" cx="83" cy="80" r="3"/>
+        <circle class="pdot" cx="121" cy="77" r="3"/>
+        <circle class="pdot" cx="166" cy="86" r="3"/>
+        <circle class="pdot" cx="203" cy="103" r="3"/>
+        <circle class="pdot" cx="236" cy="127" r="3"/>
+        <circle class="pdot" cx="262" cy="157" r="3"/>
+        <circle class="pdot" cx="292" cy="185" r="3"/>
+        <circle class="pdot" cx="331" cy="203" r="3"/>
+        <circle class="pdot" cx="366" cy="213" r="3"/>
+      </g>
+      <circle cx="392" cy="217" r="7" fill="none" stroke="var(--hand)" stroke-width="2"/>
+      <circle cx="392" cy="217" r="14" fill="none" stroke="var(--hand)" stroke-width="1" opacity="0.5"/>
+      <text x="48" y="122" class="lbl-hand">pointer starts where it last stopped</text>
+      <text x="150" y="150" class="tm">10–40 moves, 8–16 ms apart, on a curve</text>
+      <text x="262" y="268" class="lbl-hand">press held 40–140 ms</text>
+      <text x="262" y="284" class="tm">at a random point in the inner 60% of the button</text>
+    </svg>
+  </div>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>13</b><span>commands an agent can run</span></div>
+      <div class="stat"><b>2,502</b><span>lines of Python in 6 modules, 1 dependency</span></div>
+      <div class="stat"><b>769</b><span>unit tests passing on main today</span></div>
+      <div class="stat"><b>33 / 62</b><span>known bot "tells" with a passing test</span></div>
+      <div class="stat"><b>81</b><span>pull requests merged since 3 Dec</span></div>
+      <div class="stat"><b>~750</b><span>agent runs over ~131 unattended hours</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="part"><div class="wrap"><h2>Top down</h2><span>what it is, why, how it fits together</span></div></div>
+
+<section id="what">
+  <div class="wrap">
+    <div class="cols">
+      <div class="prose" style="display:grid;gap:14px">
+        <h3>The problem</h3>
+        <p>Agents can reason about a task like "what tee times does Baylands have next Monday?", but the usual ways of reaching a website break down. A plain HTTP fetch gets a stripped page or a block. Browser automation frameworks such as Playwright and Puppeteer leave fingerprints that bot detection looks for, run in a separate headless browser with no logins, and grab focus from the person at the keyboard.</p>
+        <h3>The answer</h3>
+        <p>Give the agent its own Chrome window on your Mac, with its own profile where you log in once by hand. Drive it the way a hand would. Send Chrome only a short list of DevTools calls that a page cannot observe. Pace actions per site like a person. When a site asks "are you human?", stop and ask the actual human.</p>
+      </div>
+      <div class="card">
+        <h3>Who it is for</h3>
+        <ul>
+          <li>A person who wants an agent to <b>look things up on real sites</b>: tee sheets, availability, prices, opening hours, account pages they are already logged into.</li>
+          <li><b>Agents</b> in Claude Code (through <code>/browser</code>) or any harness that reads <code>AGENTS.md</code>.</li>
+          <li>Recurring checks ("tell me if a Saturday slot opens") through <code>/loop</code> or a local cron job, with jitter and no overnight polling.</li>
+        </ul>
+        <h3>What it deliberately is not</h3>
+        <ul>
+          <li>Not a scraper. No sweeps, no URL guessing, no parallel tabs on one site.</li>
+          <li>Not headless, and never your everyday Chrome or its profiles.</li>
+          <li>Never solves captchas, books, pays, posts or enters personal data without being told to.</li>
+          <li>macOS only, for now (<a href="https://github.com/danielphang/agent-browser/issues/24">#24</a>).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it fits together</h2>
+    <p class="prose">Every step is one shell command. The agent runs <code>abx</code>, reads its plain-text answer, and decides the next step. abx connects to the agent Chrome, does one thing like a person would, prints <code>ok</code> or <code>error: …</code> on line 1, and exits. Between commands, only small state files remember where the pointer was, which window belongs to which agent, and how busy each site has been.</p>
+    <figure class="figure" style="margin:0">
+      <svg viewBox="0 0 960 400" role="img" aria-labelledby="archT">
+        <title id="archT">Architecture: person, agent with browser skill, abx CLI, CDP allowlist, agent Chrome, websites; state in ~/.abx; everyday Chrome never touched</title>
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker>
+          <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah-acc"/></marker>
+          <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah-bad"/></marker>
+        </defs>
+        <!-- row 1 -->
+        <rect x="14" y="40" width="130" height="86" rx="8" class="box"/>
+        <text x="79" y="72" text-anchor="middle" class="tb">You</text>
+        <text x="79" y="92" text-anchor="middle" class="tm">ask in plain English</text>
+        <text x="79" y="108" text-anchor="middle" class="tm">solve captchas</text>
+
+        <rect x="186" y="40" width="180" height="86" rx="8" class="box"/>
+        <text x="276" y="68" text-anchor="middle" class="tb">Agent + browser skill</text>
+        <text x="276" y="88" text-anchor="middle" class="tm">observe → act → verify</text>
+        <text x="276" y="104" text-anchor="middle" class="tmono">skills/browser/SKILL.md</text>
+
+        <rect x="408" y="40" width="170" height="86" rx="8" class="box-acc"/>
+        <text x="493" y="68" text-anchor="middle" class="tb">abx CLI</text>
+        <text x="493" y="88" text-anchor="middle" class="tm">one command per call</text>
+        <text x="493" y="104" text-anchor="middle" class="tmono">ok | error, exit 0–3</text>
+
+        <rect x="620" y="40" width="150" height="86" rx="8" class="box-acc"/>
+        <text x="695" y="68" text-anchor="middle" class="tb">DevTools protocol</text>
+        <text x="695" y="88" text-anchor="middle" class="tm">25 allowed calls</text>
+        <text x="695" y="104" text-anchor="middle" class="tmono">127.0.0.1:9222</text>
+
+        <rect x="812" y="40" width="134" height="86" rx="8" class="box-hand"/>
+        <text x="879" y="68" text-anchor="middle" class="tb">Agent Chrome</text>
+        <text x="879" y="88" text-anchor="middle" class="tm">one window per agent</text>
+        <text x="879" y="104" text-anchor="middle" class="tmono">~/.agent-chrome</text>
+
+        <path d="M144 83 H184" class="edge" marker-end="url(#a1)"/>
+        <path d="M366 83 H406" class="edge-acc" marker-end="url(#a2)"/>
+        <path d="M578 83 H618" class="edge-acc" marker-end="url(#a2)"/>
+        <path d="M770 83 H810" class="edge-acc" marker-end="url(#a2)"/>
+        <text x="386" y="74" text-anchor="middle" class="tmono">abx …</text>
+
+        <!-- hand-off -->
+        <path d="M493 40 C 493 8, 79 8, 79 38" class="edge-bad" marker-end="url(#a3)"/>
+        <text x="286" y="20" text-anchor="middle" class="lbl-bad">exit 3: captcha, block page or stuck dialog → stop and ask you</text>
+
+        <!-- websites -->
+        <rect x="812" y="190" width="134" height="70" rx="8" class="box"/>
+        <text x="879" y="220" text-anchor="middle" class="tb">Websites</text>
+        <text x="879" y="240" text-anchor="middle" class="tm">see a person's Chrome</text>
+        <path d="M879 126 V188" class="edge" marker-end="url(#a1)"/>
+        <text x="889" y="162" class="tm">home IP, real</text>
+        <text x="889" y="176" class="tm">TLS, real logins</text>
+
+        <!-- state -->
+        <rect x="380" y="190" width="226" height="150" rx="8" class="box-sunk"/>
+        <text x="396" y="214" class="tb">~/.abx (state between calls)</text>
+        <text x="396" y="240" class="t">pacing.json: per-site action budgets</text>
+        <text x="396" y="260" class="t">agents/: window, pointer, last snapshot</text>
+        <text x="396" y="280" class="t">runs/&lt;date&gt;/actions.jsonl: every act</text>
+        <text x="396" y="300" class="t">profiles.json: named Chrome profiles</text>
+        <text x="396" y="320" class="t">shots/: screenshots on errors</text>
+        <path d="M493 126 V188" class="edge" marker-end="url(#a1)" marker-start="url(#a1)"/>
+
+        <!-- what abx never sends -->
+        <rect x="620" y="190" width="166" height="150" rx="8" class="box"/>
+        <text x="636" y="214" class="tb">Never sent</text>
+        <text x="636" y="240" class="t">Runtime.enable</text>
+        <text x="636" y="260" class="t">request interception</text>
+        <text x="636" y="280" class="t">scrollIntoView, focus()</text>
+        <text x="636" y="300" class="t">viewport / UA emulation</text>
+        <text x="636" y="320" class="t">injected scripts</text>
+
+        <!-- everyday chrome -->
+        <rect x="14" y="210" width="330" height="110" rx="8" class="box-bad"/>
+        <text x="30" y="238" class="tb">Your everyday Chrome</text>
+        <text x="30" y="262" class="t">Never started, attached to or read.</text>
+        <text x="30" y="282" class="t">Its data dir is a usage error in any spelling.</text>
+        <text x="30" y="302" class="tm">Chrome 136+ also refuses a debug port on it.</text>
+        <text x="14" y="372" class="tm">Keyboard focus goes back to the app you were in after every command (macOS lsappinfo + JXA).</text>
+      </svg>
+      <figcaption>Blue boxes are the machine side, amber is what the website sees. The allowlist of DevTools calls is a unit test (<code>abx/tests/test_allowlist.py</code>): any call not on the list fails the build. By convention each addition is justified in DECISIONS.md.</figcaption>
+    </figure>
+
+    <div class="grid3">
+      <div class="card">
+        <h3>The loop an agent follows</h3>
+        <ul>
+          <li><code>open</code> a URL the user gave or the page showed. Never guess one.</li>
+          <li><code>snapshot</code>, then pick an element by ref, such as <code>e94</code>.</li>
+          <li>Act on the ref: <code>click</code>, <code>type</code>, <code>select</code>, <code>press</code>.</li>
+          <li>Read the <code>url= title=</code> line, then snapshot again.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Exit codes are the protocol</h3>
+        <ul>
+          <li><b>0</b> ok. Continue.</li>
+          <li><b>1</b> the act failed, with a reason such as <code>not clickable (covered by div)</code>.</li>
+          <li><b>2</b> bad usage. Chrome was not touched.</li>
+          <li><b>3</b> challenge, block page or hung dialog. Stop and ask the person.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>When to stop and ask</h3>
+        <ul>
+          <li>Before anything that commits: book, buy, pay, add to cart, send, post, delete, change an account.</li>
+          <li>On any challenge. It never solves or bypasses one.</li>
+          <li>When stuck: one retry, three different approaches, then a report with a screenshot.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="run">
+  <div class="wrap">
+    <h2>A real run, start to finish</h2>
+    <p class="prose">On 3 Dec a fresh agent that had read only the skill file was asked for the next day's tee times at Baylands Golf Links. It used 17 abx commands, 8 of them acts. It started at the home page, followed the site's own booking link into a new tab on another domain, typed the date, scrolled the lazy list, and reported 29 times. The orchestrator graded it against 12 checks written before any code existed, including a line-by-line diff of the agent's transcript against abx's own action log. Verdict: pass.</p>
+    <div class="cols">
+      <pre class="term"><span class="c">$ abx open https://www.baylandsgolflinks.com/</span>
+ok
+<span class="d">settle: timeout</span>
+url=https://www.baylandsgolflinks.com/ title=Home - Baylands Golf Links
+<span class="c">$ abx snapshot</span>
+ok
+https://www.baylandsgolflinks.com/ · Home - Baylands Golf Links
+- link "SHOP" [e14] -&gt; …/shop/
+- link "MY CART" [e92] -&gt; …/cart/
+- link "BOOK TEE TIMES" [e94] -&gt; …/request-tt/
+- button "Golf Dropdown Menu" [e125]
+- heading "Welcome to Baylands Golf Links" [e182]
+<span class="d">…</span>
+<span class="c">$ abx click e94</span>
+ok
+new tab: https://baylandsbw.ezlinksgolf.com/search
+<span class="d">…type the date, press Enter, scroll down 20000, text…</span>
+<span class="d"># 29 times, 7:40 AM to 3:50 PM, no booking made</span></pre>
+      <div style="display:grid;gap:14px;min-width:0">
+        <div class="shot">
+          <img src="img/booking.jpg" alt="The booking site as the agent first saw it: date field, player count and pricing filters, and 0 tee times for today" width="800" height="333">
+          <div class="cap">The booking tab before the date was set. Today shows 0 tee times, so the agent types tomorrow's date into the field.</div>
+        </div>
+        <div class="shot">
+          <img src="img/times.jpg" alt="Grid of tee-time cards from 1:40 PM to 3:50 PM with prices and player counts" width="614" height="640">
+          <div class="cap">Part of the last screen the agent read its answer from. Screenshot taken by <code>abx screenshot</code>, image pixels equal CSS pixels.</div>
+        </div>
+      </div>
+    </div>
+    <p class="small muted">Evidence: <code>evidence/05-acceptance-r1/</code> (commands.txt, answer.md, GRADE.md, four screenshots). This is the only run against a real site so far. By rule, development loops test against local probe pages only.</p>
+  </div>
+</section>
+
+<div class="part"><div class="wrap"><h2>Bottom up</h2><span>every capability, the stealth model, the code</span></div></div>
+
+<section id="can">
+  <div class="wrap">
+    <h2>Capabilities</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Command</th><th>Kind</th><th>What it does, as a person would</th></tr></thead>
+        <tbody>
+          <tr><td><code>snapshot [--all] [--find TEXT]</code></td><td><span class="chip acc">observe</span></td><td>An outline of the page from Chrome's accessibility tree, one line per element with a ref. Covers iframes (refs like <code>f2e5</code>), dialogs first, form state such as checked or required. Hidden elements are left out.</td></tr>
+          <tr><td><code>text</code></td><td><span class="chip acc">observe</span></td><td>The visible text of the page, for reading results and tables.</td></tr>
+          <tr><td><code>screenshot</code></td><td><span class="chip acc">observe</span></td><td>A PNG of the viewport at CSS scale, so a point read off the image can be clicked directly.</td></tr>
+          <tr><td><code>wait --text</code></td><td><span class="chip acc">observe</span></td><td>Waits for text to appear on app-like pages that render late.</td></tr>
+          <tr><td><code>open</code></td><td><span class="chip hand">act</span></td><td>Navigates the agent's tab, sending the same request metadata as a typed URL.</td></tr>
+          <tr><td><code>click</code></td><td><span class="chip hand">act</span></td><td>Wheel-scrolls the target into view, moves along a curve, presses for a human time. Refuses hidden, covered and off-screen targets, which are often traps.</td></tr>
+          <tr><td><code>hover</code></td><td><span class="chip hand">act</span></td><td>Moves the pointer onto a menu or tooltip trigger without clicking.</td></tr>
+          <tr><td><code>type [--clear]</code></td><td><span class="chip hand">act</span></td><td>Clicks the field first, then types key by key with varied hold and gap times. Accents, CJK and single emoji included.</td></tr>
+          <tr><td><code>select</code></td><td><span class="chip hand">act</span></td><td>Opens a native dropdown with a click, picks by typing ahead with real keys, closes it.</td></tr>
+          <tr><td><code>press</code></td><td><span class="chip hand">act</span></td><td>Enter, Tab, arrows, Escape and Mac-style chords with correct modifier key locations.</td></tr>
+          <tr><td><code>scroll</code></td><td><span class="chip hand">act</span></td><td>Wheel steps of 80–120 px, also sideways for carousels. Never a jump.</td></tr>
+          <tr><td><code>upload</code></td><td><span class="chip hand">act</span></td><td>Clicks the visible control that opens the file chooser, then answers the chooser.</td></tr>
+          <tr><td><code>back</code></td><td><span class="chip hand">act</span></td><td>Previous page; in a tab a link opened, closes it and returns to the opener.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid3">
+      <div class="card">
+        <h3>Reading pages <span class="chip ok">tested</span></h3>
+        <ul>
+          <li>Outline with refs that go stale when the page changes, so old refs are refused, not misused.</li>
+          <li>Iframes, open dialogs listed first, <code>--find</code> to reach elements far down a long page.</li>
+          <li>Says when a click opened a new tab, started a download, or the page is still loading.</li>
+        </ul>
+        <div class="proof"><code>test_snapshot.py</code> (922 lines), <code>test_frames.py</code>, <code>test_stale_ref.py</code></div>
+      </div>
+      <div class="card">
+        <h3>Acting like a hand <span class="chip ok">tested</span></h3>
+        <ul>
+          <li>Pointer position remembered per agent, so paths never start from the corner.</li>
+          <li>Curved paths that stay inside the page, varied key timing, no programmatic focus or scroll.</li>
+          <li>A click on a control inside a sticky header or strip lands on the visible part.</li>
+        </ul>
+        <div class="proof"><code>human.py</code>, <code>test_human.py</code>, <code>test_move.py</code>; TELLS C1–C20</div>
+      </div>
+      <div class="card">
+        <h3>Refusing traps <span class="chip ok">tested</span></h3>
+        <ul>
+          <li>Hit test before every click: covered by a cookie bar or modal means <code>not clickable (covered by …)</code>.</li>
+          <li>Hidden and off-screen elements are refused; the skill forbids reaching them another way.</li>
+          <li>Typing into a disabled or read-only input is refused with the reason.</li>
+        </ul>
+        <div class="proof"><code>test_cover.py</code>, <code>test_click_guard.py</code>; TELLS D9 honeypots</div>
+      </div>
+      <div class="card">
+        <h3>Pacing per site <span class="chip ok">tested</span></h3>
+        <ul>
+          <li>Budgets of 5 acts per 10 s up to 2,000 per day, per site, shared by every agent.</li>
+          <li>Log-normal gaps between acts. A full budget waits and says so on stderr.</li>
+          <li>After a 429 or 503 the site is held 2 min, doubling to a 30 min cap.</li>
+        </ul>
+        <div class="proof"><code>pace.py</code>, <code>test_pace.py</code> (550 lines); TELLS D1, D12</div>
+      </div>
+      <div class="card">
+        <h3>Hand-offs <span class="chip ok">tested</span></h3>
+        <ul>
+          <li>Captcha and "checking your browser" pages exit 3 with a message naming the window.</li>
+          <li>JS alerts and confirms opened by an act are answered (dismiss by default) and reported.</li>
+          <li>A page that hangs exits 3 with "page not responding".</li>
+        </ul>
+        <div class="proof"><code>test_dialog.py</code>, <code>test_hung_page.py</code>, <code>test_challenge_count.py</code></div>
+      </div>
+      <div class="card">
+        <h3>Several agents, several profiles <span class="chip warn">partly proven</span></h3>
+        <ul>
+          <li><code>ABX_AGENT=name</code> gives each agent its own window; same-site agents take turns.</li>
+          <li>Named profiles in <code>~/.abx/profiles.json</code>, each its own Chrome and port.</li>
+          <li>Focus is returned to your app after each command. Proven once on an unlocked screen; most later runs could not exercise it.</li>
+        </ul>
+        <div class="proof"><code>test_profiles.py</code>, <code>stealth-check/t_profiles.py</code>, <code>t_focus2.py</code></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stealth">
+  <div class="wrap">
+    <h2>The stealth model: a catalog of tells</h2>
+    <p class="prose"><code>TELLS.md</code> lists every known way a site can tell automation from a person, grouped in four families. Each tell gets a mitigation and a test. A tell is marked tested only when a gating check in the integration run (<code>stealth-check/t_abx.py</code>, 214 checks against a local probe page that records what a bot script would see) or a unit test proves it. Much of the rest passes for free because it is a real Chrome on your Mac on your home connection.</p>
+    <div class="card" style="gap:14px">
+      <div class="legend">
+        <span style="--sw: var(--ok)">tested</span>
+        <span style="--sw: var(--accent)">probe built, not gating</span>
+        <span style="--sw: var(--warn)">to do</span>
+        <span style="--sw: var(--muted)">research, or intrinsic / operational</span>
+      </div>
+      <div class="tellbar">
+        <div class="tellrow"><span>A · Launch and environment</span><div class="bar"><i style="width:50%;background:var(--ok)"></i><i style="width:8.33%;background:var(--accent)"></i><i style="width:8.33%;background:var(--warn)"></i><i style="width:33.33%;background:var(--muted)"></i></div><span class="n">12</span></div>
+        <div class="tellrow"><span>B · DevTools protocol leaks</span><div class="bar"><i style="width:62.5%;background:var(--ok)"></i><i style="width:18.75%;background:var(--accent)"></i><i style="width:18.75%;background:var(--warn)"></i></div><span class="n">16</span></div>
+        <div class="tellrow"><span>C · Input behaviour</span><div class="bar"><i style="width:70%;background:var(--ok)"></i><i style="width:5%;background:var(--accent)"></i><i style="width:15%;background:var(--warn)"></i><i style="width:10%;background:var(--muted)"></i></div><span class="n">20</span></div>
+        <div class="tellrow"><span>D · Pacing and network</span><div class="bar"><i style="width:21.4%;background:var(--ok)"></i><i style="width:35.7%;background:var(--warn)"></i><i style="width:42.9%;background:var(--muted)"></i></div><span class="n">14</span></div>
+      </div>
+      <p class="caption">Counted from the status column of TELLS.md on 13 Dec. 33 of 62 tells tested. The to-do items in D are mostly behaviour the agent controls (reading time after a page loads, parallel tabs), which the skill covers with rules rather than code.</p>
+    </div>
+    <div class="never">
+      <div><b>Runtime.enable</b>The single most-detected CDP call. abx never sends it, nor Console.enable.</div>
+      <div><b>Framework globals</b>No Playwright or Puppeteer, so no <code>__playwright__</code>, <code>cdc_</code> or init scripts.</div>
+      <div><b>Untrusted events</b>No <code>el.click()</code>. Every input goes through Chrome's input pipeline as trusted events.</div>
+      <div><b>Emulation</b>No viewport, user agent, timezone or locale overrides. The page sees the real Mac.</div>
+      <div><b>Request tricks</b>No interception, no blocked assets, no side-channel curl to the site being browsed.</div>
+    </div>
+  </div>
+</section>
+
+<section id="code">
+  <div class="wrap">
+    <h2>Code map</h2>
+    <div class="cols">
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Module</th><th class="num">Lines</th><th>Owns</th></tr></thead>
+          <tbody>
+            <tr><td><code>page.py</code></td><td class="num">1,015</td><td>Snapshot outline, refs, hit tests, iframes, settle and challenge detection</td></tr>
+            <tr><td><code>cli.py</code></td><td class="num">860</td><td>The 13 commands, output format, exit codes, dialogs, downloads, tabs</td></tr>
+            <tr><td><code>human.py</code></td><td class="num">208</td><td>Pointer paths, click points, key timing, wheel steps</td></tr>
+            <tr><td><code>chrome.py</code></td><td class="num">172</td><td>Launch without stealing focus, profiles, ports, giving focus back</td></tr>
+            <tr><td><code>pace.py</code></td><td class="num">168</td><td>Per-site budgets with a file lock, 429 hold-off</td></tr>
+            <tr><td><code>cdp.py</code></td><td class="num">79</td><td>A minimal websocket client for the DevTools protocol</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:grid;gap:14px">
+        <div class="card">
+          <h3>Tests</h3>
+          <ul>
+            <li><b>Unit:</b> 48 files, about 9,200 lines, 769 tests, no Chrome needed. <code>cd abx &amp;&amp; uv run pytest -q</code> takes about 75 s.</li>
+            <li><b>Integration:</b> <code>stealth-check/t_abx.py</code> starts a throwaway Chrome on port 9335 against a local probe page and runs 214 checks. Needs an unlocked screen for the focus checks.</li>
+            <li><b>The gate:</b> every merge needs a local macOS unit run saved as evidence. GitHub Actions now runs only when started by hand.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Documents that carry the design</h3>
+          <ul>
+            <li><code>DESIGN-abx.md</code> design spec, <code>TELLS.md</code> stealth catalog</li>
+            <li><code>DECISIONS.md</code> about 3,000 lines of decisions with evidence</li>
+            <li><code>skills/browser/SKILL.md</code> what the agent is told (365 lines)</li>
+            <li><code>evidence/</code> raw proof for every stage and PR; <code>INDEX.md</code> is the ledger</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="part"><div class="wrap"><h2>How it was built</h2><span>the agent software factory</span></div></div>
+
+<section id="factory">
+  <div class="wrap">
+    <p class="prose">One person owns the project. AI agents wrote nearly all of the code, tests and documents, working from GitHub issues under two project skills. <code>/devel-workflow</code> takes one issue to a merged PR. <code>/devel-loop-workflow</code> runs a whole loop: plan the backlog, burn it down with a capped multi-agent workflow, check the evidence, then change the process only through an independent reviewer.</p>
+    <figure class="figure" style="margin:0">
+      <svg viewBox="0 0 960 330" role="img" aria-labelledby="facT">
+        <title id="facT">The loop: GitHub issues, plan, burn-down with per-issue coder, verifier, reviewer, gatekeeper; merge or draft; evidence; learning step; back to issues</title>
+        <defs>
+          <marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker>
+          <marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah-acc"/></marker>
+        </defs>
+        <rect x="14" y="60" width="130" height="80" rx="8" class="box"/>
+        <text x="79" y="92" text-anchor="middle" class="tb">GitHub issues</text>
+        <text x="79" y="112" text-anchor="middle" class="tm">one issue, one PR</text>
+
+        <rect x="178" y="60" width="130" height="80" rx="8" class="box"/>
+        <text x="243" y="92" text-anchor="middle" class="tb">Plan</text>
+        <text x="243" y="112" text-anchor="middle" class="tm">ready, carry, high, new</text>
+
+        <rect x="342" y="24" width="470" height="152" rx="10" class="box-sunk"/>
+        <text x="358" y="46" class="tb">Burn-down, per issue (two lanes, shared cap)</text>
+        <rect x="358" y="64" width="96" height="58" rx="6" class="box-acc"/>
+        <text x="406" y="90" text-anchor="middle" class="tb">Coder</text>
+        <text x="406" y="108" text-anchor="middle" class="tm">tests first</text>
+        <rect x="472" y="64" width="96" height="58" rx="6" class="box-acc"/>
+        <text x="520" y="90" text-anchor="middle" class="tb">Verifier</text>
+        <text x="520" y="108" text-anchor="middle" class="tm">≤3 rounds</text>
+        <rect x="586" y="64" width="96" height="58" rx="6" class="box-acc"/>
+        <text x="634" y="90" text-anchor="middle" class="tb">Reviewer</text>
+        <text x="634" y="108" text-anchor="middle" class="tm">≤2 rounds</text>
+        <rect x="700" y="64" width="98" height="58" rx="6" class="box-acc"/>
+        <text x="749" y="90" text-anchor="middle" class="tb">Gatekeeper</text>
+        <text x="749" y="108" text-anchor="middle" class="tm">merge rule</text>
+        <path d="M454 93 H470" class="edge-acc" marker-end="url(#b2)"/>
+        <path d="M568 93 H584" class="edge-acc" marker-end="url(#b2)"/>
+        <path d="M682 93 H698" class="edge-acc" marker-end="url(#b2)"/>
+        <text x="358" y="150" class="tm">Each role is a fresh agent. Findings are blocking, should-fix or nit; a blocking one at the cap means a draft PR and a postmortem.</text>
+
+        <rect x="846" y="40" width="100" height="56" rx="8" class="box-ok"/>
+        <text x="896" y="73" text-anchor="middle" class="tb">Merged</text>
+        <rect x="846" y="110" width="100" height="56" rx="8" class="box"/>
+        <text x="896" y="136" text-anchor="middle" class="tb">Draft</text>
+        <text x="896" y="153" text-anchor="middle" class="tm">+ postmortem</text>
+        <path d="M812 80 H844" class="edge" marker-end="url(#b1)"/>
+        <path d="M812 130 H844" class="edge" marker-end="url(#b1)"/>
+
+        <path d="M144 100 H176" class="edge" marker-end="url(#b1)"/>
+        <path d="M308 100 H340" class="edge" marker-end="url(#b1)"/>
+
+        <rect x="342" y="226" width="200" height="74" rx="8" class="box"/>
+        <text x="442" y="254" text-anchor="middle" class="tb">Evidence + ledger</text>
+        <text x="442" y="274" text-anchor="middle" class="tmono">evidence/issues/N-*/</text>
+        <rect x="576" y="226" width="236" height="74" rx="8" class="box"/>
+        <text x="694" y="254" text-anchor="middle" class="tb">Learning step</text>
+        <text x="694" y="274" text-anchor="middle" class="tm">independent reviewer decides skill changes</text>
+        <rect x="14" y="226" width="294" height="74" rx="8" class="box"/>
+        <text x="161" y="254" text-anchor="middle" class="tb">Self-repair scan</text>
+        <text x="161" y="274" text-anchor="middle" class="tm">two models scan main, a filer files new issues</text>
+        <path d="M896 166 V263 H814" class="edge" marker-end="url(#b1)"/>
+        <path d="M576 263 H544" class="edge" marker-end="url(#b1)"/>
+        <path d="M342 263 H310" class="edge" marker-end="url(#b1)"/>
+        <path d="M79 226 V142" class="edge" marker-end="url(#b1)"/>
+      </svg>
+      <figcaption>Roles and caps come from <code>dev-skills/devel-workflow/SKILL.md</code>; the loop script is <code>dev-skills/devel-loop-workflow/scripts/burn-down.js</code>.</figcaption>
+    </figure>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Run</th><th>Dates</th><th class="num">Agents</th><th class="num">Hours</th><th class="num">Merged</th><th>What it delivered, and what went wrong</th></tr></thead>
+        <tbody>
+          <tr><td>Build</td><td>3 Dec</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>Design spike, two design reviews, tests written red first, three code rounds, five verify rounds, review approval, the real-site acceptance run.</td></tr>
+          <tr><td>Loop 1</td><td>3–4 Dec</td><td class="num">156</td><td class="num">~9</td><td class="num">10</td><td>Focus proof, CI, docs, non-ASCII typing, 429 backoff, profiles. Seven PRs stopped at the cap on failed checks; the permission system refused three merges.</td></tr>
+          <tr><td>Loop 2</td><td>4 Dec</td><td class="num">33</td><td class="num">5.2</td><td class="num">0</td><td>Launched from a turn about something else. Agents are briefed with the current user message, so 32 of 33 refused to merge as out of scope.</td></tr>
+          <tr><td>Loop 3</td><td>4–5 Dec</td><td class="num">160</td><td class="num">~14</td><td class="num">24</td><td>Iframes, dialogs, hover, select, upload, covered-element hit tests, modal-first snapshots. Main reached 474 tests. Force-pushes were refused, which led to merge-not-rebase.</td></tr>
+          <tr><td>Loop 4</td><td>5–9 Dec</td><td class="num">400</td><td class="num">~103</td><td class="num">40</td><td>Every role ran as a pstack worker; self-repair scans filed 45 issues. Main reached 769 tests. Stopped by the weekly usage limit before its wrap-up.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cols">
+      <div class="card">
+        <h3>Unit tests on main</h3>
+        <div class="growth">
+          <div class="row"><span>After build, 3 Dec</span><div class="track"><div class="fill" style="width:14.2%">109</div></div></div>
+          <div class="row"><span>After loop 3, 5 Dec</span><div class="track"><div class="fill" style="width:61.6%">474</div></div></div>
+          <div class="row"><span>After loop 4, 9 Dec</span><div class="track"><div class="fill" style="width:100%">769</div></div></div>
+        </div>
+        <p class="caption">From evidence/INDEX.md and a run on main today (769 passed in 74 s).</p>
+      </div>
+      <div class="card">
+        <h3>Rules that keep the agents honest</h3>
+        <ul>
+          <li>No claim without a file: every verdict cites evidence, and a script recomputes the gate.</li>
+          <li>The verifier is a different agent from the coder, and rules on any test change.</li>
+          <li>Process changes are decided by a reviewer on a different model, recorded in the ledger.</li>
+          <li>Real sites at most twice per acceptance run, never during burn-down. No logins, bookings or personal data.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="open">
+  <div class="wrap">
+    <h2>What is open, and what is not proven</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Not proven yet <span class="chip warn">honest gaps</span></h3>
+        <ul>
+          <li><b>Focus return</b> was proven on an unlocked screen once. Later loops ran with the screen locked, so those checks report not-exercised. One unlocked integration run is owed (needs-user issue).</li>
+          <li><b>Real sites:</b> one acceptance run, on 3 Dec. Features added since have been tested on local probe pages only.</li>
+          <li><b>External bot checks</b> (CreepJS, Turnstile demo and others) are listed in TELLS.md but not yet recorded.</li>
+          <li>12 issues carry the <code>unproven</code> label.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Backlog on 13 Dec</h3>
+        <ul>
+          <li>141 open issues: 56 bugs, 46 enhancements, 23 stealth, 15 filed by self-repair scans.</li>
+          <li>10 need the owner (<code>needs-user</code>), 1 is <code>blocked</code> (#104, a closed shadow root defeated two designs).</li>
+          <li>11 PRs from loop 4 are still open; two have blocking findings.</li>
+          <li>Not supported: password-manager secrets, Linux and Windows.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout acc">The factory itself is under review before loop 5. The long-running orchestrator session lost detail through context compaction, and a usage limit cut loop 4 off before its wrap-up. A separate proposal looks at short-lived orchestrators that boot from saved state.</div>
+  </div>
+</section>
+
+<section id="gloss">
+  <div class="wrap">
+    <h2>Words you will see</h2>
+    <dl class="gloss">
+      <dt>agent window</dt><dd>The Chrome window abx gives one agent name (<code>ABX_AGENT</code>). Separate profile from your own Chrome.</dd>
+      <dt>ref</dt><dd>A short id like <code>e94</code> or <code>f2e5</code> from the latest snapshot. Refused once the page changes.</dd>
+      <dt>act / observe</dt><dd>Acts change the page and are paced. Observes only read and are never paced.</dd>
+      <dt>tell</dt><dd>Something a site can measure that gives automation away. Catalogued in TELLS.md with a test each.</dd>
+      <dt>hand-off</dt><dd>Exit code 3: abx stops so the person can solve a captcha or close a dialog.</dd>
+      <dt>pacing</dt><dd>Per-site action budgets over 10 s, 1 min, 10 min, 1 h and 24 h windows.</dd>
+      <dt>CDP</dt><dd>Chrome DevTools Protocol, the socket abx uses to drive Chrome. Only 25 methods (plus 4 events it listens for) are allowed.</dd>
+      <dt>loop / burn-down</dt><dd>One unattended run that works through GitHub issues up to a cap on attempts.</dd>
+      <dt>gatekeeper</dt><dd>The last agent on an issue. Applies the merge rule from the evidence, merges or leaves a draft.</dd>
+      <dt>not-exercised</dt><dd>A check that could not run (usually a locked screen). Never counted as a pass.</dd>
+    </dl>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:grid;gap:6px">
+    <p>Repository: <a href="https://github.com/danielphang/agent-browser">github.com/danielphang/agent-browser</a>. Start with README.md, then skills/browser/SKILL.md, DESIGN-abx.md and TELLS.md.</p>
+    <p>Every number on this page comes from the repository, <code>gh</code> or a test run on 13 Dec 2026. Agent counts and hours are from the workflow run folders; hours are wall clock.</p>
+  </div>
+</footer>

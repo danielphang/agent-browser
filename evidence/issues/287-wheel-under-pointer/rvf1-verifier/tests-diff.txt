@@ -1,0 +1,9 @@
+$ git log --merges --oneline 92289a1d..HEAD
+(no merges)
+$ git diff 92289a1d HEAD --numstat -- abx/tests stealth-check/t_abx.py
+80	0	abx/tests/test_wheel_point.py
+34	0	stealth-check/t_abx.py
+$ removed/changed test lines (lines starting with - in the diff, excluding ---):
+       0
+$ git diff a01bd311 HEAD --numstat -- abx/tests stealth-check/t_abx.py  (this fix wave)
+33	0	abx/tests/test_wheel_point.py

@@ -1,0 +1,109 @@
+{
+ "stage": "06-code",
+ "round": 2,
+ "role": "coder (fix wave rf2 after verifier r2)",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 286",
+  "gh pr view 319",
+  "evidence/issues/286-contenteditable-textbox/INTENT.md, REPORT.md",
+  "evidence/issues/286-contenteditable-textbox/r1-verifier/verdict.json",
+  "evidence/issues/286-contenteditable-textbox/rf1-coder/verdict.json, capture.py, lost_lines.py, caps/ax_long.html.json",
+  "evidence/issues/286-contenteditable-textbox/r2-verifier/verdict.json, e2e.py, e2e_rolebox.py, e2e/*-rolebox-summary.json, pages/bigtextarea.html, pages/bigrolebox.html, render_fixtures.py",
+  "git diff f1447eba 7b6a8406 (DECISIONS.md, DESIGN-abx.md, abx/abx/cli.py, abx/abx/page.py, abx/tests/test_snapshot.py, skills/browser/SKILL.md, stealth-check/www/fields.html)",
+  "abx/abx/page.py (INTERACTIVE, _props, _extra, _repeats, _editing_host, format_snapshot)"
+ ],
+ "checks": [
+  {
+   "name": "R2V1 reproduced with the real abx CLI before the fix (throwaway Chrome 9396, local pages): at 7b6a8406 bigtextarea.html is 138 lines, truncated, with no Summary, Publish changes or Cancel, and bigrolebox.html is 97 lines, truncated, with no Send; main lists them in 6 and 4 lines",
+   "result": "pass",
+   "evidence": "e2e/head-summary.json"
+  },
+  {
+   "name": "test red before the fix: test_a_long_field_with_a_role_of_its_own_lists_only_its_cut_value fails at 7b6a8406's page.py (the textarea's and role box's text lines are listed)",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "the new test pins main's output: it passes with origin/main f1447eba's page.py",
+   "result": "pass",
+   "evidence": "new-test-on-main-page.txt"
+  },
+  {
+   "name": "full unit suite with the fix (2ed498a8): 739 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "issue proof (unit): every #286 case (r1, rf1, rf2) and every --find case pass (17 passed)",
+   "result": "pass",
+   "evidence": "proof-unit.txt"
+  },
+  {
+   "name": "issue proof (integration, t_abx #286 checks lines 151-152 at 2ed498a8): fields.html's 3 editors each get a textbox line and `type` lands in each, 3 of 3 runs, in both full runs",
+   "result": "pass",
+   "evidence": "integration-2.txt"
+  },
+  {
+   "name": "full integration run 2 at 2ed498a8: 198 PASS, 0 FAIL, 5 not exercised (focus checks, screen locked), exit 0",
+   "result": "pass",
+   "evidence": "integration-2.txt"
+  },
+  {
+   "name": "full integration run 1 at 2ed498a8: 197 PASS, 1 FAIL, 5 not exercised; the one FAIL (line 155) is the #34 popup-during-wait check, the open flake #149 that main shows too (evidence/issues/188-upload-in-t-abx/r1-verifier/integration-main.txt line 146), in code this PR does not touch; it passes in run 2 at the same head",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression run with the real abx CLI after the fix: bigtextarea.html and bigrolebox.html give main's lines (6 and 4, Summary / Publish changes / Cancel / Send listed, not truncated); long.html and rte-long.html keep the role-less editors' text lines and --find zebra / 'closed on public' reach them as on main; --find walrus / heron / otter list the field by its value where main found nothing",
+   "result": "pass",
+   "evidence": "e2e/fix-summary.json"
+  },
+  {
+   "name": "fixtures ax_dates, ax_fields, ax_roles render identically with main's and the fix's page.py, default and --all",
+   "result": "pass",
+   "evidence": "fixtures-main-vs-fix.txt"
+  },
+  {
+   "name": "rf2's own diff over ax_editors.json and 8 real Chrome 158 captures, 7b6a8406 vs the fix: identical except long.html's three text lines under the textarea, input and role box, which rf2 removes (main's output)",
+   "result": "pass",
+   "evidence": "render-head-vs-fix.txt"
+  },
+  {
+   "name": "main vs the fix over 8 real Chrome 158 captures: every StaticText line main lists and the fix lacks is inside a textbox value the fix shows whole; the other missing lines are r1's role renames",
+   "result": "pass",
+   "evidence": "lost-lines-main-vs-fix.txt"
+  },
+  {
+   "name": "tests untouched: every commit after the tests commit b0b017f0 only adds test lines (92 added, 0 removed or changed; no merges), so no DECISIONS.md ruling is needed",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "no new automation tell: rf2 adds or removes no CDP call; test_allowlist.py passes",
+   "result": "pass",
+   "evidence": "tells-allowlist.txt"
+  },
+  {
+   "name": "focus and frontmost checks in t_abx.py",
+   "result": "not-exercised",
+   "evidence": "screen locked (frontmost com.apple.loginwindow in screen-state.txt, screen-state-2.txt, screen-state-repro.txt, screen-state-e2e.txt); 5 checks reported NOT-EXERCISED in integration.txt and integration-2.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "RF2-N1",
+   "severity": "nit",
+   "lens": "pre-existing flake",
+   "location": "stealth-check/t_abx.py #34 check (wait --text popup adoption)",
+   "claim": "Integration run 1 at 2ed498a8 failed only the #34 check: the popup did not open within its wait. Open flake #149, in code this PR does not touch; main shows the same FAIL line, and run 2 at the same head passed it.",
+   "evidence": "integration.txt line 155; integration-2.txt; evidence/issues/188-upload-in-t-abx/r1-verifier/integration-main.txt line 146",
+   "reproduced": true,
+   "fix": "#149 (open)."
+  }
+ ],
+ "summary": "R2V1 reproduced and fixed. Root cause: rf1's V1 fix let a cut value keep the text lines under every control, but only the editors this PR renames had their text listed on main (as a plain generic node). _repeats now lets text past the cut keep its lines only when the control's own AX role is not a control role; a textarea, input or role=textbox editor keeps main's rule. Real CLI: bigtextarea.html and bigrolebox.html list Publish changes / Cancel / Summary / Send exactly as main; long.html's and rte-long.html's role-less editors keep their text and --find reaches it. Test first (added lines only), red at 7b6a8406, passes with main's page.py; 739 unit pass; fixtures identical to main; rf2's render diff against rf1 is only the three long control-role fields' text lines. Integration at 2ed498a8: run 2 198 PASS 0 FAIL; run 1 one FAIL on the known #149 flake. Docs corrected: DECISIONS.md and SKILL.md no longer say a long field's text is listed under it; DESIGN-abx.md and the _repeats docstring state the narrowed rule. Comment Sicko (no-comments) not spawned: this session has no Agent tool; rf2 adds no comments, only a docstring sentence. Focus checks not exercised (screen locked)."
+}

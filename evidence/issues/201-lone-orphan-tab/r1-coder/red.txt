@@ -1,0 +1,47 @@
+# The new assertion pins behaviour main already has, so the code passes it. Red = the assertion fails against
+# both lone-orphan mutants (mutant_lone_orphan.py, loaded as a pytest plugin; no file under abx/ edited).
+$ git rev-parse HEAD  # tests commit
+06fbda813dc6af36d29ca37ee271ca1f89776302
+
+$ MUTANT=other-tab PYTHONPATH=../evidence/issues/201-lone-orphan-tab/r1-coder uv run pytest -q -p mutant_lone_orphan tests/test_cdp.py -k pick
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+___________________ test_pick_none_when_ambiguous_or_foreign ___________________
+
+    def test_pick_none_when_ambiguous_or_foreign():
+        before = [T("A")]
+        assert chrome.pick_new_tab(before, before, "A") is None
+>       assert chrome.pick_new_tab(before, before + [T("N1")], "A") is None
+E       AssertionError: assert 'N1' is None
+E        +  where 'N1' = <function adopts_lone_orphan at 0x1073937e0>([{'targetId': 'A', 'type': 'page', 'url': 'about:blank', 'title': '', ...}], ([{'targetId': 'A', 'type': 'page', 'url': 'about:blank', 'title': '', ...}] + [{'targetId': 'N1', 'type': 'page', 'url': 'about:blank', 'title': '', ...}]), 'A')
+E        +    where <function adopts_lone_orphan at 0x1073937e0> = chrome.pick_new_tab
+
+tests/test_cdp.py:226: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cdp.py::test_pick_none_when_ambiguous_or_foreign - Assertio...
+1 failed, 1 passed, 11 deselected in 0.03s
+exit=1
+
+$ MUTANT=old-contract PYTHONPATH=../evidence/issues/201-lone-orphan-tab/r1-coder uv run pytest -q -p mutant_lone_orphan tests/test_cdp.py -k pick
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+___________________ test_pick_none_when_ambiguous_or_foreign ___________________
+
+    def test_pick_none_when_ambiguous_or_foreign():
+        before = [T("A")]
+        assert chrome.pick_new_tab(before, before, "A") is None
+>       assert chrome.pick_new_tab(before, before + [T("N1")], "A") is None
+E       AssertionError: assert 'N1' is None
+E        +  where 'N1' = <function adopts_lone_orphan at 0x10ad837e0>([{'targetId': 'A', 'type': 'page', 'url': 'about:blank', 'title': '', ...}], ([{'targetId': 'A', 'type': 'page', 'url': 'about:blank', 'title': '', ...}] + [{'targetId': 'N1', 'type': 'page', 'url': 'about:blank', 'title': '', ...}]), 'A')
+E        +    where <function adopts_lone_orphan at 0x10ad837e0> = chrome.pick_new_tab
+
+tests/test_cdp.py:226: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cdp.py::test_pick_none_when_ambiguous_or_foreign - Assertio...
+1 failed, 1 passed, 11 deselected in 0.02s
+exit=1
+
+$ uv run pytest -q tests/test_cdp.py -k pick  # real code
+..                                                                       [100%]
+2 passed, 11 deselected in 0.02s
+exit=0

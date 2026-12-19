@@ -1,0 +1,166 @@
+$ python3 edge_table.py edge-main.txt edge-branch.txt
+scenario                           main: exits (open wait snap text click type wait-click wait-typed)     branch
+same role=presentation             open=0 wait=1 snapshot=0 text=0 NOREF NOREF wait=1 wait=1              open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0
+oopif role=presentation            open=0 wait=1 snapshot=0 text=0 NOREF NOREF wait=1 wait=1              open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0
+nested role=presentation           open=0 wait=1 snapshot=0 text=0 NOREF NOREF wait=1 wait=1              open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0
+late role=presentation             open=0 wait=1 snapshot=0 text=0 NOREF NOREF wait=1 wait=1              open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0
+same role=none                     open=0 wait=1 snapshot=0 text=0 NOREF NOREF wait=1 wait=1              open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0
+oopif role=none                    open=0 wait=1 snapshot=0 text=0 NOREF NOREF wait=1 wait=1              open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0
+nested role=none                   open=0 wait=1 snapshot=0 text=0 NOREF NOREF wait=1 wait=1              open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0
+late role=none                     open=0 wait=1 snapshot=0 text=0 NOREF NOREF wait=1 wait=1              open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0
+same role=<none>                   open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0           open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0
+oopif role=<none>                  open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0           open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0
+nested role=<none>                 open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0           open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0
+late role=<none>                   open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0           open=0 wait=0 snapshot=0 text=0 click=0 type=0 wait=0 wait=0
+vendor role=presentation           open=3 snapshot=3 text=0 wait=1                                        open=3 snapshot=3 text=0 wait=1
+hidden role=presentation           open=0 snapshot=0 text=0                                               open=0 snapshot=0 text=0
+vendor role=<none>                 open=3 snapshot=3 text=0 wait=1                                        open=3 snapshot=3 text=0 wait=1
+hidden role=<none>                 open=0 snapshot=0 text=0                                               open=0 snapshot=0 text=0
+
+main: kind=same role=presentation output == no-role output (refs/tags blanked): False
+main: kind=oopif role=presentation output == no-role output (refs/tags blanked): False
+main: kind=nested role=presentation output == no-role output (refs/tags blanked): False
+main: kind=late role=presentation output == no-role output (refs/tags blanked): False
+main: kind=same role=none output == no-role output (refs/tags blanked): False
+main: kind=oopif role=none output == no-role output (refs/tags blanked): False
+main: kind=nested role=none output == no-role output (refs/tags blanked): False
+main: kind=late role=none output == no-role output (refs/tags blanked): False
+main: kind=vendor role=presentation output == no-role output (refs/tags blanked): True
+main: kind=hidden role=presentation output == no-role output (refs/tags blanked): True
+branch: kind=same role=presentation output == no-role output (refs/tags blanked): True
+branch: kind=oopif role=presentation output == no-role output (refs/tags blanked): True
+branch: kind=nested role=presentation output == no-role output (refs/tags blanked): True
+branch: kind=late role=presentation output == no-role output (refs/tags blanked): True
+branch: kind=same role=none output == no-role output (refs/tags blanked): True
+branch: kind=oopif role=none output == no-role output (refs/tags blanked): True
+branch: kind=nested role=none output == no-role output (refs/tags blanked): True
+branch: kind=late role=none output == no-role output (refs/tags blanked): True
+branch: kind=vendor role=presentation output == no-role output (refs/tags blanked): True
+branch: kind=hidden role=presentation output == no-role output (refs/tags blanked): True
+exit=0
+--- edge_table.py
+"""Tabulate edge-main.txt vs edge-branch.txt: per scenario, each command's exit code and whether the frame's button is
+listed; then, on each side, whether the role=presentation / role=none output equals the no-role output once refs, tags
+and screenshot paths are blanked (i.e. the role changes nothing)."""
+import re, sys
+def parse(path):
+    secs, cur, cmd = {}, None, None
+    for line in open(path):
+        line = line.rstrip("\n")
+        if m := re.match(r"## kind=(\w+) role=(\S+)", line):
+            cur = (m.group(1), m.group(2)); secs[cur] = []
+        elif cur:
+            secs[cur].append(line)
+    return secs
+def norm(lines):
+    s = "\n".join(lines).strip()
+    s = re.sub(r"\[f?\d*e\d+\]", "[REF]", s); s = re.sub(r"\b(abx (?:click|type)) f\d+e\d+", r"\1 REF", s)
+    s = re.sub(r"role=[a-z]*&tag=[\w-]*", "ROLE", s); s = re.sub(r"e-nest\.html\?role=\w*", "e-nest.html?ROLE", s)
+    s = re.sub(r"screenshot: \S+", "screenshot: PATH", s)
+    return s
+def cmds(lines):
+    out, c = [], None
+    for l in lines:
+        if l.startswith("$ abx "): c = l[6:].split(" http")[0].split(" --timeout")[0]
+        elif l.startswith("exit=") and c: out.append(f"{c.split()[0]}{'' if c.split()[0] in ('open','snapshot','text') else ''}={l[5:]}"); c = None
+        elif l.startswith("# no ref"): out.append("NOREF")
+    return out
+main, br = parse(sys.argv[1]), parse(sys.argv[2])
+print(f"{'scenario':34} {'main: exits (open wait snap text click type wait-click wait-typed)':70} branch")
+for k in br:
+    print(f"{k[0]+' role='+k[1]:34} {' '.join(cmds(main.get(k, []))):70} {' '.join(cmds(br[k]))}")
+print()
+for name, side in (("main", main), ("branch", br)):
+    for k in side:
+        if k[1] != "<none>":
+            base = (k[0], "<none>")
+            print(f"{name}: kind={k[0]} role={k[1]} output == no-role output (refs/tags blanked): {norm(side[k]) == norm(side[base])}")
+--- edge.sh
+#!/bin/zsh
+# usage: edge.sh <tree> <label> <cdp port> <web port>
+# Drives abx from <tree> against the throwaway headless Chrome on <cdp port> through each scenario of e.html.
+tree=$1 label=$2 port=$3 web=$4
+S=${0:A:h:h}
+export ABX_PORT=$port ABX_HOME=$S/home-$label ABX_PACE=0 ABX_AGENT=v278
+mkdir -p $ABX_HOME
+abx() { echo "\$ abx $*"; uv run -q --project $tree/abx abx "$@" 2>&1; local c=$?; echo "exit=$c"; return $c; }
+B=http://127.0.0.1:$web
+echo "# $label: abx from $tree ($(git -C $tree rev-parse --short HEAD)), Chrome on $port, pages from $S/www on $web"
+for role in presentation none ""; do
+  for kind in same oopif nested late; do
+    case $kind in same) name=same;; oopif) name=xsite;; nested) name=inner;; late) name=late;; esac
+    echo; echo "## kind=$kind role=${role:-<none>}"
+    abx open "$B/e.html?kind=$kind&role=$role&tag=$label-$kind-$role"
+    abx wait --text "$name frame button" --timeout 5
+    out=$(abx snapshot); echo "$out"
+    ref=$(print -r -- "$out" | grep -o "button \"$name frame button\" \[f[0-9]*e[0-9]*\]" | grep -o 'f[0-9]*e[0-9]*')
+    fld=$(print -r -- "$out" | grep -o "textbox \"$name frame field\" \[f[0-9]*e[0-9]*\]" | grep -o 'f[0-9]*e[0-9]*')
+    abx text
+    if [[ -n $ref ]]; then abx click $ref; else echo "# no ref for '$name frame button': click skipped"; fi
+    if [[ -n $fld ]]; then abx type $fld hello; else echo "# no ref for '$name frame field': type skipped"; fi
+    abx wait --text "$name clicked trusted=true" --timeout 3
+    abx wait --text "$name typed hello" --timeout 3
+  done
+done
+for role in presentation ""; do
+  echo; echo "## kind=vendor role=${role:-<none>}  (both frames' URLs carry a VENDORS pattern: never listed)"
+  abx open "$B/e.html?kind=vendor&role=$role&tag=$label-vendor-$role"
+  sleep 1
+  abx snapshot
+  abx text
+  abx wait --text "vend frame button" --timeout 2
+  echo; echo "## kind=hidden role=${role:-<none>}  (display:none iframe)"
+  abx open "$B/e.html?kind=hidden&role=$role&tag=$label-hidden-$role"
+  sleep 1
+  abx snapshot
+  abx text
+done
+--- env.sh
+#!/bin/zsh
+# usage: env.sh up|down <cdp port> <web port>: a throwaway headless Chrome + the probe server on scratch www
+S=${0:A:h:h}; port=$2 web=$3
+if [[ $1 == up ]]; then
+  python3 /Users/dphang/dev/agent-browser-wt/issue-278/stealth-check/server.py $S/www $S/probe-$web.jsonl $web > $S/server-$web.log 2>&1 &
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=$S/profile-$port \
+    --remote-debugging-port=$port --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check \
+    --window-size=1280,900 about:blank > $S/chrome-$port.log 2>&1 &
+  for i in {1..50}; do curl -s http://127.0.0.1:$port/json/version >/dev/null && break; sleep 0.2; done
+  curl -s http://127.0.0.1:$port/json/version | head -3
+else
+  pkill -f "user-data-dir=$S/profile-$port"; pkill -f "server.py $S/www $S/probe-$web.jsonl $web"; echo down
+fi
+--- www/e.html
+<!doctype html><meta charset=utf-8><title>Edge</title>
+<body><h1>Edge page</h1>
+<script>
+// verifier #278 scratch page: one iframe per ?kind, with role=?role (empty = no role attribute)
+const q = new URLSearchParams(location.search), role = q.get("role") || "", kind = q.get("kind");
+const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+function add(src) {
+  const f = document.createElement("iframe");
+  if (role) f.setAttribute("role", role);
+  f.src = src; f.style.cssText = "width:420px;height:190px;display:block";
+  document.body.appendChild(f); return f;
+}
+if (kind === "same") add("frame.html?name=same");
+if (kind === "oopif") add(`${location.protocol}//${other}:${location.port}/frame.html?name=xsite`);
+if (kind === "nested") add("e-nest.html?role=" + role);
+if (kind === "late") setTimeout(() => add("frame.html?name=late"), 1500);
+if (kind === "vendor") { add("frame.html?name=vend&vendor=google.com/recaptcha/anchor");
+  add(`${location.protocol}//${other}:${location.port}/frame.html?name=xvend&vendor=google.com/recaptcha/anchor`); }
+if (kind === "hidden") add("frame.html?name=hid").style.display = "none";
+</script>
+<script src=probe.js></script>
+</body>
+--- www/e-nest.html
+<!doctype html><meta charset=utf-8><title>Nest</title>
+<body><p>nest outer text</p>
+<script>
+const role = new URLSearchParams(location.search).get("role") || "";
+const f = document.createElement("iframe");
+if (role) f.setAttribute("role", role);
+f.src = "frame.html?name=inner"; f.style.cssText = "width:400px;height:150px";
+document.body.appendChild(f);
+</script>
+<script src=probe.js></script>
+</body>

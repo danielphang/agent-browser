@@ -1,0 +1,15 @@
+# t_abx.py at e38c3137, two runs back to back (screen locked: screen-state.txt)
+$ grep -H "^SUMMARY\|^FAIL" integration.txt integration-run2.txt | cut -c1-330
+integration-run2.txt:SUMMARY: 191 PASS, 0 FAIL, 5 not exercised, 394 INFO; exit 0
+integration.txt:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), 
+integration.txt:SUMMARY: 190 PASS, 1 FAIL, 5 not exercised, 394 INFO; exit 1
+
+# the run-1 FAIL check passed in run 2:
+$ grep -H "type: a focusable icon" integration-run2.txt | cut -c1-200
+integration-run2.txt:PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefiel
+
+# Run 1's FAIL carries open issue #209's signature: its key list starts with the previous check's last keyup
+# ('u','e','latefield'), caught by keys_in()'s 300 ms lead pad; the command did the right thing (latefield2='late',
+# every key of this command in latefield2). Main has the same FAIL line in earlier runs, e.g.
+# evidence/issues/173-lsof-timeout/r1-coder/flakes.txt. The #283 diff does not touch that path (a non-date field gets
+# one more isolated-world read before the act, nothing after the keys).

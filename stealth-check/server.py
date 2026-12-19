@@ -7,6 +7,10 @@ class H(http.server.SimpleHTTPRequestHandler):
         if HDRLOG:  # request headers in the order sent (TELLS B8: open vs link click vs typed URL)
             open(HDRLOG,'a').write(json.dumps({'wall':int(time.time()*1000),'path':s.path,'headers':list(s.headers.items())})+'\n')
         super().do_GET()
+    def end_headers(s):  # #290: a .csv is a file to save, never from Chrome's cache, as a bank statement is
+        if s.path.split('?')[0].endswith('.csv'):
+            s.send_header('Content-Disposition','attachment'); s.send_header('Cache-Control','no-store')
+        super().end_headers()
     def do_POST(s):
         n=int(s.headers.get('content-length',0)); b=s.rfile.read(n)
         open(LOG,'a').write(b.decode()+'\n'); s.send_response(204); s.end_headers()

@@ -1,0 +1,15 @@
+# #183 r2 verifier: the one FAIL in each t_abx.py run at db277e02 (screen locked), and where main shows it
+## run 1 (integration.txt)
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+SUMMARY: 142 PASS, 1 FAIL, 5 not exercised, 285 INFO; exit 1
+## run 1, check #34 wait-popup:
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.3s) new tab=False; wait exit=0 (4.7s) new tab=False; 
+## run 2 (integration-run2.txt)
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.4s) new tab=False; wait exit=0 (5.6s) new tab=False; next snapshot exit=0 out='ok\nhttp://127.0.0.1:8771/waitpopup.html · Popup during wait\n- StaticText
+SUMMARY: 142 PASS, 1 FAIL, 5 not exercised, 285 INFO; exit 1
+## run 2, check #164 RV1:
+PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' c
+## main fails #164 RV1 with the identical key list: 173-lsof-timeout/r1-verifier/integration-main-1.txt
+38:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+## mechanism: open #209 (keys_in pad_ms=300 catches the previous command's last keyup; here ('u','e','latefield2') from check 113's command). #34 wait-popup: open #149.
+## neither check touches pointer paths; no check fails in both runs

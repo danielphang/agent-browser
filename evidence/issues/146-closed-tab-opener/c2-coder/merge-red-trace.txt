@@ -1,0 +1,12 @@
+# merged tree (before commit): trace of the one red unit test, test_tab_closes.py::test_act_whose_tab_closes_itself_continues_in_the_opener_at_once
+# check_status wrapped by a pytest plugin (scratchpad tb146.py) that logs the traceback; the test itself unchanged
+$ PYTHONPATH=<scratchpad> uv run pytest -q -p tb146 tests/test_tab_closes.py -k at_once
+TRACE check_status args=(66.0, 'act', 200) tab=A
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/tb146.py", line 6, in traced
+    return await orig(self, *a, **k)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-146/abx/abx/cli.py", line 500, in check_status
+    and await self.tab.read(AGE_JS, 0) > 1000 * (time.monotonic() - self.started))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'str' and 'float'

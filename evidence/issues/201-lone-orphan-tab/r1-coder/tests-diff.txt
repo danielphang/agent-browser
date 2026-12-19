@@ -1,0 +1,20 @@
+$ git show --stat --format='%H %s' 06fbda81  # the tests commit: one added line, none removed
+06fbda813dc6af36d29ca37ee271ca1f89776302 tests for #201
+
+ abx/tests/test_cdp.py | 1 +
+ 1 file changed, 1 insertion(+)
+$ git show --format= 06fbda81 -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_cdp.py b/abx/tests/test_cdp.py
+index 905b23bd..94937ed6 100644
+--- a/abx/tests/test_cdp.py
++++ b/abx/tests/test_cdp.py
+@@ -223,6 +223,7 @@ def test_pick_new_tab_by_opener():
+ def test_pick_none_when_ambiguous_or_foreign():
+     before = [T("A")]
+     assert chrome.pick_new_tab(before, before, "A") is None
++    assert chrome.pick_new_tab(before, before + [T("N1")], "A") is None
+     assert chrome.pick_new_tab(before, before + [T("N1"), T("N2")], "A") is None
+     assert chrome.pick_new_tab(before, before + [T("X", opener="OTHER-AGENT")], "A") is None
+     assert chrome.pick_new_tab(before, before + [T("I", typ="iframe")], "A") is None
+$ git diff 06fbda81 -- abx/tests stealth-check/t_abx.py  # after the tests commit (working tree included)
+exit=0 (empty output above = no test line changed after the tests commit)

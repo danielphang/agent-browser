@@ -1,0 +1,103 @@
+$ git log --oneline origin/main..HEAD
+5cb75b88 evidence(#285): r1 coder: intent, repro, red/green, real-CLI main vs branch, two integration runs
+a9027aa2 test(#285): check 195 goes back to a 200 page the back/forward cache can hold
+ec7d85fb fix(pace): a page Chrome shows from its cache holds nothing and keeps the streak (#285)
+35334b98 test: tests for #285
+
+$ git log --merges --oneline 35334b98..HEAD   (merge commits since the tests commit)
+(none above = no merge)
+
+$ git diff 35334b98 HEAD --numstat -- abx/tests stealth-check/t_abx.py
+15	10	stealth-check/t_abx.py
+
+$ git diff origin/main 35334b98 --numstat -- abx/tests stealth-check/t_abx.py   (tests commit vs main: removed lines must be 0)
+65	0	abx/tests/test_status.py
+88	0	stealth-check/t_abx.py
+
+$ git log -p --first-parent --no-merges 35334b98..HEAD -- abx/tests stealth-check/t_abx.py
+commit a9027aa2974f5979fc149a7b6d290224a93a3d02
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Tue Dec 8 13:19:03 2026 -0800
+
+    test(#285): check 195 goes back to a 200 page the back/forward cache can hold
+    
+    Test change after the tests commit, for the r1 verifier to rule on. The check went back to a no-store 200 page,
+    which the headed integration Chrome never puts in its back/forward cache (Chrome's reasons:
+    MainResourceHasCacheControlNoStore, JsNetworkRequestReceivedCacheControlNoStoreResource, BrowsingInstanceNotSwapped;
+    evidence/issues/285-cached-entry-pacing/r1-coder/repro/replay195-nostore.txt). So `back` fetched it again, a real 200,
+    and abx rightly ended the streak (integration-1.txt). The page is now cacheable and says in its own text when
+    pageshow(persisted) fired. The check keeps every earlier condition (no request, streak kept) and adds that the
+    back/forward cache restored the page (repro/replay195-cacheable.txt). The no-store rule now applies only to
+    /busy-ns and /empty.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 483d0ad6..835847a8 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -518,8 +518,8 @@ ALL_CHECKS = [
+     "and the tab stays on the page (#284)",
+     "429: `back` to a [::1] 429 page Chrome kept in its cache (no cache header) sends nothing, prints no `backoff:` line "
+     "and leaves pacing.json's backoff {::1: 1} and no new hold (#285)",
+-    "429: `back` from a no-store [::1] 429 page to the no-store 200 page before it, restored from Chrome's back/forward "
+-    "cache, sends nothing and keeps the backoff streak {::1: 1} (#285)",
++    "429: `back` from a no-store [::1] 429 page to the 200 page before it, restored from Chrome's back/forward cache "
++    "(its pageshow says so), sends nothing and keeps the backoff streak {::1: 1} (#285)",
+     "429: a fresh empty-body 429 on [::1] (Chrome's own error page, transferSize 0) still prints `backoff:`, adds one to "
+     "the streak and holds ::1 >= 115 s (#285)",
+ ]
+@@ -875,15 +875,19 @@ CACHED_HITS = []  # paths of document requests (favicon excluded)
+ 
+ class Cached(Busy):
+     """/busy: 429 with no cache header, so Chrome shows it again from its cache on `back` (Busy is no-store since #275).
+-    /busy-ns: the same, no-store. /ok-ns: a no-store 200, which only the back/forward cache can show again without a
+-    request. /empty: a no-store 429 with an empty body (Chrome's own error page)."""
++    /busy-ns: the same, no-store. /ok: a 200 whose text says when the back/forward cache restored it (a no-store page
++    never enters that cache in the headed Chrome: MainResourceHasCacheControlNoStore,
++    evidence/issues/285-cached-entry-pacing/r1-coder/repro/replay195-nostore.txt). /empty: a no-store 429 with an empty
++    body (Chrome's own error page)."""
++    OK_PAGE = (b"<title>ok</title><p id=m>loaded</p><script>addEventListener('pageshow', e => { if (e.persisted) "
++               b"document.getElementById('m').textContent = 'restored from the back/forward cache' })</script>")
+ 
+     def do_GET(self):
+         if self.path != "/favicon.ico":
+             CACHED_HITS.append(self.path)
+         ok = self.path.startswith("/ok")
+         self.send_response(200 if ok else 429)
+-        if self.path != "/busy":
++        if self.path in ("/busy-ns", "/empty"):
+             self.send_header("Cache-Control", "no-store")
+         if self.path == "/empty":
+             self.send_header("Content-Length", "0")
+@@ -891,7 +895,7 @@ class Cached(Busy):
+             return
+         self.send_header("Content-Type", "text/html")
+         self.end_headers()
+-        self.wfile.write(b"<title>ok</title><p>ok</p>" if ok else b"<title>Too Many Requests</title><p>slow down</p>")
++        self.wfile.write(self.OK_PAGE if ok else b"<title>Too Many Requests</title><p>slow down</p>")
+ 
+ 
+ def check_cached_429():
+@@ -921,15 +925,16 @@ def check_cached_429():
+               f"open out={o.out.strip()[-120:]!r} back exit={b.code} out={b.out.strip()[-200:]!r} backoff {before} -> "
+               f"{st.get('backoff')}, ::1 next {wait:.0f}s after exit, server hits during back={CACHED_HITS[n:]}",
+               "Issue #285; TELLS D12")
+-        abx("open", site + "/ok-ns", env=env)
++        abx("open", site + "/ok", env=env)
+         abx("open", site + "/busy-ns", env=env)
+         before, n = lift(), len(CACHED_HITS)
+         b = abx("back", env=env)
+         after = json.loads(pacing.read_text()).get("backoff")
+-        check(ALL_CHECKS[195], b.code == 0 and f"url={site}/ok-ns " in b.out and CACHED_HITS[n:] == []
+-              and before == after == {"::1": 1},
++        t = abx("text", env=env)
++        check(ALL_CHECKS[195], b.code == 0 and f"url={site}/ok " in b.out and CACHED_HITS[n:] == []
++              and "restored from the back/forward cache" in t.out and before == after == {"::1": 1},
+               f"back exit={b.code} out={b.out.strip()[-200:]!r} backoff {before} -> {after}, server hits during "
+-              f"back={CACHED_HITS[n:]}", "Issue #285; TELLS D12")
++              f"back={CACHED_HITS[n:]}, page text={t.out.strip()[-80:]!r}", "Issue #285; TELLS D12")
+         before, n = lift(), len(CACHED_HITS)
+         e = abx("open", site + "/empty", env=env)
+         st = json.loads(pacing.read_text())

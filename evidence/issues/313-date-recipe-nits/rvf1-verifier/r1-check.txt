@@ -1,0 +1,51 @@
+# R1 re-check at HEAD 4ecef701
+## 1. the Date fields bullet names the condition, not the command
+$ awk "/\*\*Date fields:\*\*/,/readonly/" skills/browser/SKILL.md | grep -c "abx open"
+0
+$ grep -n "before you click anything on the page" skills/browser/SKILL.md
+65:  before you click anything on the page (tested only on a page just opened). Set each part with
+## 2. it states the measured scope, and that scope matches the one run (#283 picker2: open, snapshot, Tab, no click)
+$ grep -n "tested only on a page just opened" skills/browser/SKILL.md
+65:  before you click anything on the page (tested only on a page just opened). Set each part with
+$ sed -n 177,197p evidence/issues/283-date-field-type/rvf1-coder/picker2.txt
+### keyboard: Tab into the field from the page, ArrowUp on Month, Tab, ArrowUp on Day
+$ abx open http://127.0.0.1:8792/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8792/edge.html title=edge dates
+
+$ abx snapshot --all --find Stretch date
+[exit 0]
+ok
+http://127.0.0.1:8792/edge.html · edge dates
+- Date "Stretch date" = "2027-01-02" [e244]
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8792/edge.html title=edge dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8792/edge.html title=edge dates
+## 3. no text in the skill now tells an agent to open the page again; loop rule 1 unchanged
+$ git diff origin/main HEAD -- skills/browser/SKILL.md | grep -n "^[-+].*abx open"
+[grep exit 1; 1 = the branch adds or removes no abx open line]
+$ sed -n 36,37p skills/browser/SKILL.md
+1. `abx open <url>` — only for the start URL the user gave you (or a list `back` could not return to, or the page
+   of a tab that crashed). Never guess URLs.
+## 4. the case the fix leaves unrouted (already clicked on the page; page reached by a link) is recorded as unproven
+$ grep -n "reached by a link" evidence/issues/313-date-recipe-nits/REPORT.md DECISIONS.md
+evidence/issues/313-date-recipe-nits/REPORT.md:53:- Not run: a bare `Tab` with no text field before the date on a page reached by a link. #283's one run of that
+evidence/issues/313-date-recipe-nits/REPORT.md:146:| issue's proof for RV1: a new browser run of the recipe on edge.html and trip.html | not-exercised | Kickoff: no Chrome in this lane. The no-text-field route now states its condition (no click on the page yet) and its tested scope (a page just opened), which is the one #283 run (283-date-field-type/rvf1-coder/picker2.txt lines 177-215, opened with abx open). A bare Tab on a page reached by a link stays unrun. |
+DECISIONS.md:3112:  the `(focused)` check shows any stop on no part along the way. Not run: a bare `Tab` on a page reached by a link
+DECISIONS.md:3116:  the `trip.html` Return route and a bare `Tab` on a page reached by a link.
+## 5. PR body carries the same wording
+$ gh pr view 368 --json body -q .body | grep -n "before any click on the page"
+8:- `skills/browser/SKILL.md` Date fields: click the nearest text field (a `textbox` line) before the date and press `Tab` until `snapshot --all` shows one of its parts `(focused)`. With no text field before it, press `Tab` the same way before any click on the page, a route tested only on a page just opened (RV1, review R1). The type-every-part sentence ends with a value check (R2-1).
+## 6. residue: an agent that already clicked on the page, with no text field before the covered date, still gets no route
+$ grep -n "already clicked\|had clicked" evidence/issues/313-date-recipe-nits/REPORT.md DECISIONS.md
+evidence/issues/313-date-recipe-nits/REPORT.md:31:had clicked on it, had no route it was allowed to follow. The rvf1 fix wave states only the condition (no click on
+evidence/issues/313-date-recipe-nits/REPORT.md:135:- **R1** (should-fix) The route for a covered date with no text field before it says to press Tab 'right after `abx open`, before you click anything'. Loop rule 1 (SKILL.md:36-37) allows `abx open` only for the start URL. An agent that reached the date's page by a click, or already clicked on it (filled a field after the date), has no sanctioned way to get back to that state: it either re-opens a URL the skill tells it not to open (and loses what it entered) or has no route. The only measured run opened the page with `abx open` as its first step (picker2.py line 22), so the text covers just the start-URL case while reading as an instruction to open. — findings.txt (SKILL.md lines 36-37 and 61-66; #283 rvf1-coder/picker2.txt lines 177-181, picker2.py line 22)
+[grep exit 0]

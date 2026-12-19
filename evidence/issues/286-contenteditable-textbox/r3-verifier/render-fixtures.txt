@@ -1,0 +1,27 @@
+main = origin/main f1447eba abx/abx/page.py; branch = c8fd593e (code = 2ed498a8); fixtures = branch abx/tests/ax_*.json (render_fixtures.py)
+ax_dates.json all=False: IDENTICAL (22 vs 22 lines)
+ax_dates.json all=True: IDENTICAL (26 vs 26 lines)
+ax_editors.json all=False: DIFFERS (45 vs 48 lines)
+--- main
++++ branch
+@@ -45 +45,4 @@
+-- StaticText "has text" [e98]
++- textbox "" = "has text" [e109]
++- textbox "" [e138]
++- iframe "Rich Text Area" -> about:srcdoc
++  - textbox "Rich Text Area" [f1e141]
+ax_editors.json all=True: DIFFERS (47 vs 48 lines)
+--- main
++++ branch
+@@ -45 +45,2 @@
+-- StaticText "has text" [e98]
++- textbox "" = "has text" [e109]
++- textbox "" [e138]
+@@ -47 +48 @@
+-  - generic "Rich Text Area" [f1e141]
++  - textbox "Rich Text Area" [f1e141]
+ax_fields.json all=False: IDENTICAL (31 vs 31 lines)
+ax_fields.json all=True: IDENTICAL (31 vs 31 lines)
+ax_roles.json all=False: IDENTICAL (22 vs 22 lines)
+ax_roles.json all=True: IDENTICAL (26 vs 26 lines)
+exit=0

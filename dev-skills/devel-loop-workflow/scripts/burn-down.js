@@ -4,6 +4,7 @@ export const meta = {
   phases: [
     { title: 'Ready merges', detail: 'PRs that already pass: merge main in, local tests, squash-merge' },
     { title: 'Lane A (code)', detail: 'carry-overs, tier-high redesigns, backlog; integration allowed' },
+    { title: 'Lane A2 (code)', detail: 'browser issues on files disjoint from lane A; integration on its own ports (trial)' },
     { title: 'Lane B (unit-only/docs)', detail: 'pacing and docs issues; no integration runs' },
     { title: 'Wrap-up', detail: 'unfiled issues, needs-user unlocked-run issue, ledger' },
   ],
@@ -45,14 +46,21 @@ const A = (prompt, opts = {}) => {
   return agent(p.pre + prompt, { ...p.opts, ...opts })
 }
 
+// Lanes A and A2 both run the integration test, each on its own ports and scratch folder (loop 5 trial, INDEX.md L5-P1).
+const BROWSER = lane => lane === 'A' || lane === 'A2'
+const INTEGRATION = {
+  A: ' Integration: `uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9335, 9340-9349; web ports 8771-8799; never 9350-9359, 8871-8899. Only lane A runs stealth-check/t_profiles.py (it starts Chromes on 9336 and 9337).',
+  A2: ' Integration: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9350-9359; web ports 8871-8899; never 9335-9349, 8771-8799. Never run stealth-check/t_profiles.py (it uses 9336 and 9337).',
+  B: ' Do NOT run stealth-check/t_abx.py (lane A owns its ports); unit tests only.',
+}
 const CTX = (n, lane) => `You are one agent in /devel-workflow burn-down loop ${LOOP} for ${REPO} (GitHub danielphang/agent-browser, private).
 ${AUTH}
 FIRST read ${SKILL}/SKILL.md fully (Proceed-by-default, Project rules, Gates: Severity, test-change rule, Merge rule; Issue mode; Burn-down) and ${SKILL}/references/roles.md for your role. Read the issue: \`gh issue view ${n} --comments\`.
-Project: abx = Python CLI (abx/abx/*.py) driving a real Chrome via raw CDP without automation tells; skills/browser/SKILL.md = shipped skill; stealth-check/ = integration test (t_abx.py, throwaway Chrome on 9335 + probe server); DESIGN-abx.md, TELLS.md, DECISIONS.md.
+Project: abx = Python CLI (abx/abx/*.py) driving a real Chrome via raw CDP without automation tells; skills/browser/SKILL.md = shipped skill; stealth-check/ = integration test (t_abx.py, throwaway Chrome + probe server on your lane's ports); DESIGN-abx.md, TELLS.md, DECISIONS.md.
 Hard rules:
 - Work ONLY in the worktree ${WT}/issue-${n} on the issue's branch. If it doesn't exist, the coder creates it: \`git -C ${REPO} fetch origin\` then \`git -C ${REPO} worktree add ${WT}/issue-${n} -b issue/${n}-<slug> origin/main\`. Never change branches or files in ${REPO} itself (it stays on main).
-- uv only, never pip. Unit: \`cd abx && uv run pytest -q\`.${lane === 'A' ? ' Integration: `uv run --project abx python stealth-check/t_abx.py` from the worktree root (only lane A; one at a time).' : ' Do NOT run stealth-check/t_abx.py (lane A owns its ports); unit tests only.'}
-- Before any integration run save \`lsappinfo info -only bundleid "$(lsappinfo front)"\` to screen-state.txt in your evidence folder. Locked (com.apple.loginwindow) = warning only: run anyway, record focus checks as not-exercised, never wait.
+- uv only, never pip. Unit: \`cd abx && uv run pytest -q\`.${INTEGRATION[lane]}
+- Before any integration run save \`lsappinfo info -only bundleid "$(lsappinfo front)"\` to screen-state.txt in your evidence folder, and \`sysctl -n vm.loadavg\` to loadavg.txt beside it. Locked (com.apple.loginwindow) = warning only: run anyway, record focus checks as not-exercised, never wait.
 - NO real websites; local pages under stealth-check/www/ only. Never use port 9222 / ~/.agent-chrome / the everyday Chrome.
 - CDP allowlist in abx/tests/test_allowlist.py; a new method is a recorded stealth decision (DECISIONS.md + TELLS.md).
 - Evidence: raw files under evidence/issues/${n}-<slug>/r<round>-<role>/ (or the issue's existing evidence folder) with verdict.json per ${SKILL}/references/verdict.schema.json; gates via \`${GATE} <verdict.json>\`. Defect reproductions are finding evidence, NOT checks; checks = unit suite, integration run, tests-untouched diff, the issue's proof, the main-vs-branch regression run. A check that cannot run is not-exercised.
@@ -106,9 +114,9 @@ async function verifyReview(ctx, n, lane, phaseName, where, startRound, maxRound
     v = await A(`${ctx}
 
 ROLE: verifier, round ${r}, issue #${n}. ${where}
-Do not trust the coder's report. Re-run the unit tests${lane === 'A' ? ' and the integration test if browser behaviour changed' : ''} yourself and save them. Produce the PROOF the issue's Done-when holds, end to end on local pages, raw output saved, and a main-vs-branch run of the same reproduction for regressions.
+Do not trust the coder's report. Re-run the unit tests${BROWSER(lane) ? ' and the integration test if browser behaviour changed' : ''} yourself and save them. Produce the PROOF the issue's Done-when holds, end to end on local pages, raw output saved, and a main-vs-branch run of the same reproduction for regressions.
 ${narrow ? 'NARROWED ROUND: check only (a) the findings the last fix wave addressed (read the previous verifier/review verdicts in the evidence folder), (b) the regression run, (c) the fix wave\'s own diff. New non-blocking discoveries go in new_issues and do NOT fail this round.' : 'Round 1: also hunt for paths the tests miss, new automation tells, and claims the raw files do not support.'}
-Rule any removed/changed test line in DECISIONS.md (you, not the coder). Classify findings with the SKILL.md Severity definition.
+Rule any removed/changed test line in DECISIONS.md (you, not the coder). Classify findings with the SKILL.md Severity definition.${BROWSER(lane) ? ' Save `sysctl -n vm.loadavg` beside screen-state.txt for each integration run. Repeat a FAIL that the diff does not explain 3 times with the same command. 0 of 3 failing is a flake: comment on #340 with the check, lane and load average; it is not a finding. Otherwise it is a finding.' : ''}
 Write evidence/issues/${n}-*/r${r}-verifier/verdict.json, run ${GATE}, return its gate. Commit + push evidence only.`,
       { label: `#${n} verify r${r}`, phase: phaseName, schema: VERDICT_SCHEMA })
     if (!v) break
@@ -120,7 +128,7 @@ Write evidence/issues/${n}-*/r${r}-verifier/verdict.json, run ${GATE}, return it
 ROLE: coder, fix wave after verify r${r}, issue #${n}. ${where}
 ${r + 1 === last ? 'You are a FRESH coder for the final round: re-read code and findings without anchoring on earlier approaches. ' : ''}Findings (evidence under evidence/issues/${n}-*/r${r}-verifier/):
 ${JSON.stringify(actionable(v), null, 1)}
-Reproduce each first; fix blocking then should-fix (prefer deletions). Save unit${lane === 'A' ? '/integration' : ''} runs to rf${r}-coder/ with verdict.json; commit; push. If a finding is wrong, say so with evidence instead of changing code.`,
+Reproduce each first; fix blocking then should-fix (prefer deletions). Save unit${BROWSER(lane) ? '/integration' : ''} runs to rf${r}-coder/ with verdict.json; commit; push. If a finding is wrong, say so with evidence instead of changing code.`,
       { label: `#${n} coder fix r${r}`, phase: phaseName, schema: CODER_SCHEMA })
     if (fix) newIssues.push(...(fix.new_issues || []))
   }
@@ -147,7 +155,7 @@ ${JSON.stringify(todo, null, 1)}`,
       const re = await A(`${ctx}
 
 ROLE: verifier, re-check after review fix wave ${k}, issue #${n}. ${where}
-Check ONLY that these findings are fixed, plus a full regression run (unit${lane === 'A' ? ' + integration if browser behaviour changed' : ''}). Save to evidence/issues/${n}-*/rvf${k}-verifier/ with verdict.json, run ${GATE}, return its gate. Commit + push evidence only.
+Check ONLY that these findings are fixed, plus a full regression run (unit${BROWSER(lane) ? ' + integration if browser behaviour changed' : ''}). Save to evidence/issues/${n}-*/rvf${k}-verifier/ with verdict.json, run ${GATE}, return its gate. Commit + push evidence only.
 ${JSON.stringify(todo, null, 1)}`,
         { label: `#${n} re-verify ${k}`, phase: phaseName, schema: VERDICT_SCHEMA })
       if (re) { v = re; newIssues.push(...(re.new_issues || [])) }
@@ -209,7 +217,7 @@ Merge origin/main into the branch first (git merge, never rebase). Add failing t
 
 ROLE: coder (fresh), carry-over issue #${n}. ${where}
 Read the PR's REPORT.md, gates.txt and the last verifier/reviewer verdicts in the evidence folder: they list the open findings. ${item.hint || ''}
-Merge origin/main into the branch (git merge, never rebase; resolve conflicts keeping both intents), then fix the open blocking/should-fix findings (prefer deletions; add a unit test for each). Save unit${lane === 'A' ? ' + integration' : ''} runs to c2-coder/ with verdict.json, commit, push, mark the PR ready if it is a draft (\`gh pr ready <n>\`).`,
+Merge origin/main into the branch (git merge, never rebase; resolve conflicts keeping both intents), then fix the open blocking/should-fix findings (prefer deletions; add a unit test for each). Save unit${BROWSER(lane) ? ' + integration' : ''} runs to c2-coder/ with verdict.json, commit, push, mark the PR ready if it is a draft (\`gh pr ready <n>\`).`,
       { label: `#${n} coder (carry)`, phase: phaseName, schema: CODER_SCHEMA })
     if (c) newIssues.push(...(c.new_issues || []))
     const { v, rv, capped } = await verifyReview(ctx, n, lane, phaseName, where, 4, 2, newIssues)
@@ -224,7 +232,7 @@ Merge origin/main into the branch (git merge, never rebase; resolve conflicts ke
 ROLE: coder, round 1, issue #${n}.
 1. Create the worktree/branch. Write evidence/issues/${n}-<slug>/INTENT.md (goal, out of scope, done-when/proof, tier) in your own words.
 2. Tests first: failing tests committed alone ("tests for #${n}"), red run saved to r1-coder/red.txt. Docs-only: skip tests; proof = the diff plus the check the issue names.
-3. Implement. Save the unit run (and integration if browser behaviour changed, lane A only) and \`git diff <tests-commit> -- abx/tests stealth-check/t_abx.py\` to r1-coder/. Update SKILL.md/README.md/TELLS.md/DECISIONS.md where behaviour or a decision changed.
+3. Implement. Save the unit run (and integration if browser behaviour changed, lanes A and A2 only) and \`git diff <tests-commit> -- abx/tests stealth-check/t_abx.py\` to r1-coder/. Update SKILL.md/README.md/TELLS.md/DECISIONS.md where behaviour or a decision changed.
 4. r1-coder/verdict.json, commit, push, open the PR (standalone): \`gh pr create --title "<title> (#${n})" --body "Closes #${n} …"\`.
 If it cannot be done here (needs the user, an external site, or a different design) → status=blocked with the reason, no PR.`,
     { label: `#${n} coder r1`, phase: phaseName, schema: CODER_SCHEMA })
@@ -242,7 +250,7 @@ If it cannot be done here (needs the user, an external site, or a different desi
 }
 
 // --- Ready merges (do not count against the cap)
-const unlabelled = [...(args.laneA || []), ...(args.laneB || [])].filter(i => !Array.isArray(i.labels)).map(i => i.n)
+const unlabelled = [...(args.laneA || []), ...(args.laneA2 || []), ...(args.laneB || [])].filter(i => !Array.isArray(i.labels)).map(i => i.n)
 if (unlabelled.length) throw new Error(`lane items need labels copied from gh issue list --json number,labels: #${unlabelled.join(', #')}`)
 phase('Ready merges')
 const ready = []
@@ -271,14 +279,15 @@ async function lane(items, laneId, phaseName) {
   }
   return out
 }
-const runLanes = (la, lb) => parallel([
+const runLanes = (la, la2, lb) => parallel([
   () => lane(la, 'A', 'Lane A (code)'),
+  () => lane(la2, 'A2', 'Lane A2 (code)'),
   () => lane(lb, 'B', 'Lane B (unit-only/docs)'),
 ])
-let a = [], b = []
-if (args.laneA || args.laneB) {
-  const [ra, rb] = await runLanes(args.laneA || [], args.laneB || [])
-  a.push(...ra); b.push(...rb)
+let a = [], a2 = [], b = []
+if (args.laneA || args.laneA2 || args.laneB) {
+  const [ra, ra2, rb] = await runLanes(args.laneA || [], args.laneA2 || [], args.laneB || [])
+  a.push(...ra); a2.push(...ra2); b.push(...rb)
 }
 
 // --- Scan mode (args.scan = [{unit, files, lane}]): scanners find defects, one filer turns them into issues,
@@ -287,10 +296,10 @@ const SCAN_SCHEMA = { type: 'object', properties: { findings: { type: 'array', i
   title: { type: 'string' }, file: { type: 'string' }, line: { type: 'integer' }, kind: { type: 'string', enum: ['bug', 'subtraction', 'simplification', 'capability-gap', 'test-gap', 'doc-drift'] },
   evidence: { type: 'string' }, user_impact: { type: 'string' }, fix: { type: 'string' } }, required: ['title', 'file', 'kind', 'evidence', 'fix'] } } }, required: ['findings'] }
 const FILED_SCHEMA = { type: 'object', properties: { filed: { type: 'array', items: { type: 'object', properties: {
-  n: { type: 'integer' }, lane: { type: 'string', enum: ['A', 'B'] }, title: { type: 'string' }, existing: { type: 'boolean' }, labels: { type: 'array', items: { type: 'string' } } }, required: ['n', 'lane'] } },
+  n: { type: 'integer' }, lane: { type: 'string', enum: ['A', 'A2', 'B'] }, title: { type: 'string' }, existing: { type: 'boolean' }, labels: { type: 'array', items: { type: 'string' } } }, required: ['n', 'lane'] } },
   dropped: { type: 'array', items: { type: 'string' } } }, required: ['filed'] }
 const seenTitles = []
-const worked = new Set([...(args.ready || []), ...(args.laneA || []), ...(args.laneB || [])].map(i => i.n))
+const worked = new Set([...(args.ready || []), ...(args.laneA || []), ...(args.laneA2 || []), ...(args.laneB || [])].map(i => i.n))
 const scanFailures = []
 for (let round = 1; args.scan && attempts < args.cap && round <= (args.scanRounds || 4); round++) {
   phase(`Scan ${round}`)
@@ -305,20 +314,21 @@ Already filed or rejected (do not repeat): ${JSON.stringify(seenTitles.slice(-12
   const findings = found.filter(Boolean).flat()
   if (!findings.length) { log(`scan round ${round}: nothing found; stopping`); break }
   const filed = await A(`You are the filer for self-repair loop ${LOOP} in ${REPO} (GitHub danielphang/agent-browser). ${AUTH}
-Two independent scanners per unit produced these findings. Merge duplicates (two scanners agreeing raises confidence), check each against \`gh issue list --state all --limit 300 --json number,title,state,labels\` and \`gh pr list --state open --json number,headRefName\` (standalone): drop a finding covered by a CLOSED issue; for a finding covered by an OPEN issue, do not file a duplicate: if that issue is labelled needs-user or blocked, or has an open PR (branch issue/<n>-…), drop the finding, otherwise add the new evidence to it as one comment (\`gh issue comment\`) and return it in filed with existing=true. Also drop anything whose evidence you cannot confirm by reading the cited file:line, and style-only items. File each survivor as one GitHub issue (standalone \`gh issue create\`): title, body with the evidence, the user impact, the proposed fix and a "Done when" a verifier can prove on local pages, and the label \`self-repair\` (create the label first with \`gh label create self-repair\` if missing; if refused, file without it). Keep each issue to one PR's worth of work in one area. Lane: A if the fix touches browser behaviour (abx/abx/page.py, human.py, chrome.py, cdp.py, cli.py command flow) or stealth-check/t_abx.py, else B. Order the list best value-for-cost first, at most ${args.cap - attempts} (new and existing together). Return each item's labels.
+Two independent scanners per unit produced these findings. Merge duplicates (two scanners agreeing raises confidence), check each against \`gh issue list --state all --limit 300 --json number,title,state,labels\` and \`gh pr list --state open --json number,headRefName\` (standalone): drop a finding covered by a CLOSED issue; for a finding covered by an OPEN issue, do not file a duplicate: if that issue is labelled needs-user or blocked, or has an open PR (branch issue/<n>-…), drop the finding, otherwise add the new evidence to it as one comment (\`gh issue comment\`) and return it in filed with existing=true. Also drop anything whose evidence you cannot confirm by reading the cited file:line, and style-only items. File each survivor as one GitHub issue (standalone \`gh issue create\`): title, body with the evidence, the user impact, the proposed fix and a "Done when" a verifier can prove on local pages, and the label \`self-repair\` (create the label first with \`gh label create self-repair\` if missing; if refused, file without it). Keep each issue to one PR's worth of work in one area. Lane: A if the fix touches browser behaviour (abx/abx/page.py, human.py, chrome.py, cdp.py, cli.py command flow) or stealth-check/t_abx.py, else B. Give lane A2 only to browser-behaviour issues whose files are disjoint from every lane A issue this round; when unsure, lane A. Order the list best value-for-cost first, at most ${args.cap - attempts} (new and existing together). Return each item's labels.
 Findings: ${JSON.stringify(findings)}`,
     { label: `file r${round}`, phase: `Scan ${round}`, schema: FILED_SCHEMA })
   const items = (filed?.filed || []).filter(i => !worked.has(i.n)); items.forEach(i => worked.add(i.n))
   seenTitles.push(...findings.map(f => f.title))
   if (!items.length) { log(`scan round ${round}: nothing new to file; stopping`); break }
   log(`scan round ${round}: ${items.filter(i => !i.existing).length} filed, ${items.filter(i => i.existing).length} open issues reused`)
-  const [ra, rb] = await runLanes(items.filter(i => i.lane === 'A').map(i => ({ n: i.n, kind: 'new', labels: i.labels || [] })), items.filter(i => i.lane !== 'A').map(i => ({ n: i.n, kind: 'new', labels: i.labels || [] })))
-  a.push(...ra); b.push(...rb)
+  const toItem = i => ({ n: i.n, kind: 'new', labels: i.labels || [] })
+  const [ra, ra2, rb] = await runLanes(items.filter(i => i.lane === 'A').map(toItem), items.filter(i => i.lane === 'A2').map(toItem), items.filter(i => i.lane !== 'A' && i.lane !== 'A2').map(toItem))
+  a.push(...ra); a2.push(...ra2); b.push(...rb)
 }
 
 // --- Wrap-up: unfiled issues, needs-user unlocked run, ledger rows
 phase('Wrap-up')
-const all = [...ready, ...a, ...b]
+const all = [...ready, ...a, ...a2, ...b]
 const unfiled = all.flatMap(x => x.unfiled_issues || [])
 const noFocus = all.filter(x => (x.outcome || '').startsWith('merged') && x.focus_exercised === false).map(x => ({ n: x.n, pr: x.pr_url, touches: x.touches_focus_or_launch }))
 const refused = all.flatMap(x => x.refused_commands || [])
@@ -333,4 +343,4 @@ ${AUTH}
 Return a short summary: unit count on main, issues filed (URLs), the ledger PR URL, anything refused.`,
   { label: 'wrap-up', phase: 'Wrap-up' })
 
-return { ready, laneA: a, laneB: b, attempts, scanFailures, pstack: PSTACK, wrap }
+return { ready, laneA: a, laneA2: a2, laneB: b, attempts, scanFailures, pstack: PSTACK, wrap }

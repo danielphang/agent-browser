@@ -1,0 +1,66 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "gh issue view 290 (JSON: body, no comments)",
+    "gh pr view 329 (title, body, files); git diff origin/main...HEAD at 749e96b1 (code, docs, tests, fixtures)",
+    "abx/abx/cdp.py (whole)",
+    "abx/abx/cli.py (Run.__init__, main, act, on_download, report_downloads, cmd_open, cmd_click, act callers)",
+    "stealth-check/t_abx.py (RUN/PROFILE setup, check_download)",
+    "skills/browser/SKILL.md lines 125-150",
+    "evidence r1-coder: verdict.json, main-vs-branch.txt, repro/spike_download.txt, tests-untouched.txt",
+    "evidence r1-verifier: verdict.json, integration.txt lines 181-182 and summary, it/headers.jsonl, mutations.txt, repro/paths.txt, repro/paths-tail.txt",
+    "REPORT.md"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 749e96b1: 764 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue Done-when 1 (unit): test_download.py's 4 cases (click and open print `download: statement.csv (completed)`, exit 0; no-download guards) and test_allowlist.py pass at 749e96b1",
+      "result": "pass",
+      "evidence": "proof-unit.txt"
+    },
+    {
+      "name": "tests-untouched at 749e96b1: no first-parent change to abx/tests or stealth-check/t_abx.py after tests commit 54030360, no merge commits, the tests commit removes 0 lines",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue Done-when 2 (integration checks 214/215) and the main-vs-branch run: not rerun by the reviewer (not the integration lane); read the verifier's raw files instead: integration.txt lines 181-182 PASS with one GET and one 26-byte file each, 215 PASS 0 FAIL; paths.txt/paths-tail.txt show main better on no step",
+      "result": "not-exercised",
+      "evidence": "reviewer role does not run t_abx.py (one lane at a time); see ../r1-verifier/integration.txt and ../r1-verifier/repro/paths.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R290-1",
+      "severity": "should-fix",
+      "lens": "correctness / decision record",
+      "location": "DECISIONS.md:2948 and :2958; TELLS.md:40 (B15); PR body Tradeoffs",
+      "claim": "Both events the feature reads, Page.downloadWillBegin and Page.downloadProgress, are marked deprecated=True in Chrome 158's own protocol (the coder's spike printed it), and nothing in the change says so. The record covers only isDownload being experimental and says that if Chrome drops it `open` fails as on main. When Chrome drops the two Page events, the click falls back to main's bare `ok`, and `open` of an attachment exits 0 with a bare `ok` and no `download:` line, while SKILL.md says it prints one. A cold reader of DECISIONS/TELLS cannot see that risk or why the Browser events were not used.",
+      "evidence": "deprecation.txt (spike_download.txt:79-80 `Page.downloadWillBegin: deprecated=True`, `Page.downloadProgress: deprecated=True`; 0 mentions of deprecat in the diff of DECISIONS.md, TELLS.md, DESIGN-abx.md, skills, and 0 in the PR body)",
+      "reproduced": true,
+      "fix": "Add one bullet to DECISIONS.md #290 and one line to the PR Tradeoffs (and B15's residual): the two Page events are deprecated in Chrome 158; say why the Browser.downloadWillBegin/Progress events Chrome also lists (spike_download.txt:81) are not used (unverified by the reviewer: the CDP docs say they are only sent after Browser.setDownloadBehavior with eventsEnabled, a command B15 keeps off the allowlist; the coder should confirm from /json/protocol); if Chrome drops the Page events, click reverts to main and open exits 0 with no download line. No code change."
+    },
+    {
+      "id": "R290-2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load), shipped docs",
+      "location": "skills/browser/SKILL.md:139-146",
+      "claim": "The new `download:` entry is one six-line parenthetical holding four sentences, and the new-tab sentence sits between it and the `url=?` entry, so the list of extra output lines gets harder to scan for an agent reading the skill each session.",
+      "evidence": "skills/browser/SKILL.md lines 139-146 at 749e96b1",
+      "reproduced": true,
+      "fix": "Optional: keep the `download:` entry to its meaning plus 'don't repeat the act', and move where the file goes, the canceled/inProgress states and the new-tab case into one short 'Downloads' paragraph after the list."
+    }
+  ],
+  "summary": "The diff is small and correct for the issue. `open` reads Chrome's own isDownload answer, so an HTTP 204 still fails; act records Page.downloadWillBegin through a handler and waits for that guid's final Page.downloadProgress. No CDP command is added, and the two events are on the allowlist and in TELLS B15. The tests drive cli.main through abx's real CDP class over a fake websocket and assert exact stdout and exit codes, which is behaviour. The verifier's mutations show they catch both code paths. I reran the unit suite at 749e96b1 (764 passed) and the tests-untouched diff (empty). The raw integration lines for checks 214/215 confirm the Done-when: one GET and one 26-byte file per command, nothing in ~/Downloads. A slow attachment is still reported, because click's settle waits for the pending navigation (verifier V2/V3, coder S6). One should-fix: the two Page download events are deprecated in Chrome 158's protocol, and that risk is not recorded. One readability nit in SKILL.md. Nothing blocking."
+}

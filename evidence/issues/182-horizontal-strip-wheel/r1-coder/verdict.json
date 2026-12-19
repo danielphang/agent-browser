@@ -1,0 +1,121 @@
+{
+ "stage": "06-code",
+ "round": 1,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "gh issue view 182 (body, no comments); gh issue view 181; gh issue view 149",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/scripts/report.py",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/playbooks/feature.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/playbooks/bug-fix.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-laziness-protocol/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-subtract-before-you-add/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-fix-root-causes/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/no-comments/SKILL.md",
+  "abx/abx/page.py (SCROLLER_JS, FRAME_BOX_JS, Tab.wheel, box, origin, clips, click_node, hit_cover, _wheel_toward)",
+  "abx/abx/human.py (click_point, scroll_steps)",
+  "abx/abx/cli.py (scroll parser, cmd_scroll)",
+  "abx/tests/test_sticky_click.py, test_click_guard.py, test_type.py, test_frames.py, test_hover.py, test_cover.py (fakes' JS answers), test_it_scripts.py, test_allowlist.py",
+  "stealth-check/t_abx.py (check, ALL_CHECKS, check_sticky, probe-wide checks), stealth-check/www/probe.js, sticky.html, carousel.html, stealth-check/server.py",
+  "issue-181 worktree: git diff origin/main...HEAD -- abx/abx/page.py (draft PR #258's CLIPS_JS)",
+  "DESIGN-abx.md (click guard), TELLS.md (C7, C11, D9), DECISIONS.md (#174 entry), skills/browser/SKILL.md, README.md",
+  "evidence/issues/174-sticky-bar-click/INTENT.md, r1-coder/verdict.json, r1-coder/repro.py, REPORT.md"
+ ],
+ "checks": [
+  {
+   "name": "tests first: 24f540f adds abx/tests/test_strip_click.py (8 tests), stealth-check/www/strip.html and 5 t_abx.py strip checks; red at main's page.py: the 5 strip-click tests fail as the issue reports (`covered by body` past the strip's edge, `off-screen` past the viewport's edge, below the fold, in a pane), the 3 refusal guards pass. c5bfaa9 adds 2 tests (a strip wider than the viewport, a strip inside an iframe), red on main too (red-added.txt)",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "full unit suite (cd abx && uv run pytest -q) at 82833ab: 675 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "issue proof (Done-when), integration at f73fc05: `Dec 8` (past the strip's edge), `Dec 25` (past the viewport's edge, page shows `picked 25`) and `Dec 3` (then left of the strip) clicked after abx's own sideways wheel, page dy unchanged; `Away button` (off screen, no scroller) refused `off-screen` with no mousedown and no sideways wheel; the fixed menu item beside the strip clicked with no sideways wheel; `probe: no scroll without wheel (C7/C11)` PASS. Same in both runs",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "integration t_abx.py (lane A, screen locked), two runs on the same code: run 1 140 PASS / 1 FAIL (#34 wait-popup, open flake #149, same 5.6 s signature), run 2 141 PASS / 0 FAIL; 5 not exercised each",
+   "result": "pass",
+   "evidence": "flakes.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, same repro.py (throwaway Chrome 9335, 1200x1459): main refuses Dec 8 (`covered by body`), Dec 25, a strip below a pane's fold, a scroll-snap card and an RTL strip item (`off-screen`); the branch clicks all of them with scrollNoWheel=0; both refuse the off-screen button and both click the fixed menu item and an absolute dropdown that escapes its strip (no sideways wheel on the branch)",
+   "result": "pass",
+   "evidence": "repro-branch.txt"
+  },
+  {
+   "name": "tests-untouched diff: git diff 24f540f -- abx/tests stealth-check/t_abx.py = 83 added lines (c5bfaa9), 0 removed or changed",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "mutants: each of 7 rules broken alone (deltaY instead of deltaX, no vertical-first rule, the strip's whole box instead of its on-screen part, no frame origin offset, no on-screen guard, no pointer move onto the strip, press while cut off) fails at least one test; unmutated 10 passed",
+   "result": "pass",
+   "evidence": "mutants.txt"
+  },
+  {
+   "name": "focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every run; t_abx.py printed NOT-EXERCISED for these 5 checks in both runs. The diff does not touch launch or focus code."
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "abx/abx/page.py:111",
+   "claim": "Deviation from the issue's proposed fix: the strip is found by a separate STRIP_JS, not by widening SCROLLER_JS, so the vertical walk and every existing test fake that answers SCROLLER_JS stay as they are. STRIP_JS follows the containing-block chain (an absolute box skips static ancestors, a fixed one escapes them all); SCROLLER_JS still walks DOM parents. Only the strip in the element's own frame counts",
+   "evidence": "repro-branch.txt (C: an absolute dropdown that escapes its strip is clicked with no sideways wheel); DECISIONS.md #182 entry"
+  },
+  {
+   "id": "C2",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/page.py:116",
+   "claim": "Residual of the containing-block rule: a static ancestor that is a containing block only through transform, filter or contain is skipped for an absolute box, so such an item keeps main's refusal (not a regression; not measured on a page)",
+   "reproduced": false
+  },
+  {
+   "id": "C3",
+   "severity": "nit",
+   "lens": "process",
+   "location": "stealth-check/www/strip.html",
+   "claim": "Fixture fixed after the tests commit, in its own commit f73fc05: the status paragraph's id `status` is shadowed by window.status, so the page never showed `picked N`, and the fixed menu sat where Dec 8 is hidden. abx/tests and t_abx.py unchanged",
+   "evidence": "repro-main-fixture-bug.txt"
+  },
+  {
+   "id": "C4",
+   "severity": "nit",
+   "lens": "follow-up",
+   "location": "abx/abx/page.py:97, abx/abx/page.py:111",
+   "claim": "Measured, same on main and branch: a slotted card in a web-component carousel whose strip is in the shadow root is refused `covered by x-carousel` (STRIP_JS, like SCROLLER_JS, walks parentElement/host, not the flat tree); a position:fixed button inside a vertical scroll pane, shown outside it, is refused `off-screen` (SCROLLER_JS treats the pane as its clip). Proposed as one follow-up issue; #258's CLIPS_JS already walks the flat tree and the containing-block chain",
+   "evidence": "gaps-branch.txt, gaps-main.txt"
+  },
+  {
+   "id": "C5",
+   "severity": "nit",
+   "lens": "process",
+   "location": "abx/abx/page.py:671",
+   "claim": "Overlap with #181 (draft PR #258): a button partly shown at a strip's edge whose click point falls on its hidden part is now wheeled into the strip instead of refused; #258 edits the same click_node loop, so whichever lands second resolves a textual conflict"
+  },
+  {
+   "id": "C6",
+   "severity": "nit",
+   "lens": "process",
+   "location": "evidence/issues/182-horizontal-strip-wheel/",
+   "claim": "Comment Sicko (no-comments) and /deslop not run: this role has no subagent tool and cursor-team-kit is not installed. Self-check: no new inline comment lines in abx/abx/page.py (the STRIP_JS block comment documents the constant like its neighbours). Tier high by the tier list (new wheel axis); the design note is in INTENT.md and needs a fresh reviewer"
+  }
+ ],
+ "summary": "Coder r1, #182. click_node no longer hit-tests a point outside the on-screen part of the element's sideways strip (new STRIP_JS: nearest overflow-x auto|scroll ancestor with more to scroll, on the containing-block chain); once nothing cuts the point off vertically it moves the pointer onto the strip and wheels it with deltaX steps toward its middle. An element off screen with no strip still refuses `off-screen`. Tests first (24f540f, c5bfaa9), fixture fix f73fc05, fix a3ca6a6, docs 82833ab. Unit 675 passed; all 5 t_abx strip checks and the C7/C11 probe check pass in two runs (run 1's only FAIL is open flake #149); main refuses every strip case the branch clicks. Focus checks not exercised (screen locked)."
+}

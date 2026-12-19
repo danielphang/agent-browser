@@ -1,0 +1,30 @@
+{
+  "stage": "07-review-fix",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py (header)",
+    "gh issue view 235 (body and comments)", "gh pr view 333 (body)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/refactoring.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "../r1-review/verdict.json, ../r1-review/probe-count.txt, ../r1-review/probe_count.py", "../INTENT.md", "../REPORT.md",
+    "git diff origin/main...HEAD -- abx/abx DECISIONS.md DESIGN-abx.md skills",
+    "abx/abx/cdp.py (send, _read_until, event)", "abx/abx/page.py (Loading, Tab.send, read, location, why_silent)",
+    "abx/abx/cli.py (doc_of, Run.main, error_shot, attach, act, ready_tab, every except/suppress site)",
+    "abx/tests/test_hung_page.py, abx/tests/test_slow_page.py",
+    "stealth-check/t_abx.py (--out, run dir, teardown)", "../r1-coder/verdict.json", "../r1-verifier/integration.txt (SUMMARY)"
+  ],
+  "checks": [
+    {"name": "fix-wave tests red before the fix: 6f03fdfb on af22959a code, a dialog-held `open` sends 3 screenshots and a crashed tab's `snapshot` 2, against 1 expected; the other 14 tests in test_hung_page.py and test_slow_page.py pass", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite on the fix (6f03fdfb plus the uncommitted page.py/cli.py change that is b9757c43): 774 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "main vs r1 vs fix on the PR's two fake Chromes, screenshot probes per command: dialog-held `open` 2 / 3 / 1, dialog-held `snapshot` 1 / 2 / 1, crashed `snapshot` 1 / 2 / 1, crashed `open` 1 / 2 / 1, still-loading `snapshot` 1 / 2 / 2 (two held calls; main exits 3 there); exit codes and first lines identical between r1 and fix", "result": "pass", "evidence": "probe-count.txt"},
+    {"name": "integration run at b9757c43: 219 PASS, 0 FAIL, 5 not exercised, exit 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof Done-when at b9757c43 (checks 216, 217): `click` to a 17 s page exits 0 in 18.1 s; `back` to it after the cookie page exits 0 in 17.2 s with the slow page's url and the server sees it twice; widening (218, 219): `open` of a 33 s page exits 1 `still loading` at 30.3 s then `wait --text` exits 0; `open` leaves a never-answering page, exit 0 in 31.3 s", "result": "pass", "evidence": "integration.txt"},
+    {"name": "a JS dialog still hands off at b9757c43: integration check 213 (an alert the page opens during `wait`: wait and the next open exit 3, the tab does not navigate); #185's test_hung_page_hands_off_with_exit_3 passes", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus and frontmost checks of the integration run (5)", "result": "not-exercised", "evidence": "screen locked: frontmost app com.apple.loginwindow (screen-state.txt); t_abx records them as NOT-EXERCISED"},
+    {"name": "tests untouched: git log -p --first-parent --no-merges b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines; this wave adds 15 lines to abx/tests/test_hung_page.py; no merge commits on the branch", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [],
+  "summary": "R235-1 fixed by deletion. The verdict for an unanswered call is now made once, in Tab.send, and carried by the exception's type: Loading, Crashed (new, a TimeoutError like Loading) or a plain TimeoutError for a held page. Tab.why_silent and its two re-asks are gone: act catches (Crashed, Loading) for `open` and Run.main maps the type without a screenshot of its own. A call on an out-of-process frame's session is judged by the same page screenshot but can never be Loading, which keeps main's behaviour there (Run.main used to probe for it; Tab.send now does, once). Code diff +23/-22. A dialog-held `open` sends 1 probe where main sends 2 and r1 sent 3. Every other measured case is at most main's count, except a still-loading `snapshot` (2, one per held call, the R235-2 nit, untouched). Exit codes and lines are unchanged (probe-count.txt). Two added tests pin the count (red.txt). DECISIONS.md:3048 and the #235 entry, DESIGN-abx.md and REPORT.md prose now describe the new shape. Unit 774 pass; integration at b9757c43 219 PASS, 0 FAIL, focus checks not exercised (screen locked). /deslop (cursor-team-kit) is not installed, and Comment Sicko could not be spawned (no Agent tool in this session), so the no-comments pass was a self-review: no new comments, one docstring on Tab.send carrying the contract."
+}

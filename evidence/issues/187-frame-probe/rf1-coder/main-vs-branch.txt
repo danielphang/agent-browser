@@ -1,0 +1,13 @@
+# main-vs-branch, rf1: the branch's t_abx.py and www at 75abc6ba, abx/abx at the branch (integration/) vs at origin/main 5cf7abb8 (main-abx-integration/)
+$ python3 compare.py integration main-abx-integration
+branch (integration): [('NOT-EXERCISED', 3), ('PASS', 145)]
+main abx (main-abx-integration): [('FAIL', 4), ('NOT-EXERCISED', 3), ('PASS', 141)]
+checks with a different result: 4
+  main=FAIL branch=PASS: frames: `open` of frames.html from a page on another site reports frames.html's url and title, not its same-origin iframe's (#187)
+  main=FAIL branch=PASS: probe: no foreign stack frames in hooked DOM APIs (B3)
+  main=FAIL branch=PASS: type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+  main=FAIL branch=PASS: wait: tab the page opened during `wait --text` is adopted by the next command (#34)
+checks where main does better than the branch: 0
+[exit 0]
+# known open flakes on main: #209 (#164 V1 latefield key window), #149 (#34 popup during wait)
+# the focused reproduction, same precondition from five prior pages: precondition-main.txt (main: tell 5/5 with page2+blank+page2, 0/5 with page2 alone) vs precondition-branch.txt (0/5 for every precondition)

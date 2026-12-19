@@ -1,0 +1,19 @@
+# Busy-page wheel timing after the fix, main vs fix interleaved (reviewer r1 tellrepro.py and busytell.html, unchanged).
+# main = debea4a4 abx; fix = worktree abx (a79dacff + the Tab.wheel reorder). Real abx CLI, throwaway headless Chrome 158, port 9394, 1200x800.
+# wheels/inbusy/justafter/gaps as in r1-review/busytell.txt.
+$ python3 -I r1-review/tellrepro.py <main abx> main 2 www scratch stealth-check/server.py
+main run 0: exits=[0, 0, 0, 0] far='ok' far_s=17.55 state: page=1864 clicked=go wheels=22 inbusy=18 justafter=3 gaps=43,452,445,450,447,852,66,448,455,434,480,818,52,472,439,455,471,812,59,478,421
+main run 1: exits=[0, 0, 0, 0] far='ok' far_s=15.3 state: page=1865 clicked=go wheels=20 inbusy=12 justafter=3 gaps=36,475,413,70,791,84,456,394,76,394,848,53,439,44,441,823,74,423,472
+exit=0
+$ python3 -I r1-review/tellrepro.py <fix abx> fix 2 www scratch stealth-check/server.py
+fix run 0: exits=[0, 0, 0, 0] far='ok' far_s=19.35 state: page=1874 clicked=go wheels=21 inbusy=21 justafter=0 gaps=509,428,422,476,872,462,465,463,454,422,871,459,491,408,483,433,898,433,499,424
+fix run 1: exits=[0, 0, 0, 0] far='ok' far_s=19.35 state: page=1870 clicked=go wheels=20 inbusy=16 justafter=0 gaps=496,445,458,450,477,842,464,506,424,435,855,443,491,461,471,833,482,489,424
+exit=0
+$ python3 -I r1-review/tellrepro.py <main abx> main 2 www scratch stealth-check/server.py
+main run 0: exits=[0, 0, 0, 0] far='ok' far_s=18.9 state: page=1863 clicked=go wheels=23 inbusy=15 justafter=3 gaps=89,394,472,425,452,854,60,458,446,427,78,779,55,451,481,420,483,811,74,454,411,52
+main run 1: exits=[0, 0, 0, 0] far='ok' far_s=15.75 state: page=1867 clicked=go wheels=21 inbusy=14 justafter=3 gaps=43,468,423,487,398,417,89,411,479,420,853,92,419,430,57,418,834,85,411,86
+exit=0
+$ python3 -I r1-review/tellrepro.py <fix abx> fix 2 www scratch stealth-check/server.py
+fix run 0: exits=[0, 0, 0, 0] far='ok' far_s=19.35 state: page=1874 clicked=go wheels=20 inbusy=18 justafter=0 gaps=428,480,412,490,450,854,495,457,455,402,868,483,482,466,451,810,475,523,417
+fix run 1: exits=[0, 0, 0, 0] far='ok' far_s=20.7 state: page=1874 clicked=go wheels=21 inbusy=21 justafter=0 gaps=480,420,440,484,422,890,450,491,418,456,884,483,463,399,491,849,497,416,492,407
+exit=0

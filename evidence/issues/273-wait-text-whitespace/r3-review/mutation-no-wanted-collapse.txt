@@ -1,0 +1,20 @@
+# git archive of HEAD 9d7be764273e6c34be4d38357f3ace2e7cb51229 abx/ into the scratchpad; one mutation: the wanted string is not collapsed
+@@ -619,7 +619,7 @@ class Run:
+         is on its way: each read then takes the whole call timeout, #235) has no frames to read, nor a screenshot to
+         take if the wait ends there."""
+         has = (f"(' ' + {TEXT_JS} + ' ').replace(/\\s+/g, ' ')"
+-               f".includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' '))")
++               f".includes({json.dumps(self.args.text)})")
+         end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
+         while not (found := await self.tab.read(has, None, 0)):
+             if found is not None:
+$ uv run pytest -q tests/test_wait_text.py
+FAILED tests/test_wait_text.py::test_wait_finds_text_with_other_whitespace_between_the_words[Price:\xa0$45]
+FAILED tests/test_wait_text.py::test_wait_finds_text_with_other_whitespace_between_the_words[7:05 AM\t$45]
+FAILED tests/test_wait_text.py::test_wait_finds_text_with_other_whitespace_between_the_words[Book\nnow]
+FAILED tests/test_wait_text.py::test_wait_finds_text_with_other_whitespace_between_the_words[Book  \n now]
+FAILED tests/test_wait_text.py::test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[\nTee times Monday]
+FAILED tests/test_wait_text.py::test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[7:05 AM $45\n]
+FAILED tests/test_wait_text.py::test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f[Gift\ufeffcard]
+7 failed, 13 passed in 14.65s
+[exit 1]

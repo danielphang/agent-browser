@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>map</title>
+<style>
+ /* Issue #287: a store locator whose map (a plain div, 420 px tall, not focusable) zooms on a wheel over it and
+    cancels it, so the page does not scroll; `Show all stores` sits 200vh below. A click on the map's `Zoom in` button
+    leaves the pointer resting over the map. #st shows the zoom, the page's scrollY and the last button clicked.
+    With ?tall the map is 80vh tall, so the first point abx tries in any window is over it (verifier finding V287-4). */
+ body{font-family:-apple-system,sans-serif;margin:20px}
+ #map{height:420px;background:#cde;position:relative}
+ #zin{position:absolute;right:10px;top:10px}
+ #gap{height:200vh}
+</style>
+<body>
+<h1>Store locator</h1>
+<p id=st>zoom=10 page=0 clicked=none</p>
+<div id=map><button id=zin>Zoom in</button></div>
+<div id=gap></div>
+<button id=allstores>Show all stores</button>
+<div style="height:60vh"></div>
+<script>
+ if (/[?&]tall\b/.test(location.search)) map.style.height = '80vh';
+ let zoom = 10, clicked = 'none';
+ const show = () => st.textContent = `zoom=${zoom} page=${Math.round(scrollY)} clicked=${clicked}`;
+ map.addEventListener('wheel', e => { e.preventDefault(); zoom += e.deltaY > 0 ? -1 : 1; show(); }, {passive: false});
+ addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b === zin) zoom++; clicked = b.id; show(); });
+ addEventListener('scroll', show);
+</script>
+<script src=probe.js></script>
+</body>

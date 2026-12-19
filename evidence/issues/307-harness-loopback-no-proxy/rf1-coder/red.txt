@@ -1,0 +1,86 @@
+HEAD 807bf57a; origin/main c83809f4; PR #232 head 4abde457
+=== branch HEAD t_abx.py (expect pass)
+============================== 1 passed in 0.05s ===============================
+pytest exit=0
+=== origin/main t_abx.py, before the fix (expect fail: 24 urlopen, 3 connect)
+E       assert ([1691, 331, 711, 722, 800, 822, 964, 998, 1085, 1125, 1149, 1185, 1219, 1717, 802, 966, 1000, 1287, 1328, 1719, 2634, 777, 1099, 1673], [713, 733, 1092]) == ([], [])
+E         
+E         At index 0 diff: [1691, 331, 711, 722, 800, 822, 964, 998, 1085, 1125, 1149, 1185, 1219, 1717, 802, 966, 1000, 1287, 1328, 1719, 2634, 777, 1099, 1673] != []
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E         +     [
+E         +         1691,
+E         +         331,
+E         +         711,
+E         +         722,
+E         +         800,
+E         +         822,
+E         +         964,
+E         +         998,
+E         +         1085,
+E         +         1125,
+E         +         1149,
+E         +         1185,
+E         +         1219,
+E         +         1717,
+E         +         802,
+E         +         966,
+E         +         1000,
+E         +         1287,
+E         +         1328,
+E         +         1719,
+E         +         2634,
+E         +         777,
+E         +         1099,
+E         +         1673,
+E         -     [],
+E         ?     -
+E         +     ],
+E         +     [
+E         +         713,
+E         +         733,
+E         +         1092,
+E         -     [],
+E         ?     -
+E         +     ],
+E           )
+============================== 1 failed in 0.06s ===============================
+pytest exit=1
+merge tree of HEAD and PR #232 head: 41c8d4104c3b4417db8aadefa99b71be4c0ce4d9
+=== HEAD merged with PR #232 (issue/146-closed-tab-opener), t_abx.py merges cleanly (expect fail: its 2 urlopen)
+E       assert ([820, 847], []) == ([], [])
+E         
+E         At index 0 diff: [820, 847] != []
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E         +     [
+E         +         820,
+E         +         847,
+E         -     [],
+E         ?     -
+E         +     ],
+E               [],
+E           )
+============================== 1 failed in 0.06s ===============================
+pytest exit=1
+ stealth-check/t_abx.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+=== mutant: proxy=None dropped from crash_renderer's connect only (expect fail: that line)
+E       assert ([], [1092]) == ([], [])
+E         
+E         At index 1 diff: [1092] != []
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E               [],
+E         +     [
+E         +         1092,
+E         -     [],
+E         ?     -
+E         +     ],
+E           )
+============================== 1 failed in 0.06s ===============================
+pytest exit=1
+t_abx.py restored: git diff empty

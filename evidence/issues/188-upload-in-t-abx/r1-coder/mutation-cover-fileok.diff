@@ -1,0 +1,13 @@
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index 79baa3ed..1f687593 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -142,7 +142,7 @@ FRAME_BOX_JS = """function () {
+ COVER_JS = """function (h, fileOk) {
+   if (this.nodeType === 3 && h === this.parentNode) return '';
+   const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
+-  const own = el?.closest?.('label')?.control, over = fileOk && this.type !== 'file';
++  const own = el?.closest?.('label')?.control, over = false;
+   for (let e = h; e; e = e.parentNode || e.host)
+     if (e === this || over && e.type === 'file' && (!own || e === own)) return '';
+   return 'covered by ' + h.nodeName.toLowerCase();

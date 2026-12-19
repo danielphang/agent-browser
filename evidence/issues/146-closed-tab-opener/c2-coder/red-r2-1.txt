@@ -1,0 +1,55 @@
+$ uv run pytest -q -l tests/test_tab_closes.py   # at merge b1ef044 + the new R2-1 test, before the fix
+F..F                                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_act_whose_tab_closes_itself_continues_in_the_opener_at_once _______
+
+browser = <test_tab_closes.FakeChrome object at 0x10ab90ad0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10aeeee40>
+
+    def test_act_whose_tab_closes_itself_continues_in_the_opener_at_once(browser, capsys):
+        code, out, _ = run_abx(["text"], capsys)
+        assert code == 0 and out[1] == "new tab: http://site.test/picker"  # A opened B: B is the agent's tab now
+    
+        code, out, secs = run_abx(["press", "Enter"], capsys)  # B's Enter handler calls window.close()
+>       assert code == 0 and out[0] == "ok"
+E       assert (1 == 0)
+
+_          = 0.005007874919101596
+browser    = <test_tab_closes.FakeChrome object at 0x10ab90ad0>
+capsys     = <_pytest.capture.CaptureFixture object at 0x10aeeee40>
+code       = 1
+out        = ["error: TypeError: '>' not supported between instances of 'str' and 'float'", 'closed tab: http://site.test/picker', 'url=http://site.test/seat title=Seat']
+secs       = 0.47429675003513694
+
+tests/test_tab_closes.py:118: AssertionError
+________ test_act_whose_tab_closes_reports_no_http_status_of_the_opener ________
+
+browser = <test_tab_closes.OpenerServed404 object at 0x10af5f5c0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10af5e520>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2515/test_act_whose_tab_closes_repo0')
+
+    def test_act_whose_tab_closes_reports_no_http_status_of_the_opener(browser, capsys, tmp_path):
+        """R2-1: the press only closed the picker, so it loaded no page. The opener's 404 came before it and is no answer
+        to it: no `HTTP` line, and the action log records no status for the press."""
+        browser.__class__ = OpenerServed404
+        run_abx(["text"], capsys)
+    
+        code, out, _ = run_abx(["press", "Enter"], capsys)
+        assert code == 0 and out[0] == "ok" and "closed tab: http://site.test/picker" in out
+>       assert not any("HTTP" in line for line in out)
+E       assert not True
+E        +  where True = any(<generator object test_act_whose_tab_closes_reports_no_http_status_of_the_opener.<locals>.<genexpr> at 0x10af3f6b0>)
+
+_          = 0.5106814170721918
+browser    = <test_tab_closes.OpenerServed404 object at 0x10af5f5c0>
+capsys     = <_pytest.capture.CaptureFixture object at 0x10af5e520>
+code       = 0
+out        = ['ok', 'closed tab: http://site.test/picker', 'url=http://site.test/seat title=Seat', "HTTP 404 (from Chrome's cache; nothing was sent)"]
+tmp_path   = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2515/test_act_whose_tab_closes_repo0')
+
+tests/test_tab_closes.py:232: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tab_closes.py::test_act_whose_tab_closes_itself_continues_in_the_opener_at_once
+FAILED tests/test_tab_closes.py::test_act_whose_tab_closes_reports_no_http_status_of_the_opener
+2 failed, 2 passed in 1.89s
+exit=1

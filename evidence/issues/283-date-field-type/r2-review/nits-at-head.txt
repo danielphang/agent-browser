@@ -1,0 +1,27 @@
+# r1 review nits and RV1/V3, re-checked at HEAD
+e244d33f06707962ac809bfaf43eafcf96ede844
+$ grep -n "DOM.describeNode" abx/tests/test_allowlist.py
+20:ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
+$ grep -n "Main asks none" abx/tests/test_type.py
+225:# A fourth question to the page: is the node such a field (DATE_FIELD_JS)? Main asks none and presses 20-80% across
+$ grep -n "first_part" abx/abx/cli.py
+599:        node = await self.on_ref(el.first_part(ref.node))
+$ grep -c "r2-verifier\|rvf1\|r1-review" REPORT.md
+0
+$ grep -n "adds lines only" REPORT.md
+15:  Month part is hidden, and a field with no part. Every test change since `1cdfdd9a` adds lines only
+69:| tests-untouched: git diff 1cdfdd9a HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds lines only (73 + 37, 0 removed), so no ruling is needed | pass | `r1-verifier/tests-untouched.txt` |
+$ sed -n 57,66p skills/browser/SKILL.md
+- **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
+  `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
+  `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref
+  starts at its first part, so type every part in the order the field shows them. On such a field, `not clickable
+  (covered by button "Show … picker …")` means the page laid the field's own calendar button over it, not a popup to
+  close, and `click` refuses that button as `(hidden)`: click the text field before it, `abx press Tab` into the first
+  part, set each part with `abx press ArrowUp`/`ArrowDown` (`Tab` to the next), then check the value with
+  `snapshot --all`.
+  A field the snapshot marks `(readonly)` takes no typing (`cannot type into … (read-only input)`): click it and
+  pick the date in the calendar.
+$ grep -n "Season\|Local when" ../r2-verifier/main-vs-branch.txt
+16:Season                                       0/3         0/3  ok -> 2027-03; ok -> 32028-01 || ok -> 2027-03
+17:Local when                                   0/3         0/3  ok -> 162029-01-02T10:30; ok -> 2027-01-02T02:16; ok -> 21620-01-02T02:09 || ok -> 202910-02-16T03:00

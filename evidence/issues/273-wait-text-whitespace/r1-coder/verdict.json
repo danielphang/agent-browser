@@ -1,0 +1,51 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 273 (no comments)",
+    "abx/abx/cli.py (cmd_text, cmd_wait, listed_frames, Fail)",
+    "abx/abx/page.py (TEXT_JS, FRAMES_SEEN_JS, _name, pick_option, Tab._world/eval/read/location)",
+    "abx/tests/test_frames.py (FakeChrome, observe, wait tests)",
+    "abx/tests/test_tabs.py, abx/tests/test_it_coverage.py, abx/tests/test_it_scripts.py, abx/tests/CONTRACT.md",
+    "stealth-check/t_abx.py (abx(), check(), ALL_CHECKS, check_shadow_text, main flow)",
+    "stealth-check/server.py, stealth-check/www/shadow.html, cutemoji.html, page2.html",
+    "skills/browser/SKILL.md (wait lines 38-46, 162-164)",
+    "README.md (Development), DESIGN-abx.md (wait), DECISIONS.md (tail)",
+    ".github/workflows/test.yml"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch head d9be25a5: 701 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof (unit): tests/test_wait_text.py is red on the tests commit 67ce3d98 with main's code (6 failed: the 5 snapshot strings and `Book  \\n now` time out; 6 passed: raw-copied strings and the 3 not-on-page strings), 12 passed on the branch (unit.txt)", "result": "pass", "evidence": "red.txt"},
+    {"name": "issue proof (real Chrome): on spaces.html, `wait --text` on each string copied from `snapshot` (`Tee times Monday`, `Price: $45 · 4 spots`, `Price: $45`, `Book now`) and the two cells joined (`7:05 AM $45`) exits 0 in 0.12 s; strings copied from `text` (U+00A0, tab) still exit 0; `Price: $46` still times out (exit 1)", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "main-vs-branch regression run: the same script and page on main's code (ce6ca774): the 5 snapshot strings each time out after 3 s, exit 1; the text-copied strings exit 0 and `Price: $46` times out on both. No case does better on main (branch run: repro-branch.txt)", "result": "pass", "evidence": "repro-main.txt"},
+    {"name": "integration run t_abx.py on the branch (code equal to d9be25a5 apart from the cmd_wait docstring wording, tightened after the run): SUMMARY 176 PASS, 0 FAIL, 5 not exercised, exit 0; the new #273 check PASS with waits of 0.12-0.13 s (line 130)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests-untouched: git diff 67ce3d98 d9be25a5 -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds lines only (57 + 15 + 11, 0 removed)", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "focus checks of the integration run (frontmost restored, no focus steal)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py cmd_wait (`has`)",
+      "claim": "The page side collapses with JS `\\s`, the wanted string with Python `str.split()`. They disagree on U+FEFF (JS only) and U+001C-U+001F, U+0085 (Python only). A page that separates two words with one of those and a string copied from `snapshot` would still time out. Rare on real pages; recorded in DECISIONS.md.",
+      "evidence": "Measured with `python3 -c` and `node -e` over U+0000-U+FFFF in this session: Python-only 0x1c 0x1d 0x1e 0x1f 0x85; JS-only 0xfeff",
+      "reproduced": true,
+      "fix": "None proposed: matching Python's set in JS (`/[\\s\\x1c-\\x1f\\x85]+/g`) costs reader load for characters no observed page uses."
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py:525, cli.py:608 (select label), page.py:220 (_name), page.py:397 (pick_option norm)",
+      "claim": "`\" \".join(s.split())` now appears in four places. Folding them into one helper is a separate refactor outside #273's scope.",
+      "evidence": "grep -n 'join(' abx/abx/cli.py abx/abx/page.py: cli.py:525, cli.py:608, page.py:220, page.py:397",
+      "reproduced": true
+    }
+  ],
+  "summary": "wait --text now collapses whitespace runs on both sides: the page text in the isolated world (`.replace(/\\s+/g, ' ')`, page and listed frames alike) and the wanted string in Python (`' '.join(text.split())`). Red on the tests commit, green after; real-Chrome repro times out on main and exits 0 in 0.12 s on the branch; t_abx.py 176 PASS 0 FAIL with the new #273 check. SKILL.md, DESIGN-abx.md, README (unit suite needs node) and DECISIONS.md updated. No new CDP method, no tell. Comment Sicko (no-comments) not spawned: this session has no agent-spawning tool; the diff adds no `#` comment in production code, and the docstring change says what wait matches."
+}

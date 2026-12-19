@@ -1,0 +1,25 @@
+Gatekeeper spot check, burn-down loop 5, PR #333 at b55ed3d6 (origin/main 84774172 already merged as 483e43fe).
+
+Last verifier: r4-verifier/verdict.json (gate pass, 0 findings).
+- r4-verifier/integration.txt: last line "SUMMARY: 227 PASS, 0 FAIL, 9 not exercised, 768 INFO; exit 0"; lines 194-197
+  are #235's four checks, all PASS (click to /slow17 exit 0 in 18.2 s; back exit 0 in 17.2 s with url=/slow17 and
+  server GETs of /slow17=2; open of /slow33 exit 1 "still loading" then wait exit 0; open /after exit 0). Line 185:
+  the alert during `wait` still exits 3. Matches the verdict's issue-proof check.
+- r4-verifier/screen-state.txt: bundleID="com.apple.loginwindow" (locked). Matches the focus checks' not-exercised.
+- r4-verifier/main-vs-branch.txt: main 223 PASS 4 FAIL, branch 227 PASS 0 FAIL; the four differing checks are #235's;
+  "checks main passes that the branch fails: 0". Matches the regression check.
+- r4-verifier/mutation-oopif.txt: under the mutation, test_a_frame_that_stops_answering_while_the_page_draws_is_handed_off_not_called_loading
+  fails with exit 1 "the page is still loading" against 3 ("1 failed, 55 passed", exit 1). Matches R2-235-1 closed.
+
+Last reviewer: r1-review2/verdict.json (gate pass, 2 nits).
+- r1-review2/pytest.txt: "858 passed in 87.22s", exit=0. Matches.
+- r1-review2/tests-diff.txt: branch commits b6c6578e..HEAD: "149 +" only; remerge-diff of 483e43fe shows only the four
+  #235 ALL_CHECKS texts moved and the renumbering. Matches.
+
+Recomputed by the gatekeeper at b55ed3d6:
+- git log -p --first-parent --no-merges b6c6578e..HEAD -- abx/tests stealth-check/t_abx.py: 149 added, 0 removed/changed.
+- git show --remerge-diff 483e43fe: the only changed test lines are #235's own (index renumber + comment), ruled
+  accepted in DECISIONS.md (#235 entry, "Ruling on the merge's test changes (r4 verifier, loop 5)"). No unruled test change.
+- HEAD differs from the r4-verified 42a7f022 only in DECISIONS.md and evidence/ (git diff --stat 42a7f022 HEAD).
+ .../r4-verifier/verdict.json                       |    24 +
+ 28 files changed, 23383 insertions(+)

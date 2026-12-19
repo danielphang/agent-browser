@@ -1,0 +1,49 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/gate.py, report.py",
+    "gh issue view 290 (body, no comments)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cdp.py",
+    "abx/abx/cli.py (whole file)",
+    "abx/abx/chrome.py (whole file)",
+    "abx/abx/page.py (Tab: send, event, _world, eval, read, location, crashed, settle, screenshot)",
+    "abx/tests/test_allowlist.py, test_leave_site.py, test_upload.py (fakes), test_cdp.py (FakeChrome), test_it_coverage.py",
+    "stealth-check/t_abx.py (header, check, abx, doc_request, ref, ALL_CHECKS, check_crashed_tab, check_alert_blocks_open, run_checks), server.py, www/page2.html, www/probe.js (head)",
+    "skills/browser/SKILL.md (output lines, open, errors, Rules)",
+    "DESIGN-abx.md (CDP allowlist, Act, open)",
+    "TELLS.md (A, B, D sections)",
+    "DECISIONS.md (#284-#289 entries)",
+    "evidence/issues/289-crashed-tab-open (INTENT.md, r1-coder/verdict.json)",
+    "scratchpad scan4/dl_events.py (the issue's scanner script)"
+  ],
+  "checks": [
+    {"name": "tests red before the fix: tests commit 54030360 with main's abx code: the 2 download tests fail for the bug (click prints a bare ok with no download line; open exits 1 `navigation failed: net::ERR_ABORTED`); the 2 guards (a plain click prints no download line, an ERR_ABORTED open with no download still fails) pass, as on main; 762 pass", "result": "pass", "evidence": "red.txt"},
+    {"name": "full unit suite at 29e81b30: 764 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof Done-when 1 (unit): a fake websocket replaying Chrome 158's download messages makes `abx click` and `abx open` print exactly ok / `download: statement.csv (completed)` / url=, exit 0; open answered ERR_ABORTED without a download still exits 1; a click with no download prints no download line", "result": "pass", "evidence": "proof-unit.txt"},
+    {"name": "issue proof Done-when 2 (integration checks 214 and 215, run 2 at 29e81b30): `abx click` on dl.html's link and `abx open` of statement.csv each print `download: statement.csv (completed)` and url=dl.html, exit 0, one server GET, exactly one new 26-byte file in the run's download folder, no statement* in ~/Downloads", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration t_abx.py, lane A, screen locked, run 2 at 29e81b30: 215 PASS, 0 FAIL, 5 not exercised (focus checks), exit 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "no new tell on the download page: dl.html loads the probe; its rows read webdriver false, no cdpNow/cdpEver, no untrusted input, no globals, 0 hidden/unfocused inputs, the click had 56 moves and buttons 1, outer > inner; the probe-wide checks (A1, B1, C1, B2, B5, C2, C10, A4, A11, B3) pass in run 2", "result": "pass", "evidence": "dl-probe.txt"},
+    {"name": "main-vs-branch regression run: repro/e2e.py, 9 steps, main's abx (git archive 8c9f07af) vs the branch's abx code (same as 987ea274 and 29e81b30, abx/ unchanged since), own throwaway Chrome each: branch adds the download line on click (S1, and S6 with a 3 s server delay) and exits 0 on open (S2, S7) where main exits 1; a target=_blank download (S3), a 204 click (S4), a 204 open (S5, exit 1 on both), a plain link (S8) and a plain open (S9) match main; one GET and at most one file per step on both; ~/Downloads unchanged. Main does better on no step", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "mutation: with report_downloads' wait cut to 0.01 s (the state seen when the act ends), both download tests fail (`inProgress`); restored, they pass", "result": "pass", "evidence": "mutation-wait.txt"},
+    {"name": "allowlist: abx/abx uses only the two download event names (cli.py); every token is allowlisted; no CDP command added", "result": "pass", "evidence": "proof-unit.txt"},
+    {"name": "tests-untouched: `git diff 54030360 -- abx/tests stealth-check/t_abx.py` at 29e81b30 is empty; the tests commit itself has added lines only (0 removed or changed); no merge commits", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-1.txt show com.apple.loginwindow; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code"}
+  ],
+  "findings": [
+    {"id": "C290-1", "severity": "nit", "lens": "fixture", "location": "stealth-check/server.py end_headers (commit 29e81b30)", "claim": "The fixture changed after the tests commit; no test line did. Integration run 1 failed check 215 on its `one GET` condition only: the probe server sends Last-Modified and no Cache-Control, so Chrome served the `open` of statement.csv from its HTTP cache (file saved, download line printed, no request). server.py now also sends `Cache-Control: no-store` for .csv, as a statement is sent in life; the check lines stay as committed, so each command must reach the server exactly once. Recorded in DECISIONS.md for the verifier to see.", "evidence": "integration-1.txt line 181 (FAIL detail: server GETs=0, new files=['statement (1).csv']); it-1/headers.jsonl (one /statement.csv GET in the whole run); repro/spike_cache.txt (tests-commit server: 1 then 0 GETs; no-store: 1 then 1); tests-untouched.txt (the server.py diff)", "reproduced": true},
+    {"id": "C290-2", "severity": "nit", "lens": "scope", "location": "abx/abx/cli.py Run.report_downloads", "claim": "A download a page starts in a new tab (target=_blank to an attachment) is saved with a plain `ok` and no download line, as on main: the new tab's session is not the agent's, so no Page event reaches abx. SKILL.md tells the agent not to click again and to ask the user. Proposed as a follow-up issue (new_issues).", "evidence": "main-vs-branch.txt S3 (both: exit 0, plain ok, new file statement (2).csv, one GET)", "reproduced": true},
+    {"id": "C290-3", "severity": "nit", "lens": "process", "location": "whole diff", "claim": "Comment Sicko (no-comments) and /deslop were not run: this session has no subagent tool and cursor-team-kit is not installed. no-comments was applied by hand: the fix adds one # comment (Run.downloads: the record's shape), extends cmd_open's existing why-comment, and one docstring (report_downloads)."}
+  ],
+  "deviations": [
+    {"design_ref": "issue #290 Proposed fix: in cmd_open, treat ERR_ABORTED together with a download event as loaded", "what": "cmd_open reads `isDownload` from Page.navigate's answer (Chrome 158: true for an attachment, false for an HTTP 204, both with net::ERR_ABORTED)", "assessment": "accepted", "reason": "It is Chrome's answer for this navigation, in the same reply: nothing waits for an event and no unrelated download turns a failed open into ok (repro/spike_download.txt). If Chrome drops the experimental field, open fails as on main. Recorded in DECISIONS.md."},
+    {"design_ref": "issue #290 Proposed fix: in act, after fn(), look in self.cdp.events for Page.downloadWillBegin", "what": "Run.main sets a Page.downloadWillBegin handler (next to the dialog handler) that records begun downloads; act waits for each one's end through CDP.event with a new `where` filter on params", "assessment": "accepted", "reason": "The scan was the first version and failed 33 existing unit tests whose fake CDP objects have no `events` list (AttributeError); the coder may not edit tests. The handler keeps the record to real runs; progress still lives in CDP.events. Recorded in DECISIONS.md."}
+  ],
+  "summary": "Measured first on a throwaway Chrome 158 (repro/spike_download.txt): a Page-enabled session gets Page.downloadWillBegin before the call's answer and Page.downloadProgress until `completed`; Page.navigate answers an attachment with net::ERR_ABORTED and isDownload true, an HTTP 204 with ERR_ABORTED and isDownload false; a profile Preferences file keeps downloads out of ~/Downloads. Fix (+18 -2 in cli.py, +4 -4 in cdp.py): Run.main records downloadWillBegin through a handler; act prints `download: <suggested name> (<state>)` before the url line, waiting up to the CDP timeout (15 s) for the download to end; cmd_open no longer fails when isDownload is true. No CDP command added; the two events join the allowlist (TELLS B15). Docs: SKILL.md (the line, where the file goes, never repeat the act, the new-tab case), DESIGN-abx.md, TELLS.md, DECISIONS.md. Integration run 1 failed one condition of check 215 because Chrome served the second fetch from its cache; server.py now sends the .csv no-store (check lines unchanged), and run 2 passes 215/215 gating checks with 5 focus checks not exercised on the locked screen."
+}

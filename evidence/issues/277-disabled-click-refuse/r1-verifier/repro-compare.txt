@@ -1,0 +1,18 @@
+| # | case | cmd | main exit / line | main page events | branch exit / line | branch page events |
+|---|---|---|---|---|---|---|
+| 1 | disabled button (span child) | click | 0 `ok` | {"pointermove": 52, "mousemove": 52, "pointerdown": 1, "pointerup": 1} frame fnone -> FEV {"mousemove":5} | 1 `error: not clickable (disabled)` | none |
+| 2 | disabled checkbox in <label> | click | 0 `ok` | {"pointermove": 44, "mousemove": 44, "pointerdown": 1, "pointerup": 1} | 1 `error: not clickable (disabled)` | none |
+| 3 | button in disabled fieldset | click | 0 `ok` | {"pointermove": 39, "mousemove": 39, "pointerdown": 1, "pointerup": 1} | 1 `error: not clickable (disabled)` | none |
+| 4 | button in first <legend> of disabled fieldset (enabled) | click | 0 `ok` | {"pointermove": 27, "mousemove": 27, "pointerdown": 1, "pointerup": 1, "mousedown": 1, "mouseup": 1, "click": 1} | 0 `ok` | {"pointermove": 35, "mousemove": 35, "pointerdown": 1, "mousedown": 1, "pointerup": 1, "mouseup": 1, "click": 1} frame fnone -> FEV {"mousemove":4} |
+| 5 | aria-disabled button (enabled) | click | 0 `ok` | {"pointermove": 42, "mousemove": 42, "pointerdown": 1, "pointerup": 1, "mousedown": 1, "mouseup": 1, "click": 1} | 0 `ok` | {"pointermove": 42, "mousemove": 42, "pointerdown": 1, "mousedown": 1, "pointerup": 1, "mouseup": 1, "click": 1} |
+| 6 | disabled option in listbox | click | 0 `ok` | {"pointermove": 43, "mousemove": 43, "pointerdown": 1, "pointerup": 1} | 1 `error: not clickable (disabled)` | none |
+| 7 | option in disabled optgroup | click | 0 `ok` | {"pointermove": 31, "mousemove": 31, "pointerdown": 1, "pointerup": 1, "wheel": 1} | 1 `error: not clickable (disabled)` | none |
+| 8 | enabled option | click | 0 `ok` | {"pointermove": 22, "mousemove": 22, "pointerdown": 1, "pointerup": 1, "mousedown": 1, "mouseup": 1, "click": 1, "wheel": 1, "input": 1, "change": 1} | 0 `ok` | {"pointermove": 41, "mousemove": 41, "pointerdown": 1, "mousedown": 1, "pointerup": 1, "mouseup": 1, "click": 1, "input": 1, "change": 1} |
+| 9 | disabled <select> | select | 1 `error: cannot select (disabled)` | none | 1 `error: cannot select (disabled)` | none |
+| 10 | disabled text field | type | 1 `error: cannot type into e5 (disabled input)` | none | 1 `error: cannot type into e5 (disabled input)` | none |
+| 11 | disabled file input | upload | 1 `error: no file chooser opened; upload needs the file input, ` | {"pointermove": 26, "mousemove": 26, "pointerdown": 1, "pointerup": 1} | 1 `error: not clickable (disabled)` | none |
+| 12 | disabled fieldset in iframe | click | 0 `ok` | {"pointermove": 18, "mousemove": 18} frame FEV {"mousemove":5} -> FEV {"mousemove":24} | 1 `error: not clickable (disabled)` | none |
+| 13 | disabled button below the fold | click | 0 `ok` | {"pointermove": 66, "mousemove": 66, "pointerdown": 1, "pointerup": 1, "wheel": 10} frame FEV {"mousemove":24} -> FEV {"mousemove":24,"wheel":1} | 1 `error: not clickable (disabled)` | none |
+| 14 | hover disabled button | hover | 0 `ok` | {"pointermove": 53, "mousemove": 53, "wheel": 11} frame FEV {"mousemove":24,"wheel":1} -> FEV {"mousemove":27,"wheel":1} | 0 `ok` | {"pointermove": 42, "mousemove": 42} |
+
+steps parsed: main 14, branch 14

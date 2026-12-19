@@ -1,0 +1,17 @@
+$ git log --merges --oneline 093d37a..HEAD
+$ git diff --stat 093d37a^..HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/CONTRACT.md    |  2 +-
+ abx/tests/test_pace.py   | 41 +++++++++++++++++++++++++++++++++++++++++
+ abx/tests/test_status.py | 40 ++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 82 insertions(+), 1 deletion(-)
+$ git diff 093d37a^..HEAD -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'  (removed lines vs base)
+-| `Pacer.response` | `(domain: str, status: int) -> float` | issue #13: HTTP status of a new document on `domain`. 429/503: n = consecutive count for the domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns wait. Other status: resets n, returns 0. 0 and nothing recorded when `pace_skipped` |
+$ git log --oneline 093d37a..HEAD -- abx/tests stealth-check/t_abx.py
+09e6919 tests for #175 V2: a click from a normal page ends the paced domain's streak
+3d9856d fix(pace): an open also ends its own domain's backoff streak (#175 V1)
+0b7ce24 tests for #175 V1: an open's own domain answered, so a 200 ends its streak
+$ grep DECISIONS.md rulings
+1232:## Ruling: the `Pacer.after` row of abx/tests/CONTRACT.md (2026-12-05, #114, burn-down loop 4, r1 verifier)
+1263:## Ruling: the `Pacer.response` row of abx/tests/CONTRACT.md (2026-12-05, #175, burn-down loop 4, r1 verifier)
+1296:## Ruling: the `Pacer.response` row of abx/tests/CONTRACT.md, again (2026-12-05, #175 V1 fix wave, burn-down loop 4, r2 verifier)
+1343:## Ruling: the #175 V2 fix wave's test lines (2026-12-05, #175 V2 fix wave, burn-down loop 4, r3 verifier)

@@ -1,0 +1,47 @@
+$ (r1 HEAD 8aca9a50 abx/ with the fix wave's test_wheel_point.py) uv run pytest -q tests/test_wheel_point.py
+E       AssertionError: assert (['pane', 'pan..., 'pane', ...] == ['pane']
+E         
+E         Left contains 8 more items, first extra item: 'pane'
+E         Use -v to get more diff)
+E               abx.page.NotClickable: off-screen
+E       assert ([5] == [5]
+E         
+E         Use -v to get more diff and 5 == 9)
+E        +  where 5 = <test_wheel_point.FakePage object at 0x1093fa360>.zoom
+E       assert ([5] == [5]
+E         
+E         Use -v to get more diff and -4 == 9)
+E        +  where -4 = <test_wheel_point.FakePage object at 0x1093fa690>.zoom
+E       assert ([5] == [5]
+E         
+E         Use -v to get more diff and not True)
+E        +  where True = any(<generator object test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_burst.<locals>.<genexpr> at 0x109581700>)
+FAILED tests/test_wheel_point.py::test_with_no_point_that_wheels_the_page_the_act_is_off_screen_after_one_wheel_step_into_the_pane
+FAILED tests/test_wheel_point.py::test_a_pane_across_every_row_of_the_target_column_is_wheeled_around_from_the_page_below_it
+FAILED tests/test_wheel_point.py::test_a_node_that_takes_the_wheel_unseen_gets_one_wheel_step_not_a_burst
+FAILED tests/test_wheel_point.py::test_the_wheel_does_not_start_above_a_map_the_page_would_carry_under_the_pointer
+FAILED tests/test_wheel_point.py::test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_burst
+5 failed, 4 passed in 0.07s
+
+$ (origin/main debea4a4 abx/ with the fix wave's test_wheel_point.py) uv run pytest -q tests/test_wheel_point.py
+FAILED tests/test_wheel_point.py::test_pointer_resting_over_a_side_pane_that_scrolls_is_moved_off_it_and_the_far_click_lands
+FAILED tests/test_wheel_point.py::test_pointer_resting_over_the_focused_number_field_is_moved_off_it_and_its_value_is_kept
+FAILED tests/test_wheel_point.py::test_a_wheel_that_moved_nothing_is_tried_once_more_from_another_node_and_the_far_click_lands
+FAILED tests/test_wheel_point.py::test_with_no_point_that_wheels_the_page_the_act_is_off_screen_after_one_wheel_step_into_the_pane
+FAILED tests/test_wheel_point.py::test_a_pane_across_every_row_of_the_target_column_is_wheeled_around_from_the_page_below_it
+FAILED tests/test_wheel_point.py::test_a_node_that_takes_the_wheel_unseen_gets_one_wheel_step_not_a_burst
+FAILED tests/test_wheel_point.py::test_the_wheel_does_not_start_above_a_map_the_page_would_carry_under_the_pointer
+FAILED tests/test_wheel_point.py::test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_burst
+8 failed, 1 passed in 0.15s
+
+$ (fix wave working tree) uv run pytest -q tests/test_wheel_point.py, 10 times
+9 passed in 0.02s
+9 passed in 0.02s
+9 passed in 0.02s
+9 passed in 0.02s
+9 passed in 0.02s
+9 passed in 0.02s
+9 passed in 0.02s
+9 passed in 0.02s
+9 passed in 0.02s
+9 passed in 0.02s

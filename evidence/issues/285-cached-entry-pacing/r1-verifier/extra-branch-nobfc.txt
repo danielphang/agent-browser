@@ -1,0 +1,17 @@
+$ uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-285/evidence/issues/285-cached-entry-pacing/r1-verifier/extra.py /Users/dphang/dev/agent-browser-wt/issue-285 nobfc   (branch)
+tree: /Users/dphang/dev/agent-browser-wt/issue-285 | cli.py sha1: cde853b2ed45 | chrome flags: ['--disable-features=BackForwardCache']
+
+# P1 back to a cacheable 200 page with the back/forward cache off (HTTP cache, transferSize 0)
+$ abx open http://[::1]:8852/list   [exit 0, 1.2s]
+   out: ok
+   out: url=http://[::1]:8852/list title=page
+$ abx open http://[::1]:8852/busy-ns   [exit 0, 4.7s]
+   out: ok
+   out: url=http://[::1]:8852/busy-ns title=busy
+   out: backoff: HTTP 429 from ::1; the next act there waits 129s
+   err: paced: waiting 3.6s
+$ abx back   [exit 0, 1.1s]
+   out: ok
+   out: url=http://[::1]:8852/list title=page
+   [P1 back] server hits: []  backoff after: {'::1': 1}
+exit 0

@@ -1,0 +1,40 @@
+$ uv run --project abx python evidence/issues/183-mouse-path-viewport/r2-verifier/rest_more.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main183/abx   (main bd5117fe, git archive)
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main183/abx
+
+== A: new document under the resting pointer, then the same point twice in it
+$ abx open http://127.0.0.1:8783/topbar.html?tag=a1  exit=0 'ok'
+$ abx click 350,255  exit=0 'ok'
+$ abx open http://127.0.0.1:8783/topbar.html?tag=a2  exit=0 'ok'
+$ abx click 350,255  exit=0 'ok'
+$ abx click 350,255  exit=0 'ok'
+  [a2] expected [>=10, 0]: moves before each mousedown=[22, 22] firstMove=[350, 255] mousemoves in document=44 mousedowns=[('rest', 350, 255), ('rest', 350, 255)] document leaves=0 []
+
+== B: same-document navigation (#fragment) between two clicks at one point
+$ abx open http://127.0.0.1:8783/topbar.html?tag=b1  exit=0 'ok'
+$ abx click 350,255  exit=0 'ok'
+$ abx open http://127.0.0.1:8783/topbar.html?tag=b1#frag  exit=0 'ok'
+$ abx click 350,255  exit=0 'ok'
+  [b1] expected [N, 0] (one document): moves before each mousedown=[24, 21] firstMove=[350, 255] mousemoves in document=45 mousedowns=[('rest', 350, 255), ('rest', 350, 255)] document leaves=0 []
+
+== C: corner 2,2, a new document, 2,2 again
+$ abx open http://127.0.0.1:8783/topbar.html?tag=c1  exit=0 'ok'
+$ abx click 2,2  exit=0 'ok'
+$ abx open http://127.0.0.1:8783/topbar.html?tag=c2  exit=0 'ok'
+$ abx click 2,2  exit=0 'ok'
+  [c2] expected >=10 moves, 0 leaves: moves before each mousedown=[16] firstMove=[2, 2] mousemoves in document=16 mousedowns=[('nav', 2, 2)] document leaves=0 []
+
+== D: side channel on the moves a new document sees (and an ordinary path for comparison)
+$ abx open http://127.0.0.1:8783/topbar.html?tag=d1  exit=0 'ok'
+  listener d1: ok
+$ abx click 350,255  exit=0 'ok'
+  d1 ordinary path (from the previous point): 52 mousemoves, distinct positions=51, consecutive at an unchanged position=1, all trusted=True
+    first 3 (clientX, clientY, movementX, movementY)=[[2, 2, 0, 0], [2, 2, 0, 0], [3, 4, 1, 2]] last=[350, 255, 1, 1]
+    max |movement| in one event=16
+$ abx open http://127.0.0.1:8783/topbar.html?tag=d2  exit=0 'ok'
+  listener d2: ok
+$ abx click 350,255  exit=0 'ok'
+  d2 click at the resting point on a new document: 19 mousemoves, distinct positions=1, consecutive at an unchanged position=18, all trusted=True
+    first 3 (clientX, clientY, movementX, movementY)=[[350, 255, 0, 0], [350, 255, 0, 0], [350, 255, 0, 0]] last=[350, 255, 0, 0]
+    max |movement| in one event=0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-183v-5f9l4aaq
+exit=0

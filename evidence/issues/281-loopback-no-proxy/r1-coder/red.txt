@@ -1,0 +1,39 @@
+# tests commit 0aad8021 on main's code (a30e58b1); abx/abx untouched: 0 diff lines
+$ cd abx && uv run pytest -q tests/test_launch.py -k proxy --tb=line -rf
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+E   Failed: abx launched Chrome while one answers on the port
+/Users/dphang/dev/agent-browser-wt/issue-281/abx/tests/test_launch.py:282: Failed: abx launched Chrome while one answers on the port
+E   abx.chrome.Unavailable: port 63745 is in use by another program (pid 86101: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/pytest -q tests/test_launch.py -k proxy --tb=line -rf); free it or use another port
+/Users/dphang/dev/agent-browser-wt/issue-281/abx/abx/chrome.py:123: abx.chrome.Unavailable: port 63745 is in use by another program (pid 86101: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/pytest -q tests/test_launch.py -k proxy --tb=line -rf); free it or use another port
+E   ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 63747)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/selector_events.py:685: ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 63747)
+E   websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+/Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/lib/python3.13/site-packages/websockets/asyncio/client.py:790: websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+=========================== short test summary info ============================
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[closed]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[refusing]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[closed]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[refusing]
+4 failed, 13 deselected in 1.07s
+exit=1
+
+# the same tests inside the whole file (earlier tests call urlopen first, with no proxy in the env)
+$ cd abx && uv run pytest -q tests/test_launch.py --tb=line -rf
+.............FFFF                                                        [100%]
+=================================== FAILURES ===================================
+E   Failed: abx launched Chrome while one answers on the port
+/Users/dphang/dev/agent-browser-wt/issue-281/abx/tests/test_launch.py:282: Failed: abx launched Chrome while one answers on the port
+E   abx.chrome.Unavailable: port 63805 is in use by another program (pid 86105: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/pytest -q tests/test_launch.py --tb=line -rf); free it or use another port
+/Users/dphang/dev/agent-browser-wt/issue-281/abx/abx/chrome.py:123: abx.chrome.Unavailable: port 63805 is in use by another program (pid 86105: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/pytest -q tests/test_launch.py --tb=line -rf); free it or use another port
+E   ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 63807)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/selector_events.py:685: ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 63807)
+E   websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+/Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/lib/python3.13/site-packages/websockets/asyncio/client.py:790: websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+=========================== short test summary info ============================
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[closed]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[refusing]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[closed]
+FAILED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[refusing]
+4 failed, 13 passed in 16.25s
+exit=1

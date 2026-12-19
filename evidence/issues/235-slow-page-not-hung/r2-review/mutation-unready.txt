@@ -1,0 +1,12 @@
+# scratch copy of HEAD 3cd7f6f9 (git archive, whole tree) with one mutation in abx/abx/cli.py Run.act:
+#   a loading tab is no longer readied after Page.navigate (only a crashed one is)
+$ grep -n "self.unready = None" abx/cli.py
+331-        except (Crashed, Loading) as e:
+332-            if kind != "open":
+333-                raise
+334:            doc, self.unready = None, isinstance(e, Crashed)
+$ uv run pytest -q -p no:cacheprovider
+........................................................................ [ 93%]
+......................................................                   [100%]
+774 passed in 86.94s (0:01:26)
+exit 0

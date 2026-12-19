@@ -1,0 +1,21 @@
+# t_abx.py gating checks: main's code (it-red/results.json, export of tests commit cd129630)
+# vs branch (it/results.json, fix commit 087721ca). INFO lines left out (their names carry run paths).
+# gating checks: main 212, branch 212; same names in the same order: True
+# main: {'PASS': 203, 'NOT-EXERCISED': 5, 'FAIL': 4}  branch: {'PASS': 206, 'NOT-EXERCISED': 5, 'FAIL': 1}
+
+PASS on main, not PASS on branch (0):
+
+not PASS on main, PASS on branch (3):
+  FAIL -> PASS: type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+  FAIL -> PASS: type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)
+  FAIL -> PASS: scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and loads more rows, and the map beside it sees no wheel, 3
+
+FAIL on both (1):
+  FAIL -> FAIL: wait: tab the page opened during `wait --text` is adopted by the next command (#34)
+
+NOT-EXERCISED on both (screen locked) (5):
+  NOT-EXERCISED -> NOT-EXERCISED: launch: frontmost app restored after launch
+  NOT-EXERCISED -> NOT-EXERCISED: focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED -> NOT-EXERCISED: focus: frontmost app restored after new-tab click
+  NOT-EXERCISED -> NOT-EXERCISED: focus: frontmost app restored after new-tab click
+  NOT-EXERCISED -> NOT-EXERCISED: focus: frontmost app restored after new-tab click

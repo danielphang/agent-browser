@@ -1,0 +1,20 @@
+$ git log --merges --oneline 093d37a..HEAD
+(end merges)
+
+$ git log --oneline 093d37a..HEAD -- abx/tests stealth-check/t_abx.py  # every commit touching tests since the tests commit
+09e6919 tests for #175 V2: a click from a normal page ends the paced domain's streak
+3d9856d fix(pace): an open also ends its own domain's backoff streak (#175 V1)
+0b7ce24 tests for #175 V1: an open's own domain answered, so a 200 ends its streak
+
+$ git diff --stat 6df3e51 HEAD -- abx/tests stealth-check/t_abx.py  # since the r3-verified head (empty = untouched)
+(end diff)
+
+$ git diff --stat 6df3e51 HEAD -- . ':!evidence'  # code and docs since the r3-verified head (empty = unchanged)
+ DECISIONS.md | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+(end diff)
+
+$ grep -n "^## Ruling" DECISIONS.md | grep 175  # rulings for every changed test line (r1, r2, r3 verifiers)
+1263:## Ruling: the `Pacer.response` row of abx/tests/CONTRACT.md (2026-12-05, #175, burn-down loop 4, r1 verifier)
+1296:## Ruling: the `Pacer.response` row of abx/tests/CONTRACT.md, again (2026-12-05, #175 V1 fix wave, burn-down loop 4, r2 verifier)
+1343:## Ruling: the #175 V2 fix wave's test lines (2026-12-05, #175 V2 fix wave, burn-down loop 4, r3 verifier)

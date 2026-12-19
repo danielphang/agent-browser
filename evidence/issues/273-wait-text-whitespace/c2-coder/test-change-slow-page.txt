@@ -1,0 +1,58 @@
+# Changed test lines in abx/tests/test_slow_page.py (main's #235 fake Chrome), needed after merging origin/main:
+# the fake recognised wait's expression only as '(TEXT_JS).includes(<json>)', the shape main sends. #273's expression
+# collapses whitespace first, so the fake answered None (page unreadable) and the wait timed out.
+$ git diff HEAD -- abx/tests/test_slow_page.py
+diff --git a/abx/tests/test_slow_page.py b/abx/tests/test_slow_page.py
+index 1d1a5d19..79b4fdb6 100644
+--- a/abx/tests/test_slow_page.py
++++ b/abx/tests/test_slow_page.py
+@@ -24,7 +24,7 @@ BROWSER = {"Target.getTargets": {"targetInfos": [{"targetId": "T", "type": "page
+            "Target.attachToTarget": {"sessionId": "SID"}}
+ BROWSER_SIDE = {"Page.getNavigationHistory", "Page.navigateToHistoryEntry", "Page.captureScreenshot",
+                 "Input.dispatchMouseEvent", "Input.dispatchKeyEvent"}
+-HAS = f"({TEXT_JS}).includes("
++HAS = ".includes("
+ 
+ 
+ class Tab:
+@@ -87,8 +87,8 @@ class Tab:
+             value = {cli.DOC_JS: [self.doc, 200], SETTLE_JS: [self.url, len(text), "complete", 0],
+                      "[location.href, document.title]": [self.url, title], cli.TRANSFER_JS: 1234, cli.AGE_JS: 5.0,
+                      FRAMES_SEEN_JS: "", TEXT_JS: text}.get(expr)
+-            if expr.startswith(HAS):
+-                value = json.loads(expr[len(HAS):-1]) in text
++            if TEXT_JS in expr and HAS in expr:
++                value = json.JSONDecoder().raw_decode(expr, expr.index(HAS) + len(HAS))[0] in text
+             elif expr.startswith("[document.title, "):
+                 value = [title, []]
+             result = {"result": {"value": value}}
+
+## 1. old fake at the merge head eca30258 (branch code): the wait test fails
+$ cd <export of HEAD>/abx && uv run pytest -q tests/test_slow_page.py
+    def test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation(fake_chrome, capsys):
+        fake_chrome(Tab(START, SLOW, pending=True))
+        code, out = run_abx(["wait", "--text", "took 17", "--timeout", "5"], capsys)
+>       assert (code, out[0]) == (0, "ok"), out
+E       AssertionError: ["error: timeout: text 'took 17' not on the page after 5 s"]
+E       assert (1, 'error: t...ge after 5 s') == (0, 'ok')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_slow_page.py:148: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_slow_page.py::test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation
+1 failed, 8 passed in 15.49s
+[exit 1]
+
+## 2. new fake on main's code 4b17a7a6 (cli.py sends '(TEXT_JS).includes(<json>)'): the change alone moves no result
+$ cd <export of origin/main, new test_slow_page.py copied in>/abx && uv run pytest -q tests/test_slow_page.py
+.........                                                                [100%]
+9 passed in 11.38s
+[exit 0]
+
+## 3. new fake at the merge head (working tree)
+$ cd abx && uv run pytest -q tests/test_slow_page.py
+.........                                                                [100%]
+9 passed in 11.90s
+[exit 0]

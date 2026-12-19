@@ -1,0 +1,47 @@
+$ git diff 90194f5d HEAD -- abx/tests stealth-check/t_abx.py   # fix wave rf1 (807bf57a, f6b06369)
+diff --git a/abx/tests/test_it_proxy.py b/abx/tests/test_it_proxy.py
+index 053aa906..8890183f 100644
+--- a/abx/tests/test_it_proxy.py
++++ b/abx/tests/test_it_proxy.py
+@@ -1,5 +1,6 @@
+ """#307: the integration harness (stealth-check/t_abx.py) reaches its test Chrome directly, as abx does since #281,
+ when http_proxy and https_proxy name a closed port or a proxy that refuses every request, and no_proxy is unset."""
++import ast
+ import importlib.util
+ import json
+ import sys
+@@ -94,3 +95,14 @@ def test_thumb_boxes_reaches_the_test_chrome(t, proxied_chrome):
+ def test_crash_renderer_reaches_the_test_chrome(t, proxied_chrome):
+     t.crash_renderer("P1")
+     assert proxied_chrome == ["Page.crash"]
++
++
++def test_no_harness_call_takes_the_default_proxy():
++    """urlopen and websockets' connect go through http_proxy and https_proxy unless told otherwise. The cases above
++    reach three helpers; this case reads every call in the harness."""
++    calls = [(n, getattr(n.func, "attr", getattr(n.func, "id", None)))
++             for n in ast.walk(ast.parse(HARNESS.read_text())) if isinstance(n, ast.Call)]
++    urlopen = [c.lineno for c, name in calls if name == "urlopen"]
++    proxied_connect = [c.lineno for c, name in calls if name == "connect" and not any(
++        k.arg == "proxy" and isinstance(k.value, ast.Constant) and k.value.value is None for k in c.keywords)]
++    assert (urlopen, proxied_connect) == ([], [])
+
+removed or changed test lines in the wave (lines starting with '-', headers excluded): 0
+added lines: 10
+
+$ git log --merges --oneline 2b79b0a9..HEAD   # merge commits on the branch since the tests commit
+(none above = no merges)
+
+$ git rev-parse d53625bb:stealth-check/t_abx.py 90194f5d:stealth-check/t_abx.py HEAD:stealth-check/t_abx.py   # the harness blob r1's ruling covered vs now
+78f4bb98ada14bde49de6058365cd24f6c06e3d0
+78f4bb98ada14bde49de6058365cd24f6c06e3d0
+78f4bb98ada14bde49de6058365cd24f6c06e3d0
+
+$ git diff --stat 90194f5d HEAD -- abx/abx skills stealth-check TELLS.md abx/tests/test_allowlist.py DESIGN-abx.md   # code the integration run executes, and the tell/allowlist files
+(empty above = unchanged)
+
+$ grep -n '#307' DECISIONS.md
+3593:## The integration harness reaches its test Chrome directly, never through a proxy (2026-12-19, #307, burn-down loop 5, r1 coder)
+3610:- **Undo.** Revert the #307 squash commit.
+3612:## Ruling: the #307 fix's 30 changed lines in stealth-check/t_abx.py (2026-12-19, #307, burn-down loop 5, r1 verifier)
+3624:- **Undo.** Revert the #307 squash commit.

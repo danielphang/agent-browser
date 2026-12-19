@@ -1,0 +1,149 @@
+$ git diff b6c6578e HEAD -- abx/tests stealth-check/t_abx.py   (HEAD a9b7c62f vs the tests commit b6c6578e)
+diff --git a/abx/tests/test_slow_page.py b/abx/tests/test_slow_page.py
+index 50a718c8..4af8be17 100644
+--- a/abx/tests/test_slow_page.py
++++ b/abx/tests/test_slow_page.py
+@@ -7,6 +7,7 @@ navigation that commits after 1 s outlasts several calls. No Chrome needed."""
+ import functools
+ import json
+ import threading
++import time
+ from contextlib import suppress
+ 
+ import pytest
+@@ -155,6 +156,18 @@ def test_wait_on_a_page_that_never_arrives_ends_in_its_own_timeout(fake_chrome,
+     assert out[0] == "error: timeout: text 'took 17' not on the page after 1 s"
+ 
+ 
++def test_wait_on_a_page_still_on_its_way_ends_within_one_held_read_of_its_timeout(fake_chrome, capsys):
++    """Each read of a page Chrome holds costs a whole call timeout (15 s in life, 0.2 s here). With three reads per
++    poll and two more for the error screenshot, `wait --timeout 5` on a site that never answered took 75 s
++    (evidence/issues/235-slow-page-not-hung/r1-coder/repro/repro-branch.jsonl, "never: wait 5 s")."""
++    fake_chrome(Tab(START, SLOW, commit_s=None, pending=True))
++    t0 = time.monotonic()
++    code, out = run_abx(["wait", "--text", "took 17", "--timeout", "0"], capsys)
++    assert code == 1
++    assert out[0] == "error: timeout: text 'took 17' not on the page after 0 s"
++    assert time.monotonic() - t0 < 2.5
++
++
+ def test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading(fake_chrome, capsys):
+     fake_chrome(Tab(START, SLOW, commit_s=None, pending=True))
+     code, out = run_abx(["snapshot"], capsys)
+@@ -168,3 +181,26 @@ def test_wait_still_hands_off_a_page_a_js_dialog_holds_while_it_navigates(fake_c
+     code, out = run_abx(["wait", "--text", "took 17", "--timeout", "5"], capsys)
+     assert code == 3
+     assert out[0].startswith("error: page not responding (JS dialog open, or page hung)")
++
++
++class Leaving(Tab):
++    """Chrome answers Page.navigate while another navigation is pending: it drops that one and loads the new URL, and
++    the page it loads answers the held calls (spike_calls.txt G: Page.navigate is browser-side)."""
++
++    def handle(self, ws, msg):
++        if msg.get("method") != "Page.navigate":
++            return super().handle(ws, msg)
++        self.ws, self.to = ws, msg["params"]["url"]
++        with self.lock:
++            self.held = self.held or []
++        self.commit()
++        self.reply(msg)
++
++
++def test_open_leaves_a_page_whose_site_never_answers(fake_chrome, capsys):
++    """Without this an agent cannot leave a site that never answers: every command, `open` included, says the page
++    is still loading (evidence/issues/235-slow-page-not-hung/r1-coder/main-vs-branch.txt, "never: open another page")."""
++    fake_chrome(Leaving(START, SLOW, commit_s=None, pending=True))
++    code, out = run_abx(["open", NEXT], capsys)
++    assert (code, out[0]) == (0, "ok"), out
++    assert f"url={NEXT} title=Next page" in out
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 0785ea53..37e6d3bd 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -582,6 +582,8 @@ ALL_CHECKS = [
+     "(#235)",
+     "slow page: `abx open` of a page whose site answers after 33 s (past open's 30 s) exits 1 with `the page is still "
+     "loading`, not 3; then `wait --text` for its text exits 0, and the server sees the page once (#235)",
++    "slow page: while a page whose site never answers is still on its way (`abx open` of it exits 1 `the page is still "
++    "loading`), `abx open` of another page leaves it: exit 0 with that page's url= line (#235)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1180,6 +1182,47 @@ def check_slow_page():
+         srv.shutdown()
+ 
+ 
++NEVER_PORT = WEB_PORT + 8
++
++
++class Never(http.server.BaseHTTPRequestHandler):
++    """#235: /never answers after 600 s, later than the run; anything else at once."""
++
++    def do_GET(self):
++        if self.path == "/never":
++            time.sleep(600)
++        self.send_response(200)
++        self.send_header("Content-Type", "text/html")
++        self.send_header("Cache-Control", "no-store")
++        self.end_headers()
++        self.wfile.write(f"<!doctype html><title>{self.path}</title><p>{self.path}</p>".encode())
++
++    def log_message(self, *a):
++        pass
++
++
++def check_leave_loading():
++    """#235: a tab still loading a page whose site never answers is not a dead end: `open` of another URL navigates
++    away. Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
++    home = RUN / "home-leave"
++    env = dict(ENV, ABX_AGENT="leave", ABX_HOME=str(home))
++    site = f"http://127.0.0.1:{NEVER_PORT}"
++    srv = http.server.ThreadingHTTPServer(("127.0.0.1", NEVER_PORT), Never)
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    try:
++        n = abx("open", site + "/never", env=env)
++        o = abx("open", site + "/after", env=env)
++        check(ALL_CHECKS[219], n.code == 1 and n.line1.startswith("error: the page is still loading")
++              and o.code == 0 and o.line1 == "ok" and f"url={site}/after " in o.out,
++              f"open /never exit={n.code} ({n.secs:.1f}s) line1={n.line1!r}; open /after exit={o.code} ({o.secs:.1f}s) "
++              f"out={o.out.strip()[:200]!r}", "#235")
++        tid = json.loads((home / "agents" / "leave.json").read_text())["targetId"]
++        with suppress(OSError):  # test cleanup only
++            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
++    finally:
++        srv.shutdown()
++
++
+ def check_cut_emoji():
+     """#163: cutemoji.html cuts a review between the two halves of an emoji (a lone surrogate), in the page text, then
+     in the title. Every command there must still print ok, exit 0 and log one row, and the click land once."""
+@@ -2719,6 +2762,7 @@ def run_checks():
+     check_download()
+     # 12i a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
+     check_slow_page()
++    check_leave_loading()
+ 
+     # 13 probe-wide --------------------------------------------------------------------------------------------------------
+     time.sleep(1.5)
+
+$ git diff --numstat b6c6578e HEAD -- abx/tests stealth-check/t_abx.py   (added<TAB>removed: removed must be 0)
+36	0	abx/tests/test_slow_page.py
+44	0	stealth-check/t_abx.py
+
+$ git log --oneline b6c6578e~1..HEAD
+a9b7c62f fix(open): open leaves a tab still loading a page whose site never answers (#235)
+8a0ecce0 test(#235): open leaves a page whose site never answers
+3a1281e3 fix(wait): a page still on its way costs wait one held read, not five (#235)
+23c6eab0 test(#235): wait on a page still on its way ends within one held read of its timeout
+603b1331 fix(abx): a page still loading from a slow site is not handed off as hung (#235)
+b6c6578e test(#235): tests for #235: a page Chrome holds for a pending navigation is not handed off
+
+$ git log --format='%h %s' b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py   (commits that touch tests: the three tests commits only)
+8a0ecce0 test(#235): open leaves a page whose site never answers
+23c6eab0 test(#235): wait on a page still on its way ends within one held read of its timeout
+b6c6578e test(#235): tests for #235: a page Chrome holds for a pending navigation is not handed off
+
+$ git diff origin/main b6c6578e --numstat -- abx/tests stealth-check/t_abx.py   (tests commit vs main)
+170	0	abx/tests/test_slow_page.py
+79	0	stealth-check/t_abx.py

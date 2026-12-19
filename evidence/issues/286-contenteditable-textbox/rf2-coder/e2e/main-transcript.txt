@@ -1,0 +1,135 @@
+$ abx open http://127.0.0.1:8846/bigtextarea.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8846/bigtextarea.html title=bigtextarea
+--- stderr
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf2-286/main/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf2-286/main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf2-286/main/abx
+Installed 7 packages in 5ms
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8846/bigtextarea.html · bigtextarea
+- heading "Editing Article" [e6]
+- textbox "Source" = "== Section 0 == Line 0 of the article source, with some words to make it look like wiki markup [[Lin…" [e3]
+- textbox "Summary" [e4]
+- button "Publish changes" [e489]
+- link "Cancel" [e491] -> http://127.0.0.1:8846/page2.html
+--- stderr
+
+
+$ abx open http://127.0.0.1:8846/bigrolebox.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8846/bigrolebox.html title=bigrolebox
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8846/bigrolebox.html · bigrolebox
+- heading "Reply" [e497]
+- textbox "Message Body" = "Quoted reply line 0: thanks for the update on the order, we will follow up with the details shortly.…" [e499]
+- button "Send" [e800]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8846/long.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8846/long.html title=long
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8846/long.html · long
+- textbox "Notes" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e804]
+- textbox "Long input" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e805]
+- textbox "Long password" = "••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••…" [e806]
+- textbox "Role box" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e814]
+- StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value." [e817]
+- StaticText "The bare div ends with the word zebra." [e819]
+- StaticText "short text" [e820]
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8846/long.html · long
+- StaticText "The bare div ends with the word zebra." [e819]
+--- stderr
+
+
+$ abx snapshot --find walrus
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8846/long.html · long
+(nothing matches "walrus")
+--- stderr
+
+
+$ abx snapshot --find heron
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8846/long.html · long
+(nothing matches "heron")
+--- stderr
+
+
+$ abx snapshot --find otter
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8846/long.html · long
+(nothing matches "otter")
+--- stderr
+
+
+$ abx open http://127.0.0.1:8846/rte-long.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8846/rte-long.html title=rte-long
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8846/rte-long.html · rte-long
+- heading "Edit post" [e830]
+- iframe "Rich Text Area" -> about:srcdoc
+  - heading "Opening hours" [f1e832]
+  - StaticText "We are open Monday to Friday from nine to five, and on Saturday mornings from ten until one in the afternoon." [f1e835]
+  - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e837]
+--- stderr
+
+
+$ abx snapshot --find closed on public
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8846/rte-long.html · rte-long
+- iframe "Rich Text Area" -> about:srcdoc
+  - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e837]
+--- stderr
+
+

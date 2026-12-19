@@ -1,0 +1,39 @@
+# this branch's abx at ca1c73e6 (abx/abx unchanged since 612e3bf4); same script and www
+$ uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-187/evidence/issues/187-frame-probe/rf1-coder/precondition.py abx
+abx project: /Users/dphang/dev/agent-browser-wt/issue-187/abx (git HEAD ca1c73e6)
+launch: (0, 'url=http://127.0.0.1:8787/index.html?tag=launch title=probe')
+prior=http://[::1]:8788/first -> url=http://[::1]:8788/first title=Too Many Requests
+  precondition=page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://[::1]:8788/first -> url=http://[::1]:8788/first title=Too Many Requests
+  precondition=blank+page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://[::1]:8788/first -> url=http://[::1]:8788/first title=Too Many Requests
+  precondition=page2+blank+page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/no-such-page.html -> url=http://127.0.0.1:8787/no-such-page.html title=Error response
+  precondition=page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/no-such-page.html -> url=http://127.0.0.1:8787/no-such-page.html title=Error response
+  precondition=blank+page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/no-such-page.html -> url=http://127.0.0.1:8787/no-such-page.html title=Error response
+  precondition=page2+blank+page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/index.html?tag=prior -> url=http://127.0.0.1:8787/index.html?tag=prior title=probe
+  precondition=page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/index.html?tag=prior -> url=http://127.0.0.1:8787/index.html?tag=prior title=probe
+  precondition=blank+page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/index.html?tag=prior -> url=http://127.0.0.1:8787/index.html?tag=prior title=probe
+  precondition=page2+blank+page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://localhost:8787/index.html?tag=prior -> url=http://localhost:8787/index.html?tag=prior title=probe
+  precondition=page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://localhost:8787/index.html?tag=prior -> url=http://localhost:8787/index.html?tag=prior title=probe
+  precondition=blank+page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://localhost:8787/index.html?tag=prior -> url=http://localhost:8787/index.html?tag=prior title=probe
+  precondition=page2+blank+page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/frames.html?tag=prior -> url=http://127.0.0.1:8787/frames.html?tag=prior title=Frames
+  precondition=page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/frames.html?tag=prior -> url=http://127.0.0.1:8787/frames.html?tag=prior title=Frames
+  precondition=blank+page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/frames.html?tag=prior -> url=http://127.0.0.1:8787/frames.html?tag=prior title=Frames
+  precondition=page2+blank+page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+SUMMARY page2: tell 0/5
+SUMMARY blank+page2: tell 0/5
+SUMMARY page2+blank+page2: tell 0/5
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-187p-mwremdkz
+[exit 0]

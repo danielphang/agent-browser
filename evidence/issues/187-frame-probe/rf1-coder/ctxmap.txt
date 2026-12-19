@@ -1,0 +1,120 @@
+# Live execution context ids after each `abx open` (ctxmap.py), with main's abx at origin/main 5cf7abb8 plus ctxmap-world-log.patch
+# (logs, per call of Tab._world, the world id it made or kept and each CDPError). '| created N' = the abx world id;
+# 'live contexts' = ids 1..24 a Runtime.evaluate answers, as href/top-or-frame/main-or-other world.
+# Run 1 (ctxmap1.txt in the scratchpad): the fb22ef69 precondition, localhost/page2.html then 127.0.0.1/frames.html.
+$ uv run --project <dbgabx> python ctxmap.py <dbgabx> stealth-check/www http://127.0.0.1:8787/index.html?tag=x http://localhost:8787/page2.html http://127.0.0.1:8787/frames.html ...
+$ abx open http://127.0.0.1:8787/index.html?tag=x
+  exit=0 url=http://127.0.0.1:8787/index.html?tag=x title=probe
+    | C3E7B2 created 2
+    | C3E7B2 ctx=2 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | C3E7B2 created 4
+  live contexts: 3=127.0.0.1:8787/index.html?tag=x/top/other  4=127.0.0.1:8787/index.html?tag=x/top/other
+$ abx open http://localhost:8787/page2.html
+  exit=0 url=http://localhost:8787/page2.html title=Page two
+    | C3E7B2 created 4
+    | C3E7B2 ctx=4 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | C3E7B2 created 5
+  live contexts: 1=localhost:8787/page2.html/top/other  5=localhost:8787/page2.html/top/other
+$ abx open http://127.0.0.1:8787/frames.html
+  exit=0 url=http://127.0.0.1:8787/frames.html title=Frames
+    | C3E7B2 created 5
+    | C3E7B2 ctx=5 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | C3E7B2 created 8
+  live contexts: 1=127.0.0.1:8787/frames.html/top/main  4=127.0.0.1:8787/frame.html?name=same/frame/main  8=127.0.0.1:8787/frames.html/top/other
+$ abx open http://localhost:8787/page2.html
+  exit=0 url=http://localhost:8787/page2.html title=Page two
+    | C3E7B2 created 8
+    | C3E7B2 ctx=8 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | C3E7B2 created 5
+  live contexts: 1=localhost:8787/page2.html/top/other  5=localhost:8787/page2.html/top/other
+$ abx open http://127.0.0.1:8787/page2.html
+  exit=0 url=http://127.0.0.1:8787/page2.html title=Page two
+    | C3E7B2 created 5
+    | C3E7B2 ctx=5 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | C3E7B2 created 5
+  live contexts: 1=127.0.0.1:8787/page2.html/top/other  5=127.0.0.1:8787/page2.html/top/other
+$ abx open http://localhost:8787/frames.html
+  exit=0 url=http://localhost:8787/frames.html title=Frames
+    | C3E7B2 created 5
+    | C3E7B2 ctx=5 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | C3E7B2 created 8
+  live contexts: 1=localhost:8787/frames.html/top/main  4=localhost:8787/frame.html?name=same/frame/main  8=localhost:8787/frames.html/top/other
+$ abx open http://127.0.0.1:8787/frames.html
+  exit=0 url=http://127.0.0.1:8787/frames.html title=Frames
+    | C3E7B2 created 8
+    | C3E7B2 ctx=8 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | C3E7B2 created 8
+  live contexts: 1=127.0.0.1:8787/frames.html/top/main  4=127.0.0.1:8787/frame.html?name=same/frame/main  8=127.0.0.1:8787/frames.html/top/other
+$ abx open http://localhost:8787/frames.html?late=500
+  exit=0 url=http://localhost:8787/frames.html?late=500 title=Frames
+    | C3E7B2 created 8
+    | C3E7B2 ctx=8 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | C3E7B2 created 8
+  live contexts: 1=localhost:8787/frames.html?late=500/top/main  4=localhost:8787/frame.html?name=same&late=500/frame/main  8=localhost:8787/frames.html?late=500/top/other
+$ abx open http://127.0.0.1:8787/frames.html
+  exit=0 url=http://127.0.0.1:8787/frames.html title=Frames
+    | C3E7B2 created 8
+    | C3E7B2 ctx=8 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | C3E7B2 created 8
+  live contexts: 1=127.0.0.1:8787/frames.html/top/main  4=127.0.0.1:8787/frame.html?name=same/frame/main  8=127.0.0.1:8787/frames.html/top/other
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-187c-uhu5ciwy
+
+# Run 2 (ctxmap2.txt): about:blank, then localhost/page2.html, then 127.0.0.1/frames.html?captcha=1, among others.
+$ uv run --project <dbgabx> python ctxmap.py <dbgabx> stealth-check/www http://127.0.0.1:8787/index.html?tag=x http://localhost:8787/frame.html?name=top ... about:blank http://localhost:8787/page2.html http://127.0.0.1:8787/frames.html?captcha=1 ...
+$ abx open http://127.0.0.1:8787/index.html?tag=x
+  exit=0 url=http://127.0.0.1:8787/index.html?tag=x title=probe
+    | D17F36 created 2
+    | D17F36 ctx=2 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | D17F36 created 4
+  live contexts: 3=127.0.0.1:8787/index.html?tag=x/top/other  4=127.0.0.1:8787/index.html?tag=x/top/other
+$ abx open http://localhost:8787/frame.html?name=top
+  exit=0 url=http://localhost:8787/frame.html?name=top title=Frame
+    | D17F36 created 4
+    | D17F36 ctx=4 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | D17F36 created 5
+  live contexts: 1=localhost:8787/frame.html?name=top/top/main  5=localhost:8787/frame.html?name=top/top/other
+$ abx open http://127.0.0.1:8787/fields.html
+  exit=0 url=http://127.0.0.1:8787/fields.html title=fields
+    | D17F36 created 5
+    | D17F36 ctx=5 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | D17F36 created 2
+  live contexts: 1=127.0.0.1:8787/fields.html/top/other  2=127.0.0.1:8787/fields.html/top/other
+$ abx open http://localhost:8787/frame.html?captcha=1
+  exit=0 url=http://localhost:8787/frame.html?name=captcha&vendor=google.com/recaptcha/anchor title=Frame
+    | D17F36 created 2
+  live contexts: 1=localhost:8787/frame.html?captcha=1/top/main  2=localhost:8787/frame.html?name=captcha&vendor=google.com/recaptcha/anchor/frame/main
+$ abx open http://127.0.0.1:8787/shadow.html
+  exit=0 url=http://127.0.0.1:8787/shadow.html title=Shadow
+    | D17F36 created 16
+    | D17F36 ctx=16 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | D17F36 created 5
+  live contexts: 1=127.0.0.1:8787/shadow.html/top/other  5=127.0.0.1:8787/shadow.html/top/other
+$ abx open about:blank
+  exit=0 url=about:blank title=
+    | D17F36 created 5
+    | D17F36 ctx=5 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | D17F36 created 2
+  live contexts: 1=about:blank/top/other  2=about:blank/top/other
+$ abx open http://localhost:8787/page2.html
+  exit=0 url=http://localhost:8787/page2.html title=Page two
+    | D17F36 created 2
+    | D17F36 ctx=2 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | D17F36 created 4
+  live contexts: 3=localhost:8787/page2.html/top/other  4=localhost:8787/page2.html/top/other
+$ abx open http://127.0.0.1:8787/frames.html?captcha=1
+  exit=0 url=http://127.0.0.1:8787/frame.html?name=same title=Frame
+    | D17F36 created 4
+  live contexts: 1=127.0.0.1:8787/frames.html?captcha=1/top/main  4=127.0.0.1:8787/frame.html?name=same/frame/main
+$ abx open http://localhost:8787/index.html
+  exit=0 url=http://localhost:8787/index.html title=probe
+    | D17F36 created 12
+    | D17F36 ctx=12 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | D17F36 created 5
+  live contexts: 1=localhost:8787/index.html/top/other  5=localhost:8787/index.html/top/other
+$ abx open http://127.0.0.1:8787/frames.html
+  exit=0 url=http://127.0.0.1:8787/frames.html title=Frames
+    | D17F36 created 5
+    | D17F36 ctx=5 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+    | D17F36 created 8
+  live contexts: 1=127.0.0.1:8787/frames.html/top/main  4=127.0.0.1:8787/frame.html?name=same/frame/main  8=127.0.0.1:8787/frames.html/top/other
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-187c-3mmu14fc

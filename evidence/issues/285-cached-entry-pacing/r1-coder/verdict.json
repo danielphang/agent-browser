@@ -1,0 +1,50 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/gate.py",
+    "dev-skills/devel-workflow/scripts/report.py (head)",
+    "dev-skills/devel-loop-workflow/SKILL.md (lanes)",
+    "gh issue view 285 --comments",
+    "gh issue view 149 (open flake: #34 wait-popup check)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md (head); principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cli.py (DOC_JS, LOAD_ERROR_JS, doc_of, Run.act, check_status, check_challenge, cmd_open, cmd_back, main, log_row)",
+    "abx/abx/pace.py",
+    "abx/abx/page.py (Tab.read, Tab.eval, Tab.location)",
+    "abx/abx/cdp.py (event handlers)",
+    "abx/abx/chrome.py (launch, ensure)",
+    "abx/tests/test_status.py, test_challenge_count.py, test_paced_refusal.py, test_it_coverage.py, test_it_status.py; the DOC_JS fakes of the other test files",
+    "stealth-check/t_abx.py (header, check, abx, ALL_CHECKS, Busy, check_429, check_back_into_hold, check_caps, check_429_challenge, check_ordinary_title, check_leave_guard, check_leave_site_stays, run_checks)",
+    "skills/browser/SKILL.md (pacing and status paragraphs)",
+    "DESIGN-abx.md (Pacing)",
+    "TELLS.md (D12)",
+    "DECISIONS.md (#276, #284 entries)",
+    "evidence/issues/275-back-paces-destination (INTENT, r1-coder/verdict.json)",
+    "evidence/issues/174-sticky-bar-click/r1-coder/verdict.json, flakes.txt; evidence/issues/282-ref-document-binding/r1-coder/verdict.json",
+    "issue's raw scratch output: pace/nav_entry.txt, nav_entry_200.txt, e2e_back.txt (+ scripts)"
+  ],
+  "checks": [
+    {"name": "tests red before the fix: tests commit 35334b98 with main's abx code: 3 new test_status.py cases fail for the bug itself (cached 429 after `back` moves the streak to {busy.test: 2}; a page restored from the back/forward cache, after `back` and after a click, empties it to {}); the guard case (a 429 fetched again doubles the streak) passes; 729 pass", "result": "pass", "evidence": "red.txt"},
+    {"name": "full unit suite at HEAD a9027aa2: 732 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof (unit, Done-when): a cached 429 entry (transferSize 0) leaves backoff and next as they were and prints `HTTP 429 (from Chrome's cache; nothing was sent)`, no `backoff:`; a restored page (older timeOrigin, its first load's 200 entry) keeps the streak after `back` and after a click; a 429 fetched again still doubles it", "result": "pass", "evidence": "proof-unit.txt"},
+    {"name": "issue proof (integration, Done-when, check 194 at a9027aa2): `back` to the cacheable [::1] 429 page sends nothing (server hits during back = []), prints `HTTP 429 (from Chrome's cache; nothing was sent)` and no `backoff:`, backoff {::1: 1} -> {::1: 1}, ::1 next 3 s after exit", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration check 195 at a9027aa2: `back` from a no-store 429 to the 200 page before it: no request, the page's own pageshow says `restored from the back/forward cache`, backoff {::1: 1} kept", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration check 196 at a9027aa2 (guard for the error-page exception): a fresh empty-body 429 (Chrome's error page, transferSize 0) prints `backoff: HTTP 429 from ::1`, streak 1 -> 2, held 281 s", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration t_abx.py, lane A, screen locked, two full runs on the same abx code. Run 2 at a9027aa2: 195 PASS, 1 FAIL, 5 not exercised; its one FAIL is check 63 (#34 wait-popup), the open flake #149 that also fails on main and passed in run 1. Run 1: its one FAIL was check 195's old no-store premise, changed in a9027aa2. No check fails in both runs", "result": "pass", "evidence": "flakes.txt"},
+    {"name": "main-vs-branch regression run: the same real-CLI script (repro/e2e.py, headless Chrome 158) on main's abx code and on a9027aa2. S1 cached 429 `back`: main `backoff … 241s` streak 2, branch no backoff and streak 1. S2 `back` restore and S3 page Back button: main streak {}, branch {::1: 1}. S4 fresh empty-body 429: both hold. Main does better on no step", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests-untouched, abx/tests: no line added, removed or changed after the tests commit 35334b98", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "tests-untouched, stealth-check/t_abx.py: check 195 changed after the tests commit (a9027aa2: 10 lines removed or changed, 15 added)", "result": "not-exercised", "evidence": "the coder may not rule a test change; the r1 verifier rules it in DECISIONS.md (finding C285-1; diff in tests-untouched.txt)"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-1.txt show com.apple.loginwindow; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {"id": "C285-1", "severity": "blocking", "lens": "test-change rule", "location": "stealth-check/t_abx.py check_cached_429 / Cached / ALL_CHECKS[195] (commit a9027aa2)", "claim": "A test changed after the tests commit, with no ruling yet (Severity e). Check 195 went back to a no-store 200 page. The headed integration Chrome never puts a no-store page in its back/forward cache, so `back` fetched it again, a real 200, and abx rightly ended the streak (run 1 FAIL). The check now uses a cacheable 200 page whose own pageshow(persisted) text proves the restore. It keeps every earlier condition (no request, streak kept) and adds that proof, so it is stricter. abx/tests is untouched.", "evidence": "tests-untouched.txt; repro/replay195-nostore.txt (Chrome's reasons: MainResourceHasCacheControlNoStore, JsNetworkRequestReceivedCacheControlNoStoreResource, BrowsingInstanceNotSwapped); repro/replay195-cacheable.txt; integration-1.txt (run 1 FAIL detail: server hits during back=['/ok-ns']); integration.txt (run 2 PASS)", "reproduced": true, "fix": "The r1 verifier rules on the a9027aa2 diff in DECISIONS.md. The coder may not."},
+    {"id": "C285-2", "severity": "nit", "lens": "process", "location": "whole diff", "claim": "Comment Sicko (no-comments) and /deslop were not run: this session has no subagent tool, and cursor-team-kit is not installed. no-comments was applied by hand. The fix adds one # comment (TRANSFER_JS: why Chrome's error page counts as sent, a Chrome behaviour abx cannot change, guarded by check 196) and two docstring sentences."},
+    {"id": "C285-3", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py Run.check_status", "claim": "Two residual cases still count as an answer, as on main. (a) A back/forward-cache restore going forward through a page script's history.forward(): its timeOrigin is newer than the page left, and abx has no `forward` command. (b) A cached empty-body 429 shown again by `back`: Chrome's error page reads transferSize 0 whether it was fetched or not (repro/empty429.txt). Both are recorded in DECISIONS.md and INTENT.md.", "evidence": "repro/empty429.txt; DECISIONS.md #285 entry"}
+  ],
+  "summary": "check_status treated every new document after an act as a fresh answer from the site. After `back`, Chrome often shows a page without sending a request: a cached 429 (navigation entry transferSize 0) doubled the hold, and a 200 restored from the back/forward cache (its timeOrigin older than the page left) ended the streak. Pacer.response now runs only when the document is newer than the one the act left and TRANSFER_JS (one more isolated-world read, no new CDP method) is not 0. Such a page still logs its status, and an error status prints `HTTP <status> (from Chrome's cache; nothing was sent)`. Measured before coding (repro/): Chrome's own error page for an empty-body 429 reads transferSize 0 even on a fresh fetch, so the issue's `transferSize > 0` rule alone would have dropped that hold, a D12 early retry. That page counts as sent, guarded by check 196. A restore keeps its old `navigate` entry, so comparing documents replaces the issue's `type == back_forward` rule and also covers a page's own Back button. Redirects, service-worker passthrough and no-store re-fetches read transferSize > 0. Docs: SKILL.md, DESIGN-abx.md Pacing, TELLS.md D12, DECISIONS.md. Tests first (35334b98, added lines only). Check 195's premise was wrong for the headed Chrome and changed in a9027aa2, which awaits the verifier's ruling (C285-1). REPORT.md was not written: the harness refuses report files from subagents, and report.py leaves the prose to the gatekeeper."
+}

@@ -1,0 +1,357 @@
+$ CODE=/Users/dphang/dev/agent-browser-wt/issue-288/abx bash evidence/issues/288-scroll-keep-pointer/r3-verifier/vrepro.sh   (branch HEAD d60740b6; headless Chrome 9393, probe 8843)
+Wed Dec  9 03:40:41 PST 2026
+code: /Users/dphang/dev/agent-browser-wt/issue-288/abx   home: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v288r3/home-42f60b24
+715:                    or await self.tab.off_pane(*self.tab.mouse)):
+== A panes run 1: hover Result 3, scroll down 1500 twice
+$ abx hover e11
+ok
+url=http://127.0.0.1:8843/panes.html?tag=a1 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8843/panes.html?tag=a1 title=panes
+exit=0
+list=1500 rows=40 zoom=10 mapwheels=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8843/panes.html?tag=a1 title=panes
+exit=0
+list=3000 rows=60 zoom=10 mapwheels=0
+== E longform run 1: type 12 into Guests, hover Guests, scroll down 600
+$ abx type e50 12
+ok
+url=http://127.0.0.1:8843/longform.html?tag=e1 title=longform
+exit=0
+$ abx hover e50
+ok
+url=http://127.0.0.1:8843/longform.html?tag=e1 title=longform
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/longform.html?tag=e1 title=longform
+exit=0
+guests=12 name= page=600
+== G longform run 1: type 12 into Guests, hover the heading, scroll down 600
+$ abx type e71 12
+ok
+url=http://127.0.0.1:8843/longform.html?tag=g1 title=longform
+exit=0
+$ abx hover e75
+ok
+url=http://127.0.0.1:8843/longform.html?tag=g1 title=longform
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/longform.html?tag=g1 title=longform
+exit=0
+guests=12 name= page=600
+== P1 panefield run 1: type 12 into Guests (in the pane), hover Result 3, scroll down 600
+$ abx type e93 12
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p11 title=panefield
+exit=0
+$ abx hover e103
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p11 title=panefield
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p11 title=panefield
+exit=0
+list=0 guests=12 mapwheels=7
+== P2 panefield run 1: type 12 into Guests, hover Guests, scroll down 600
+$ abx type e148 12
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p21 title=panefield
+exit=0
+$ abx hover e148
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p21 title=panefield
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p21 title=panefield
+exit=0
+list=0 guests=12 mapwheels=7
+== P3 panefield run 1: type x into Search (outside the pane), hover Result 3, scroll down 600
+$ abx type e202 x
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p31 title=panefield
+exit=0
+$ abx hover e213
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p31 title=panefield
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p31 title=panefield
+exit=0
+list=600 guests= mapwheels=0
+== K panes run 1: click Result 5, hover Result 3, scroll down 1500
+$ abx click e270
+ok
+url=http://127.0.0.1:8843/panes.html?tag=k1 title=panes
+exit=0
+focused per snapshot: - button "Result 5" (focused) [e270]
+$ abx hover e266
+ok
+url=http://127.0.0.1:8843/panes.html?tag=k1 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8843/panes.html?tag=k1 title=panes
+exit=0
+list=1500 rows=40 zoom=10 mapwheels=0
+== K2 panes run 1 (r3 addition): click Result 5, hover Result 5 itself (the focused button), scroll down 1500
+$ abx click e317
+ok
+url=http://127.0.0.1:8843/panes.html?tag=kk1 title=panes
+exit=0
+focused per snapshot: - button "Result 5" (focused) [e317]
+$ abx hover e317
+ok
+url=http://127.0.0.1:8843/panes.html?tag=kk1 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8843/panes.html?tag=kk1 title=panes
+exit=0
+list=1500 rows=40 zoom=10 mapwheels=0
+== A panes run 2: hover Result 3, scroll down 1500 twice
+$ abx hover e360
+ok
+url=http://127.0.0.1:8843/panes.html?tag=a2 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8843/panes.html?tag=a2 title=panes
+exit=0
+list=1500 rows=40 zoom=10 mapwheels=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8843/panes.html?tag=a2 title=panes
+exit=0
+list=3000 rows=60 zoom=10 mapwheels=0
+== E longform run 2: type 12 into Guests, hover Guests, scroll down 600
+$ abx type e399 12
+ok
+url=http://127.0.0.1:8843/longform.html?tag=e2 title=longform
+exit=0
+$ abx hover e399
+ok
+url=http://127.0.0.1:8843/longform.html?tag=e2 title=longform
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/longform.html?tag=e2 title=longform
+exit=0
+guests=12 name= page=600
+== G longform run 2: type 12 into Guests, hover the heading, scroll down 600
+$ abx type e420 12
+ok
+url=http://127.0.0.1:8843/longform.html?tag=g2 title=longform
+exit=0
+$ abx hover e424
+ok
+url=http://127.0.0.1:8843/longform.html?tag=g2 title=longform
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/longform.html?tag=g2 title=longform
+exit=0
+guests=12 name= page=600
+== P1 panefield run 2: type 12 into Guests (in the pane), hover Result 3, scroll down 600
+$ abx type e442 12
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p12 title=panefield
+exit=0
+$ abx hover e452
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p12 title=panefield
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p12 title=panefield
+exit=0
+list=0 guests=12 mapwheels=7
+== P2 panefield run 2: type 12 into Guests, hover Guests, scroll down 600
+$ abx type e497 12
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p22 title=panefield
+exit=0
+$ abx hover e497
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p22 title=panefield
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p22 title=panefield
+exit=0
+list=0 guests=12 mapwheels=6
+== P3 panefield run 2: type x into Search (outside the pane), hover Result 3, scroll down 600
+$ abx type e551 x
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p32 title=panefield
+exit=0
+$ abx hover e562
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p32 title=panefield
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p32 title=panefield
+exit=0
+list=600 guests= mapwheels=0
+== K panes run 2: click Result 5, hover Result 3, scroll down 1500
+$ abx click e619
+ok
+url=http://127.0.0.1:8843/panes.html?tag=k2 title=panes
+exit=0
+focused per snapshot: - button "Result 5" (focused) [e619]
+$ abx hover e615
+ok
+url=http://127.0.0.1:8843/panes.html?tag=k2 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8843/panes.html?tag=k2 title=panes
+exit=0
+list=1500 rows=40 zoom=10 mapwheels=0
+== K2 panes run 2 (r3 addition): click Result 5, hover Result 5 itself (the focused button), scroll down 1500
+$ abx click e666
+ok
+url=http://127.0.0.1:8843/panes.html?tag=kk2 title=panes
+exit=0
+focused per snapshot: - button "Result 5" (focused) [e666]
+$ abx hover e666
+ok
+url=http://127.0.0.1:8843/panes.html?tag=kk2 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8843/panes.html?tag=kk2 title=panes
+exit=0
+list=1500 rows=40 zoom=10 mapwheels=0
+== A panes run 3: hover Result 3, scroll down 1500 twice
+$ abx hover e709
+ok
+url=http://127.0.0.1:8843/panes.html?tag=a3 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8843/panes.html?tag=a3 title=panes
+exit=0
+list=1500 rows=40 zoom=10 mapwheels=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8843/panes.html?tag=a3 title=panes
+exit=0
+list=3000 rows=60 zoom=10 mapwheels=0
+== E longform run 3: type 12 into Guests, hover Guests, scroll down 600
+$ abx type e748 12
+ok
+url=http://127.0.0.1:8843/longform.html?tag=e3 title=longform
+exit=0
+$ abx hover e748
+ok
+url=http://127.0.0.1:8843/longform.html?tag=e3 title=longform
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/longform.html?tag=e3 title=longform
+exit=0
+guests=12 name= page=600
+== G longform run 3: type 12 into Guests, hover the heading, scroll down 600
+$ abx type e769 12
+ok
+url=http://127.0.0.1:8843/longform.html?tag=g3 title=longform
+exit=0
+$ abx hover e773
+ok
+url=http://127.0.0.1:8843/longform.html?tag=g3 title=longform
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/longform.html?tag=g3 title=longform
+exit=0
+guests=12 name= page=600
+== P1 panefield run 3: type 12 into Guests (in the pane), hover Result 3, scroll down 600
+$ abx type e791 12
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p13 title=panefield
+exit=0
+$ abx hover e801
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p13 title=panefield
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p13 title=panefield
+exit=0
+list=0 guests=12 mapwheels=6
+== P2 panefield run 3: type 12 into Guests, hover Guests, scroll down 600
+$ abx type e846 12
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p23 title=panefield
+exit=0
+$ abx hover e846
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p23 title=panefield
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p23 title=panefield
+exit=0
+list=0 guests=12 mapwheels=6
+== P3 panefield run 3: type x into Search (outside the pane), hover Result 3, scroll down 600
+$ abx type e900 x
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p33 title=panefield
+exit=0
+$ abx hover e911
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p33 title=panefield
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8843/panefield.html?tag=p33 title=panefield
+exit=0
+list=600 guests= mapwheels=0
+== K panes run 3: click Result 5, hover Result 3, scroll down 1500
+$ abx click e968
+ok
+url=http://127.0.0.1:8843/panes.html?tag=k3 title=panes
+exit=0
+focused per snapshot: - button "Result 5" (focused) [e968]
+$ abx hover e964
+ok
+url=http://127.0.0.1:8843/panes.html?tag=k3 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8843/panes.html?tag=k3 title=panes
+exit=0
+list=1500 rows=40 zoom=10 mapwheels=0
+== K2 panes run 3 (r3 addition): click Result 5, hover Result 5 itself (the focused button), scroll down 1500
+$ abx click e1015
+ok
+url=http://127.0.0.1:8843/panes.html?tag=kk3 title=panes
+exit=0
+focused per snapshot: - button "Result 5" (focused) [e1015]
+$ abx hover e1015
+ok
+url=http://127.0.0.1:8843/panes.html?tag=kk3 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8843/panes.html?tag=kk3 title=panes
+exit=0
+list=1500 rows=40 zoom=10 mapwheels=0
+== F no saved pointer: keys.html, scroll down 2000
+$ abx scroll down 2000
+ok
+url=http://127.0.0.1:8843/keys.html title=keys
+exit=0
+scrollY=2000
+exit=0
+Wed Dec  9 03:43:17 PST 2026

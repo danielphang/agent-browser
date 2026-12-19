@@ -1,0 +1,39 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 277",
+    "git diff origin/main..HEAD (abx/abx/page.py, abx/tests/test_click_guard.py, stealth-check/t_abx.py, stealth-check/www/disabled.html, skills/browser/SKILL.md, DESIGN-abx.md)",
+    "abx/abx/page.py (Tab._world, Tab.call, hidden, blocked, hover_node, click_node)",
+    "abx/abx/cli.py (on_ref, click_ref, cmd_hover, cmd_type, cmd_select, cmd_upload)",
+    "stealth-check/www/probe.js (mousemove/mousedown counters)",
+    "evidence/issues/277-disabled-click-refuse/r1-coder/* (verdict.json, red.txt, repro277.py, repro-main.txt, integration.txt, REPORT.md)",
+    "evidence/issues/174-sticky-bar-click/r1-verifier/flakes.txt and main-run integration files (for the #164 V1 flake)"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch at d7c260c3: 698 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py run 2 at d7c260c3, nothing else running: 181 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0. Run 1 (integration.txt) had 1 FAIL, the #164 V1 late-focus type check catching the previous command's trailing keyup ('u','e','latefield'); it ran while my repro drove a second Chrome, the same FAIL is in 5 main-abx runs in evidence, and it is open issue #209", "result": "pass", "evidence": "integration-run2.txt"},
+    {"name": "tests-untouched: no branch commit after the tests commit dc8d7b1a touches abx/tests or stealth-check/t_abx.py; the tests commit adds 77 lines and removes 0; no merge commits, so no test ruling is needed in DECISIONS.md", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof (Done-when, t_abx checks 179-181, integration-run2.txt lines 114-116): click on the disabled button, disabled checkbox and the button in a disabled fieldset each exit 1 `error: not clickable (disabled)` with probe mousemoves 0 -> 0 and no mousedown; hover on the disabled button exits 0 `ok` with mousemoves 0 -> 37; the aria-disabled link click navigates to page2.html?tag=ariadis", "result": "pass", "evidence": "integration-run2.txt"},
+    {"name": "main-vs-branch regression on the same reproduction (repro/repro_v277.py, 14 commands on a local page, page's own main-world event counters): main b846c647 prints ok for 7 natively disabled targets (span-child button, checkbox in label, fieldset button, disabled option, option in disabled optgroup, fieldset button in an iframe, button below the fold) while each gets pointerdown/pointerup and mousemoves but no mousedown/click (the below-fold one also 10 wheels); the branch refuses all 7 with `not clickable (disabled)` and the page sees no event. Upload on a disabled file input: main exit 1 `no file chooser opened` after a pointer press, branch exit 1 `not clickable (disabled)` with no event. Unchanged on both: the button in the first <legend> of a disabled fieldset, an aria-disabled button and an enabled option still click (mousedown+click reach the page); select/type on disabled fields refuse as before; hover on a disabled button moves (42 moves, no press). Main does better on no row", "result": "pass", "evidence": "repro-compare.txt"},
+    {"name": "no new tell: the diff adds no CDP method (allowlist test 5 passed); DISABLED_JS runs through Tab.call in the abx isolated world like STYLE_JS/BLOCKED_JS, and a refused press sends no input at all", "result": "pass", "evidence": "tells-check.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-2.txt show com.apple.loginwindow; integration-run2.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:183-185",
+      "claim": "The snapshot marks an aria-disabled control `(disabled)` exactly like a native one (`button \"Aria Go\" (disabled) [e13]`), but click refuses only native ones; that click prints ok and the page gets mousedown+click. SKILL.md's new `(disabled)` text says a disabled control takes no click, so a reader cannot tell from the snapshot which `(disabled)` lines click refuses. Behaviour is what the issue asked for; only the docs leave it implicit.",
+      "evidence": "repro-branch.txt (snapshot line e13 and `abx click e13` exit 0); repro-compare.txt row 5",
+      "reproduced": true,
+      "fix": "Optional: add to the (disabled) note that a control marked disabled only by aria-disabled is still clicked and the page decides."
+    }
+  ],
+  "summary": "The fix holds. On the branch, click on every natively disabled target I tried (11 across t_abx and my page, including an iframe, a below-the-fold button, disabled options and a disabled file input via upload) exits 1 `not clickable (disabled)` and the page sees no event; on main the same commands print ok while the page gets mousemoves and pointerdown/pointerup but no mousedown or click (Chrome 158). Things that must still click do (first-legend button, aria-disabled button and link, enabled option), and hover still reaches a disabled button. Unit 698 passed; t_abx run 2 181 PASS 0 FAIL exit 0; run 1's single FAIL is the known main flake #209. No test line changed, no CDP method added, no new tell. Focus checks not exercised (screen locked). One nit on docs."
+}

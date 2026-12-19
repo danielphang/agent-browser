@@ -1,0 +1,49 @@
+{
+  "stage": "06-verify-after-review-fix-wave",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 290 (body; no comments); gh pr view 329 (title, body, head 01d4e88b, not draft)",
+    "evidence r1-review/deprecation.txt, rvf1-coder/verdict.json, rvf1-coder/repro/protocol_download.txt, r1-coder/repro/spike_download.py and spike_download.txt line 92, r1-coder/main-vs-branch.txt head, r1-coder and r1-verifier integration.txt download lines, REPORT.md line 30",
+    "git show c8a7d5f9 (DECISIONS.md #290 bullet, TELLS.md B15)",
+    "abx/abx/cli.py report_downloads (352-359), --timeout default (156), open's isDownload check (615-618); abx/abx/cdp.py CDP.event (64-72); stealth-check/t_abx.py ALL_CHECKS and line 1098"
+  ],
+  "checks": [
+    {
+      "name": "R290-1 fixed: the Page events' deprecation, why the Browser events are not used (they need Browser.setDownloadBehavior with eventsEnabled, confirmed from Chrome 158's protocol), and the consequence if Chrome stops sending them are now in DECISIONS.md #290, TELLS.md B15 residual (b), REPORT.md and the PR's Tradeoffs; each consequence claim matches the code",
+      "result": "pass",
+      "evidence": "r290-1-recheck.txt"
+    },
+    {
+      "name": "full unit suite at 01d4e88b: 764 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: no first-parent commit after tests commit 54030360 touches abx/tests or stealth-check/t_abx.py; no merge commits",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration t_abx.py and main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "browser behaviour unchanged: the fix wave (36df1449..HEAD) changes only DECISIONS.md and TELLS.md, and nothing under abx/, stealth-check/ or skills/ changed since 29e81b30, the head of r1 integration run 2 (../r1-verifier/integration.txt: 215 PASS, 0 FAIL) and of ../r1-coder/main-vs-branch.txt (fix-wave-diff.txt)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RVF1-V1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #329 body Tradeoffs and Verification; DECISIONS.md #290 deprecation bullet",
+      "claim": "'t_abx.py checks 214/215' are 0-based indexes into ALL_CHECKS (1-based 215/216; the 173rd/174th PASS lines in integration.txt). A reader counting checks lands on the wrong ones. Not caused by this wave alone: the Verification section used the numbers before it.",
+      "evidence": "r290-1-recheck.txt (section 't_abx.py checks 214/215')",
+      "reproduced": true,
+      "fix": "Name the checks by their text ('download: a click on dl.html's link …' and 'download: `abx open` of statement.csv …') instead of by number."
+    }
+  ],
+  "summary": "R290-1 is fixed, docs only, at 01d4e88b. DECISIONS.md #290 and TELLS B15 now record that Chrome 158 marks Page.downloadWillBegin/downloadProgress deprecated, that the Browser replacements arrive only after Browser.setDownloadBehavior with eventsEnabled (defaults to false, per the protocol dump the coder took from Chrome 158.0.8127.108), and what an agent sees if the Page events stop: a plain ok on click, exit 0 with no download line on open (open's success rests on isDownload, cli.py:617), and a 15 s wait ending in (inProgress) if only the progress event stops (CDP.event returns None after the default 15 s timeout). The spike's browser-level connection (/json/version) indeed saw no Browser download event (spike_download.txt:92). PR body and REPORT.md carry it. Unit suite 764 passed; tests untouched; integration and main-vs-branch not re-run because no code, test, fixture or skill file changed since the runs at 29e81b30. One new nit for the follow-up list: 'checks 214/215' are 0-based indexes."
+}

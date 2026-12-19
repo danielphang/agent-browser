@@ -1,0 +1,19 @@
+# Verifier rvf1 #287: wheel phase against the page's long tasks, main vs fix (rvf1-verifier/phaserepro.py = r1-review/tellrepro.py on www-extra/busyphase.html).
+# ph = per wheel, ms from the end of the last long task to the wheel's timeStamp (50-450 = inside the next task; -1 = before the first task ended).
+# main = origin/main debea4a4 abx; fix = branch HEAD ef3c9f79 abx (code 9625e1e4). Real abx CLI, throwaway headless Chrome, port 9394, 1200x800.
+$ python3 -I rvf1-verifier/phaserepro.py <main abx> main 2 www scratch stealth-check/server.py
+main run 0: exits=[0, 0, 0, 0] far='ok' far_s=17.55 state: page=1866 clicked=go wheels=19 inbusy=12 justafter=3 ph=15,52,37,50,74,2,66,34,92,39,2,84,85,61,73,2,76,90,90
+main run 1: exits=[0, 0, 0, 0] far='ok' far_s=17.1 state: page=1869 clicked=go wheels=21 inbusy=14 justafter=3 ph=17,67,67,74,36,2,80,50,61,61,82,2,86,72,33,79,77,2,71,45,101
+exit=0
+$ python3 -I rvf1-verifier/phaserepro.py <fix abx> fix 2 www scratch stealth-check/server.py
+fix run 0: exits=[0, 0, 0, 0] far='ok' far_s=19.8 state: page=1869 clicked=go wheels=21 inbusy=21 justafter=0 ph=59,80,69,72,86,59,89,100,63,86,93,91,70,92,64,100,75,79,54,66,105
+fix run 1: exits=[0, 0, 0, 0] far='ok' far_s=20.7 state: page=1874 clicked=go wheels=22 inbusy=22 justafter=0 ph=76,94,61,77,111,60,82,104,74,101,84,80,73,92,66,59,107,90,84,62,109,86
+exit=0
+$ python3 -I rvf1-verifier/phaserepro.py <main abx> main 2 www scratch stealth-check/server.py
+main run 0: exits=[0, 0, 0, 0] far='ok' far_s=18.0 state: page=1868 clicked=go wheels=21 inbusy=13 justafter=3 ph=16,100,33,66,78,54,2,47,134,61,58,2,74,62,71,47,73,2,35,82,71
+main run 1: exits=[0, 0, 0, 0] far='ok' far_s=15.3 state: page=1867 clicked=go wheels=21 inbusy=13 justafter=3 ph=17,82,44,111,78,2,34,118,89,62,54,2,75,39,113,79,43,2,65,88,88
+exit=0
+$ python3 -I rvf1-verifier/phaserepro.py <fix abx> fix 2 www scratch stealth-check/server.py
+fix run 0: exits=[0, 0, 0, 0] far='ok' far_s=18.9 state: page=1863 clicked=go wheels=20 inbusy=19 justafter=0 ph=92,103,86,86,69,67,59,97,75,75,78,55,111,105,107,80,39,64,102,92
+fix run 1: exits=[0, 0, 0, 0] far='ok' far_s=18.9 state: page=1870 clicked=go wheels=21 inbusy=19 justafter=0 ph=33,40,91,87,88,84,106,63,98,71,97,80,50,93,66,79,107,94,92,52,87
+exit=0

@@ -1,0 +1,91 @@
+{
+  "stage": "issue-282-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 282 (body; no comments)",
+    "git diff origin/main..HEAD: abx/abx/cli.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/rows.html, booking.html, step.html",
+    "abx/tests/test_stale_ref.py (whole); the tests commit's changes to test_frames.py, test_select.py, test_snapshot.py, test_type.py",
+    "abx/abx/page.py Tab._world/eval/read/location/ax_tree; abx/abx/cli.py check_ref, frame_tab, ref_tab, on_ref, read_frames, cmd_snapshot",
+    "abx/tests/test_allowlist.py; TELLS.md B13, B14",
+    "evidence/issues/282-ref-document-binding/INTENT.md, REPORT.md, r1-coder/verdict.json, repro.py, repro-branch.txt (head), tests-diff.txt, mutants.py, mutants.txt, screen-state.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at c1d925c3 (cd abx && uv run pytest -q): 718 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py (lane A) at c1d925c3, screen locked: SUMMARY 189 PASS, 0 FAIL, 5 not exercised (focus only), exit 0; #282 checks 187 (page case refused, `clicked: nothing`), 188 (replaceState ref clicks `Cancel 9:20 AM`), 189 (frame case refused, step 2 `clicked: nothing`) PASS; old `stale ref refused after navigation` PASS; probe webdriver false everywhere, no cdpNow/cdpEver",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus checks (frontmost restored after launch, no focus steal, restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow at each run (screen locked); integration.txt NOT-EXERCISED lines. The diff touches no launch or focus code"
+    },
+    {
+      "name": "tests-untouched diff: after tests commit 1b72c51b only test_stale_ref.py gains 14 lines, 0 removed, no merge commits; the 7 existing lines the tests commit changes are ruled accepted in DECISIONS.md (`Ruling: #282 test lines changed`), backed by the branch's touched test files passing on main's code except the two state assertions that now read `doc` (fixture edits on main's code: changed-tests-on-main.txt)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof 1 (unit, fake Chrome renumbering nodes per process): on the branch the old page and frame refs are refused with `stale ref, run snapshot` and no input for click, hover, type; the same tests on main's code fail (main accepts and presses): 10 of 11 test_stale_ref.py cases red on main (branch: unit.txt, 718 passed)",
+      "result": "pass",
+      "evidence": "changed-tests-on-main.txt"
+    },
+    {
+      "name": "issue proof 2 and 3 (real Chrome 158, two *.localhost sites, local pages): page case and iframe case refused with nothing clicked; a ref taken before a replaceState-only click still clicks its own button (checks 187-189; also repro-branch.txt cases A, B, D)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch, same script (vrepro.py, 9 cases, throwaway Chrome :9447): main presses `Cancel 8:10 AM` for the old `Cancel 9:20 AM` ref (A) and step 2's `Pay $450 now` for step 1's `Help` (D), printing ok, and refuses same-document refs after replaceState (B) and a #fragment open (C); the branch refuses A and D with `clicked: nothing` and clicks the right button in B and C. Equal on E/E2 (sandboxed iframes, no allow-scripts: frame refs click on both), F (page served with CSP sandbox: ref clicks on both), G (in-process frame navigates: refused on both), H (out-of-process frame becomes in-process: refused on both). Branch better on 4, equal on 5, worse on 0 (branch run: repro-branch.txt; script vrepro.py; pages repro-pages/)",
+      "result": "pass",
+      "evidence": "repro-main.txt"
+    },
+    {
+      "name": "coder's five mutants rerun on a fresh git archive of HEAD: each killed by its named test, unmutated copy 11 passed",
+      "result": "pass",
+      "evidence": "mutants-rerun.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "nit",
+      "lens": "stealth",
+      "location": "abx/abx/cli.py read_frames: `doc = await doc_of(child) if oopif else None` runs before `if VENDORS.search(_url(sub[0]) or \"\")`",
+      "claim": "An out-of-process frame that `Target.getTargets` lists with a non-vendor URL but whose document is a captcha/vendor page (the frame navigated between the getTargets call and the AX read) now gets an isolated-world eval before abx sees it is a vendor frame. On main the same race only read its AX tree. TELLS B13 says vendor frames are never read; the eval itself is not page-visible (B13). Inferred from the code order, not reproduced; a narrow race, not a new tell class.",
+      "evidence": "git diff origin/main..HEAD -- abx/abx/cli.py (read_frames hunk); TELLS.md B13",
+      "reproduced": false,
+      "fix": "None needed now; if it matters, note the window in TELLS B13, or skip the doc read when the frame's target URL was unknown/about:blank."
+    },
+    {
+      "id": "V2",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/282-ref-document-binding/r1-coder/mutants.py mutant 1, REPORT.md proof table",
+      "claim": "Mutant 1 is labelled \"check_ref compares the URL again (main's rule)\", but the branch's snapshot no longer saves `url`, so the mutant compares None with the live URL and refuses every page ref; it is not main's rule (the page-case tests pass under it). Main's rule failing those tests is shown by red.txt and r1-verifier/changed-tests-on-main.txt, so the proof holds; only the label overstates.",
+      "evidence": "mutants-rerun.txt (mutant 1: the page-case tests are not among the killers); changed-tests-on-main.txt (they fail on main's code)",
+      "reproduced": true,
+      "fix": "Relabel the mutant in the evidence, or drop it from REPORT.md's claim."
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py cmd_snapshot: `doc = await doc_of(self.tab)` (one try, wait 0)",
+      "claim": "If the page's identity cannot be read at that instant (a commit in flight), the snapshot still prints refs, and every one of them is then refused with `stale ref, run snapshot`; the agent recovers by taking the snapshot it is told to take. Safe (never a wrong press), inferred, not reproduced on local pages.",
+      "evidence": "abx/abx/cli.py doc_of (`tab.read(DOC_JS, [None, 0], 0)`), cmd_snapshot",
+      "reproduced": false,
+      "fix": "Optional: read the page identity with read's default wait so it rides out a commit, as `location()` does."
+    }
+  ],
+  "summary": "#282 holds at c1d925c3. Main presses another row's Cancel and a payment step's Pay for old refs and prints ok; the branch refuses both, and same-document refs after replaceState or a #fragment now click the right button. Unit 718 passed, integration 189 PASS / 0 FAIL with focus checks not exercised (screen locked). Extra paths (sandboxed iframes, CSP-sandboxed page, in-process frame navigation, out-of-process frame turning in-process) behave the same as main. The 7 changed test lines are ruled accepted in DECISIONS.md. Three nits, no blocking or should-fix."
+}

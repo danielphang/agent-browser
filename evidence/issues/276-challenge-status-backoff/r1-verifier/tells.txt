@@ -1,0 +1,32 @@
+$ git diff origin/main HEAD -- abx/abx   (the whole runtime change)
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index a9336c90..aeb2f1aa 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -289,8 +289,8 @@ class Run:
+ 
+     # ---- shared act machinery -------------------------------------------------------------------------------------
+     async def act(self, kind, fn, domain=None):
+-        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge or a
+-        429/503. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183)."""
++        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a 429/503, then for a
++        challenge. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183)."""
+         self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
+         self.waited = self.pacer.before(self.domain)
+         doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
+@@ -310,8 +310,8 @@ class Run:
+                 self.state["mouse_doc"] = doc
+         self.lines.append(f"url={self.url} title={title}" if self.url else "url=? (page still loading; run snapshot)")
+         self.point_at_site_notes()
+-        await self.check_challenge()
+         await self.check_status(doc)
++        await self.check_challenge()
+ 
+     def point_at_site_notes(self):
+         told, host = self.state.setdefault("site_notes", []), pace.domain_of(self.url)
+$ git diff origin/main HEAD -- abx/abx | grep -E "^[+-][^+-]" | grep -cE "send\(|post\(|\"[A-Z][a-zA-Z]+\.[a-z][A-Za-z]+\""   (changed lines naming a CDP method)
+0
+$ grep -c "test_allowlist" unit run: allowlist test is in the 696-pass suite
+.....                                                                    [100%]
+5 passed in 0.05s
+[exit 0]

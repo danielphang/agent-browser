@@ -1,0 +1,118 @@
+$ diff repro-main.txt repro-branch.txt
+1,2c1,2
+< # main ce6ca774 abx (git archive copy), throwaway Chrome on 9419, pages served from a scratch copy of stealth-check/www/required.html + r1-verifier/hunt.html on 127.0.0.1:8794
+< $ python3 repro.py <main abx> 9419 <scratch>/run-main http://127.0.0.1:8794
+---
+> # branch 3f17c22c abx, throwaway Chrome on 9420, same pages and steps
+> $ python3 repro.py /Users/dphang/dev/agent-browser-wt/issue-274/abx 9420 <scratch>/run-branch http://127.0.0.1:8794
+15c15
+< - textbox "Name" [e3]
+---
+> - textbox "Name" (required) [e3]
+17c17
+< - textbox "Email" = "abc" [e4]
+---
+> - textbox "Email" = "abc" (required, invalid) [e4]
+20c20
+< - checkbox "I agree" [e6]
+---
+> - checkbox "I agree" (invalid) [e6]
+34c34
+< - textbox "Name" (focused) [e3]
+---
+> - textbox "Name" (required, focused) [e3]
+36c36
+< - textbox "Email" = "abc" [e4]
+---
+> - textbox "Email" = "abc" (required, invalid) [e4]
+39c39
+< - checkbox "I agree" [e6]
+---
+> - checkbox "I agree" (invalid) [e6]
+55c55
+< - textbox "First name" = "Ann" [e36]
+---
+> - textbox "First name" = "Ann" (required) [e36]
+57c57
+< - textbox "Work email" = "a@b.co" [e37]
+---
+> - textbox "Work email" = "a@b.co" (required) [e37]
+59c59
+< - textbox "Message" [e38]
+---
+> - textbox "Message" (required) [e38]
+61c61
+< - combobox "Country" = "Choose" [e39]
+---
+> - combobox "Country" = "Choose" (invalid) [e39]
+65,66c65,66
+< - radio "Small" [e44]
+< - radio "Medium" [e45]
+---
+> - radio "Small" (invalid) [e44]
+> - radio "Medium" (invalid) [e45]
+68c68
+< - spinbutton "Guests" = "9" [e40]
+---
+> - spinbutton "Guests" = "9" (invalid) [e40]
+70c70
+< - textbox "Coupon" = "XYZ" [e41]
+---
+> - textbox "Coupon" = "XYZ" (invalid) [e41]
+72c72
+< - textbox "Notes" = "teh" [e42]
+---
+> - textbox "Notes" = "teh" (invalid) [e42]
+74c74
+< - textbox "Locked" (disabled) [e43]
+---
+> - textbox "Locked" (disabled, required) [e43]
+76c76
+< - textbox "Bio" [e85]
+---
+> - textbox "Bio" (required) [e85]
+91c91
+< - textbox "First name" = "Ann" [e36]
+---
+> - textbox "First name" = "Ann" (required) [e36]
+93c93
+< - textbox "Work email" = "a@b.co" [e37]
+---
+> - textbox "Work email" = "a@b.co" (required) [e37]
+95c95
+< - textbox "Message" (focused) [e38]
+---
+> - textbox "Message" (required, focused) [e38]
+97c97
+< - combobox "Country" = "Choose" [e39]
+---
+> - combobox "Country" = "Choose" (invalid) [e39]
+101,102c101,102
+< - radio "Small" [e44]
+< - radio "Medium" [e45]
+---
+> - radio "Small" (invalid) [e44]
+> - radio "Medium" (invalid) [e45]
+104c104
+< - spinbutton "Guests" = "9" [e40]
+---
+> - spinbutton "Guests" = "9" (invalid) [e40]
+106c106
+< - textbox "Coupon" = "XYZ" [e41]
+---
+> - textbox "Coupon" = "XYZ" (invalid) [e41]
+108c108
+< - textbox "Notes" = "teh" [e42]
+---
+> - textbox "Notes" = "teh" (invalid) [e42]
+110c110
+< - textbox "Locked" (disabled) [e43]
+---
+> - textbox "Locked" (disabled, required) [e43]
+112c112
+< - textbox "Bio" [e85]
+---
+> - textbox "Bio" (required) [e85]
+exit 1 (1 = differ; every differing line after the two header lines is a state added on the branch)
+$ lines that differ in anything but the added (required)/(invalid) words or the header:
+exit 0 (0 = branch output equals main once the two new states are removed)

@@ -1,0 +1,20 @@
+{
+  "stage": "issue-283-review-fix",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, playbooks/bug-fix.md; principle-laziness-protocol, principle-subtract-before-you-add, principle-fix-root-causes, principle-test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 283 (body; no comments)",
+    "evidence/issues/283-date-field-type/r1-review/verdict.json (R1); r2-verifier/edge/branch/edge.txt; r1-verifier/main-vs-branch.txt; r1-verifier/edge/www/edge.html, edge/edge.py; r2-verifier/run-regression.sh",
+    "skills/browser/SKILL.md (Common page patterns, click/type/press reference); DESIGN-abx.md type section; abx/abx/cli.py cmd_press, abx/abx/human.py _NAMED"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) with the SKILL.md edit: 724 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: this wave changes no file under abx/tests or stealth-check/t_abx.py; the branch's test diff from 1cdfdd9a stays 43 added, 0 removed (test_type.py)", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "docs-only wave: abx/ and stealth-check/ are byte-identical to 8044f652, where r2-verifier ran t_abx.py 191 PASS 0 FAIL (code-since-integration.txt; ../r2-verifier/integration.txt)"}
+  ],
+  "findings": [],
+  "summary": "R1 fixed in skills/browser/SKILL.md (Date fields bullet, one added sentence), with different advice than the review's suggested fix, because that fix does not work. Measured on a throwaway Chrome (:9347) with local pages: `abx click` on the stretched `button \"Show date picker ...\"` is refused `not clickable (hidden)` (opacity 0), 2/2 (picker.txt). `click` on the field's own ref prints ok but no calendar appears in `snapshot` or the screenshot, and arrow, PageDown, Enter or Escape presses after it leave the value unchanged, 5/5 (picker2.txt, picker3.txt, picker2-click-*.png; screen locked, so the native calendar on an unlocked screen is not exercised). What works: click the text field before the date, `press Tab` into the Month part, then `ArrowUp`/`ArrowDown` per part with `Tab` between parts. That set 02/16/2029 6/6 starting from `type` on the field before (recipe.txt) and from `click` on it (recipe-click.txt), and 12/30/2026 with ArrowDown wrapping, 3/3 (recipe-click.txt), on www/stretch.html (the r1 verifier's stretched-picker CSS with a text field before and after). `Shift+Tab` from the field after was not reliable (2041-01-03 3/3 for target 2029-02-16, recipe.txt), so the text does not offer it. The new text names the error, says it is the field's own button and not a popup to close, gives that route, and says to check the value with `snapshot --all`. No code or test change. no-comments had nothing in scope (no code lines changed). Screen locked for every run (screen-state*.txt)."
+}
