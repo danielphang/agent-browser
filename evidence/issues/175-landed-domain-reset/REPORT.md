@@ -1,10 +1,11 @@
 # #175 A normal status ends a 429'd site's backoff streak only when that site may have answered
 
-Status at 487adb4 (coder wave c2, burn-down loop 5): origin/main 149e4cc is merged into the branch, and review round
-2's should-fix RW1 is fixed. Loop 4 ran coder round 1, verifier rounds 1-3 (V1 and V2 blocking, then fixed; r3
-pass), fix waves rf1 and rf2, review round 1 (RV1, fixed in rvf1 and re-checked) and review round 2
-(pass-with-fixes, RW1 open). Next: the narrowed re-verify of RW1 and the merge, a main-vs-branch regression run, and
-one reviewer round.
+Status at 7683f3f (coder wave c2, burn-down loop 5): origin/main is merged into the branch (149e4cc, then 5d0b1f8,
+which only changes t_abx.py's reporting), and review round 2's should-fix RW1 is fixed at 487adb4. Unit after the
+last merge: 873 passed (`c2-coder/rebased-tests.txt`). Loop 4 ran coder round 1, verifier rounds 1-3 (V1 and V2
+blocking, then fixed; r3 pass), fix waves rf1 and rf2, review round 1 (RV1, fixed in rvf1 and re-checked) and review
+round 2 (pass-with-fixes, RW1 open). Next: the narrowed re-verify of RW1 and the merges, a main-vs-branch regression
+run, and one reviewer round.
 
 For the next verifier:
 - **Rule one merge resolution.** The loop-4 gatekeeper's merge 8df2d85, unpushed until this wave, resolved a conflict
@@ -277,6 +278,7 @@ gate: `{"gate": "pass", "stage": "issue-175-coder", "round": 5, "role": "coder",
 |---|---|---|
 | red run before the RW1 fix (merge 6bbc869 plus tests commit 14e4c7d): test_a_page_with_no_host_ends_no_streak[file] fails for the right reason, the streak is ended ({} where {'twitter.test': 1} is expected); [about-blank] passes already, since Chrome's about:blank reads transferSize 0, which #285 treats as not sent | pass | `c2-coder/red.txt` |
 | unit suite at 487adb4, macOS: 869 passed, exit 0 (the post-merge run the merge rule asks for) | pass | `c2-coder/unit.txt` |
+| unit suite after merging origin/main 5d0b1f8 (#270, t_abx.py reporting; abx/abx unchanged) into the evidence commit, at merge 7683f3f, macOS: 873 passed, exit 0; the merge's only conflict is DECISIONS.md (both append) and its remerge diff over abx/tests and t_abx.py is empty (merge2-check.txt) | pass | `c2-coder/rebased-tests.txt` |
 | tests-untouched for this wave: tests commit 14e4c7d and fix commit 487adb4 remove or change no test line (0 lines); merge 6bbc869's resolution of test_status.py keeps both sides (markers and blank lines only); t_abx.py untouched | pass | `c2-coder/tests-untouched.txt` |
 | ruling for merge 8df2d85's conflict resolution in abx/tests/CONTRACT.md (the branch's Pacer.response row kept over main's #186 rewording of the old row) | not-exercised | The coder does not rule; this round's verifier rules it in DECISIONS.md. Diff: tests-untouched.txt, section 'remerge-diff 8df2d85f'. |
 | issue proof: the Done-when FakeTime tests, the same-domain reset, the landed/open/click resets, the four Run.act cases and RW1's two cases pass at 487adb4 (12 passed); the Done-when test still fails on main 149e4cc's pace.py, 138 s / 130 s where 240-288 s is expected (donewhen-on-main.txt) | pass | `c2-coder/donewhen-tests.txt` |
