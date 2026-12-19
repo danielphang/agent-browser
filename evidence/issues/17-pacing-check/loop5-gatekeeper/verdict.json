@@ -1,0 +1,29 @@
+{
+  "stage": "issue-17-gatekeeper-loop5",
+  "round": 1,
+  "role": "gatekeeper",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 17 --comments",
+    "gh pr view 44 (state, draft, head 66d3d44d, body)",
+    "evidence/issues/17-pacing-check/REPORT.md",
+    "evidence/issues/17-pacing-check/*/verdict.json (all ten)",
+    "evidence/issues/17-pacing-check/r4-verifier/integration.txt, main-vs-branch.txt, screen-state.txt",
+    "evidence/issues/17-pacing-check/r2-review/pytest.txt, trial-merge-pytest.txt",
+    "evidence/issues/17-pacing-check/rvf1-verifier/pytest.txt",
+    "DECISIONS.md (Ruling: the #17 merge with main changes four test lines)",
+    "git diff origin/main 963b5445 (outside evidence/)"
+  ],
+  "checks": [
+    {"name": "gate.py on every verdict.json in the evidence folder: no blocking finding and no failed check; last verifier rvf1 pass, last integration verifier r4 pass, last reviewer r2-review pass (3 nits)", "result": "pass", "evidence": "../gates.txt"},
+    {"name": "spot-check: the raw files the last verifier and reviewer cite say what their verdicts claim (916 passed, pacing checks 136-137, 232 PASS 0 FAIL, 0 shared checks worse than main, trial merge 919 passed)", "result": "pass", "evidence": "spot-check.txt"},
+    {"name": "test-change rule: the four changed test lines since tests commit 8ad7668c are ruled accepted in DECISIONS.md; the gatekeeper's merge of origin/main 68cbe694 (963b5445) changes no test line in its conflict resolution and adds no branch commit touching tests", "result": "pass", "evidence": "tests-diff-merge.txt"},
+    {"name": "full unit suite after git merge origin/main 68cbe694 (head 963b5445): 919 passed", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "integration focus/frontmost checks on the final code", "result": "not-exercised", "evidence": "every integration run on this branch ran on a locked screen (r4-verifier/screen-state.txt, c2-coder/screen-state.txt, r1-verifier/frontmost-before.txt); the diff touches no launch or focus code (only abx/abx/pace.py in abx/abx)"}
+  ],
+  "findings": [],
+  "summary": "Merge rule holds for PR #44. No verdict has a blocking finding or a failed check; the two should-fix findings (G4-1, R2-1) were fixed and re-verified (r4-verifier, rvf1-verifier). The r2 reviewer read the final diff at 24d6d2ed; after it the branch adds only review evidence and the merge of origin/main 68cbe694, which conflicted only in DECISIONS.md (both sides appended; both kept) and changes no test line. Unit suite 919 passed after the merge. Open nits V2, R1, R2-2, R3, R3-2 and R3-3 are deferred to #398; R3-1 (PR body wording) and V5-1 (footer in REPORT.md) are fixed in this round's PR body and REPORT.md."
+}

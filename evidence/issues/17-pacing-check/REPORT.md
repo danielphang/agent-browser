@@ -54,6 +54,12 @@ Paths are relative to `evidence/issues/17-pacing-check/`.
 | Gate: loop-5 verifier (r4) pass, no findings | pass | r4-verifier/gate.txt |
 | Gate: re-review (r2) pass-with-fixes, with one should-fix (R2-1, the stale report and PR body, fixed in the review fix wave rvf1) and one nit (R2-2) | pass-with-fixes | r1-review2/gate.txt |
 | Unit suite after the review fix wave (rvf1): 916 passed | pass | rvf1-coder/pytest.txt |
+| Gate: review after the fix wave (r2-review, at 24d6d2ed) pass, three nits (R3-1, R3-2, R3-3) | pass | r2-review/gate.txt |
+| Unit suite, reviewer re-run at 24d6d2ed (916 passed); trial merge with origin/main 68cbe694 (919 passed) | pass | r2-review/pytest.txt, r2-review/trial-merge-pytest.txt |
+| Gates re-run on every verdict in the folder by the loop-5 gatekeeper: no blocking finding, no failed check | pass | gates.txt |
+| The raw files the last verifier and reviewer cite say what their verdicts claim | pass | loop5-gatekeeper/spot-check.txt |
+| The gatekeeper's merge of origin/main 68cbe694 (963b5445) changes no test line | pass | loop5-gatekeeper/tests-diff-merge.txt |
+| Full unit suite after `git merge origin/main` (main at 68cbe694; 919 passed) | pass | loop5-gatekeeper/rebased-tests.txt |
 
 ## Unproven / not-exercised
 - **The three integration focus checks** (frontmost app restored after launch, no focus steal, restore after a
@@ -62,24 +68,31 @@ Paths are relative to `evidence/issues/17-pacing-check/`.
   r1-verifier/frontmost-before.txt and r1-verifier/integration.txt lines 4, 49 and 51.
 - **Focus checks at the merged head.** The loop-5 integration runs by the coder and the verifier also ran on a locked
   screen (c2-coder/screen-state.txt, r4-verifier/screen-state.txt), so their 11 focus, frontmost and prerender checks
-  are not exercised.
+  are not exercised. No run on this branch has exercised them. The diff changes no launch or focus code: in `abx/abx`
+  it changes only `pace.py`.
+- **Integration after the last merge of main.** The gatekeeper merged `origin/main` 68cbe694 (#140's caps-check fix
+  and the #364 PDF spike) and ran the unit suite only, as the merge rule asks. The last `t_abx.py` run is the
+  verifier's at 3455b326 (r4-verifier/integration.txt).
 - **The new check 11 has not been used in a real acceptance run.** It was only checked by re-grading acceptance r1's
   existing log (r1-verifier/check11-regrade.txt).
 - **check11-regrade.txt shows one FAIL row on 127.0.0.1 in the integration log** (click to back, 0.174 s). That is
   expected: abx never paces `127.0.0.1`, and the rest of the integration run sets `ABX_PACE=0` (`pace.pace_skipped`,
   t_abx.py line 58). It is not a violation of the floor.
 
-## Deferred items (no should-fix; nits only)
-- V1 / R2 (nit), fixed in loop 5: check 11 now names `abx/abx/pace.py`, and the Part A paragraph wraps at 120.
-- V2 (nit): check 11 says "acts", but `wait` and commands refused before pacing (stale ref, outside the viewport) are
-  logged without being paced. A grader reading the letter of the check could fail on them. Suggested wording: "paced
-  acts (open/click/type/press/scroll/back) that did not exit 1/2".
-- R1 (nit, not reproduced): `ts` is recorded before the agent lock and the CDP connect. If two commands run at the
-  same time, `ts + waited_s` can read an act's start as earlier than it really was.
-- R3 (nit): the pacing section (11a since loop 5) relies on the challenge section having set the multiplier to 2. The
-  challenge section's comment still calls it the "last" section. Since the merge, 11a runs right after it.
-- R2-2 (nit): the D1 row in `TELLS.md` does not mention the floor, though DECISIONS.md ("Pacing floor") names a
-  possible D1 tell from it. Suggested fix: add the floor to the row's Status cell.
+## Deferred to #398 (nits only)
+No verdict has an open blocking or should-fix finding. These nits are filed in #398 and recorded in DECISIONS.md
+("#17 gatekeeper: merged below the loop cap with six review nits deferred to #398"):
+- V2: check 11 says "acts", but `wait` and commands refused before pacing are logged without being paced, so a
+  grader reading the letter of the check could fail on them.
+- R1 (not reproduced): `ts` is recorded before the agent lock and the CDP connect, so `ts + waited_s` can read an
+  act's start as earlier than it was.
+- R2-2: the D1 row in `TELLS.md` does not mention the floor or its possible point-mass tell.
+- R3: the challenge section's comment in `t_abx.py` still calls it the last section (main has the same comment).
+- R3-2: the `test_it_check_ids.py` docstring tells the loop-4 history where it should state the rule.
+- R3-3: the "Pacing floor" entry in DECISIONS.md is out of date order.
+
+Fixed in the gatekeeper round: the PR body's Blast Radius line now says the floor bounds the gap after the previous
+act ended (R3-1), and this report no longer has a footer in its middle (V5-1).
 
 ## Decisions made without the user
 - **Floor value.** The floor is 1 s (× the challenge multiplier), applied before the multiplier, and the rest of the
@@ -88,14 +101,10 @@ Paths are relative to `evidence/issues/17-pacing-check/`.
 - **Where waits are proven.** That abx waits between back-to-back acts is proven by `t_abx.py` on `pace.localhost`,
   not by acceptance. `pace.localhost` is paced because the skip list covers only exactly `localhost` and `127.0.0.1`.
 - **Part A access.** The acceptance agent may now read and append `skills/browser/sites/`.
-- **Nits left open.** Nits V2, R1, R3 and R2-2 above were not fixed. No verdict has a blocking finding or a failed
-  check.
+- **Nits deferred.** Six nits went to #398 instead of a fix wave (see Deferred). No verdict has a blocking
+  finding or a failed check.
 - **Merge resolution (loop 5).** Both sides of every conflict were kept. The "Loop 5 coder" section at the end
   lists each file.
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
 
 ## Loop 4 gatekeeper: not merged (merge with main is non-trivial)
 The r1 verdicts still gate pass (`gates.txt`, `loop4-gatekeeper/gates-loop4.txt`). `git merge origin/main` (b2feab3,
@@ -130,6 +139,13 @@ under "Ruling: the #17 merge with main changes four test lines":
 - In the merge's conflict resolution in `t_abx.py`: `"paced: waited"` became `"paced: waiting"`, `ALL_CHECKS[43]` and
   `[44]` became `[233]` and `[234]`, and the section label `11b` became `11a`.
 - In `abx/tests/CONTRACT.md`: the `sample_gap` row gained "at least `FLOOR_S` (1.0)".
+
+## Loop 5 gatekeeper: merged origin/main 68cbe694
+`git merge origin/main` (merge commit 963b5445) conflicted only in DECISIONS.md, where both sides appended entries.
+Both were kept: main's #140 and #364 entries first, then the #17 loop-5 ruling. `stealth-check/t_abx.py` merged
+without a conflict, and the merge changes no test line (loop5-gatekeeper/tests-diff-merge.txt). The full unit suite
+passes 919 at 963b5445 (loop5-gatekeeper/rebased-tests.txt), and `test_it_check_ids.py` finds no two call sites
+sharing an `ALL_CHECKS` index after main's #140 change.
 
 ---
 
@@ -240,3 +256,43 @@ gate: `{"gate": "pass", "stage": "issue-17-code", "round": 3, "role": "coder", "
 | tests-untouched diff for this wave: no line under abx/, stealth-check/ or skills/ changes; the wave touches only REPORT.md and rvf1-coder/ | pass | `rvf1-coder/wave-diff.txt` |
 | integration run (t_abx.py) | not-exercised | not re-run: no code or test file changed since the r4 verifier's t_abx.py run at 3455b326 (wave-diff.txt: outside evidence/, only DECISIONS.md changed, with the r4 ruling); that run is ../r4-verifier/integration.txt |
 | main-vs-branch regression run | not-exercised | not re-run, for the same reason as the integration run; the loop-5 run is ../r4-verifier/main-vs-branch.txt (0 shared checks main passes and the branch fails) |
+
+### rvf1-verifier — verifier round 5
+
+gate: `{"gate": "pass", "stage": "issue-17-verify", "round": 5, "role": "verifier", "failed_checks": [], "not_exercised": ["integration run (t_abx.py)", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| R2-1 (a): REPORT.md prose no longer says the loop-5 test lines have no ruling or that loop 5 had no main-vs-branch run; the only grep hits are the quoted findings G4-1 and R2-1 inside the report.py tables (lines 187, 231). DECISIONS.md holds the r4 ruling and r4-verifier/main-vs-branch.txt shows 0 shared checks main passes and the branch fails | pass | `rvf1-verifier/stale-claims.txt` |
+| R2-1 (b): the proof table has r4-verifier rows (REPORT.md lines 47-54); their numbers match the raw r4 files (waited_s 7.77/7.87, gaps 8.948/9.806, 232 PASS 0 FAIL exit 0, main 2206 under 1 s at 1.10 % min 0.331 vs branch 0 at min 1.000, r4 gate pass) | pass | `rvf1-verifier/r4-rows-spotcheck.txt` |
+| R2-1 (c): the per-role tables appended to REPORT.md are byte-identical to a fresh report.py run (diff exit 0) | pass | `rvf1-verifier/report-tables-diff.txt` |
+| R2-1 (d): PR 44 body no longer says 'Needs a verifier ruling'; it cites r4-verifier/tests-diff.txt and r4-verifier/main-vs-branch.txt, links REPORT.md, has 40 lines and the six headings in order; title is type(scope): subject; PR is open and ready (not draft) at head 09e6a898 | pass | `rvf1-verifier/pr-body-check.txt` |
+| unit suite at 09e6a898: 916 passed | pass | `rvf1-verifier/pytest.txt` |
+| tests-untouched for this fix wave: 9baa9003..HEAD touches only evidence/; since the r4 integration run at 3455b326 only DECISIONS.md changed outside evidence/ | pass | `rvf1-verifier/wave-diff.txt` |
+| integration run (t_abx.py) | not-exercised | not re-run: browser behaviour did not change; no file under abx/, stealth-check/ or skills/ changed since the r4 verifier's run at 3455b326 (wave-diff.txt); that run is ../r4-verifier/integration.txt |
+| main-vs-branch regression run | not-exercised | not re-run for the same reason; the loop-5 run is ../r4-verifier/main-vs-branch.txt (0 shared checks main passes and the branch fails) |
+
+### r2-review — correctness-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "issue-17-review", "round": 2, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["integration re-run by reviewer"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at branch head 24d6d2ed: 916 passed | pass | `r2-review/pytest.txt` |
+| unit suite on a trial merge of the current origin/main 68cbe694 (git merge-tree 18eefac, whole tree except evidence/ archived to scratch; only DECISIONS.md conflicts, both sides append): 919 passed | pass | `r2-review/trial-merge-pytest.txt` |
+| tests-untouched diff since tests commit 8ad7668c (first-parent log plus remerge-diff of f8b91d6c): changed lines are the CONTRACT.md sample_gap row and, in the merge resolution, ALL_CHECKS[43]/[44] -> [233]/[234], 11b -> 11a, 'paced: waited' -> 'paced: waiting', all ruled accepted in DECISIONS.md:3920-3936; test_pace.py floor tests moved unchanged; test_it_check_ids.py and 'from abx import chrome, pace' are additions | pass | `r2-review/tests-diff.txt` |
+| issue proof re-read from the r4 verifier's raw run at 3455b326 (head adds no code since: git diff 3455b326 HEAD outside evidence/ is 18 added DECISIONS.md lines): presses on pace.localhost waited_s 7.77 and 7.87, start gaps 8.948 and 9.806 s >= FLOOR_S, page keydown gap 9.806 s; ALL_CHECKS[233]/[234] are the two pacing names (code-refs.txt) | pass | `r2-review/../r4-verifier/integration.txt` |
+| main-vs-branch regression run re-read: 0 shared checks main 7d09915b passes and the branch fails | pass | `r2-review/../r4-verifier/main-vs-branch.txt` |
+| integration re-run by reviewer | not-exercised | reviewer reads the diff; no code or test file changed since the r4 verifier's t_abx.py run at 3455b326 (git diff 3455b326 HEAD outside evidence/ touches only DECISIONS.md) |
+
+### loop5-gatekeeper — gatekeeper round 1
+
+gate: `{"gate": "pass", "stage": "issue-17-gatekeeper-loop5", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks on the final code"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| gate.py on every verdict.json in the evidence folder: no blocking finding and no failed check; last verifier rvf1 pass, last integration verifier r4 pass, last reviewer r2-review pass (3 nits) | pass | `loop5-gatekeeper/../gates.txt` |
+| spot-check: the raw files the last verifier and reviewer cite say what their verdicts claim (916 passed, pacing checks 136-137, 232 PASS 0 FAIL, 0 shared checks worse than main, trial merge 919 passed) | pass | `loop5-gatekeeper/spot-check.txt` |
+| test-change rule: the four changed test lines since tests commit 8ad7668c are ruled accepted in DECISIONS.md; the gatekeeper's merge of origin/main 68cbe694 (963b5445) changes no test line in its conflict resolution and adds no branch commit touching tests | pass | `loop5-gatekeeper/tests-diff-merge.txt` |
+| full unit suite after git merge origin/main 68cbe694 (head 963b5445): 919 passed | pass | `loop5-gatekeeper/rebased-tests.txt` |
+| integration focus/frontmost checks on the final code | not-exercised | every integration run on this branch ran on a locked screen (r4-verifier/screen-state.txt, c2-coder/screen-state.txt, r1-verifier/frontmost-before.txt); the diff touches no launch or focus code (only abx/abx/pace.py in abx/abx) |

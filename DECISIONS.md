@@ -3998,3 +3998,14 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   string is left in `abx/abx` at 7d09915b. Kept as it was, the assertion could never pass. The pacing checks pass at
   the branch head (`r4-verifier/integration.txt`).
 - **Undo.** Revert the #17 squash commit.
+
+## #17 gatekeeper: merged below the loop cap with six review nits deferred to #398 (2026-12-19, burn-down loop 5)
+- **What.** PR #44 merges with nits V2 (check 11 says "acts"), R1 (`ts` taken before the lock), R2-2 (TELLS.md D1 row
+  lacks the floor), R3 (stale "last" comment in `t_abx.py`, main has it too), R3-2 (`test_it_check_ids.py` docstring
+  tells history) and R3-3 (the "Pacing floor" entry is out of date order) left open in #398. Nits R3-1 (PR body
+  wording on waits) and V5-1 (footer mid-REPORT.md) are fixed in the PR body and `REPORT.md`.
+- **Why.** The merge rule holds: no verdict has a blocking finding or a failed check, the r2 reviewer read the final
+  diff, and the unit suite passes 919 after merging `origin/main` 68cbe694. A nit gets no fix wave.
+- **Evidence.** `evidence/issues/17-pacing-check/gates.txt`, `loop5-gatekeeper/spot-check.txt`,
+  `loop5-gatekeeper/rebased-tests.txt`, `loop5-gatekeeper/tests-diff-merge.txt`, `r2-review/verdict.json`.
+- **Undo.** Close #398 and make the edits on a branch of their own.
