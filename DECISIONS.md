@@ -3315,5 +3315,11 @@ Undo: revert 313acb1.
   server on `WEB_PORT + 7`. 23c6eab0: the `wait` timing test. 8a0ecce0: the `open` escape test and `ALL_CHECKS[219]`
   with a never-answering server on `WEB_PORT + 8`. Fix wave 1, 6f03fdfb: two tests in `abx/tests/test_hung_page.py`
   (a dialog-held `open` and a crashed tab's `snapshot` send one screenshot), red at af22959a with 3 and 2
-  (`rvf1-coder/red.txt`).
+  (`rvf1-coder/red.txt`). Loop 5, fix wave 2, ebd4eadb: two unit tests, added lines only. One in
+  `abx/tests/test_frames.py` (R2-235-1) has `text` exit 3 when an out-of-process frame stops answering while the page
+  still draws. The other, in `abx/tests/test_slow_page.py` (R2-235-2), has `open` ready a loading tab right after
+  `Page.navigate`. Each test is red under its r2-review mutation (`c2-coder/mutation-oopif.txt`, `mutation-unready.txt`).
+- **Merge of main in loop 5 (483e43fe).** Main's #233, #345, #346 and #350 had taken `ALL_CHECKS[216..225]`, so the
+  four #235 checks moved to `[226..229]`. Their texts and conditions did not change. This changes four test lines in a
+  conflict resolution, so the c2 verifier rules on it.
 - **Undo.** Revert the #235 squash commit.

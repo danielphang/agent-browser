@@ -1,0 +1,12 @@
+# main vs branch, integration, per check. main = evidence/issues/350-tabs-list/rf1-coder/integration.txt (on main), run at 11327f3f;
+# its abx/, stealth-check/ and skills/ equal origin/main 84774172:
+$ git diff --stat 11327f3f 84774172 -- abx stealth-check skills
+(empty: no difference)
+# branch = c2-coder/integration.txt at ebd4eadb. Lines: [main] -> [branch] | check, for every check whose result differs or exists on one side only
+None -> ['PASS'] | slow page: `abx open` of a page whose site answers after 33 s (past open's 30 s) exits 1 with `the page is still loading`, not 3; then `wait --text` for its text exits 0, and the server sees the page once (#235)
+None -> ['PASS'] | slow page: `click` on a link to a page whose site answers after 17 s (past abx's 15 s call timeout) exits 0 with a url= or url=? line, not the exit-3 `page not responding` hand-off (#235)
+None -> ['PASS'] | slow page: then `click` the next page (it sets a cookie, so Chrome must fetch the slow page again) and `back`: back exits 0 with `url=<slow page>` or `settle: timeout` after more than 15 s, and the server sees the slow page twice (#235)
+None -> ['PASS'] | slow page: while a page whose site never answers is still on its way (`abx open` of it exits 1 `the page is still loading`), `abx open` of another page leaves it: exit 0 with that page's url= line (#235)
+checks: main 228, branch 232; differing 4; main PASS where branch does not: 0
+FAIL on main: ['type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)']
+FAIL on branch: ['type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)']
