@@ -3960,3 +3960,15 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   follow-up's Done-when names the checks.
 - **Evidence.** `evidence/issues/364-pdf-viewer-spike/REPORT.md`, `r1-coder/run/`.
 - **Undo.** Revert the #364 squash commit, and close #393.
+
+## #364 gatekeeper: merged below the loop cap with four review nits deferred to #397 (2026-12-19, burn-down loop 5, lane A2)
+- **What.** PR #394 merges after one coder round, one verifier round, a review fix wave with its verifier re-check,
+  and two review rounds. Four nits stay open in follow-up #397: a load average in the report that no raw file holds
+  (V1), "the text sits in a third frame" stated as measured in `REPORT.md` and the #364 entry above (R2-1), unescaped
+  page text in `stealth-check/make_pdf.py` (R3), and six copies of the viewer AX and DOM dumps (R2). The fifth nit
+  (R2-2, report tables missing two rounds) is fixed by regenerating the tables.
+- **Why.** The merge rule holds: no verdict has a blocking finding or a failed check, a reviewer read the final
+  diff, and the unit suite passes after merging `origin/main`. A nit gets no fix wave.
+- **Evidence.** `evidence/issues/364-pdf-viewer-spike/gates.txt`, `spot-check.txt`, `rebased-tests.txt`,
+  `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
+- **Undo.** Close #397 and make the edits on a branch of their own.
