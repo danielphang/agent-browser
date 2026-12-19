@@ -1,0 +1,46 @@
+# gate.py on every verdict.json under evidence/issues/180-hidden-guard-visible-controls, at HEAD 45babeba, 2026-12-19T16:30:15Z
+== evidence/issues/180-hidden-guard-visible-controls/c2-coder/verdict.json
+{"gate": "pass", "stage": "issue-180-code", "round": 4, "role": "coder (c2, burn-down loop 5 carry-over: merge origin/main, fix wave on r2-review C1)", "failed_checks": [], "not_exercised": ["test lines changed in the conflict resolution (git show --remerge-diff 171aef0): t_abx.py check_hidden_guard's ALL_CHECKS[137]-[141] -> [233]-[237] (4 lines), its call's comment label 10i -> 10s (1 line); the five #180 names moved to the end of ALL_CHECKS unchanged. Listed in DECISIONS.md 'The hidden guard after the merge with main'; the coder may not rule them", "focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines)", "main-vs-branch full t_abx.py regression run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== evidence/issues/180-hidden-guard-visible-controls/r1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py", "main-vs-branch full t_abx.py regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== evidence/issues/180-hidden-guard-visible-controls/r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit=10
+== evidence/issues/180-hidden-guard-visible-controls/r1-review2/verdict.json
+{"gate": "fail", "stage": "07-review", "round": 1, "role": "correctness-reviewer (burn-down loop 5, review round 1 after the c2 fix wave and r4-verifier)", "failed_checks": [], "not_exercised": [], "blocking": 1, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=20
+== evidence/issues/180-hidden-guard-visible-controls/r1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py", "full t_abx.py on main for comparison"], "blocking": 0, "should_fix": 2, "nit": 2, "rejected_deviations": 0}
+exit=10
+== evidence/issues/180-hidden-guard-visible-controls/r2-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "07-review", "round": 2, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit=10
+== evidence/issues/180-hidden-guard-visible-controls/r2-review2/verdict.json
+{"gate": "fail", "stage": "07-review", "round": 2, "role": "correctness-reviewer (burn-down loop 5, review round 2 after review fix wave rvf1 and rvf1-verifier2)", "failed_checks": [], "not_exercised": [], "blocking": 2, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=20
+== evidence/issues/180-hidden-guard-visible-controls/r2-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== evidence/issues/180-hidden-guard-visible-controls/r3-gatekeeper/verdict.json
+{"gate": "pass-with-fixes", "stage": "09-gate", "round": 3, "role": "gatekeeper", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== evidence/issues/180-hidden-guard-visible-controls/r4-verifier/verdict.json
+{"gate": "pass", "stage": "issue-180-verify", "round": 4, "role": "verifier (narrowed: the c2 fix wave's findings, its diff, and the main-vs-branch regression run)", "failed_checks": [], "not_exercised": ["focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines on branch and main)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== evidence/issues/180-hidden-guard-visible-controls/rf1-coder/verdict.json
+{"gate": "fail", "stage": "06-code", "round": 2, "role": "coder (fix wave rf1 after r1-verifier)", "failed_checks": ["integration whole run at 73f2f4f: 140 PASS, 1 FAIL in each of two runs. The FAIL is t_abx.py's #164 type key window (run 2: V1, run 1: RV1), open issue #209 on main: its key list begins with the previous command's keyup ('u','e',...). abx/ is identical to r1, where both full runs passed, and the #164 checks run before check_hidden_guard, the only code this round touched (flake-209.txt; run 1: integration-run1.txt)"], "not_exercised": ["focus/frontmost checks in t_abx.py", "main-vs-branch full t_abx.py regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
+== evidence/issues/180-hidden-guard-visible-controls/rvf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (review fix wave rvf1 after r1-review)", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== evidence/issues/180-hidden-guard-visible-controls/rvf1-coder2/verdict.json
+{"gate": "pass", "stage": "06-code (review fix wave 1)", "round": 1, "role": "coder (burn-down loop 5, review fix wave rvf1 for r1-review2 RV1)", "failed_checks": [], "not_exercised": ["focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== evidence/issues/180-hidden-guard-visible-controls/rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier (re-check after review fix wave rvf1)", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== evidence/issues/180-hidden-guard-visible-controls/rvf1-verifier2/verdict.json
+{"gate": "fail", "stage": "06-verify (after review fix wave 1)", "round": 1, "role": "verifier (burn-down loop 5, re-check of r1-review2 RV1 after rvf1-coder2)", "failed_checks": [], "not_exercised": ["focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines)"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=20

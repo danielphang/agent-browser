@@ -1,0 +1,45 @@
+{
+  "stage": "09-gate",
+  "round": 3,
+  "role": "gatekeeper (burn-down loop 5, after r2-review2)",
+  "model": "Claude Opus 5.5",
+  "inputs_read": [
+    "pstack 0.15.51 poteto-mode worker.md, SKILL.md; principle-prove-it-works",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, dev-skills/crisp-writing/SKILL.md",
+    "gh issue 180 (body, comments); gh pr 255 (state, body); gh issue 209 (comments, closed 2026-12-19)",
+    "every verdict.json in this folder (gates.txt)",
+    "../rvf1-verifier2/verdict.json, flake-runs.txt, integration-repeat1.txt, variants/repro2-branch.txt, variants/repro2-main.txt",
+    "../r2-review2/verdict.json, repro-branch.txt, repro-main.txt",
+    "DECISIONS.md 3820-3901 (#180 sections and the r4 test-change ruling)",
+    "git show origin/main:stealth-check/t_abx.py lines 222-232 (in_window after 7d09915b)"
+  ],
+  "checks": [
+    {"name": "gate.py on every verdict: none invalid; last verifier (rvf1-verifier2) fail with 1 blocking (RVV1-1), last reviewer (r2-review2) fail with 2 blocking (RV2-1, RV2-2), no failed check in either", "result": "pass", "evidence": "gates.txt"},
+    {"name": "spot-check: r2-review2 RV2-1 (O1, O2: branch `covered by ...` after wheel events, main `hidden`) and rvf1-verifier2 RVV1-1 (V2: branch `covered by section`, main `hidden`) and RVV1-2 (repeat1 fruitbtn FAIL with the latefield2 keyup) say what the verdicts claim", "result": "pass", "evidence": "spot-check.txt"},
+    {"name": "test-change rule at 45babeba: the branch's own commits since tests commit 54bf6e3 add 47 test lines and remove or change none; the one merge 171aef08 changed test lines that the r4 verifier ruled Accepted in DECISIONS.md ('#180 test-change ruling'). Nothing unruled", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "focus/launch scope: the PR changes no line of abx/abx/chrome.py; its cli.py lines (click_ref's return, cmd_click's `clicked its label`) sit at 551-554 and 697-701, away from restore_front at 323, 364 and 880", "result": "pass", "evidence": "focus-scope.txt"}
+  ],
+  "findings": [
+    {
+      "id": "G5-1",
+      "severity": "blocking",
+      "lens": "correctness (carried: r2-review2 RV2-1 and RV2-2, rvf1-verifier2 RVV1-1; Severity (a))",
+      "location": "abx/abx/page.py TARGET_JS `shown` and `through` (r2-review2: page.py:104-112)",
+      "claim": "A clip or clip-path on the node TARGET_JS picks, or a clip shape on an ancestor, is not treated as hiding it. The branch then wheels 6-8 times toward an invisible span or label and refuses as `covered by ...`, where main refuses `hidden` with no event. No commit after 8fc32885 changes abx/.",
+      "evidence": "../r2-review2/repro-branch.txt and repro-main.txt ('Free round O1', 'O2', 'Clipped alerts O3'); ../rvf1-verifier2/variants/repro2-branch.txt and repro2-main.txt ('Free round V2'); spot-check.txt",
+      "reproduced": true,
+      "fix": "r2-review2's fix: in `shown`, walk from n itself; if n or any ancestor has clip !== 'auto' or clip-path !== 'none', return false; keep overflow cuts from the parent up; drop `through`'s `clip` argument. Record the cost (a decorative clip-path is refused, as on main) in DECISIONS.md. Add O1 and O3 and a display:contents link in a clip-path:inset(50%) box to checks.html and to check 240's refused set."
+    },
+    {
+      "id": "G5-2",
+      "severity": "nit",
+      "lens": "readability, tests, docs (carried: r2-review2 RV2-3, RV2-4, RV2-5)",
+      "location": "abx/abx/page.py:899, abx/abx/cli.py:700-701; abx/tests/test_click_target.py:31; DECISIONS.md:3828",
+      "claim": "Still open: the `clicked its label` flag rides on press() returning None (RV2-3); the unit fake keys on `returnByValue is False` (RV2-4); DECISIONS.md says 'any shown sibling box' where STYLE_JS accepts any shown element inside the input's parent (RV2-5). RV2-5's stale-REPORT.md half is closed by this round's REPORT.md.",
+      "evidence": "../r2-review2/verdict.json findings RV2-3, RV2-4, RV2-5",
+      "reproduced": true,
+      "fix": "As r2-review2 proposes; fold into the next fix wave."
+    }
+  ],
+  "summary": "Merge rule not met: condition (1) fails. The last verifier and the last reviewer each leave a blocking finding open (one defect, G5-1: a clip or clip-path on the picked node or a clip shape on an ancestor still gets wheel input where main refuses `hidden`). The loop cap is not reached, so this is left-open: PR 255 back to draft, issue comment, no POSTMORTEM. No unruled test change. The proposed issue about the #164 RV1 key window was not filed: main 7d09915b (#209's fix) makes in_window open at r.t0 with no lead pad for every caller, the fruitbtn check's keys_in included, so it is stale once the branch merges origin/main. The branch has not merged 7d09915b; r2-review2 found a DECISIONS.md conflict with it (merge-tree.txt). REPORT.md is rewritten for the state at 45babeba."
+}

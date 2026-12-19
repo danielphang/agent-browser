@@ -1,0 +1,42 @@
+# focus/launch scope: files the PR changes vs origin/main merge base
+$ git diff --stat $(git merge-base origin/main HEAD)..HEAD -- abx stealth-check skills
+ abx/abx/cli.py                 |   5 +-
+ abx/abx/page.py                |  68 +++++++++++++++++++++-
+ abx/tests/test_click_target.py | 124 +++++++++++++++++++++++++++++++++++++++++
+ skills/browser/SKILL.md        |   2 +
+ stealth-check/t_abx.py         |  77 +++++++++++++++++++++++++
+ stealth-check/www/checks.html  |  97 ++++++++++++++++++++++++++++++++
+ 6 files changed, 368 insertions(+), 5 deletions(-)
+
+$ git diff $(git merge-base origin/main HEAD)..HEAD -- abx/abx/chrome.py | wc -l
+       0
+
+$ git diff $(git merge-base origin/main HEAD)..HEAD -- abx/abx/cli.py
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index 63efbc4e..d7f75619 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -551,7 +551,7 @@ class Run:
+             raise
+ 
+     async def click_ref(self, ref, **kw):
+-        await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
++        return await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
+ 
+     async def read_frames(self, nodes):
+         """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif, doc}], format_snapshot `frames`,
+@@ -697,7 +697,8 @@ class Run:
+             raise Fail(f"point {t[0]:g},{t[1]:g} is outside the viewport ({v[0]:g}x{v[1]:g})")
+ 
+         async def go():
+-            await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t))
++            if await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t)):
++                self.lines.append("clicked its label")
+             await self.settle(nav_s=1.5)
+         await self.act("act", go)
+ 
+
+$ grep -n restore_front abx/abx/cli.py
+323:            chrome.restore_front(front, self.port)
+364:            chrome.restore_front(front, self.port)
+880:            chrome.restore_front(front, self.port)

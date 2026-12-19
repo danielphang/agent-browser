@@ -1,76 +1,40 @@
 # #180 report: the hidden guard presses what a person sees
 
-**Status at c2-coder (558fe76 and its evidence commit).** Not merged yet. This round merged `origin/main` (`ee5afb3`)
-and fixed the reviewer's open should-fix C1. The merge also exposed a disabled toggle pressed through its label, which
-this round fixed too. A verifier round still has to rule the test lines the merge changed (`DECISIONS.md`, "The
-hidden guard after the merge with main"), and a reviewer has to read the final diff. Gates: `r3-gatekeeper/gates.txt`
-and `c2-coder/verdict.json`.
+**Status at the loop-5 gatekeeper (`45babeba`).** Not merged. The PR is back to draft. One defect blocks the merge (finding G5-1 in `r3-gatekeeper2/verdict.json`, carried from r2-review2 RV2-1 and RV2-2 and from rvf1-verifier2 RVV1-1). A clip or clip-path on the node `TARGET_JS` picks, or a clip shape such as `clip-path:inset(50%)` on an ancestor, does not count as hiding it. The branch then sends 6-8 wheel events toward an invisible span or label and refuses with `covered by ...`. Main refuses the same shapes as `hidden` with no event on the page (`r2-review2/repro-branch.txt` and `repro-main.txt`, "Free round O1", "O2", "Clipped alerts O3"; `rvf1-verifier2/variants/repro2-branch.txt` and `repro2-main.txt`, "Free round V2"). The loop cap is not reached, so the next round is a fix wave. Gates: `r3-gatekeeper2/gates.txt`.
 
-**What changed.** Before the guard, `TARGET_JS` (`abx/abx/page.py`) names the node a person presses for the ref, and
-that node goes through the unchanged guard (hidden, inert/modal, cover at the click point, off-screen):
+**What changed.** Before the guard, `TARGET_JS` (`abx/abx/page.py`) names the node a person presses for the ref. That node goes through the unchanged guard (hidden, inert/modal, cover at the click point, off-screen):
 
-- a checkbox or radio that is hidden (size, `visibility`, or opacity with nothing drawn under it), clipped or
-  `pointer-events:none` (Tailwind `sr-only`, Bootstrap `btn-check`) is pressed on its first shown `<label>` holding
-  no other control, and `click` prints `clicked its label`;
-- an element whose own box has no area (a link around a floated image or an absolute span, a `display:contents`
-  link, a block link around a float) is pressed on its first descendant box of at least 4x4;
-- a disabled control names no other node, so the guard judges the control itself and refuses it before any input, as
-  main does (#277).
+- a checkbox or radio that is hidden (size, `visibility`, or opacity with nothing drawn under it), clipped or `pointer-events:none` (Tailwind `sr-only`, Bootstrap `btn-check`) is pressed on its first shown `<label>` holding no other control, and `click` prints `clicked its label`;
+- an element whose own box has no area (a link around a floated image or an absolute span, a `display:contents` link, a block link around a float) is pressed on its first descendant box of at least 4x4;
+- a label or descendant counts only when at least 4x4 of it is left inside every ancestor with overflow `hidden` or `clip`, `clip` or `clip-path`; a scroller does not cut it (the RV1 fix, `8fc32885`);
+- a disabled control names no other node, so the guard judges the control itself and refuses it before any input, as main does (#277).
 
-A label may hold a hidden `<input>`, as Rails' `check_box` helper writes it; that input counts as no control.
+A label may hold a hidden `<input>`, as Rails' `check_box` helper writes it. That input counts as no control.
 
-`STYLE_JS` no longer counts a checkbox's or radio's own opacity when a shown element in its parent overlaps it by at
-least 4x4 (MUI, Ant Design). Over nothing it is still hidden, so it goes to its label if it has a shown one. `Tab.box`
-takes the first content quad of at least 4x4. Chrome lists an inline label's pieces in order, and the `sr-only`
-toggle's label began with its 1x1 hidden input left of the page margin (`r1-coder/quads.txt`). Design note:
-`design.md`. No new CDP method: the code uses `Runtime.callFunctionOn` and `DOM.describeNode`, both allowlisted.
+`STYLE_JS` no longer counts a checkbox's or radio's own opacity when a shown element in its parent overlaps it by at least 4x4 (MUI, Ant Design). Over nothing it is still hidden, so it goes to its label if it has a shown one. `Tab.box` takes the first content quad of at least 4x4. No new CDP method: the code uses `Runtime.callFunctionOn` and `DOM.describeNode`, both allowlisted.
 
-**Proof it works.** On the new local page `stealth-check/www/checks.html`, main refuses all eight shapes
-(`r1-coder/repro-main.txt`). The branch clicks all eight by their own ref. The checkboxes and the radio get a
-trusted `change` and read checked, the two label-drawn ones print `clicked its label`, and the four links are
-followed. Still refused with no mousedown: the labelless opacity:0 checkbox over nothing, the same beside shown text it
-does not overlap (`#hpbeside`), the `sr-only` checkbox whose only label holds a link, a `sr-only` checkbox whose label
-is under an overlay, a `display:contents` link whose only box is opacity:0, and a disabled `sr-only` toggle. The
-`sr-only` toggle whose label also holds Rails' hidden input is clicked through its label. The full run at 558fe76
-(after the merge with main) has `t_abx.py` checks 233-239 PASS, `honeypot: opacity-0 link refused` and `off-screen
-input refused` PASS, and main's disabled-control checks PASS (`c2-coder/integration.txt`). That run's two FAILs, the #164 V1 key window (#209) and the #287 grid far click (#340), passed 3 of 3 repeats of the same command, so both are flakes (`c2-coder/flakes.txt`). Main vs
-branch: `r2-verifier/main-vs-branch.txt` and `r1-verifier/repro-main.txt` show no target main handles better. For the
-two toggles this round added, main refuses both (`c2-coder/repro-main.txt`).
+**Proof it works.** On the new local page `stealth-check/www/checks.html`, main refuses all eight shapes the issue names (`r1-coder/repro-main.txt`). The branch clicks all eight by their own ref. The checkboxes and the radio get a trusted `change` and read checked, the two label-drawn ones print `clicked its label`, and the four links are followed. The full run at `8fc32885` passes `t_abx.py` checks 233-240, `honeypot: opacity-0 link refused` and `off-screen input refused`, and ends 238 PASS, 0 FAIL (`rvf1-coder2/integration.txt`). At `28ba8849` the verifier's run passes the same checks (`rvf1-verifier2/integration.txt`). Main vs branch: in the full `t_abx.py` run, no check passes on main and fails on the branch (`r4-verifier/main-vs-branch.txt`). Over the reviewer's five clipped shapes and the coder's ten, main does better on none (`rvf1-verifier2/rv1-check.txt`). The clip and clip-path shapes above are the exception that blocks the merge.
 
-**Fix waves.** rf1 (r1-verifier V1, V2): the recorded D9 cost names the label route for an opacity:0 checkbox, and
-check 141 (237 since the merge) proves the node pressed instead takes the whole guard. A mutant that skips the guard
-fails it (`rf1-coder/mutant-integration.txt`). rvf1 (r1-review R1): `#hpbeside` pins the overlap rule. A mutant that
-drops the overlap test presses it and fails check 140 (236 since the merge; `rvf1-verifier/mutant-integration.txt`).
+**Fix waves.** rf1 (r1-verifier V1, V2): the recorded D9 cost names the label route for an opacity:0 checkbox. Check 237 proves the node pressed instead takes the whole guard, and a mutant that skips the guard fails it (`rf1-coder/mutant-integration.txt`). rvf1 (r1-review R1): `#hpbeside` pins the overlap rule (`rvf1-verifier/mutant-integration.txt`). c2 (merge with main `ee5afb3`, r2-review C1): four conflicts resolved keeping both sides; `TARGET_JS` gives null for a `:disabled` node, and its label filter skips `<input type=hidden>` (checks 238, 239). rvf1 in loop 5 (r1-review2 RV1): a link that clips its content away with `overflow:hidden` is refused as `hidden` with no input, as on main (check 240, `rvf1-coder2/main-vs-branch.txt`).
 
-c2 (merge with main, r2-review C1): `origin/main` merged with four conflicts, each resolved keeping both sides. The
-branch's five `t_abx.py` checks moved from positions 137-141 to 233-237, behind main's new checks. On the merged tree a
-disabled `sr-only` toggle printed `ok` and `clicked its label`, the page logged a mousedown on the label, and nothing
-was ticked (`c2-coder/repro-merged-before.txt`). Main refuses it as `hidden` (`c2-coder/repro-main.txt`). `TARGET_JS`
-now gives null for a `:disabled` node, and its label filter skips `<input type=hidden>`. On the same page the branch
-then clicks the Rails toggle through its label and refuses the disabled one with no mousedown
-(`c2-coder/repro-branch.txt`). `t_abx.py` checks 238 and 239 cover both (added lines only). The reviewer's nit C2 (the
-`clicked its label` flag relies on `press()` returning None) is not changed.
+**Test changes.** The branch's own commits since the tests commit `54bf6e3` add 47 test lines and remove or change none. The merge commit `171aef08` renumbered the five #180 checks from 137-141 to 233-237 and moved their call. The r4 verifier ruled those lines Accepted in `DECISIONS.md` ("#180 test-change ruling"). Nothing is unruled (`r3-gatekeeper2/test-diff.txt`).
 
-**Decisions made without you** (DECISIONS.md, "The hidden guard presses what a person sees for a ref" and "The hidden
-guard after the merge with main"):
+**Decisions made without you** (`DECISIONS.md`, "The hidden guard presses what a person sees for a ref", "The hidden guard after the merge with main" and "The hidden guard skips what an overflow:hidden box clips away"):
 
 - A label holding a link, button or field is never pressed, because a press on its text could follow the link.
 - The label route also covers clipped and `pointer-events:none` inputs. The Bootstrap radio passes the size rule.
 - "Drawn under it" means a shown element in the input's parent that overlaps it by 4x4. It is not a paint check.
-- A disabled `sr-only` toggle is refused as `hidden`, the message main gives. Running the disabled check before the
-  redirect would say `disabled`, but it reorders main's guard for every element, so it was not taken.
+- A disabled `sr-only` toggle is refused as `hidden`, the message main gives. Running the disabled check before the redirect would reorder main's guard for every element, so it was not taken.
+- A scroller does not cut a label or descendant, so a link 200px down a scroller inside a 60px `overflow:hidden` box is still clicked after the scroller is wheeled.
+- The gatekeeper did not file the proposed issue about the #164 RV1 key window catching the previous keyup. Main's fix for that flake (#209, `7d09915b`) makes `in_window` start at the command's `t0` for every check, the `fruitbtn` check included. The branch gets it when it next merges `origin/main`.
 
-**Cost (D9).** A trap laid over a shown box, or with a shown label holding no other control, is no longer refused.
-That includes an opacity:0 checkbox over nothing with a shown `<label>`: it is pressed through the label, as a
-person who clicks that label ticks it (`rf1-coder/repro-v1v2-branch.txt` "oplabel").
+**Cost (D9).** A trap laid over a shown box, or with a shown label holding no other control, is no longer refused. That includes an opacity:0 checkbox over nothing with a shown `<label>`: it is pressed through the label, as a person who clicks that label ticks it (`rf1-coder/repro-v1v2-branch.txt` "oplabel"). An inline link with `overflow:hidden` on itself around a floated child is refused as `hidden`, as on main.
 
-**Unproven / not exercised.** The focus/frontmost checks never ran: the screen was locked for every integration run
-(`*/screen-state.txt`: `com.apple.loginwindow`). The diff does not touch launch or focus code. The shapes are
-modelled on the libraries' published CSS, not checked against their current source. Pre-existing on main: #209 (the
-#164 key window catches the previous keyup, `rf1-coder/flake-209.txt`), #149 (wait-popup timing) and #340 (a far click on a grid page ends `off-screen` under load, `c2-coder/flakes.txt`).
+**Unproven / not exercised.** The focus/frontmost checks never ran: the screen was locked for every integration run (`*/screen-state.txt`: `com.apple.loginwindow`). The diff changes no line of `abx/abx/chrome.py` and no `cli.py` line near `restore_front` (`r3-gatekeeper2/focus-scope.txt`). The shapes are modelled on the libraries' published CSS, not checked against their current source. Problems main already has: #149 (wait-popup timing) and #340 (a far click on a grid page ends `off-screen` under load). The #164 key-window flake (#209) is fixed on main and not yet merged into the branch.
 
-**Deferred / filed.** #257: a checkbox moved off-screen (`left:-9999px`) and drawn by its label is still refused
-`off-screen` (found in `r1-review`, out of scope per `INTENT.md`).
+**Still open, for the next fix wave.** The blocking clip defect (G5-1). Three nits from r2-review2: the `clicked its label` flag relies on `press()` returning None (RV2-3); the unit fake keys on `returnByValue is False` (RV2-4); `DECISIONS.md` says "any shown sibling box" where `STYLE_JS` accepts any shown element inside the input's parent (RV2-5). The branch must also merge `origin/main` (`7d09915b`), which conflicts in `DECISIONS.md` (`r2-review2/merge-tree.txt`).
+
+**Deferred / filed.** A checkbox moved off-screen (`left:-9999px`) and drawn by its label is still refused `off-screen` (#257, found in r1-review, out of scope per `INTENT.md`).
 
 ## Checks
 
@@ -213,3 +177,86 @@ gate: `{"gate": "pass", "stage": "issue-180-code", "round": 4, "role": "coder (c
 | test lines changed in the conflict resolution (git show --remerge-diff 171aef0): t_abx.py check_hidden_guard's ALL_CHECKS[137]-[141] -> [233]-[237] (4 lines), its call's comment label 10i -> 10s (1 line); the five #180 names moved to the end of ALL_CHECKS unchanged. Listed in DECISIONS.md 'The hidden guard after the merge with main'; the coder may not rule them | not-exercised | The coder may not rule test-line changes (SKILL.md Gates, test-change rule); the next verifier rules them. Raw diff: tests-diff.txt section 2. |
 | focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines) | not-exercised | Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before every run; integration.txt prints 11 NOT-EXERCISED lines. |
 | main-vs-branch full t_abx.py regression run | not-exercised | One lane-A integration run at a time; this round spent its runs on the branch and the flake repeats. The changed shapes were run on main and the branch with the same script: repro-main.txt (main refuses all three toggles), repro-branch.txt. |
+
+### r4-verifier — verifier (narrowed: the c2 fix wave's findings, its diff, and the main-vs-branch regression run) round 4
+
+gate: `{"gate": "pass", "stage": "issue-180-verify", "round": 4, "role": "verifier (narrowed: the c2 fix wave's findings, its diff, and the main-vs-branch regression run)", "failed_checks": [], "not_exercised": ["focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines on branch and main)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 4956018: 911 passed, exit 0 | pass | `r4-verifier/unit.txt` |
+| integration t_abx.py at 4956018 (lane A, CDP 9335, web 8771): 237 PASS, 0 FAIL, 11 not exercised, exit 0. Load average 4.83 before the run | pass | `r4-verifier/integration-branch.txt` |
+| issue Done-when and the fix wave's findings: checks 233-237 (the issue's shapes clicked by their own ref or through their label; the opacity:0 trap and the link-holding label still refused; the guard on what is pressed) PASS at lines 132-136; 238 (r2-review C1, Rails' hidden input in the label: `clicked its label`, mousedown on emaillbl, trusted change, ticked) and 239 (disabled sr-only toggle refused `hidden`, no mousedown, no change) PASS at lines 137-138; `honeypot: opacity-0 link refused` and `off-screen input refused` PASS at lines 21-22 | pass | `r4-verifier/integration-branch.txt` |
+| main-vs-branch full t_abx.py, same command and ports: no check passes on main and not on the branch; main 229 PASS / 1 FAIL (#164 V1, a known main flake, #209), branch 237 PASS / 0 FAIL; the 7 branch-only checks are #180's and all pass; the 11 NOT-EXERCISED lines are identical on both sides. Load average 3.68 before the main run | pass | `r4-verifier/main-vs-branch.txt` |
+| main-vs-branch run of the fix wave's own reproduction (repro.py on r4.html, same script, throwaway Chrome on 9341, page on 8791): Rails toggle, the same with type=HIDDEN, and the plain toggle: main exit 1 `not clickable (hidden)`, branch `ok` / `clicked its label` with down:<label>, change:<id>:true and the box checked. A label holding a hidden input and a real text field, a disabled toggle, and a toggle disabled by its <fieldset disabled>: refused `not clickable (hidden)` with nothing pressed on both | pass | `r4-verifier/repro-branch.txt` |
+| tests-untouched: the branch's own commits since 54bf6e3 add 38 test lines and remove or change none; the merge 171aef0's resolution renumbers check_hidden_guard's ALL_CHECKS[137]-[141] to [233]-[237], moves the call to 10s and its five names to the end of the list, text unchanged (verified by comparing ALL_CHECKS at 14eaf2b, ee5afb3 and HEAD). Ruled accepted by this verifier in DECISIONS.md, '#180 test-change ruling: test lines changed in the merge with main' | pass | `r4-verifier/tests-diff.txt` |
+| focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines on branch and main) | not-exercised | Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before both runs. |
+
+### r1-review2 — correctness-reviewer (burn-down loop 5, review round 1 after the c2 fix wave and r4-verifier) round 1
+
+gate: `{"gate": "fail", "stage": "07-review", "round": 1, "role": "correctness-reviewer (burn-down loop 5, review round 1 after the c2 fix wave and r4-verifier)", "failed_checks": [], "not_exercised": [], "blocking": 1, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at d52c666: 911 passed | pass | `r1-review2/unit.txt` |
+| tests untouched: the branch's own commits since the tests commit 54bf6e3 add test lines and remove or change none; the one merge (171aef0) renumbers the five #180 checks 137-141 to 233-237 and moves the call, ruled accepted in DECISIONS.md by r4-verifier | pass | `r1-review2/tests-diff.txt` |
+
+Findings:
+- **RV1** (blocking) A link whose own box has no area because it clips its content away is a classic honeypot (`display:block;height:0;overflow:hidden`, `inline-block;width:0;height:0;overflow:hidden`, or a display:contents link inside a `height:0;overflow:hidden` div). TARGET_JS takes the first descendant box of at least 4x4 without asking whether an overflow clip leaves any of it on screen, so the redirected node passes STYLE_JS and the hit test fails at the point. abx then wheels the page 7 or 8 times toward the invisible link and refuses it as `covered by p`. Main refuses all three as `hidden` with no input at all. If this ships, abx sends trusted wheel input aimed at an invisible link, and the `covered by` message points the agent toward closing an overlay instead of telling it that the link is a hidden element it must not reach. — repro-branch.txt: 'Free round A' exit 1 `error: not clickable (covered by p)`, page title `wheel:1 ... wheel:8`; 'Free round B' and 'Free round C' the same with 7 wheels each. repro-main.txt (origin/main ee5afb3, same script, page and ports): all three exit 1 `error: not clickable (hidden)`, page title `start` (no events). Page: review.html; script: repro.py (throwaway Chrome on 9343, page on 8793). Screen locked during both runs (screen-state.txt); not relevant to these checks.
+
+### rvf1-coder2 — coder (burn-down loop 5, review fix wave rvf1 for r1-review2 RV1) round 1
+
+gate: `{"gate": "pass", "stage": "06-code (review fix wave 1)", "round": 1, "role": "coder (burn-down loop 5, review fix wave rvf1 for r1-review2 RV1)", "failed_checks": [], "not_exercised": ["focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite with the RV1 fix (page.py as committed in 8fc32885): 911 passed, exit 0 | pass | `rvf1-coder2/unit.txt` |
+| integration t_abx.py at 8fc32885 on 9335/8771: 238 PASS, 0 FAIL, 11 not exercised (all lock-forced), exit 0. New check 240 PASS (integration.txt:139): the height:0;overflow:hidden link and the sr-only toggle whose label sits in a height:0;overflow:hidden box both exit 1 `not clickable (hidden)`, no mousedown, no change, page wheels 2 -> 2 | pass | `rvf1-coder2/integration.txt` |
+| issue Done-when at 8fc32885: checks 233-239 PASS (integration.txt:132-138); `honeypot: opacity-0 link refused` and `off-screen input refused` PASS (integration.txt:21-22) | pass | `rvf1-coder2/integration.txt` |
+| main-vs-branch regression run, same repro.py/repro.html/ports for main ee5afb3d, the branch before the fix (a7450d7b) and after (8fc32885): the reviewer's three clipped links (A, B, C), a sr-only toggle whose label sits in a height:0;overflow:hidden box (L) and a link in a scroller inside such a box (N5) went from 4-7 wheels then `covered by p` to `hidden` with no page event, as on main. The shapes #180 clicks (P1 floated image, P2 display:contents in an overflow-x:hidden box, P4 display:contents link down a scroller inside a 60px overflow:hidden box, T sr-only toggle) are still clicked. Main does better on none of the ten | pass | `rvf1-coder2/main-vs-branch.txt` |
+| tests-untouched: this fix wave adds 9 t_abx.py lines (ALL_CHECKS[240] and its check) and removes or changes none; the branch's own commits since tests commit 54bf6e3 add lines only; the merge 171aef0's changed lines were ruled by r4-verifier in DECISIONS.md | pass | `rvf1-coder2/tests-diff.txt` |
+| focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines) | not-exercised | Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before the repros and before the integration run; integration.txt lines 4, 197, 201, 252, 261-267. |
+
+### rvf1-verifier2 — verifier (burn-down loop 5, re-check of r1-review2 RV1 after rvf1-coder2) round 1
+
+gate: `{"gate": "fail", "stage": "06-verify (after review fix wave 1)", "round": 1, "role": "verifier (burn-down loop 5, re-check of r1-review2 RV1 after rvf1-coder2)", "failed_checks": [], "not_exercised": ["focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines)"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 28ba8849 (code 8fc32885): 911 passed, exit 0 | pass | `rvf1-verifier2/unit.txt` |
+| tests untouched: the branch's own commits since tests commit 54bf6e3 remove or change 0 test lines; this fix wave adds 9 t_abx.py lines and 9 checks.html lines only; the one merge 171aef08 was ruled by r4-verifier in DECISIONS.md; test_allowlist.py unchanged and the fix wave adds no CDP method | pass | `rvf1-verifier2/tests-diff.txt` |
+| RV1 fixed for the shapes it names: r1-review2's own repro.py and review.html, rerun unchanged at HEAD (9343/8793). Free round A, B and C exit 1 `not clickable (hidden)` and the page title stays `start` (no wheel, no press), the same as origin/main ee5afb3d in the same run | pass | `rvf1-verifier2/repro-branch.txt` |
+| issue proof and RV1 fixture in t_abx.py at HEAD: check 240 PASS (the height:0;overflow:hidden link and the clipped sr-only toggle refused `hidden`, wheels 3 -> 3, nothing pressed), checks 233-239 PASS, D9 honeypot checks PASS (integration.txt:132-139, 20-22) | pass | `rvf1-verifier2/integration.txt` |
+| integration t_abx.py at HEAD on 9335/8771: 237 PASS, 1 FAIL, 11 not exercised. The FAIL is #34 wait-popup (open flake #149); across 3 repeats and 1 main run the only FAILs are #34 and the two #164 typing checks, all with the previous command's keyup or the late popup, as on main (flake-runs.txt). Per the flake rule these are finding RVV1-2, not a failure of this diff | pass | `rvf1-verifier2/integration.txt` |
+| main-vs-branch regression run on the reviewer's five shapes and the coder's ten shapes (same scripts, pages and ports, main = git archive of ee5afb3d): main does better on none; the clipped shapes A, B, C, L, N5 and P3 refuse `hidden` with no page event on both, and P1, P2, P4, T, D, E are clicked on the branch only | pass | `rvf1-verifier2/rv1-check.txt` |
+| focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines) | not-exercised | Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before the repros and before every integration run (screen-state-repeat1..3.txt, screen-state-main.txt); integration.txt lines 4, 197, 201, 252, 261-267. |
+
+Findings:
+- **RVV1-1** (blocking) RV1 is fixed for overflow hidden or clip, but not for clip or clip-path. `through` cuts the node to a clip/clip-path ancestor's border box, and a clip shape hides content inside that box. A display:contents link in a full-size box with clip-path:inset(50%) (V2), clip-path:circle(0) (V8) or position:absolute;clip:rect(0,0,0,0) (V3) still redirects to the clipped span. abx then sends 6-8 trusted wheel events and refuses it as `covered by section`. A sr-only toggle whose label sits in a clip-path:inset(50%) box (W1) does the same through its label: 8 wheels, then `covered by section`. Main refuses all four as `hidden` with no event on the page. This is RV1's harm (wheel input aimed at an invisible honeypot, and a `covered by` message instead of `hidden`) through the clip path that RV1's fix text names. — rv1-check.txt sections variants and variants2/variants3; raw: variants/repro-branch.txt and variants/repro-main.txt ('Free round V2'), variants/repro2-branch.txt and variants/repro2-main.txt ('Free round V2', 'V3', 'V8'), variants/repro3-branch.txt and variants/repro3-main.txt ('Clipped alerts W1'). Pages variants/variants*.html, scripts variants/repro*.py (throwaway Chrome 9345, page 8795). V2 reproduced in two separate runs (7 and 8 wheels).
+
+### r2-review2 — correctness-reviewer (burn-down loop 5, review round 2 after review fix wave rvf1 and rvf1-verifier2) round 2
+
+gate: `{"gate": "fail", "stage": "07-review", "round": 2, "role": "correctness-reviewer (burn-down loop 5, review round 2 after review fix wave rvf1 and rvf1-verifier2)", "failed_checks": [], "not_exercised": [], "blocking": 2, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 949ef2c7: 911 passed, exit 0 | pass | `r2-review2/unit.txt` |
+| tests untouched: the branch's own commits since tests commit 54bf6e3 add 42 test lines and remove or change none; the one merge 171aef08 is ruled in DECISIONS.md:3863 by r4-verifier | pass | `r2-review2/tests-diff.txt` |
+
+Findings:
+- **RV2-1** (blocking) `shown(n)` cuts n's box only by its ancestors. A clip or clip-path on the node TARGET_JS picks is ignored, and STYLE_JS does not read clip either. Three shapes: a display:contents link whose span has clip-path:inset(50%) itself (O1), one whose span is position:absolute with clip:rect(0,0,0,0) itself (O2), and a sr-only checkbox whose only label has clip-path:inset(50%) itself (O3). The branch redirects to the invisible span or label, sends 6-7 trusted wheel events and refuses as `covered by section` or `covered by p`. Main refuses all three as `hidden` with no event on the page. This is the harm RV1 and RVV1-1 name: wheel input aimed at an invisible honeypot, and a `covered by` message where main says `hidden`. The RVV1-1 fix the verifier proposes (a clip or clip-path ancestor cuts to nothing) does not reach these, because the clip sits on the node itself. — repro-branch.txt (HEAD 949ef2c7): 'Free round O1' exit 1 `covered by section`, title wheel:1..wheel:7; 'Free round O2' exit 1 `covered by p`, wheel:1..wheel:7; 'Clipped alerts O3' exit 1 `covered by section`, wheel:1..wheel:6. repro-main.txt (git archive of origin/main 7d09915b; abx/abx identical to ee5afb3d), same script, page and ports: all three exit 1 `not clickable (hidden)`, title `start`. Controls behave the same on both sides: 'Plain toggle T' is clicked through its label on the branch only (the #180 fix), 'Normal link K' is followed on both. Page own-clip.html, script repro.py (throwaway Chrome 9341, page 8791). Screen locked (screen-state.txt); not relevant to these checks.
+- **RV2-2** (blocking) Unchanged since rvf1-verifier2: 949ef2c7 adds evidence only after 8fc32885. A clip or clip-path ancestor cuts the node to the ancestor's border box, but the clip shape (inset(50%), circle(0), rect(0,0,0,0)) hides content inside that box. A display:contents link in such a box still gets 6-8 wheel events and `covered by section`; main refuses it as `hidden` with no event. — ../rvf1-verifier2/variants/repro2-branch.txt ('Free round V2' exit 1 `covered by section`, title wheel:1..wheel:8) and ../rvf1-verifier2/variants/repro2-main.txt ('Free round V2' exit 1 `not clickable (hidden)`); read in this round. `git diff 8fc32885 949ef2c7 -- abx` is empty.
+
+### r3-gatekeeper2 — gatekeeper (burn-down loop 5, after r2-review2) round 3
+
+gate: `{"gate": "fail", "stage": "09-gate", "round": 3, "role": "gatekeeper (burn-down loop 5, after r2-review2)", "failed_checks": [], "not_exercised": [], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| gate.py on every verdict: none invalid; last verifier (rvf1-verifier2) fail with 1 blocking (RVV1-1), last reviewer (r2-review2) fail with 2 blocking (RV2-1, RV2-2), no failed check in either | pass | `r3-gatekeeper2/gates.txt` |
+| spot-check: r2-review2 RV2-1 (O1, O2: branch `covered by ...` after wheel events, main `hidden`) and rvf1-verifier2 RVV1-1 (V2: branch `covered by section`, main `hidden`) and RVV1-2 (repeat1 fruitbtn FAIL with the latefield2 keyup) say what the verdicts claim | pass | `r3-gatekeeper2/spot-check.txt` |
+| test-change rule at 45babeba: the branch's own commits since tests commit 54bf6e3 add 47 test lines and remove or change none; the one merge 171aef08 changed test lines that the r4 verifier ruled Accepted in DECISIONS.md ('#180 test-change ruling'). Nothing unruled | pass | `r3-gatekeeper2/test-diff.txt` |
+| focus/launch scope: the PR changes no line of abx/abx/chrome.py; its cli.py lines (click_ref's return, cmd_click's `clicked its label`) sit at 551-554 and 697-701, away from restore_front at 323, 364 and 880 | pass | `r3-gatekeeper2/focus-scope.txt` |
+
+Findings:
+- **G5-1** (blocking) A clip or clip-path on the node TARGET_JS picks, or a clip shape on an ancestor, is not treated as hiding it. The branch then wheels 6-8 times toward an invisible span or label and refuses as `covered by ...`, where main refuses `hidden` with no event. No commit after 8fc32885 changes abx/. — ../r2-review2/repro-branch.txt and repro-main.txt ('Free round O1', 'O2', 'Clipped alerts O3'); ../rvf1-verifier2/variants/repro2-branch.txt and repro2-main.txt ('Free round V2'); spot-check.txt
