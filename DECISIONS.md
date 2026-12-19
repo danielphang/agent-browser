@@ -4087,13 +4087,14 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   A lone `漢` still sends what `type` sends. (2) `Alt` with a character keeps sending the key's own character as
   `key` (`Alt+a` sends `a`) and no text. TELLS C19 records that a Mac types another character with Option
   (Option+a types `å`), and that the `key` a Mac reports for Option and Cmd+Shift character chords is unmeasured (#224).
-- **Why.** (1) r1 verifier finding RV1-2: `Meta+漢` went out as a keydown with metaKey, code "" and keyCode 0, which
-  no keyboard produces (`evidence/issues/360-press-chords/rf1-coder/repro-before.txt`). (2) r1 verifier finding
-  RV1-1, not measured on a real keyboard. Refusing `Alt` with a character would contradict the issue ("one printable
-  character, alone or with modifiers"; "a chord with Meta, Control or Alt sends no text") and turn three cases of
-  tests commit 33361a38 red (`Alt+a`, `Alt+B`, `Alt+t`; `rf1-coder/alt-character-tests.txt`), and only a verifier
-  can rule on a changed test line. The C19 residual is the smaller of the two fixes the verifier proposed and matches
-  how C19 already records Option+Space.
+- **Why.** (1) The r1 verifier found that `Meta+漢` went out as a keydown with metaKey, code "" and keyCode 0,
+  which no keyboard produces (finding RV1-2; `evidence/issues/360-press-chords/rf1-coder/repro-before.txt`).
+  (2) The r1 verifier found the Option+character `key` value missing from C19 (finding RV1-1), not measured on a
+  real keyboard. Refusing `Alt` with a character would contradict the issue ("one printable character, alone or
+  with modifiers"; "a chord with Meta, Control or Alt sends no text") and turn three cases of tests commit
+  33361a38 red (`Alt+a`, `Alt+B`, `Alt+t`; `rf1-coder/alt-character-tests.txt`), and only a verifier can rule on a
+  changed test line. The C19 residual is the smaller of the two fixes the verifier proposed, and C19 records
+  Option+Space the same way.
 - **Evidence.** `evidence/issues/360-press-chords/rf1-coder/repro-before.txt`, `repro-after.txt`, `red.txt`,
   `unit.txt`.
 - **Undo.** (1) Delete the two lines after `key_for_char` in `press_key_events`. (2) To refuse `Alt` with a

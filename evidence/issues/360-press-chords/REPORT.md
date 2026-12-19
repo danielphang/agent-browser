@@ -1,6 +1,7 @@
 # #360 `abx press`: printable characters, Delete and chords; eight browser shortcuts refused
 
-Written by the round 1 coder at `43bb79e9` (code and docs) plus the evidence commit.
+Written by the round 1 coder at `43bb79e9` (code and docs) plus the evidence commit. The fix wave 1 coder added the
+fixes for the r1 verifier's two should-fix findings: tests at `19a19582`, code and docs at `8144e654`.
 
 ## What changed
 
@@ -26,6 +27,12 @@ refuses eight browser shortcuts as a usage error before anything is sent.
   chords and their lowercase forms, and unknown keys.
 - `skills/browser/SKILL.md`'s `press` entry lists the accepted keys, the rules for Shift and letter case, and the
   refused chords. `DESIGN-abx.md`, the TELLS C19 row and `DECISIONS.md` record the same.
+- A modifier on a character that `key_for_char` puts on no key (code "") is refused (fix wave 1). `Meta+漢` exits 2
+  with `unknown key`; before, it sent a Cmd keydown with code "" and keyCode 0 (finding RV1-2). A lone `漢` still
+  sends what `type` sends. `SKILL.md` and `DESIGN-abx.md` name the refusal.
+- TELLS C19 records a residual (fix wave 1, finding RV1-1): with Option a Mac types another character (Option+a
+  types `å`), where abx sends the key's own character as `key` (`Alt+a` sends `a`) and no text. The `key` a Mac
+  reports for Option and Cmd+Shift character chords is unmeasured (#224).
 
 ## Proof
 
@@ -48,6 +55,14 @@ refuses eight browser shortcuts as a usage error before anything is sent.
   `a` and `b` in `abc`, `press Delete` leaves `ac`. Raw `Input.dispatchKeyEvent` chords Cmd+T, Cmd+N, Cmd+R,
   Cmd+Shift+T, Cmd+1, Cmd+Shift+W and Cmd+W left the tab list as it was, the page saw each keydown and keyup, and
   after Cmd+R the page still showed the chord.
+- **Fix wave 1.** At the tests commit `19a19582` the four new refusal cases fail with `DID NOT RAISE SystemExit`,
+  and the three lone-character cases pass (`rf1-coder/red.txt`). At `8144e654` the unit suite passes 994
+  (`rf1-coder/unit.txt`). `Meta+漢`, `Shift+漢`, `Control+漢`, `Alt+漢`, `Meta+😀` and `Meta+` a no-break space
+  exit 2, and lone `漢`, `😀` and the no-break space send what `type` sends (`rf1-coder/repro-after.txt`; before
+  the fix, `rf1-coder/repro-before.txt`). The 845 specs main accepts and the 94 lone printable ASCII characters send
+  the same events as before (`rf1-coder/old-keys-same.txt`, `rf1-coder/edge-cases.txt`). The full run in lane A2
+  at `8144e654` gives 237 PASS, 0 FAIL and 11 not exercised, and checks 237 to 239 pass
+  (`rf1-coder/integration.txt`, lines 177-179).
 
 ## Decisions made without you
 
@@ -61,22 +76,25 @@ Recorded in `DECISIONS.md` under "#360: how `press` reads a character chord, and
 - `+` is a key (`+`, `Meta++`).
 - One test line changed after the tests commit: a pair in `test_press_letter_case_and_shift_follow_the_keyboard`
   named Meta+Shift+T, one of the refused chords, and now names Meta+Shift+K (`c460f8c4`,
-  `r1-coder/wrong-test-pair.txt`). It awaits the verifier's ruling (r1).
+  `r1-coder/wrong-test-pair.txt`). The r1 verifier ruled it accepted (`DECISIONS.md`).
+- `Alt` with a character keeps sending the key's own character, and TELLS C19 records the Mac difference as a
+  residual (fix wave 1, `DECISIONS.md` "#360 fix wave 1"). Refusing it would contradict the issue and turn three
+  cases of the tests commit red (`Alt+a`, `Alt+B`, `Alt+t`; `rf1-coder/alt-character-tests.txt`).
 
 ## Unproven or not exercised
 
-- The full run's one FAIL is the check that a tab the page opens during `wait --text` is adopted by the next
+- The round 1 full run's one FAIL (the fix wave 1 run has none) is the check that a tab the page opens during `wait --text` is adopted by the next
   command (#34, tracked in #149): the page's popup never opened. The diff touches no wait, click or tab code,
   and 3 of 3 repeats of that check pass on the same lane (`r1-coder/flake34/repeats.txt`, loads 6.35 to 6.87),
   so it is a flake by the workflow's rule, reported on #340. Load average was 4.68 at the run's start and 7.29
   at its end (`r1-coder/loadavg.txt`).
 
-- The screen was locked for every run (`r1-coder/screen-state.txt`), so the focus checks of the full run are
+- The screen was locked for every run (`r1-coder/screen-state.txt`, `rf1-coder/screen-state.txt`), so the focus checks of the full run are
   not-exercised, and the chord measurements ran with the test Chrome in the background.
-- Which editing commands Chrome on a Mac sends with `Delete` and the new character chords needs a real keyboard
-  (#224).
-- Comment Sicko (the no-comments step) did not run: this session has no subagent tool. The comments in the diff
-  were reviewed by hand.
+- Which editing commands Chrome on a Mac sends with `Delete` and the new character chords, and which `key` it reports
+  for an Option or Cmd+Shift character chord, needs a real keyboard (#224).
+- Comment Sicko (the no-comments step) did not run in round 1 or fix wave 1: neither session had a subagent tool.
+  The comments in the diff were reviewed by hand; fix wave 1 adds none.
 
 ## Checks
 ### r1-coder — coder round 1
@@ -101,3 +119,40 @@ gate: `{"gate": "pass-with-fixes", "stage": "06-code", "round": 1, "role": "code
 
 Findings:
 - **C360-1** (should-fix) One test line changed after tests commit 33361a38: test_press_letter_case_and_shift_follow_the_keyboard paired Meta+Shift+t with Meta+Shift+T, which is one of the eight chords the issue says press refuses, so both sides raised ValueError. The pair now names Meta+Shift+k and Meta+Shift+K: the same rule (after Meta a letter names its key; Shift makes it a capital) on a chord press sends. test_press_refuses_browser_shortcuts_as_a_usage_error still covers Meta+Shift+t and Meta+Shift+T. A changed test line needs the r1 verifier's ruling in DECISIONS.md. — wrong-test-pair.txt; tests-untouched.txt
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "05-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks (11): screen locked, frontmost com.apple.loginwindow"], "blocking": 0, "should_fix": 2, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at b8affacf: 987 passed, exit 0 | pass | `r1-verifier/unit.txt` |
+| integration t_abx.py, lane A2 (CDP 9350, web 8871) at b8affacf, screen locked: 237 PASS, 0 FAIL, 11 not exercised, exit 0; #360 checks 237-239 pass (lines 176-178) | pass | `r1-verifier/integration.txt` |
+| integration focus/frontmost checks (11): screen locked, frontmost com.apple.loginwindow | not-exercised | screen-state.txt shows com.apple.loginwindow; integration.txt lists the 11 NOT-EXERCISED lines; the diff touches no launch or focus code |
+| tests-untouched diff 33361a38..HEAD: one changed line in test_human.py (c460f8c4), no merge commit; ruled accepted in DECISIONS.md by this verifier | pass | `r1-verifier/tests-untouched.txt` |
+| issue proof: on shortcuts.html the page sees k, ?, /, Meta+k, Delete, Control+Shift+T with the expected key, code, keyCode (trusted); ? wrapped in Shift; keypress for k, none for the Meta and Control chords | pass | `r1-verifier/repro-branch.txt` |
+| issue proof: with nothing focused (focus=body before), / focuses the empty search box, Meta+k opens the palette (dialog "Command palette" in the snapshot), Delete removes the selected row; ? opens help; Meta+b and Meta+i bold and italicise in the editor | pass | `r1-verifier/repro-branch.txt` |
+| issue proof: each of the eight reserved chords (plus Meta+t, Shift+Meta+T) exits 2 with 'is a browser shortcut; abx does not send it' and the page records no keydown; Foo exits 2 with 'unknown key' | pass | `r1-verifier/repro-branch.txt` |
+| issue proof: unit tests cover every reserved chord (test_press_refuses_browser_shortcuts_as_a_usage_error, 16 cases) and unknown keys (test_cli_refuses_unknown_keys), all passing | pass | `r1-verifier/unit.txt` |
+| issue proof: SKILL.md's press entry lists Delete, one printable character and chords, and the eight refused chords | pass | `r1-verifier/skill-press-entry.txt` |
+| main-vs-branch regression run, same reproduction and fixture: main (d5b01e16) exits 2 'unknown key' for every new key and changes nothing on the page; the branch passes every step; the old key Meta+Shift+ArrowLeft exits 0 on both | pass | `r1-verifier/repro-main.txt` |
+| main-vs-branch event equality: 845 specs main accepts (14 named keys alone and under every ordered selection of distinct modifiers) give identical events; a lone press of each of 94 printable ASCII characters equals type's char_key_events | pass | `r1-verifier/edge-cases.txt` |
+
+Findings:
+- **RV1-1** (should-fix) press now accepts Alt with a character and sends the base key's character as `key` (Alt+a -> key 'a', Alt+e -> key 'e') with no text. On a Mac, Option+letter composes a character: the keydown reports it as `key` (Option+a -> 'å', Option+e -> 'Dead') and a field gets it typed. A page that reads `key` with altKey on a Mac sees a shape no Mac keyboard makes. C19 records only that Option+Space sends no no-break space and that the editing commands of the new chords are unmeasured; it does not record the `key` value of Option+character chords (nor of Meta+Shift+letter). SKILL.md advertises `Alt+…` and says a letter after Alt names its key. — edge-cases.txt lines 24-25 (Alt+a, Alt+e as sent); the Mac Option composition is from macOS keyboard behaviour, not measured here (a real keyboard is #224, needs the user)
+- **RV1-2** (should-fix) A modifier chord on a character that no key types goes out: `press Meta+漢` sends rawKeyDown key '漢', code '', keyCode 0 with metaKey (and Shift+漢 the same with Shift). No keyboard produces a Cmd keydown with an empty code. A lone `press 漢` sends what `type` sends (code '', keyCode 0, as recorded for #10); the chord form is new with #360. It is reachable only when a caller asks for it, so not rated blocking. — edge-cases.txt line 18 (Meta+漢 as sent); line 17 (lone 漢)
+
+### rf1-coder — coder round 2
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks (11): screen locked, frontmost com.apple.loginwindow"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 8144e654: 994 passed (987 before plus the 7 new cases), exit 0 | pass | `rf1-coder/unit.txt` |
+| red first for RV1-2: at tests commit 19a19582 (human.py unchanged) the 4 cases of test_cli_refuses_a_modifier_on_a_character_no_key_types fail with DID NOT RAISE SystemExit; the 3 lone-character cases pass | pass | `rf1-coder/red.txt` |
+| integration t_abx.py, lane A2 (CDP 9350, web 8871) at 8144e654, screen locked: 237 PASS, 0 FAIL, 11 not exercised, exit 0; the #360 checks pass (integration.txt lines 177-179) | pass | `rf1-coder/integration.txt` |
+| integration focus/frontmost checks (11): screen locked, frontmost com.apple.loginwindow | not-exercised | screen-state.txt shows com.apple.loginwindow; integration.txt lists 11 NOT-EXERCISED lines; this fix wave touches no launch, focus or prerender code |
+| tests-untouched diff 33361a38..8144e654: no merge commit; the fix wave's tests commit 19a19582 adds 13 lines to test_human.py and removes or changes none; the only changed test line is c460f8c4, ruled accepted by the r1 verifier in DECISIONS.md | pass | `rf1-coder/tests-untouched.txt` |
+| issue proof at 8144e654: checks 237-239 pass on shortcuts.html (key, code, keyCode of k, ?, /, Meta+k, Delete, Control+Shift+T; / focuses search, Meta+k opens the palette, Delete removes the row; the eight reserved chords and Foo exit 2 and send nothing) | pass | `rf1-coder/integration.txt` |
+| main-vs-branch regression run: the 845 specs main accepts send the same events at 8144e654 as on origin/main d5b01e16 | pass | `rf1-coder/old-keys-same.txt` |
+| main-vs-branch regression run: 845 old specs identical (verifier's script) and each of the 94 lone printable ASCII characters sends what type's char_key_events sends | pass | `rf1-coder/edge-cases.txt` |
