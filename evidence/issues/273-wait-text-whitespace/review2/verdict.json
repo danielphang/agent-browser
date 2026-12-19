@@ -1,0 +1,66 @@
+{
+  "stage": "07-review",
+  "round": 4,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 273 --comments",
+    "gh pr diff 291 (non-evidence files: abx/abx/cli.py, abx/tests/test_wait_text.py, abx/tests/test_frames.py, abx/tests/test_slow_page.py, stealth-check/t_abx.py, stealth-check/www/spaces.html, skills/browser/SKILL.md, DESIGN-abx.md, README.md, DECISIONS.md)",
+    "gh pr view 291 (body, draft state)",
+    "abx/abx/page.py TEXT_JS",
+    "evidence/issues/273-wait-text-whitespace/REPORT.md",
+    "evidence/issues/273-wait-text-whitespace/r1-review/verdict.json",
+    "evidence/issues/273-wait-text-whitespace/r2-review/verdict.json",
+    "evidence/issues/273-wait-text-whitespace/r3-review/verdict.json",
+    "evidence/issues/273-wait-text-whitespace/r4-verifier/verdict.json",
+    "evidence/issues/273-wait-text-whitespace/rvf3-verifier/verdict.json",
+    "evidence/issues/273-wait-text-whitespace/r4-verifier/repro-main.txt",
+    "evidence/issues/273-wait-text-whitespace/r4-verifier/repro-head.txt",
+    "evidence/issues/273-wait-text-whitespace/r4-verifier/compare.txt",
+    "evidence/issues/273-wait-text-whitespace/r4-verifier/head.txt",
+    "evidence/issues/273-wait-text-whitespace/c2-coder/compare.txt",
+    "evidence/issues/273-wait-text-whitespace/c2-coder/integration.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD 01058f38 (cd abx && uv run pytest -q): 893 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit 67ce3d98 (branch commits plus remerge diff of eca30258): every removed or changed line is ruled in DECISIONS.md (test_frames.py:93 by r2-verifier; test_slow_page.py 3 lines in d8783c10 and the ALL_CHECKS[176]->[230] move in eca30258 by r4-verifier)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Reviewer round; no code or test line changed since fbb7c19e, where r4-verifier ran it (only DECISIONS.md and evidence differ, git diff --stat fbb7c19e HEAD -- . ':!evidence'). Its raw run is ../r4-verifier/integration.txt."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV4-1",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/cli.py:614-622",
+      "claim": "The cmd_wait docstring says both sides collapse whitespace, but not why the page text gets `' ' + ... + ' '`. The pad is load-bearing twice (RV1: a line break copied at the page's start or end; RV2-1: an edge space must not split a word), and the reason lives only in DESIGN-abx.md:341-343 and DECISIONS.md. A reader of cli.py who sees an unexplained pad may drop it; the RV1 tests would catch that, so the cost is reader time, not a silent regression.",
+      "evidence": "abx/abx/cli.py:621 `has = (f\"(' ' + {TEXT_JS} + ' ').replace(/\\\\s+/g, ' ')\"`; docstring lines 614-620 never mention the pad",
+      "reproduced": true,
+      "fix": "Add one clause to the docstring's first sentence: \"the page text padded with a space at each end, so a space at the wanted string's edge matches the text's start or end but never the middle of a word\"."
+    },
+    {
+      "id": "RV4-2",
+      "severity": "nit",
+      "lens": "prose",
+      "location": "PR 291 body, Verification bullet 1",
+      "claim": "\"The 6 edge-space rows exit 1 on main, 0 with the trim and 1 with the fix\" holds only for the 6 edge-negative rows. Five other edge rows match at the head ('Book now ', ' Price: $45 ', 'Total: $450 ' exit 1 on main and 0 at the head), so a reader takes the sentence to mean every edge row times out.",
+      "evidence": "../c2-coder/compare.txt lines 17-21 and 61-68: edge-negative rows main=1 pre=0 head=1; edge rows such as 'Book now ' main=1 pre=0 head=0",
+      "reproduced": true,
+      "fix": "Say \"The 6 edge-negative rows (`$4 `, ` 45`, ` 4 spots`, `Total: $45 `)\"."
+    }
+  ],
+  "summary": "Fourth code review of PR 291 overall (loop 5, review round 2), at HEAD 01058f38. The production change is one JS expression in cmd_wait (abx/abx/cli.py:621-622), used for the page and every listed frame; TEXT_JS is an IIFE returning a string, so the pad cannot wrap a null. Correctness: no blocking finding. A node property check of the exact head expression against main's `P.includes(W)` over 200000 random page/wanted pairs heavy in U+00A0, tab, newline, U+FEFF, U+001F, U+0085 and U+2028 found 0 strings main matches that the head misses (property.js, property.txt; a model of the rule, supporting the real-Chrome run, not a check). The r4-verifier raw files prove the Done-when: snapshot prints the 3 names, and wait on each plus '7:05 AM $45' exits 1 after about 3.2 s on main (repro-main.txt:42-59,119-122) and 0 in 0.12 s at fbb7c19e (repro-head.txt:42-62); compare.txt counts 73 waits, 0 worse than main, no negative case found at head. Code is unchanged from fbb7c19e (only DECISIONS.md and evidence differ). t_abx.py check passes (c2-coder/integration.txt:155). No new CDP method (only Runtime.evaluate via tab.read). Docs: SKILL.md wait line, DESIGN-abx.md, README (node) and DECISIONS.md cover the behaviour change. Tests (behaviour lens): test_wait_text.py drives cmd_wait through its interface and runs the expression in node, with expected values from the issue; the fakes changed in test_frames.py and test_slow_page.py are ruled. HEAD merges cleanly with current origin/main b99fa780 (git merge-tree), and ALL_CHECKS[230] is still the #273 name after that merge. Open nits from earlier rounds, not repeated here: RV2 (test_wait_text.py reads the module global PAGE), RV3-2 (raw U+00A0 in test source), R4-1 (a whitespace-only wanted string matches at once). R4-1 is kept a nit: no agent waits on whitespace only, and `wait --text ''` already matches any page on main. New: two nits (RV4-1 docstring does not explain the pad, RV4-2 PR body overstates which edge rows time out). Folder named review2 because r2-review exists from loop 4."
+}

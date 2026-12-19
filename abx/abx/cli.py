@@ -16,8 +16,8 @@ from urllib.parse import urlsplit
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
 from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS,
-                   Crashed, Loading, NotClickable, Tab, _url, format_snapshot, iframe_line, modal_ids, pick_option,
-                   type_ahead_target)
+                   Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line, modal_ids,
+                   pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -274,6 +274,9 @@ class Run:
         except TimeoutError:  # e.g. a JS dialog opened while no action was running (abx only answers its own, #11)
             return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
                     f'"{self.agent}" window, then continue'] + self.lines, 3
+        except TabClosed:
+            return ["error: this tab closed; the next command continues in the tab that opened it (a new window if "
+                    "that is closed too)"] + self.lines, 1
         except Exception as e:  # anything unexpected still gets an `error:` line, exit 1 and a log row
             code, msg = 1, f"{type(e).__name__}: {e}"
         await self.error_shot()
@@ -290,6 +293,8 @@ class Run:
         if self.tab:
             if self.tab.mouse:
                 self.state["mouse"] = list(self.tab.mouse)
+            if self.url:
+                self.state["url"] = self.url
             # not the tabs open now: one the page opened during this command must look new to the next one (#34)
             self.state["seen"] = list(dict.fromkeys([*self.known, self.tab.target_id]))
         with suppress(Exception):
@@ -308,7 +313,11 @@ class Run:
         infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
         self.known = [t["targetId"] for t in infos if t["type"] == "page"]
         tid = self.state.get("targetId")
-        if not any(t["targetId"] == tid and t["type"] == "page" for t in infos):
+        if tid not in self.known and self.state.get("opener") in self.known:  # it closed since the last command (#146)
+            self.lines.append(f"closed tab: {self.state.get('url', '?')}")
+            tid = self.state["opener"]
+            self.remember(next(t for t in infos if t["targetId"] == tid))
+        elif tid not in self.known:
             front = chrome.frontmost()
             tid = await chrome.create_agent_target(self.cdp.send)
             chrome.restore_front(front, self.port)
@@ -321,10 +330,13 @@ class Run:
 
     # ---- shared act machinery -------------------------------------------------------------------------------------
     async def act(self, kind, fn, domain=None):
-        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a 429/503, then for a
+        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a 429/503 in its tab or
+        one it opened (never in an opener its tab closed back to: that page came before the act, #146), then for a
         challenge. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183).
         In a crashed tab ("Aw, Snap!", #289), or one Chrome holds while a slow site's page is on its way (#235), nothing
-        in the page answers, but the browser still navigates it, so `open` goes on there without the old page."""
+        in the page answers, but the browser still navigates it, so `open` goes on there without the old page. A tab
+        that closes before `fn` reaches its settle closed while abx was still sending the action: abx continues in the
+        opener but cannot tell how much of the action reached the page, so it never reports `ok` (#146)."""
         self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
         tab = self.tab
@@ -339,7 +351,12 @@ class Run:
         front = chrome.frontmost()
         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
         try:
-            await fn()
+            try:
+                await fn()
+            except TabClosed:
+                await self.to_opener()
+                raise Fail(f"the tab closed before {self.args.command} finished: it may have happened in part or not "
+                           f"at all; snapshot to check")
             await self.adopt_new_tab(before)
             await self.report_downloads()
             self.url, title = await self.tab.location()
@@ -350,7 +367,8 @@ class Run:
                 self.state["mouse_doc"] = doc
         self.lines.append(f"url={self.url} title={title}" if self.url else "url=? (page still loading; run snapshot)")
         self.point_at_site_notes()
-        await self.check_status(doc, kind, start_status)
+        if self.tab.target_id == tab.target_id or self.tab.target_id not in {t["targetId"] for t in before}:
+            await self.check_status(doc, kind, start_status)
         await self.check_challenge()
 
     async def on_download(self, d, session_id):
@@ -407,14 +425,34 @@ class Run:
         await self.settle()
 
     async def switch_to(self, tid, announce=True):
+        infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
         self.tab = Tab(self.cdp, tid, await self.cdp.attach(tid), self.tab.mouse)
-        self.state["targetId"] = tid
-        self.state.pop("snapshot", None)
+        self.remember(next(t for t in infos if t["targetId"] == tid))
         if announce:
             self.lines.append(f"new tab: {(await self.tab.location())[0]}")
 
+    def remember(self, info):
+        """The page `info` describes is the agent's tab from now on: the last snapshot's refs were for another page.
+        Its opener and url are kept for when it closes (#146)."""
+        self.state.update(targetId=info["targetId"], opener=info.get("openerId"), url=info["url"])
+        self.state.pop("snapshot", None)
+
+    async def to_opener(self):
+        """The agent's tab closed during this command, by its page (window.close(), as pickers and sign-in popups do)
+        or by the user: continue in the tab that opened it (#146)."""
+        infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+        if not any(t["targetId"] == self.state.get("opener") and t["type"] == "page" for t in infos):
+            raise Fail("this tab closed and no tab that opened it is open; the next command opens a new window")
+        self.lines.append(f"closed tab: {self.state.get('url', '?')}")
+        await self.switch_to(self.state["opener"], announce=False)
+
     async def settle(self, max_s=10.0, nav_s=0.0):
-        done = await self.tab.settle(max_s, nav_s)
+        """Wait for the page to stop changing after an action. A tab that closes meanwhile was closed by what the action
+        sent, as a picker's window.close() does once you pick: continue in its opener (#146)."""
+        try:
+            done = await self.tab.settle(max_s, nav_s)
+        except TabClosed:
+            return await self.to_opener()
         if done == "cycling":
             self.lines.append('settle: cycling text (carousel or loading animation); '
                               'if content is missing, abx wait --text "<expected>"')
@@ -611,13 +649,15 @@ class Run:
         self.url = pages[chain[0]]["url"]
 
     async def cmd_wait(self):
-        """Until the page's text or a listed frame's has the string. Once the page's own text misses, frames are
-        listed, then again as soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after
-        max(1 s, 9 × the last listing's time) for what it cannot see (a frame inside a frame), so on a big page the AX
-        reads take at most about a tenth of the wait. A page that cannot be read (between two documents, or held while a
-        slow site's page is on its way: each read then takes the whole call timeout, #235) has no frames to read, nor a
-        screenshot to take if the wait ends there."""
-        has = f"({TEXT_JS}).includes({json.dumps(self.args.text)})"
+        """Until the page's text or a listed frame's has the string, any run of whitespace on either side counting as
+        one space, as `snapshot` prints names (#273). Once the page's own text misses, frames are listed, then again as
+        soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after max(1 s, 9 × the last
+        listing's time) for what it cannot see (a frame inside a frame), so on a big page the AX reads take at most
+        about a tenth of the wait. A page that cannot be read (between two documents, or held while a slow site's page
+        is on its way: each read then takes the whole call timeout, #235) has no frames to read, nor a screenshot to
+        take if the wait ends there."""
+        has = (f"(' ' + {TEXT_JS} + ' ').replace(/\\s+/g, ' ')"
+               f".includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' '))")
         end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
         while not (found := await self.tab.read(has, None, 0)):
             if found is not None:
@@ -814,15 +854,17 @@ class Run:
         prev = h["entries"][h["currentIndex"] - 1]
 
         async def go():
-            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": prev["id"]})
+            h = await self.tab.send("Page.getNavigationHistory")
+            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
             await self.settle()
         await self.act("act", go, pace.domain_of(prev["url"]))
 
     async def close_to_opener(self):
         """No previous page in this tab: if the tab that opened it is still open, close this one as a person would
         (Cmd+W: its beforeunload runs first) and continue there (#106). abx only adopts tabs its own tab opened, so the
-        opener is the agent's; the agent's own window has no opener and is never closed. If the page keeps the tab open
-        with "Leave site?", that is the user's call: exit 3, still on this tab. Not paced: closing sends nothing to the
+        opener is the agent's; the agent's own window has no opener and is never closed. A tab still open after the wait
+        (the page asked "Leave site?", or it is slow to close) is the user's call: exit 3, still on this tab; if it
+        closes after all, the next command continues in the opener (#146). Not paced: closing sends nothing to the
         site beyond what the page itself does on leaving."""
         infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
         opener = next((t.get("openerId") for t in infos if t["targetId"] == self.tab.target_id), None)
@@ -835,10 +877,10 @@ class Run:
             gone = await self.target_gone(self.tab.target_id)
         finally:
             chrome.restore_front(front, self.port)
-        if not gone:  # the page asked to confirm leaving and Chrome shows "Leave site?": the user's call
+        if not gone:
             self.url = closed
-            raise Fail(f'this tab asks before leaving ("Leave site?") — ask the user to choose in the "{self.agent}" '
-                       f'window, then continue', 3, shot=False)
+            raise Fail(f'this tab did not close: it asks before leaving ("Leave site?"), or it is slow to close — ask '
+                       f'the user to check the "{self.agent}" window, then continue', 3, shot=False)
         self.lines.append(f"closed tab: {closed}")
         await self.switch_to(opener, announce=False)
         self.url, title = await self.tab.location()

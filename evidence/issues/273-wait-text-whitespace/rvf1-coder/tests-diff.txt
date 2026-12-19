@@ -1,0 +1,21 @@
+# this wave's test change (working tree vs HEAD ac025ae3): added lines only
+$ git diff HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_wait_text.py b/abx/tests/test_wait_text.py
+index 6846681d..21fba7e1 100644
+--- a/abx/tests/test_wait_text.py
++++ b/abx/tests/test_wait_text.py
+@@ -52,6 +52,11 @@ def test_wait_finds_text_with_other_whitespace_between_the_words(tmp_path, text)
+     assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
+ 
+ 
++@pytest.mark.parametrize("text", ["\nTee times Monday", "7:05 AM $45\n"])
++def test_wait_finds_text_copied_with_a_line_break_at_the_page_edge(tmp_path, text):
++    assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
++
++
+ @pytest.mark.parametrize("text", ["Price: $46", "Booknow", "7:05 AM $45 Book"])
+ def test_wait_still_times_out_on_text_not_on_the_page(tmp_path, text):
+     assert wait(tmp_path, text) == (1, f"error: timeout: text {text!r} not on the page after 1 s")
+$ git diff --numstat HEAD -- abx/tests stealth-check/t_abx.py
+5	0	abx/tests/test_wait_text.py
+[removed lines: 0]

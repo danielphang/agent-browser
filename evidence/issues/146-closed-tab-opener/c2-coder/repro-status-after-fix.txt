@@ -1,0 +1,7 @@
+$ uv run pytest -q -s ../evidence/issues/146-closed-tab-opener/r2-review/repro_status.py   (HEAD 8924abbd; the repro asserts the misreport, so a FAIL here with no HTTP line and status null means R2-1 no longer reproduces)
+OUT ["ok", "closed tab: http://site.test/picker", "url=http://site.test/seat title=Seat"]
+E       AssertionError: expected the misattributed status line
+E       assert 'HTTP 404' in ['ok', 'closed tab: http://site.test/picker', 'url=http://site.test/seat title=Seat']
+E       assert None == 404
+2 failed in 1.09s
+exit=1

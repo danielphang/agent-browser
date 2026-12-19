@@ -81,6 +81,78 @@ def test_adopted_tab_and_known_tabs_are_not_adopted_again(home):
     assert set(json.loads(nxt.state_path.read_text())["seen"]) >= {"A", "U", "B"}
 
 
+class NewWindowCDP(FakeCDP):
+    """Also opens a new agent window on Target.createTarget, and records each method sent."""
+
+    def __init__(self, pages):
+        super().__init__(pages)
+        self.methods = []
+
+    async def send(self, method, params=None, **kw):
+        self.methods.append(method)
+        if method == "Target.createTarget":
+            self.pages.append(page("NEW"))
+            return {"targetId": "NEW"}
+        return await super().send(method, params, **kw)
+
+
+def step(home, pages):
+    """One `snapshot` command's tab handling against `pages`: attach, then close (which saves the agent state)."""
+    run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(home)})
+    run.state = json.loads(run.state_path.read_text())
+    run.cdp = NewWindowCDP(pages)
+    asyncio.run(run.attach())
+    asyncio.run(run.close())
+    return run
+
+
+def test_tab_closed_since_the_last_command_continues_in_its_opener(home):
+    """#146: the agent's tab closed between commands (its page called window.close() late, or the user chose "Leave"
+    after a "Leave site?" hand-off). The next command continues in the tab that opened it, not in a new window."""
+    pages = [page("A")]
+    step(home, pages)
+    pages.append(page("B", opener="A"))
+    assert step(home, pages).lines == ["new tab: http://x/B"]
+    del pages[1]  # B closes itself before the next command
+
+    run = step(home, pages)
+    assert run.tab.target_id == "A"
+    assert run.lines == ["closed tab: http://x/B"]
+    assert "Target.createTarget" not in run.cdp.methods
+    nxt = step(home, pages)
+    assert nxt.tab.target_id == "A" and nxt.lines == []
+
+
+def test_tab_closed_with_its_opener_gone_too_opens_a_new_window(home):
+    pages = [page("A")]
+    step(home, pages)
+    pages.append(page("B", opener="A"))
+    step(home, pages)
+    pages[:] = [page("U")]  # both closed; U is a tab the agent never used
+
+    run = step(home, pages)
+    assert run.tab.target_id == "NEW" and "Target.createTarget" in run.cdp.methods
+    assert not any(line.startswith("closed tab:") for line in run.lines)
+
+
+def test_tabs_closing_one_by_one_go_back_up_the_chain_of_openers(home):
+    """A opened B and B opened C: C closing continues in B, then B closing continues in A."""
+    pages = [page("A")]
+    step(home, pages)
+    pages.append(page("B", opener="A"))
+    step(home, pages)
+    pages.append(page("C", opener="B"))
+    assert step(home, pages).tab.target_id == "C"
+
+    del pages[2]
+    run = step(home, pages)
+    assert run.tab.target_id == "B" and run.lines == ["closed tab: http://x/C"]
+    del pages[1]
+    run = step(home, pages)
+    assert run.tab.target_id == "A" and run.lines == ["closed tab: http://x/B"]
+    assert "Target.createTarget" not in run.cdp.methods
+
+
 class Browser:
     """#350: a Chrome with these page targets for `abx tabs`. Every call gets them back, and each method sent is
     recorded."""

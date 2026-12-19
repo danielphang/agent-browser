@@ -1,0 +1,9 @@
+$ pgrep -f "--user-data-dir=/nonexistent"   # as r1-coder/repro.py calls it
+pgrep: illegal option -- -
+usage: pgrep [-Lfilnoqvx] [-d delim] [-F pidfile] [-G gid]
+             [-P ppid] [-U uid] [-g pgrp] [-t tty] [-u euid]
+             pattern ...
+[exit 2]
+$ pgrep -f -- "user-data-dir=/nonexistent"
+[exit 1]
+# at verifier start (20:3x), before this round launched any Chrome: ps showed pid 47373 Google Chrome --user-data-dir=<scratch>/i273/run-20261207-201622/profile --remote-debugging-port=9347 (the r1-coder main-run Chrome), stopped by the verifier with kill 47373.

@@ -6,8 +6,13 @@ from contextlib import suppress
 from websockets.asyncio.client import connect
 
 
+SESSION_GONE = -32001  # Chrome's error code on a session whose target closed: "Session with given id not found."
+
+
 class CDPError(Exception):
-    pass
+    def __init__(self, message, code=None):
+        super().__init__(message)
+        self.code = code
 
 
 class CDP:
@@ -33,7 +38,7 @@ class CDP:
         mid = await self.post(method, params, session_id=session_id)
         r = await self._read_until(lambda r: r.get("id") == mid, timeout)
         if "error" in r:
-            raise CDPError(f"{method}: {r['error'].get('message')}")
+            raise CDPError(f"{method}: {r['error'].get('message')}", r["error"].get("code"))
         return r["result"]
 
     async def _read_until(self, done, timeout):

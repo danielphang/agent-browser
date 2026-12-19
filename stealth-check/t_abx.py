@@ -628,6 +628,12 @@ ALL_CHECKS = [
     "loading`, not 3; then `wait --text` for its text exits 0, and the server sees the page once (#235)",
     "slow page: while a page whose site never answers is still on its way (`abx open` of it exits 1 `the page is still "
     "loading`), `abx open` of another page leaves it: exit 0 with that page's url= line (#235)",
+    "wait: --text finds within 1 s each name `snapshot` prints for words a no-break space or a <br> keeps apart, and two "
+    "table cells' text joined by a space (#273)",
+    "close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of its "
+    "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
+    "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
+    "opener with the picked seat, and no page was added (#146)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -800,6 +806,55 @@ def check_leave_guard():
     for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and re.search(r"/(leaveguard|tabs)\.html", t.get("url", "")):  # test cleanup only
             DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+
+
+def check_self_close():
+    """#146: a tab that closes itself, as a seat or sign-in picker does with window.close(). On the click that closes it,
+    abx must continue in the tab that opened it at once, not wait out settle on the dead tab and then open a new window
+    on the next command. A tab that closes after its click returned is followed by a command that continues in the
+    opener. Own agent (own window) and ABX_HOME, after the action-log check, like check_leave_guard."""
+    env = dict(ENV, ABX_AGENT="sc", ABX_HOME=str(RUN / "home-sc"))
+    opener, popup = f"{BASE}/selfclose.html", f"{BASE}/selfclose-popup.html"
+
+    def page_ids():
+        return {t["id"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                                   timeout=5).read()) if t.get("type") == "page"}
+
+    def header(r):
+        return r.out.splitlines()[1] if len(r.out.splitlines()) > 1 else ""
+
+    abx("open", opener, env=env)
+    s = abx("snapshot", env=env)
+    abx("type", ref(s.out, "textbox", "Notes") or "e0", "aisle please", env=env)
+    s = abx("snapshot", env=env)
+    abx("click", ref(s.out, "button", "Choose seat") or "e0", env=env)
+    s = abx("snapshot", env=env)
+    before = page_ids()
+    r = abx("click", ref(s.out, "button", "Seat 12A") or "e0", env=env)
+    n = abx("snapshot", env=env)
+    after = page_ids()
+    last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
+    check(ALL_CHECKS[231], r.code == 0 and r.secs < 5 and f"closed tab: {popup}" in r.out
+          and last.startswith(f"url={opener}") and n.code == 0 and header(n).startswith(opener)
+          and "picked: 12A" in n.out and '"aisle please"' in n.out and after < before and len(after) == len(before) - 1,
+          f"click exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[-200:]!r}; next snapshot exit={n.code} "
+          f"header={header(n)!r} picked={'picked: 12A' in n.out} notes={'aisle please' in n.out}; "
+          f"pages {len(before)} -> {len(after)}, added={sorted(after - before)}", "#146 TabClosed in act")
+
+    abx("click", ref(n.out, "button", "Choose seat") or "e0", env=env)
+    s = abx("snapshot", env=env)
+    c = abx("click", ref(s.out, "button", "Seat 14C") or "e0", env=env)
+    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(urllib.request.urlopen(
+        f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())), timeout=10)
+    before = page_ids()
+    n = abx("snapshot", env=env)
+    after = page_ids()
+    check(ALL_CHECKS[232], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
+          and n.out.splitlines()[1:3] == [f"closed tab: {popup}", f"{opener} · Seat"] and "picked: 14C" in n.out
+          and after == before,
+          f"click exit={c.code} ({c.secs:.1f}s) closed in click={'closed tab:' in c.out}; popup gone={gone}; next "
+          f"snapshot exit={n.code} out={n.out.strip()[:200]!r}; added={sorted(after - before)}",
+          "#146 attach continues in the opener")
 
 
 def check_leave_site_stays():
@@ -1887,6 +1942,18 @@ def check_shadow_text():
           f"exit={tx.code} out={tx.out[:300]!r}", "#167 text inside open shadow roots")
 
 
+def check_wait_spaces():
+    """#273: spaces.html keeps words apart with a no-break space, a <br> and the tab between two table cells, which
+    `snapshot` prints as one space."""
+    o, s = abx("open", BASE + "/spaces.html?tag=spaces"), abx("snapshot")
+    names = ["Tee times Monday", "Price: $45 · 4 spots", "Book now", "7:05 AM", "$45"]
+    w = [abx("wait", "--text", t_, "--timeout", "5") for t_ in names[:3] + ["7:05 AM $45"]]
+    check(ALL_CHECKS[230], o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
+          and all(x.code == 0 and x.secs < 1 for x in w),
+          f"open exit={o.code} snapshot={s.out[:400]!r} wait exits={[x.code for x in w]} "
+          f"{[round(x.secs, 2) for x in w]}s outs={[x.out[:120] for x in w]}", "#273 wait --text whitespace")
+
+
 def check_mac_keys():
     """#169: keys.html shows its scrollY, the caret in Notes and the key events of the last chord."""
     def status():
@@ -2953,6 +3020,7 @@ def run_checks():
     check_frames()
     check_presentational_frame()
     check_shadow_text()
+    check_wait_spaces()
     check_mac_keys()
     check_type_appends()
     check_editors()
@@ -3002,6 +3070,8 @@ def run_checks():
     # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
     check_slow_page()
     check_leave_loading()
+    # 12l a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
+    check_self_close()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)
