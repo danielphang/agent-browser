@@ -3369,3 +3369,12 @@ Undo: revert 313acb1.
   appears only with the suffix (`r1-verifier/analysis-branch.txt`, `r1-verifier/analysis-main.txt`). The two cap
   rows now share one name, so only their details tell them apart.
 - **Undo.** Revert the #270 squash commit.
+
+## #270: gatekeeper merges with four nits deferred to #380 (2026-12-18, burn-down loop 5, lane A2)
+- **What.** PR #376 merges with four nits open: V2 (no unit test drives the `fail_unreported()` call in `run_checks`),
+  R1 (a 127-column line in t_abx.py), R2 (the `test_it_status.py` docstring names only #81) and R3 (the test skips
+  indices with no meaning). Follow-up #380 holds each with its evidence path and a suggested fix.
+- **Why.** The last verifier (r2) and reviewer (r1) verdicts have no blocking finding and no failed check; nits do not
+  hold a merge. The unit suite passes on the branch after `git merge origin/main`
+  (`evidence/issues/270-unreported-checks/rebased-tests.txt`).
+- **Undo.** Close #380, or revert the #270 squash commit.

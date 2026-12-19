@@ -1,6 +1,6 @@
 # #270: t_abx.py fails each `ALL_CHECKS` name the run never reported
 
-Closes #270. Round 1 (coder); the verifier, reviewer and gatekeeper rounds add their sections below.
+Closes #270. PR #376. Rounds: r1 coder, r1 verifier, rf1 coder (fix wave for V1), r2 verifier, r1 review, gatekeeper.
 
 ## What changed
 
@@ -16,40 +16,58 @@ Closes #270. Round 1 (coder); the verifier, reviewer and gatekeeper rounds add t
   its detail.
 - `abx/tests/test_it_status.py`: four tests drive the harness module. The fourth, added in fix wave rf1 for verifier
   finding V1, pins exact matching: a run that reports every name but `back` gains exactly one row, `FAIL back`.
-  README, the t_abx.py docstring and DECISIONS.md (#270 entry) describe the rule. No file under `abx/abx/` changes and
+  README, the t_abx.py docstring and DECISIONS.md (#270 entries) describe the rule. No file under `abx/abx/` changes and
   no CDP method is added.
+- The gatekeeper merged `origin/main` (149e4ccf) into the branch. Only DECISIONS.md conflicted, where both sides append
+  entries; the merge keeps both.
 
 ## Proof
 
 - Tests first. At the tests commit `69d1b061` the three new tests fail, because `fail_unreported` does not exist
-  (`r1-coder/red.txt`). At the branch head the full unit suite passes, 844 tests (`r1-coder/unit.txt`).
-- The branch's own t_abx.py run reports every `ALL_CHECKS` name and adds no `FAIL`: 220 PASS, 0 FAIL, 6 not exercised,
-  exit 0, the same counts as main's last runs (`r1-coder/integration.txt`).
-- Done-when. In a scratch tree with `check_upload()` and `check_focus(launch_end)` removed from `run_checks`
-  (`r1-coder/scratch-removed-calls.diff`), t_abx.py exits 1 with 31 `FAIL … not reported` lines and no other `FAIL`
-  (`r1-coder/scratch-removed-calls.txt`). They name exactly `ALL_CHECKS[146..175]`, the upload checks, and
-  `ALL_CHECKS[42]`, the focus-steal check (`r1-coder/scratch-unreported-check.txt`). The screen was locked, and the
-  focus-steal row is `FAIL`.
-- Main against the branch, same reproduction. The r1 verifier removed 31 other `check_*` calls from both trees
-  (`r1-verifier/removed-calls.diff`). Main's tree then exits 0 with 0 `FAIL`, and the 82 names those calls report are
-  missing from the output (`r1-verifier/analysis-scratch-main.txt`). The branch exits 1 with a `FAIL … not reported`
-  row for each of the 82 (`r1-verifier/analysis-scratch-branch.txt`).
-- Exact matching is pinned. Before rf1, the verifier's prefix-match mutant kept the #270 tests green
-  (`rf1-coder/repro-prefix-survives.txt`). The rf1 test fails on it (`rf1-coder/mutations.txt`). The full unit suite
-  passes, 845 tests (`rf1-coder/unit.txt`). The rf1 t_abx.py run scores 220 PASS, 0 FAIL, 6 not exercised, exit 0,
-  with all 222 `ALL_CHECKS` names reported verbatim (`rf1-coder/integration.txt`, `rf1-coder/integration-names.txt`).
+  (`r1-coder/red.txt`).
+- Done-when, on the branch merged with main. With 34 `check_*` calls removed from `run_checks`
+  (`r2-verifier/removed-calls.diff`), t_abx.py exits 1 with exactly 90 `FAIL … not reported` rows, the 90 names those
+  calls report, in each of 7 runs (`r2-verifier/analysis-merged-scratch.txt`). The r1 coder's run with
+  `check_upload()` and `check_focus(launch_end)` removed exits 1 with 31 such rows, the focus-steal check among them,
+  on a locked screen (`r1-coder/scratch-removed-calls.txt`, `r1-coder/scratch-unreported-check.txt`).
+- Main against the branch, same reproduction. Main's tree with the same 34 calls removed exits 0 with 0 `FAIL`, and
+  none of the 90 names appears in its output (`r2-verifier/compare-scratch.txt`).
+- No regression. The unmodified merged tree scores 227 PASS, 0 FAIL, 9 not exercised, exit 0, with all 230
+  `ALL_CHECKS` names reported verbatim; main's reference run has the same counts (`r2-verifier/analysis-merged.txt`).
+  That tree equals the final merge commit outside DECISIONS.md (`merged-tree-vs-r2.txt`).
+- Exact matching is pinned. Three looser matches (the issue's `any(startswith)`, a prefix before a colon, a
+  substring) pass the tests before rf1 and fail the rf1 test (`r2-verifier/mutations-before-rf1.txt`,
+  `r2-verifier/mutations.txt`).
+- Unit suite on the branch after `git merge origin/main`: 862 passed, exit 0 (`rebased-tests.txt`).
 
 ## Test changes
 
-After the tests commit, `stealth-check/t_abx.py` changes three existing lines (`r1-coder/tests-untouched.txt`):
-`return ok` in `check()` moves below the new `record(...)` call, and the `ALL_CHECKS[70]` call moves ` --max {cap}`
-from its name to the head of its detail. The r1 verifier accepted them (DECISIONS.md, second #270 entry). `abx/tests`
-changes only by added lines. Fix wave rf1 adds 9 lines and removes none (`rf1-coder/tests-untouched.txt`).
+After the tests commit, `stealth-check/t_abx.py` changes three existing lines: `return ok` in `check()` moves below
+the new `record(...)` call, and the `ALL_CHECKS[70]` call moves ` --max {cap}` from its name to the head of its
+detail. The r1 verifier accepted them (DECISIONS.md, "#270: r1 verifier rules the three t_abx.py lines changed after
+the tests commit"). `abx/tests` changes only by added lines. The merge with main changes no test line
+(`gatekeeper-tests-untouched.txt`, empty `--remerge-diff`).
 
 ## Unproven / not exercised
 
-- The focus checks of the branch runs. The screen was locked (`r1-coder/screen-state.txt`,
-  `rf1-coder/screen-state.txt`, `com.apple.loginwindow`).
+- The focus checks of every run. The screen was locked (`com.apple.loginwindow` in every `screen-state*.txt`).
+- #164 V1 (`type: a focusable icon that focuses its field 100 ms after the click`) failed in 3 of 7 branch runs and
+  1 of 4 main runs with the same signature (`r2-verifier/flakes.txt`). The diff touches neither the check nor abx;
+  #209 tracks it.
+
+## Deferred
+
+Follow-up #380 holds four nits: V2 (no unit test drives the `fail_unreported()` call in `run_checks`), R1 (a
+127-column line), R2 (the `test_it_status.py` docstring names only #81), R3 (the test skips indices with no meaning).
+R4 (this report's tables stopped at rf1) is fixed here. C1 (one gating focus name lives outside `ALL_CHECKS`; a
+dropped `check_focus` still fails through `ALL_CHECKS[42]`) needs no change.
+
+## Decisions made without you
+
+- Exact-name matching instead of the issue's prefix match, and the `ALL_CHECKS[70]` rename it needs (DECISIONS.md,
+  #270 r1 coder entry).
+- A check that never ran fails on a locked screen too, unlike a focus check that ran and could not measure.
+- The gatekeeper merged with four nits open and filed them as #380 (DECISIONS.md, #270 gatekeeper entry).
 
 ## Checks
 
@@ -96,3 +114,29 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave
 | tests diff of this fix wave (87276f58..b1216e54 -- abx/tests stealth-check/t_abx.py): 9 lines added to abx/tests/test_it_status.py, 0 removed or changed, no merge commits on the branch; the 3 earlier t_abx.py changes are ruled in DECISIONS.md by the r1 verifier | pass | `rf1-coder/tests-untouched.txt` |
 | V1 fixed: reproduced first (at 87276f58 the r1 verifier's prefix-match mutant of fail_unreported passed all 14 tests in test_it_status.py, repro-prefix-survives.txt); with the new test the prefix mutant fails (1 failed, 14 passed), the unmutated tree passes 15, and the lenient mutant is still killed | pass | `rf1-coder/mutations.txt` |
 | focus checks of the branch run | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists the 6 lock NOT-EXERCISED rows, the same 6 as the r1 runs |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks of every run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at branch head 45b25025 (cd abx && uv run pytest -q): 845 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| full unit suite on the branch merged with origin/main 149e4ccf (git merge-tree b6d068ae, whole tree archived to a scratch dir, nothing pushed): 862 passed, exit 0. The merge conflicts only in DECISIONS.md, where both sides append entries | pass | `r2-verifier/merged-unit.txt` |
+| tests diff: the fix wave (87276f58..45b25025) adds 9 lines to abx/tests/test_it_status.py and removes or changes none; no merge commits on the branch; the branch's 3 changed t_abx.py lines since the tests commit 69d1b061 are the ones the r1 verifier ruled in DECISIONS.md, so no new ruling is needed | pass | `r2-verifier/tests-untouched.txt` |
+| integration run t_abx.py, lane A2, screen locked, on the branch merged with origin/main (unmodified merged tree): SUMMARY 227 PASS, 0 FAIL, 9 not exercised, 768 INFO, exit 0; all 230 ALL_CHECKS names reported verbatim, including main's 8 new #350/#235 names; no 'not reported' row; the same counts and the same 9 NOT-EXERCISED rows as main's reference run (#235 r4-verifier, whose harness and abx code equal main 149e4ccf: main-reference.txt), which reports 229 of 230 verbatim | pass | `r2-verifier/analysis-merged.txt` |
+| issue proof (Done-when), merged tree with 34 check_* calls removed (r1 verifier's 31 plus main's new check_tabs, check_slow_page, check_leave_loading: removed-calls.diff): exits 1 with exactly 90 'FAIL ... not reported' rows, the 90 ALL_CHECKS names those 34 functions report, in each of 7 runs of the same command | pass | `r2-verifier/analysis-merged-scratch.txt` |
+| main-vs-branch regression run, same reproduction: origin/main 149e4ccf with the same 34 calls removed exits 0 with 0 FAIL, and none of the 90 names appears in its rows (compare-scratch.txt); the only names PASS on main but not on the branch are ALL_CHECKS[70]'s two suffixed rows (renamed by design) and #164 V1 (fails on main too: flakes.txt). Over 7 branch and 4 main runs every non-'not reported' FAIL also fails on main | pass | `r2-verifier/compare-scratch.txt` |
+| focus checks of every run | not-exercised | screen locked for every run: screen-state-*.txt show com.apple.loginwindow; the 9 lock NOT-EXERCISED rows of the merged run match main's reference run |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration run on the branch"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at branch head da482352 (cd abx && uv run pytest -q): 845 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests diff since the tests commit 69d1b061 (git log -p --first-parent --no-merges): abx/tests adds lines only; stealth-check/t_abx.py's removed lines are the docstring lines the branch itself rewrote plus the 3 lines the r1 verifier ruled in DECISIONS.md (return ok moved, ALL_CHECKS[70] name and detail); no merge commits | pass | `r1-review/tests-untouched.txt` |
+| issue proof re-read from raw files (not rerun by the reviewer): the coder's scratch run with check_upload() and check_focus(launch_end) removed ends 'SUMMARY: 190 PASS, 31 FAIL ... exit 1', all 31 FAIL lines are 'not reported', and the name comparison prints 'unreported == expected: True'; the r2 merged-tree scratch run FAILs every name of each of the 34 removed functions | pass | `r1-review/../r2-verifier/analysis-merged-scratch.txt` |
+| main-vs-branch regression run re-read from raw files (not rerun): main's scratch tree with the same 34 calls removed has 0 FAIL rows and none of the 90 names | pass | `r1-review/../r2-verifier/compare-scratch.txt` |
+| integration run on the branch | not-exercised | the reviewer reads the diff and does not run t_abx.py; the r1 and r2 verifiers' runs are cited in their verdicts |
