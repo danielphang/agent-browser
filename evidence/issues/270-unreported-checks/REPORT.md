@@ -14,8 +14,10 @@ Closes #270. Round 1 (coder); the verifier, reviewer and gatekeeper rounds add t
   each start other `ALL_CHECKS` names, so a reported `back: …` row would hide an unreported `back`. The one name not
   reported verbatim, `ALL_CHECKS[70]`, now reports under its own name with `--max 12000` or `--max 4000` at the head of
   its detail.
-- `abx/tests/test_it_status.py`: three tests drive the harness module. README, the t_abx.py docstring and DECISIONS.md
-  (#270 entry) describe the rule. No file under `abx/abx/` changes and no CDP method is added.
+- `abx/tests/test_it_status.py`: four tests drive the harness module. The fourth, added in fix wave rf1 for verifier
+  finding V1, pins exact matching: a run that reports every name but `back` gains exactly one row, `FAIL back`.
+  README, the t_abx.py docstring and DECISIONS.md (#270 entry) describe the rule. No file under `abx/abx/` changes and
+  no CDP method is added.
 
 ## Proof
 
@@ -28,17 +30,26 @@ Closes #270. Round 1 (coder); the verifier, reviewer and gatekeeper rounds add t
   (`r1-coder/scratch-removed-calls.txt`). They name exactly `ALL_CHECKS[146..175]`, the upload checks, and
   `ALL_CHECKS[42]`, the focus-steal check (`r1-coder/scratch-unreported-check.txt`). The screen was locked, and the
   focus-steal row is `FAIL`.
+- Main against the branch, same reproduction. The r1 verifier removed 31 other `check_*` calls from both trees
+  (`r1-verifier/removed-calls.diff`). Main's tree then exits 0 with 0 `FAIL`, and the 82 names those calls report are
+  missing from the output (`r1-verifier/analysis-scratch-main.txt`). The branch exits 1 with a `FAIL … not reported`
+  row for each of the 82 (`r1-verifier/analysis-scratch-branch.txt`).
+- Exact matching is pinned. Before rf1, the verifier's prefix-match mutant kept the #270 tests green
+  (`rf1-coder/repro-prefix-survives.txt`). The rf1 test fails on it (`rf1-coder/mutations.txt`). The full unit suite
+  passes, 845 tests (`rf1-coder/unit.txt`). The rf1 t_abx.py run scores 220 PASS, 0 FAIL, 6 not exercised, exit 0,
+  with all 222 `ALL_CHECKS` names reported verbatim (`rf1-coder/integration.txt`, `rf1-coder/integration-names.txt`).
 
 ## Test changes
 
 After the tests commit, `stealth-check/t_abx.py` changes three existing lines (`r1-coder/tests-untouched.txt`):
 `return ok` in `check()` moves below the new `record(...)` call, and the `ALL_CHECKS[70]` call moves ` --max {cap}`
-from its name to the head of its detail. They await the r1 verifier's ruling. `abx/tests` changes only by added lines.
+from its name to the head of its detail. The r1 verifier accepted them (DECISIONS.md, second #270 entry). `abx/tests`
+changes only by added lines. Fix wave rf1 adds 9 lines and removes none (`rf1-coder/tests-untouched.txt`).
 
 ## Unproven / not exercised
 
-- The focus checks of the branch run. The screen was locked (`r1-coder/screen-state.txt`, `com.apple.loginwindow`).
-- The main-vs-branch regression run is left to the verifier.
+- The focus checks of the branch runs. The screen was locked (`r1-coder/screen-state.txt`,
+  `rf1-coder/screen-state.txt`, `com.apple.loginwindow`).
 
 ## Checks
 
@@ -55,3 +66,33 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed
 | tests diff after the tests commit 69d1b061 (git diff 69d1b061 -- abx/tests stealth-check/t_abx.py): 17 added, 3 removed, all in stealth-check/t_abx.py | not-exercised | tests-untouched.txt lists 3 changed lines that await the r1 verifier's ruling (the coder may not rule): check()'s 'return ok' moves below the new record(...) call, and the ALL_CHECKS[70] call drops its ' --max {cap}' name suffix and puts '--max {cap}' at the head of its detail. Reason for each: DECISIONS.md #270 entry |
 | focus checks of the branch run | not-exercised | screen locked: screen-state.txt and screen-state-scratch.txt show com.apple.loginwindow; integration.txt lists the 6 lock NOT-EXERCISED rows, as on main |
 | main-vs-branch regression run | not-exercised | left to the verifier. The coder ran the branch only. Main's last runs (evidence/issues/346-range-thumb-click/*/it/results.json) score 220 PASS, 6 not exercised, 748 INFO, the same counts as integration.txt |
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks of the branch runs"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at branch head 1c0e2f22 (cd abx && uv run pytest -q): 844 passed, exit 0 | pass | `r1-verifier/unit.txt` |
+| integration run t_abx.py on the branch, lane A2, screen locked: repeats 1 and 2 of the same command score 220 PASS, 0 FAIL, 6 not exercised, exit 0, all 222 ALL_CHECKS names reported verbatim, no 'not reported' row. Run 1 FAILed #164 V1, #164 RV1 and #34 wait; RV1 and #34 passed 3 of 3 repeats (flakes, reported on #340); #164 V1 failed 1 of 3 repeats and on main too (finding V3, pre-existing, #209). None of the three is a check the diff touches | pass | `r1-verifier/integration-branch-repeat1.txt` |
+| tests diff after the tests commit 69d1b061: abx/tests unchanged, no merge commits, 3 removed/changed t_abx.py lines (return ok moved; ALL_CHECKS[70] name suffix moved into its detail); ruled accepted by this verifier in DECISIONS.md ('#270: r1 verifier rules the three t_abx.py lines changed after the tests commit'); the tests commit removes 0 lines | pass | `r1-verifier/tests-untouched.txt` |
+| issue proof (Done-when): branch scratch tree with 31 check_* calls removed from run_checks (a set disjoint from the coder's: removed-calls.diff) exits 1 with 82 'FAIL ... not reported' rows, exactly the 82 ALL_CHECKS names those 31 functions report; every removed function has each of its names FAILed; the only other FAIL is the #164 V1 flake (V3) | pass | `r1-verifier/analysis-scratch-branch.txt` |
+| main-vs-branch regression run, same reproduction: origin/main dd3b3f3b scratch tree with the same 31 calls removed exits 0 (139 PASS, 0 FAIL) with all 82 names absent and no FAIL naming them; the branch scratch exits 1 naming each (analysis-scratch-branch.txt). Main does worse | pass | `r1-verifier/analysis-scratch-main.txt` |
+| main-vs-branch regression run, unmodified trees: main reports 221 of 222 ALL_CHECKS names verbatim ([70] only with its ' --max N' suffix), branch reports 222; same 6 NOT-EXERCISED rows; main's only FAIL is #164 V1, the branch's FAILs are the flakes in flakes.txt | pass | `r1-verifier/analysis-main.txt` |
+| focus checks of the branch runs | not-exercised | screen locked for every run: screen-state*.txt show com.apple.loginwindow; the 6 lock NOT-EXERCISED rows match main's run |
+
+Findings:
+- **V1** (should-fix) No test pins the exact-name match, the PR's one deviation from the issue. Replacing `if name not in reported` with the issue's suggested prefix match (`not any(r.startswith(name) for r in reported)`) keeps all of test_it_status.py green, although a reported `back: ...` row (ALL_CHECKS[75..78], [192]) would then hide an unreported `back` (ALL_CHECKS[26]), and likewise `screenshot` [29] / [102] and `delayed render: wait --text` [21] / [22]. A later 'simplification' back to prefix matching would ship silently. — mutations.txt (mutation `prefix`: test_it_status.py all pass; mutation `lenient` is killed, so the suite does exercise fail_unreported)
+
+### rf1-coder — coder (fix wave rf1) round 2
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave rf1)", "failed_checks": [], "not_exercised": ["focus checks of the branch run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at b1216e54 (87276f58 + the rf1 test): 845 passed, exit 0 | pass | `rf1-coder/unit.txt` |
+| integration run t_abx.py on the branch, lane A2, screen locked (t_abx.py and abx/ unchanged since 87276f58; rf1 adds only a unit test): SUMMARY 220 PASS, 0 FAIL, 6 not exercised, 748 INFO, exit 0 | pass | `rf1-coder/integration.txt` |
+| integration run reports all 222 ALL_CHECKS names verbatim and no 'not reported' row (names_reported.py over it/results.json) | pass | `rf1-coder/integration-names.txt` |
+| tests diff of this fix wave (87276f58..b1216e54 -- abx/tests stealth-check/t_abx.py): 9 lines added to abx/tests/test_it_status.py, 0 removed or changed, no merge commits on the branch; the 3 earlier t_abx.py changes are ruled in DECISIONS.md by the r1 verifier | pass | `rf1-coder/tests-untouched.txt` |
+| V1 fixed: reproduced first (at 87276f58 the r1 verifier's prefix-match mutant of fail_unreported passed all 14 tests in test_it_status.py, repro-prefix-survives.txt); with the new test the prefix mutant fails (1 failed, 14 passed), the unmutated tree passes 15, and the lenient mutant is still killed | pass | `rf1-coder/mutations.txt` |
+| focus checks of the branch run | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists the 6 lock NOT-EXERCISED rows, the same 6 as the r1 runs |
