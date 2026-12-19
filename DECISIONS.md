@@ -4024,3 +4024,17 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `::after` draft; `after-knob.txt`, the 6 loads).
 - **Undo.** Once the pseudo-element bug (#124) is fixed, draw the knob with `.toggle::after` again
   (`after-knob/settings-after.html` has the CSS) and rerun t_abx.py.
+
+## Ruling: the #363 merge with main changes two test lines (2026-12-19, #363, burn-down loop 5, r2 verifier)
+- **What.** The branch's own commits after tests commit 25ff6544 change no test line. The merge of `origin/main`
+  7b34b0c6 (62d3fe72) resolves the `ALL_CHECKS` conflict in `stealth-check/t_abx.py` by keeping both sides' entries,
+  main's two pacing checks first, and changes two lines in `check_settings`: `check(ALL_CHECKS[233], …)` becomes
+  `[235]` and `check(ALL_CHECKS[234], …)` becomes `[236]`. The conditions in both checks are unchanged
+  (`evidence/issues/363-settings-saved-message/r2-verifier/tests-untouched.txt`). Against `origin/main`, the branch
+  removes no line of `t_abx.py`.
+- **Ruling: accepted.** Main's #44 reports its pacing checks as 233 and 234. Without the renumbering, two call sites
+  report each of 233 and 234, and `test_it_check_ids.py` fails with `assert {233: 2, 234: 2} == {}`
+  (`rf1-coder/red-check-ids.txt`). After it, 233 and 234 point at the pacing names, 235 and 236 at the settings
+  names, each used once (`r2-verifier/check-ids.txt`). The unit suite passes 919 and both pairs pass in the full
+  `t_abx.py` run at 503c3243 (`r2-verifier/unit.txt`, `r2-verifier/integration.txt` lines 136-137 and 175-176).
+- **Undo.** Revert the #363 squash commit.
