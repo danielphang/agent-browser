@@ -1,0 +1,16 @@
+$ git show --stat 8bdc22c88b30a7ff871a746862579ad77d4ee5a1
+commit 8bdc22c88b30a7ff871a746862579ad77d4ee5a1
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 4 10:51:07 2026 -0800
+
+    tests for #72: t_abx.py gates KeyboardEvent.location on every key event (C13)
+    
+    Adds abx press Control+Alt+Meta+Shift+End so all four left modifiers are sent, and a probe-wide check that
+    modifier keydown/keyup report location 1 and every other key 0. Red until the probe logs location.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+ evidence/issues/72-probe-key-location/INTENT.md | 14 ++++++++++++++
+ stealth-check/t_abx.py                          | 10 ++++++++++
+ 2 files changed, 24 insertions(+)

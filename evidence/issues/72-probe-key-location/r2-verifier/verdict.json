@@ -1,0 +1,47 @@
+{
+  "stage": "issue-72-verify-loop5",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "gh issue view 72 --comments; gh issue view 149, 209, 340; gh pr view 91 (head 589b447a, draft)",
+    "evidence/issues/72-probe-key-location/INTENT.md, loop4-gatekeeper/verdict.json, loop5-r1-verifier/verdict.json, flake-34.txt, compare.py, idxcheck.py, mutation.diff, rf1-coder/verdict.json, v5-1-scope.txt, index-check.txt, compare.txt",
+    "DECISIONS.md lines 3141-3197 (the #72 entries, including the loop-5 verifier's ruling of [75] -> [104] -> [217])",
+    "git show --remerge-diff of merges 74aaa3cd, 05e7715b, dcd5722f, 7004f078; git diff origin/main..HEAD outside evidence/ (DECISIONS.md, TELLS.md, stealth-check/t_abx.py, stealth-check/www/probe.js)",
+    "stealth-check/t_abx.py: ALL_CHECKS, the C13 check, the #164 RV1 check; abx/abx/human.py _ev; git diff 41c5f953 2c4ac472 -- abx/abx"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 589b447a (git merge origin/main 2c4ac47: already up to date, merge.txt): 771 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff: branch commits after tests commit 9181a7c touch no test file; each merge's remerge-diff changes only C13's ALL_CHECKS index (51->75 in 74aaa3c, 75->104 in 05e7715, 104->217 in dcd5722; 7004f07 empty). All are ruled accepted in DECISIONS.md (loop-3 and loop-5 r1 verifiers). This round re-derived the [75]->[104] ruling's facts by parsing ALL_CHECKS at each merge: the C13 line names the C13 string every time, C13 is the last entry, no other check() uses its index, and at 05e7715 [75] would have been main's #106 back: check (index-map.txt)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration run at HEAD 589b447a (lane A2, screen locked): 216 PASS, 0 FAIL, 6 not-exercised (5 lock-forced, 1 prerender, as on main), exit 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (green): C13 'probe: left Shift/Meta/Control/Alt report location 1, every other key 0' PASSes under its own name: Alt/Control/Meta/Shift keydown and keyup all location 1, 258 key events checked, bad=[]", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (gate catches a regression): HEAD tree with human._ev's location:1 line removed (mutation.diff) FAILs C13 in 4 of 4 runs, every modifier at location 0 over the same 258 key events", "result": "pass", "evidence": "mutation-run.txt"},
+    {"name": "issue proof (red: unchanged probe FAILs C13)", "result": "not-exercised", "evidence": "narrowed round; probe.js and the C13 check text are unchanged since the loop-3 red run (../loop3-r1-verifier/red-run.txt), and the fix wave's diff touches neither (fixwave-diff.txt)"},
+    {"name": "main-vs-branch regression run: origin/main 2c4ac47 and HEAD 589b447a, same lane A2 command back to back: main 215 PASS / 0 FAIL, branch 216 PASS / 0 FAIL; the only difference is the new C13 PASS; regressions []", "result": "pass", "evidence": "compare.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "screen-state.txt: frontmost=com.apple.loginwindow (screen locked) before all 6 runs"}
+  ],
+  "findings": [
+    {
+      "id": "V5-1",
+      "severity": "nit",
+      "lens": "integration flake, base problem",
+      "location": "stealth-check/t_abx.py check_wait_popup (#34 check), stealth-check/www/waitpopup.html",
+      "claim": "Ruled out of this PR, down from should-fix: main has the same failure, the PR diff leaves the #34 path untouched (../rf1-coder/v5-1-scope.txt, fixwave-diff.txt), and no change on this branch could fix it. This round: PASS on the branch run and the main run, FAIL in 1 of 4 mutation-tree runs (mutation-repeat3, wait 5.3 s). Main also PASSed it with wait 5.3 s, which agrees with rf1's point that wait time does not split PASS from FAIL. Tracked in open #149.",
+      "evidence": "v5-1-recheck.txt; flake-rv1.txt (second section)",
+      "reproduced": true,
+      "fix": "None on this branch; #149."
+    },
+    {
+      "id": "V5-2",
+      "severity": "nit",
+      "lens": "maintainability",
+      "location": "stealth-check/t_abx.py:2744 check(ALL_CHECKS[217], ...)",
+      "claim": "C13 is looked up by position, so every main merge that appends checks moves it and makes a changed test line that needs a ruling (51 -> 75 -> 104 -> 217). The next one is near: #372 says main's #345 work adds a check 218. No issue tracks a by-name lookup (dedup search 'ALL_CHECKS'). The positional pattern is repo-wide, so it is not this PR's to fix.",
+      "evidence": "tests-diff.txt; index-map.txt",
+      "reproduced": true,
+      "fix": "Separate issue (new_issues): look checks up by name instead of ALL_CHECKS[N]."
+    }
+  ],
+  "summary": "Narrowed round 2. (a) The loop-4 blocker G4-1, C13 moving from ALL_CHECKS[75] to [104] in merge 05e7715, is ruled accepted in DECISIONS.md by the loop-5 r1 verifier. This round re-derived its facts from the merge commits (index-map.txt) and found the ruling correct. git merge origin/main is a no-op: 2c4ac47 is already in HEAD, and merge 7004f07's remerge-diff on test files is empty, so no new ruling is needed. V5-1 (#34 wait-popup) is main's problem, tracked in #149, and is ruled out of this PR. (b) Regression run: origin/main 2c4ac47 215 PASS / 0 FAIL against branch 216 PASS / 0 FAIL, and the only difference is the new C13 PASS. (c) The fix wave's own diff is a DECISIONS.md conflict resolution that keeps main's #313 entries and #72's, plus evidence. Done-when holds at HEAD 589b447a: C13 PASSes (258 key events, all four left modifiers at location 1 on keydown and keyup, bad=[]) and FAILs in 4 of 4 runs with abx's location line mutated out. Unit 771 passed. No abx, allowlist or skill change, so no new tell. #164 RV1 failed once in the mutation tree and passed 3 of 3 repeats of the same command, so it is a flake: commented on #340 (signature of #209). The screen was locked in every run, so the focus checks were not exercised. The red run was not re-run (narrowed round)."
+}

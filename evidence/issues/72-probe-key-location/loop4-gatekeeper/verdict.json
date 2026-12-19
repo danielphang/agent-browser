@@ -1,0 +1,34 @@
+{
+  "stage": "issue-72-gatekeeper-loop4",
+  "round": 1,
+  "role": "gatekeeper",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 72 --comments; gh pr view 91",
+    "evidence/issues/72-probe-key-location/{r1-coder,r1-verifier,r1-review,loop3-r1-verifier,review2}/verdict.json (gate.py re-run: all pass, gates.txt)",
+    "evidence/issues/72-probe-key-location/loop3-r1-verifier/integration.txt line 80 (C13 PASS, bad=[], 120 key events) and compare.txt (regressions [])",
+    "git diff origin/main..HEAD outside evidence/ (probe.js, t_abx.py, TELLS.md, DECISIONS.md only)",
+    "abx/abx/page.py keys()/type_text() and abx/abx/human.py _ev(): every Input.dispatchKeyEvent payload is built by human._ev"
+  ],
+  "checks": [
+    {"name": "full unit suite on HEAD 05e7715 after git merge origin/main (b2feab3): 474 passed", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "tests-untouched diff: branch commits after tests commit 9181a7c touch no test file (empty); merge 74aaa3c's resolution keeps the loop-3-ruled ALL_CHECKS[75]; merge 05e7715's resolution changes ALL_CHECKS[75] -> ALL_CHECKS[104], not yet ruled", "result": "fail", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (C13 PASS / red / mutation) at this head 05e7715", "result": "not-exercised", "evidence": "gatekeeper runs the unit suite only; the proof was last run at 95cf648 (../loop3-r1-verifier/integration.txt line 80). Needs a t_abx.py run at 05e7715 in lane A."},
+    {"name": "integration run and main-vs-branch regression run at 05e7715 vs origin/main b2feab3", "result": "not-exercised", "evidence": "gatekeeper role does not run t_abx.py (one lane at a time); last run at 95cf648: ../loop3-r1-verifier/compare.txt"}
+  ],
+  "findings": [
+    {
+      "id": "G4-1",
+      "severity": "blocking",
+      "lens": "test-change rule (Severity e)",
+      "location": "stealth-check/t_abx.py:1270 (merge 05e7715)",
+      "claim": "Merging origin/main b2feab3 grew ALL_CHECKS from 75 to 104 main entries. ALL_CHECKS[75] is now main's #106 check 'back: no previous page in an adopted tab closes it, url= is its opener', so the conflict resolution changed the C13 line to check(ALL_CHECKS[104], ...). That is a changed test line in a conflict resolution. It has no verifier ruling, and the gatekeeper made it, so it cannot rule on it. Left as [75], C13 would be reported under the #106 check's name. The same class was accepted in loop 3 ([51] -> [75]).",
+      "evidence": "tests-diff.txt (remerge-diff of 05e7715: '-    check(ALL_CHECKS[75], ...' '+    check(ALL_CHECKS[104], ...'); index map checked by parsing ALL_CHECKS: 105 entries, C13 string at 104, no index used twice",
+      "reproduced": true,
+      "fix": "One fresh verifier round: rule on the [75] -> [104] change in DECISIONS.md and run t_abx.py at 05e7715 or later (C13 PASS under its own name, plus the main-vs-branch run against b2feab3). Then the gatekeeper merges. No code change expected."
+    }
+  ],
+  "summary": "Re-ran gate.py on all five prior verdicts: all pass. REPORT.md exists and was regenerated. The local loop-3 rebase had diverged from the PR head 671dd40. Reconciled without a force-push: merged 671dd40 into the rebased branch with the tree unchanged (74aaa3c), merged origin/main b2feab3 (05e7715), and plain-pushed (fast-forward). Unit suite 474 passed. The diff against main is only probe.js, t_abx.py, TELLS.md and DECISIONS.md. Not merged: the main merge forced a C13 index change ([75] -> [104]) in t_abx.py, and that unruled test change is blocking under Severity (e). PR #91 turned back to draft. Next step is one verifier round to rule on it and run t_abx.py, then merge. Inferred, not run: C13 should still pass, because every abx key event is still built by human._ev."
+}

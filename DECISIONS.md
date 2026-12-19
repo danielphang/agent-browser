@@ -3232,3 +3232,97 @@ Undo: revert 313acb1.
   added lines only (d568f582): `test_range_click.py`, 20 seeded clicks on a range whose own id is `thumb`, and
   `test_type.py::test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part`.
 - **Undo.** Revert the #346 squash commit.
+
+## Probe KeyboardEvent.location check (2026-12-04, #72)
+- The probe logs `KeyboardEvent.location` and `t_abx.py` gates C13 probe-wide (left modifiers 1, everything else 0);
+  `abx press Control+Alt+Meta+Shift+End` covers all four modifiers. No abx code or CDP change.
+- Planned for merge by the loop-2 gatekeeper (without the user; the push was refused, see the correction below) with two nits open, before the loop cap: R72-1 (press exit
+  code not in the C13 detail) and V72-1 (probe key-log cap). Deferred to #92 rather than a fix wave because both are
+  diagnosability only. Focus checks not exercised (screen locked); the diff touches no focus code.
+  Evidence `evidence/issues/72-probe-key-location/` (REPORT.md, r1-verifier/, r1-review/). Undo: revert the squash commit.
+
+## #72 test-line ruling after the loop-3 rebase (2026-12-04, verifier, without the user)
+- Rebasing PR #91 onto main 95cf648 conflicted in `stealth-check/t_abx.py` (main grew `ALL_CHECKS` from 51 to 75
+  entries). The C13 check string is appended after main's entries, and its one changed line is the index:
+  `check(ALL_CHECKS[51], ...)` -> `check(ALL_CHECKS[75], ...)`. Ruled: accepted. The check text, condition and the
+  `press Control+Alt+Meta+Shift+End` step are unchanged; `[51]` would now name main's `caps:` check. No main check
+  was changed. TELLS.md and DECISIONS.md conflicts kept main's text plus #72's C13 row and entry.
+- Correction to the entry above: PR #91 was not merged in loop 2 (the gatekeeper's push was refused), and #92 was
+  closed by triage, so V72-1/R72-1 are no longer tracked there.
+- Evidence: `evidence/issues/72-probe-key-location/loop3-r1-verifier/tests-diff.txt` (range-diff of the tests commit),
+  `integration.txt` (C13 PASS, 120 key events), `red-run.txt` and `mutation-run.txt` (C13 FAIL). Undo: revert the PR.
+
+## #72 gatekeeper, burn-down loop 3 (2026-12-04, without the user)
+- Merge rule held on the rebased branch (origin/main 95cf648): last verifier and reviewer gates pass, no blocking,
+  should-fix or failed check; the reviewer read the final code diff; unit suite 333 passed
+  (`evidence/issues/72-probe-key-location/loop3-gatekeeper/rebased-tests.txt`); REPORT.md regenerated.
+- Open nits handled, no follow-up issue (not at the loop cap): L3V-1/RV2-1 (stale REPORT.md) fixed by the new
+  report; RV2-2 fixed by rewording the loop-2 entry above; L3V-2 (C13 covers probe pages only) needs no change today.
+  R72-1/V72-1 stay as triage left them (#92 closed, not planned).
+- Focus checks not exercised (screen locked in every run); the diff touches no launch or focus code.
+  Undo: revert the squash commit.
+
+## #72 gatekeeper, burn-down loop 4 (2026-12-05, without the user): not merged, back to draft
+- The loop-3 rebase (local 4c65ed9) could not be pushed without a force-push, so the branch had diverged from the PR
+  head 671dd40. Reconciled with no history rewrite: merged 671dd40 into the rebased branch with every conflict
+  resolved to the rebased side (tree identical to 4c65ed9, merge 74aaa3c), then merged origin/main b2feab3 (05e7715).
+  Both pushed as a plain fast-forward. Undo: revert the two merges, or `git reset` a local copy to 671dd40.
+- Conflicts with main kept both intents: DECISIONS.md main's entries then #72's; TELLS.md #72's C13 row and #73's C14
+  row; t_abx.py C13 name appended after main's 104 checks.
+- **Unruled test change, so blocking (Severity e):** main grew `ALL_CHECKS` from 75 to 104 entries and `[75]` is now
+  a #106 `back:` check, so the resolution changed `check(ALL_CHECKS[75], ...)` to `check(ALL_CHECKS[104], ...)` for
+  C13 (`evidence/issues/72-probe-key-location/loop4-gatekeeper/tests-diff.txt`). The gatekeeper made the change, so it
+  cannot rule on it. The same class was accepted in loop 3 ([51] to [75]). Next: one fresh verifier round that rules on
+  the change here and runs `t_abx.py` at 05e7715+ (C13 PASS under its own name, main-vs-branch run). Then merge.
+- Unit suite 474 passed after the merge (`loop4-gatekeeper/rebased-tests.txt`). PR #91 turned back to draft.
+
+## #72 test-line rulings for the loop-4 and loop-5 merges of main (2026-12-18, loop-5 verifier, without the user)
+- **Ruled: accepted, both.** Merge 05e7715 (main b2feab3) changed C13's `check(ALL_CHECKS[75], ...)` to
+  `check(ALL_CHECKS[104], ...)`. Merge dcd5722 (main 41c5f95, made by this verifier) changed it to
+  `check(ALL_CHECKS[217], ...)`. Each time, main had appended checks to `ALL_CHECKS` ahead of the C13 name, which
+  stays the last entry. The check's text, its condition and the `press Control+Alt+Meta+Shift+End` step are unchanged.
+  Left at the old index, C13 would report under main's #106 `back:` check (`[75]`) or #163 `cut emoji` check (`[104]`).
+- Evidence (`evidence/issues/72-probe-key-location/loop5-r1-verifier/`): `tests-diff.txt` (each merge's
+  `--remerge-diff`: the only changed test line is that index; the branch's own commits after the tests commit 9181a7c
+  touch no test file); `compare.txt` (every branch `ALL_CHECKS` name is reported exactly once, apart from one name that
+  main also never reports, tracked in #270; no check PASSes on main and fails on the branch); `integration.txt` and
+  `repeat1-3.txt` (C13 PASS under its own name, 258 key events, `bad=[]`); `mutation-run.txt` (C13 FAILs with abx's
+  location fix removed).
+- Undo: revert the PR. The index has now moved three times (51, 75, 104, 217). Looking the check up by name would
+  end that churn; proposed as a separate issue, not done here.
+
+## #72 rvf1 coder: merged main 3ca93db0, C13 moves to `ALL_CHECKS[219]`, not yet ruled (2026-12-18, burn-down loop 5)
+- **What.** The merge of origin/main 3ca93db0 (#345) conflicted in `ALL_CHECKS` and here. Both kept: #345's two
+  `type --settle` names, then the C13 name, which stays last; #345's entries, then #72's. The C13 call auto-merged at
+  `check(ALL_CHECKS[217], ...)`, the index of #345's first check, so this merge changes it to `[219]`.
+- **Why `[219]`, not a lookup by name.** It is the one-line fix every earlier merge made, and the other 200-odd checks
+  are still looked up by index. A lookup by name for C13 alone would be a second convention in one file.
+- **Not ruled.** It is a changed test line in a conflict resolution (Severity e). The next verifier rules on it here.
+  Evidence: `evidence/issues/72-probe-key-location/rvf1-coder/` (`tests-diff.txt`, `index-check.txt`,
+  `integration.txt`, `compare.txt`). Undo: revert the merge commit.
+
+## #72 test-line ruling for the merge of main 3ca93db0 (2026-12-18, loop-5 rvf1 verifier, without the user)
+- **Ruled: accepted.** Merge 838bb354 (main 3ca93db0, #345) changed C13's `check(ALL_CHECKS[217], ...)` to
+  `check(ALL_CHECKS[219], ...)`. #345 appended two `type --settle` names that its checks read at `[217]` and `[218]`;
+  the C13 name stays the last entry, now `[219]`. Left at `[217]`, C13 would report under #345's first name. The
+  check's text, its condition and the `press Control+Alt+Meta+Shift+End` step are unchanged, and the conflict kept
+  both of #345's names. The earlier `[75]` -> `[104]` -> `[217]` changes stay ruled (entry above).
+- Evidence (`evidence/issues/72-probe-key-location/rvf1-verifier/`): `tests-diff.txt` (the merge's `--remerge-diff`
+  changes only that index; the branch's own commits after tests commit 9181a7c touch no test file);
+  `index-check.txt` (220 names, `[217]`/`[218]` read once each by #345's checks, `[219]` once by C13, no index used
+  twice); `integration.txt` and `compare.txt` (C13 PASS under its own name and both #345 names reported once each).
+  Undo: revert the PR.
+
+## #72 gatekeeper, burn-down loop 5 (2026-12-18, without the user): merged main dd3b3f3b, not merged, PR stays draft
+- Merge rule step (3) merged origin/main dd3b3f3b (#346) as 5e361888. Conflicts kept both intents: `ALL_CHECKS` keeps
+  #346's three `range:` names, then the C13 name last; DECISIONS.md keeps main's entries, then #72's. git auto-merged
+  C13's call at `ALL_CHECKS[219]`, which is now #346's first range check, so the resolution moved it to `[222]`
+  (R2R-1). Unit suite 841 passed. The AST audit finds `[219]`-`[222]` each read once, and the never-read list is
+  main's own.
+- **Unruled test change, so blocking (Severity e, G5-1):** `check(ALL_CHECKS[219], ...)` -> `check(ALL_CHECKS[222], ...)`
+  is a changed test line in a conflict resolution. The gatekeeper made it, so it cannot rule on it. The same class
+  was accepted five times before. Next: one verifier round rules on it here and runs t_abx.py at this head (C13 PASS
+  under its own name, `[219]`-`[222]` each reported once, main-vs-branch). Then the gatekeeper merges at once,
+  before main moves again. The lasting fix is #374 (look checks up by name).
+- Evidence (`evidence/issues/72-probe-key-location/loop5-gatekeeper/`): `tests-diff.txt`, `index-check.txt`,
+  `rebased-tests.txt`, `gates.txt`, `verdict.json`. Undo: revert merge 5e361888.

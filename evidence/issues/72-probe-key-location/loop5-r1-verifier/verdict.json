@@ -1,0 +1,48 @@
+{
+  "stage": "issue-72-verify-loop5",
+  "round": 1,
+  "role": "verifier",
+  "model": "opus",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 72 --comments; gh issue view 149; gh pr view 91",
+    "evidence/issues/72-probe-key-location/loop4-gatekeeper/verdict.json and tests-diff.txt; loop3-r1-verifier/verdict.json, compare.txt, mutation.diff",
+    "git diff origin/main..HEAD outside evidence/ (DECISIONS.md, TELLS.md, stealth-check/t_abx.py, stealth-check/www/probe.js)",
+    "stealth-check/t_abx.py (check(), ALL_CHECKS, the C13 check, the press step, results/--out)",
+    "abx/abx/human.py (_MODS, _LEFT_MODIFIERS, _ev, press_key_events) and abx/abx/page.py (both Input.dispatchKeyEvent call sites)"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD dcd5722 (after git merge origin/main 41c5f95): 769 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff: branch commits after tests commit 9181a7c touch no test file; the remerge-diffs of merges 05e7715 and dcd5722 each change one test line, C13's ALL_CHECKS index (75 -> 104 -> 217), ruled accepted in DECISIONS.md this round; 74aaa3c's resolution was ruled in loop 3", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration run at dcd5722, same command 4 times: repeat1 and repeat3 216 PASS / 0 FAIL / exit 0; integration and repeat2 215 PASS / 1 FAIL, the FAIL being the #34 wait-popup check, which the diff does not touch and which also FAILs on origin/main (finding V5-1, flake-34.txt)", "result": "pass", "evidence": "repeat1.txt"},
+    {"name": "issue proof: C13 'probe: left Shift/Meta/Control/Alt report location 1, every other key 0' PASSes under its own name in 4 of 4 branch runs: Alt/Control/Meta/Shift keydown and keyup all location 1, 258 key events, bad=[]", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: the gate catches abx - with human._ev's location:1 removed (mutation.diff) C13 FAILs, every modifier at location 0, and it is the run's only FAIL", "result": "pass", "evidence": "mutation-run.txt"},
+    {"name": "main-vs-branch regression run (origin/main 41c5f95 vs dcd5722, lane A2): no check PASSes on main and fails on the branch; differences are the new C13 PASS and #164 RV1 (FAIL on main, PASS on branch); every branch ALL_CHECKS name is reported exactly once except one that main also never reports (#270)", "result": "pass", "evidence": "compare.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "screen-state.txt: frontmost=com.apple.loginwindow (screen locked) before all 6 runs"}
+  ],
+  "findings": [
+    {
+      "id": "V5-1",
+      "severity": "should-fix",
+      "lens": "integration flake (3-repeat rule)",
+      "location": "stealth-check/t_abx.py #34 check 'wait: tab the page opened during `wait --text` is adopted by the next command'",
+      "claim": "The #34 check FAILed in 2 of 4 runs of the same command at this head (integration, repeat2) and in the 1 origin/main run, so under the flake rule it is a finding, not a flake. It is pre-existing and not this PR's: the diff touches no tab-adoption or wait code, and main fails it the same way. Every FAIL has `wait` at 5.3-5.4 s and every PASS at 4.7-5.0 s, with no tie to load average (main failed at 2.66). That matches #149: the page opens its tab 4 s after the click, inside Chrome's roughly 5 s user-activation window.",
+      "evidence": "flake-34.txt (per-run #34 line, wait time, loadavg); integration.txt, repeat2.txt, main-integration.txt (FAIL); repeat1.txt, repeat3.txt (PASS)",
+      "reproduced": true,
+      "fix": "No change on this branch. Fix under open issue #149 (this run's data added there as a comment); the gatekeeper cites #149 as the deferral."
+    },
+    {
+      "id": "V5-2",
+      "severity": "nit",
+      "lens": "maintainability",
+      "location": "stealth-check/t_abx.py:2744 check(ALL_CHECKS[217], ...)",
+      "claim": "C13 is looked up by position, so every main merge that appends checks moves it (51 -> 75 -> 104 -> 217), and each move is a changed test line that needs a ruling. That held PR #91 back for loop 4. The same positional pattern is used for most checks in t_abx.py, so the fix is repo-wide, not this PR's.",
+      "evidence": "tests-diff.txt (three remerge-diffs, each changing only the index); index-map.txt",
+      "reproduced": true,
+      "fix": "Separate issue: look checks up by name (or a short id) instead of ALL_CHECKS[N]. Proposed in new_issues."
+    }
+  ],
+  "summary": "Ruled the loop-4 merge's C13 index change ([75] -> [104]) and merged origin/main 41c5f95 again (dcd5722); that merge moved C13 to [217], also ruled, in DECISIONS.md. Both are index-only, and the C13 name is reported once under its own name. Done-when holds end to end on local pages: C13 PASSes in 4 of 4 branch runs (258 key events, all four left modifiers at location 1 on keydown and keyup, bad=[]) and FAILs with abx's fix mutated out. No regression against main. Unit 769 passed. The diff has no abx code, CDP or allowlist change, so no new tell. The #34 wait-popup check failed in 2 of 4 branch runs and in the main run. That is V5-1, should-fix, pre-existing and tracked in #149. Screen locked in every run, so the focus checks were not exercised. Main also fails #164 RV1 once and never reports one ALL_CHECKS name (#270)."
+}

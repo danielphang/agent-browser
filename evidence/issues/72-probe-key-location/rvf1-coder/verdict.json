@@ -1,0 +1,51 @@
+{
+  "stage": "issue-72-review-fix-wave-loop5",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-laziness-protocol, principle-subtract-before-you-add, principle-fix-root-causes, principle-test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "gh issue view 72 --comments; gh issue view 209 --comments; gh issue view 270; gh issue view 340; gh pr view 91",
+    "evidence/issues/72-probe-key-location/loop5-review/verdict.json and tests-diff.txt (R5-1, trial merge-tree)",
+    "evidence/issues/72-probe-key-location/loop5-r1-verifier/compare.py, TRIMMED.txt; rf1-coder/verdict.json",
+    "stealth-check/t_abx.py: check(), abx(), in_window(), keys_in(), ALL_CHECKS, the #164 V1/RV1 checks, the C13 check; DECISIONS.md conflict region",
+    "git diff HEAD...origin/main (3ca93db0, #345); git show 3ca93db0 -- abx/abx/cli.py",
+    "evidence/issues/345-type-settle/r1-coder/integration*.txt and it*/, r1-verifier/integration.txt and it/ (RV1 on main's code)",
+    "gh issue list --state all --limit 200 (dedup for the by-name ALL_CHECKS proposal)"
+  ],
+  "checks": [
+    {"name": "R5-1 fix: after `git merge origin/main` (3ca93db0) at 838bb354, ALL_CHECKS has 220 names, [217] and [218] are #345's, [219] is C13, and no constant check(ALL_CHECKS[i]) index is used twice", "result": "pass", "evidence": "index-check.txt"},
+    {"name": "R5-1 fix in the real run: in all four branch runs at 838bb354, #345's [217] and [218] and C13's [219] are each reported exactly once under their own names, all PASS; the only name never reported is [70], which main also never reports (#270)", "result": "pass", "evidence": "name-counts.txt"},
+    {"name": "unit suite at 838bb354 (after git merge origin/main 3ca93db0): 775 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof: C13 'probe: left Shift/Meta/Control/Alt report location 1, every other key 0' PASSes under its own name in 4 of 4 branch runs at 838bb354: Alt/Control/Meta/Shift keydown and keyup all location 1, 300 key events, bad=[]", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration at 838bb354, lane A2, 4 runs of the same command: repeat3 218 PASS / 0 FAIL exit 0; integration 217/1, repeat1 216/2, repeat2 216/2. Every FAIL is a tracked flake the diff does not touch: #164 RV1 (2 of 4) and #164 V1 (1 of 4) under #209, #34 wait-popup (2 of 4) under #149; see findings RVF1-1 and RVF1-2", "result": "pass", "evidence": "flakes.txt"},
+    {"name": "main-vs-branch, origin/main 3ca93db0 vs 838bb354, lane A2 back to back: main 217 PASS / 0 FAIL; the only status differences are the new C13 PASS and #164 RV1 (main PASS, branch FAIL in that pair, RVF1-1); no other check PASSes on main and fails on the branch", "result": "pass", "evidence": "compare.txt"},
+    {"name": "branch vs main outside evidence and docs: no abx/, skills/ or other www change; only t_abx.py's C13 lines and probe.js's `loc` field, so no new CDP method and no new tell", "result": "pass", "evidence": "branch-vs-main-code.txt"},
+    {"name": "test-change ruling for merge 838bb354: its remerge-diff changes one test line, C13's check(ALL_CHECKS[217]) -> [219] (the name line only moves inside the conflict block); the branch's own commits after tests commit 9181a7c touch no test file; earlier merges are ruled", "result": "not-exercised", "evidence": "a coder cannot rule its own test change (SKILL.md Gates); the next verifier rules it in DECISIONS.md, where the coder's entry '#72 rvf1 coder' records it as not yet ruled; raw diff in tests-diff.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "screen-state.txt and screen-state-*.txt: frontmost=com.apple.loginwindow (screen locked) before every run; the diff touches no launch or focus code"}
+  ],
+  "findings": [
+    {
+      "id": "RVF1-1",
+      "severity": "should-fix",
+      "lens": "integration flake (3-repeat rule), pre-existing on main, tracked in #209",
+      "location": "stealth-check/t_abx.py in_window() pad_ms=300 (line 207) via keys_in(), used by the #164 V1 and RV1 checks (lines 2261-2276)",
+      "claim": "#164 RV1 FAILed in the first branch run and in 1 of 3 repeats (repeat1); #164 V1 FAILed in repeat2. Each time the page did the right thing (Banana picked with one click, or every key in latefield2) and the key list starts with the previous `type`'s last keyup. Measured in every run that kept its probe log, 30 cases: a check FAILs exactly when that keyup is under 300 ms before the next command's t0 (FAIL 242-299 ms, PASS 309 ms and up). The harness step between the commands is a steady 65-95 ms; the spread is how long `abx type` returns after its last keyup (150-1002 ms). abx's code is the same on main and the branch, and on main's code (#345's runs) V1/RV1 fail 2 of 10 on the same boundary. So this is the #209 lead-pad flake. It is not severity (a): main does not do better on the same reproduction; the one main run passed because its tail was 326 ms.",
+      "evidence": "flakes.txt (FAIL lines, load averages, gap table from rv1_gap.py over this round's runs, earlier rounds' runs and #345's main-code runs); compare.txt; branch-vs-main-code.txt",
+      "reproduced": true,
+      "fix": "Not in this PR (out of #72's scope; it would change test lines). Deferred to open issue #209, where this round's gap data is added as a comment. The data supports #209's suggested fix: count only keys on the check's own element, or start the key window at r.t0 with no lead pad for keys."
+    },
+    {
+      "id": "RVF1-2",
+      "severity": "should-fix",
+      "lens": "integration flake, pre-existing on main, tracked in #149 (V5-1)",
+      "location": "stealth-check/t_abx.py check_wait_popup (#34 check)",
+      "claim": "The #34 wait-popup check FAILed in repeat1 and repeat2 with new tab=False from click and wait, the V5-1 signature deferred to #149 in this loop's rf1 fix wave. main's 3ca93db0 run passed it once; main failed it in the loop-5 r1 verifier's run. PR #91 leaves the #34 path untouched (branch-vs-main-code.txt).",
+      "evidence": "flakes.txt (repeat1 and repeat2 FAIL lines); ../rf1-coder/verdict.json V5-1; branch-vs-main-code.txt",
+      "reproduced": true,
+      "fix": "No change here; stays deferred to #149."
+    }
+  ],
+  "summary": "Fixed R5-1. Merged origin/main 3ca93db0 (#345) into the branch at 838bb354. Conflicts: ALL_CHECKS keeps #345's two names, then the C13 name last; DECISIONS.md keeps #345's entries, then #72's. C13's auto-merged check(ALL_CHECKS[217]) would have reported under #345's first name, so it is now [219]. That one changed test line is not ruled: the coder's DECISIONS.md entry says so, and the next verifier rules it. I kept the index rather than a lookup by name, because the other checks all use indexes; the by-name lookup is proposed as an issue. Unit 775 passed. In four lane-A2 runs at 838bb354, [217], [218] and [219] are each reported once under their own names, and C13 PASSes in all four (300 key events, bad=[]). Repeat3 is fully clean (218 PASS, 0 FAIL). The other runs' FAILs are tracked flakes: #164 V1/RV1 (#209) and #34 (#149). Main 3ca93db0 run back to back: 217 PASS, 0 FAIL. RV1's single main-PASS/branch-FAIL pair is decided by a 300 ms lead pad against abx's random return time after the last key, with identical abx code on both sides (30 measured cases, flakes.txt). Focus checks not exercised (screen locked)."
+}

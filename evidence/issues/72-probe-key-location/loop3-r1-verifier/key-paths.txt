@@ -1,0 +1,23 @@
+$ grep -rn "dispatchKeyEvent\|insertText\|_events(\|key_events\|_ev(" abx/abx
+abx/abx/page.py:438:            await self.send("Input.dispatchKeyEvent", e)
+abx/abx/page.py:446:            ev = human.char_key_events(ch)
+abx/abx/page.py:449:            await self.send("Input.dispatchKeyEvent", ev[down])
+abx/abx/human.py:81:def _ev(type_, key, code, kc, modifiers=0, **extra):
+abx/abx/human.py:87:def char_key_events(ch):
+abx/abx/human.py:91:        return [_ev("keyDown", *base, text=ch), _ev("keyUp", *base)]
+abx/abx/human.py:92:    return [_ev("rawKeyDown", "Shift", "ShiftLeft", 16, 8), _ev("keyDown", *base, 8, text=ch),
+abx/abx/human.py:93:            _ev("keyUp", *base, 8), _ev("keyUp", "Shift", "ShiftLeft", 16)]
+abx/abx/human.py:96:def press_key_events(spec):
+abx/abx/human.py:104:        out.append(_ev("rawKeyDown", m, code, kc, bits))
+abx/abx/human.py:107:    out += [_ev("keyDown", *main, text=text) if text else _ev("rawKeyDown", *main), _ev("keyUp", *main)]
+abx/abx/human.py:111:        out.append(_ev("keyUp", m, code, kc, bits))
+abx/abx/human.py:115:def clear_key_events():
+abx/abx/human.py:117:    return [_ev("rawKeyDown", "Meta", "MetaLeft", 91, 4), _ev("rawKeyDown", "a", "KeyA", 65, 4, commands=["selectAll"]),
+abx/abx/human.py:118:            _ev("keyUp", "a", "KeyA", 65, 4), _ev("keyUp", "Meta", "MetaLeft", 91),
+abx/abx/human.py:119:            _ev("rawKeyDown", "Backspace", "Backspace", 8), _ev("keyUp", "Backspace", "Backspace", 8)]
+abx/abx/cli.py:79:    sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab").add_argument("key", type=checked(human.press_key_events))
+abx/abx/cli.py:371:                await self.tab.keys(human.clear_key_events())
+abx/abx/cli.py:440:            await self.tab.keys(human.press_key_events(self.args.key), gap_ms=(50, 120))
+
+$ git diff origin/main HEAD --stat -- abx  (abx code changed by the branch)
+exit=0
