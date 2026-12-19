@@ -3251,3 +3251,18 @@ Undo: revert 313acb1.
   moves below the new `record(...)` call in `check()`, and the `ALL_CHECKS[70]` call drops the ` --max {cap}` name
   suffix and puts `--max {cap}` at the head of its detail. They need the r1 verifier's ruling.
 - **Undo.** Revert the #270 squash commit.
+
+## #270: r1 verifier rules the three t_abx.py lines changed after the tests commit (2026-12-18, burn-down loop 5, lane A2)
+- **What.** After tests commit `69d1b061`, `stealth-check/t_abx.py` removes or changes three lines that were on main;
+  `abx/tests` changes by none, and the branch has no merge commits
+  (`evidence/issues/270-unreported-checks/r1-verifier/tests-untouched.txt`). (1) `return ok` in `check()` moves below
+  the new `record(...)` call. (2, 3) The `ALL_CHECKS[70]` call reports under `ALL_CHECKS[70]` instead of
+  `ALL_CHECKS[70] + f" --max {cap}"`, and its detail starts with `--max {cap}`. Accepted.
+- **Why.** (1) `check()` still computes the same status, appends the same row, prints the same line and returns the same
+  `ok`; `record()` is the old body's last two lines. The #81 status tests pass unchanged (`r1-verifier/unit.txt`).
+  (2, 3) The pass condition is unchanged token for token, and the loop still writes one row per cap. Exact-name
+  matching needs the name verbatim. The verifier's branch run reports all 222 `ALL_CHECKS` names verbatim, with two
+  `ALL_CHECKS[70]` rows whose details start `--max 12000` and `--max 4000`, both PASS. Main's run reports 221; `[70]`
+  appears only with the suffix (`r1-verifier/analysis-branch.txt`, `r1-verifier/analysis-main.txt`). The two cap
+  rows now share one name, so only their details tell them apart.
+- **Undo.** Revert the #270 squash commit.
