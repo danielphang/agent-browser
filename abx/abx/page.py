@@ -91,17 +91,19 @@ STYLE_JS = """function (text, fileOk) {
 # Run on a ref's node: the node a person presses for it instead, or null for the node itself (#180). A checkbox or
 # radio a person cannot press itself (STYLE_JS calls it hidden, or it is clipped or lets the pointer through: Tailwind's
 # sr-only, Bootstrap's btn-check) gives its first shown <label> that holds no other control: a press on a link in the
-# label would follow the link. Any other element whose own box has no area (an inline or display:contents link around a
-# floated or positioned child, a block link around a float) gives its first descendant at least 4x4, element or text
-# (blank text is skipped: a press on a space would land on whatever holds the link).
+# label would follow the link. A hidden <input> is no control (Rails' check_box writes one in the label). Any other
+# element whose own box has no area (an inline or display:contents link around a floated or positioned child, a block
+# link around a float) gives its first descendant at least 4x4, element or text (blank text is skipped: a press on a
+# space would land on whatever holds the link). A disabled control gives null, so the guard judges the control itself
+# (#277): a press on its label would tick nothing.
 TARGET_JS = """function () {
   const hidden = %s;
-  if (this.nodeType !== 1) return null;
+  if (this.nodeType !== 1 || this.matches(':disabled')) return null;
   if (this.matches('input[type=checkbox], input[type=radio]')) {
     const s = getComputedStyle(this);
     if (!hidden.call(this) && s.clip === 'auto' && s.clipPath === 'none' && s.pointerEvents !== 'none') return null;
-    return [...this.labels].find(l => !hidden.call(l)
-      && [...l.querySelectorAll('a[href], button, input, select, textarea')].every(c => c === this)) || null;
+    return [...this.labels].find(l => !hidden.call(l) && [...l.querySelectorAll(
+      'a[href], button, input:not([type=hidden]), select, textarea')].every(c => c === this)) || null;
   }
   const r = this.getBoundingClientRect(), g = document.createRange();
   if (r.width && r.height) return null;

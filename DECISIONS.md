@@ -3836,3 +3836,26 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   "hidden guard: what abx presses for a ref takes the guard ...", r1-verifier V2). No new CDP method: the node comes
   back as an object and `DOM.describeNode` (allowlisted, #9) gives its backend id and tag.
 - **Undo.** Revert the #180 squash commit.
+
+## The hidden guard after the merge with main: Rails toggles and disabled toggles (2026-12-19, #180, burn-down loop 5, c2 coder)
+- **Merge.** `origin/main` (`ee5afb3`, 40 commits) was merged into the branch (`171aef0`); four files conflicted. Each
+  resolution keeps both sides. `click_node` runs the branch's `TARGET_JS` redirect, then main's guard (#277's disabled
+  check among it). `DESIGN-abx.md` and this file keep both texts.
+- **Test lines changed in the conflict resolution (ruling pending: the next verifier rules them).** In
+  `stealth-check/t_abx.py`, `check_hidden_guard` uses `ALL_CHECKS[233]` to `[237]` where it used `[137]` to `[141]`.
+  Main's new checks took positions 137 onward, so the branch's five names moved to the end of the list unchanged. The
+  call moved after main's 10i-10r calls, and its comment label changed from 10i to 10s. Evidence:
+  `evidence/issues/180-hidden-guard-visible-controls/c2-coder/tests-diff.txt` (`git show --remerge-diff 171aef0`).
+- **A disabled toggle is refused as on main (found at the merge).** Main refuses a press on a natively disabled control
+  before any pointer input (#277). The branch's redirect ran before that check, so abx pressed a disabled sr-only
+  toggle's label: `ok`, `clicked its label`, a mousedown on the label and no change (`c2-coder/repro-merged-before.txt`).
+  Main refuses the same toggle as `hidden` (`c2-coder/repro-main.txt`). `TARGET_JS` now gives null for a `:disabled`
+  node, so the guard judges the control itself and refuses it as `hidden`, as main does. Moving the disabled check
+  ahead of the redirect was considered and not taken: it reorders main's guard for every element. Proof: `t_abx.py`
+  check 239. Undo: drop `|| this.matches(':disabled')` from `TARGET_JS`.
+- **The label filter skips hidden inputs (r2-review C1).** Rails' `check_box` helper writes a hidden input, the
+  unchecked value, before the checkbox inside the label. The filter's `input` matched it, so the Tailwind sr-only toggle
+  written that way had no label to press and stayed `not clickable (hidden)`. The filter now reads
+  `input:not([type=hidden])`. Proof: `t_abx.py` check 238 and `c2-coder/repro-branch.txt`. Undo: restore `input`.
+- **Left open.** The reviewer's nit that the `clicked its label` flag relies on `press()` returning None (C2) is not
+  changed.
