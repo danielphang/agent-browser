@@ -3379,6 +3379,39 @@ Undo: revert 313acb1.
   (`evidence/issues/270-unreported-checks/rebased-tests.txt`).
 - **Undo.** Close #380, or revert the #270 squash commit.
 
+## #271: t_abx.py takes the test Chrome's pid from the browser binary only (2026-12-18, burn-down loop 5, r1 coder)
+- **What.** `chrome_main_pid()` in `stealth-check/t_abx.py` runs `pgrep -f` with
+  `MacOS/Google Chrome --.*user-data-dir=<profile>`, which needs a flag right after the browser binary. The old
+  pattern, `MacOS/Google Chrome .*--user-data-dir=<profile>`, also matched every helper, because helpers carry the
+  browser's `--user-data-dir` and their binaries are named `Google Chrome Helper (...)`. The function returns the
+  first pid `pgrep` lists, so a helper with a lower pid stood in for the test Chrome: "launch: exact Chrome flags"
+  read a renderer's argv (`evidence/issues/188-upload-in-t-abx/r1-verifier/mutation-cover-fileok.txt`), and the focus
+  monitor and the harness's front restore compare the front app with that pid.
+- **Evidence.** On a throwaway Chrome (port 9350, three local pages), the old pattern matched the browser and 11
+  helpers. The new one matches one pid, which is also the CDP listener and the SingletonLock pid
+  (`evidence/issues/271-chrome-main-pid/r1-coder/real-chrome-pids.txt`). `pgrep` lists pids in ascending order, and
+  pids wrap: a process started at 21:00:21 holds pid 370 and is listed before one started at 21:00:12 with pid 99909
+  (`r1-coder/pgrep-order.txt`). A helper started after a wrap gets a lower pid than the browser.
+- **Kept.** The new pattern accepts the flags in any order, as the old one did. The cleanup `pkill -f
+  user-data-dir=<profile>` still matches the helpers, which it is meant to kill.
+- **Test lines.** After the tests commit 82eb6233, `stealth-check/t_abx.py` changes one existing line, the `pgrep`
+  pattern above. It needs the r1 verifier's ruling.
+- **Undo.** Revert the #271 squash commit.
+
+## #271 r1 verifier: test-change ruling (2026-12-18, burn-down loop 5)
+- **What changed after the tests commit 82eb6233.** One line of `stealth-check/t_abx.py`: the `pgrep` pattern in
+  `chrome_main_pid()`, from `MacOS/Google Chrome .*--user-data-dir=<profile>` to
+  `MacOS/Google Chrome --.*user-data-dir=<profile>`. The branch has no merge commits, and the tests commit adds 25
+  lines to `abx/tests/test_it_focus.py` and removes none
+  (`evidence/issues/271-chrome-main-pid/r1-verifier/tests-untouched.txt`).
+- **Ruling.** Accepted. The line is the fix itself, and no check's pass condition changes: "launch: exact Chrome
+  flags" still needs exactly the five launch flags, and the focus checks still compare the front app with the pid
+  this function returns. On a real throwaway Chrome the new pattern matches only the browser process, which is also
+  the CDP listener and the SingletonLock pid. With a stand-in renderer on a lower pid, main's function returns the
+  stand-in and its flags check fails, and the branch's returns the browser and passes
+  (`r1-verifier/repro-main-vs-branch.txt`).
+- **Undo.** Revert the #271 squash commit.
+
 ## A normal status ends only the landed domain's backoff streak (2026-12-05, #175, burn-down loop 4, r1 coder; superseded by the V1 and V2 fix waves below)
 - **What.** `Pacer.response(domain, status, landed_domain)` popped the 429/503 streak of both domains on any other
   status. It now pops only `landed_domain or domain`, the domain whose server answered. Which domains a 429/503 holds
@@ -3548,3 +3581,11 @@ Undo: revert 313acb1.
   for should-fix findings. C2-2 and RV5-2 change test-file prose, which needs a verifier's ruling; RV5-3 adds one
   test row. Each fits the next change that touches those files.
 - **Undo.** Take #382 into a fix wave, or revert the squash commit.
+
+## #271 gatekeeper: nits deferred to #383 (2026-12-19, burn-down loop 5)
+- **What.** The verifier and reviewer gates passed with three nits open. R1-STALE-REPORT is fixed by the regenerated
+  `REPORT.md`. DOCSTRING-CLAIM (the new test's docstring overstates its stand-ins) and R2-TEST-CLEANUP (its
+  `SingletonLock` setup sits outside the `try`) both change test lines, which need a verifier's ruling, so they go to
+  #383 rather than a fix round of their own.
+- **Evidence.** `evidence/issues/271-chrome-main-pid/r1-verifier/verdict.json`, `r1-review/verdict.json`, `gates.txt`.
+- **Undo.** Take #383 into a fix wave.
