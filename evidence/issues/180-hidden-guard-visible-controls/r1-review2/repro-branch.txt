@@ -1,0 +1,203 @@
+$ python3 repro.py <branch abx at d52c6668>  (2026-12-19 05:33:57)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r1rv2-zybaopj_
+$ abx open http://127.0.0.1:8793/review.html
+[exit 0]
+ok
+url=http://127.0.0.1:8793/review.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/review.html · start
+- link "Free round A" [e4] -> http://127.0.0.1:8793/review.html#za
+- StaticText "After A, visible text" [e7]
+- link "Free round B" [e9] -> http://127.0.0.1:8793/review.html#zb
+- StaticText "After B, visible text" [e12]
+- link "Free round C" [e25] -> http://127.0.0.1:8793/review.html#zc
+- StaticText "After C, visible text" [e17]
+- link "Tee times D" [e26] -> http://127.0.0.1:8793/review.html#zd
+- StaticText "Big visible heading E" [e23]
+- checkbox "Trap E" [e24]
+
+# target link 'Free round A': snapshot line '- link "Free round A" [e4] -> http://127.0.0.1:8793/review.html#za'
+$ abx click e4
+[exit 1]
+error: not clickable (covered by p)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r1rv2-zybaopj_/home/runs/2026-12-19/053403-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/review.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7 wheel:8
+- link "Free round A" [e4] -> http://127.0.0.1:8793/review.html#za
+- StaticText "After A, visible text" [e7]
+- link "Free round B" [e9] -> http://127.0.0.1:8793/review.html#zb
+- StaticText "After B, visible text" [e12]
+- link "Free round C" [e25] -> http://127.0.0.1:8793/review.html#zc
+- StaticText "After C, visible text" [e17]
+- link "Tee times D" [e26] -> http://127.0.0.1:8793/review.html#zd
+- StaticText "Big visible heading E" [e23]
+- checkbox "Trap E" [e24]
+
+RESULT 'Free round A': click exit=1 out=['error: not clickable (covered by p)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r1rv2-zybaopj_/home/runs/2026-12-19/053403-click.png'] err=[] page=['http://127.0.0.1:8793/review.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7 wheel:8']
+$ abx open http://127.0.0.1:8793/review.html
+[exit 0]
+ok
+url=http://127.0.0.1:8793/review.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/review.html · start
+- link "Free round A" [e34] -> http://127.0.0.1:8793/review.html#za
+- StaticText "After A, visible text" [e37]
+- link "Free round B" [e39] -> http://127.0.0.1:8793/review.html#zb
+- StaticText "After B, visible text" [e42]
+- link "Free round C" [e55] -> http://127.0.0.1:8793/review.html#zc
+- StaticText "After C, visible text" [e47]
+- link "Tee times D" [e56] -> http://127.0.0.1:8793/review.html#zd
+- StaticText "Big visible heading E" [e53]
+- checkbox "Trap E" [e54]
+
+# target link 'Free round B': snapshot line '- link "Free round B" [e39] -> http://127.0.0.1:8793/review.html#zb'
+$ abx click e39
+[exit 1]
+error: not clickable (covered by p)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r1rv2-zybaopj_/home/runs/2026-12-19/053407-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/review.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7
+- link "Free round A" [e34] -> http://127.0.0.1:8793/review.html#za
+- StaticText "After A, visible text" [e37]
+- link "Free round B" [e39] -> http://127.0.0.1:8793/review.html#zb
+- StaticText "After B, visible text" [e42]
+- link "Free round C" [e55] -> http://127.0.0.1:8793/review.html#zc
+- StaticText "After C, visible text" [e47]
+- link "Tee times D" [e56] -> http://127.0.0.1:8793/review.html#zd
+- StaticText "Big visible heading E" [e53]
+- checkbox "Trap E" [e54]
+
+RESULT 'Free round B': click exit=1 out=['error: not clickable (covered by p)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r1rv2-zybaopj_/home/runs/2026-12-19/053407-click.png'] err=[] page=['http://127.0.0.1:8793/review.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+$ abx open http://127.0.0.1:8793/review.html
+[exit 0]
+ok
+url=http://127.0.0.1:8793/review.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/review.html · start
+- link "Free round A" [e64] -> http://127.0.0.1:8793/review.html#za
+- StaticText "After A, visible text" [e67]
+- link "Free round B" [e69] -> http://127.0.0.1:8793/review.html#zb
+- StaticText "After B, visible text" [e72]
+- link "Free round C" [e85] -> http://127.0.0.1:8793/review.html#zc
+- StaticText "After C, visible text" [e77]
+- link "Tee times D" [e86] -> http://127.0.0.1:8793/review.html#zd
+- StaticText "Big visible heading E" [e83]
+- checkbox "Trap E" [e84]
+
+# target link 'Free round C': snapshot line '- link "Free round C" [e85] -> http://127.0.0.1:8793/review.html#zc'
+$ abx click e85
+[exit 1]
+error: not clickable (covered by p)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r1rv2-zybaopj_/home/runs/2026-12-19/053411-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/review.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7
+- link "Free round A" [e64] -> http://127.0.0.1:8793/review.html#za
+- StaticText "After A, visible text" [e67]
+- link "Free round B" [e69] -> http://127.0.0.1:8793/review.html#zb
+- StaticText "After B, visible text" [e72]
+- link "Free round C" [e85] -> http://127.0.0.1:8793/review.html#zc
+- StaticText "After C, visible text" [e77]
+- link "Tee times D" [e86] -> http://127.0.0.1:8793/review.html#zd
+- StaticText "Big visible heading E" [e83]
+- checkbox "Trap E" [e84]
+
+RESULT 'Free round C': click exit=1 out=['error: not clickable (covered by p)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r1rv2-zybaopj_/home/runs/2026-12-19/053411-click.png'] err=[] page=['http://127.0.0.1:8793/review.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+$ abx open http://127.0.0.1:8793/review.html
+[exit 0]
+ok
+url=http://127.0.0.1:8793/review.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/review.html · start
+- link "Free round A" [e94] -> http://127.0.0.1:8793/review.html#za
+- StaticText "After A, visible text" [e97]
+- link "Free round B" [e99] -> http://127.0.0.1:8793/review.html#zb
+- StaticText "After B, visible text" [e102]
+- link "Free round C" [e115] -> http://127.0.0.1:8793/review.html#zc
+- StaticText "After C, visible text" [e107]
+- link "Tee times D" [e116] -> http://127.0.0.1:8793/review.html#zd
+- StaticText "Big visible heading E" [e113]
+- checkbox "Trap E" [e114]
+
+# target link 'Tee times D': snapshot line '- link "Tee times D" [e116] -> http://127.0.0.1:8793/review.html#zd'
+$ abx click e116
+[exit 0]
+ok
+url=http://127.0.0.1:8793/review.html#zd title=down:zd click:zd hash:#zd
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/review.html#zd · down:zd click:zd hash:#zd
+- link "Free round A" [e94] -> http://127.0.0.1:8793/review.html#za
+- StaticText "After A, visible text" [e97]
+- link "Free round B" [e99] -> http://127.0.0.1:8793/review.html#zb
+- StaticText "After B, visible text" [e102]
+- link "Free round C" [e115] -> http://127.0.0.1:8793/review.html#zc
+- StaticText "After C, visible text" [e107]
+- link "Tee times D" [e116] -> http://127.0.0.1:8793/review.html#zd
+- StaticText "Big visible heading E" [e113]
+- checkbox "Trap E" [e114]
+
+RESULT 'Tee times D': click exit=0 out=['ok', 'url=http://127.0.0.1:8793/review.html#zd title=down:zd click:zd hash:#zd'] err=[] page=['http://127.0.0.1:8793/review.html#zd · down:zd click:zd hash:#zd']
+$ abx open http://127.0.0.1:8793/review.html
+[exit 0]
+ok
+url=http://127.0.0.1:8793/review.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/review.html · start
+- link "Free round A" [e124] -> http://127.0.0.1:8793/review.html#za
+- StaticText "After A, visible text" [e127]
+- link "Free round B" [e129] -> http://127.0.0.1:8793/review.html#zb
+- StaticText "After B, visible text" [e132]
+- link "Free round C" [e145] -> http://127.0.0.1:8793/review.html#zc
+- StaticText "After C, visible text" [e137]
+- link "Tee times D" [e146] -> http://127.0.0.1:8793/review.html#zd
+- StaticText "Big visible heading E" [e143]
+- checkbox "Trap E" [e144]
+
+# target checkbox 'Trap E': snapshot line '- checkbox "Trap E" [e144]'
+$ abx click e144
+[exit 0]
+ok
+url=http://127.0.0.1:8793/review.html title=down:te click:te change:te:true
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8793/review.html · down:te click:te change:te:true
+- link "Free round A" [e124] -> http://127.0.0.1:8793/review.html#za
+- StaticText "After A, visible text" [e127]
+- link "Free round B" [e129] -> http://127.0.0.1:8793/review.html#zb
+- StaticText "After B, visible text" [e132]
+- link "Free round C" [e145] -> http://127.0.0.1:8793/review.html#zc
+- StaticText "After C, visible text" [e137]
+- link "Tee times D" [e146] -> http://127.0.0.1:8793/review.html#zd
+- StaticText "Big visible heading E" [e143]
+- checkbox "Trap E" (checked, focused) [e144]
+
+RESULT 'Trap E': click exit=0 out=['ok', 'url=http://127.0.0.1:8793/review.html title=down:te click:te change:te:true'] err=[] page=['http://127.0.0.1:8793/review.html · down:te click:te change:te:true']
+[repro exit 0]
