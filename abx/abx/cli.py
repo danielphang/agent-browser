@@ -16,7 +16,8 @@ from urllib.parse import urlsplit
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
 from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS,
-                   NotClickable, Tab, _url, format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
+                   Crashed, Loading, NotClickable, Tab, _url, format_snapshot, iframe_line, modal_ids, pick_option,
+                   type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -240,7 +241,7 @@ class Run:
         self.known = []  # page targets open when this command attached; with the current tab they become `seen`
         self.lines, self.url, self.domain, self.waited, self.status = [], "", "", 0.0, None
         self.started = time.monotonic()  # a document begun before this was not fetched by this command (check_status)
-        self.crashed = False  # the act found the tab's renderer gone, so it is readied after `open` navigates (#289)
+        self.unready = False  # the act could not ready the tab (crashed #289, loading #235): `open` does it later
         self.downloads = []  # (Page.downloadWillBegin params, session id) of each file Chrome began to save (#290)
 
     async def main(self):
@@ -265,9 +266,12 @@ class Run:
             return [f"error: {e}"] + self.lines, 1
         except chrome.Unavailable as e:
             code, msg = 1, str(e)
+        except Loading:
+            msg = "the page is still loading (the site has not answered yet) — run abx snapshot in a moment"
+            return [f"error: {msg}"] + self.lines, 1
+        except Crashed:
+            return ['error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again'] + self.lines, 1
         except TimeoutError:  # e.g. a JS dialog opened while no action was running (abx only answers its own, #11)
-            if self.tab and await self.tab.crashed():
-                return ['error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again'] + self.lines, 1
             return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
                     f'"{self.agent}" window, then continue'] + self.lines, 3
         except Exception as e:  # anything unexpected still gets an `error:` line, exit 1 and a log row
@@ -319,18 +323,18 @@ class Run:
     async def act(self, kind, fn, domain=None):
         """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a 429/503, then for a
         challenge. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183).
-        In a crashed tab ("Aw, Snap!") nothing in the page answers, but the browser still navigates it, so `open` goes
-        on there without the old page (#289)."""
+        In a crashed tab ("Aw, Snap!", #289), or one Chrome holds while a slow site's page is on its way (#235), nothing
+        in the page answers, but the browser still navigates it, so `open` goes on there without the old page."""
         self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
         tab = self.tab
         try:
             doc = await doc_of(tab)
             await self.ready_tab()
-        except TimeoutError:
-            if kind != "open" or not await tab.crashed():
+        except (Crashed, Loading):
+            if kind != "open":
                 raise
-            doc, self.crashed = None, True
+            doc, self.unready = None, True
         tab.new_doc = doc is None or doc != self.state.get("mouse_doc")
         front = chrome.frontmost()
         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
@@ -610,18 +614,22 @@ class Run:
         """Until the page's text or a listed frame's has the string. Once the page's own text misses, frames are
         listed, then again as soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after
         max(1 s, 9 × the last listing's time) for what it cannot see (a frame inside a frame), so on a big page the AX
-        reads take at most about a tenth of the wait."""
+        reads take at most about a tenth of the wait. A page that cannot be read (between two documents, or held while a
+        slow site's page is on its way: each read then takes the whole call timeout, #235) has no frames to read, nor a
+        screenshot to take if the wait ends there."""
         has = f"({TEXT_JS}).includes({json.dumps(self.args.text)})"
         end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
-        while not await self.tab.read(has, False, 0):
-            shown, start = await self.tab.read(FRAMES_SEEN_JS, "", 0), time.monotonic()
-            if shown != seen or start >= relist:
-                frames, seen = await self.listed_frames(), shown
-                relist = time.monotonic() + max(1, 9 * (time.monotonic() - start))
-            if any([await tab.read(has, False, 0) for _, tab in frames]):
-                break
+        while not (found := await self.tab.read(has, None, 0)):
+            if found is not None:
+                shown, start = await self.tab.read(FRAMES_SEEN_JS, "", 0), time.monotonic()
+                if shown != seen or start >= relist:
+                    frames, seen = await self.listed_frames(), shown
+                    relist = time.monotonic() + max(1, 9 * (time.monotonic() - start))
+                if any([await tab.read(has, False, 0) for _, tab in frames]):
+                    break
             if time.monotonic() > end:
-                raise Fail(f"timeout: text {self.args.text!r} not on the page after {self.args.timeout:g} s")
+                raise Fail(f"timeout: text {self.args.text!r} not on the page after {self.args.timeout:g} s",
+                           shot=found is not None)
             await asyncio.sleep(0.3)
         self.url, title = await self.tab.location()
         self.lines.append(f"url={self.url} title={title}")
@@ -631,7 +639,7 @@ class Run:
         async def go():
             # transitionType=typed is load-bearing: link/address_bar drop Sec-Fetch-User (TELLS B8, t_abx "nav headers")
             r = await self.tab.send("Page.navigate", {"url": self.args.url, "transitionType": "typed"}, timeout=30)
-            if self.crashed:  # unreadied, the new page would start hidden, its window 0x0 (#289, TELLS A12)
+            if self.unready:  # unreadied, the new page would start hidden, its window 0x0 (#289, TELLS A12)
                 await self.ready_tab()
             # ERR_HTTP_RESPONSE_CODE_FAILURE: an error status with an empty body, shown as Chrome's own error page;
             # it loaded, and the act's status check reports it (and backs off on 429/503). isDownload (with

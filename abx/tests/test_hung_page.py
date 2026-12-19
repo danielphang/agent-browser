@@ -135,3 +135,18 @@ def test_open_in_a_crashed_tab_turns_focus_emulation_on_right_after_navigating(c
     run_abx(["open", URL], capsys)
     navigated = crashed_tab.sent.index("Page.navigate")
     assert crashed_tab.sent[navigated + 1] == "Emulation.setFocusEmulationEnabled"
+
+
+def test_open_judges_a_tab_a_js_dialog_holds_with_one_screenshot(dialog_tab, capsys):
+    """#235 R235-1: each judgment waits 1 s for a screenshot the held page never sends; `open` sent three
+    (evidence/issues/235-slow-page-not-hung/r1-review/probe-count.txt)."""
+    code, _ = run_abx(["open", URL], capsys)
+    assert code == 3
+    assert dialog_tab.sent.count("Page.captureScreenshot") == 1
+
+
+def test_a_command_judges_a_crashed_tab_with_one_screenshot(crashed_tab, capsys):
+    code, out = run_abx(["snapshot"], capsys)
+    assert code == 1
+    assert out[0].startswith('error: the tab crashed ("Aw, Snap!")')
+    assert crashed_tab.sent.count("Page.captureScreenshot") == 1

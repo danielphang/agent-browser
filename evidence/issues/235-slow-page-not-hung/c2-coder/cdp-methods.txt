@@ -1,0 +1,11 @@
+# This round has two commits: the merge of origin/main (483e43fe) and the tests commit (ebd4eadb).
+# Files the tests commit touches (no product file):
+ abx/tests/test_frames.py    | 37 +++++++++++++++++++++++++++++++++++++
+ abx/tests/test_slow_page.py | 17 +++++++++++++++++
+ 2 files changed, 54 insertions(+)
+
+# CDP method names on + lines of git diff origin/main HEAD -- abx/abx, each checked against abx/tests/test_allowlist.py:
+"Page.captureScreenshot" on allowlist
+
+$ git diff --stat origin/main HEAD -- abx/tests/test_allowlist.py TELLS.md
+(empty: unchanged)

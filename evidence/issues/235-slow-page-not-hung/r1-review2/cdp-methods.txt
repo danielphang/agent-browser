@@ -1,0 +1,7 @@
+$ git diff origin/main...HEAD -- abx/abx | grep "^+" | grep -oE "\"[A-Z][A-Za-z]+\.[a-z][A-Za-z]+\"" | sort -u
+"Page.captureScreenshot"
+$ grep -c Page.captureScreenshot abx/tests/test_allowlist.py
+2
+$ git diff --stat origin/main...HEAD -- abx/tests/test_allowlist.py TELLS.md
+$ git diff --name-only 42a7f022 HEAD | grep -v ^evidence/
+DECISIONS.md

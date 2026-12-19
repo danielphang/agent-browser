@@ -598,3 +598,40 @@ def test_presentational_iframe_is_listed_read_and_waited_on(tmp_path):
     assert observe(tmp_path, ["text"], fake) == (0, [*TEXT_OUT[:2], line, *TEXT_OUT[3:]])
     assert observe(tmp_path, ["wait", "--text", "same frame text", "--timeout", "2"], fake) == (
         0, [f"url={MAIN_URL} title=Frames"])
+
+
+# ---- only the page's own calls can be held for a pending navigation (#235) --------------------------------------------
+class HeldFrame(FakeChrome):
+    """The page "T" on session "S", whose renderer still draws, so Chrome sends its screenshot; a script keeps the
+    out-of-process frame FB's renderer busy, so nothing on FB's session answers before the client's call timeout."""
+
+    def __init__(self):
+        super().__init__()
+        self.handlers = {}
+
+    async def attach(self, tid):
+        return "S" if tid == "T" else await super().attach(tid)
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        if session_id == "S-FB":
+            raise TimeoutError(f"{method}: no answer")
+        if method == "Page.captureScreenshot":
+            return {"data": ""}
+        return await super().send(method, params, session_id=session_id, timeout=timeout)
+
+
+def test_a_frame_that_stops_answering_while_the_page_draws_is_handed_off_not_called_loading(monkeypatch, tmp_path):
+    """#235 R2-235-1: the page's screenshot says nothing about an out-of-process frame's renderer, so a frame that
+    stops answering is a hung frame: the exit-3 hand-off, never `the page is still loading`, which an agent waits out."""
+    fake = HeldFrame()
+
+    async def connect(url, **kw):
+        return fake
+    monkeypatch.setattr(cli.chrome, "ensure", lambda port, profile: "ws://fake")
+    monkeypatch.setattr(cli.CDP, "connect", connect)
+    (tmp_path / "agents").mkdir()
+    (tmp_path / "agents" / "it.json").write_text(json.dumps({"targetId": "T"}))
+    run = cli.Run(cli.parser().parse_args(["text"]), {"ABX_HOME": str(tmp_path), "ABX_PORT": "9399", "ABX_AGENT": "it"})
+    lines, code = asyncio.run(run.main())
+    assert code == 3, lines
+    assert lines[0].startswith("error: page not responding (JS dialog open, or page hung)")

@@ -1,0 +1,6 @@
+{"tree": "branch", "step": "jsnav6: open a page that navigates itself to a 25 s page after 6 s", "agent": "jsnav6", "argv": ["open", "http://127.0.0.1:8913/jsnav6"], "exit": 0, "secs": 3.77, "line1": "ok", "url_line": "url=http://127.0.0.1:8913/jsnav6 title=/jsnav6", "settle_timeout": false}
+{"tree": "branch", "step": "jsnav6: snapshot while the page's own navigation is pending", "agent": "jsnav6", "argv": ["snapshot"], "exit": 0, "secs": 23.41, "line1": "ok", "url_line": null, "settle_timeout": false}
+{"tree": "branch", "step": "jsnav6ref: click a ref from the snapshot that rode out the hold", "agent": "jsnav6", "argv": ["click", "e10"], "exit": 1, "secs": 0.2, "line1": "error: stale ref, run snapshot", "url_line": null, "settle_timeout": false}
+{"tree": "branch", "step": "jsnav6: text while it is still pending", "agent": "jsnav6", "argv": ["text"], "exit": 0, "secs": 0.12, "line1": "ok", "url_line": null, "settle_timeout": false}
+{"tree": "branch", "step": "jsnav6: wait for the slow page's text", "agent": "jsnav6", "argv": ["wait", "--text", "took 25 s", "--timeout", "60"], "exit": 0, "secs": 0.12, "line1": "ok", "url_line": "url=http://127.0.0.1:8913/slow25 title=/slow25", "settle_timeout": false}
+{"tree": "branch", "server_gets": [[1796839899.592, "/jsnav6"], [1796839905.966, "/slow25"]]}

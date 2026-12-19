@@ -1,0 +1,5 @@
+{"tree": "main", "step": "jsnav6: open a page that navigates itself to a 25 s page after 6 s", "agent": "jsnav6", "argv": ["open", "http://127.0.0.1:8913/jsnav6"], "exit": 0, "secs": 3.86, "line1": "ok", "url_line": "url=http://127.0.0.1:8913/jsnav6 title=/jsnav6", "settle_timeout": false}
+{"tree": "main", "step": "jsnav6: snapshot while the page's own navigation is pending", "agent": "jsnav6", "argv": ["snapshot"], "exit": 3, "secs": 15.24, "line1": "error: page not responding (JS dialog open, or page hung) \u2014 ask the user to check the \"jsnav6\" window, then continue", "url_line": null, "settle_timeout": false}
+{"tree": "main", "step": "jsnav6: text while it is still pending", "agent": "jsnav6", "argv": ["text"], "exit": 0, "secs": 8.29, "line1": "ok", "url_line": null, "settle_timeout": false}
+{"tree": "main", "step": "jsnav6: wait for the slow page's text", "agent": "jsnav6", "argv": ["wait", "--text", "took 25 s", "--timeout", "60"], "exit": 0, "secs": 0.14, "line1": "ok", "url_line": "url=http://127.0.0.1:8913/slow25 title=/slow25", "settle_timeout": false}
+{"tree": "main", "server_gets": [[1796839846.488, "/jsnav6"], [1796839852.962, "/slow25"]]}
