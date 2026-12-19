@@ -120,3 +120,12 @@ def test_a_run_that_reported_every_check_gains_no_row(t):
     before = list(t.RESULTS)
     t.fail_unreported()
     assert t.RESULTS == before
+
+
+def test_a_reported_name_does_not_cover_an_unreported_name_it_starts_with(t):
+    t.PRE_FRONT["bundle"] = "com.apple.Terminal"
+    report_all_but(t, {"back"})
+    assert any(n.startswith("back: ") for _, n, *_ in t.RESULTS)
+    reported = len(t.RESULTS)
+    t.fail_unreported()
+    assert [(st, n) for st, n, *_ in t.RESULTS[reported:]] == [("FAIL", "back")]
