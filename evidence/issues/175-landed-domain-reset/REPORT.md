@@ -1,51 +1,83 @@
 # #175 A normal status ends a 429'd site's backoff streak only when that site may have answered
 
-Status at 8d1cd00: coder round 1, verifier rounds 1-3 (V1 and V2 blocking, then fixed; r3 pass), fix waves rf1 and
-rf2, review round 1 (RV1 should-fix, fixed in rvf1, re-checked pass by rvf1-verifier) and review round 2
-(pass-with-fixes) are done. The code is unchanged since the r3-verified head 6df3e51.
+Status at 487adb4 (coder wave c2, burn-down loop 5): origin/main 149e4cc is merged into the branch, and review round
+2's should-fix RW1 is fixed. Loop 4 ran coder round 1, verifier rounds 1-3 (V1 and V2 blocking, then fixed; r3
+pass), fix waves rf1 and rf2, review round 1 (RV1, fixed in rvf1 and re-checked) and review round 2
+(pass-with-fixes, RW1 open). Next: the narrowed re-verify of RW1 and the merge, a main-vs-branch regression run, and
+one reviewer round.
 
-**Gatekeeper outcome: left open for one fix wave, PR stays ready for review.** No blocking finding and no failed
-check is open, and every changed test line is ruled (`gatekeeper/tests-untouched.txt`). Review round 2's should-fix
-RW1 is open and the review loop is below its cap, so the merge rule sends it to a fix wave before any merge
-(`gatekeeper/spot-check.txt`, `gates.txt`). Merging origin/main b4c1679 still conflicts only in DECISIONS.md, where both
-sides append (`gatekeeper/merge-check.txt`); the next coder resolves it with `git merge origin/main`.
-
-Next wave (fresh coder, then the narrowed re-verify and one reviewer round):
-- **RW1** (should-fix): a `back` from b's 429 page to a page with no hostname (about:blank, file://; status 0) still
-  ends b's streak, because `check_status` falls back to the paced domain (`abx/abx/cli.py:353`) and
-  `Pacer.response` pops `landed_domain or domain` (`abx/abx/pace.py:141`). Main does the same
-  (`r2-review/hostless-back-main.txt` vs `hostless-back-branch.txt`). #145 says `back` after the first `open` does
-  land on about:blank, so the path is reachable. Suggested fix: treat status 0 as no answer before the reset, plus a
-  `test_status.py` case that keeps `{'twitter.test': 1}`.
-- **RW2/RW3** (nits): one boolean in place of `kind` and `start_status`; DESIGN-abx.md bullet wording; the first #175
-  DECISIONS.md heading states the superseded rule; the r3 ruling credits the CONTRACT.md row change to d0a573a, which
-  09e6919 made (the ruling's content matches that row).
+For the next verifier:
+- **Rule one merge resolution.** The loop-4 gatekeeper's merge 8df2d85, unpushed until this wave, resolved a conflict
+  in `abx/tests/CONTRACT.md` by keeping the branch's `Pacer.response` row over main's #186 rewording of the old row.
+  This wave's merge 6bbc869 and tests commit 14e4c7d remove or change no test line (`c2-coder/tests-untouched.txt`).
+- **#275 changed main.** Main now paces `abx back` on the page it loads, so main already keeps b's streak on the
+  issue's own `back` path (`c2-coder/after-merge-main.txt`, issue-back: 253 s). The branch still differs from main
+  when an act other than `open` or `back` leaves b's 429 page, such as a click on its "Home" link: main ends b's
+  streak and waits 126 s, the branch keeps it and waits 245 s (`after-merge-main.txt`, `after-merge-branch.txt`,
+  click-home). The issue's Done-when unit test still fails on main's `Pacer.response` (`c2-coder/donewhen-on-main.txt`).
+- **Integration.** `t_abx.py` at 487adb4, 4 runs: every check passes in every run except check 113
+  (`type: a focusable icon ... (#164 V1)`), which fails in 2 of 4 with a stray keyup from check 112. That is the
+  open harness issue #209, which main also fails (#209, #340). `type` never reaches the lines this diff changes
+  (`c2-coder/integration-summary.txt`, finding C2-3).
 
 ## What changed
 
 - `abx/abx/pace.py` `Pacer.response(domain, status, landed_domain, kind="act", start_status=0)`: on a status other
   than 429/503 it ends the streak of the landed domain (`landed_domain or domain`). It ends the paced `domain`'s
-  streak too, unless the act was a `back` or click from a page `domain` gave no normal answer on (`start_status` 0,
-  429 or 503). An `open` always ends it: it asked `domain`, which answered with the page or a redirect (V1). After a
-  429, the tab sits on the error page, and a `back` from there to a.com leaves the 429 site's streak running (#175).
-  A click from a normal page (a results list whose links open new tabs) ends the list site's streak, as main does
-  (V2). Which domains a 429/503 holds and escalates is unchanged (both, #13 R2-1).
+  streak too, unless an act other than `open` started on a page with no normal answer (`start_status` 0, 429 or
+  503), such as a click on `domain`'s own 429 page. An `open` always ends it: it asked `domain`, which answered with
+  the page or a redirect (V1). A click from a normal page (a results list whose links open new tabs) ends the list
+  site's streak, as main does (V2). Which domains a 429/503 holds and escalates is unchanged (both, #13 R2-1).
 - `abx/abx/cli.py`: `Run.act` keeps the start page's status from its existing `DOC_JS` read and passes it, with its
-  kind, through `check_status` to `Pacer.response`. No new CDP call.
-- `DESIGN-abx.md` (429/503 bullet) and `abx/tests/CONTRACT.md` (`Pacer.response` row) describe the method as it
-  behaves. `DECISIONS.md` records the rule, both fix waves and why the `open` clause stays.
+  kind, through `check_status` to `Pacer.response`. No new CDP call. Since the merge, that read sits inside main's
+  `Crashed`/`Loading` guard (#289, #235); an `open` from a tab that cannot answer starts with status 0.
+- RW1 (c2): `check_status` falls back to the paced domain only when the landed URL cannot be read. A page at a
+  readable URL with no host (about:blank, a file:// page) counts as one no site sent, beside #285's cached and
+  restored documents, so it holds nothing and ends no streak. Before, `domain_of(url) or self.domain` gave it to the
+  paced domain. Chrome reads a file:// page as status 200 with a transferSize, and about:blank as status 0 with
+  transferSize 0 (`c2-coder/probe-status0.txt`), so a status-0 rule would have missed file://.
+- `DESIGN-abx.md` (429/503 bullet, one passage now: RV2) and `abx/tests/CONTRACT.md` (`Pacer.response` row)
+  describe the method as it behaves. `DECISIONS.md` records the rule, the three fix waves, why the `open` clause
+  stays, and RV3's heading and commit-credit fixes.
 - Tests: 093d37a adds the Done-when cases to `test_pace.py` and changes the `Pacer.response` row of
   `abx/tests/CONTRACT.md`. 0b7ce24 adds lines only. Fix commit 3d9856d and tests commit 09e6919 change that row again
   (`kind`, then `start_status`). 09e6919 also gives the `Run.act` test in `test_status.py` a start-status column, adds
   two cases for an act from the paced domain's own 429 page, and flips its `click-lands-elsewhere` case to expect the
   streak to end (the old expectation pinned V2). The r1, r2 and r3 verifiers ruled each changed line accepted
-  (DECISIONS.md, the three "Ruling" entries for #175).
+  (DECISIONS.md, the three "Ruling" entries for #175). c2's 14e4c7d adds `test_a_page_with_no_host_ends_no_streak`
+  (added lines only).
 
-## Proof
+## Proof after the merge (c2 coder, code at 487adb4, main at 149e4cc)
+
+Real abx drives a throwaway Chrome against local sites (a.localhost, `[::1]` as the 429 site) with pacing on. The
+screen was locked (`c2-coder/screen-state*.txt`).
+
+| claim | main (149e4cc) | branch before the RW1 fix (6bbc869) | branch (487adb4) | evidence |
+|---|---|---|---|---|
+| RW1, unit: a click on twitter.test's 429 page that lands on a hostless page keeps its streak (about:blank / file://, Chrome's measured reads) | | pass / fail: `{}` | pass / pass | `c2-coder/red.txt`, `c2-coder/green.txt` |
+| RW1, reviewer's fake CDP (transferSize read non-zero): back from b.test's 429 page to about:blank / file:// | | `{}` / `{}` | `{'b.test': 1}` / `{'b.test': 1}` | `c2-coder/hostless-back-before.txt`, `hostless-back-after.txt` |
+| RW1, real abx: `abx back`, the 429 page's own Back button, and its link to about:blank; b's streak kept, its next 429 waits 240-288 s | 252, 246, 253 s | 286, 278, 242 s | 258, 274, 282 s | `c2-coder/hostless-e2e-main.txt`, `-before.txt`, `-fix.txt` |
+| #175 after #275, real abx: the issue's path (click a's link to b, 429, `abx back` to a, click again); ::1's streak kept | 253 s (run 1: 275 s) | | 259 s (run 1: 247 s) | `c2-coder/after-merge-main.txt`, `after-merge-branch.txt`, `*-run1.txt` |
+| #175, real abx: click b's 429 page's link to a (200), open b again; b's streak kept, 240-288 s | 126 s, streak `{}` (run 1: 121 s) | | 245 s, `{'::1': 1}` (run 1: 275 s) | `c2-coder/after-merge-main.txt`, `after-merge-branch.txt`, `*-run1.txt` |
+| Done-when and #175 unit tests by name, plus RW1's | | | 12 passed | `c2-coder/donewhen-tests.txt` |
+| RW1, mutants of the fix (the old fallback; `sent` without the landed-domain check) | | | 2 of 2 killed | `c2-coder/mutants.txt` |
+| integration `t_abx.py`, 4 runs (screen locked: focus checks not exercised) | | | 226-227 PASS each; check 113 (#209) fails 2 of 4 | `c2-coder/integration-summary.txt`, `integration*.txt` |
+| full unit suite, macOS (the loop-4 gatekeeper's run on its merge 8df2d85: 663 passed) | | | 869 passed | `c2-coder/unit.txt`, `gatekeeper/rebased-tests.txt` |
+
+Real Chrome already kept b's streak on the three hostless paths before the fix: about:blank reads transferSize 0,
+which #285 counts as not sent, and #275 paces `abx back` on the page it loads. The fix makes the rule depend on the
+URL, not on that reading. The `*-run1.txt` files used a stricter check that required b's entry to be the only
+streak, so their issue-back lines say FAIL where a.localhost (held by the first 429, #13 R2-1) was also still held.
+Whether a.localhost's own streak survives the `back` varies from run to run on main and branch alike (main run 1
+kept it, run 2 ended it): it depends on whether Chrome restored a.localhost's page (#285). For that path the code
+pops the landed domain whenever it is called, as main does (inferred from `pace.py`; the branch's
+`test_a_normal_status_ends_the_landed_domains_streak` pins it).
+
+## Proof before the merge (loop 4, main at b4c1679)
 
 Real abx runs drive a throwaway Chrome against local sites (a.localhost, x.localhost, r.localhost and `[::1]` as the
 429 site) with pacing on, at 6df3e51 against origin/main b4c1679. Fake-clock and unit runs are at d3a19d4; the code is
-the same.
+the same. #275 has since changed main's `back`.
 
 | claim | main (b4c1679) | branch (code at d0a573a) | evidence |
 |---|---|---|---|
@@ -60,13 +92,15 @@ the same.
 
 ## Unproven / not-exercised
 
-- `stealth-check/t_abx.py` was not run: lane A owns its ports. Pacing and backoff skip localhost and 127.0.0.1, so
-  the local probe cannot reach this code. The diff adds no CDP call and touches no launch or focus code. The screen
-  was locked during the verifier runs (`r3-verifier/screen-state.txt`), so no focus check was exercised.
-- RW1's real-Chrome path (back to about:blank) is reproduced only through `Run.act` with a fake CDP
-  (`r2-review/hostless_back.py`).
-- The merge with origin/main and a post-merge unit run (`rebased-tests.txt`) have not been done; they belong to the
-  merge step after the RW1 wave.
+- Focus checks: the screen was locked for every run of this wave (`c2-coder/screen-state*.txt`), so `t_abx.py`'s
+  focus and frontmost checks are not exercised. The diff touches no launch or focus code.
+- RW1's file:// case is proven through `Run.act` with Chrome's measured reads (`c2-coder/green.txt`,
+  `probe-status0.txt`) and two mutants (`c2-coder/mutants.txt`), not through a real act. An act on an http page
+  that lands on a file:// page was not tried; Chrome is expected to block such a link (assumption, not measured).
+- Since #275, a `back` from a 429/503 page to a history entry that redirects to a third site keeps the paced
+  domain's streak, although that domain answered with the redirect. That errs toward waiting longer; it is not
+  tested (DECISIONS.md, "A page at a URL with no host ends no backoff streak", "After the merge with #275").
+- The CONTRACT.md resolution in merge 8df2d85 has no ruling yet (the coder does not rule).
 
 ## Filed from this issue
 
@@ -77,10 +111,17 @@ the same.
 
 - The `open` clause stays, although the r2 verifier suggested dropping it. With the start page's status alone, an
   `open` that leaves the landing site's 429 page brings V1's growth back (`r3-verifier/mutants.txt`, M2).
-- A `back` or click from a page with no HTTP status (Chrome's page for a load with no response, or an unreadable
+- A click or other act from a page with no HTTP status (Chrome's page for a load with no response, or an unreadable
   timing entry) keeps the paced domain's streak, as from a 429 page. That errs toward waiting longer, the direction
   TELLS D12 accepts (DECISIONS.md, "A normal status ends the act's own domain's streak unless the act left that
   domain's error page").
+- RW1's rule is "a page at a URL with no host is no site's answer", not the reviewer's "status 0 is no answer":
+  Chrome reads a file:// page as status 200 (`c2-coder/probe-status0.txt`). A status-0 rule was written first and
+  dropped before push.
+- RW2 (one boolean in place of `kind` and `start_status`) is not taken: it changes the `Pacer.response` signature that
+  `test_pace.py` calls, so test lines would change and need a ruling, for a readability nit. The docstring and DESIGN
+  wording it asked for are done.
+- The #275 interaction above is left as is (rare, errs toward waiting longer).
 
 ## Gates
 
@@ -227,3 +268,20 @@ gate: `{"gate": "pass-with-fixes", "stage": "issue-175-review", "round": 2, "rol
 
 Findings:
 - **RW1** (should-fix) The issue's own path still resets the streak when the page `back` lands on has no hostname. check_status falls back to the paced domain when the landed URL has none (`pace.domain_of(url) or self.domain`), so `back` from b.test's 429 page to about:blank or a file:// page (status 0) calls response('b.test', 0, 'b.test', 'act', 429), and `streak.pop(landed_domain or domain)` ends b.test's streak although nothing answered. Its next 429 waits 120 s again, the exact growth #175 removes. Main does the same, so this is not a regression. A chrome://newtab/ landing keeps the streak, because it has the host 'newtab'. The agent window is created at about:blank (chrome.py:101). Reproduced through Run.act with a fake CDP. Not checked in real Chrome: whether that about:blank stays as a back-able history entry after the first `open`. — hostless-back-branch.txt: "back from b.test page (start status 429) to 'about:blank' (status 0): backoff={}" and the same for file:///tmp/x.html; hostless-back-main.txt shows the same on b4c1679; script hostless_back.py
+
+### c2-coder — coder round 5
+
+gate: `{"gate": "pass", "stage": "issue-175-coder", "round": 5, "role": "coder", "failed_checks": [], "not_exercised": ["ruling for merge 8df2d85's conflict resolution in abx/tests/CONTRACT.md (the branch's Pacer.response row kept over main's #186 rewording of the old row)", "focus and frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| red run before the RW1 fix (merge 6bbc869 plus tests commit 14e4c7d): test_a_page_with_no_host_ends_no_streak[file] fails for the right reason, the streak is ended ({} where {'twitter.test': 1} is expected); [about-blank] passes already, since Chrome's about:blank reads transferSize 0, which #285 treats as not sent | pass | `c2-coder/red.txt` |
+| unit suite at 487adb4, macOS: 869 passed, exit 0 (the post-merge run the merge rule asks for) | pass | `c2-coder/unit.txt` |
+| tests-untouched for this wave: tests commit 14e4c7d and fix commit 487adb4 remove or change no test line (0 lines); merge 6bbc869's resolution of test_status.py keeps both sides (markers and blank lines only); t_abx.py untouched | pass | `c2-coder/tests-untouched.txt` |
+| ruling for merge 8df2d85's conflict resolution in abx/tests/CONTRACT.md (the branch's Pacer.response row kept over main's #186 rewording of the old row) | not-exercised | The coder does not rule; this round's verifier rules it in DECISIONS.md. Diff: tests-untouched.txt, section 'remerge-diff 8df2d85f'. |
+| issue proof: the Done-when FakeTime tests, the same-domain reset, the landed/open/click resets, the four Run.act cases and RW1's two cases pass at 487adb4 (12 passed); the Done-when test still fails on main 149e4cc's pace.py, 138 s / 130 s where 240-288 s is expected (donewhen-on-main.txt) | pass | `c2-coder/donewhen-tests.txt` |
+| RW1 fix, unit and mutants: test_a_page_with_no_host_ends_no_streak passes after the fix (green.txt); the old fallback and a `sent` without the landed-domain check each fail it (2 of 2 mutants killed); the reviewer's fake-CDP repro now keeps {'b.test': 1} for about:blank and file:// (hostless-back-after.txt vs hostless-back-before.txt) | pass | `c2-coder/mutants.txt` |
+| main-vs-branch regression run after the merge, real abx, local pages, pacing on: a click on b's 429 page's link to a, then open b: main 126 s with b's streak ended, branch 245 s with {'::1': 1} kept (run 1: 121 s vs 275 s); the issue's back path: main 253 s, branch 259 s, ::1's streak kept on both since #275 (run 1: 275 s vs 247 s); RW1's three hostless paths (abx back, the page's Back button, its about:blank link): main 252/246/253 s, branch before the fix 286/278/242 s, branch 258/274/282 s, b's streak kept on all | pass | `c2-coder/after-merge-branch.txt` |
+| Chrome's own reads on hostless pages (probe through a second CDP connection): about:blank status 0 / transferSize 0 after a link or history.back(); a file:// page status 200 / transferSize 334 | pass | `c2-coder/probe-status0.txt` |
+| integration stealth-check/t_abx.py at 487adb4 (CDP 9335, web 8771), 4 runs: 226-227 PASS and 9 not exercised (screen locked) each; every check passes in every run except check 113 (#164 V1, 'a focusable icon ...'), which fails in 2 of 4 (the first run and repeat 3) with issue #209's stray-keyup signature, a harness problem main already has (finding C2-3) | pass | `c2-coder/integration-summary.txt` |
+| focus and frontmost checks in t_abx.py | not-exercised | Screen locked for every run (screen-state.txt, screen-state-rep*.txt: com.apple.loginwindow); t_abx.py reports them NOT EXERCISED. The diff touches no launch or focus code. |
