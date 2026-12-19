@@ -3916,3 +3916,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/209-key-window-prev-keyup/gates.txt`, `spot-check.txt`, `rebased-tests.txt`,
   `r1-review/verdict.json`.
 - **Undo.** Close #391 and make the two edits on a branch of their own.
+
+## Ruling: the #17 merge with main changes four test lines (2026-12-19, burn-down loop 5, r4 verifier)
+- **What.** After tests commit 8ad7668c, the branch changes test lines in two places
+  (`evidence/issues/17-pacing-check/r4-verifier/tests-diff.txt`). (1) Commit 51c3d8c2 rewrites the `sample_gap` row of
+  `abx/tests/CONTRACT.md` to add "at least `FLOOR_S` (1.0)". It also adds `abx/tests/test_it_check_ids.py`, which only
+  adds lines. (2) The merge of `origin/main` 7d09915b (f8b91d6c) resolves `stealth-check/t_abx.py` with three changed
+  lines in the pacing section. The two check calls move from `ALL_CHECKS[43]`/`[44]` to `[233]`/`[234]`, the section
+  comment changes from `11b` to `11a`, and the stderr assertion changes from `"paced: waited"` to `"paced: waiting"`.
+  In `abx/tests/test_pace.py` the same merge moves the branch's floor tests below main's tests with no line changed
+  (19 lines removed, the same 19 added).
+- **Ruling: accepted.** No check loses a condition. The CONTRACT row now states the floor that `pace.sample_gap`
+  applies. The new indices point at the two pacing names this branch appends at the end of `ALL_CHECKS`, and main's
+  own checks hold indices 43 and 44; `test_it_check_ids.py` fails when two call sites share one index
+  (`r4-verifier/check-ids-mutation.txt`). The stderr string follows main: main's #13 moved the announcement into
+  `Pacer.before`, which prints `paced: waiting {s}s` before it sleeps and only when it waits, and no `paced: waited`
+  string is left in `abx/abx` at 7d09915b. Kept as it was, the assertion could never pass. The pacing checks pass at
+  the branch head (`r4-verifier/integration.txt`).
+- **Undo.** Revert the #17 squash commit.

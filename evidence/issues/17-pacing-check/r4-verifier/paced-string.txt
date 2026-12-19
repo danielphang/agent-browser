@@ -1,0 +1,26 @@
+$ git grep -n 'paced: wait' 8ad7668c -- abx/abx stealth-check/t_abx.py
+8ad7668c:abx/abx/cli.py:147:            print(f"paced: waited {self.waited:.1f}s", file=sys.stderr)
+8ad7668c:stealth-check/t_abx.py:524:          and all(r_["waited_s"] > 0 for r_ in prow[1:]) and all("paced: waited" in c.err for c in pc[1:]),
+
+$ git grep -n 'paced: wait' 7d09915b -- abx/abx stealth-check/t_abx.py
+7d09915b:abx/abx/pace.py:122:        print(f"paced: waiting {slot - now:.1f}s{f' ({why} on {domain})' if why else ''}", file=sys.stderr, flush=True)
+7d09915b:stealth-check/t_abx.py:694:        check(ALL_CHECKS[45], running and "paced: waiting" in e and [h for _, h in BUSY_HITS] == ["/first"],
+7d09915b:stealth-check/t_abx.py:935:              and "paced: waiting" in r3.err and row3.get("waited_s", 0) > 0 and row3.get("cap") == "2/30s"
+
+$ git grep -n 'paced: wait' HEAD -- abx/abx stealth-check/t_abx.py
+HEAD:abx/abx/pace.py:123:        print(f"paced: waiting {slot - now:.1f}s{f' ({why} on {domain})' if why else ''}", file=sys.stderr, flush=True)
+HEAD:stealth-check/t_abx.py:696:        check(ALL_CHECKS[45], running and "paced: waiting" in e and [h for _, h in BUSY_HITS] == ["/first"],
+HEAD:stealth-check/t_abx.py:937:              and "paced: waiting" in r3.err and row3.get("waited_s", 0) > 0 and row3.get("cap") == "2/30s"
+HEAD:stealth-check/t_abx.py:3029:          and all(r_["waited_s"] > 0 for r_ in prow[1:]) and all("paced: waiting" in c.err for c in pc[1:]),
+
+$ git log --oneline -S'paced: waiting' 8ad7668c..7d09915b -- abx/abx
+9867a6ba Honour 429/503: back off per domain (#13) (#56)
+
+$ sed -n 120,126p abx/abx/pace.py   (HEAD)
+            self._record(st, domain, slot)
+        if slot <= now:
+            return 0
+        print(f"paced: waiting {slot - now:.1f}s{f' ({why} on {domain})' if why else ''}", file=sys.stderr, flush=True)
+        self.sleep(slot - now)
+        return slot - now
+
